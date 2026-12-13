@@ -12,6 +12,7 @@ import sys
 import time
 
 import bpy
+import mathutils
 
 WORKSPACE = None  # set by bridge.configure()
 
@@ -25,6 +26,7 @@ DIRECTIONS = {
     8: ["s", "sw", "w", "nw", "n", "ne", "e", "se"],
 }
 MAX_RES = 4096
+BOUNDED_TYPES = ("GREASEPENCIL", "CURVE", "CURVES", "SURFACE", "FONT")
 MAX_SPRITE = 1024
 
 
@@ -134,6 +136,15 @@ def _mesh_stats(objs):
     hi = [-math.inf] * 3
     for o in objs:
         if o.type != "MESH":
+            if o.type not in BOUNDED_TYPES:
+                continue  # lights, cameras and empties have no drawable size
+            # Grease Pencil and curves add bounds but no triangles.
+            ev = o.evaluated_get(deps)
+            for c in ev.bound_box:
+                w = ev.matrix_world @ mathutils.Vector(c)
+                for i in range(3):
+                    lo[i] = min(lo[i], w[i])
+                    hi[i] = max(hi[i], w[i])
             continue
         ev = o.evaluated_get(deps)
         m = ev.to_mesh()
@@ -149,7 +160,7 @@ def _mesh_stats(objs):
                     hi[i] = max(hi[i], w[i])
         finally:
             ev.to_mesh_clear()
-    if tris == 0:
+    if not all(math.isfinite(x) for x in lo + hi):
         lo = hi = [0.0, 0.0, 0.0]
     return {"triangles": tris, "vertices": verts, "bounds_min": lo, "bounds_max": hi}
 
@@ -172,7 +183,7 @@ def _texture_sizes(objs):
 def _mesh_objects(names=None):
     if names:
         return [_obj(n) for n in names]
-    return [o for o in _scene().objects if o.type == "MESH"]
+    return [o for o in _scene().objects if o.type in ("MESH", "GREASEPENCIL")]
 
 
 # ---------------------------------------------------------------- GPU
@@ -430,6 +441,16 @@ def op_add_modifier(args):
     o = _obj(_name(args))
     if o.type != "MESH":
         raise OpError("modifiers need a mesh object")
+    before = {m.name for m in o.modifiers}
+    try:
+        return _add_modifier(o, args)
+    except Exception:
+        for m in [m for m in o.modifiers if m.name not in before]:
+            o.modifiers.remove(m)  # a rejected call leaves nothing behind
+        raise
+
+
+def _add_modifier(o, args):
     kind = _choice(args, "kind", None, MODIFIERS)
     if kind == "bevel":
         m = o.modifiers.new("Bevel", "BEVEL")
@@ -584,9 +605,19 @@ def _configure_render(args):
         device = {"device": "GPU", "backend": "EEVEE", "gpus": []}
     else:
         r.engine = "BLENDER_WORKBENCH"
+    if "look" in args:
+        look = _choice(args, "look", "agx", tuple(LOOKS))
+        try:
+            scene.view_settings.view_transform = LOOKS[look]
+        except TypeError:
+            raise OpError(f"this Blender has no {LOOKS[look]} view transform")
     if scene.camera is None:
         op_set_camera({})
     return engine, device
+
+
+# Color views: "standard" keeps flat 2D colors exact; "agx" is Blender's default.
+LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "Khronos PBR Neutral"}
 
 
 def op_render(args):
@@ -865,3 +896,7 @@ OPS = {
     "keyframe": op_keyframe,
     "set_timeline": op_set_timeline,
 }
+
+from . import ops_gp  # noqa: E402  (needs the helpers above)
+
+OPS.update(ops_gp.OPS)
