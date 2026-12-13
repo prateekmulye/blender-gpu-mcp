@@ -10,6 +10,7 @@ from itertools import islice
 import math
 import os
 import sys
+import tempfile
 import time
 
 import bpy
@@ -130,24 +131,23 @@ def _eevee_id():
     return None
 
 
-def _mesh_stats(objs):
+def _mesh_stats(objs, *, bounds_only=False):
     deps = bpy.context.evaluated_depsgraph_get()
     tris = verts = 0
     lo = [math.inf] * 3
     hi = [-math.inf] * 3
     for o in objs:
-        if o.type != "MESH":
-            if o.type not in BOUNDED_TYPES:
-                continue  # lights, cameras and empties have no drawable size
-            # Grease Pencil and curves add bounds but no triangles.
-            ev = o.evaluated_get(deps)
+        if o.type != "MESH" and o.type not in BOUNDED_TYPES:
+            continue  # lights, cameras and empties have no drawable size
+        ev = o.evaluated_get(deps)
+        if bounds_only or o.type != "MESH":
+            # Framing needs only the evaluated box, not every triangle in every pose.
             for c in ev.bound_box:
                 w = ev.matrix_world @ mathutils.Vector(c)
                 for i in range(3):
                     lo[i] = min(lo[i], w[i])
                     hi[i] = max(hi[i], w[i])
             continue
-        ev = o.evaluated_get(deps)
         m = ev.to_mesh()
         try:
             m.calc_loop_triangles()
@@ -634,6 +634,12 @@ def op_import_model(args):
     return {"imported": new}
 
 
+def _render_format(fmt, file_format, media_type="IMAGE"):
+    if hasattr(fmt, "media_type"):
+        fmt.media_type = media_type
+    fmt.file_format = file_format
+
+
 def _configure_render(args):
     scene = _scene()
     engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
@@ -641,10 +647,10 @@ def _configure_render(args):
     r.resolution_x = _int(args, "width", 1024, 16, MAX_RES)
     r.resolution_y = _int(args, "height", 1024, 16, MAX_RES)
     r.resolution_percentage = 100
-    comp = scene.compositing_node_group if r.use_compositing else None
+    comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
     alpha_out = bool(args.get("transparent", False)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
     r.film_transparent = alpha_out or bool(comp is not None and comp.get("bgmcp_film_transparent"))
-    r.image_settings.file_format = "PNG"
+    _render_format(r.image_settings, "PNG")
     r.image_settings.color_mode = "RGBA" if alpha_out else "RGB"
     device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
@@ -715,21 +721,23 @@ def _write_preview(src, dst, size):
     return dst
 
 
-def _frame_object(cam, objs, margin=1.1):
-    st = _mesh_stats(objs)
-    lo, hi = st["bounds_min"], st["bounds_max"]
-    center = [(lo[i] + hi[i]) / 2 for i in range(3)]
-    # The box diagonal bounds the object seen from any direction and elevation.
-    diag = math.sqrt(sum((hi[i] - lo[i]) ** 2 for i in range(3))) or 1.0
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = diag * margin
-    return center, diag
+def _sprite_framing(scene, objs, frames, excluded):
+    # Follow the group, but keep one scale for every pose and viewing angle.
+    centers, extent = [], 0.0
+    for frame in frames:
+        scene.frame_set(frame)
+        for o in excluded:
+            if not o.hide_render:
+                raise OpError(f"animated visibility makes excluded object {o.name!r} visible at frame {frame}")
+        st = _mesh_stats(objs, bounds_only=True)
+        lo, hi = st["bounds_min"], st["bounds_max"]
+        centers.append(mathutils.Vector([(a + b) / 2 for a, b in zip(lo, hi)]))
+        extent = max(extent, math.dist(lo, hi))
+    return centers, extent or 1.0
 
 
 def op_render_sprites(args):
     """Render an object from 1, 4 or 8 directions over a frame range into one atlas."""
-    import numpy as np
-
     out = _path(args, "output", (".png",))
     names = args.get("objects") or None
     objs = _mesh_objects(names)
@@ -748,52 +756,75 @@ def op_render_sprites(args):
     if len(frames) * ndir > 1024:
         raise OpError("too many sprites: frames x directions must be 1024 or fewer")
 
-    a = dict(args)
-    a.update(width=size, height=size, transparent=True)
-    a.setdefault("engine", "cycles")
-    engine, device = _configure_render(a)
+    margin = _num(args, "margin", 1.1, 1.0, 3.0)
     scene = _scene()
+    r = scene.render
+    prev_cam, frame, subframe = scene.camera, scene.frame_current, scene.frame_subframe
+    cuts = [(m, m.camera) for m in scene.timeline_markers if m.camera]
+    settings = [
+        (r, "engine resolution_x resolution_y resolution_percentage film_transparent filepath use_persistent_data use_sequencer"),
+        (r, "pixel_aspect_x pixel_aspect_y use_border use_multiview use_motion_blur"),
+        (r.image_settings, "media_type file_format"),
+        # Blender 4.2 reapplies the video preset when restoring FFMPEG with audio off.
+        (getattr(r, "ffmpeg", None), "format codec video_bitrate minrate maxrate muxrate gopsize buffersize "
+                                     "packetsize constant_rate_factor ffmpeg_preset"),
+        (r.image_settings, "color_mode color_depth"),
+        (scene.view_settings, "view_transform look"),
+        (getattr(scene, "eevee", None), "taa_render_samples"),
+        (getattr(scene, "cycles", None), "device samples use_adaptive_sampling use_denoising denoiser denoising_use_gpu"),
+    ]
+    saved = [(o, k, getattr(o, k)) for o, keys in settings for k in keys.split() if hasattr(o, k)]
     # A camera of our own: the scene camera may be parented (turntable), keyed or
     # perspective, and the user's shot must not change.
     cam = bpy.data.objects.new(".bgmcp-sprite-cam", bpy.data.cameras.new(".bgmcp-sprite-cam"))
     scene.collection.objects.link(cam)
-    prev_cam, prev_persist = scene.camera, scene.render.use_persistent_data
-    scene.camera = cam
-    # Keep scene data on the device between frames: otherwise Cycles rebuilds the
-    # GPU scene for every sprite, which is much slower than the render itself.
-    scene.render.use_persistent_data = True
-    center, extent = _frame_object(cam, objs, _num(args, "margin", 1.1, 1.0, 3.0))
-    dist = extent * 4 + 1
-    cam.data.clip_end = max(1000.0, dist * 4)
-
-    tmpdir = os.path.join(os.path.dirname(out), ".bgmcp-frames")
-    os.makedirs(tmpdir, exist_ok=True)
     # Only the chosen objects go in the sheet: hide every other visible thing
     # for the render and put it back afterwards, even on failure.
     keep = {o.name for o in objs}
-    hidden = [o for o in scene.objects
-              if o.type in VISIBLE_TYPES and o.name not in keep and not o.hide_render]
-    for o in hidden:
-        o.hide_render = True
+    excluded = [o for o in scene.objects if o.type in VISIBLE_TYPES and o.name not in keep]
+    hidden = [o for o in excluded if not o.hide_render]
     try:
-        return _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size,
-                             elevation, anim, center, dist, engine, device)
+        # Blender reapplies shot cuts even after frame_set, inside the render.
+        for marker, _ in cuts:
+            marker.camera = None
+        scene.camera = cam
+        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True))
+        r.use_persistent_data = True  # reuse the Cycles scene across frames
+        r.use_sequencer = False
+        r.pixel_aspect_x = r.pixel_aspect_y = 1.0
+        r.use_border = r.use_multiview = False
+        r.use_motion_blur = False  # the sprite camera tracks poses at the sampled frames only
+        for o in hidden:
+            o.hide_render = True
+        centers, extent = _sprite_framing(scene, objs, frames, excluded)
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = extent * margin
+        dist = extent * 4 + 1
+        cam.data.clip_end = max(1000.0, dist * 4)
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(out), prefix=".bgmcp-frames-") as tmpdir:
+            return _render_sheet(scene, cam, out, tmpdir, frames, ndir, size,
+                                 elevation, anim, centers, dist, engine, device)
     finally:
         for o in hidden:
             o.hide_render = False
+        for marker, camera in cuts:
+            marker.camera = camera
+        scene.frame_set(frame, subframe=subframe)
         scene.camera = prev_cam
-        scene.render.use_persistent_data = prev_persist
         data = cam.data
         bpy.data.objects.remove(cam)
         bpy.data.cameras.remove(data)
+        for o, k, value in saved:
+            if getattr(o, k) != value:
+                setattr(o, k, value)
 
 
 VISIBLE_TYPES = {"MESH", "CURVE", "CURVES", "SURFACE", "META", "FONT", "GREASEPENCIL",
                  "GPENCIL", "VOLUME", "POINTCLOUD"}
 
 
-def _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size, elevation, anim,
-                  center, dist, engine, device):
+def _render_sheet(scene, cam, out, tmpdir, frames, ndir, size, elevation, anim,
+                  centers, dist, engine, device):
     import numpy as np
 
     cols, rows = len(frames), ndir
@@ -802,16 +833,14 @@ def _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size, elevation, 
     t0 = time.monotonic()
     for ri, dname in enumerate(DIRECTIONS[ndir]):
         az = math.radians(-90 + ri * (360 / ndir))  # "s" looks from -Y toward +Y
-        cam.location = (
-            center[0] + dist * math.cos(elevation) * math.cos(az),
-            center[1] + dist * math.cos(elevation) * math.sin(az),
-            center[2] + dist * math.sin(elevation),
-        )
-        _look_at(cam, center)
+        offset = dist * mathutils.Vector((math.cos(elevation) * math.cos(az),
+                                         math.cos(elevation) * math.sin(az), math.sin(elevation)))
         key = f"{anim}_{dname}"
         names_out[key] = []
         for ci, f in enumerate(frames):
             scene.frame_set(f)
+            cam.location = centers[ci] + offset
+            _look_at(cam, centers[ci])
             fp = os.path.join(tmpdir, f"{key}_{ci:03d}.png")
             scene.render.filepath = fp
             bpy.ops.render.render(write_still=True)
@@ -827,10 +856,6 @@ def _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size, elevation, 
             atlas[y0:y0 + size, ci * size:(ci + 1) * size] = px
             names_out[key].append({"name": f"{key}_{ci:03d}", "x": ci * size, "y": ri * size,
                                    "w": size, "h": size, "frame": f})
-    try:
-        os.rmdir(tmpdir)
-    except OSError:
-        pass
     W, H = cols * size, rows * size
     img = bpy.data.images.new("bgmcp_atlas", W, H, alpha=True, float_buffer=False)
     try:

@@ -1,6 +1,6 @@
 """End-to-end: drive `blender-gpu-mcp serve` over MCP stdio and make a model and a sprite atlas.
 
-    BLENDER_PATH=... python3 tests/e2e.py target/debug/blender-gpu-mcp OUT_DIR
+    BLENDER_PATH=... python3 tests/e2e.py target/debug/blender-gpu-mcp OUT_DIR [--render-smoke]
 (In CI/containers BLENDER_PATH can be tests/fake-blender.sh with BPY_PYTHON set.)
 Uses only the standard library.
 """
@@ -60,6 +60,35 @@ check_exports(ws, tool, data)
 from atlas_checks import check_atlas_exports
 check_atlas_exports(ws, tool, data)
 tool("reset_scene")
+if "--render-smoke" in sys.argv:
+    # Run separately at the minimum supported Blender version.
+    import struct
+    tool("add_primitive", kind="cube", name="Box")
+    tool("render", output="tiny.png", engine="cycles", device="cpu", samples=1, width=32, height=32, return_image=True)
+    with open(os.path.join(ws, "tiny.png"), "rb") as f:
+        tiny = f.read()
+    assert tiny[:8] == b"\x89PNG\r\n\x1a\n" and tiny[-8:-4] == b"IEND"
+    assert struct.unpack(">II", tiny[16:24]) == (32, 32)
+    # Blender 4.2 reapplies an FFmpeg preset when switching back from PNG with audio off.
+    tool("toolsets", enable=["advanced"])
+    fmt, enc = "scene/render/image_settings", "scene/render/ffmpeg"
+    if "media_type" in data(tool("describe", target=fmt))["values"]:
+        tool("set_props", target=fmt, props={"media_type": "VIDEO"})
+    tool("set_props", target=fmt, props={"file_format": "FFMPEG"})
+    # Nondefault rates within Blender's soft limits expose preset resets.
+    preset = dict(format="MPEG4", codec="H264", audio_codec="NONE", video_bitrate=8200, gopsize=15,
+                  minrate=35, maxrate=9700, muxrate=1000200, buffersize=256, packetsize=1000,
+                  constant_rate_factor="HIGH", ffmpeg_preset="BEST")
+    tool("set_props", target=enc, props=preset)
+    before = data(tool("describe", target=enc))["values"]
+    assert all(before[k] == v for k, v in preset.items()), before
+    tool("render_sprites", output="tiny-sprite.png", engine="cycles", device="cpu", frame_size=32, samples=1)
+    after = data(tool("describe", target=enc))["values"]
+    assert after == before, ("sprite changed the FFmpeg preset", before, after)
+    assert data(tool("describe", target=fmt))["values"]["file_format"] == "FFMPEG"
+    p.stdin.close()
+    raise SystemExit(p.wait(timeout=60))
+
 tool("add_primitive", kind="cube", name="Crate", size=1, location=[0, 0, 0.5])
 tool("add_modifier", name="Crate", kind="bevel", width=0.06, segments=3)
 tool("set_material", name="Crate", base_color=[0.75, 0.45, 0.15, 1], roughness=0.7)
@@ -167,6 +196,73 @@ tool("render_sprites", output="sprites/floor.png", objects=["Floor"], directions
 w, h, al = png_alpha(os.path.join(ws, "sprites/floor.png"))
 assert al[h // 2][w // 2] > 0, "Floor stayed hidden after the sprite render"
 tool("delete_object", name="Floor")
+
+# Translation must not leave empty cells. The last pose doubles in size, so the
+# first two should cover equal areas, each about a quarter of the last.
+tool("reset_scene")
+tool("add_primitive", kind="cube", name="Walker")
+for frame, x, size in [(1, 0, 1), (2, 10, 1), (3, 20, 2)]:
+    tool("keyframe", name="Walker", frame=frame, location=[x, 0, 0], scale=[size] * 3)
+tool("set_timeline", frame_start=1, frame_end=3)
+tool("toolsets", enable=["advanced", "render"])
+def sprite_settings():
+    return data(tool("describe", target="scene/render", props=[
+        "engine", "film_transparent", "use_persistent_data", "resolution_x", "resolution_y",
+        "pixel_aspect_x", "pixel_aspect_y", "use_multiview", "use_motion_blur", "motion_blur_shutter"]))
+# Before any camera exists, catch a cross-frame collision (1 + 1X and 11 + X).
+tool("set_props", target="scene/render", props={"use_multiview": True})
+tool("set_props", target="scene/render/image_settings", props={"views_format": "INDIVIDUAL"})
+tool("set_props", target="scene/render/views/left", props={"file_suffix": "1X"})
+tool("set_props", target="scene/render/views/right", props={"file_suffix": "X"})
+def collision_state():
+    fmt = data(tool("describe", target="scene/render/image_settings", props=["file_format", "color_mode"]))
+    return sprite_settings(), fmt, data(tool("list_objects"))
+prior = collision_state()
+assert [o["name"] for o in prior[2]["objects"]] == ["Walker"]
+clash = tool("render_animation", ok=False, frames="anim/conflict_#", start=1, end=11, step=10,
+             engine="cycles", device="cpu", samples=1, width=32, height=32)
+assert "collide" in clash["content"][0]["text"] and not os.path.exists(os.path.join(ws, "anim/conflict_11X.png"))
+assert collision_state() == prior, "rejected path collision changed the scene"
+tool("set_props", target="scene/render", props={"use_multiview": False})
+
+before_settings = sprite_settings()
+before_walk = data(tool("list_objects"))
+tool("render_sprites", output="sprites/walk.png", objects=["Walker"], directions=1, elevation_deg=0,
+     frame_start=1, frame_end=3, frame_size=32, engine="eevee", samples=1)
+w, h, al = png_alpha(os.path.join(ws, "sprites/walk.png"))
+assert (w, h) == (96, 32), (w, h)
+areas = [sum(a > 127 for row in al for a in row[x:x + 32]) for x in (0, 32, 64)]
+assert min(areas) > 0 and abs(areas[0] - areas[1]) <= 8 and areas[2] > 3 * areas[0], areas
+sprite_edges_clear("sprites/walk.png", 32)
+assert data(tool("list_objects")) == before_walk, "sprite render changed the frame or left a camera"
+assert sprite_settings() == before_settings, "sprite render changed render settings"
+
+# Camera tracking samples poses at frame boundaries, not across the shutter interval.
+tool("render_settings", motion_blur=0.5)
+blur_settings = sprite_settings()
+tool("render_sprites", output="sprites/sharp.png", objects=["Walker"], frame_start=1, frame_end=3,
+     frame_size=64, engine="cycles", device="cpu", samples=16, elevation_deg=0)
+_, _, sharp = png_alpha(os.path.join(ws, "sprites/sharp.png"))
+assert all(sharp[32][x] > 127 for x in (32, 96, 160)), "motion blur emptied a sprite cell"
+sprite_edges_clear("sprites/sharp.png", 64)
+assert sprite_settings() == blur_settings, "sprite render changed motion blur"
+
+# A shot camera and non-square film pixels must not override the sprite camera.
+tool("toolsets", enable=["video", "animation"])
+shot_cam = data(tool("set_camera", location=[100, 100, 100], target=[100, 110, 100]))["camera"]
+cuts = data(tool("markers", add=[{"name": "Cut", "frame": 1, "camera": shot_cam}]))
+tool("set_props", target="scene/render", props={"pixel_aspect_y": 4, "use_multiview": True})
+shot_settings = sprite_settings()
+walk = dict(objects=["Walker"], frame_start=1, frame_end=3, elevation_deg=0, frame_size=32, engine="eevee", samples=1)
+tool("render_sprites", output="sprites/shot.png", **walk)
+assert png_alpha(os.path.join(ws, "sprites/shot.png")) == (w, h, al), "shot settings changed sprite coverage"
+assert sprite_settings() == shot_settings and data(tool("markers")) == cuts
+tool("add_primitive", name="Occluder", kind="cube", size=5)
+tool("animate", target="objects/Occluder", prop="hide_render", keys=[[1, False], [3, False]])
+blocked = tool("render_sprites", ok=False, output="sprites/leak.png", **walk)
+assert "visibility" in blocked["content"][0]["text"] and not os.path.exists(os.path.join(ws, "sprites/leak.png"))
+assert sprite_settings() == shot_settings and data(tool("markers")) == cuts
+tool("toolsets", disable=["advanced", "video", "animation", "render"])
 
 
 # ---- Grease Pencil toolset: hidden until enabled
@@ -612,6 +708,43 @@ with open(os.path.join(ws, "anim/crate.mp4"), "rb") as f:
     assert f.read(12)[4:8] == b"ftyp", "not an MP4"
 seq = data(tool("render_animation", frames="anim/crate_", format="png", start=1, end=2, engine="eevee", samples=1, width=32, height=32))
 assert seq["written"] == 2, seq
+# Only files actually written by this call count, even if the prefix is reused.
+with open(os.path.join(ws, "anim/crate_notes.txt"), "w") as f:
+    f.write("unrelated")
+take = dict(frames="anim/crate_", engine="eevee", samples=1, width=32, height=32)
+again = data(tool("render_animation", **take, start=1, end=1))
+assert again["written"] == 1 and again["files"] == ["anim/crate_0001.png"], again
+jpeg = data(tool("render_animation", **take, start=1, end=1, format="jpeg"))
+assert jpeg["written"] == 1 and jpeg["files"] == ["anim/crate_0001.jpg"], jpeg
+assert os.path.isfile(os.path.join(ws, "anim/crate_0001.jpg"))
+tool("toolsets", enable=["advanced"])
+tool("set_props", target="scene/render", props={"use_overwrite": False})
+partial = data(tool("render_animation", **take, start=2, end=4, step=2))
+assert partial["frames"] == 2 and partial["written"] == 1 and partial["files"] == ["anim/crate_0004.png"], partial
+assert os.path.isfile(os.path.join(ws, "anim/crate_0004.png"))
+skipped = data(tool("render_animation", **take, start=2, end=4, step=2))
+assert skipped["written"] == 0 and skipped["files"] == [], skipped
+tool("set_props", target="scene/render", props={"use_overwrite": True})
+tool("set_props", target="scene/render", props={"use_multiview": True})
+tool("set_props", target="scene/render/image_settings", props={"views_format": "INDIVIDUAL"})
+stereo = data(tool("render_animation", **take, start=1, end=2))
+eyes = [f"anim/crate_{f:04d}_{eye}.png" for f in (1, 2) for eye in ("L", "R")]
+assert stereo["frames"] == 2 and stereo["written"] == 4 and stereo["files"] == eyes, stereo
+assert all(os.path.isfile(os.path.join(ws, path)) for path in eyes)
+sequence_engine = data(tool("describe", target="scene/render", props=["engine"]))
+for suffix in ("_L", "_l") if sys.platform in ("darwin", "win32") else ("_L",):
+    tool("set_props", target="scene/render/views/right", props={"file_suffix": suffix})
+    clash = tool("render_animation", ok=False, frames="anim/conflict_", start=1, end=2,
+                 engine="cycles", device="cpu", samples=1, width=32, height=32)
+    assert "collide" in clash["content"][0]["text"], clash
+    assert not any(f.startswith("conflict_") for f in os.listdir(os.path.join(ws, "anim")))
+    assert data(tool("describe", target="scene/render", props=["engine"])) == sequence_engine
+tool("set_props", target="scene/render/views/right", props={"file_suffix": "_R"})
+tool("set_props", target="scene/render/image_settings", props={"views_format": "STEREO_3D"})
+packed = data(tool("render_animation", **take, start=3, end=3))
+assert packed["written"] == 1 and packed["files"] == ["anim/crate_0003.png"], packed
+tool("set_props", target="scene/render", props={"use_multiview": False})
+tool("toolsets", disable=["advanced"])
 tool("render_animation", ok=False, video="anim/x.mp4", frames="anim/x_")
 tool("render_animation", ok=False, video="anim/x.avi")
 tool("render_animation", ok=False, frames="../anim/x_")
