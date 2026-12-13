@@ -8,6 +8,7 @@ mod mcp;
 mod schema;
 mod tools;
 mod tools_gp;
+mod tools_sculpt;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
