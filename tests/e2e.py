@@ -381,6 +381,21 @@ tool("toolsets", disable=["advanced"])
 tool("armature_new", ok=False, name="Rig", bones=[{"name": "a", "head": [0, 0, 0], "tail": [0, 0, 1]}])  # hidden
 tool("toolsets", enable=["animation", "advanced"])
 tool("reset_scene")
+# Component keys must leave their neighbors alone. A rejected first shape must leave the mesh bakeable.
+tool("add_primitive", kind="cube", name="Probe")
+tool("animate", target="objects/Probe", prop="location", index=0, keys=[[1, 0], [11, 10]], interpolation="LINEAR")
+component = data(tool("animate", target="objects/Probe", prop="location", index=1, keys=[[1, 0], [11, 10]], interpolation="CONSTANT"))
+tool("set_timeline", frame_start=6, frame_end=11)
+assert data(tool("list_objects"))["objects"][0]["location"] == [5, 0, 0], "Y key changed X"
+assert component["curves"] == 1, component
+bad = tool("shape_key", ok=False, object="Probe", name="Empty", region={"min": [50] * 3, "max": [60] * 3})
+assert "no vertices" in bad["content"][0]["text"], bad
+assert data(tool("describe", target="shape_keys"))["items"] == [], "rejected shape left a Basis"
+tool("modifier", object="Probe", type="WAVE")
+tool("toolsets", enable=["vfx"])
+assert data(tool("sim_to_keys", objects=["Probe"], frames=[1, 3]))["shape_keyed"] == {"Probe": 3}
+tool("toolsets", disable=["vfx"])
+tool("reset_scene")
 tool("add_primitive", kind="cylinder", name="Limb", size=1, location=[0, 0, 1])
 tool("set_props", target="objects/Limb", props={"scale": [0.2, 0.2, 1.0]})
 tool("run_op", op="object.transform_apply", objects=["Limb"], props={"location": False, "rotation": False, "scale": True})
@@ -447,10 +462,20 @@ assert tt["frames"] == [1, 48], tt
 tool("toolsets", disable=["animation", "advanced"])
 
 # ---- Modeling and UV toolsets
+if os.environ.get("BLENDER_PATH"):
+    subprocess.run([os.environ["BLENDER_PATH"], "--background", "--factory-startup", "--disable-autoexec",
+                    "--python-exit-code", "1", "--python", os.path.join(os.path.dirname(__file__), "model_integrity.py")], check=True)
+else:
+    print("Set BLENDER_PATH to also check mesh element IDs, F-curves and UV coordinates in Blender")
 tool("mesh_edit", ok=False, object="Limb", steps=[{"op": "select"}])  # hidden
 tool("toolsets", enable=["modeling", "uv"])
 tool("reset_scene")
 tool("add_primitive", kind="cube", name="Crate2", size=2, location=[0, 0, 1])
+inventory = data(tool("list_objects"))
+bad = tool("mesh_edit", ok=False, object="Crate2", steps=[{"op": "select", "by": "indices", "indices": [0]},
+           {"op": "separate", "name": "Panel"}, {"op": "select", "mode": "edge", "by": "indices", "indices": [12]}])
+assert "steps[2].indices" in bad["content"][0]["text"], bad
+assert data(tool("list_objects")) == inventory and data(tool("mesh_info", object="Crate2"))["faces"] == 6
 ed = data(tool("mesh_edit", object="Crate2", steps=[
     {"op": "select", "by": "normal", "direction": [0, 0, 1]},
     {"op": "inset", "thickness": 0.2},
@@ -482,7 +507,8 @@ assert cut["faces"][1] > cut["faces"][0], cut
 assert data(tool("mesh_info", object="Crate2"))["watertight"], "boolean left holes"
 tool("boolean", ok=False, object="Crate2", cutter="Crate2")
 uvr = data(tool("uv_unwrap", objects=["Crate2"], method="smart", seams_from_sharp=40, margin=0.01))["objects"][0]
-assert uvr["islands"] >= 6 and not uvr["overlapping"] and uvr["out_of_bounds"] == 0 and uvr["coverage"] > 0.3, uvr
+# Unknown overlap must never count as a clean unwrap.
+assert uvr["islands"] >= 6 and uvr["overlapping"] is False and uvr["out_of_bounds"] == 0 and uvr["coverage"] > 0.3, uvr
 td = data(tool("uv_unwrap", objects=["Crate2", "Tet"], method="smart", texel_density=200, texture_size=1024))["objects"]
 assert all(abs(x["texel_density_px_per_m"] - 200) < 2 for x in td), td
 tool("uv_unwrap", objects=["Crate2"], method="smart")

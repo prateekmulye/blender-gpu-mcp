@@ -57,15 +57,13 @@ def _select(o, rule, label):
     if not isinstance(rule, dict):
         raise OpError(f"{label} must be an object")
     bm = bmesh.from_edit_mesh(o.data)
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
     mw = o.matrix_world
     nmat = mw.to_3x3().inverted_safe().transposed()
     kind = rule.get("by", "all")
     mode = _choice(rule, "mode", "face", ("vert", "edge", "face"))
     extend = bool(rule.get("extend"))
     bpy.context.tool_settings.mesh_select_mode = (mode == "vert", mode == "edge", mode == "face")
-    if not extend:
+    if not extend and kind != "invert":
         for seq in (bm.verts, bm.edges, bm.faces):
             for e in seq:
                 e.select = False
@@ -82,9 +80,7 @@ def _select(o, rule, label):
     elif kind == "none":
         pass
     elif kind == "invert":
-        for seq in (bm.verts, bm.edges, bm.faces):
-            for e in seq:
-                e.select = not e.select
+        bpy.ops.mesh.select_all(action="INVERT")
     elif kind == "normal":
         d = mathutils.Vector(_vec(rule, "direction", [0, 0, 1], -1, 1))
         if d.length < 1e-6:
@@ -129,7 +125,8 @@ def _select(o, rule, label):
                     v.select = True
     elif kind == "indices":
         ids = rule.get("indices")
-        seq = bm.faces if mode == "face" else bm.verts
+        seq = {"vert": bm.verts, "edge": bm.edges, "face": bm.faces}[mode]
+        seq.ensure_lookup_table()
         if not isinstance(ids, list) or len(ids) > 100000:
             raise OpError(f"{label}.indices must be a list")
         for i in ids:
@@ -189,7 +186,7 @@ STEP_KEYS = {
 }
 
 
-def _step(o, st, i):
+def _step(o, st, i, separated):
     if not isinstance(st, dict):
         raise OpError(f"steps[{i}] must be an object")
     label = f"steps[{i}]"
@@ -282,11 +279,15 @@ def _step(o, st, i):
             o.active_material_index = idx
             bpy.ops.object.material_slot_assign()
         elif op == "separate":
+            name = _name(st, "name") if st.get("name") else None
             before = set(bpy.data.objects)
-            bpy.ops.mesh.separate(type="SELECTED")
-            new = [x for x in bpy.data.objects if x not in before]
-            if new and st.get("name"):
-                new[0].name = _name(st, "name")
+            try:
+                bpy.ops.mesh.separate(type="SELECTED")
+            finally:
+                new = [x for x in bpy.data.objects if x not in before and x.type == "MESH"]
+                separated.extend(new)
+            if new and name:
+                new[0].name = name
             return {"step": i, "op": op, "new_objects": [x.name for x in new], **_counts(o)}
         else:
             raise OpError(f"{label}.op must be select, extrude, inset, bevel, subdivide, loop_cut, spin, bisect, merge, "
@@ -300,27 +301,48 @@ def op_mesh_edit(args):
     steps = args.get("steps")
     if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_STEPS:
         raise OpError(f"steps must list 1 to {MAX_STEPS} steps")
-    backup = o.data.copy()
+    if o.mode == "EDIT":
+        o.update_from_editmode()
+    vl = bpy.context.view_layer
+    active, selected = vl.objects.active, {x for x in vl.objects if x.select_get()}
+    material = o.active_material_index
+    select_mode = bpy.context.tool_settings.mesh_select_mode[:]
+    fake = o.data.use_fake_user
+    actions = set(bpy.data.actions)
+    backup = bmesh.new()
+    backup.from_mesh(o.data)
+    separated = []
     results = []
     try:
         _enter_edit(o)
         for i, st in enumerate(steps):
             try:
-                results.append(_step(o, st, i))
+                results.append(_step(o, st, i, separated))
             except RuntimeError as e:
                 raise OpError(f"steps[{i}] ({st.get('op')}): {str(e).replace('Error: ', '').strip()[:300]}")
         bpy.ops.object.mode_set(mode="OBJECT")
     except Exception:
-        if bpy.context.mode != "OBJECT":
+        if o.mode == "EDIT":
             bpy.ops.object.mode_set(mode="OBJECT")
-        old = o.data
-        old_name = old.name
-        o.data = backup
-        if old.users == 0:
-            bpy.data.meshes.remove(old)
-            backup.name = old_name
+        for obj in separated:
+            mesh = obj.data
+            bpy.data.objects.remove(obj, do_unlink=True)
+            if mesh.users == int(mesh.use_fake_user):
+                bpy.data.meshes.remove(mesh)
+        for action in set(bpy.data.actions) - actions:
+            if not action.users:
+                bpy.data.actions.remove(action)
+        # Restore in place so linked meshes and drivers retain their mesh and Key IDs.
+        backup.to_mesh(o.data)
+        o.data.use_fake_user = fake
+        o.active_material_index = material
+        bpy.context.tool_settings.mesh_select_mode = select_mode
+        for obj in vl.objects:
+            obj.select_set(obj in selected)
+        vl.objects.active = active
         raise
-    bpy.data.meshes.remove(backup)
+    finally:
+        backup.free()
     me = o.data
     compact = [f"{r['step']} {r['op']}: {r['verts']}v {r['faces']}f" + (f" sel {r['selected']}" if r["op"] == "select" else "")
                + (f" new {r['new_objects']}" if r.get("new_objects") else "") for r in results]
