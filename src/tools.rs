@@ -13,22 +13,25 @@ use crate::schema;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-fn vec3(desc: &str) -> Value {
+pub(crate) fn vec3(desc: &str) -> Value {
     json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000},"description":desc})
 }
-fn rgba(desc: &str) -> Value {
+pub(crate) fn rgba(desc: &str) -> Value {
     json!({"type":"array","minItems":4,"maxItems":4,"items":{"type":"number","minimum":0,"maximum":1},"description":desc})
 }
-fn name(desc: &str) -> Value {
+pub(crate) fn name(desc: &str) -> Value {
     json!({"type":"string","minLength":1,"maxLength":63,"description":desc})
 }
-fn rel(desc: &str) -> Value {
+pub(crate) fn rel(desc: &str) -> Value {
     json!({"type":"string","minLength":1,"maxLength":240,"description":format!("{desc} Relative to the workspace folder.")})
 }
-fn unit(desc: &str) -> Value {
+pub(crate) fn unit(desc: &str) -> Value {
     json!({"type":"number","minimum":0,"maximum":1,"description":desc})
 }
-fn obj(props: Value, required: &[&str]) -> Value {
+fn look() -> Value {
+    json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
+}
+pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
 }
 
@@ -90,11 +93,13 @@ impl Tool {
 
 pub const TOOLSETS: &[(&str, &str)] = &[
     ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
+    ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
 
 /// Every tool, in every toolset.
 pub fn all_tools() -> Vec<Tool> {
     let mut v = core_tools();
+    v.extend(crate::tools_gp::tools());
     v.extend(session_tools());
     v
 }
@@ -166,16 +171,16 @@ fn core_tools() -> Vec<Tool> {
         t("render", "Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.",
           obj(json!({"output":rel("PNG path."),"engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
-                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},
+                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),
                      "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
-        t("render_sprites", "Render mesh objects from 1, 4 or 8 directions over a frame range into one transparent sprite atlas PNG, plus a Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid layout.",
+        t("render_sprites", "Render mesh or Grease Pencil objects (only those listed; others are hidden) from 1, 4 or 8 directions over a frame range into one transparent sprite atlas PNG, plus a Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid layout.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
                      "frame_start":{"type":"integer","minimum":-100000,"maximum":100000},"frame_end":{"type":"integer","minimum":-100000,"maximum":100000},
                      "frame_step":{"type":"integer","minimum":1,"maximum":100},"elevation_deg":{"type":"number","minimum":0,"maximum":90},
                      "animation":name("Animation name, for example walk."),"margin":{"type":"number","minimum":1,"maximum":3},
                      "engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
-                     "samples":{"type":"integer","minimum":1,"maximum":1024},"budget":{"type":"string","enum":["phone","web","desktop"]}}), &["output"]), false),
+                     "samples":{"type":"integer","minimum":1,"maximum":1024},"look":look(),"budget":{"type":"string","enum":["phone","web","desktop"]}}), &["output"]), false),
         t("export_model", "Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats and a budget check. collider adds a collider hint in glTF node extras.",
           obj(json!({"output":rel(".glb or .gltf path."),"objects":{"type":"array","maxItems":256,"items":name("Object name.")},
                      "animations":{"type":"boolean"},"cameras":{"type":"boolean"},"lights":{"type":"boolean"},
