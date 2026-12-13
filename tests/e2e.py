@@ -558,6 +558,59 @@ else:
     assert data(tool("bake_physics", frames=[1, 5]))["fluids"] == ["SmokeBox"]
 tool("toolsets", disable=["vfx", "modeling"])
 
+# ---- Tracking toolset: footage with parallax, feature tracking, empty, masks, comp, camera solve
+tool("toolsets", enable=["tracking", "render", "uv"])
+rnd = __import__("random").Random(3)
+feats = []
+for i in range(9):
+    fname = f"Feat{i}"
+    tool("add_primitive", kind="cube", name=fname, size=0.8,
+         location=[100 + rnd.uniform(-3, 3), rnd.uniform(2, 10), rnd.uniform(-1.5, 1.5)],
+         rotation_deg=[rnd.uniform(0, 60), rnd.uniform(0, 60), rnd.uniform(0, 60)])
+    feats.append(fname)
+tool("uv_unwrap", objects=feats, method="cube")
+tool("uv_checker", objects=feats)
+tool("world_sky", kind="color", color=[1, 1, 1], strength=1)
+tool("set_camera", location=[98.8, -4, 0], target=[98.8, 6, 0], lens_mm=35)
+tool("keyframe", name="Camera", frame=1, location=[98.8, -4, 0])
+tool("keyframe", name="Camera", frame=24, location=[101.2, -4, 0.3])
+tool("render_animation", frames="footage/shot_", format="png", start=1, end=24, engine="eevee", samples=1, width=480, height=270)
+cl = data(tool("clip_load", path="footage/shot_0001.png", name="Shot"))
+assert cl["frames"] == 24 and cl["source"] == "sequence", cl
+tool("clip_load", ok=False, path="footage/missing_0001.png")
+tool("clip_load", ok=False, path="../outside.png")
+tf = data(tool("track_features", clip="Shot", count=80, min_correlation=0.75))
+assert tf["tracks"] >= 12 and tf["tracked_to_end"] >= 8, tf
+full = [d for d in tf["details"] if d["frames"] == [1, 24]]
+assert all(d["moved_px"][0] < -20 for d in full), ("camera moved right, so features must move left", full[:3])
+tool("track_features", ok=False, clip="Shot", frames=[5, 3])
+tool("track_features", ok=False, clip="Nope")
+data(tool("clean_tracks", clip="Shot", min_frames=10))
+emp = data(tool("track_to_empty", clip="Shot", track=full[0]["track"], distance=5))
+assert emp["keys"] == 24, emp
+tool("track_to_empty", ok=False, clip="Shot", track="NoSuchTrack")
+tool("mask", name="Hole", shapes=[{"kind": "circle", "center": [0.5, 0.5], "radius": 0.2},
+                                  {"kind": "rect", "center": [0.5, 0.5], "size": [0.05, 0.05], "mode": "subtract"}])
+tool("mask", ok=False, name="Hole", shapes=[{"kind": "circle"}])
+tool("mask", ok=False, name="Bad", shapes=[{"kind": "polygon", "points": [[0, 0], [1, 1]]}])
+tool("mask", ok=False, name="Bad", shapes=[{"kind": "circle", "follow": {"clip": "Shot", "track": "Ghost"}}])
+fm = data(tool("mask", name="Follow", shapes=[{"kind": "circle", "radius": 0.05, "follow": {"clip": "Shot", "track": full[0]["track"]}}]))
+assert fm["points"] == 4, fm
+tool("compositor", effects=[{"effect": "mask", "mask": "Hole"}])
+tool("render", output="renders/mask.png", engine="eevee", samples=1, width=96, height=96)
+mw, mh, ma = png_alpha(os.path.join(ws, "renders/mask.png"))
+assert ma[mh // 2 - 12][mw // 2] > 240 and ma[2][2] < 15 and ma[mh // 2][mw // 2] < 15, ("mask alpha wrong", ma[mh // 2 - 12][mw // 2], ma[2][2], ma[mh // 2][mw // 2])
+tool("compositor", effects=[{"effect": "over_clip", "clip": "Shot"}, {"effect": "vignette"}])
+tool("compositor", source={"clip": "Shot"}, effects=[{"effect": "keying", "color": [0, 1, 0]}])
+tool("compositor", ok=False, effects=[{"effect": "mask", "mask": "Nope"}])
+tool("compositor", ok=False, source={"clip": "Nope"}, effects=[{"effect": "denoise"}])
+tool("compositor", effects=[])
+sol = data(tool("solve_camera", clip="Shot", focal_mm=35, sensor_mm=36, setup_scene=False))
+assert sol["solve_error_px"] < 3 and sol["cameras"] >= 20, sol
+info = data(tool("track_info", clip="Shot"))
+assert info["solved"] and info["tracks"] >= 8, info
+tool("toolsets", disable=["tracking", "render", "uv"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")

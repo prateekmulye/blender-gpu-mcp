@@ -578,9 +578,11 @@ def _configure_render(args):
     r.resolution_x = _int(args, "width", 1024, 16, MAX_RES)
     r.resolution_y = _int(args, "height", 1024, 16, MAX_RES)
     r.resolution_percentage = 100
-    r.film_transparent = bool(args.get("transparent", False))
+    comp = scene.compositing_node_group if r.use_compositing else None
+    alpha_out = bool(args.get("transparent", False)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
+    r.film_transparent = alpha_out or bool(comp is not None and comp.get("bgmcp_film_transparent"))
     r.image_settings.file_format = "PNG"
-    r.image_settings.color_mode = "RGBA" if r.film_transparent else "RGB"
+    r.image_settings.color_mode = "RGBA" if alpha_out else "RGB"
     device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
         r.engine = "CYCLES"
@@ -913,7 +915,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_gp, ops_model, ops_render, ops_rna, ops_sculpt, ops_uv, ops_vfx  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_gp, ops_model, ops_render, ops_rna, ops_sculpt, ops_track, ops_uv, ops_vfx  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
@@ -923,3 +925,4 @@ OPS.update(ops_model.OPS)
 OPS.update(ops_uv.OPS)
 OPS.update(ops_render.OPS)
 OPS.update(ops_vfx.OPS)
+OPS.update(ops_track.OPS)

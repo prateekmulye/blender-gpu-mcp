@@ -395,6 +395,7 @@ EFFECT_KEYS = {
     "hue_sat": {"hue", "saturation", "value"}, "color_balance": {"lift", "gamma", "gain"},
     "vignette": {"strength", "size", "softness"}, "lens": {"distortion", "dispersion"},
     "blur": {"size"}, "sharpen": {"amount"}, "denoise": set(), "tint": {"color", "amount"},
+    "mask": {"mask", "invert"}, "keying": {"color"}, "over_clip": {"clip"},
 }
 
 
@@ -427,11 +428,29 @@ def op_compositor(args):
         extra = set(e) - EFFECT_KEYS[e["effect"]] - {"effect"}
         if extra:
             raise OpError(f"effects[{i}] ({e['effect']}) does not take {', '.join(sorted(extra))}")
+        if e["effect"] == "mask" and bpy.data.masks.get(_name(e, "mask")) is None:
+            raise OpError(f"effects[{i}]: no mask named {e['mask']!r}")
+        if e["effect"] == "over_clip" and bpy.data.movieclips.get(_name(e, "clip")) is None:
+            raise OpError(f"effects[{i}]: no movie clip named {e['clip']!r}")
+        if e["effect"] == "keying" and "color" in e:
+            _vec(e, "color", None, 0, 1)
         plan.append(e)
+    src = args.get("source", "render")
+    src_clip = None
+    if src != "render":
+        if not isinstance(src, dict) or set(src) != {"clip"}:
+            raise OpError('source must be "render" or {"clip": name}')
+        src_clip = bpy.data.movieclips.get(_name(src, "clip"))
+        if src_clip is None:
+            raise OpError(f"no movie clip named {src['clip']!r}")
     g = bpy.data.node_groups.new(".bgmcp-comp-build", "CompositorNodeTree")
     try:
         g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-        rl = g.nodes.new("CompositorNodeRLayers")
+        if src_clip is not None:
+            rl = g.nodes.new("CompositorNodeMovieClip")
+            rl.clip = src_clip
+        else:
+            rl = g.nodes.new("CompositorNodeRLayers")
         out = g.nodes.new("NodeGroupOutput")
         cur = rl.outputs["Image"]
         x = 0
@@ -509,6 +528,32 @@ def op_compositor(args):
                 _set_in(n, "Factor", _num(e, "amount", 0.5, 0, 1))
             elif k == "denoise":
                 n = add("CompositorNodeDenoise")
+            elif k == "mask":
+                mk = add("CompositorNodeMask")
+                mk.mask = bpy.data.masks[e["mask"]]
+                alpha = mk.outputs["Mask"]
+                if e.get("invert"):
+                    inv = add("ShaderNodeMath")
+                    inv.operation = "SUBTRACT"
+                    inv.inputs[0].default_value = 1.0
+                    g.links.new(alpha, inv.inputs[1])
+                    alpha = inv.outputs[0]
+                n = add("CompositorNodeSetAlpha")
+                g.links.new(alpha, n.inputs["Alpha"])
+                _set_in(n, "Type", "Replace Alpha")
+                g["bgmcp_alpha_out"] = True
+            elif k == "keying":
+                n = add("CompositorNodeKeying")
+                _set_in(n, "Key Color", (*_vec(e, "color", [0, 1, 0], 0, 1), 1))
+            elif k == "over_clip":
+                mc = add("CompositorNodeMovieClip")
+                mc.clip = bpy.data.movieclips[e["clip"]]
+                n = add("CompositorNodeAlphaOver")
+                g.links.new(mc.outputs["Image"], n.inputs["Background"])
+                g.links.new(cur, n.inputs["Foreground"])
+                cur = n.outputs["Image"]
+                g["bgmcp_film_transparent"] = True
+                continue
             elif k == "tint":
                 n = add("ShaderNodeMix")
                 n.data_type = "RGBA"
@@ -532,7 +577,8 @@ def op_compositor(args):
     g.name = COMP_GROUP
     sc.compositing_node_group = g
     sc.render.use_compositing = True
-    return {"compositor": g.name, "effects": [e["effect"] for e in plan], "nodes": len(g.nodes)}
+    return {"compositor": g.name, "effects": [e["effect"] for e in plan], "nodes": len(g.nodes),
+            "source": "render" if src_clip is None else src_clip.name}
 
 
 OPS = {
