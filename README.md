@@ -139,7 +139,7 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 
 | Tool | What it does |
 |---|---|
-| `render_animation` | The timeline to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or to a PNG/JPEG/EXR/WebP image sequence; range, step and fps for this render only |
+| `render_animation` | The timeline (or the sequencer edit, with its sound) to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or to a PNG/JPEG/EXR/WebP image sequence; range, step and fps for this render only |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
@@ -180,6 +180,21 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 | `mask` | Rotoscoping masks from circles, rectangles and polygons, added or subtracted, optionally following a track |
 
 The tracker is our own numpy code, so it runs headless and reports exactly what it found. The camera solve uses Blender's libmv through a borrowed Clip Editor area. In the test suite it solves a 24-frame parallax shot rendered by the tool itself, with about 1.7 px reprojection error. The compositor gained `mask`, `keying` (green screen) and `over_clip` (render over footage) effects, and can start from a clip instead of the render.
+
+**`video` toolset**: Video Editing and Storyboarding (enable with `toolsets {"enable":["video"]}`):
+
+| Tool | What it does |
+|---|---|
+| `scene_use` | Switches to another scene, or creates one, to cut an edit or animatic in its own scene |
+| `strip_add` | Movie (with its audio), image or image sequence, sound, another scene through a chosen camera, colour, text, adjustment layer, movie clip or mask |
+| `strip_edit` | Move, trim, mute, opacity, blend mode, volume, pan, reverse, saturation, transform, fades, colour modifiers, remove |
+| `strip_split` | Cuts a strip at a frame (soft or hard) |
+| `transition` | Cross dissolve, gamma cross or wipe, making the overlap for you |
+| `vse_info` | The edit at a glance: strips by time and markers |
+| `markers` | Timeline markers; a marker with a camera cuts to it |
+| `storyboard` | A camera per shot bound to markers, plus an animatic scene with each shot as a strip, captions and crossfades |
+
+`render_animation` exports the edit with the sound muxed in (AAC, or Opus for WebM). The test suite storyboards two shots, builds the animatic, layers footage, music with fades, a split, a wipe and a title, and checks with ffprobe that the MP4 has both video and audio.
 
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 

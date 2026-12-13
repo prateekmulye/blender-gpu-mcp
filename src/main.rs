@@ -15,6 +15,7 @@ mod tools_rna;
 mod tools_sculpt;
 mod tools_track;
 mod tools_vfx;
+mod tools_video;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
