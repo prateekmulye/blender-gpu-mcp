@@ -18,7 +18,7 @@ pub fn tools() -> Vec<Tool> {
     vec![
         m("mesh_edit", "Edit a mesh like a modeler, up to 64 steps in one call: select by rule (facing a direction, inside a box, sharp edges, boundary, material...), then extrude, inset, bevel, loop cut, spin, bisect, bridge, merge, dissolve, delete, fill, solidify, transform and more. Each step reports vertex/face counts; the mesh is restored if any step fails.",
           obj(json!({"object":name("Mesh object."),"steps":{"type":"array","minItems":1,"maxItems":64,"items":step()}}), &["object","steps"])).timeout(900),
-        m("mesh_from_data", "Make a mesh from vertex positions and faces (vertex index lists) you compute: up to 200,000 vertices. Indices are checked and the mesh is validated.",
+        m("mesh_from_data", "Make a validated mesh from vertex positions and face index lists. The complete UTF-8 bridge request (compact JSON with id, op, args and newline) must fit 1 MiB. The vertex count depends on coordinate precision, faces and edges.",
           obj(json!({"name":name("Object name."),"vertices":{"type":"array","minItems":1,"maxItems":200000,"items":vec3("x, y, z")},
                      "faces":{"type":"array","maxItems":200000,"items":{"type":"array","minItems":3,"maxItems":1024,"items":{"type":"integer","minimum":0}}},
                      "edges":{"type":"array","maxItems":200000,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0}}},

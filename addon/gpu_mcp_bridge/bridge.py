@@ -1,6 +1,6 @@
 """Loopback-only, token-authenticated request handling for the GPU MCP bridge.
 
-Wire format: one JSON object per line (UTF-8, at most MAX_LINE bytes).
+Wire format: one JSON object per line (UTF-8, at most MAX_LINE bytes including LF).
 The first line from the client must be {"auth": "<token>"}. After that each
 line is {"id": int, "op": str, "args": {...}} and each answer is
 {"id": int, "ok": bool, "result"|"error": ...}.
@@ -67,20 +67,36 @@ class LineReader:
 
     def readline(self):
         while b"\n" not in self.buf:
-            if len(self.buf) > MAX_LINE:
+            if len(self.buf) >= MAX_LINE:
                 raise ValueError("line too long")
-            chunk = self.conn.recv(65536)
+            chunk = self.conn.recv(min(65536, MAX_LINE - len(self.buf)))
             if not chunk:
                 return None
             self.buf += chunk
         line, self.buf = self.buf.split(b"\n", 1)
-        if len(line) > MAX_LINE:
-            raise ValueError("line too long")
         return line
 
 
+def _line(obj):
+    return json.dumps(obj, separators=(",", ":"), allow_nan=False).encode() + b"\n"
+
+
 def send(conn, obj):
-    conn.sendall(json.dumps(obj, separators=(",", ":")).encode() + b"\n")
+    try:
+        line = _line(obj)
+    except (TypeError, ValueError, RecursionError):
+        error = "Blender reply could not be encoded as JSON."
+    else:
+        if len(line) <= MAX_LINE:
+            conn.sendall(line)
+            return
+        error = "Blender reply exceeds 1 MiB."
+    # Never echo an oversized or invalid ID in the fallback.
+    rid = obj.get("id")
+    if type(rid) is not int or not 0 <= rid < 1 << 64:
+        rid = None
+    conn.sendall(_line({"id": rid, "ok": False, "error": error +
+                        " Changes may already have been applied. Inspect the scene before retrying."}))
 
 
 def authenticate(conn, reader, token, version):

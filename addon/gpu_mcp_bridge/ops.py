@@ -6,6 +6,7 @@ workspace root the bridge was started with. The Rust server validates the
 same arguments first; these checks are the second line.
 """
 
+from itertools import islice
 import math
 import os
 import sys
@@ -265,8 +266,11 @@ def op_reset_scene(args):
 
 
 def op_list_objects(args):
+    offset = _int(args, "offset", 0, 0, 2_147_483_647)
+    limit = _int(args, "limit", 100, 1, 500)
+    objects = _scene().objects
     out = []
-    for o in _scene().objects:
+    for o in islice(objects, offset, offset + limit):
         out.append({
             "name": o.name,
             "type": o.type,
@@ -276,7 +280,10 @@ def op_list_objects(args):
             "materials": [s.material.name for s in getattr(o, "material_slots", []) if s.material],
             "modifiers": [m.type for m in getattr(o, "modifiers", [])],
         })
-    return {"objects": out}
+    page = {"objects": out}
+    if offset + len(out) < len(objects):
+        page["next_offset"] = offset + len(out)
+    return page
 
 
 def op_add_primitive(args):

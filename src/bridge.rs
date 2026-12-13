@@ -84,6 +84,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
 
 const MAX_LINE: usize = 1 << 20;
 
+fn encode_line(msg: &Value) -> Result<Vec<u8>, String> {
+    let mut line = serde_json::to_vec(msg).map_err(|e| e.to_string())?;
+    line.push(b'\n');
+    if line.len() > MAX_LINE {
+        return Err(format!(
+            "arguments make the bridge request {} bytes, over the 1 MiB limit. Reduce the input. Nothing was sent.",
+            line.len()
+        ));
+    }
+    Ok(line)
+}
+
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let d = Sha256::digest(bytes);
     d.iter().map(|b| format!("{b:02x}")).collect()
@@ -239,7 +251,8 @@ impl Bridge {
             next_id: 1,
             blender_version: String::new(),
         };
-        let hello = conn.round_trip(&json!({ "auth": token }), Duration::from_secs(30))?;
+        let auth = encode_line(&json!({ "auth": token }))?;
+        let hello = conn.round_trip(&auth, Duration::from_secs(30))?;
         if hello.get("ok") != Some(&Value::Bool(true)) {
             return Err("the Blender bridge refused the token".into());
         }
@@ -255,13 +268,15 @@ impl Bridge {
     /// Run one bridge operation. Reconnects (and in headless mode restarts
     /// Blender) if the previous connection died.
     pub fn call(&mut self, op: &str, args: Value, timeout: Duration) -> Result<Value, String> {
+        // Refuse oversized arguments before opening or disturbing a session.
+        let id = self.conn.as_ref().map_or(1, |c| c.next_id);
+        let line = encode_line(&json!({"id": id, "op": op, "args": args}))?;
         if self.conn.is_none() {
             self.connect()?;
         }
         let conn = self.conn.as_mut().unwrap();
-        let id = conn.next_id;
         conn.next_id += 1;
-        match conn.round_trip(&json!({"id": id, "op": op, "args": args}), timeout) {
+        match conn.round_trip(&line, timeout) {
             Ok(resp) => {
                 if resp.get("ok") == Some(&Value::Bool(true)) {
                     Ok(resp.get("result").cloned().unwrap_or(Value::Null))
@@ -295,7 +310,9 @@ impl Bridge {
 
     pub fn close(&mut self) {
         if let Some(mut c) = self.conn.take() {
-            let _ = c.send(&json!({"id": 0, "op": "shutdown"}));
+            if let Ok(line) = encode_line(&json!({"id": 0, "op": "shutdown"})) {
+                let _ = c.stream.write_all(&line);
+            }
             let _ = c.stream.shutdown(Shutdown::Both);
             if let Some(mut child) = c.child.take() {
                 for _ in 0..50 {
@@ -318,14 +335,8 @@ impl Drop for Bridge {
 }
 
 impl Conn {
-    fn send(&mut self, msg: &Value) -> Result<(), String> {
-        let mut line = serde_json::to_vec(msg).map_err(|e| e.to_string())?;
-        line.push(b'\n');
-        self.stream.write_all(&line).map_err(|e| e.to_string())
-    }
-
-    fn round_trip(&mut self, msg: &Value, timeout: Duration) -> Result<Value, String> {
-        self.send(msg)?;
+    fn round_trip(&mut self, line: &[u8], timeout: Duration) -> Result<Value, String> {
+        self.stream.write_all(line).map_err(|e| e.to_string())?;
         self.stream.set_read_timeout(Some(timeout)).ok();
         let mut buf = Vec::new();
         let n = (&mut self.reader)
@@ -345,6 +356,25 @@ impl Conn {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn oversized_request_is_refused_before_starting_blender() {
+        let mut bridge = Bridge::new(
+            Mode::Headless {
+                blender: PathBuf::new(),
+            },
+            PathBuf::new(),
+        );
+        let error = bridge
+            .call(
+                "status",
+                json!({"text":"x".repeat(1_048_576)}),
+                Duration::from_secs(1),
+            )
+            .unwrap_err();
+        assert!(error.contains("1 MiB"), "{error}");
+        assert!(bridge.conn.is_none());
+    }
 
     #[test]
     fn every_addon_file_is_embedded() {
