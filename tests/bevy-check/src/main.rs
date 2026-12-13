@@ -1,6 +1,6 @@
 use bevy::app::{AppExit, ScheduleRunnerPlugin};
 use bevy::asset::LoadState;
-use bevy::gltf::{Gltf, GltfNode};
+use bevy::gltf::{Gltf, GltfMaterial, GltfNode};
 use bevy::prelude::*;
 use bevy::render::{settings::WgpuSettings, RenderPlugin};
 use std::time::Duration;
@@ -45,6 +45,7 @@ fn check(
     gltfs: Res<Assets<Gltf>>,
     nodes: Res<Assets<GltfNode>>,
     images: Res<Assets<Image>>,
+    mats: Res<Assets<GltfMaterial>>,
     mut exit: MessageWriter<AppExit>,
 ) {
     c.frames += 1;
@@ -62,6 +63,22 @@ fn check(
         }
         return;
     };
+    // Normal maps must decode too (the sculpt toolset bakes them).
+    let mut normal_maps = 0;
+    for m in &g.materials {
+        let Some(mat) = mats.get(m) else { return };
+        if let Some(tex) = &mat.normal_map_texture {
+            if let Some(LoadState::Failed(e)) = server.get_load_state(tex.id()) {
+                eprintln!("BEVY FAIL: normal map did not load: {e}");
+                exit.write(AppExit::error());
+                return;
+            }
+            if images.get(tex).is_none() {
+                return; // still loading
+            }
+            normal_maps += 1;
+        }
+    }
     let mut extras = Vec::new();
     for n in &g.nodes {
         if let Some(node) = nodes.get(n) {
@@ -80,8 +97,8 @@ fn check(
     let last = s["animations"].as_object().unwrap().values().map(|a| a["grid_last"].as_u64().unwrap()).max().unwrap();
     assert!((last as usize) < layout.textures.len(), "animation index outside the atlas");
     println!(
-        "BEVY OK: {} scenes, {} animations, {} meshes, {} materials, {} nodes; extras [{}]; atlas {}x{} = {} frames",
-        g.scenes.len(), g.animations.len(), g.meshes.len(), g.materials.len(), g.nodes.len(), extras.join("; "),
+        "BEVY OK: {} scenes, {} animations, {} meshes, {} materials ({} normal maps), {} nodes; extras [{}]; atlas {}x{} = {} frames",
+        g.scenes.len(), g.animations.len(), g.meshes.len(), g.materials.len(), normal_maps, g.nodes.len(), extras.join("; "),
         img.width(), img.height(), layout.textures.len()
     );
     exit.write(AppExit::Success);

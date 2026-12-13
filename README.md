@@ -87,6 +87,18 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 | `gp_modifier` | Thickness, smooth, noise, build (draw-on), outline, dash, simplify, subdivide, tint, offset, array, mirror, line art |
 | `gp_info` | Layers, keyframes and stroke counts |
 
+**`sculpt` toolset** (enable with `toolsets {"enable":["sculpt"]}`):
+
+| Tool | What it does |
+|---|---|
+| `sculpt_prepare` | Voxel remesh, subdivide or quadriflow to a sculptable density (refused up front past 2 million vertices) |
+| `sculpt_stroke` | Up to 64 strokes per call with draw, clay, inflate, smooth, flatten, pinch, crease and grab brushes, falloff curves and X/Y/Z symmetry |
+| `sculpt_detail` | Procedural surface detail (clouds, voronoi, noise, marble, stucci, wood) |
+| `sculpt_lowpoly` | A low-poly copy at a triangle budget for games |
+| `bake_normals` | Bakes the sculpt into a normal map for the low-poly copy and wires it into its material; the GLB carries the map and tangents |
+
+Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
+
 Render drawings with `render` (pass `look: "standard"` for exact flat colors) or turn them into a sprite sheet with `render_sprites` (`directions: 1`, `elevation_deg: 0`).
 
 ## What an export gives each engine

@@ -6,7 +6,6 @@ import { createServer } from 'node:http';
 import { join, extname, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import validator from 'gltf-validator';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const [root, model, spriteManifest] = process.argv.slice(2);
 const require = createRequire(import.meta.url);
@@ -19,26 +18,23 @@ const report = await validator.validateBytes(new Uint8Array(glb));
 const { numErrors, numWarnings } = report.issues;
 console.log(`validator: ${numErrors} errors, ${numWarnings} warnings, extensions used: ${report.info.extensionsUsed ?? []}, required: ${report.info.extensionsRequired ?? []}`);
 if (numErrors) fail(JSON.stringify(report.issues.messages.slice(0, 5)));
+for (const msg of report.issues.messages.filter((x) => x.severity === 1).slice(0, 5)) console.log(`  warning ${msg.code}: ${msg.message} (${msg.pointer ?? ''})`);
 if ((report.info.extensionsRequired ?? []).length) fail('requires extensions: ' + report.info.extensionsRequired);
 
-// 2. three.js GLTFLoader
-const ab = glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength);
-const gltf = await new Promise((res, rej) => new GLTFLoader().parse(ab, '', res, rej));
-let meshes = 0; const extras = [];
-gltf.scene.traverse((o) => { if (o.isMesh) meshes++; if (o.userData?.collider) extras.push(`${o.name}=${o.userData.collider}`); });
-console.log(`three: ${meshes} meshes, ${gltf.animations.length} animation clips, userData colliders [${extras}]`);
-if (!meshes) fail('three.js found no meshes');
-
-// 3. Phaser 4 atlas in Chromium
+// 2 and 3: three.js GLTFLoader and a Phaser 4 atlas, both in headless Chromium,
+// so textures decode the way they would in a real game.
 const m = JSON.parse(readFileSync(join(root, spriteManifest), 'utf8'));
 const phaserJs = join(import.meta.dirname, 'node_modules', 'phaser', 'dist', 'phaser.min.js');
-const types = { '.png': 'image/png', '.json': 'application/json', '.js': 'text/javascript', '.html': 'text/html' };
+const threeDir = join(import.meta.dirname, 'node_modules', 'three');
+const types = { '.png': 'image/png', '.json': 'application/json', '.js': 'text/javascript', '.html': 'text/html', '.glb': 'model/gltf-binary' };
 const server = createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   let file;
-  if (url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<body></body>'); }
-  if (url === '/phaser.js') file = phaserJs; else file = join(root, url.replace(/^\/a\//, ''));
-  if (!file.startsWith(root) && file !== phaserJs) { res.writeHead(403); return res.end(); }
+  if (url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script><body></body>'); }
+  if (url === '/phaser.js') file = phaserJs;
+  else if (url.startsWith('/three/')) file = join(threeDir, url.slice('/three/'.length));
+  else file = join(root, url.replace(/^\/a\//, ''));
+  if (!file.startsWith(root) && !file.startsWith(threeDir) && file !== phaserJs) { res.writeHead(403); return res.end(); }
   try { const b = readFileSync(file); res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }); res.end(b); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
@@ -48,6 +44,24 @@ const { chromium } = require('playwright');
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.goto(`http://127.0.0.1:${port}/`);
+const t3 = await page.evaluate(async (model) => {
+  const { GLTFLoader } = await import('/three/examples/jsm/loaders/GLTFLoader.js');
+  const gltf = await new GLTFLoader().loadAsync('/a/' + model);
+  let meshes = 0, normalMaps = 0, maps = 0; const extras = [];
+  gltf.scene.traverse((o) => {
+    if (o.isMesh) {
+      meshes++;
+      for (const mat of [].concat(o.material)) {
+        if (mat.normalMap?.image?.width) normalMaps++;
+        if (mat.map?.image?.width) maps++;
+      }
+    }
+    if (o.userData?.collider) extras.push(`${o.name}=${o.userData.collider}`);
+  });
+  return { meshes, normalMaps, maps, clips: gltf.animations.length, extras };
+}, model);
+console.log(`three: ${t3.meshes} meshes, ${t3.clips} animation clips, ${t3.normalMaps} normal maps and ${t3.maps} color maps decoded, userData colliders [${t3.extras}]`);
+if (!t3.meshes) fail('three.js found no meshes');
 await page.addScriptTag({ url: '/phaser.js' });
 const out = await page.evaluate(async (m) => new Promise((resolve) => {
   const id = m.id;

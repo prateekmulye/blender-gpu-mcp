@@ -770,6 +770,15 @@ def _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size, elevation, 
 COLLIDERS = ("none", "convex", "trimesh", "box")
 
 
+def _uses_normal_map(objs):
+    for o in objs:
+        for slot in getattr(o, "material_slots", []):
+            m = slot.material
+            if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
+                return True
+    return False
+
+
 def op_export_gltf(args):
     out = _path(args, "output", (".glb", ".gltf"))
     names = args.get("objects") or None
@@ -809,6 +818,8 @@ def op_export_gltf(args):
             export_extras=True,
             export_image_format=tex,
             export_draco_mesh_compression_enable=False,
+            # Normal-mapped meshes ship tangents so every engine shades them alike.
+            export_tangents=_uses_normal_map(objs),
         )
     finally:
         for o, old in tagged:
@@ -897,6 +908,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_gp  # noqa: E402  (needs the helpers above)
+from . import ops_gp, ops_sculpt  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
+OPS.update(ops_sculpt.OPS)
