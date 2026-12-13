@@ -35,6 +35,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_gp.py",
         include_str!("../addon/gpu_mcp_bridge/ops_gp.py"),
     ),
+    (
+        "ops_sculpt.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_sculpt.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "headless.py",
@@ -303,5 +307,24 @@ impl Conn {
             return Err("answer from Blender was too large".into());
         }
         serde_json::from_slice(&buf).map_err(|e| format!("bad answer from Blender: {e}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_addon_file_is_embedded() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/gpu_mcp_bridge");
+        for e in fs::read_dir(dir).unwrap() {
+            let name = e.unwrap().file_name().to_string_lossy().to_string();
+            if name.ends_with(".py") || name.ends_with(".toml") {
+                assert!(
+                    BRIDGE_FILES.iter().any(|(n, _)| *n == name),
+                    "{name} is not in BRIDGE_FILES"
+                );
+            }
+        }
     }
 }

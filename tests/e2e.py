@@ -204,6 +204,55 @@ tool("gp_modifier", object="Outline", kind="line_art", source="Suz")
 tool("toolsets", disable=["grease_pencil"])
 tool("gp_info", ok=False, object="Doodle")
 
+# ---- Sculpt toolset
+tool("toolsets", enable=["sculpt"])
+tool("reset_scene")
+tool("add_primitive", kind="cube", name="Block", size=1)
+tool("sculpt_stroke", ok=False, name="Block", strokes=[{"path": [[0, 0, 0.5]]}])  # too few vertices
+tool("add_primitive", kind="uv_sphere", name="Head", size=1, location=[0, 0, 0])
+def bounds(obj, out):
+    m = data(tool("export_model", output=out, objects=[obj], budget="desktop"))["asset"]["stats"]
+    return m["bounds_min"], m["bounds_max"], m["triangles"]
+lo0, hi0, _ = bounds("Head", "models/head0.glb")
+tool("sculpt_prepare", name="Head", method="voxel", voxel_size=0.03)
+top = hi0[1]  # glTF +Y is Blender +Z
+st = data(tool("sculpt_stroke", name="Head", symmetry=["x"], strokes=[
+    {"brush": "grab", "path": [[0, 0, top]], "offset": [0, 0, 0.3], "radius": 0.4, "strength": 1},
+    {"brush": "draw", "path": [[0.45, -0.8, 0.2], [0.5, -0.75, 0.35]], "radius": 0.2, "strength": 0.8},
+    {"brush": "crease", "path": [[-0.3, -0.9, -0.3], [0.3, -0.9, -0.3]], "radius": 0.08},
+    {"brush": "smooth", "path": [[0, -1, 0]], "radius": 0.3, "strength": 0.4},
+    {"brush": "inflate", "path": [[0, 1, 0]], "radius": 0.3, "invert": True}]))
+assert st["vertex_moves"] > 0 and st["dabs"] > 5, st
+lo1, hi1, tris_high = bounds("Head", "models/head1.glb")
+assert hi1[1] > hi0[1] + 0.15, ("grab did not raise the top", hi0, hi1)
+assert abs(lo1[0] + hi1[0]) < 0.02, ("x symmetry broken", lo1, hi1)
+tool("sculpt_detail", name="Head", texture="voronoi", strength=0.02, scale=0.15)
+low = data(tool("sculpt_lowpoly", name="Head", into="HeadLow", triangles=800))
+assert 600 <= low["triangles"] <= 900 < low["source_triangles"], low
+tool("bake_normals", high="Head", low="HeadLow", output="textures/head_normal.png", size=256, cage_extrusion=0.05)
+w, h, rows = png_decode(os.path.join(ws, "textures/head_normal.png"))
+px = [rows[y][x * 4:x * 4 + 3] for y in range(0, h, 16) for x in range(0, w, 16)]
+mean = [sum(p[i] for p in px) / len(px) for i in range(3)]
+assert mean[2] > mean[0] and mean[2] > mean[1] and mean[2] > 200, ("not a tangent normal map", mean)
+tool("export_model", output="models/head_low.glb", objects=["HeadLow"], budget="phone")
+glb = open(os.path.join(ws, "models/head_low.glb"), "rb").read()
+jlen = struct.unpack("<I", glb[12:16])[0]
+gltf = json.loads(glb[20:20 + jlen])
+assert any("normalTexture" in m for m in gltf.get("materials", [])), "normal map missing from the GLB"
+assert all("TANGENT" in p["attributes"] for m in gltf["meshes"] for p in m["primitives"]), "tangents missing"
+# mistakes are refused
+tool("sculpt_stroke", ok=False, name="Head", strokes=[{"brush": "chisel", "path": [[0, 0, 0]]}])
+tool("sculpt_stroke", ok=False, name="Head", strokes=[{"path": []}])
+tool("sculpt_stroke", ok=False, name="Head", symmetry=["w"], strokes=[{"path": [[0, 0, 0]]}])
+before = data(tool("export_model", output="models/head2.glb", objects=["Head"], budget="desktop"))["asset"]["stats"]["vertices"]
+tool("sculpt_prepare", ok=False, name="Head", method="voxel", voxel_size=0.001)  # over the 2M vertex cap
+after = data(tool("export_model", output="models/head2.glb", objects=["Head"], budget="desktop"))["asset"]["stats"]["vertices"]
+assert before == after, ("a refused remesh changed the mesh", before, after)
+tool("bake_normals", ok=False, high="Head", low="Head", output="textures/x.png")
+tool("bake_normals", ok=False, high="Head", low="HeadLow", output="textures/x.png", size=1000)
+tool("bake_normals", ok=False, high="Head", low="HeadLow", output="../x.png")
+tool("toolsets", disable=["sculpt"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")
