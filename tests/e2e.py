@@ -451,6 +451,52 @@ prop = data(tool("export_model", output="models/crate2.glb", objects=["Crate2"],
 assert prop["budget"]["pass"], prop["budget"]
 tool("toolsets", disable=["modeling", "uv"])
 
+# ---- Render toolset: lights, world, lens, settings, compositor, passes, animation
+tool("toolsets", enable=["render"])
+tool("light_rig", preset="three_point", target="Crate2", kelvin=4500)
+rig = data(tool("light_rig", preset="studio", target="Crate2"))
+assert len(rig["lights"]) == 4, rig
+tool("light_rig", ok=False, preset="disco")
+tool("world_sky", kind="sky", sun_elevation_deg=20)
+tool("world_sky", kind="gradient", top=[0.1, 0.2, 0.6])
+tool("world_sky", ok=False, kind="hdri", image="textures/missing.hdr")
+tool("world_sky", ok=False, kind="hdri", image="../outside.hdr")
+tool("camera_lens", lens_mm=50, dof={"focus_object": "Crate2", "fstop": 2.8})
+tool("camera_lens", ok=False, clip=[10, 1])
+tool("camera_lens", ok=False, dof={"fstop": 2.8, "distance": "near"})
+tool("render_settings", fps=12, frame_range=[1, 4], contrast="high", exposure=0.2)
+tool("render_settings", ok=False)
+tool("render_settings", ok=False, contrast="neon")
+# a full-strength red tint must reach the saved image
+tool("world_sky", kind="color", color=[1, 1, 1], strength=1)
+tool("compositor", effects=[{"effect": "tint", "color": [1, 0, 0], "amount": 1}])
+tool("render", output="renders/tint.png", engine="eevee", samples=2, width=64, height=64, look="standard")
+tr, tg, tb = png_rgb(os.path.join(ws, "renders/tint.png"))[2][2]
+assert tr > 150 and tg < 80 and tb < 80, ("compositor tint not applied", tr, tg, tb)
+chain = data(tool("compositor", effects=[{"effect": "glare", "type": "fog_glow", "threshold": 0.5}, {"effect": "vignette", "strength": 0.7},
+                                          {"effect": "color_balance", "gain": [1.1, 1, 0.9]}, {"effect": "lens", "dispersion": 0.03},
+                                          {"effect": "sharpen"}, {"effect": "denoise"}]))
+assert chain["nodes"] >= 8, chain
+tool("compositor", ok=False, effects=[{"effect": "glare", "typo": 1}])
+tool("compositor", ok=False, effects=[{"effect": "explode"}])
+assert data(tool("compositor", effects=[]))["compositor"] == "off"
+ps = data(tool("render_passes", output="passes/crate.exr", passes=["z", "normal", "mist", "cryptomatte_object"],
+               engine="cycles", samples=2, width=64, height=64))
+for ch in ["ViewLayer.Depth.Z", "ViewLayer.Normal.X", "ViewLayer.Mist.Z", "ViewLayer.CryptoObject00.r"]:
+    assert ch in ps["channels"], (ch, ps["channels"])
+tool("render_passes", ok=False, output="passes/x.exr", passes=["xray"])
+tool("render_passes", ok=False, output="passes/x.png", passes=["z"])
+vid = data(tool("render_animation", video="anim/crate.mp4", start=1, end=3, engine="eevee", samples=1, width=64, height=64))
+assert vid["frames"] == 3 and vid["bytes"] > 1000, vid
+with open(os.path.join(ws, "anim/crate.mp4"), "rb") as f:
+    assert f.read(12)[4:8] == b"ftyp", "not an MP4"
+seq = data(tool("render_animation", frames="anim/crate_", format="png", start=1, end=2, engine="eevee", samples=1, width=32, height=32))
+assert seq["written"] == 2, seq
+tool("render_animation", ok=False, video="anim/x.mp4", frames="anim/x_")
+tool("render_animation", ok=False, video="anim/x.avi")
+tool("render_animation", ok=False, frames="../anim/x_")
+tool("toolsets", disable=["render"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")

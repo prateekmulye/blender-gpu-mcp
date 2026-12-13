@@ -135,6 +135,18 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 
 `export_model` brings a skinned mesh's armature along automatically. The GLB carries the skin, the actions as separate clips and the morph targets. The test suite plays every clip in three.js and checks that it moves the model, and checks that Bevy loads the skin and the clips.
 
+**`render` toolset** (enable with `toolsets {"enable":["render"]}`):
+
+| Tool | What it does |
+|---|---|
+| `render_animation` | The timeline to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or to a PNG/JPEG/EXR/WebP image sequence; range, step and fps for this render only |
+| `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
+| `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
+| `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
+| `world_sky` | Physical sky, two-colour gradient, HDRI from the workspace or a flat colour, with strength and rotation |
+| `render_settings` | fps, frame range, motion blur, exposure, gamma, AgX/Filmic contrast looks, simplify, bounces, caustics, persistent data |
+| `compositor` | An effect chain on every render: glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion, blur, sharpen, denoise, tint |
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
