@@ -17,6 +17,7 @@ mod tools_track;
 mod tools_vfx;
 mod tools_video;
 
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -29,7 +30,10 @@ USAGE:
       add-on in an open Blender instead (default port 9876).
       --toolsets a,b  start with these toolsets on (or all); default core only,
                       the model enables more with the toolsets tool.
-      --structured    also send structuredContent (doubles result tokens).
+      --tools a,b     list and allow only these tool names from any group.
+                      Fixed for the session. No implicit core tools. Cannot
+                      include toolsets or be combined with --toolsets.
+      --structured    also send structuredContent (may repeat result data).
   blender-gpu-mcp token        Create the live-mode token file (mode 600).
   blender-gpu-mcp doctor [--blender PATH]
                      Check Blender, version and GPU without starting MCP.
@@ -40,6 +44,7 @@ ENV: BLENDER_PATH, BGMCP_WORKSPACE";
 
 struct Opts {
     toolsets: Vec<String>,
+    tools: Option<BTreeSet<String>>,
     structured: bool,
     workspace: Option<PathBuf>,
     blender: Option<String>,
@@ -47,13 +52,14 @@ struct Opts {
     port: u16,
 }
 
-fn parse(args: &[String]) -> Result<Opts, String> {
+fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
     let mut o = Opts {
         workspace: None,
         blender: None,
         live: false,
         port: 9876,
         toolsets: vec![],
+        tools: None,
         structured: false,
     };
     let mut i = 0;
@@ -78,6 +84,27 @@ fn parse(args: &[String]) -> Result<Opts, String> {
                 o.toolsets = next(i)?.split(',').map(|s| s.trim().to_string()).collect();
                 i += 1;
             }
+            "--tools" if cmd == "serve" => {
+                if o.tools.is_some() {
+                    return Err("specify --tools only once".into());
+                }
+                let all = tools::all_tools();
+                let mut names = BTreeSet::new();
+                for name in next(i)?.split(',').map(str::trim) {
+                    if name.is_empty() {
+                        return Err("--tools needs non-empty tool names".into());
+                    }
+                    if name == "toolsets" {
+                        return Err("--tools cannot include toolsets".into());
+                    }
+                    if !all.iter().any(|t| t.name == name) {
+                        return Err(format!("unknown tool in --tools: {name}"));
+                    }
+                    names.insert(name.to_owned());
+                }
+                o.tools = Some(names);
+                i += 1;
+            }
             "--port" => {
                 o.port = next(i)?.parse().map_err(|_| "bad --port")?;
                 i += 1;
@@ -85,6 +112,9 @@ fn parse(args: &[String]) -> Result<Opts, String> {
             other => return Err(format!("unknown option {other}")),
         }
         i += 1;
+    }
+    if o.tools.is_some() && !o.toolsets.is_empty() {
+        return Err("cannot combine --tools and --toolsets".into());
     }
     Ok(o)
 }
@@ -115,7 +145,7 @@ fn run() -> Result<(), String> {
             println!("{}", p.parent().unwrap().display());
         }
         "doctor" => {
-            let o = parse(rest)?;
+            let o = parse(cmd, rest)?;
             let b = config::find_blender(o.blender.as_deref())?;
             let (ma, mi, pa) = config::blender_version(&b)?;
             println!("Blender: {} ({ma}.{mi}.{pa})", b.display());
@@ -141,7 +171,7 @@ fn run() -> Result<(), String> {
             println!("OK");
         }
         "serve" => {
-            let o = parse(rest)?;
+            let o = parse(cmd, rest)?;
             let ws = workspace(&o)?;
             let mode = if o.live {
                 bridge::Mode::Live { port: o.port }
@@ -158,7 +188,7 @@ fn run() -> Result<(), String> {
                 tools::VERSION,
                 ws.display()
             );
-            let sess = tools::Session::new(bridge::Bridge::new(mode, ws), &o.toolsets);
+            let sess = tools::Session::new(bridge::Bridge::new(mode, ws), &o.toolsets, o.tools);
             mcp::serve(sess, o.structured).map_err(|e| e.to_string())?;
         }
         "" | "help" | "--help" | "-h" => println!("{USAGE}"),

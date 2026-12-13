@@ -38,11 +38,17 @@ pub fn handle(
             } else {
                 PROTOCOLS[0]
             };
+            let fixed = sess.fixed_tools.is_some();
+            let instructions = if fixed {
+                "Use only the listed tools and workspace-relative paths. Preserve existing work unless explicitly asked to change it, especially in live Blender sessions."
+            } else {
+                INSTRUCTIONS
+            };
             Ok(json!({
                 "protocolVersion": version,
-                "capabilities": {"tools": {"listChanged": true}},
+                "capabilities": {"tools": {"listChanged": !fixed}},
                 "serverInfo": {"name": "blender-gpu-mcp", "title": "Blender GPU MCP", "version": tools::VERSION},
-                "instructions": INSTRUCTIONS,
+                "instructions": instructions,
             }))
         }
         "ping" => Ok(json!({})),
@@ -75,7 +81,7 @@ pub fn handle(
                             };
                             json!({"content": content, "structuredContent": sc, "isError": false})
                         } else {
-                            // Text only by default: structuredContent would repeat the same data and double the tokens.
+                            // Text only by default: structuredContent may repeat the same data.
                             json!({"content": content, "isError": false})
                         }
                     }
