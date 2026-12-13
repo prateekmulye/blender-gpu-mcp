@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-**A fast, safe MCP server for Blender, built Apple Silicon first.** One native Rust binary lets Claude (or any MCP client) model, render and export game-ready assets in Blender 5.3, with Cycles running on the Metal GPU of your M-series Mac.
+**A fast, safe MCP server for Blender, built Apple Silicon first.** ([Website](https://prateekmulye.github.io/blender-gpu-mcp/)) One native Rust binary lets Claude (or any MCP client) model, render and export game-ready assets in Blender 5.3, with Cycles running on the Metal GPU of your M-series Mac.
 
 - **Apple Silicon first.** Ships as one universal macOS binary (arm64 + x86_64) built with `lipo`. No Python environment, Node runtime or Rosetta to install. Linux and Windows build from the same code.
 - **GPU rendering by default.** Cycles uses **Metal** on Apple Silicon, then OptiX, CUDA, HIP or oneAPI elsewhere, with GPU denoising (OpenImageDenoise on Metal). It falls back to CPU only when no GPU backend exists, and says so.
@@ -290,6 +290,18 @@ BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh -
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
+
+## FAQ
+
+**How do I connect Blender to Claude Code?** Install Blender 5.3 and the server (`cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`), then `claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients use the same command.
+
+**Does it run Python that the AI writes?** No. The model can only call the typed tools above. See [SECURITY.md](SECURITY.md).
+
+**Does it use the GPU on an M1 to M5 Mac?** Yes, Cycles renders on Metal by default. The first Metal render compiles shaders once and can take a few minutes.
+
+**Which engines can load the exports?** three.js, Bevy and Godot for GLB (skins, clips, morph targets), Phaser and Bevy for sprite atlases.
+
+**Is it free? Does it collect data?** Free under GPL-3.0-or-later, with no telemetry and no network client.
 
 ## License
 
