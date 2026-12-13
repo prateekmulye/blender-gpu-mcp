@@ -1,55 +1,69 @@
 ---
 name: ai-video-handoff
-description: Use when Blender previs must feed an AI video or image tool (Higgsfield Cinema Studio, Seedance, Veo, Kling, Runway and similar) - rendering per-shot start and end frames, clay frames, depth and normal passes, character turnarounds and a prompt sheet so generated shots keep the same characters, sets, lenses and continuity. Also covers credit spending rules and contest compliance. Not for fully rendered CG shots (cinematography plus film-vfx).
-when_to_use: AI video, image to video, start frame, end frame, keyframes for AI, reference images, Higgsfield, Seedance, Veo, Kling, Runway, consistent shots, hybrid pipeline, generate the shot.
+description: Use when Blender previs must feed an AI image or video model (Higgsfield, Seedance, Veo, Kling, Runway, Luma, LTX, Wan VACE, Cosmos Transfer and similar) or when a generated clip comes back into Blender - handoff_pack renders the conditioning pack (start/end frames, depth, normals, edges, pose, exact camera, control videos) at a quality tier, plate_ingest brings the clip in, continuity_check measures drift and says whether to reuse the Blender camera. Also covers spending rules. Not for fully rendered CG shots (cinematography plus film-vfx).
+when_to_use: AI video, image to video, video to video, start frame, end frame, control video, depth map, pose, ControlNet, keyframes for AI, reference images, Higgsfield, Seedance, Veo, Kling, Runway, Luma, LTX, Wan, Cosmos, hybrid pipeline, generate the shot, bring the AI clip back, composite over AI footage.
 ---
 
-# Handing Blender previs to an AI video tool
+# The two-way bridge: Blender previs to AI video and back
 
-Blender gives exact control of space, lens, blocking and continuity. A video model gives final texture and motion. Use each for what it does best: lock composition in Blender, let the model paint and move.
+Blender owns space, lens, blocking and continuity. The video model owns texture and motion. The `handoff` toolset makes the exchange exact: everything sent out is measured from the scene, and everything that comes back is measured against it. Nothing about the shot is guessed, and the server never calls a model or the network.
 
-## What to hand over per shot
+Enable it once: `toolsets` with `{"enable":["handoff"]}`.
 
-| File | Why | How |
-|---|---|---|
-| `frames/S01_start.png` | start frame: composition, lens, light | `render` at the final aspect on the shot's first frame |
-| `frames/S01_end.png` | end frame for start-to-end generation | `render` on the shot's last frame |
-| `frames/S01_clay.png` | structure-only reference | `render` with `engine` `workbench` |
-| `frames/S01_passes.exr` | depth (mist) and normals for depth-guided tools | `render_passes` with `["mist","normal"]` |
-| `sheets/char_*.png` | character references (characters-and-consistency) | turnaround renders |
-| `prompts.md` | one prompt per shot from `shotlist.json` | write it |
+## 1. Out: the conditioning pack
 
-Steps for each shot in `storyboard`'s reply (`camera`, `frames`):
+For each shot, after the previs is approved:
 
-1. `set_props` with `{"target":"scene","props":{"camera":{"ref":"objects/S01 Establish cam"}}}`.
-2. `set_props` with `{"target":"scene","props":{"frame_current":1}}`, then `render` with `{"output":"frames/S01_start.png","engine":"eevee","samples":64,"width":1920,"height":800,"look":"agx"}`.
-3. Same for the last frame (`frames/S01_end.png`).
-4. `render` with `{"output":"frames/S01_clay.png","engine":"workbench","width":960,"height":400}`.
-5. `render_passes` with `{"output":"frames/S01_passes.exr","passes":["mist","normal"],"engine":"cycles","samples":4,"width":960,"height":400,"mist_depth":120}`.
+`handoff_pack` with `{"shot":"S01","camera":"S01 Establish cam","frames":[1,96],"tier":"standard"}`
 
-Use the final delivery aspect for start frames: most tools crop or pad otherwise, and 1080p output follows the start frame's shape.
+It writes `handoff/S01/`: `beauty_start.png`, `beauty_end.png`, `clay_*`, `depth_*` (16-bit inverse depth, near is white), `normal_*` (camera space), `edges_*` (structure lines from depth and normals), `pose_*` and `pose.json` (every armature, projected), `camera.json` (intrinsics and OpenCV/Blender extrinsics per frame) and `handoff.json` (SHA-256 of every file). The reply gives the camera move in words with exact magnitudes and the lens, for the prompt.
 
-## Writing the prompt
+| Tier | Size (long side) | Beauty | Default controls | Use it for |
+|---|---|---|---|---|
+| `draft` | 960 | EEVEE 16 | beauty, depth, pose, camera | blocking tests, cheapest model tiers |
+| `standard` | 1280 | EEVEE 64 | + clay, edges | most image-to-video work |
+| `hero` | 1920 | Cycles 128 | every control | 1080p delivery, control-video models |
+| `cinema` | 3840 | Cycles 512 | every control + metric depth EXR | 4K models, compositing with real depth |
 
-One shot = one action. Structure: **subject (by asset name) + action + camera move + lens + light + mood + duration.** For example:
+Add `"sequence":true` when the target takes a control or reference video (Kling motion control, Runway Aleph, Luma Modify, LTX IC-LoRA, Wan VACE, Cosmos Transfer). It also writes every frame and `beauty.mp4`, `depth.mp4`, `normal.mp4`, `edges.mp4` and `pose.mp4`. Depth is normalized over the whole shot, so control videos do not flicker.
 
-> char_keeper ties the last knot on prop_kite, looks up as wind lifts his coat. Slow push-in, 85 mm, shallow focus. Golden hour backlight, warm rim, haze. Quiet, tender. 4 s.
+For OpenPose-style pose control, map keypoints to bones once per character:
 
-- Use the asset names from `shotlist.json` every time (the 2nd-place Higgsfield film named every asset by role).
-- Describe motion, not the picture: the start frame already shows the picture.
-- Keep each generation short (4-8 s). Cut on action between generations, and make the next shot's start frame continue the screen direction.
-- If one part of a clip breaks, regenerate only that frame range where the tool allows it.
+`handoff_pack` with `{"shot":"S02","tier":"hero","controls":["beauty","pose","camera"],"openpose_map":{"neck":"Hero/chest:tail","nose":"Hero/head:tail","r_shoulder":"Hero/upper_arm.R","r_elbow":"Hero/forearm.R","r_wrist":"Hero/forearm.R:tail","l_shoulder":"Hero/upper_arm.L","l_elbow":"Hero/forearm.L","l_wrist":"Hero/forearm.L:tail","r_hip":"Hero/thigh.R","r_knee":"Hero/shin.R","r_ankle":"Hero/shin.R:tail","l_hip":"Hero/thigh.L","l_knee":"Hero/shin.L","l_ankle":"Hero/shin.L:tail"}}`
 
-## Credits and rules
+Match the target model before rendering: its aspect ratio, resolution, fps and clip length (see [reference.md](reference.md)). Set the scene size and fps first, and keep shots inside the model's length limit.
 
-- **Blender renders are free. Generations cost money.** Before any paid generation, show the user the shot, the prompt and the quoted cost, and wait for a yes. Batch approvals per scene, not per click.
-- Check the contest's current rules before generating. In the 2026 Higgsfield festival all AI video and images had to be generated inside its Cinema Studio project, Blender was allowed at any stage for non-AI work, and all audio had to be AI-generated (film-pipeline/reference.md).
-- Never feed real people's photos or likenesses, or third-party IP, into a generation for a contest film.
+## 2. The prompt
 
-## Bring the shots back
+One shot = one action. Build it from the pack, not from memory: **subject (asset name) + action + `prompt_facts.camera_move` + `prompt_facts.lens` + light + mood + `prompt_facts.seconds`.**
 
-Put the generated clips in the workspace (`shots/S01_v1.mp4`), then cut them with edit-and-animatic: `strip_add` with `kind` `movie`, in shot-list order, replacing the animatic strips. Keep version numbers in names so the edit can swap takes.
+> char_keeper ties the last knot on prop_kite, looks up as wind lifts his coat. Steady push in (1.20 m), 85 mm, shallow focus. Golden hour backlight, warm rim, haze. Quiet, tender. 4 s.
+
+Describe motion, not the picture: the start frame already shows it. Use the same asset names every time.
+
+## 3. Spend
+
+Blender renders are free. Generations cost money. Before any paid generation, show the user the shot, the prompt, the files you will upload and the quoted cost (use the provider's estimate or quote tool), and wait for a yes. Batch approvals per scene. The bgmcp plugin's guard hook asks for confirmation on every paid generation call it recognizes; never work around it. Never upload real people's likenesses or third-party IP.
+
+## 4. In: bring the clip back
+
+1. Save the generation in the workspace (`gen/S01_v1.mp4`). Keep version numbers.
+2. `plate_ingest` with `{"path":"gen/S01_v1.mp4","name":"S01_v1","shot":"S01"}`. It extracts `plates/S01_v1/` as numbered PNGs, loads the clip and conforms the scene. `vs_pack` reports aspect, fps and duration against the pack.
+3. `continuity_check` with `{"shot":"S01","clip":"S01_v1"}`. Per checked frame: `structure_kept` (share of the pack's geometry edges found in the plate, corrected for chance), `framing_shift`, `ssim` and `color_shift` against the beauty frame. The verdict is pass, warn or fail, and the report is saved in `handoff/S01/`.
+
+Act on the recommendation:
+
+- **use_blender_camera**: the model kept the previs framing, so the shot camera already matches. Composite CG, particles, sky or set extensions over the plate with the compositor's `over_clip` effect and the same camera. No solve needed.
+- **solve_camera**: the plate drifted. Either regenerate (only the failing range, if the tool allows), or `track_features` on the plate, `solve_camera`, then composite with the solved camera.
+
+Thresholds are heuristics: tighten `min_structure` for hero work, and always look at the frames too.
+
+## 5. Finish in Blender
+
+- Composite: compositor effects `over_clip`, `mask` (roto that follows tracks), `keying`, then glare, colour balance and grain-free grading for the whole sequence.
+- Add what models do badly: readable text and signs, exact logos you own, particles that obey the set, matching CG props from the pack's camera.
+- Cut: edit-and-animatic, `strip_add` with `kind` `movie` in shot order, replacing the animatic strips.
 
 ## Check
 
-Every shot in `shotlist.json` has a start frame, an end frame, a clay frame and a prompt. Start frames are the delivery aspect. File names match shot names.
+Every shot has a pack at the agreed tier, a prompt built from `prompt_facts`, an approved cost, and a `continuity_check` report of pass (or a written reason for keeping a warn). File names match shot names.

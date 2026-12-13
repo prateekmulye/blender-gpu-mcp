@@ -1,7 +1,7 @@
 {
   "name": "bgmcp",
   "displayName": "bgmcp: film and game studio for blender-gpu-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Skills, slash commands and agents that turn blender-gpu-mcp into a film and game studio: story to shot list, previs with real lenses, lighting and look, sets, characters, animation, VFX, AI-video handoff frames, edits, game levels and game-ready assets.",
   "author": {
     "name": "Prateek Mulye",

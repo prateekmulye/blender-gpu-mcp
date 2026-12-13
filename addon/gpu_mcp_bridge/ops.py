@@ -930,7 +930,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_gp, ops_model, ops_render, ops_rna, ops_sculpt, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
@@ -942,3 +942,4 @@ OPS.update(ops_render.OPS)
 OPS.update(ops_vfx.OPS)
 OPS.update(ops_track.OPS)
 OPS.update(ops_video.OPS)
+OPS.update(ops_handoff.OPS)

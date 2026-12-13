@@ -1,0 +1,17 @@
+{
+  "description": "Ask before any paid AI generation call (video, image, audio, 3D, upscale, GPU rental) from a connected provider.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.*__(generate_(video|image|audio|3d)(_batch)?|upscale_(image|video)|motion_control|outpaint_image|reframe|voice_change|execute_preset|scene_builder_3d_generate_(video|angles)|creative_generate_(image|video|speech)|creative_edit_image|vidiq_generate_video|vidiq_image_generate|gpu_generate|gpu_rent|gpu_job_start)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/paid-generation-guard.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
