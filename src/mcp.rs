@@ -1,0 +1,141 @@
+//! MCP over stdio: newline-delimited JSON-RPC 2.0 on stdin/stdout.
+//! Logs go to stderr only, so stdout stays a clean protocol channel.
+
+use std::io::{self, BufRead, Write};
+
+use serde_json::{json, Value};
+
+use crate::bridge::Bridge;
+use crate::tools;
+
+const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+const MAX_REQUEST: usize = 4 << 20;
+
+const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the workspace folder only (relative paths). \
+Typical flow: reset_scene, add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
+then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
+Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending.";
+
+pub fn handle(bridge: &mut Bridge, msg: &Value) -> Option<Value> {
+    let id = msg.get("id").cloned();
+    let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
+    let params = msg.get("params").cloned().unwrap_or(Value::Null);
+    id.as_ref()?; // notifications get no answer
+    let id = id.unwrap();
+    let result = match method {
+        "initialize" => {
+            let asked = params
+                .get("protocolVersion")
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let version = if PROTOCOLS.contains(&asked) {
+                asked
+            } else {
+                PROTOCOLS[0]
+            };
+            Ok(json!({
+                "protocolVersion": version,
+                "capabilities": {"tools": {"listChanged": false}},
+                "serverInfo": {"name": "blender-gpu-mcp", "title": "Blender GPU MCP", "version": tools::VERSION},
+                "instructions": INSTRUCTIONS,
+            }))
+        }
+        "ping" => Ok(json!({})),
+        "tools/list" => Ok(json!({"tools": tools::tools().into_iter().map(|t| json!({
+            "name": t.name, "description": t.description, "inputSchema": t.schema,
+            "annotations": {"readOnlyHint": t.read_only, "destructiveHint": false, "openWorldHint": false},
+        })).collect::<Vec<_>>()})),
+        "tools/call" => {
+            let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+            let args = params.get("arguments").cloned().unwrap_or(Value::Null);
+            if !tools::tools().iter().any(|t| t.name == name) {
+                Err((-32602, format!("unknown tool {name}")))
+            } else {
+                Ok(match tools::call(bridge, name, args) {
+                    Ok(out) => {
+                        let mut content = vec![json!({"type": "text", "text": out.text})];
+                        if let Some(png) = out.image_png {
+                            content.push(tools::image_content(&png));
+                        }
+                        let structured = if out.structured.is_object() {
+                            out.structured
+                        } else {
+                            json!({"result": out.structured})
+                        };
+                        json!({"content": content, "structuredContent": structured, "isError": false})
+                    }
+                    Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
+                })
+            }
+        }
+        _ => Err((-32601, format!("method not found: {method}"))),
+    };
+    Some(match result {
+        Ok(r) => json!({"jsonrpc": "2.0", "id": id, "result": r}),
+        Err((code, message)) => {
+            json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+        }
+    })
+}
+
+pub fn serve(mut bridge: Bridge) -> io::Result<()> {
+    let stdin = io::stdin();
+    let mut stdout = io::stdout().lock();
+    let mut reader = stdin.lock();
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        let n = (&mut reader)
+            .take(MAX_REQUEST as u64 + 1)
+            .read_until(b'\n', &mut buf)?;
+        if n == 0 {
+            break;
+        }
+        if buf.len() > MAX_REQUEST {
+            // Skip the rest of an oversized line.
+            let mut sink = Vec::new();
+            if !buf.ends_with(b"\n") {
+                reader.read_until(b'\n', &mut sink)?;
+            }
+            write_msg(
+                &mut stdout,
+                &json!({"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"request too large"}}),
+            )?;
+            continue;
+        }
+        if buf.iter().all(u8::is_ascii_whitespace) {
+            continue;
+        }
+        let reply = match serde_json::from_slice::<Value>(&buf) {
+            Ok(Value::Array(batch)) => {
+                let out: Vec<Value> = batch
+                    .iter()
+                    .filter_map(|m| handle(&mut bridge, m))
+                    .collect();
+                if out.is_empty() {
+                    None
+                } else {
+                    Some(Value::Array(out))
+                }
+            }
+            Ok(msg) => handle(&mut bridge, &msg),
+            Err(_) => Some(
+                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}),
+            ),
+        };
+        if let Some(r) = reply {
+            write_msg(&mut stdout, &r)?;
+        }
+    }
+    bridge.close();
+    Ok(())
+}
+
+fn write_msg(out: &mut impl Write, v: &Value) -> io::Result<()> {
+    let mut s = serde_json::to_vec(v)?;
+    s.push(b'\n');
+    out.write_all(&s)?;
+    out.flush()
+}
+
+use std::io::Read as _;

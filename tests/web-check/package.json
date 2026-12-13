@@ -1,0 +1,12 @@
+{
+  "name": "blender-gpu-mcp-web-check",
+  "private": true,
+  "type": "module",
+  "description": "Loads blender-gpu-mcp exports with the Khronos glTF validator, three.js GLTFLoader and Phaser 4 in Chromium.",
+  "scripts": { "check": "node check.mjs" },
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "phaser": "4.2.1",
+    "three": "0.187.0"
+  }
+}

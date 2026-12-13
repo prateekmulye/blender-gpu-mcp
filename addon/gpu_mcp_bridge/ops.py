@@ -1,0 +1,824 @@
+"""Fixed, validated Blender operations for the GPU MCP bridge.
+
+Every operation here is a named function with bounded arguments. There is no
+eval, exec or arbitrary Python, and every file path must sit inside the
+workspace root the bridge was started with. The Rust server validates the
+same arguments first; these checks are the second line.
+"""
+
+import math
+import os
+import sys
+import time
+
+import bpy
+
+WORKSPACE = None  # set by bridge.configure()
+
+PRIMITIVES = ("cube", "uv_sphere", "ico_sphere", "cylinder", "cone", "torus", "plane", "monkey")
+MODIFIERS = ("bevel", "subdivision", "solidify", "array", "mirror", "decimate", "weld", "triangulate")
+LIGHTS = ("sun", "point", "area", "spot")
+IMPORT_EXT = (".glb", ".gltf", ".obj", ".fbx", ".stl", ".ply", ".spz")
+DIRECTIONS = {
+    1: ["s"],
+    4: ["s", "w", "n", "e"],
+    8: ["s", "sw", "w", "nw", "n", "ne", "e", "se"],
+}
+MAX_RES = 4096
+MAX_SPRITE = 1024
+
+
+class OpError(Exception):
+    """A user-facing error: bad arguments or a missing object."""
+
+
+# ---------------------------------------------------------------- helpers
+
+def _num(args, key, default, lo, hi):
+    v = args.get(key, default)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise OpError(f"{key} must be a number")
+    v = float(v)
+    if not math.isfinite(v) or v < lo or v > hi:
+        raise OpError(f"{key} must be between {lo} and {hi}")
+    return v
+
+
+def _int(args, key, default, lo, hi):
+    v = args.get(key, default)
+    if isinstance(v, bool) or not isinstance(v, int):
+        raise OpError(f"{key} must be a whole number")
+    if v < lo or v > hi:
+        raise OpError(f"{key} must be between {lo} and {hi}")
+    return v
+
+
+def _vec(args, key, default, lo=-1e4, hi=1e4, n=3):
+    v = args.get(key, default)
+    if not isinstance(v, (list, tuple)) or len(v) != n:
+        raise OpError(f"{key} must be a list of {n} numbers")
+    out = []
+    for x in v:
+        if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or x < lo or x > hi:
+            raise OpError(f"{key} values must be numbers between {lo} and {hi}")
+        out.append(float(x))
+    return out
+
+
+def _choice(args, key, default, options):
+    v = args.get(key, default)
+    if v not in options:
+        raise OpError(f"{key} must be one of: {', '.join(options)}")
+    return v
+
+
+def _name(args, key="name", required=True):
+    v = args.get(key)
+    if v is None and not required:
+        return None
+    if not isinstance(v, str) or not (1 <= len(v) <= 63):
+        raise OpError(f"{key} must be 1 to 63 characters")
+    if any(c in v for c in "/\\\x00") or v.startswith("."):
+        raise OpError(f"{key} has characters that are not allowed")
+    return v
+
+
+def _path(args, key, exts, must_exist=False):
+    """Absolute path from the Rust server, re-checked against the workspace."""
+    p = args.get(key)
+    if not isinstance(p, str) or not p:
+        raise OpError(f"{key} is required")
+    real = os.path.realpath(p)
+    root = os.path.realpath(WORKSPACE)
+    if os.path.commonpath([real, root]) != root:
+        raise OpError(f"{key} is outside the workspace")
+    if exts and not real.lower().endswith(exts):
+        raise OpError(f"{key} must end with one of: {', '.join(exts)}")
+    if must_exist and not os.path.isfile(real):
+        raise OpError(f"{key} does not exist")
+    if not must_exist:
+        os.makedirs(os.path.dirname(real), exist_ok=True)
+    return real
+
+
+def _obj(name):
+    o = bpy.data.objects.get(name)
+    if o is None:
+        raise OpError(f"no object named {name!r}")
+    return o
+
+
+def _scene():
+    return bpy.context.scene
+
+
+def _engine_ids():
+    items = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
+    ids = [i.identifier for i in items]
+    ids += [e.bl_idname for e in bpy.types.RenderEngine.__subclasses__() if getattr(e, "bl_idname", None)]
+    return sorted(set(ids))
+
+
+def _eevee_id():
+    ids = _engine_ids()
+    for cand in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+        if cand in ids:
+            return cand
+    return None
+
+
+def _mesh_stats(objs):
+    deps = bpy.context.evaluated_depsgraph_get()
+    tris = verts = 0
+    lo = [math.inf] * 3
+    hi = [-math.inf] * 3
+    for o in objs:
+        if o.type != "MESH":
+            continue
+        ev = o.evaluated_get(deps)
+        m = ev.to_mesh()
+        try:
+            m.calc_loop_triangles()
+            tris += len(m.loop_triangles)
+            verts += len(m.vertices)
+            mw = ev.matrix_world
+            for v in m.vertices:
+                w = mw @ v.co
+                for i in range(3):
+                    lo[i] = min(lo[i], w[i])
+                    hi[i] = max(hi[i], w[i])
+        finally:
+            ev.to_mesh_clear()
+    if tris == 0:
+        lo = hi = [0.0, 0.0, 0.0]
+    return {"triangles": tris, "vertices": verts, "bounds_min": lo, "bounds_max": hi}
+
+
+def _texture_sizes(objs):
+    sizes = []
+    seen = set()
+    for o in objs:
+        for slot in getattr(o, "material_slots", []):
+            mat = slot.material
+            if not mat or not mat.node_tree or mat.name in seen:
+                continue
+            seen.add(mat.name)
+            for n in mat.node_tree.nodes:
+                if n.type == "TEX_IMAGE" and n.image:
+                    sizes.append([int(n.image.size[0]), int(n.image.size[1])])
+    return sizes
+
+
+def _mesh_objects(names=None):
+    if names:
+        return [_obj(n) for n in names]
+    return [o for o in _scene().objects if o.type == "MESH"]
+
+
+# ---------------------------------------------------------------- GPU
+
+def setup_device(prefer="auto"):
+    """Pick the fastest Cycles device: Metal on Apple Silicon, then OptiX, CUDA, HIP, oneAPI."""
+    scene = _scene()
+    if prefer == "cpu":
+        scene.cycles.device = "CPU"
+        return {"device": "CPU", "backend": "CPU", "gpus": []}
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except KeyError:
+        scene.cycles.device = "CPU"
+        return {"device": "CPU", "backend": "CPU", "gpus": [], "note": "Cycles add-on preferences unavailable"}
+    order = ["METAL"] if sys.platform == "darwin" else ["OPTIX", "CUDA", "HIP", "ONEAPI"]
+    for backend in order:
+        try:
+            prefs.compute_device_type = backend
+        except TypeError:
+            continue  # backend not compiled into this Blender
+        try:
+            prefs.get_devices()
+        except Exception:  # noqa: BLE001 - driver problems must not crash the bridge
+            continue
+        gpus = [d for d in prefs.devices if d.type == backend]
+        if not gpus:
+            continue
+        for d in prefs.devices:
+            d.use = d.type == backend
+        scene.cycles.device = "GPU"
+        return {"device": "GPU", "backend": backend, "gpus": [d.name for d in gpus]}
+    if prefer == "gpu":
+        raise OpError("no supported GPU found (Metal, OptiX, CUDA, HIP or oneAPI)")
+    scene.cycles.device = "CPU"
+    return {"device": "CPU", "backend": "CPU", "gpus": [], "note": "no GPU backend available, using CPU"}
+
+
+def _features():
+    ops_names = set()
+    for mod in ("wm", "import_scene", "object"):
+        ops_names.update(f"{mod}.{n}" for n in dir(getattr(bpy.ops, mod)))
+    splat_ops = sorted(n for n in ops_names if "splat" in n or "spz" in n)
+    return {
+        "gaussian_splat_import": splat_ops,
+        "eevee_engine": _eevee_id(),
+        "engines": _engine_ids(),
+    }
+
+
+# ---------------------------------------------------------------- ops
+
+def op_status(args):
+    v = bpy.app.version
+    return {
+        "blender": bpy.app.version_string,
+        "version": list(v),
+        "background": bpy.app.background,
+        "platform": sys.platform,
+        "workspace": WORKSPACE,
+        "features": _features(),
+        "objects": len(bpy.data.objects),
+    }
+
+
+def op_gpu_info(args):
+    info = setup_device(_choice(args, "prefer", "auto", ("auto", "gpu", "cpu")))
+    return info
+
+
+def op_reset_scene(args):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = _scene()
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    world = bpy.data.worlds.new("World")
+    scene.world = world
+    return {"ok": True}
+
+
+def op_list_objects(args):
+    out = []
+    for o in _scene().objects:
+        out.append({
+            "name": o.name,
+            "type": o.type,
+            "location": list(o.location),
+            "rotation_deg": [math.degrees(a) for a in o.rotation_euler],
+            "scale": list(o.scale),
+            "materials": [s.material.name for s in getattr(o, "material_slots", []) if s.material],
+            "modifiers": [m.type for m in getattr(o, "modifiers", [])],
+        })
+    return {"objects": out}
+
+
+def op_add_primitive(args):
+    kind = _choice(args, "kind", "cube", PRIMITIVES)
+    name = _name(args)
+    size = _num(args, "size", 1.0, 0.001, 1000)
+    loc = _vec(args, "location", [0, 0, 0])
+    seg = _int(args, "segments", 32, 3, 256)
+    m = bpy.ops.mesh
+    if kind == "cube":
+        m.primitive_cube_add(size=size, location=loc)
+    elif kind == "uv_sphere":
+        m.primitive_uv_sphere_add(radius=size / 2, segments=seg, ring_count=max(3, seg // 2), location=loc)
+    elif kind == "ico_sphere":
+        m.primitive_ico_sphere_add(radius=size / 2, subdivisions=min(6, max(1, seg // 16)), location=loc)
+    elif kind == "cylinder":
+        m.primitive_cylinder_add(radius=size / 2, depth=size, vertices=seg, location=loc)
+    elif kind == "cone":
+        m.primitive_cone_add(radius1=size / 2, depth=size, vertices=seg, location=loc)
+    elif kind == "torus":
+        m.primitive_torus_add(major_radius=size / 2, minor_radius=size / 8, major_segments=seg,
+                              minor_segments=max(3, seg // 2), location=loc)
+    elif kind == "plane":
+        m.primitive_plane_add(size=size, location=loc)
+    elif kind == "monkey":
+        m.primitive_monkey_add(size=size, location=loc)
+    o = bpy.context.active_object
+    o.name = name
+    o.data.name = name
+    _apply_transform_args(o, args)
+    return {"name": o.name}
+
+
+def _apply_transform_args(o, args):
+    if "location" in args:
+        o.location = _vec(args, "location", None)
+    if "rotation_deg" in args:
+        o.rotation_euler = [math.radians(a) for a in _vec(args, "rotation_deg", None, -3600, 3600)]
+    if "scale" in args:
+        o.scale = _vec(args, "scale", None, 0.0001, 1000)
+
+
+def op_transform(args):
+    o = _obj(_name(args))
+    _apply_transform_args(o, args)
+    if args.get("apply"):
+        _select_only([o])
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    return {"name": o.name, "location": list(o.location)}
+
+
+def _select_only(objs):
+    for x in bpy.context.view_layer.objects:
+        x.select_set(False)
+    for o in objs:
+        o.select_set(True)
+    if objs:
+        bpy.context.view_layer.objects.active = objs[0]
+
+
+def op_delete(args):
+    o = _obj(_name(args))
+    bpy.data.objects.remove(o, do_unlink=True)
+    return {"deleted": True}
+
+
+def op_join(args):
+    names = args.get("names")
+    if not isinstance(names, list) or not (2 <= len(names) <= 256):
+        raise OpError("names must list 2 to 256 objects")
+    objs = [_obj(_name({"n": n}, "n")) for n in names]
+    if any(o.type != "MESH" for o in objs):
+        raise OpError("only mesh objects can be joined")
+    _select_only(objs)
+    bpy.ops.object.join()
+    o = bpy.context.active_object
+    new = _name(args, "into", required=False)
+    if new:
+        o.name = new
+    return {"name": o.name}
+
+
+def op_shade(args):
+    o = _obj(_name(args))
+    mode = _choice(args, "mode", "smooth", ("smooth", "flat", "auto"))
+    _select_only([o])
+    if mode == "flat":
+        bpy.ops.object.shade_flat()
+    elif mode == "smooth":
+        bpy.ops.object.shade_smooth()
+    else:
+        angle = math.radians(_num(args, "angle_deg", 30, 0, 180))
+        bpy.ops.object.shade_auto_smooth(angle=angle)
+    return {"name": o.name, "mode": mode}
+
+
+def op_set_material(args):
+    o = _obj(_name(args))
+    if o.type not in ("MESH", "CURVE", "SURFACE", "META", "FONT"):
+        raise OpError("object cannot hold materials")
+    mname = _name(args, "material", required=False) or f"{o.name}_mat"
+    mat = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
+    try:
+        if not mat.use_nodes:
+            mat.use_nodes = True
+    except AttributeError:
+        pass  # Blender 5.x: materials always use nodes
+    bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None:
+        bsdf = mat.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
+    inp = bsdf.inputs
+    color = _vec(args, "base_color", [0.8, 0.8, 0.8, 1.0], 0, 1, n=4)
+    inp["Base Color"].default_value = color
+    inp["Metallic"].default_value = _num(args, "metallic", 0.0, 0, 1)
+    inp["Roughness"].default_value = _num(args, "roughness", 0.5, 0, 1)
+    applied = ["base_color", "metallic", "roughness"]
+    if "emission_color" in args:
+        key = "Emission Color" if "Emission Color" in inp else "Emission"
+        inp[key].default_value = _vec(args, "emission_color", None, 0, 1, n=4)
+        if "Emission Strength" in inp:
+            inp["Emission Strength"].default_value = _num(args, "emission_strength", 1.0, 0, 1000)
+        applied.append("emission")
+    alpha = _num(args, "alpha", 1.0, 0, 1)
+    inp["Alpha"].default_value = alpha
+    if alpha < 1.0:
+        for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+            if hasattr(mat, attr):
+                try:
+                    setattr(mat, attr, val)
+                    break
+                except TypeError:
+                    continue
+    # Newer Principled BSDF inputs (Blender 5.x), set only where this build has them.
+    for key, sockets, lo, hi in (
+        ("dispersion", ("Transmission Dispersion Scale", "Dispersion"), 0, 1),
+        ("thin_wall", ("Thin Wall",), 0, 1),
+        ("diffuse_roughness", ("Diffuse Roughness",), 0, 1),
+        ("thin_film_thickness", ("Thin Film Thickness",), 0, 100000),
+        ("coat", ("Coat Weight",), 0, 1),
+        ("sheen", ("Sheen Weight",), 0, 1),
+    ):
+        if key not in args:
+            continue
+        sock = next((inp[n] for n in sockets if n in inp), None)
+        if sock is None:
+            continue
+        val = _num(args, key, 0.0, lo, hi)
+        sock.default_value = bool(val) if isinstance(sock.default_value, bool) else val
+        applied.append(key)
+    if "transmission" in args:
+        key = "Transmission Weight" if "Transmission Weight" in inp else "Transmission"
+        inp[key].default_value = _num(args, "transmission", 0.0, 0, 1)
+        applied.append("transmission")
+    if o.data.materials:
+        o.data.materials[0] = mat
+    else:
+        o.data.materials.append(mat)
+    return {"material": mat.name, "applied": applied}
+
+
+def op_add_modifier(args):
+    o = _obj(_name(args))
+    if o.type != "MESH":
+        raise OpError("modifiers need a mesh object")
+    kind = _choice(args, "kind", None, MODIFIERS)
+    if kind == "bevel":
+        m = o.modifiers.new("Bevel", "BEVEL")
+        m.width = _num(args, "width", 0.02, 0, 10)
+        m.segments = _int(args, "segments", 2, 1, 16)
+    elif kind == "subdivision":
+        m = o.modifiers.new("Subdivision", "SUBSURF")
+        m.levels = _int(args, "levels", 1, 0, 4)
+        m.render_levels = m.levels
+    elif kind == "solidify":
+        m = o.modifiers.new("Solidify", "SOLIDIFY")
+        m.thickness = _num(args, "thickness", 0.05, -10, 10)
+    elif kind == "array":
+        m = o.modifiers.new("Array", "ARRAY")
+        m.count = _int(args, "count", 2, 1, 256)
+        m.relative_offset_displace = _vec(args, "offset", [1, 0, 0], -100, 100)
+    elif kind == "mirror":
+        m = o.modifiers.new("Mirror", "MIRROR")
+        axis = _choice(args, "axis", "x", ("x", "y", "z"))
+        m.use_axis = [axis == "x", axis == "y", axis == "z"]
+    elif kind == "decimate":
+        m = o.modifiers.new("Decimate", "DECIMATE")
+        m.ratio = _num(args, "ratio", 0.5, 0.01, 1)
+    elif kind == "weld":
+        m = o.modifiers.new("Weld", "WELD")
+        m.merge_threshold = _num(args, "distance", 0.001, 0, 1)
+    else:
+        m = o.modifiers.new("Triangulate", "TRIANGULATE")
+    if args.get("apply"):
+        _select_only([o])
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    return {"name": o.name, "modifier": kind, "applied": bool(args.get("apply"))}
+
+
+def op_add_light(args):
+    kind = _choice(args, "kind", "sun", LIGHTS)
+    name = _name(args)
+    data = bpy.data.lights.new(name, kind.upper())
+    data.energy = _num(args, "energy", 3.0 if kind == "sun" else 500.0, 0, 1e6)
+    data.color = _vec(args, "color", [1, 1, 1], 0, 1)
+    o = bpy.data.objects.new(name, data)
+    _scene().collection.objects.link(o)
+    o.location = _vec(args, "location", [4, -4, 6])
+    o.rotation_euler = [math.radians(a) for a in _vec(args, "rotation_deg", [45, 0, 45], -3600, 3600)]
+    return {"name": o.name}
+
+
+def _look_at(cam, target):
+    from mathutils import Vector
+    direction = Vector(target) - cam.location
+    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+
+def op_set_camera(args):
+    scene = _scene()
+    cam = scene.camera
+    if cam is None:
+        data = bpy.data.cameras.new("Camera")
+        cam = bpy.data.objects.new("Camera", data)
+        scene.collection.objects.link(cam)
+        scene.camera = cam
+    proj = _choice(args, "projection", "perspective", ("perspective", "orthographic"))
+    cam.data.type = "ORTHO" if proj == "orthographic" else "PERSP"
+    if proj == "orthographic":
+        cam.data.ortho_scale = _num(args, "ortho_scale", 4.0, 0.01, 10000)
+    else:
+        cam.data.lens = _num(args, "lens_mm", 50, 1, 5000)
+    cam.location = _vec(args, "location", [6, -6, 4])
+    _look_at(cam, _vec(args, "target", [0, 0, 0.5]))
+    cam.data.clip_end = 10000
+    return {"camera": cam.name, "projection": proj}
+
+
+def op_set_world(args):
+    scene = _scene()
+    world = scene.world or bpy.data.worlds.new("World")
+    scene.world = world
+    color = _vec(args, "color", [0.05, 0.05, 0.08], 0, 1)
+    strength = _num(args, "strength", 1.0, 0, 100)
+    try:
+        if not world.use_nodes:
+            world.use_nodes = True
+    except AttributeError:
+        pass
+    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
+    if bg is None:
+        bg = world.node_tree.nodes.new("ShaderNodeBackground")
+        out = next((n for n in world.node_tree.nodes if n.type == "OUTPUT_WORLD"), None) \
+            or world.node_tree.nodes.new("ShaderNodeOutputWorld")
+        world.node_tree.links.new(bg.outputs[0], out.inputs[0])
+    bg.inputs["Color"].default_value = color + [1.0]
+    bg.inputs["Strength"].default_value = strength
+    return {"world": world.name}
+
+
+def op_import_model(args):
+    path = _path(args, "path", IMPORT_EXT, must_exist=True)
+    before = set(bpy.data.objects.keys())
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".glb", ".gltf"):
+        bpy.ops.import_scene.gltf(filepath=path)
+    elif ext == ".obj":
+        bpy.ops.wm.obj_import(filepath=path)
+    elif ext == ".fbx":
+        bpy.ops.import_scene.fbx(filepath=path)
+    elif ext == ".stl":
+        bpy.ops.wm.stl_import(filepath=path)
+    elif ext in (".ply", ".spz"):
+        splat = [n for n in _features()["gaussian_splat_import"]]
+        if args.get("as_splat") or ext == ".spz":
+            if not splat:
+                raise OpError("this Blender has no Gaussian splat importer (needs Blender 5.3 or newer)")
+            mod, fn = splat[0].split(".", 1)
+            getattr(getattr(bpy.ops, mod), fn)(filepath=path)
+        else:
+            bpy.ops.wm.ply_import(filepath=path)
+    new = sorted(set(bpy.data.objects.keys()) - before)
+    return {"imported": new}
+
+
+def _configure_render(args):
+    scene = _scene()
+    engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
+    r = scene.render
+    r.resolution_x = _int(args, "width", 1024, 16, MAX_RES)
+    r.resolution_y = _int(args, "height", 1024, 16, MAX_RES)
+    r.resolution_percentage = 100
+    r.film_transparent = bool(args.get("transparent", False))
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGBA" if r.film_transparent else "RGB"
+    device = {"device": "CPU", "backend": "n/a", "gpus": []}
+    if engine == "cycles":
+        r.engine = "CYCLES"
+        device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
+        c = scene.cycles
+        c.samples = _int(args, "samples", 64, 1, 4096)
+        c.use_adaptive_sampling = True
+        c.use_denoising = bool(args.get("denoise", True))
+        if c.use_denoising:
+            if hasattr(c, "denoiser"):
+                c.denoiser = "OPENIMAGEDENOISE"
+            if hasattr(c, "denoising_use_gpu"):
+                c.denoising_use_gpu = device["device"] == "GPU"
+    elif engine == "eevee":
+        eid = _eevee_id()
+        if not eid:
+            raise OpError("EEVEE is not available in this Blender")
+        r.engine = eid
+        ee = scene.eevee
+        if hasattr(ee, "taa_render_samples"):
+            ee.taa_render_samples = _int(args, "samples", 64, 1, 4096)
+        device = {"device": "GPU", "backend": "EEVEE", "gpus": []}
+    else:
+        r.engine = "BLENDER_WORKBENCH"
+    if scene.camera is None:
+        op_set_camera({})
+    return engine, device
+
+
+def op_render(args):
+    out = _path(args, "output", (".png",))
+    engine, device = _configure_render(args)
+    scene = _scene()
+    scene.render.filepath = out
+    t0 = time.monotonic()
+    bpy.ops.render.render(write_still=True)
+    return {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+
+
+def _frame_object(cam, objs, margin=1.1):
+    st = _mesh_stats(objs)
+    lo, hi = st["bounds_min"], st["bounds_max"]
+    center = [(lo[i] + hi[i]) / 2 for i in range(3)]
+    size = max(hi[i] - lo[i] for i in range(3)) or 1.0
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = size * margin * 1.42  # fits the diagonal when rotating
+    return center, size
+
+
+def op_render_sprites(args):
+    """Render an object from 1, 4 or 8 directions over a frame range into one atlas."""
+    import numpy as np
+
+    out = _path(args, "output", (".png",))
+    names = args.get("objects") or None
+    objs = _mesh_objects(names)
+    if not objs:
+        raise OpError("no mesh objects to render")
+    ndir = _int(args, "directions", 1, 1, 8)
+    if ndir not in DIRECTIONS:
+        raise OpError("directions must be 1, 4 or 8")
+    size = _int(args, "frame_size", 128, 16, MAX_SPRITE)
+    f0 = _int(args, "frame_start", _scene().frame_current, -100000, 100000)
+    f1 = _int(args, "frame_end", f0, f0, f0 + 255)
+    step = _int(args, "frame_step", 1, 1, 100)
+    elevation = math.radians(_num(args, "elevation_deg", 30, 0, 90))
+    anim = _name(args, "animation", required=False) or "idle"
+    frames = list(range(f0, f1 + 1, step))
+    if len(frames) * ndir > 1024:
+        raise OpError("too many sprites: frames x directions must be 1024 or fewer")
+
+    a = dict(args)
+    a.update(width=size, height=size, transparent=True)
+    a.setdefault("engine", "cycles")
+    engine, device = _configure_render(a)
+    scene = _scene()
+    cam = scene.camera
+    center, extent = _frame_object(cam, objs, _num(args, "margin", 1.1, 1.0, 3.0))
+    dist = extent * 4 + 1
+
+    tmpdir = os.path.join(os.path.dirname(out), ".bgmcp-frames")
+    os.makedirs(tmpdir, exist_ok=True)
+    cols, rows = len(frames), ndir
+    atlas = np.zeros((rows * size, cols * size, 4), dtype=np.float32)
+    names_out = {}
+    t0 = time.monotonic()
+    for ri, dname in enumerate(DIRECTIONS[ndir]):
+        az = math.radians(-90 + ri * (360 / ndir))  # "s" looks from -Y toward +Y
+        cam.location = (
+            center[0] + dist * math.cos(elevation) * math.cos(az),
+            center[1] + dist * math.cos(elevation) * math.sin(az),
+            center[2] + dist * math.sin(elevation),
+        )
+        _look_at(cam, center)
+        key = f"{anim}_{dname}"
+        names_out[key] = []
+        for ci, f in enumerate(frames):
+            scene.frame_set(f)
+            fp = os.path.join(tmpdir, f"{key}_{ci:03d}.png")
+            scene.render.filepath = fp
+            bpy.ops.render.render(write_still=True)
+            img = bpy.data.images.load(fp, check_existing=False)
+            try:
+                px = np.empty(size * size * 4, dtype=np.float32)
+                img.pixels.foreach_get(px)
+            finally:
+                bpy.data.images.remove(img)
+            os.remove(fp)
+            px = px.reshape(size, size, 4)  # bottom-up rows, like Blender
+            y0 = (rows - 1 - ri) * size  # atlas stored bottom-up too
+            atlas[y0:y0 + size, ci * size:(ci + 1) * size] = px
+            names_out[key].append({"name": f"{key}_{ci:03d}", "x": ci * size, "y": ri * size,
+                                   "w": size, "h": size, "frame": f})
+    try:
+        os.rmdir(tmpdir)
+    except OSError:
+        pass
+    W, H = cols * size, rows * size
+    img = bpy.data.images.new("bgmcp_atlas", W, H, alpha=True, float_buffer=False)
+    try:
+        img.pixels.foreach_set(atlas.ravel())
+        img.filepath_raw = out
+        img.file_format = "PNG"
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+    return {
+        "output": out, "width": W, "height": H, "frame_size": size,
+        "fps": scene.render.fps, "animations": names_out, "engine": engine,
+        "device": device, "seconds": round(time.monotonic() - t0, 3),
+    }
+
+
+COLLIDERS = ("none", "convex", "trimesh", "box")
+
+
+def op_export_gltf(args):
+    out = _path(args, "output", (".glb", ".gltf"))
+    names = args.get("objects") or None
+    objs = _mesh_objects(names) if names else [o for o in _scene().objects]
+    collider = _choice(args, "collider", "none", COLLIDERS)
+    anims = bool(args.get("animations", True))
+    tex = _choice(args, "texture_format", "AUTO", ("AUTO", "JPEG", "WEBP", "NONE"))
+    meshes = [o for o in objs if o.type == "MESH"]
+    stats = _mesh_stats(meshes)
+    stats["textures"] = _texture_sizes(meshes)
+    stats["materials"] = len({s.material.name for o in meshes for s in o.material_slots if s.material})
+    lo, hi = stats.pop("bounds_min"), stats.pop("bounds_max")
+    # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
+    stats["bounds_min"] = [lo[0], lo[2], -hi[1]]
+    stats["bounds_max"] = [hi[0], hi[2], -lo[1]]
+    keep = {"MESH"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
+    stats["objects"] = [o.name for o in objs if o.type in keep]
+
+    # Engine-neutral hints as glTF node extras: three.js reads them as
+    # userData, Bevy as GltfExtras, Godot as node metadata.
+    tagged = []
+    for o in meshes:
+        tagged.append((o, o.get("collider")))
+        if collider != "none":
+            o["collider"] = collider
+    _select_only(objs)
+    try:
+        bpy.ops.export_scene.gltf(
+            filepath=out,
+            export_format="GLB" if out.lower().endswith(".glb") else "GLTF_SEPARATE",
+            use_selection=bool(names),
+            export_apply=True,
+            export_yup=True,
+            export_cameras=bool(args.get("cameras", False)),
+            export_lights=bool(args.get("lights", False)),
+            export_animations=anims,
+            export_extras=True,
+            export_image_format=tex,
+            export_draco_mesh_compression_enable=False,
+        )
+    finally:
+        for o, old in tagged:
+            if old is None:
+                o.pop("collider", None)
+            else:
+                o["collider"] = old
+    return {"output": out, "stats": stats, "collider": collider}
+
+
+def op_keyframe(args):
+    """Key an object's transform at a frame (for glTF animation clips and sprite frames)."""
+    o = _obj(_name(args))
+    frame = _int(args, "frame", 1, 0, 100000)
+    keyed = []
+    for key, path in (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale")):
+        if key in args:
+            _apply_transform_args(o, {key: args[key]})
+            o.keyframe_insert(data_path=path, frame=frame)
+            keyed.append(key)
+    if not keyed:
+        raise OpError("give at least one of location, rotation_deg, scale")
+    interp = _choice(args, "interpolation", "LINEAR", ("LINEAR", "BEZIER", "CONSTANT"))
+    ad = o.animation_data
+    if ad and ad.action:
+        for fc in _fcurves(ad):
+            for kp in fc.keyframe_points:
+                if int(round(kp.co[0])) == frame:
+                    kp.interpolation = interp
+    return {"name": o.name, "frame": frame, "keyed": keyed}
+
+
+def _fcurves(ad):
+    """F-curves of an action, for both legacy and layered (Blender 4.4+) actions."""
+    act = ad.action
+    if hasattr(act, "fcurves") and len(getattr(act, "fcurves", [])):
+        return list(act.fcurves)
+    out = []
+    for layer in getattr(act, "layers", []):
+        for strip in layer.strips:
+            slot = getattr(ad, "action_slot", None)
+            if hasattr(strip, "channelbag") and slot is not None:
+                bag = strip.channelbag(slot)
+                if bag:
+                    out.extend(bag.fcurves)
+    return out
+
+
+def op_set_timeline(args):
+    scene = _scene()
+    start = _int(args, "frame_start", 1, 0, 100000)
+    end = _int(args, "frame_end", 24, start, start + 10000)
+    scene.frame_start, scene.frame_end = start, end
+    scene.render.fps = _int(args, "fps", 24, 1, 240)
+    scene.frame_set(start)
+    return {"frame_start": start, "frame_end": end, "fps": scene.render.fps}
+
+
+def op_save_blend(args):
+    out = _path(args, "output", (".blend",))
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True, compress=True)
+    return {"output": out}
+
+
+OPS = {
+    "status": op_status,
+    "gpu_info": op_gpu_info,
+    "reset_scene": op_reset_scene,
+    "list_objects": op_list_objects,
+    "add_primitive": op_add_primitive,
+    "transform": op_transform,
+    "delete": op_delete,
+    "join": op_join,
+    "shade": op_shade,
+    "set_material": op_set_material,
+    "add_modifier": op_add_modifier,
+    "add_light": op_add_light,
+    "set_camera": op_set_camera,
+    "set_world": op_set_world,
+    "import_model": op_import_model,
+    "render": op_render,
+    "render_sprites": op_render_sprites,
+    "export_gltf": op_export_gltf,
+    "save_blend": op_save_blend,
+    "keyframe": op_keyframe,
+    "set_timeline": op_set_timeline,
+}

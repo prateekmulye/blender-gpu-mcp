@@ -1,0 +1,27 @@
+[package]
+name = "blender-gpu-mcp"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "GPL-3.0-or-later"
+description = "Apple Silicon first, GPU-accelerated (Metal) MCP server for Blender 5.3 that makes game-ready glTF and sprite atlases, sandboxed and local"
+repository = "https://github.com/zibbleworks/blender-gpu-mcp"
+keywords = ["blender", "mcp", "apple-silicon", "gpu", "gltf"]
+publish = false
+
+[[bin]]
+name = "blender-gpu-mcp"
+path = "src/main.rs"
+
+# Kept deliberately small: no async runtime, no HTTP client, no telemetry.
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
+getrandom = "0.2"
+base64 = "0.22"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

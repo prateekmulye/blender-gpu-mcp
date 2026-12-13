@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Local gate (GitHub Actions is not used): format, lint, unit tests, policy
+# checks, and the end-to-end + engine checks when Blender is available.
+#
+#   scripts/check.sh                 # unit + policy checks
+#   BLENDER_PATH=... scripts/check.sh --e2e   # also drive real Blender and load the
+#                                              # exports in three.js, Phaser and Bevy
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+python3 -m py_compile addon/gpu_mcp_bridge/*.py
+
+# Policy: no network clients, no telemetry, no arbitrary code execution.
+if cargo tree --locked -e normal --prefix none | grep -Eiq '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)'; then
+  echo "FAIL: an HTTP or telemetry crate is in the dependency tree" >&2; exit 1
+fi
+if grep -En '^\s*(import|from)\s+(urllib|http|requests|ftplib|smtplib|xmlrpc)' addon/gpu_mcp_bridge/*.py; then
+  echo "FAIL: the add-on imports a network module" >&2; exit 1
+fi
+if grep -En '\b(exec|eval|compile)\s*\(|__import__|subprocess|os\.system' addon/gpu_mcp_bridge/*.py; then
+  echo "FAIL: the add-on can run arbitrary code" >&2; exit 1
+fi
+if grep -n '0\.0\.0\.0' addon/gpu_mcp_bridge/*.py src/*.rs; then
+  echo "FAIL: something binds beyond loopback" >&2; exit 1
+fi
+echo "policy checks passed"
+
+if [[ "${1:-}" == "--e2e" ]]; then
+  cargo build --locked
+  ws=$(mktemp -d)
+  python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
+  (cd tests/web-check && npm ci --silent && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
+  cargo run --release --manifest-path tests/bevy-check/Cargo.toml -- "$ws" models/crate.glb sprites/crate.asset.json
+fi

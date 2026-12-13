@@ -1,0 +1,6 @@
+/target
+/dist
+tests/bevy-check/target
+tests/web-check/node_modules
+__pycache__/
+*.pyc

@@ -1,0 +1,99 @@
+# blender-gpu-mcp
+
+**A fast, safe MCP server for Blender, built Apple Silicon first.** One native Rust binary lets Claude (or any MCP client) model, render and export game-ready assets in Blender 5.3, with Cycles running on the Metal GPU of your M-series Mac.
+
+- **Apple Silicon first.** Ships as one universal macOS binary (arm64 + x86_64) built with `lipo`. No Python environment, Node runtime or Rosetta to install. Linux and Windows build from the same code.
+- **GPU rendering by default.** Cycles uses **Metal** on Apple Silicon, then OptiX, CUDA, HIP or oneAPI elsewhere, with GPU denoising (OpenImageDenoise on Metal). It falls back to CPU only when no GPU backend exists, and says so.
+- **Blender 5.3 features.** Gaussian splat import (`.spz`, splat `.ply`), and the newer Principled BSDF inputs: thin wall, transmission dispersion, thin film and diffuse roughness. Works with Blender 4.2+, enabling each feature only where it exists.
+- **Safe by design.** No raw Python tool, loopback only with a 256-bit token, no telemetry, every path confined to one workspace folder. See [SECURITY.md](SECURITY.md).
+- **Game-ready output.** GLB that loads unchanged in three.js, Bevy and Godot (+Y up, meters, no Draco, no required extensions), and sprite atlases for Phaser and Bevy. Every export comes with a manifest with checksums, stats and a performance budget verdict.
+- **Verified releases.** `--locked` builds, `SHA256SUMS` for every archive, and an installer that refuses files that don't match.
+
+## Why another Blender MCP?
+
+Before writing this we reviewed the existing servers. One had no Apple Silicon build, and its installer loaded an unverified native library into Blender's process. Another sent telemetry by default and let the model run any Python inside Blender. Both are serious risks on a developer machine. This server keeps the model to a fixed list of bounded operations, and it treats the Mac GPU as the main target, not an afterthought.
+
+## How it works
+
+```
+MCP client (Claude Code, Claude Desktop, Cursor, ...)
+   │ stdio, JSON-RPC
+blender-gpu-mcp (Rust): schema checks, workspace sandbox, budgets, manifests
+   │ 127.0.0.1 socket + 256-bit token
+Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
+   └─ fixed list of named operations (no eval, no exec)
+```
+
+**Headless mode** (default) starts Blender in the background on the first tool call, with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
+
+**Live mode** (`--live`) talks to the GPU MCP Bridge add-on inside an open Blender, so you can watch the scene being built.
+
+## Install on a Mac
+
+Requirements: an Apple Silicon Mac (Intel Macs work, but Blender's Metal backend only supports Apple GPUs, so they render on the CPU) and [Blender](https://www.blender.org/download/) 5.3 in `/Applications`.
+
+From a release folder (archive plus `SHA256SUMS`):
+
+```bash
+scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0          # checks SHA-256, installs ~/.local/bin/blender-gpu-mcp
+scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0 --addon  # also installs the live-mode add-on and a token
+blender-gpu-mcp doctor                                        # expect: device GPU, backend METAL, your Apple GPU
+```
+
+From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
+
+Add it to Claude Code:
+
+```bash
+claude mcp add blender -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
+```
+
+Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `blender_status`, `gpu_info`, `list_objects`, `list_workspace` | Read-only checks (`gpu_info` shows which GPU backend Cycles will use) |
+| `reset_scene`, `add_primitive`, `transform`, `delete_object`, `join_objects`, `shade` | Build geometry |
+| `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
+| `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
+| `add_light`, `set_camera`, `set_world` | Lighting and framing |
+| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip |
+| `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
+| `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
+| `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
+| `export_model` | GLB or glTF, with a manifest and a budget check |
+| `save_blend` | Save a `.blend` copy |
+
+## What an export gives each engine
+
+`export_model` writes `crate.glb` and `crate.asset.json`. The manifest (`bgmcp.asset/1`) holds SHA-256 checksums, triangle and material counts, bounds in glTF space, a budget verdict (`phone`, `web` or `desktop`), and `review: "pending"`, so your game can require a person's approval before shipping an asset.
+
+- **three.js**: `new GLTFLoader().load('crate.glb', ...)`. Collider hints arrive in `object.userData.collider`; keyframes arrive as `gltf.animations`.
+- **Bevy**: `asset_server.load(GltfAssetLabel::Scene(0).from_asset("crate.glb"))`. Hints arrive as `GltfExtras`.
+- **Godot**: drop the `.glb` into the project. Hints arrive as node metadata.
+
+`render_sprites` writes `hero.png` (atlas), `hero.json` (Phaser JSON-hash atlas) and `hero.asset.json` with the grid and per-animation frame ranges:
+
+- **Phaser**: `this.load.atlas('hero', 'hero.png', 'hero.json')`, then build animations from `sprite.animations.<name>.frames`.
+- **Bevy**: `TextureAtlasLayout::from_grid(UVec2::splat(frame_size), columns, rows, None, None)`, with animation indices `grid_first..=grid_last`.
+
+## Testing
+
+Everything runs locally; no CI minutes are needed:
+
+```bash
+scripts/check.sh                       # fmt, clippy, unit tests, policy checks
+BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
+```
+
+`--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
+
+Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
+
+## License
+
+GPL-3.0-or-later. Blender add-ons that use the `bpy` API must be GPL, and the server embeds the add-on, so the whole project uses one license. Assets you make with it are yours: the license covers this tool, not its output.
+
+Built for Zibble and shared for anyone making games on a Mac. Blender is a trademark of the Blender Foundation; this project is not affiliated with or endorsed by it.

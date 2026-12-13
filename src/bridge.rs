@@ -1,0 +1,303 @@
+//! Talking to Blender over a loopback socket with a token.
+//!
+//! Headless mode starts Blender in the background with our bridge script
+//! (embedded in this binary, written to the cache dir and re-verified by
+//! SHA-256 before every start). Live mode connects to the GPU MCP Bridge
+//! add-on running inside an open Blender.
+
+use std::collections::VecDeque;
+use std::fs;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{Shutdown, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+
+use crate::config;
+
+pub const BRIDGE_FILES: &[(&str, &str)] = &[
+    (
+        "__init__.py",
+        include_str!("../addon/gpu_mcp_bridge/__init__.py"),
+    ),
+    (
+        "bridge.py",
+        include_str!("../addon/gpu_mcp_bridge/bridge.py"),
+    ),
+    ("ops.py", include_str!("../addon/gpu_mcp_bridge/ops.py")),
+    ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
+    (
+        "headless.py",
+        include_str!("../addon/gpu_mcp_bridge/headless.py"),
+    ),
+    (
+        "blender_manifest.toml",
+        include_str!("../addon/gpu_mcp_bridge/blender_manifest.toml"),
+    ),
+];
+
+const MAX_LINE: usize = 1 << 20;
+
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    let d = Sha256::digest(bytes);
+    d.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn bridge_digest() -> String {
+    let mut h = Sha256::new();
+    for (name, body) in BRIDGE_FILES {
+        h.update(name.as_bytes());
+        h.update([0]);
+        h.update(body.as_bytes());
+    }
+    h.finalize()
+        .iter()
+        .take(8)
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+/// Write the embedded bridge to the cache and verify every file's hash.
+pub fn install_bridge() -> Result<PathBuf, String> {
+    let root = config::cache_dir().join(format!("bridge-{}", bridge_digest()));
+    let pkg = root.join("gpu_mcp_bridge");
+    fs::create_dir_all(&pkg).map_err(|e| format!("cannot create {}: {e}", pkg.display()))?;
+    for (name, body) in BRIDGE_FILES {
+        let p = pkg.join(name);
+        let ok = fs::read(&p)
+            .map(|b| sha256_hex(&b) == sha256_hex(body.as_bytes()))
+            .unwrap_or(false);
+        if !ok {
+            let _ = fs::remove_file(&p);
+            fs::write(&p, body).map_err(|e| format!("cannot write {}: {e}", p.display()))?;
+            let back = fs::read(&p).map_err(|e| e.to_string())?;
+            if sha256_hex(&back) != sha256_hex(body.as_bytes()) {
+                return Err(format!("bridge file {} failed verification", p.display()));
+            }
+        }
+    }
+    Ok(pkg.join("headless.py"))
+}
+
+pub enum Mode {
+    Headless { blender: PathBuf },
+    Live { port: u16 },
+}
+
+struct Conn {
+    stream: TcpStream,
+    reader: BufReader<TcpStream>,
+    child: Option<Child>,
+    log: Arc<Mutex<VecDeque<String>>>,
+    next_id: u64,
+    blender_version: String,
+}
+
+pub struct Bridge {
+    mode: Mode,
+    workspace: PathBuf,
+    conn: Option<Conn>,
+}
+
+fn drain<R: Read + Send + 'static>(
+    r: R,
+    log: Arc<Mutex<VecDeque<String>>>,
+    ready: Option<mpsc::Sender<u16>>,
+) {
+    thread::spawn(move || {
+        let mut ready = ready;
+        for line in BufReader::new(r).lines().map_while(Result::ok) {
+            if let Some(tx) = ready.as_ref() {
+                if let Some(p) = line.strip_prefix("BGMCP_READY ") {
+                    if let Ok(port) = p.trim().parse::<u16>() {
+                        let _ = tx.send(port);
+                        ready = None;
+                        continue;
+                    }
+                }
+            }
+            let mut l = log.lock().unwrap();
+            if l.len() >= 200 {
+                l.pop_front();
+            }
+            l.push_back(line);
+        }
+    });
+}
+
+impl Bridge {
+    pub fn new(mode: Mode, workspace: PathBuf) -> Self {
+        Bridge {
+            mode,
+            workspace,
+            conn: None,
+        }
+    }
+
+    pub fn workspace(&self) -> &Path {
+        &self.workspace
+    }
+
+    fn connect(&mut self) -> Result<(), String> {
+        let log = Arc::new(Mutex::new(VecDeque::new()));
+        let (port, token, child) = match &self.mode {
+            Mode::Live { port } => (*port, config::read_token()?, None),
+            Mode::Headless { blender } => {
+                let script = install_bridge()?;
+                let token = config::random_token();
+                let mut child = Command::new(blender)
+                    .args(["--background", "--factory-startup", "--disable-autoexec"])
+                    .args(["--python-exit-code", "1", "--python"])
+                    .arg(&script)
+                    .args(["--", "--workspace"])
+                    .arg(&self.workspace)
+                    .env("BGMCP_TOKEN", &token)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::piped())
+                    .spawn()
+                    .map_err(|e| format!("could not start Blender: {e}"))?;
+                let (tx, rx) = mpsc::channel();
+                drain(child.stdout.take().unwrap(), log.clone(), Some(tx));
+                drain(child.stderr.take().unwrap(), log.clone(), None);
+                let port = match rx.recv_timeout(Duration::from_secs(180)) {
+                    Ok(p) => p,
+                    Err(_) => {
+                        let _ = child.kill();
+                        let tail: Vec<String> = log
+                            .lock()
+                            .unwrap()
+                            .iter()
+                            .rev()
+                            .take(15)
+                            .rev()
+                            .cloned()
+                            .collect();
+                        return Err(format!(
+                            "Blender did not start the bridge:\n{}",
+                            tail.join("\n")
+                        ));
+                    }
+                };
+                (port, token, Some(child))
+            }
+        };
+        let stream = TcpStream::connect(("127.0.0.1", port))
+            .map_err(|e| format!("cannot reach the Blender bridge on 127.0.0.1:{port}: {e}"))?;
+        stream.set_nodelay(true).ok();
+        let mut conn = Conn {
+            reader: BufReader::new(stream.try_clone().map_err(|e| e.to_string())?),
+            stream,
+            child,
+            log,
+            next_id: 1,
+            blender_version: String::new(),
+        };
+        let hello = conn.round_trip(&json!({ "auth": token }), Duration::from_secs(30))?;
+        if hello.get("ok") != Some(&Value::Bool(true)) {
+            return Err("the Blender bridge refused the token".into());
+        }
+        conn.blender_version = hello["hello"]["blender"].as_str().unwrap_or("").to_string();
+        self.conn = Some(conn);
+        Ok(())
+    }
+
+    pub fn blender_version(&self) -> Option<&str> {
+        self.conn.as_ref().map(|c| c.blender_version.as_str())
+    }
+
+    /// Run one bridge operation. Reconnects (and in headless mode restarts
+    /// Blender) if the previous connection died.
+    pub fn call(&mut self, op: &str, args: Value, timeout: Duration) -> Result<Value, String> {
+        if self.conn.is_none() {
+            self.connect()?;
+        }
+        let conn = self.conn.as_mut().unwrap();
+        let id = conn.next_id;
+        conn.next_id += 1;
+        match conn.round_trip(&json!({"id": id, "op": op, "args": args}), timeout) {
+            Ok(resp) => {
+                if resp.get("ok") == Some(&Value::Bool(true)) {
+                    Ok(resp.get("result").cloned().unwrap_or(Value::Null))
+                } else {
+                    Err(resp
+                        .get("error")
+                        .and_then(Value::as_str)
+                        .unwrap_or("Blender reported an error")
+                        .to_string())
+                }
+            }
+            Err(e) => {
+                let tail: Vec<String> = conn
+                    .log
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .rev()
+                    .take(10)
+                    .rev()
+                    .cloned()
+                    .collect();
+                self.close();
+                Err(format!(
+                    "{e}. Blender stopped or timed out; the scene was lost and Blender will restart on the next call.\n{}",
+                    tail.join("\n")
+                ))
+            }
+        }
+    }
+
+    pub fn close(&mut self) {
+        if let Some(mut c) = self.conn.take() {
+            let _ = c.send(&json!({"id": 0, "op": "shutdown"}));
+            let _ = c.stream.shutdown(Shutdown::Both);
+            if let Some(mut child) = c.child.take() {
+                for _ in 0..50 {
+                    if let Ok(Some(_)) = child.try_wait() {
+                        return;
+                    }
+                    thread::sleep(Duration::from_millis(100));
+                }
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
+}
+
+impl Drop for Bridge {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
+impl Conn {
+    fn send(&mut self, msg: &Value) -> Result<(), String> {
+        let mut line = serde_json::to_vec(msg).map_err(|e| e.to_string())?;
+        line.push(b'\n');
+        self.stream.write_all(&line).map_err(|e| e.to_string())
+    }
+
+    fn round_trip(&mut self, msg: &Value, timeout: Duration) -> Result<Value, String> {
+        self.send(msg)?;
+        self.stream.set_read_timeout(Some(timeout)).ok();
+        let mut buf = Vec::new();
+        let n = (&mut self.reader)
+            .take(MAX_LINE as u64 + 1)
+            .read_until(b'\n', &mut buf)
+            .map_err(|e| format!("no answer from Blender: {e}"))?;
+        if n == 0 {
+            return Err("Blender closed the connection".into());
+        }
+        if buf.len() > MAX_LINE {
+            return Err("answer from Blender was too large".into());
+        }
+        serde_json::from_slice(&buf).map_err(|e| format!("bad answer from Blender: {e}"))
+    }
+}

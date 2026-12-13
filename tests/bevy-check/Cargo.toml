@@ -1,0 +1,14 @@
+# Loads blender-gpu-mcp exports with Bevy's own glTF and image loaders, headless.
+# Not part of the blender-gpu-mcp build: run with
+#   cargo run --release --manifest-path tests/bevy-check/Cargo.toml -- WORKSPACE models/crate.glb sprites/crate.asset.json
+[package]
+name = "bevy-check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = ["bevy_gltf", "bevy_pbr", "bevy_scene", "bevy_sprite", "png", "multi_threaded", "std", "bevy_log", "gltf_animation"] }
+serde_json = "1"
