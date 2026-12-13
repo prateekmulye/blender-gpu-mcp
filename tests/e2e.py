@@ -349,6 +349,58 @@ b = tool("batch", steps=[{"tool": "set_props", "args": {"target": "objects/Ball"
 assert len(b["content"][0]["text"]) < 600, b["content"][0]["text"]
 tool("toolsets", disable=["advanced"])
 
+# ---- Animation toolset: rig, skin, keys, shape keys, NLA, bake, export
+tool("armature_new", ok=False, name="Rig", bones=[{"name": "a", "head": [0, 0, 0], "tail": [0, 0, 1]}])  # hidden
+tool("toolsets", enable=["animation", "advanced"])
+tool("reset_scene")
+tool("add_primitive", kind="cylinder", name="Limb", size=1, location=[0, 0, 1])
+tool("set_props", target="objects/Limb", props={"scale": [0.2, 0.2, 1.0]})
+tool("run_op", op="object.transform_apply", objects=["Limb"], props={"location": False, "rotation": False, "scale": True})
+tool("run_op", op="mesh.subdivide", objects=["Limb"], mode="EDIT", select="all", props={"number_cuts": 8})
+tool("armature_new", ok=False, name="Rig", bones=[{"name": "a", "head": [0, 0, 0], "tail": [0, 0, 1], "parent": "ghost"}])
+tool("armature_new", ok=False, name="Rig", bones=[{"name": "a", "head": [0, 0, 0], "tail": [0, 0, 0]}])
+tool("describe", ok=False, target="objects/Rig")  # refused calls made nothing
+rig = data(tool("armature_new", name="Rig", bones=[
+    {"name": "upper", "head": [0, 0, 0], "tail": [0, 0, 1]},
+    {"name": "lower", "head": [0, 0, 1], "tail": [0, 0, 2], "parent": "upper", "connect": True}]))
+assert rig["bones"] == ["upper", "lower"], rig
+bind = data(tool("rig_bind", armature="Rig", meshes=["Limb"]))
+wts = bind["meshes"]["Limb"]
+assert wts["unweighted_vertices"] == 0 and all(n > 50 for n in wts["weighted"].values()), bind
+tool("rig_bind", ok=False, armature="Rig", meshes=["Limb"])  # already bound
+tool("pose_keys", ok=False, armature="Rig", keys=[{"frame": 1, "bones": {"ghost": {"rotation_deg": [0, 0, 0]}}}])
+wave = data(tool("pose_keys", armature="Rig", action="Wave", interpolation="LINEAR", keys=[
+    {"frame": 1, "bones": {"lower": {"rotation_deg": [0, 0, 0]}}},
+    {"frame": 20, "bones": {"lower": {"rotation_deg": [90, 0, 0]}}},
+    {"frame": 40, "bones": {"lower": {"rotation_deg": [0, 0, 0]}}}]))
+assert wave["action"] == "Wave" and wave["keys"] == 3, wave
+sk = data(tool("shape_key", object="Limb", name="Bulge", scale=1.8, region={"min": [-1, -1, 0.8], "max": [1, 1, 1.2]}, falloff=0.3))
+assert sk["moved_vertices"] > 50, sk
+tool("shape_key", ok=False, object="Limb", name="Bulge", offset=[0, 0, 1])
+tool("shape_key", ok=False, object="Limb", name="Nothing", offset=[0, 0, 1], region={"min": [5, 5, 5], "max": [6, 6, 6]})
+tool("animate", target=sk["animate_with"]["target"], prop="value", keys=[[1, 0], [20, 1], [40, 0]], interpolation="SINE")
+tool("animate", ok=False, target=sk["animate_with"]["target"], prop="value", keys=[[1, 4]])
+tool("animate", ok=False, target="objects/Limb", prop="name", keys=[[1, "x"]])
+tool("animate", ok=False, target="scene/render", prop="filepath", keys=[[1, "/etc"]])
+tool("set_props", target="scene", props={"frame_current": 20})
+mid = data(tool("export_model", output="models/limb_mid.glb", objects=["Limb"], budget="desktop", animations=False))["asset"]["stats"]
+assert max(mid["bounds_max"][2], -mid["bounds_min"][2]) > 0.4, ("bone key did not bend the mesh (rest is 0.18)", mid)
+tool("set_props", target="scene", props={"frame_current": 1})
+lim = data(tool("export_model", output="models/limb.glb", objects=["Limb"], budget="desktop"))["asset"]
+assert "Rig" in lim["stats"]["objects"], ("armature missing from the export", lim["stats"])
+info = data(tool("anim_info", object="Rig"))["object"]
+assert info["action"] == "Wave" and len(info["bones"]) == 2, info
+strip = data(tool("nla_strip", object="Rig", action="Wave", track="Base", repeat=2))
+assert strip["frames"] == [1.0, 79.0], strip
+tool("nla_strip", ok=False, object="Rig", action="Ghost")
+baked = data(tool("bake_anim", object="Rig", start=1, end=40, action="WaveBaked"))
+assert baked["channels"] >= 6, baked
+tool("set_camera", location=[0, -7, 1], target=[0, 0, 1])
+tt = data(tool("turntable", target="Limb", frames=48))
+tool("turntable", ok=False, target="Limb", frames=48)  # pivot exists
+assert tt["frames"] == [1, 48], tt
+tool("toolsets", disable=["animation", "advanced"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")

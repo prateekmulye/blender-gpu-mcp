@@ -99,6 +99,22 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 
 Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
 
+**`animation` toolset** (enable with `toolsets {"enable":["animation"]}`):
+
+| Tool | What it does |
+|---|---|
+| `armature_new` | A skeleton from a bone list in one call (heads, tails, parents, roll, deform) |
+| `rig_bind` | Skins meshes with automatic (heat), envelope or empty weights and reports weighted vertices per bone and any left unweighted |
+| `pose_keys` | Up to 512 bone poses per call, with interpolation, easing and looping |
+| `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
+| `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
+| `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
+| `bake_anim` | Bakes constraints, IK and NLA into plain keys that game engines can play |
+| `turntable` | A seamless 360 degree camera orbit around an object |
+| `anim_info` | Actions, channels, NLA tracks, bones, shape keys and constraints |
+
+`export_model` brings a skinned mesh's armature along automatically. The GLB carries the skin, the actions as separate clips and the morph targets. The test suite plays every clip in three.js and checks that it moves the model, and checks that Bevy loads the skin and the clips.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |

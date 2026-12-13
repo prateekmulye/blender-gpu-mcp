@@ -43,6 +43,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_rna.py",
         include_str!("../addon/gpu_mcp_bridge/ops_rna.py"),
     ),
+    (
+        "ops_anim.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_anim.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "headless.py",

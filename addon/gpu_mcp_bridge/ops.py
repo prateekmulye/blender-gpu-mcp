@@ -783,6 +783,11 @@ def op_export_gltf(args):
     out = _path(args, "output", (".glb", ".gltf"))
     names = args.get("objects") or None
     objs = _mesh_objects(names) if names else [o for o in _scene().objects]
+    # A skinned mesh needs its armature in the file.
+    for o in list(objs):
+        for md in getattr(o, "modifiers", []):
+            if md.type == "ARMATURE" and md.object is not None and md.object not in objs:
+                objs.append(md.object)
     collider = _choice(args, "collider", "none", COLLIDERS)
     anims = bool(args.get("animations", True))
     tex = _choice(args, "texture_format", "AUTO", ("AUTO", "JPEG", "WEBP", "NONE"))
@@ -794,7 +799,7 @@ def op_export_gltf(args):
     # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
     stats["bounds_min"] = [lo[0], lo[2], -hi[1]]
     stats["bounds_max"] = [hi[0], hi[2], -lo[1]]
-    keep = {"MESH"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
+    keep = {"MESH", "ARMATURE"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
     stats["objects"] = [o.name for o in objs if o.type in keep]
 
     # Engine-neutral hints as glTF node extras: three.js reads them as
@@ -908,8 +913,9 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_gp, ops_rna, ops_sculpt  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_gp, ops_rna, ops_sculpt  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
 OPS.update(ops_rna.OPS)
+OPS.update(ops_anim.OPS)

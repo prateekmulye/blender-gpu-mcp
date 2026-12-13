@@ -35,6 +35,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
   (cd tests/web-check && node check.mjs "$ws" models/head_low.glb sprites/doodle.asset.json)  # baked normal map, Grease Pencil sheet
-  cargo run --release --manifest-path tests/bevy-check/Cargo.toml -- "$ws" models/crate.glb sprites/crate.asset.json
-  cargo run --release --manifest-path tests/bevy-check/Cargo.toml -- "$ws" models/head_low.glb sprites/doodle.asset.json
+  (cd tests/web-check && node check.mjs "$ws" models/limb.glb sprites/crate.asset.json)  # skin, morph target, clips that move
+  (cd tests/bevy-check && cargo run --release -- "$ws" models/crate.glb sprites/crate.asset.json)
+  (cd tests/bevy-check && cargo run --release -- "$ws" models/head_low.glb sprites/doodle.asset.json)
+  (cd tests/bevy-check && cargo run --release -- "$ws" models/limb.glb sprites/crate.asset.json)
 fi
