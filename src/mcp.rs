@@ -11,7 +11,8 @@ const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-
 const MAX_REQUEST: usize = 4 << 20;
 
 const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the workspace folder only (relative paths). \
-Typical flow: reset_scene, add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
+Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
+Use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending.";
 
@@ -47,7 +48,7 @@ pub fn handle(
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| json!({
             "name": t.name, "description": t.description, "inputSchema": t.schema,
-            "annotations": {"readOnlyHint": t.read_only, "destructiveHint": false, "openWorldHint": false},
+            "annotations": {"readOnlyHint": t.read_only, "destructiveHint": !t.read_only, "openWorldHint": false},
         })).collect::<Vec<_>>()})),
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
@@ -161,3 +162,58 @@ fn write_msg(out: &mut impl Write, v: &Value) -> io::Result<()> {
 }
 
 use std::io::Read as _;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::bridge::{Bridge, Mode};
+
+    fn live(method: &str) -> Value {
+        let bridge = Bridge::new(Mode::Live { port: 0 }, std::env::temp_dir());
+        let mut sess = tools::Session::new(bridge, &["all".into()]);
+        let msg = json!({"id": 1, "method": method});
+        handle(&mut sess, &msg, false, &mut false).unwrap()["result"].clone()
+    }
+
+    #[test]
+    fn live_startup_inspects_the_open_scene() {
+        let init = live("initialize");
+        let text = init["instructions"].as_str().unwrap();
+        assert!(
+            text.contains("blender_status") && text.contains("list_objects"),
+            "{text}"
+        );
+        assert!(!text.contains("reset_scene"), "{text}");
+    }
+
+    #[test]
+    fn tool_hints_account_for_device_changes_and_destructive_steps() {
+        let result = live("tools/list");
+        let tools = result["tools"].as_array().unwrap();
+        let reads = [
+            "blender_status",
+            "list_objects",
+            "list_workspace",
+            "describe",
+            "mesh_info",
+            "uv_info",
+            "gp_info",
+            "physics_info",
+            "track_info",
+            "anim_info",
+            "vse_info",
+        ];
+        for name in reads
+            .into_iter()
+            .chain(["gpu_info", "reset_scene", "delete_object", "batch"])
+        {
+            assert!(tools.iter().any(|t| t["name"] == name), "{name} missing");
+        }
+        for t in tools {
+            let name = t["name"].as_str().unwrap();
+            let read = reads.contains(&name);
+            assert_eq!(t["annotations"]["readOnlyHint"], read, "{name}");
+            assert_eq!(t["annotations"]["destructiveHint"], !read, "{name}");
+        }
+    }
+}

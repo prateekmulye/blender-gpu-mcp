@@ -123,7 +123,7 @@ pub fn all_tools() -> Vec<Tool> {
 
 fn session_tools() -> Vec<Tool> {
     vec![
-        Tool::new("core", "batch", "Run up to 64 tool calls in one round trip (much cheaper than separate calls). Steps run in order; by default the batch stops at the first error. Returns one short line per step.",
+        Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are rejected before any step runs. Stops on a connection failure, and by default on any step error. No rollback. Reports each attempted step.",
             obj(json!({"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
                 "stop_on_error":{"type":"boolean"}}), &["steps"])).op(""),
@@ -144,8 +144,8 @@ fn core_tools() -> Vec<Tool> {
     };
     vec![
         t("blender_status", "Blender version, platform, workspace folder and detected features (for example Gaussian splat import in Blender 5.3).", obj(json!({}), &[]), true),
-        t("gpu_info", "Pick the fastest Cycles device: Metal on Apple Silicon, then OptiX, CUDA, HIP or oneAPI. Falls back to CPU unless prefer is gpu.",
-          obj(json!({"prefer":{"type":"string","enum":["auto","gpu","cpu"]}}), &[]), true),
+        t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To inspect only, use describe from the advanced toolset with target scene/cycles and props [\"device\"].",
+          obj(json!({"prefer":{"type":"string","enum":["auto","gpu","cpu"]}}), &[]), false),
         t("reset_scene", "Start an empty scene (metric units, empty world).", obj(json!({}), &[]), false),
         t("list_objects", "List objects with transforms, materials and modifiers. Pass next_offset as offset for the next page when present.",
           obj(json!({"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
@@ -898,11 +898,13 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     let mut lines = Vec::new();
     let mut results = Vec::new();
     let mut failed = 0;
-    for (i, step) in args["steps"].as_array().into_iter().flatten().enumerate() {
+    let steps = args["steps"].as_array().ok_or("steps must be a list")?;
+    if steps.iter().any(|step| step["tool"] == "batch") {
+        return Err("a batch cannot contain another batch".into());
+    }
+    let failures = sess.bridge.connection_failures;
+    for (i, step) in steps.iter().enumerate() {
         let tool = step["tool"].as_str().unwrap_or("");
-        if tool == "batch" {
-            return Err("a batch cannot contain another batch".into());
-        }
         match call(sess, tool, step.get("args").cloned().unwrap_or(Value::Null)) {
             Ok(out) => {
                 let mut line = format!("{i} ok {tool}");
@@ -918,19 +920,15 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
                 failed += 1;
                 lines.push(format!("{i} ERR {tool}: {e}"));
                 results.push(json!({"ok": false, "error": e}));
-                if stop {
+                if stop || sess.bridge.connection_failures != failures {
                     lines.push("stopped".into());
-                    break;
+                    return Err(lines.join("\n"));
                 }
             }
         }
     }
-    let text = lines.join("\n");
-    if failed > 0 && stop {
-        return Err(text);
-    }
     Ok(Outcome {
-        text,
+        text: lines.join("\n"),
         structured: json!({"steps": results, "failed": failed}),
         image_png: None,
     })
@@ -996,6 +994,22 @@ pub fn image_content(png: &[u8]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nested_batch_rejected_before_changing_toolsets() {
+        for stop in [false, true] {
+            let mode = crate::bridge::Mode::Live { port: 0 };
+            let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[]);
+            let args = json!({"stop_on_error":stop, "steps":[
+                {"tool":"toolsets","args":{"enable":["uv"]}},
+                {"tool":"batch","args":{"steps":[{"tool":"blender_status"}]}},
+                {"tool":"toolsets","args":{"enable":["animation"]}}
+            ]});
+            let error = call(&mut sess, "batch", args).err().unwrap();
+            assert!(error.contains("cannot contain another batch"), "{error}");
+            assert_eq!(sess.enabled, BTreeSet::from(["core".into()]), "stop={stop}");
+        }
+    }
 
     #[test]
     fn compact_rounds_float_noise() {

@@ -155,6 +155,8 @@ pub struct Bridge {
     mode: Mode,
     workspace: PathBuf,
     conn: Option<Conn>,
+    /// A batch must not reconnect to another scene after a transport error.
+    pub(crate) connection_failures: u64,
 }
 
 fn drain<R: Read + Send + 'static>(
@@ -189,6 +191,7 @@ impl Bridge {
             mode,
             workspace,
             conn: None,
+            connection_failures: 0,
         }
     }
 
@@ -272,7 +275,8 @@ impl Bridge {
         let id = self.conn.as_ref().map_or(1, |c| c.next_id);
         let line = encode_line(&json!({"id": id, "op": op, "args": args}))?;
         if self.conn.is_none() {
-            self.connect()?;
+            self.connect()
+                .inspect_err(|_| self.connection_failures += 1)?;
         }
         let conn = self.conn.as_mut().unwrap();
         conn.next_id += 1;
@@ -289,6 +293,13 @@ impl Bridge {
                 }
             }
             Err(e) => {
+                self.connection_failures += 1;
+                if matches!(self.mode, Mode::Live { .. }) {
+                    self.close();
+                    return Err(format!(
+                        "{e}. The live scene state is uncertain. Inspect the open scene before retrying."
+                    ));
+                }
                 let tail: Vec<String> = conn
                     .log
                     .lock()
