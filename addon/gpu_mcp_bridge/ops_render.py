@@ -229,10 +229,16 @@ RIGS = {
 
 def op_light_rig(args):
     preset = _choice(args, "preset", "three_point", tuple(RIGS))
-    target = _obj(_name(args, "target"))
-    center = target.matrix_world.translation.copy()
-    dims = target.dimensions
-    radius = max(dims) if max(dims) > 0 else 1.0
+    tname = _name(args, "target", required=False)
+    if tname:
+        target = _obj(tname)
+        center = target.matrix_world.translation.copy()
+        dims = target.dimensions
+        radius = max(dims) if max(dims) > 0 else 1.0
+    else:  # no target: light the scene centre, sized to fit every mesh
+        meshes = [o for o in _scene().objects if o.type == "MESH"]
+        center = mathutils.Vector((0.0, 0.0, 0.0))
+        radius = max([max(o.dimensions) for o in meshes] + [1.0]) / 2
     dist = _num(args, "distance", radius * 2.5, 0.01, 1e4)
     power = _num(args, "power", 1.0, 0, 1000)
     color = _kelvin(_num(args, "kelvin", 5600, 1000, 40000))
