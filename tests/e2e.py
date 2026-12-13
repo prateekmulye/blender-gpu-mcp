@@ -373,6 +373,50 @@ assert after == ext["mesh"]["verts"], ("a refused operator changed the mesh", af
 b = tool("batch", steps=[{"tool": "set_props", "args": {"target": "objects/Ball", "props": {"hide_render": True}}},
                          {"tool": "describe", "args": {"target": "objects/Ball", "props": ["hide_render"]}}])
 assert len(b["content"][0]["text"]) < 600, b["content"][0]["text"]
+
+# ---- Native imports: one synthetic Gaussian per format, plus a regular triangle
+import gzip
+tool("reset_scene")
+with open(os.path.join(ws, "triangle.ply"), "w") as f:
+    f.write("ply\nformat ascii 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\n"
+            "element face 1\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n")
+with open(os.path.join(ws, "gaussian.ply"), "w") as f:
+    f.write("ply\nformat ascii 1.0\nelement vertex 1\n")
+    for field in "x y z nx ny nz f_dc_0 f_dc_1 f_dc_2 opacity scale_0 scale_1 scale_2 rot_0 rot_1 rot_2 rot_3".split():
+        f.write(f"property float {field}\n")
+    f.write("end_header\n0 0 0 0 0 0 0.1 0.2 0.3 5 -2 -2 -2 1 0 0 0\n")
+with gzip.open(os.path.join(ws, "packed.spz"), "wb") as f:
+    f.write(struct.pack("<4sIIBBBB", b"NGSP", 2, 1, 0, 12, 0, 0))
+    f.write(bytes(9) + bytes([255, 128, 128, 128, 115, 115, 115, 128, 128, 128]))
+
+def refuse_mesh_as_splat():
+    def import_data():
+        return [data(tool("describe", target=target))["items"] for target in ("objects", "meshes", "pointclouds")]
+    before = import_data()
+    why = tool("import_model", ok=False, path="triangle.ply", as_splat=True)["content"][0]["text"]
+    assert "Gaussian splat" in why, why
+    assert import_data() == before, "refused splat import changed objects or left geometry behind"
+
+refuse_mesh_as_splat()  # No active object to restore in the empty scene.
+assert data(tool("import_model", path="triangle.ply"))["imported"] == ["triangle"]
+assert data(tool("list_objects"))["objects"][0]["type"] == "MESH"
+status = data(tool("blender_status"))
+importers = status["features"]["gaussian_splat_import"]
+if status["version"][:2] >= [5, 3]:
+    for file, options in [("gaussian.ply", {"as_splat": True}), ("packed.spz", {})]:
+        name, = data(tool("import_model", path=file, **options))["imported"]
+        cloud = data(tool("describe", target=f"objects/{name}/data", props=["type", "points", "attributes"]))
+        assert cloud["type"] == "PointCloud" and cloud["props"]["type"]["value"] == "GAUSSIAN_SPLAT", cloud
+        assert cloud["props"]["points"]["value"]["n"] == 1, cloud
+        assert {"radiance:base", "scale", "rotation"} <= set(cloud["props"]["attributes"]["value"]["items"]), cloud
+    assert importers == ["wm.ply_import", "wm.spz_import"], importers
+else:
+    assert importers == [], importers
+    for file in ("gaussian.ply", "packed.spz"):
+        why = tool("import_model", ok=False, path=file, as_splat=True)["content"][0]["text"]
+        assert "Gaussian splat" in why, why
+
+refuse_mesh_as_splat()  # Keep an existing mesh with the same name.
 tool("toolsets", disable=["advanced"])
 
 # ---- Animation toolset: rig, skin, keys, shape keys, NLA, bake, export
