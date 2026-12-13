@@ -284,6 +284,8 @@ def op_animate(args):
             setattr(owner, prop, v)
         owner.keyframe_insert(prop, frame=fr, index=-1 if index is None else index)
     fcs = _fcurves(idb, path)
+    if index is not None:
+        fcs = [f for f in fcs if f.array_index == index]
     _style(fcs, {fr for fr, _ in plan}, interp, easing, cycle)
     return {"target": args["target"], "prop": prop, "path": path, "keys": len(plan),
             "frames": [min(f for f, _ in plan), max(f for f, _ in plan)], "curves": len(fcs)}
@@ -321,13 +323,10 @@ def op_shape_key(args):
     sk = o.data.shape_keys
     if sk is not None and key_name in sk.key_blocks:
         raise OpError(f"{o.name} already has a shape key {key_name!r}")
-    if sk is None:
-        o.shape_key_add(name="Basis", from_mix=False)
-    kb = o.shape_key_add(name=key_name, from_mix=False)
     mw = o.matrix_world
     inv = mw.inverted_safe()
     gi = o.vertex_groups[group].index if group is not None else None
-    basis = o.data.shape_keys.reference_key.data
+    basis = sk.reference_key.data if sk else o.data.vertices
     center = None
     moved = 0
     pts = []
@@ -343,8 +342,10 @@ def op_shape_key(args):
         if w > 0:
             pts.append((i, w))
     if not pts:
-        o.shape_key_remove(kb)
         raise OpError("no vertices are inside the region or vertex group")
+    if sk is None:
+        o.shape_key_add(name="Basis", from_mix=False)
+    kb = o.shape_key_add(name=key_name, from_mix=False)
     if scale != 1.0:
         center = sum((mw @ basis[i].co for i, _ in pts), mathutils.Vector()) / len(pts)
     for i, w in pts:

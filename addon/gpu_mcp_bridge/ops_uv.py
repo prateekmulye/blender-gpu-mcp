@@ -13,6 +13,8 @@ from .ops import OpError, _choice, _int, _name, _num, _obj
 METHODS = ("smart", "angle_based", "conformal", "minimum_stretch", "cube", "cylinder", "sphere", "lightmap")
 CHECKER = "UV Checker"
 PREV_KEY = "bgmcp_uv_checker_prev"
+MAX_UV_TRIANGLES = 50_000
+MAX_UV_PAIRS = 1_000_000
 
 
 def _meshes(args):
@@ -44,17 +46,68 @@ def _ctx(objs):
                                      selected_objects=objs, selected_editable_objects=objs, objects_in_mode=objs)
 
 
+def _cross(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def _separated(tri, other):
+    # Counterclockwise triangles. A shared edge or point has no overlapping area.
+    return any(all(_cross(tri[i - 1], tri[i], p) <= 0 for p in other) for i in range(3))
+
+
+def _measure_uv(triangles, uv, scale):
+    def point(loop):
+        x, y = loop[uv].uv
+        return int(x * scale), int(y * scale)
+
+    area2, boxes = 0, []
+    check = len(triangles) <= MAX_UV_TRIANGLES
+    for loops in triangles:
+        tri = [point(loop) for loop in loops]
+        signed = _cross(*tri)
+        area2 += abs(signed)
+        if check and signed:
+            if signed < 0:
+                tri.reverse()
+            xs, ys = zip(*tri)
+            boxes.append((min(xs), max(xs), min(ys), max(ys), tri))
+    area = area2 / (2 * scale * scale)
+    # ponytail: bounded sweep. Use a spatial index if larger unwraps need a verdict.
+    if not check:
+        return area, None, "triangle_limit"
+    boxes.sort()
+    remaining = MAX_UV_PAIRS
+    for i, (_, right, bottom, top, tri) in enumerate(boxes):
+        for j in range(i + 1, len(boxes)):
+            left, _, low, high, other = boxes[j]
+            if left >= right:
+                break
+            if not remaining:
+                return area, None, "pair_limit"
+            remaining -= 1
+            if low < top and high > bottom and not _separated(tri, other) and not _separated(other, tri):
+                return area, True, None
+    return area, False, None
+
+
 def _stats(o, size):
-    """UV coverage, islands, out-of-bounds share and texel density (px per meter)."""
+    """Summed UV area, overlap, islands, out-of-bounds share and texel density (px per meter)."""
     me = o.data
     if not me.uv_layers.active:
         return {"object": o.name, "uv": None}
-    bm = bmesh.new()
-    bm.from_mesh(me)
+    if me.is_editmode:
+        bm = bmesh.from_edit_mesh(me).copy()
+        bm.verts.index_update()
+        bm.faces.index_update()
+    else:
+        bm = bmesh.new()
+        bm.from_mesh(me)
     try:
         uv = bm.loops.layers.uv.active
+        triangles = bm.calc_loop_triangles()
         bm.transform(o.matrix_world)
-        uv_area = world = 0.0
+        world = 0.0
+        scale = 1
         oob = total = 0
         parent = {}
 
@@ -65,29 +118,30 @@ def _stats(o, size):
             return a
 
         for f in bm.faces:
-            pts = [lp[uv].uv for lp in f.loops]
-            a = 0.0
-            for i in range(1, len(pts) - 1):
-                a += abs((pts[i] - pts[0]).cross(pts[i + 1] - pts[0])) / 2
-            uv_area += a
             world += f.calc_area()
-            for p in pts:
+            for lp in f.loops:
+                p = lp[uv].uv
+                if not (math.isfinite(p.x) and math.isfinite(p.y)):
+                    raise OpError(f"{o.name} has non-finite UV coordinates")
+                # Binary float denominators are powers of two. The largest makes all orientation tests exact.
+                scale = max(scale, p.x.as_integer_ratio()[1], p.y.as_integer_ratio()[1])
                 total += 1
                 if not (-1e-4 <= p.x <= 1.0001 and -1e-4 <= p.y <= 1.0001):
                     oob += 1
-            # Faces sharing a vertex with the same UV belong to one island.
-            for lp in f.loops:
-                key = (lp.vert.index, round(lp[uv].uv.x, 5), round(lp[uv].uv.y, 5))
+                # Faces sharing a vertex with the same UV belong to one island.
+                key = (lp.vert.index, round(p.x, 5), round(p.y, 5))
                 parent.setdefault(("f", f.index), ("f", f.index))
                 a1, b1 = find(("f", f.index)), find(key)
                 if a1 != b1:
                     parent[a1] = b1
         islands = len({find(("f", f.index)) for f in bm.faces})
+        uv_area, overlap, reason = _measure_uv(triangles, uv, scale)
     finally:
         bm.free()
     density = math.sqrt(uv_area / world) * size if world > 0 else 0
     return {"object": o.name, "layer": me.uv_layers.active.name, "islands": islands,
-            "coverage": round(uv_area, 4), "overlapping": uv_area > 1.0001, "out_of_bounds": round(oob / total, 4) if total else 0,
+            "coverage": round(uv_area, 4), "coverage_method": "summed_triangle_area_estimate",
+            "overlapping": overlap, "overlap_reason": reason, "out_of_bounds": round(oob / total, 4) if total else 0,
             "texel_density_px_per_m": round(density, 1), "at_texture_px": size}
 
 
