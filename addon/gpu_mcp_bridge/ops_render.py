@@ -1,0 +1,546 @@
+"""Rendering and compositing: animation to video or image sequences, render
+passes to multilayer EXR, camera lens and depth of field, light rigs, sky and
+HDRI worlds, scene-level render settings and compositor effect chains.
+
+Same rules as ops.py: bounded arguments, workspace-only paths, no eval/exec.
+"""
+
+import math
+import os
+import time
+
+import bpy
+import mathutils
+
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _scene, _vec
+
+VIDEO_EXT = {".mp4": ("MPEG4", "H264"), ".mkv": ("MKV", "H264"), ".webm": ("WEBM", "WEBM"), ".mov": ("QUICKTIME", "PRORES")}
+SEQ_FORMATS = {"png": "PNG", "jpeg": "JPEG", "exr": "OPEN_EXR", "webp": "WEBP"}
+PASSES = {
+    "z": "use_pass_z", "mist": "use_pass_mist", "normal": "use_pass_normal", "position": "use_pass_position",
+    "vector": "use_pass_vector", "uv": "use_pass_uv", "ao": "use_pass_ambient_occlusion", "emit": "use_pass_emit",
+    "environment": "use_pass_environment", "shadow": "use_pass_shadow", "object_index": "use_pass_object_index",
+    "material_index": "use_pass_material_index", "diffuse_direct": "use_pass_diffuse_direct",
+    "diffuse_indirect": "use_pass_diffuse_indirect", "diffuse_color": "use_pass_diffuse_color",
+    "glossy_direct": "use_pass_glossy_direct", "glossy_indirect": "use_pass_glossy_indirect",
+    "glossy_color": "use_pass_glossy_color", "cryptomatte_object": "use_pass_cryptomatte_object",
+    "cryptomatte_material": "use_pass_cryptomatte_material",
+}
+RIG_PREFIX = "Rig "
+COMP_GROUP = "Compositor (bgmcp)"
+MAX_FRAMES = 20000
+
+
+def _kelvin(k):
+    """Approximate RGB of a black body (Tanner Helland's fit), 1000-40000 K."""
+    t = k / 100.0
+    r = 255 if t <= 66 else 329.698727446 * (t - 60) ** -0.1332047592
+    g = 99.4708025861 * math.log(t) - 161.1195681661 if t <= 66 else 288.1221695283 * (t - 60) ** -0.0755148492
+    b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
+    return [max(0.0, min(1.0, c / 255.0)) for c in (r, g, b)]
+
+
+# ------------------------------------------------------------- animation
+
+def op_render_animation(args):
+    video = args.get("video")
+    frames = args.get("frames")
+    if bool(video) == bool(frames):
+        raise OpError("give either video (.mp4, .mkv, .webm, .mov) or frames (a path prefix for an image sequence)")
+    sc = _scene()
+    start = _int(args, "start", sc.frame_start, 0, 1048574)
+    end = _int(args, "end", sc.frame_end, 0, 1048574)
+    step = _int(args, "step", 1, 1, 100)
+    if end < start or (end - start) // step + 1 > MAX_FRAMES:
+        raise OpError(f"end must be after start, at most {MAX_FRAMES} frames")
+    fps = _int(args, "fps", sc.render.fps, 1, 240)
+    engine, device = _configure_render(args)
+    r = sc.render
+    old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath)
+    sc.frame_start, sc.frame_end, sc.frame_step, r.fps = start, end, step, fps
+    fmt = r.image_settings
+    if video:
+        out = _path(args, "video", tuple(VIDEO_EXT))
+        container, codec = VIDEO_EXT[os.path.splitext(out)[1].lower()]
+        fmt.media_type = "VIDEO"
+        fmt.file_format = "FFMPEG"
+        r.ffmpeg.format = container
+        r.ffmpeg.codec = codec
+        if hasattr(r.ffmpeg, "constant_rate_factor"):
+            r.ffmpeg.constant_rate_factor = _choice(args, "quality", "HIGH", ("LOSSLESS", "PERC_LOSSLESS", "HIGH", "MEDIUM", "LOW", "VERYLOW", "LOWEST"))
+        fmt.color_mode = "RGBA" if (r.film_transparent and codec in ("WEBM", "PRORES")) else "RGB"
+        if codec == "WEBM" and r.film_transparent:
+            r.ffmpeg.ffmpeg_preset = "GOOD"
+        r.use_file_extension = False
+        r.filepath = out
+    else:
+        prefix = _path(args, "frames", ())
+        kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
+        fmt.media_type = "IMAGE"
+        fmt.file_format = SEQ_FORMATS[kind]
+        if kind in ("png", "webp", "exr"):
+            fmt.color_mode = "RGBA" if r.film_transparent else "RGB"
+        r.use_file_extension = True
+        r.filepath = prefix
+    t0 = time.monotonic()
+    try:
+        bpy.ops.render.render(animation=True)
+    except RuntimeError as e:
+        raise OpError(f"render failed: {str(e)[:300]}")
+    finally:
+        sc.frame_start, sc.frame_end, sc.frame_step, r.fps, _ = old
+        fmt.media_type = "IMAGE"
+        fmt.file_format = "PNG"
+        r.use_file_extension = True
+    secs = round(time.monotonic() - t0, 2)
+    n = (end - start) // step + 1
+    if video:
+        if not os.path.isfile(out):
+            raise OpError("no video was written (this Blender may lack FFmpeg)")
+        return {"video": out, "frames": n, "fps": fps, "codec": codec, "bytes": os.path.getsize(out),
+                "engine": engine, "device": device["device"], "seconds": secs}
+    folder = os.path.dirname(prefix)
+    base = os.path.basename(prefix)
+    files = sorted(f for f in os.listdir(folder) if f.startswith(base))
+    return {"frames": n, "files": [os.path.join(folder, f) for f in files][:20], "written": len(files),
+            "engine": engine, "device": device["device"], "seconds": secs}
+
+
+# ------------------------------------------------------------- passes
+
+def op_render_passes(args):
+    out = _path(args, "output", (".exr",))
+    wanted = args.get("passes")
+    if not isinstance(wanted, list) or not 1 <= len(wanted) <= len(PASSES):
+        raise OpError(f"passes must list some of: {', '.join(PASSES)}")
+    bad = [p for p in wanted if p not in PASSES]
+    if bad:
+        raise OpError(f"unknown pass {bad[0]!r}; options: {', '.join(PASSES)}")
+    engine, _device = _configure_render(args)
+    sc = _scene()
+    vl = bpy.context.view_layer
+    old = {p: getattr(vl, PASSES[p]) for p in wanted}
+    if "mist" in wanted and sc.world:
+        sc.world.mist_settings.depth = _num(args, "mist_depth", 25, 0.01, 1e5)
+    for p in wanted:
+        setattr(vl, PASSES[p], True)
+    fmt = sc.render.image_settings
+    fmt.media_type = "MULTI_LAYER_IMAGE"
+    fmt.file_format = "OPEN_EXR_MULTILAYER"
+    fmt.color_depth = "32" if args.get("full_float") else "16"
+    sc.render.filepath = out
+    try:
+        bpy.ops.render.render(write_still=True)
+    except RuntimeError as e:
+        raise OpError(f"render failed: {str(e)[:300]}")
+    finally:
+        for p, v in old.items():
+            setattr(vl, PASSES[p], v)
+        fmt.media_type = "IMAGE"
+        fmt.file_format = "PNG"
+    with open(out, "rb") as f:
+        head = f.read(65536)
+    chans = _exr_channels(head)
+    return {"output": out, "engine": engine, "channels": chans[:80], "bytes": os.path.getsize(out)}
+
+
+def _exr_channels(head):
+    """Channel names from every part header of an OpenEXR file (multipart aware)."""
+    tag = b"channels\x00chlist\x00"
+    names, start = [], 0
+    while True:
+        i = head.find(tag, start)
+        if i < 0:
+            break
+        j = i + len(tag) + 4
+        while j < len(head) and head[j] != 0:
+            k = head.find(b"\x00", j)
+            if k < 0:
+                break
+            n = head[j:k].decode("utf-8", "replace")
+            if n not in names:
+                names.append(n)
+            j = k + 1 + 16
+        start = j
+    return names
+
+
+# ------------------------------------------------------------- camera and lights
+
+def op_camera_lens(args):
+    cam = _obj(_name(args, "camera")) if args.get("camera") else _scene().camera
+    if cam is None or cam.type != "CAMERA":
+        raise OpError("needs a camera (set_camera first, or name one)")
+    c = cam.data
+    plan = {}
+    if args.get("type") is not None:
+        kind = _choice(args, "type", None, ("perspective", "orthographic", "panoramic"))
+        plan["type"] = {"perspective": "PERSP", "orthographic": "ORTHO", "panoramic": "PANO"}[kind]
+    if "lens_mm" in args:
+        plan["lens"] = _num(args, "lens_mm", 50, 1, 5000)
+    if "sensor_mm" in args:
+        plan["sensor_width"] = _num(args, "sensor_mm", 36, 1, 100)
+    if "ortho_scale" in args:
+        plan["ortho_scale"] = _num(args, "ortho_scale", 6, 0.001, 1e5)
+    if "clip" in args:
+        lo, hi = _vec(args, "clip", None, 1e-5, 1e7, n=2)
+        if hi <= lo:
+            raise OpError("clip end must be beyond clip start")
+        plan["clip_start"], plan["clip_end"] = lo, hi
+    if "shift" in args:
+        plan["shift_x"], plan["shift_y"] = _vec(args, "shift", None, -10, 10, n=2)
+    dof = args.get("dof")
+    dplan = None
+    if dof is not None:
+        if dof is False:
+            dplan = {"use_dof": False}
+        elif isinstance(dof, dict):
+            dplan = {"use_dof": True, "aperture_fstop": _num(dof, "fstop", 2.8, 0.1, 128)}
+            if dof.get("focus_object"):
+                dplan["focus_object"] = _obj(_name(dof, "focus_object"))
+            else:
+                dplan["focus_object"] = None
+                dplan["focus_distance"] = _num(dof, "distance", 10, 0, 1e5)
+        else:
+            raise OpError("dof must be false or {focus_object | distance, fstop}")
+    for k, v in plan.items():
+        setattr(c, k, v)
+    if c.type == "PANO" and hasattr(c, "panorama_type"):
+        c.panorama_type = "EQUIRECTANGULAR"
+    for k, v in (dplan or {}).items():
+        setattr(c.dof, k, v)
+    return {"camera": cam.name, "type": c.type, "lens_mm": round(c.lens, 3), "dof": c.dof.use_dof,
+            "fstop": round(c.dof.aperture_fstop, 3) if c.dof.use_dof else None}
+
+
+RIGS = {
+    # name: [(label, azimuth deg, elevation deg, distance factor, energy factor, size factor, kind)]
+    "three_point": [("Key", -45, 35, 1.0, 1.0, 1.0, "AREA"), ("Fill", 50, 15, 1.2, 0.35, 1.6, "AREA"),
+                    ("Rim", 160, 40, 1.1, 0.8, 0.6, "AREA")],
+    "studio": [("Top", 0, 85, 1.0, 1.0, 3.0, "AREA"), ("Left", -90, 20, 1.0, 0.5, 2.0, "AREA"),
+               ("Right", 90, 20, 1.0, 0.5, 2.0, "AREA"), ("Back", 180, 30, 1.0, 0.4, 2.0, "AREA")],
+    "rim": [("Rim L", 135, 25, 1.0, 1.0, 0.5, "AREA"), ("Rim R", -135, 25, 1.0, 1.0, 0.5, "AREA")],
+    "outdoor": [("Sun", -40, 50, 1.0, 1.0, 1.0, "SUN")],
+}
+
+
+def op_light_rig(args):
+    preset = _choice(args, "preset", "three_point", tuple(RIGS))
+    target = _obj(_name(args, "target"))
+    center = target.matrix_world.translation.copy()
+    dims = target.dimensions
+    radius = max(dims) if max(dims) > 0 else 1.0
+    dist = _num(args, "distance", radius * 2.5, 0.01, 1e4)
+    power = _num(args, "power", 1.0, 0, 1000)
+    color = _kelvin(_num(args, "kelvin", 5600, 1000, 40000))
+    sc = _scene()
+    removed = []
+    for o in list(sc.objects):
+        if o.type == "LIGHT" and o.name.startswith(RIG_PREFIX):
+            removed.append(o.name)
+            data = o.data
+            bpy.data.objects.remove(o)
+            if data.users == 0:
+                bpy.data.lights.remove(data)
+    made = []
+    for label, az, el, df, ef, sf, kind in RIGS[preset]:
+        nm = f"{RIG_PREFIX}{label}"
+        ld = bpy.data.lights.new(nm, kind)
+        ld.color = color
+        if kind == "SUN":
+            ld.energy = 4.0 * power * ef
+            ld.angle = math.radians(1.0)
+        else:
+            ld.energy = 600.0 * power * ef * (dist / 4.0) ** 2
+            ld.shape = "DISK"
+            ld.size = radius * sf
+        o = bpy.data.objects.new(nm, ld)
+        sc.collection.objects.link(o)
+        a, e = math.radians(az), math.radians(el)
+        d = dist * df
+        o.location = center + mathutils.Vector((math.sin(a) * math.cos(e) * d, -math.cos(a) * math.cos(e) * d, math.sin(e) * d))
+        o.rotation_euler = (center - o.location).to_track_quat("-Z", "Y").to_euler()
+        made.append(o.name)
+    return {"preset": preset, "lights": made, "replaced": removed, "kelvin": args.get("kelvin", 5600)}
+
+
+def op_world_sky(args):
+    kind = _choice(args, "kind", "sky", ("sky", "gradient", "hdri", "color"))
+    sc = _scene()
+    w = sc.world or bpy.data.worlds.new("World")
+    sc.world = w
+    if getattr(w, "node_tree", None) is None:
+        w.use_nodes = True
+    nt = w.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = _num(args, "strength", 1.0, 0, 1000)
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    rot = math.radians(_num(args, "rotation_deg", 0, -3600, 3600))
+    if kind == "sky":
+        sky = nt.nodes.new("ShaderNodeTexSky")
+        types = [i.identifier for i in sky.bl_rna.properties["sky_type"].enum_items]
+        sky.sky_type = "MULTIPLE_SCATTERING" if "MULTIPLE_SCATTERING" in types else types[0]
+        if hasattr(sky, "sun_elevation"):
+            sky.sun_elevation = math.radians(_num(args, "sun_elevation_deg", 35, -10, 90))
+            sky.sun_rotation = rot
+        if hasattr(sky, "altitude"):
+            sky.altitude = _num(args, "altitude_m", 0, 0, 60000)
+        for key, attr in (("air", "air_density"), ("dust", "aerosol_density"), ("ozone", "ozone_density")):
+            if key in args and hasattr(sky, attr):
+                setattr(sky, attr, _num(args, key, 1, 0, 10))
+        nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    elif kind == "gradient":
+        top = _vec(args, "top", [0.25, 0.45, 0.85], 0, 100)
+        bottom = _vec(args, "bottom", [0.9, 0.9, 0.95], 0, 100)
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position = 0.5
+        ramp.color_ramp.elements[0].color = (*bottom, 1)
+        ramp.color_ramp.elements[1].color = (*top, 1)
+        mp = nt.nodes.new("ShaderNodeMapRange")
+        mp.inputs["From Min"].default_value = -1
+        nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+        nt.links.new(sep.outputs["Z"], mp.inputs["Value"])
+        nt.links.new(mp.outputs["Result"], ramp.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    elif kind == "hdri":
+        path = _path(args, "image", (".hdr", ".exr", ".png", ".jpg", ".jpeg"), must_exist=True)
+        img = bpy.data.images.load(path, check_existing=True)
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.image = img
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        mapn = nt.nodes.new("ShaderNodeMapping")
+        mapn.inputs["Rotation"].default_value[2] = rot
+        nt.links.new(tc.outputs["Generated"], mapn.inputs["Vector"])
+        nt.links.new(mapn.outputs["Vector"], env.inputs["Vector"])
+        nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    else:
+        bg.inputs["Color"].default_value = (*_vec(args, "color", [0.05, 0.05, 0.05], 0, 100), 1)
+    return {"world": w.name, "kind": kind}
+
+
+def op_render_settings(args):
+    sc = _scene()
+    r = sc.render
+    done = []
+    if "fps" in args:
+        r.fps = _int(args, "fps", 24, 1, 240)
+        r.fps_base = 1.0
+        done.append("fps")
+    if "frame_range" in args:
+        a, b = _vec(args, "frame_range", None, 0, 1048574, n=2)
+        if b < a:
+            raise OpError("frame_range end must not be before start")
+        sc.frame_start, sc.frame_end = int(a), int(b)
+        done.append("frame_range")
+    if "motion_blur" in args:
+        mb = args["motion_blur"]
+        r.use_motion_blur = bool(mb)
+        if isinstance(mb, (int, float)) and not isinstance(mb, bool):
+            r.motion_blur_shutter = _num(args, "motion_blur", 0.5, 0.01, 2)
+        done.append("motion_blur")
+    vs = sc.view_settings
+    if "exposure" in args:
+        vs.exposure = _num(args, "exposure", 0, -10, 10)
+        done.append("exposure")
+    if "gamma" in args:
+        vs.gamma = _num(args, "gamma", 1, 0.1, 5)
+        done.append("gamma")
+    if "contrast" in args:
+        want = _choice(args, "contrast", None, ("none", "very_low", "low", "medium_low", "base", "medium_high", "high", "very_high", "punchy", "greyscale"))
+        names = {"none": None, "punchy": "Punchy", "greyscale": "Greyscale"}
+        label = names.get(want, want.replace("_", " ").title() + " Contrast")
+        cands = ["None"] if label is None else [f"{vs.view_transform} - {label}", label]
+        for cand in cands:
+            try:
+                vs.look = cand
+                break
+            except TypeError:
+                continue
+        else:
+            raise OpError(f"the {vs.view_transform} view has no {want} contrast look")
+        done.append("contrast")
+    if "simplify" in args:
+        s = args["simplify"]
+        if s is False:
+            r.use_simplify = False
+        else:
+            r.use_simplify = True
+            r.simplify_subdivision_render = 2 if s is True else _int({"v": s}, "v", 2, 0, 6)
+        done.append("simplify")
+    if "bounces" in args:
+        sc.cycles.max_bounces = _int(args, "bounces", 12, 0, 1024)
+        done.append("bounces")
+    if "caustics" in args:
+        sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = bool(args["caustics"])
+        done.append("caustics")
+    if "persistent_data" in args:
+        r.use_persistent_data = bool(args["persistent_data"])
+        done.append("persistent_data")
+    if not done:
+        raise OpError("give at least one setting")
+    return {"set": done, "fps": r.fps, "frames": [sc.frame_start, sc.frame_end], "view": vs.view_transform, "look": vs.look}
+
+
+# ------------------------------------------------------------- compositor
+
+GLARES = {"bloom": "Bloom", "streaks": "Streaks", "fog_glow": "Fog Glow", "ghosts": "Ghosts",
+          "simple_star": "Simple Star", "sun_beams": "Sun Beams"}
+EFFECT_KEYS = {
+    "glare": {"type", "threshold", "strength", "size"},
+    "exposure": {"value"}, "contrast": {"brightness", "contrast"},
+    "hue_sat": {"hue", "saturation", "value"}, "color_balance": {"lift", "gamma", "gain"},
+    "vignette": {"strength", "size", "softness"}, "lens": {"distortion", "dispersion"},
+    "blur": {"size"}, "sharpen": {"amount"}, "denoise": set(), "tint": {"color", "amount"},
+}
+
+
+def _set_in(node, name, value):
+    s = next((x for x in node.inputs if x.name == name and x.enabled), None) or node.inputs.get(name)
+    if s is None:
+        raise OpError(f"{node.bl_idname} has no input {name}")
+    try:
+        s.default_value = value
+    except (TypeError, ValueError) as e:
+        raise OpError(f"{node.bl_idname}.{name}: {e}")
+
+
+def op_compositor(args):
+    effects = args.get("effects")
+    sc = _scene()
+    if effects in (None, [], False):
+        old = bpy.data.node_groups.get(COMP_GROUP)
+        if sc.compositing_node_group == old:
+            sc.compositing_node_group = None
+        if old is not None:
+            bpy.data.node_groups.remove(old)
+        return {"compositor": "off"}
+    if not isinstance(effects, list) or len(effects) > 32:
+        raise OpError("effects must list up to 32 effects")
+    plan = []
+    for i, e in enumerate(effects):
+        if not isinstance(e, dict) or e.get("effect") not in EFFECT_KEYS:
+            raise OpError(f"effects[{i}].effect must be one of: {', '.join(EFFECT_KEYS)}")
+        extra = set(e) - EFFECT_KEYS[e["effect"]] - {"effect"}
+        if extra:
+            raise OpError(f"effects[{i}] ({e['effect']}) does not take {', '.join(sorted(extra))}")
+        plan.append(e)
+    g = bpy.data.node_groups.new(".bgmcp-comp-build", "CompositorNodeTree")
+    try:
+        g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = g.nodes.new("CompositorNodeRLayers")
+        out = g.nodes.new("NodeGroupOutput")
+        cur = rl.outputs["Image"]
+        x = 0
+
+        def add(t):
+            nonlocal x
+            x += 260
+            n = g.nodes.new(t)
+            n.location = (x, 0)
+            return n
+
+        for i, e in enumerate(plan):
+            k = e["effect"]
+            if k == "glare":
+                n = add("CompositorNodeGlare")
+                _set_in(n, "Type", GLARES[_choice(e, "type", "bloom", tuple(GLARES))])
+                _set_in(n, "Threshold", _num(e, "threshold", 1.0, 0, 1000))
+                _set_in(n, "Strength", _num(e, "strength", 1.0, 0, 1))
+                _set_in(n, "Size", _num(e, "size", 0.5, 0, 1))
+            elif k == "exposure":
+                n = add("CompositorNodeExposure")
+                _set_in(n, "Exposure", _num(e, "value", 0, -10, 10))
+            elif k == "contrast":
+                n = add("CompositorNodeBrightContrast")
+                _set_in(n, "Brightness", _num(e, "brightness", 0, -100, 100))
+                _set_in(n, "Contrast", _num(e, "contrast", 10, -100, 100))
+            elif k == "hue_sat":
+                n = add("CompositorNodeHueSat")
+                _set_in(n, "Hue", _num(e, "hue", 0.5, 0, 1))
+                _set_in(n, "Saturation", _num(e, "saturation", 1, 0, 2))
+                _set_in(n, "Value", _num(e, "value", 1, 0, 2))
+            elif k == "color_balance":
+                n = add("CompositorNodeColorBalance")
+                for key in ("lift", "gamma", "gain"):
+                    if key in e:
+                        col = _vec(e, key, None, 0, 2)
+                        s = [x2 for x2 in n.inputs if x2.name == key.title() and x2.bl_idname.endswith("Color")]
+                        if s:
+                            s[0].default_value = (*col, 1)
+            elif k == "vignette":
+                mask = add("CompositorNodeEllipseMask")
+                sz = _num(e, "size", 0.8, 0.05, 2)
+                _set_in(mask, "Size", (sz, sz * 0.75))
+                blur = add("CompositorNodeBlur")
+                px = int(_num(e, "softness", 0.25, 0, 1) * 200)
+                _set_in(blur, "Size", (px, px))
+                g.links.new(mask.outputs["Mask"], blur.inputs["Image"])
+                n = add("ShaderNodeMix")
+                n.data_type = "RGBA"
+                n.blend_type = "MULTIPLY"
+                strength = _num(e, "strength", 0.6, 0, 1)
+                fac = [s for s in n.inputs if s.name == "Factor" and s.enabled][0]
+                fac.default_value = 1.0
+                a = [s for s in n.inputs if s.name == "A" and s.enabled][0]
+                b = [s for s in n.inputs if s.name == "B" and s.enabled][0]
+                g.links.new(cur, a)
+                # Mask 1 inside, 0 outside -> mix to (1 - strength) at the edges.
+                ramp = add("CompositorNodeMapRange") if hasattr(bpy.types, "CompositorNodeMapRange") else add("ShaderNodeMapRange")
+                _set_in(ramp, "To Min", 1 - strength)
+                g.links.new(blur.outputs["Image"], ramp.inputs["Value"])
+                g.links.new(ramp.outputs[0], b)
+                cur = [s for s in n.outputs if s.enabled][0]
+                continue
+            elif k == "lens":
+                n = add("CompositorNodeLensdist")
+                _set_in(n, "Distortion", _num(e, "distortion", -0.02, -0.999, 1))
+                _set_in(n, "Dispersion", _num(e, "dispersion", 0.02, 0, 1))
+            elif k == "blur":
+                n = add("CompositorNodeBlur")
+                px = _int(e, "size", 4, 0, 2048)
+                _set_in(n, "Size", (px, px))
+            elif k == "sharpen":
+                n = add("CompositorNodeFilter")
+                _set_in(n, "Type", "Box Sharpen")
+                _set_in(n, "Factor", _num(e, "amount", 0.5, 0, 1))
+            elif k == "denoise":
+                n = add("CompositorNodeDenoise")
+            elif k == "tint":
+                n = add("ShaderNodeMix")
+                n.data_type = "RGBA"
+                n.blend_type = "COLOR"
+                [s for s in n.inputs if s.name == "Factor" and s.enabled][0].default_value = _num(e, "amount", 0.3, 0, 1)
+                g.links.new(cur, [s for s in n.inputs if s.name == "A" and s.enabled][0])
+                [s for s in n.inputs if s.name == "B" and s.enabled][0].default_value = (*_vec(e, "color", [1, 0.6, 0.3], 0, 1), 1)
+                cur = [s for s in n.outputs if s.enabled][0]
+                continue
+            g.links.new(cur, n.inputs["Image"])
+            cur = n.outputs["Image"]
+        out.location = (x + 260, 0)
+        g.links.new(cur, out.inputs[0])
+    except Exception:
+        bpy.data.node_groups.remove(g)
+        raise
+    old = bpy.data.node_groups.get(COMP_GROUP)
+    if old is not None:
+        old.user_remap(g)
+        bpy.data.node_groups.remove(old)
+    g.name = COMP_GROUP
+    sc.compositing_node_group = g
+    sc.render.use_compositing = True
+    return {"compositor": g.name, "effects": [e["effect"] for e in plan], "nodes": len(g.nodes)}
+
+
+OPS = {
+    "render_animation": op_render_animation,
+    "render_passes": op_render_passes,
+    "camera_lens": op_camera_lens,
+    "light_rig": op_light_rig,
+    "world_sky": op_world_sky,
+    "render_settings": op_render_settings,
+    "compositor": op_compositor,
+}
