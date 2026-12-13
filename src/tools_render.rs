@@ -49,8 +49,8 @@ pub fn tools() -> Vec<Tool> {
                      "ortho_scale":{"type":"number","minimum":0.001,"maximum":100000},
                      "clip":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.00001,"maximum":10000000},"description":"[start, end] in meters."},
                      "shift":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-10,"maximum":10},"description":"[x, y] lens shift."},
-                     "dof":{"description":"false turns depth of field off; otherwise {focus_object or distance, fstop}.",
-                            "anyOf":[{"type":"boolean"},{"type":"object","properties":{"focus_object":name("Object to keep sharp."),"distance":{"type":"number","minimum":0,"maximum":100000},"fstop":{"type":"number","minimum":0.1,"maximum":128}}}]}}), &[])),
+                     "dof":{"description":"false turns depth of field off. An object enables it with optional focus_object or distance (default 10) and fstop (default 2.8).",
+                            "anyOf":[{"type":"boolean","enum":[false]},obj(json!({"focus_object":name("Object to keep sharp."),"distance":{"type":"number","minimum":0,"maximum":100000},"fstop":{"type":"number","minimum":0.1,"maximum":128}}), &[])]}}), &[])),
         r("light_rig", "Light a subject with a preset rig aimed at it: three_point (key, fill, rim), studio (soft top + sides + back), rim (two back lights), outdoor (sun). A new rig replaces the previous one. Power scales with subject size; kelvin sets the colour.",
           obj(json!({"preset":{"type":"string","enum":["three_point","studio","rim","outdoor"]},"target":name("Object to light (default: scene centre)."),
                      "distance":{"type":"number","minimum":0.01,"maximum":10000},"power":{"type":"number","minimum":0,"maximum":1000,"description":"Multiplier on the rig's energy (1 = default)."},
@@ -73,6 +73,6 @@ pub fn tools() -> Vec<Tool> {
                      "bounces":{"type":"integer","minimum":0,"maximum":1024},"caustics":{"type":"boolean"},"persistent_data":{"type":"boolean"}}), &[])),
         r("compositor", "Build a compositor effect chain on the render (applied to render, render_animation and render_sprites): glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion and dispersion, blur, sharpen, denoise, tint, mask cut-outs, green-screen keying, render over footage. Start from the render or from a movie clip. The whole chain is checked first and replaces the previous one; an empty list turns it off.",
           obj(json!({"effects":{"type":"array","maxItems":32,"items":effect()},
-                     "source":{"description":"\"render\" (default) or {\"clip\": name} to start from footage.","anyOf":[{"type":"string","enum":["render"]},{"type":"object","properties":{"clip":name("Movie clip.")}}]}}), &["effects"])),
+                     "source":{"description":"\"render\" (default) or {\"clip\": name} to start from footage.","anyOf":[{"type":"string","enum":["render"]},obj(json!({"clip":name("Movie clip.")}), &["clip"])]}}), &["effects"])),
     ]
 }
