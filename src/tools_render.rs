@@ -24,8 +24,8 @@ fn col(desc: &str) -> Value {
 }
 
 fn effect() -> Value {
-    json!({"type":"object","required":["effect"],"description":"One compositor effect, applied in order. glare (type bloom/streaks/fog_glow/ghosts/simple_star/sun_beams, threshold, strength 0-1, size 0-1), exposure (value stops), contrast (brightness, contrast), hue_sat (hue 0-1, saturation 0-2, value 0-2), color_balance (lift/gamma/gain as RGB 0-2), vignette (strength 0-1, size, softness 0-1), lens (distortion, dispersion), blur (size px), sharpen (amount 0-1), denoise, tint (color RGB, amount 0-1). Unknown keys are refused.",
-           "properties":{"effect":{"type":"string","enum":["glare","exposure","contrast","hue_sat","color_balance","vignette","lens","blur","sharpen","denoise","tint"]}}})
+    json!({"type":"object","required":["effect"],"description":"One compositor effect, applied in order. glare (type bloom/streaks/fog_glow/ghosts/simple_star/sun_beams, threshold, strength 0-1, size 0-1), exposure (value stops), contrast (brightness, contrast), hue_sat (hue 0-1, saturation 0-2, value 0-2), color_balance (lift/gamma/gain as RGB 0-2), vignette (strength 0-1, size, softness 0-1), lens (distortion, dispersion), blur (size px), sharpen (amount 0-1), denoise, tint (color RGB, amount 0-1), mask (mask name, invert: cut out with a mask), keying (color: green/blue screen key), over_clip (clip: put the render over footage). Unknown keys are refused.",
+           "properties":{"effect":{"type":"string","enum":["glare","exposure","contrast","hue_sat","color_balance","vignette","lens","blur","sharpen","denoise","tint","mask","keying","over_clip"]}}})
 }
 
 pub fn tools() -> Vec<Tool> {
@@ -71,7 +71,8 @@ pub fn tools() -> Vec<Tool> {
                      "contrast":{"type":"string","enum":["none","very_low","low","medium_low","base","medium_high","high","very_high","punchy","greyscale"]},
                      "simplify":{"anyOf":[{"type":"boolean"},{"type":"integer","minimum":0,"maximum":6}]},
                      "bounces":{"type":"integer","minimum":0,"maximum":1024},"caustics":{"type":"boolean"},"persistent_data":{"type":"boolean"}}), &[])),
-        r("compositor", "Build a compositor effect chain on the render (applied to render, render_animation and render_sprites): glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion and dispersion, blur, sharpen, denoise, tint. The whole chain is checked first and replaces the previous one; an empty list turns it off.",
-          obj(json!({"effects":{"type":"array","maxItems":32,"items":effect()}}), &["effects"])),
+        r("compositor", "Build a compositor effect chain on the render (applied to render, render_animation and render_sprites): glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion and dispersion, blur, sharpen, denoise, tint, mask cut-outs, green-screen keying, render over footage. Start from the render or from a movie clip. The whole chain is checked first and replaces the previous one; an empty list turns it off.",
+          obj(json!({"effects":{"type":"array","maxItems":32,"items":effect()},
+                     "source":{"description":"\"render\" (default) or {\"clip\": name} to start from footage.","anyOf":[{"type":"string","enum":["render"]},{"type":"object","properties":{"clip":name("Movie clip.")}}]}}), &["effects"])),
     ]
 }

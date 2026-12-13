@@ -145,7 +145,7 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
 | `world_sky` | Physical sky, two-colour gradient, HDRI from the workspace or a flat colour, with strength and rotation |
 | `render_settings` | fps, frame range, motion blur, exposure, gamma, AgX/Filmic contrast looks, simplify, bounces, caustics, persistent data |
-| `compositor` | An effect chain on every render: glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion, blur, sharpen, denoise, tint |
+| `compositor` | An effect chain on every render: glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion, blur, sharpen, denoise, tint, mask cut-outs, green-screen keying, render over footage; starts from the render or a movie clip |
 
 **`vfx` toolset** (enable with `toolsets {"enable":["vfx"]}`):
 
@@ -166,6 +166,20 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 | `physics_info` | Which objects carry which physics, cache states, gravity |
 
 The test suite drops crates, drapes a pinned banner, bakes both to keys and morph targets, exports a GLB and plays it in three.js and Bevy. Fluids need the Blender app: Mantaflow aborts inside the `bpy` Python module (even Blender's own Quick Smoke does), so there `fluid` refuses before changing anything.
+
+**`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
+
+| Tool | What it does |
+|---|---|
+| `clip_load` | Footage from the workspace (image sequence or video) as a movie clip; matches the scene's frame range and resolution |
+| `track_features` | Detects corners or follows given points through an image sequence with normalized cross-correlation, sub-pixel refinement and motion prediction; writes Blender tracks and reports how far each moved |
+| `clean_tracks` | Disables short tracks so the solver ignores them |
+| `track_info` | Tracks, frame ranges, positions and the solve error |
+| `track_to_empty` | A moving empty that follows a track in front of the camera, to attach CG to the footage |
+| `solve_camera` | Blender's libmv camera solve from the tracks, then a scene set up to match (camera follows the solve) |
+| `mask` | Rotoscoping masks from circles, rectangles and polygons, added or subtracted, optionally following a track |
+
+The tracker is our own numpy code, so it runs headless and reports exactly what it found. The camera solve uses Blender's libmv through a borrowed Clip Editor area. In the test suite it solves a 24-frame parallax shot rendered by the tool itself, with about 1.7 px reprojection error. The compositor gained `mask`, `keying` (green screen) and `over_clip` (render over footage) effects, and can start from a clip instead of the render.
 
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
