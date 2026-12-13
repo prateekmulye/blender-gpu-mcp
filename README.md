@@ -99,6 +99,26 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 
 Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
 
+**`modeling` toolset** (enable with `toolsets {"enable":["modeling"]}`):
+
+| Tool | What it does |
+|---|---|
+| `mesh_edit` | Up to 64 edit steps in one call: select by rule (facing a direction, inside a box, sharp edges, boundary, non-manifold, material, random, indices; grow/shrink), then extrude, inset, bevel, subdivide, loop cut, spin, bisect, merge, dissolve, delete, bridge, fill, triangulate, quads, poke, solidify, normals, smooth, mark seams/sharp, duplicate, transform, assign material, separate. Each step reports vertex and face counts; the mesh is restored if any step fails |
+| `mesh_from_data` | A mesh from computed vertices and faces (up to 200,000 vertices), checked and validated |
+| `curve_new` | Bezier, poly or NURBS curves through points, as tubes or ribbons |
+| `text_new` | 3D text with size, depth, bevel and alignment |
+| `convert` | Curves, text and metaballs to meshes, and back |
+| `boolean` | Difference, union or intersect (exact, float or manifold solver), applied, cutter hidden |
+| `mesh_info` | Counts, n-gons, non-manifold and boundary edges, loose vertices, watertight, outward normals, seams, UV maps, bounds |
+
+**`uv` toolset**:
+
+| Tool | What it does |
+|---|---|
+| `uv_unwrap` | Smart, angle based, conformal, minimum stretch, cube, cylinder, sphere or lightmap unwrap; seams from sharp edges; packing; one texel density across objects. Reports islands, coverage, overlap, out-of-bounds share and texel density |
+| `uv_info` | The same numbers for any mesh |
+| `uv_checker` | A colour-grid checker for judging stretch in renders, and back to the real materials |
+
 **`animation` toolset** (enable with `toolsets {"enable":["animation"]}`):
 
 | Tool | What it does |

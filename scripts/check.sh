@@ -36,7 +36,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
   (cd tests/web-check && node check.mjs "$ws" models/head_low.glb sprites/doodle.asset.json)  # baked normal map, Grease Pencil sheet
   (cd tests/web-check && node check.mjs "$ws" models/limb.glb sprites/crate.asset.json)  # skin, morph target, clips that move
+  (cd tests/web-check && node check.mjs "$ws" models/crate2.glb sprites/crate.asset.json)  # modeled, boolean, unwrapped
   (cd tests/bevy-check && cargo run --release -- "$ws" models/crate.glb sprites/crate.asset.json)
   (cd tests/bevy-check && cargo run --release -- "$ws" models/head_low.glb sprites/doodle.asset.json)
   (cd tests/bevy-check && cargo run --release -- "$ws" models/limb.glb sprites/crate.asset.json)
+  (cd tests/bevy-check && cargo run --release -- "$ws" models/crate2.glb sprites/crate.asset.json)
 fi

@@ -401,6 +401,56 @@ tool("turntable", ok=False, target="Limb", frames=48)  # pivot exists
 assert tt["frames"] == [1, 48], tt
 tool("toolsets", disable=["animation", "advanced"])
 
+# ---- Modeling and UV toolsets
+tool("mesh_edit", ok=False, object="Limb", steps=[{"op": "select"}])  # hidden
+tool("toolsets", enable=["modeling", "uv"])
+tool("reset_scene")
+tool("add_primitive", kind="cube", name="Crate2", size=2, location=[0, 0, 1])
+ed = data(tool("mesh_edit", object="Crate2", steps=[
+    {"op": "select", "by": "normal", "direction": [0, 0, 1]},
+    {"op": "inset", "thickness": 0.2},
+    {"op": "extrude", "distance": -0.3},
+    {"op": "select", "by": "sharp", "angle_deg": 30, "mode": "edge"},
+    {"op": "bevel", "offset": 0.03, "segments": 2}]))
+assert ed["faces"] > 50 and len(ed["steps"]) == 5, ed
+health = data(tool("mesh_info", object="Crate2"))
+assert health["watertight"] and health["normals_outward"] and health["loose_verts"] == 0, health
+assert abs(health["bounds_max"][2] - 2) < 1e-3, ("the inset/extrude went in, not out", health)
+before = health["faces"]
+tool("mesh_edit", ok=False, object="Crate2", steps=[{"op": "select", "by": "all"}, {"op": "subdivide", "cuts": 2}, {"op": "teleport"}])
+tool("mesh_edit", ok=False, object="Crate2", steps=[{"op": "extrude", "distnce": 1}])
+tool("mesh_edit", ok=False, object="Crate2", steps=[{"op": "select", "by": "indices", "indices": [10 ** 6]}])
+tool("mesh_edit", ok=False, object="Crate2", steps=[{"op": "bisect", "normal": [0, 0, 0]}])
+assert data(tool("mesh_info", object="Crate2"))["faces"] == before, "a failed mesh_edit changed the mesh"
+tet = data(tool("mesh_from_data", name="Tet", vertices=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+                faces=[[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]], location=[3, 0, 0]))
+assert tet["faces"] == 4 and data(tool("mesh_info", object="Tet"))["watertight"], tet
+tool("mesh_from_data", ok=False, name="Bad", vertices=[[0, 0, 0]], faces=[[0, 1, 2]])
+tool("curve_new", name="Cable", points=[[-2, -1, 0], [-1, -1, 1], [0, -1, 0.5], [1, -1, 1]], bevel_depth=0.05)
+cab = data(tool("convert", object="Cable"))
+assert cab["type"] == "MESH" and cab["faces"] > 100, cab
+tool("text_new", name="Sign", text="ZIBBLE", size=0.5, extrude=0.05, location=[0, -2, 1], rotation_deg=[90, 0, 0])
+assert data(tool("convert", object="Sign"))["faces"] > 500
+tool("add_primitive", kind="uv_sphere", name="Scoop", size=1.4, location=[0, 0, 2])
+cut = data(tool("boolean", object="Crate2", cutter="Scoop"))
+assert cut["faces"][1] > cut["faces"][0], cut
+assert data(tool("mesh_info", object="Crate2"))["watertight"], "boolean left holes"
+tool("boolean", ok=False, object="Crate2", cutter="Crate2")
+uvr = data(tool("uv_unwrap", objects=["Crate2"], method="smart", seams_from_sharp=40, margin=0.01))["objects"][0]
+assert uvr["islands"] >= 6 and not uvr["overlapping"] and uvr["out_of_bounds"] == 0 and uvr["coverage"] > 0.3, uvr
+td = data(tool("uv_unwrap", objects=["Crate2", "Tet"], method="smart", texel_density=200, texture_size=1024))["objects"]
+assert all(abs(x["texel_density_px_per_m"] - 200) < 2 for x in td), td
+tool("uv_unwrap", objects=["Crate2"], method="smart")
+tool("uv_unwrap", ok=False, objects=["Crate2"], method="teleport")
+tool("uv_unwrap", ok=False, objects=["Cable", "Ghost"])
+tool("uv_checker", objects=["Crate2"])
+tool("set_camera", location=[4, -4, 3.5], target=[0, 0, 1])
+tool("render", output="renders/crate2_checker.png", engine="eevee", samples=4, width=256, height=256)
+tool("uv_checker", objects=["Crate2"], on=False)
+prop = data(tool("export_model", output="models/crate2.glb", objects=["Crate2"], budget="phone"))["asset"]
+assert prop["budget"]["pass"], prop["budget"]
+tool("toolsets", disable=["modeling", "uv"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")
