@@ -136,6 +136,24 @@ def png_decode(path):
     return w, h, out
 
 tool("add_primitive", kind="plane", name="Floor", size=50, location=[0, 0, 0])
+def sprite_edges_clear(path, fs):
+    """Every frame of an atlas keeps a clear border: nothing is cut off at any angle."""
+    w, h, al = png_alpha(os.path.join(ws, path))
+    for fy in range(0, h, fs):
+        for fx in range(0, w, fs):
+            edge = [al[fy][x] for x in range(fx, fx + fs)] + [al[fy + fs - 1][x] for x in range(fx, fx + fs)] + \
+                   [al[y][fx] for y in range(fy, fy + fs)] + [al[y][fx + fs - 1] for y in range(fy, fy + fs)]
+            assert max(edge) < 16, ("sprite touches its frame edge", path, fx, fy, max(edge))
+
+sprite_edges_clear("sprites/crate.png", 64)
+tool("add_primitive", kind="plane", name="Floor", size=50, location=[0, 0, 0])
+# every sprite frame keeps a clear border: nothing is cut off at any angle
+w, h, al = png_alpha(os.path.join(ws, "sprites/crate.png"))
+for fy in range(0, h, 64):
+    for fx in range(0, w, 64):
+        edge = [al[fy][x] for x in range(fx, fx + 64)] + [al[fy + 63][x] for x in range(fx, fx + 64)] + \
+               [al[y][fx] for y in range(fy, fy + 64)] + [al[y][fx + 63] for y in range(fy, fy + 64)]
+        assert max(edge) < 16, ("sprite touches its frame edge", fx, fy, max(edge))
 tool("render_sprites", output="sprites/gem.png", objects=["Gem"], directions=1, frame_size=32, samples=2)
 w, h, al = png_alpha(os.path.join(ws, "sprites/gem.png"))
 corners = [al[0][0], al[0][w - 1], al[h - 1][0], al[h - 1][w - 1]]
@@ -404,7 +422,24 @@ tool("nla_strip", ok=False, object="Rig", action="Ghost")
 baked = data(tool("bake_anim", object="Rig", start=1, end=40, action="WaveBaked"))
 assert baked["channels"] >= 6, baked
 tool("set_camera", location=[0, -7, 1], target=[0, 0, 1])
+# turntable must not move the camera: frame 1 looks the same before and after
+tool("toolsets", enable=["render"])
+shot = dict(format="png", start=1, end=1, engine="eevee", samples=1, width=48, height=48)
+tool("render_animation", frames="renders/tt_before_", **shot)
 tt = data(tool("turntable", target="Limb", frames=48))
+tool("render_animation", frames="renders/tt_after_", **shot)
+c0 = png_rgb(os.path.join(ws, "renders/tt_before_0001.png"))
+c1 = png_rgb(os.path.join(ws, "renders/tt_after_0001.png"))
+bg = c0[0][0]
+cover = sum(max(abs(a - b) for a, b in zip(px, bg)) > 6 for r in c0 for px in r)
+moved = sum(max(abs(a - b) for a, b in zip(x, y)) > 6 for r0, r1 in zip(c0, c1) for x, y in zip(r0, r1))
+assert cover >= 10 and moved <= cover * 0.1, ("turntable moved the camera", cover, moved)
+# sprites right after a turntable (camera parented to the pivot) still frame the object
+before_cam = data(tool("list_objects"))
+tool("render_sprites", output="sprites/limb.png", objects=["Limb"], directions=4, frame_size=48, samples=1, engine="eevee")
+sprite_edges_clear("sprites/limb.png", 48)
+assert data(tool("list_objects")) == before_cam, "render_sprites changed the scene"
+tool("toolsets", disable=["render"])
 tool("turntable", ok=False, target="Limb", frames=48)  # pivot exists
 assert tt["frames"] == [1, 48], tt
 tool("toolsets", disable=["animation", "advanced"])
@@ -556,6 +591,8 @@ if os.environ.get("BGMCP_BPY_MODULE", "1") == "1":
 else:
     assert data(tool("fluid", **smoke))["flows"] == ["Burner"]
     assert data(tool("bake_physics", frames=[1, 5]))["fluids"] == ["SmokeBox"]
+    vdbs = [f for _, _, fs in os.walk(os.path.join(ws, ".bgmcp-cache")) for f in fs if f.endswith(".vdb")]
+    assert len(vdbs) >= 5, ("fluid bake wrote no smoke data", vdbs)
 tool("toolsets", disable=["vfx", "modeling"])
 
 # ---- Tracking toolset: footage with parallax, feature tracking, empty, masks, comp, camera solve
