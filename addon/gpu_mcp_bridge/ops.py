@@ -662,6 +662,29 @@ def op_render_sprites(args):
 
     tmpdir = os.path.join(os.path.dirname(out), ".bgmcp-frames")
     os.makedirs(tmpdir, exist_ok=True)
+    # Only the chosen objects go in the sheet: hide every other visible thing
+    # for the render and put it back afterwards, even on failure.
+    keep = {o.name for o in objs}
+    hidden = [o for o in scene.objects
+              if o.type in VISIBLE_TYPES and o.name not in keep and not o.hide_render]
+    for o in hidden:
+        o.hide_render = True
+    try:
+        return _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size,
+                             elevation, anim, center, dist, engine, device)
+    finally:
+        for o in hidden:
+            o.hide_render = False
+
+
+VISIBLE_TYPES = {"MESH", "CURVE", "CURVES", "SURFACE", "META", "FONT", "GREASEPENCIL",
+                 "GPENCIL", "VOLUME", "POINTCLOUD"}
+
+
+def _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size, elevation, anim,
+                  center, dist, engine, device):
+    import numpy as np
+
     cols, rows = len(frames), ndir
     atlas = np.zeros((rows * size, cols * size, 4), dtype=np.float32)
     names_out = {}

@@ -31,6 +31,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   ws=$(mktemp -d)
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
-  (cd tests/web-check && npm ci --silent && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
+  (cd tests/web-check && npm ci --silent \
+    && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
+    && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
   cargo run --release --manifest-path tests/bevy-check/Cargo.toml -- "$ws" models/crate.glb sprites/crate.asset.json
 fi

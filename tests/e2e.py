@@ -89,6 +89,44 @@ assert data(r)["output"] == "renders/crate.png", r
 tool("export_model", output="models/crate.glb", collider="convex", budget="phone")
 tool("render_sprites", output="sprites/crate.png", directions=8, frame_size=64, samples=4, animation="spin", frame_start=1, frame_end=24, frame_step=6)
 
+# objects= limits the sheet: a big floor must not show up behind the gem
+def png_alpha(path):
+    """(width, height, alphas) of an 8-bit RGBA PNG, standard library only."""
+    import zlib
+    raw = open(path, "rb").read()
+    pos, idat, w = 8, b"", 0
+    while pos < len(raw):
+        ln, typ = struct.unpack(">I4s", raw[pos:pos + 8]); body = raw[pos + 8:pos + 8 + ln]
+        if typ == b"IHDR":
+            w, h, depth, ctype = struct.unpack(">IIBB", body[:10]); assert (depth, ctype) == (8, 6)
+        elif typ == b"IDAT":
+            idat += body
+        pos += 12 + ln
+    data, stride, prev, out = zlib.decompress(idat), w * 4, bytearray(w * 4), []
+    for y in range(h):
+        f, row = data[y * (stride + 1)], bytearray(data[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = row[i - 4] if i >= 4 else 0; b = prev[i]; c = prev[i - 4] if i >= 4 else 0
+            if f == 1: row[i] = (row[i] + a) & 255
+            elif f == 2: row[i] = (row[i] + b) & 255
+            elif f == 3: row[i] = (row[i] + (a + b) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                row[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        out.append(row[3::4]); prev = row
+    return w, h, out
+
+tool("add_primitive", kind="plane", name="Floor", size=50, location=[0, 0, 0])
+tool("render_sprites", output="sprites/gem.png", objects=["Gem"], directions=1, frame_size=32, samples=2)
+w, h, al = png_alpha(os.path.join(ws, "sprites/gem.png"))
+corners = [al[0][0], al[0][w - 1], al[h - 1][0], al[h - 1][w - 1]]
+assert corners == [0, 0, 0, 0], f"other objects leaked into the sprite sheet: corner alpha {corners}"
+# and the floor is visible again afterwards
+tool("render_sprites", output="sprites/floor.png", objects=["Floor"], directions=1, frame_size=32, samples=2)
+w, h, al = png_alpha(os.path.join(ws, "sprites/floor.png"))
+assert al[h // 2][w // 2] > 0, "Floor stayed hidden after the sprite render"
+tool("delete_object", name="Floor")
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")

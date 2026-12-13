@@ -40,6 +40,8 @@ scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0 --addon  # also installs th
 blender-gpu-mcp doctor                                        # expect: device GPU, backend METAL, your Apple GPU
 ```
 
+**The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes (on an M5 Pro the first full test run took about 4 minutes, the next one 22 seconds). Run `blender-gpu-mcp doctor` and one small render once after installing so an MCP client does not time out on its first real render.
+
 From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
 Add it to Claude Code:
@@ -81,6 +83,8 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 - **three.js**: `new GLTFLoader().load('crate.glb', ...)`. Collider hints arrive in `object.userData.collider`; keyframes arrive as `gltf.animations`.
 - **Bevy**: `asset_server.load(GltfAssetLabel::Scene(0).from_asset("crate.glb"))`. Hints arrive as `GltfExtras`.
 - **Godot**: drop the `.glb` into the project. Hints arrive as node metadata.
+
+**Renders show more than glTF can carry.** Base color, metallic, roughness, emission, alpha and transmission export. Dispersion, thin film, thin wall, coat and sheen only show in Blender renders and sprite atlases; the GLB leaves them out, so game engines will not show them.
 
 `render_sprites` writes `hero.png` (atlas), `hero.json` (Phaser JSON-hash atlas) and `hero.asset.json` with the grid and per-animation frame ranges:
 
