@@ -59,6 +59,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_render.py",
         include_str!("../addon/gpu_mcp_bridge/ops_render.py"),
     ),
+    (
+        "ops_vfx.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_vfx.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "headless.py",

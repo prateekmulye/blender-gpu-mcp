@@ -147,6 +147,26 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 | `render_settings` | fps, frame range, motion blur, exposure, gamma, AgX/Filmic contrast looks, simplify, bounces, caustics, persistent data |
 | `compositor` | An effect chain on every render: glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion, blur, sharpen, denoise, tint |
 
+**`vfx` toolset** (enable with `toolsets {"enable":["vfx"]}`):
+
+| Tool | What it does |
+|---|---|
+| `rigid_body` | Active or passive rigid bodies with shape, mass, friction, bounce and damping, plus world gravity, substeps and frame range |
+| `rigid_connect` | Fixed (breakable), point, hinge with limits, slider, piston, generic, spring or motor joints |
+| `particles` | Emitters (count, lifetime, velocity, gravity, spin; halos, paths, object or collection instances) and hair with children |
+| `force_field` | Wind, force, vortex, turbulence, drag, harmonic, magnetic, charge and fluid-flow fields |
+| `cloth` | Fabric presets (cotton, silk, denim, leather, rubber), pinning by group or by the top of the mesh, pressure, self collision |
+| `soft_body` | Jelly and wobble with mass, stiffness, bend, friction and shape memory |
+| `collision` | Lets meshes block cloth, soft bodies and particles |
+| `fluid` | Mantaflow smoke, fire or liquid: domain, flows, obstacles, resolution; the cache stays in the workspace |
+| `ocean` | An animated ocean surface with spectrum, choppiness, wind and foam |
+| `bake_physics` | Bakes every simulation over a frame range and reports where things ended up |
+| `sim_to_keys` | Rigid bodies become location/rotation keys, and cloth, soft body and ocean become per-frame shape keys (glTF morph targets), so engines can play them |
+| `particles_to_objects` | Freezes instanced particles into linked copies for export (scattered rocks, debris) |
+| `physics_info` | Which objects carry which physics, cache states, gravity |
+
+The test suite drops crates, drapes a pinned banner, bakes both to keys and morph targets, exports a GLB and plays it in three.js and Bevy. Fluids need the Blender app: Mantaflow aborts inside the `bpy` Python module (even Blender's own Quick Smoke does), so there `fluid` refuses before changing anything.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
