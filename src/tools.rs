@@ -874,6 +874,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn nested_batch_rejected_before_changing_toolsets() {
+        for stop in [false, true] {
+            let mode = crate::bridge::Mode::Live { port: 0 };
+            let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[]);
+            let args = json!({"stop_on_error":stop, "steps":[
+                {"tool":"toolsets","args":{"enable":["uv"]}},
+                {"tool":"batch","args":{"steps":[{"tool":"blender_status"}]}},
+                {"tool":"toolsets","args":{"enable":["animation"]}}
+            ]});
+            let error = call(&mut sess, "batch", args).err().unwrap();
+            assert!(error.contains("cannot contain another batch"), "{error}");
+            assert_eq!(sess.enabled, BTreeSet::from(["core".into()]), "stop={stop}");
+        }
+    }
+
+    #[test]
     fn compact_rounds_float_noise() {
         let v = compact(json!({"a": 0.30000001192092896, "b": 2.0, "c": [1.23456789], "d": "x"}));
         assert_eq!(v, json!({"a": 0.3, "b": 2, "c": [1.2346], "d": "x"}));
@@ -935,22 +951,6 @@ mod tests {
         for t in all_tools() {
             assert_eq!(t.schema["type"], "object", "{}", t.name);
             assert_eq!(t.schema["additionalProperties"], false, "{}", t.name);
-        }
-    }
-
-    #[test]
-    fn nested_batch_rejected_before_changing_toolsets() {
-        for stop in [false, true] {
-            let mode = crate::bridge::Mode::Live { port: 0 };
-            let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[]);
-            let args = json!({"stop_on_error":stop, "steps":[
-                {"tool":"toolsets","args":{"enable":["uv"]}},
-                {"tool":"batch","args":{"steps":[{"tool":"blender_status"}]}},
-                {"tool":"toolsets","args":{"enable":["animation"]}}
-            ]});
-            let error = call(&mut sess, "batch", args).err().unwrap();
-            assert!(error.contains("cannot contain another batch"), "{error}");
-            assert_eq!(sess.enabled, BTreeSet::from(["core".into()]), "stop={stop}");
         }
     }
 
