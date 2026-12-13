@@ -7,12 +7,14 @@ Same rules as ops.py: bounded arguments, workspace-only paths, no eval/exec.
 
 import math
 import os
+import sys
 import time
+import unicodedata
 
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _scene, _vec
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _vec
 
 VIDEO_EXT = {".mp4": ("MPEG4", "H264"), ".mkv": ("MKV", "H264"), ".webm": ("WEBM", "WEBM"), ".mov": ("QUICKTIME", "PRORES")}
 SEQ_FORMATS = {"png": "PNG", "jpeg": "JPEG", "exr": "OPEN_EXR", "webp": "WEBP"}
@@ -42,6 +44,60 @@ def _kelvin(k):
 
 # ------------------------------------------------------------- animation
 
+def _distinct_outputs(names):
+    seen = set()
+    for name in names:
+        # Default macOS and Windows volumes can alias case-only variants.
+        key = unicodedata.normalize("NFC", name.casefold()) if sys.platform in ("darwin", "win32") else name
+        if key in seen:
+            raise OpError("frame output paths collide. Choose distinct view suffixes.")
+        seen.add(key)
+
+
+def _frame_paths(r, prefix, file_format, frames):
+    # Expand Blender's numbering and suffixes before changing the user's scene.
+    # Switching file formats even temporarily can reset their FFmpeg preset.
+    with bpy.data.temp_data() as data:
+        tmp = data.scenes.new("Frame paths").render
+        tmp.filepath = prefix
+        tmp.use_file_extension = True
+        _render_format(tmp.image_settings, file_format)
+        views = [""]
+        if r.use_multiview and r.image_settings.views_format == "INDIVIDUAL":
+            tmp.use_multiview = True
+            tmp.views_format = "MULTIVIEW"
+            tmp.image_settings.views_format = "INDIVIDUAL"
+            active = r.stereo_views if r.views_format == "STEREO_3D" else r.views
+            views = []
+            for v in active:
+                if v.use:
+                    copy = tmp.views.get(v.name) or tmp.views.new(v.name)
+                    copy.file_suffix = v.file_suffix
+                    views.append(copy.name)
+        paths = [(f, tmp.frame_path(frame=f, view=v)) for f in frames for v in views]
+    _distinct_outputs(path for _, path in paths)
+    for _, path in paths:
+        if os.path.islink(path) or _path({"frames": path}, "frames", ()) != path:
+            raise OpError("frame output must be a regular path inside the workspace")
+    return paths
+
+
+def _write_frames(sc, paths):
+    # Existing files may be skipped when overwrite is disabled.
+    written = set()
+
+    def on_write(scene):
+        if scene == sc:
+            written.add(scene.frame_current)
+
+    bpy.app.handlers.render_write.append(on_write)
+    try:
+        bpy.ops.render.render(animation=True)
+    finally:
+        bpy.app.handlers.render_write.remove(on_write)
+    return [path for f, path in paths if f in written and os.path.isfile(path) and os.path.getsize(path)]
+
+
 def op_render_animation(args):
     video = args.get("video")
     frames = args.get("frames")
@@ -54,56 +110,60 @@ def op_render_animation(args):
     if end < start or (end - start) // step + 1 > MAX_FRAMES:
         raise OpError(f"end must be after start, at most {MAX_FRAMES} frames")
     fps = _int(args, "fps", sc.render.fps, 1, 240)
-    engine, device = _configure_render(args)
     r = sc.render
-    old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath)
-    sc.frame_start, sc.frame_end, sc.frame_step, r.fps = start, end, step, fps
-    fmt = r.image_settings
     if video:
         out = _path(args, "video", tuple(VIDEO_EXT))
+        quality = _choice(args, "quality", "HIGH", ("LOSSLESS", "PERC_LOSSLESS", "HIGH", "MEDIUM", "LOW", "VERYLOW", "LOWEST"))
+    else:
+        prefix = _path(args, "frames", ())
+        kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
+        paths = _frame_paths(r, prefix, SEQ_FORMATS[kind], range(start, end + 1, step))
+    engine, device = _configure_render(args)
+    old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension)
+    fmt = r.image_settings
+    sed = sc.sequence_editor
+    strips = (sed.strips_all if hasattr(sed, "strips_all") else sed.sequences_all) if sed else ()
+    if video:
         container, codec = VIDEO_EXT[os.path.splitext(out)[1].lower()]
-        fmt.media_type = "VIDEO"
-        fmt.file_format = "FFMPEG"
+        _render_format(fmt, "FFMPEG", "VIDEO")
         r.ffmpeg.format = container
         r.ffmpeg.codec = codec
-        sed = sc.sequence_editor
-        has_audio = bool(sed) and any(x.type in ("SOUND", "SCENE") and not x.mute for x in sed.strips_all)
+        has_audio = any(x.type in ("SOUND", "SCENE") and not x.mute for x in strips)
         r.ffmpeg.audio_codec = ("OPUS" if container == "WEBM" else "AAC") if has_audio else "NONE"
         if hasattr(r.ffmpeg, "constant_rate_factor"):
-            r.ffmpeg.constant_rate_factor = _choice(args, "quality", "HIGH", ("LOSSLESS", "PERC_LOSSLESS", "HIGH", "MEDIUM", "LOW", "VERYLOW", "LOWEST"))
+            r.ffmpeg.constant_rate_factor = quality
         fmt.color_mode = "RGBA" if (r.film_transparent and codec in ("WEBM", "PRORES")) else "RGB"
         if codec == "WEBM" and r.film_transparent:
             r.ffmpeg.ffmpeg_preset = "GOOD"
         r.use_file_extension = False
         r.filepath = out
     else:
-        prefix = _path(args, "frames", ())
-        kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
-        fmt.media_type = "IMAGE"
-        fmt.file_format = SEQ_FORMATS[kind]
+        _render_format(fmt, SEQ_FORMATS[kind])
         if kind in ("png", "webp", "exr"):
             fmt.color_mode = "RGBA" if r.film_transparent else "RGB"
         r.use_file_extension = True
         r.filepath = prefix
     # Scene strips (an animatic) render with their own scene's engine; the engine asked for applies to them too.
     strip_engines = {}
-    if args.get("engine") and sc.sequence_editor:
-        for x in sc.sequence_editor.strips_all:
+    if args.get("engine"):
+        for x in strips:
             if x.type == "SCENE" and x.scene and x.scene != sc and x.scene.name not in strip_engines:
                 strip_engines[x.scene.name] = (x.scene, x.scene.render.engine)
                 x.scene.render.engine = r.engine
     t0 = time.monotonic()
     try:
-        bpy.ops.render.render(animation=True)
+        sc.frame_start, sc.frame_end, sc.frame_step, r.fps = start, end, step, fps
+        if video:
+            bpy.ops.render.render(animation=True)
+        else:
+            files = _write_frames(sc, paths)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
-        sc.frame_start, sc.frame_end, sc.frame_step, r.fps, _ = old
+        sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension = old
         for s2, eng in strip_engines.values():
             s2.render.engine = eng
-        fmt.media_type = "IMAGE"
-        fmt.file_format = "PNG"
-        r.use_file_extension = True
+        _render_format(fmt, "PNG")
     secs = round(time.monotonic() - t0, 2)
     n = (end - start) // step + 1
     if video:
@@ -111,10 +171,7 @@ def op_render_animation(args):
             raise OpError("no video was written (this Blender may lack FFmpeg)")
         return {"video": out, "frames": n, "fps": fps, "codec": codec, "bytes": os.path.getsize(out),
                 "engine": engine, "device": device["device"], "seconds": secs}
-    folder = os.path.dirname(prefix)
-    base = os.path.basename(prefix)
-    files = sorted(f for f in os.listdir(folder) if f.startswith(base))
-    return {"frames": n, "files": [os.path.join(folder, f) for f in files][:20], "written": len(files),
+    return {"frames": n, "files": files[:20], "written": len(files),
             "engine": engine, "device": device["device"], "seconds": secs}
 
 
@@ -137,8 +194,7 @@ def op_render_passes(args):
     for p in wanted:
         setattr(vl, PASSES[p], True)
     fmt = sc.render.image_settings
-    fmt.media_type = "MULTI_LAYER_IMAGE"
-    fmt.file_format = "OPEN_EXR_MULTILAYER"
+    _render_format(fmt, "OPEN_EXR_MULTILAYER", "MULTI_LAYER_IMAGE")
     fmt.color_depth = "32" if args.get("full_float") else "16"
     sc.render.filepath = out
     try:
@@ -148,8 +204,7 @@ def op_render_passes(args):
     finally:
         for p, v in old.items():
             setattr(vl, PASSES[p], v)
-        fmt.media_type = "IMAGE"
-        fmt.file_format = "PNG"
+        _render_format(fmt, "PNG")
     with open(out, "rb") as f:
         head = f.read(65536)
     chans = _exr_channels(head)
