@@ -25,6 +25,7 @@ fi
 if grep -n '0\.0\.0\.0' addon/gpu_mcp_bridge/*.py src/*.rs; then
   echo "FAIL: something binds beyond loopback" >&2; exit 1
 fi
+python3 tests/skills_check.py
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then

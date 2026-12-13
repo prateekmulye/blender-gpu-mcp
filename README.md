@@ -211,6 +211,22 @@ What it refuses, by design: settings that hold file paths, driver expressions or
 
 Render drawings with `render` (pass `look: "standard"` for exact flat colors) or turn them into a sprite sheet with `render_sprites` (`directions: 1`, `elevation_deg: 0`).
 
+## Claude skills (recipes)
+
+The [`skills/`](skills/) folder holds recipes that teach Claude how to chain the tools into finished work, the way an expert would. They use only the typed tools, never raw Python, so they run under the same sandbox. Copy a folder into `~/.claude/skills/` (or your project's `.claude/skills/`) to use it in Claude Code or the Claude app.
+
+| Skill | When Claude uses it |
+|---|---|
+| [`blender-gpu-mcp`](skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets and which recipe skill to load for a task. |
+| [`edit-and-animatic`](skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |
+| [`game-prop`](skills/game-prop/SKILL.md) | Model, unwrap, texture and export a game-ready prop (crate, barrel, weapon, furniture, building piece) as a GLB that loads in three.js and Bevy within a phone, web or desktop budget. |
+| [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
+| [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
+| [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
+| [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
+| [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
+| [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
+
 ## What an export gives each engine
 
 `export_model` writes `crate.glb` and `crate.asset.json`. The manifest (`bgmcp.asset/1`) holds SHA-256 checksums, triangle and material counts, bounds in glTF space, a budget verdict (`phone`, `web` or `desktop`), and `review: "pending"`, so your game can require a person's approval before shipping an asset.
