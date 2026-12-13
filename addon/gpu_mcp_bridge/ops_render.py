@@ -66,6 +66,9 @@ def op_render_animation(args):
         fmt.file_format = "FFMPEG"
         r.ffmpeg.format = container
         r.ffmpeg.codec = codec
+        sed = sc.sequence_editor
+        has_audio = bool(sed) and any(x.type in ("SOUND", "SCENE") and not x.mute for x in sed.strips_all)
+        r.ffmpeg.audio_codec = ("OPUS" if container == "WEBM" else "AAC") if has_audio else "NONE"
         if hasattr(r.ffmpeg, "constant_rate_factor"):
             r.ffmpeg.constant_rate_factor = _choice(args, "quality", "HIGH", ("LOSSLESS", "PERC_LOSSLESS", "HIGH", "MEDIUM", "LOW", "VERYLOW", "LOWEST"))
         fmt.color_mode = "RGBA" if (r.film_transparent and codec in ("WEBM", "PRORES")) else "RGB"

@@ -611,6 +611,56 @@ info = data(tool("track_info", clip="Shot"))
 assert info["solved"] and info["tracks"] >= 8, info
 tool("toolsets", disable=["tracking", "render", "uv"])
 
+# ---- Video toolset: storyboard + animatic, strips, edits, transitions, export with sound
+tool("toolsets", enable=["video", "render"])
+import wave, struct, math as _m
+os.makedirs(os.path.join(ws, "audio"), exist_ok=True)
+with wave.open(os.path.join(ws, "audio/tone.wav"), "wb") as wv:
+    wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(22050)
+    wv.writeframes(b"".join(struct.pack("<h", int(6000 * _m.sin(i * 440 * 2 * _m.pi / 22050))) for i in range(22050 * 2)))
+sb = data(tool("storyboard", shots=[{"name": "Wide", "length": 12, "location": [100, -12, 3], "target": [100, 5, 0], "caption": "Wide: the field"},
+                                    {"name": "Close", "length": 12, "location": [100, -2, 0.5], "target": [100, 5, 0], "lens_mm": 85, "caption": "Close up"}],
+               animatic="Animatic", crossfade=4))
+assert [x["frames"] for x in sb["shots"]] == [[1, 12], [13, 24]] and sb["animatic"] == "Animatic", sb
+main_scene = sb["scene"]
+tool("storyboard", ok=False, shots=[{"name": "A"}, {"name": "A"}])
+tool("storyboard", ok=False, shots=[{"name": "A", "zoom": 2}])
+tool("scene_use", name="Animatic")
+tool("scene_use", ok=False, name="NoSuchScene")
+vi = data(tool("vse_info"))
+kinds = sorted(x["type"] for x in vi["strips"])
+assert kinds == ["cross", "scene", "scene", "text", "text"], kinds
+tool("strip_add", kind="sound", name="Music", path="audio/tone.wav", channel=6, start=1)
+tool("strip_add", kind="image", name="Footage", path="footage/shot_0001.png", sequence=True, channel=7, start=1)
+tool("strip_edit", name="Footage", opacity=0.3, blend="screen", transform={"scale": [0.5, 0.5], "offset": [20, 10]},
+     modifiers=[{"type": "bright_contrast", "bright": 5, "contrast": 10}])
+tool("strip_add", kind="movie", name="CrateClip", path="anim/crate.mp4", channel=8, start=20)
+tool("strip_add", kind="text", name="Title", text="ZIBBLE", channel=9, start=1, length=10, font_size=40, location=[0.5, 0.5], outline=True)
+tool("strip_add", ok=False, kind="sound", name="Missing", path="audio/missing.wav")
+tool("strip_add", ok=False, kind="text", name="Title", text="dup")
+tool("strip_add", ok=False, kind="scene", name="Self", scene="Animatic")
+tool("strip_edit", name="Music", fade_in=6, fade_out=6, volume=0.8)
+tool("strip_edit", ok=False, name="Music")
+tool("strip_edit", ok=False, name="Title", pan=1)
+sp = data(tool("strip_split", name="Music", frame=12))
+assert sp["left"]["frames"] == [1, 12] and sp["right"]["frames"][0] == 12, sp
+tool("strip_split", ok=False, name="Music", frame=400)
+tool("strip_add", kind="color", name="Red", channel=10, start=1, length=10, color=[1, 0, 0])
+tool("strip_add", kind="color", name="Blue", channel=10, start=11, length=10, color=[0, 0, 1])
+tr = data(tool("transition", **{"from": "Red", "to": "Blue", "kind": "wipe", "length": 4}))
+assert tr["frames"] == [7, 11], tr
+tool("strip_edit", name="Red", remove=True)
+tool("markers", add=[{"name": "beat", "frame": 6}])
+cut = data(tool("render_animation", video="anim/animatic.mp4", engine="workbench", width=160, height=90))
+assert cut["frames"] >= 24, cut
+import shutil, subprocess
+if shutil.which("ffprobe"):
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", os.path.join(ws, "anim/animatic.mp4")],
+                           capture_output=True, text=True).stdout.split()
+    assert "video" in probe and "audio" in probe, ("animatic should carry the music", probe)
+tool("scene_use", name=main_scene)
+tool("toolsets", disable=["video", "render"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")
