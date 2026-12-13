@@ -40,6 +40,8 @@ scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0 --addon  # also installs th
 blender-gpu-mcp doctor                                        # expect: device GPU, backend METAL, your Apple GPU
 ```
 
+**The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes (on an M5 Pro the first full test run took about 4 minutes, the next one 22 seconds). Run `blender-gpu-mcp doctor` and one small render once after installing so an MCP client does not time out on its first real render.
+
 From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
 Add it to Claude Code:
@@ -48,7 +50,14 @@ Add it to Claude Code:
 claude mcp add blender -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
 ```
 
-Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`.
+Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, and `--structured` to add MCP `structuredContent` to replies.
+
+### Built to spend few tokens
+
+- **Short replies.** Results are compact JSON text, floats rounded to 4 decimals, paths shown relative to the workspace. `structuredContent` (which repeats the same data) is off unless you pass `--structured`.
+- **`batch`.** Up to 64 tool calls in one round trip, one short line per step, stopping at the first error unless `stop_on_error` is false.
+- **`toolsets`.** Only enabled toolsets appear in `tools/list`. New areas (Grease Pencil, sculpting, VFX, video editing) ship as toolsets you switch on when you need them; the server sends `notifications/tools/list_changed` when the list changes.
+- **Small previews.** `render` with `return_image` shows the model a downscaled copy (`preview_size`, default 384 px on the longest side) while the full-size PNG stays in the workspace.
 
 ## Tools
 
@@ -65,6 +74,7 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 | `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
 | `export_model` | GLB or glTF, with a manifest and a budget check |
 | `save_blend` | Save a `.blend` copy |
+| `batch`, `toolsets` | Many calls in one round trip; turn toolsets on or off |
 
 ## What an export gives each engine
 
@@ -73,6 +83,8 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 - **three.js**: `new GLTFLoader().load('crate.glb', ...)`. Collider hints arrive in `object.userData.collider`; keyframes arrive as `gltf.animations`.
 - **Bevy**: `asset_server.load(GltfAssetLabel::Scene(0).from_asset("crate.glb"))`. Hints arrive as `GltfExtras`.
 - **Godot**: drop the `.glb` into the project. Hints arrive as node metadata.
+
+**Renders show more than glTF can carry.** Base color, metallic, roughness, emission, alpha and transmission export. Dispersion, thin film, thin wall, coat and sheen only show in Blender renders and sprite atlases; the GLB leaves them out, so game engines will not show them.
 
 `render_sprites` writes `hero.png` (atlas), `hero.json` (Phaser JSON-hash atlas) and `hero.asset.json` with the grid and per-animation frame ranges:
 

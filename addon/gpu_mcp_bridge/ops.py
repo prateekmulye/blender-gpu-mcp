@@ -596,7 +596,27 @@ def op_render(args):
     scene.render.filepath = out
     t0 = time.monotonic()
     bpy.ops.render.render(write_still=True)
-    return {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+    result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+    if args.get("preview"):
+        result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
+    return result
+
+
+def _write_preview(src, dst, size):
+    """Downscaled copy of a render, so a model sees it for a fraction of the tokens."""
+    img = bpy.data.images.load(src, check_existing=False)
+    try:
+        w, h = img.size
+        k = min(1.0, size / max(w, h, 1))
+        nw, nh = max(1, round(w * k)), max(1, round(h * k))
+        if (nw, nh) != (w, h):
+            img.scale(nw, nh)
+        img.filepath_raw = dst
+        img.file_format = "PNG"
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+    return dst
 
 
 def _frame_object(cam, objs, margin=1.1):
@@ -642,6 +662,29 @@ def op_render_sprites(args):
 
     tmpdir = os.path.join(os.path.dirname(out), ".bgmcp-frames")
     os.makedirs(tmpdir, exist_ok=True)
+    # Only the chosen objects go in the sheet: hide every other visible thing
+    # for the render and put it back afterwards, even on failure.
+    keep = {o.name for o in objs}
+    hidden = [o for o in scene.objects
+              if o.type in VISIBLE_TYPES and o.name not in keep and not o.hide_render]
+    for o in hidden:
+        o.hide_render = True
+    try:
+        return _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size,
+                             elevation, anim, center, dist, engine, device)
+    finally:
+        for o in hidden:
+            o.hide_render = False
+
+
+VISIBLE_TYPES = {"MESH", "CURVE", "CURVES", "SURFACE", "META", "FONT", "GREASEPENCIL",
+                 "GPENCIL", "VOLUME", "POINTCLOUD"}
+
+
+def _render_sheet(scene, cam, objs, out, tmpdir, frames, ndir, size, elevation, anim,
+                  center, dist, engine, device):
+    import numpy as np
+
     cols, rows = len(frames), ndir
     atlas = np.zeros((rows * size, cols * size, 4), dtype=np.float32)
     names_out = {}

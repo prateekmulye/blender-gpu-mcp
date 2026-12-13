@@ -18,6 +18,9 @@ USAGE:
       Speak MCP on stdin/stdout. Headless by default: starts Blender in the
       background on the first tool call. --live connects to the GPU MCP Bridge
       add-on in an open Blender instead (default port 9876).
+      --toolsets a,b  start with these toolsets on (or all); default core only,
+                      the model enables more with the toolsets tool.
+      --structured    also send structuredContent (doubles result tokens).
   blender-gpu-mcp token        Create the live-mode token file (mode 600).
   blender-gpu-mcp doctor [--blender PATH]
                      Check Blender, version and GPU without starting MCP.
@@ -27,6 +30,8 @@ USAGE:
 ENV: BLENDER_PATH, BGMCP_WORKSPACE";
 
 struct Opts {
+    toolsets: Vec<String>,
+    structured: bool,
     workspace: Option<PathBuf>,
     blender: Option<String>,
     live: bool,
@@ -39,6 +44,8 @@ fn parse(args: &[String]) -> Result<Opts, String> {
         blender: None,
         live: false,
         port: 9876,
+        toolsets: vec![],
+        structured: false,
     };
     let mut i = 0;
     while i < args.len() {
@@ -57,6 +64,11 @@ fn parse(args: &[String]) -> Result<Opts, String> {
                 i += 1;
             }
             "--live" => o.live = true,
+            "--structured" => o.structured = true,
+            "--toolsets" => {
+                o.toolsets = next(i)?.split(',').map(|s| s.trim().to_string()).collect();
+                i += 1;
+            }
             "--port" => {
                 o.port = next(i)?.parse().map_err(|_| "bad --port")?;
                 i += 1;
@@ -137,7 +149,8 @@ fn run() -> Result<(), String> {
                 tools::VERSION,
                 ws.display()
             );
-            mcp::serve(bridge::Bridge::new(mode, ws)).map_err(|e| e.to_string())?;
+            let sess = tools::Session::new(bridge::Bridge::new(mode, ws), &o.toolsets);
+            mcp::serve(sess, o.structured).map_err(|e| e.to_string())?;
         }
         "" | "help" | "--help" | "-h" => println!("{USAGE}"),
         other => return Err(format!("unknown command {other}\n\n{USAGE}")),
