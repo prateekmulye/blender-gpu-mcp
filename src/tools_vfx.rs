@@ -70,7 +70,7 @@ pub fn tools() -> Vec<Tool> {
         v("soft_body", "Make a mesh a soft body (jelly, bouncing, wobbling): mass, stiffness, bend, friction, goal (how strongly it keeps its shape) and self collision.",
           obj(json!({"object":name("Mesh object."),"mass":{"type":"number","minimum":0.001,"maximum":10000},"stiffness":{"type":"number","minimum":0,"maximum":0.999},
                      "bend":{"type":"number","minimum":0,"maximum":10},"friction":{"type":"number","minimum":0,"maximum":50},
-                     "goal":{"description":"false, or 0-1 shape memory.","anyOf":[{"type":"boolean"},{"type":"number","minimum":0,"maximum":1}]},
+                     "goal":{"description":"false, or 0-1 shape memory.","anyOf":[{"type":"boolean","enum":[false]},{"type":"number","minimum":0,"maximum":1}]},
                      "goal_spring":{"type":"number","minimum":0,"maximum":0.999},"self_collision":{"type":"boolean"},"remove":{"type":"boolean"}}), &["object"])),
         v("collision", "Let meshes block cloth, soft bodies and particles: damping, friction, thickness, particle bounce and friction, stickiness, kill particles on contact.",
           obj(json!({"objects":names("Mesh object."),"damping":{"type":"number","minimum":0,"maximum":1},"friction":{"type":"number","minimum":0,"maximum":80},

@@ -41,7 +41,7 @@ def front(text):
 
 
 def check(schema, value, where):
-    """Small JSON-schema subset: type, properties, additionalProperties, enum, ranges, items, anyOf."""
+    """Small JSON-schema subset: type, properties, additionalProperties, enum, ranges, items, uniqueItems, anyOf."""
     if "anyOf" in schema:
         errs = []
         for alt in schema["anyOf"]:
@@ -67,10 +67,15 @@ def check_into(schema, v, where, e):
         return
     if "enum" in schema and v not in schema["enum"]:
         e.append(f"{where}: {v!r} not in {schema['enum']}")
+    if isinstance(v, str):
+        if "minLength" in schema and len(v) < schema["minLength"] or "maxLength" in schema and len(v) > schema["maxLength"]:
+            e.append(f"{where}: length {len(v)} outside [{schema.get('minLength')}, {schema.get('maxLength')}]")
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         if "minimum" in schema and v < schema["minimum"] or "maximum" in schema and v > schema["maximum"]:
             e.append(f"{where}: {v} outside [{schema.get('minimum')}, {schema.get('maximum')}]")
     if isinstance(v, dict) and t == "object":
+        if len(v) < schema.get("minProperties", 0):
+            e.append(f"{where}: too few properties (minimum {schema['minProperties']})")
         props = schema.get("properties", {})
         for k, sub in v.items():
             if k in props:
@@ -82,11 +87,15 @@ def check_into(schema, v, where, e):
         for r in schema.get("required", []):
             if r not in v:
                 e.append(f"{where}: missing {r!r}")
-    if isinstance(v, list) and "items" in schema:
+    if isinstance(v, list):
         if "maxItems" in schema and len(v) > schema["maxItems"] or "minItems" in schema and len(v) < schema["minItems"]:
             e.append(f"{where}: {len(v)} items, allowed {schema.get('minItems')}-{schema.get('maxItems')}")
+            return
         for i, sub in enumerate(v):
-            check_into(schema["items"], sub, f"{where}[{i}]", e)
+            if schema.get("uniqueItems") and sub in v[:i]:
+                e.append(f"{where}[{i}] duplicates an earlier item")
+            if "items" in schema:
+                check_into(schema["items"], sub, f"{where}[{i}]", e)
 
 
 def validate(f, name, raw):
@@ -111,6 +120,21 @@ def validate(f, name, raw):
                 for err in check(schemas[st["tool"]], st.get("args", {}), f"batch[{i}].{st['tool']}"):
                     bad.append(f"{f}: {err}")
 
+
+# Skill examples should all be valid, so also check that malformed arguments fail.
+if schemas:
+    pose = [{"frame": 1, "bones": {"Hand": {"location": [0, 0, 0]}}}]
+    for tool, key, valid, invalid in [
+        ("render_passes", "passes", ["z", "normal"], ["z", "normal", "z"]),
+        ("compositor", "source", {"clip": "Shot"}, {"clip": ""}),
+        ("animate", "keys", [[1, 0]], [[1]]),
+        ("pose_keys", "keys", pose, [{"frame": 1, "bones": {}}]),
+        ("pose_keys", "keys", pose, [{"frame": 1, "bones": {"Hand": {}}}]),
+    ]:
+        where = f"{tool}.{key}"
+        prop = schemas[tool]["properties"][key]
+        if check(prop, valid, where) or not check(prop, invalid, where):
+            bad.append(f"{where}: schema check did not distinguish {valid} from {invalid}")
 
 skills = sorted((root / "skills").glob("*/SKILL.md"))
 if not skills:

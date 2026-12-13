@@ -40,10 +40,15 @@ pub fn tools() -> Vec<Tool> {
         "name":name("Bone name."),"head":vec3("Start, armature space (meters)."),"tail":vec3("End."),
         "parent":name("A bone listed earlier."),"connect":{"type":"boolean"},
         "roll_deg":{"type":"number","minimum":-360,"maximum":360},"deform":{"type":"boolean","description":"Moves the mesh (default true)."}}});
-    let pose = json!({"type":"object","additionalProperties":false,"properties":{
-        "rotation_deg":vec3("Euler XYZ degrees."),"location":vec3("Offset from rest."),"scale":vec3("Scale.")}});
+    let pose_vec = |desc: &str, limit: i32| {
+        let mut v = vec3(desc);
+        v["items"] = json!({"type":"number","minimum":-limit,"maximum":limit});
+        v
+    };
+    let pose = json!({"type":"object","minProperties":1,"additionalProperties":false,"properties":{
+        "rotation_deg":pose_vec("Euler XYZ degrees.",36000),"location":vec3("Offset from rest."),"scale":pose_vec("Scale.",1000)}});
     let key = json!({"type":"object","additionalProperties":false,"required":["frame","bones"],"properties":{
-        "frame":frame("Frame."),"bones":{"type":"object","description":"Bone name to pose.","additionalProperties":pose}}});
+        "frame":frame("Frame."),"bones":{"type":"object","minProperties":1,"description":"Bone name to pose.","additionalProperties":pose}}});
     vec![
         t("armature_new", "Build an armature (skeleton) from a bone list in one call: heads, tails, parents, roll, deform flags.",
           obj(json!({"name":name("Armature object name."),"bones":{"type":"array","minItems":1,"maxItems":256,"items":bone},
