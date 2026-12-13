@@ -248,13 +248,18 @@ def setup_device(prefer="auto"):
     return {"device": "CPU", "backend": "CPU", "gpus": [], "note": "no GPU backend available, using CPU"}
 
 
+def _splat_importers():
+    # The PLY operator also exists on builds that can only import meshes.
+    kind = bpy.types.PointCloud.bl_rna.properties.get("type")
+    if kind is None or "GAUSSIAN_SPLAT" not in kind.enum_items:
+        return {}
+    available = dir(bpy.ops.wm)
+    return {ext: op for ext, op in ((".ply", "ply_import"), (".spz", "spz_import")) if op in available}
+
+
 def _features():
-    ops_names = set()
-    for mod in ("wm", "import_scene", "object"):
-        ops_names.update(f"{mod}.{n}" for n in dir(getattr(bpy.ops, mod)))
-    splat_ops = sorted(n for n in ops_names if "splat" in n or "spz" in n)
     return {
-        "gaussian_splat_import": splat_ops,
+        "gaussian_splat_import": [f"wm.{op}" for op in _splat_importers().values()],
         "eevee_engine": _eevee_id(),
         "engines": _engine_ids(),
     }
@@ -578,10 +583,43 @@ def op_set_world(args):
     return {"world": world.name}
 
 
+def _import_splat(path, ext):
+    op = _splat_importers().get(ext)
+    if op is None:
+        raise OpError(f"this Blender has no Gaussian splat importer for {ext}")
+    # PLY auto-detects splats and can succeed with a mesh. Roll back only the new IDs.
+    objects = set(bpy.data.objects)
+    meshes = set(bpy.data.meshes)
+    clouds = set(bpy.data.pointclouds)
+    layer = bpy.context.view_layer
+    active = layer.objects.active
+    selected = {o for o in layer.objects if o.select_get()}
+    try:
+        result = getattr(bpy.ops.wm, op)(filepath=path)
+        added = set(bpy.data.objects) - objects
+        if "FINISHED" not in result or len(added) != 1:
+            raise OpError(f"{ext} import did not produce a Gaussian splat")
+        obj, = added
+        if obj.type != "POINTCLOUD" or obj.data.type != "GAUSSIAN_SPLAT" or not obj.data.points:
+            raise OpError(f"{ext} file does not contain a Gaussian splat")
+        return {"imported": [obj.name]}
+    except Exception:
+        for ids, before in ((bpy.data.objects, objects), (bpy.data.meshes, meshes), (bpy.data.pointclouds, clouds)):
+            for item in set(ids) - before:
+                ids.remove(item, do_unlink=True)
+        layer.update()  # Drop stale entries for removed objects before restoring selection.
+        for o in layer.objects:
+            o.select_set(o in selected)
+        layer.objects.active = active
+        raise
+
+
 def op_import_model(args):
     path = _path(args, "path", IMPORT_EXT, must_exist=True)
-    before = set(bpy.data.objects.keys())
     ext = os.path.splitext(path)[1].lower()
+    if ext == ".spz" or (ext == ".ply" and args.get("as_splat")):
+        return _import_splat(path, ext)
+    before = set(bpy.data.objects.keys())
     if ext in (".glb", ".gltf"):
         bpy.ops.import_scene.gltf(filepath=path)
     elif ext == ".obj":
@@ -590,15 +628,8 @@ def op_import_model(args):
         bpy.ops.import_scene.fbx(filepath=path)
     elif ext == ".stl":
         bpy.ops.wm.stl_import(filepath=path)
-    elif ext in (".ply", ".spz"):
-        splat = [n for n in _features()["gaussian_splat_import"]]
-        if args.get("as_splat") or ext == ".spz":
-            if not splat:
-                raise OpError("this Blender has no Gaussian splat importer (needs Blender 5.3 or newer)")
-            mod, fn = splat[0].split(".", 1)
-            getattr(getattr(bpy.ops, mod), fn)(filepath=path)
-        else:
-            bpy.ops.wm.ply_import(filepath=path)
+    elif ext == ".ply":
+        bpy.ops.wm.ply_import(filepath=path)
     new = sorted(set(bpy.data.objects.keys()) - before)
     return {"imported": new}
 
