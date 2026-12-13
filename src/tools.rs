@@ -1,5 +1,6 @@
 //! MCP tools: schemas, workspace path checks, budgets and asset manifests.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -31,19 +32,93 @@ fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
 }
 
+/// A path argument the server resolves inside the workspace before Blender sees it.
+pub struct PathArg {
+    pub key: &'static str,
+    pub exts: &'static [&'static str],
+    pub output: bool,
+}
+
 pub struct Tool {
     pub name: &'static str,
     pub description: &'static str,
     pub schema: Value,
     pub read_only: bool,
+    /// Group the tool belongs to; only enabled toolsets are listed and callable.
+    pub toolset: &'static str,
+    /// Bridge operation for generic dispatch ("" = handled in Rust).
+    pub op: &'static str,
+    pub paths: &'static [PathArg],
+    pub timeout_s: u64,
 }
 
-pub fn tools() -> Vec<Tool> {
-    let t = |name, description, schema, read_only| Tool {
-        name,
-        description,
-        schema,
-        read_only,
+impl Tool {
+    pub fn new(
+        toolset: &'static str,
+        name: &'static str,
+        description: &'static str,
+        schema: Value,
+    ) -> Tool {
+        Tool {
+            name,
+            description,
+            schema,
+            read_only: false,
+            toolset,
+            op: name,
+            paths: &[],
+            timeout_s: 300,
+        }
+    }
+    pub fn read_only(mut self) -> Tool {
+        self.read_only = true;
+        self
+    }
+    pub fn op(mut self, op: &'static str) -> Tool {
+        self.op = op;
+        self
+    }
+    pub fn paths(mut self, paths: &'static [PathArg]) -> Tool {
+        self.paths = paths;
+        self
+    }
+    pub fn timeout(mut self, secs: u64) -> Tool {
+        self.timeout_s = secs;
+        self
+    }
+}
+
+pub const TOOLSETS: &[(&str, &str)] = &[
+    ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
+];
+
+/// Every tool, in every toolset.
+pub fn all_tools() -> Vec<Tool> {
+    let mut v = core_tools();
+    v.extend(session_tools());
+    v
+}
+
+fn session_tools() -> Vec<Tool> {
+    vec![
+        Tool::new("core", "batch", "Run up to 64 tool calls in one round trip (much cheaper than separate calls). Steps run in order; by default the batch stops at the first error. Returns one short line per step.",
+            obj(json!({"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
+                "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
+                "stop_on_error":{"type":"boolean"}}), &["steps"])).op(""),
+        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one before using its tools.",
+            obj(json!({"enable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}},
+                       "disable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}}}), &[])).op(""),
+    ]
+}
+
+fn core_tools() -> Vec<Tool> {
+    let t = |name, description, schema, read_only: bool| {
+        let t = Tool::new("core", name, description, schema);
+        if read_only {
+            t.read_only()
+        } else {
+            t
+        }
     };
     vec![
         t("blender_status", "Blender version, platform, workspace folder and detected features (for example Gaussian splat import in Blender 5.3).", obj(json!({}), &[]), true),
@@ -91,7 +166,8 @@ pub fn tools() -> Vec<Tool> {
         t("render", "Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.",
           obj(json!({"output":rel("PNG path."),"engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
-                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"}}), &["output"]), false),
+                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},
+                     "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
         t("render_sprites", "Render mesh objects from 1, 4 or 8 directions over a frame range into one transparent sprite atlas PNG, plus a Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid layout.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
@@ -111,7 +187,8 @@ pub fn tools() -> Vec<Tool> {
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"interpolation":{"type":"string","enum":["LINEAR","BEZIER","CONSTANT"]}}), &["name","frame"]), false),
         t("set_timeline", "Set the frame range and frames per second.",
           obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240}}), &[]), false),
-        t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false),
+        t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false)
+            .paths(&[PathArg { key: "output", exts: &[".blend"], output: true }]).timeout(300),
         t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":rel("Subfolder.")}), &[]), true),
     ]
 }
@@ -319,20 +396,107 @@ fn secs(n: u64) -> Duration {
     Duration::from_secs(n)
 }
 
-pub fn call(bridge: &mut Bridge, tool: &str, args: Value) -> Result<Outcome, String> {
-    let def = tools()
+/// Per-connection state: the Blender bridge and which toolsets are on.
+pub struct Session {
+    pub bridge: Bridge,
+    pub enabled: BTreeSet<String>,
+}
+
+impl Session {
+    pub fn new(bridge: Bridge, toolsets: &[String]) -> Session {
+        let mut enabled: BTreeSet<String> = BTreeSet::new();
+        enabled.insert("core".into());
+        for t in toolsets {
+            if t == "all" {
+                enabled.extend(TOOLSETS.iter().map(|(n, _)| n.to_string()));
+            } else if TOOLSETS.iter().any(|(n, _)| n == t) {
+                enabled.insert(t.clone());
+            }
+        }
+        Session { bridge, enabled }
+    }
+
+    pub fn listed(&self) -> Vec<Tool> {
+        all_tools()
+            .into_iter()
+            .filter(|t| self.enabled.contains(t.toolset))
+            .collect()
+    }
+}
+
+/// Round floats to 4 decimals: Blender returns values like 1.524999976158142,
+/// which cost tokens and carry no meaning at asset scale.
+pub fn compact(v: Value) -> Value {
+    match v {
+        Value::Number(n) if n.is_f64() => {
+            let f = n.as_f64().unwrap_or(0.0);
+            let r = (f * 10000.0).round() / 10000.0;
+            if r.fract() == 0.0 && r.abs() < 1e15 {
+                json!(r as i64)
+            } else {
+                json!(r)
+            }
+        }
+        Value::Array(a) => Value::Array(a.into_iter().map(compact).collect()),
+        Value::Object(o) => Value::Object(o.into_iter().map(|(k, v)| (k, compact(v))).collect()),
+        other => other,
+    }
+}
+
+/// Replace absolute workspace paths in a result with workspace-relative ones.
+fn relativize(ws: &Path, v: Value) -> Value {
+    let root = ws
+        .canonicalize()
+        .unwrap_or_else(|_| ws.to_path_buf())
+        .to_string_lossy()
+        .to_string();
+    fn walk(root: &str, v: Value) -> Value {
+        match v {
+            Value::String(s) if s.starts_with(root) => Value::String(
+                s[root.len()..]
+                    .trim_start_matches(['/', '\\'])
+                    .replace('\\', "/"),
+            ),
+            Value::Array(a) => Value::Array(a.into_iter().map(|x| walk(root, x)).collect()),
+            Value::Object(o) => {
+                Value::Object(o.into_iter().map(|(k, x)| (k, walk(root, x))).collect())
+            }
+            other => other,
+        }
+    }
+    walk(&root, v)
+}
+
+fn simple(r: Value) -> Outcome {
+    let r = compact(r);
+    Outcome {
+        text: serde_json::to_string(&r).unwrap_or_default(),
+        structured: r,
+        image_png: None,
+    }
+}
+
+pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
+    let def = all_tools()
         .into_iter()
         .find(|t| t.name == tool)
         .ok_or_else(|| format!("unknown tool {tool}"))?;
+    if !sess.enabled.contains(def.toolset) {
+        return Err(format!(
+            "{tool} is in the {} toolset. Enable it first: toolsets {{\"enable\":[\"{}\"]}}",
+            def.toolset, def.toolset
+        ));
+    }
     let args = if args.is_null() { json!({}) } else { args };
     schema::validate(&def.schema, &args, "arguments")?;
+    match tool {
+        "batch" => return run_batch(sess, &args),
+        "toolsets" => return toolsets(sess, &args),
+        _ => {}
+    }
+    let bridge = &mut sess.bridge;
     let ws = bridge.workspace().to_path_buf();
     let mut a = args.as_object().cloned().unwrap_or_default();
-    let simple = |r: Value| Outcome {
-        text: serde_json::to_string_pretty(&r).unwrap_or_default(),
-        structured: r,
-        image_png: None,
-    };
 
     match tool {
         "list_workspace" => {
@@ -382,13 +546,6 @@ pub fn call(bridge: &mut Bridge, tool: &str, args: Value) -> Result<Outcome, Str
                 secs(600),
             )?))
         }
-        "save_blend" => {
-            let p = resolve(&ws, a["output"].as_str().unwrap(), &[".blend"], true)?;
-            a.insert("output".into(), json!(p));
-            let mut r = bridge.call("save_blend", Value::Object(a), secs(300))?;
-            r["output"] = json!(rel_of(&ws, &p));
-            Ok(simple(r))
-        }
         "render" => {
             let p = resolve(&ws, a["output"].as_str().unwrap(), &[".png"], true)?;
             let want_image = a
@@ -396,11 +553,29 @@ pub fn call(bridge: &mut Bridge, tool: &str, args: Value) -> Result<Outcome, Str
                 .and_then(|v| v.as_bool())
                 .unwrap_or(false);
             a.insert("output".into(), json!(p));
-            let mut r = bridge.call("render", Value::Object(a), secs(3600))?;
+            let preview = want_image.then(|| preview_path(&ws));
+            match &preview {
+                Some(pv) => {
+                    a.insert("preview".into(), json!(pv));
+                }
+                None => {
+                    a.remove("preview_size");
+                }
+            }
+            let res = bridge.call("render", Value::Object(a), secs(3600));
+            let read = preview.as_ref().map(|pv| {
+                let b = fs::read(pv);
+                let _ = fs::remove_file(pv);
+                b
+            });
+            let mut r = res?;
             r["output"] = json!(rel_of(&ws, &p));
+            if let Some(o) = r.as_object_mut() {
+                o.remove("preview");
+            }
             let mut out = simple(r);
-            if want_image {
-                let bytes = fs::read(&p).map_err(|e| e.to_string())?;
+            if let Some(read) = read {
+                let bytes = read.map_err(|e| format!("preview: {e}"))?;
                 if bytes.len() <= 4 << 20 {
                     out.image_png = Some(bytes);
                 } else {
@@ -547,16 +722,127 @@ pub fn call(bridge: &mut Bridge, tool: &str, args: Value) -> Result<Outcome, Str
             write_json(&mpath, &m)?;
             Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
         }
-        other => {
-            let op = match other {
-                "gpu_info" | "reset_scene" | "list_objects" | "add_primitive" | "transform"
-                | "shade" | "set_material" | "add_modifier" | "add_light" | "set_camera"
-                | "set_world" | "keyframe" | "set_timeline" => other,
-                _ => return Err(format!("unknown tool {other}")),
-            };
-            Ok(simple(bridge.call(op, Value::Object(a), secs(300))?))
+        _ => {
+            for p in def.paths {
+                if let Some(r) = a.get(p.key).and_then(Value::as_str) {
+                    let abs = resolve(&ws, r, p.exts, p.output)?;
+                    a.insert(p.key.into(), json!(abs));
+                }
+            }
+            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s))?;
+            Ok(simple(relativize(&ws, r)))
         }
     }
+}
+
+/// A one-off file under the workspace's private `.bgmcp-previews` folder,
+/// which client paths can never name.
+fn preview_path(ws: &Path) -> PathBuf {
+    let dir = ws.join(".bgmcp-previews");
+    let _ = fs::create_dir_all(&dir);
+    let mut n = [0u8; 8];
+    let _ = getrandom::getrandom(&mut n);
+    let id: String = n.iter().map(|b| format!("{b:02x}")).collect();
+    dir.join(format!("{id}.png"))
+}
+
+fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
+    let stop = args
+        .get("stop_on_error")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    let mut lines = Vec::new();
+    let mut results = Vec::new();
+    let mut failed = 0;
+    for (i, step) in args["steps"].as_array().into_iter().flatten().enumerate() {
+        let tool = step["tool"].as_str().unwrap_or("");
+        if tool == "batch" {
+            return Err("a batch cannot contain another batch".into());
+        }
+        match call(sess, tool, step.get("args").cloned().unwrap_or(Value::Null)) {
+            Ok(out) => {
+                let mut line = format!("{i} ok {tool}");
+                let short = short_summary(&out.structured);
+                if !short.is_empty() {
+                    line.push(' ');
+                    line.push_str(&short);
+                }
+                lines.push(line);
+                results.push(json!({"ok": true}));
+            }
+            Err(e) => {
+                failed += 1;
+                lines.push(format!("{i} ERR {tool}: {e}"));
+                results.push(json!({"ok": false, "error": e}));
+                if stop {
+                    lines.push("stopped".into());
+                    break;
+                }
+            }
+        }
+    }
+    let text = lines.join("\n");
+    if failed > 0 && stop {
+        return Err(text);
+    }
+    Ok(Outcome {
+        text,
+        structured: json!({"steps": results, "failed": failed}),
+        image_png: None,
+    })
+}
+
+/// A few key fields of a result, for one-line batch reports.
+fn short_summary(v: &Value) -> String {
+    let mut parts = Vec::new();
+    for k in [
+        "name", "output", "material", "manifest", "seconds", "frames", "count",
+    ] {
+        if let Some(x) = v.get(k) {
+            match x {
+                Value::String(s) => parts.push(format!("{k}={s}")),
+                Value::Number(n) => parts.push(format!("{k}={n}")),
+                _ => {}
+            }
+        }
+    }
+    parts.join(" ")
+}
+
+fn toolsets(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
+    let names = |key: &str| -> Vec<String> {
+        args.get(key)
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect()
+    };
+    let (enable, disable) = (names("enable"), names("disable"));
+    // Validate everything before changing anything.
+    let unknown: Vec<&String> = enable
+        .iter()
+        .chain(&disable)
+        .filter(|t| !TOOLSETS.iter().any(|(n, _)| n == t))
+        .collect();
+    if !unknown.is_empty() {
+        let known: Vec<&str> = TOOLSETS.iter().map(|(n, _)| *n).collect();
+        return Err(format!(
+            "unknown toolset(s) {unknown:?}; known: {}",
+            known.join(", ")
+        ));
+    }
+    sess.enabled.extend(enable);
+    for t in disable.iter().filter(|t| *t != "core") {
+        sess.enabled.remove(t);
+    }
+    let all = all_tools();
+    let list: Vec<Value> = TOOLSETS
+        .iter()
+        .map(|(n, d)| json!({"name": n, "enabled": sess.enabled.contains(*n), "tools": all.iter().filter(|t| t.toolset == *n).count(), "about": d}))
+        .collect();
+    Ok(simple(json!({"toolsets": list})))
 }
 
 pub fn image_content(png: &[u8]) -> Value {
@@ -566,6 +852,29 @@ pub fn image_content(png: &[u8]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compact_rounds_float_noise() {
+        let v = compact(json!({"a": 0.30000001192092896, "b": 2.0, "c": [1.23456789], "d": "x"}));
+        assert_eq!(v, json!({"a": 0.3, "b": 2, "c": [1.2346], "d": "x"}));
+    }
+
+    #[test]
+    fn relativize_hides_the_workspace_path() {
+        let ws = std::env::temp_dir().join(format!("bgmcp-rel-{}", std::process::id()));
+        fs::create_dir_all(&ws).unwrap();
+        let abs = ws.canonicalize().unwrap().join("models/a.glb");
+        let v = relativize(&ws, json!({"out": abs.to_string_lossy(), "n": 1}));
+        assert_eq!(v, json!({"out": "models/a.glb", "n": 1}));
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn every_tool_belongs_to_a_known_toolset() {
+        assert!(all_tools()
+            .iter()
+            .all(|t| TOOLSETS.iter().any(|(n, _)| *n == t.toolset)));
+    }
 
     #[test]
     fn paths_stay_inside_the_workspace() {
@@ -603,7 +912,7 @@ mod tests {
 
     #[test]
     fn every_tool_schema_is_a_closed_object() {
-        for t in tools() {
+        for t in all_tools() {
             assert_eq!(t.schema["type"], "object", "{}", t.name);
             assert_eq!(t.schema["additionalProperties"], false, "{}", t.name);
         }

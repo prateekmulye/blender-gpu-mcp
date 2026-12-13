@@ -5,7 +5,6 @@ use std::io::{self, BufRead, Write};
 
 use serde_json::{json, Value};
 
-use crate::bridge::Bridge;
 use crate::tools;
 
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -16,7 +15,12 @@ Typical flow: reset_scene, add_primitive / set_material / add_modifier, set_came
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending.";
 
-pub fn handle(bridge: &mut Bridge, msg: &Value) -> Option<Value> {
+pub fn handle(
+    sess: &mut tools::Session,
+    msg: &Value,
+    structured: bool,
+    changed: &mut bool,
+) -> Option<Value> {
     let id = msg.get("id").cloned();
     let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
     let params = msg.get("params").cloned().unwrap_or(Value::Null);
@@ -35,34 +39,44 @@ pub fn handle(bridge: &mut Bridge, msg: &Value) -> Option<Value> {
             };
             Ok(json!({
                 "protocolVersion": version,
-                "capabilities": {"tools": {"listChanged": false}},
+                "capabilities": {"tools": {"listChanged": true}},
                 "serverInfo": {"name": "blender-gpu-mcp", "title": "Blender GPU MCP", "version": tools::VERSION},
                 "instructions": INSTRUCTIONS,
             }))
         }
         "ping" => Ok(json!({})),
-        "tools/list" => Ok(json!({"tools": tools::tools().into_iter().map(|t| json!({
+        "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| json!({
             "name": t.name, "description": t.description, "inputSchema": t.schema,
             "annotations": {"readOnlyHint": t.read_only, "destructiveHint": false, "openWorldHint": false},
         })).collect::<Vec<_>>()})),
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
-            if !tools::tools().iter().any(|t| t.name == name) {
+            if !tools::all_tools().iter().any(|t| t.name == name) {
                 Err((-32602, format!("unknown tool {name}")))
             } else {
-                Ok(match tools::call(bridge, name, args) {
+                let before = sess.enabled.clone();
+                let res = tools::call(sess, name, args);
+                if sess.enabled != before {
+                    *changed = true;
+                }
+                Ok(match res {
                     Ok(out) => {
                         let mut content = vec![json!({"type": "text", "text": out.text})];
                         if let Some(png) = out.image_png {
                             content.push(tools::image_content(&png));
                         }
-                        let structured = if out.structured.is_object() {
-                            out.structured
+                        if structured {
+                            let sc = if out.structured.is_object() {
+                                out.structured
+                            } else {
+                                json!({"result": out.structured})
+                            };
+                            json!({"content": content, "structuredContent": sc, "isError": false})
                         } else {
-                            json!({"result": out.structured})
-                        };
-                        json!({"content": content, "structuredContent": structured, "isError": false})
+                            // Text only by default: structuredContent would repeat the same data and double the tokens.
+                            json!({"content": content, "isError": false})
+                        }
                     }
                     Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
                 })
@@ -78,11 +92,12 @@ pub fn handle(bridge: &mut Bridge, msg: &Value) -> Option<Value> {
     })
 }
 
-pub fn serve(mut bridge: Bridge) -> io::Result<()> {
+pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();
     let mut reader = stdin.lock();
     let mut buf = Vec::new();
+    let mut changed = false;
     loop {
         buf.clear();
         let n = (&mut reader)
@@ -110,7 +125,7 @@ pub fn serve(mut bridge: Bridge) -> io::Result<()> {
             Ok(Value::Array(batch)) => {
                 let out: Vec<Value> = batch
                     .iter()
-                    .filter_map(|m| handle(&mut bridge, m))
+                    .filter_map(|m| handle(&mut sess, m, structured, &mut changed))
                     .collect();
                 if out.is_empty() {
                     None
@@ -118,7 +133,7 @@ pub fn serve(mut bridge: Bridge) -> io::Result<()> {
                     Some(Value::Array(out))
                 }
             }
-            Ok(msg) => handle(&mut bridge, &msg),
+            Ok(msg) => handle(&mut sess, &msg, structured, &mut changed),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}),
             ),
@@ -126,8 +141,15 @@ pub fn serve(mut bridge: Bridge) -> io::Result<()> {
         if let Some(r) = reply {
             write_msg(&mut stdout, &r)?;
         }
+        if changed {
+            changed = false;
+            write_msg(
+                &mut stdout,
+                &json!({"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}),
+            )?;
+        }
     }
-    bridge.close();
+    sess.bridge.close();
     Ok(())
 }
 

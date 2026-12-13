@@ -596,7 +596,27 @@ def op_render(args):
     scene.render.filepath = out
     t0 = time.monotonic()
     bpy.ops.render.render(write_still=True)
-    return {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+    result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+    if args.get("preview"):
+        result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
+    return result
+
+
+def _write_preview(src, dst, size):
+    """Downscaled copy of a render, so a model sees it for a fraction of the tokens."""
+    img = bpy.data.images.load(src, check_existing=False)
+    try:
+        w, h = img.size
+        k = min(1.0, size / max(w, h, 1))
+        nw, nh = max(1, round(w * k)), max(1, round(h * k))
+        if (nw, nh) != (w, h):
+            img.scale(nw, nh)
+        img.filepath_raw = dst
+        img.file_format = "PNG"
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+    return dst
 
 
 def _frame_object(cam, objs, margin=1.1):
