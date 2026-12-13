@@ -35,9 +35,9 @@ Name every character, prop and location once and use it everywhere: object names
 
 ## Turnaround sheet (do this before the shot cameras exist)
 
-Same lens, same light, transparent background, four angles. Render it before `storyboard`, because `set_camera` moves the scene's current camera:
+Same lens, same light, transparent background, four angles. Render it after the lights exist (an unlit sheet comes out nearly black) and before `storyboard`, because `set_camera` moves the scene's current camera. Hide the set first with `set_props` `{"hide_render":true}` on each set object (and `collections/<name>` for scattered props) and add a soft front `area` key, then show the set again and hide the key afterwards:
 
-- `set_camera` with `{"location":[0,-4.4,1.2],"target":[0,0,1.15],"lens_mm":70}` then `render` with `{"output":"sheets/keeper_front.png","engine":"eevee","width":640,"height":900,"transparent":true}`.
+- `set_camera` with `{"location":[0,-4.4,1.2],"target":[0,0,1.0],"lens_mm":60}` (a 1.8 m figure fits a 640x900 frame head to toe) then `render` with `{"output":"sheets/keeper_front.png","engine":"eevee","width":640,"height":900,"transparent":true}`.
 - Repeat for three-quarter `[2.8,-2.8,1.2]`, side `[4.4,0,1.2]` and back `[0,4.4,1.2]`.
 - Every `render` that passes `width`/`height` changes the scene's resolution, so set it back (or pass sizes on every render) before shots.
 - These PNGs are the character's reference images for AI video tools (ai-video-handoff) and the model sheet for the team.

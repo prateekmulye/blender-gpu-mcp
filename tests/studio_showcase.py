@@ -68,13 +68,13 @@ SHOTLIST = {
     "fps": 24, "aspect": "2.39:1",
     "shots": [
         {"name": "S01 Establish", "size": "EWS", "lens_mm": 24, "length": 72, "location": [-14, -22, 3.2], "target": [0, 0, 2.0],
-         "move": {"kind": "push", "to": [-12.5, -19.5, 3.0]}, "shift": [0, 0.12], "caption": "A lone house on the hill. Sunset."},
+         "move": {"kind": "push", "to": [-12.5, -19.5, 3.0]}, "shift": [0, 0.07], "caption": "A lone house on the hill. Sunset."},
         {"name": "S02 Keeper", "size": "MS", "lens_mm": 50, "length": 48, "location": [2.3, -4.3, 1.5], "target": [0.6, -1.0, 1.4], "shift": [0.15, 0],
          "caption": "The keeper ties the last knot."},
         {"name": "S03 Eyes", "size": "CU", "lens_mm": 85, "length": 48, "location": [1.7, -3.35, 1.7], "target": [0.6, -1.0, 1.62],
          "move": {"kind": "push", "to": [1.57, -3.08, 1.69]}, "shift": [-0.15, -0.04], "caption": "He looks up. Wind."},
-        {"name": "S04 Release", "size": "WS", "lens_mm": 24, "length": 72, "location": [-0.9, -4.4, 0.45], "target": [0.9, 0.2, 3.2],
-         "move": {"kind": "crane", "to": [-0.7, -4.2, 1.3]}, "shift": [0.08, -0.22], "caption": "Low angle. The kite climbs into the sun."},
+        {"name": "S04 Release", "size": "WS", "lens_mm": 18, "length": 72, "location": [-1.3, -5.4, 0.45], "target": [0.9, 0.2, 3.2],
+         "move": {"kind": "crane", "to": [-1.1, -5.2, 1.1]}, "shift": [0.08, -0.06], "caption": "Low angle. The kite climbs into the sun."},
     ],
 }
 
@@ -122,17 +122,11 @@ def film():
         ("set_material", {"name": "Keeper Head", "material": "Skin", "base_color": [0.62, 0.42, 0.32, 1], "roughness": 0.5, "sheen": 0.3}),
         ("add_primitive", {"kind": "cone", "name": "Keeper Hat", "size": 0.4, "segments": 48, "location": [0.6, -1, 1.76], "scale": [1, 1, 0.3]}),
         ("set_material", {"name": "Keeper Hat", "material": "Felt", "base_color": [0.08, 0.07, 0.06, 1], "roughness": 0.9}),
-        ("add_primitive", {"kind": "plane", "name": "Kite", "size": 0.9, "location": [1.0, 0.5, 4.5], "rotation_deg": [70, 0, 45]}),
+        ("add_primitive", {"kind": "plane", "name": "Kite", "size": 1.3, "location": [1.0, 0.5, 4.5], "rotation_deg": [70, 0, 45]}),
         ("set_material", {"name": "Kite", "base_color": [0.9, 0.12, 0.08, 1], "roughness": 0.6, "emission_color": [1, 0.2, 0.1, 1], "emission_strength": 0.4}),
         ("curve_new", {"name": "Kite String", "points": [[0.78, -0.95, 1.1], [0.9, -0.2, 2.6], [1.0, 0.5, 4.5]], "bevel_depth": 0.004}),
     ])
-    tool("animate", target="objects/Kite", prop="location", keys=[[1, [1.0, 0.5, 2.2]], [72, [1.0, 0.5, 2.6]], [192, [1.2, 2.5, 6.5]], [240, [1.4, 4.0, 9.0]]], easing="EASE_IN_OUT")
-
-    part = "sheet"
-    # Character turnaround (before the shot cameras exist: set_camera moves the scene camera) for reference consistency: same light, same lens, four angles, transparent.
-    for ang, loc in () if QUICK else (("front", [0.6, -5.0, 1.2]), ("three_quarter", [3.4, -3.8, 1.2]), ("side", [4.6, -1.0, 1.2]), ("back", [0.6, 3.0, 1.2])):
-        tool("set_camera", location=loc, target=[0.6, -1, 1.15], lens_mm=70)
-        tool("render", output=f"studio/frames/keeper_{ang}.png", engine="eevee", samples=16, width=640, height=900, transparent=True)
+    tool("animate", target="objects/Kite", prop="location", keys=[[1, [1.0, 0.5, 2.2]], [72, [1.0, 0.5, 2.6]], [192, [1.2, 2.0, 4.6]], [240, [1.4, 3.0, 6.0]]], easing="EASE_IN_OUT")
 
     part = "light"
     # Golden hour: low warm sun behind the subject (rim), cool sky fill, haze for depth, filmic contrast.
@@ -150,6 +144,22 @@ def film():
     tool("compositor", effects=[{"effect": "glare", "type": "bloom", "threshold": 0.8, "strength": 0.25},
                                 {"effect": "color_balance", "lift": [0.98, 1.0, 1.05], "gain": [1.06, 1.0, 0.92]},
                                 {"effect": "vignette", "strength": 0.25, "size": 1.4, "softness": 1}])
+
+    part = "sheet"
+    # Character turnaround: after the lights (so it matches the film), before the shot cameras exist (set_camera moves
+    # the scene camera). Hide the set and add a soft front key so the sheet reads as a clean model reference.
+    SET = ["Hill", "Ridge", "House", "Window", "Kite", "Kite String", "Fog"]
+    if not QUICK:
+        tool("batch", steps=[{"tool": "set_props", "args": {"target": f"objects/{n}", "props": {"hide_render": True}}} for n in SET]
+             + [{"tool": "set_props", "args": {"target": "collections/Rocks", "props": {"hide_render": True}}}])
+        tool("add_light", kind="area", name="Sheet Key", energy=150, location=[2.5, -5.5, 3], rotation_deg=[60, 0, 25])
+    for ang, loc in () if QUICK else (("front", [0.6, -5.0, 1.2]), ("three_quarter", [3.4, -3.8, 1.2]), ("side", [4.6, -1.0, 1.2]), ("back", [0.6, 3.0, 1.2])):
+        tool("set_camera", location=loc, target=[0.6, -1, 1.0], lens_mm=60)
+        tool("render", output=f"studio/frames/keeper_{ang}.png", engine="eevee", samples=16, width=640, height=900, transparent=True)
+    if not QUICK:
+        tool("batch", steps=[{"tool": "set_props", "args": {"target": f"objects/{n}", "props": {"hide_render": False}}} for n in SET]
+             + [{"tool": "set_props", "args": {"target": "collections/Rocks", "props": {"hide_render": False}}},
+                {"tool": "set_props", "args": {"target": "objects/Sheet Key", "props": {"hide_render": True}}}])
 
     part = "previs"
     # storyboard copies the scene's size and fps into the animatic, so set them right before it.
@@ -187,11 +197,13 @@ def film():
     if QUICK:
         return
     part = "animatic"
+    tool("set_props", target="objects/Fog", props={"hide_render": True})  # Workbench draws a volume box as a solid wall
     tool("scene_use", name="Animatic")
     tool("vse_info")
     tool("render_animation", video="studio/animatic.mp4", engine="workbench", width=W // 2, height=H // 2,
          step=2 if DRAFT else 1)
     tool("scene_use", name="Scene")
+    tool("set_props", target="objects/Fog", props={"hide_render": False})
     tool("save_blend", output="studio/the_last_kite_previs.blend")
 
 

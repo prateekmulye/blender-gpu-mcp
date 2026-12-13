@@ -36,9 +36,9 @@ Visible frame height at the subject = distance × sensor height ÷ focal length.
 
 ## Composition
 
-- Track To centres the subject. Put it on a third with lens shift: `camera_lens` with `{"camera":"S02 Keeper cam","shift":[0.15,0]}`. Positive x moves the subject left, positive y moves it down. About 0.15 lands on a third at 2.4:1.
+- Track To centres the subject. Put it on a third with lens shift: `camera_lens` with `{"camera":"S02 Keeper cam","shift":[0.15,0]}`. Positive x moves the subject left, positive y moves it down. Shift is measured in frame WIDTHS on both axes, so a third is about 0.17 across but only about 0.07 vertically at 2.4:1 (0.11 at 16:9). A vertical shift past about 0.2 at 2.4:1 pushes the subject out of frame.
 - Lead room: a character looking right sits on the left third. Headroom: eyes on the top third line.
-- Horizon on a third, never centred. `shift` y +0.1 to +0.15 lowers it for sky-heavy, lonely frames.
+- Horizon on a third, never centred. `shift` y +0.05 to +0.07 at 2.4:1 (+0.08 to +0.11 at 16:9) lowers it for sky-heavy, lonely frames.
 - Depth: foreground, subject, background layers. Haze (lighting-and-color) separates them.
 - Low angle = power or wonder. High angle = vulnerability. Dutch = unease: roll the camera with `set_props` with `{"target":"objects/S05 Vertigo cam","props":{"rotation_euler":[1.4,0.15,0]}}` (radians, on a camera without Track To).
 

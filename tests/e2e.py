@@ -586,7 +586,12 @@ tool("fluid", ok=False, domain="SmokeBox", kind="gas", flows=[{"object": "Burner
 tool("fluid", ok=False, domain="SmokeBox", flows=[{"object": "Burner", "bogus": 1}])
 tool("fluid", ok=False, domain="SmokeBox", flows=[{"object": "SmokeBox"}])
 smoke = dict(domain="SmokeBox", kind="gas", resolution=16, frames=[1, 5], flows=[{"object": "Burner", "kind": "both", "fuel": 1.5}])
-if os.environ.get("BGMCP_BPY_MODULE", "1") == "1":
+# The bpy wheel (tests/fake-blender.sh) has no Blender binary, so fluids are refused there.
+# A real Blender app bakes them. BGMCP_BPY_MODULE=1/0 overrides the guess.
+BPY_MODULE = os.environ.get(
+    "BGMCP_BPY_MODULE", "1" if "fake-blender" in os.environ.get("BLENDER_PATH", "") else "0"
+) == "1"
+if BPY_MODULE:
     tool("fluid", ok=False, **smoke)  # Mantaflow aborts inside the bpy module, so it is refused before any change
 else:
     assert data(tool("fluid", **smoke))["flows"] == ["Burner"]

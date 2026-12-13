@@ -54,7 +54,7 @@ Write it to the workspace root. `storyboard` takes the camera fields directly. T
  "assets":{"char_keeper":"Keeper: 70s, red coat, black conical hat","prop_kite":"red diamond kite","loc_hill":"windswept hill, lone stone house"},
  "shots":[
   {"name":"S01 Establish","beat":"Isolation","size":"EWS","angle":"eye","lens_mm":24,"length":72,
-   "location":[-14,-22,3.2],"target":[0,0,2],"move":{"kind":"push","to":[-12.5,-19.5,3.0]},"shift":[0,0.12],
+   "location":[-14,-22,3.2],"target":[0,0,2],"move":{"kind":"push","to":[-12.5,-19.5,3.0]},"shift":[0,0.07],
    "aim":"House","light":"golden hour, sun behind house","sound":"wind, distant bell","caption":"A lone house. Sunset.",
    "prompt":"slow push-in, grass ripples in the wind, smoke from the chimney"}]}
 ```

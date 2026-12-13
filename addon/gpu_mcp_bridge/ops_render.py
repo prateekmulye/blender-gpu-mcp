@@ -85,6 +85,13 @@ def op_render_animation(args):
             fmt.color_mode = "RGBA" if r.film_transparent else "RGB"
         r.use_file_extension = True
         r.filepath = prefix
+    # Scene strips (an animatic) render with their own scene's engine; the engine asked for applies to them too.
+    strip_engines = {}
+    if args.get("engine") and sc.sequence_editor:
+        for x in sc.sequence_editor.strips_all:
+            if x.type == "SCENE" and x.scene and x.scene != sc and x.scene.name not in strip_engines:
+                strip_engines[x.scene.name] = (x.scene, x.scene.render.engine)
+                x.scene.render.engine = r.engine
     t0 = time.monotonic()
     try:
         bpy.ops.render.render(animation=True)
@@ -92,6 +99,8 @@ def op_render_animation(args):
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
         sc.frame_start, sc.frame_end, sc.frame_step, r.fps, _ = old
+        for s2, eng in strip_engines.values():
+            s2.render.engine = eng
         fmt.media_type = "IMAGE"
         fmt.file_format = "PNG"
         r.use_file_extension = True
