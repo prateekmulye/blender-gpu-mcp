@@ -254,7 +254,7 @@ def op_light_rig(args):
             ld.energy = 4.0 * power * ef
             ld.angle = math.radians(1.0)
         else:
-            ld.energy = 600.0 * power * ef * (dist / 4.0) ** 2
+            ld.energy = 250.0 * power * ef * (dist / 4.0) ** 2
             ld.shape = "DISK"
             ld.size = radius * sf
         o = bpy.data.objects.new(nm, ld)
@@ -278,7 +278,8 @@ def op_world_sky(args):
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputWorld")
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = _num(args, "strength", 1.0, 0, 1000)
+    # The physical sky is in real-world units: at 1.0 it swamps a scene lit by ordinary lamps.
+    bg.inputs["Strength"].default_value = _num(args, "strength", 0.15 if kind == "sky" else 1.0, 0, 1000)
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
     rot = math.radians(_num(args, "rotation_deg", 0, -3600, 3600))
     if kind == "sky":

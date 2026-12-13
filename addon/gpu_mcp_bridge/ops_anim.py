@@ -441,12 +441,18 @@ def op_turntable(args):
     pivot_name = f"{target.name}Turntable"
     if pivot_name in bpy.data.objects:
         raise OpError(f"{pivot_name} already exists")
+    # Transforms set earlier in this session (set_camera, transform) are only in
+    # matrix_world after a depsgraph update.
+    bpy.context.view_layer.update()
     piv = bpy.data.objects.new(pivot_name, None)
     _scene().collection.objects.link(piv)
     piv.location = target.matrix_world.translation
+    bpy.context.view_layer.update()
     mw = cam.matrix_world.copy()
     cam.parent = piv
+    cam.matrix_parent_inverse = piv.matrix_world.inverted()
     cam.matrix_world = mw
+    bpy.context.view_layer.update()
     piv.rotation_euler = (0, 0, 0)
     piv.keyframe_insert("rotation_euler", index=2, frame=start)
     piv.rotation_euler = (0, 0, math.tau * turns)

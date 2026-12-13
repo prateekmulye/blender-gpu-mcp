@@ -656,10 +656,11 @@ def _frame_object(cam, objs, margin=1.1):
     st = _mesh_stats(objs)
     lo, hi = st["bounds_min"], st["bounds_max"]
     center = [(lo[i] + hi[i]) / 2 for i in range(3)]
-    size = max(hi[i] - lo[i] for i in range(3)) or 1.0
+    # The box diagonal bounds the object seen from any direction and elevation.
+    diag = math.sqrt(sum((hi[i] - lo[i]) ** 2 for i in range(3))) or 1.0
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = size * margin * 1.42  # fits the diagonal when rotating
-    return center, size
+    cam.data.ortho_scale = diag * margin
+    return center, diag
 
 
 def op_render_sprites(args):
@@ -689,9 +690,18 @@ def op_render_sprites(args):
     a.setdefault("engine", "cycles")
     engine, device = _configure_render(a)
     scene = _scene()
-    cam = scene.camera
+    # A camera of our own: the scene camera may be parented (turntable), keyed or
+    # perspective, and the user's shot must not change.
+    cam = bpy.data.objects.new(".bgmcp-sprite-cam", bpy.data.cameras.new(".bgmcp-sprite-cam"))
+    scene.collection.objects.link(cam)
+    prev_cam, prev_persist = scene.camera, scene.render.use_persistent_data
+    scene.camera = cam
+    # Keep scene data on the device between frames: otherwise Cycles rebuilds the
+    # GPU scene for every sprite, which is much slower than the render itself.
+    scene.render.use_persistent_data = True
     center, extent = _frame_object(cam, objs, _num(args, "margin", 1.1, 1.0, 3.0))
     dist = extent * 4 + 1
+    cam.data.clip_end = max(1000.0, dist * 4)
 
     tmpdir = os.path.join(os.path.dirname(out), ".bgmcp-frames")
     os.makedirs(tmpdir, exist_ok=True)
@@ -708,6 +718,11 @@ def op_render_sprites(args):
     finally:
         for o in hidden:
             o.hide_render = False
+        scene.camera = prev_cam
+        scene.render.use_persistent_data = prev_persist
+        data = cam.data
+        bpy.data.objects.remove(cam)
+        bpy.data.cameras.remove(data)
 
 
 VISIBLE_TYPES = {"MESH", "CURVE", "CURVES", "SURFACE", "META", "FONT", "GREASEPENCIL",
