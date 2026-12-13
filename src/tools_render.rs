@@ -56,7 +56,7 @@ pub fn tools() -> Vec<Tool> {
                      "distance":{"type":"number","minimum":0.01,"maximum":10000},"power":{"type":"number","minimum":0,"maximum":1000,"description":"Multiplier on the rig's energy (1 = default)."},
                      "kelvin":{"type":"number","minimum":1000,"maximum":40000}}), &[])),
         r("world_sky", "Set the world background and ambient light: physical sky (sun elevation, altitude, air/dust/ozone), a two-colour gradient, an HDRI image from the workspace, or a flat colour. Strength and rotation for all.",
-          obj(json!({"kind":{"type":"string","enum":["sky","gradient","hdri","color"]},"strength":{"type":"number","minimum":0,"maximum":1000},
+          obj(json!({"kind":{"type":"string","enum":["sky","gradient","hdri","color"]},"strength":{"type":"number","minimum":0,"maximum":1000,"description":"Background strength. Default 0.15 for sky (physical units, bright), 1 otherwise."},
                      "rotation_deg":{"type":"number","minimum":-3600,"maximum":3600},"sun_elevation_deg":{"type":"number","minimum":-10,"maximum":90},
                      "altitude_m":{"type":"number","minimum":0,"maximum":60000},"air":{"type":"number","minimum":0,"maximum":10},
                      "dust":{"type":"number","minimum":0,"maximum":10},"ozone":{"type":"number","minimum":0,"maximum":10},

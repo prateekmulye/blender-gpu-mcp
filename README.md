@@ -9,9 +9,45 @@
 - **Game-ready output.** GLB that loads unchanged in three.js, Bevy and Godot (+Y up, meters, no Draco, no required extensions), and sprite atlases for Phaser and Bevy. Every export comes with a manifest with checksums, stats and a performance budget verdict.
 - **Verified releases.** `--locked` builds, `SHA256SUMS` for every archive, and an installer that refuses files that don't match.
 
+## See it work
+
+Every image below came from real tool calls to this server, driven by [`tests/showcase.py`](tests/showcase.py), with no hand edits in Blender. They were rendered on a Linux CPU container (no GPU), so the Mac with Metal is faster. Re-run them with `BLENDER_PATH=... python3 tests/showcase.py target/release/blender-gpu-mcp ./ws`.
+
+| | |
+|---|---|
+| ![Product shot](docs/images/product.jpg) | ![Turntable](docs/images/turntable.gif) |
+| **Product shot.** A batch of 11 steps builds the scene, then `light_rig` (three point), `world_sky`, `camera_lens` (depth of field), `compositor` (bloom and vignette) and a Cycles `render` | **Turntable.** `turntable` plus `render_animation` writes an H.264 MP4 |
+| ![Physics](docs/images/physics.gif) | ![Sculpt](docs/images/sculpt.jpg) |
+| **Physics for games.** Rigid bodies and a silk cloth, `bake_physics`, then `sim_to_keys` bakes them to keyframes and shape keys, so the GLB plays in three.js and Bevy with no physics engine | **Sculpt to game asset.** `sculpt_stroke` (grab, draw, inflate, crease, smooth with X symmetry), `sculpt_detail`, then `sculpt_lowpoly` makes the 1,200-triangle phone version on the right |
+| ![Grease Pencil](docs/images/grease-pencil.png) | ![Sprite atlas](docs/images/sprite-atlas-8dir.png) |
+| **2D animation.** Grease Pencil layers, fill materials and a noise modifier, rendered with exact flat colors | **3D to sprites.** `render_sprites` with 8 directions at 30 degrees writes this atlas, Phaser atlas JSON and a Bevy grid manifest |
+
+![Tracking footage](docs/images/tracking-frame.png)
+
+**Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
+
+**What it costs in tokens.** By default the server lists 24 tools (17 KB of schemas, roughly 4,300 tokens). Turning on all 10 optional toolsets lists 96 tools (100 KB). Enable only what a task needs. The whole physics scene above took 32 calls and about 21 KB of JSON in both directions, roughly 5,000 tokens.
+
 ## Why another Blender MCP?
 
 Before writing this we reviewed the existing servers. One had no Apple Silicon build, and its installer loaded an unverified native library into Blender's process. Another sent telemetry by default and let the model run any Python inside Blender. Both are serious risks on a developer machine. This server keeps the model to a fixed list of bounded operations, and it treats the Mac GPU as the main target, not an afterthought.
+
+## How it compares
+
+Checked 13 December 2026. Star counts and features change, so follow the sources. The other tools do things this one deliberately doesn't (run any Python, fetch assets, call AI generators), so pick by what you need.
+
+| | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
+|---|---|---|---|---|---|
+| Runs model-written Python | **Never.** 96 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` with an `off`, `guarded` or `full` policy | Off by default, can be granted |
+| Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Not described | Optional bearer token |
+| Telemetry | None, enforced by a policy check in `scripts/check.sh` | Anonymous usage on by default, `DISABLE_TELEMETRY=true` | Not stated | Not described | None (vendor claim) |
+| File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004): path traversal in an asset download tool) | Not stated | Not described | Not described |
+| Apple Silicon | Universal binary, Cycles on Metal by default | Python, runs where Blender runs | Blender 5.1+ | No darwin-arm64 build when checked | macOS untested (vendor page) |
+| Game-engine export | GLB + manifest (SHA-256, budget verdict), sprite atlases for Phaser and Bevy, tested in three.js, Phaser and Bevy | Through Python | Through Python | Through Python | Not checked |
+| Asset libraries, AI generation | No (no network code by design) | Poly Haven, Sketchfab and 3D generators | No | No | Not checked |
+| Price | Free, GPL-3.0-or-later | Free, GPL-3.0 (optional paid features) | Free | Free, Apache-2.0 | $79.99 / $249.99 |
+
+**Where this server is behind.** It can't do anything outside its typed tools, so a one-off trick that a few lines of Python would handle may need a new tool. It has no asset-store or AI-generation integrations. It is new, with few users, and its live add-on mode has had less testing than headless mode. Fluid (Mantaflow) simulation needs a full Blender install, because it crashes inside the `bpy` Python module.
 
 ## How it works
 
