@@ -262,7 +262,7 @@ Render drawings with `render` (pass `look: "standard"` for exact flat colors) or
 
 ## Claude Code plugin: a film and game studio
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills, 7 slash commands and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp

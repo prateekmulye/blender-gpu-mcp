@@ -10,6 +10,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - 96 typed tools in 11 toolsets: core (build, materials, render, sprite atlases, glTF export with manifests and budgets), Grease Pencil, sculpt, modeling, UV, animation, render (video, passes, lens, light rigs, sky, compositor), VFX (rigid bodies, cloth, particles, fields, ocean, sims to keys), tracking (feature tracker, libmv camera solve, masks, keying), video (sequencer, storyboards, animatics) and advanced (type-checked access to Blender's data without Python).
 - Token savers: `batch` (up to 64 calls per round trip), toolsets switched on only when needed, compact replies and small render previews.
 - Claude skills (recipes) for every Blender workspace, linted against the real tool schemas.
+- The **bgmcp** Claude Code plugin: 25 skills (7 of them slash commands) and 3 agents for film and game studio work, installable from this repository's marketplace.
 - Website with llms.txt, sitemap and structured data; crates.io and MCP registry metadata.
 
 ### Security
