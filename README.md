@@ -99,6 +99,19 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 
 Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
 
+**`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
+
+| Tool | What it does |
+|---|---|
+| `describe` | Reads any setting on an addressed target (`scene/render`, `objects/Cube/modifiers/Bevel`, `materials/Red/node_tree/nodes/...`), with types, ranges and enum options on request; lists modifier, constraint, node, socket and operator types; shows a node's sockets or an operator's settings |
+| `set_props` | Sets any settings on a target, all or nothing, checked against Blender's own types, ranges and enum names; links data with `{"ref":"objects/Name"}` |
+| `modifier` | Any of Blender's modifiers with settings; Geometry Nodes with a node group and named inputs; removed again if a setting is wrong |
+| `constraint` | Any object or bone constraint with settings |
+| `node_graph` | Builds or edits shader, geometry, compositor and texture node graphs and group sockets in one call; built on a copy and swapped in only when every node and link works |
+| `run_op` | Runs an allowlisted Blender operator (mesh, uv, curve, armature, pose, anim, sculpt, paint, particle, physics, sequencer, clip, mask, node, transform, ...) in the right mode on the objects you name; meshes are restored if it fails |
+
+What it refuses, by design: settings that hold file paths, driver expressions or scripts; text, library, preference and window-manager data; node types that run scripts (OSL) or read or write files; operators for files, scripts, add-ons, preferences, the UI and drivers; whole-number settings past Blender's normal range unless `beyond_soft` is set (huge segment or level counts can exhaust memory). Only Blender's typed data (RNA) is reachable, never Python attributes or functions.
+
 Render drawings with `render` (pass `look: "standard"` for exact flat colors) or turn them into a sprite sheet with `render_sprites` (`directions: 1`, `elevation_deg: 0`).
 
 ## What an export gives each engine

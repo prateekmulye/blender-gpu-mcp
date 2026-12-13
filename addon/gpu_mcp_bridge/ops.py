@@ -908,7 +908,8 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_gp, ops_sculpt  # noqa: E402  (they need the helpers above)
+from . import ops_gp, ops_rna, ops_sculpt  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
+OPS.update(ops_rna.OPS)
