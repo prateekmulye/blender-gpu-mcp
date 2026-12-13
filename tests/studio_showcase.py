@@ -108,7 +108,7 @@ def film():
         ("set_material", {"name": "Rock", "base_color": [0.3, 0.29, 0.27, 1], "roughness": 0.85}),
     ])
     # Scatter rocks on the hill and freeze them so they export and render the same everywhere.
-    tool("particles", emitter="Hill", kind="hair", count=140, hair_length=0.6, render="object", instance="Rock", name="Rocks")
+    tool("particles", emitter="Hill", kind="hair", count=140, hair_length=0.6, size=1.0, size_random=0.6, render="object", instance="Rock", name="Rocks")
     tool("particles_to_objects", emitter="Hill", collection="Rocks", max=140)
     tool("particles", emitter="Hill", name="Rocks", remove=True)
 

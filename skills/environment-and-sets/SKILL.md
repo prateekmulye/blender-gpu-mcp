@@ -32,8 +32,8 @@ Enable: `toolsets {"enable":["modeling","sculpt","vfx","advanced"]}`.
 ## Scatter (rocks, trees, debris, crowds of props)
 
 1. Make one source object off camera (for example `location` [0,0,-50]).
-2. `particles` with `{"emitter":"Hill","kind":"hair","count":140,"hair_length":0.6,"render":"object","instance":"Rock","name":"Rocks"}`.
-3. Freeze it so renders and exports match: `particles_to_objects` with `{"emitter":"Hill","collection":"Rocks","max":140}`, then `particles` with `{"emitter":"Hill","name":"Rocks","remove":true}`.
+2. `particles` with `{"emitter":"Hill","kind":"hair","count":140,"hair_length":0.6,"size":1,"size_random":0.6,"render":"object","instance":"Rock","name":"Rocks"}`. `size` is each copy's scale (1 = the source's own size).
+3. Freeze it so renders and exports match: `particles_to_objects` with `{"emitter":"Hill","collection":"Rocks","max":140}`, then `particles` with `{"emitter":"Hill","name":"Rocks","remove":true}`. Check its `scale_range`: copies near 0 are invisible.
 4. Vary scale and colour with 2-3 different source objects. Clumps read more natural than even scatter.
 
 ## Materials that read on camera

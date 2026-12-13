@@ -235,7 +235,10 @@ def op_particles(args):
     plan["emit_from"] = _choice(args, "emit_from", "face", ("vert", "face", "volume")).upper()
     plan["normal_factor"] = _num(args, "velocity", 1 if kind == "emitter" else 0, -1000, 1000)
     plan["factor_random"] = _num(args, "velocity_random", 0, 0, 1000)
-    plan["particle_size"] = _num(args, "size", 0.05, 0.0001, 1000)
+    instanced = args.get("render") in ("object", "collection")
+    plan["particle_size"] = _num(args, "size", 1.0 if instanced else 0.05, 0.0001, 1000)
+    if instanced and kind == "hair":  # Blender scales hair instances by size x hair length; keep size = copy scale
+        plan["particle_size"] = max(0.0001, plan["particle_size"] / plan["hair_length"])
     plan["size_random"] = _num(args, "size_random", 0, 0, 1)
     plan["physics_type"] = {"newton": "NEWTON", "none": "NO", "keyed": "KEYED"}[_choice(args, "physics", "newton", ("newton", "none", "keyed"))]
     gravity = _num(args, "gravity", 1, -100, 100)
@@ -264,8 +267,11 @@ def op_particles(args):
     ps.seed = seed
     s = ps.settings
     s.name = f"{o.name} {name}"[:63]
+    hair_length = plan.pop("hair_length", None)
     for k, v in plan.items():
         setattr(s, k, v)
+    if hair_length is not None:  # hair_length rescales normal_factor, so it goes last (before, hair was zero length)
+        s.hair_length = hair_length
     s.effector_weights.gravity = gravity
     if render == "OBJECT":
         s.instance_object = inst
@@ -706,7 +712,9 @@ def op_particles_to_objects(args):
         c.name = f"{src.name}.p{i:04d}"[:63]
         c.matrix_world = mw
         col.objects.link(c)
-    return {"collection": col.name, "objects": len(found), "frame": frame}
+    scales = [min(mw.to_scale()) for _src, mw in found]
+    return {"collection": col.name, "objects": len(found), "frame": frame,
+            "scale_range": [round(min(scales), 4), round(max(scales), 4)]}
 
 
 def op_physics_info(args):
