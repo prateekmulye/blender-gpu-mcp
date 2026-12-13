@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.prateekmulye/blender-gpu-mcp",
+  "title": "Blender GPU MCP",
+  "description": "Blender 5.3 MCP server: 96 typed tools, Cycles on Metal, game-ready GLB. No raw Python.",
+  "websiteUrl": "https://prateekmulye.github.io/blender-gpu-mcp/",
+  "repository": {
+    "url": "https://github.com/prateekmulye/blender-gpu-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "cargo",
+      "registryBaseUrl": "https://crates.io",
+      "identifier": "blender-gpu-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "serve" }
+      ],
+      "environmentVariables": [
+        { "name": "BGMCP_WORKSPACE", "description": "Folder the server may read and write (default ~/BlenderAssets)", "isRequired": false, "format": "string" },
+        { "name": "BLENDER_PATH", "description": "Path to the Blender executable if it is not in the default place", "isRequired": false, "format": "string" }
+      ]
+    }
+  ]
+}

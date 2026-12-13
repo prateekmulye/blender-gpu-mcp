@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-**A fast, safe MCP server for Blender, built Apple Silicon first.** One native Rust binary lets Claude (or any MCP client) model, render and export game-ready assets in Blender 5.3, with Cycles running on the Metal GPU of your M-series Mac.
+**A fast, safe MCP server for Blender, built Apple Silicon first.** ([Website](https://prateekmulye.github.io/blender-gpu-mcp/)) One native Rust binary lets Claude (or any MCP client) model, render and export game-ready assets in Blender 5.3, with Cycles running on the Metal GPU of your M-series Mac.
 
 - **Apple Silicon first.** Ships as one universal macOS binary (arm64 + x86_64) built with `lipo`. No Python environment, Node runtime or Rosetta to install. Linux and Windows build from the same code.
 - **GPU rendering by default.** Cycles uses **Metal** on Apple Silicon, then OptiX, CUDA, HIP or oneAPI elsewhere, with GPU denoising (OpenImageDenoise on Metal). It falls back to CPU only when no GPU backend exists, and says so.
@@ -8,6 +8,18 @@
 - **Safe by design.** No raw Python tool, loopback only with a 256-bit token, no telemetry, every path confined to one workspace folder. See [SECURITY.md](SECURITY.md).
 - **Game-ready output.** GLB that loads unchanged in three.js, Bevy and Godot (+Y up, meters, no Draco, no required extensions), and sprite atlases for Phaser and Bevy. Every export comes with a manifest with checksums, stats and a performance budget verdict.
 - **Verified releases.** `--locked` builds, `SHA256SUMS` for every archive, and an installer that refuses files that don't match.
+
+## Quick start
+
+You need [Blender 5.3](https://www.blender.org/download/) and [Rust](https://rustup.rs) 1.80 or newer.
+
+```bash
+cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
+blender-gpu-mcp doctor        # finds Blender and reports the GPU backend (METAL on Apple Silicon)
+claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets
+```
+
+Then ask Claude something like *"make a low-poly wooden crate, render it on the GPU and export a GLB for three.js"*. Everything it makes lands in `~/BlenderAssets`. Other MCP clients (Claude Desktop, Cursor and others) run the same `blender-gpu-mcp serve` command over stdio.
 
 ## See it work
 
@@ -68,7 +80,7 @@ Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
 
 Requirements: an Apple Silicon Mac (Intel Macs work, but Blender's Metal backend only supports Apple GPUs, so they render on the CPU) and [Blender](https://www.blender.org/download/) 5.3 in `/Applications`.
 
-From a release folder (archive plus `SHA256SUMS`):
+The [Quick start](#quick-start) builds from source with `cargo install`. Once a release is published, you can install a prebuilt universal binary from its folder (archive plus `SHA256SUMS`) instead:
 
 ```bash
 scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0          # checks SHA-256, installs ~/.local/bin/blender-gpu-mcp
@@ -83,7 +95,7 @@ From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and c
 Add it to Claude Code:
 
 ```bash
-claude mcp add blender -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
+claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
 ```
 
 Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, and `--structured` to add MCP `structuredContent` to replies.
@@ -290,6 +302,23 @@ BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh -
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
+
+## FAQ
+
+**How do I connect Blender to Claude Code?** Install Blender 5.3 and the server (`cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`), then `claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients use the same command.
+
+**Does it run Python that the AI writes?** No. The model can only call the typed tools above. See [SECURITY.md](SECURITY.md).
+
+**Does it use the GPU on an M1 to M5 Mac?** Yes, Cycles renders on Metal by default. The first Metal render compiles shaders once and can take a few minutes.
+
+**Which engines can load the exports?** three.js, Bevy and Godot for GLB (skins, clips, morph targets), Phaser and Bevy for sprite atlases.
+
+**Is it free? Does it collect data?** Free under GPL-3.0-or-later, with no telemetry and no network client.
+
+## Listings
+
+- mcp-name: io.github.prateekmulye/blender-gpu-mcp
+- Website: <https://prateekmulye.github.io/blender-gpu-mcp/>
 
 ## License
 

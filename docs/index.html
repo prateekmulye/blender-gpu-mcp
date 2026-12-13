@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blender-gpu-mcp: safe, GPU-accelerated Blender MCP server for Claude (Apple Silicon first)</title>
+<meta name="description" content="Free, open-source Blender MCP server in Rust. Lets Claude and any MCP client model, sculpt, animate, simulate and render in Blender 5.3 on the Metal GPU, and export game-ready GLB and sprite atlases. No raw Python, no telemetry.">
+<link rel="canonical" href="https://prateekmulye.github.io/blender-gpu-mcp/">
+<meta name="google-site-verification" content="dUsWE2zN8xhFUu--8R4fnWfWp5zDhqb5S8yr_cS8h80">
+<meta name="msvalidate.01" content="2D411A40C8C40A006B383D2DB6D197F3">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#16161a">
+<link rel="alternate" type="text/plain" title="LLM summary" href="https://prateekmulye.github.io/blender-gpu-mcp/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="blender-gpu-mcp">
+<meta property="og:title" content="blender-gpu-mcp: a safe, GPU-accelerated Blender MCP server">
+<meta property="og:description" content="Claude drives Blender 5.3 through 96 typed tools: Cycles on Metal, game-ready GLB, sprite atlases. No raw Python, no telemetry. Free and open source.">
+<meta property="og:url" content="https://prateekmulye.github.io/blender-gpu-mcp/">
+<meta property="og:image" content="https://prateekmulye.github.io/blender-gpu-mcp/images/product.jpg">
+<meta property="og:image:alt" content="A product render made by Claude through blender-gpu-mcp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://prateekmulye.github.io/blender-gpu-mcp/#app",
+      "name": "blender-gpu-mcp",
+      "alternateName": ["Blender GPU MCP", "Blender MCP server for Apple Silicon"],
+      "description": "Open-source Model Context Protocol (MCP) server for Blender 5.3, written in Rust. Lets Claude and other MCP clients model, sculpt, animate, simulate, track, edit video and render with Cycles on the Metal GPU, and export game-ready GLB files and sprite atlases for three.js, Phaser, Bevy and Godot. Runs no model-written Python.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "3D graphics automation, MCP server",
+      "operatingSystem": "macOS (Apple Silicon and Intel), Linux, Windows",
+      "softwareRequirements": "Blender 5.3 (4.2 or later with fewer features)",
+      "softwareVersion": "0.1.0",
+      "programmingLanguage": "Rust",
+      "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "url": "https://prateekmulye.github.io/blender-gpu-mcp/",
+      "downloadUrl": "https://github.com/prateekmulye/blender-gpu-mcp",
+      "codeRepository": "https://github.com/prateekmulye/blender-gpu-mcp",
+      "image": "https://prateekmulye.github.io/blender-gpu-mcp/images/product.jpg",
+      "screenshot": [
+        "https://prateekmulye.github.io/blender-gpu-mcp/images/turntable.gif",
+        "https://prateekmulye.github.io/blender-gpu-mcp/images/sculpt.jpg",
+        "https://prateekmulye.github.io/blender-gpu-mcp/images/sprite-atlas-8dir.png"
+      ],
+      "featureList": [
+        "96 typed Blender tools in 11 toolsets, no raw Python execution",
+        "Cycles GPU rendering on Apple Metal, OptiX, CUDA, HIP or oneAPI",
+        "Game-ready GLB export with SHA-256 manifest and performance budget verdict",
+        "Sprite atlases for Phaser and Bevy from 3D models or Grease Pencil",
+        "Grease Pencil 2D animation, sculpting, rigging, physics baked to keyframes, camera tracking, video editing",
+        "Loopback socket with a 256-bit token, workspace sandbox, no telemetry"
+      ],
+      "keywords": "Blender MCP, Model Context Protocol, Claude, Claude Code, Blender AI, Apple Silicon, Metal, Cycles, glTF, GLB, sprite atlas, Bevy, three.js, Phaser, Godot",
+      "author": {"@type": "Person", "name": "Prateek Mulye", "url": "https://github.com/prateekmulye"}
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "What is blender-gpu-mcp?",
+         "acceptedAnswer": {"@type": "Answer", "text": "A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 96 typed tools. It is a single Rust binary, built Apple Silicon first, that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases."}},
+        {"@type": "Question", "name": "How do I connect Blender to Claude Code?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Install Blender 5.3, install the server with: cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked, then run: claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets. Claude Desktop, Cursor and other MCP clients use the same command."}},
+        {"@type": "Question", "name": "Does it run Python that the AI writes?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. There is no raw Python tool. The model can only call named operations with checked, bounded inputs. Blender starts with --factory-startup --disable-autoexec, talks to the server over 127.0.0.1 with a 256-bit token, and every file path is confined to one workspace folder."}},
+        {"@type": "Question", "name": "Does it use the GPU on an M1, M2, M3, M4 or M5 Mac?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Cycles renders on Metal by default on Apple Silicon, with GPU denoising. On an M5 Pro a 1280x720 Cycles product render took 2.8 seconds. The first Metal render compiles shaders and can take a few minutes once. Other systems use OptiX, CUDA, HIP or oneAPI, or the CPU."}},
+        {"@type": "Question", "name": "Which game engines can use the exports?",
+         "acceptedAnswer": {"@type": "Answer", "text": "GLB files load unchanged in three.js, Bevy and Godot (+Y up, meters, no Draco, no required extensions), with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout. The test suite checks them with the Khronos glTF Validator, three.js, Phaser 4 and Bevy 0.20."}},
+        {"@type": "Question", "name": "Does it collect telemetry?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. The server has no network client and sends no telemetry, and a policy check in the test script enforces that."}},
+        {"@type": "Question", "name": "Is it free?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free and open source under GPL-3.0-or-later. Assets you make with it are yours."}}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#fbfaf7;--fg:#1b1b1f;--muted:#5b5b66;--card:#fff;--line:#e4e2dc;--accent:#e8752a;--code:#f2f0ea}
+@media (prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececf1;--muted:#a3a3ad;--card:#1f1f25;--line:#2e2e36;--accent:#f39a55;--code:#24242b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,header,footer{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding-top:56px}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:56px 0 12px}
+h3{font-size:1.05rem;margin:20px 0 4px}
+p.lead{font-size:1.2rem;color:var(--muted);max-width:44em}
+a{color:var(--accent)}
+code,pre{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border-radius:6px}
+code{padding:1px 5px}
+pre{padding:14px 16px;overflow-x:auto}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.cta a{display:inline-block;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--fg)}
+.cta a.primary{background:var(--accent);border-color:var(--accent);color:#16161a}
+ul.facts{padding-left:1.2em}
+ul.facts li{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#111}
+figcaption{padding:10px 12px;font-size:.92rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<h1>blender-gpu-mcp</h1>
+<p class="lead">A fast, safe <strong>Blender MCP server</strong>, built Apple Silicon first. One Rust binary lets Claude, Claude Code, Cursor or any Model Context Protocol client model, sculpt, animate, simulate and render in <strong>Blender 5.3</strong>, with Cycles on your Mac's <strong>Metal GPU</strong>, and export game-ready assets.</p>
+<div class="cta">
+<a class="primary" href="https://github.com/prateekmulye/blender-gpu-mcp">View on GitHub</a>
+<a href="#install">Install</a>
+<a href="#faq">FAQ</a>
+</div>
+</header>
+<main>
+<ul class="facts">
+<li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. Linux and Windows build from the same code.</li>
+<li><strong>GPU rendering by default.</strong> Cycles on Metal, then OptiX, CUDA, HIP or oneAPI, with GPU denoising. CPU only when there is no GPU, and it says so.</li>
+<li><strong>Safe by design.</strong> No raw Python tool. Loopback socket with a 256-bit token, every path confined to one workspace, no telemetry.</li>
+<li><strong>Covers Blender's workspaces.</strong> 96 typed tools in 11 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing and storyboards.</li>
+<li><strong>Game-ready output.</strong> GLB for three.js, Bevy and Godot, sprite atlases for Phaser and Bevy, and a manifest with SHA-256 checksums and a phone, web or desktop budget verdict.</li>
+<li><strong>Few tokens.</strong> Compact replies, a <code>batch</code> tool for up to 64 steps per call, and toolsets you switch on only when needed.</li>
+</ul>
+
+<h2>See it work</h2>
+<p>Every image came from real tool calls to the server, with no hand edits in Blender.</p>
+<div class="grid">
+<figure><img src="images/product.jpg" alt="Product render with a three-point light rig, sky, depth of field and bloom" width="1000" height="563" loading="lazy"><figcaption>Product shot: light rig, sky, depth of field and a compositor finish, rendered with Cycles.</figcaption></figure>
+<figure><img src="images/turntable.gif" alt="Turntable animation of a model" loading="lazy"><figcaption>Turntable rendered to an H.264 MP4.</figcaption></figure>
+<figure><img src="images/physics.gif" alt="Rigid bodies and cloth baked to keyframes" loading="lazy"><figcaption>Rigid bodies and cloth baked to keyframes and morph targets that game engines play without physics.</figcaption></figure>
+<figure><img src="images/sculpt.jpg" alt="Sculpted head next to its low-poly game version" loading="lazy"><figcaption>Sculpt, then a 1,200-triangle low-poly copy with a baked normal map.</figcaption></figure>
+<figure><img src="images/grease-pencil.png" alt="Grease Pencil 2D drawing with flat colors" loading="lazy"><figcaption>Grease Pencil 2D animation with exact flat colors.</figcaption></figure>
+<figure><img src="images/sprite-atlas-8dir.png" alt="Eight-direction sprite atlas" loading="lazy"><figcaption>An 8-direction sprite atlas with Phaser JSON and a Bevy grid.</figcaption></figure>
+</div>
+
+<h2 id="install">Install</h2>
+<p>You need <a href="https://www.blender.org/download/">Blender 5.3</a> (4.2 or later works with fewer features) and Rust 1.80 or later.</p>
+<pre><code>cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
+blender-gpu-mcp doctor      # on a Mac, expect: device GPU, backend METAL
+claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code></pre>
+<p>Run one small render once after installing: the first Metal render compiles shaders and can take a few minutes. Options, release archives with checksums, live mode and every tool are in the <a href="https://github.com/prateekmulye/blender-gpu-mcp#readme">README</a>.</p>
+
+<h2>How it compares</h2>
+<table>
+<thead><tr><th></th><th>blender-gpu-mcp</th><th>Typical Python-based Blender MCP servers</th></tr></thead>
+<tbody>
+<tr><td>Runs model-written Python</td><td>Never. Typed tools with bounded inputs</td><td>Usually yes, through an execute-code tool</td></tr>
+<tr><td>Socket</td><td>Loopback only, 256-bit token</td><td>Often unauthenticated</td></tr>
+<tr><td>Telemetry</td><td>None</td><td>Varies, sometimes on by default</td></tr>
+<tr><td>Apple Silicon GPU</td><td>Universal binary, Cycles on Metal by default</td><td>Depends on setup</td></tr>
+<tr><td>Asset stores, AI 3D generators</td><td>No (no network code by design)</td><td>Some include them</td></tr>
+</tbody>
+</table>
+<p>The README has a <a href="https://github.com/prateekmulye/blender-gpu-mcp#how-it-compares">sourced, dated comparison</a> with named projects, including where this server is behind.</p>
+
+<h2 id="faq">FAQ</h2>
+<h3>What is blender-gpu-mcp?</h3>
+<p>A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 96 typed tools. It is a single Rust binary that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases.</p>
+<h3>How do I connect Blender to Claude Code?</h3>
+<p>Install Blender 5.3 and the server (see <a href="#install">Install</a>), then run <code>claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code>. Claude Desktop, Cursor and other MCP clients use the same command.</p>
+<h3>Does it run Python that the AI writes?</h3>
+<p>No. The model can only call named operations with checked inputs. Blender starts with <code>--factory-startup --disable-autoexec</code>, and every file path stays inside one workspace folder.</p>
+<h3>Does it use the GPU on an M1 to M5 Mac?</h3>
+<p>Yes. Cycles renders on Metal by default, with GPU denoising. On an M5 Pro a 1280x720 Cycles product render took 2.8 seconds.</p>
+<h3>Which game engines can use the exports?</h3>
+<p>GLB files load unchanged in three.js, Bevy and Godot, with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout.</p>
+<h3>Can I watch Claude work in Blender?</h3>
+<p>Yes. Live mode (<code>--live</code>) drives an open Blender through the GPU MCP Bridge add-on, so you see the scene being built.</p>
+<h3>Does it collect telemetry? Is it free?</h3>
+<p>No telemetry: the server has no network client. It is free under GPL-3.0-or-later, and the assets you make are yours.</p>
+</main>
+<footer>
+<p><a href="https://github.com/prateekmulye/blender-gpu-mcp">Source</a> · <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/SECURITY.md">Security</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/prateekmulye/blender-gpu-mcp/issues">Issues</a></p>
+<p>Blender is a trademark of the Blender Foundation. This project is not affiliated with or endorsed by it.</p>
+</footer>
+</body>
+</html>
