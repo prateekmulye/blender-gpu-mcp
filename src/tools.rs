@@ -400,6 +400,16 @@ impl ExportStage {
         self.dir.join(dest.file_name().unwrap())
     }
 
+    fn entry(&self, ws: &Path, dest: &Path) -> Result<Value, String> {
+        let staged = self.path(dest);
+        if !Self::exists(&staged)? {
+            return Err(format!("missing staged file {}", dest.display()));
+        }
+        let mut entry = file_entry(ws, &staged)?;
+        entry["path"] = json!(rel_of(ws, dest));
+        Ok(entry)
+    }
+
     fn exists(path: &Path) -> Result<bool, String> {
         match fs::symlink_metadata(path) {
             Ok(meta) if meta.is_file() => Ok(true),
@@ -461,11 +471,53 @@ impl ExportStage {
     }
 }
 
+const ASSET_SCHEMA: &str = "bgmcp.asset/1";
+
+fn previous_asset(ws: &Path, output: &Path, kind: &str) -> Result<Value, String> {
+    let path = resolve(
+        ws,
+        &rel_of(ws, &output.with_extension("asset.json")),
+        &[],
+        true,
+    )?;
+    let atlas = kind == "sprite_atlas";
+    let primary = if atlas { "image" } else { "model" };
+    let old = if ExportStage::exists(&path)? {
+        let bytes = fs::read(&path).map_err(|e| e.to_string())?;
+        let old: Value = serde_json::from_slice(&bytes).map_err(|_| "unrelated manifest file")?;
+        if old["kind"] != kind
+            || old["schema"] != ASSET_SCHEMA
+            || old["id"] != stem(output)
+            || old["files"][primary]["path"] != rel_of(ws, output)
+        {
+            return Err("manifest belongs to another asset".into());
+        }
+        old
+    } else {
+        Value::Null
+    };
+    if atlas {
+        let json = output.with_extension("json");
+        for (key, file) in [("image", output), ("phaser_atlas", json.as_path())] {
+            let entry = &old["files"][key];
+            if ExportStage::exists(file)?
+                && (entry["path"] != rel_of(ws, file) || *entry != file_entry(ws, file)?)
+            {
+                return Err(format!(
+                    "refusing to overwrite unrelated file {}",
+                    file.display()
+                ));
+            }
+        }
+    }
+    Ok(old)
+}
+
 /// Manifest shared by every engine. `review: "pending"` means a grown-up has
 /// not approved it for kid surfaces yet; game loaders should refuse pending assets on player-facing builds.
 fn manifest(kind: &str, id: &str, files: Value, blender: &str, extra: Map<String, Value>) -> Value {
     let mut m = json!({
-        "schema": "bgmcp.asset/1",
+        "schema": ASSET_SCHEMA,
         "id": id,
         "kind": kind,
         "files": files,
@@ -723,7 +775,9 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                     .and_then(Value::as_str)
                     .unwrap_or("web"),
             );
-            a.insert("output".into(), json!(p));
+            let previous = previous_asset(&ws, &p, "sprite_atlas")?;
+            let mut stage = ExportStage::new(&p)?;
+            a.insert("output".into(), json!(stage.path(&p)));
             let r = bridge.call("render_sprites", Value::Object(a), secs(3600))?;
             let (w, h) = (
                 r["width"].as_u64().unwrap_or(0),
@@ -737,7 +791,7 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
             let json_path = p.with_extension("json");
             let image_name = p.file_name().unwrap().to_string_lossy().to_string();
             write_json(
-                &json_path,
+                &stage.path(&json_path),
                 &phaser_atlas(&image_name, w, h, &r["animations"]),
             )?;
             let size = r["frame_size"].as_u64().unwrap_or(0);
@@ -774,7 +828,7 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                 "render".into(),
                 json!({"engine": r["engine"], "device": r["device"], "seconds": r["seconds"]}),
             );
-            let files = json!({"image": file_entry(&ws, &p)?, "phaser_atlas": file_entry(&ws, &json_path)?});
+            let files = json!({"image": stage.entry(&ws, &p)?, "phaser_atlas": stage.entry(&ws, &json_path)?});
             let m = manifest(
                 "sprite_atlas",
                 &id,
@@ -783,7 +837,12 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                 extra,
             );
             let mpath = p.with_extension("asset.json");
-            write_json(&mpath, &m)?;
+            write_json(&stage.path(&mpath), &m)?;
+            // ponytail: recheck after a long render. Concurrent writers would need a workspace lock.
+            if previous_asset(&ws, &p, "sprite_atlas")? != previous {
+                return Err("asset changed during rendering".into());
+            }
+            stage.publish(&[p, json_path, mpath.clone()])?;
             Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
         }
         "export_model" => {
@@ -798,6 +857,7 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                 .remove("strict")
                 .and_then(|v| v.as_bool())
                 .unwrap_or(false);
+            let previous = previous_asset(&ws, &p, "model")?;
             let mut stage = ExportStage::new(&p)?;
             a.insert("output".into(), json!(stage.path(&p)));
             let r = bridge.call("export_gltf", Value::Object(a), secs(1800))?;
@@ -805,8 +865,7 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
             let mut total = 0u64;
             let mut entries = Vec::new();
             for f in &file_list {
-                let mut e = file_entry(&ws, &stage.path(f))?;
-                e["path"] = json!(rel_of(&ws, f));
+                let e = stage.entry(&ws, f)?;
                 total += e["bytes"].as_u64().unwrap();
                 entries.push(e);
             }
@@ -838,28 +897,11 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                 bridge.blender_version().unwrap_or(""),
                 extra,
             );
-            let mpath = resolve(
-                &ws,
-                &rel_of(&ws, &p.with_extension("asset.json")),
-                &[],
-                true,
-            )?;
+            let mpath = p.with_extension("asset.json");
             write_json(&stage.path(&mpath), &m)?;
-            let previous: Value = if ExportStage::exists(&mpath)? {
-                let bytes = fs::read(&mpath).map_err(|e| e.to_string())?;
-                let old: Value =
-                    serde_json::from_slice(&bytes).map_err(|_| "unrelated manifest file")?;
-                if old["kind"] != "model"
-                    || old["schema"] != m["schema"]
-                    || old["id"] != m["id"]
-                    || old["files"]["model"]["path"] != entries[0]["path"]
-                {
-                    return Err("manifest belongs to another asset".into());
-                }
-                old
-            } else {
-                Value::Null
-            };
+            if previous_asset(&ws, &p, "model")? != previous {
+                return Err("asset changed during export".into());
+            }
             let mut destinations = vec![];
             for (f, entry) in file_list.iter().zip(&entries).skip(1) {
                 if ExportStage::exists(f)? {
@@ -1110,6 +1152,36 @@ mod tests {
         assert_eq!(fs::read(&manifest).unwrap(), b"metadata");
         drop(stage);
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 2);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn failed_atlas_publication_restores_all_three_files_and_allows_retry() {
+        let dir = std::env::temp_dir().join(crate::config::random_token());
+        fs::create_dir(&dir).unwrap();
+        let files = ["hero.png", "hero.json", "hero.asset.json"].map(|name| dir.join(name));
+        let mut stage = ExportStage::new(&files[0]).unwrap();
+        for path in &files {
+            fs::write(path, path.file_name().unwrap().as_encoded_bytes()).unwrap();
+        }
+        // A missing manifest forces the last move to fail after both other files changed.
+        for path in &files[..2] {
+            fs::write(stage.path(path), "new").unwrap();
+        }
+        assert!(stage.publish(&files).is_err());
+        for path in &files {
+            assert_eq!(
+                fs::read(path).unwrap(),
+                path.file_name().unwrap().as_encoded_bytes()
+            );
+        }
+        fs::write(stage.path(&files[2]), "new manifest").unwrap();
+        stage.publish(&files).unwrap();
+        assert_eq!(fs::read(&files[0]).unwrap(), b"new");
+        assert_eq!(fs::read(&files[1]).unwrap(), b"new");
+        assert_eq!(fs::read(&files[2]).unwrap(), b"new manifest");
+        drop(stage);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 3);
         fs::remove_dir_all(dir).unwrap();
     }
 

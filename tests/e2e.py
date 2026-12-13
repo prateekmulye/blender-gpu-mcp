@@ -57,6 +57,8 @@ st = data(tool("blender_status"))
 assert st["server"]["telemetry"] is False and st["server"]["raw_python"] is False
 from export_checks import check_exports
 check_exports(ws, tool, data)
+from atlas_checks import check_atlas_exports
+check_atlas_exports(ws, tool, data)
 tool("reset_scene")
 tool("add_primitive", kind="cube", name="Crate", size=1, location=[0, 0, 0.5])
 tool("add_modifier", name="Crate", kind="bevel", width=0.06, segments=3)
