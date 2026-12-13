@@ -48,12 +48,13 @@ const t3 = await page.evaluate(async (model) => {
   const { GLTFLoader } = await import('/three/examples/jsm/loaders/GLTFLoader.js');
   const gltf = await new GLTFLoader().loadAsync('/a/' + model);
   const THREE = await import('three');
-  let meshes = 0, normalMaps = 0, maps = 0, skinned = 0, morphs = 0; const extras = []; const bones = [];
+  let meshes = 0, normalMaps = 0, maps = 0, skinned = 0, morphs = 0, uvs = 0; const extras = []; const bones = [];
   gltf.scene.traverse((o) => {
     if (o.isBone) bones.push(o);
     if (o.isMesh) {
       meshes++;
       if (o.isSkinnedMesh) skinned++;
+      if (o.geometry?.attributes?.uv) uvs++;
       morphs += Object.keys(o.morphTargetDictionary ?? {}).length;
       for (const mat of [].concat(o.material)) {
         if (mat.normalMap?.image?.width) normalMaps++;
@@ -75,9 +76,9 @@ const t3 = await page.evaluate(async (model) => {
     if (moved) moving.push(clip.name);
     action.stop(); mixer.uncacheRoot(gltf.scene);
   }
-  return { meshes, normalMaps, maps, clips: gltf.animations.length, clipNames: gltf.animations.map((c) => c.name), moving, skinned, morphs, bones: bones.length, extras };
+  return { meshes, uvs, normalMaps, maps, clips: gltf.animations.length, clipNames: gltf.animations.map((c) => c.name), moving, skinned, morphs, bones: bones.length, extras };
 }, model);
-console.log(`three: ${t3.meshes} meshes (${t3.skinned} skinned, ${t3.bones} bones, ${t3.morphs} morph targets), ${t3.clips} animation clips [${t3.clipNames}] of which moving [${t3.moving}], ${t3.normalMaps} normal maps and ${t3.maps} color maps decoded, userData colliders [${t3.extras}]`);
+console.log(`three: ${t3.meshes} meshes (${t3.uvs} with UVs, ${t3.skinned} skinned, ${t3.bones} bones, ${t3.morphs} morph targets), ${t3.clips} animation clips [${t3.clipNames}] of which moving [${t3.moving}], ${t3.normalMaps} normal maps and ${t3.maps} color maps decoded, userData colliders [${t3.extras}]`);
 if (t3.clips && t3.moving.length !== t3.clips) fail('an animation clip does not move anything');
 if (!t3.meshes) fail('three.js found no meshes');
 await page.addScriptTag({ url: '/phaser.js' });
