@@ -303,6 +303,11 @@ Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` 
 
 **Is it free? Does it collect data?** Free under GPL-3.0-or-later, with no telemetry and no network client.
 
+## Listings
+
+- mcp-name: io.github.prateekmulye/blender-gpu-mcp
+- Website: <https://prateekmulye.github.io/blender-gpu-mcp/>
+
 ## License
 
 GPL-3.0-or-later. Blender add-ons that use the `bpy` API must be GPL, and the server embeds the add-on, so the whole project uses one license. Assets you make with it are yours: the license covers this tool, not its output.

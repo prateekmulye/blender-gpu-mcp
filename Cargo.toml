@@ -11,7 +11,7 @@ documentation = "https://prateekmulye.github.io/blender-gpu-mcp/"
 readme = "README.md"
 keywords = ["blender", "mcp", "apple-silicon", "gltf", "claude"]
 categories = ["command-line-utilities", "graphics", "rendering", "game-development"]
-include = ["/src/**", "/addon/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/SECURITY.md"]
+include = ["/src/**", "/addon/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/SECURITY.md", "/server.json"]
 
 [[bin]]
 name = "blender-gpu-mcp"
