@@ -47,7 +47,7 @@ pub struct Tool {
     pub description: &'static str,
     pub schema: Value,
     pub read_only: bool,
-    /// Group the tool belongs to; only enabled toolsets are listed and callable.
+    /// Group used for dynamic toolset selection.
     pub toolset: &'static str,
     /// Bridge operation for generic dispatch ("" = handled in Rust).
     pub op: &'static str,
@@ -418,14 +418,19 @@ fn secs(n: u64) -> Duration {
     Duration::from_secs(n)
 }
 
-/// Per-connection state: the Blender bridge and which toolsets are on.
+/// Per-connection state: the Blender bridge and tool selection.
 pub struct Session {
     pub bridge: Bridge,
     pub enabled: BTreeSet<String>,
+    pub fixed_tools: Option<BTreeSet<String>>,
 }
 
 impl Session {
-    pub fn new(bridge: Bridge, toolsets: &[String]) -> Session {
+    pub fn new(
+        bridge: Bridge,
+        toolsets: &[String],
+        fixed_tools: Option<BTreeSet<String>>,
+    ) -> Session {
         let mut enabled: BTreeSet<String> = BTreeSet::new();
         enabled.insert("core".into());
         for t in toolsets {
@@ -435,14 +440,22 @@ impl Session {
                 enabled.insert(t.clone());
             }
         }
-        Session { bridge, enabled }
+        Session {
+            bridge,
+            enabled,
+            fixed_tools,
+        }
+    }
+
+    fn allows(&self, tool: &Tool) -> bool {
+        match &self.fixed_tools {
+            Some(names) => names.contains(tool.name),
+            None => self.enabled.contains(tool.toolset),
+        }
     }
 
     pub fn listed(&self) -> Vec<Tool> {
-        all_tools()
-            .into_iter()
-            .filter(|t| self.enabled.contains(t.toolset))
-            .collect()
+        all_tools().into_iter().filter(|t| self.allows(t)).collect()
     }
 }
 
@@ -503,7 +516,12 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
         .into_iter()
         .find(|t| t.name == tool)
         .ok_or_else(|| format!("unknown tool {tool}"))?;
-    if !sess.enabled.contains(def.toolset) {
+    if !sess.allows(&def) {
+        if sess.fixed_tools.is_some() {
+            return Err(format!(
+                "{tool} is outside this session's fixed --tools list"
+            ));
+        }
         return Err(format!(
             "{tool} is in the {} toolset. Enable it first: toolsets {{\"enable\":[\"{}\"]}}",
             def.toolset, def.toolset
