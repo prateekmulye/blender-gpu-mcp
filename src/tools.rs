@@ -205,7 +205,7 @@ fn core_tools() -> Vec<Tool> {
                      "animations":{"type":"boolean"},"cameras":{"type":"boolean"},"lights":{"type":"boolean"},
                      "texture_format":{"type":"string","enum":["AUTO","JPEG","WEBP","NONE"]},
                      "collider":{"type":"string","enum":["none","convex","trimesh","box"]},
-                     "budget":{"type":"string","enum":["phone","web","desktop"]},"strict":{"type":"boolean","description":"Delete the export and fail if it is over budget."}}), &["output"]), false),
+                     "budget":{"type":"string","enum":["phone","web","desktop"]},"strict":{"type":"boolean","description":"Reject an over-budget export and keep any previous files."}}), &["output"]), false),
         t("keyframe", "Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.",
           obj(json!({"name":name("Object name."),"frame":{"type":"integer","minimum":0,"maximum":100000},"location":vec3("Meters."),
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"interpolation":{"type":"string","enum":["LINEAR","BEZIER","CONSTANT"]}}), &["name","frame"]), false),
@@ -371,6 +371,94 @@ fn write_json(p: &Path, v: &Value) -> Result<(), String> {
 fn file_entry(ws: &Path, p: &Path) -> Result<Value, String> {
     let bytes = fs::read(p).map_err(|e| format!("cannot read {}: {e}", p.display()))?;
     Ok(json!({"path": rel_of(ws, p), "bytes": bytes.len(), "sha256": sha256_hex(&bytes)}))
+}
+
+// Keep Blender's complete export private until the budget and manifest are ready.
+struct ExportStage {
+    dir: PathBuf,
+    keep: bool,
+}
+
+impl Drop for ExportStage {
+    fn drop(&mut self) {
+        if !self.keep {
+            if let Err(e) = fs::remove_dir_all(&self.dir) {
+                eprintln!("cannot clean export stage {}: {e}", self.dir.display());
+            }
+        }
+    }
+}
+
+impl ExportStage {
+    fn new(output: &Path) -> Result<Self, String> {
+        let dir = output.with_file_name(format!(".bgmcp-export-{}", crate::config::random_token()));
+        fs::create_dir(&dir).map_err(|e| format!("cannot stage export: {e}"))?;
+        Ok(Self { dir, keep: false })
+    }
+
+    fn path(&self, dest: &Path) -> PathBuf {
+        self.dir.join(dest.file_name().unwrap())
+    }
+
+    fn exists(path: &Path) -> Result<bool, String> {
+        match fs::symlink_metadata(path) {
+            Ok(meta) if meta.is_file() => Ok(true),
+            Ok(_) => Err("export target must be a regular file".into()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    fn files(&self, output: &Path) -> Result<Vec<PathBuf>, String> {
+        let mut paths = vec![];
+        for entry in fs::read_dir(&self.dir).map_err(|e| e.to_string())? {
+            let entry = entry.map_err(|e| e.to_string())?;
+            if !entry.file_type().map_err(|e| e.to_string())?.is_file() {
+                return Err("unexpected link or directory in export".into());
+            }
+            let name = entry.file_name();
+            paths.push(resolve(
+                output.parent().unwrap(),
+                name.to_str().ok_or("invalid export file name")?,
+                &[],
+                true,
+            )?);
+        }
+        paths.sort();
+        let main = paths
+            .iter()
+            .position(|p| p == output)
+            .ok_or("missing exported model")?;
+        paths.swap(0, main);
+        Ok(paths)
+    }
+
+    // Roll back completed renames in reverse order if any move fails. Publish the manifest last.
+    fn publish(&mut self, destinations: &[PathBuf]) -> Result<(), String> {
+        let mut moves = Vec::new();
+        for (i, dst) in destinations.iter().enumerate() {
+            if Self::exists(dst)? {
+                moves.push((dst.clone(), self.dir.join(format!(".bgmcp-old-{i}"))));
+            }
+            moves.push((self.path(dst), dst.clone()));
+        }
+        for (i, (from, to)) in moves.iter().enumerate() {
+            if let Err(e) = fs::rename(from, to) {
+                let mut msg = format!("cannot publish export: {e}");
+                for (src, dst) in moves[..i].iter().rev() {
+                    if let Err(err) = fs::rename(dst, src) {
+                        self.keep = true;
+                        msg.push_str(&format!(
+                            "; restore failed: {err}, retained {}",
+                            self.dir.display()
+                        ));
+                    }
+                }
+                return Err(msg);
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Manifest shared by every engine. `review: "pending"` means a grown-up has
@@ -692,32 +780,22 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                 .remove("strict")
                 .and_then(|v| v.as_bool())
                 .unwrap_or(false);
-            a.insert("output".into(), json!(p));
+            let mut stage = ExportStage::new(&p)?;
+            a.insert("output".into(), json!(stage.path(&p)));
             let r = bridge.call("export_gltf", Value::Object(a), secs(1800))?;
-            let mut file_list = vec![p.clone()];
-            if p.extension()
-                .map(|e| e.eq_ignore_ascii_case("gltf"))
-                .unwrap_or(false)
-            {
-                let bin = p.with_extension("bin");
-                if bin.exists() {
-                    file_list.push(bin);
-                }
-            }
+            let file_list = stage.files(&p)?;
             let mut total = 0u64;
             let mut entries = Vec::new();
             for f in &file_list {
-                let e = file_entry(&ws, f)?;
-                total += e["bytes"].as_u64().unwrap_or(0);
+                let mut e = file_entry(&ws, &stage.path(f))?;
+                e["path"] = json!(rel_of(&ws, f));
+                total += e["bytes"].as_u64().unwrap();
                 entries.push(e);
             }
             let problems = check_model(&b, &r["stats"], total);
             if strict && !problems.is_empty() {
-                for f in &file_list {
-                    let _ = fs::remove_file(f);
-                }
                 return Err(format!(
-                    "over the {} budget, export removed: {}",
+                    "over the {} budget, export rejected: {}",
                     b.name,
                     problems.join("; ")
                 ));
@@ -742,8 +820,50 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
                 bridge.blender_version().unwrap_or(""),
                 extra,
             );
-            let mpath = p.with_extension("asset.json");
-            write_json(&mpath, &m)?;
+            let mpath = resolve(
+                &ws,
+                &rel_of(&ws, &p.with_extension("asset.json")),
+                &[],
+                true,
+            )?;
+            write_json(&stage.path(&mpath), &m)?;
+            let previous: Value = if ExportStage::exists(&mpath)? {
+                let bytes = fs::read(&mpath).map_err(|e| e.to_string())?;
+                let old: Value =
+                    serde_json::from_slice(&bytes).map_err(|_| "unrelated manifest file")?;
+                if old["kind"] != "model"
+                    || old["schema"] != m["schema"]
+                    || old["id"] != m["id"]
+                    || old["files"]["model"]["path"] != entries[0]["path"]
+                {
+                    return Err("manifest belongs to another asset".into());
+                }
+                old
+            } else {
+                Value::Null
+            };
+            let mut destinations = vec![];
+            for (f, entry) in file_list.iter().zip(&entries).skip(1) {
+                if ExportStage::exists(f)? {
+                    let current = file_entry(&ws, f)?;
+                    // Identical bytes do not grant another model ownership of this path.
+                    if !previous["files"]["extra"]
+                        .as_array()
+                        .is_some_and(|v| v.contains(&current))
+                    {
+                        return Err(format!(
+                            "refusing to overwrite unrelated file {}",
+                            f.display()
+                        ));
+                    }
+                    if current == *entry {
+                        continue;
+                    }
+                }
+                destinations.push(f.clone());
+            }
+            destinations.extend([p, mpath.clone()]);
+            stage.publish(&destinations)?;
             Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
         }
         _ => {
@@ -940,6 +1060,46 @@ mod tests {
             assert_eq!(t.schema["type"], "object", "{}", t.name);
             assert_eq!(t.schema["additionalProperties"], false, "{}", t.name);
         }
+    }
+
+    #[test]
+    fn failed_manifest_move_restores_old_generation() {
+        let dir = std::env::temp_dir().join(crate::config::random_token());
+        fs::create_dir(&dir).unwrap();
+        let old = dir.join("box.glb");
+        let manifest = dir.join("box.asset.json");
+        fs::write(&old, "old").unwrap();
+        fs::write(&manifest, "metadata").unwrap();
+        let mut stage = ExportStage::new(&old).unwrap();
+        fs::write(stage.path(&old), "new").unwrap();
+        // Missing staged manifest forces a failure after the model has moved.
+        assert!(stage.publish(&[old.clone(), manifest.clone()]).is_err());
+        assert_eq!(fs::read(&old).unwrap(), b"old");
+        assert_eq!(fs::read(&manifest).unwrap(), b"metadata");
+        drop(stage);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 2);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn phone_budget_includes_the_limits() {
+        let b = budget("phone");
+        let mut stats = json!({"triangles":15000,"materials":8,"textures":[[1024,1024]]});
+        assert!(check_model(&b, &stats, 3_145_728).is_empty());
+        stats["triangles"] = json!(15001);
+        stats["materials"] = json!(9);
+        stats["textures"] = json!([[2048, 1024], [512, 2048], [501, 1024]]);
+        assert_eq!(
+            check_model(&b, &stats, 3_145_729),
+            [
+                "15001 triangles, budget 15000 (phone)",
+                "3145729 bytes, budget 3145728 (phone)",
+                "9 materials, budget 8 (phone)",
+                "texture 2048x1024, budget 1024 (phone)",
+                "texture 512x2048, budget 1024 (phone)",
+                "texture 501x1024 is not a power of two (mipmaps on older WebGL)",
+            ]
+        );
     }
 
     #[test]

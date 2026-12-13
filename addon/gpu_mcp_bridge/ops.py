@@ -166,19 +166,44 @@ def _mesh_stats(objs):
     return {"triangles": tris, "vertices": verts, "bounds_min": lo, "bounds_max": hi}
 
 
-def _texture_sizes(objs):
-    sizes = []
-    seen = set()
-    for o in objs:
-        for slot in getattr(o, "material_slots", []):
-            mat = slot.material
-            if not mat or not mat.node_tree or mat.name in seen:
-                continue
-            seen.add(mat.name)
-            for n in mat.node_tree.nodes:
-                if n.type == "TEX_IMAGE" and n.image:
-                    sizes.append([int(n.image.size[0]), int(n.image.size[1])])
-    return sizes
+def _texture_sizes(out):
+    """Measure exported images, including packed maps. Unused source nodes and NONE contribute nothing."""
+    import imbuf
+    import json
+    from pathlib import Path
+    import struct
+
+    model = Path(out)
+    with model.open("rb") as f:
+        if model.suffix.lower() == ".gltf":
+            doc = json.load(f)
+            # Only resolve URIs matching a regular sibling, even for escaped names.
+            files = {p.as_uri().rsplit("/", 1)[1]: p for p in model.parent.iterdir()
+                     if not p.is_symlink() and p.is_file()}
+            images = doc.get("images", [])
+            for item in doc.get("buffers", []) + images:
+                if item.get("uri") not in files:
+                    raise OpError("missing or unsafe glTF resource")
+            return [list(imbuf.load(str(files[item["uri"]])).size) for item in images]
+
+        # Blender emits one JSON chunk and a BIN chunk containing the embedded image views.
+        length, = struct.unpack("<12xI4x", f.read(20))
+        doc = json.loads(f.read(length))
+        start = f.tell() + 8
+        sizes = []
+        for image in doc.get("images", []):
+            view = doc["bufferViews"][image["bufferView"]]
+            f.seek(start + view.get("byteOffset", 0))
+            blob = f.read(view["byteLength"])
+            if hasattr(imbuf, "load_from_buffer"):
+                sizes.append(list(imbuf.load_from_buffer(blob).size))
+            else:  # Older Blender versions can only open images by path.
+                import tempfile
+                with tempfile.TemporaryDirectory(dir=model.parent) as folder:
+                    path = Path(folder) / "image"
+                    path.write_bytes(blob)
+                    sizes.append(list(imbuf.load(str(path)).size))
+        return sizes
 
 
 def _mesh_objects(names=None):
@@ -817,7 +842,6 @@ def op_export_gltf(args):
     tex = _choice(args, "texture_format", "AUTO", ("AUTO", "JPEG", "WEBP", "NONE"))
     meshes = [o for o in objs if o.type == "MESH"]
     stats = _mesh_stats(meshes)
-    stats["textures"] = _texture_sizes(meshes)
     stats["materials"] = len({s.material.name for o in meshes for s in o.material_slots if s.material})
     lo, hi = stats.pop("bounds_min"), stats.pop("bounds_max")
     # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
@@ -846,6 +870,8 @@ def op_export_gltf(args):
             export_animations=anims,
             export_extras=True,
             export_image_format=tex,
+            export_keep_originals=False,
+            export_texture_dir="",
             export_draco_mesh_compression_enable=False,
             # Normal-mapped meshes ship tangents so every engine shades them alike.
             export_tangents=_uses_normal_map(objs),
@@ -856,6 +882,7 @@ def op_export_gltf(args):
                 o.pop("collider", None)
             else:
                 o["collider"] = old
+    stats["textures"] = _texture_sizes(out)
     return {"output": out, "stats": stats, "collider": collider}
 
 
