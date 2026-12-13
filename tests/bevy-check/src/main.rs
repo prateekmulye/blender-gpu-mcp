@@ -13,7 +13,7 @@ struct Check {
     frames: u32,
 }
 
-fn main() {
+fn main() -> AppExit {
     let args: Vec<String> = std::env::args().collect();
     let (root, model, sprite_manifest) = (&args[1], &args[2], &args[3]);
     let sprite: serde_json::Value =
@@ -36,7 +36,7 @@ fn main() {
             });
         })
         .add_systems(Update, check)
-        .run();
+        .run()
 }
 
 fn check(
@@ -56,35 +56,42 @@ fn check(
             return;
         }
     }
+    // Bound every wait, including materials and textures that outlive the root load.
+    if c.frames > 3000 {
+        eprintln!("BEVY FAIL: timed out waiting for assets");
+        exit.write(AppExit::error());
+        return;
+    }
     let (Some(g), Some(img)) = (gltfs.get(&c.gltf), images.get(&c.image)) else {
-        if c.frames > 3000 {
-            eprintln!("BEVY FAIL: timed out");
-            exit.write(AppExit::error());
-        }
         return;
     };
-    // Normal maps must decode too (the sculpt toolset bakes them).
-    let mut normal_maps = 0;
+    let (mut normal_maps, mut color_maps) = (0, 0);
     for m in &g.materials {
         let Some(mat) = mats.get(m) else { return };
-        if let Some(tex) = &mat.normal_map_texture {
+        for (kind, texture, count) in [
+            ("normal map", &mat.normal_map_texture, &mut normal_maps),
+            ("base color map", &mat.base_color_texture, &mut color_maps),
+        ] {
+            let Some(tex) = texture else { continue };
             if let Some(LoadState::Failed(e)) = server.get_load_state(tex.id()) {
-                eprintln!("BEVY FAIL: normal map did not load: {e}");
+                eprintln!("BEVY FAIL: {kind} did not load: {e}");
                 exit.write(AppExit::error());
                 return;
             }
-            if images.get(tex).is_none() {
-                return; // still loading
+            let Some(image) = images.get(tex) else { return };
+            if let Err(e) = image.get_color_at(0, 0) {
+                eprintln!("BEVY FAIL: cannot read {kind} pixel: {e}");
+                exit.write(AppExit::error());
+                return;
             }
-            normal_maps += 1;
+            *count += 1;
         }
     }
     let mut extras = Vec::new();
     for n in &g.nodes {
-        if let Some(node) = nodes.get(n) {
-            if let Some(x) = &node.extras {
-                extras.push(format!("{}: {}", node.name, x.value));
-            }
+        let Some(node) = nodes.get(n) else { return };
+        if let Some(x) = &node.extras {
+            extras.push(format!("{}: {}", node.name, x.value));
         }
     }
     let s = &c.sprite["sprite"];
@@ -97,8 +104,8 @@ fn check(
     let last = s["animations"].as_object().unwrap().values().map(|a| a["grid_last"].as_u64().unwrap()).max().unwrap();
     assert!((last as usize) < layout.textures.len(), "animation index outside the atlas");
     println!(
-        "BEVY OK: {} scenes, {} animations, {} skins, {} meshes, {} materials ({} normal maps), {} nodes; extras [{}]; atlas {}x{} = {} frames",
-        g.scenes.len(), g.animations.len(), g.skins.len(), g.meshes.len(), g.materials.len(), normal_maps, g.nodes.len(), extras.join("; "),
+        "BEVY OK: {} scenes, {} animations, {} skins, {} meshes, {} materials ({} normal maps, {} color maps), {} nodes; extras [{}]; atlas {}x{} = {} frames",
+        g.scenes.len(), g.animations.len(), g.skins.len(), g.meshes.len(), g.materials.len(), normal_maps, color_maps, g.nodes.len(), extras.join("; "),
         img.width(), img.height(), layout.textures.len()
     );
     exit.write(AppExit::Success);

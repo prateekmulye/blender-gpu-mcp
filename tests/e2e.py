@@ -659,6 +659,17 @@ tool("uv_unwrap", ok=False, objects=["Cable", "Ghost"])
 tool("uv_checker", objects=["Crate2"])
 tool("set_camera", location=[4, -4, 3.5], target=[0, 0, 1])
 tool("render", output="renders/crate2_checker.png", engine="eevee", samples=4, width=256, height=256)
+# Keep the checker attached so Bevy has real PNG and JPEG color maps to decode.
+for fmt, mime, signature in [("AUTO", "image/png", b"\x89PNG\r\n\x1a\n"), ("JPEG", "image/jpeg", b"\xff\xd8\xff")]:
+    path = f"models/checker-{fmt.lower()}.glb"
+    tool("export_model", output=path, objects=["Crate2"], texture_format=fmt)
+    glb = open(os.path.join(ws, path), "rb").read()
+    jlen = struct.unpack_from("<I", glb, 12)[0]
+    gltf = json.loads(glb[20:20 + jlen])
+    texture = gltf["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+    image = gltf["images"][gltf["textures"][texture]["source"]]
+    offset = 28 + jlen + gltf["bufferViews"][image["bufferView"]].get("byteOffset", 0)
+    assert image["mimeType"] == mime and glb.startswith(signature, offset), (fmt, image)
 tool("uv_checker", objects=["Crate2"], on=False)
 prop = data(tool("export_model", output="models/crate2.glb", objects=["Crate2"], budget="phone"))["asset"]
 assert prop["budget"]["pass"], prop["budget"]

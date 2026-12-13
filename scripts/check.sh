@@ -53,4 +53,21 @@ if [[ "${1:-}" == "--e2e" ]]; then
   (cd tests/bevy-check && cargo run --release -- "$ws" models/limb.glb sprites/crate.asset.json)
   (cd tests/bevy-check && cargo run --release -- "$ws" models/crate2.glb sprites/crate.asset.json)
   (cd tests/bevy-check && cargo run --release -- "$ws" models/vfx.glb sprites/crate.asset.json)
+  # A loader error must reach the shell. A cargo/build error is not evidence of this.
+  status=0
+  (cd tests/bevy-check && cargo run --locked --release -- "$ws" models/missing.glb sprites/crate.asset.json) \
+    >"$ws/bevy-missing.log" 2>&1 || status=$?
+  if [[ "$status" != 1 ]] || ! grep -Eq '^BEVY FAIL: model did not load: Path not found: .*missing\.glb' "$ws/bevy-missing.log"; then
+    cat "$ws/bevy-missing.log" >&2
+    echo "FAIL: expected exit 1 and a missing-model diagnostic, got exit $status" >&2
+    exit 1
+  fi
+  for format in auto jpeg; do
+    (cd tests/bevy-check && cargo run --locked --release -- "$ws" "models/checker-$format.glb" sprites/crate.asset.json) \
+      | tee "$ws/bevy-$format.log"
+    if ! grep -Eq '^BEVY OK: .* 1 color maps[)]' "$ws/bevy-$format.log"; then
+      echo "FAIL: expected one decoded color map for checker-$format.glb" >&2
+      exit 1
+    fi
+  done
 fi
