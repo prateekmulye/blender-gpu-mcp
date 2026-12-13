@@ -120,13 +120,14 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_handoff::tools());
     v.extend(session_tools());
+    v.extend(crate::session::tools());
     v
 }
 
 fn session_tools() -> Vec<Tool> {
     vec![
-        Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are rejected before any step runs. Stops on a connection failure, and by default on any step error. No rollback. Reports each attempted step.",
-            obj(json!({"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
+        Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are refused before execution. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
+            obj(json!({"atomic":{"type":"boolean","description":"All or nothing: roll the scene back if a step fails."},"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
                 "stop_on_error":{"type":"boolean"}}), &["steps"])).op(""),
         Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one before using its tools.",
@@ -567,6 +568,10 @@ pub struct Session {
     pub bridge: Bridge,
     pub enabled: BTreeSet<String>,
     pub fixed_tools: Option<BTreeSet<String>>,
+    /// Journal, autosave and project notes in the workspace (None: off).
+    pub durable: Option<crate::session::Durable>,
+    /// Nesting of calls (a batch step is depth 1).
+    pub depth: u32,
 }
 
 impl Session {
@@ -588,6 +593,8 @@ impl Session {
             bridge,
             enabled,
             fixed_tools,
+            durable: None,
+            depth: 0,
         }
     }
 
@@ -655,7 +662,13 @@ fn simple(r: Value) -> Outcome {
     }
 }
 
+/// Run a tool with the session's safety net (journal, autosave, resume).
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
+    crate::session::call(sess, tool, args)
+}
+
+/// Run a tool as is: validation and dispatch only.
+pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
     let def = all_tools()
         .into_iter()
         .find(|t| t.name == tool)
@@ -676,6 +689,7 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
     match tool {
         "batch" => return run_batch(sess, &args),
         "toolsets" => return toolsets(sess, &args),
+        "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
         _ => {}
     }
     let bridge = &mut sess.bridge;
@@ -957,16 +971,23 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         .get("stop_on_error")
         .and_then(Value::as_bool)
         .unwrap_or(true);
+    let atomic = args.get("atomic").and_then(Value::as_bool).unwrap_or(false);
+    let steps = args["steps"].as_array().cloned().unwrap_or_default();
+    if steps.iter().any(|s| s["tool"] == "batch") {
+        return Err("a batch cannot contain another batch".into());
+    }
+    if atomic {
+        crate::session::save_point(sess, "_batch")
+            .map_err(|e| format!("could not save a restore point, nothing ran: {e}"))?;
+    }
     let mut lines = Vec::new();
     let mut results = Vec::new();
     let mut failed = 0;
-    let steps = args["steps"].as_array().ok_or("steps must be a list")?;
-    if steps.iter().any(|step| step["tool"] == "batch") {
-        return Err("a batch cannot contain another batch".into());
-    }
     let failures = sess.bridge.connection_failures;
+    let n = steps.len();
     for (i, step) in steps.iter().enumerate() {
         let tool = step["tool"].as_str().unwrap_or("");
+        sess.bridge.report(&format!("step {}/{n} {tool}", i + 1));
         match call(sess, tool, step.get("args").cloned().unwrap_or(Value::Null)) {
             Ok(out) => {
                 let mut line = format!("{i} ok {tool}");
@@ -982,12 +1003,22 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
                 failed += 1;
                 lines.push(format!("{i} ERR {tool}: {e}"));
                 results.push(json!({"ok": false, "error": e}));
+                if atomic {
+                    break;
+                }
                 if stop || sess.bridge.connection_failures != failures {
                     lines.push("stopped".into());
                     return Err(lines.join("\n"));
                 }
             }
         }
+    }
+    if atomic && failed > 0 {
+        match crate::session::restore_point(sess, "_batch") {
+            Ok(_) => lines.push("rolled back: the scene is as it was before the batch".into()),
+            Err(e) => lines.push(format!("ROLLBACK FAILED ({e}): inspect the scene")),
+        }
+        return Err(lines.join("\n"));
     }
     Ok(Outcome {
         text: lines.join("\n"),

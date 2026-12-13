@@ -43,10 +43,10 @@ def _pump(jobs, stop):
     """Timer on the main thread: run queued requests (bpy is not thread-safe)."""
     while not stop.is_set():
         try:
-            req, box, done = jobs.get_nowait()
+            req, box, done, conn = jobs.get_nowait()
         except queue.Empty:
             return 0.05
-        box.append(bridge.handle(req))
+        box.append(bridge.handle(req, conn))
         done.set()
     return None
 
@@ -70,7 +70,7 @@ def _client(conn, token, session):
                 bridge.send(conn, {"id": req.get("id"), "ok": True, "result": {"bye": True}})
                 return
             box, done = [], threading.Event()
-            session["jobs"].put((req, box, done))
+            session["jobs"].put((req, box, done, conn))
             while not done.wait(0.5):
                 if stop.is_set():
                     return

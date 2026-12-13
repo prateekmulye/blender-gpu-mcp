@@ -6,6 +6,7 @@ mod bridge;
 mod config;
 mod mcp;
 mod schema;
+mod session;
 mod tools;
 mod tools_anim;
 mod tools_gp;
@@ -35,6 +36,9 @@ USAGE:
                       Fixed for the session. No implicit core tools. Cannot
                       include toolsets or be combined with --toolsets.
       --structured    also send structuredContent (may repeat result data).
+      --no-resume     start from an empty scene instead of the last autosave.
+                      The session (journal, autosave, checkpoints, project
+                      notes) lives in <workspace>/.bgmcp/.
   blender-gpu-mcp token        Create the live-mode token file (mode 600).
   blender-gpu-mcp doctor [--blender PATH]
                      Check Blender, version and GPU without starting MCP.
@@ -51,6 +55,7 @@ struct Opts {
     blender: Option<String>,
     live: bool,
     port: u16,
+    resume: bool,
 }
 
 fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
@@ -62,6 +67,7 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
         toolsets: vec![],
         tools: None,
         structured: false,
+        resume: true,
     };
     let mut i = 0;
     while i < args.len() {
@@ -81,6 +87,7 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
             }
             "--live" => o.live = true,
             "--structured" => o.structured = true,
+            "--no-resume" => o.resume = false,
             "--toolsets" => {
                 o.toolsets = next(i)?.split(',').map(|s| s.trim().to_string()).collect();
                 i += 1;
@@ -189,7 +196,14 @@ fn run() -> Result<(), String> {
                 tools::VERSION,
                 ws.display()
             );
-            let sess = tools::Session::new(bridge::Bridge::new(mode, ws), &o.toolsets, o.tools);
+            let live = o.live;
+            let durable = session::Durable::open(&ws, o.resume);
+            let mut toolsets = o.toolsets.clone();
+            toolsets.extend(durable.toolsets().iter().cloned());
+            let mut br = bridge::Bridge::new(mode, ws);
+            br.resumes = !live;
+            let mut sess = tools::Session::new(br, &toolsets, o.tools);
+            sess.durable = Some(durable);
             mcp::serve(sess, o.structured).map_err(|e| e.to_string())?;
         }
         "" | "help" | "--help" | "-h" => println!("{USAGE}"),

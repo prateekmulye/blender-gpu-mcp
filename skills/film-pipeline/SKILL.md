@@ -6,7 +6,7 @@ when_to_use: The user says film, movie, short, scene, trailer, story, episode, f
 
 # Film pipeline: idea to delivered film
 
-A film wins on story first, then on craft. The pipeline below keeps every stage connected through one file, `shotlist.json`, so nothing is retyped and nothing drifts.
+A film wins on story first, then on craft. The pipeline below keeps every stage connected through one file, `shotlist.json`, so nothing is retyped and nothing drifts. Mirror each shot's status in `project` (`{"action":"upsert","kind":"shot","item":{"id":"S01","status":"lit","camera":"Cam_S01","frames":[1,72]}}`) so the next session, or you after a long break, sees where every shot stands in one call.
 
 ## What the winners did (Higgsfield Global Film Festival 2026)
 

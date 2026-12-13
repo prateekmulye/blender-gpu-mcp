@@ -14,7 +14,10 @@ const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the wo
 Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
 Use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
-Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending.";
+Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
+The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
+and keep it current. The server autosaves after changes and brings the scene back by itself after a crash; \
+use checkpoint before risky changes and batch with atomic for all-or-nothing edits.";
 
 pub fn handle(
     sess: &mut tools::Session,
@@ -63,7 +66,30 @@ pub fn handle(
                 Err((-32602, format!("unknown tool {name}")))
             } else {
                 let before = sess.enabled.clone();
+                // Progress: notifications/progress when the client asked for it
+                // (each one also keeps the client's timeout from firing), and the
+                // live status file either way.
+                let token = params.pointer("/_meta/progressToken").cloned();
+                let ws = sess.bridge.workspace().to_path_buf();
+                let tool_name = name.to_string();
+                let mut events = 0u64;
+                crate::session::feed(&ws, name, "running", "", 0);
+                let (fws, ftool) = (ws.clone(), tool_name.clone());
+                sess.bridge.progress = Some(Box::new(move |msg: &str| {
+                    events += 1;
+                    crate::session::feed(&fws, &ftool, "running", msg, events);
+                    if let Some(t) = token.as_ref() {
+                        let _ = write_msg(
+                            &mut io::stdout(),
+                            &json!({"jsonrpc": "2.0", "method": "notifications/progress",
+                                    "params": {"progressToken": t, "progress": events, "message": msg}}),
+                        );
+                    }
+                }));
                 let res = tools::call(sess, name, args);
+                sess.bridge.progress = None;
+                let state = if res.is_ok() { "done" } else { "error" };
+                crate::session::feed(&ws, &tool_name, state, "", 0);
                 if sess.enabled != before {
                     *changed = true;
                 }

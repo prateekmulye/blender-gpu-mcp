@@ -3,7 +3,8 @@
 Wire format: one JSON object per line (UTF-8, at most MAX_LINE bytes including LF).
 The first line from the client must be {"auth": "<token>"}. After that each
 line is {"id": int, "op": str, "args": {...}} and each answer is
-{"id": int, "ok": bool, "result"|"error": ...}.
+{"id": int, "ok": bool, "result"|"error": ...}. While a long operation runs
+the bridge may send {"id": int, "progress": str} lines before the answer.
 
 No network access other than the loopback socket. No telemetry.
 """
@@ -22,6 +23,8 @@ HOST = "127.0.0.1"
 
 def configure(workspace):
     ops.WORKSPACE = workspace
+    from . import ops_session
+    ops_session.install_handlers()
 
 
 def check_token(expected, given):
@@ -30,9 +33,13 @@ def check_token(expected, given):
     return hmac.compare_digest(expected.encode(), given.encode())
 
 
-def handle(req):
-    """Run one request on the calling (main) thread. Never raises."""
+def handle(req, conn=None):
+    """Run one request on the calling (main) thread. Never raises.
+
+    With conn, progress lines for this request go to that client."""
     rid = req.get("id") if isinstance(req, dict) else None
+    if conn is not None:
+        ops.PROGRESS = lambda msg: send(conn, {"id": rid, "progress": msg})
     try:
         if not isinstance(req, dict):
             raise ops.OpError("request must be an object")
@@ -49,6 +56,8 @@ def handle(req):
     except Exception as e:  # noqa: BLE001 - report, keep serving
         return {"id": rid, "ok": False, "error": f"{type(e).__name__}: {e}",
                 "trace": traceback.format_exc(limit=4)}
+    finally:
+        ops.PROGRESS = None
 
 
 def listen(port):
@@ -136,7 +145,7 @@ def serve_blocking(server, token, version):
                 if isinstance(req, dict) and req.get("op") == "shutdown":
                     send(conn, {"id": req.get("id"), "ok": True, "result": {"bye": True}})
                     return
-                send(conn, handle(req))
+                send(conn, handle(req, conn))
         except (OSError, ValueError):
             pass
         finally:
