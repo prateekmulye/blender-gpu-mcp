@@ -1,5 +1,6 @@
 """Live (GUI) mode for the GPU MCP Bridge add-on."""
 
+from functools import partial
 import json
 import os
 import queue
@@ -11,8 +12,7 @@ import bpy
 
 from . import VERSION, bridge
 
-_state = {"server": None, "thread": None, "stop": None}
-_jobs = queue.Queue()
+_state = {"server": None}
 
 
 def token_path():
@@ -39,26 +39,27 @@ def read_token():
     return t if len(t) >= 32 else None
 
 
-def _pump():
+def _pump(jobs, stop):
     """Timer on the main thread: run queued requests (bpy is not thread-safe)."""
-    try:
-        while True:
-            req, box, done = _jobs.get_nowait()
-            box.append(bridge.handle(req))
-            done.set()
-    except queue.Empty:
-        pass
-    return 0.05 if _state["server"] else None
+    while not stop.is_set():
+        try:
+            req, box, done = jobs.get_nowait()
+        except queue.Empty:
+            return 0.05
+        box.append(bridge.handle(req))
+        done.set()
+    return None
 
 
-def _client(conn, token, stop):
+def _client(conn, token, session):
+    stop = session["stop"]
     reader = bridge.LineReader(conn)
     try:
-        if not bridge.authenticate(conn, reader, token, VERSION):
+        if stop.is_set() or not bridge.authenticate(conn, reader, token, VERSION):
             return
         while not stop.is_set():
             line = reader.readline()
-            if line is None:
+            if line is None or stop.is_set():
                 return
             try:
                 req = json.loads(line)
@@ -69,19 +70,20 @@ def _client(conn, token, stop):
                 bridge.send(conn, {"id": req.get("id"), "ok": True, "result": {"bye": True}})
                 return
             box, done = [], threading.Event()
-            _jobs.put((req, box, done))
+            session["jobs"].put((req, box, done))
             while not done.wait(0.5):
                 if stop.is_set():
                     return
-            bridge.send(conn, box[0])
+            if not stop.is_set():
+                bridge.send(conn, box[0])
     except (OSError, ValueError):
         pass
     finally:
         conn.close()
 
 
-def _accept_loop(server, token, stop):
-    server.settimeout(0.5)
+def _accept_loop(session, token):
+    server, stop = session["server"], session["stop"]
     while not stop.is_set():
         try:
             conn, _ = server.accept()
@@ -90,10 +92,15 @@ def _accept_loop(server, token, stop):
         except OSError:
             return
         conn.settimeout(None)
-        _client(conn, token, stop)  # one client at a time
+        session["client"] = conn
+        _client(conn, token, session)  # one client at a time
+        session["client"] = None
 
 
 def start(port, workspace):
+    global _state
+    if _state["server"]:
+        raise RuntimeError("The bridge is already running.")
     token = read_token()
     if not token:
         raise RuntimeError("No valid token. Run `blender-gpu-mcp token` in a terminal first.")
@@ -101,19 +108,41 @@ def start(port, workspace):
         raise RuntimeError("Pick an existing workspace folder first.")
     bridge.configure(os.path.realpath(workspace))
     server = bridge.listen(port)
-    stop = threading.Event()
-    t = threading.Thread(target=_accept_loop, args=(server, token, stop), daemon=True)
-    _state.update(server=server, thread=t, stop=stop)
-    t.start()
-    bpy.app.timers.register(_pump, persistent=True)
+    server.settimeout(0.5)
+    # A late client or timer must never see a later session's queue.
+    _state = {"server": server, "jobs": queue.Queue(), "stop": threading.Event()}
+    pump = partial(_pump, _state["jobs"], _state["stop"])
+    t = threading.Thread(target=_accept_loop, args=(_state, token), daemon=True)
+    _state.update(thread=t, pump=pump)
+    try:
+        bpy.app.timers.register(pump, persistent=True)
+        t.start()
+    except Exception:
+        stop()
+        raise
 
 
 def stop():
-    if _state["stop"]:
-        _state["stop"].set()
-    if _state["server"]:
-        _state["server"].close()
-    _state.update(server=None, thread=None, stop=None)
+    global _state
+    if not _state["server"]:
+        return
+    session, _state = _state, {"server": None}
+    session["stop"].set()
+    session["server"].close()
+    conn = session.get("client")
+    if conn:
+        try:
+            conn.shutdown(socket.SHUT_RDWR)  # wake a blocked read, including authentication
+        except OSError:
+            pass  # already disconnected
+    if bpy.app.timers.is_registered(session["pump"]):
+        bpy.app.timers.unregister(session["pump"])
+    try:
+        while True:
+            _, _, done = session["jobs"].get_nowait()
+            done.set()
+    except queue.Empty:
+        pass
 
 
 class BgmcpPrefs(bpy.types.AddonPreferences):
