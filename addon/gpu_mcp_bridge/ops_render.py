@@ -252,15 +252,9 @@ def op_light_rig(args):
     power = _num(args, "power", 1.0, 0, 1000)
     color = _kelvin(_num(args, "kelvin", 5600, 1000, 40000))
     sc = _scene()
-    removed = []
-    for o in list(sc.objects):
-        if o.type == "LIGHT" and o.name.startswith(RIG_PREFIX):
-            removed.append(o.name)
-            data = o.data
-            bpy.data.objects.remove(o)
-            if data.users == 0:
-                bpy.data.lights.remove(data)
-    made = []
+    # Store object references on the owning scene. Names and copied lights aren't proof of ownership.
+    previous = list(sc.get("bgmcp_rig_lights", {}).values())
+    rig = {}
     for label, az, el, df, ef, sf, kind in RIGS[preset]:
         nm = f"{RIG_PREFIX}{label}"
         ld = bpy.data.lights.new(nm, kind)
@@ -278,15 +272,55 @@ def op_light_rig(args):
         d = dist * df
         o.location = center + mathutils.Vector((math.sin(a) * math.cos(e) * d, -math.cos(a) * math.cos(e) * d, math.sin(e) * d))
         o.rotation_euler = (center - o.location).to_track_quat("-Z", "Y").to_euler()
-        made.append(o.name)
-    return {"preset": preset, "lights": made, "replaced": removed, "kelvin": args.get("kelvin", 5600)}
+        rig[label] = o
+    sc["bgmcp_rig_lights"] = rig
+    removed = []
+    for o in previous:
+        if o and o.type == "LIGHT" and sc.collection.objects.get(o.name) == o:
+            removed.append(o.name)
+            sc.collection.objects.unlink(o)
+            if not o.users:
+                data = o.data
+                bpy.data.objects.remove(o, do_unlink=False)
+                if not data.users:
+                    bpy.data.lights.remove(data, do_unlink=False)
+    return {"preset": preset, "lights": [o.name for o in rig.values()], "replaced": removed, "kelvin": args.get("kelvin", 5600)}
 
 
 def op_world_sky(args):
     kind = _choice(args, "kind", "sky", ("sky", "gradient", "hdri", "color"))
     sc = _scene()
-    w = sc.world or bpy.data.worlds.new("World")
-    sc.world = w
+    old = sc.world
+    img = None
+    w = old.copy() if old else bpy.data.worlds.new("World")
+    try:
+        if kind == "hdri":
+            path = _path(args, "image", (".hdr", ".exr", ".png", ".jpg", ".jpeg"), must_exist=True)
+            try:
+                img = bpy.data.images.load(path, check_existing=False)
+            except RuntimeError as exc:
+                raise OpError(f"cannot load image: {exc}") from exc
+            if not all(img.size):
+                raise OpError("cannot decode image")
+            img["bgmcp_hdri"] = True
+        _build_world(w, args, kind, img)
+        w["bgmcp_world"] = True
+        sc.world = w
+    except Exception:
+        bpy.data.worlds.remove(w)
+        if img and not img.users:
+            bpy.data.images.remove(img, do_unlink=False)
+        raise
+    if old and old.get("bgmcp_world") and not old.users:
+        images = {n.image for n in old.node_tree.nodes if n.bl_idname == "ShaderNodeTexEnvironment" and n.image}
+        bpy.data.worlds.remove(old, do_unlink=False)
+        for image in images:
+            if image.get("bgmcp_hdri") and not image.users:
+                bpy.data.images.remove(image, do_unlink=False)
+    return {"world": w.name, "kind": kind}
+
+
+def _build_world(w, args, kind, img):
     if getattr(w, "node_tree", None) is None:
         w.use_nodes = True
     nt = w.node_tree
@@ -326,8 +360,6 @@ def op_world_sky(args):
         nt.links.new(mp.outputs["Result"], ramp.inputs["Fac"])
         nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     elif kind == "hdri":
-        path = _path(args, "image", (".hdr", ".exr", ".png", ".jpg", ".jpeg"), must_exist=True)
-        img = bpy.data.images.load(path, check_existing=True)
         env = nt.nodes.new("ShaderNodeTexEnvironment")
         env.image = img
         tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -338,7 +370,6 @@ def op_world_sky(args):
         nt.links.new(env.outputs["Color"], bg.inputs["Color"])
     else:
         bg.inputs["Color"].default_value = (*_vec(args, "color", [0.05, 0.05, 0.05], 0, 100), 1)
-    return {"world": w.name, "kind": kind}
 
 
 def op_render_settings(args):
@@ -428,15 +459,18 @@ def _set_in(node, name, value):
         raise OpError(f"{node.bl_idname}.{name}: {e}")
 
 
+def _set_compositor(sc, group):
+    old = sc.compositing_node_group
+    sc.compositing_node_group = group
+    if old and old.get("bgmcp_compositor") and not old.users:
+        bpy.data.node_groups.remove(old, do_unlink=False)
+
+
 def op_compositor(args):
     effects = args.get("effects")
     sc = _scene()
     if effects in (None, [], False):
-        old = bpy.data.node_groups.get(COMP_GROUP)
-        if sc.compositing_node_group == old:
-            sc.compositing_node_group = None
-        if old is not None:
-            bpy.data.node_groups.remove(old)
+        _set_compositor(sc, None)
         return {"compositor": "off"}
     if not isinstance(effects, list) or len(effects) > 32:
         raise OpError("effects must list up to 32 effects")
@@ -589,12 +623,9 @@ def op_compositor(args):
     except Exception:
         bpy.data.node_groups.remove(g)
         raise
-    old = bpy.data.node_groups.get(COMP_GROUP)
-    if old is not None:
-        old.user_remap(g)
-        bpy.data.node_groups.remove(old)
+    g["bgmcp_compositor"] = True
+    _set_compositor(sc, g)
     g.name = COMP_GROUP
-    sc.compositing_node_group = g
     sc.render.use_compositing = True
     return {"compositor": g.name, "effects": [e["effect"] for e in plan], "nodes": len(g.nodes),
             "source": "render" if src_clip is None else src_clip.name}

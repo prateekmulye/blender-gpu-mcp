@@ -33,6 +33,12 @@ if [[ "${1:-}" == "--e2e" ]]; then
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema
+  if [[ -z "${BLENDER_PATH:-}" ]]; then
+    for app in /Applications/Blender.app "$HOME/Applications/Blender.app"; do
+      if [[ -x "$app/Contents/MacOS/Blender" ]]; then BLENDER_PATH="$app/Contents/MacOS/Blender"; break; fi
+    done
+  fi
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \

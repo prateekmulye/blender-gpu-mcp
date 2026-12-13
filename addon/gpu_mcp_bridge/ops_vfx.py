@@ -10,6 +10,7 @@ changes, workspace-only paths, no eval/exec.
 import math
 import os
 import time
+from array import array
 
 import bpy
 import mathutils
@@ -532,7 +533,7 @@ def op_ocean(args):
         m.use_foam = True
         m.foam_coverage = foam
         m.foam_layer_name = "foam"
-    path = f'modifiers["{m.name}"].time'
+    path = m.path_from_id("time")
     m.time = a / 24.0
     o.keyframe_insert(path, frame=a)
     m.time = a / 24.0 + (b - a) / 24.0 * speed
@@ -607,42 +608,79 @@ def op_bake_physics(args):
 
 # ------------------------------------------------------------- simulation -> engine data
 
+def _topology(me):
+    # Equal vertex counts alone can't detect a change to edge or face connectivity.
+    def indices(items, field, width=1):
+        values = array("i", [0]) * (len(items) * width)
+        items.foreach_get(field, values)
+        return values
+
+    return (len(me.vertices), indices(me.edges, "vertices", 2),
+            indices(me.polygons, "loop_start"), indices(me.loops, "vertex_index"))
+
+
 def op_sim_to_keys(args):
     objs = _names(args, "objects", n=64)
+    if len(set(objs)) != len(objs):
+        raise OpError("objects must be distinct")
     a, b = _frames(args)
     step = _int(args, "step", 1, 1, 100)
     sc = _scene()
     rigid = [o for o in objs if o.rigid_body and o.rigid_body.type == "ACTIVE"]
     deform = [o for o in objs if o not in rigid]
-    frames = list(range(a, b + 1, step))
+    frames = range(a, b + 1, step)
+    if not 1 <= len(frames) <= MAX_BAKE_FRAMES:
+        raise OpError(f"sample 1 to {MAX_BAKE_FRAMES} frames")
     for o in deform:
         if o.type != "MESH":
             raise OpError(f"{o.name} is neither a rigid body nor a mesh")
-        if not any(m.type in ("CLOTH", "SOFT_BODY", "OCEAN", "FLUID") or m.type in ("WAVE", "DISPLACE") for m in o.modifiers):
+        if not any(m.type in ("CLOTH", "SOFT_BODY", "OCEAN", "FLUID", "WAVE", "DISPLACE") for m in o.modifiers):
             raise OpError(f"{o.name} has no simulation or deforming modifier to bake")
+        # ponytail: a single modifier only. Isolate the evaluated stack before supporting partial bakes.
+        if len(o.modifiers) != 1 or not o.modifiers[0].show_viewport:
+            raise OpError(f"{o.name}: modifier stack must contain just the enabled simulation to bake")
         if o.data.shape_keys:
             raise OpError(f"{o.name} already has shape keys; bake into a copy")
-        if len(frames) * len(o.data.vertices) > MAX_KEY_SAMPLES:
-            raise OpError(f"{o.name}: {len(frames)} frames x {len(o.data.vertices)} vertices is over {MAX_KEY_SAMPLES}; raise step or shorten frames")
+        ad = o.animation_data
+        if o.mode != "OBJECT" or not o.is_editable or not o.data.is_editable:
+            raise OpError(f"{o.name}: bake an editable mesh in object mode")
+        if o.data.users > 1 + o.data.use_fake_user or (ad and ad.action and ad.action.users > 1 + ad.action.use_fake_user):
+            raise OpError(f"{o.name}: make mesh and action single-user before baking")
     result = {}
     rsamples = {o.name: [] for o in rigid}
     samples = {o.name: [] for o in deform}
-    for f in frames:
-        sc.frame_set(f)
-        dg = bpy.context.evaluated_depsgraph_get()
-        for o in rigid:
-            rsamples[o.name].append(o.evaluated_get(dg).matrix_world.copy())
-        for o in deform:
-            e = o.evaluated_get(dg)
-            me = e.to_mesh()
-            try:
-                if len(me.vertices) != len(o.data.vertices):
-                    raise OpError(f"{o.name}: the simulated mesh has {len(me.vertices)} vertices but the object has {len(o.data.vertices)}; apply modifiers that change topology first")
-                co = [0.0] * (len(me.vertices) * 3)
+    bases, topology = {}, {}
+    total = 0
+    original_frame, subframe = sc.frame_current, sc.frame_subframe
+    try:
+        for f in frames:
+            sc.frame_set(f)
+            dg = bpy.context.evaluated_depsgraph_get()
+            for o in rigid:
+                rsamples[o.name].append(o.evaluated_get(dg).matrix_world.copy())
+            for o in deform:
+                e = o.evaluated_get(dg)
+                if not e.is_evaluated:
+                    raise OpError(f"{o.name}: mesh could not be evaluated in this view layer at frame {f}")
+                me = e.data
+                if f == a:
+                    total += len(frames) * len(me.vertices)
+                    if total > MAX_KEY_SAMPLES:
+                        raise OpError(f"{o.name}: over {MAX_KEY_SAMPLES} vertex samples; raise step or shorten frames")
+                    m = o.modifiers[0]
+                    if m.type == "OCEAN" and m.geometry_mode == "GENERATE":
+                        bases[o] = bpy.data.meshes.new_from_object(e, preserve_all_data_layers=True, depsgraph=dg)
+                    topology[o] = _topology(bases.get(o, o.data))
+                if len(me.vertices) != topology[o][0] or _topology(me) != topology[o]:
+                    raise OpError(f"{o.name}: mesh topology changed at frame {f}")
+                co = array("f", [0]) * (len(me.vertices) * 3)
                 me.vertices.foreach_get("co", co)
                 samples[o.name].append(co)
-            finally:
-                e.to_mesh_clear()
+    except Exception:
+        for me in bases.values():
+            bpy.data.meshes.remove(me, do_unlink=False)
+        sc.frame_set(original_frame, subframe=subframe)
+        raise
     if rigid:
         for o in rigid:
             with _ctx([o]):
@@ -660,11 +698,14 @@ def op_sim_to_keys(args):
         result["rigid_keyed"] = [o.name for o in rigid]
     if deform:
         for o in deform:
-            for m in [m for m in o.modifiers if m.type in ("CLOTH", "SOFT_BODY", "OCEAN", "FLUID", "WAVE", "DISPLACE")]:
-                o.modifiers.remove(m)
-            cb = _channelbag(o) if o.animation_data and o.animation_data.action else None
+            m = o.modifiers[0]
+            prefix = m.path_from_id() + "."
+            if o in bases:
+                o.data = bases[o]
+            o.modifiers.remove(m)
+            cb = _channelbag(o)
             if cb is not None:
-                for fc in [fc for fc in cb.fcurves if fc.data_path.startswith("modifiers[")]:
+                for fc in [fc for fc in cb.fcurves if fc.data_path.startswith(prefix)]:
                     cb.fcurves.remove(fc)
             basis = o.shape_key_add(name="Basis", from_mix=False)
             for i, (f, co) in enumerate(zip(frames, samples[o.name])):
