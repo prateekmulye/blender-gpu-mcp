@@ -13,6 +13,7 @@ mod tools_model;
 mod tools_render;
 mod tools_rna;
 mod tools_sculpt;
+mod tools_vfx;
 
 use std::path::PathBuf;
 use std::process::ExitCode;

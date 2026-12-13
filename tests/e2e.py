@@ -497,6 +497,59 @@ tool("render_animation", ok=False, video="anim/x.avi")
 tool("render_animation", ok=False, frames="../anim/x_")
 tool("toolsets", disable=["render"])
 
+# ---- VFX toolset: rigid bodies, joints, cloth, particles, fields, ocean, bake, sims to engine data
+tool("toolsets", enable=["vfx", "modeling"])
+tool("add_primitive", kind="plane", name="Ground", size=12, location=[20, 0, 0])
+tool("add_primitive", kind="cube", name="CrateA", size=0.5, location=[20, 0, 2])
+tool("add_primitive", kind="cube", name="CrateB", size=0.5, location=[20.2, 0, 3])
+rb = data(tool("rigid_body", objects=["CrateA", "CrateB"], mass=2, bounce=0.2, frames=[1, 30]))
+assert rb["world_frames"] == [1, 30], rb
+tool("rigid_body", objects=["Ground"], type="passive", shape="mesh")
+tool("rigid_body", ok=False, objects=["Ground"], shape="blob")
+tool("rigid_body", ok=False, objects=["Ghost"])
+tool("rigid_connect", a="CrateA", b="CrateB", type="fixed", break_threshold=5)
+tool("rigid_connect", ok=False, a="CrateA", b="CrateA")
+tool("add_primitive", kind="plane", name="Banner", size=2, location=[23, 0, 2])
+tool("mesh_edit", object="Banner", steps=[{"op": "select", "by": "all"}, {"op": "subdivide", "cuts": 10}])
+cl = data(tool("cloth", object="Banner", preset="silk", pin_top=0.1, pin_axis="y"))
+assert cl["pinned"] >= 12, cl
+tool("cloth", ok=False, object="Banner", pin_group="nope")
+tool("collision", objects=["Ground"], friction=5)
+tool("add_primitive", kind="ico_sphere", name="Pebble", size=0.05, location=[20, 6, 0])
+tool("add_primitive", kind="plane", name="Chute", size=1, location=[18, 0, 3])
+tool("particles", emitter="Chute", count=40, emit_frames=[1, 15], lifetime=40, velocity=1, render="object", instance="Pebble", rotate=True)
+tool("particles", ok=False, emitter="Chute", render="object")
+tool("particles", ok=False, emitter="Chute", render="object", instance="Chute")
+tool("force_field", name="Breeze", kind="wind", strength=2, rotation_deg=[0, 90, 0])
+tool("force_field", ok=False, name="Breeze")
+tool("ocean", object="Sea", resolution=4, frames=[1, 30], choppiness=1.5, foam=0.3)
+info = data(tool("physics_info"))
+kinds = {o["object"]: o["physics"] for o in info["objects"]}
+assert "rigid_body:active" in kinds["CrateA"] and "cloth" in kinds["Banner"] and "ocean" in kinds["Sea"], kinds
+bk = data(tool("bake_physics", frames=[1, 30]))
+last = {r["object"]: r for r in bk["at_last_frame"]}
+assert last["CrateB"]["location"][2] < 1.5, ("rigid body did not fall", last["CrateB"])
+assert last["Chute"]["particles_alive"] > 0, last["Chute"]
+assert last["Banner"]["z_range"][0] < 1.9, ("cloth did not drape", last["Banner"])
+po = data(tool("particles_to_objects", emitter="Chute", frame=15))
+assert po["objects"] > 5, po
+tool("sim_to_keys", ok=False, objects=["Ground"])
+sk = data(tool("sim_to_keys", objects=["CrateA", "CrateB", "Banner"], frames=[1, 30], step=3))
+assert sk["rigid_keyed"] == ["CrateA", "CrateB"] and sk["shape_keyed"]["Banner"] == 10, sk
+tool("export_model", output="models/vfx.glb", objects=["CrateA", "CrateB", "Banner"])
+tool("add_primitive", kind="cube", name="SmokeBox", size=2, location=[30, 0, 1])
+tool("add_primitive", kind="ico_sphere", name="Burner", size=0.3, location=[30, 0, 0.4])
+tool("fluid", ok=False, domain="SmokeBox", kind="gas", flows=[{"object": "Burner", "kind": "liquid"}])
+tool("fluid", ok=False, domain="SmokeBox", flows=[{"object": "Burner", "bogus": 1}])
+tool("fluid", ok=False, domain="SmokeBox", flows=[{"object": "SmokeBox"}])
+smoke = dict(domain="SmokeBox", kind="gas", resolution=16, frames=[1, 5], flows=[{"object": "Burner", "kind": "both", "fuel": 1.5}])
+if os.environ.get("BGMCP_BPY_MODULE", "1") == "1":
+    tool("fluid", ok=False, **smoke)  # Mantaflow aborts inside the bpy module, so it is refused before any change
+else:
+    assert data(tool("fluid", **smoke))["flows"] == ["Burner"]
+    assert data(tool("bake_physics", frames=[1, 5]))["fluids"] == ["SmokeBox"]
+tool("toolsets", disable=["vfx", "modeling"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")

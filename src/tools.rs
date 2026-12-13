@@ -98,6 +98,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
     ("render", "Rendering and compositing: animation to MP4/WebM/ProRes or image sequences, render passes to multilayer EXR, camera lens and depth of field, light rigs, sky/HDRI worlds, render settings, compositor effects."),
+    ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, soft bodies, collisions, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
@@ -111,6 +112,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_anim::tools());
     v.extend(crate::tools_model::tools());
     v.extend(crate::tools_render::tools());
+    v.extend(crate::tools_vfx::tools());
     v.extend(session_tools());
     v
 }
