@@ -48,7 +48,7 @@ pub fn tools() -> Vec<Tool> {
                      "count":{"type":"integer","minimum":1,"maximum":1000000},"emit_frames":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1048574}},
                      "lifetime":{"type":"number","minimum":1,"maximum":100000},"lifetime_random":{"type":"number","minimum":0,"maximum":1},
                      "emit_from":{"type":"string","enum":["vert","face","volume"]},"velocity":{"type":"number","minimum":-1000,"maximum":1000,"description":"Along normals."},
-                     "velocity_random":{"type":"number","minimum":0,"maximum":1000},"size":{"type":"number","minimum":0.0001,"maximum":1000},
+                     "velocity_random":{"type":"number","minimum":0,"maximum":1000},"size":{"type":"number","minimum":0.0001,"maximum":1000,"description":"Particle size. With render object or collection it is the scale of each copy (default 1, also for hair)."},
                      "size_random":{"type":"number","minimum":0,"maximum":1},"gravity":{"type":"number","minimum":-100,"maximum":100,"description":"Gravity multiplier."},
                      "physics":{"type":"string","enum":["newton","none","keyed"]},"render":{"type":"string","enum":["object","collection","halo","path","none"]},
                      "instance":name("Object or collection to instance (render object/collection)."),"rotate":{"type":"boolean"},

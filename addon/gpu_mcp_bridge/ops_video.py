@@ -464,7 +464,9 @@ def op_storyboard(args):
                 st.new_effect(name=f"X {prev.name}>{n}"[:63], type="CROSS", channel=3, frame_start=pos, length=cross, input1=prev, input2=s)
             if cap:
                 t = st.new_effect(name=f"{n} caption"[:63], type="TEXT", channel=4, frame_start=pos, length=ln)
-                t.text, t.font_size, t.location, t.use_box, t.blend_type = cap, max(16, a.render.resolution_y // 14), (0.5, 0.08), True, "ALPHA_OVER"
+                t.text, t.font_size, t.location, t.use_box, t.blend_type = cap, max(16, a.render.resolution_y // 14), (0.5, 0.06), True, "ALPHA_OVER"
+                # Anchor the box by its bottom centre and wrap, so long captions grow upward instead of off the frame.
+                t.anchor_x, t.anchor_y, t.alignment_x, t.wrap_width = "CENTER", "BOTTOM", "CENTER", 0.9
             prev = s
             pos += ln
         a.frame_start, a.frame_end = start, pos - 1 + (0 if not cross else 0)

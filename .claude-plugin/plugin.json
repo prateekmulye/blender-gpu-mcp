@@ -1,0 +1,28 @@
+{
+  "name": "bgmcp",
+  "displayName": "bgmcp: film and game studio for blender-gpu-mcp",
+  "version": "0.2.0",
+  "description": "Skills, slash commands and agents that turn blender-gpu-mcp into a film and game studio: story to shot list, previs with real lenses, lighting and look, sets, characters, animation, VFX, AI-video handoff frames, edits, game levels and game-ready assets.",
+  "author": {
+    "name": "Prateek Mulye",
+    "url": "https://github.com/prateekmulye"
+  },
+  "homepage": "https://prateekmulye.github.io/blender-gpu-mcp/",
+  "repository": "https://github.com/prateekmulye/blender-gpu-mcp",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["blender", "3d", "film", "previs", "cinematography", "gamedev", "mcp", "animation", "vfx"],
+  "userConfig": {
+    "workspace": {
+      "type": "directory",
+      "title": "Blender workspace",
+      "description": "Folder where every file Blender reads or writes lives (renders, models, footage, shot lists). The server refuses paths outside it.",
+      "required": true
+    },
+    "server": {
+      "type": "string",
+      "title": "Server binary",
+      "description": "Path to the blender-gpu-mcp binary. Leave as is if it is on your PATH; scripts/install.sh puts it in ~/.local/bin.",
+      "default": "blender-gpu-mcp"
+    }
+  }
+}

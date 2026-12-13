@@ -575,7 +575,12 @@ assert last["CrateB"]["location"][2] < 1.5, ("rigid body did not fall", last["Cr
 assert last["Chute"]["particles_alive"] > 0, last["Chute"]
 assert last["Banner"]["z_range"][0] < 1.9, ("cloth did not drape", last["Banner"])
 po = data(tool("particles_to_objects", emitter="Chute", frame=15))
-assert po["objects"] > 5, po
+assert po["objects"] > 5 and po["scale_range"][0] > 0.5, po  # copies keep the instance's own size
+tool("add_primitive", kind="plane", name="Meadow", size=4, location=[40, 40, 0])
+tool("particles", emitter="Meadow", kind="hair", count=12, hair_length=0.5, size=0.8, render="object", instance="Pebble", name="Stones")
+ms = data(tool("particles_to_objects", emitter="Meadow", collection="Stones"))
+assert ms["objects"] == 12 and 0.79 < ms["scale_range"][0] <= ms["scale_range"][1] < 0.81, ms  # hair scatter: size = copy scale
+tool("particles", emitter="Meadow", name="Stones", remove=True)
 tool("sim_to_keys", ok=False, objects=["Ground"])
 sk = data(tool("sim_to_keys", objects=["CrateA", "CrateB", "Banner"], frames=[1, 30], step=3))
 assert sk["rigid_keyed"] == ["CrateA", "CrateB"] and sk["shape_keyed"]["Banner"] == 10, sk
@@ -586,7 +591,12 @@ tool("fluid", ok=False, domain="SmokeBox", kind="gas", flows=[{"object": "Burner
 tool("fluid", ok=False, domain="SmokeBox", flows=[{"object": "Burner", "bogus": 1}])
 tool("fluid", ok=False, domain="SmokeBox", flows=[{"object": "SmokeBox"}])
 smoke = dict(domain="SmokeBox", kind="gas", resolution=16, frames=[1, 5], flows=[{"object": "Burner", "kind": "both", "fuel": 1.5}])
-if os.environ.get("BGMCP_BPY_MODULE", "1") == "1":
+# The bpy wheel (tests/fake-blender.sh) has no Blender binary, so fluids are refused there.
+# A real Blender app bakes them. BGMCP_BPY_MODULE=1/0 overrides the guess.
+BPY_MODULE = os.environ.get(
+    "BGMCP_BPY_MODULE", "1" if "fake-blender" in os.environ.get("BLENDER_PATH", "") else "0"
+) == "1"
+if BPY_MODULE:
     tool("fluid", ok=False, **smoke)  # Mantaflow aborts inside the bpy module, so it is refused before any change
 else:
     assert data(tool("fluid", **smoke))["flows"] == ["Burner"]

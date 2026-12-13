@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blender-gpu-mcp": {
+      "command": "${user_config.server}",
+      "args": ["serve", "--workspace", "${user_config.workspace}"]
+    }
+  }
+}

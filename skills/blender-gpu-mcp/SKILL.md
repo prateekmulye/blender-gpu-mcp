@@ -1,6 +1,6 @@
 ---
 name: blender-gpu-mcp
-description: Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets and which recipe skill to load for a task.
+description: Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task.
 ---
 
 # Working with blender-gpu-mcp
@@ -34,10 +34,32 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 - **Errors are atomic.** A failed call leaves the scene as it was, so fix the argument it names and retry.
 - **Exports carry a budget.** `export_model` and `render_sprites` take `budget` (`phone`, `web` or `desktop`) and report problems. Fix them before you hand the asset over.
 
-## Recipe skills
+## Pitfalls that cost a retry
 
-| Task | Skill |
+- `add_primitive` `size` is the full bounding size (the diameter for spheres, cylinders and cones). The final size is `size` × `scale`.
+- `set_camera` moves the scene's current camera. After `storyboard`, that is a shot camera, so aim shot cameras with `constraint` `TRACK_TO` instead.
+- `render` with `width`/`height` changes the scene's resolution for later renders, and `storyboard` copies the current resolution into its animatic. Video needs even sizes.
+- `set_material` sets every value it doesn't receive back to its default. To give several objects one material, set it once, then `set_props` with `{"target":"objects/B","props":{"active_material":{"ref":"materials/Shared"}}}`.
+- A world volume renders black in EEVEE. Use a fog box with a volume material (lighting-and-color).
+- `mesh_edit` `subdivide` takes at most 32 cuts per step; add a second step for more.
+
+## Which skill to load
+
+| Task | Skill or command |
 |---|---|
+| A film, short, trailer or contest entry, end to end | film-pipeline, `/bgmcp:film` |
+| Story and shot list from an idea | `/bgmcp:shotlist` (agent story-director) |
+| Previs, animatic, shot cameras | cinematography, `/bgmcp:previs` (agent cinematographer) |
+| Mood, light, haze, grade | lighting-and-color |
+| Locations, terrain, scatter, set dressing | environment-and-sets |
+| Characters, turnarounds, same look every shot | characters-and-consistency |
+| Timing, easing, acting, cycles | animation-acting |
+| Fire, smoke, destruction, rain, magic | film-vfx |
+| Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` |
+| One finished CG shot | `/bgmcp:shot` |
+| Review frames like a DP | agent shot-critic |
+| Check a film against contest rules | `/bgmcp:festival-check` |
+| A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` |
 | A prop or building block for a game | game-prop |
 | A sculpted character that animates in an engine | sculpt-to-game-character |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |

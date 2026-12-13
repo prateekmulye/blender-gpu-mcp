@@ -259,21 +259,74 @@ What it refuses, by design: settings that hold file paths, driver expressions or
 
 Render drawings with `render` (pass `look: "standard"` for exact flat colors) or turn them into a sprite sheet with `render_sprites` (`directions: 1`, `elevation_deg: 0`).
 
-## Claude skills (recipes)
+## Claude Code plugin: a film and game studio
 
-The [`skills/`](skills/) folder holds recipes that teach Claude how to chain the tools into finished work, the way an expert would. They use only the typed tools, never raw Python, so they run under the same sandbox. Copy a folder into `~/.claude/skills/` (or your project's `.claude/skills/`) to use it in Claude Code or the Claude app.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
+
+```text
+/plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
+```
+
+On Claude Code older than 2.1.275, run `/plugin marketplace add prateekmulye/blender-gpu-mcp` and then `/plugin install bgmcp@prateekmulye`.
+
+It asks for your Blender workspace folder and the server binary (default `blender-gpu-mcp` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](skills/) into `~/.claude/skills/`.
+
+![Previs frames from /bgmcp:previs](docs/images/studio-previs.jpg)
+
+**From an idea to hero frames, by tool calls only.** [`tests/studio_showcase.py`](tests/studio_showcase.py) runs the same steps the skills teach: a shot list, a hill set with scattered rocks, a blocked-out character with a turnaround sheet, golden-hour light with a fog box and a grade, four shot cameras with real lenses, moves, Track To aims and lens shift for thirds, then start and end frames, clay frames, depth and normal passes and an animatic MP4. It also gray-boxes a game arena and exports it with colliders. These are previs blockouts (cylinder body, sphere head) at draft size, proof that the pipeline runs end to end, not final art. The full-size run takes about 15 seconds on an M5 Pro (Blender 5.3, Metal).
+
+| ![Turnaround](docs/images/studio-turnaround.jpg) | ![Level gray-box](docs/images/studio-level.jpg) |
+|---|---|
+| **Turnaround sheet** for consistent characters across shots and AI generations | **`/bgmcp:level`** gray-box with player metrics, landmark and cover, exported as GLB with trimesh colliders |
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `/bgmcp:film [idea]` | The whole film pipeline, pausing for your approval after the shot list, the previs and the hero frames |
+| `/bgmcp:shotlist [idea] [runtime]` | Logline, beat sheet and a `shotlist.json` with sizes, lenses, camera positions, moves, light, sound and prompts |
+| `/bgmcp:previs [shotlist.json]` | Sets, characters, one camera per shot, moves, composition, an animatic MP4 and a critic's review |
+| `/bgmcp:hero-frames [shots]` | Start and end frames at the delivery aspect, clay frames, depth and normal passes and `prompts.md` for an AI video tool |
+| `/bgmcp:shot [description]` | One finished CG shot: set, light, camera move, effects, look frame, final render |
+| `/bgmcp:level [brief] [budget]` | A playable gray-box level with metrics, review renders and a GLB with colliders |
+| `/bgmcp:festival-check [file] [contest]` | Runtime, resolution, aspect, codec and audio checks, plus the rules a file can't prove |
+
+### Agents
+
+| Agent | Role |
+|---|---|
+| `story-director` | Turns an idea into a story and `shotlist.json`, and critiques it against festival judging criteria |
+| `cinematographer` | Builds and lights the previs in Blender from the shot list and renders review frames |
+| `shot-critic` | Reviews frames like a director of photography and returns a ranked fix list (read-only) |
+
+### Built on what wins
+
+The film skills follow what the winners of the 2026 Higgsfield Global Film Festival did (5,000 films, $1M in prizes): one simple visual premise, character and set designs locked before shooting and reused as references, a naming system for every asset, and fixing only the broken frames of a shot. Blender adds what prompt-only pipelines lack: one set seen from every camera, real lenses and blocking, and start and end frames that match across cuts, all before a single paid generation. Sources and the 2026 rules are in [`skills/film-pipeline/reference.md`](skills/film-pipeline/reference.md). Contest rules change per edition, so the skills tell Claude to read the current rules and to ask before spending any credits.
+
+### All skills
 
 | Skill | When Claude uses it |
 |---|---|
-| [`blender-gpu-mcp`](skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets and which recipe skill to load for a task. |
+| [`ai-video-handoff`](skills/ai-video-handoff/SKILL.md) | Use when Blender previs must feed an AI video or image tool (Higgsfield Cinema Studio, Seedance, Veo, Kling, Runway and similar) - rendering per-shot start and end frames, clay frames, depth and normal passes, character turnarounds and a prompt sheet so generated shots keep the same characters, sets, lenses and continuity. Also covers credit spending rules and contest compliance. Not for fully rendered CG shots (cinematography plus film-vfx). |
+| [`animation-acting`](skills/animation-acting/SKILL.md) | Use when animating anything that should feel alive - characters, creatures, props, vehicles or cameras - for film or games. Timing and spacing, easing, anticipation and overshoot, arcs, holds, cycles and layered actions, mapped to animate, pose_keys, shape_key, nla_strip and bake_anim settings. Not for physics simulations (film-vfx, physics-for-games) or camera framing (cinematography). |
+| [`blender-gpu-mcp`](skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
+| [`characters-and-consistency`](skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
+| [`cinematography`](skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
 | [`edit-and-animatic`](skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |
+| [`environment-and-sets`](skills/environment-and-sets/SKILL.md) | Use when building a location, set, landscape or interior for a film shot or a game scene - terrain, buildings, scattered rocks and trees, sky backdrops, depth layers and set dressing - at real-world scale with the camera in mind. Not for a single prop (game-prop) or a playable level layout (game-level-design), though both reuse these steps. |
+| [`film-pipeline`](skills/film-pipeline/SKILL.md) | Use for any short film, trailer, music video, AI film contest entry (Higgsfield and similar) or animated story. The master plan from idea to delivered video, what contest winners did, the shot-list format every other film skill reads, and which skill or command handles each stage. Not for a single still or product shot (product-turntable) or game assets (game-prop, game-level-design). |
+| [`film-vfx`](skills/film-vfx/SKILL.md) | Use for cinematic effects rendered in Blender - fire, smoke, explosions, destruction, debris, dust, rain, snow, sparks, magic glows, ocean and splashes - with the shot, scale and render cost in mind. Maps each effect to vfx and render toolset calls. Not for CG in live footage (vfx-shot) or game-ready baked physics (physics-for-games). |
+| [`game-level-design`](skills/game-level-design/SKILL.md) | Use when designing a playable game space - arena, platformer course, dungeon, town, racing track or puzzle room - from gray-box to an engine-ready GLB with colliders for three.js, Phaser or Bevy. Player metrics, landmarks, sightlines, cover, flow, modular grid pieces and export. Not for a single prop (game-prop), a 2D sprite (sprite-animation-2d) or a non-playable film set (environment-and-sets). |
 | [`game-prop`](skills/game-prop/SKILL.md) | Model, unwrap, texture and export a game-ready prop (crate, barrel, weapon, furniture, building piece) as a GLB that loads in three.js and Bevy within a phone, web or desktop budget. |
+| [`lighting-and-color`](skills/lighting-and-color/SKILL.md) | Use when lighting a shot or scene for mood (golden hour, night, noir, horror, sci-fi, overcast, interior practicals), adding atmosphere and haze, and grading the image (contrast look, exposure, bloom, colour balance, vignette). Maps each mood to exact world_sky, add_light, light_rig, node_graph, render_settings and compositor calls. Not for product studio lighting alone (product-turntable covers that). |
 | [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
+
+Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.
 
 ## What an export gives each engine
 
@@ -297,6 +350,7 @@ Everything runs locally; no CI minutes are needed:
 ```bash
 scripts/check.sh                       # fmt, clippy, unit tests, policy checks
 BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
+BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
 ```
 
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
