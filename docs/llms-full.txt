@@ -10,6 +10,18 @@
 - **Game-ready output.** GLB that loads unchanged in three.js, Bevy and Godot (+Y up, meters, no Draco, no required extensions), and sprite atlases for Phaser and Bevy. Every export comes with a manifest with checksums, stats and a performance budget verdict.
 - **Verified releases.** `--locked` builds, `SHA256SUMS` for every archive, and an installer that refuses files that don't match.
 
+## Quick start
+
+You need [Blender 5.3](https://www.blender.org/download/) and [Rust](https://rustup.rs) 1.80 or newer.
+
+```bash
+cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
+blender-gpu-mcp doctor        # finds Blender and reports the GPU backend (METAL on Apple Silicon)
+claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets
+```
+
+Then ask Claude something like *"make a low-poly wooden crate, render it on the GPU and export a GLB for three.js"*. Everything it makes lands in `~/BlenderAssets`. Other MCP clients (Claude Desktop, Cursor and others) run the same `blender-gpu-mcp serve` command over stdio.
+
 ## See it work
 
 Every image below came from real tool calls to this server, driven by [`tests/showcase.py`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/showcase.py), with no hand edits in Blender. They were rendered on a Linux CPU container (no GPU). The same script on an Apple M5 Pro with Blender 5.3 finished in 46 s: the 1280x720 Cycles product render took 2.8 s on Metal, and the 48- and 60-frame EEVEE videos took 5.1 s and 3.5 s. Re-run them with `BLENDER_PATH=... python3 tests/showcase.py target/release/blender-gpu-mcp ./ws`.
@@ -69,7 +81,7 @@ Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
 
 Requirements: an Apple Silicon Mac (Intel Macs work, but Blender's Metal backend only supports Apple GPUs, so they render on the CPU) and [Blender](https://www.blender.org/download/) 5.3 in `/Applications`.
 
-From a release folder (archive plus `SHA256SUMS`):
+The [Quick start](#quick-start) builds from source with `cargo install`. Once a release is published, you can install a prebuilt universal binary from its folder (archive plus `SHA256SUMS`) instead:
 
 ```bash
 scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0          # checks SHA-256, installs ~/.local/bin/blender-gpu-mcp
