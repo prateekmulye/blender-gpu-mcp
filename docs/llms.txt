@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Install from source: `cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`, then `claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets`.
+- Install from source: `cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`, then `claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets`.
 - Requirements: Blender 5.3 (4.2+ works with fewer features). Apple Silicon Macs render on Metal; Linux and Windows use OptiX, CUDA, HIP or oneAPI, or the CPU.
 - Toolsets: core (24 tools by default), grease_pencil, sculpt, modeling, uv, animation, render, vfx, tracking, video, advanced. Turn on only what a task needs to save tokens.
 - Headless mode starts Blender with `--factory-startup --disable-autoexec`. Live mode (`--live`) drives an open Blender through the GPU MCP Bridge add-on.

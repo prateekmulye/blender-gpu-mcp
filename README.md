@@ -83,7 +83,7 @@ From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and c
 Add it to Claude Code:
 
 ```bash
-claude mcp add blender -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
+claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
 ```
 
 Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, and `--structured` to add MCP `structuredContent` to replies.
@@ -293,7 +293,7 @@ Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` 
 
 ## FAQ
 
-**How do I connect Blender to Claude Code?** Install Blender 5.3 and the server (`cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`), then `claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients use the same command.
+**How do I connect Blender to Claude Code?** Install Blender 5.3 and the server (`cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`), then `claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients use the same command.
 
 **Does it run Python that the AI writes?** No. The model can only call the typed tools above. See [SECURITY.md](SECURITY.md).
 

@@ -62,7 +62,7 @@
         {"@type": "Question", "name": "What is blender-gpu-mcp?",
          "acceptedAnswer": {"@type": "Answer", "text": "A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 96 typed tools. It is a single Rust binary, built Apple Silicon first, that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases."}},
         {"@type": "Question", "name": "How do I connect Blender to Claude Code?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Install Blender 5.3, install the server with: cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked, then run: claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets. Claude Desktop, Cursor and other MCP clients use the same command."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Install Blender 5.3, install the server with: cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked, then run: claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets. Claude Desktop, Cursor and other MCP clients use the same command."}},
         {"@type": "Question", "name": "Does it run Python that the AI writes?",
          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no raw Python tool. The model can only call named operations with checked, bounded inputs. Blender starts with --factory-startup --disable-autoexec, talks to the server over 127.0.0.1 with a 256-bit token, and every file path is confined to one workspace folder."}},
         {"@type": "Question", "name": "Does it use the GPU on an M1, M2, M3, M4 or M5 Mac?",
@@ -142,7 +142,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <p>You need <a href="https://www.blender.org/download/">Blender 5.3</a> (4.2 or later works with fewer features) and Rust 1.80 or later.</p>
 <pre><code>cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
 blender-gpu-mcp doctor      # on a Mac, expect: device GPU, backend METAL
-claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code></pre>
+claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code></pre>
 <p>Run one small render once after installing: the first Metal render compiles shaders and can take a few minutes. Options, release archives with checksums, live mode and every tool are in the <a href="https://github.com/prateekmulye/blender-gpu-mcp#readme">README</a>.</p>
 
 <h2>How it compares</h2>
@@ -162,7 +162,7 @@ claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets</cod
 <h3>What is blender-gpu-mcp?</h3>
 <p>A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 96 typed tools. It is a single Rust binary that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases.</p>
 <h3>How do I connect Blender to Claude Code?</h3>
-<p>Install Blender 5.3 and the server (see <a href="#install">Install</a>), then run <code>claude mcp add blender -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code>. Claude Desktop, Cursor and other MCP clients use the same command.</p>
+<p>Install Blender 5.3 and the server (see <a href="#install">Install</a>), then run <code>claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code>. Claude Desktop, Cursor and other MCP clients use the same command.</p>
 <h3>Does it run Python that the AI writes?</h3>
 <p>No. The model can only call named operations with checked inputs. Blender starts with <code>--factory-startup --disable-autoexec</code>, and every file path stays inside one workspace folder.</p>
 <h3>Does it use the GPU on an M1 to M5 Mac?</h3>
