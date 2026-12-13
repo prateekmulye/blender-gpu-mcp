@@ -76,6 +76,19 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 | `save_blend` | Save a `.blend` copy |
 | `batch`, `toolsets` | Many calls in one round trip; turn toolsets on or off |
 
+**`grease_pencil` toolset** (2D drawing and animation; enable with `toolsets {"enable":["grease_pencil"]}`):
+
+| Tool | What it does |
+|---|---|
+| `gp_new` | A drawing object on the front (X/Z) or top (X/Y) plane, with a line material; unlit flat colors by default |
+| `gp_draw` | Up to 256 strokes per call: polylines (with per-point taper), rectangles, ellipses, polygons and arcs, with fills |
+| `gp_material`, `gp_layer` | Line and fill colors; layer opacity, blend mode, tint, order |
+| `gp_frames` | Copy, move, delete or clear keyframes for frame-by-frame animation |
+| `gp_modifier` | Thickness, smooth, noise, build (draw-on), outline, dash, simplify, subdivide, tint, offset, array, mirror, line art |
+| `gp_info` | Layers, keyframes and stroke counts |
+
+Render drawings with `render` (pass `look: "standard"` for exact flat colors) or turn them into a sprite sheet with `render_sprites` (`directions: 1`, `elevation_deg: 0`).
+
 ## What an export gives each engine
 
 `export_model` writes `crate.glb` and `crate.asset.json`. The manifest (`bgmcp.asset/1`) holds SHA-256 checksums, triangle and material counts, bounds in glTF space, a budget verdict (`phone`, `web` or `desktop`), and `review: "pending"`, so your game can require a person's approval before shipping an asset.

@@ -7,6 +7,7 @@ mod config;
 mod mcp;
 mod schema;
 mod tools;
+mod tools_gp;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
