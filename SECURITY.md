@@ -6,6 +6,7 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 
 - **Can:** call the named tools in `src/tools.rs`. Each has a closed JSON schema (unknown arguments are refused) with numeric bounds, checked in Rust and again in the bridge.
 - **Cannot:** run Python, shell commands or Blender operators by name. There is no `exec`, `eval` or "run script" tool, and `scripts/check.sh` fails the build if one appears.
+- **Cannot:** use the operators that step outside the scene through the generic `run_op` tool: file, script, preference, window and add-on operators are off by category, and operators that write presets (Python files in your Blender config), read or write the system clipboard, load assets from other `.blend` files, run collection exporters or importers, or bake caches to disk are refused by name. Settings that hold file paths, driver expressions, scripts or compiled shader code (Cycles custom camera bytecode) cannot be set, and point caches cannot be switched to disk.
 - **Cannot:** read or write outside the workspace folder. Paths must be relative; `..`, absolute paths, drive letters, backslashes and symlinked folders that leave the workspace are refused in Rust, and the bridge re-checks with `realpath`.
 - **Cannot:** reach the network. blender-gpu-mcp has no HTTP client in its dependency tree, the bridge binds `127.0.0.1` only, and neither sends telemetry.
 
@@ -27,4 +28,8 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 - Importing a model runs Blender's importers on that file. Only import files you trust.
 - macOS binaries are not notarized (that needs a paid Apple Developer account). Build from source, or check the checksum before you run them.
 
-Report a problem privately to the maintainers rather than in a public issue.
+- On Windows the live-mode token file relies on your user profile's default permissions; the mode-600 check applies to macOS and Linux.
+
+## Reporting a vulnerability
+
+Please report security problems privately through GitHub's [private vulnerability reporting](https://github.com/prateekmulye/blender-gpu-mcp/security/advisories/new) rather than in a public issue. You should get a first answer within a week.
