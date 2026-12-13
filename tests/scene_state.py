@@ -1,0 +1,186 @@
+"""Blender-only fixtures. Run with blender -b --factory-startup --python-exit-code 1 -P tests/scene_state.py."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import bpy
+from mathutils.kdtree import KDTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import ops, ops_render as render, ops_vfx as vfx
+
+
+def positions(o, frame):
+    bpy.context.scene.frame_set(frame)
+    mesh = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    return [v.co.copy() for v in mesh.vertices]
+
+
+class SceneTests(unittest.TestCase):
+    def setUp(self):
+        ops.op_reset_scene({})
+        self.a = bpy.context.scene
+        self.b = bpy.data.scenes.new("Other")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        ops.WORKSPACE = folder.name
+
+    def test_grades(self):
+        grade = {"effects": [{"effect": "exposure", "value": 1}]}
+        render.op_compositor(grade)
+        first = self.a.compositing_node_group
+        with bpy.context.temp_override(scene=self.b):
+            render.op_compositor({"effects": []})
+            self.assertEqual(self.a.compositing_node_group, first)
+            self.b.compositing_node_group = first
+            render.op_compositor({"effects": [{"effect": "contrast"}]})
+            self.assertEqual(self.a.compositing_node_group, first)
+            self.assertNotEqual(self.b.compositing_node_group, first)
+            render.op_compositor({"effects": []})
+            self.assertEqual(list(bpy.data.node_groups), [first])
+            self.b.compositing_node_group = first
+            render.op_compositor({"effects": []})
+            self.assertEqual(self.a.compositing_node_group, first)
+        render.op_compositor({"effects": []})
+        self.assertFalse(bpy.data.node_groups)
+        manual = bpy.data.node_groups.new("Compositor (bgmcp)", "CompositorNodeTree")
+        self.a.compositing_node_group = manual
+        render.op_compositor(grade)
+        self.assertIn(manual, list(bpy.data.node_groups))
+
+    def test_lights(self):
+        ops.op_add_light({"name": "Rig Practical", "kind": "point"})
+        rig = render.op_light_rig({"preset": "outdoor"})
+        self.assertEqual(rig["replaced"], [])
+        light = self.a.objects[rig["lights"][0]]
+        light.name = "Renamed"
+        self.b.collection.objects.link(light)
+        copy = light.copy()
+        self.a.collection.objects.link(copy)
+        with bpy.context.temp_override(scene=self.b):
+            self.assertEqual(render.op_light_rig({"preset": "studio"})["replaced"], [])
+        self.assertEqual(render.op_light_rig({"preset": "rim"})["replaced"], ["Renamed"])
+        self.assertEqual(self.b.objects["Renamed"], light)
+        self.assertEqual(self.a.objects[copy.name], copy)
+        self.assertIn("Rig Practical", self.a.objects)
+
+    def test_world(self):
+        render.op_world_sky({"kind": "gradient", "strength": 3})
+        self.b.world = w = self.a.world
+        nodes, links = list(w.node_tree.nodes), list(w.node_tree.links)
+        bad = Path(ops.WORKSPACE, "broken.png")
+        old_images, old_worlds = len(bpy.data.images), len(bpy.data.worlds)
+        bad.write_bytes(b"not an image")
+        for args in ({}, {"image": str(bad)}, {"image": str(bad) + ".hdr"}):
+            with self.assertRaises(ops.OpError):
+                render.op_world_sky({"kind": "hdri", **args})
+            self.assertEqual(self.a.world, w)
+            self.assertEqual(list(w.node_tree.nodes), nodes)
+            self.assertEqual(list(w.node_tree.links), links)
+            self.assertEqual(w.node_tree.nodes["Background"].inputs["Strength"].default_value, 3)
+            self.assertEqual((len(bpy.data.images), len(bpy.data.worlds)), (old_images, old_worlds))
+        image = bpy.data.images.new("Valid", 4, 4)
+        image.filepath_raw = str(bad)
+        image.file_format = "PNG"
+        image.save()
+        render.op_world_sky({"kind": "hdri", "image": str(bad)})
+        self.assertEqual(len(bpy.data.images), old_images + 2)
+        bad.write_bytes(b"no longer an image")
+        with self.assertRaises(ops.OpError):
+            render.op_world_sky({"kind": "hdri", "image": str(bad)})
+        render.op_world_sky({"kind": "color"})
+        self.assertEqual(len(bpy.data.images), old_images + 1)
+        self.assertNotEqual(self.a.world, w)
+        self.assertEqual(list(self.b.world.node_tree.nodes), nodes)
+
+    def test_mixed_stack(self):
+        ops.op_add_primitive({"kind": "cube", "name": "Cube"})
+        o = self.a.objects["Cube"]
+        o.modifiers.new("Wave", "WAVE")
+        bend = o.modifiers.new("Bend", "SIMPLE_DEFORM")
+        bend.deform_method = "BEND"
+        for f in (1, 3):
+            bend.angle = f / 4
+            bend.keyframe_insert("angle", frame=f)
+        before = [positions(o, f) for f in range(1, 4)]
+        with self.assertRaisesRegex(ops.OpError, "modifier stack"):
+            vfx.op_sim_to_keys({"objects": ["Cube"], "frames": [1, 3]})
+        self.assertEqual([positions(o, f) for f in range(1, 4)], before)
+        self.assertEqual([tuple(k.co) for k in ops._fcurves(o.animation_data)[0].keyframe_points],
+                         [(1, 0.25), (3, 0.75)])
+        self.assertIsNone(o.data.shape_keys)
+
+    def test_scoped_curves(self):
+        ops.op_add_primitive({"kind": "cube", "name": "Wave"})
+        o = self.a.objects["Wave"]
+        old = o.modifiers.new("Bend", "SIMPLE_DEFORM")
+        old.keyframe_insert("angle", frame=1)
+        o.modifiers.remove(old)  # Unresolved animation still belongs to its original modifier.
+        o.modifiers.new("Ripple", "WAVE").keyframe_insert("height", frame=1)
+        other = o.copy()
+        other.data = o.data.copy()
+        self.a.collection.objects.link(other)
+        with self.assertRaisesRegex(ops.OpError, "single-user"):
+            vfx.op_sim_to_keys({"objects": ["Wave"], "frames": [1, 3]})
+        self.assertEqual(len(ops._fcurves(other.animation_data)), 2)
+        other.animation_data_clear()
+        vfx.op_sim_to_keys({"objects": ["Wave"], "frames": [1, 3]})
+        self.assertEqual([fc.data_path for fc in ops._fcurves(o.animation_data)], ['modifiers["Bend"].angle'])
+
+    def test_ocean_limits(self):
+        vfx.op_ocean({"object": "Sea", "resolution": 3, "frames": [1, 3]})
+        o = self.a.objects["Sea"]
+        m = o.modifiers[0]
+        m.viewport_resolution = 7
+        self.a.frame_set(8)
+        with self.assertRaisesRegex(ops.OpError, "2000000"):
+            vfx.op_sim_to_keys({"objects": ["Sea"], "frames": [1, 801]})
+        # Same vertex count, different grid connectivity.
+        def resize(scene):
+            m.repeat_x, m.repeat_y = (2, 1) if scene.frame_current == 2 else (1, 2)
+        bpy.app.handlers.frame_change_pre.append(resize)
+        try:
+            with self.assertRaisesRegex(ops.OpError, "topology"):
+                vfx.op_sim_to_keys({"objects": ["Sea"], "frames": [1, 3]})
+        finally:
+            bpy.app.handlers.frame_change_pre.remove(resize)
+        o.hide_viewport = True
+        with self.assertRaisesRegex(ops.OpError, "evaluated"):
+            vfx.op_sim_to_keys({"objects": ["Sea"], "frames": [1, 3]})
+        self.assertEqual(self.a.frame_current, 8)
+        self.assertEqual(len(o.data.vertices), 4)
+        self.assertEqual(len(bpy.data.meshes), 1)
+        self.assertIsNone(o.data.shape_keys)
+
+    def test_ocean_playback(self):
+        vfx.op_ocean({"object": "Sea", "resolution": 3, "frames": [1, 3]})
+        o = self.a.objects["Sea"]
+        o.keyframe_insert("location", frame=1)
+        before = [positions(o, f) for f in range(1, 4)]
+        self.assertNotEqual(before[0], before[2])
+        vfx.op_sim_to_keys({"objects": ["Sea"], "frames": [1, 3]})
+        self.assertFalse(o.modifiers)
+        self.assertEqual({fc.data_path for fc in ops._fcurves(o.animation_data)}, {"location"})
+        # Relative keys subtract and re-add a float32 basis. Compare every vertex within rounding error.
+        for f, points in enumerate(before, 1):
+            actual = positions(o, f)
+            self.assertEqual(len(actual), len(points))
+            self.assertLess(max((p - q).length for p, q in zip(points, actual)), 1e-6)
+        path = str(Path(ops.WORKSPACE, "ocean.glb"))
+        ops.op_export_gltf({"objects": ["Sea"], "output": path})
+        bpy.ops.import_scene.gltf(filepath=path)
+        imported = next(obj for obj in self.a.objects if obj.type == "MESH" and obj != o)
+        for f, points in enumerate(before, 1):
+            actual = positions(imported, f)
+            self.assertEqual(len(actual), len(points))
+            # glTF may reorder vertices. Match the mesh surface independent of index order.
+            tree = KDTree(len(actual))
+            for i, point in enumerate(actual):
+                tree.insert(point, i)
+            tree.balance()
+            self.assertLess(max(tree.find(p)[2] for p in points), 1e-5)
+
+
+if not unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(SceneTests)).wasSuccessful():
+    raise AssertionError("Scene isolation or playback regression")

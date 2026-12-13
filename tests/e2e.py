@@ -496,9 +496,12 @@ tool("toolsets", disable=["modeling", "uv"])
 
 # ---- Render toolset: lights, world, lens, settings, compositor, passes, animation
 tool("toolsets", enable=["render"])
+tool("add_light", kind="point", name="Rig Practical", energy=0)
 tool("light_rig", preset="three_point", target="Crate2", kelvin=4500)
 rig = data(tool("light_rig", preset="studio", target="Crate2"))
 assert len(rig["lights"]) == 4, rig
+assert set(rig["replaced"]) == {"Rig Key", "Rig Fill", "Rig Rim"}, rig
+assert any(o["name"] == "Rig Practical" for o in data(tool("list_objects"))["objects"])
 tool("light_rig", ok=False, preset="disco")
 tool("world_sky", kind="sky", sun_elevation_deg=20)
 tool("world_sky", kind="gradient", top=[0.1, 0.2, 0.6])
@@ -569,6 +572,14 @@ tool("ocean", object="Sea", resolution=4, frames=[1, 30], choppiness=1.5, foam=0
 info = data(tool("physics_info"))
 kinds = {o["object"]: o["physics"] for o in info["objects"]}
 assert "rigid_body:active" in kinds["CrateA"] and "cloth" in kinds["Banner"] and "ocean" in kinds["Sea"], kinds
+sea = data(tool("sim_to_keys", objects=["Sea"], frames=[1, 3]))
+assert sea["shape_keyed"] == {"Sea": 3}, sea
+tool("export_model", output="models/ocean.glb", objects=["Sea"])
+with open(os.path.join(ws, "models/ocean.glb"), "rb") as stream:
+    glb = stream.read()
+ocean = json.loads(glb[20:20 + struct.unpack("<I", glb[12:16])[0]])
+assert len(ocean["meshes"][0]["primitives"][0]["targets"]) == 3
+assert any(channel["target"]["path"] == "weights" for anim in ocean["animations"] for channel in anim["channels"])
 bk = data(tool("bake_physics", frames=[1, 30]))
 last = {r["object"]: r for r in bk["at_last_frame"]}
 assert last["CrateB"]["location"][2] < 1.5, ("rigid body did not fall", last["CrateB"])
