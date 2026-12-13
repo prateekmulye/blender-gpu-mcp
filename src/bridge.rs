@@ -161,7 +161,7 @@ struct Conn {
 }
 
 /// Receives progress messages Blender sends while a long operation runs.
-pub type ProgressSink = Box<dyn FnMut(&str)>;
+pub type ProgressSink = Box<dyn FnMut(&str) + Send>;
 
 pub struct Bridge {
     mode: Mode,

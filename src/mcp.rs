@@ -19,11 +19,18 @@ The session survives restarts: call project (action get) first to read the brief
 and keep it current. The server autosaves after changes and brings the scene back by itself after a crash; \
 use checkpoint before risky changes and batch with atomic for all-or-nothing edits.";
 
+/// Where request-related notifications (progress) go: stdout for stdio, the
+/// response stream for HTTP.
+pub type Notify = Box<dyn FnMut(&Value) + Send>;
+
+pub const PROTOCOL_VERSIONS: &[&str] = PROTOCOLS;
+
 pub fn handle(
     sess: &mut tools::Session,
     msg: &Value,
     structured: bool,
     changed: &mut bool,
+    mut notify: Notify,
 ) -> Option<Value> {
     let id = msg.get("id").cloned();
     let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
@@ -79,10 +86,9 @@ pub fn handle(
                     events += 1;
                     crate::session::feed(&fws, &ftool, "running", msg, events);
                     if let Some(t) = token.as_ref() {
-                        let _ = write_msg(
-                            &mut io::stdout(),
+                        notify(
                             &json!({"jsonrpc": "2.0", "method": "notifications/progress",
-                                    "params": {"progressToken": t, "progress": events, "message": msg}}),
+                                       "params": {"progressToken": t, "progress": events, "message": msg}}),
                         );
                     }
                 }));
@@ -158,7 +164,7 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
             Ok(Value::Array(batch)) => {
                 let out: Vec<Value> = batch
                     .iter()
-                    .filter_map(|m| handle(&mut sess, m, structured, &mut changed))
+                    .filter_map(|m| handle(&mut sess, m, structured, &mut changed, stdout_notify()))
                     .collect();
                 if out.is_empty() {
                     None
@@ -166,7 +172,7 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
                     Some(Value::Array(out))
                 }
             }
-            Ok(msg) => handle(&mut sess, &msg, structured, &mut changed),
+            Ok(msg) => handle(&mut sess, &msg, structured, &mut changed, stdout_notify()),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}),
             ),
@@ -184,6 +190,12 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
     }
     sess.bridge.close();
     Ok(())
+}
+
+fn stdout_notify() -> Notify {
+    Box::new(|v: &Value| {
+        let _ = write_msg(&mut io::stdout(), v);
+    })
 }
 
 fn write_msg(out: &mut impl Write, v: &Value) -> io::Result<()> {

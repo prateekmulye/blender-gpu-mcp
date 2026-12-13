@@ -144,4 +144,41 @@ s = Server("--no-resume")
 text = s.tool("list_objects")
 assert "Resumed" not in text and "Replayed" not in text, text
 s.close()
+# 7. Streamable HTTP: the same session over http://127.0.0.1/mcp, with a
+# bearer token, SSE progress, and a server that keeps Blender across clients.
+import http.client, socket, tempfile
+home = tempfile.mkdtemp()
+env = dict(os.environ, HOME=home, XDG_CONFIG_HOME=os.path.join(home, ".config"))
+subprocess.run([exe, "token"], env=env, check=True, capture_output=True)
+cfg = os.path.join(home, "Library/Application Support/blender-gpu-mcp/token") if sys.platform == "darwin" \
+    else os.path.join(home, ".config/blender-gpu-mcp/token")
+tok = open(cfg).read().strip()
+with socket.socket() as so:
+    so.bind(("127.0.0.1", 0)); hport = so.getsockname()[1]
+hp = subprocess.Popen([exe, "serve", "--workspace", ws, "--http-port", str(hport)], env=env,
+                      stderr=subprocess.PIPE, text=True)
+for line in hp.stderr:
+    if "MCP endpoint" in line:
+        break
+
+def hcall(i, method, params=None, sse=False, token=tok):
+    c = http.client.HTTPConnection("127.0.0.1", hport, timeout=600)
+    h = {"Content-Type": "application/json", "Authorization": f"Bearer {token}",
+         "Accept": "application/json, text/event-stream" if sse else "application/json"}
+    c.request("POST", "/mcp", json.dumps({"jsonrpc": "2.0", "id": i, "method": method, "params": params or {}}), h)
+    r = c.getresponse()
+    return r.status, r.getheader("Content-Type"), r.read().decode()
+
+assert hcall(1, "tools/list", token="x" * 64)[0] == 401
+code, ctype, body = hcall(2, "initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
+                                            "clientInfo": {"name": "h", "version": "0"}})
+assert code == 200 and "application/json" in ctype, body
+code, ctype, body = hcall(3, "tools/call", {"name": "add_primitive", "arguments": {"kind": "torus", "name": "Ring"}})
+assert '"isError":false' in body, body
+code, ctype, body = hcall(4, "tools/call", {"name": "render", "_meta": {"progressToken": "h1"},
+                          "arguments": {"output": "renders/http.png", "engine": "workbench", "width": 64, "height": 64}}, sse=True)
+assert "text/event-stream" in ctype and "notifications/progress" in body and '"id":4' in body, body
+code, ctype, body = hcall(5, "tools/call", {"name": "list_objects", "arguments": {}})
+assert "Ring" in body, body
+hp.terminate(); hp.wait(timeout=30)
 print(f"SESSION CHECK PASS in {time.time() - t0:.1f} s")

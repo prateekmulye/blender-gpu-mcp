@@ -60,10 +60,20 @@ unchanged.
 reloads your open file by itself: after a reconnect the reply says so and
 points to `checkpoint restore autosave`.
 
+**Two transports, one session ("redundant").** stdio stays the default.
+`serve --http` serves Streamable HTTP at `http://127.0.0.1:9877/mcp` so the
+server (and its Blender) outlives Claude Code restarts and several clients can
+share it; calls are serialized. It follows the 2025-11-25 shape without the
+parts 2026-07-28 removed (no `Mcp-Session-Id`, no GET stream, no
+resumability): POST only, one request per connection, `tools/call` answered
+as SSE (progress, then the result) when the client accepts it. Security:
+127.0.0.1 only, Host and Origin must name the loopback server (DNS
+rebinding), bearer token from the 0600 token file compared in constant time,
+16 KiB header and 4 MiB body limits, at most 16 connections. All toolsets are
+listed in HTTP mode because the client may not hear `tools/list_changed`.
+
 ## Next
 
-- **Streamable HTTP daemon mode** (`serve --http`, 127.0.0.1, bearer token,
-  Origin check) so one Blender session can outlive Claude Code restarts and be
-  shared by Claude Code and Claude Desktop. Stdio stays the default; both read
-  the same `.bgmcp/` session. Separate PR.
+- `server/discover` and per-request `_meta` for 2026-07-28-only clients, once
+  Claude clients ship them.
 - The bgmcp-live pane can show `.preview/status.json` progress.
