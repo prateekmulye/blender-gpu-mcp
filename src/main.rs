@@ -9,6 +9,7 @@ mod schema;
 mod tools;
 mod tools_anim;
 mod tools_gp;
+mod tools_handoff;
 mod tools_model;
 mod tools_render;
 mod tools_rna;

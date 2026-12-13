@@ -41,6 +41,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
+  python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)

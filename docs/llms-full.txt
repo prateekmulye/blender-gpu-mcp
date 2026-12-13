@@ -3,12 +3,12 @@
 
 **A fast, safe MCP server for Blender, built Apple Silicon first.** ([Website](https://prateekmulye.github.io/blender-gpu-mcp/)) One native Rust binary lets Claude (or any MCP client) model, render and export game-ready assets in Blender 5.3, with Cycles running on the Metal GPU of your M-series Mac.
 
-- **Apple Silicon first.** Ships as one universal macOS binary (arm64 + x86_64) built with `lipo`. No Python environment, Node runtime or Rosetta to install. Linux and Windows build from the same code.
-- **GPU rendering by default.** Cycles uses **Metal** on Apple Silicon, then OptiX, CUDA, HIP or oneAPI elsewhere, with GPU denoising (OpenImageDenoise on Metal). It falls back to CPU only when no GPU backend exists, and says so.
-- **Blender 5.3 features.** Gaussian splat import (`.spz`, splat `.ply`), and the newer Principled BSDF inputs: thin wall, transmission dispersion, thin film and diffuse roughness. Works with Blender 4.2+, enabling each feature only where it exists.
+- **Apple Silicon first.** Ships as one universal macOS binary (arm64 + x86_64) built with `lipo`. No Python environment, Node runtime or Rosetta to install. Linux builds and passes the same test suite (on the `bpy` wheel); Windows builds from the same code but has not been tested.
+- **GPU rendering by default.** Cycles uses **Metal** on Apple Silicon, then OptiX, CUDA, HIP or oneAPI elsewhere, with GPU denoising (OpenImageDenoise on Metal). It falls back to CPU only when no GPU backend exists, and says so. Tested on Metal (Apple M5 Pro) and on CPU; the other GPU backends use the same Blender setting but have not been run.
+- **Blender 5.3 features.** Gaussian splat import (`.spz`, splat `.ply`), and the newer Principled BSDF inputs: thin wall, transmission dispersion, thin film and diffuse roughness. Built and tested on Blender 5.3. The server starts on 4.2 or newer, but most toolsets use 5.x APIs and have only been tested on 5.3.
 - **Safe by design.** No raw Python tool, loopback only with a 256-bit token, no telemetry, every path confined to one workspace folder. See [SECURITY.md](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/SECURITY.md).
-- **Game-ready output.** GLB that loads unchanged in three.js, Bevy and Godot (+Y up, meters, no Draco, no required extensions), and sprite atlases for Phaser and Bevy. Every export comes with a manifest with checksums, stats and a performance budget verdict.
-- **Verified releases.** `--locked` builds, `SHA256SUMS` for every archive, and an installer that refuses files that don't match.
+- **Game-ready output.** GLB that the test suite loads in three.js and Bevy (+Y up, meters, no Draco, no required extensions; Godot should load it but is not tested yet), and sprite atlases for Phaser and Bevy. Every export comes with a manifest with checksums, stats and a performance budget verdict.
+- **Release tooling ready.** `--locked` builds, `SHA256SUMS` for every archive, and an installer that refuses files that don't match. No binary release is published yet: install from source (below).
 
 ## Quick start
 
@@ -39,7 +39,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 24 tools (17 KB of schemas, roughly 4,300 tokens). Turning on all 10 optional toolsets lists 96 tools (100 KB). Enable only what a task needs. The whole physics scene above took 32 calls and about 21 KB of JSON in both directions, roughly 5,000 tokens.
+**What it costs in tokens.** By default the server lists 24 tools (17 KB of schemas, roughly 4,300 tokens). Turning on all 11 optional toolsets lists 99 tools (105 KB). Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. The whole physics scene above took 32 calls and about 21 KB of JSON in both directions, roughly 5,000 tokens.
 
 ## Why another Blender MCP?
 
@@ -51,16 +51,37 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 96 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` with an `off`, `guarded` or `full` policy | Off by default, can be granted |
-| Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Not described | Optional bearer token |
-| Telemetry | None, enforced by a policy check in `scripts/check.sh` | Anonymous usage on by default, `DISABLE_TELEMETRY=true` | Not stated | Not described | None (vendor claim) |
-| File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004): path traversal in an asset download tool) | Not stated | Not described | Not described |
-| Apple Silicon | Universal binary, Cycles on Metal by default | Python, runs where Blender runs | Blender 5.1+ | No darwin-arm64 build when checked | macOS untested (vendor page) |
+| Runs model-written Python | **Never.** 99 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
+| Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
+| File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
+| Apple Silicon | Universal binary, Cycles on Metal by default | Python, runs where Blender runs | Blender 5.1+ | darwin-arm64 npm package since early December 2026 | macOS untested (vendor page) |
 | Game-engine export | GLB + manifest (SHA-256, budget verdict), sprite atlases for Phaser and Bevy, tested in three.js, Phaser and Bevy | Through Python | Through Python | Through Python | Not checked |
-| Asset libraries, AI generation | No (no network code by design) | Poly Haven, Sketchfab and 3D generators | No | No | Not checked |
+| Asset libraries, AI generation | No network code by design. The `handoff` toolset prepares packs for any video model and measures what comes back | Poly Haven, Sketchfab and 3D generators | No | No | Generation providers off until enabled |
 | Price | Free, GPL-3.0-or-later | Free, GPL-3.0 (optional paid features) | Free | Free, Apache-2.0 | $79.99 / $249.99 |
 
-**Where this server is behind.** It can't do anything outside its typed tools, so a one-off trick that a few lines of Python would handle may need a new tool. It has no asset-store or AI-generation integrations. It is new, with few users, and its live add-on mode has had less testing than headless mode. Fluid (Mantaflow) simulation needs a full Blender install, because it crashes inside the `bpy` Python module.
+**Where this server is behind.** It can't do anything outside its typed tools, so a one-off trick that a few lines of Python would handle may need a new tool. It has no asset-store integration and never calls a generator itself (you run generations in your own tool and bring them back). It is new, with few users, and its live add-on mode has had less testing than headless mode. Only Blender 5.3 on macOS (Metal) and Linux (CPU) has been tested. Fluid (Mantaflow) simulation needs a full Blender install, because it crashes inside the `bpy` Python module.
+
+**AI generation inside Blender, compared.** These tools generate media from Blender; this server instead hands exact Blender data to whatever generator you use and checks the result.
+
+| | **blender-gpu-mcp `handoff`** | [Higgsfield Blender add-on](https://higgsfield.ai/blog/higgsfield-blender-plugin) | [Reshoot](https://superhivemarket.com/products/reshoot) | [ComfyUI-BlenderAI-node](https://github.com/AIGODLIKE/ComfyUI-BlenderAI-node) |
+|---|---|---|---|---|
+| What leaves Blender | Start/end frames, clay, inverse depth, normals, structure edges, OpenPose skeleton, per-frame camera intrinsics and extrinsics, control videos, SHA-256 manifest | Scene as the starting point for cloud generation; phone-driven camera | Beauty, mist depth, world normals, albedo, selection mask to your local ComfyUI | Whatever your ComfyUI graph reads |
+| What comes back | The clip as frames and a movie clip, plus a measured continuity report (structure kept, framing shift, colour, format) and a camera recommendation | Meshes, rigs, images and flat videos into the scene | Images, and short Wan 2.2 videos, in the Image Editor | Images |
+| Where generation runs | Your choice (any provider or local model); the server has no network code | Higgsfield cloud, credits | Your GPU (16 GB VRAM for motion) | Your GPU |
+| Price | Free, GPL-3.0-or-later | Higgsfield credits | $39 | Free |
+
+Checked 13 December 2026 from each vendor's page.
+
+## Two-way bridge to AI video models
+
+The `handoff` toolset connects Blender previs to image and video models (Higgsfield, Seedance, Veo, Kling, Runway, Luma, and open models such as LTX, Wan VACE and Cosmos Transfer) in both directions, without the server ever touching the network:
+
+- **`handoff_pack`** renders a shot's conditioning pack into `handoff/<shot>/`: start and end frames, clay frames, 16-bit inverse depth, camera-space normals, structure edges, an OpenPose-style skeleton from armatures, the exact camera per frame (intrinsics, OpenCV and Blender extrinsics) and, with `sequence`, control videos. `handoff.json` lists every file with its SHA-256 and gives the camera move in words with magnitudes ("steady push in (2.52 m)") for the prompt. Quality tiers `draft`, `standard`, `hero` and `cinema` go from 960 px EEVEE to 4K Cycles with metric depth.
+- **`plate_ingest`** brings the generated clip back as numbered frames and a movie clip, conforms the scene, and compares aspect, fps and duration with the pack.
+- **`continuity_check`** measures drift: how much of the previs structure the plate kept (chance-corrected), framing shift, SSIM and colour against the beauty frame. It returns pass, warn or fail and recommends reusing the Blender camera for compositing, or solving one.
+
+In the test suite (`tests/handoff.py`), a faithful plate keeps 0.94 of the structure and passes; the same set filmed from another camera keeps 0.27 and fails. The [`ai-video-handoff`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/ai-video-handoff/SKILL.md) skill and its [model reference](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/ai-video-handoff/reference.md) say which files each model takes, and the plugin's hook asks before any paid generation call.
 
 ## How it works
 
@@ -270,7 +291,7 @@ This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace
 
 On Claude Code older than 2.1.275, run `/plugin marketplace add prateekmulye/blender-gpu-mcp` and then `/plugin install bgmcp@prateekmulye`.
 
-It asks for your Blender workspace folder and the server binary (default `blender-gpu-mcp` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/) into `~/.claude/skills/`.
+It also installs a hook that asks you before any paid generation call (video, image, audio, 3D, upscale or GPU rental) from a connected provider such as Higgsfield, so credits are never spent without your yes. It asks for your Blender workspace folder and the server binary (default `blender-gpu-mcp` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/) into `~/.claude/skills/`.
 
 ![Previs frames from /bgmcp:previs](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/studio-previs.jpg)
 
@@ -287,7 +308,7 @@ It asks for your Blender workspace folder and the server binary (default `blende
 | `/bgmcp:film [idea]` | The whole film pipeline, pausing for your approval after the shot list, the previs and the hero frames |
 | `/bgmcp:shotlist [idea] [runtime]` | Logline, beat sheet and a `shotlist.json` with sizes, lenses, camera positions, moves, light, sound and prompts |
 | `/bgmcp:previs [shotlist.json]` | Sets, characters, one camera per shot, moves, composition, an animatic MP4 and a critic's review |
-| `/bgmcp:hero-frames [shots]` | Start and end frames at the delivery aspect, clay frames, depth and normal passes and `prompts.md` for an AI video tool |
+| `/bgmcp:hero-frames [shots] [tier]` | A `handoff_pack` per shot (start and end frames, clay, depth, normals, edges, pose, exact camera) and `prompts.md` built from each pack's camera facts |
 | `/bgmcp:shot [description]` | One finished CG shot: set, light, camera move, effects, look frame, final render |
 | `/bgmcp:level [brief] [budget]` | A playable gray-box level with metrics, review renders and a GLB with colliders |
 | `/bgmcp:festival-check [file] [contest]` | Runtime, resolution, aspect, codec and audio checks, plus the rules a file can't prove |
@@ -308,7 +329,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 
 | Skill | When Claude uses it |
 |---|---|
-| [`ai-video-handoff`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/ai-video-handoff/SKILL.md) | Use when Blender previs must feed an AI video or image tool (Higgsfield Cinema Studio, Seedance, Veo, Kling, Runway and similar) - rendering per-shot start and end frames, clay frames, depth and normal passes, character turnarounds and a prompt sheet so generated shots keep the same characters, sets, lenses and continuity. Also covers credit spending rules and contest compliance. Not for fully rendered CG shots (cinematography plus film-vfx). |
+| [`ai-video-handoff`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/ai-video-handoff/SKILL.md) | Use when Blender previs must feed an AI image or video model (Higgsfield, Seedance, Veo, Kling, Runway, Luma, LTX, Wan VACE, Cosmos Transfer and similar) or when a generated clip comes back into Blender - handoff_pack renders the conditioning pack (start/end frames, depth, normals, edges, pose, exact camera, control videos) at a quality tier, plate_ingest brings the clip in, continuity_check measures drift and says whether to reuse the Blender camera. Also covers spending rules. Not for fully rendered CG shots (cinematography plus film-vfx). |
 | [`animation-acting`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/animation-acting/SKILL.md) | Use when animating anything that should feel alive - characters, creatures, props, vehicles or cameras - for film or games. Timing and spacing, easing, anticipation and overshoot, arcs, holds, cycles and layered actions, mapped to animate, pose_keys, shape_key, nla_strip and bake_anim settings. Not for physics simulations (film-vfx, physics-for-games) or camera framing (cinematography). |
 | [`blender-gpu-mcp`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
 | [`characters-and-consistency`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
@@ -335,7 +356,7 @@ Every example in every skill is checked against the server's real tool schemas b
 
 - **three.js**: `new GLTFLoader().load('crate.glb', ...)`. Collider hints arrive in `object.userData.collider`; keyframes arrive as `gltf.animations`.
 - **Bevy**: `asset_server.load(GltfAssetLabel::Scene(0).from_asset("crate.glb"))`. Hints arrive as `GltfExtras`.
-- **Godot**: drop the `.glb` into the project. Hints arrive as node metadata.
+- **Godot** (not tested yet): drop the `.glb` into the project. Hints should arrive as node metadata.
 
 **Renders show more than glTF can carry.** Base color, metallic, roughness, emission, alpha and transmission export. Dispersion, thin film, thin wall, coat and sheen only show in Blender renders and sprite atlases; the GLB leaves them out, so game engines will not show them.
 
@@ -366,7 +387,7 @@ Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` 
 
 **Does it use the GPU on an M1 to M5 Mac?** Yes, Cycles renders on Metal by default. The first Metal render compiles shaders once and can take a few minutes.
 
-**Which engines can load the exports?** three.js, Bevy and Godot for GLB (skins, clips, morph targets), Phaser and Bevy for sprite atlases.
+**Which engines can load the exports?** three.js and Bevy for GLB (skins, clips, morph targets; both checked by the test suite; Godot should work but is not tested yet), Phaser and Bevy for sprite atlases.
 
 **Is it free? Does it collect data?** Free under GPL-3.0-or-later, with no telemetry and no network client.
 

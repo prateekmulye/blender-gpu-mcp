@@ -143,14 +143,15 @@ def op_clip_load(args):
     if name:
         c.name = name
     c.frame_start = start
-    if "fps" in args:
-        c.fps = _int(args, "fps", 24, 1, 240)
+    fps = _int(args, "fps", 24, 1, 240) if "fps" in args else None  # MovieClip.fps is read-only: the scene takes it
     if args.get("set_scene", True):
         sc = _scene()
         sc.frame_start, sc.frame_end = start, start + c.frame_duration - 1
         sc.render.resolution_x, sc.render.resolution_y = c.size[0], c.size[1]
         sc.render.resolution_percentage = 100
         sc.active_clip = c
+        if fps:
+            sc.render.fps, sc.render.fps_base = fps, 1.0
     return {"clip": c.name, "source": c.source.lower(), "frames": c.frame_duration, "size": list(c.size),
             "start_frame": c.frame_start}
 
