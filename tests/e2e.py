@@ -253,6 +253,102 @@ tool("bake_normals", ok=False, high="Head", low="HeadLow", output="textures/x.pn
 tool("bake_normals", ok=False, high="Head", low="HeadLow", output="../x.png")
 tool("toolsets", disable=["sculpt"])
 
+# ---- Advanced toolset: type-checked access to all of Blender
+tool("describe", ok=False, target="scene")  # hidden until enabled
+tool("toolsets", enable=["advanced"])
+tool("reset_scene")
+tool("add_primitive", kind="cube", name="Card", size=2, location=[0, 0, 0])
+types = data(tool("describe", types="modifier"))
+assert types["n"] >= 50 and "BEVEL" in types["items"] and "NODES" in types["items"], types
+assert "GeometryNodeSetPosition" in data(tool("describe", types="geometry_node", filter="position"))["items"]
+sock = data(tool("describe", node="ShaderNodeMath"))
+assert sock["inputs"][0]["type"] == "Float" and "operation" in sock["props"], sock
+bevel = data(tool("describe", op="mesh.bevel"))
+assert "offset" in bevel["props"] and bevel["props"]["offset"]["type"] == "float", bevel
+ops = data(tool("describe", types="operators:mesh"))["items"]
+assert "mesh.bevel" in ops and "mesh.subdivide" in ops, ops[:10]
+for bad_target in ("texts", "scene/render/filepath", "objects/Card/nope", "window_managers"):
+    tool("describe", ok=False, target=bad_target)
+
+# set_props: checked against Blender's metadata, all or nothing
+tool("set_props", target="scene/render", props={"resolution_x": 160, "resolution_y": 120, "resolution_percentage": 100})
+tool("set_props", ok=False, target="scene/render", props={"filepath": "/etc/x"})
+tool("set_props", ok=False, target="scene/render", props={"resolution_x": 640, "resolution_y": 1})
+tool("set_props", ok=False, target="scene/render", props={"resolution_x": 640, "no_such_setting": 1})
+tool("set_props", ok=False, target="scene/cycles", props={"device": "QUANTUM"})
+r = data(tool("describe", target="scene/render", props=["resolution_x", "resolution_y"]))["props"]
+assert r["resolution_x"]["value"] == 160 and r["resolution_y"]["value"] == 120, ("a refused set changed something", r)
+
+# node graphs: a material built in one call, swapped in only when it all works
+tool("node_graph", tree="materials/Glow", create=True, clear=True,
+     nodes=[{"name": "em", "type": "ShaderNodeEmission", "inputs": {"Color": [0.1, 0.9, 0.2, 1], "Strength": 1.0}},
+            {"name": "out", "type": "ShaderNodeOutputMaterial"}],
+     links=[{"from": ["em", "Emission"], "to": ["out", "Surface"]}])
+tool("set_props", target="objects/Card", props={"active_material": {"ref": "materials/Glow"}})
+tool("node_graph", ok=False, tree="materials/Glow", nodes=[{"name": "osl", "type": "ShaderNodeScript"}])
+tool("node_graph", ok=False, tree="materials/Glow", nodes=[{"name": "m", "type": "ShaderNodeMath"}],
+     links=[{"from": ["m", "Value"], "to": ["ghost", "Surface"]}])
+tool("node_graph", ok=False, tree="node_groups/Reader", create="geometry", nodes=[{"type": "GeometryNodeImportOBJ"}])
+nodes = data(tool("describe", target="materials/Glow/node_tree/nodes"))
+assert nodes["items"] == ["em", "out"], ("a failed graph edit changed the material", nodes)
+tool("describe", ok=False, target="node_groups/Reader")  # the failed create left nothing behind
+
+tool("set_camera", projection="orthographic", location=[0, -6, 0], target=[0, 0, 0], ortho_scale=4)
+tool("set_world", color=[0, 0, 0], strength=0)
+tool("render", output="renders/glow.png", engine="eevee", samples=2, width=64, height=64, look="standard")
+rgb = png_rgb(os.path.join(ws, "renders/glow.png"))
+cr, cg, cb = rgb[32][32]
+assert cg > 220 and 70 < cr < 110 and 105 < cb < 145, ("node material not rendered (sRGB of 0.1, 0.9, 0.2)", cr, cg, cb)
+
+# any modifier, rolled back on bad settings; Geometry Nodes with named inputs
+tool("modifier", object="Card", type="BEVEL", props={"width": 0.1, "segments": 3, "limit_method": "ANGLE"})
+tool("modifier", ok=False, object="Card", type="BEVEL", props={"segments": 500})  # past the soft range
+tool("modifier", ok=False, object="Card", type="TELEPORT")
+tool("modifier", ok=False, object="Card", type="SUBSURF", props={"levels": 2, "quality": "best"})
+mods = data(tool("describe", target="objects/Card/modifiers"))
+assert mods["items"] == ["Bevel"], ("a failed modifier stayed on the object", mods)
+tool("node_graph", tree="node_groups/Lift", create="geometry",
+     interface=[{"name": "Geometry", "in_out": "INPUT", "socket_type": "NodeSocketGeometry"},
+                {"name": "Height", "in_out": "INPUT", "socket_type": "NodeSocketFloat", "default_value": 0.0},
+                {"name": "Geometry", "in_out": "OUTPUT", "socket_type": "NodeSocketGeometry"}],
+     nodes=[{"name": "in", "type": "NodeGroupInput"}, {"name": "out", "type": "NodeGroupOutput"},
+            {"name": "move", "type": "GeometryNodeSetPosition"}, {"name": "xyz", "type": "ShaderNodeCombineXYZ"}],
+     links=[{"from": ["in", "Geometry"], "to": ["move", "Geometry"]}, {"from": ["in", "Height"], "to": ["xyz", "Z"]},
+            {"from": ["xyz", "Vector"], "to": ["move", "Offset"]}, {"from": ["move", "Geometry"], "to": ["out", "Geometry"]}])
+tool("modifier", object="Card", type="NODES", props={"node_group": {"ref": "node_groups/Lift"}}, inputs={"Height": 0.75})
+tool("modifier", ok=False, object="Card", type="NODES", props={"node_group": {"ref": "node_groups/Lift"}}, inputs={"Depth": 1})
+st = data(tool("export_model", output="models/card.glb", objects=["Card"], budget="desktop"))["asset"]["stats"]
+assert abs(st["bounds_max"][1] - 1.75) < 0.01, ("geometry nodes input not applied (glTF is Y-up)", st)
+
+# constraints
+tool("add_primitive", kind="ico_sphere", name="Ball", size=0.3, location=[2, 0, 0])
+tool("constraint", object="Ball", type="COPY_LOCATION", props={"target": {"ref": "objects/Card"}, "use_z": False})
+tool("constraint", ok=False, object="Ball", type="GLUE")
+tool("constraint", ok=False, object="Ball", type="TRACK_TO", props={"target": {"ref": "materials/Glow"}})
+cons = data(tool("describe", target="objects/Ball/constraints"))
+assert cons["items"] == ["Copy Location"], cons
+
+# operators: allowlisted, meshes restored on failure
+v0 = data(tool("describe", target="meshes/Card", props=["vertices"]))["props"]["vertices"]["value"]["n"]
+sub = data(tool("run_op", op="mesh.subdivide", objects=["Card"], mode="EDIT", select="all", props={"number_cuts": 2}))
+assert sub["mesh"]["verts"] > v0, (v0, sub)
+ext = data(tool("run_op", op="mesh.extrude_region_move", objects=["Card"], mode="EDIT", select="all",
+                props={"TRANSFORM_OT_translate": {"value": [0, 0, 0.5]}}))
+assert ext["mesh"]["verts"] > sub["mesh"]["verts"], ext
+for bad_op in ("wm.save_as_mainfile", "node.add_node", "script.reload", "preferences.addon_enable",
+               "export_scene.gltf", "image.save", "anim.driver_button_add", "mesh.nonexistent", "os.system"):
+    tool("run_op", ok=False, op=bad_op)
+tool("run_op", ok=False, op="mesh.bevel", objects=["Card"])  # needs edit mode: poll fails
+tool("run_op", ok=False, op="mesh.subdivide", objects=["Card"], mode="EDIT", props={"number_cuts": 5000})
+after = data(tool("run_op", op="object.shade_smooth", objects=["Card"]))["mesh"]["verts"]
+assert after == ext["mesh"]["verts"], ("a refused operator changed the mesh", after, ext)
+
+# batch mixes them, one short line per step
+b = tool("batch", steps=[{"tool": "set_props", "args": {"target": "objects/Ball", "props": {"hide_render": True}}},
+                         {"tool": "describe", "args": {"target": "objects/Ball", "props": ["hide_render"]}}])
+assert len(b["content"][0]["text"]) < 600, b["content"][0]["text"]
+tool("toolsets", disable=["advanced"])
+
 # sandbox: these must all fail
 tool("export_model", ok=False, output="../escape.glb")
 tool("export_model", ok=False, output="/tmp/escape.glb")

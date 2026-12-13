@@ -94,6 +94,7 @@ impl Tool {
 pub const TOOLSETS: &[(&str, &str)] = &[
     ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
     ("sculpt", "Sculpting: voxel/quad remesh, brush strokes with symmetry, procedural detail, game low-poly copies and normal-map baking."),
+    ("advanced", "All of Blender, type-checked: inspect and set any setting, any modifier or constraint, any node graph (shader, geometry, compositor), allowlisted operators."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
 
@@ -102,6 +103,7 @@ pub fn all_tools() -> Vec<Tool> {
     let mut v = core_tools();
     v.extend(crate::tools_gp::tools());
     v.extend(crate::tools_sculpt::tools());
+    v.extend(crate::tools_rna::tools());
     v.extend(session_tools());
     v
 }
