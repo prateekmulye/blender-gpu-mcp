@@ -35,7 +35,11 @@ ROOTS = (
 )
 PATH_SUBTYPES = {"FILE_PATH", "DIR_PATH", "FILE_NAME", "BYTE_STRING"}
 BLOCKED_PROPS = {"filepath", "filepath_raw", "directory", "filename", "files",
-                 "expression", "script", "bytecode", "module", "use_module"}
+                 "expression", "script", "bytecode", "module", "use_module",
+                 # Cycles custom (OSL) cameras carry compiled shader code
+                 "custom_bytecode", "custom_bytecode_hash",
+                 # point caches that would write next to the .blend instead of in memory
+                 "use_disk_cache", "use_external", "use_library_path"}
 BLOCKED_STRUCTS = {"Text", "ShaderNodeScript", "Preferences", "Library", "WindowManager"}
 MAX_SEGMENTS = 16
 MAX_STRING = 4096
@@ -72,7 +76,33 @@ OP_DENY = {
     "anim.keying_set_export", "anim.update_animated_transform_constraints",
     "object.quick_liquid", "object.quick_smoke",  # write caches next to the file
     "sequencer.export_subtitles", "sequencer.rendersize",
+    # read or write the system clipboard or a temp .blend outside the workspace
+    "font.text_copy", "font.text_cut", "font.text_paste",
+    "sequencer.text_edit_copy", "sequencer.text_edit_cut", "sequencer.text_edit_paste",
+    "view3d.copybuffer", "view3d.pastebuffer", "poselib.copy_as_asset", "poselib.paste_asset",
+    "pose.copy", "pose.paste", "node.clipboard_copy", "node.clipboard_paste",
+    "object.copy_global_transform", "object.copy_relative_transform", "object.paste_transform",
+    "anim.world_space_copy", "anim.world_space_paste",
+    # bakes that write caches to disk (the vfx and render tools bake inside the workspace)
+    "dpaint.bake", "object.ocean_bake", "object.multires_external_pack",
+    "object.geometry_node_bake_single", "object.geometry_node_bake_pack_single",
+    "object.geometry_node_bake_unpack_single", "object.simulation_nodes_cache_bake",
+    "ptcache.bake", "ptcache.bake_all", "ptcache.bake_from_cache",
+    "node.shader_script_update",
 }
+# Operator name parts that read or write files without a file-path setting:
+# presets are Python files in the user's config folder, assets load other .blend
+# files, collection exporters and importers use paths stored on the collection,
+# and fluid bakes write caches.
+OP_DENY_PARTS = ("preset_add", "asset", "exporter", "importer", "export_all", "bake_")
+# Allowed despite matching OP_DENY_PARTS: they only touch data in memory.
+OP_KEEP = {"action.bake_keys", "graph.bake_keys", "nla.bake", "anim.channels_bake",
+           "rigidbody.bake_to_keyframes", "object.lineart_bake_strokes",
+           "object.lightprobe_cache_bake", "object.lightprobe_cache_free",
+           "grease_pencil.bake_grease_pencil_animation", "ptcache.free_bake",
+           "ptcache.free_bake_all", "object.geometry_node_bake_delete_single",
+           "node.bake_node_item_add", "node.bake_node_item_move", "node.bake_node_item_remove",
+           "poselib.pose_asset_select_bones"}
 OP_FILE_PROPS = {"filepath", "directory", "filename", "files", "relative_path", "filter_glob"}
 MODES = ("OBJECT", "EDIT", "SCULPT", "POSE", "VERTEX_PAINT", "WEIGHT_PAINT", "TEXTURE_PAINT",
          "PARTICLE_EDIT", "PAINT_GREASE_PENCIL", "EDIT_GREASE_PENCIL", "SCULPT_GREASE_PENCIL",
@@ -865,7 +895,9 @@ def _op_allowed(op_id):
     cat, name = op_id.split(".")
     if cat not in OP_CATEGORIES:
         return False, f"{cat} operators are not allowed (files, scripts, preferences, UI and window operators are off)"
-    if op_id in OP_DENY or name.startswith("_"):
+    denied_part = any(part in name for part in OP_DENY_PARTS) and op_id not in OP_KEEP
+    if op_id in OP_DENY or name.startswith("_") or denied_part \
+            or (cat == "fluid" and name.startswith("bake")):
         return False, f"{op_id} is not allowed"
     mod = getattr(bpy.ops, cat, None)
     if mod is None or name not in dir(mod):

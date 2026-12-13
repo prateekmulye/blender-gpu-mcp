@@ -273,6 +273,10 @@ for bad_target in ("texts", "scene/render/filepath", "objects/Card/nope", "windo
 # set_props: checked against Blender's metadata, all or nothing
 tool("set_props", target="scene/render", props={"resolution_x": 160, "resolution_y": 120, "resolution_percentage": 100})
 tool("set_props", ok=False, target="scene/render", props={"filepath": "/etc/x"})
+tool("set_camera", projection="perspective", location=[0, -6, 2], target=[0, 0, 0])
+for blocked in ({"custom_bytecode": "shader x(){}"}, {"custom_filepath": "/etc/x.oso"}):  # OSL code, files
+    why = tool("set_props", ok=False, target="scene/camera/data", props=blocked)["content"][0]["text"]
+    assert "file path or code" in why, why
 tool("set_props", ok=False, target="scene/render", props={"resolution_x": 640, "resolution_y": 1})
 tool("set_props", ok=False, target="scene/render", props={"resolution_x": 640, "no_such_setting": 1})
 tool("set_props", ok=False, target="scene/cycles", props={"device": "QUANTUM"})
@@ -336,7 +340,11 @@ ext = data(tool("run_op", op="mesh.extrude_region_move", objects=["Card"], mode=
                 props={"TRANSFORM_OT_translate": {"value": [0, 0, 0.5]}}))
 assert ext["mesh"]["verts"] > sub["mesh"]["verts"], ext
 for bad_op in ("wm.save_as_mainfile", "node.add_node", "script.reload", "preferences.addon_enable",
-               "export_scene.gltf", "image.save", "anim.driver_button_add", "mesh.nonexistent", "os.system"):
+               "export_scene.gltf", "image.save", "anim.driver_button_add", "mesh.nonexistent", "os.system",
+               # presets write Python into the user's config; clipboard, assets and disk bakes
+               "camera.preset_add", "font.text_paste", "object.paste_transform", "view3d.copybuffer",
+               "node.add_group_asset", "collection.exporter_export", "fluid.bake_all", "ptcache.bake",
+               "object.ocean_bake", "object.geometry_node_bake_single"):
     tool("run_op", ok=False, op=bad_op)
 tool("run_op", ok=False, op="mesh.bevel", objects=["Card"])  # needs edit mode: poll fails
 tool("run_op", ok=False, op="mesh.subdivide", objects=["Card"], mode="EDIT", props={"number_cuts": 5000})
