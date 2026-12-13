@@ -734,4 +734,64 @@ rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientI
 r = rpc("tools/call", {"name": "list_workspace", "arguments": {}})["result"]
 assert "structuredContent" in r, r
 p.stdin.close(); p.wait(timeout=60)
+
+# Isolate bridge request IDs from the rest of the suite for byte-exact size checks.
+p = subprocess.Popen([exe, "serve", "--workspace", ws, "--toolsets", "modeling"], stdin=subprocess.PIPE,
+                     stdout=subprocess.PIPE, text=True)
+rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "0"}})
+rpc("notifications/initialized", notify=True)
+
+# Exercise the complete UTF-8 bridge line (single-digit IDs here), including the newline.
+tool("reset_scene")
+tool("add_primitive", kind="cube", name="Keep")
+kept = {"Keep"}
+for size in (1_048_575, 1_048_576, 1_048_577):
+    args = {"name": "Nø", "vertices": [[-10000, -10000, -10000]] * 45586}
+    wire = json.dumps({"id": 1, "op": "mesh_from_data", "args": args}, separators=(",", ":"), ensure_ascii=False)
+    args["name"] += "x" * (size - len(wire.encode()) - 1)
+    result = tool("mesh_from_data", ok=size <= 1_048_576, **args)
+    if size <= 1_048_576:
+        assert data(result)["verts"] == 45586
+        kept.add(args["name"])
+    else:
+        assert "1 MiB" in result["content"][0]["text"]
+    assert {o["name"] for o in data(tool("list_objects"))["objects"]} == kept
+
+# Escaped names bring the import reply to the same boundaries (two-digit IDs).
+# Even when the reply is too large, the scene must retain the cube AND the import.
+for size in (None, 1_048_575, 1_048_576, 1_048_577):
+    tool("reset_scene")
+    tool("add_primitive", kind="cube", name="HandEdit")
+    count = 12 if size is None else 8000
+    tiles = [f"Tile{i:04}" + "é" * 20 for i in range(count)]
+    if size is not None:
+        wire = json.dumps({"id": 10, "ok": True, "result": {"imported": tiles}}, separators=(",", ":"))
+        for i in range(size - len(wire.encode()) - 1):
+            tiles[i] += "x"
+    with open(os.path.join(ws, "tiles.gltf"), "w") as f:
+        json.dump({"asset": {"version": "2.0"}, "nodes": [{"name": name} for name in tiles],
+                   "scenes": [{"nodes": list(range(count))}], "scene": 0}, f)
+    reply = tool("import_model", path="tiles.gltf", ok=size != 1_048_577)
+    if size == 1_048_577:
+        assert "1 MiB" in reply["content"][0]["text"] and "Inspect" in reply["content"][0]["text"]
+    else:
+        assert data(reply)["imported"] == tiles
+    page = data(tool("list_objects"))
+    found = [o["name"] for o in page["objects"]]
+    if count == 12:
+        assert set(page) == {"objects"}  # preserve the small-scene response
+    else:
+        assert len(found) == 100
+        for offset in range(100, 8001, 500):
+            assert page["next_offset"] == offset
+            page = data(tool("list_objects", offset=offset, limit=500))
+            found.extend(o["name"] for o in page["objects"])
+        assert page.get("next_offset") is None
+    assert sorted(found) == sorted(tiles + ["HandEdit"])
+    assert data(tool("blender_status"))["objects"] == count + 1
+tool("list_objects", ok=False, offset=-1)
+tool("list_objects", ok=False, limit=0)
+tool("list_objects", ok=False, limit=501)
+p.stdin.close()
+assert p.wait(timeout=60) == 0
 print("E2E PASS")
