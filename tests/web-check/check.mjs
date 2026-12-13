@@ -47,10 +47,14 @@ await page.goto(`http://127.0.0.1:${port}/`);
 const t3 = await page.evaluate(async (model) => {
   const { GLTFLoader } = await import('/three/examples/jsm/loaders/GLTFLoader.js');
   const gltf = await new GLTFLoader().loadAsync('/a/' + model);
-  let meshes = 0, normalMaps = 0, maps = 0; const extras = [];
+  const THREE = await import('three');
+  let meshes = 0, normalMaps = 0, maps = 0, skinned = 0, morphs = 0; const extras = []; const bones = [];
   gltf.scene.traverse((o) => {
+    if (o.isBone) bones.push(o);
     if (o.isMesh) {
       meshes++;
+      if (o.isSkinnedMesh) skinned++;
+      morphs += Object.keys(o.morphTargetDictionary ?? {}).length;
       for (const mat of [].concat(o.material)) {
         if (mat.normalMap?.image?.width) normalMaps++;
         if (mat.map?.image?.width) maps++;
@@ -58,9 +62,23 @@ const t3 = await page.evaluate(async (model) => {
     }
     if (o.userData?.collider) extras.push(`${o.name}=${o.userData.collider}`);
   });
-  return { meshes, normalMaps, maps, clips: gltf.animations.length, extras };
+  // Play every clip a little way in and check that something actually moves.
+  const moving = [];
+  for (const clip of gltf.animations) {
+    const mixer = new THREE.AnimationMixer(gltf.scene);
+    const nodes = []; gltf.scene.traverse((o) => nodes.push(o));
+    const pose = () => nodes.map((o) => [o.position.clone(), o.quaternion.clone(), o.scale.clone(), [...(o.morphTargetInfluences ?? [])]]);
+    const before = pose();
+    const action = mixer.clipAction(clip); action.play(); mixer.update(clip.duration * 0.45);
+    const moved = pose().some(([p, q, sc, mt], i) => p.distanceTo(before[i][0]) > 1e-3 || q.angleTo(before[i][1]) > 0.02
+      || sc.distanceTo(before[i][2]) > 1e-3 || mt.some((v, j) => Math.abs(v - (before[i][3][j] ?? 0)) > 0.02));
+    if (moved) moving.push(clip.name);
+    action.stop(); mixer.uncacheRoot(gltf.scene);
+  }
+  return { meshes, normalMaps, maps, clips: gltf.animations.length, clipNames: gltf.animations.map((c) => c.name), moving, skinned, morphs, bones: bones.length, extras };
 }, model);
-console.log(`three: ${t3.meshes} meshes, ${t3.clips} animation clips, ${t3.normalMaps} normal maps and ${t3.maps} color maps decoded, userData colliders [${t3.extras}]`);
+console.log(`three: ${t3.meshes} meshes (${t3.skinned} skinned, ${t3.bones} bones, ${t3.morphs} morph targets), ${t3.clips} animation clips [${t3.clipNames}] of which moving [${t3.moving}], ${t3.normalMaps} normal maps and ${t3.maps} color maps decoded, userData colliders [${t3.extras}]`);
+if (t3.clips && t3.moving.length !== t3.clips) fail('an animation clip does not move anything');
 if (!t3.meshes) fail('three.js found no meshes');
 await page.addScriptTag({ url: '/phaser.js' });
 const out = await page.evaluate(async (m) => new Promise((resolve) => {

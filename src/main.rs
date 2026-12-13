@@ -7,6 +7,7 @@ mod config;
 mod mcp;
 mod schema;
 mod tools;
+mod tools_anim;
 mod tools_gp;
 mod tools_rna;
 mod tools_sculpt;

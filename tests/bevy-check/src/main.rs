@@ -97,8 +97,8 @@ fn check(
     let last = s["animations"].as_object().unwrap().values().map(|a| a["grid_last"].as_u64().unwrap()).max().unwrap();
     assert!((last as usize) < layout.textures.len(), "animation index outside the atlas");
     println!(
-        "BEVY OK: {} scenes, {} animations, {} meshes, {} materials ({} normal maps), {} nodes; extras [{}]; atlas {}x{} = {} frames",
-        g.scenes.len(), g.animations.len(), g.meshes.len(), g.materials.len(), normal_maps, g.nodes.len(), extras.join("; "),
+        "BEVY OK: {} scenes, {} animations, {} skins, {} meshes, {} materials ({} normal maps), {} nodes; extras [{}]; atlas {}x{} = {} frames",
+        g.scenes.len(), g.animations.len(), g.skins.len(), g.meshes.len(), g.materials.len(), normal_maps, g.nodes.len(), extras.join("; "),
         img.width(), img.height(), layout.textures.len()
     );
     exit.write(AppExit::Success);
