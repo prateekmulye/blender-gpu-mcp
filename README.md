@@ -391,7 +391,7 @@ Everything runs locally; no CI minutes are needed:
 scripts/check.sh                       # fmt, clippy, unit tests, policy checks
 BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
 BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
-python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender ./live   # live mode, opens Blender windows
+python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.

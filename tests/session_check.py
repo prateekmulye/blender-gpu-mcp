@@ -8,7 +8,19 @@ Standard library only. Linux and macOS (uses pgrep to find Blender).
 """
 import json, os, shutil, signal, subprocess, sys, time
 
-exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
+
+def _safe_out(p):
+    """Refuse to wipe anything but a fresh folder under the temp dir."""
+    import tempfile
+    p = os.path.realpath(p)
+    tmp = os.path.realpath(tempfile.gettempdir())
+    ok = p.startswith(tmp + os.sep) or p.startswith("/tmp/") or p.startswith("/private/tmp/")
+    if not ok or p in (tmp, "/tmp", "/private/tmp"):
+        sys.exit(f"refusing to use {p!r}: pass a new folder under {tmp}")
+    return p
+
+
+exe, ws = sys.argv[1], _safe_out(sys.argv[2])
 shutil.rmtree(ws, ignore_errors=True)
 os.makedirs(ws)
 

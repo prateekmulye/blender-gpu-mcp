@@ -8,7 +8,19 @@ preferences and add-ons are untouched). Standard library only.
 """
 import json, os, shutil, socket, subprocess, sys, time
 
-exe, blender, out = sys.argv[1], sys.argv[2], os.path.abspath(sys.argv[3])
+
+def _safe_out(p):
+    """Refuse to wipe anything but a fresh folder under the temp dir."""
+    import tempfile
+    p = os.path.realpath(p)
+    tmp = os.path.realpath(tempfile.gettempdir())
+    ok = p.startswith(tmp + os.sep) or p.startswith("/tmp/") or p.startswith("/private/tmp/")
+    if not ok or p in (tmp, "/tmp", "/private/tmp"):
+        sys.exit(f"refusing to use {p!r}: pass a new folder under {tmp}")
+    return p
+
+
+exe, blender, out = sys.argv[1], sys.argv[2], _safe_out(sys.argv[3])
 shutil.rmtree(out, ignore_errors=True)
 home, ws = os.path.join(out, "home"), os.path.join(out, "ws")
 os.makedirs(home)
