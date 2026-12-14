@@ -48,7 +48,7 @@ Production files every agent shares: `production/brief.md`, `shotlist.json` (wor
 
 ## 4. Route the work
 
-Pick the rows that the answers need, in this order. Before each Blender agent, enable every toolset in its row yourself, for example `toolsets` with `{"enable":["animation","render","video","studio","advanced"]}` for the layout-artist. A subagent does not see tools enabled after it starts, so an agent started without its row's toolsets is missing tools. `scripts/agent_tools.py --check` keeps this column in step with each agent's tool list. Give each agent: the brief path, its inputs, the exact deliverable and where to write it.
+Pick the rows that the answers need, in this order. Before each Blender agent, enable every toolset in its row yourself, for example `toolsets` with `{"enable":["animation","render","video","studio","advanced"]}` for the layout-artist. A subagent does not see tools enabled after it starts, so an agent started without its row's toolsets is missing tools. `scripts/agent_tools.py --check --schemas` (run by `scripts/check.sh --e2e`) keeps this column in step with each agent's tool list. Give each agent: the brief path, its inputs, the exact deliverable and where to write it.
 
 | Stage | Agent | Toolsets to enable first | Deliverable |
 |---|---|---|---|

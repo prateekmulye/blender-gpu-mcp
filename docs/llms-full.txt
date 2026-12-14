@@ -339,6 +339,8 @@ It also installs a hook that asks you before any paid generation call (video, im
 
 Each agent preloads the skills of its craft and sees only the tools of its craft (`scripts/agent_tools.py` writes and checks every allowlist). They learn from published methods of working filmmakers, actors and animators, with sources in each skill's `reference.md`, and never imitate a real person's likeness, voice or name.
 
+Start agents through `/bgmcp:studio`, which switches on each agent's toolsets before starting it. If you start an agent yourself, first enable the toolsets in its row of [`skills/studio/SKILL.md`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/studio/SKILL.md): an agent only sees tools that were on when it started.
+
 | Agent | Role |
 |---|---|
 | `story-director` | Shapes the story: logline, world rule, beat sheet with timings, runtime plan and shotlist.json in the film-pipeline format, and critiques a story against festival judging criteria. |
