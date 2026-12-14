@@ -49,6 +49,57 @@ def check_exports(ws, tool, data):
     def snapshot(folder):
         return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (root / folder).iterdir()}
 
+    # Two nodes share a cube mesh. Both instances count toward the draw budget.
+    tool("reset_scene")
+    tool("add_primitive", kind="cube", name="Box")
+    export("seed.gltf")
+    seed = json.loads((root / "seed.gltf").read_bytes())
+    seed["nodes"].append({"mesh": 0, "name": "Linked", "translation": [2, 0, 0]})
+    seed["scenes"][0]["nodes"].append(1)
+    (root / "linked.gltf").write_text(json.dumps(seed))
+    tool("reset_scene")
+    tool("import_model", path="linked.gltf")
+    assert export("linked/boxes.gltf", strict=True)["stats"]["triangles"] == 24
+    boxes = json.loads((root / "linked/boxes.gltf").read_bytes())
+    assert len(boxes["meshes"]) == 1 and [n["mesh"] for n in boxes["nodes"]] == [0, 0]
+
+    # Blender tessellates fonts and beveled curves, but exports a bare path as an empty node.
+    tool("toolsets", enable=["modeling"])
+    tool("reset_scene")
+    tool("curve_new", name="Path", points=[[30, 0, 0], [40, 0, 0]])
+    empty = export("geometry/empty.gltf", strict=True)["stats"]
+    assert empty["triangles"] == empty["materials"] == 0 and empty["objects"] == [], empty
+    tool("add_primitive", kind="cube", name="Box")
+    tool("text_new", name="Title", text="Simplify the design", extrude=0.03, bevel_depth=0.01)
+    tool("curve_new", name="Cable", points=[[0, 0, 4], [1, 0, 4]], bevel_depth=0.1)
+    tool("set_material", name="Title")
+    tool("set_material", name="Cable")
+    for out in ("geometry/packed.glb", "geometry/split.gltf"):
+        asset = export(out)
+        raw = (root / out).read_bytes()
+        doc = json.loads(raw[20:20 + struct.unpack_from("<I", raw, 12)[0]] if out.endswith(".glb") else raw)
+        triangles = sum(doc["accessors"][p["indices"]]["count"] for m in doc["meshes"]
+                        for p in m["primitives"]) // 3
+        stats = asset["stats"]
+        assert stats["triangles"] == triangles > 15000, (stats, triangles)
+        assert stats["materials"] == len(doc["materials"]) == 2, stats
+        assert set(stats["objects"]) == {"Title", "Cable", "Box"}, stats
+        assert 3 < stats["bounds_max"][0] < 5 and stats["bounds_max"][1] > 4, stats
+        problem = f"{triangles} triangles, budget 15000 (phone)"
+        assert not asset["budget"]["pass"] and problem in asset["budget"]["problems"], asset
+        before = snapshot("geometry")
+        rejected(out, problem)
+        assert snapshot("geometry") == before
+
+    tool("reset_scene")
+    for i in range(8):
+        tool("add_primitive", kind="cube", name=f"Box{i}")
+        tool("set_material", name=f"Box{i}")
+    tool("text_new", name="Label", text="I")
+    tool("set_material", name="Label")
+    rejected("geometry/materials.glb", "9 materials, budget 8 (phone)")
+    tool("toolsets", disable=["modeling"])
+
     tool("reset_scene")
     tool("add_primitive", kind="cube", name="Box")
     assert export("swap/pass.glb", strict=True)["budget"]["pass"]
@@ -129,3 +180,58 @@ def check_exports(ws, tool, data):
         before = snapshot("other")
         tool("export_model", output="other/model.glb", ok=False)
         assert snapshot("other") == before and (root / "other/model.asset.json").is_symlink()
+
+    def glb_doc(path):
+        blob = path.read_bytes()
+        length, = struct.unpack_from("<I", blob, 12)
+        return json.loads(blob[20:20 + length])
+
+    def optional_webp(doc):
+        assert "EXT_texture_webp" in doc["extensionsUsed"]
+        assert "EXT_texture_webp" not in doc.get("extensionsRequired", []), doc["textures"]
+        texture, = doc["textures"]
+        webp = doc["images"][texture["extensions"]["EXT_texture_webp"]["source"]]
+        fallback = doc["images"][texture["source"]]
+        assert webp["mimeType"] == "image/webp" and fallback["mimeType"] == "image/png"
+        return webp, fallback
+
+    def check_webp(out):
+        asset = data(tool("export_model", output=out, texture_format="WEBP", budget="web", strict=True))["asset"]
+        assert asset["budget"]["pass"] and asset["stats"]["textures"] == [[1024, 1024], [1024, 1024]]
+        path = root / out
+        expected = {path}
+        doc = glb_doc(path) if path.suffix == ".glb" else json.loads(path.read_bytes())
+        webp, fallback = optional_webp(doc)
+        if path.suffix == ".gltf":
+            expected.update(path.parent / unquote(item["uri"]) for item in doc["buffers"] + doc["images"])
+            assert (path.parent / unquote(webp["uri"])).read_bytes()[8:12] == b"WEBP"
+            assert (path.parent / unquote(fallback["uri"])).read_bytes().startswith(b"\x89PNG")
+        files = asset["files"]
+        assert files == json.loads(path.with_suffix(".asset.json").read_text())["files"]
+        entries = [files["model"], *files["extra"]]
+        assert {root / e["path"]: e["bytes"] for e in entries} == {p: p.stat().st_size for p in expected}
+        # The noisy PNG alone exceeds the phone budget. The rejection must count both copies.
+        total = sum(p.stat().st_size for p in expected)
+        r = tool("export_model", output=out, texture_format="WEBP", budget="phone", strict=True, ok=False)
+        assert total > 3145728 and f"{total} bytes, budget 3145728 (phone)" in r["content"][0]["text"], r
+        return doc, webp
+
+    tool("reset_scene")
+    tool("import_model", path="copy/model.gltf")
+    check_webp("portable/packed.glb")
+    doc, webp = check_webp("portable/split.gltf")
+
+    # Re-import the actual WebP as the only available source, as in a WebP-only input asset.
+    doc["extensionsRequired"] = ["EXT_texture_webp"]
+    doc["images"] = [webp]
+    texture, = doc["textures"]
+    del texture["source"]
+    texture["extensions"]["EXT_texture_webp"]["source"] = 0
+    (root / "portable/input.gltf").write_text(json.dumps(doc))
+    tool("reset_scene")
+    tool("import_model", path="portable/input.gltf")
+    export("portable/auto.glb", texture_format="AUTO")
+    optional_webp(glb_doc(root / "portable/auto.glb"))
+    assert export("portable/none.glb", texture_format="NONE", strict=True)["stats"]["textures"] == []
+    none = glb_doc(root / "portable/none.glb")
+    assert not none.get("images") and not none.get("textures") and "EXT_texture_webp" not in none.get("extensionsUsed", [])

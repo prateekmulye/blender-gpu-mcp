@@ -206,7 +206,7 @@ fn core_tools() -> Vec<Tool> {
         t("export_model", "Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats and a budget check. collider adds a collider hint in glTF node extras.",
           obj(json!({"output":rel(".glb or .gltf path."),"objects":{"type":"array","maxItems":256,"items":name("Object name.")},
                      "animations":{"type":"boolean"},"cameras":{"type":"boolean"},"lights":{"type":"boolean"},
-                     "texture_format":{"type":"string","enum":["AUTO","JPEG","WEBP","NONE"]},
+                     "texture_format":{"type":"string","enum":["AUTO","JPEG","WEBP","NONE"],"description":"WEBP adds optional WebP alongside a PNG or JPEG fallback. Both count toward the byte budget."},
                      "collider":{"type":"string","enum":["none","convex","trimesh","box"]},
                      "budget":{"type":"string","enum":["phone","web","desktop"]},"strict":{"type":"boolean","description":"Reject an over-budget export and keep any previous files."}}), &["output"]), false),
         t("keyframe", "Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.",

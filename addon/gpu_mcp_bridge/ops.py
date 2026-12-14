@@ -141,16 +141,16 @@ def _eevee_id():
     return None
 
 
-def _mesh_stats(objs, *, bounds_only=False):
+def _mesh_stats(objs, mesh_types=("MESH",), *, bounds_only=False):
     deps = bpy.context.evaluated_depsgraph_get()
-    tris = verts = 0
+    verts = 0
     lo = [math.inf] * 3
     hi = [-math.inf] * 3
     for o in objs:
-        if o.type != "MESH" and o.type not in BOUNDED_TYPES:
+        if o.type not in mesh_types and o.type not in BOUNDED_TYPES:
             continue  # lights, cameras and empties have no drawable size
         ev = o.evaluated_get(deps)
-        if bounds_only or o.type != "MESH":
+        if bounds_only or o.type not in mesh_types:
             # Framing needs only the evaluated box, not every triangle in every pose.
             for c in ev.bound_box:
                 w = ev.matrix_world @ mathutils.Vector(c)
@@ -160,8 +160,6 @@ def _mesh_stats(objs, *, bounds_only=False):
             continue
         m = ev.to_mesh()
         try:
-            m.calc_loop_triangles()
-            tris += len(m.loop_triangles)
             verts += len(m.vertices)
             mw = ev.matrix_world
             for v in m.vertices:
@@ -173,11 +171,11 @@ def _mesh_stats(objs, *, bounds_only=False):
             ev.to_mesh_clear()
     if not all(math.isfinite(x) for x in lo + hi):
         lo = hi = [0.0, 0.0, 0.0]
-    return {"triangles": tris, "vertices": verts, "bounds_min": lo, "bounds_max": hi}
+    return {"vertices": verts, "bounds_min": lo, "bounds_max": hi}
 
 
-def _texture_sizes(out):
-    """Measure exported images, including packed maps. Unused source nodes and NONE contribute nothing."""
+def _read_export(out):
+    """Read the staged glTF document and measure its images, including packed maps."""
     import imbuf
     import json
     from pathlib import Path
@@ -194,7 +192,7 @@ def _texture_sizes(out):
             for item in doc.get("buffers", []) + images:
                 if item.get("uri") not in files:
                     raise OpError("missing or unsafe glTF resource")
-            return [list(imbuf.load(str(files[item["uri"]])).size) for item in images]
+            return doc, [list(imbuf.load(str(files[item["uri"]])).size) for item in images]
 
         # Blender emits one JSON chunk and a BIN chunk containing the embedded image views.
         length, = struct.unpack("<12xI4x", f.read(20))
@@ -213,7 +211,27 @@ def _texture_sizes(out):
                     path = Path(folder) / "image"
                     path.write_bytes(blob)
                     sizes.append(list(imbuf.load(str(path)).size))
-        return sizes
+        return doc, sizes
+
+
+def _triangle_count(doc, mesh_nodes):
+    """Count each emitted instance, even when nodes share mesh data."""
+    total = 0
+    for node in mesh_nodes:
+        copies = 1
+        instancing = node.get("extensions", {}).get("EXT_mesh_gpu_instancing")
+        if instancing:
+            attribute = next(iter(instancing["attributes"].values()))
+            copies = doc["accessors"][attribute]["count"]
+        for primitive in doc["meshes"][node["mesh"]]["primitives"]:
+            mode = primitive.get("mode", 4)
+            if mode not in (4, 5, 6):  # Points and lines have no triangles.
+                continue
+            accessor = primitive.get("indices", primitive["attributes"]["POSITION"])
+            count = doc["accessors"][accessor]["count"]
+            # TRIANGLES uses triples. Strips and fans add one triangle per element after the first two.
+            total += copies * (count // 3 if mode == 4 else count - 2)
+    return total
 
 
 def _mesh_objects(names=None):
@@ -894,6 +912,33 @@ def _uses_normal_map(objs):
     return False
 
 
+def _gltf_images(tex):
+    if tex not in ("AUTO", "WEBP"):
+        return {"export_image_format": tex}
+
+    # Blender's WEBP mode requires the extension. Add WebP alongside a core image instead.
+    props = bpy.ops.export_scene.gltf.get_rna_type().properties
+    options = {"export_image_format": "AUTO"}
+    if "export_compressed_images_fallback" in props:
+        options["export_compressed_images_fallback"] = True
+    elif "export_image_webp_fallback" in props:  # Blender 4.2
+        options["export_image_webp_fallback"] = True
+    if tex == "AUTO":
+        return options
+
+    if "WEBP" not in bpy.types.Image.bl_rna.properties["file_format"].enum_items:
+        raise OpError("this Blender build cannot encode WebP images")
+    codec = props.get("export_compressed_images_type")
+    if ("export_compressed_images_fallback" in options and "export_image_add_compressed_images" in props
+            and codec is not None and "WEBP" in codec.enum_items):
+        options.update(export_image_add_compressed_images=True, export_compressed_images_type="WEBP")
+    elif "export_image_webp_fallback" in options and "export_image_add_webp" in props:
+        options["export_image_add_webp"] = True
+    else:
+        raise OpError("this glTF exporter cannot add WebP with a PNG or JPEG fallback")
+    return options
+
+
 def op_export_gltf(args):
     out = _path(args, "output", (".glb", ".gltf"))
     names = args.get("objects") or None
@@ -906,16 +951,8 @@ def op_export_gltf(args):
     collider = _choice(args, "collider", "none", COLLIDERS)
     anims = bool(args.get("animations", True))
     tex = _choice(args, "texture_format", "AUTO", ("AUTO", "JPEG", "WEBP", "NONE"))
+    images = _gltf_images(tex)
     meshes = [o for o in objs if o.type == "MESH"]
-    stats = _mesh_stats(meshes)
-    stats["materials"] = len({s.material.name for o in meshes for s in o.material_slots if s.material})
-    lo, hi = stats.pop("bounds_min"), stats.pop("bounds_max")
-    # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
-    stats["bounds_min"] = [lo[0], lo[2], -hi[1]]
-    stats["bounds_max"] = [hi[0], hi[2], -lo[1]]
-    keep = {"MESH", "ARMATURE"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
-    stats["objects"] = [o.name for o in objs if o.type in keep]
-
     # Engine-neutral hints as glTF node extras: three.js reads them as
     # userData, Bevy as GltfExtras, Godot as node metadata.
     tagged = []
@@ -935,7 +972,7 @@ def op_export_gltf(args):
             export_lights=bool(args.get("lights", False)),
             export_animations=anims,
             export_extras=True,
-            export_image_format=tex,
+            **images,
             export_keep_originals=False,
             export_texture_dir="",
             export_draco_mesh_compression_enable=False,
@@ -948,7 +985,22 @@ def op_export_gltf(args):
                 o.pop("collider", None)
             else:
                 o["collider"] = old
-    stats["textures"] = _texture_sizes(out)
+    doc, textures = _read_export(out)
+    mesh_nodes = [node for node in doc.get("nodes", []) if "mesh" in node]
+    emitted = {node.get("name") for node in mesh_nodes}
+    # Bounds and vertex counts describe Blender's evaluated pose. Rest-pose accessors miss skin deformation.
+    mesh_types = ("MESH", "CURVE", "SURFACE", "FONT")
+    geometry = [o for o in objs if o.name in emitted and o.type in mesh_types]
+    stats = _mesh_stats(geometry, mesh_types)
+    lo, hi = stats["bounds_min"], stats["bounds_max"]
+    # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
+    stats["bounds_min"] = [lo[0], lo[2], -hi[1]]
+    stats["bounds_max"] = [hi[0], hi[2], -lo[1]]
+    keep = {"ARMATURE"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
+    stats["objects"] = [o.name for o in objs if o.name in emitted or o.type in keep]
+    stats["textures"] = textures
+    stats["materials"] = len(doc.get("materials", []))
+    stats["triangles"] = _triangle_count(doc, mesh_nodes)
     return {"output": out, "stats": stats, "collider": collider}
 
 
