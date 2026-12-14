@@ -120,7 +120,7 @@ def op_render_animation(args):
         prefix = _path(args, "frames", ())
         kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
         paths = _frame_paths(r, prefix, SEQ_FORMATS[kind], range(start, end + 1, step))
-    engine, device = _configure_render(args, override_strip_engines=bool(args.get("engine")))
+    engine, device = _configure_render(args, override_strip_engines=bool(args.get("engine")), across_frames=True)
     old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension)
     fmt = r.image_settings
     strips = _sequencer_strips(sc)

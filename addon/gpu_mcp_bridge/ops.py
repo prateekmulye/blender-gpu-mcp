@@ -688,33 +688,59 @@ def _sequencer_strips(scene):
     return editor.strips_all if hasattr(editor, "strips_all") else editor.sequences_all
 
 
-def _require_sequencer_cycles_preferences(scene, override_strip_engines):
-    """An enabled scene strip may call Cycles even when the output engine is different."""
-    if not scene.render.use_sequencer or _cycles_preferences(required=False) is not None:
+def _compositor_scene_inputs(scene):
+    if not scene.render.use_compositing:
+        return
+    tree = getattr(scene, "compositing_node_group", None) or getattr(scene, "node_tree", None)
+    pending = [tree] if tree else []
+    seen = set()
+    while pending:
+        tree = pending.pop()
+        if tree in seen:
+            continue
+        seen.add(tree)
+        for node in tree.nodes:
+            if node.mute:
+                continue
+            if node.type == "R_LAYERS" and node.scene:
+                yield node.scene
+            elif node.type == "GROUP" and node.node_tree:
+                pending.append(node.node_tree)
+
+
+def _require_render_input_cycles_preferences(scene, use_sequencer, override_strip_engines, across_frames):
+    """Scene strips and Render Layers nodes can render with another scene's engine."""
+    if _cycles_preferences(required=False) is not None:
         return
     overrides = {scene}
     if override_strip_engines:
         overrides.update(strip.scene for strip in _sequencer_strips(scene) if strip.type == "SCENE")
+
+    for target in _compositor_scene_inputs(scene):
+        if target not in overrides and target.render.engine == "CYCLES":
+            _cycles_preferences()
+
     seen = set()
-    pending = [scene]
+    pending = [scene] if use_sequencer and scene.render.use_sequencer else []
     while pending:
         source = pending.pop()
         if source in seen:
             continue
         seen.add(source)
         for strip in _sequencer_strips(source):
-            if strip.type != "SCENE" or strip.mute or strip.scene is None:
+            if strip.type != "SCENE" or strip.scene is None or (strip.mute and not across_frames):
                 continue
             target = strip.scene
             sequence_input = (strip.scene_input == "SEQUENCER" if hasattr(strip, "scene_input")
                               else getattr(strip, "use_sequence", False))
-            if sequence_input:
+            # Sequence input and mute can change at a later render frame.
+            if sequence_input or across_frames:
                 pending.append(target)
-            elif target not in overrides and target.render.engine == "CYCLES":
+            if (not sequence_input or across_frames) and target not in overrides and target.render.engine == "CYCLES":
                 _cycles_preferences()
 
 
-def _configure_render(args, *, use_sequencer=True, override_strip_engines=False):
+def _configure_render(args, *, use_sequencer=True, override_strip_engines=False, across_frames=False):
     scene = _scene()
     engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
     width = _int(args, "width", 1024, 16, MAX_RES)
@@ -722,8 +748,8 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False)
     device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
         device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
-    elif use_sequencer:
-        _require_sequencer_cycles_preferences(scene, override_strip_engines)
+    else:
+        _require_render_input_cycles_preferences(scene, use_sequencer, override_strip_engines, across_frames)
     r = scene.render
     r.resolution_x, r.resolution_y = width, height
     r.resolution_percentage = 100
@@ -868,7 +894,7 @@ def op_render_sprites(args):
         for marker, _ in cuts:
             marker.camera = None
         scene.camera = cam
-        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True), use_sequencer=False)
+        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True), use_sequencer=False, across_frames=True)
         r.use_persistent_data = True  # reuse the Cycles scene across frames
         r.use_sequencer = False
         r.pixel_aspect_x = r.pixel_aspect_y = 1.0
