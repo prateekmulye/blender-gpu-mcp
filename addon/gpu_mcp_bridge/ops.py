@@ -250,19 +250,22 @@ def _mesh_objects(names=None):
 
 # ---------------------------------------------------------------- GPU
 
+def _cycles_preferences(required=True):
+    addon = bpy.context.preferences.addons.get("cycles")
+    prefs = addon.preferences if addon is not None else None
+    if prefs is None and required:
+        # Even CPU rendering requires Cycles preferences in Blender's native renderer.
+        raise OpError("Cycles add-on preferences unavailable")
+    return prefs
+
+
 def setup_device(prefer="auto"):
     """Pick the fastest Cycles device: Metal on Apple Silicon, then OptiX, CUDA, HIP, oneAPI."""
+    prefs = _cycles_preferences()
     scene = _scene()
     if prefer == "cpu":
         scene.cycles.device = "CPU"
         return {"device": "CPU", "backend": "CPU", "gpus": []}
-    try:
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-    except KeyError:
-        if prefer == "gpu":
-            raise OpError("Cycles add-on preferences unavailable")
-        scene.cycles.device = "CPU"
-        return {"device": "CPU", "backend": "CPU", "gpus": [], "note": "Cycles add-on preferences unavailable"}
     order = ["METAL"] if sys.platform == "darwin" else ["OPTIX", "CUDA", "HIP", "ONEAPI"]
     for backend in order:
         try:
@@ -678,22 +681,59 @@ def _render_format(fmt, file_format, media_type="IMAGE"):
     fmt.file_format = file_format
 
 
-def _configure_render(args):
+def _sequencer_strips(scene):
+    editor = scene.sequence_editor
+    if editor is None:
+        return ()
+    return editor.strips_all if hasattr(editor, "strips_all") else editor.sequences_all
+
+
+def _require_sequencer_cycles_preferences(scene, override_strip_engines):
+    """An enabled scene strip may call Cycles even when the output engine is different."""
+    if not scene.render.use_sequencer or _cycles_preferences(required=False) is not None:
+        return
+    overrides = {scene}
+    if override_strip_engines:
+        overrides.update(strip.scene for strip in _sequencer_strips(scene) if strip.type == "SCENE")
+    seen = set()
+    pending = [scene]
+    while pending:
+        source = pending.pop()
+        if source in seen:
+            continue
+        seen.add(source)
+        for strip in _sequencer_strips(source):
+            if strip.type != "SCENE" or strip.mute or strip.scene is None:
+                continue
+            target = strip.scene
+            sequence_input = (strip.scene_input == "SEQUENCER" if hasattr(strip, "scene_input")
+                              else getattr(strip, "use_sequence", False))
+            if sequence_input:
+                pending.append(target)
+            elif target not in overrides and target.render.engine == "CYCLES":
+                _cycles_preferences()
+
+
+def _configure_render(args, *, use_sequencer=True, override_strip_engines=False):
     scene = _scene()
     engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
+    width = _int(args, "width", 1024, 16, MAX_RES)
+    height = _int(args, "height", 1024, 16, MAX_RES)
+    device = {"device": "CPU", "backend": "n/a", "gpus": []}
+    if engine == "cycles":
+        device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
+    elif use_sequencer:
+        _require_sequencer_cycles_preferences(scene, override_strip_engines)
     r = scene.render
-    r.resolution_x = _int(args, "width", 1024, 16, MAX_RES)
-    r.resolution_y = _int(args, "height", 1024, 16, MAX_RES)
+    r.resolution_x, r.resolution_y = width, height
     r.resolution_percentage = 100
     comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
     alpha_out = bool(args.get("transparent", False)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
     r.film_transparent = alpha_out or bool(comp is not None and comp.get("bgmcp_film_transparent"))
     _render_format(r.image_settings, "PNG")
     r.image_settings.color_mode = "RGBA" if alpha_out else "RGB"
-    device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
         r.engine = "CYCLES"
-        device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
         c = scene.cycles
         c.samples = _int(args, "samples", 64, 1, 4096)
         c.use_adaptive_sampling = True
@@ -799,6 +839,8 @@ def op_render_sprites(args):
     r = scene.render
     prev_cam, frame, subframe = scene.camera, scene.frame_current, scene.frame_subframe
     cuts = [(m, m.camera) for m in scene.timeline_markers if m.camera]
+    # Cycles RNA enum callbacks need preferences even when merely read.
+    cycles_settings = getattr(scene, "cycles", None) if _cycles_preferences(required=False) else None
     settings = [
         (r, "engine resolution_x resolution_y resolution_percentage film_transparent filepath use_persistent_data use_sequencer"),
         (r, "pixel_aspect_x pixel_aspect_y use_border use_multiview use_motion_blur"),
@@ -809,7 +851,7 @@ def op_render_sprites(args):
         (r.image_settings, "color_mode color_depth"),
         (scene.view_settings, "view_transform look"),
         (getattr(scene, "eevee", None), "taa_render_samples"),
-        (getattr(scene, "cycles", None), "device samples use_adaptive_sampling use_denoising denoiser denoising_use_gpu"),
+        (cycles_settings, "device samples use_adaptive_sampling use_denoising denoiser denoising_use_gpu"),
     ]
     saved = [(o, k, getattr(o, k)) for o, keys in settings for k in keys.split() if hasattr(o, k)]
     # A camera of our own: the scene camera may be parented (turntable), keyed or
@@ -826,7 +868,7 @@ def op_render_sprites(args):
         for marker, _ in cuts:
             marker.camera = None
         scene.camera = cam
-        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True))
+        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True), use_sequencer=False)
         r.use_persistent_data = True  # reuse the Cycles scene across frames
         r.use_sequencer = False
         r.pixel_aspect_x = r.pixel_aspect_y = 1.0

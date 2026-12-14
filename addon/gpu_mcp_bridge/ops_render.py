@@ -14,7 +14,7 @@ import unicodedata
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _vec
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _sequencer_strips, _vec
 
 VIDEO_EXT = {".mp4": ("MPEG4", "H264"), ".mkv": ("MKV", "H264"), ".webm": ("WEBM", "WEBM"), ".mov": ("QUICKTIME", "PRORES")}
 SEQ_FORMATS = {"png": "PNG", "jpeg": "JPEG", "exr": "OPEN_EXR", "webp": "WEBP"}
@@ -120,11 +120,10 @@ def op_render_animation(args):
         prefix = _path(args, "frames", ())
         kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
         paths = _frame_paths(r, prefix, SEQ_FORMATS[kind], range(start, end + 1, step))
-    engine, device = _configure_render(args)
+    engine, device = _configure_render(args, override_strip_engines=bool(args.get("engine")))
     old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension)
     fmt = r.image_settings
-    sed = sc.sequence_editor
-    strips = (sed.strips_all if hasattr(sed, "strips_all") else sed.sequences_all) if sed else ()
+    strips = _sequencer_strips(sc)
     if video:
         container, codec = VIDEO_EXT[os.path.splitext(out)[1].lower()]
         _render_format(fmt, "FFMPEG", "VIDEO")
