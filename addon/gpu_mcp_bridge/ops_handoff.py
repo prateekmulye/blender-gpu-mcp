@@ -720,16 +720,18 @@ def op_handoff_pack(args):
 
 def _renumber(folder, prefix, frames):
     """Blender names frames by scene frame number; renumber them 0001.. so every pack reads the same."""
+    moves = []
     for i, f in enumerate(range(frames[0], frames[1] + 1), start=1):
         src = os.path.join(folder, f"{prefix}{f:04d}.png")
-        dst = os.path.join(folder, f"{prefix}{i:04d}.png")
-        if src != dst and os.path.isfile(src):
-            os.replace(src, dst)
-    if frames[0] != 1:
-        for f in range(frames[1] + 1, frames[1] + frames[0]):
-            stale = os.path.join(folder, f"{prefix}{f:04d}.png")
-            if os.path.isfile(stale) and f > frames[1] - frames[0] + 1:
-                os.remove(stale)
+        if not os.path.isfile(src):
+            raise OpError(f"missing rendered frame {os.path.basename(src)}")
+        if f != i:
+            moves.append((src, os.path.join(folder, f"{prefix}{i:04d}.png")))
+    # Moving 0000 to 0001 would overwrite the next source. Shift up from the end.
+    if frames[0] == 0:
+        moves.reverse()
+    for src, dst in moves:
+        os.replace(src, dst)
 
 
 # ---------------------------------------------------------------- plate_ingest
