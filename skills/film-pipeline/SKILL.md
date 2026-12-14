@@ -45,6 +45,27 @@ A film wins on story first, then on craft. The pipeline below keeps every stage 
 - **Continuity is a system.** One set in Blender seen from every camera keeps geography consistent. Name assets the same everywhere: `char_keeper`, `prop_kite`, `loc_hill`.
 - **Fix frames, not films.** Re-render or regenerate only the broken range of a shot.
 
+## Co-write a screenplay
+
+Keep the working draft as editable UTF-8 Fountain. Use blank lines before and after scene headings and append a stable [Fountain scene number](https://fountain.io/syntax/#scene-headings), such as `EXT. COURTYARD - NIGHT #COURT-1#`. Keep its ID when rewriting or reordering the scene. This scene index handles headings and IDs and skips comments and notes. It does not parse dialogue or timing.
+
+From the Blender GPU MCP source checkout, save each reviewed working draft to a new, explicit revision. The workspace must already exist.
+
+```bash
+python3 scripts/screenplay.py --workspace /path/to/project save 1 /path/to/project/working.fountain
+```
+
+The command prints the archived path and SHA-256. Review or diff the archived draft in your editor. The operator alone runs approval with the SHA-256 they reviewed. Give the breakdown JSON to the story director to continue.
+
+```bash
+python3 scripts/screenplay.py --workspace /path/to/project approve 1 <reviewed-sha256>
+python3 scripts/screenplay.py --workspace /path/to/project breakdown
+```
+
+Each version is a plain file in `screenplay/drafts/`. Saving another version leaves approval on the previously selected bytes. Keep edits in the working copy. Approval is a local operator step, and the workspace owner controls filesystem permissions.
+
+For a screenplay-backed shot list, carry the breakdown's `script_revision` and `script_sha256` at the document level and each mapped `scene_id` on its shot. Keep the existing shot list shape and use the normal camera fields when invoking `storyboard`. After approving a new script revision, compare its scene IDs and headings with the prior breakdown, review which shots the script diff affects, and preserve unaffected shot IDs.
+
 ## shotlist.json
 
 Write it to the workspace root. `storyboard` takes the camera fields directly. The other fields feed later stages.
