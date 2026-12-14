@@ -398,7 +398,7 @@ Asset publishes contain `studio/assets/<name>/vNNNN/asset.blend`. Shot publishes
 
 ### Artist handoff for Texture Paint
 
-In desktop Blender, save the edited image in the Image Editor before packing it. Pack the image, save an authoring copy outside `studio/`, and call `asset_publish` from that copy. If Texture Paint left an unused linked Essentials brush, use the Outliner’s **Unused Data** view to inspect it and remove only the unused brush from the authoring copy. In Blender 5.3.0 the stock brush link can survive save and reopen and block studio publish. Leave material and image dependencies intact. Use `asset_link` with the new asset version and `shot_publish` for delivery.
+In desktop Blender, save the edited image in the Image Editor before packing it. Pack the image, save an authoring copy outside `studio/`, and call `asset_publish` from that copy. If Texture Paint leaves a linked Essentials brush in the authoring copy, the studio publisher can reject that library. In Blender 5.3.0, Outliner purge can remove the brush while leaving its Library entry even after save and reopen. The desktop check below removes the Library entry with Blender Python only after verifying it is the stock Essentials brush library and contains only unused brushes. Keep that cleanup confined to a disposable authoring copy and preserve its material and image dependencies. Use `asset_link` with the new asset version and `shot_publish` for delivery.
 
 Run the desktop check in a graphics-enabled Blender 5.3.0 session. `NEW_FOLDER` must not exist.
 
