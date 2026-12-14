@@ -9,12 +9,13 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 server = Path(sys.argv[1]).resolve()
 base = Path(sys.argv[2]).resolve()
 base.mkdir()
 author = base / "author"
-blender = os.environ["BLENDER_PATH"]
+blender = os.environ.get("BLENDER_PATH") or "blender"
 
 
 def digest(path):
@@ -159,11 +160,20 @@ for op, args in [
     assert response["ok"], response
 assert bpy.data.filepath == author_file and library.filepath == path, library.filepath
 """
+
+
 def open_blender(path, script):
-    return subprocess.run(
-        [blender, "--background", "--factory-startup", "--disable-autoexec", str(path),
-         "--python-exit-code", "1", "--python-expr", script],
-        env=env, check=True, text=True, capture_output=True, timeout=60)
+    # Both Blender and the bpy-wheel runner accept script files.
+    with tempfile.TemporaryDirectory(dir=base) as folder:
+        launcher = Path(folder) / "reopen.py"
+        launcher.write_text(
+            f"import bpy\n"
+            f"assert bpy.ops.wm.open_mainfile(filepath={str(path)!r}, use_scripts=False) == {{'FINISHED'}}\n"
+            + script, encoding="utf-8")
+        return subprocess.run(
+            [blender, "--background", "--factory-startup", "--disable-autoexec",
+             "--python-exit-code", "1", "-P", str(launcher)],
+            env=env, check=True, text=True, capture_output=True, timeout=60)
 
 
 try:

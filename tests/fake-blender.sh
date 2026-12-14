@@ -6,12 +6,12 @@ PY="${BPY_PYTHON:?set BPY_PYTHON to a python with the bpy wheel}"
 if [[ "${1:-}" == "--version" ]]; then
   exec "$PY" -c 'import bpy; print("Blender", bpy.app.version_string)'
 fi
-script=""; rest=()
+script=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --python|-P) script="$2"; shift 2;;
-    --) shift; rest=("$@"); break;;
+    --) shift; break;;
     *) shift;;
   esac
 done
-exec "$PY" "$script" -- "${rest[@]}"
+exec "$PY" "$script" -- "$@"
