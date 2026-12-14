@@ -227,7 +227,7 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 
 | Tool | What it does |
 |---|---|
-| `render_animation` | The timeline (or the sequencer edit, with its sound) to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or to a PNG/JPEG/EXR/WebP image sequence; range, step and fps for this render only |
+| `render_animation` | Render a timeline or sequencer edit with sound to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or write a PNG/JPEG/EXR/WebP image sequence. Range and nominal integer fps apply to this render only. The video reply includes the scene divisor `fps_base`. The configured rate is `fps / fps_base`, including when `fps` is overridden. Video requires `step=1`. Larger steps sample image sequences only. |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
@@ -282,7 +282,7 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 | `markers` | Timeline markers; a marker with a camera cuts to it |
 | `storyboard` | A camera per shot bound to markers, plus an animatic scene with each shot as a strip, captions and crossfades |
 
-`render_animation` exports the edit with the sound muxed in (AAC, or Opus for WebM). The test suite storyboards two shots, builds the animatic, layers footage, music with fades, a split, a wipe and a title, and checks with ffprobe that the MP4 has both video and audio.
+`render_animation` exports the edit with sound (AAC, or Opus for WebM). For a faster video draft, reduce the resolution and keep every frame so the picture stays in sync. When FFmpeg is available, the test suite decodes an MP4 and checks that two flashes line up with their tones.
 
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 

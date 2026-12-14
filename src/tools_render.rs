@@ -31,7 +31,7 @@ fn effect() -> Value {
 pub fn tools() -> Vec<Tool> {
     let r = |n, d, s| Tool::new("render", n, d, s);
     vec![
-        r("render_animation", "Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to an image sequence (frames = path prefix, format png/jpeg/exr/webp). For sequences, written counts images saved by this call, including separate views, and files lists the first 20 paths. Start, end, step and fps override the scene for this render only. Engine also applies to the shot scenes of an animatic. GPU when available.",
+        r("render_animation", "Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to an image sequence (frames = path prefix, format png/jpeg/exr/webp). Video requires step=1. Larger steps sample image sequences only. For sequences, written counts images saved by this call, including separate views, and files lists the first 20 paths. Start, end, step and nominal integer fps override the scene for this render only. Video reports fps and the scene divisor fps_base. The configured rate is fps / fps_base. Engine also applies to the shot scenes of an animatic. GPU when available.",
           obj(with_engine(json!({"video":rel("Video path (.mp4, .mkv, .webm, .mov)."),"frames":rel("Image sequence path prefix, e.g. renders/walk_ (frame numbers are added)."),
                      "format":{"type":"string","enum":["png","jpeg","exr","webp"]},"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0},
                      "step":{"type":"integer","minimum":1,"maximum":100},"fps":{"type":"integer","minimum":1,"maximum":240},

@@ -654,7 +654,10 @@ fn relativize(ws: &Path, v: Value) -> Value {
 }
 
 fn simple(r: Value) -> Outcome {
-    let r = compact(r);
+    json_outcome(compact(r))
+}
+
+fn json_outcome(r: Value) -> Outcome {
     Outcome {
         text: serde_json::to_string(&r).unwrap_or_default(),
         structured: r,
@@ -695,6 +698,15 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "batch" => return run_batch(sess, &args),
         "toolsets" => return toolsets(sess, &args),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        // Reject before resolving output paths creates any folders.
+        "render_animation"
+            if args.get("video").is_some() && args["step"].as_u64().unwrap_or(1) > 1 =>
+        {
+            return Err(
+                "Video requires step=1 to preserve timing. Use frames for stepped image sequences."
+                    .into(),
+            );
+        }
         _ => {}
     }
     let bridge = &mut sess.bridge;
@@ -955,7 +967,15 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
                 }
             }
             let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s))?;
-            Ok(simple(relativize(&ws, r)))
+            let r = relativize(&ws, r);
+            if tool == "render_animation" {
+                if let Some(divisor) = r.get("fps_base").cloned() {
+                    let mut compacted = compact(r);
+                    compacted["fps_base"] = divisor;
+                    return Ok(json_outcome(compacted));
+                }
+            }
+            Ok(simple(r))
         }
     }
 }

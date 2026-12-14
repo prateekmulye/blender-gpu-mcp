@@ -717,6 +717,11 @@ vid = data(tool("render_animation", video="anim/crate.mp4", start=1, end=3, engi
 assert vid["frames"] == 3 and vid["bytes"] > 1000, vid
 with open(os.path.join(ws, "anim/crate.mp4"), "rb") as f:
     assert f.read(12)[4:8] == b"ftyp", "not an MP4"
+tool("set_props", target="scene/render", props={"fps": 24, "fps_base": 1.00004})
+custom_rate = data(tool("render_animation", video="anim/custom-rate.mp4", start=1, end=2,
+                        engine="eevee", samples=1, width=32, height=32))
+assert custom_rate["fps"] == 24 and abs(custom_rate["fps_base"] - 1.00004) < 0.000001, custom_rate
+tool("set_props", target="scene/render", props={"fps_base": 1.0})
 seq = data(tool("render_animation", frames="anim/crate_", format="png", start=1, end=2, engine="eevee", samples=1, width=32, height=32))
 assert seq["written"] == 2, seq
 # Only files actually written by this call count, even if the prefix is reused.
@@ -934,6 +939,41 @@ if shutil.which("ffprobe"):
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", os.path.join(ws, "anim/animatic.mp4")],
                            capture_output=True, text=True).stdout.split()
     assert "video" in probe and "audio" in probe, ("animatic should carry the music", probe)
+
+# Stepping a movie shortens the picture while the soundtrack keeps running.
+tool("scene_use", name="Turn", create=True)
+tool("set_timeline", frame_start=1, frame_end=48, fps=24)
+tool("add_primitive", kind="cube", name="Spinner")
+tool("keyframe", name="Spinner", frame=1, rotation_deg=[0, 0, 0])
+tool("keyframe", name="Spinner", frame=48, rotation_deg=[0, 0, 180])
+tool("set_camera", location=[0, -3, 1], target=[0, 0, 0])
+tool("add_light", kind="point", name="Rim", location=[2, -2, 2], energy=200)
+device = data(tool("gpu_info"))
+small = dict(engine="cycles", device=device["device"].lower(), samples=1, width=64, height=64)
+# Configure the source scene too. A scene strip uses its own Cycles device and samples.
+still = data(tool("render", output="anim/spinner.png", denoise=False, **small))
+assert still["device"]["backend"] == device["backend"], still
+tool("scene_use", name="Sync", create=True)
+tool("strip_add", kind="scene", name="Turntable", channel=1, start=1, scene="Turn")
+with wave.open(os.path.join(ws, "audio/cue.wav"), "wb") as wv:
+    wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(48000)
+    wv.writeframes(b"".join(struct.pack("<h", int(12000 * _m.sin(i * 440 * 2 * _m.pi / 48000))) for i in range(6000)))
+for frame in (13, 37):
+    tool("strip_add", kind="color", name=f"Flash{frame}", channel=2, start=frame, length=3, color=[1, 1, 1])
+    tool("strip_add", kind="sound", name=f"Beep{frame}", channel=3, start=frame, path="audio/cue.wav")
+blocked = tool("render_animation", ok=False, video="blocked/fast.mp4", step=2, **small)
+assert "step=1" in blocked["content"][0]["text"] and not os.path.exists(os.path.join(ws, "blocked")), blocked
+cue = data(tool("render_animation", video="anim/cues.mp4", step=1, **small))
+assert cue["frames"] == 48 and cue["device"] == device["device"], cue
+if shutil.which("ffmpeg"):
+    decoder = ["ffmpeg", "-v", "error", "-i", os.path.join(ws, "anim/cues.mp4")]
+    video = subprocess.check_output(decoder + ["-vf", "scale=1:1", "-pix_fmt", "gray", "-f", "rawvideo", "-"])
+    audio = subprocess.check_output(decoder + ["-ac", "1", "-ar", "48000", "-f", "u8", "-"])
+    flashes = [i + 1 for i, level in enumerate(video) if level > 128]
+    # Each frame spans 2,000 samples. Ignore low-level AAC ringing near each tone.
+    beeps = [i // 2000 + 1 for i in range(0, len(audio), 2000)
+             if sum(abs(x - 128) for x in audio[i:i+2000]) > 5 * 2000]
+    assert len(video) == 48 and flashes == beeps == [13, 14, 15, 37, 38, 39], (len(video), flashes, beeps)
 tool("scene_use", name=main_scene)
 tool("toolsets", disable=["video", "render"])
 
