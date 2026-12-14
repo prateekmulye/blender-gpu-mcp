@@ -171,8 +171,8 @@ def op_render_animation(args):
     if video:
         if not os.path.isfile(out):
             raise OpError("no video was written (this Blender may lack FFmpeg)")
-        return {"video": out, "frames": n, "fps": fps, "codec": codec, "bytes": os.path.getsize(out),
-                "engine": engine, "device": device["device"], "seconds": secs}
+        return {"video": out, "frames": n, "fps": fps, "fps_base": r.fps_base, "codec": codec,
+                "bytes": os.path.getsize(out), "engine": engine, "device": device["device"], "seconds": secs}
     return {"frames": n, "files": files[:20], "written": len(files),
             "engine": engine, "device": device["device"], "seconds": secs}
 

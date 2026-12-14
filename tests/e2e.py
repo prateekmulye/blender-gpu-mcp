@@ -717,6 +717,11 @@ vid = data(tool("render_animation", video="anim/crate.mp4", start=1, end=3, engi
 assert vid["frames"] == 3 and vid["bytes"] > 1000, vid
 with open(os.path.join(ws, "anim/crate.mp4"), "rb") as f:
     assert f.read(12)[4:8] == b"ftyp", "not an MP4"
+tool("set_props", target="scene/render", props={"fps": 24, "fps_base": 1.00004})
+custom_rate = data(tool("render_animation", video="anim/custom-rate.mp4", start=1, end=2,
+                        engine="eevee", samples=1, width=32, height=32))
+assert custom_rate["fps"] == 24 and abs(custom_rate["fps_base"] - 1.00004) < 0.000001, custom_rate
+tool("set_props", target="scene/render", props={"fps_base": 1.0})
 seq = data(tool("render_animation", frames="anim/crate_", format="png", start=1, end=2, engine="eevee", samples=1, width=32, height=32))
 assert seq["written"] == 2, seq
 # Only files actually written by this call count, even if the prefix is reused.
