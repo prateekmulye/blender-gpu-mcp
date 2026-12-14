@@ -14,13 +14,23 @@ const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the wo
 Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
 Use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
-Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending.";
+Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
+The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
+and keep it current. The server autosaves after changes and brings the scene back by itself after a crash; \
+use checkpoint before risky changes and batch with atomic for all-or-nothing edits.";
+
+/// Where request-related notifications (progress) go: stdout for stdio, the
+/// response stream for HTTP.
+pub type Notify = Box<dyn FnMut(&Value) + Send>;
+
+pub const PROTOCOL_VERSIONS: &[&str] = PROTOCOLS;
 
 pub fn handle(
     sess: &mut tools::Session,
     msg: &Value,
     structured: bool,
     changed: &mut bool,
+    mut notify: Notify,
 ) -> Option<Value> {
     let id = msg.get("id").cloned();
     let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
@@ -63,7 +73,29 @@ pub fn handle(
                 Err((-32602, format!("unknown tool {name}")))
             } else {
                 let before = sess.enabled.clone();
+                // Progress: notifications/progress when the client asked for it
+                // (each one also keeps the client's timeout from firing), and the
+                // live status file either way.
+                let token = params.pointer("/_meta/progressToken").cloned();
+                let ws = sess.bridge.workspace().to_path_buf();
+                let tool_name = name.to_string();
+                let mut events = 0u64;
+                crate::session::feed(&ws, name, "running", "", 0);
+                let (fws, ftool) = (ws.clone(), tool_name.clone());
+                sess.bridge.progress = Some(Box::new(move |msg: &str| {
+                    events += 1;
+                    crate::session::feed(&fws, &ftool, "running", msg, events);
+                    if let Some(t) = token.as_ref() {
+                        notify(
+                            &json!({"jsonrpc": "2.0", "method": "notifications/progress",
+                                       "params": {"progressToken": t, "progress": events, "message": msg}}),
+                        );
+                    }
+                }));
                 let res = tools::call(sess, name, args);
+                sess.bridge.progress = None;
+                let state = if res.is_ok() { "done" } else { "error" };
+                crate::session::feed(&ws, &tool_name, state, "", 0);
                 if sess.enabled != before {
                     *changed = true;
                 }
@@ -132,7 +164,7 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
             Ok(Value::Array(batch)) => {
                 let out: Vec<Value> = batch
                     .iter()
-                    .filter_map(|m| handle(&mut sess, m, structured, &mut changed))
+                    .filter_map(|m| handle(&mut sess, m, structured, &mut changed, stdout_notify()))
                     .collect();
                 if out.is_empty() {
                     None
@@ -140,7 +172,7 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
                     Some(Value::Array(out))
                 }
             }
-            Ok(msg) => handle(&mut sess, &msg, structured, &mut changed),
+            Ok(msg) => handle(&mut sess, &msg, structured, &mut changed, stdout_notify()),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}),
             ),
@@ -160,6 +192,12 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
     Ok(())
 }
 
+fn stdout_notify() -> Notify {
+    Box::new(|v: &Value| {
+        let _ = write_msg(&mut io::stdout(), v);
+    })
+}
+
 fn write_msg(out: &mut impl Write, v: &Value) -> io::Result<()> {
     let mut s = serde_json::to_vec(v)?;
     s.push(b'\n');
@@ -176,9 +214,9 @@ mod tests {
 
     fn live(method: &str) -> Value {
         let bridge = Bridge::new(Mode::Live { port: 0 }, std::env::temp_dir());
-        let mut sess = tools::Session::new(bridge, &["all".into()]);
+        let mut sess = tools::Session::new(bridge, &["all".into()], None);
         let msg = json!({"id": 1, "method": method});
-        handle(&mut sess, &msg, false, &mut false).unwrap()["result"].clone()
+        handle(&mut sess, &msg, false, &mut false, Box::new(|_| {})).unwrap()["result"].clone()
     }
 
     #[test]

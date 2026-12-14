@@ -17,6 +17,16 @@ import bpy
 import mathutils
 
 WORKSPACE = None  # set by bridge.configure()
+PROGRESS = None  # set by the bridge while a request runs: sends a progress line
+
+
+def progress(message):
+    """Tell the server a long operation moved on. Never fails the operation."""
+    if PROGRESS is not None:
+        try:
+            PROGRESS(str(message)[:200])
+        except (OSError, ValueError):
+            pass
 
 PRIMITIVES = ("cube", "uv_sphere", "ico_sphere", "cylinder", "cone", "torus", "plane", "monkey")
 MODIFIERS = ("bevel", "subdivision", "solidify", "array", "mirror", "decimate", "weld", "triangulate")
@@ -1020,7 +1030,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
@@ -1033,3 +1043,4 @@ OPS.update(ops_vfx.OPS)
 OPS.update(ops_track.OPS)
 OPS.update(ops_video.OPS)
 OPS.update(ops_handoff.OPS)
+OPS.update(ops_session.OPS)

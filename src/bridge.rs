@@ -14,7 +14,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -76,6 +76,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_handoff.py"),
     ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
+    (
+        "ops_session.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_session.py"),
+    ),
     (
         "headless.py",
         include_str!("../addon/gpu_mcp_bridge/headless.py"),
@@ -153,7 +157,11 @@ struct Conn {
     log: Arc<Mutex<VecDeque<String>>>,
     next_id: u64,
     blender_version: String,
+    last_used: Instant,
 }
+
+/// Receives progress messages Blender sends while a long operation runs.
+pub type ProgressSink = Box<dyn FnMut(&str) + Send>;
 
 pub struct Bridge {
     mode: Mode,
@@ -161,6 +169,14 @@ pub struct Bridge {
     conn: Option<Conn>,
     /// A batch must not reconnect to another scene after a transport error.
     pub(crate) connection_failures: u64,
+    /// Where progress lines go during the current call (set per MCP request).
+    pub progress: Option<ProgressSink>,
+    /// How many times a connection to Blender was opened in this process.
+    pub connects: u64,
+    /// Tells callers that a lost Blender comes back from the last autosave.
+    pub resumes: bool,
+    /// Set when the last call lost the connection: how long after sending.
+    pub lost_after: Option<Duration>,
 }
 
 fn drain<R: Read + Send + 'static>(
@@ -196,6 +212,70 @@ impl Bridge {
             workspace,
             conn: None,
             connection_failures: 0,
+            progress: None,
+            connects: 0,
+            resumes: false,
+            lost_after: None,
+        }
+    }
+
+    pub fn is_live(&self) -> bool {
+        matches!(self.mode, Mode::Live { .. })
+    }
+
+    pub fn is_connected(&self) -> bool {
+        self.conn.is_some()
+    }
+
+    /// True when Blender has closed its end (quit, crashed, bridge stopped):
+    /// checked without sending anything, so no request goes into a dead socket.
+    pub fn is_stale(&self) -> bool {
+        let Some(c) = self.conn.as_ref() else {
+            return false;
+        };
+        if c.stream.set_nonblocking(true).is_err() {
+            return true;
+        }
+        let mut b = [0u8; 1];
+        let closed = match c.stream.peek(&mut b) {
+            Ok(0) => true,
+            Ok(_) => false, // unexpected data, but the socket is alive
+            Err(e) => e.kind() != std::io::ErrorKind::WouldBlock,
+        };
+        c.stream.set_nonblocking(false).ok();
+        closed
+    }
+
+    /// Seconds since the connection last carried a request, if connected.
+    pub fn idle_secs(&self) -> Option<u64> {
+        self.conn.as_ref().map(|c| c.last_used.elapsed().as_secs())
+    }
+
+    /// Heartbeat: check that Blender still answers. Drops a dead connection
+    /// (without restarting anything) so the next call reconnects cleanly.
+    pub fn ping(&mut self) -> bool {
+        let ok = match self.conn.as_mut() {
+            None => return false,
+            Some(c) => c
+                .round_trip(
+                    &encode_line(&json!({"id": 0, "op": "ping", "args": {}})).expect("ping fits"),
+                    Duration::from_secs(10),
+                    &mut None,
+                    Some(0),
+                )
+                .map(|r| r.get("ok") == Some(&Value::Bool(true)))
+                .unwrap_or(false),
+        };
+        if !ok {
+            self.close();
+        }
+        ok
+    }
+
+    /// Hand a progress message to the current sink (batch steps use this too).
+    pub fn report(&mut self, msg: &str) {
+        if let Some(p) = self.progress.as_mut() {
+            p(msg);
         }
     }
 
@@ -257,14 +337,16 @@ impl Bridge {
             log,
             next_id: 1,
             blender_version: String::new(),
+            last_used: Instant::now(),
         };
         let auth = encode_line(&json!({ "auth": token }))?;
-        let hello = conn.round_trip(&auth, Duration::from_secs(30))?;
+        let hello = conn.round_trip(&auth, Duration::from_secs(30), &mut None, None)?;
         if hello.get("ok") != Some(&Value::Bool(true)) {
             return Err("the Blender bridge refused the token".into());
         }
         conn.blender_version = hello["hello"]["blender"].as_str().unwrap_or("").to_string();
         self.conn = Some(conn);
+        self.connects += 1;
         Ok(())
     }
 
@@ -284,7 +366,12 @@ impl Bridge {
         }
         let conn = self.conn.as_mut().unwrap();
         conn.next_id += 1;
-        match conn.round_trip(&line, timeout) {
+        let sent = Instant::now();
+        conn.last_used = sent;
+        self.lost_after = None;
+        let res = conn.round_trip(&line, timeout, &mut self.progress, Some(id));
+        conn.last_used = Instant::now();
+        match res {
             Ok(resp) => {
                 if resp.get("ok") == Some(&Value::Bool(true)) {
                     Ok(resp.get("result").cloned().unwrap_or(Value::Null))
@@ -304,6 +391,7 @@ impl Bridge {
                         "{e}. The live scene state is uncertain. Inspect the open scene before retrying."
                     ));
                 }
+                self.lost_after = Some(sent.elapsed());
                 let tail: Vec<String> = conn
                     .log
                     .lock()
@@ -315,8 +403,15 @@ impl Bridge {
                     .cloned()
                     .collect();
                 self.close();
+                let next = if self.resumes {
+                    "This call was not applied. On the next call Blender restarts and the scene comes back from the last autosave."
+                } else if self.is_live() {
+                    "The next call reconnects to the open Blender."
+                } else {
+                    "The scene was lost and Blender will restart on the next call."
+                };
                 Err(format!(
-                    "{e}. Blender stopped or timed out; the scene was lost and Blender will restart on the next call.\n{}",
+                    "{e}. Blender stopped or timed out. {next}\n{}",
                     tail.join("\n")
                 ))
             }
@@ -350,21 +445,41 @@ impl Drop for Bridge {
 }
 
 impl Conn {
-    fn round_trip(&mut self, line: &[u8], timeout: Duration) -> Result<Value, String> {
+    /// Wait for the reply, forwarding progress for the current request.
+    fn round_trip(
+        &mut self,
+        line: &[u8],
+        timeout: Duration,
+        progress: &mut Option<ProgressSink>,
+        id: Option<u64>,
+    ) -> Result<Value, String> {
         self.stream.write_all(line).map_err(|e| e.to_string())?;
         self.stream.set_read_timeout(Some(timeout)).ok();
-        let mut buf = Vec::new();
-        let n = (&mut self.reader)
-            .take(MAX_LINE as u64 + 1)
-            .read_until(b'\n', &mut buf)
-            .map_err(|e| format!("no answer from Blender: {e}"))?;
-        if n == 0 {
-            return Err("Blender closed the connection".into());
+        loop {
+            let mut buf = Vec::new();
+            let n = (&mut self.reader)
+                .take(MAX_LINE as u64 + 1)
+                .read_until(b'\n', &mut buf)
+                .map_err(|e| format!("no answer from Blender: {e}"))?;
+            if n == 0 {
+                return Err("Blender closed the connection".into());
+            }
+            if buf.len() > MAX_LINE {
+                return Err("answer from Blender was too large".into());
+            }
+            let v: Value = serde_json::from_slice(&buf)
+                .map_err(|e| format!("bad answer from Blender: {e}"))?;
+            match v.get("progress").and_then(Value::as_str) {
+                Some(p) if v.get("ok").is_none() => {
+                    if v.get("id").and_then(Value::as_u64) == id {
+                        if let Some(sink) = progress.as_mut() {
+                            sink(p);
+                        }
+                    }
+                }
+                _ => return Ok(v),
+            }
         }
-        if buf.len() > MAX_LINE {
-            return Err("answer from Blender was too large".into());
-        }
-        serde_json::from_slice(&buf).map_err(|e| format!("bad answer from Blender: {e}"))
     }
 }
 

@@ -9,7 +9,7 @@ raw="https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main"
   echo "<!-- Generated from README.md by scripts/build-site.sh. Source: $repo/README.md -->"
   sed -E \
     -e "s#\]\(docs/images/#](${raw}/docs/images/#g" \
-    -e "s#\]\((SECURITY\.md|tests/[^)]*|skills/[^)]*)\)#](${repo}/\1)#g" \
+    -e "s#\]\((SECURITY\.md|tests/[^)]*|skills/[^)]*|design/[^)]*)\)#](${repo}/\1)#g" \
     README.md
 } > docs/llms-full.txt
 echo "wrote docs/llms-full.txt"

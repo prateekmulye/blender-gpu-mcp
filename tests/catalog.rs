@@ -2,12 +2,26 @@
 //! so --live never has to connect to Blender.
 use std::io::Write;
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{json, Value};
 
 fn server(flags: &[&str]) -> Command {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let workspace = std::env::temp_dir().join(format!(
+        "bgmcp-catalog-{}-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir(&workspace).unwrap();
+    std::fs::write(workspace.join("main.rs"), "fixture").unwrap();
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_blender-gpu-mcp"));
-    cmd.args(["serve", "--live", "--workspace", "src"])
+    cmd.args(["serve", "--live", "--workspace"])
+        .arg(workspace)
         .args(flags);
     cmd
 }

@@ -1,0 +1,121 @@
+"""Live mode with a real Blender window: progress, checkpoints (file loads from
+the add-on's timer), the heartbeat, and reconnecting after Blender restarts.
+
+    python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender OUT_DIR
+
+Opens Blender windows (factory settings, a throwaway HOME, so your own token,
+preferences and add-ons are untouched). Standard library only.
+"""
+import json, os, shutil, socket, subprocess, sys, time
+
+
+def _safe_out(p):
+    """Refuse to wipe anything but a fresh folder under the temp dir."""
+    import tempfile
+    p = os.path.realpath(p)
+    tmp = os.path.realpath(tempfile.gettempdir())
+    ok = p.startswith(tmp + os.sep) or p.startswith("/tmp/") or p.startswith("/private/tmp/")
+    if not ok or p in (tmp, "/tmp", "/private/tmp"):
+        sys.exit(f"refusing to use {p!r}: pass a new folder under {tmp}")
+    return p
+
+
+exe, blender, out = sys.argv[1], sys.argv[2], _safe_out(sys.argv[3])
+shutil.rmtree(out, ignore_errors=True)
+home, ws = os.path.join(out, "home"), os.path.join(out, "ws")
+os.makedirs(home)
+os.makedirs(ws)
+env = dict(os.environ, HOME=home, XDG_CONFIG_HOME=os.path.join(home, ".config"))
+subprocess.run([exe, "token"], env=env, check=True)
+bridge_dir = subprocess.run([exe, "bridge-path"], env=env, check=True, capture_output=True, text=True).stdout.strip()
+with socket.socket() as s:
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+
+START = f"""
+import sys
+sys.path.insert(0, {os.path.dirname(bridge_dir)!r})
+from gpu_mcp_bridge import live
+live.start({port}, {ws!r})
+print("LIVE BRIDGE UP", flush=True)
+"""
+
+
+def open_blender():
+    b = subprocess.Popen([blender, "--factory-startup", "--python-expr", START], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for line in b.stdout:
+        if "LIVE BRIDGE UP" in line:
+            return b
+    raise SystemExit("Blender did not start the live bridge")
+
+
+class Server:
+    def __init__(self):
+        self.p = subprocess.Popen([exe, "serve", "--live", "--port", str(port), "--workspace", ws],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
+        self.n, self.notes = 0, []
+        self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "live", "version": "0"}})
+
+    def rpc(self, method, params=None):
+        self.n += 1
+        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params or {}}) + "\n")
+        self.p.stdin.flush()
+        while True:
+            m = json.loads(self.p.stdout.readline())
+            if m.get("id") == self.n:
+                return m
+            self.notes.append(m)
+
+    def tool(self, tool_name, ok=True, progress=None, **args):
+        params = {"name": tool_name, "arguments": args}
+        if progress:
+            params["_meta"] = {"progressToken": progress}
+        r = self.rpc("tools/call", params)["result"]
+        text = r["content"][0]["text"]
+        if r["isError"] == ok:
+            raise SystemExit(f"{tool_name}: expected {'success' if ok else 'error'}, got: {text[:800]}")
+        print(f"{'ok ' if ok else 'err'} {tool_name}: {text.splitlines()[0][:150]}")
+        return text
+
+    def objects(self):
+        return sorted(o["name"] for o in json.loads(self.tool("list_objects"))["objects"])
+
+
+t0 = time.time()
+b = open_blender()
+s = Server()
+s.tool("reset_scene")
+s.tool("add_primitive", kind="cube", name="Crate", size=1)
+assert os.path.isfile(os.path.join(ws, ".bgmcp/autosave.blend")), "live mode autosaves a copy"
+s.tool("checkpoint", action="save", name="one-crate")
+s.tool("add_primitive", kind="uv_sphere", name="Ball", size=0.5, location=[2, 0, 0])
+text = s.tool("checkpoint", action="restore", name="one-crate")
+assert "_before_restore" in text, text
+assert s.objects() == ["Crate"], s.objects()
+s.tool("checkpoint", action="restore", name="autosave")  # the copy saved after the restore
+assert s.objects() == ["Crate"], s.objects()
+err = s.tool("batch", ok=False, atomic=True, steps=[
+    {"tool": "add_primitive", "args": {"kind": "cone", "name": "Cone"}},
+    {"tool": "transform", "args": {"name": "Nope", "location": [0, 0, 1]}}])
+assert "rolled back" in err and s.objects() == ["Crate"], err
+s.notes.clear()
+s.tool("set_camera", location=[4, -4, 3], target=[0, 0, 0])
+s.tool("render", progress="r1", output="renders/live.png", engine="eevee", width=128, height=128, samples=4)
+assert any(m.get("method") == "notifications/progress" for m in s.notes), s.notes
+st = json.load(open(os.path.join(ws, ".preview/status.json")))
+assert st["state"] == "done", st
+
+# Blender quits and comes back: the server reconnects and says so; the open
+# scene is never replaced on its own.
+b.terminate()
+b.wait(timeout=60)
+b = open_blender()
+text = s.tool("list_objects")
+assert "Reconnected to the open Blender" in text, text
+s.tool("checkpoint", action="restore", name="autosave")
+assert "Crate" in s.objects()
+s.p.stdin.close()
+s.p.wait(timeout=30)
+b.terminate()
+print(f"LIVE CHECK PASS in {time.time() - t0:.1f} s")

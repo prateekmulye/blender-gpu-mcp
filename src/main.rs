@@ -4,8 +4,10 @@
 
 mod bridge;
 mod config;
+mod http;
 mod mcp;
 mod schema;
+mod session;
 mod tools;
 mod tools_anim;
 mod tools_gp;
@@ -25,7 +27,7 @@ use std::process::ExitCode;
 const USAGE: &str = "blender-gpu-mcp: local Blender MCP server for game assets
 
 USAGE:
-  blender-gpu-mcp serve [--workspace DIR] [--blender PATH] [--live [--port N]]
+  blender-gpu-mcp serve [--workspace DIR] [--blender PATH] [--live [--port N]] [--http [--http-port N]]
       Speak MCP on stdin/stdout. Headless by default: starts Blender in the
       background on the first tool call. --live connects to the GPU MCP Bridge
       add-on in an open Blender instead (default port 9876).
@@ -35,6 +37,14 @@ USAGE:
                       Fixed for the session. No implicit core tools. Cannot
                       include toolsets or be combined with --toolsets.
       --structured    also send structuredContent (may repeat result data).
+      --http          serve MCP over Streamable HTTP at http://127.0.0.1:N/mcp
+                      (default 9877) instead of stdio, so the Blender session
+                      outlives client restarts and can be shared. Needs the
+                      token file; clients send Authorization: Bearer <token>.
+                      All toolsets are on unless --toolsets is given.
+      --no-resume     start from an empty scene instead of the last autosave.
+                      The session (journal, autosave, checkpoints, project
+                      notes) lives in <workspace>/.bgmcp/.
   blender-gpu-mcp token        Create the live-mode token file (mode 600).
   blender-gpu-mcp doctor [--blender PATH]
                      Check Blender, version and GPU without starting MCP.
@@ -51,6 +61,8 @@ struct Opts {
     blender: Option<String>,
     live: bool,
     port: u16,
+    resume: bool,
+    http: Option<u16>,
 }
 
 fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
@@ -62,6 +74,8 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
         toolsets: vec![],
         tools: None,
         structured: false,
+        resume: true,
+        http: None,
     };
     let mut i = 0;
     while i < args.len() {
@@ -81,6 +95,12 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
             }
             "--live" => o.live = true,
             "--structured" => o.structured = true,
+            "--no-resume" => o.resume = false,
+            "--http" => o.http = Some(o.http.unwrap_or(9877)),
+            "--http-port" => {
+                o.http = Some(next(i)?.parse().map_err(|_| "bad --http-port")?);
+                i += 1;
+            }
             "--toolsets" => {
                 o.toolsets = next(i)?.split(',').map(|s| s.trim().to_string()).collect();
                 i += 1;
@@ -189,8 +209,28 @@ fn run() -> Result<(), String> {
                 tools::VERSION,
                 ws.display()
             );
-            let sess = tools::Session::new(bridge::Bridge::new(mode, ws), &o.toolsets, o.tools);
-            mcp::serve(sess, o.structured).map_err(|e| e.to_string())?;
+            let live = o.live;
+            let durable = session::Durable::open(&ws, o.resume);
+            let mut toolsets = o.toolsets.clone();
+            if o.http.is_some() && toolsets.is_empty() {
+                // Over HTTP the client may not hear tools/list_changed.
+                toolsets.push("all".into());
+            }
+            toolsets.extend(durable.toolsets().iter().cloned());
+            let mut br = bridge::Bridge::new(mode, ws);
+            br.resumes = !live;
+            let mut sess = tools::Session::new(br, &toolsets, o.tools);
+            sess.durable = Some(durable);
+            match o.http {
+                Some(port) => {
+                    let token = config::read_token()?;
+                    let listener = std::net::TcpListener::bind(("127.0.0.1", port))
+                        .map_err(|e| format!("cannot listen on 127.0.0.1:{port}: {e}"))?;
+                    eprintln!("MCP endpoint: http://127.0.0.1:{port}/mcp (bearer token from the token file)");
+                    http::serve(listener, sess, token, o.structured).map_err(|e| e.to_string())?;
+                }
+                None => mcp::serve(sess, o.structured).map_err(|e| e.to_string())?,
+            }
         }
         "" | "help" | "--help" | "-h" => println!("{USAGE}"),
         other => return Err(format!("unknown command {other}\n\n{USAGE}")),
