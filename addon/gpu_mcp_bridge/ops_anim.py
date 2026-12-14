@@ -191,6 +191,11 @@ def op_rig_bind(args):
 
 def op_pose_keys(args):
     rig = _armature(_name(args, "armature"))
+    if rig.library is not None or (rig.override_library and rig.override_library.is_system_override):
+        raise OpError("pose_keys requires an editable local armature")
+    action = rig.animation_data.action if rig.animation_data else None
+    if action is not None and action.library is not None:
+        raise OpError("active action is linked; assign a local action before keying")
     keys = args.get("keys")
     if not isinstance(keys, list) or not 1 <= len(keys) <= 512:
         raise OpError("keys must list 1 to 512 poses")
