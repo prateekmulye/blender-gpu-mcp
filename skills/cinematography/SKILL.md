@@ -8,6 +8,11 @@ when_to_use: Shot, camera, angle, lens, framing, composition, close-up, wide sho
 
 Enable: `toolsets {"enable":["video","render","animation","advanced"]}`.
 
+## Deeper references
+
+- [shot-vocabulary.md](shot-vocabulary.md): every shot size, angle, move, lens and coverage pattern with its build recipe, including large-format and IMAX-ratio framing.
+- [dp-methods.md](dp-methods.md): published working methods of cinematographers (large-format intimacy, the lean motivated camera, natural light and long takes, source-motivated epic light, animated-feature layout), each as Blender recipes with sources. Imitate the method, never the person, and keep names out of AI prompts.
+
 ## Frame math (use it, don't guess)
 
 Visible frame height at the subject = distance × sensor height ÷ focal length. With the default 36 mm sensor, the sensor height is 36 ÷ aspect: **15 mm at 2.4:1**, 20.25 mm at 16:9.

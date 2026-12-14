@@ -75,13 +75,13 @@ Write it to the workspace root. `storyboard` takes the camera fields directly. T
  "assets":{"char_keeper":"Keeper: 70s, red coat, black conical hat","prop_kite":"red diamond kite","loc_hill":"windswept hill, lone stone house"},
  "shots":[
   {"name":"S01 Establish","beat":"Isolation","size":"EWS","angle":"eye","lens_mm":24,"length":72,
-   "location":[-14,-22,3.2],"target":[0,0,2],"move":{"kind":"push","to":[-12.5,-19.5,3.0]},"shift":[0,0.07],
+   "location":[-14,-22,3.2],"target":[0,0,2],"move":{"kind":"push","to":[-12.5,-19.5,3.0],"why":"we close in on his isolation"},"shift":[0,0.07],
    "aim":"House","light":"golden hour, sun behind house","sound":"wind, distant bell","caption":"A lone house. Sunset.",
    "prompt":"slow push-in, grass ripples in the wind, smoke from the chimney"}]}
 ```
 
 - `size`: EWS, WS, MWS, MS, MCU, CU, ECU, OTS, POV, INSERT. `angle`: eye, low, high, overhead, dutch.
-- `move.kind`: static, push, pull, truck, pedestal, crane, orbit, handheld, dolly_zoom. `to` is the end location.
+- `move.kind`: static, push, pull, truck, pedestal, crane, orbit, handheld, dolly_zoom. `to` is the end location. `why` (optional) is the story reason for the move in a few words, such as "we discover she is alone"; a move without one should probably be static (cinematography dp-methods).
 - `shift`: lens shift `[x, y]` that places the subject off centre (see cinematography).
 - `aim`: object the camera tracks. `prompt`: the motion and action to ask a video model for (stage 7a).
 - Names are `S01 ...`, `S02 ...` so files sort and markers read well.
