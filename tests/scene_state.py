@@ -44,6 +44,27 @@ class SceneTests(unittest.TestCase):
                          {"depth_0001.png": b"\x02", "depth_0002.png": b"\x03",
                           "depth_0003.png": b"\x04", "depth_0005.png": b"\x05"})
 
+    def test_gpu_request_fails_without_cycles_preferences(self):
+        addons = bpy.context.preferences.addons
+        self.addCleanup(bpy.ops.preferences.addon_enable, module="cycles")
+        # Remove only the preference entry so the registered Cycles engine and RNA remain.
+        addons.remove(addons["cycles"])
+        self.a.cycles.device = "GPU"
+
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            ops.op_gpu_info({"prefer": "gpu"})
+        self.assertEqual(self.a.cycles.device, "GPU")
+
+        output = Path(ops.WORKSPACE, "strict.exr")
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            render.op_render_passes({"device": "gpu", "passes": ["z"], "output": str(output)})
+        self.assertFalse(output.exists())
+
+        self.assertEqual(ops.op_gpu_info({"prefer": "auto"}),
+                         {"device": "CPU", "backend": "CPU", "gpus": [],
+                          "note": "Cycles add-on preferences unavailable"})
+        self.assertEqual(self.a.cycles.device, "CPU")
+
     def test_stepped_movie_rejected_before_render_setup(self):
         movie = Path(ops.WORKSPACE, "silent.mp4")
         self.a.render.resolution_x = 512

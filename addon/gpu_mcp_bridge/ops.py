@@ -259,6 +259,8 @@ def setup_device(prefer="auto"):
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
     except KeyError:
+        if prefer == "gpu":
+            raise OpError("Cycles add-on preferences unavailable")
         scene.cycles.device = "CPU"
         return {"device": "CPU", "backend": "CPU", "gpus": [], "note": "Cycles add-on preferences unavailable"}
     order = ["METAL"] if sys.platform == "darwin" else ["OPTIX", "CUDA", "HIP", "ONEAPI"]
