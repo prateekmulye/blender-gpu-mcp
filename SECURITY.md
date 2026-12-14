@@ -9,6 +9,7 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 - **Cannot:** use the operators that step outside the scene through the generic `run_op` tool: file, script, preference, window and add-on operators are off by category, and operators that write presets (Python files in your Blender config), read or write the system clipboard, load assets from other `.blend` files, run collection exporters or importers, or bake caches to disk are refused by name. Settings that hold file paths, driver expressions, scripts or compiled shader code (Cycles custom camera bytecode) cannot be set, and point caches cannot be switched to disk.
 - **Cannot:** read or write outside the workspace folder. Paths must be relative; `..`, absolute paths, drive letters, backslashes and symlinked folders that leave the workspace are refused in Rust, and the bridge re-checks with `realpath`.
 - **Cannot:** reach the network. blender-gpu-mcp has no HTTP client in its dependency tree, the bridge binds `127.0.0.1` only, and neither sends telemetry.
+- **Separate helper:** `scripts/localgen.py` is not part of the server or add-on and is never run by a tool. You run it yourself to generate a plate with an open model: it starts the local `ltx-2-mlx` command or talks to a ComfyUI server on this machine (another host only with `--allow-remote`). It reads only files listed in a handoff manifest, after checking their SHA-256, and writes to `gen/` in the workspace.
 
 ## Connections
 

@@ -27,6 +27,7 @@ if grep -n '0\.0\.0\.0' addon/gpu_mcp_bridge/*.py src/*.rs; then
 fi
 python3 tests/skills_check.py
 python3 tests/screenplay.py
+python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then

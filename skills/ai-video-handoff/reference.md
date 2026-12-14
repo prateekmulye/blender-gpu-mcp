@@ -26,6 +26,7 @@ Checked 13 December 2026 from the providers' own documentation. Limits change of
 
 ## Cost habits
 
+- Try `scripts/localgen.py` (LTX-2.5 on the Mac, or ComfyUI) first; pay only for shots the open model can't hold.
 - Render `draft` packs while blocking. They cost nothing and the first paid generation only happens on an approved shot.
 - Generate the shortest clip the shot needs, at the lowest resolution that will be kept, then upscale the keepers.
 - Run `continuity_check` before any second attempt: if structure held but colour drifted, fix colour in the compositor instead of paying again.
