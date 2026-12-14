@@ -102,6 +102,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
+    ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
@@ -119,9 +120,27 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_handoff::tools());
+    v.extend(studio_tools());
     v.extend(session_tools());
     v.extend(crate::session::tools());
     v
+}
+
+fn studio_tools() -> Vec<Tool> {
+    let reference = || {
+        json!({
+            "name": name("Portable lowercase identifier (1 to 48 characters)."),
+            "version": {"type":"integer","minimum":1,"maximum":9999}
+        })
+    };
+    let mut asset = reference();
+    asset["collection"] =
+        name("Local Blender collection. Default publishes the active scene's collection tree.");
+    vec![
+        Tool::new("studio", "asset_publish", "Publish a write-once Blender collection version from a self-contained authoring file. Pack media before publishing.", obj(asset, &["name","version"])),
+        Tool::new("studio", "asset_link", "Link an exact published asset version into the active scene after checking its manifest and Blender file hash.", obj(reference(), &["name","version"])),
+        Tool::new("studio", "shot_publish", "Save a write-once Blender shot version and record exact shared asset pins and file checksums. Pack media before publishing.", obj(reference(), &["name","version"])),
+    ]
 }
 
 fn session_tools() -> Vec<Tool> {
@@ -244,11 +263,34 @@ pub fn resolve(ws: &Path, rel: &str, exts: &[&str], output: bool) -> Result<Path
     let ws = ws.canonicalize().map_err(|e| format!("workspace: {e}"))?;
     let full = ws.join(p);
     if output {
+        let reserved = |path: &Path| {
+            path.strip_prefix(&ws)
+                .ok()
+                .and_then(|rest| rest.components().next())
+                .is_some_and(|first| {
+                    first
+                        .as_os_str()
+                        .to_string_lossy()
+                        .trim_end_matches([' ', '.'])
+                        .eq_ignore_ascii_case("studio")
+                })
+        };
         let parent = full.parent().ok_or("bad path")?;
+        if reserved(&full)
+            || parent
+                .ancestors()
+                .find_map(|p| p.canonicalize().ok())
+                .is_some_and(|p| reserved(&p))
+        {
+            return Err("studio paths are reserved for publish tools".into());
+        }
         fs::create_dir_all(parent).map_err(|e| format!("cannot create folder: {e}"))?;
         let cp = parent.canonicalize().map_err(|e| e.to_string())?;
         if !cp.starts_with(&ws) {
             return Err("path leaves the workspace".into());
+        }
+        if reserved(&cp) {
+            return Err("studio paths are reserved for publish tools".into());
         }
         if let Ok(m) = fs::symlink_metadata(&full) {
             if m.file_type().is_symlink() || m.is_dir() {
@@ -1000,6 +1042,13 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     let steps = args["steps"].as_array().cloned().unwrap_or_default();
     if steps.iter().any(|s| s["tool"] == "batch") {
         return Err("a batch cannot contain another batch".into());
+    }
+    if atomic
+        && steps
+            .iter()
+            .any(|s| matches!(s["tool"].as_str(), Some("asset_publish" | "shot_publish")))
+    {
+        return Err("publish tools cannot run in a scene-rollback batch".into());
     }
     if atomic {
         crate::session::save_point(sess, "_batch")

@@ -36,13 +36,14 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema
   if [[ -z "${BLENDER_PATH:-}" ]]; then
     for app in /Applications/Blender.app "$HOME/Applications/Blender.app"; do
-      if [[ -x "$app/Contents/MacOS/Blender" ]]; then BLENDER_PATH="$app/Contents/MacOS/Blender"; break; fi
+      if [[ -x "$app/Contents/MacOS/Blender" ]]; then export BLENDER_PATH="$app/Contents/MacOS/Blender"; break; fi
     done
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
+  python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
