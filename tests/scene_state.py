@@ -52,6 +52,24 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(self.a.render.resolution_x, 512)
         self.assertFalse(movie.exists())
 
+    def test_movie_reply_reports_configured_frame_rate(self):
+        ops.op_set_camera({"location": [0, -3, 1], "target": [0, 0, 0]})
+        args = {"start": 1, "end": 2, "engine": "cycles", "device": "cpu",
+                "samples": 1, "width": 32, "height": 32}
+        self.a.render.fps = 24
+        self.a.render.fps_base = 1.0
+        whole = render.op_render_animation({**args, "video": str(Path(ops.WORKSPACE, "whole.mp4"))})
+        self.assertEqual((whole["fps"], whole.get("fps_base")), (24, 1.0))
+
+        self.a.render.fps = 30
+        self.a.render.fps_base = 1.001
+        fractional_path = str(Path(ops.WORKSPACE, "fractional.mp4"))
+        fractional = render.op_render_animation({**args, "video": fractional_path, "fps": 24})
+        self.assertEqual(fractional["fps"], 24)
+        self.assertAlmostEqual(fractional["fps_base"], 1.001, places=6)
+        self.assertEqual(self.a.render.fps, 30)
+        self.assertAlmostEqual(self.a.render.fps_base, 1.001, places=6)
+
     def test_grades(self):
         grade = {"effects": [{"effect": "exposure", "value": 1}]}
         render.op_compositor(grade)
