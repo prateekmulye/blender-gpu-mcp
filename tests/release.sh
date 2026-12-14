@@ -92,6 +92,9 @@ name=${archive%.tar.gz}
 renamed=${name/$(basename "$dist")/999.0.0}
 mkdir mismatch
 tar -C mismatch -xzf "$dist/$archive"
+# Release users need the same screenplay CLI as source-checkout users.
+[[ -f "mismatch/$name/scripts/screenplay.py" ]] || { echo "Archive is missing scripts/screenplay.py" >&2; exit 1; }
+cmp scripts/screenplay.py "mismatch/$name/scripts/screenplay.py"
 (cd mismatch && mv "$name" "$renamed" && tar -czf "$renamed.tar.gz" "$renamed" && checksums ./*.tar.gz > SHA256SUMS)
 reject 'Binary version mismatch' scripts/install.sh mismatch
 
