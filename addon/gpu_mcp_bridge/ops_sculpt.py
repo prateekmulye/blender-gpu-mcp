@@ -9,8 +9,9 @@ Same rules as ops.py: named functions, bounded arguments, no eval or exec, and
 every check runs before the scene changes.
 """
 
+import heapq
 import math
-import os
+from collections import defaultdict
 
 import bpy
 import mathutils
@@ -25,6 +26,10 @@ TEXTURES = ("clouds", "voronoi", "noise", "marble", "stucci", "wood", "distorted
 MAX_SCULPT_VERTS = 2_000_000
 MAX_STROKES = 64
 MAX_PATH = 256
+MAX_SURFACE_EDGES = 4_000_000
+MAX_SURFACE_LOOPS = 8_000_000
+MAX_PATCH_EDGES = 200_000
+NM_PER_METER = 1_000_000_000
 
 
 def _mesh(name):
@@ -243,6 +248,147 @@ def op_sculpt_stroke(args):
             "dabs": sum(len(s["samples"]) for s in checked) * len(mirrors), "vertex_moves": int(touched)}
 
 
+def _micro_mesh(args, *, editing):
+    o = _mesh(_name(args))
+    me = o.data
+    if o.name not in bpy.context.view_layer.objects:
+        raise OpError("mesh must be in the current view layer")
+    if o.mode != "OBJECT" or me.is_editmode or o.modifiers or me.shape_keys:
+        raise OpError("base surface requires Object Mode with no modifiers or shape keys")
+    if editing and (o.library or me.library or o.override_library or me.override_library
+                    or not o.is_editable or not me.is_editable
+                    or me.users - int(me.use_fake_user) != 1):
+        raise OpError("micro edit requires a local, editable, single-user mesh")
+    n = len(me.vertices)
+    if not 1 <= n <= MAX_SCULPT_VERTS or not me.polygons:
+        raise OpError("base surface requires faces and at most 2 million vertices")
+    if len(me.edges) > MAX_SURFACE_EDGES or len(me.loops) > MAX_SURFACE_LOOPS:
+        raise OpError("base surface exceeds the edge or face-corner budget")
+    # Evaluate pending parenting/transform updates before reading the world matrix.
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    world = np.array(o.evaluated_get(depsgraph).matrix_world, dtype=np.float64)
+    co = np.empty((n, 3), dtype=np.float32)
+    me.vertices.foreach_get("co", co.ravel())
+    if not np.isfinite(co).all() or not np.isfinite(world).all():
+        raise OpError("base surface has non-finite coordinates or transform")
+    return o, co.astype(np.float64), world[:3, :3], world[:3, 3]
+
+
+def _surface_members(loops, prop, size):
+    indices = np.empty(len(loops), dtype=np.int32)
+    loops.foreach_get(prop, indices)
+    if np.any(indices < 0) or np.any(indices >= size):
+        raise OpError("base surface contains invalid face corners")
+    members = np.zeros(size, dtype=bool)
+    members[indices] = True
+    return members
+
+
+def op_sculpt_probe(args):
+    point = _vec(args, "world_point", None)
+    radius = _num(args, "max_distance", None, 0.000001, 10)
+    o, co, linear, origin = _micro_mesh(args, editing=False)
+    vertices = _surface_members(o.data.loops, "vertex_index", len(co))
+    relative = co @ linear.T + (origin - point)
+    distance = np.linalg.norm(relative, axis=1)
+    distance[~vertices] = np.inf
+    seed = int(np.argmin(distance))
+    if distance[seed] > radius:
+        raise OpError("no base-surface vertex within max_distance")
+    anchor = co[seed] @ linear.T + origin
+    if np.any(np.abs(anchor) > 10_000):
+        raise OpError("seed position falls outside the expected_seed_world coordinate range")
+    return {"name": o.name, "backend": "CPU", "seed_vertex": seed,
+            "seed_world_nm": [round(float(x) * NM_PER_METER) for x in anchor],
+            "distance_nm": round(float(distance[seed]) * NM_PER_METER)}
+
+
+def _patch_distances(me, co, linear, seed, radius):
+    # Straight-line distance is a lower bound on every path along edges.
+    nearby = np.linalg.norm((co - co[seed]) @ linear.T, axis=1) < radius
+    edges = _neighbors(me)
+    if np.any(edges < 0) or np.any(edges >= len(co)):
+        raise OpError("base surface contains invalid edges")
+    surface = _surface_members(me.loops, "edge_index", len(edges))
+    edges = edges[surface & nearby[edges[:, 0]] & nearby[edges[:, 1]]]
+    if len(edges) > MAX_PATCH_EDGES:
+        raise OpError("patch exceeds the edge budget; use a smaller radius")
+    # ponytail: build a graph for candidate edges only; cache topology if repeated
+    # edits on dense meshes need it and geometry invalidation is available.
+    graph = defaultdict(list)
+    lengths = np.linalg.norm((co[edges[:, 1]] - co[edges[:, 0]]) @ linear.T, axis=1)
+    for (a, b), length in zip(edges.tolist(), lengths.tolist()):
+        graph[a].append((b, length))
+        graph[b].append((a, length))
+
+    distances = {seed: 0.0}
+    frontier = [(0.0, seed)]
+    while frontier:
+        distance, vertex = heapq.heappop(frontier)
+        if distance != distances[vertex]:
+            continue
+        for other, length in graph.get(vertex, ()):
+            candidate = distance + length
+            if candidate < distances.get(other, radius):
+                distances[other] = candidate
+                heapq.heappush(frontier, (candidate, other))
+    return distances
+
+
+def op_sculpt_micro_edit(args):
+    expected = _vec(args, "expected_seed_world", None)
+    tolerance = _num(args, "seed_tolerance", None, 0.000000001, 1)
+    radius = _num(args, "radius", None, 0.000001, 10)
+    offset = _vec(args, "offset", None, -1, 1)
+    dry_run = args.get("dry_run", False)
+    if not isinstance(dry_run, bool):
+        raise OpError("dry_run must be a boolean")
+    o, co, linear, origin = _micro_mesh(args, editing=True)
+    me = o.data
+    seed = _int(args, "seed_vertex", None, 0, len(co) - 1)
+    if not _surface_members(me.loops, "vertex_index", len(co))[seed]:
+        raise OpError("seed vertex must belong to a face")
+    if np.linalg.norm(co[seed] @ linear.T + (origin - expected)) > tolerance:
+        raise OpError("seed position is stale; run sculpt_probe again")
+    try:
+        local_offset = np.linalg.solve(linear, offset)
+    except np.linalg.LinAlgError as e:
+        raise OpError("world transform is singular") from e
+    if not np.isfinite(local_offset).all():
+        raise OpError("world transform cannot represent the requested offset")
+
+    distances = _patch_distances(me, co, linear, seed, radius)
+    selected = np.fromiter(distances.keys(), dtype=np.int64)
+    weights = _falloff(np.fromiter(distances.values(), dtype=np.float64) / radius, "smooth")
+    original = co[selected]
+    with np.errstate(over="ignore", invalid="ignore"):
+        stored = (original + weights[:, None] * local_offset).astype(np.float32)
+    if not np.isfinite(stored).all():
+        raise OpError("offset cannot be stored as finite mesh coordinates")
+    world_delta = (stored - original) @ linear.T
+    desired = weights[:, None] * offset
+    displacement = np.linalg.norm(world_delta, axis=1)
+    # Keep rounding at Blender's storage precision from causing large off-axis moves.
+    error = np.linalg.norm(world_delta - desired, axis=1)
+    if np.any(error > max(1e-9, float(np.linalg.norm(offset)) * 0.01)):
+        raise OpError("mesh coordinate precision cannot represent the requested offset")
+    moved = np.any(stored != original, axis=1)
+    if np.any(moved) and not dry_run:
+        edits = list(zip(selected[moved].tolist(), stored[moved].tolist(), original[moved].tolist()))
+        try:
+            for index, position, _ in edits:
+                me.vertices[index].co = position
+            me.update()
+        except Exception:
+            for index, _, position in edits:
+                me.vertices[index].co = position
+            me.update()
+            raise
+    return {"name": o.name, "backend": "CPU", "dry_run": dry_run,
+            "vertex_moves": int(np.count_nonzero(moved)),
+            "max_displacement_nm": round(float(displacement.max()) * NM_PER_METER)}
+
+
 def op_sculpt_detail(args):
     o = _mesh(_name(args))
     kind = _choice(args, "texture", "clouds", TEXTURES)
@@ -352,6 +498,8 @@ def op_bake_normals(args):
 OPS = {
     "sculpt_prepare": op_sculpt_prepare,
     "sculpt_stroke": op_sculpt_stroke,
+    "sculpt_probe": op_sculpt_probe,
+    "sculpt_micro_edit": op_sculpt_micro_edit,
     "sculpt_detail": op_sculpt_detail,
     "sculpt_lowpoly": op_sculpt_lowpoly,
     "bake_normals": op_bake_normals,

@@ -41,6 +41,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
     done
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
+  BLENDER_PATH="${BLENDER_PATH:-$(command -v blender)}" \
+    python3 tests/sculpt_precision.py target/debug/blender-gpu-mcp "$ws/sculpt-precision"
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
