@@ -180,3 +180,58 @@ def check_exports(ws, tool, data):
         before = snapshot("other")
         tool("export_model", output="other/model.glb", ok=False)
         assert snapshot("other") == before and (root / "other/model.asset.json").is_symlink()
+
+    def glb_doc(path):
+        blob = path.read_bytes()
+        length, = struct.unpack_from("<I", blob, 12)
+        return json.loads(blob[20:20 + length])
+
+    def optional_webp(doc):
+        assert "EXT_texture_webp" in doc["extensionsUsed"]
+        assert "EXT_texture_webp" not in doc.get("extensionsRequired", []), doc["textures"]
+        texture, = doc["textures"]
+        webp = doc["images"][texture["extensions"]["EXT_texture_webp"]["source"]]
+        fallback = doc["images"][texture["source"]]
+        assert webp["mimeType"] == "image/webp" and fallback["mimeType"] == "image/png"
+        return webp, fallback
+
+    def check_webp(out):
+        asset = data(tool("export_model", output=out, texture_format="WEBP", budget="web", strict=True))["asset"]
+        assert asset["budget"]["pass"] and asset["stats"]["textures"] == [[1024, 1024], [1024, 1024]]
+        path = root / out
+        expected = {path}
+        doc = glb_doc(path) if path.suffix == ".glb" else json.loads(path.read_bytes())
+        webp, fallback = optional_webp(doc)
+        if path.suffix == ".gltf":
+            expected.update(path.parent / unquote(item["uri"]) for item in doc["buffers"] + doc["images"])
+            assert (path.parent / unquote(webp["uri"])).read_bytes()[8:12] == b"WEBP"
+            assert (path.parent / unquote(fallback["uri"])).read_bytes().startswith(b"\x89PNG")
+        files = asset["files"]
+        assert files == json.loads(path.with_suffix(".asset.json").read_text())["files"]
+        entries = [files["model"], *files["extra"]]
+        assert {root / e["path"]: e["bytes"] for e in entries} == {p: p.stat().st_size for p in expected}
+        # The noisy PNG alone exceeds the phone budget. The rejection must count both copies.
+        total = sum(p.stat().st_size for p in expected)
+        r = tool("export_model", output=out, texture_format="WEBP", budget="phone", strict=True, ok=False)
+        assert total > 3145728 and f"{total} bytes, budget 3145728 (phone)" in r["content"][0]["text"], r
+        return doc, webp
+
+    tool("reset_scene")
+    tool("import_model", path="copy/model.gltf")
+    check_webp("portable/packed.glb")
+    doc, webp = check_webp("portable/split.gltf")
+
+    # Re-import the actual WebP as the only available source, as in a WebP-only input asset.
+    doc["extensionsRequired"] = ["EXT_texture_webp"]
+    doc["images"] = [webp]
+    texture, = doc["textures"]
+    del texture["source"]
+    texture["extensions"]["EXT_texture_webp"]["source"] = 0
+    (root / "portable/input.gltf").write_text(json.dumps(doc))
+    tool("reset_scene")
+    tool("import_model", path="portable/input.gltf")
+    export("portable/auto.glb", texture_format="AUTO")
+    optional_webp(glb_doc(root / "portable/auto.glb"))
+    assert export("portable/none.glb", texture_format="NONE", strict=True)["stats"]["textures"] == []
+    none = glb_doc(root / "portable/none.glb")
+    assert not none.get("images") and not none.get("textures") and "EXT_texture_webp" not in none.get("extensionsUsed", [])

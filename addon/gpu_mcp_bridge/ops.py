@@ -902,6 +902,33 @@ def _uses_normal_map(objs):
     return False
 
 
+def _gltf_images(tex):
+    if tex not in ("AUTO", "WEBP"):
+        return {"export_image_format": tex}
+
+    # Blender's WEBP mode requires the extension. Add WebP alongside a core image instead.
+    props = bpy.ops.export_scene.gltf.get_rna_type().properties
+    options = {"export_image_format": "AUTO"}
+    if "export_compressed_images_fallback" in props:
+        options["export_compressed_images_fallback"] = True
+    elif "export_image_webp_fallback" in props:  # Blender 4.2
+        options["export_image_webp_fallback"] = True
+    if tex == "AUTO":
+        return options
+
+    if "WEBP" not in bpy.types.Image.bl_rna.properties["file_format"].enum_items:
+        raise OpError("this Blender build cannot encode WebP images")
+    codec = props.get("export_compressed_images_type")
+    if ("export_compressed_images_fallback" in options and "export_image_add_compressed_images" in props
+            and codec is not None and "WEBP" in codec.enum_items):
+        options.update(export_image_add_compressed_images=True, export_compressed_images_type="WEBP")
+    elif "export_image_webp_fallback" in options and "export_image_add_webp" in props:
+        options["export_image_add_webp"] = True
+    else:
+        raise OpError("this glTF exporter cannot add WebP with a PNG or JPEG fallback")
+    return options
+
+
 def op_export_gltf(args):
     out = _path(args, "output", (".glb", ".gltf"))
     names = args.get("objects") or None
@@ -914,6 +941,7 @@ def op_export_gltf(args):
     collider = _choice(args, "collider", "none", COLLIDERS)
     anims = bool(args.get("animations", True))
     tex = _choice(args, "texture_format", "AUTO", ("AUTO", "JPEG", "WEBP", "NONE"))
+    images = _gltf_images(tex)
     meshes = [o for o in objs if o.type == "MESH"]
     # Engine-neutral hints as glTF node extras: three.js reads them as
     # userData, Bevy as GltfExtras, Godot as node metadata.
@@ -934,7 +962,7 @@ def op_export_gltf(args):
             export_lights=bool(args.get("lights", False)),
             export_animations=anims,
             export_extras=True,
-            export_image_format=tex,
+            **images,
             export_keep_originals=False,
             export_texture_dir="",
             export_draco_mesh_compression_enable=False,
