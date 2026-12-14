@@ -43,6 +43,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
+  python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)

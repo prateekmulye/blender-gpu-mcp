@@ -29,7 +29,7 @@ import mathutils
 import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 
-from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene
+from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene
 from . import ops as _ops
 
 SCHEMA = "bgmcp.handoff/1"
@@ -71,6 +71,7 @@ def _shot_dir(shot, create=True):
     if os.path.commonpath([os.path.realpath(d), _root()]) != _root():
         raise OpError("shot folder is outside the workspace")
     if create:
+        _guard_output_path(os.path.realpath(d), _root())
         os.makedirs(d, exist_ok=True)
     return d
 
@@ -752,6 +753,7 @@ def op_plate_ingest(args):
     if frames > 3000:
         raise OpError("plates are at most 3000 frames (125 s at 24 fps)")
     folder = os.path.join(_root(), "plates", name)
+    _guard_output_path(os.path.realpath(folder), _root())
     os.makedirs(folder, exist_ok=True)
     tmp = bpy.data.scenes.new("bgmcp plate extract")
     try:
@@ -981,6 +983,7 @@ def op_continuity_check(args):
         report["format"] = fmt
     name = _name(args, "clip", required=False) or "image"
     rp = os.path.join(d, f"check_{name}.json")
+    _guard_output_path(os.path.realpath(rp), _root())
     with open(rp, "w") as fh:
         json.dump(report, fh, indent=1)
     report["report"] = rp
