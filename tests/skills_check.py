@@ -17,7 +17,7 @@ import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src = "\n".join(p.read_text() for p in (root / "src").glob("*.rs"))
-tools = set(re.findall(r'(?:Tool::new\("[a-z_]+",\s*|\b[a-z]\(\s*)"([a-z_0-9]+)",\s*"', src))
+tools = set(re.findall(r'(?:Tool::new\(\s*"[a-z_]+",\s*|\b[a-z]\(\s*)"([a-z_0-9]+)",\s*"', src))
 schemas = {}
 if "--schemas" in sys.argv:
     schemas = {t["name"]: t["inputSchema"] for t in json.load(open(sys.argv[sys.argv.index("--schemas") + 1]))}

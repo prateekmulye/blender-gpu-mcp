@@ -565,7 +565,85 @@ def op_mesh_info(args):
             "bounds_max": [round(max(p[i] for p in bb), 4) for i in range(3)]}
 
 
+MAX_PRECISE_VERTS = 1_000_000
+MAX_PRECISE_LOOPS = 6_000_000
+
+
+def _precise_part(item):
+    name = _name(item)
+    co = item.get("co")
+    idx = item.get("idx")
+    sizes = item.get("sizes")
+    if not (isinstance(co, list) and isinstance(idx, list) and isinstance(sizes, list)):
+        raise OpError(f"{name}: co, idx and sizes must be lists")
+    if len(co) % 3 or not 3 <= len(co) // 3 <= MAX_PRECISE_VERTS or len(idx) > MAX_PRECISE_LOOPS:
+        raise OpError(f"{name}: mesh is empty or too large")
+    if not all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and abs(x) <= 1e5 for x in co):
+        raise OpError(f"{name}: coordinates must be finite and within 100 km")
+    n = len(co) // 3
+    if idx and not (all(isinstance(x, int) and not isinstance(x, bool) for x in idx) and min(idx) >= 0 and max(idx) < n):
+        raise OpError(f"{name}: face indices out of range")
+    if not all(isinstance(k, int) and not isinstance(k, bool) and 3 <= k <= 4096 for k in sizes) or sum(sizes) != len(idx):
+        raise OpError(f"{name}: face sizes must be 3 or more and add up to the index count")
+    faces, at = [], 0
+    for k in sizes:
+        faces.append(idx[at:at + k])
+        at += k
+    verts = [co[i:i + 3] for i in range(0, len(co), 3)]
+    return name, verts, faces
+
+
+def op_precise_place(args):
+    """Put meshes built by the server's precision kernel into the scene, replacing same-named objects."""
+    items = args.get("parts")
+    if not isinstance(items, list) or not 1 <= len(items) <= 256:
+        raise OpError("parts must list 1 to 256 meshes")
+    parsed = [_precise_part(it) for it in items]  # validate everything before changing the scene
+    coll = _scene().collection
+    cname = args.get("collection")
+    if cname is not None:
+        cname = _name({"name": cname})
+        coll = bpy.data.collections.get(cname)
+        if coll is None:
+            coll = bpy.data.collections.new(cname)
+            _scene().collection.children.link(coll)
+    out = []
+    for name, verts, faces in parsed:
+        old = bpy.data.objects.get(name)
+        keep = None
+        if old is not None:
+            if old.type != "MESH":
+                raise OpError(f"{name} exists and is not a mesh")
+            keep = ([m for m in old.data.materials], list(old.users_collection))
+            old_me = old.data
+            bpy.data.objects.remove(old, do_unlink=True)
+            if old_me.users == 0:
+                bpy.data.meshes.remove(old_me)
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(verts, [], faces)
+        repaired = me.validate(clean_customdata=False)
+        me.update()
+        o = bpy.data.objects.new(name, me)
+        if keep:
+            for m in keep[0]:
+                me.materials.append(m)
+            for c in keep[1] or [coll]:
+                c.objects.link(o)
+        else:
+            coll.objects.link(o)
+        h = mesh_health(me)
+        r = {"name": o.name, "verts": len(me.vertices), "faces": len(me.polygons), "watertight": h["watertight"]}
+        if repaired:
+            r["repaired"] = True
+        if h.get("warnings"):
+            r["warnings"] = h["warnings"]
+        out.append(r)
+    bpy.context.view_layer.update()
+    return {"placed": out}
+
+
 OPS = {
+    "precise_place": op_precise_place,
     "mesh_edit": op_mesh_edit,
     "mesh_from_data": op_mesh_from_data,
     "curve_new": op_curve_new,
