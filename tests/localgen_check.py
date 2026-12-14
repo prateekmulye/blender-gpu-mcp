@@ -239,6 +239,18 @@ def main():
     check(localgen.main(["run", "S01", "--workspace", ws, "-p", "x", "--runner", "space", "--space", url,
                          "--mode", "control", "--lora", lora, "--dry-run"]) == 2, "Space runner refuses control mode")
 
+    # Shipped Wan 2.2 Fun Control workflow against the real Blender-made fixture pack (Kaggle notebook path)
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    fx = os.path.join(ws, "fixture")
+    shutil.copytree(os.path.join(repo, "tests", "fixtures", "pack"), fx)
+    shipped = os.path.join(repo, "scripts", "workflows", "wan22_fun_control_5b.json")
+    for kind in ("edges", "depth"):
+        check(localgen.main(["run", "S01", "--workspace", fx, "-p", "a knot", "--runner", "comfyui",
+                             "--workflow", shipped, "--mode", "control", "--control", kind, "--dry-run"]) == 0,
+              f"shipped Wan workflow fills from the fixture pack ({kind})")
+    nb = json.load(open(os.path.join(repo, "scripts", "kaggle", "localgen_wan_control.ipynb")))
+    check(nb.get("nbformat") == 4 and any(c["cell_type"] == "code" for c in nb["cells"]), "Kaggle notebook parses")
+
     shutil.rmtree(ws)
     print(f"LOCALGEN {'FAIL' if FAILS else 'PASS'} ({len(FAILS)} failed)")
     return 1 if FAILS else 0
