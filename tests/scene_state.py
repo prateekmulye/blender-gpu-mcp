@@ -8,7 +8,7 @@ import bpy
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
-from gpu_mcp_bridge import ops, ops_render as render, ops_vfx as vfx
+from gpu_mcp_bridge import ops, ops_handoff as handoff, ops_render as render, ops_vfx as vfx
 
 
 def positions(o, frame):
@@ -25,6 +25,24 @@ class SceneTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         ops.WORKSPACE = folder.name
+
+    def test_renumber_checks_all_frames_before_moving(self):
+        folder = Path(ops.WORKSPACE)
+        for f in (0, 2):
+            (folder / f"beauty_{f:04d}.png").write_bytes(bytes([f]))
+        before = {p.name: p.read_bytes() for p in folder.iterdir()}
+        with self.assertRaisesRegex(ops.OpError, "beauty_0001.png"):
+            handoff._renumber(folder, "beauty_", [0, 2])
+        self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()}, before)
+
+    def test_renumber_leaves_other_frames_alone(self):
+        folder = Path(ops.WORKSPACE)
+        for f in (2, 3, 4, 5):
+            (folder / f"depth_{f:04d}.png").write_bytes(bytes([f]))
+        handoff._renumber(folder, "depth_", [2, 4])
+        self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()},
+                         {"depth_0001.png": b"\x02", "depth_0002.png": b"\x03",
+                          "depth_0003.png": b"\x04", "depth_0005.png": b"\x05"})
 
     def test_grades(self):
         grade = {"effects": [{"effect": "exposure", "value": 1}]}

@@ -48,6 +48,23 @@ rpc("notifications/initialized", notify=True)
 names = [t["name"] for t in rpc("tools/list")["result"]["tools"]]
 assert {"handoff_pack", "plate_ingest", "continuity_check"} <= set(names), names
 
+# Renumbering overlaps in both directions. Decode each PNG against the two
+# independently rendered stills so duplicate frames or reversed order fail.
+tool("reset_scene")
+tool("set_camera", location=[0, -8, 0], target=[0, 0, 0], lens_mm=35)
+tool("add_primitive", kind="cube", name="Marker", size=2)
+tool("keyframe", name="Marker", frame=0, location=[-2, 0, 0])
+tool("keyframe", name="Marker", frame=4, location=[2, 0, 0])
+for start in (0, 2):
+    shot = f"Shift{start}"
+    tool("handoff_pack", shot=shot, frames=[start, start + 2], tier="draft", engine="workbench",
+         width=256, height=144, sequence=True, controls=["beauty"])
+    for i in (1, 2, 3):
+        image = f"handoff/{shot}/beauty/beauty_{i:04d}.png"
+        for tag, expected in (("start", 1), ("end", 3)):
+            result = tool("continuity_check", shot=shot, image=image, against=tag)
+            assert (result["frames"][tag]["ssim"] == 1) == (i == expected), (image, tag, result)
+
 tool("reset_scene")
 tool("set_timeline", fps=24, frame_start=1, frame_end=24)
 tool("add_primitive", kind="plane", name="Ground", size=12)
