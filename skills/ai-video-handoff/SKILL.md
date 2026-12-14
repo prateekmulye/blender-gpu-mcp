@@ -43,7 +43,30 @@ Describe motion, not the picture: the start frame already shows it. Use the same
 
 ## 3. Spend
 
-Blender renders are free. Generations cost money. Before any paid generation, show the user the shot, the prompt, the files you will upload and the quoted cost (use the provider's estimate or quote tool), and wait for a yes. Batch approvals per scene. The bgmcp plugin's guard hook asks for confirmation on every paid generation call it recognizes; never work around it. Never upload real people's likenesses or third-party IP.
+Blender renders and local open-model generations are free. Paid generations cost money. Before any paid generation, show the user the shot, the prompt, the files you will upload and the quoted cost (use the provider's estimate or quote tool), and wait for a yes. Batch approvals per scene. The bgmcp plugin's guard hook asks for confirmation on every paid generation call it recognizes; never work around it. Never upload real people's likenesses or third-party IP.
+
+## 3b. Free: generate locally with an open model
+
+Before any paid run, try the shot on the user's own machine. `scripts/localgen.py` (a helper next to the server, standard-library Python) reads the pack, checks every file against `handoff.json`'s SHA-256, and runs an open-weights model with no account or credits:
+
+```bash
+# LTX-2.5 on Apple Silicon (ltx-2-studio's ltx-2-mlx, weights from Lightricks/LTX-2.5)
+python3 scripts/localgen.py run S01 --workspace "$WS" --model ~/models/ltx-2.5 \
+  -p "char_keeper ties the last knot on prop_kite, golden hour backlight"
+# Control video through an IC-LoRA (pack made with sequence true)
+python3 scripts/localgen.py run S01 --workspace "$WS" --model ~/models/ltx-2.5 \
+  --lora ~/models/ltx-2.5-ic-lora-union.safetensors --control edges -p "..."
+# Any ComfyUI you run (Wan 2.2 VACE-Fun, LTX IC-LoRA workflows): API workflow with {{placeholders}}
+python3 scripts/localgen.py run S01 --workspace "$WS" --runner comfyui --workflow wan_vace.json -p "..."
+# No GPU, no download: Lightricks' official LTX-2.5 Space on free ZeroGPU (start frame + prompt, up to 5 s)
+python3 scripts/localgen.py run S01 --workspace "$WS" --runner space -p "..."
+```
+
+Use `--runner space` when the machine has no big GPU or limited data: only the start frame goes up and the clip comes down (a few MB). It uses the Hugging Face login (`HF_TOKEN` or `hf auth login`) for the free daily ZeroGPU quota; when the quota is spent, wait for the reset rather than paying. `--space-call` points it at another Space's endpoint with the same placeholders. For control videos without a local GPU, run `scripts/kaggle/localgen_wan_control.ipynb` on a free Kaggle GPU: it starts ComfyUI inside the notebook, downloads Wan 2.2 Fun Control 5B (about 18 GB, on Kaggle's network, not the user's) and runs `scripts/workflows/wan22_fun_control_5b.json` on the edges and depth passes of a pack. Or run ComfyUI on any box you own and use `--runner comfyui --allow-remote`.
+
+`plan` prints what it would send; `--dry-run` checks the command or workflow. Keyframes mode pins `beauty_start` at frame 0 and `beauty_end` at the pack's last frame; the clip is generated at 8k+1 frames, longest side 768 by default, and trimmed back to the pack's length. The clip lands in `gen/<shot>_<tag>.mp4` with a sidecar JSON (model, prompt, seed, command, time, hash) whose `next` lists the `plate_ingest` and `continuity_check` calls. Workflow placeholders: `prompt`, `width`, `height`, `frames`, `fps`, `seed`, `end_index`, `start_image`, `end_image`, `control_video`, `lora`, `lora_strength`. ComfyUI must be on this machine unless the user passes `--allow-remote` for a box they run.
+
+Licenses: LTX-2.x is free for entities under US$10M a year and Lightricks claims no rights in outputs; Wan 2.2 and VACE-Fun are Apache 2.0. Check the region and revenue limits of any other open model before using it (some exclude the US, EU or UK).
 
 ## 4. In: bring the clip back
 
