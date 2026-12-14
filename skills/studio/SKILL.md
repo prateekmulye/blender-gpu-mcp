@@ -48,32 +48,32 @@ Production files every agent shares: `production/brief.md`, `shotlist.json` (wor
 
 ## 4. Route the work
 
-Pick the rows that the answers need, in this order. Before each Blender agent, enable its toolsets yourself with `toolsets` (a subagent may not see tools enabled after it starts). Give each agent: the brief path, its inputs, the exact deliverable and where to write it.
+Pick the rows that the answers need, in this order. Before each Blender agent, enable every toolset in its row yourself, for example `toolsets` with `{"enable":["animation","render","video","studio","advanced"]}` for the layout-artist. A subagent does not see tools enabled after it starts, so an agent started without its row's toolsets is missing tools. `scripts/agent_tools.py --check` keeps this column in step with each agent's tool list. Give each agent: the brief path, its inputs, the exact deliverable and where to write it.
 
 | Stage | Agent | Toolsets to enable first | Deliverable |
 |---|---|---|---|
 | Story, logline, beats | story-director | none | beat sheet in `production/notes/story-director.md` |
 | Script | screenwriter | none | Fountain draft via screenplay workflow (film-pipeline) |
 | Shot list | story-director | none | `shotlist.json` |
-| Acting per shot | performance-director | animation | `production/acting/<shot>.md` |
-| Fights, chases, stunts | action-director | animation, video, advanced | `production/action/<seq>.md`, stuntvis scene |
-| Sets and worlds | production-designer | modeling, advanced | blockout and dressing, `production/look.md` palette |
-| Hard-surface props | modeler | modeling, uv | models with clean UVs |
-| Organic characters | sculptor | sculpt, uv | sculpt, low-poly, normal bake |
-| Materials, look | lookdev-artist | advanced, render | materials, turntable |
-| Rigs | rigger | animation, advanced | armature, weights, face shapes |
-| Layout and staging | layout-artist | video, render, animation, advanced | cameras per shot, layout animatic |
-| Camera and light plan | cinematographer | video, render, animation, advanced | lenses, moves, light, review frames |
-| 2D boards | storyboard-artist | grease_pencil, video, render | drawn boards, board animatic |
-| Animation | character-animator | animation, advanced | keyed shots from acting sheets |
-| Style rules | stylization-artist | grease_pencil, render, advanced, animation | line, stepping, offsets in `production/look.md` |
-| Light per shot | lighting-artist | render, advanced | lit shots |
-| VFX and sims | vfx-supervisor | vfx, render, advanced | baked sims |
-| Live footage | matchmove-artist | tracking, render, handoff | solved camera, plate |
-| Comp and grade | compositor-colorist | render, advanced, tracking | comp tree, graded frames |
-| AI video | ai-video-supervisor | handoff, render | handoff packs, prompts, continuity checks |
-| Edit | editor | video | cut, `vse_info` report |
-| Games | level-designer, technical-artist | modeling, uv, animation | GLB, sprites, budgets |
+| Acting per shot | performance-director | animation, advanced | `production/acting/<shot>.md` |
+| Fights, chases, stunts | action-director | animation, render, video, advanced | `production/action/<seq>.md`, stuntvis scene |
+| Sets and worlds | production-designer | modeling, sculpt, render, vfx, studio, advanced | blockout and dressing, `production/look.md` palette |
+| Hard-surface props | modeler | modeling, uv, studio, advanced | models with clean UVs |
+| Organic characters | sculptor | modeling, uv, sculpt, advanced | sculpt, low-poly, normal bake |
+| Materials, look | lookdev-artist | uv, animation, render, advanced | materials, turntable |
+| Rigs | rigger | modeling, animation, advanced | armature, weights, face shapes |
+| Layout and staging | layout-artist | animation, render, video, studio, advanced | cameras per shot, layout animatic |
+| Camera and light plan | cinematographer | animation, render, video, advanced | lenses, moves, light, review frames |
+| 2D boards | storyboard-artist | grease_pencil, render, video, advanced | drawn boards, board animatic |
+| Animation | character-animator | animation, grease_pencil, render, advanced | keyed shots from acting sheets |
+| Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
+| Light per shot | lighting-artist | animation, render, advanced | lit shots |
+| VFX and sims | vfx-supervisor | render, vfx, advanced | baked sims |
+| Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, plate |
+| Comp and grade | compositor-colorist | render, tracking, advanced | comp tree, graded frames |
+| AI video | ai-video-supervisor | animation, render, handoff, studio, advanced | handoff packs, prompts, continuity checks |
+| Edit | editor | render, video, advanced | cut, `vse_info` report |
+| Games | level-designer, technical-artist | modeling, uv, sculpt, animation, render, vfx, studio, advanced | GLB, sprites, budgets |
 | Review | shot-critic | none | ranked fix list |
 
 Typical routes:

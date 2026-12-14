@@ -13,7 +13,9 @@ sandbox and toolsets are what limit Blender.
 
     python3 scripts/agent_tools.py          # rewrite the tools: blocks
     python3 scripts/agent_tools.py --check  # fail if any file is out of date
-    python3 scripts/agent_tools.py --check --schemas tools.json  # also check tool names
+    python3 scripts/agent_tools.py --check --schemas tools.json  # also check tool names, and
+        # with tools.toolsets.json beside it (tests/dump_schemas.py writes both) check that
+        # skills/studio/SKILL.md enables every toolset an agent needs before it starts it
 Standard library only.
 """
 import json
@@ -132,6 +134,27 @@ def render(text, spec):
     return "---\n" + fm.rstrip("\n") + "\n---\n" + text[m.end():]
 
 
+STUDIO = os.path.join(ROOT, "skills", "studio", "SKILL.md")
+
+
+def studio_rows():
+    """{agent: set of toolsets} from the route table in skills/studio/SKILL.md."""
+    rows = {}
+    text = open(STUDIO, encoding="utf-8").read()
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 4 or cells[1] in ("Agent", "---"):
+            continue
+        sets = set() if cells[2] == "none" else {t.strip() for t in cells[2].split(",")}
+        for agent in re.split(r",\s*", cells[1]):
+            rows.setdefault(agent, set()).update(sets)
+    return rows
+
+
+def needed_toolsets(spec, owner):
+    return {owner[t] for t in spec["mcp"] if owner.get(t, "core") != "core"}
+
+
 def main(argv):
     check = "--check" in argv
     schemas = argv[argv.index("--schemas") + 1] if "--schemas" in argv else None
@@ -147,6 +170,17 @@ def main(argv):
             for t in spec["mcp"]:
                 if t not in known:
                     problems.append(f"{name}: unknown blender-gpu-mcp tool {t}")
+        side = schemas[:-5] + ".toolsets.json" if schemas.endswith(".json") else schemas + ".toolsets.json"
+        if os.path.exists(side):
+            owner = json.load(open(side))
+            rows = studio_rows()
+            for name, spec in AGENT_TOOLS.items():
+                need = needed_toolsets(spec, owner)
+                if need and name not in rows:
+                    problems.append(f"skills/studio/SKILL.md: no route row for {name} (needs {', '.join(sorted(need))})")
+                elif need - rows.get(name, set()):
+                    problems.append(f"skills/studio/SKILL.md: {name}'s row must enable {', '.join(sorted(need - rows[name]))}"
+                                    " (subagents don't see toolsets enabled after they start)")
     for name in sorted(set(files) & set(AGENT_TOOLS)):
         path = os.path.join(AGENTS, name + ".md")
         old = open(path, encoding="utf-8").read()
