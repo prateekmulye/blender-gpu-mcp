@@ -120,26 +120,44 @@ work.mkdir()
 revision = f"""
 import bpy, sys
 sys.path.insert(0, {str(Path(__file__).resolve().parents[1] / "addon")!r})
-from gpu_mcp_bridge import bridge
+from gpu_mcp_bridge import bridge, ops_studio
 from pathlib import Path
+from unittest.mock import patch
 bridge.configure({str(author)!r})
 bpy.ops.wm.save_as_mainfile(filepath={str(work / "establish.blend")!r}, relative_remap=True)
 assert bpy.context.scene.camera.data.lens == 35
+author_file = bpy.data.filepath
+# Link after saving the author file, so Blender starts with an absolute path.
+bpy.data.libraries.remove(bpy.data.libraries[0])
+response = bridge.handle({{"op":"asset_link", "args":{{"name":"beacon", "version":1}}}})
+assert response["ok"], response
+library = bpy.data.libraries[0]
+path = library.filepath
+assert Path(path).is_absolute(), path
 if sys.platform != "win32":
-    library = bpy.data.libraries[0]
-    path = library.filepath
     alias = Path({str(work / "alias.blend")!r})
     alias.symlink_to(Path(bpy.path.abspath(path)).resolve())
     library.filepath = str(alias)
     response = bridge.handle({{"op":"shot_publish", "args":{{"name":"aliased", "version":1}}}})
     assert not response["ok"] and "pinned studio asset" in response["error"], response
     library.filepath = path
+
+# Force the real save to fail after link paths have been set for the copy.
+def fail_save(_target, _record, write_blend):
+    write_blend(Path(author_file) / "shot.blend")
+
+with patch.object(ops_studio, "_publish", fail_save):
+    response = bridge.handle({{"op":"shot_publish", "args":{{"name":"failed", "version":1}}}})
+    assert not response["ok"], response
+assert bpy.data.filepath == author_file and library.filepath == path, library.filepath
+
 for op, args in [
     ("set_camera", {{"location":[2,-4,2], "target":[0,0,0], "lens_mm":42}}),
     ("shot_publish", {{"name":"establish", "version":2}}),
 ]:
     response = bridge.handle({{"op":op, "args":args}})
     assert response["ok"], response
+assert bpy.data.filepath == author_file and library.filepath == path, library.filepath
 """
 def open_blender(path, script):
     return subprocess.run(

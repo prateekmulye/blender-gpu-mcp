@@ -133,6 +133,7 @@ def op_asset_link(args):
 def op_shot_publish(args):
     target, record = _version_dir("shot", args)
     pins = {}
+    library_paths = []
     for library in bpy.data.libraries:
         path = Path(os.path.abspath(bpy.path.abspath(library.filepath)))
         try:
@@ -143,6 +144,7 @@ def op_shot_publish(args):
             raise OpError("shot libraries must be pinned studio asset publishes") from exc
         blend, pin = _asset(asset_name, int(version[1:]))
         pins[blend] = pin
+        library_paths.append((library, library.filepath, blend))
     if _external_paths() - pins.keys():
         raise OpError("shot has unpacked external dependencies; pack media before publishing")
     scene = _scene()
@@ -153,8 +155,19 @@ def op_shot_publish(args):
         raise OpError("shot publishes cannot use unmanaged compositor file outputs")
     record["assets"] = [pins[blend] for blend in sorted(pins)]
     record["frames"] = [scene.frame_start, scene.frame_end]
-    return _publish(target, record, lambda path: bpy.ops.wm.save_as_mainfile(
-        filepath=str(path), copy=True, compress=True, check_existing=False, relative_remap=True))
+
+    def write_blend(path):
+        # Blender's remap preserves absolute links in saved author files.
+        try:
+            for library, _, blend in library_paths:
+                library.filepath = bpy.path.relpath(str(blend), start=str(path.parent))
+            bpy.ops.wm.save_as_mainfile(filepath=str(path), copy=True, compress=True,
+                                       check_existing=False, relative_remap=False)
+        finally:
+            for library, original, _ in library_paths:
+                library.filepath = original
+
+    return _publish(target, record, write_blend)
 
 
 OPS = {
