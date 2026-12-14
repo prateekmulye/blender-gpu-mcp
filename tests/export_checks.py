@@ -49,6 +49,57 @@ def check_exports(ws, tool, data):
     def snapshot(folder):
         return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (root / folder).iterdir()}
 
+    # Two nodes share a cube mesh. Both instances count toward the draw budget.
+    tool("reset_scene")
+    tool("add_primitive", kind="cube", name="Box")
+    export("seed.gltf")
+    seed = json.loads((root / "seed.gltf").read_bytes())
+    seed["nodes"].append({"mesh": 0, "name": "Linked", "translation": [2, 0, 0]})
+    seed["scenes"][0]["nodes"].append(1)
+    (root / "linked.gltf").write_text(json.dumps(seed))
+    tool("reset_scene")
+    tool("import_model", path="linked.gltf")
+    assert export("linked/boxes.gltf", strict=True)["stats"]["triangles"] == 24
+    boxes = json.loads((root / "linked/boxes.gltf").read_bytes())
+    assert len(boxes["meshes"]) == 1 and [n["mesh"] for n in boxes["nodes"]] == [0, 0]
+
+    # Blender tessellates fonts and beveled curves, but exports a bare path as an empty node.
+    tool("toolsets", enable=["modeling"])
+    tool("reset_scene")
+    tool("curve_new", name="Path", points=[[30, 0, 0], [40, 0, 0]])
+    empty = export("geometry/empty.gltf", strict=True)["stats"]
+    assert empty["triangles"] == empty["materials"] == 0 and empty["objects"] == [], empty
+    tool("add_primitive", kind="cube", name="Box")
+    tool("text_new", name="Title", text="Simplify the design", extrude=0.03, bevel_depth=0.01)
+    tool("curve_new", name="Cable", points=[[0, 0, 4], [1, 0, 4]], bevel_depth=0.1)
+    tool("set_material", name="Title")
+    tool("set_material", name="Cable")
+    for out in ("geometry/packed.glb", "geometry/split.gltf"):
+        asset = export(out)
+        raw = (root / out).read_bytes()
+        doc = json.loads(raw[20:20 + struct.unpack_from("<I", raw, 12)[0]] if out.endswith(".glb") else raw)
+        triangles = sum(doc["accessors"][p["indices"]]["count"] for m in doc["meshes"]
+                        for p in m["primitives"]) // 3
+        stats = asset["stats"]
+        assert stats["triangles"] == triangles > 15000, (stats, triangles)
+        assert stats["materials"] == len(doc["materials"]) == 2, stats
+        assert set(stats["objects"]) == {"Title", "Cable", "Box"}, stats
+        assert 3 < stats["bounds_max"][0] < 5 and stats["bounds_max"][1] > 4, stats
+        problem = f"{triangles} triangles, budget 15000 (phone)"
+        assert not asset["budget"]["pass"] and problem in asset["budget"]["problems"], asset
+        before = snapshot("geometry")
+        rejected(out, problem)
+        assert snapshot("geometry") == before
+
+    tool("reset_scene")
+    for i in range(8):
+        tool("add_primitive", kind="cube", name=f"Box{i}")
+        tool("set_material", name=f"Box{i}")
+    tool("text_new", name="Label", text="I")
+    tool("set_material", name="Label")
+    rejected("geometry/materials.glb", "9 materials, budget 8 (phone)")
+    tool("toolsets", disable=["modeling"])
+
     tool("reset_scene")
     tool("add_primitive", kind="cube", name="Box")
     assert export("swap/pass.glb", strict=True)["budget"]["pass"]
