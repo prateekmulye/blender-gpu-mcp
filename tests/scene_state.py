@@ -44,6 +44,14 @@ class SceneTests(unittest.TestCase):
                          {"depth_0001.png": b"\x02", "depth_0002.png": b"\x03",
                           "depth_0003.png": b"\x04", "depth_0005.png": b"\x05"})
 
+    def test_stepped_movie_rejected_before_render_setup(self):
+        movie = Path(ops.WORKSPACE, "silent.mp4")
+        self.a.render.resolution_x = 512
+        with self.assertRaisesRegex(ops.OpError, "step=1"):
+            render.op_render_animation({"video": str(movie), "start": 1, "end": 3, "step": 2, "width": 64})
+        self.assertEqual(self.a.render.resolution_x, 512)
+        self.assertFalse(movie.exists())
+
     def test_grades(self):
         grade = {"effects": [{"effect": "exposure", "value": 1}]}
         render.op_compositor(grade)

@@ -107,6 +107,8 @@ def op_render_animation(args):
     start = _int(args, "start", sc.frame_start, 0, 1048574)
     end = _int(args, "end", sc.frame_end, 0, 1048574)
     step = _int(args, "step", 1, 1, 100)
+    if video and step > 1:
+        raise OpError("Video requires step=1 to preserve timing. Use frames for stepped image sequences.")
     if end < start or (end - start) // step + 1 > MAX_FRAMES:
         raise OpError(f"end must be after start, at most {MAX_FRAMES} frames")
     fps = _int(args, "fps", sc.render.fps, 1, 240)
