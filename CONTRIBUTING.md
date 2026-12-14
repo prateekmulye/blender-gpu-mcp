@@ -28,3 +28,7 @@ Thanks for helping. Bug reports, Blender version reports and new tools are all w
 Please don't open a public issue. Use [private vulnerability reporting](https://github.com/prateekmulye/blender-gpu-mcp/security/advisories/new).
 
 By contributing you agree that your work is licensed under GPL-3.0-or-later, like the rest of the project.
+
+## Code of conduct
+
+Everyone taking part follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
