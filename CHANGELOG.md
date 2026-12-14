@@ -17,6 +17,14 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - `serve --http`: optional Streamable HTTP transport on 127.0.0.1 (bearer token, Host and Origin checks, SSE progress) so one Blender session outlives client restarts and can be shared; stdio stays the default.
 - Website with llms.txt, sitemap and structured data; crates.io and MCP registry metadata.
 
+- Mesh health reaches the model in every geometry reply, batches included: `boolean`, `mesh_info` and `export_model` return `warnings` (not watertight, zero-area triangles after triangulation, inward normals), and `batch` prints them as `WARNING:` lines. Watertightness is judged on triangles, as engines see them.
+- The `precision` toolset: hard-surface and CAD parts built inside the server in milliseconds, without starting Blender. `precise_model` (Sculta-Pipe scripts: exact booleans, bevels, shells, hole patterns, revolve, sweeps; strict rollback, lint, instant preview, optional placement), `precise_inspect`, `precise_tx`, `precise_export` (`.glb .obj .stl .3mf .step .svg .png`) and `precise_place` (parts into Blender as meshes, keeping materials on re-place). The kernel is an in-tree fork of Sculta (GPL-3.0-or-later, `crates/NOTICE.md`); its `.blend` export no longer starts processes and script loads are confined to the workspace. 12/12 on Sculta's hard-surface benchmark at about 5 ms per part. Skill `hard-surface-precision`; end-to-end test `tests/precise_check.py`.
+- Tool lookups use definitions built once, which removes about 3 ms of overhead from every call.
+- `boolean` cleans its result by default (`clean`): coincident vertices merge and zero-area slivers dissolve within 1e-6, so a mesh that looks watertight in Blender is also watertight in the exported GLB.
+
+### Fixed
+
+- After `delete_object`, the next tool that changed the selection (`transform` with apply, `export_model`, `convert`, `join_objects`) failed with "'NoneType' object has no attribute 'select_set'".
 ### Security
 
 - No raw Python, shell or operator-by-name escape: closed schemas checked in Rust and again in Blender, one workspace folder for every path, loopback only with a 256-bit token, no telemetry and no network client (enforced by `scripts/check.sh`).

@@ -14,4 +14,9 @@ while [[ $# -gt 0 ]]; do
     *) shift;;
   esac
 done
-exec "$PY" "$script" -- "$@"
+# Real Blender has bpy loaded before the script runs, so `import bmesh` works first.
+exec "$PY" -c 'import bpy, os, runpy, sys
+script = sys.argv[1]
+sys.argv = [script] + sys.argv[2:]
+sys.path.insert(0, os.path.dirname(os.path.abspath(script)))
+runpy.run_path(script, run_name="__main__")' "$script" -- "$@"

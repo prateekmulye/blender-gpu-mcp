@@ -180,20 +180,26 @@ impl Durable {
     }
 }
 
-fn def(tool: &str) -> Option<Tool> {
-    tools::all_tools().into_iter().find(|t| t.name == tool)
+fn def(tool: &str) -> Option<&'static Tool> {
+    tools::tool_defs().iter().find(|t| t.name == tool)
 }
 
 /// Scene-changing calls are journaled: every tool that is not read-only,
 /// except the ones that manage the session itself.
 fn is_mutating(tool: &str) -> bool {
+    // Precision tools rebuild from the in-server scene, which a replay cannot see:
+    // placing them is covered by an autosave instead of the journal.
     !matches!(tool, "batch" | "toolsets" | "project" | "checkpoint")
+        && !tool.starts_with("precise_")
         && def(tool).is_some_and(|t| !t.read_only)
 }
 
 fn needs_blender(tool: &str, args: &Value) -> bool {
     if NO_BLENDER.contains(&tool) {
         return false;
+    }
+    if crate::tools_precise::NO_BLENDER.contains(&tool) {
+        return tool == "precise_model" && args["place"] == true;
     }
     !(tool == "checkpoint" && args["action"] == "list")
 }
@@ -252,6 +258,11 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
     };
     if mutating {
         d.record(tool, &args);
+    }
+    if res.is_ok()
+        && (tool == "precise_place" || (tool == "precise_model" && args["place"] == true))
+    {
+        d.force_autosave = true;
     }
     if tool == "toolsets" {
         d.toolsets = sess.enabled.iter().cloned().collect();
@@ -420,7 +431,7 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
 fn autosave(sess: &mut Session) {
     let d = sess.durable.as_mut().unwrap();
     let due = d.force_autosave
-        || d.last_save.map_or(true, |t| {
+        || d.last_save.is_none_or(|t| {
             t.elapsed() >= Duration::from_millis(d.last_save_ms.saturating_mul(20))
         });
     if !due || !sess.bridge.is_connected() {

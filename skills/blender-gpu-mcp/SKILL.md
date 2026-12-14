@@ -16,6 +16,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Toolset | For |
 |---|---|
 | core | Scene, primitives, materials, modifiers, lights, camera, keyframes, render, sprites, glTF export, save |
+| precision | Hard-surface and CAD parts built in the server in milliseconds (exact booleans, bevels, shells, hole patterns, revolve, lint, previews, STEP/3MF/STL), then placed in Blender |
 | modeling, uv | Edit-mesh steps by rule, curves, text, booleans, mesh health; unwrap, pack, texel density, checker |
 | sculpt | Remesh, brush strokes, low-poly copy, normal-map bake |
 | animation | Armatures, auto weights, pose keys, keys on any setting, shape keys, NLA, bake, turntable |
@@ -62,6 +63,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Review frames like a DP | agent shot-critic |
 | Check a film against contest rules | `/bgmcp:festival-check` |
 | A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` |
+| A precise mechanical or hard-surface part (brackets, flanges, enclosures, nuts, shafts, furniture) | hard-surface-precision |
 | A prop or building block for a game | game-prop |
 | A sculpted character that animates in an engine | sculpt-to-game-character |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |

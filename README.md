@@ -38,7 +38,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 26 tools. Turning on all 11 optional toolsets lists 101 tools. Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
+**What it costs in tokens.** By default the server lists 26 tools. Turning on all 13 optional toolsets lists 109 tools. Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -148,6 +148,18 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 - **`toolsets`.** Only enabled toolsets appear in `tools/list`. New areas (Grease Pencil, sculpting, VFX, video editing) ship as toolsets you switch on when you need them; the server sends `notifications/tools/list_changed` when the list changes.
 - **Small previews.** `render` with `return_image` shows the model a downscaled copy (`preview_size`, default 384 px on the longest side) while the full-size PNG stays in the workspace.
 
+## Precision modeling in milliseconds
+
+The `precision` toolset builds hard-surface and CAD parts inside the server, without starting Blender: exact booleans, bevels by edge group, shells, hole patterns in one cut, revolves, sweeps, gears and threads, with a watertightness check after every statement and an automatic rollback when a script would break it. The kernel is an in-tree fork of [Sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0-or-later, see [crates/NOTICE.md](crates/NOTICE.md)).
+
+- **`precise_model`** runs a script (`flange = box(4, 2, 0.4) | cut(cyl(0.25, 1), at=[(1.4,0.5,0),(-1.4,0.5,0)])`) and replies with each part's counts, watertightness, genus, volume and bounds, plus lint findings. `preview` returns an image at once; `place` puts the parts in Blender.
+- **`precise_inspect`** gives scene facts, one part's recognized features (holes, bosses, planes) or a full assembly lint (overlaps, floating parts, slivers).
+- **`precise_tx`** checkpoints, rolls back, undoes or resets.
+- **`precise_export`** writes `.glb .obj .stl .3mf .step`, a dimensioned `.svg` drawing or a `.png` preview inside the workspace.
+- **`precise_place`** puts parts into the Blender scene as meshes. Placing again replaces the geometry and keeps the object's materials, so shape and shading can be iterated separately.
+
+On Sculta's 12-task hard-surface benchmark (flange, L-bracket, pipe tee, slotted block, stepped shaft, table, beveled enclosure, hex nut, mug, bowl, arched bridge, chess pawn), all 12 parts pass its strict checks. Script to exported GLB takes about 5 ms per part in a Linux container, against about 210 ms per part for the same parts built with Blender booleans through this server. Output is byte-identical across runs. Script loads can only read mesh files inside the workspace, never hidden files, and the kernel never starts processes or opens sockets. The [`hard-surface-precision`](skills/hard-surface-precision/SKILL.md) skill shows the workflow.
+
 ## Tools
 
 | Tool | What it does |
@@ -188,6 +200,16 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 | `bake_normals` | Bakes the sculpt into a normal map for the low-poly copy and wires it into its material; the GLB carries the map and tangents |
 
 Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
+
+**`precision` toolset** (server-side hard-surface and CAD modeling; enable with `toolsets {"enable":["precision"]}`):
+
+| Tool | What it does |
+|---|---|
+| `precise_model` | Runs a Sculta-Pipe script: primitives, exact booleans, bevels, shells, patterns, revolve, sweeps; strict rollback, lint, optional preview image and placement in Blender |
+| `precise_inspect` | Scene facts, one part's features, full assembly lint, language topics |
+| `precise_tx` | Checkpoint, rollback, undo, reset |
+| `precise_export` | `.glb .obj .stl .3mf .step .svg .png` inside the workspace |
+| `precise_place` | Parts into the Blender scene as meshes, replacing same-named objects and keeping their materials |
 
 **`modeling` toolset** (enable with `toolsets {"enable":["modeling"]}`):
 
@@ -360,6 +382,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`film-vfx`](skills/film-vfx/SKILL.md) | Use for cinematic effects rendered in Blender - fire, smoke, explosions, destruction, debris, dust, rain, snow, sparks, magic glows, ocean and splashes - with the shot, scale and render cost in mind. Maps each effect to vfx and render toolset calls. Not for CG in live footage (vfx-shot) or game-ready baked physics (physics-for-games). |
 | [`game-level-design`](skills/game-level-design/SKILL.md) | Use when designing a playable game space - arena, platformer course, dungeon, town, racing track or puzzle room - from gray-box to an engine-ready GLB with colliders for three.js, Phaser or Bevy. Player metrics, landmarks, sightlines, cover, flow, modular grid pieces and export. Not for a single prop (game-prop), a 2D sprite (sprite-animation-2d) or a non-playable film set (environment-and-sets). |
 | [`game-prop`](skills/game-prop/SKILL.md) | Model, unwrap, texture and export a game-ready prop (crate, barrel, weapon, furniture, building piece) as a GLB that loads in three.js and Bevy within a phone, web or desktop budget. |
+| [`hard-surface-precision`](skills/hard-surface-precision/SKILL.md) | Use when a part needs exact dimensions and clean solid topology - brackets, flanges, plates with hole patterns, enclosures, nuts, shafts, pipes, furniture, kitbash pieces, 3D-print or CAD handoff (STEP, 3MF, STL). Builds the part in milliseconds with the in-server precision kernel (a fork of Sculta), checks it, then places it in Blender for materials, UVs, render and game export. Not for organic shapes (sculpt-to-game-character) or loose set dressing (environment-and-sets). |
 | [`lighting-and-color`](skills/lighting-and-color/SKILL.md) | Use when lighting a shot or scene for mood (golden hour, night, noir, horror, sci-fi, overcast, interior practicals), adding atmosphere and haze, and grading the image (contrast look, exposure, bloom, colour balance, vignette). Maps each mood to exact world_sky, add_light, light_rig, node_graph, render_settings and compositor calls. Not for product studio lighting alone (product-turntable covers that). |
 | [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
@@ -419,7 +442,7 @@ BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
-`--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
+`--e2e` also runs `tests/precise_check.py`, which places precision parts in Blender and checks them there, and `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
 
@@ -446,6 +469,6 @@ Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` 
 
 ## License
 
-GPL-3.0-or-later. Blender add-ons that use the `bpy` API must be GPL, and the server embeds the add-on, so the whole project uses one license. Assets you make with it are yours: the license covers this tool, not its output.
+GPL-3.0-or-later. Blender add-ons that use the `bpy` API must be GPL, and the server embeds the add-on, so the whole project uses one license. Assets you make with it are yours: the license covers this tool, not its output. The precision kernel in `crates/` is a fork of Sculta by its contributors, under the same license; see [crates/NOTICE.md](crates/NOTICE.md).
 
 Built for Zibble and shared for anyone making games on a Mac. Blender is a trademark of the Blender Foundation; this project is not affiliated with or endorsed by it.

@@ -69,7 +69,7 @@ pub fn handle(
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
-            if !tools::all_tools().iter().any(|t| t.name == name) {
+            if !tools::tool_defs().iter().any(|t| t.name == name) {
                 Err((-32602, format!("unknown tool {name}")))
             } else {
                 let before = sess.enabled.clone();
@@ -246,6 +246,7 @@ mod tests {
             "track_info",
             "anim_info",
             "vse_info",
+            "precise_inspect",
         ];
         for name in reads
             .into_iter()
