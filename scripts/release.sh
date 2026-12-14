@@ -21,8 +21,9 @@ export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/n
 package() { # name binary
   local name=$1 bin=$2 stage
   stage=$(mktemp -d)
-  mkdir -p "$stage/$name"
+  mkdir -p "$stage/$name/scripts"
   cp "$bin" README.md LICENSE SECURITY.md "$stage/$name/"
+  cp scripts/screenplay.py "$stage/$name/scripts/"
   tar -C "$stage" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" \
     -czf "$DIST/$name.tar.gz" "$name" 2>/dev/null \
     || tar -C "$stage" -czf "$DIST/$name.tar.gz" "$name"   # BSD tar on macOS

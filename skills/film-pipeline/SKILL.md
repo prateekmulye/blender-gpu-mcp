@@ -49,7 +49,7 @@ A film wins on story first, then on craft. The pipeline below keeps every stage 
 
 Keep the working draft as editable UTF-8 Fountain. Use blank lines before and after scene headings and append a stable [Fountain scene number](https://fountain.io/syntax/#scene-headings), such as `EXT. COURTYARD - NIGHT #COURT-1#`. Keep its ID when rewriting or reordering the scene. This scene index handles headings and IDs and skips comments and notes. It does not parse dialogue or timing.
 
-From the Blender GPU MCP source checkout, save each reviewed working draft to a new, explicit revision. The workspace must already exist.
+From the Blender GPU MCP source checkout or extracted release archive, save each reviewed working draft to a new, explicit revision. The workspace must already exist.
 
 ```bash
 python3 scripts/screenplay.py --workspace /path/to/project save 1 /path/to/project/working.fountain

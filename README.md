@@ -131,6 +131,8 @@ blender-gpu-mcp doctor                                        # expect: device G
 
 From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
+For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` from the extracted release archive or the source checkout. The script runs with Python 3 and uses its standard library.
+
 Add it to Claude Code:
 
 ```bash

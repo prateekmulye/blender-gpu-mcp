@@ -61,10 +61,30 @@ def write_atomic(path, content, *, create_only):
             os.replace(staged, path)
 
 
+def visible_text(text):
+    # Preserve line numbers. Unclosed notes are literal, even before block comments.
+    visible = []
+    cursor = 0
+    opener = re.compile(r"/\*|\[\[")
+    while match := opener.search(text, cursor):
+        start, body = match.span()
+        block = match[0] == "/*"
+        close = text.find("*/" if block else "]]", body)
+        if close == -1 and not block:
+            # No later note can close either. Continue looking for block comments.
+            opener = re.compile(r"/\*")
+            continue
+        end = len(text) if close == -1 else close + 2
+        visible.append(text[cursor:start])
+        visible.append("\n" * text.count("\n", start, end))
+        cursor = end
+    visible.append(text[cursor:])
+    return "".join(visible)
+
+
 def scenes_in(text):
     # ponytail: index headings and scene numbers only; use a Fountain parser if full screenplay grammar is needed.
-    # Strip comments and notes without changing the source line numbers.
-    visible = re.sub(r"/\*.*?(?:\*/|\Z)|\[\[.*?\]\]", lambda m: "\n" * m[0].count("\n"), text, flags=re.DOTALL)
+    visible = visible_text(text)
     lines = ["", *visible.splitlines(), ""]
     scenes = {}
     for number in range(1, len(lines) - 1):

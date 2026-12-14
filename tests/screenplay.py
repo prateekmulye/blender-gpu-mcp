@@ -82,6 +82,22 @@ class ScreenplayTest(unittest.TestCase):
             self.cli("approve", revision, saved["sha256"], error=message)
         self.assertEqual(self.cli("breakdown")["script_revision"], 1)
 
+    def test_unclosed_notes_do_not_stall_or_hide_block_comments(self):
+        source = (
+            b"[[\n\nEXT. NOTE - DAY #NOTE#\n\n]]\n\n"
+            b"EXT. STAGE - DAY #STAGE#\n\n"
+            + b"[" * (256 * 1024)
+            + b"\n\n/*\n\nINT. HIDDEN - DAY #HIDDEN#\n\n*/\n\n"
+            b"INT. ROOM - DAY #ROOM#\n\n"
+        )
+        self.working.write_bytes(source)
+        saved = self.cli("save", 1, self.working)
+        self.cli("approve", 1, saved["sha256"])
+        self.assertEqual(self.cli("breakdown")["scenes"], [
+            {"id": "STAGE", "heading": "EXT. STAGE - DAY", "line": 7},
+            {"id": "ROOM", "heading": "INT. ROOM - DAY", "line": 17},
+        ])
+
     def test_competing_saves_create_only_one_revision(self):
         alt = self.workspace / "alternate.fountain"
         alt.write_bytes(FIRST.replace(b"COURTYARD", b"PATIO"))
