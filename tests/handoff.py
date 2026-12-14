@@ -8,7 +8,7 @@ plate_ingest and continuity_check: the pack's own beauty video (must pass and
 reuse the Blender camera) and a render from a different camera (must fail).
 Uses only the standard library.
 """
-import hashlib, json, os, subprocess, sys
+import hashlib, json, os, shutil, subprocess, sys
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
@@ -145,6 +145,47 @@ cin = tool("handoff_pack", shot="S03", tier="cinema", width=320, height=180, sam
            controls=["beauty", "depth", "camera"])
 mc = json.load(open(os.path.join(ws, "handoff", "S03", "handoff.json")))
 assert any(f["kind"] == "depth_metric" for f in mc["files"]) and cin["size"] == [320, 180], mc["files"]
+
+# A 24/1.001 shot must keep its rate through both encoding and conforming a returned plate.
+def check_video(shot, kind):
+    path = os.path.join(ws, "handoff", shot, kind + ".mp4")
+    stream, = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
+        "stream=avg_frame_rate,nb_read_frames", "-of", "json", path]))["streams"]
+    print(shot, kind, stream)
+    assert stream["avg_frame_rate"] == "24000/1001" and int(stream["nb_read_frames"]) == 3, stream
+
+
+tool("set_props", target="scene/render", props={"fps": 24, "fps_base": 1.001})
+kinds = ["beauty", "depth", "normal", "edges", "pose"]
+tool("handoff_pack", shot="Fractional", frames=[1, 3], tier="draft", width=320, height=180,
+     engine="workbench", sequence=True, controls=kinds)
+manifest = json.load(open(os.path.join(ws, "handoff", "Fractional", "handoff.json")))
+assert manifest["fps"] == 23.976 and manifest["duration_s"] == 0.1251, manifest
+if shutil.which("ffprobe"):
+    for kind in kinds:
+        check_video("Fractional", kind)
+else:
+    print("SKIP decoded video rate and frame count (ffprobe unavailable)")
+tool("render_settings", fps=30)
+source = "handoff/Fractional/beauty.mp4"
+plate = tool("plate_ingest", path=source, name="Fractional", shot="Fractional")
+assert plate["fps"] == 23.976 and plate["frames"] == 3 and plate["vs_pack"]["ok"], plate
+assert sorted(os.listdir(os.path.join(ws, "plates", "Fractional"))) == [
+    "Fractional_0001.png", "Fractional_0002.png", "Fractional_0003.png"]
+rate = tool("describe", target="scene/render")["values"]
+assert (rate["fps"], rate["fps_base"]) == (24, 1.001), rate
+if shutil.which("ffprobe"):
+    # The rounded RNA display can hide a base just below 1.001 that encodes at 24/1.
+    tool("handoff_pack", shot="Conformed", tier="draft", engine="workbench", sequence=True, controls=["beauty"],
+         width=320, height=180)
+    check_video("Conformed", "beauty")
+tool("render_settings", fps=30)
+tool("plate_ingest", path=source, name="KeepRate", conform=False)
+rate = tool("describe", target="scene/render")["values"]
+assert (rate["fps"], rate["fps_base"]) == (30, 1.0), rate
+fmt = tool("continuity_check", shot="S01", clip="KeepRate")["format"]
+assert fmt["fps"] == [24, 23.976] and not fmt["fps_ok"], fmt
 
 # Refusals.
 tool("handoff_pack", ok=False, shot="../x")

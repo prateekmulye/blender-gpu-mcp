@@ -410,7 +410,7 @@ def _hsv(hh, s, v):
     return [(v, t, p), (q, v, p), (p, v, t), (p, q, v), (t, p, v), (v, p, q)][i]
 
 
-def _encode_video(pattern_first, count, fps, out):
+def _encode_video(pattern_first, count, rate, out):
     """Image sequence to H.264 MP4 with Blender's own FFmpeg, in a temporary scene."""
     tmp = bpy.data.scenes.new("bgmcp handoff encode")
     try:
@@ -419,7 +419,7 @@ def _encode_video(pattern_first, count, fps, out):
         bpy.data.images.remove(first)
         tmp.render.resolution_x, tmp.render.resolution_y = w + (w % 2), h + (h % 2)
         tmp.render.resolution_percentage = 100
-        tmp.render.fps, tmp.render.fps_base = round(fps), 1.0
+        tmp.render.fps, tmp.render.fps_base = rate
         sed = tmp.sequence_editor_create()
         folder = os.path.dirname(pattern_first)
         s = sed.strips.new_image(name="seq", filepath=pattern_first, channel=1, frame_start=1)
@@ -574,6 +574,7 @@ def op_handoff_pack(args):
         if look:
             base["look"] = look
         r = sc.render
+        rate = r.fps, r.fps_base
         sv.set(r, "resolution_x", r.resolution_x)
         sv.set(r, "resolution_y", r.resolution_y)
         sv.set(r, "engine", r.engine)
@@ -594,7 +595,7 @@ def op_handoff_pack(args):
                 r.use_file_extension = True
                 bpy.ops.render.render(animation=True)
                 _renumber(os.path.dirname(pre), "beauty_", frames)
-                vid = _encode_video(os.path.join(d, "beauty", "beauty_0001.png"), nframes, _fps(sc),
+                vid = _encode_video(os.path.join(d, "beauty", "beauty_0001.png"), nframes, rate,
                                     os.path.join(d, "beauty.mp4"))
                 add(vid, "beauty_video", frames=nframes)
         if "clay" in controls:
@@ -634,7 +635,7 @@ def op_handoff_pack(args):
                 _render_controls(sc, kind, pre, frames, w, h, csamp, near, far, True)
                 _renumber(os.path.dirname(pre), f"{kind}_", frames)
                 if kind in controls:
-                    vid = _encode_video(pre + "0001.png", nframes, _fps(sc), os.path.join(d, f"{kind}.mp4"))
+                    vid = _encode_video(pre + "0001.png", nframes, rate, os.path.join(d, f"{kind}.mp4"))
                     add(vid, f"{kind}_video", frames=nframes)
             if "edges" in controls:
                 os.makedirs(os.path.join(d, "edges"), exist_ok=True)
@@ -643,7 +644,7 @@ def op_handoff_pack(args):
                                os.path.join(d, "normal", f"normal_{i:04d}.png"))
                     _save_pixels(os.path.join(d, "edges", f"edges_{i:04d}.png"),
                                  np.repeat(e[..., None].astype(np.float32), 3, axis=2))
-                vid = _encode_video(os.path.join(d, "edges", "edges_0001.png"), nframes, _fps(sc),
+                vid = _encode_video(os.path.join(d, "edges", "edges_0001.png"), nframes, rate,
                                     os.path.join(d, "edges.mp4"))
                 add(vid, "edges_video", frames=nframes)
         pose_summary = None
@@ -676,7 +677,7 @@ def op_handoff_pack(args):
                           separators=(",", ":"))
             add(p, "pose_json")
             if seq:
-                vid = _encode_video(os.path.join(d, "pose", "pose_0001.png"), len(track), _fps(sc),
+                vid = _encode_video(os.path.join(d, "pose", "pose_0001.png"), len(track), rate,
                                     os.path.join(d, "pose.mp4"))
                 add(vid, "pose_video", frames=len(track))
             visible = sum(1 for j in track[0]["joints"].values() if j["head"][3])
@@ -742,20 +743,27 @@ def op_plate_ingest(args):
     probe = bpy.data.movieclips.load(path, check_existing=False)
     try:
         frames, (w, h) = probe.frame_duration, tuple(probe.size)
-        fps = probe.fps or 24
+        fps = probe.fps
     finally:
         bpy.data.movieclips.remove(probe)
     if frames < 1 or w < 1:
         raise OpError("the video has no frames Blender can read")
     if frames > 3000:
         raise OpError("plates are at most 3000 frames (125 s at 24 fps)")
+    if not math.isfinite(fps) or fps <= 0:
+        raise OpError("Blender could not read the video frame rate")
+    nominal = max(1, round(fps))
+    base = nominal / fps
+    # MovieClip.fps is single precision. A base just below 1.001 encodes at 24 instead of 23.976.
+    if math.isclose(base, 1.001, rel_tol=1e-7):
+        base = 1.001
     folder = os.path.join(_root(), "plates", name)
     os.makedirs(folder, exist_ok=True)
     tmp = bpy.data.scenes.new("bgmcp plate extract")
     try:
         tmp.render.resolution_x, tmp.render.resolution_y = w, h
         tmp.render.resolution_percentage = 100
-        tmp.render.fps, tmp.render.fps_base = round(fps), 1.0
+        tmp.render.fps, tmp.render.fps_base = nominal, base
         sed = tmp.sequence_editor_create()
         sed.strips.new_movie(name="plate", filepath=path, channel=1, frame_start=1)
         tmp.frame_start, tmp.frame_end = 1, frames
@@ -784,6 +792,7 @@ def op_plate_ingest(args):
     clip = bpy.data.movieclips.load(first, check_existing=False)
     clip.name = name
     clip.frame_start = 1
+    clip["bgmcp_source_fps"] = fps  # The PNG sequence has no intrinsic frame rate.
     result = {"clip": clip.name, "frames": frames, "fps": round(fps, 4), "size": [w, h],
               "duration_s": round(frames / fps, 3), "sequence": first}
     if args.get("shot"):
@@ -797,7 +806,7 @@ def op_plate_ingest(args):
         sc = _scene()
         sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
         sc.frame_start, sc.frame_end = 1, frames
-        sc.render.fps, sc.render.fps_base = round(fps), 1.0
+        sc.render.fps, sc.render.fps_base = nominal, base
         sc.active_clip = clip
         result["conformed_scene"] = True
     return result
@@ -914,7 +923,8 @@ def op_continuity_check(args):
     pairs = []
     if args.get("clip"):
         from .ops_track import _clip, _sequence_files
-        files = _sequence_files(_clip(_name(args, "clip")))
+        clip = _clip(_name(args, "clip"))
+        files = _sequence_files(clip)
         if not files:
             raise OpError("the clip has no frames")
         pairs = [("start", files[0]), ("end", files[-1])]
@@ -923,9 +933,8 @@ def op_continuity_check(args):
             for k in (1, 2, 3):
                 i = round((n - 1) * k / 4)
                 pairs.append((f"f{i + 1:04d}", files[i]))
-        fmt = None
-        clip = _clip(_name(args, "clip"))
-        fmt = _format_diff(m, clip.frame_duration, clip.fps or m["fps"], clip.size[0], clip.size[1])
+        fps = clip.get("bgmcp_source_fps", clip.fps or m["fps"])
+        fmt = _format_diff(m, clip.frame_duration, fps, clip.size[0], clip.size[1])
     elif args.get("image"):
         pairs = [(_choice(args, "against", "start", ("start", "end")), _path(args, "image", (".png", ".jpg", ".jpeg", ".webp"), must_exist=True))]
         fmt = None
