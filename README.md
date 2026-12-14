@@ -303,7 +303,7 @@ Render drawings with `render` (pass `look: "standard"` for exact flat colors) or
 
 ## Claude Code plugin: a film and game studio
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills (7 of them slash commands) and agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
@@ -340,6 +340,11 @@ It also installs a hook that asks you before any paid generation call (video, im
 | `story-director` | Turns an idea into a story and `shotlist.json`, and critiques it against festival judging criteria |
 | `cinematographer` | Builds and lights the previs in Blender from the shot list and renders review frames |
 | `shot-critic` | Reviews frames like a director of photography and returns a ranked fix list (read-only) |
+| `production-coordinator` | Tracks studio assignments, dependency pins and review status |
+| `finishing` | Stages editable cuts, review movies and master frames from approved inputs |
+| `studio-qc` | Inspects delivery evidence and reports findings without editing the candidate |
+
+[Studio pilot profiles](docs/studio/README.md) show how to start each role with a fixed MCP tool list.
 
 ### Built on what wins
 

@@ -32,6 +32,7 @@ echo "policy checks passed"
 if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   python3 tests/live.py target/debug/blender-gpu-mcp
+  python3 tests/studio_roles.py target/debug/blender-gpu-mcp
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema

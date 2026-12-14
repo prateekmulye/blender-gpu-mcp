@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "blender-studio": {
+      "type": "stdio",
+      "command": "${BGMCP_SERVER:-blender-gpu-mcp}",
+      "args": ["serve", "--workspace", "${BGMCP_WORKSPACE}", "--tools", "project,list_workspace"]
+    }
+  }
+}
