@@ -124,10 +124,52 @@ def op_asset_link(args):
     collection, = data.collections
     if collection is None:
         raise OpError("Blender could not link the asset collection")
-    scene = _scene()
-    if collection not in tuple(scene.collection.children):
-        scene.collection.children.link(collection)
+    children = _scene().collection.children
+    if collection not in tuple(children) and not any(
+            child.override_library and child.override_library.reference == collection for child in children):
+        children.link(collection)
     return record
+
+
+def op_asset_override(args):
+    blend, record = _asset(_name(args), _int(args, "version", None, 1, 9999))
+    scene = _scene()
+    children = scene.collection.children
+
+    def matches(collection):
+        return (collection.library is not None and collection.name == record["collection"]
+                and Path(os.path.abspath(bpy.path.abspath(collection.library.filepath))) == blend)
+
+    linked = [child for child in children if matches(child)]
+    overrides = [child for child in children if child.override_library is not None
+                 and matches(child.override_library.reference)]
+    if len(linked) > 1 or len(overrides) > 1:
+        raise OpError("asset has multiple matching collection roots in this scene")
+    if overrides:
+        root, = overrides
+    elif linked:
+        source, = linked
+        if not any(obj.type == "ARMATURE" for obj in source.all_objects):
+            raise OpError("linked asset collection has no armatures")
+        root = source.override_hierarchy_create(scene, bpy.context.view_layer, reference=source,
+                                                do_fully_editable=True)
+        if root is None:
+            raise OpError("Blender could not create an editable asset override")
+    else:
+        raise OpError("link the asset in the active scene before creating an override")
+
+    armatures = sorted(obj.name for obj in root.all_objects
+                       if obj.type == "ARMATURE" and obj.library is None
+                       and obj.override_library is not None and not obj.override_library.is_system_override)
+    if not armatures:
+        raise OpError("asset override has no editable armatures")
+
+    # ponytail: one direct scene root per pin. Add instance selection if shots need multiple copies.
+    # Blender keeps the linked root in the scene when it creates the override.
+    for source in linked:
+        if source in tuple(children):
+            children.unlink(source)
+    return {"asset": record, "collection": root.name, "armatures": armatures}
 
 
 def op_shot_publish(args):
@@ -173,5 +215,6 @@ def op_shot_publish(args):
 OPS = {
     "asset_publish": op_asset_publish,
     "asset_link": op_asset_link,
+    "asset_override": op_asset_override,
     "shot_publish": op_shot_publish,
 }

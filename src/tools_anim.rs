@@ -56,7 +56,7 @@ pub fn tools() -> Vec<Tool> {
         t("rig_bind", "Skin meshes to an armature with automatic (heat) weights, envelope weights or empty groups. Reports weighted vertices per bone and any vertices left unweighted. Undone if binding fails.",
           obj(json!({"armature":name("Armature."),"meshes":{"type":"array","minItems":1,"maxItems":64,"items":name("Mesh.")},
                      "weights":{"type":"string","enum":["auto","envelope","empty"]}}), &["armature","meshes"])).timeout(900),
-        t("pose_keys", "Pose bones and key them: up to 512 poses per call, each a frame plus bone rotations/locations/scales. Optional interpolation, easing and looping.",
+        t("pose_keys", "Pose bones and key them on an editable armature with a local or empty active action: up to 512 poses per call, each a frame plus bone rotations/locations/scales. Optional interpolation, easing and looping.",
           obj(with_style(json!({"armature":name("Armature."),"keys":{"type":"array","minItems":1,"maxItems":512,"items":key},
                      "action":name("Name for the action (e.g. Walk).")})), &["armature","keys"])),
         t("animate", "Keyframe any animatable setting (object location, light energy, material inputs, shape key values, camera focal length, modifier settings...): [[frame, value], ...] on an addressed target, values checked like set_props.",
