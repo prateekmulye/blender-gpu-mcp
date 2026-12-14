@@ -26,6 +26,7 @@ if grep -n '0\.0\.0\.0' addon/gpu_mcp_bridge/*.py src/*.rs; then
   echo "FAIL: something binds beyond loopback" >&2; exit 1
 fi
 python3 tests/skills_check.py
+python3 scripts/agent_tools.py --check
 python3 tests/screenplay.py
 echo "policy checks passed"
 
@@ -35,6 +36,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema
+  python3 scripts/agent_tools.py --check --schemas "$ws/tools.json"   # every agent allowlist names real tools
   if [[ -z "${BLENDER_PATH:-}" ]]; then
     for app in /Applications/Blender.app "$HOME/Applications/Blender.app"; do
       if [[ -x "$app/Contents/MacOS/Blender" ]]; then export BLENDER_PATH="$app/Contents/MacOS/Blender"; break; fi

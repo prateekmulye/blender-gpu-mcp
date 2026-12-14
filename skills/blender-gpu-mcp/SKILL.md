@@ -47,27 +47,38 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 
 ## Which skill to load
 
+Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio). It asks four questions, writes the brief and routes the work to the agents below.
+
 | Task | Skill or command |
 |---|---|
+| Start any film, animation, VFX or AI-video project, guided | studio, `/bgmcp:studio` |
 | A film, short, trailer or contest entry, end to end | film-pipeline, `/bgmcp:film` |
 | Story and shot list from an idea | `/bgmcp:shotlist` (agent story-director) |
-| Previs, animatic, shot cameras | cinematography, `/bgmcp:previs` (agent cinematographer) |
-| Mood, light, haze, grade | lighting-and-color |
-| Locations, terrain, scatter, set dressing | environment-and-sets |
-| Characters, turnarounds, same look every shot | characters-and-consistency |
-| Timing, easing, acting, cycles | animation-acting |
-| Fire, smoke, destruction, rain, magic | film-vfx |
-| Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` |
+| Screenplay pages and rewrites | film-pipeline (agent screenwriter) |
+| Hollywood, Indian popular cinema, anime or art-house grammar | film-traditions |
+| Acting sheets, objectives, gestures | acting-methods (agent performance-director) |
+| Fights, chases, stunts, stuntvis | action-design (agent action-director) |
+| Layout: cameras and staging per shot | cinematography (agent layout-artist) |
+| Previs, animatic, shot cameras, DP methods | cinematography, `/bgmcp:previs` (agent cinematographer) |
+| Drawn boards and 2D animatics | edit-and-animatic (agent storyboard-artist) |
+| Mood, light, haze, grade | lighting-and-color (agent lighting-artist, agent compositor-colorist) |
+| Locations, terrain, scatter, set dressing | environment-and-sets (agent production-designer) |
+| Characters, turnarounds, same look every shot | characters-and-consistency (agent lookdev-artist) |
+| Rigs and face shapes | animation-acting (agent rigger) |
+| Timing, easing, acting, cycles | animation-acting (agent character-animator) |
+| Comic-book, painterly, anime or stop-motion look | animation-styles (agent stylization-artist) |
+| Fire, smoke, destruction, rain, magic | film-vfx (agent vfx-supervisor) |
+| Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` (agent ai-video-supervisor) |
 | One finished CG shot | `/bgmcp:shot` |
 | Review frames like a DP | agent shot-critic |
 | Check a film against contest rules | `/bgmcp:festival-check` |
-| A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` |
-| A prop or building block for a game | game-prop |
-| A sculpted character that animates in an engine | sculpt-to-game-character |
+| A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` (agent level-designer) |
+| A prop or building block for a game | game-prop (agent modeler) |
+| A sculpted character that animates in an engine | sculpt-to-game-character (agent sculptor, agent technical-artist) |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
-| CG in live footage | vfx-shot |
-| Edit, storyboard or animatic | edit-and-animatic |
+| CG in live footage | vfx-shot (agent matchmove-artist) |
+| Edit, storyboard or animatic | edit-and-animatic (agent editor) |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
 
