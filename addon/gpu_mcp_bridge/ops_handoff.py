@@ -589,7 +589,7 @@ def op_handoff_pack(args):
                 sv.set(sc, "frame_start", frames[0])
                 sv.set(sc, "frame_end", frames[1])
                 sv.set(sc, "frame_step", 1)
-                _ops._configure_render(base)
+                _ops._configure_render(base, across_frames=True)
                 pre = os.path.join(d, "beauty", "beauty_")
                 os.makedirs(os.path.dirname(pre), exist_ok=True)
                 r.filepath = pre
