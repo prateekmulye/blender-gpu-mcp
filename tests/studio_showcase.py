@@ -200,8 +200,7 @@ def film():
     tool("set_props", target="objects/Fog", props={"hide_render": True})  # Workbench draws a volume box as a solid wall
     tool("scene_use", name="Animatic")
     tool("vse_info")
-    tool("render_animation", video="studio/animatic.mp4", engine="workbench", width=W // 2, height=H // 2,
-         step=2 if DRAFT else 1)
+    tool("render_animation", video="studio/animatic.mp4", engine="workbench", width=W // 2, height=H // 2)
     tool("scene_use", name="Scene")
     tool("set_props", target="objects/Fog", props={"hide_render": False})
     tool("save_blend", output="studio/the_last_kite_previs.blend")

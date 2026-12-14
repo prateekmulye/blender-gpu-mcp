@@ -695,6 +695,15 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "batch" => return run_batch(sess, &args),
         "toolsets" => return toolsets(sess, &args),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        // Reject before resolving output paths creates any folders.
+        "render_animation"
+            if args.get("video").is_some() && args["step"].as_u64().unwrap_or(1) > 1 =>
+        {
+            return Err(
+                "Video requires step=1 to preserve timing. Use frames for stepped image sequences."
+                    .into(),
+            );
+        }
         _ => {}
     }
     let bridge = &mut sess.bridge;
