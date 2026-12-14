@@ -40,6 +40,8 @@ const OUTPUT_ONLY: &[&str] = &[
     "render_passes",
     "export_model",
     "save_blend",
+    "asset_publish",
+    "shot_publish",
     "turntable",
     "storyboard",
     "bake_normals",

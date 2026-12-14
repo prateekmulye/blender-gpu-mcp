@@ -97,6 +97,13 @@ def _name(args, key="name", required=True):
     return v
 
 
+def _guard_output_path(real, root):
+    if os.path.commonpath([real, root]) != root:
+        raise OpError("output path is outside the workspace")
+    if os.path.relpath(real, root).split(os.sep)[0].rstrip(" .").lower() == "studio":
+        raise OpError("studio paths are reserved for publish tools")
+
+
 def _path(args, key, exts, must_exist=False):
     """Absolute path from the Rust server, re-checked against the workspace."""
     p = args.get(key)
@@ -111,6 +118,7 @@ def _path(args, key, exts, must_exist=False):
     if must_exist and not os.path.isfile(real):
         raise OpError(f"{key} does not exist")
     if not must_exist:
+        _guard_output_path(real, root)
         os.makedirs(os.path.dirname(real), exist_ok=True)
     return real
 
@@ -1082,7 +1090,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
@@ -1096,3 +1104,4 @@ OPS.update(ops_track.OPS)
 OPS.update(ops_video.OPS)
 OPS.update(ops_handoff.OPS)
 OPS.update(ops_session.OPS)
+OPS.update(ops_studio.OPS)
