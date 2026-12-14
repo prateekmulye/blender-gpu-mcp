@@ -1121,6 +1121,12 @@ fn short_summary(v: &Value) -> String {
             }
         }
     }
+    // Health warnings (mesh_info, boolean, export_model) must reach the model even in a batch.
+    if let Some(Value::Array(ws)) = v.get("warnings") {
+        for w in ws.iter().filter_map(Value::as_str) {
+            parts.push(format!("WARNING: {w}"));
+        }
+    }
     parts.join(" ")
 }
 

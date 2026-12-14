@@ -13,7 +13,7 @@ import bmesh
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec
+from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec, mesh_health
 
 MAX_STEPS = 64
 MAX_DATA_VERTS = 200_000
@@ -494,8 +494,47 @@ def op_boolean(args):
         cutter.hide_render = True
         cutter.hide_set(True)
         cutter.display_type = "WIRE"
-    return {"object": o.name, "operation": kind, "applied": bool(args.get("apply", True)),
-            "faces": [before, len(o.data.polygons)]}
+    out = {"object": o.name, "operation": kind, "applied": bool(args.get("apply", True)),
+           "faces": [before, len(o.data.polygons)]}
+    if out["applied"]:
+        if args.get("clean", True):
+            out["cleaned"] = _clean_boolean(o.data)
+            out["faces"][1] = len(o.data.polygons)
+        health = mesh_health(o.data)
+        out["watertight"] = health["watertight"]
+        if health["warnings"]:
+            out["warnings"] = health["warnings"]
+    return out
+
+
+def _clean_boolean(me):
+    """Merge coincident vertices and dissolve zero-area pieces a boolean can leave behind.
+
+    Only removes geometry within 1e-6 of other geometry (in object units), so the shape does
+    not change; without it such slivers break watertightness once the mesh is triangulated.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    try:
+        v0 = len(bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+        bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=bm.edges[:])
+        removed = v0 - len(bm.verts)
+        if removed:
+            bm.to_mesh(me)
+            me.update()
+    finally:
+        bm.free()
+    return removed
+
+
+def _tri_report(me):
+    h = mesh_health(me)
+    # Overrides mesh_info's polygon-level watertight: engines see triangles.
+    out = {"watertight": h["watertight"], "degenerate_triangles": h["degenerate_triangles"]}
+    if h["warnings"]:
+        out["warnings"] = h["warnings"]
+    return out
 
 
 def op_mesh_info(args):
@@ -521,6 +560,7 @@ def op_mesh_info(args):
             "loose_verts": loose, "zero_area_faces": zero, "watertight": non_manifold == 0,
             "normals_outward": None if vol is None else vol > 0, "seams": seams, "sharp_edges": sharp,
             "uv_layers": [u.name for u in me.uv_layers], "materials": [s.material.name if s.material else None for s in o.material_slots],
+            **_tri_report(me),
             "bounds_min": [round(min(p[i] for p in bb), 4) for i in range(3)],
             "bounds_max": [round(max(p[i] for p in bb), 4) for i in range(3)]}
 

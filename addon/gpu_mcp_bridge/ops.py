@@ -149,6 +149,39 @@ def _eevee_id():
     return None
 
 
+def mesh_health(me):
+    """Topology of a mesh as engines will see it: after triangulation, not only Blender's polygons.
+
+    An n-gon can look manifold to Blender and still triangulate into zero-area slivers
+    (for example around two coincident vertices left by a boolean), which breaks
+    watertightness in the exported file. Returns the counts and plain-language warnings.
+    """
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    try:
+        non_manifold = sum(1 for e in bm.edges if not e.is_manifold)
+        vol = bm.calc_volume(signed=True) if non_manifold == 0 and bm.faces else None
+    finally:
+        bm.free()
+    me.calc_loop_triangles()
+    lo = [min((v.co[i] for v in me.vertices), default=0.0) for i in range(3)]
+    hi = [max((v.co[i] for v in me.vertices), default=0.0) for i in range(3)]
+    diag2 = sum((b - a) ** 2 for a, b in zip(lo, hi)) or 1.0
+    degenerate = sum(1 for t in me.loop_triangles if t.area <= 1e-12 * diag2)
+    outward = None if vol is None else vol > 0
+    warnings = []
+    if non_manifold:
+        warnings.append(f"not watertight: {non_manifold} non-manifold or open edges")
+    if degenerate:
+        warnings.append(f"{degenerate} zero-area triangles after triangulation: exported files will not be "
+                        "watertight (clean them with boolean clean, or mesh_edit merge then dissolve)")
+    if outward is False:
+        warnings.append("normals point inward: flip with mesh_edit normals (how outside)")
+    return {"watertight": non_manifold == 0 and degenerate == 0, "non_manifold_edges": non_manifold,
+            "degenerate_triangles": degenerate, "normals_outward": outward, "warnings": warnings}
+
+
 def _mesh_stats(objs, mesh_types=("MESH",), *, bounds_only=False):
     deps = bpy.context.evaluated_depsgraph_get()
     verts = 0
@@ -405,7 +438,8 @@ def op_transform(args):
 
 def _select_only(objs):
     for x in bpy.context.view_layer.objects:
-        x.select_set(False)
+        if x is not None:  # stale entry of an object removed earlier in this request
+            x.select_set(False)
     for o in objs:
         o.select_set(True)
     if objs:
@@ -415,6 +449,8 @@ def _select_only(objs):
 def op_delete(args):
     o = _obj(_name(args))
     bpy.data.objects.remove(o, do_unlink=True)
+    # Drop the stale view-layer entry now, or the next selection change sees None.
+    bpy.context.view_layer.update()
     return {"deleted": True}
 
 
@@ -1011,7 +1047,22 @@ def op_export_gltf(args):
     stats["textures"] = textures
     stats["materials"] = len(doc.get("materials", []))
     stats["triangles"] = _triangle_count(doc, mesh_nodes)
-    return {"output": out, "stats": stats, "collider": collider}
+    # Check what was written: evaluated meshes (modifiers applied), as triangles.
+    warnings = []
+    deps = bpy.context.evaluated_depsgraph_get()
+    for o in geometry:
+        if o.type != "MESH":
+            continue
+        ev = o.evaluated_get(deps)
+        me = ev.to_mesh()
+        try:
+            warnings += [f"{o.name}: {w}" for w in mesh_health(me)["warnings"]]
+        finally:
+            ev.to_mesh_clear()
+    out_doc = {"output": out, "stats": stats, "collider": collider}
+    if warnings:
+        out_doc["warnings"] = warnings
+    return out_doc
 
 
 def op_keyframe(args):
