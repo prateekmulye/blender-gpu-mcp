@@ -12,6 +12,11 @@ Runners (no paid service, no account, no credits):
   ltx-mlx   LTX-2.5 on Apple Silicon through the `ltx-2-mlx` command from
             ltx-2-studio (MIT). Weights: Lightricks/LTX-2.5 on Hugging Face,
             LTX-2.x Community License (free under US$10M yearly revenue).
+  space     A Hugging Face Space over its Gradio API, by default Lightricks'
+            official LTX-2.5 Space on free ZeroGPU (daily quota; uses your
+            Hugging Face login from HF_TOKEN or ~/.cache/huggingface/token).
+            Uploads only the start frame and downloads the clip: no weights
+            on your machine. Keyframes mode, start frame only.
   comfyui   Any ComfyUI server you run (LTX IC-LoRA, Wan 2.2 VACE-Fun, ...),
             driven by an API-format workflow with {{placeholders}}. Loopback
             only unless --allow-remote (for a box you run, such as a Kaggle or
@@ -52,6 +57,19 @@ LICENSES = {
     "ltx-mlx": "LTX-2.x Community License: free for entities under US$10M annual revenue; "
                "Lightricks claims no rights in outputs (https://ltx.io/model/license)",
     "comfyui": "the license of the model your workflow loads (check its card)",
+    "space": "the license of the model the Space runs (LTX-2.5: LTX-2.x Community License, "
+             "free under US$10M annual revenue, outputs yours)",
+}
+# A Hugging Face Space call: the Space, its endpoint and the inputs in order, with
+# {{placeholders}}. Inputs named *_image or *_video are uploaded first. Default:
+# Lightricks' official LTX-2.5 Space (ZeroGPU, free daily quota with a Hugging Face
+# login): start frame + prompt, distilled two-stage, no end frame or control video.
+LTX25_SPACE = {
+    "space": "https://lightricks-ltx-2-5.hf.space",
+    "api": "run",
+    "data": ["{{prompt}}", "{{start_image}}", "{{height}}", "{{width}}", "{{seconds}}", "{{seed}}",
+             "conv", False, False, False],
+    "min_side": 832, "multiple": 64, "max_seconds": 5.0,
 }
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
 
@@ -146,7 +164,8 @@ def plan(args):
         mode = "control" if args.lora and any(controls.values()) else "keyframes"
     p = {"schema": GEN_SCHEMA, "shot": args.shot, "mode": mode, "runner": args.runner,
          "fps": fps, "pack_frames": n, "frames": gen_n, "width": w, "height": h,
-         "seed": args.seed, "prompt": compose_prompt(args.prompt, m), "inputs": {}}
+         "seed": args.seed, "prompt": compose_prompt(args.prompt, m), "inputs": {},
+         "pack_size": [int(m["width"]), int(m["height"])]}
     if mode == "keyframes":
         if not first:
             raise GenError("keyframes mode needs beauty or clay frames in the pack")
@@ -344,6 +363,116 @@ def run_comfy(p, args):
         f.write(data)
 
 
+def _hf_token():
+    tok = os.environ.get("HF_TOKEN")
+    path = os.path.expanduser(os.environ.get("HF_TOKEN_PATH", "~/.cache/huggingface/token"))
+    if not tok and os.path.isfile(path):
+        with open(path) as f:
+            tok = f.read().strip()
+    return tok or None
+
+
+def _space_base(url, allow_remote):
+    u = urllib.parse.urlparse(url)
+    if u.scheme == "https" and u.hostname and u.hostname.endswith(".hf.space"):
+        return url.rstrip("/")
+    return _check_url(url, allow_remote)
+
+
+def space_size(p, spec):
+    """Spaces snap to their own grid: keep the pack's aspect with the short side at min_side."""
+    m, short = spec.get("multiple", 64), spec.get("min_side", 832)
+    w, h = p["pack_size"]
+    s = short / min(w, h)
+    return (max(m, int(round(w * s / m)) * m), max(m, int(round(h * s / m)) * m))
+
+
+def _sse_result(raw):
+    """The last 'complete' (or 'error') event of a Gradio call stream."""
+    event, out = None, None
+    for line in raw.decode("utf-8", "replace").splitlines():
+        if line.startswith("event:"):
+            event = line[6:].strip()
+        elif line.startswith("data:") and event in ("complete", "error"):
+            data = line[5:].strip()
+            if event == "error":
+                raise GenError(f"the Space reported an error: {data[:300]} (ZeroGPU quota used up, or busy)")
+            out = json.loads(data)
+    if out is None:
+        raise GenError("the Space returned no result")
+    return out
+
+
+def _find_video(obj):
+    if isinstance(obj, dict):
+        for k in ("video", "value"):
+            if k in obj:
+                v = _find_video(obj[k])
+                if v:
+                    return v
+        u = obj.get("url") or obj.get("path")
+        if isinstance(u, str) and u.lower().split("?")[0].endswith((".mp4", ".webm", ".mov")):
+            return obj
+    if isinstance(obj, list):
+        for x in obj:
+            v = _find_video(x)
+            if v:
+                return v
+    return None
+
+
+def run_space(p, args):
+    spec = dict(LTX25_SPACE)
+    if args.space_call:
+        with open(os.path.expanduser(args.space_call)) as f:
+            spec.update(json.load(f))
+    base = _space_base(args.space or spec["space"], args.allow_remote)
+    if p["mode"] != "keyframes":
+        raise GenError("the space runner does keyframes only (control video needs ltx-mlx or comfyui)")
+    w, h = space_size(p, spec)
+    secs = min(round(p["pack_frames"] / p["fps"] * 2) / 2, float(spec.get("max_seconds", 5.0)))
+    values = {"prompt": p["prompt"], "width": w, "height": h, "seconds": max(1.0, secs), "seed": p["seed"],
+              "frames": p["frames"], "fps": p["fps"]}
+    p.update(width=w, height=h, space=base, api=spec["api"])
+    p["command"] = ["space", base, spec["api"]]
+    headers = {}
+    tok = _hf_token()
+    if tok:
+        headers["Authorization"] = f"Bearer {tok}"
+    used = set(PLACEHOLDER.findall(json.dumps(spec["data"])))
+    uploads = {k: v for k, v in p["inputs"].items() if k in used}
+    if args.dry_run:
+        for k, v in uploads.items():
+            values[k] = os.path.basename(v)
+        fill_workflow(spec["data"], values)
+        return
+    for k, path in uploads.items():
+        boundary = uuid.uuid4().hex
+        with open(path, "rb") as f:
+            body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; "
+                    f"filename=\"{os.path.basename(path)}\"\r\nContent-Type: application/octet-stream\r\n\r\n").encode() \
+                + f.read() + f"\r\n--{boundary}--\r\n".encode()
+        got = json.loads(_http("POST", base + "/gradio_api/upload", body,
+                               {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"}))
+        values[k] = {"path": got[0], "meta": {"_type": "gradio.FileData"}, "orig_name": os.path.basename(path)}
+    data = fill_workflow(spec["data"], values)
+    ev = json.loads(_http("POST", f"{base}/gradio_api/call/{spec['api']}", json.dumps({"data": data}).encode(),
+                          {**headers, "Content-Type": "application/json"}))["event_id"]
+    raw = _http("GET", f"{base}/gradio_api/call/{spec['api']}/{ev}", headers=headers, timeout=args.timeout)
+    out = _sse_result(raw)
+    vid = _find_video(out)
+    if not vid:
+        raise GenError(f"no video in the Space's answer: {json.dumps(out)[:300]}")
+    url = vid.get("url") or f"{base}/gradio_api/file={vid['path']}"
+    if not url.startswith(base + "/"):
+        raise GenError("the Space pointed the download at another host; refusing")
+    blob = _http("GET", url, headers=headers, timeout=600)
+    os.makedirs(os.path.dirname(p["output"]), exist_ok=True)
+    with open(p["output"], "wb") as f:
+        f.write(blob)
+    p["space_answer"] = [x for x in out if isinstance(x, (str, int, float))]
+
+
 # ------------------------------------------------------------------ after
 
 def trim(p):
@@ -368,7 +497,10 @@ def main(argv=None):
     ap.add_argument("shot")
     ap.add_argument("--workspace", default=os.environ.get("BGMCP_WORKSPACE", "."))
     ap.add_argument("-p", "--prompt", required=True, help="subject + action + light + mood; camera facts are added")
-    ap.add_argument("--runner", choices=("ltx-mlx", "comfyui"), default="ltx-mlx")
+    ap.add_argument("--runner", choices=("ltx-mlx", "comfyui", "space"), default="ltx-mlx",
+                    help="space = a free Hugging Face Space (default Lightricks/LTX-2.5) over its Gradio API")
+    ap.add_argument("--space", help="Space URL (default https://lightricks-ltx-2-5.hf.space)")
+    ap.add_argument("--space-call", help="JSON {space, api, data:[...{{placeholders}}]} for another Space")
     ap.add_argument("--mode", choices=("auto", "keyframes", "control"), default="auto")
     ap.add_argument("--control", choices=CONTROL_KINDS)
     ap.add_argument("--no-end-frame", action="store_true", help="first frame only")
@@ -405,9 +537,9 @@ def main(argv=None):
             print(json.dumps(p, indent=1))
             return 0
         t0 = time.monotonic()
-        (run_ltx if args.runner == "ltx-mlx" else run_comfy)(p, args)
+        {"ltx-mlx": run_ltx, "comfyui": run_comfy, "space": run_space}[args.runner](p, args)
         if args.dry_run:
-            print(shlex.join(p["command"]) if args.runner == "ltx-mlx" else "workflow OK: every placeholder filled")
+            print(shlex.join(p["command"]) if args.runner == "ltx-mlx" else "request OK: every placeholder filled")
             return 0
         if not os.path.isfile(p["output"]):
             raise GenError(f"the runner finished but wrote no {p['output']}")

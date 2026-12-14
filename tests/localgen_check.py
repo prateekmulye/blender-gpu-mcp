@@ -107,6 +107,40 @@ class Comfy(BaseHTTPRequestHandler):
             self.wfile.write(b)
 
 
+class Gradio(BaseHTTPRequestHandler):
+    uploads, calls = [], []
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, b, ctype="application/json"):
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        if self.path == "/gradio_api/upload":
+            name = body.split(b'filename="')[1].split(b'"')[0].decode()
+            Gradio.uploads.append(name)
+            self._send(json.dumps([f"/tmp/gradio/{name}"]).encode())
+        elif self.path == "/gradio_api/call/run":
+            Gradio.calls.append(json.loads(body)["data"])
+            self._send(b'{"event_id":"e1"}')
+
+    def do_GET(self):
+        host = f"http://127.0.0.1:{self.server.server_port}"
+        if self.path == "/gradio_api/call/run/e1":
+            res = [{"video": {"path": "/tmp/gradio/o.mp4", "url": f"{host}/gradio_api/file=/tmp/gradio/o.mp4"}},
+                   "prompt used", 42, "49 frames (2.04s)"]
+            self._send(("event: generating\ndata: null\n\nevent: complete\ndata: " + json.dumps(res) + "\n\n").encode(),
+                       "text/event-stream")
+        elif self.path.startswith("/gradio_api/file="):
+            self._send(open(Gradio.video, "rb").read(), "video/mp4")
+
+
 def main():
     if not shutil.which("ffmpeg"):
         print("SKIP localgen checks: ffmpeg not on PATH")
@@ -186,6 +220,24 @@ def main():
     check(sent.get("w") == 768 and sent.get("n") == 97 and sent.get("seed") == 42, "numbers keep their type")
     check(sent.get("img") == "beauty_start.png" and sorted(Comfy.uploads) == ["beauty_end.png", "beauty_start.png"],
           "frames uploaded and referenced by name")
+
+    # Hugging Face Space over the Gradio API
+    Gradio.video = out
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Gradio)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_port}"
+    check(localgen.main(["run", "S01", "--workspace", ws, "-p", "x", "--runner", "space",
+                         "--space", "http://192.0.2.7"]) == 2, "a Space URL that is not *.hf.space or local is refused")
+    rc = localgen.main(["run", "S01", "--workspace", ws, "-p", "a knot", "--runner", "space", "--space", url,
+                        "--tag", "space1"])
+    srv.shutdown()
+    data = Gradio.calls[-1] if Gradio.calls else []
+    check(rc == 0 and os.path.isfile(os.path.join(ws, "gen", "S01_space1.mp4")), "Space run downloads the video")
+    check(Gradio.uploads == ["beauty_start.png"], "only the start frame is uploaded")
+    check(data[:1] and data[1].get("path") == "/tmp/gradio/beauty_start.png" and data[2:5] == [832, 1472, 4.0],
+          "Space gets the uploaded frame, 832 short side at 16:9 and the shot's 4 s")
+    check(localgen.main(["run", "S01", "--workspace", ws, "-p", "x", "--runner", "space", "--space", url,
+                         "--mode", "control", "--lora", lora, "--dry-run"]) == 2, "Space runner refuses control mode")
 
     shutil.rmtree(ws)
     print(f"LOCALGEN {'FAIL' if FAILS else 'PASS'} ({len(FAILS)} failed)")

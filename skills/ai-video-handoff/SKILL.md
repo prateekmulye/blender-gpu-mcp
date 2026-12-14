@@ -58,7 +58,11 @@ python3 scripts/localgen.py run S01 --workspace "$WS" --model ~/models/ltx-2.5 \
   --lora ~/models/ltx-2.5-ic-lora-union.safetensors --control edges -p "..."
 # Any ComfyUI you run (Wan 2.2 VACE-Fun, LTX IC-LoRA workflows): API workflow with {{placeholders}}
 python3 scripts/localgen.py run S01 --workspace "$WS" --runner comfyui --workflow wan_vace.json -p "..."
+# No GPU, no download: Lightricks' official LTX-2.5 Space on free ZeroGPU (start frame + prompt, up to 5 s)
+python3 scripts/localgen.py run S01 --workspace "$WS" --runner space -p "..."
 ```
+
+Use `--runner space` when the machine has no big GPU or limited data: only the start frame goes up and the clip comes down (a few MB). It uses the Hugging Face login (`HF_TOKEN` or `hf auth login`) for the free daily ZeroGPU quota; when the quota is spent, wait for the reset rather than paying. `--space-call` points it at another Space's endpoint with the same placeholders. For control videos without a local GPU, run ComfyUI on a free notebook GPU (Kaggle, Colab) and use `--runner comfyui --allow-remote`.
 
 `plan` prints what it would send; `--dry-run` checks the command or workflow. Keyframes mode pins `beauty_start` at frame 0 and `beauty_end` at the pack's last frame; the clip is generated at 8k+1 frames, longest side 768 by default, and trimmed back to the pack's length. The clip lands in `gen/<shot>_<tag>.mp4` with a sidecar JSON (model, prompt, seed, command, time, hash) whose `next` lists the `plate_ingest` and `continuity_check` calls. Workflow placeholders: `prompt`, `width`, `height`, `frames`, `fps`, `seed`, `end_index`, `start_image`, `end_image`, `control_video`, `lora`, `lora_strength`. ComfyUI must be on this machine unless the user passes `--allow-remote` for a box they run.
 
