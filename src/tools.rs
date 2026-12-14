@@ -668,7 +668,7 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
 }
 
 /// Run a tool as is: validation and dispatch only.
-pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
+pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<Tool, String> {
     let def = all_tools()
         .into_iter()
         .find(|t| t.name == tool)
@@ -684,8 +684,13 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
             def.toolset, def.toolset
         ));
     }
+    schema::validate(&def.schema, args, "arguments")?;
+    Ok(def)
+}
+
+pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
     let args = if args.is_null() { json!({}) } else { args };
-    schema::validate(&def.schema, &args, "arguments")?;
+    let def = validate_call(sess, tool, &args)?;
     match tool {
         "batch" => return run_batch(sess, &args),
         "toolsets" => return toolsets(sess, &args),
@@ -1014,6 +1019,12 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         }
     }
     if atomic && failed > 0 {
+        if sess.bridge.is_live() && sess.bridge.connection_failures != failures {
+            lines.push(
+                "ROLLBACK SKIPPED: the live connection changed. Inspect the open scene.".into(),
+            );
+            return Err(lines.join("\n"));
+        }
         match crate::session::restore_point(sess, "_batch") {
             Ok(_) => lines.push("rolled back: the scene is as it was before the batch".into()),
             Err(e) => lines.push(format!("ROLLBACK FAILED ({e}): inspect the scene")),
@@ -1092,7 +1103,7 @@ mod tests {
     fn nested_batch_rejected_before_changing_toolsets() {
         for stop in [false, true] {
             let mode = crate::bridge::Mode::Live { port: 0 };
-            let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[]);
+            let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[], None);
             let args = json!({"stop_on_error":stop, "steps":[
                 {"tool":"toolsets","args":{"enable":["uv"]}},
                 {"tool":"batch","args":{"steps":[{"tool":"blender_status"}]}},

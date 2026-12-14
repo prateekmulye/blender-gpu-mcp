@@ -110,7 +110,7 @@ try:
     wait_for_job()
     assert old_pump() is None and inventory() == before
     live._state["pump"]()
-    assert not replies.get(timeout=3)["isError"] and inventory() == before | {"AfterRestart"}
+    assert not pump_reply()["isError"] and inventory() == before | {"AfterRestart"}
     before = inventory()
     # Interrupt both an established connection and the first dispatch on a fresh one.
     for prefix in ([], [{"tool": "list_workspace"}]):

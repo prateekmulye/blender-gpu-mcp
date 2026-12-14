@@ -38,7 +38,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 24 tools (17 KB of schemas, roughly 4,300 tokens). Turning on all 11 optional toolsets lists 99 tools (105 KB). Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. The whole physics scene above took 32 calls and about 21 KB of JSON in both directions, roughly 5,000 tokens.
+**What it costs in tokens.** By default the server lists 26 tools. Turning on all 11 optional toolsets lists 101 tools. Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -50,7 +50,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 99 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 101 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
@@ -102,9 +102,9 @@ Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
 
 The workspace is the session, so long work does not start over ([design](design/0001-live-session.md)):
 
-- **Autosave and resume.** After each change the scene is saved to `.bgmcp/autosave.blend` and the call is added to a journal. If Blender crashes, a call loses it, or Claude Code restarts, the next call loads the autosave, replays the journal steps after it and carries on. The reply says what was restored. `--no-resume` starts from an empty scene.
+- **Autosave and resume.** After each change the scene is saved to `.bgmcp/autosave.blend` and the call is added to a journal. If Blender crashes, a call loses it, or Claude Code restarts, the next call loads the autosave, replays the journal steps after it and carries on. If pending edits cannot all be replayed, the request stops and keeps the saved state intact. A fixed tool list may refuse a pending edit. Reopen with the needed tools to retry. `--no-resume` starts from an empty scene.
 - **`project`.** The brief, characters, locations, shots and assets (with status, camera, frames and outputs), decisions and to-dos, plus the latest steps and restore points, in a few hundred tokens. The model reads it at the start instead of guessing.
-- **`checkpoint`.** Named restore points: save, restore, list, delete. `batch` with `atomic: true` rolls back if any step fails.
+- **`checkpoint`.** Named restore points: save, restore, list, delete. `batch` with `atomic: true` attempts to restore the scene on a step failure. Files already written by batch steps remain. If the live connection changes during the batch, inspect the open scene before restoring anything.
 - **Progress.** Renders report each finished frame and batches each step, as MCP `notifications/progress` and in `.preview/status.json` for live panes.
 - **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. All toolsets are on in HTTP mode.
 

@@ -139,7 +139,7 @@ def stop():
         bpy.app.timers.unregister(session["pump"])
     try:
         while True:
-            _, _, done = session["jobs"].get_nowait()
+            _, _, done, _ = session["jobs"].get_nowait()
             done.set()
     except queue.Empty:
         pass

@@ -214,9 +214,9 @@ mod tests {
 
     fn live(method: &str) -> Value {
         let bridge = Bridge::new(Mode::Live { port: 0 }, std::env::temp_dir());
-        let mut sess = tools::Session::new(bridge, &["all".into()]);
+        let mut sess = tools::Session::new(bridge, &["all".into()], None);
         let msg = json!({"id": 1, "method": method});
-        handle(&mut sess, &msg, false, &mut false).unwrap()["result"].clone()
+        handle(&mut sess, &msg, false, &mut false, Box::new(|_| {})).unwrap()["result"].clone()
     }
 
     #[test]

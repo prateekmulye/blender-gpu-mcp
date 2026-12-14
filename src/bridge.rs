@@ -369,12 +369,7 @@ impl Bridge {
         let sent = Instant::now();
         conn.last_used = sent;
         self.lost_after = None;
-        let res = conn.round_trip(
-            &line,
-            timeout,
-            &mut self.progress,
-            Some(id),
-        );
+        let res = conn.round_trip(&line, timeout, &mut self.progress, Some(id));
         conn.last_used = Instant::now();
         match res {
             Ok(resp) => {

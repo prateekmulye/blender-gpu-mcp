@@ -293,6 +293,7 @@ mod tests {
         let mut s = Session::new(
             Bridge::new(Mode::Live { port: 0 }, ws.clone()),
             &["all".into()],
+            None,
         );
         s.durable = Some(crate::session::Durable::open(&ws, true));
         let l = TcpListener::bind(("127.0.0.1", 0)).unwrap();

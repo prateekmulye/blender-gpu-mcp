@@ -145,11 +145,51 @@ os.replace(auto + ".old", auto)
 state = json.load(open(st_path))
 state["autosave_seq"] = old_seq
 json.dump(state, open(st_path, "w"))
+# A fixed catalog cannot replay these two edits. Preserve the original files.
+before_replay = [open(path, "rb").read() for path in (auto, st_path)]
+s = Server("--tools", "list_objects")
+text = s.tool("list_objects", ok=False)
+assert "Saved state was preserved" in text, text
+s.close()
+assert [open(path, "rb").read() for path in (auto, st_path)] == before_replay
 s = Server()
 text = s.tool("list_objects")
 assert "Replayed 2 later step(s)" in text, text
 assert s.objects() == sorted(before_restart + ["Cone"]), s.objects()
 s.close()
+
+# A completed batch must advance the saved watermark, including multiple batches.
+s = Server()
+for start in (0, 51):
+    s.tool("batch", atomic=True, steps=[
+        {"tool": "add_primitive", "args": {"kind": "cube", "name": f"Replay {i}"}}
+        for i in range(start, start + 51)
+    ])
+s.close()
+last_seq = json.loads(open(os.path.join(ws, ".bgmcp/journal.jsonl")).readlines()[-1])["seq"]
+assert json.load(open(st_path))["autosave_seq"] == last_seq
+s = Server()
+s.tool("list_objects")  # The first reply includes the resume notice.
+recovered = json.loads(s.tool("list_objects", limit=500))["objects"]
+assert sum(obj["name"].startswith("Replay ") for obj in recovered) == 102
+s.close()
+
+# A corrupt autosave or partial journal must never leave a writable factory scene.
+journal = os.path.join(ws, ".bgmcp/journal.jsonl")
+for path, damage in ((auto, "truncate"), (journal, "tail"), (journal, "newline")):
+    prior = open(path, "rb").read()
+    broken = prior[:32] if damage == "truncate" else (prior[:-1] if damage == "newline" else prior + b'{"seq":')
+    with open(path, "wb") as f:
+        f.write(broken)
+    before = open(st_path, "rb").read()
+    s = Server()
+    for _ in range(2):
+        assert "Saved state was preserved" in s.tool("list_objects", ok=False)
+    s.tool("add_primitive", ok=False, kind="cube", name="MustNotRun")
+    s.close()
+    assert open(path, "rb").read() == broken and open(st_path, "rb").read() == before
+    with open(path, "wb") as f:
+        f.write(prior)
 
 # 6. --no-resume starts empty and does not replay the old session.
 s = Server("--no-resume")

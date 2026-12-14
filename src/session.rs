@@ -199,6 +199,8 @@ fn needs_blender(tool: &str, args: &Value) -> bool {
 /// Every tool call goes through here (batch steps too): heartbeat, resume
 /// after a lost Blender, journal, autosave, and notes for the reply.
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
+    let args = if args.is_null() { json!({}) } else { args };
+    tools::validate_call(sess, tool, &args)?;
     let top = sess.depth == 0;
     if tool == "checkpoint" {
         check_checkpoint_args(&args)?; // before anything starts Blender
@@ -206,6 +208,12 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
     if sess.durable.is_some() && needs_blender(tool, &args) {
         if sess.bridge.is_stale() {
             sess.bridge.close();
+            if !top {
+                sess.bridge.connection_failures += 1;
+                return Err(
+                    "Blender connection closed during batch. Scene state is uncertain.".into(),
+                );
+            }
         } else if top {
             heartbeat(sess);
         }
@@ -213,12 +221,15 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
             ensure(sess)?;
         }
     }
+    let before_seq = sess.durable.as_ref().map(|d| d.seq);
     sess.depth += 1;
     let mut res = tools::call_raw(sess, tool, args.clone());
     // Headless Blender died under us (crash, killed, socket gone) right away:
     // bring the scene back as it was before this call and try once more.
     // Timeouts are not retried: the work would only run again.
-    if res.is_err()
+    if top
+        && tool != "batch"
+        && res.is_err()
         && sess.durable.is_some()
         && sess.bridge.resumes
         && !sess.bridge.is_connected()
@@ -246,6 +257,9 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
     }
     if !top {
         return res;
+    }
+    if tool == "batch" && Some(d.seq) != before_seq {
+        d.force_autosave = true;
     }
     if mutating || d.force_autosave {
         autosave(sess);
@@ -298,21 +312,63 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
         }
         return Ok(());
     }
-    let pending: Vec<Value> = d
-        .journal(auto_seq)
+    for name in ["journal.1.jsonl", "journal.jsonl"] {
+        match fs::read_to_string(d.dir.join(name)) {
+            Ok(text)
+                if (text.is_empty() || text.ends_with('\n'))
+                    && text.lines().all(|line| {
+                        serde_json::from_str::<Value>(line).is_ok_and(|row| {
+                            row["seq"].is_u64()
+                                && row["tool"].is_string()
+                                && row["args"].is_object()
+                        })
+                    }) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            _ => {
+                return Err(
+                    "The session journal could not be read in full. Saved state was preserved."
+                        .into(),
+                )
+            }
+        }
+    }
+    let journal = d.journal(auto_seq);
+    if journal.len() as u64 != d.seq - auto_seq
+        || journal
+            .iter()
+            .enumerate()
+            .any(|(i, e)| e["seq"].as_u64() != Some(auto_seq + i as u64 + 1))
+    {
+        return Err("The session journal is incomplete. Saved state was preserved.".into());
+    }
+    let pending: Vec<Value> = journal
         .into_iter()
         .filter(|e| !OUTPUT_ONLY.contains(&e["tool"].as_str().unwrap_or("")))
         .collect();
+    if pending.len() > REPLAY_MAX {
+        return Err(format!(
+            "Session replay needs {} steps (limit {REPLAY_MAX}). Saved state was preserved.",
+            pending.len()
+        ));
+    }
     if !auto.exists() && pending.is_empty() {
         return Ok(()); // a new session: nothing to bring back
     }
     let mut lines = Vec::new();
     if auto.exists() {
-        let r = sess.bridge.call(
+        let r = match sess.bridge.call(
             "session_load",
             json!({"path": auto}),
             Duration::from_secs(600),
-        )?;
+        ) {
+            Ok(result) => result,
+            Err(e) => {
+                sess.bridge.close();
+                return Err(format!(
+                    "Could not load the autosave: {e}. Saved state was preserved."
+                ));
+            }
+        };
         lines.push(format!(
             "{} Resumed the scene from the autosave of step {auto_seq} ({}, {} objects).",
             if first {
@@ -329,7 +385,7 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
         sess.enabled = tools::TOOLSETS.iter().map(|(n, _)| n.to_string()).collect();
         let mut done = Vec::new();
         let mut failed = None;
-        for e in pending.iter().take(REPLAY_MAX) {
+        for e in &pending {
             let tool = e["tool"].as_str().unwrap_or("");
             match tools::call_raw(sess, tool, e["args"].clone()) {
                 Ok(_) => done.push(format!("{} {tool}", e["seq"])),
@@ -346,14 +402,8 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
             done.join(", ")
         ));
         if let Some(f) = failed {
-            lines.push(format!(
-                "Replay stopped at {f}. The steps after it are not in the scene."
-            ));
-        } else if pending.len() > REPLAY_MAX {
-            lines.push(format!(
-                "{} more step(s) were not replayed (limit {REPLAY_MAX}).",
-                pending.len() - REPLAY_MAX
-            ));
+            sess.bridge.close();
+            return Err(format!("Replay stopped at {f}. Saved state was preserved."));
         }
     }
     let d = sess.durable.as_mut().unwrap();
@@ -836,7 +886,7 @@ mod tests {
     use crate::bridge::{Bridge, Mode};
 
     fn sess(ws: &Path) -> Session {
-        let mut s = Session::new(Bridge::new(Mode::Live { port: 0 }, ws.into()), &[]);
+        let mut s = Session::new(Bridge::new(Mode::Live { port: 0 }, ws.into()), &[], None);
         s.durable = Some(Durable::open(ws, true));
         s
     }
