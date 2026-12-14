@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "blender-studio": {
+      "type": "stdio",
+      "command": "${BGMCP_SERVER:-blender-gpu-mcp}",
+      "args": ["serve", "--live", "--port", "${BGMCP_PORT:-9876}", "--workspace", "${BGMCP_WORKSPACE}", "--tools", "blender_status,describe,list_workspace,scene_use,set_timeline,vse_info,strip_add,strip_edit,strip_split,transition,markers,render_animation,render_passes,save_blend"]
+    }
+  }
+}
