@@ -414,6 +414,20 @@ class MotionTests(unittest.TestCase):
                         self.assertLess(abs(low - floor), 5e-3)
         self.refuse("", "gait_cycle", armature="Ann", style="walk", speed=6)
 
+    def test_knees_only_bend_forward(self):
+        self.call("biped_new", name="Ann")
+        rig = bpy.data.objects["Ann"]
+        for style in ("walk", "run", "sneak", "march", "tired", "idle"):
+            self.call("gait_cycle", armature="Ann", style=style, name=style)
+            rig.animation_data_create().action = bpy.data.actions[style]
+            rig.animation_data.action_slot = bpy.data.actions[style].slots[0]
+            for f in range(1, int(bpy.data.actions[style].frame_range[1]) + 1):
+                bpy.context.scene.frame_set(f)
+                for side in "LR":
+                    hip, knee, ankle = (np.array(rig.pose.bones[f"{b}.{side}"].head) for b in ("upper_leg", "lower_leg", "foot"))
+                    t = np.dot(knee - hip, ankle - hip) / np.dot(ankle - hip, ankle - hip)
+                    self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y
+
     def test_foot_lock_takes_out_added_slide(self):
         self.call("biped_new", name="Ann", face=False)
         walk = self.call("gait_cycle", armature="Ann", style="walk", in_place=False)
