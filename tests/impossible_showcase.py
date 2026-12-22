@@ -107,11 +107,11 @@ def hyper():
     """A 120-cell and the Hopf fibration turning in four dimensions."""
     n = 96
     start(n, (0.004, 0.005, 0.012), "agx")
-    tool("set_camera", location=[0, -7.6, 1.6], target=[0, 0, 0], lens_mm=58)
+    tool("set_camera", location=[0, -7.6, 1.6], target=[0, 0, 0], lens_mm=50)
     tool("hyper_object", name="Cell", kind="24-cell", size=2.3, location=[-1.3, 0, 0], frames=[1, n], turns_xw=0.25, turns_yz=0.25, thickness=0.035, glow=0.5)
     tool("hyper_object", name="Hopf", kind="hopf", size=2.3, location=[1.3, 0, 0], frames=[1, n], turns_xw=1, turns_yz=1, rings=2, fibers=12, thickness=0.028, glow=0.5)
     tool("add_light", kind="area", name="Key", energy=300, location=[-3, -4, 4], rotation_deg=[45, 0, -35])
-    clip("hyper", n, engine="cycles", samples=24, width=800, height=450)
+    clip("hyper", n, samples=12, width=800, height=450)
 
 
 def eversion():
