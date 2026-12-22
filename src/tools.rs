@@ -103,7 +103,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, soft bodies, collisions, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
     ("surface", "Surfaces: layered procedural materials with wear, dirt and growth, baking any material to engine textures, tiling pictures, and painting a mesh with images from a diffusion model (control views out, multi-view projection in, measured check)."),
     ("destruct", "Destruction: fracture solids into real pieces, bonds that carry a load and snap above it, crumbling, impacts and blasts, simulate to keys, debris and dust where things hit or tear."),
-    ("fluids", "Liquids, gases and light: water that reacts to bodies, fog, wet surfaces and puddles, caustics, and substances with measured reflection and refraction."),
+    ("fluids", "Liquids, gases and light: water that reacts to bodies, pouring and splashing, smoke and fire, fog, wet surfaces and puddles, caustics, and substances with measured reflection and refraction."),
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),

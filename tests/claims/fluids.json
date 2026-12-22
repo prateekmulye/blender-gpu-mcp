@@ -78,5 +78,60 @@
     "claim": "Waves too steep to stand break without losing water",
     "test": "tests/fluids_blender.py",
     "line": "self.assertLess(max(v) - min(v), 0.01 * volume(\"Ball\", 1)[0])"
+  },
+  {
+    "claim": "Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertAlmostEqual(m[\"liters_in_box\"] + m[\"liters_left_box\"], m[\"liters_put_in\"], delta=0.005)"
+  },
+  {
+    "claim": "Liquid falls by g t squared over 2, within 2 mm",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertAlmostEqual(start - q.x[:, 2].mean(), G * t * t / 2, delta=0.002)"
+  },
+  {
+    "claim": "Water in a tank sloshes at the period wave theory gives, within 3%",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertAlmostEqual(period / want, 1, delta=0.03)"
+  },
+  {
+    "claim": "Viscosity slows flow in a duct by the exact law, within 0.01",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertAlmostEqual(got, want, delta=0.01)"
+  },
+  {
+    "claim": "A sunk ball lifts the water by its own volume: mean height within 1 mm, and it stays",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertAlmostEqual(g, want, delta=0.001)"
+  },
+  {
+    "claim": "Still water stays still, under 1 mm/s",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertLess(np.abs(q.v).max(), 1e-3)"
+  },
+  {
+    "claim": "A splash never gains more than 1% energy",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertLess(max(full) / full[0], 1.01)"
+  },
+  {
+    "claim": "A cup with walls thinner than a grid cell holds what is poured in",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertGreater(inside.mean(), 0.995)"
+  },
+  {
+    "claim": "Hotter smoke rises faster",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertLess(tops[1] + 0.1, tops[2])"
+  },
+  {
+    "claim": "Smoke is stopped by a ceiling",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertLess(held[\"gas_top\"], 0.9)"
+  },
+  {
+    "claim": "Wind carries smoke along",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertGreater(blown[\"gas_center\"][0], 0.1)"
   }
 ]

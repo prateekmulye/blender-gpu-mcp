@@ -211,4 +211,6 @@ wet_surface: wet street, after the rain, puddles, damp stone, soaked, shiny wet 
 caustics: light patterns on the pool floor, light through a glass, focused sunlight, shimmering light under water
 fog: mist, haze, low clouds, foggy morning, steam in a room, light beams, god rays, visibility, smog
 water_surface: pool, pond, lake, ripples, waves, wake, something falls in the water, floating boat, wading, bobbing, puddle that reacts
+liquid_sim: pour water, fill a glass, splash, spill, waterfall, honey, milk, juice, flood, liquid hits an object, jump into water, tap running
+gas_sim: smoke, chimney, steam, hot drink, campfire, flames, torch, burning, explosion, blast, fireball, dry ice
 fluids_info: what water, fog, wet things and caustics are in the scene

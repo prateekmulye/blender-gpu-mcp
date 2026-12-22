@@ -1358,6 +1358,7 @@ OPS.update(ops_micro.OPS)
 OPS.update(ops_human.OPS)
 OPS.update(ops_gaze.OPS)
 
-from . import ops_fluids  # noqa: E402
+from . import ops_fluids, ops_fluidsim  # noqa: E402
 
 OPS.update(ops_fluids.OPS)
+OPS.update(ops_fluidsim.OPS)
