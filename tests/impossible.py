@@ -116,6 +116,10 @@ def check_triangle():
     assert c["verdict"] == "broken" and c["worst_error_px"] > 5, c
     tool("transform", name="Tri", location=[1, 0, 0])
     refused("moved", "impossible_check", object="Tri")
+    for part in (1, 2, 3):  # the join can be sent to a chosen beam, and the picture stays the same
+        r = tool("impossible_object", name=f"Join {part}", kind="triangle", size=2, join=part)
+        assert r["join_in_part"] == part and r["picture_changes_with_join"] < 0.002, r
+    refused("between 1 and 3", "impossible_object", name="Bad", kind="triangle", join=4)
     refused("all three axes", "impossible_object", name="Bad", kind="path", path=["+x", "+y", "-x", "-y"])
     refused("turn a corner", "impossible_object", name="Bad", kind="path", path=["+x", "+x", "+y", "+z"])
     refused("arguments.kind", "impossible_object", name="Bad", kind="cube")

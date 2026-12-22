@@ -242,12 +242,14 @@ def _mismatch(a, b):
     return float((a != b)[seen].mean()) if seen.any() else 1.0
 
 
-def _pick_seams(loops, frames):
+def _pick_seams(loops, frames, want=None):
     """Two places for the cut that work in every frame, and how much the picture differs between them."""
     common = [i for i in loops[0].seams() if all(i in lp.seams() for lp in loops[1:])]
     if len(common) < 2:
         raise OpError("no place to hide the join works for every camera position; use fewer frames, thinner beams or a "
                       "camera that sees all three axes")
+    if want is not None and want not in common:
+        raise OpError(f"the join cannot hide in part {want + 1} for this camera; these parts work: {sorted(i + 1 for i in common)}")
     n = loops[0].n
 
     def apart(i, j):
@@ -262,8 +264,8 @@ def _pick_seams(loops, frames):
             pictures[s, k] = _picture(loops[k], s)
         return pictures[s, k]
 
-    first = common[0]
-    for second in sorted(common[1:], key=lambda j: -apart(first, j))[:4]:
+    first = common[0] if want is None else want
+    for second in sorted((i for i in common if i != first), key=lambda j: -apart(first, j))[:4]:
         m = max(_mismatch(look(first, k), look(second, k)) for k in probe)
         if best is None or m < best[2] - 1e-9:
             best = (first, second, m)
@@ -340,7 +342,9 @@ def op_impossible_object(args):
         spec["path"] = _auto_path(kind, views[0], loc)
     spec["views"] = [[v[0], *(round(x, 9) for x in v[1:])] for v in views]
     loops = [_solve(lambda v=v: _loop(spec, v), frames[0] + i if frames else None) for i, v in enumerate(spec["views"])]
-    seam, other, differ = _pick_seams(loops, frames)
+    if "join" in args:
+        _int(args, "join", 1, 1, loops[0].n)
+    seam, other, differ = _pick_seams(loops, frames, args["join"] - 1 if "join" in args else None)
     _budget(len(loops[0].mesh(seam)[0]), len(loops))
     spec["seams"] = [seam, other]
     mats = [_solid(f"{name} {a}"[:63], c, flat) for a, c in zip("xyz", colors)]
@@ -349,7 +353,7 @@ def op_impossible_object(args):
     lp = loops[0]
     out = {"name": o.name, "kind": kind, "vertices": len(o.data.vertices),
            "real_gap_m": round(lp.turn.gap, 4), "picture_changes_with_join": round(differ, 5),
-           "solved_frames": len(loops)}
+           "solved_frames": len(loops), "join_in_part": seam + 1}
     if lp.kind == "beams":
         out["path"] = spec["path"]
         out["beam_lengths_m"] = [round(float(x), 4) for x in lp.lengths]

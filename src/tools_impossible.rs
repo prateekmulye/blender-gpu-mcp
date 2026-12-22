@@ -37,6 +37,7 @@ pub fn tools() -> Vec<Tool> {
                      "location":vec3("Center."),
                      "steps":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"integer","minimum":0,"maximum":32},"description":"stairs: steps between the corners on each side (default 2,3,2,3)."},
                      "rise":num(0.00002,300.0,"stairs: height of a step."),"depth":num(0.00002,10000.0,"stairs: how far the walls go down."),
+                     "join":{"type":"integer","minimum":1,"maximum":200,"description":"Which beam or step hides the join, counted along the loop. Choose it to stand something inside the loop: the parts on either side of the join are the nearest and the farthest. Default: the safest one."},
                      "frames":frames("[start, end]: solve again on each frame for a moving camera."),
                      "shading":{"type":"string","enum":["flat","lit"],"description":"flat (default): one tone per direction, no light needed, no shadow can give the join away."},
                      "colors":{"type":"array","minItems":3,"maxItems":3,"items":color("Linear RGB."),"description":"Tones of the faces across x, y and z."}}), &["name"])).timeout(900),

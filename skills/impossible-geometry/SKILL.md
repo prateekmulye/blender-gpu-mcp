@@ -40,6 +40,8 @@ Your own loop: `kind` `path` and `path` as beam directions in order, for example
 
 Keep `shading` `flat` (the default). One tone per direction means no light or shadow can give the join away. With `lit`, use soft light and check a render by eye.
 
+To stand a person or a prop inside the loop, choose where the join hides: `"join":3` puts it in the third beam. The parts beside the join are the nearest and the farthest, so with the right depth one beam passes in front of the subject and another behind. Render a still, and move the subject along the view until both crossings look right. Keep the join itself off the subject.
+
 Send an actor round it. Its origin must be at its center:
 
 `impossible_travel` with `{"object":"Stairs","actor":"Ball","frames":[1,84],"laps":1}`
@@ -92,6 +94,7 @@ A depth map shows the broken shape, so it tells the model the secret, and so doe
 
 - Use the start and end frames, plus the beauty video as the reference if the model takes one. Clay frames are lit, so look at them before you send them.
 - Keep clips short, and prompt the surface and mood only: "weathered marble staircase, morning haze, the ball rolls steadily". Never describe the paradox. The model tries to repair it.
+- Score what returns against the flat frames you sent: `python3 tests/illusion_score.py score FRAMES CLIP.mp4` in the project's repository says if every face still meets where the illusion needs it. With a person in the shot, render the object alone for FRAMES and add `--guest MASKS`, a folder of masks that are white where the person is in front.
 - Check what returns with `continuity_check`, then look at the join itself: a model that "fixed" the triangle can still score well.
 - Mirror objects, 4D shapes and eversions are true solids, so depth is safe for them. For portals, depth stops at the door.
 - Generations cost money: follow the spending rules in ai-video-handoff.
