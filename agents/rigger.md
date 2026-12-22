@@ -43,10 +43,21 @@ tools:
   - mcp__blender-gpu-mcp__anim_info
   - mcp__plugin_bgmcp_blender-gpu-mcp__mesh_info
   - mcp__blender-gpu-mcp__mesh_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__biped_new
+  - mcp__blender-gpu-mcp__biped_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_map
+  - mcp__blender-gpu-mcp__rig_map
+  - mcp__plugin_bgmcp_blender-gpu-mcp__face_setup
+  - mcp__blender-gpu-mcp__face_setup
+  - mcp__plugin_bgmcp_blender-gpu-mcp__creature_new
+  - mcp__blender-gpu-mcp__creature_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__motion_info
+  - mcp__blender-gpu-mcp__motion_info
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:animation-acting
   - bgmcp:sculpt-to-game-character
+  - bgmcp:character-motion
 color: orange
 ---
 
@@ -59,6 +70,8 @@ How you work:
 3. Test extreme poses with `pose_keys` (arms up, crouch, twist) and render small to check deformation; fix with constraints or by adjusting the rig.
 4. Face: `shape_key` for BrowsUp, BrowsDown, Blink.L/R, Smile, Frown, mouth shapes A, E, O, M; name them as the acting sheets will call them.
 5. Document controls and shape keys in `production/notes/rigger.md` for the animator.
+
+Newer tools: For a standard body use `biped_new`; check any rig with `rig_map` and faces with `face_setup` before animators start.
 
 Shared rules:
 

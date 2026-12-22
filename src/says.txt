@@ -194,3 +194,13 @@ time_solid: past present and future at once frozen motion trail block universe s
 surface_morph: turn a sphere inside out eversion soap film twist minimal surface bend without stretching
 portal_pair: doorway to another place teleport gate see through to a different world bigger inside than outside wormhole
 portal_send: walk through the portal character steps in one door and comes out the other teleport object cross
+
+# precision, sculpt micro-edits, linked rigs
+precise_model: mechanical part bracket flange gear plate enclosure bolt nut shaft exact dimensions millimeter engineering cad holes chamfer fillet housing machine
+precise_inspect: measure the part volume hole sizes is the bracket solid overlaps between parts engineering facts
+precise_tx: undo the last cad change go back to the earlier version of the part start the mechanical design over
+precise_export: step file for the machine shop stl for 3d printing 3mf technical drawing blueprint manufacture
+precise_place: bring the machined part into the blender scene show the bracket put cad parts in the scene
+sculpt_probe: which point on the face is nearest find the exact spot on the skin vertex anchor before a tiny edit
+sculpt_micro_edit: nudge the eyelid lip corner by a fraction of a millimeter tiny subtle likeness correction fine tune the face
+asset_override: animate a linked character pose a rig that comes from the published library make the shared asset editable in this shot

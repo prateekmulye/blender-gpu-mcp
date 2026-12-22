@@ -1,12 +1,12 @@
 # blender-gpu-mcp
 
-> blender-gpu-mcp is a free, open-source (GPL-3.0-or-later) Model Context Protocol (MCP) server for Blender 5.3, written in Rust and built Apple Silicon first. It lets Claude, Claude Code, Cursor or any MCP client model, sculpt, animate, simulate, track, edit video and render in Blender, with Cycles on the Metal GPU, and export game-ready GLB files and sprite atlases for three.js, Phaser and Bevy. It never runs model-written Python: it exposes 108 typed tools with bounded inputs, talks to Blender over a loopback socket with a 256-bit token, confines every file to one workspace folder and sends no telemetry.
+> blender-gpu-mcp is a free, open-source (GPL-3.0-or-later) Model Context Protocol (MCP) server for Blender 5.3, written in Rust and built Apple Silicon first. It lets Claude, Claude Code, Cursor or any MCP client model, sculpt, animate, simulate, track, edit video and render in Blender, with Cycles on the Metal GPU, and export game-ready GLB files and sprite atlases for three.js, Phaser and Bevy. It never runs model-written Python: it exposes 201 typed tools with bounded inputs, talks to Blender over a loopback socket with a 256-bit token, confines every file to one workspace folder and sends no telemetry.
 
 Key facts:
 
 - Install from source: `cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`, then `claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets`.
 - Requirements: Blender 5.3 (the only tested version). Apple Silicon Macs render on Metal; Linux and Windows use OptiX, CUDA, HIP or oneAPI, or the CPU.
-- Toolsets: core (26 tools by default), grease_pencil, sculpt, modeling, uv, animation, render, vfx, tracking, video, handoff, studio, impossible, advanced.
+- Toolsets: core (29 tools by default), compact, sculpt, advanced, precision, modeling, uv, render, vfx, surface, destruct, tracking, video, animation, impossible, motion, crowds, micro, studio, handoff, worlds, interchange, grease_pencil.
 - The impossible toolset builds Penrose loops, endless stairs, mirror objects, 4D shapes, sphere eversions and portals as real geometry and measures that each illusion holds from the camera. Turn on only what a task needs to save tokens.
 - Headless mode starts Blender with `--factory-startup --disable-autoexec`. Live mode (`--live`) drives an open Blender through the GPU MCP Bridge add-on.
 - Every export writes a `bgmcp.asset/1` manifest with SHA-256 checksums, triangle counts and a phone, web or desktop budget verdict.

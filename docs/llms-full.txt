@@ -12,7 +12,7 @@
 
 ## Quick start
 
-You need [Blender 5.3](https://www.blender.org/download/) and [Rust](https://rustup.rs) 1.80 or newer.
+You need [Blender 5.3](https://www.blender.org/download/) and [Rust](https://rustup.rs) 1.82 or newer.
 
 ```bash
 cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
@@ -39,7 +39,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 29 tools (23 KB). Turning on all optional toolsets lists 108 tools (114 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
+**What it costs in tokens.** By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 201 tools (275 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -51,7 +51,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 108 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 201 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
@@ -154,7 +154,7 @@ blender-gpu-mcp doctor                                        # expect: device G
 
 **The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes (on an M5 Pro the first full test run took about 4 minutes, the next one 22 seconds). Run `blender-gpu-mcp doctor` and one small render once after installing so an MCP client does not time out on its first real render.
 
-From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
+From source (Rust 1.82+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
 For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` from the extracted release archive or the source checkout. The script runs with Python 3 and uses its standard library.
 
@@ -494,7 +494,7 @@ Render drawings with `render` (pass `look: "standard"` for exact flat colors) or
 
 ## Claude Code plugin: a film and game studio
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 26 skills (8 of them slash commands) and 23 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bgmcp:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 39 skills (8 of them slash commands) and 24 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bgmcp:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
@@ -544,6 +544,7 @@ Start agents through `/bgmcp:studio`, which switches on each agent's toolsets be
 | `modeler` | Models hard-surface and stylised props, vehicles, buildings and set pieces by rule: clean topology, bevels, booleans, curves and text, mesh health checks, UV unwrap and texel density, and export to glTF with a budget. |
 | `sculptor` | Sculpts organic characters, creatures and natural forms: remesh, primary to tertiary forms with brush strokes, a low-poly copy, UVs and a normal-map bake for engine use. |
 | `lookdev-artist` | Develops materials and the look of assets: physically based materials, painted or stylised shading, node-based materials, texture checks and turntables under neutral and shot lighting, so characters and props look the same in every shot. |
+| `texture-artist` | Gives meshes finished materials: layered procedural surfaces with wear and dirt, baked maps for engines, seamless tiles, and multi-view painting from an image model's pictures. |
 | `rigger` | Builds rigs that animators can act with: armatures with sensible bone names, automatic weights checked on extreme poses, constraints and IK where needed, and face shape keys (brows, blinks, mouth shapes) named for the acting sheets. |
 | `character-animator` | Animates characters, creatures and props from acting sheets and action briefs: blocking in stepped keys, splining, offsets and arcs, face keys, cycles and NLA layering, in the timing style of the look (on ones, twos or threes). |
 | `stylization-artist` | Turns CG into a chosen non-photoreal style and keeps it consistent: stepped timing rules, Grease Pencil line art over 3D, no-blur and print-offset effects in the compositor, painted-texture rules and 2D effect layers, for comic-book, painterly, anime or stop-motion looks. |
@@ -562,7 +563,7 @@ Start agents through `/bgmcp:studio`, which switches on each agent's toolsets be
 | Layout | layout-artist, production-designer, level-designer |
 | Modeling, UV Editing | modeler |
 | Sculpting | sculptor |
-| Shading, Texture Paint | lookdev-artist |
+| Shading, Texture Paint | lookdev-artist, texture-artist |
 | Animation | rigger, character-animator, action-director (stuntvis) |
 | Rendering | lighting-artist, cinematographer |
 | Compositing | compositor-colorist, stylization-artist |
@@ -664,7 +665,7 @@ BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
-**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/claims) points at a check that is gone. Today 107 of 108 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
+**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/claims) points at a check that is gone. Today 200 of 201 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
 
 `--e2e` runs `tests/impossible.py`, which builds every impossible object in real Blender, renders pairs with different joins and compares the pixels.
 

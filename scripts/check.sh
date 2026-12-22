@@ -30,6 +30,7 @@ python3 scripts/agent_tools.py --check
 python3 tests/screenplay.py
 cargo build --locked
 python3 scripts/proof.py check   # every tool and claim still has its evidence
+python3 scripts/counts.py --check   # the numbers in the docs are the server's own
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 echo "policy checks passed"
@@ -74,6 +75,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 --python tests/micro.py   # measures cells, crystals, growth and motion
   python3 tests/micro_e2e.py target/debug/blender-gpu-mcp "$ws/micro"
+  python3 tests/together.py target/debug/blender-gpu-mcp "$ws/together"   # one scene that needs most toolsets at once
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)

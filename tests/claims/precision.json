@@ -1,0 +1,8 @@
+[
+ {"claim": "A part from the precision kernel is watertight and has the volume and bores its drawing asks for", "test": "tests/precise_check.py", "line": "check(text.count(\"bore axis\") == 5 and \"vol=2.576\" in text, text)"},
+ {"claim": "A part exports to STEP, GLB and 3MF without Blender", "test": "tests/precise_check.py", "line": "for kind, start in ((\"step\", b\"ISO-10303-21\"), (\"glb\", b\"glTF\"), (\"3mf\", b\"PK\")):"},
+ {"claim": "A placed part arrives in Blender watertight, with outward normals", "test": "tests/precise_check.py", "line": "check(info[\"watertight\"] and info[\"non_manifold_edges\"] == 0 and info[\"normals_outward\"], info)"},
+ {"claim": "Placing an edited part again keeps one object and its material", "test": "tests/precise_check.py", "line": "check(info2[\"materials\"] == [\"Steel\"], info2)"},
+ {"claim": "A sculpt micro-edit moves the surface by 50 micrometres, to the nanometre", "test": "tests/sculpt_precision.py", "line": "assert round(max(math.hypot(*world_delta) for world_delta in delta) * 1e9) == 50_000, delta"},
+ {"claim": "A dry run or a refused micro-edit changes nothing", "test": "tests/sculpt_precision.py", "line": "assert coordinates() == before, \"dry run or refusal changed stored coordinates\""}
+]

@@ -55,10 +55,37 @@ tools:
   - mcp__blender-gpu-mcp__camera_lens
   - mcp__plugin_bgmcp_blender-gpu-mcp__export_model
   - mcp__blender-gpu-mcp__export_model
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_new
+  - mcp__blender-gpu-mcp__terrain_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_erode
+  - mcp__blender-gpu-mcp__terrain_erode
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_shape
+  - mcp__blender-gpu-mcp__terrain_shape
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_query
+  - mcp__blender-gpu-mcp__terrain_query
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_heightmap
+  - mcp__blender-gpu-mcp__terrain_heightmap
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_tiles
+  - mcp__blender-gpu-mcp__terrain_tiles
+  - mcp__plugin_bgmcp_blender-gpu-mcp__road_new
+  - mcp__blender-gpu-mcp__road_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__city_new
+  - mcp__blender-gpu-mcp__city_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__prop_new
+  - mcp__blender-gpu-mcp__prop_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scatter
+  - mcp__blender-gpu-mcp__scatter
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scatter_to_objects
+  - mcp__blender-gpu-mcp__scatter_to_objects
+  - mcp__plugin_bgmcp_blender-gpu-mcp__lod_make
+  - mcp__blender-gpu-mcp__lod_make
+  - mcp__plugin_bgmcp_blender-gpu-mcp__world_report
+  - mcp__blender-gpu-mcp__world_report
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:game-level-design
   - bgmcp:procedural-environment
+  - bgmcp:world-building
 color: green
 ---
 
@@ -71,6 +98,8 @@ How you work:
 3. Check sightlines and readability with top and player-eye renders (`set_camera`, `render`).
 4. Light for wayfinding (`light_rig`, `world_sky`): the goal is the brightest or most saturated thing in view.
 5. Export with `export_model` and a budget; fix what it reports.
+
+Newer tools: Large terrain and cities come from the worlds toolset, and leave as `terrain_tiles` and levels of detail.
 
 Shared rules:
 

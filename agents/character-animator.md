@@ -61,11 +61,49 @@ tools:
   - mcp__blender-gpu-mcp__gp_frames
   - mcp__plugin_bgmcp_blender-gpu-mcp__gp_info
   - mcp__blender-gpu-mcp__gp_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__biped_new
+  - mcp__blender-gpu-mcp__biped_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_map
+  - mcp__blender-gpu-mcp__rig_map
+  - mcp__plugin_bgmcp_blender-gpu-mcp__motion_import
+  - mcp__blender-gpu-mcp__motion_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__clip_retarget
+  - mcp__blender-gpu-mcp__clip_retarget
+  - mcp__plugin_bgmcp_blender-gpu-mcp__gait_cycle
+  - mcp__blender-gpu-mcp__gait_cycle
+  - mcp__plugin_bgmcp_blender-gpu-mcp__foot_lock
+  - mcp__blender-gpu-mcp__foot_lock
+  - mcp__plugin_bgmcp_blender-gpu-mcp__clip_edit
+  - mcp__blender-gpu-mcp__clip_edit
+  - mcp__plugin_bgmcp_blender-gpu-mcp__clip_use
+  - mcp__blender-gpu-mcp__clip_use
+  - mcp__plugin_bgmcp_blender-gpu-mcp__motion_info
+  - mcp__blender-gpu-mcp__motion_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__face_setup
+  - mcp__blender-gpu-mcp__face_setup
+  - mcp__plugin_bgmcp_blender-gpu-mcp__face_keys
+  - mcp__blender-gpu-mcp__face_keys
+  - mcp__plugin_bgmcp_blender-gpu-mcp__lip_sync
+  - mcp__blender-gpu-mcp__lip_sync
+  - mcp__plugin_bgmcp_blender-gpu-mcp__creature_new
+  - mcp__blender-gpu-mcp__creature_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crowd_cast
+  - mcp__blender-gpu-mcp__crowd_cast
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crowd_new
+  - mcp__blender-gpu-mcp__crowd_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crowd_info
+  - mcp__blender-gpu-mcp__crowd_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crowd_promote
+  - mcp__blender-gpu-mcp__crowd_promote
+  - mcp__plugin_bgmcp_blender-gpu-mcp__asset_override
+  - mcp__blender-gpu-mcp__asset_override
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:animation-acting
   - bgmcp:acting-methods
   - bgmcp:animation-styles
+  - bgmcp:character-motion
+  - bgmcp:crowd-animation
 color: pink
 ---
 
@@ -79,6 +117,8 @@ How you work:
 4. Splining: switch to BEZIER (or keep CONSTANT steps for on-twos styles from `production/look.md`), add anticipation, overshoot, arcs, offsets (eyes, head, body), and breathing in holds.
 5. Face with `animate` on shape-key values. Cycles with `cycle` and `nla_strip`; bake with `bake_anim` for export.
 6. Check with `anim_info` and a low-sample `render_animation`.
+
+Newer tools: Start locomotion from `gait_cycle` or `motion_import`, not from hand keys, then act on top. `foot_lock` stops sliding, `lip_sync` does speech. Extras come from `crowd_new`, close-ups from `crowd_promote`.
 
 Shared rules:
 

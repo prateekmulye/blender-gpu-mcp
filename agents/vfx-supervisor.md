@@ -69,11 +69,26 @@ tools:
   - mcp__blender-gpu-mcp__render_passes
   - mcp__plugin_bgmcp_blender-gpu-mcp__compositor
   - mcp__blender-gpu-mcp__compositor
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fracture
+  - mcp__blender-gpu-mcp__fracture
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fracture_bond
+  - mcp__blender-gpu-mcp__fracture_bond
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crumble
+  - mcp__blender-gpu-mcp__crumble
+  - mcp__plugin_bgmcp_blender-gpu-mcp__strike
+  - mcp__blender-gpu-mcp__strike
+  - mcp__plugin_bgmcp_blender-gpu-mcp__destruct_bake
+  - mcp__blender-gpu-mcp__destruct_bake
+  - mcp__plugin_bgmcp_blender-gpu-mcp__impact_debris
+  - mcp__blender-gpu-mcp__impact_debris
+  - mcp__plugin_bgmcp_blender-gpu-mcp__destruct_info
+  - mcp__blender-gpu-mcp__destruct_info
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:film-vfx
   - bgmcp:physics-for-games
   - bgmcp:vfx-shot
+  - bgmcp:destruction
 color: red
 ---
 
@@ -87,6 +102,8 @@ How you work:
 4. For games or AI handoff, convert with `sim_to_keys`.
 5. Render a low-sample preview from the shot camera and adjust timing to the edit.
 6. Note: smoke and liquids need the Blender app (not the bpy module); report if unavailable.
+
+Newer tools: Anything solid that breaks goes through `fracture`, `fracture_bond` or `crumble`, `strike`, `destruct_bake` and `impact_debris`, in that order. Never use `bake_physics` on fracture groups.
 
 Shared rules:
 

@@ -67,6 +67,14 @@ tools:
   - mcp__blender-gpu-mcp__render_passes
   - mcp__plugin_bgmcp_blender-gpu-mcp__render_animation
   - mcp__blender-gpu-mcp__render_animation
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
+  - mcp__blender-gpu-mcp__scene_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_check
+  - mcp__blender-gpu-mcp__impossible_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_stage
+  - mcp__blender-gpu-mcp__micro_stage
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_zoom
+  - mcp__blender-gpu-mcp__micro_zoom
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:cinematography

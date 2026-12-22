@@ -69,9 +69,22 @@ tools:
   - mcp__blender-gpu-mcp__export_model
   - mcp__plugin_bgmcp_blender-gpu-mcp__asset_publish
   - mcp__blender-gpu-mcp__asset_publish
+  - mcp__plugin_bgmcp_blender-gpu-mcp__precise_model
+  - mcp__blender-gpu-mcp__precise_model
+  - mcp__plugin_bgmcp_blender-gpu-mcp__precise_inspect
+  - mcp__blender-gpu-mcp__precise_inspect
+  - mcp__plugin_bgmcp_blender-gpu-mcp__precise_tx
+  - mcp__blender-gpu-mcp__precise_tx
+  - mcp__plugin_bgmcp_blender-gpu-mcp__precise_export
+  - mcp__blender-gpu-mcp__precise_export
+  - mcp__plugin_bgmcp_blender-gpu-mcp__precise_place
+  - mcp__blender-gpu-mcp__precise_place
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
+  - mcp__blender-gpu-mcp__scene_check
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:game-prop
+  - bgmcp:hard-surface-precision
 color: green
 ---
 
@@ -84,6 +97,8 @@ How you work:
 3. Check health with `mesh_info` (watertight, non-manifold, normals) after each stage.
 4. Unwrap with `uv_unwrap`, check with `uv_info` and `uv_checker`; consistent texel density across the asset.
 5. Export with `export_model` and a `budget`; fix what it reports. Publish to the library with `asset_publish` when shared across shots.
+
+Newer tools: Parts with exact dimensions (brackets, housings, flanges) go through `precise_model`, then `precise_place`.
 
 Shared rules:
 

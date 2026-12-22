@@ -41,7 +41,8 @@ AGENT_TOOLS = {
     "performance-director": {"builtin": WRITE + WEB, "mcp": BASE + ["anim_info"]},
     "action-director": {"builtin": WRITE + WEB, "mcp": BASE + [
         "add_primitive", "transform", "set_camera", "keyframe", "animate", "anim_info", "pose_keys", "armature_new",
-        "rig_bind", "constraint", "set_props", "storyboard", "scene_use", "render_animation", "camera_lens"]},
+        "rig_bind", "constraint", "set_props", "storyboard", "scene_use", "render_animation", "camera_lens",
+        "strike", "fracture", "destruct_info", "gait_cycle", "clip_use", "motion_info"]},
     # Layout, camera, boards.
     "layout-artist": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "import_model", "set_camera", "set_timeline", "storyboard", "markers", "scene_use",
@@ -49,7 +50,8 @@ AGENT_TOOLS = {
     "cinematographer": {"builtin": WRITE, "mcp": BASE + [
         "set_camera", "camera_lens", "constraint", "set_props", "animate", "anim_info", "storyboard", "markers",
         "scene_use", "add_light", "light_rig", "world_sky", "set_world", "render_settings", "compositor",
-        "node_graph", "add_primitive", "transform", "render_passes", "render_animation"]},
+        "node_graph", "add_primitive", "transform", "render_passes", "render_animation",
+        "scene_check", "impossible_check", "micro_stage", "micro_zoom"]},
     "storyboard-artist": {"builtin": WRITE, "mcp": BASE + [
         "gp_new", "gp_draw", "gp_layer", "gp_material", "gp_frames", "gp_modifier", "gp_info", "set_camera",
         "camera_lens", "storyboard", "strip_add", "strip_edit", "scene_use", "vse_info", "render_animation"]},
@@ -58,36 +60,55 @@ AGENT_TOOLS = {
         "add_primitive", "transform", "delete_object", "join_objects", "shade", "set_material", "add_modifier",
         "import_model", "mesh_edit", "mesh_from_data", "curve_new", "boolean", "convert", "mesh_info",
         "sculpt_detail", "particles", "particles_to_objects", "modifier", "node_graph", "set_props",
-        "world_sky", "set_world", "asset_publish", "asset_link"]},
+        "world_sky", "set_world", "asset_publish", "asset_link",
+        "scene_check", "terrain_new", "terrain_erode", "terrain_shape", "terrain_query", "road_new", "city_new", "prop_new",
+        "scatter", "scatter_to_objects", "lod_make", "world_report", "impossible_object", "impossible_travel", "impossible_check",
+        "ambiguous_object", "hyper_object", "hyper_slice", "surface_morph", "time_solid", "portal_pair", "portal_send",
+        "micro_stage", "micro_info", "cell_new", "cell_divide", "tissue_new", "virus_new", "dna_new", "branch_new", "crystal_new",
+        "crystal_lattice", "snowflake_new", "fibre_new", "pattern_grow", "micro_grow", "micro_swarm", "micro_zoom"]},
     "modeler": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "delete_object", "join_objects", "shade", "add_modifier", "set_material",
         "mesh_edit", "mesh_from_data", "curve_new", "text_new", "boolean", "convert", "mesh_info", "modifier",
-        "set_props", "uv_unwrap", "uv_info", "uv_checker", "export_model", "asset_publish"]},
+        "set_props", "uv_unwrap", "uv_info", "uv_checker", "export_model", "asset_publish",
+        "precise_model", "precise_inspect", "precise_tx", "precise_export", "precise_place", "scene_check"]},
     "sculptor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "shade", "set_material", "sculpt_prepare", "sculpt_stroke", "sculpt_detail",
-        "sculpt_lowpoly", "bake_normals", "mesh_info", "uv_unwrap", "uv_info", "export_model"]},
+        "sculpt_lowpoly", "bake_normals", "mesh_info", "uv_unwrap", "uv_info", "export_model",
+        "sculpt_probe", "sculpt_micro_edit"]},
     "lookdev-artist": {"builtin": WRITE, "mcp": BASE + [
         "set_material", "node_graph", "set_props", "uv_checker", "uv_info", "set_world", "world_sky", "light_rig",
-        "render_settings", "turntable", "shade"]},
+        "render_settings", "turntable", "shade",
+        "surface_material", "surface_bake", "surface_check", "color_manage", "color_info"]},
+    "texture-artist": {"builtin": WRITE, "mcp": BASE + [
+        "surface_material", "surface_bake", "surface_tile", "surface_views", "surface_project", "surface_check",
+        "set_material", "node_graph", "set_props", "mesh_info", "uv_unwrap", "uv_info", "uv_checker", "shade",
+        "turntable", "export_model"]},
     "rigger": {"builtin": WRITE, "mcp": BASE + [
-        "armature_new", "rig_bind", "shape_key", "constraint", "set_props", "pose_keys", "anim_info", "mesh_info"]},
+        "armature_new", "rig_bind", "shape_key", "constraint", "set_props", "pose_keys", "anim_info", "mesh_info",
+        "biped_new", "rig_map", "face_setup", "creature_new", "motion_info"]},
     "character-animator": {"builtin": WRITE, "mcp": BASE + [
         "keyframe", "animate", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
         "set_timeline", "set_props", "constraint", "render_animation", "render_settings", "gp_new", "gp_draw",
-        "gp_frames", "gp_info"]},
+        "gp_frames", "gp_info",
+        "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
+        "motion_info", "face_setup", "face_keys", "lip_sync", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
+        "crowd_promote", "asset_override"]},
     "stylization-artist": {"builtin": WRITE, "mcp": BASE + [
         "set_material", "node_graph", "set_props", "compositor", "render_settings", "render_animation", "gp_new",
         "gp_material", "gp_layer", "gp_modifier", "gp_info", "animate", "anim_info", "shade"]},
     "lighting-artist": {"builtin": WRITE, "mcp": BASE + [
         "add_light", "light_rig", "world_sky", "set_world", "set_props", "animate", "node_graph", "render_settings",
-        "render_passes", "add_primitive", "transform", "set_material", "gpu_info"]},
+        "render_passes", "add_primitive", "transform", "set_material", "gpu_info",
+        "scene_check", "view_layers", "layers_render"]},
     "compositor-colorist": {"builtin": WRITE, "mcp": BASE + [
         "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
-        "clip_load"]},
+        "clip_load",
+        "view_layers", "layers_render", "color_manage", "color_info", "image_convert", "lut_export", "color_config"]},
     "vfx-supervisor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "set_material", "rigid_body", "rigid_connect", "particles",
         "particles_to_objects", "force_field", "cloth", "soft_body", "collision", "fluid", "ocean", "bake_physics",
-        "physics_info", "sim_to_keys", "node_graph", "set_props", "render_animation", "render_passes", "compositor"]},
+        "physics_info", "sim_to_keys", "node_graph", "set_props", "render_animation", "render_passes", "compositor",
+        "fracture", "fracture_bond", "crumble", "strike", "destruct_bake", "impact_debris", "destruct_info"]},
     "matchmove-artist": {"builtin": WRITE, "mcp": BASE + [
         "clip_load", "track_features", "track_info", "clean_tracks", "solve_camera", "track_to_empty", "mask",
         "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props"]},
@@ -96,15 +117,20 @@ AGENT_TOOLS = {
         "render_animation", "set_timeline", "set_props"]},
     "ai-video-supervisor": {"builtin": WRITE + WEB, "mcp": BASE + [
         "handoff_pack", "plate_ingest", "continuity_check", "render_passes", "camera_lens", "anim_info",
-        "shot_publish", "asset_link"]},
+        "shot_publish", "asset_link",
+        "impossible_check", "scene_check"]},
     # Games.
     "level-designer": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "delete_object", "join_objects", "set_material", "set_props", "mesh_edit",
-        "mesh_info", "boolean", "light_rig", "world_sky", "set_camera", "camera_lens", "export_model"]},
+        "mesh_info", "boolean", "light_rig", "world_sky", "set_camera", "camera_lens", "export_model",
+        "terrain_new", "terrain_erode", "terrain_shape", "terrain_query", "terrain_heightmap", "terrain_tiles", "road_new",
+        "city_new", "prop_new", "scatter", "scatter_to_objects", "lod_make", "world_report"]},
     "technical-artist": {"builtin": WRITE, "mcp": BASE + [
         "import_model", "export_model", "render_sprites", "mesh_info", "uv_unwrap", "uv_info", "sculpt_lowpoly",
         "bake_normals", "bake_anim", "anim_info", "nla_strip", "sim_to_keys", "set_props", "convert", "join_objects",
-        "asset_publish", "asset_link", "gpu_info"]},
+        "asset_publish", "asset_link", "gpu_info",
+        "surface_bake", "lod_make", "terrain_tiles", "terrain_heightmap", "usd_export", "usd_import", "usd_info",
+        "usd_compose", "alembic_export", "alembic_import", "exchange_check", "delivery_pack", "delivery_check", "scene_check"]},
     # Review.
     "shot-critic": {"builtin": READ, "mcp": []},
 }

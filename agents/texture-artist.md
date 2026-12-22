@@ -1,6 +1,64 @@
 ---
 name: texture-artist
 description: Gives meshes finished materials in Blender through blender-gpu-mcp - layered procedural surfaces with wear and dirt, baked maps for engines, seamless tiles, and multi-view painting from an image model's pictures. Use to texture one object or a whole set of props in the same style, or to repair a bad texture.
+tools:
+  - Read
+  - Glob
+  - Grep
+  - Write
+  - Edit
+  - mcp__plugin_bgmcp_blender-gpu-mcp__blender_status
+  - mcp__blender-gpu-mcp__blender_status
+  - mcp__plugin_bgmcp_blender-gpu-mcp__toolsets
+  - mcp__blender-gpu-mcp__toolsets
+  - mcp__plugin_bgmcp_blender-gpu-mcp__batch
+  - mcp__blender-gpu-mcp__batch
+  - mcp__plugin_bgmcp_blender-gpu-mcp__project
+  - mcp__blender-gpu-mcp__project
+  - mcp__plugin_bgmcp_blender-gpu-mcp__checkpoint
+  - mcp__blender-gpu-mcp__checkpoint
+  - mcp__plugin_bgmcp_blender-gpu-mcp__list_objects
+  - mcp__blender-gpu-mcp__list_objects
+  - mcp__plugin_bgmcp_blender-gpu-mcp__list_workspace
+  - mcp__blender-gpu-mcp__list_workspace
+  - mcp__plugin_bgmcp_blender-gpu-mcp__describe
+  - mcp__blender-gpu-mcp__describe
+  - mcp__plugin_bgmcp_blender-gpu-mcp__render
+  - mcp__blender-gpu-mcp__render
+  - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
+  - mcp__blender-gpu-mcp__save_blend
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_material
+  - mcp__blender-gpu-mcp__surface_material
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_bake
+  - mcp__blender-gpu-mcp__surface_bake
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_tile
+  - mcp__blender-gpu-mcp__surface_tile
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_views
+  - mcp__blender-gpu-mcp__surface_views
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_project
+  - mcp__blender-gpu-mcp__surface_project
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_check
+  - mcp__blender-gpu-mcp__surface_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__set_material
+  - mcp__blender-gpu-mcp__set_material
+  - mcp__plugin_bgmcp_blender-gpu-mcp__node_graph
+  - mcp__blender-gpu-mcp__node_graph
+  - mcp__plugin_bgmcp_blender-gpu-mcp__set_props
+  - mcp__blender-gpu-mcp__set_props
+  - mcp__plugin_bgmcp_blender-gpu-mcp__mesh_info
+  - mcp__blender-gpu-mcp__mesh_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__uv_unwrap
+  - mcp__blender-gpu-mcp__uv_unwrap
+  - mcp__plugin_bgmcp_blender-gpu-mcp__uv_info
+  - mcp__blender-gpu-mcp__uv_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__uv_checker
+  - mcp__blender-gpu-mcp__uv_checker
+  - mcp__plugin_bgmcp_blender-gpu-mcp__shade
+  - mcp__blender-gpu-mcp__shade
+  - mcp__plugin_bgmcp_blender-gpu-mcp__turntable
+  - mcp__blender-gpu-mcp__turntable
+  - mcp__plugin_bgmcp_blender-gpu-mcp__export_model
+  - mcp__blender-gpu-mcp__export_model
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:surface-and-texture

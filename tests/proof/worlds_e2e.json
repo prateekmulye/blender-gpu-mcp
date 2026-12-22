@@ -1,0 +1,93 @@
+{
+ "suite": "tests/worlds_e2e.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "city_new": {
+   "ok": 1,
+   "refused": 1
+  },
+  "delete_object": {
+   "ok": 3,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 3,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "lod_make": {
+   "ok": 1,
+   "refused": 1
+  },
+  "prop_new": {
+   "ok": 4,
+   "refused": 0
+  },
+  "render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "road_new": {
+   "ok": 1,
+   "refused": 1
+  },
+  "scatter": {
+   "ok": 3,
+   "refused": 1
+  },
+  "scatter_to_objects": {
+   "ok": 1,
+   "refused": 1
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 1,
+   "refused": 0
+  },
+  "terrain_erode": {
+   "ok": 1,
+   "refused": 1
+  },
+  "terrain_heightmap": {
+   "ok": 1,
+   "refused": 1
+  },
+  "terrain_new": {
+   "ok": 2,
+   "refused": 1
+  },
+  "terrain_query": {
+   "ok": 3,
+   "refused": 1
+  },
+  "terrain_shape": {
+   "ok": 1,
+   "refused": 0
+  },
+  "terrain_tiles": {
+   "ok": 1,
+   "refused": 1
+  },
+  "world_report": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

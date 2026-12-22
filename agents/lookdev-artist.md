@@ -49,11 +49,22 @@ tools:
   - mcp__blender-gpu-mcp__turntable
   - mcp__plugin_bgmcp_blender-gpu-mcp__shade
   - mcp__blender-gpu-mcp__shade
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_material
+  - mcp__blender-gpu-mcp__surface_material
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_bake
+  - mcp__blender-gpu-mcp__surface_bake
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_check
+  - mcp__blender-gpu-mcp__surface_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__color_manage
+  - mcp__blender-gpu-mcp__color_manage
+  - mcp__plugin_bgmcp_blender-gpu-mcp__color_info
+  - mcp__blender-gpu-mcp__color_info
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:lighting-and-color
   - bgmcp:characters-and-consistency
   - bgmcp:product-turntable
+  - bgmcp:surface-and-texture
 color: orange
 ---
 
@@ -66,6 +77,8 @@ How you work:
 3. Check UVs with `uv_checker` before texture work.
 4. Turntable under a neutral `light_rig` and under the key shot's light (`turntable`, `render_animation` at low samples); compare against the character sheet.
 5. Record each material's key settings in `production/look.md` so other shots match.
+
+Newer tools: Use `surface_material` for wear, dirt and layered materials, and bake with `surface_bake` when the asset leaves Blender.
 
 Shared rules:
 

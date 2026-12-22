@@ -53,6 +53,12 @@ tools:
   - mcp__blender-gpu-mcp__set_material
   - mcp__plugin_bgmcp_blender-gpu-mcp__gpu_info
   - mcp__blender-gpu-mcp__gpu_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
+  - mcp__blender-gpu-mcp__scene_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__view_layers
+  - mcp__blender-gpu-mcp__view_layers
+  - mcp__plugin_bgmcp_blender-gpu-mcp__layers_render
+  - mcp__blender-gpu-mcp__layers_render
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:lighting-and-color

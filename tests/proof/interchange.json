@@ -1,0 +1,157 @@
+{
+ "suite": "tests/interchange.py",
+ "tools": {
+  "add_light": {
+   "ok": 6,
+   "refused": 0
+  },
+  "add_modifier": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 18,
+   "refused": 0
+  },
+  "alembic_export": {
+   "ok": 5,
+   "refused": 3
+  },
+  "alembic_import": {
+   "ok": 2,
+   "refused": 1
+  },
+  "armature_new": {
+   "ok": 3,
+   "refused": 0
+  },
+  "color_config": {
+   "ok": 1,
+   "refused": 0
+  },
+  "color_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "color_manage": {
+   "ok": 5,
+   "refused": 3
+  },
+  "delivery_check": {
+   "ok": 2,
+   "refused": 2
+  },
+  "delivery_pack": {
+   "ok": 2,
+   "refused": 4
+  },
+  "describe": {
+   "ok": 7,
+   "refused": 0
+  },
+  "exchange_check": {
+   "ok": 6,
+   "refused": 3
+  },
+  "image_convert": {
+   "ok": 20,
+   "refused": 8
+  },
+  "keyframe": {
+   "ok": 14,
+   "refused": 0
+  },
+  "layers_render": {
+   "ok": 8,
+   "refused": 1
+  },
+  "list_objects": {
+   "ok": 9,
+   "refused": 0
+  },
+  "lut_export": {
+   "ok": 5,
+   "refused": 2
+  },
+  "mesh_edit": {
+   "ok": 3,
+   "refused": 0
+  },
+  "pose_keys": {
+   "ok": 3,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 14,
+   "refused": 0
+  },
+  "rig_bind": {
+   "ok": 3,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 2,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 6,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 6,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 8,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 7,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 5,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 3,
+   "refused": 0
+  },
+  "usd_compose": {
+   "ok": 4,
+   "refused": 7
+  },
+  "usd_export": {
+   "ok": 13,
+   "refused": 4
+  },
+  "usd_import": {
+   "ok": 3,
+   "refused": 7
+  },
+  "usd_info": {
+   "ok": 2,
+   "refused": 5
+  },
+  "uv_checker": {
+   "ok": 1,
+   "refused": 0
+  },
+  "uv_unwrap": {
+   "ok": 1,
+   "refused": 0
+  },
+  "view_layers": {
+   "ok": 15,
+   "refused": 7
+  }
+ }
+}

@@ -1,0 +1,7 @@
+[
+ {"claim": "An impossible triangle still holds in a full scene, on every frame of a camera move", "test": "tests/together.py", "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == LAST and c[\"worst_error_px\"] < 0.05, c"},
+ {"claim": "48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene", "test": "tests/together.py", "line": "assert c[\"agents\"] == 48 and c[\"frames_with_contact\"] == 0, c"},
+ {"claim": "A material set on a wall before it breaks does not stop it breaking, and its bonds tear at the strike", "test": "tests/together.py", "line": "assert baked[\"bonds_torn\"] > 20 and 23 <= baked[\"first_motion\"] <= 26, baked"},
+ {"claim": "A town in the same scene does not change what the micro tools measure", "test": "tests/together.py", "line": "assert s(\"micro_info\") == micro"},
+ {"claim": "The same scene gives the same measurements after the server and Blender restart", "test": "tests/together.py", "line": "assert again == first, (first, again)"}
+]

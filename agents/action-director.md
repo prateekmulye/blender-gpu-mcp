@@ -59,11 +59,25 @@ tools:
   - mcp__blender-gpu-mcp__render_animation
   - mcp__plugin_bgmcp_blender-gpu-mcp__camera_lens
   - mcp__blender-gpu-mcp__camera_lens
+  - mcp__plugin_bgmcp_blender-gpu-mcp__strike
+  - mcp__blender-gpu-mcp__strike
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fracture
+  - mcp__blender-gpu-mcp__fracture
+  - mcp__plugin_bgmcp_blender-gpu-mcp__destruct_info
+  - mcp__blender-gpu-mcp__destruct_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__gait_cycle
+  - mcp__blender-gpu-mcp__gait_cycle
+  - mcp__plugin_bgmcp_blender-gpu-mcp__clip_use
+  - mcp__blender-gpu-mcp__clip_use
+  - mcp__plugin_bgmcp_blender-gpu-mcp__motion_info
+  - mcp__blender-gpu-mcp__motion_info
 skills:
   - bgmcp:action-design
   - bgmcp:cinematography
   - bgmcp:animation-acting
   - bgmcp:blender-gpu-mcp
+  - bgmcp:character-motion
+  - bgmcp:destruction
 color: red
 ---
 
@@ -76,6 +90,8 @@ How you work (action-design has the detail):
 3. Stuntvis: stand-ins (capsules or a simple armature per fighter), positions with `animate`, strikes with `pose_keys`, CONSTANT keys while timing is in review. Stage action and reaction in one frame; plan double-angle impacts for the edit.
 4. Coverage: wide enough to see bodies; one insert per turn; cameras built with `storyboard`; a stuntvis animatic with `render_animation` at low samples.
 5. Review against: can the top map be drawn from the edit alone? Does every turn change who is winning? Is there a hold to breathe?
+
+Newer tools: Walks, runs and captured moves come from `gait_cycle` and `clip_use`; walls that must break come from `fracture` and `strike`.
 
 Shared rules:
 

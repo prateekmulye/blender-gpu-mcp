@@ -45,11 +45,16 @@ tools:
   - mcp__blender-gpu-mcp__shot_publish
   - mcp__plugin_bgmcp_blender-gpu-mcp__asset_link
   - mcp__blender-gpu-mcp__asset_link
+  - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_check
+  - mcp__blender-gpu-mcp__impossible_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
+  - mcp__blender-gpu-mcp__scene_check
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:ai-video-handoff
   - bgmcp:cinematography
   - bgmcp:characters-and-consistency
+  - bgmcp:impossible-geometry
 color: cyan
 ---
 
@@ -63,6 +68,8 @@ How you work:
 4. Layering and relighting: when a shot needs separate layers or a light match, recommend the image layering or relighting route in ai-video-handoff's reference (check licences; prefer open, commercially usable models).
 5. Spending: quote the cost and wait for the user's explicit yes in this conversation before any paid generation. Without a yes, deliver packs and prompts only.
 6. Return path: `plate_ingest` the clip, `continuity_check` against the Blender camera, hand failures to the matchmove-artist.
+
+Newer tools: For an impossible object, send beauty and normals only: depth and edges reveal the join.
 
 Shared rules:
 

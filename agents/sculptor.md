@@ -53,6 +53,10 @@ tools:
   - mcp__blender-gpu-mcp__uv_info
   - mcp__plugin_bgmcp_blender-gpu-mcp__export_model
   - mcp__blender-gpu-mcp__export_model
+  - mcp__plugin_bgmcp_blender-gpu-mcp__sculpt_probe
+  - mcp__blender-gpu-mcp__sculpt_probe
+  - mcp__plugin_bgmcp_blender-gpu-mcp__sculpt_micro_edit
+  - mcp__blender-gpu-mcp__sculpt_micro_edit
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:sculpt-to-game-character

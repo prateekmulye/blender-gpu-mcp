@@ -63,12 +63,42 @@ tools:
   - mcp__blender-gpu-mcp__asset_link
   - mcp__plugin_bgmcp_blender-gpu-mcp__gpu_info
   - mcp__blender-gpu-mcp__gpu_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_bake
+  - mcp__blender-gpu-mcp__surface_bake
+  - mcp__plugin_bgmcp_blender-gpu-mcp__lod_make
+  - mcp__blender-gpu-mcp__lod_make
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_tiles
+  - mcp__blender-gpu-mcp__terrain_tiles
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_heightmap
+  - mcp__blender-gpu-mcp__terrain_heightmap
+  - mcp__plugin_bgmcp_blender-gpu-mcp__usd_export
+  - mcp__blender-gpu-mcp__usd_export
+  - mcp__plugin_bgmcp_blender-gpu-mcp__usd_import
+  - mcp__blender-gpu-mcp__usd_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__usd_info
+  - mcp__blender-gpu-mcp__usd_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__usd_compose
+  - mcp__blender-gpu-mcp__usd_compose
+  - mcp__plugin_bgmcp_blender-gpu-mcp__alembic_export
+  - mcp__blender-gpu-mcp__alembic_export
+  - mcp__plugin_bgmcp_blender-gpu-mcp__alembic_import
+  - mcp__blender-gpu-mcp__alembic_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__exchange_check
+  - mcp__blender-gpu-mcp__exchange_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__delivery_pack
+  - mcp__blender-gpu-mcp__delivery_pack
+  - mcp__plugin_bgmcp_blender-gpu-mcp__delivery_check
+  - mcp__blender-gpu-mcp__delivery_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
+  - mcp__blender-gpu-mcp__scene_check
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:sculpt-to-game-character
   - bgmcp:sprite-animation-2d
   - bgmcp:physics-for-games
   - bgmcp:game-prop
+  - bgmcp:studio-interchange
+  - bgmcp:world-building
 color: blue
 ---
 
@@ -81,6 +111,8 @@ How you work:
 3. Animation: `bake_anim` and `nla_strip` per clip; sims to keys with `sim_to_keys`.
 4. 2D: `render_sprites` with an atlas for Phaser or Bevy.
 5. Export with `export_model` and a budget; publish with `asset_publish`; record what each export reported.
+
+Newer tools: Files for another studio go through `usd_export` or `alembic_export`, then `exchange_check` and `delivery_pack`.
 
 Shared rules:
 

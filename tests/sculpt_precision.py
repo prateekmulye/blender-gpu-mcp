@@ -1,4 +1,5 @@
 """BLENDER_PATH=/path/to/blender python3 tests/sculpt_precision.py target/debug/blender-gpu-mcp NEW_OUT_DIR."""
+# proof: {exe} {ws}
 import json
 import math
 import os

@@ -7,6 +7,7 @@ part built with Blender booleans.
 (In containers BLENDER_PATH can be tests/fake-blender.sh with BPY_PYTHON set.)
 Standard library only.
 """
+# proof: {exe} {ws}
 import json, os, shutil, subprocess, sys, tempfile, time
 
 
@@ -67,6 +68,15 @@ for _ in range(5):
     call("precise_tx", {"action": "reset"})
     times.append(call("precise_model", {"code": FLANGE})[2])
 precise_ms = sorted(times)[2]
+
+# The facts and the files the server gives without Blender.
+text = call("precise_inspect", {"part": "flange"})[1]
+check(text.count("bore axis") == 5 and "vol=2.576" in text, text)
+check(call("precise_inspect", {"part": "nothing"}, ok=False)[0]["isError"], "a missing part was described")
+for kind, start in (("step", b"ISO-10303-21"), ("glb", b"glTF"), ("3mf", b"PK")):
+    call("precise_export", {"output": f"models/flange.{kind}", "part": "flange"})
+    check(open(os.path.join(ws, f"models/flange.{kind}"), "rb").read(12).startswith(start), f"not a {kind} file")
+check(call("precise_export", {"output": "../flange.step"}, ok=False)[0]["isError"], "wrote outside the workspace")
 
 # 2. Place in Blender and check what Blender sees.
 r, text, _ = call("precise_place", {})

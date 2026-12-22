@@ -77,11 +77,90 @@ tools:
   - mcp__blender-gpu-mcp__asset_publish
   - mcp__plugin_bgmcp_blender-gpu-mcp__asset_link
   - mcp__blender-gpu-mcp__asset_link
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
+  - mcp__blender-gpu-mcp__scene_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_new
+  - mcp__blender-gpu-mcp__terrain_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_erode
+  - mcp__blender-gpu-mcp__terrain_erode
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_shape
+  - mcp__blender-gpu-mcp__terrain_shape
+  - mcp__plugin_bgmcp_blender-gpu-mcp__terrain_query
+  - mcp__blender-gpu-mcp__terrain_query
+  - mcp__plugin_bgmcp_blender-gpu-mcp__road_new
+  - mcp__blender-gpu-mcp__road_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__city_new
+  - mcp__blender-gpu-mcp__city_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__prop_new
+  - mcp__blender-gpu-mcp__prop_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scatter
+  - mcp__blender-gpu-mcp__scatter
+  - mcp__plugin_bgmcp_blender-gpu-mcp__scatter_to_objects
+  - mcp__blender-gpu-mcp__scatter_to_objects
+  - mcp__plugin_bgmcp_blender-gpu-mcp__lod_make
+  - mcp__blender-gpu-mcp__lod_make
+  - mcp__plugin_bgmcp_blender-gpu-mcp__world_report
+  - mcp__blender-gpu-mcp__world_report
+  - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_object
+  - mcp__blender-gpu-mcp__impossible_object
+  - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_travel
+  - mcp__blender-gpu-mcp__impossible_travel
+  - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_check
+  - mcp__blender-gpu-mcp__impossible_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__ambiguous_object
+  - mcp__blender-gpu-mcp__ambiguous_object
+  - mcp__plugin_bgmcp_blender-gpu-mcp__hyper_object
+  - mcp__blender-gpu-mcp__hyper_object
+  - mcp__plugin_bgmcp_blender-gpu-mcp__hyper_slice
+  - mcp__blender-gpu-mcp__hyper_slice
+  - mcp__plugin_bgmcp_blender-gpu-mcp__surface_morph
+  - mcp__blender-gpu-mcp__surface_morph
+  - mcp__plugin_bgmcp_blender-gpu-mcp__time_solid
+  - mcp__blender-gpu-mcp__time_solid
+  - mcp__plugin_bgmcp_blender-gpu-mcp__portal_pair
+  - mcp__blender-gpu-mcp__portal_pair
+  - mcp__plugin_bgmcp_blender-gpu-mcp__portal_send
+  - mcp__blender-gpu-mcp__portal_send
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_stage
+  - mcp__blender-gpu-mcp__micro_stage
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_info
+  - mcp__blender-gpu-mcp__micro_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__cell_new
+  - mcp__blender-gpu-mcp__cell_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__cell_divide
+  - mcp__blender-gpu-mcp__cell_divide
+  - mcp__plugin_bgmcp_blender-gpu-mcp__tissue_new
+  - mcp__blender-gpu-mcp__tissue_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__virus_new
+  - mcp__blender-gpu-mcp__virus_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__dna_new
+  - mcp__blender-gpu-mcp__dna_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__branch_new
+  - mcp__blender-gpu-mcp__branch_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crystal_new
+  - mcp__blender-gpu-mcp__crystal_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__crystal_lattice
+  - mcp__blender-gpu-mcp__crystal_lattice
+  - mcp__plugin_bgmcp_blender-gpu-mcp__snowflake_new
+  - mcp__blender-gpu-mcp__snowflake_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fibre_new
+  - mcp__blender-gpu-mcp__fibre_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__pattern_grow
+  - mcp__blender-gpu-mcp__pattern_grow
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_grow
+  - mcp__blender-gpu-mcp__micro_grow
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_swarm
+  - mcp__blender-gpu-mcp__micro_swarm
+  - mcp__plugin_bgmcp_blender-gpu-mcp__micro_zoom
+  - mcp__blender-gpu-mcp__micro_zoom
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:environment-and-sets
   - bgmcp:procedural-environment
   - bgmcp:lighting-and-color
+  - bgmcp:world-building
+  - bgmcp:impossible-geometry
+  - bgmcp:micro-worlds
 color: green
 ---
 
@@ -95,6 +174,8 @@ How you work:
 4. Give each location one visual rule (colour, shape language, light source) that the cinematographer and lighting artist can follow.
 5. Publish reusable pieces with `asset_publish`; keep budgets in mind for games.
 6. Render a wide establishing view and the shot cameras' first frames to check scale and silhouette.
+
+Newer tools: Land, cities, roads and forests come from the worlds toolset, not from hand-placed cubes. Paradoxes and portals come from impossible (set the camera first), cells and crystals from micro. End with `world_report` or `scene_check`.
 
 Shared rules:
 

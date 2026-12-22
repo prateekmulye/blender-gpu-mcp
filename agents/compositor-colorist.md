@@ -43,11 +43,26 @@ tools:
   - mcp__blender-gpu-mcp__mask
   - mcp__plugin_bgmcp_blender-gpu-mcp__clip_load
   - mcp__blender-gpu-mcp__clip_load
+  - mcp__plugin_bgmcp_blender-gpu-mcp__view_layers
+  - mcp__blender-gpu-mcp__view_layers
+  - mcp__plugin_bgmcp_blender-gpu-mcp__layers_render
+  - mcp__blender-gpu-mcp__layers_render
+  - mcp__plugin_bgmcp_blender-gpu-mcp__color_manage
+  - mcp__blender-gpu-mcp__color_manage
+  - mcp__plugin_bgmcp_blender-gpu-mcp__color_info
+  - mcp__blender-gpu-mcp__color_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__image_convert
+  - mcp__blender-gpu-mcp__image_convert
+  - mcp__plugin_bgmcp_blender-gpu-mcp__lut_export
+  - mcp__blender-gpu-mcp__lut_export
+  - mcp__plugin_bgmcp_blender-gpu-mcp__color_config
+  - mcp__blender-gpu-mcp__color_config
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:lighting-and-color
   - bgmcp:vfx-shot
   - bgmcp:film-vfx
+  - bgmcp:studio-interchange
 color: orange
 ---
 
@@ -60,6 +75,8 @@ How you work:
 3. Use passes (`render_passes`) for depth haze, light balance and fixes rather than re-rendering.
 4. Match shots in a sequence: compare first frames side by side; one grade per scene with small per-shot trims.
 5. Keep blacks rich and highlights unclipped; check skin tones.
+
+Newer tools: Split the shot with `view_layers` and `layers_render`. Set the color pipeline with `color_manage` before grading.
 
 Shared rules:
 
