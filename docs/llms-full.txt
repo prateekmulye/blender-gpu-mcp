@@ -132,6 +132,8 @@ blender-gpu-mcp doctor                                        # expect: device G
 
 From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
+For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` from the extracted release archive or the source checkout. The script runs with Python 3 and uses its standard library.
+
 Add it to Claude Code:
 
 ```bash
@@ -285,6 +287,22 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 `render_animation` exports the edit with sound (AAC, or Opus for WebM). For a faster video draft, reduce the resolution and keep every frame so the picture stays in sync. When FFmpeg is available, the test suite decodes an MP4 and checks that two flashes line up with their tones.
 
+**`interchange` toolset**: files other studios can open (enable with `toolsets {"enable":["interchange"]}`):
+
+| Tool | What it does |
+|---|---|
+| `usd_export`, `usd_import`, `usd_info` | USD and USDZ out and in, with up axis, units, animation, materials, variants and missing files reported |
+| `usd_compose` | A shot file that references assets, stacks layers and offers variants; assets in other units or up axes are turned and scaled to fit |
+| `alembic_export`, `alembic_import` | Alembic caches with extra samples for motion blur |
+| `exchange_check` | Compares every vertex and the camera in a USD or Alembic file with the scene, in millimeters |
+| `view_layers`, `layers_render` | View layers, holdouts, overrides, passes, AOVs and light groups, rendered to multilayer EXR in ACEScg, ACES2065-1 or linear Rec.709 / Rec.2020 |
+| `color_manage`, `color_info` | Display, view, look, exposure and working space; the names in Blender's OpenColorIO config or another studio's |
+| `image_convert`, `lut_export` | Camera logs, ACES and display spaces, CDLs and client LUTs for images and sequences; the scene's look as a `.cube` |
+| `color_config` | A color folder for a show: a client's LUTs and grades as views and looks in Blender and other OpenColorIO programs |
+| `delivery_pack`, `delivery_check` | Versioned delivery folders with every linked file, checksums and a README for the receiver |
+
+How it is checked: [`tests/interchange.py`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/interchange.py) reads each file in a second process with OpenUSD, OpenImageIO, OpenColorIO or a small Alembic reader of its own, never with this project's code. USD and Alembic poses match the scene within 0.1 mm, ACES conversions match matrices worked out from the published primaries within 0.2%, and light groups add up to the picture. A 65-point LUT of an AgX look is on average 0.14 of an 8-bit step from Blender's picture, and up to 6 steps off in very strong colors. Not tested: opening the files in Maya, Houdini, Nuke, Resolve or Unreal, HDR displays, and rendering these layers on a GPU.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -365,6 +383,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`product-turntable`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
 | [`sculpt-to-game-character`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
+| [`studio-interchange`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/studio-interchange/SKILL.md) | Use when a shot, asset or picture must move between Blender and another studio's tools (Maya, Houdini, Nuke, Resolve, Unreal and others) - USD and Alembic in and out, shot files that reference assets, view layers and light groups to multilayer EXR, ACES and OpenColorIO color, LUTs and CDLs, checked delivery folders. Not for web and game GLB (game-prop) or AI video packs (ai-video-handoff). |
 | [`vfx-shot`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.
@@ -384,6 +403,29 @@ Every example in every skill is checked against the server's real tool schemas b
 - **Phaser**: `this.load.atlas('hero', 'hero.png', 'hero.json')`, then build animations from `sprite.animations.<name>.frames`.
 - **Bevy**: `TextureAtlasLayout::from_grid(UVec2::splat(frame_size), columns, rows, None, None)`, with animation indices `grid_first..=grid_last`.
 
+## Studio asset and shot publishes
+
+Enable the opt-in `studio` toolset with `--toolsets studio` or `toolsets {"enable":["studio"]}`.
+
+1. Author a collection using local data. Pack supported external media in Blender before publishing. Call `asset_publish {"name":"beacon","version":1,"collection":"Signal Beacon"}`. Omit `collection` to publish the active scene's collection tree.
+2. Open or create a shot and call `asset_link {"name":"beacon","version":1}`. The linked collection comes from that version's verified library. A subsequent asset publish uses a new version number. Existing shots keep their explicit pins.
+3. Call `shot_publish {"name":"establish","version":1}` to save the current Blender file and record the frame range and the exact pinned assets. Blender stores relative library paths. To revise it in desktop Blender, open the publish, use **Save As** to create an authoring copy outside `studio/` with **Remap Relative** on, then edit and publish a new shot version.
+4. Reopen or submit the shot's `shot.blend` from the same project layout. To move it to a clean machine, copy the entire `studio/` tree. Check the file sizes and SHA-256 hashes in `publish.json` before rendering. Write render outputs outside `studio/`. Give render workers a read-only mount for the publish tree.
+
+Asset publishes contain `studio/assets/<name>/vNNNN/asset.blend`. Shot publishes contain `studio/shots/<name>/vNNNN/shot.blend`. Each version also contains a `publish.json` manifest. Names are lowercase portable identifiers, beginning with a letter. Version numbers run from 1 through 9999. A completed publish cannot be replaced through the publish tools. Use trusted authoring files and storage with controlled access. Filesystem administrators can still change files directly. The pilot supports self-contained media and pinned asset libraries. Unpacked file references, unmanaged compositor file outputs, and non-studio libraries fail publish validation. Keep external simulations, add-on resources and farm output paths managed separately. Publish calls run outside scene-rollback batches and are skipped during journal replay.
+
+### Artist handoff for Texture Paint
+
+In desktop Blender, save the edited image in the Image Editor before packing it. Pack the image, save an authoring copy outside `studio/`, and call `asset_publish` from that copy. If Texture Paint leaves a linked Essentials brush in the authoring copy, the studio publisher can reject that library. In Blender 5.3.0, Outliner purge can remove the brush while leaving its Library entry even after save and reopen. The desktop check below removes the Library entry with Blender Python only after verifying it is the stock Essentials brush library and contains only unused brushes. Keep that cleanup confined to a disposable authoring copy and preserve its material and image dependencies. Use `asset_link` with the new asset version and `shot_publish` for delivery.
+
+Run the desktop check in a graphics-enabled Blender 5.3.0 session. `NEW_FOLDER` must not exist.
+
+```bash
+BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/blender-gpu-mcp NEW_FOLDER
+```
+
+The check paints a UV-mapped material with Blender's stock brush, rejects the unpacked image, then publishes the packed asset and a shot pinned to it. Only `studio/` is copied to the new location. A fresh desktop profile reopens the shot and measures decoded pixels, packed file bytes, shader binding, UVs, color space, and publish hashes. Brush strokes and packing are artist steps in this workflow.
+
 ## Testing
 
 Everything runs locally; no CI minutes are needed:
@@ -398,6 +440,8 @@ python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.a
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
+
+For the versioned studio publish workflow, see [rendering and recovery with Flamenco](docs/flamenco-studio-pilot.md).
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
 

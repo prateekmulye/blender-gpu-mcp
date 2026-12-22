@@ -286,6 +286,22 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 `render_animation` exports the edit with sound (AAC, or Opus for WebM). For a faster video draft, reduce the resolution and keep every frame so the picture stays in sync. When FFmpeg is available, the test suite decodes an MP4 and checks that two flashes line up with their tones.
 
+**`interchange` toolset**: files other studios can open (enable with `toolsets {"enable":["interchange"]}`):
+
+| Tool | What it does |
+|---|---|
+| `usd_export`, `usd_import`, `usd_info` | USD and USDZ out and in, with up axis, units, animation, materials, variants and missing files reported |
+| `usd_compose` | A shot file that references assets, stacks layers and offers variants; assets in other units or up axes are turned and scaled to fit |
+| `alembic_export`, `alembic_import` | Alembic caches with extra samples for motion blur |
+| `exchange_check` | Compares every vertex and the camera in a USD or Alembic file with the scene, in millimeters |
+| `view_layers`, `layers_render` | View layers, holdouts, overrides, passes, AOVs and light groups, rendered to multilayer EXR in ACEScg, ACES2065-1 or linear Rec.709 / Rec.2020 |
+| `color_manage`, `color_info` | Display, view, look, exposure and working space; the names in Blender's OpenColorIO config or another studio's |
+| `image_convert`, `lut_export` | Camera logs, ACES and display spaces, CDLs and client LUTs for images and sequences; the scene's look as a `.cube` |
+| `color_config` | A color folder for a show: a client's LUTs and grades as views and looks in Blender and other OpenColorIO programs |
+| `delivery_pack`, `delivery_check` | Versioned delivery folders with every linked file, checksums and a README for the receiver |
+
+How it is checked: [`tests/interchange.py`](tests/interchange.py) reads each file in a second process with OpenUSD, OpenImageIO, OpenColorIO or a small Alembic reader of its own, never with this project's code. USD and Alembic poses match the scene within 0.1 mm, ACES conversions match matrices worked out from the published primaries within 0.2%, and light groups add up to the picture. A 65-point LUT of an AgX look is on average 0.14 of an 8-bit step from Blender's picture, and up to 6 steps off in very strong colors. Not tested: opening the files in Maya, Houdini, Nuke, Resolve or Unreal, HDR displays, and rendering these layers on a GPU.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -366,6 +382,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
+| [`studio-interchange`](skills/studio-interchange/SKILL.md) | Use when a shot, asset or picture must move between Blender and another studio's tools (Maya, Houdini, Nuke, Resolve, Unreal and others) - USD and Alembic in and out, shot files that reference assets, view layers and light groups to multilayer EXR, ACES and OpenColorIO color, LUTs and CDLs, checked delivery folders. Not for web and game GLB (game-prop) or AI video packs (ai-video-handoff). |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.

@@ -24,6 +24,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
+| interchange | USD and Alembic in and out, view layers, light groups, EXR, ACES, OCIO, LUTs, deliveries |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 
 ## Habits that save tokens and mistakes
@@ -57,6 +58,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Characters, turnarounds, same look every shot | characters-and-consistency |
 | Timing, easing, acting, cycles | animation-acting |
 | Fire, smoke, destruction, rain, magic | film-vfx |
+| Files to or from another studio, USD, EXR layers, ACES, LUTs | studio-interchange |
 | Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` |
 | One finished CG shot | `/bgmcp:shot` |
 | Review frames like a DP | agent shot-critic |
