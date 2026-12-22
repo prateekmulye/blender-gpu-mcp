@@ -717,6 +717,11 @@ def op_handoff_pack(args):
            "seconds": round(time.monotonic() - t0, 2)}
     if pose_summary:
         out["pose"] = pose_summary
+    tricks = [o.name for o in sc.objects if '"type": "loop"' in str(o.get("bgmcp_impossible", "")) and not o.hide_render]
+    leaks = [c for c in ("depth", "edges") if c in controls]
+    if tricks and leaks:
+        out["warning"] = (f"{', '.join(tricks)[:120]}: an impossible object that only closes in the picture. {' and '.join(leaks).capitalize()} show its "
+                          "real, broken shape. Guide the model with beauty and normal instead")
     return out
 
 

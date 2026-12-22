@@ -38,7 +38,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 26 tools. Turning on all 11 optional toolsets lists 101 tools. Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
+**What it costs in tokens.** By default the server lists 26 tools. Turning on all 13 optional toolsets lists 112 tools. Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -50,12 +50,13 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 101 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 112 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
 | Apple Silicon | Universal binary, Cycles on Metal by default | Python, runs where Blender runs | Blender 5.1+ | darwin-arm64 npm package since early December 2026 | macOS untested (vendor page) |
 | Game-engine export | GLB + manifest (SHA-256, budget verdict), sprite atlases for Phaser and Bevy, tested in three.js, Phaser and Bevy | Through Python | Through Python | Through Python | Not checked |
+| Impossible geometry | Solved for the camera and measured (`impossible` toolset) | Through Python | Through Python | Through Python | Not checked |
 | Asset libraries, AI generation | No network code by design. The `handoff` toolset prepares packs for any video model and measures what comes back | Poly Haven, Sketchfab and 3D generators | No | No | Generation providers off until enabled |
 | Price | Free, GPL-3.0-or-later | Free, GPL-3.0 (optional paid features) | Free | Free, Apache-2.0 | $79.99 / $249.99 |
 
@@ -71,6 +72,27 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 | Price | Free, GPL-3.0-or-later | Higgsfield credits | $39 | Free |
 
 Checked 13 December 2026 from each vendor's page.
+
+## Impossible geometry, solved and measured
+
+AI video models draw a paradox from memory, so it drifts from frame to frame. In the [Impossible Videos benchmark](https://arxiv.org/abs/2503.14378), the best model tested produced a good impossible video for 37.3% of its prompts. The `impossible` toolset takes the other road: it solves the geometry, builds it as real Blender meshes, and measures that the illusion holds before anything is rendered or sent to a model.
+
+| | |
+|---|---|
+| ![Impossible triangle with a moving camera](docs/images/impossible-orbit.gif) | ![Endless staircase](docs/images/impossible-stairs.gif) |
+| **It stays impossible while the camera moves.** The beam lengths are solved again on every frame, and a bead travels round the loop | **A staircase that only climbs.** The ball never steps down and is back where it started. No cut, no compositing |
+| ![Mirror object](docs/images/impossible-mirror.gif) | ![Portal](docs/images/impossible-portal.gif) |
+| **One solid, two shapes.** The tube is round to you and a diamond in the mirror. Turn it halfway and they swap | **Bigger on the inside.** The hall behind the door is three times larger than the door says, and a ball rolls through |
+| ![Sphere eversion](docs/images/impossible-eversion.gif) | ![24-cell and Hopf fibration](docs/images/impossible-hyper.gif) |
+| **A sphere turned inside out** with no tear or crease (it may pass through itself) | **Four dimensions.** A 24-cell and the Hopf fibration, turning in 4D |
+
+Every clip comes from [`tests/impossible_showcase.py`](tests/impossible_showcase.py), by tool calls only, rendered with Cycles on a CPU.
+
+**How the triangle works.** A real chain of beams can't close, so there is a join where the near end and the far end only line up in the picture. The solver picks beam lengths so that one trip round the loop moves you exactly along the line of sight, then cuts the chain with a plane through the camera, which is seen edge-on and so has no width. The proof is a test: move the join somewhere else and the picture must not change. In the test suite two staircases with different joins differ in 0 pixels.
+
+**With an AI video model.** Depth maps reveal the real, broken shape, so `handoff_pack` warns when you ask for depth or edges of an impossible object. Send the beauty frames and normals instead. The [`impossible-geometry`](skills/impossible-geometry/SKILL.md) skill has the whole recipe. This last step has not been tried on a paid model yet.
+
+**Limits.** Impossible and mirror objects are solved for one camera, so build them again if the camera changes. Depth of field, fog and cast shadows can give a join away. Portals need Cycles and must stay still. An actor on a loop must fit clear of the join, and the tool says when it doesn't.
 
 ## Two-way bridge to AI video models
 
@@ -286,6 +308,18 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 `render_animation` exports the edit with sound (AAC, or Opus for WebM). For a faster video draft, reduce the resolution and keep every frame so the picture stays in sync. When FFmpeg is available, the test suite decodes an MP4 and checks that two flashes line up with their tones.
 
+**`impossible` toolset** (enable with `toolsets {"enable":["impossible"]}`):
+
+| Tool | What it does |
+|---|---|
+| `impossible_object` | Penrose triangle, impossible square, endless staircase, or your own loop of axis directions, solved for the scene camera on every frame of its move |
+| `impossible_travel` | Sends a mesh round the loop forever; two copies with different joins trade places so it never meets one |
+| `impossible_check` | Measures the illusion: the join's error in pixels per frame, or how closely an outline matches its shape, with notes on what could give it away |
+| `ambiguous_object` | A solid that is one shape from the camera and another in a mirror or from a second viewpoint, after [Kokichi Sugihara](https://www.isc.meiji.ac.jp/~kokichis/ambiguousc/ambiguouscylindere.html); built-in or custom outlines |
+| `hyper_object` | The six regular 4D polytopes and the Hopf fibration, turned in 4D, projected to 3D and baked to shape keys |
+| `surface_morph` | Sphere eversion ([Bednorz and Bednorz](https://arxiv.org/abs/1711.10466)), or a catenoid bent into a helicoid without stretching, with the measured proof |
+| `portal_pair`, `portal_send` | Two places joined by doorways that light really passes through, at any relative size, and objects that travel between them (Cycles) |
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -303,7 +337,7 @@ Render drawings with `render` (pass `look: "standard"` for exact flat colors) or
 
 ## Claude Code plugin: a film and game studio
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 26 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
@@ -360,6 +394,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`film-vfx`](skills/film-vfx/SKILL.md) | Use for cinematic effects rendered in Blender - fire, smoke, explosions, destruction, debris, dust, rain, snow, sparks, magic glows, ocean and splashes - with the shot, scale and render cost in mind. Maps each effect to vfx and render toolset calls. Not for CG in live footage (vfx-shot) or game-ready baked physics (physics-for-games). |
 | [`game-level-design`](skills/game-level-design/SKILL.md) | Use when designing a playable game space - arena, platformer course, dungeon, town, racing track or puzzle room - from gray-box to an engine-ready GLB with colliders for three.js, Phaser or Bevy. Player metrics, landmarks, sightlines, cover, flow, modular grid pieces and export. Not for a single prop (game-prop), a 2D sprite (sprite-animation-2d) or a non-playable film set (environment-and-sets). |
 | [`game-prop`](skills/game-prop/SKILL.md) | Model, unwrap, texture and export a game-ready prop (crate, barrel, weapon, furniture, building piece) as a GLB that loads in three.js and Bevy within a phone, web or desktop budget. |
+| [`impossible-geometry`](skills/impossible-geometry/SKILL.md) | Use when a shot needs geometry or motion that cannot exist - Penrose triangles, endless stairs, Escher worlds, an object that is another shape in its mirror, 4D shapes, a sphere turned inside out, portals, rooms bigger inside than outside - or when an AI video model keeps breaking such an idea. Builds each one as real Blender geometry solved for the camera, measures that the illusion holds, and prepares it for an AI video pass. Not for ordinary magic effects (film-vfx) or plain camera moves (cinematography). |
 | [`lighting-and-color`](skills/lighting-and-color/SKILL.md) | Use when lighting a shot or scene for mood (golden hour, night, noir, horror, sci-fi, overcast, interior practicals), adding atmosphere and haze, and grading the image (contrast look, exposure, bloom, colour balance, vignette). Maps each mood to exact world_sky, add_light, light_rig, node_graph, render_settings and compositor calls. Not for product studio lighting alone (product-turntable covers that). |
 | [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
@@ -418,6 +453,8 @@ BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh -
 BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
+
+`--e2e` runs `tests/impossible.py`, which builds every impossible object in real Blender, renders pairs with different joins and compares the pixels.
 
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 
