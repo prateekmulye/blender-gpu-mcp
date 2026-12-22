@@ -514,6 +514,10 @@ The test suite measures the finished shapes against published values: the size, 
 | `style_brief` | Prompt, palette, seed and styled start frame for an image or video model |
 | `style_info` | Looks, words, settings, saved recipes |
 
+![Reference and matched scene, side by side, for nine looks](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/style-matching.jpg)
+
+Each pair is a reference and one Blender scene matched to it, with the measured closeness of the look before and after (50% is as different as two unrelated looks, 100% is the same). The first five references are recipes hidden from the tool and rendered in another scene; they came out at 80 to 87%. The last four are pictures from an open image model; they came out at 73 to 82%. The number is not the whole truth: the night street scored 81% with pale outlines the photo does not have. Naming the look (`"look":"noir"`) limits the search to that look.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |

@@ -35,13 +35,14 @@ Then `style_apply` `{"recipe":"storybook"}` and `render` as usual, without `look
 
 `style_match` `{"recipe":"harbor","references":["refs/a.png","refs/b.png"],"target":80}`
 
-It renders small, measures, adjusts and stops at the target, at `max_renders`, or when nothing helps. Allow 2 to 5 minutes on a 4-core CPU. The references may show anything: only their look is used.
+It renders small, measures, adjusts and stops at the target, at `max_renders`, or when nothing helps. Allow about 2 seconds per render on a 4-core CPU, so 5 minutes or more at the default limit. The references may show anything: only their look is used.
 
 1. Say the kind if you know it: `"look":"clay"`. It saves renders and avoids a wrong guess between looks that measure alike, such as clay and thick paint.
 2. Give 2 to 5 references of one look. One picture mixes its look with what it shows: a green meadow makes everything greener. `references_agree` is how alike they are to each other, and no match can be expected to beat it.
 3. Hold what must not change: `"set":{"line.color":[0.1,0.1,0.3]}`, or `"adjust":["light","color"]` to leave the rest alone.
 4. Look at `sheet`: the reference, the scene before, and the result, side by side. If you cannot see pictures, read `parts` and `falls_short`.
-5. Run it again without references to go on from where it stopped.
+5. If it stopped at the render limit, run it again without references to go on from there. In one test that took a line drawing from 78 to 87. If it stopped because nothing helps, change the look or a setting yourself.
+6. Always look at the picture too, or ask the user to. A photo of a night street once scored 81 with pale outlines around everything, because the search had started from the technical look.
 
 | Closeness | Means |
 |---|---|
