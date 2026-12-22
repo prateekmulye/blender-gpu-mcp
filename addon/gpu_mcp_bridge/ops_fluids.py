@@ -197,6 +197,7 @@ def op_optic_material(args):
                  "half_gone_after_m": ["never" if a == 0 else f"{math.log(2) / a:.3g}" for a in absorb]}
     g.put(out.inputs["Surface"], s.outputs[0])
     mat["bgmcp_optic"] = sub
+    mat.use_raytrace_refraction = True  # or EEVEE draws clear things opaque
     for o in objs:
         o.data.materials.clear()
         o.data.materials.append(mat)

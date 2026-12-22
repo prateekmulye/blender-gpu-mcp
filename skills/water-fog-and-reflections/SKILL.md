@@ -65,6 +65,9 @@ Use `porosity` 0 for things water does not soak into: paint, plastic, glazed til
 - `fast` caustics are for smooth clear objects. Mirrors need `full`.
 - Fog, wet looks and caustics stay in Blender. For a game, make the water with `"store":"keys"` and `resolution` 48 or less, then `export_model`.
 
+- Render glass and liquids with Cycles. EEVEE shows no clear thing behind another clear thing, so liquid in a glass vanishes. Smoke, fire and fog work in both.
+- Glass with smooth shading over a sharp rim turns black: mark sharp edges.
+
 ## Check
 
 Render one frame at the hit and one at the end. The floor must be visible through the water, and the fog's far end should look the way `visibility_m` says.

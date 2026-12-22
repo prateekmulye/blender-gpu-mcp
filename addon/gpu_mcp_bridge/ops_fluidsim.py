@@ -222,6 +222,7 @@ def _shared(args, size, res0, name):
 
 def _honey():
     mat = bpy.data.materials.new("Honey")
+    mat.use_raytrace_refraction = True
     t = _tree(mat)
     t.nodes.clear()
     g = Graph(t)

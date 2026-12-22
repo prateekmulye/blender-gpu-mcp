@@ -77,7 +77,7 @@ pub fn tools() -> Vec<Tool> {
                      "thickness":{"type":"number","minimum":0.001,"maximum":1},"particle_damping":{"type":"number","minimum":0,"maximum":1},
                      "particle_friction":{"type":"number","minimum":0,"maximum":1},"stickiness":{"type":"number","minimum":0,"maximum":10},
                      "kill_particles":{"type":"boolean"},"remove":{"type":"boolean"}}), &["objects"])),
-        v("fluid", "Set up a Mantaflow smoke, fire or liquid simulation: a domain mesh (gas or liquid, resolution up to 256, frames), flow meshes and obstacle meshes. The cache lives in the workspace's hidden cache folder. Bake with bake_physics (needs the Blender app, not the bpy module).",
+        v("fluid", "Set up a Mantaflow smoke, fire or liquid simulation by hand (liquid_sim and gas_sim do it in one call, and liquid_sim keeps the volume right): a domain mesh (gas or liquid, resolution up to 256, frames), flow meshes and obstacle meshes. The cache lives in the workspace's hidden cache folder. Bake with bake_physics (needs the Blender app, not the bpy module).",
           obj(json!({"domain":name("Domain mesh (a box around the effect)."),"kind":{"type":"string","enum":["gas","liquid"]},
                      "resolution":{"type":"integer","minimum":8,"maximum":256},"frames":frames(),
                      "flows":{"type":"array","maxItems":32,"items":flow()},"effectors":names("Obstacle mesh."),
