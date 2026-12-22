@@ -166,3 +166,19 @@ strike: hit it with a ball, wrecking ball, bullet, cannonball, throw at the wall
 destruct_bake: run the destruction, simulate the collapse, bake the pieces to keyframes
 impact_debris: debris, rubble chips, flying bits, dust cloud where it hits, smoke of a collapse
 destruct_info: what is broken, how many pieces, how strong are the bonds, list destruction
+micro_stage: microscope camera scale bar magnification micrometer electron microscope SEM fluorescence glowing stain slide look
+cell_new: biology blood cell bacteria germ amoeba plankton nucleus mitochondria organelles cutaway plant leaf cell
+tissue_new: skin flesh muscle cells packed together organ epithelium cork honeycomb foam bubbles
+cell_divide: mitosis embryo egg splitting multiplying fertilized division baby developing life begins
+virus_new: covid coronavirus flu germ pathogen spikes phage capsid nanoparticle
+dna_new: gene genetic code double helix strand genome letters unzip replicate
+crystal_new: gem gemstone quartz amethyst geode mineral salt sugar diamond cave crystals facets cluster
+crystal_lattice: atoms molecules chemistry structure ball and stick atomic bonds carbon ice metal
+snowflake_new: snow winter ice frost flake christmas
+fibre_new: cloth fabric textile thread wool sweater knitting cotton weaving rope hair strand paper macro close up
+branch_new: brain neuron nerve synapse dendrites blood vessels veins arteries roots lightning coral fungus
+pattern_grow: animal skin markings leopard zebra spots stripes alien texture brain coral turing organic growth
+micro_grow: grow appear form over time crystallize freeze build up dissolve shrink disappear
+micro_swarm: crowd of particles floating drifting bloodstream blood flow swimming bacteria dust jitter many copies
+micro_zoom: powers of ten endless infinite zoom in dive into closer and closer shrink down
+micro_info: how big is it real size microns what micro objects are there

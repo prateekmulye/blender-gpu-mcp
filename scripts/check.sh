@@ -66,6 +66,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 bench/models.py --exe target/debug/blender-gpu-mcp --selftest   # the benchmark's own checks; no model needed
   python3 tests/surface.py target/debug/blender-gpu-mcp "$ws/surface"   # materials, bakes, projection from many views
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 --python tests/micro.py   # measures cells, crystals, growth and motion
+  python3 tests/micro_e2e.py target/debug/blender-gpu-mcp "$ws/micro"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)

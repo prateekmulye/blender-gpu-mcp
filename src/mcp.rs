@@ -273,6 +273,7 @@ mod tests {
             "usd_info",
             "color_info",
             "delivery_check",
+            "micro_info",
         ];
         for name in reads
             .into_iter()

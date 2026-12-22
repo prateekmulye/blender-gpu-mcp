@@ -435,6 +435,21 @@ The pictures can come from any image model that follows a depth, normal or edge 
 
 How it is checked: [`tests/interchange.py`](tests/interchange.py) reads each file in a second process with OpenUSD, OpenImageIO, OpenColorIO or a small Alembic reader of its own, never with this project's code. USD and Alembic poses match the scene within 0.1 mm, ACES conversions match matrices worked out from the published primaries within 0.2%, and light groups add up to the picture. A 65-point LUT of an AgX look is on average 0.14 of an 8-bit step from Blender's picture, and up to 6 steps off in very strong colors. Not tested: opening the files in Maya, Houdini, Nuke, Resolve or Unreal, HDR displays, and rendering these layers on a GPU.
 
+**`micro` toolset**: worlds under the microscope (enable with `toolsets {"enable":["micro"]}`):
+
+| Tool | What it does |
+|---|---|
+| `micro_stage` | True scale from ångströms to centimeters, camera, focus depth and scale bar, in five imaging looks: cinematic, electron microscope, fluorescence, brightfield, darkfield |
+| `cell_new`, `tissue_new`, `cell_divide` | Cells with packed organelles, up to 3,000 cells sharing walls, an embryo dividing to 64 cells |
+| `virus_new`, `dna_new` | Icosahedral, corona and phage particles; a double helix that spells your sequence and unzips |
+| `crystal_new`, `crystal_lattice` | 14 minerals or any cell, symmetry and faces, as single crystals, clusters or geodes; the atoms of 11 structures |
+| `snowflake_new`, `fibre_new`, `branch_new` | Snow grown from vapour; weaves, knits, yarn, mats and hair; neurons, vessels, mycelium and coral |
+| `pattern_grow` | Reaction-diffusion patterns as colour and relief, also on your own mesh, still or growing |
+| `micro_grow`, `micro_swarm`, `micro_zoom` | Growth from nothing in the order it forms; up to 3,000 copies drifting, flowing or swimming; zooms at a constant rate |
+| `micro_info` | Real sizes, open edges and counts |
+
+The test suite measures the finished shapes against published values: the size, volume and area of a red blood cell, the angles of minerals, bond lengths, the helix of DNA, the protein counts of virus shells, and Einstein's law for Brownian motion. A dividing embryo keeps its volume on every frame it samples, all six arms of a snowflake are equal, and woven or knitted threads cross without touching. Each claim names the line that checks it in [`tests/claims/micro.json`](tests/claims/micro.json). All of this ran on Linux with a CPU only, not yet on a Mac or a GPU. Limits: it is accurate geometry for pictures, not a scientific simulation; the looks are Blender shaders made for Cycles, so a GLB carries the plain colours; `micro_grow` plays in renders but not in a GLB.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -514,6 +529,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`game-prop`](skills/game-prop/SKILL.md) | Model, unwrap, texture and export a game-ready prop (crate, barrel, weapon, furniture, building piece) as a GLB that loads in three.js and Bevy within a phone, web or desktop budget. |
 | [`impossible-geometry`](skills/impossible-geometry/SKILL.md) | Use when a shot needs geometry or motion that cannot exist - Penrose triangles, endless stairs, Escher worlds, an object that is another shape in its mirror, 4D shapes, a sphere turned inside out, portals, rooms bigger inside than outside - or when an AI video model keeps breaking such an idea. Builds each one as real Blender geometry solved for the camera, measures that the illusion holds, and prepares it for an AI video pass. Not for ordinary magic effects (film-vfx) or plain camera moves (cinematography). |
 | [`lighting-and-color`](skills/lighting-and-color/SKILL.md) | Use when lighting a shot or scene for mood (golden hour, night, noir, horror, sci-fi, overcast, interior practicals), adding atmosphere and haze, and grading the image (contrast look, exposure, bloom, colour balance, vignette). Maps each mood to exact world_sky, add_light, light_rig, node_graph, render_settings and compositor calls. Not for product studio lighting alone (product-turntable covers that). |
+| [`micro-worlds`](skills/micro-worlds/SKILL.md) | Use for anything seen through a microscope or a macro lens: cells, dividing embryos, viruses, DNA, crystals, atoms, snowflakes, cloth and hair up close, neurons, vessels, growing patterns, microscope looks and endless zooms. |
 | [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |

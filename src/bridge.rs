@@ -131,6 +131,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_destruct.py",
         include_str!("../addon/gpu_mcp_bridge/ops_destruct.py"),
     ),
+    (
+        "ops_micro.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_micro.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "ops_studio.py",
