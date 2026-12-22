@@ -30,7 +30,7 @@ A film wins on story first, then on craft. The pipeline below keeps every stage 
 | 6 | Hero frames | start and end frame per shot, clay frame, depth and normal passes | `/bgmcp:hero-frames`, ai-video-handoff |
 | 7a | Final pixels, AI route | image-to-video from the hero frames in the user's video tool | ai-video-handoff (ask before spending credits) |
 | 7b | Final pixels, CG route | full render of each shot in Blender | `/bgmcp:shot`, animation-acting, film-vfx |
-| 8 | Edit | cut, titles, sound, colour, delivery file | edit-and-animatic |
+| 8 | Edit | cut, titles, sound, colour, delivery file | edit-and-animatic, editorial-exchange |
 | 9 | Check | runtime, aspect, codec, rule checklist | `/bgmcp:festival-check` |
 
 `/bgmcp:film` runs the whole thing with a check-in after stages 2, 4 and 6.

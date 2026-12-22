@@ -1,5 +1,5 @@
 {
- "source": "48be0406d67b2a35256f14bb2fe325180531fb7eb12146972e934a8d6a9597e5",
+ "source": "e6ae72f20369d42f837ea721a58d747708c9f3f8d66a8ea9e7ffe311e16e14d2",
  "tasks": [
   {
    "workspace": "Layout",
@@ -2776,17 +2776,73 @@
   },
   {
    "workspace": "Video Editing",
-   "task": "Swap the edit with other editing programs (EDL, OTIO, AAF)",
+   "task": "Move a cut to and from other editing programs as OpenTimelineIO",
    "covers": [],
-   "state": "missing",
-   "why": "Not built. Premiere, Resolve and Avid users need it to move a cut in or out."
+   "state": "proven",
+   "tools": [
+    "strip_add",
+    "strip_edit",
+    "transition",
+    "markers",
+    "edit_export",
+    "render_animation",
+    "edit_import",
+    "vse_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Video Editing",
+   "task": "Move a cut to and from other editing programs as an EDL",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "set_props",
+    "strip_add",
+    "strip_edit",
+    "transition",
+    "markers",
+    "edit_export",
+    "render_animation",
+    "edit_import",
+    "vse_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Video Editing",
+   "task": "Find out what changed between the edit and a timeline file",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "strip_add",
+    "strip_edit",
+    "transition",
+    "markers",
+    "edit_export",
+    "edit_check",
+    "edit_info"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Video Editing",
    "task": "Write captions and subtitle files",
    "covers": [],
+   "state": "proven",
+   "tools": [
+    "subtitles_import",
+    "vse_info",
+    "subtitles_export"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Video Editing",
+   "task": "Swap the edit with other editing programs as AAF",
+   "covers": [],
    "state": "missing",
-   "why": "Titles work, but subtitle files are not read or written."
+   "why": "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files."
   },
   {
    "workspace": "Motion Tracking",

@@ -41,3 +41,4 @@ Tradition matters too (film-traditions): continuity cutting hides the cut; song 
 - `render_animation` with `{"video":"renders/animatic.mp4","engine":"workbench","width":1280,"height":720}`. Workbench is fast for boards. Use eevee for look-dev animatics.
 - Sound is muxed in automatically: AAC in MP4, Opus in WebM.
 - `scene_use` back to the main scene when done.
+- The cut goes on to Premiere, Resolve or Avid, or needs subtitle files: use the editorial-exchange skill.

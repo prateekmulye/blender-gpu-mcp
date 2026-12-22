@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 199 | 20 | 33 | 252 | 79% |
+| Professional tasks, by workspace (below) | 203 | 20 | 32 | 255 | 80% |
 | Blender's own toolbar buttons | 153 | 0 | 78 | 231 | 66% |
 | Blender's own brush types | 14 | 0 | 66 | 80 | 18% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -34,7 +34,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Geometry Nodes | 7 | 0 | 1 | 88% |
 | Scripting | 5 | 0 | 2 | 71% |
 | Grease Pencil | 12 | 0 | 5 | 71% |
-| Video Editing | 11 | 0 | 2 | 85% |
+| Video Editing | 15 | 0 | 1 | 94% |
 | Motion Tracking | 10 | 1 | 1 | 83% |
 | Masking | 6 | 0 | 1 | 86% |
 | Physics and hair | 10 | 2 | 2 | 71% |
@@ -294,8 +294,11 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Nest clips in a group and cut 3D scenes together (`strip_add`, `run_op`, `vse_info`, `scene_use`; tests/workspaces.py)
 - [x] Export the edit as a film with sound (`strip_add`, `render_animation`; tests/workspaces.py)
 - [x] Board a story and time it as an animatic (`storyboard`; tests/e2e.py)
-- [ ] **Missing:** Swap the edit with other editing programs (EDL, OTIO, AAF). Not built. Premiere, Resolve and Avid users need it to move a cut in or out.
-- [ ] **Missing:** Write captions and subtitle files. Titles work, but subtitle files are not read or written.
+- [x] Move a cut to and from other editing programs as OpenTimelineIO (`strip_add`, `strip_edit`, `transition`, `markers`, `edit_export`, `render_animation`, `edit_import`, `vse_info`; tests/workspaces.py)
+- [x] Move a cut to and from other editing programs as an EDL (`set_props`, `strip_add`, `strip_edit`, `transition`, `markers`, `edit_export`, `render_animation`, `edit_import`, `vse_info`; tests/workspaces.py)
+- [x] Find out what changed between the edit and a timeline file (`strip_add`, `strip_edit`, `transition`, `markers`, `edit_export`, `edit_check`, `edit_info`; tests/workspaces.py)
+- [x] Write captions and subtitle files (`subtitles_import`, `vse_info`, `subtitles_export`; tests/workspaces.py)
+- [ ] **Missing:** Swap the edit with other editing programs as AAF. Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files.
 
 ### Motion Tracking
 

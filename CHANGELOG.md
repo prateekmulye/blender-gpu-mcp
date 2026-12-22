@@ -15,6 +15,8 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - A coverage map of every Blender workspace ([`docs/COVERAGE.md`](docs/COVERAGE.md)), counted from Blender's own lists and from tests that measure each task.
 - `run_op` reaches the graph, dope sheet, NLA, UV, video, clip, mask and node editors with nothing on screen (`data`, `editor`).
 - Video: meta, glow, blur, speed, blend, compositor and multicam strips; curves, mask, equaliser, pitch and echo modifiers.
+- The `editorial` toolset: edits to and from Premiere Pro, DaVinci Resolve and Avid as OpenTimelineIO or EDL, checked frame by frame, and SRT and WebVTT subtitles. Not yet opened in those programs. Tested in `tests/editorial.py`.
+- Groups made with `strip_add` show all of their strips and can hold a transition, and `set_props` can set the view transform, look and render engine.
 - Token savers: `batch` (up to 64 calls per round trip), toolsets switched on only when needed, compact replies and small render previews.
 - Claude skills (recipes) for every Blender workspace, linted against the real tool schemas.
 - The **bgmcp** Claude Code plugin (0.4.0): 41 skills (8 of them slash commands) and 25 specialist agents for film and game studio work, installable from this repository's marketplace.

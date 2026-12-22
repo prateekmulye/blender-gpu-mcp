@@ -112,5 +112,65 @@ def _():
 
 
 seen(W, "Board a story and time it as an animatic", "tests/e2e.py", 'tool("storyboard", shots=[', ["storyboard"])
-gap(W, "Swap the edit with other editing programs (EDL, OTIO, AAF)", "Not built. Premiere, Resolve and Avid users need it to move a cut in or out.")
-gap(W, "Write captions and subtitle files", "Titles work, but subtitle files are not read or written.")
+
+
+def cut_with_dissolve():
+    """20 frames of Shot, dissolving over 6 into media frames 4 to 19 of Next."""
+    film(with_sound=False)
+    T("strip_add", kind="movie", path="v/a.mp4", name="Next", start=11, channel=2, with_sound=False)
+    T("strip_edit", name="Next", trim=[15, 31])
+    T("transition", **{"from": "Shot", "to": "Next"}, kind="cross", length=6)
+    T("markers", add=[{"name": "Beat", "frame": 9}])
+
+
+def there_and_back(name):
+    """Out to a file and back into a new scene; the two edits are then rendered and compared picture by picture."""
+    cut_with_dissolve()
+    out = T("edit_export", output=name)
+    assert out["read_back"] == {"frames_compared": 30, "frames_different": 0} and "left_out" not in out, out
+    T("render_animation", frames=f"v/{name}_a_", format="png", start=1, end=30, width=64, height=48)
+    T("edit_import", path=name, scene=f"Back {name}")
+    T("render_animation", frames=f"v/{name}_b_", format="png", start=1, end=30, width=64, height=48)
+    for f in range(1, 31):
+        near([c for row in pixels(f"v/{name}_a_{f:04d}.png") for p in row for c in p[:3]], [c for row in pixels(f"v/{name}_b_{f:04d}.png") for p in row for c in p[:3]], 0.02)
+    assert len(T("vse_info")["strips"]) == 3 and T("vse_info")["markers"][0]["frame"] == 9
+
+
+@task(W, "Move a cut to and from other editing programs as OpenTimelineIO")
+def _():
+    there_and_back("cut.otio")
+    clip = json.loads((ws / "cut.otio").read_text())["tracks"]["children"][0]["children"]
+    assert [c["OTIO_SCHEMA"] for c in clip] == ["Clip.2", "Transition.1", "Clip.2"] and clip[2]["source_range"]["start_time"]["value"] == 7
+
+
+@task(W, "Move a cut to and from other editing programs as an EDL")
+def _():
+    put("scene/view_settings", view_transform="Standard")  # an EDL cannot say which view the edit used
+    there_and_back("cut.edl")
+    lines = [x.split() for x in (ws / "cut.edl").read_text().splitlines() if x[:3].isdigit()]
+    assert lines[-1][3:6] == ["D", "006", "00:00:00:04"] and lines[-1][-1] == "01:00:01:06", lines
+
+
+@task(W, "Find out what changed between the edit and a timeline file")
+def _():
+    cut_with_dissolve()
+    T("edit_export", output="v1.otio")
+    assert T("edit_check", path="v1.otio")["verdict"] == "pass"
+    T("strip_edit", name="Next", trim=[15, 30])
+    late = T("edit_check", path="v1.otio")
+    assert late["verdict"] == "fail" and late["different_at"] == [[29, 29]], late
+    assert T("edit_info", path="v1.otio")["frames"] == 30
+
+
+@task(W, "Write captions and subtitle files")
+def _():
+    (ws / "in.srt").write_text("1\n00:00:01,000 --> 00:00:02,000\nHello\n\n2\n00:00:02,500 --> 00:00:04,000\n<i>Two\nlines</i>\n")
+    T("subtitles_import", path="in.srt")
+    assert [s["frames"] for s in T("vse_info")["strips"]] == [[25, 49], [61, 97]]
+    T("subtitles_export", output="out.srt")
+    T("subtitles_export", output="out.vtt")
+    assert (ws / "out.srt").read_text() == (ws / "in.srt").read_text()
+    assert (ws / "out.vtt").read_text().startswith("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nHello\n")
+
+
+gap(W, "Swap the edit with other editing programs as AAF", "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files.")

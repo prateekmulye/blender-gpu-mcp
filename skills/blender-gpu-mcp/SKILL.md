@@ -105,6 +105,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | CG in live footage | vfx-shot (agent matchmove-artist) |
 | A cartoon, painted, clay, noir or reference look, the same in every shot | style-matching (agent style-director) |
 | Edit, storyboard or animatic | edit-and-animatic (agent editor) |
+| A cut to or from Premiere, Resolve or Avid; subtitle files | editorial-exchange |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
 

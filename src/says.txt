@@ -221,3 +221,9 @@ style_match: match this reference image, make my render look like this picture, 
 style_replay: run the match again and check it comes out the same, prove the result is repeatable
 style_brief: write a prompt for an image or video model in this style, get a start frame in my style
 style_info: which styles are there, show my saved looks, which settings can I change
+edit_export: send my cut to premiere resolve avid davinci otio edl timeline export sequence conform turnover editor
+edit_import: open premiere resolve avid timeline bring in the edit cut from editor otio edl load sequence relink media
+edit_info: what is in this edl otio timeline file which clips missing media reels before importing
+edit_check: does the timeline file match my edit compare cut changed frame accurate verify edl otio
+subtitles_import: load srt vtt captions subtitle file closed captions translation onto video
+subtitles_export: save captions subtitles srt vtt file youtube closed captions from text reading speed

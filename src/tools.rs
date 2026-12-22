@@ -107,6 +107,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("style", "Styles: a look as a saved recipe that repeats exactly (photoreal, cel, comic, painterly, watercolor, clay, technical, ink, noir or your own), measured closeness to reference pictures, and a loop that matches them step by step."),
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
+    ("editorial", "Edits to and from Premiere, DaVinci Resolve, Avid and others: timeline files (OTIO, EDL) out and in, checked frame by frame, and subtitle files (SRT, WebVTT)."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
     ("impossible", "Impossible geometry: Penrose loops and endless stairs that survive a moving camera, objects that change shape in a mirror, 4D polytopes, sphere eversion, portals, and a check that measures each illusion."),
     ("motion", "Character motion and faces: BVH/FBX motion capture, retargeting, walk/run cycles, foot locking, clip edits and reuse, facial controls, lip sync from audio, a ready character."),
@@ -144,6 +145,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_style::tools());
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
+    v.extend(crate::tools_editorial::tools());
     v.extend(crate::tools_handoff::tools());
     v.extend(crate::tools_impossible::tools());
     v.extend(crate::tools_worlds::tools());

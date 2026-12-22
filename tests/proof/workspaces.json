@@ -85,6 +85,22 @@
    "ok": 538,
    "refused": 0
   },
+  "edit_check": {
+   "ok": 2,
+   "refused": 0
+  },
+  "edit_export": {
+   "ok": 3,
+   "refused": 0
+  },
+  "edit_import": {
+   "ok": 2,
+   "refused": 0
+  },
+  "edit_info": {
+   "ok": 1,
+   "refused": 0
+  },
   "force_field": {
    "ok": 7,
    "refused": 0
@@ -134,7 +150,7 @@
    "refused": 0
   },
   "markers": {
-   "ok": 1,
+   "ok": 4,
    "refused": 0
   },
   "mask": {
@@ -182,7 +198,7 @@
    "refused": 0
   },
   "render_animation": {
-   "ok": 6,
+   "ok": 10,
    "refused": 0
   },
   "render_passes": {
@@ -194,7 +210,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 191,
+   "ok": 195,
    "refused": 0
   },
   "rig_bind": {
@@ -242,7 +258,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 61,
+   "ok": 62,
    "refused": 0
   },
   "set_world": {
@@ -262,14 +278,22 @@
    "refused": 0
   },
   "strip_add": {
-   "ok": 20,
+   "ok": 26,
    "refused": 0
   },
   "strip_edit": {
-   "ok": 6,
+   "ok": 10,
    "refused": 0
   },
   "strip_split": {
+   "ok": 1,
+   "refused": 0
+  },
+  "subtitles_export": {
+   "ok": 2,
+   "refused": 0
+  },
+  "subtitles_import": {
    "ok": 1,
    "refused": 0
   },
@@ -286,7 +310,7 @@
    "refused": 0
   },
   "transition": {
-   "ok": 1,
+   "ok": 4,
    "refused": 0
   },
   "turntable": {
@@ -306,7 +330,7 @@
    "refused": 0
   },
   "vse_info": {
-   "ok": 5,
+   "ok": 10,
    "refused": 0
   },
   "world_sky": {
