@@ -27,6 +27,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
 | destruct | Fracture, breakable bonds, crumbling, projectiles and blasts, debris and dust |
 | micro | Cells, tissue, viruses, DNA, crystals, snowflakes, fibres, neurons, growing patterns, swarms, microscope looks, zooms |
+| fluids | Reacting water, wet ground, fog, caustics, real glass, liquids and metals |
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
 | compact | `run_tool`, for clients that list only six tools (`serve --compact`) |
@@ -88,6 +89,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | Escher worlds, paradoxes, portals, 4D, optical illusions | impossible-geometry |
 | Files to or from another studio, USD, EXR layers, ACES, LUTs | studio-interchange |
 | Anything solid that breaks, crumbles or shatters | destruction |
+| Water, puddles, fog, glass, reflections | water-fog-and-reflections |
 | Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` (agent ai-video-supervisor) |
 | One finished CG shot | `/bgmcp:shot` |
 | Review frames like a DP | agent shot-critic |

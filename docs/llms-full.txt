@@ -374,6 +374,19 @@ The tests read what Blender draws, not what the tool reports: in a street of 70 
 
 Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond holds 85% of its rated load and snaps at 115% across frame rates and substeps, and a projectile arrives at its speed within 1%. Chips and dust do not bounce off moving pieces and do not go into a GLB; the pieces' keys do.
 
+**`fluids` toolset** (enable with `toolsets {"enable":["fluids"]}`):
+
+| Tool | What it does |
+|---|---|
+| `water_surface` | Pools and ponds that react to animated bodies and characters, with waves, wakes, a rising level and floating things |
+| `optic_material` | Water, ice, glass, diamond, oil, milk and seven metals with measured refraction, reflection and depth color |
+| `wet_surface` | Makes existing materials wet: a mirror film, the darker wet color, puddles, drying out |
+| `caustics` | Light focused through water and glass, or off mirrors |
+| `fog` | Fog and mist by visibility in meters: ground layers, patches, wind |
+| `fluids_info` | What is in the scene |
+
+Checked in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. The water is one unbroken surface; pouring, drops, smoke and fire need Mantaflow (`fluid`).
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -618,6 +631,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`studio-interchange`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/studio-interchange/SKILL.md) | Use when a shot, asset or picture must move between Blender and another studio's tools (Maya, Houdini, Nuke, Resolve, Unreal and others) - USD and Alembic in and out, shot files that reference assets, view layers and light groups to multilayer EXR, ACES and OpenColorIO color, LUTs and CDLs, checked delivery folders. Not for web and game GLB (game-prop) or AI video packs (ai-video-handoff). |
 | [`vfx-shot`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 | [`world-building`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/world-building/SKILL.md) | Use when a scene needs a whole landscape, city, road network, forest or anything measured in kilometers or hundreds of thousands of copies: eroded terrain, graded roads, street plans, rule-based scatter with level of detail, tiles and heightmaps for a game engine. |
+| [`water-fog-and-reflections`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/water-fog-and-reflections/SKILL.md) | Use when a Blender scene needs water that reacts to things moving in it, floating objects, wet ground and puddles, fog or mist, light patterns under water, or glass, liquid and metal with correct reflection and refraction. Not for pouring, splashing drops, smoke or fire (film-vfx) or open sea to the horizon (ocean in vfx). |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.
 

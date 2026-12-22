@@ -206,3 +206,9 @@ precise_place: bring the machined part into the blender scene show the bracket p
 sculpt_probe: which point on the face is nearest find the exact spot on the skin vertex anchor before a tiny edit
 sculpt_micro_edit: nudge the eyelid lip corner by a fraction of a millimeter tiny subtle likeness correction fine tune the face
 asset_override: animate a linked character pose a rig that comes from the published library make the shared asset editable in this shot
+optic_material: make it water, glass, ice, crystal, diamond, oil, milk, a mirror, gold, silver, chrome, liquid look, see-through, soap bubble colors
+wet_surface: wet street, after the rain, puddles, damp stone, soaked, shiny wet road, dry out
+caustics: light patterns on the pool floor, light through a glass, focused sunlight, shimmering light under water
+fog: mist, haze, low clouds, foggy morning, steam in a room, light beams, god rays, visibility, smog
+water_surface: pool, pond, lake, ripples, waves, wake, something falls in the water, floating boat, wading, bobbing, puddle that reacts
+fluids_info: what water, fog, wet things and caustics are in the scene
