@@ -72,6 +72,6 @@ pub fn tools() -> Vec<Tool> {
                      "store":{"type":"string","enum":["cache","keys"],"description":"cache (default): a file in the workspace's hidden cache folder. keys: shape keys inside the .blend, for GLB export; keep it small."},
                      "remove":flag("Delete the water, its cache and the floats' keys.")}), &[]))
             .timeout(1800),
-        f("fluids_info", "Read what fluids made: waters with level, steepness and volume, fogs with visibility, wet objects, caustic objects and lights.", obj(json!({}), &[])),
+        f("fluids_info", "Read what fluids made: waters with level, steepness and volume, fogs with visibility, wet objects, caustic objects and lights.", obj(json!({}), &[])).read_only(),
     ]
 }

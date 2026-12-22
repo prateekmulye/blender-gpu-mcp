@@ -10,7 +10,7 @@ import numpy as np
 
 from . import motion_math as mm
 from .ops import OpError, _choice, _name, _num, _scene, _vec
-from .ops_motion import _box, _note, _pill, _skeleton, _summary, _turned, _write
+from .ops_motion import _box, _note, _pill, _skeleton, _summary, _write
 
 KEY = "bgmcp_creature"
 KINDS = ("quadruped", "bird", "fish")
@@ -21,6 +21,16 @@ GAITS = {
     "trot": dict(froude=0.75, duty=0.42, at={"BL": 0.0, "FR": 0.0, "BR": 0.5, "FL": 0.5}, lift=0.12, bounce=0.02, pitch=0.5, nod=1),
     "gallop": dict(froude=4.0, duty=0.23, at={"BL": 0.0, "BR": 0.10, "FL": 0.42, "FR": 0.54}, lift=0.2, bounce=0.03, pitch=6.0, nod=7),
 }
+
+
+def _turned(axis, deg):
+    return mm.axis_angle(axis, np.radians(deg))
+
+
+def _natural_stride(speed, hip):
+    """Stride length animals with this hip height use at a speed: Alexander's
+    dynamic similarity rule, 2.3 Froude^0.3 hip heights."""
+    return 2.3 * (speed * speed / (mm.GRAVITY * hip)) ** 0.3 * hip
 
 
 def _wave(t, k=1, lag=0.0):
@@ -38,7 +48,7 @@ def _gait(rig, sk, name, style, fps):
     g, at = GAITS[style], sk.index
     hip = float(np.mean([sk.P0[at[f"upper.{leg}"]][2] for leg in g["at"]]))
     speed = math.sqrt(g["froude"] * mm.GRAVITY * hip)
-    stride = mm.natural_stride(speed, hip)
+    stride = _natural_stride(speed, hip)
     most = 0.95 * hip / g["duty"]  # as far as a leg can sweep while it carries weight
     stride = min(stride, most)
     N = max(8, int(round(stride / speed * fps)))

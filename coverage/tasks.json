@@ -1,0 +1,1967 @@
+[
+ {
+  "workspace": "Layout",
+  "task": "Add primitives: cube, spheres, cylinder, cone, plane, torus",
+  "covers": [
+   "OBJECT primitive_cube_add",
+   "OBJECT primitive_uv_sphere_add",
+   "OBJECT primitive_ico_sphere_add",
+   "OBJECT primitive_cylinder_add",
+   "OBJECT primitive_cone_add"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Add a sphere made of quads",
+  "covers": [
+   "OBJECT primitive_quad_sphere_add"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "modifier",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Move, rotate and scale by exact numbers",
+  "covers": [
+   "OBJECT move",
+   "OBJECT rotate",
+   "OBJECT scale",
+   "SHARED transform",
+   "SHARED scale_cage"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "transform",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Stand one object on another",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "transform",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Line up objects along an axis",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Scatter positions and turns at random",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Mirror an object",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Duplicate, linked or independent",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Parent objects and keep them in place",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "transform",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Move an object's origin",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_props",
+   "run_op",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Apply rotation and scale",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "transform",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Sort objects into collections and hide a collection",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Place many copies of a collection as instances",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Hide objects from the view or the render",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Lock an object against moving",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Rename objects and data",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Add cameras and lights and aim them",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_camera",
+   "light_rig",
+   "scene_check"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Join and separate objects",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "join_objects",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Save a restore point and go back to it",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "checkpoint",
+   "delete_object"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Measure sizes and distances",
+  "covers": [
+   "SHARED measure"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Pick things to work on by rule or name instead of pointing",
+  "covers": [
+   "SHARED select*",
+   "SHARED cursor",
+   "SHARED sample*",
+   "SHARED eyedropper"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Publish an asset and reuse it by version",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "save_blend",
+   "asset_publish",
+   "asset_link"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Layout",
+  "task": "Draw notes over the view",
+  "covers": [
+   "SHARED annotate*"
+  ],
+  "state": "missing",
+  "why": "Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead."
+ },
+ {
+  "workspace": "Layout",
+  "task": "Browse and drag assets from Blender's asset library",
+  "covers": [],
+  "state": "missing",
+  "why": "Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets."
+ },
+ {
+  "workspace": "Layout",
+  "task": "Arrange windows, panels and viewport shading",
+  "covers": [],
+  "state": "missing",
+  "why": "The tool has no screen. scene_check and render show the scene instead."
+ },
+ {
+  "workspace": "Layout",
+  "task": "Scatter thousands of objects by rule, with no overlaps",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 86,
+  "tools": [
+   "scatter"
+  ]
+ },
+ {
+  "workspace": "Layout",
+  "task": "Build cities, roads and terrain",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 86,
+  "tools": [
+   "terrain_new"
+  ]
+ },
+ {
+  "workspace": "Layout",
+  "task": "Keep one shot's layers apart with view layers",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 89,
+  "tools": [
+   "view_layers"
+  ]
+ },
+ {
+  "workspace": "Layout",
+  "task": "Bring in and write USD and Alembic scenes",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 89,
+  "tools": [
+   "usd_import"
+  ]
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Add primitives inside edit mode",
+  "covers": [
+   "EDIT_MESH primitive_*"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_info",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Move, rotate and scale faces, edges and points",
+  "covers": [
+   "EDIT_MESH move",
+   "EDIT_MESH rotate",
+   "EDIT_MESH scale"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Extrude faces along their normals, together or one by one",
+  "covers": [
+   "EDIT_MESH extrude_region",
+   "EDIT_MESH extrude_individual",
+   "EDIT_MESH extrude_along_normals",
+   "EDIT_MESH extrude_to_cursor"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Extrude and clean up the walls in between (manifold)",
+  "covers": [
+   "EDIT_MESH extrude_manifold"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "run_op",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Inset faces",
+  "covers": [
+   "EDIT_MESH inset_faces"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Bevel edges and points",
+  "covers": [
+   "EDIT_MESH bevel"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Cut loops around a shape",
+  "covers": [
+   "EDIT_MESH loop_cut"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Add loops on both sides of an edge",
+  "covers": [
+   "EDIT_MESH offset_edge_loop_cut"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Cut a straight line through a shape",
+  "covers": [
+   "EDIT_MESH bisect"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Cut any drawn outline into a surface",
+  "covers": [
+   "EDIT_MESH knife"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "transform",
+   "join_objects",
+   "mesh_edit",
+   "run_op",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Slide edges and points along the surface",
+  "covers": [
+   "EDIT_MESH edge_slide",
+   "EDIT_MESH vertex_slide"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "run_op",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Spin a profile into a turned shape",
+  "covers": [
+   "EDIT_MESH spin"
+  ],
+  "state": "proven",
+  "tools": [
+   "mesh_from_data",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Rip a mesh open",
+  "covers": [
+   "EDIT_MESH rip_region",
+   "EDIT_MESH rip_edge"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "mesh_info",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Shear",
+  "covers": [
+   "EDIT_MESH shear"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Pull points into a ball",
+  "covers": [
+   "EDIT_MESH to_sphere"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Roughen with random offsets",
+  "covers": [
+   "EDIT_MESH randomize"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Shrink or fatten along normals",
+  "covers": [
+   "EDIT_MESH shrink_fatten"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Push or pull towards the middle",
+  "covers": [
+   "EDIT_MESH push_pull"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Smooth a shape",
+  "covers": [
+   "EDIT_MESH smooth"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Build a surface point by point (retopology)",
+  "covers": [
+   "EDIT_MESH poly_build"
+  ],
+  "state": "proven",
+  "tools": [
+   "mesh_from_data",
+   "modifier",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Bridge, fill and grid-fill holes",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "run_op",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Cut, join and intersect solids",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "transform",
+   "boolean",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Find and fix bad geometry",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "mesh_from_data",
+   "mesh_edit",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Stack modifiers without changing the mesh",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "modifier",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Wrap a clean mesh over a dense one",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "modifier",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Set creases, bevel weights, sharp edges and custom normals",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "modifier",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Draw and extend curves",
+  "covers": [
+   "EDIT_CURVE draw",
+   "EDIT_CURVE pen",
+   "EDIT_CURVE extrude",
+   "EDIT_CURVE extrude_cursor"
+  ],
+  "state": "proven",
+  "tools": [
+   "curve_new",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Move, rotate, scale and shear curve points",
+  "covers": [
+   "EDIT_CURVE move",
+   "EDIT_CURVE rotate",
+   "EDIT_CURVE scale",
+   "EDIT_CURVE shear",
+   "EDIT_CURVE randomize"
+  ],
+  "state": "proven",
+  "tools": [
+   "curve_new",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Set curve thickness and twist",
+  "covers": [
+   "EDIT_CURVE radius",
+   "EDIT_CURVE tilt"
+  ],
+  "state": "proven",
+  "tools": [
+   "curve_new",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Edit NURBS surfaces",
+  "covers": [
+   "EDIT_SURFACE move",
+   "EDIT_SURFACE rotate",
+   "EDIT_SURFACE scale",
+   "EDIT_SURFACE shear"
+  ],
+  "state": "proven",
+  "tools": [
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Model with metaballs that melt together",
+  "covers": [
+   "EDIT_METABALL move",
+   "EDIT_METABALL rotate",
+   "EDIT_METABALL scale",
+   "EDIT_METABALL shear"
+  ],
+  "state": "proven",
+  "tools": [
+   "run_op",
+   "set_props",
+   "convert"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Bend a shape with a lattice cage",
+  "covers": [
+   "EDIT_LATTICE move",
+   "EDIT_LATTICE rotate",
+   "EDIT_LATTICE scale",
+   "EDIT_LATTICE shear"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "set_props",
+   "modifier"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Edit point clouds",
+  "covers": [
+   "EDIT_POINTCLOUD move",
+   "EDIT_POINTCLOUD rotate",
+   "EDIT_POINTCLOUD scale"
+  ],
+  "state": "proven",
+  "tools": [
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Write and shape 3D text",
+  "covers": [
+   "SHARED select_text"
+  ],
+  "state": "proven",
+  "tools": [
+   "text_new",
+   "convert",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Remesh and retopologize to clean quads",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Make low-poly versions at a triangle budget",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_lowpoly",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Modeling",
+  "task": "Hard-surface CAD parts with exact edges",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 79,
+  "tools": [
+   "precision toolset"
+  ]
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Unwrap along seams",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "mesh_edit",
+   "uv_unwrap",
+   "uv_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Unwrap automatically and pack",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap",
+   "uv_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Project from a cube, cylinder, sphere or lightmap",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Move, rotate and scale UVs",
+  "covers": [
+   "IMAGE UV move",
+   "IMAGE UV rotate",
+   "IMAGE UV scale"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Relax stretched UVs",
+  "covers": [
+   "IMAGE UV uv_sculpt_relax"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Pin, align, straighten and weld UVs",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Make every island the same texel density",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Check stretching with a checker picture",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap",
+   "uv_checker"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Keep several UV maps on one mesh",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "uv_unwrap"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Tear UV islands apart",
+  "covers": [
+   "IMAGE UV rip_region"
+  ],
+  "state": "missing",
+  "why": "Blender's rip works from the mouse position."
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Push and pinch UVs with a brush",
+  "covers": [
+   "IMAGE UV uv_sculpt_grab",
+   "IMAGE UV uv_sculpt_pinch"
+  ],
+  "state": "missing",
+  "why": "Needs a brush stroke in the UV editor."
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Spread islands over several tiles (UDIM)",
+  "covers": [],
+  "state": "missing",
+  "why": "No tool makes or paints UDIM pictures."
+ },
+ {
+  "workspace": "UV Editing",
+  "task": "Tile pictures without visible seams",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 88,
+  "tools": [
+   "surface_tile"
+  ]
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the draw brush",
+  "covers": [
+   "brush SCULPT DRAW",
+   "SCULPT brush"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info",
+   "sculpt_stroke"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the clay brush",
+  "covers": [
+   "brush SCULPT CLAY"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info",
+   "sculpt_stroke"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the inflate brush",
+  "covers": [
+   "brush SCULPT INFLATE"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info",
+   "sculpt_stroke"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the smooth brush",
+  "covers": [
+   "brush SCULPT SMOOTH"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "sculpt_stroke",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the flatten brush",
+  "covers": [
+   "brush SCULPT PLANE"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "sculpt_stroke",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the pinch brush",
+  "covers": [
+   "brush SCULPT PINCH"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info",
+   "sculpt_stroke"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the crease brush",
+  "covers": [
+   "brush SCULPT CREASE"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info",
+   "sculpt_stroke"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt with the grab brush",
+  "covers": [
+   "brush SCULPT GRAB"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info",
+   "sculpt_stroke"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Sculpt both sides at once",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "sculpt_stroke",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Move, rotate and scale while sculpting",
+  "covers": [
+   "SCULPT move",
+   "SCULPT rotate",
+   "SCULPT scale"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "transform",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Filter the whole surface: inflate, smooth, relax, sharpen, noise",
+  "covers": [
+   "SCULPT mesh_filter"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Mask by dents, flood fill, grow and blur the mask",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Split the surface into face sets",
+  "covers": [
+   "SCULPT face_set_edit"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Mirror a sculpt onto the other side",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "sculpt_stroke",
+   "run_op",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Rebuild an even mesh for more detail",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Work in levels of detail (multires)",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "modifier",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Add procedural skin, rock or fabric detail",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "sculpt_detail"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Add base shapes to a sculpt",
+  "covers": [
+   "SCULPT primitive_*"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "join_objects",
+   "mesh_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Bake sculpted detail into a normal map",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "sculpt_prepare",
+   "sculpt_lowpoly",
+   "bake_normals"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Use Blender's other sculpt brushes: clay strips, snake hook, pose, cloth, layer, scrape, elastic and 17 more",
+  "covers": [
+   "brush SCULPT BLOB",
+   "brush SCULPT BLUR",
+   "brush SCULPT BOUNDARY",
+   "brush SCULPT CLAY_STRIPS",
+   "brush SCULPT CLAY_THUMB",
+   "brush SCULPT CLOTH",
+   "brush SCULPT DISPLACEMENT_ERASER",
+   "brush SCULPT DISPLACEMENT_SMEAR",
+   "brush SCULPT DRAW_FACE_SETS",
+   "brush SCULPT DRAW_SHARP",
+   "brush SCULPT ELASTIC_DEFORM",
+   "brush SCULPT LAYER",
+   "brush SCULPT MASK",
+   "brush SCULPT MULTIPLANE_SCRAPE",
+   "brush SCULPT NUDGE",
+   "brush SCULPT PAINT",
+   "brush SCULPT POSE",
+   "brush SCULPT ROTATE",
+   "brush SCULPT SCENE_PROJECT",
+   "brush SCULPT SIMPLIFY",
+   "brush SCULPT SMEAR",
+   "brush SCULPT SNAKE_HOOK",
+   "brush SCULPT THUMB",
+   "brush SCULPT TOPOLOGY",
+   "SCULPT paint",
+   "SCULPT mask",
+   "SCULPT draw_face_sets",
+   "SCULPT displacement_*"
+  ],
+  "state": "missing",
+  "why": "The tool has its own eight brushes. Blender's own strokes do run with nothing on screen once an undo step exists, so a brush tool can be built."
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Mask, hide, trim or group with a box, lasso or line",
+  "covers": [
+   "SCULPT box_*",
+   "SCULPT lasso_*",
+   "SCULPT line_*",
+   "SCULPT polyline_*"
+  ],
+  "state": "missing",
+  "why": "Needs a shape drawn over the view."
+ },
+ {
+  "workspace": "Sculpting",
+  "task": "Filter cloth or colour over the whole sculpt",
+  "covers": [
+   "SCULPT cloth_filter",
+   "SCULPT color_filter",
+   "SCULPT mask_by_color"
+  ],
+  "state": "missing",
+  "why": "Not tried with a result we could measure yet."
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Fill a mesh with vertex colour",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Darken dents and corners with vertex colour",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Smooth, invert and correct vertex colour",
+  "covers": [
+   "PAINT_VERTEX blur",
+   "PAINT_VERTEX average",
+   "brush VERTEX BLUR",
+   "brush VERTEX AVERAGE"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Bake a material's look into a picture on the model",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "bake_normals"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Use a picture as a texture on a model",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_camera",
+   "render",
+   "uv_unwrap",
+   "uv_checker"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Paint on the model with a brush: draw, soften, smear, clone, fill, mask",
+  "covers": [
+   "PAINT_TEXTURE *",
+   "IMAGE PAINT *",
+   "PAINT_VERTEX brush",
+   "PAINT_VERTEX smear",
+   "brush IMAGE *",
+   "brush VERTEX DRAW",
+   "brush VERTEX SMEAR"
+  ],
+  "state": "missing",
+  "why": "No brush tool yet. Blender's vertex and weight strokes run with nothing on screen, so one can be built; strokes on a picture still need a test."
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Paint with layers, stencils and textures",
+  "covers": [],
+  "state": "missing",
+  "why": "Needs the brush tool first."
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Paint a model by projecting pictures from an image model",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 88,
+  "tools": [
+   "surface_project"
+  ]
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Add wear, dirt and growth in layers",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 88,
+  "tools": [
+   "surface_material"
+  ]
+ },
+ {
+  "workspace": "Texture Paint",
+  "task": "Bake every map a game engine needs",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 88,
+  "tools": [
+   "surface_bake"
+  ]
+ },
+ {
+  "workspace": "Shading",
+  "task": "Make metal, glass, skin, cloth and glowing materials",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_material",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Build a node material from scratch",
+  "covers": [
+   "NODE ALL add_reroute"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "node_graph"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Cut and mute links and nodes",
+  "covers": [
+   "NODE ALL links_cut",
+   "NODE ALL links_mute"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_material",
+   "set_props",
+   "node_graph"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Group nodes and reuse the group",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_material",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Give parts of one mesh different materials",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_material",
+   "run_op",
+   "set_props",
+   "mesh_edit"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Light a scene with a picture of the sky, a physical sky or a colour",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "world_sky"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Shape light with nodes, colour temperature and light linking",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "add_light",
+   "set_props",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Displace and bump surfaces",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "node_graph",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Fill a space with fog or smoke shading",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "node_graph"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Animate a material",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "set_material",
+   "animate",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Shading",
+  "task": "Write shaders in code (OSL)",
+  "covers": [],
+  "state": "missing",
+  "why": "Off on purpose: script nodes run code."
+ },
+ {
+  "workspace": "Shading",
+  "task": "Ready-made layered materials: rust, moss, snow, dust",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 88,
+  "tools": [
+   "surface_material"
+  ]
+ },
+ {
+  "workspace": "Animation",
+  "task": "Key any setting and choose how it moves",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "set_props",
+   "animate",
+   "anim_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Reshape motion in the graph editor: ease, smooth, clean, flip",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Turn a curve into keys on every frame and back",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "run_op",
+   "anim_info",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Retime and copy keys in the dope sheet",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Loop, add noise and other curve modifiers",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "run_op",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Layer and blend whole actions (NLA)",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "nla_strip",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Set breakdowns, push and relax a pose in between keys",
+  "covers": [
+   "POSE breakdowner",
+   "POSE push",
+   "POSE relax"
+  ],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "pose_keys",
+   "set_props",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Set breakdowns, push and relax objects",
+  "covers": [
+   "OBJECT breakdowner",
+   "OBJECT push",
+   "OBJECT relax"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "set_props",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Pose bones: move, rotate, scale",
+  "covers": [
+   "POSE move",
+   "POSE rotate",
+   "POSE scale"
+  ],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "pose_keys"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Build a skeleton: add, extrude, roll and mirror bones",
+  "covers": [
+   "EDIT_ARMATURE extrude",
+   "EDIT_ARMATURE extrude_to_cursor",
+   "EDIT_ARMATURE roll"
+  ],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Move, rotate, scale and shear bones at rest",
+  "covers": [
+   "EDIT_ARMATURE move",
+   "EDIT_ARMATURE rotate",
+   "EDIT_ARMATURE scale",
+   "EDIT_ARMATURE shear"
+  ],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Set bone thickness and envelopes",
+  "covers": [
+   "EDIT_ARMATURE bone_envelope",
+   "EDIT_ARMATURE bone_size"
+  ],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Skin a mesh to a skeleton",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "add_primitive",
+   "transform",
+   "mesh_edit",
+   "rig_bind",
+   "mesh_info",
+   "pose_keys",
+   "scene_check"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Set and blend bone weights: fill, gradient, smooth, normalize, mirror",
+  "covers": [
+   "PAINT_WEIGHT gradient",
+   "PAINT_WEIGHT blur",
+   "PAINT_WEIGHT average",
+   "brush WEIGHT BLUR",
+   "brush WEIGHT AVERAGE"
+  ],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Reach with IK and other constraints",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "armature_new",
+   "run_op",
+   "constraint",
+   "bake_anim"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Follow a path, look at a target, stick to a surface",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "curve_new",
+   "constraint"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Make face shapes and drive them with keys",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "shape_key",
+   "animate"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Bake constraints and physics into plain keys",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "constraint",
+   "bake_anim",
+   "set_props"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Mark beats and switch cameras on the timeline",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "run_op",
+   "markers",
+   "vse_info"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Show motion paths",
+  "covers": [],
+  "state": "proven",
+  "tools": [
+   "add_primitive",
+   "keyframe",
+   "run_op"
+  ],
+  "test": "tests/workspaces.py"
+ },
+ {
+  "workspace": "Animation",
+  "task": "Drive one setting with a formula of others (drivers)",
+  "covers": [],
+  "state": "missing",
+  "why": "Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely."
+ },
+ {
+  "workspace": "Animation",
+  "task": "Paint bone weights with a brush",
+  "covers": [
+   "PAINT_WEIGHT brush",
+   "PAINT_WEIGHT smear",
+   "brush WEIGHT DRAW",
+   "brush WEIGHT SMEAR"
+  ],
+  "state": "missing",
+  "why": "No brush tool yet. Blender's weight strokes do run with nothing on screen."
+ },
+ {
+  "workspace": "Animation",
+  "task": "Keep and apply a library of poses",
+  "covers": [],
+  "state": "missing",
+  "why": "Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project."
+ },
+ {
+  "workspace": "Animation",
+  "task": "Build a full control rig in one step (Rigify)",
+  "covers": [],
+  "state": "missing",
+  "why": "The add-on is not driven by any tool."
+ },
+ {
+  "workspace": "Animation",
+  "task": "Move keys with sound",
+  "covers": [],
+  "state": "missing",
+  "why": "Baking sound to a curve reads a file through the graph editor, which is off."
+ },
+ {
+  "workspace": "Animation",
+  "task": "Bring motion capture onto a character",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 84,
+  "tools": [
+   "motion_import"
+  ]
+ },
+ {
+  "workspace": "Animation",
+  "task": "Walk and run cycles with planted feet",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 84,
+  "tools": [
+   "gait_cycle"
+  ]
+ },
+ {
+  "workspace": "Animation",
+  "task": "Lip sync and facial expressions",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 84,
+  "tools": [
+   "lip_sync"
+  ]
+ },
+ {
+  "workspace": "Animation",
+  "task": "Animate crowds, herds and flocks",
+  "covers": [],
+  "state": "in a pull request",
+  "pr": 87,
+  "tools": [
+   "crowd_new"
+  ]
+ }
+]

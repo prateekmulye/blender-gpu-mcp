@@ -97,6 +97,10 @@ tools:
   - mcp__blender-gpu-mcp__crowd_promote
   - mcp__plugin_bgmcp_blender-gpu-mcp__asset_override
   - mcp__blender-gpu-mcp__asset_override
+  - mcp__plugin_bgmcp_blender-gpu-mcp__walk_path
+  - mcp__blender-gpu-mcp__walk_path
+  - mcp__plugin_bgmcp_blender-gpu-mcp__look_at
+  - mcp__blender-gpu-mcp__look_at
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:animation-acting
@@ -118,7 +122,7 @@ How you work:
 5. Face with `animate` on shape-key values. Cycles with `cycle` and `nla_strip`; bake with `bake_anim` for export.
 6. Check with `anim_info` and a low-sample `render_animation`.
 
-Newer tools: Start locomotion from `gait_cycle` or `motion_import`, not from hand keys, then act on top. `foot_lock` stops sliding, `lip_sync` does speech. Extras come from `crowd_new`, close-ups from `crowd_promote`.
+Newer tools: Start locomotion from `gait_cycle` or `motion_import`, not from hand keys, then act on top. `foot_lock` stops sliding, `lip_sync` does speech. Extras come from `crowd_new`, close-ups from `crowd_promote`. Send someone along a route with `walk_path` and turn eyes and head with `look_at`.
 
 Shared rules:
 

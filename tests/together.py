@@ -13,7 +13,7 @@ import json, os, subprocess, sys, time
 
 exe, ws = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,impossible,micro,interchange,handoff"
+SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff"
 LAST = 72
 
 
@@ -102,6 +102,17 @@ s("portal_pair", name="Door", a_location=[5.2, 0, 1.75], a_facing=[0, -1, 0], b_
 crossed = [s("portal_send", object=part, portal="Door A", frames=[1, LAST])["crosses_at_frame"] for part in ("HeroBody", "HeroHead")]
 assert max(crossed) - min(crossed) <= 6, crossed
 
+# A basin with a floating cork, and a square still wet from rain.
+s("add_primitive", kind="cube", name="Basin", size=1, scale=[4.4, 3.4, 0.7], location=[-8.8, -4, 0.4])
+s("add_primitive", kind="cube", name="Hollow", size=1, scale=[4, 3, 0.7], location=[-8.8, -4, 0.55])
+s("boolean", object="Basin", cutter="Hollow", operation="difference")
+s("surface_material", objects=["Basin"], material="Basin stone", layers=[{"preset": "stone"}])
+s("add_primitive", kind="uv_sphere", name="Cork", size=0.8, location=[-9.1, -4.1, 1.9])
+s("set_material", name="Cork", material="Cork", base_color=[0.8, 0.12, 0.05, 1])
+s("water_surface", name="Pool", size=[4, 3], depth=0.4, location=[-8.8, -4, 0.6], frames=[1, LAST], resolution=96,
+  floats=[{"object": "Cork", "density": 200}])
+s("wet_surface", objects=["Square"], wetness=0.6, puddles=0.25, puddle_size=3)
+
 # The camera sees all three axes at a slant, as an impossible object needs, and it moves, so the triangle is solved again on every frame.
 s("world_sky", kind="sky", sun_elevation_deg=24, rotation_deg=215)
 eye = s("set_camera", location=[-15, -17, 13], target=[-0.3, 5, 2.4], lens_mm=38)["camera"]
@@ -127,6 +138,9 @@ def measure(s):
     assert c["watertight"] and c["faces"] == ring["faces"] and c["materials"] == ["Old bronze"], c
     # The whole reply: sizes in micrometres, the scale, the field. A town must not change a cell.
     assert s("micro_info") == micro
+    c = s("fluids_info")
+    assert "Pool" in json.dumps(c) and "Square" in json.dumps(c), c
+    out["water"] = c
     c = s("world_report")
     out["trees"] = next(x["instances"] for x in c["layers"] if x["layer"] == "Forest")
     assert out["trees"] == forest["instances"], c

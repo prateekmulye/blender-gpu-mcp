@@ -21,7 +21,8 @@ from . import crowd_math as cm
 from . import motion_math as mm
 from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec, progress
 from .ops_creature import KEY as CREATURE
-from .ops_motion import Body, _assign, _bag, _bones_of, _clip_for, _clip_name, _note, _sample, _skeleton, _write, op_gait_cycle
+from .ops_human import op_gait_cycle
+from .ops_motion import Body, _assign, _bag, _bones_of, _clip_for, _clip_name, _note, _sample, _skeleton, _write
 
 CAST, CROWD = "bgmcp_cast", "bgmcp_crowd"
 MAX_AGENTS, MAX_ROWS, MAX_POSES, MAX_PROMOTE = 5000, 3_000_000, 20_000, 24
@@ -258,7 +259,8 @@ def _match(A, B):
 
 def _mixes(clips, K, poses):
     """Which changes of gait to bake: between neighbours in speed, both ways.
-    Standing blends into the slowest walk from 8 steps; moving gaits from 4."""
+    Standing blends into the slowest walk from 8 steps; moving gaits
+    from 6, so that nobody waits long for a start or skips to one."""
     out = []
     order = [c for c in sorted(range(len(clips)), key=lambda c: clips[c]["speed"]) if clips[c]["drive"] == "travel" or clips[c]["speed"] == 0]
     X = {c: np.array(poses[c * K:c * K + K])[:, ::max(1, len(poses[0]) // 200)] for c in order}
@@ -271,9 +273,9 @@ def _mixes(clips, K, poses):
         elif clips[a]["speed"] > 0:
             for u, v in ((a, b), (b, a)):
                 to, _ = _match(X[u], X[v])
-                for m in range(4):
-                    i = int((m + 0.5) * K / 4)
-                    out.append([u, v, (i + 0.5) / K, (int(to[i]) + 0.5) / K, 0.3])
+                for m in range(6):
+                    i = int((m + 0.5) * K / 6)
+                    out.append([u, v, (i + 0.5) / K, (int(to[i]) + 0.5) / K, 0.45])
     return out
 
 

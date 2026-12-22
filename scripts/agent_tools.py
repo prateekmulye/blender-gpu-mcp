@@ -92,14 +92,14 @@ AGENT_TOOLS = {
         "gp_frames", "gp_info",
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
         "motion_info", "face_setup", "face_keys", "lip_sync", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
-        "crowd_promote", "asset_override"]},
+        "crowd_promote", "asset_override", "walk_path", "look_at"]},
     "stylization-artist": {"builtin": WRITE, "mcp": BASE + [
         "set_material", "node_graph", "set_props", "compositor", "render_settings", "render_animation", "gp_new",
         "gp_material", "gp_layer", "gp_modifier", "gp_info", "animate", "anim_info", "shade"]},
     "lighting-artist": {"builtin": WRITE, "mcp": BASE + [
         "add_light", "light_rig", "world_sky", "set_world", "set_props", "animate", "node_graph", "render_settings",
         "render_passes", "add_primitive", "transform", "set_material", "gpu_info",
-        "scene_check", "view_layers", "layers_render"]},
+        "scene_check", "view_layers", "layers_render", "fog", "caustics", "fluids_info"]},
     "compositor-colorist": {"builtin": WRITE, "mcp": BASE + [
         "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
         "clip_load",
@@ -108,7 +108,8 @@ AGENT_TOOLS = {
         "add_primitive", "transform", "set_material", "rigid_body", "rigid_connect", "particles",
         "particles_to_objects", "force_field", "cloth", "soft_body", "collision", "fluid", "ocean", "bake_physics",
         "physics_info", "sim_to_keys", "node_graph", "set_props", "render_animation", "render_passes", "compositor",
-        "fracture", "fracture_bond", "crumble", "strike", "destruct_bake", "impact_debris", "destruct_info"]},
+        "fracture", "fracture_bond", "crumble", "strike", "destruct_bake", "impact_debris", "destruct_info",
+        "water_surface", "fog", "wet_surface", "caustics", "optic_material", "fluids_info"]},
     "matchmove-artist": {"builtin": WRITE, "mcp": BASE + [
         "clip_load", "track_features", "track_info", "clean_tracks", "solve_camera", "track_to_empty", "mask",
         "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props"]},

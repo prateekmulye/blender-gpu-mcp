@@ -59,6 +59,12 @@ tools:
   - mcp__blender-gpu-mcp__view_layers
   - mcp__plugin_bgmcp_blender-gpu-mcp__layers_render
   - mcp__blender-gpu-mcp__layers_render
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fog
+  - mcp__blender-gpu-mcp__fog
+  - mcp__plugin_bgmcp_blender-gpu-mcp__caustics
+  - mcp__blender-gpu-mcp__caustics
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fluids_info
+  - mcp__blender-gpu-mcp__fluids_info
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:lighting-and-color

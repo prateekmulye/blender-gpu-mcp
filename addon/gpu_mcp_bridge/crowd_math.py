@@ -617,7 +617,8 @@ def fly(P, r, speed, routes, F, dt, boxes=None, bounds=None, floor=None, threats
 
 # ------------------------------------------------------------- which clip, which step
 
-STEPS = 8  # in-between poses in every change of gait
+HURRY = 1.7  # how much faster than recorded a step may play
+STEPS = 12  # in-between poses in every change of gait
 
 
 def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
@@ -650,14 +651,16 @@ def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
     clip = ladder[np.searchsorted(edge, pace[0])]
     phase, own = rng.uniform(0, 1, N), rng.uniform(0.9, 1.1, N)
     wait, since = np.zeros(N), np.full(N, 9.0)
-    mix, part, way, rate = np.full(N, -1), np.zeros(N), np.zeros(N), np.zeros(N)
+    mix, part, way, rate, most = np.full(N, -1), np.zeros(N), np.zeros(N), np.zeros(N), np.zeros(N)
     out_c, out_p = np.empty((F, N), int), np.empty((F, N))
     for f in range(F):
         if f:
             ground = np.where(travel[clip] > 0, np.maximum(moved[f] / np.maximum(travel[clip] * size, EPS), least[clip] * dt), 0)
+            # a person speeding up is ahead of the clip for a moment: let a foot slip rather than whirl
+            ground = np.where(least[clip] > 0, ground, np.minimum(ground, HURRY * dt / seconds[clip]))
             step = np.where(timed[clip], dt / seconds[clip] * own, ground)
             busy = mix >= 0
-            part = part + way * np.maximum(moved[f] * rate, dt / 0.4)
+            part = part + way * np.maximum(np.minimum(moved[f] * rate, most), dt / 0.8)
             for i in np.nonzero(busy & ((part >= 1) | (part <= 0)))[0]:
                 a, b, pa, pb, span = mixes[mix[i]]
                 clip[i], phase[i] = (b, (pb + span) % 1.0) if part[i] >= 1 else (a, pa)
@@ -684,11 +687,14 @@ def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
                     if speeds[a] == 0:  # any moment is a good one to start from standing
                         gap, (m, _, w) = 0, ready[rng.integers(len(ready))]
                     else:
-                        gap, (m, _, w) = min(((abs((phase[i] - o[1] + 0.5) % 1 - 0.5), o) for o in ready), key=lambda x: x[0])
-                    if gap < 0.04 or wait[i] > 0.35:
+                        # one it has just passed: starting one that is still ahead would skip part of a step
+                        gap, (m, _, w) = min((((phase[i] - o[1]) % 1, o) for o in ready), key=lambda x: x[0])
+                    if gap <= max(step[i], 0.02) or wait[i] > 0.35:
                         span = mixes[m][4]
-                        mix[i], way[i], part[i], wait[i] = m, w, 0.06 if w > 0 else 0.94, 0
+                        late = min(gap / span, 0.3) if span else 0
+                        mix[i], way[i], part[i], wait[i] = m, w, max(late, 0.04) if w > 0 else 0.96, 0
                         rate[i] = 2 / ((travel[a] + travel[b]) * size[i] * span) if span else 0
+                        most[i] = 2 * HURRY * dt / ((seconds[a] + seconds[b]) * span) if span else 0
                 elif wrapped[i] or wait[i] > 0.35:
                     k = int(phase[i] * K) % K
                     clip[i], phase[i], wait[i], since[i] = b, (match[a, b][0][k] + 0.5) / K, 0, 0

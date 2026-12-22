@@ -6,7 +6,7 @@
    "refused": 0
   },
   "biped_new": {
-   "ok": 2,
+   "ok": 3,
    "refused": 1
   },
   "clip_edit": {
@@ -18,11 +18,11 @@
    "refused": 1
   },
   "clip_use": {
-   "ok": 1,
+   "ok": 2,
    "refused": 1
   },
   "delete_object": {
-   "ok": 2,
+   "ok": 5,
    "refused": 0
   },
   "export_model": {
@@ -42,10 +42,14 @@
    "refused": 1
   },
   "gait_cycle": {
-   "ok": 2,
-   "refused": 0
+   "ok": 3,
+   "refused": 1
   },
   "lip_sync": {
+   "ok": 1,
+   "refused": 2
+  },
+  "look_at": {
    "ok": 1,
    "refused": 2
   },
@@ -68,6 +72,10 @@
   "save_blend": {
    "ok": 1,
    "refused": 0
+  },
+  "walk_path": {
+   "ok": 1,
+   "refused": 2
   }
  }
 }

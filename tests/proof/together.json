@@ -2,11 +2,15 @@
  "suite": "tests/together.py",
  "tools": {
   "add_primitive": {
-   "ok": 3,
+   "ok": 6,
    "refused": 0
   },
   "biped_new": {
    "ok": 2,
+   "refused": 0
+  },
+  "boolean": {
+   "ok": 1,
    "refused": 0
   },
   "cell_new": {
@@ -43,6 +47,10 @@
   },
   "exchange_check": {
    "ok": 1,
+   "refused": 0
+  },
+  "fluids_info": {
+   "ok": 2,
    "refused": 0
   },
   "fracture": {
@@ -138,7 +146,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "set_timeline": {
@@ -150,7 +158,7 @@
    "refused": 0
   },
   "surface_material": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "terrain_new": {
@@ -170,6 +178,14 @@
    "refused": 0
   },
   "virus_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "water_surface": {
+   "ok": 1,
+   "refused": 0
+  },
+  "wet_surface": {
    "ok": 1,
    "refused": 0
   },

@@ -83,7 +83,20 @@ tools:
   - mcp__blender-gpu-mcp__impact_debris
   - mcp__plugin_bgmcp_blender-gpu-mcp__destruct_info
   - mcp__blender-gpu-mcp__destruct_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__water_surface
+  - mcp__blender-gpu-mcp__water_surface
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fog
+  - mcp__blender-gpu-mcp__fog
+  - mcp__plugin_bgmcp_blender-gpu-mcp__wet_surface
+  - mcp__blender-gpu-mcp__wet_surface
+  - mcp__plugin_bgmcp_blender-gpu-mcp__caustics
+  - mcp__blender-gpu-mcp__caustics
+  - mcp__plugin_bgmcp_blender-gpu-mcp__optic_material
+  - mcp__blender-gpu-mcp__optic_material
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fluids_info
+  - mcp__blender-gpu-mcp__fluids_info
 skills:
+  - bgmcp:water-fog-and-reflections
   - bgmcp:blender-gpu-mcp
   - bgmcp:film-vfx
   - bgmcp:physics-for-games
@@ -103,7 +116,7 @@ How you work:
 5. Render a low-sample preview from the shot camera and adjust timing to the edit.
 6. Note: smoke and liquids need the Blender app (not the bpy module); report if unavailable.
 
-Newer tools: Anything solid that breaks goes through `fracture`, `fracture_bond` or `crumble`, `strike`, `destruct_bake` and `impact_debris`, in that order. Never use `bake_physics` on fracture groups.
+Newer tools: Anything solid that breaks goes through `fracture`, `fracture_bond` or `crumble`, `strike`, `destruct_bake` and `impact_debris`, in that order. Never use `bake_physics` on fracture groups. Still water, floating things and wakes come from `water_surface`, haze from `fog`, rain-wet ground from `wet_surface`.
 
 Shared rules:
 

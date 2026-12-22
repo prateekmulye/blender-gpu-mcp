@@ -1,0 +1,61 @@
+{
+ "suite": "tests/fluids.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 3,
+   "refused": 0
+  },
+  "caustics": {
+   "ok": 2,
+   "refused": 1
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "fluids_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "fog": {
+   "ok": 1,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "optic_material": {
+   "ok": 1,
+   "refused": 1
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 1,
+   "refused": 0
+  },
+  "water_surface": {
+   "ok": 2,
+   "refused": 1
+  },
+  "wet_surface": {
+   "ok": 2,
+   "refused": 0
+  }
+ }
+}
