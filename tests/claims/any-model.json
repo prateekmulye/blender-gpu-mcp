@@ -11,5 +11,5 @@
  {"claim": "One refusal names every problem in the arguments", "test": "src/repair.rs", "line": "fn one_reply_names_every_problem()"},
  {"claim": "Deleting joints and bodies from a played simulation does not crash Blender", "test": "tests/measured.py", "line": "for gone in (\"J0\", \"J4\", \"P8\", \"J2\", \"P3\"):"},
  {"claim": "A measurement right after a move sees the move", "test": "tests/scene_check.py", "line": "[\"bounds_max\"] == [0.5, 0.5, 3.5]"},
- {"claim": "Each benchmark job accepts a correct answer and rejects doing nothing", "test": "bench/models.py", "line": "for steps, want in ((ANSWERS[name], True), ([], False)):"}
+ {"claim": "Each benchmark job accepts a correct answer and rejects doing nothing", "test": "bench/models.py", "line": "for steps, want in ((ANSWERS[name], True), (ALSO.get(name), True), ([], False)):"}
 ]
