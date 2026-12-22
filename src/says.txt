@@ -1,0 +1,109 @@
+# What artists say when they need each tool, one line per tool. find_tools
+# searches these words with the tool's own name, description and arguments.
+# Add a line for every new tool (a unit test checks), and write the things
+# people would call it, not the words its schema already has.
+blender_status: version installed working connected health alive running ready which blender
+gpu_info: graphics card metal nvidia cuda amd hardware speed faster device acceleration
+reset_scene: blank empty new file start over fresh begin again wipe clear everything clean slate
+list_objects: what is in my scene how many objects where are they inventory contents positions names see what exists
+add_primitive: put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object
+transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower
+delete_object: remove get rid throw away erase trash discard take out clear
+join_objects: combine merge parts single mesh together one object unite
+shade: smooth faceted flat shading polished normals low poly look
+set_material: glass metal gold silver chrome copper wood plastic rubber skin wax marble stone ceramic frosted shiny matte glossy reflective glowing neon see-through transparent color paint red blue green texture look iridescent soap bubble
+add_modifier: rounded edges soften bevel duplicate copies row repeat pattern mirror symmetrical thicken fewer polygons smoother stairs fence
+add_light: lamp spotlight bulb sun glow illuminate brighten warm cold ceiling candle torch street light window light shadow
+set_camera: view angle point aim look at from above below behind front close up wide shot framing camera position
+scene_check: does it look right is anything floating hidden cut off too dark out of frame overlapping review critique problems without seeing check my shot composition blind
+set_world: background colour ambient sky void black white backdrop environment
+import_model: bring in load open downloaded file asset fbx obj stl scan splat chair from the internet
+render: picture photo still image snapshot look see show me preview what does it look like take a photograph
+render_sprites: 2d game pixel sheet character directions isometric top down eight sides phaser atlas
+export_model: game engine website web three.js unity unreal godot bevy glb gltf send deliver ship
+keyframe: animate move over time slide from to seconds motion bounce travel fly position
+set_timeline: frame rate length duration how long seconds fps 24 frames per second start end
+save_blend: save keep copy my work disk file backup
+list_workspace: files folder what have I made outputs saved where are my renders
+batch: many steps at once several together in one go all at once twenty
+toolsets: turn on enable which features available capabilities unlock categories
+project: remember notes brief characters story decisions to-do status next time memory plan
+checkpoint: undo go back restore point before I broke it revert safe snapshot roll back
+gp_new: 2d drawing canvas cartoon flat hand drawn comic anime sketch page
+gp_draw: sketch doodle line stick figure cartoon circle shape hand drawn ink pen brush draw
+gp_material: ink colour fill line colour paint cartoon palette
+gp_layer: layer on top behind opacity transparent ink separate onion
+gp_frames: frame by frame flipbook in-between next drawing change each frame hand drawn animation hold duplicate drawing
+gp_modifier: wobble ink outline boil rough jitter thicker lines draw itself on toon line art contour
+gp_info: drawings strokes how many layers check drawing
+sculpt_prepare: ready for sculpting clay even mesh remesh dense retopology topology resolution
+sculpt_stroke: carve shape clay push pull nose cheeks face muscles smooth inflate pinch crease mould organic
+sculpt_detail: pores wrinkles bumps scales bark rock rough surface skin detail cracks texture relief
+sculpt_lowpoly: reduce polygons lighter optimise game ready decimate fewer triangles phone lod
+bake_normals: keep high detail on low resolution model normal map bake fake detail
+mesh_edit: extrude pull out faces edges vertices inset window loop cut bevel hole panel hard surface pull up walls model by hand
+mesh_from_data: points list vertices faces formula equation custom shape coordinates mathematical generated
+curve_new: pipe tube wire cable rope path road rail vine tentacle curved line spiral spline
+text_new: letters words title lettering sign logo type font 3d writing caption name
+convert: turn into real geometry mesh curve apply freeze text to mesh
+boolean: cut hole through subtract carve out combine shapes merge solid drill window opening intersect slice
+mesh_info: check watertight 3d printing manifold holes problems polygon count triangles healthy errors
+uv_unwrap: unfold flatten texture layout seams texturing map image onto lightmap
+uv_info: overlap texel density stretched islands check texture layout
+uv_checker: stretched distorted squares checkerboard grid test texture
+armature_new: skeleton bones joints spine legs arms rig character creature dog biped quadruped puppet
+rig_bind: attach mesh to bones skin weights follow skeleton deform bind character
+pose_keys: bend elbow knee wave arm head turn walk run jump pose gesture acting character animation kick punch sit nod
+animate: change over time fade light flicker colour setting pulse any property dimming animate value blink
+shape_key: smile sad happy expression face mouth blink eyelids morph facial emotion talk lips phoneme squash
+nla_strip: repeat walk cycle loop blend between actions clips layer animations run then combine animation times
+bake_anim: freeze constraints ik into keys for the game engine
+turntable: spin around orbit circle product showcase 360 rotate rotating fly around statue
+anim_info: which animations actions bones exist check animation
+render_animation: video movie mp4 film clip whole sequence export prores webm gif watch play all frames
+render_passes: depth normal layers nuke after effects compositing exr separate mist cryptomatte ambient occlusion
+camera_lens: blurry background bokeh depth of field focus zoom wide angle telephoto fisheye tilted aperture focal
+light_rig: portrait three point studio lighting product photo beauty rim setup lights for me
+world_sky: sunset sunrise golden hour night stars clouds sky hdri daylight dusk dawn space weather overcast
+render_settings: brighter darker exposure motion blur streaks contrast quality noise speed up fps bounces
+compositor: glow bloom vignette darken corners color grade film look green screen background replace blur sharpen chromatic lens flare tint cinematic noise
+rigid_body: fall tumble pile up crash collide smash dominoes drop knock over bounce heavy ball wall collapse gravity stack topple
+rigid_connect: hinge door chain beads string rope bridge joined pendulum swing wheel spring breakable attach link
+particles: rain snow sparks dust confetti fireworks leaves smoke puffs fur hair grass scatter rocks trees swarm bubbles debris spray stars
+force_field: wind gust tornado vortex swirl magnet push pull attract blow turbulence breeze
+cloth: flag cape curtain dress shirt fabric tablecloth drape hanging silk banner sail blanket flutter
+soft_body: jelly wobble squash bouncy rubber squishy gelatin toy slime flesh jiggle
+collision: falls through passes through intersects table floor block stop solid hit
+fluid: water smoke fire flames campfire explosion liquid pour splash steam chimney burn fog lava honey river
+ocean: sea waves water storm beach boat foam lake
+bake_physics: calculate simulation cache run the physics simulate
+sim_to_keys: save simulation as animation engine play back physics game keyframes
+particles_to_objects: make real copies freeze scattered rocks export instances
+physics_info: which objects have physics check simulation
+clip_load: footage phone video background plate film shot live action load movie
+track_features: follow points stabilise moving footage motion tracking match move car
+clean_tracks: bad tracks jitter noisy points remove tracking errors
+track_info: tracking error check points quality
+track_to_empty: stick attach cg object to moving footage follow label sign
+solve_camera: work out real camera moved footage match move reconstruct 3d camera matchmove
+mask: cut around matte rotoscope roto hide blot out cover microphone actor garbage hand drawn isolate
+scene_use: another scene switch new scene separate second
+strip_add: music sound song voice audio subtitles caption put clip in the edit logo overlay picture title video editing timeline
+strip_edit: trim shorten volume louder quieter fade opacity reverse move clip off the start colour correct speed
+strip_split: cut in two chop razor split shot at
+transition: fade dissolve cross wipe between clips scenes next smooth change
+vse_info: what is in the edit strips list check cut
+markers: mark moment beat chorus switch camera cut label time note
+storyboard: plan shots animatic panels previs sequence before animating script boards
+describe: what settings options values does this have inspect read property list possible
+set_props: change setting no tool of its own custom property tweak parameter anything else advanced
+modifier: geometry nodes twist bend taper wave displace lattice screw skin wireframe build shrinkwrap duplicate array remesh explode
+constraint: always look at follow path copy limit parent track attach ik eyes follow aim keep on the floor
+node_graph: procedural shader nodes marble geometry nodes scatter noise custom material effect network setup generator
+run_op: operator command menu any other blender action
+asset_publish: share prop team version lock release library freeze approved
+asset_link: use shared prop library team version reuse link
+shot_publish: lock shot version deliver farm final hand over
+handoff_pack: ai video veo runway kling sora seedance diffusion controlnet reference frames depth edges conditioning generate
+plate_ingest: generated video ai clip came back import result bring back
+continuity_check: does ai video still match drift compare consistent same scene

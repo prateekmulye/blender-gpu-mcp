@@ -14,6 +14,8 @@ import json
 import socket
 import traceback
 
+import bpy
+
 from . import ops
 
 PROTOCOL = 1
@@ -50,6 +52,10 @@ def handle(req, conn=None):
         fn = ops.OPS.get(op)
         if fn is None:
             raise ops.OpError(f"unknown operation {op!r}")
+        # Blender updates world positions lazily: without this, an operation right
+        # after a move reads (and builds on) where the object was before.
+        if bpy.context.view_layer is not None:
+            bpy.context.view_layer.update()
         return {"id": rid, "ok": True, "result": fn(args)}
     except ops.OpError as e:
         return {"id": rid, "ok": False, "error": str(e)}

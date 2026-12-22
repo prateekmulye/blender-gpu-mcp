@@ -93,6 +93,7 @@ impl Tool {
 
 pub const TOOLSETS: &[(&str, &str)] = &[
     ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
+    ("compact", "One generic caller, for models with little context: find a tool with find_tools, then run it by name. On by itself with serve --compact."),
     ("sculpt", "Sculpting: voxel/quad remesh, brush strokes with symmetry, procedural detail, game low-poly copies and normal-map baking."),
     ("advanced", "All of Blender, type-checked: inspect and set any setting, any modifier or constraint, any node graph (shader, geometry, compositor), allowlisted operators."),
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
@@ -145,6 +146,11 @@ fn studio_tools() -> Vec<Tool> {
 
 fn session_tools() -> Vec<Tool> {
     vec![
+        crate::guide::tool(),
+        crate::find::tool(),
+        Tool::new("compact", "run_tool", "Run any tool by name. Find the name and its arguments with find_tools first.",
+            obj(json!({"tool":{"type":"string","minLength":1,"maxLength":64,"description":"Tool name, for example add_primitive."},
+                       "args":{"type":"object","description":"That tool's arguments."}}), &["tool"])).op(""),
         Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are refused before execution. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
             obj(json!({"atomic":{"type":"boolean","description":"All or nothing: roll the scene back if a step fails."},"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
@@ -214,6 +220,10 @@ fn core_tools() -> Vec<Tool> {
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
                      "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),
                      "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
+        t("scene_check", "What a render would show, in words and numbers, for models that cannot see pictures: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.",
+          obj(json!({"subject":name("The object the shot is about. Checked for being cut off, hidden or tiny."),
+                     "frame":{"type":"integer","minimum":-100000,"maximum":110000,"description":"Default: the current frame."},
+                     "picture":{"type":"boolean","description":"Measure brightness with a quick 192 px render (default true)."}}), &[]), true),
         t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game. Increase margin for extra space around the subject.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
@@ -610,11 +620,23 @@ pub struct Session {
     pub bridge: Bridge,
     pub enabled: BTreeSet<String>,
     pub fixed_tools: Option<BTreeSet<String>>,
+    /// Every tool can be called, but only COMPACT_TOOLS are listed.
+    pub compact: bool,
     /// Journal, autosave and project notes in the workspace (None: off).
     pub durable: Option<crate::session::Durable>,
     /// Nesting of calls (a batch step is depth 1).
     pub depth: u32,
 }
+
+/// What a small model sees with --compact. The rest is one find_tools away.
+pub const COMPACT_TOOLS: &[&str] = &[
+    "find_tools",
+    "run_tool",
+    "guide",
+    "list_objects",
+    "scene_check",
+    "render",
+];
 
 impl Session {
     pub fn new(
@@ -635,20 +657,24 @@ impl Session {
             bridge,
             enabled,
             fixed_tools,
+            compact: false,
             durable: None,
             depth: 0,
         }
     }
 
-    fn allows(&self, tool: &Tool) -> bool {
+    pub fn allows(&self, tool: &Tool) -> bool {
         match &self.fixed_tools {
             Some(names) => names.contains(tool.name),
-            None => self.enabled.contains(tool.toolset),
+            None => self.compact || self.enabled.contains(tool.toolset),
         }
     }
 
     pub fn listed(&self) -> Vec<Tool> {
-        all_tools().into_iter().filter(|t| self.allows(t)).collect()
+        all_tools()
+            .into_iter()
+            .filter(|t| self.allows(t) && (!self.compact || COMPACT_TOOLS.contains(&t.name)))
+            .collect()
     }
 }
 
@@ -712,12 +738,75 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
     crate::session::call(sess, tool, args)
 }
 
+pub fn unknown_tool(tool: &str) -> String {
+    let all = all_tools();
+    let mut near: Vec<&str> = crate::repair::closest(tool, all.iter().map(|t| t.name));
+    let found = crate::find::tools(&tool.replace(['_', '-', '.'], " "), 3);
+    near.extend(found.iter().map(|t| t.name));
+    let mut seen = BTreeSet::new();
+    near.retain(|n| seen.insert(*n));
+    near.truncate(4);
+    if near.is_empty() {
+        format!("unknown tool {tool}. Search with find_tools")
+    } else {
+        format!(
+            "unknown tool {tool}. Closest: {}. Search with find_tools",
+            near.join(", ")
+        )
+    }
+}
+
+/// The tool a request really means, with arguments that fit it: opens
+/// `run_tool` and fixes harmless argument slips. Returns what was fixed.
+pub(crate) fn prepare(
+    sess: &Session,
+    tool: &str,
+    args: Value,
+) -> Result<(String, Value, Vec<String>), String> {
+    let mut args = if args.is_null() { json!({}) } else { args };
+    let mut name = tool.to_string();
+    let mut notes = Vec::new();
+    if tool == "run_tool" {
+        let def = validate_access(sess, tool)?;
+        if let Some(o) = args.as_object_mut() {
+            // Small models often put the arguments beside the tool name.
+            let mut stray = Map::new();
+            if !o.contains_key("args") {
+                stray = std::mem::take(o);
+                for k in ["tool", "tool_name", "arguments", "parameters", "params"] {
+                    if let Some(v) = stray.remove(k) {
+                        o.insert(k.into(), v);
+                    }
+                }
+            }
+            if !stray.is_empty() {
+                notes.push("arguments belong inside args".into());
+                o.insert("args".into(), Value::Object(stray));
+            }
+        }
+        let (mut a, more) = crate::repair::repair(tool, &def.schema, args)?;
+        notes.extend(more);
+        name = a["tool"].as_str().unwrap_or("").to_string();
+        if name == "run_tool" {
+            return Err("run_tool cannot run itself".into());
+        }
+        args = a["args"].take();
+        if args.is_null() {
+            args = json!({});
+        }
+    }
+    let def = validate_access(sess, &name)?;
+    let (args, more) = crate::repair::repair(&name, &def.schema, args)?;
+    notes.extend(more);
+    Ok((name, args, notes))
+}
+
 /// Run a tool as is: validation and dispatch only.
-pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<Tool, String> {
+fn validate_access(sess: &Session, tool: &str) -> Result<Tool, String> {
     let def = all_tools()
         .into_iter()
         .find(|t| t.name == tool)
-        .ok_or_else(|| format!("unknown tool {tool}"))?;
+        .ok_or_else(|| unknown_tool(tool))?;
     if !sess.allows(&def) {
         if sess.fixed_tools.is_some() {
             return Err(format!(
@@ -729,6 +818,11 @@ pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<
             def.toolset, def.toolset
         ));
     }
+    Ok(def)
+}
+
+pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<Tool, String> {
+    let def = validate_access(sess, tool)?;
     schema::validate(&def.schema, args, "arguments")?;
     Ok(def)
 }
@@ -739,6 +833,8 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
     match tool {
         "batch" => return run_batch(sess, &args),
         "toolsets" => return toolsets(sess, &args),
+        "guide" => return crate::guide::run(&args),
+        "find_tools" => return crate::find::run(sess, &args),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
         "render_animation"
@@ -1040,13 +1136,17 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         .unwrap_or(true);
     let atomic = args.get("atomic").and_then(Value::as_bool).unwrap_or(false);
     let steps = args["steps"].as_array().cloned().unwrap_or_default();
-    if steps.iter().any(|s| s["tool"] == "batch") {
+    let is_batch = |s: &Value| {
+        s["tool"] == "batch" || (s["tool"] == "run_tool" && s["args"]["tool"] == "batch")
+    };
+    if steps.iter().any(is_batch) {
         return Err("a batch cannot contain another batch".into());
     }
     if atomic
         && steps
             .iter()
-            .any(|s| matches!(s["tool"].as_str(), Some("asset_publish" | "shot_publish")))
+            .flat_map(|s| [&s["tool"], &s["args"]["tool"]])
+            .any(|t| matches!(t.as_str(), Some("asset_publish" | "shot_publish")))
     {
         return Err("publish tools cannot run in a scene-rollback batch".into());
     }

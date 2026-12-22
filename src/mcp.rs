@@ -5,7 +5,7 @@ use std::io::{self, BufRead, Write};
 
 use serde_json::{json, Value};
 
-use crate::tools;
+use crate::{guide, tools};
 
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REQUEST: usize = 4 << 20;
@@ -17,7 +17,13 @@ then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas fo
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
 The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
 and keep it current. The server autosaves after changes and brings the scene back by itself after a crash; \
-use checkpoint before risky changes and batch with atomic for all-or-nothing edits.";
+use checkpoint before risky changes and batch with atomic for all-or-nothing edits. \
+find_tools turns a plain sentence into the right tool and its arguments; guide has the know-how for each kind of job (film, camera, light, characters, effects, games).";
+
+const COMPACT_INSTRUCTIONS: &str = "Makes 3D scenes, animation and renders in a local Blender. \
+Work one step at a time: 1) find_tools with a plain sentence, 2) run_tool with the name and args it shows, 3) read the reply, then the next step. \
+Sizes are meters, +Z is up, colors are 0..1. File paths are relative, for example renders/a.png. \
+list_objects shows the scene and scene_check tells you in words what the picture looks like. guide has know-how pages. Keep existing objects unless asked to remove them.";
 
 /// Where request-related notifications (progress) go: stdout for stdio, the
 /// response stream for HTTP.
@@ -49,19 +55,31 @@ pub fn handle(
                 PROTOCOLS[0]
             };
             let fixed = sess.fixed_tools.is_some();
-            let instructions = if fixed {
+            let instructions = if sess.compact {
+                COMPACT_INSTRUCTIONS
+            } else if fixed {
                 "Use only the listed tools and workspace-relative paths. Preserve existing work unless explicitly asked to change it, especially in live Blender sessions."
             } else {
                 INSTRUCTIONS
             };
+            let mut capabilities = json!({"tools": {"listChanged": !fixed && !sess.compact}});
+            if !fixed {
+                capabilities["prompts"] = json!({});
+                capabilities["resources"] = json!({});
+            }
             Ok(json!({
                 "protocolVersion": version,
-                "capabilities": {"tools": {"listChanged": !fixed}},
+                "capabilities": capabilities,
                 "serverInfo": {"name": "blender-gpu-mcp", "title": "Blender GPU MCP", "version": tools::VERSION},
                 "instructions": instructions,
             }))
         }
         "ping" => Ok(json!({})),
+        "prompts/list" => Ok(guide::prompts()),
+        "prompts/get" => guide::prompt(&params),
+        "resources/list" => Ok(guide::resources()),
+        "resources/templates/list" => Ok(json!({"resourceTemplates": []})),
+        "resources/read" => guide::resource(&params),
         "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| json!({
             "name": t.name, "description": t.description, "inputSchema": t.schema,
             "annotations": {"readOnlyHint": t.read_only, "destructiveHint": !t.read_only, "openWorldHint": false},
@@ -70,7 +88,7 @@ pub fn handle(
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
             if !tools::all_tools().iter().any(|t| t.name == name) {
-                Err((-32602, format!("unknown tool {name}")))
+                Err((-32602, tools::unknown_tool(name)))
             } else {
                 let before = sess.enabled.clone();
                 // Progress: notifications/progress when the client asked for it
@@ -246,6 +264,9 @@ mod tests {
             "track_info",
             "anim_info",
             "vse_info",
+            "guide",
+            "find_tools",
+            "scene_check",
         ];
         for name in reads
             .into_iter()

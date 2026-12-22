@@ -47,7 +47,14 @@ const OUTPUT_ONLY: &[&str] = &[
     "bake_normals",
 ];
 /// Tools that never need Blender running.
-const NO_BLENDER: &[&str] = &["batch", "toolsets", "project", "list_workspace"];
+const NO_BLENDER: &[&str] = &[
+    "batch",
+    "toolsets",
+    "project",
+    "list_workspace",
+    "guide",
+    "find_tools",
+];
 const KINDS: &[&str] = &["character", "location", "shot", "asset"];
 
 fn now() -> u64 {
@@ -201,7 +208,29 @@ fn needs_blender(tool: &str, args: &Value) -> bool {
 /// Every tool call goes through here (batch steps too): heartbeat, resume
 /// after a lost Blender, journal, autosave, and notes for the reply.
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
-    let args = if args.is_null() { json!({}) } else { args };
+    let (tool, args, notes) = tools::prepare(sess, tool, args)?;
+    let res = run_checked(sess, &tool, args);
+    prove(&tool, res.is_ok());
+    let mut out = res?;
+    if !notes.is_empty() {
+        out.text
+            .push_str(&format!("\n(arguments corrected: {})", notes.join("; ")));
+    }
+    Ok(out)
+}
+
+/// With BGMCP_PROOF set (the test suite does), record each finished call, so
+/// scripts/proof.py can show which tools really ran in Blender.
+fn prove(tool: &str, ok: bool) {
+    let Some(path) = std::env::var_os("BGMCP_PROOF") else {
+        return;
+    };
+    if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(f, "{}", json!({"tool": tool, "ok": ok}));
+    }
+}
+
+fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
     tools::validate_call(sess, tool, &args)?;
     let top = sess.depth == 0;
     if tool == "checkpoint" {
