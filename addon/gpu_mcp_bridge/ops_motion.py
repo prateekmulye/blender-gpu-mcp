@@ -1047,7 +1047,7 @@ def op_gait_cycle(args):
     for s in "LR":
         up, low, foot = (body.at[f"{r}.{s}"] for r in ("upper_leg", "lower_leg", "foot"))
         a = pos + np.einsum("fij,j->fi", pelvis, joints[s])
-        knee, ankle, _ = mm.two_bone(a, a + f * 1e-3 - u, feet[s], body.thigh, body.shin, f)
+        knee, ankle, _ = mm.two_bone(a, (a + feet[s]) / 2 + f * 1e-3, feet[s], body.thigh, body.shin, f)
         for b, d0, d1 in ((up, sk.P0[low] - sk.P0[up], knee - a), (low, sk.P0[foot] - sk.P0[low], ankle - knee)):
             want[b] = mm.frame_from(d1, np.broadcast_to(l, d1.shape)) @ mm.frame_from(d0, l).T @ sk.R0[b]
     rot, loc = sk.rest(N + 1)
@@ -1110,7 +1110,7 @@ def _idle(args, rig, body, name, fps):
     for s in "LR":
         up, low, foot = (body.at[f"{r}.{s}"] for r in ("upper_leg", "lower_leg", "foot"))
         a = pos + np.einsum("fij,j->fi", pelvis, sk.P0[up] - sk.P0[hips])
-        knee, ankle, _ = mm.two_bone(a, a + f * 1e-3 - u, np.tile(sk.P0[foot], (N + 1, 1)), body.thigh, body.shin, f)
+        knee, ankle, _ = mm.two_bone(a, (a + sk.P0[foot]) / 2 + f * 1e-3, np.tile(sk.P0[foot], (N + 1, 1)), body.thigh, body.shin, f)
         for b, d0, d1 in ((up, sk.P0[low] - sk.P0[up], knee - a), (low, sk.P0[foot] - sk.P0[low], ankle - knee)):
             want[b] = mm.frame_from(d1, np.broadcast_to(l, d1.shape)) @ mm.frame_from(d0, l).T @ sk.R0[b]
         want[foot] = np.broadcast_to(sk.R0[foot], (N + 1, 3, 3))
