@@ -102,6 +102,8 @@ The `handoff` toolset connects Blender previs to image and video models (Higgsfi
 - **`plate_ingest`** brings the generated clip back as numbered frames and a movie clip, conforms the scene, and compares aspect, fps and duration with the pack.
 - **`continuity_check`** measures drift: how much of the previs structure the plate kept (chance-corrected), framing shift, SSIM and colour against the beauty frame. It returns pass, warn or fail and recommends reusing the Blender camera for compositing, or solving one.
 
+- **Free local generation.** `scripts/localgen.py` turns a pack into a plate with an open-weights model on your own machine: LTX-2.5 on Apple Silicon through MLX (first and last frame, or a depth, edges or pose control video through an IC-LoRA), or any ComfyUI workflow you run (Wan 2.2 VACE-Fun and others), or with no GPU at all through Lightricks' LTX-2.5 Space on free Hugging Face ZeroGPU. No credits; the server itself still has no network code.
+
 In the test suite (`tests/handoff.py`), a faithful plate keeps 0.94 of the structure and passes; the same set filmed from another camera keeps 0.27 and fails. The [`ai-video-handoff`](skills/ai-video-handoff/SKILL.md) skill and its [model reference](skills/ai-video-handoff/reference.md) say which files each model takes, and the plugin's hook asks before any paid generation call.
 
 ## How it works

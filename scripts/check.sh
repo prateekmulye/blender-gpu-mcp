@@ -30,6 +30,7 @@ python3 tests/screenplay.py
 cargo build --locked
 python3 scripts/proof.py check   # every tool and claim still has its evidence
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
+python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then
