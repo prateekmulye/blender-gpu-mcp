@@ -1,0 +1,89 @@
+{
+ "suite": "tests/surface.py",
+ "tools": {
+  "add_modifier": {
+   "ok": 3,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 10,
+   "refused": 0
+  },
+  "boolean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 2,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "join_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 1,
+   "refused": 0
+  },
+  "node_graph": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 8,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 1,
+   "refused": 0
+  },
+  "shade": {
+   "ok": 1,
+   "refused": 0
+  },
+  "surface_bake": {
+   "ok": 16,
+   "refused": 3
+  },
+  "surface_check": {
+   "ok": 5,
+   "refused": 1
+  },
+  "surface_material": {
+   "ok": 28,
+   "refused": 3
+  },
+  "surface_project": {
+   "ok": 9,
+   "refused": 7
+  },
+  "surface_tile": {
+   "ok": 1,
+   "refused": 1
+  },
+  "surface_views": {
+   "ok": 19,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 2,
+   "refused": 0
+  },
+  "uv_unwrap": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

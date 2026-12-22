@@ -297,6 +297,12 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 | `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
 | `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
 
+![One material over 60 frames: worn blue paint, spreading rust, settling snow](docs/images/surface-growth.jpg)
+
+![Top: six pictures from an open diffusion model. Bottom: the mesh painted with them, from angles no picture showed](docs/images/surface-diffusion.jpg)
+
+The second picture is Dreamshaper 8 (Stable Diffusion 1.5) with a depth ControlNet, run free on a 4-core CPU: the front first, then each side filled in with `surface_project` mode `fill`. The sides share one look, but not perfectly: `surface_check` passed 2 of the 6 views at its default limits (21 to 26 dB). One sheet from the same model scored 14 to 19 dB and passed none.
+
 The pictures can come from any image model that follows a depth, normal or edge picture. `scripts/localpaint.py` runs that step on your own machine through ComfyUI or the diffusers library. `tests/surface.py` measures the projection with pictures whose right answer is known.
 
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
