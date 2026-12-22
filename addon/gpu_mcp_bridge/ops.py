@@ -1107,3 +1107,7 @@ OPS.update(ops_video.OPS)
 OPS.update(ops_handoff.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
+
+from . import ops_destruct  # noqa: E402
+
+OPS.update(ops_destruct.OPS)

@@ -10,6 +10,7 @@ mod schema;
 mod session;
 mod tools;
 mod tools_anim;
+mod tools_destruct;
 mod tools_gp;
 mod tools_handoff;
 mod tools_model;

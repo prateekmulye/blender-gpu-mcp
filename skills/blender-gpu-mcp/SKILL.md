@@ -22,6 +22,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | grease_pencil | 2D drawing and frame-by-frame animation |
 | render | Video and sequence output, EXR passes, lens, light rigs, sky/HDRI, settings, compositor |
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
+| destruct | Fracture, breakable bonds, crumbling, projectiles and blasts, debris and dust |
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
@@ -56,7 +57,8 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Locations, terrain, scatter, set dressing | environment-and-sets |
 | Characters, turnarounds, same look every shot | characters-and-consistency |
 | Timing, easing, acting, cycles | animation-acting |
-| Fire, smoke, destruction, rain, magic | film-vfx |
+| Fire, smoke, rain, magic | film-vfx |
+| Anything solid that breaks, crumbles or shatters | destruction |
 | Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` |
 | One finished CG shot | `/bgmcp:shot` |
 | Review frames like a DP | agent shot-critic |

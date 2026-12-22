@@ -1,0 +1,7 @@
+fracture: break, shatter, smash, crack, split into pieces, broken glass, brick wall to bricks, wood splinters
+fracture_bond: hold broken pieces together, glue, breakable joints, mortar, make the wall stand until it is hit
+crumble: fall apart slowly, disintegrate, collapse bit by bit, erode, turn to rubble, crumbling column
+strike: hit it with a ball, wrecking ball, bullet, cannonball, throw at the wall, explode, blast, bomb
+destruct_bake: run the destruction, simulate the collapse, bake the pieces to keyframes
+impact_debris: debris, rubble chips, flying bits, dust cloud where it hits, smoke of a collapse
+destruct_info: what is broken, how many pieces, how strong are the bonds, list destruction

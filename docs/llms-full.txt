@@ -132,6 +132,8 @@ blender-gpu-mcp doctor                                        # expect: device G
 
 From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
+For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` from the extracted release archive or the source checkout. The script runs with Python 3 and uses its standard library.
+
 Add it to Claude Code:
 
 ```bash
@@ -256,6 +258,20 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 
 The test suite drops crates, drapes a pinned banner, bakes both to keys and morph targets, exports a GLB and plays it in three.js and Bevy. Fluids need the Blender app: Mantaflow aborts inside the `bpy` Python module (even Blender's own Quick Smoke does), so there `fluid` refuses before changing anything.
 
+**`destruct` toolset** (enable with `toolsets {"enable":["destruct"]}`):
+
+| Tool | What it does |
+|---|---|
+| `fracture` | Breaks a closed solid into pieces that fit back together exactly: chunks, impact, glass, wood splinters or bricks, with rough inner faces in their own material; can break further near a point |
+| `fracture_bond` | Breakable bonds sized by the real contact area and a strength in kPa, anchored sides, clumps |
+| `crumble` | Pieces let go in a front that travels at a set speed |
+| `strike` | A projectile that arrives on a given frame at a given speed, or a blast |
+| `destruct_bake` | Simulates, reports what broke and when, and writes plain keys; or only tries it out |
+| `impact_debris` | Chips and dust where and when the simulation recorded hits and tears, with no cache |
+| `destruct_info` | Groups, piece sizes, mass, bond strengths, recorded events |
+
+Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond holds 85% of its rated load and snaps at 115% across frame rates and substeps, and a projectile arrives at its speed within 1%. Chips and dust do not bounce off moving pieces and do not go into a GLB; the pieces' keys do.
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -353,6 +369,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`blender-gpu-mcp`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
 | [`characters-and-consistency`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
 | [`cinematography`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
+| [`destruction`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/destruction/SKILL.md) | Use when something solid has to break in Blender - walls smashed, glass shattered, bricks knocked out, wood splintered, columns crumbling, blasts - with pieces that hold until they are hit, and debris and dust where the impacts are. Not for fire, smoke or explosions as fluids (film-vfx) or cloth tearing. |
 | [`edit-and-animatic`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |
 | [`environment-and-sets`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/environment-and-sets/SKILL.md) | Use when building a location, set, landscape or interior for a film shot or a game scene - terrain, buildings, scattered rocks and trees, sky backdrops, depth layers and set dressing - at real-world scale with the camera in mind. Not for a single prop (game-prop) or a playable level layout (game-level-design), though both reuse these steps. |
 | [`film-pipeline`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/film-pipeline/SKILL.md) | Use for any short film, trailer, music video, AI film contest entry (Higgsfield and similar) or animated story. The master plan from idea to delivered video, what contest winners did, the shot-list format every other film skill reads, and which skill or command handles each stage. Not for a single still or product shot (product-turntable) or game assets (game-prop, game-level-design). |
@@ -384,6 +401,29 @@ Every example in every skill is checked against the server's real tool schemas b
 - **Phaser**: `this.load.atlas('hero', 'hero.png', 'hero.json')`, then build animations from `sprite.animations.<name>.frames`.
 - **Bevy**: `TextureAtlasLayout::from_grid(UVec2::splat(frame_size), columns, rows, None, None)`, with animation indices `grid_first..=grid_last`.
 
+## Studio asset and shot publishes
+
+Enable the opt-in `studio` toolset with `--toolsets studio` or `toolsets {"enable":["studio"]}`.
+
+1. Author a collection using local data. Pack supported external media in Blender before publishing. Call `asset_publish {"name":"beacon","version":1,"collection":"Signal Beacon"}`. Omit `collection` to publish the active scene's collection tree.
+2. Open or create a shot and call `asset_link {"name":"beacon","version":1}`. The linked collection comes from that version's verified library. A subsequent asset publish uses a new version number. Existing shots keep their explicit pins.
+3. Call `shot_publish {"name":"establish","version":1}` to save the current Blender file and record the frame range and the exact pinned assets. Blender stores relative library paths. To revise it in desktop Blender, open the publish, use **Save As** to create an authoring copy outside `studio/` with **Remap Relative** on, then edit and publish a new shot version.
+4. Reopen or submit the shot's `shot.blend` from the same project layout. To move it to a clean machine, copy the entire `studio/` tree. Check the file sizes and SHA-256 hashes in `publish.json` before rendering. Write render outputs outside `studio/`. Give render workers a read-only mount for the publish tree.
+
+Asset publishes contain `studio/assets/<name>/vNNNN/asset.blend`. Shot publishes contain `studio/shots/<name>/vNNNN/shot.blend`. Each version also contains a `publish.json` manifest. Names are lowercase portable identifiers, beginning with a letter. Version numbers run from 1 through 9999. A completed publish cannot be replaced through the publish tools. Use trusted authoring files and storage with controlled access. Filesystem administrators can still change files directly. The pilot supports self-contained media and pinned asset libraries. Unpacked file references, unmanaged compositor file outputs, and non-studio libraries fail publish validation. Keep external simulations, add-on resources and farm output paths managed separately. Publish calls run outside scene-rollback batches and are skipped during journal replay.
+
+### Artist handoff for Texture Paint
+
+In desktop Blender, save the edited image in the Image Editor before packing it. Pack the image, save an authoring copy outside `studio/`, and call `asset_publish` from that copy. If Texture Paint leaves a linked Essentials brush in the authoring copy, the studio publisher can reject that library. In Blender 5.3.0, Outliner purge can remove the brush while leaving its Library entry even after save and reopen. The desktop check below removes the Library entry with Blender Python only after verifying it is the stock Essentials brush library and contains only unused brushes. Keep that cleanup confined to a disposable authoring copy and preserve its material and image dependencies. Use `asset_link` with the new asset version and `shot_publish` for delivery.
+
+Run the desktop check in a graphics-enabled Blender 5.3.0 session. `NEW_FOLDER` must not exist.
+
+```bash
+BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/blender-gpu-mcp NEW_FOLDER
+```
+
+The check paints a UV-mapped material with Blender's stock brush, rejects the unpacked image, then publishes the packed asset and a shot pinned to it. Only `studio/` is copied to the new location. A fresh desktop profile reopens the shot and measures decoded pixels, packed file bytes, shader binding, UVs, color space, and publish hashes. Brush strokes and packing are artist steps in this workflow.
+
 ## Testing
 
 Everything runs locally; no CI minutes are needed:
@@ -398,6 +438,8 @@ python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.a
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
+
+For the versioned studio publish workflow, see [rendering and recovery with Flamenco](docs/flamenco-studio-pilot.md).
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
 
