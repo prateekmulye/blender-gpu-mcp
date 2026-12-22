@@ -41,6 +41,7 @@ Enable: `toolsets {"enable":["motion","animation"]}`.
 - With a voice or expressions on the same face, pass `"face_motion":false`.
 - Loads and wind: `gait_cycle` with `{"armature":"Ann","style":"walk","name":"Pack","carry":{"kg":12,"where":"back"},"push":{"forward":-0.05}}`.
 - Not covered: stairs, slopes, stumbling, sitting, picking things up. Use motion capture for those.
+- Plain walks look most natural at 1.0 to 1.5 m/s. In brisk walks (1.8 m/s) the foot lands harder than people's do.
 
 ## Motion capture
 
