@@ -627,7 +627,7 @@ def op_handoff_pack(args):
             p = os.path.join(d, "depth_start.exr")
             _render_controls(sc, "depth_raw", p, [frames[0]] * 2, w, h, csamp, near, far, False)
             add(p, "depth_metric", frame=frames[0], encoding="view_z_meters_float32")
-        if seq and (want_depth or "edges" in controls):
+        if seq and (want_depth or want_normal):
             for kind in ("depth", "normal"):
                 if kind == "depth" and not want_depth or kind == "normal" and not want_normal:
                     continue
@@ -697,6 +697,7 @@ def op_handoff_pack(args):
         sv.restore()
         sc.camera = old_cam
         sc.frame_set(old_frame)
+    warning = _loop_warning(sc, controls)
     fps = _fps(sc)
     manifest = {
         "schema": SCHEMA, "shot": shot, "tier": tier_name, "camera": cam.name, "frames": frames,
@@ -709,6 +710,8 @@ def op_handoff_pack(args):
                          "aspect": f"{w / h:.2f}:1"},
         "blender": bpy.app.version_string, "files": files,
     }
+    if warning:
+        manifest["warning"] = warning
     mp = os.path.join(d, "handoff.json")
     with open(mp, "w") as fh:
         json.dump(manifest, fh, indent=1)
@@ -717,7 +720,22 @@ def op_handoff_pack(args):
            "seconds": round(time.monotonic() - t0, 2)}
     if pose_summary:
         out["pose"] = pose_summary
+    if warning:
+        out["warning"] = warning
     return out
+
+
+def _loop_warning(sc, controls):
+    """Depth, and edges drawn from it, show an AI video model that an impossible loop is really open."""
+    leaks = [c for c in ("depth", "edges") if c in controls]
+    # While something travels a loop, it and its twin take turns being hidden: either one shows it.
+    shown = {o.get("bgmcp_twin_of", o.name) for o in sc.objects if not o.hide_render or (
+        o.animation_data and any(fc.data_path == "hide_render" for fc in _ops._fcurves(o.animation_data)))}
+    loops = [o.name for o in sc.objects if '"type": "loop"' in str(o.get("bgmcp_impossible", "")) and o.name in shown]
+    if not loops or not leaks:
+        return None
+    return (f"{', '.join(loops)[:120]}: an impossible object that only closes in the picture. {' and '.join(leaks).capitalize()} show "
+            "its real, broken shape. Guide the model with beauty and normal instead")
 
 
 def _renumber(folder, prefix, frames):

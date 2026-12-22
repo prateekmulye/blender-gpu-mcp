@@ -103,6 +103,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
+    ("impossible", "Impossible geometry: Penrose loops and endless stairs that survive a moving camera, objects that change shape in a mirror, 4D polytopes, sphere eversion, portals, and a check that measures each illusion."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
@@ -121,6 +122,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_handoff::tools());
+    v.extend(crate::tools_impossible::tools());
     v.extend(studio_tools());
     v.extend(session_tools());
     v.extend(crate::session::tools());

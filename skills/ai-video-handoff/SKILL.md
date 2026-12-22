@@ -25,6 +25,8 @@ It writes `handoff/S01/`: `beauty_start.png`, `beauty_end.png`, `clay_*`, `depth
 | `hero` | 1920 | Cycles 128 | every control | 1080p delivery, control-video models |
 | `cinema` | 3840 | Cycles 512 | every control + metric depth EXR | 4K models, compositing with real depth |
 
+**Impossible objects are the exception.** Depth and edges show the real, broken shape behind the illusion. If the reply carries that `warning`, send beauty and normals (see impossible-geometry).
+
 Add `"sequence":true` when the target takes a control or reference video (Kling motion control, Runway Aleph, Luma Modify, LTX IC-LoRA, Wan VACE, Cosmos Transfer). It also writes every frame and `beauty.mp4`, `depth.mp4`, `normal.mp4`, `edges.mp4` and `pose.mp4`. Depth is normalized over the whole shot, so control videos do not flicker.
 
 For OpenPose-style pose control, map keypoints to bones once per character:

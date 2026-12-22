@@ -267,6 +267,7 @@ mod tests {
             "guide",
             "find_tools",
             "scene_check",
+            "impossible_check",
         ];
         for name in reads
             .into_iter()

@@ -124,7 +124,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. Linux is tested on CPU; Windows builds but is untested.</li>
 <li><strong>GPU rendering by default.</strong> Cycles on Metal, then OptiX, CUDA, HIP or oneAPI, with GPU denoising. CPU only when there is no GPU, and it says so.</li>
 <li><strong>Safe by design.</strong> No raw Python tool. Loopback socket with a 256-bit token, every path confined to one workspace, no telemetry.</li>
-<li><strong>Covers Blender's workspaces.</strong> 108 typed tools in 14 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing and storyboards.</li>
+<li><strong>Covers Blender's workspaces.</strong> 108 typed tools in 14 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing, storyboards and impossible geometry.</li>
 <li><strong>Game-ready output.</strong> GLB for three.js and Bevy, sprite atlases for Phaser and Bevy, and a manifest with SHA-256 checksums and a phone, web or desktop budget verdict.</li>
 <li><strong>Few tokens.</strong> Compact replies, a <code>batch</code> tool for up to 64 steps per call, and toolsets you switch on only when needed.</li>
 </ul>
@@ -133,6 +133,8 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <p>Every image came from real tool calls to the server, with no hand edits in Blender.</p>
 <div class="grid">
 <figure><img src="images/product.jpg" alt="Product render with a three-point light rig, sky, depth of field and bloom" width="1000" height="563" loading="lazy"><figcaption>Product shot: light rig, sky, depth of field and a compositor finish, rendered with Cycles.</figcaption></figure>
+<figure><img src="images/impossible-orbit.gif" alt="An impossible triangle that stays impossible while the camera moves" loading="lazy"><figcaption>An impossible triangle, solved again on every frame so the camera can move.</figcaption></figure>
+<figure><img src="images/impossible-stairs.gif" alt="A ball climbing an endless staircase" loading="lazy"><figcaption>An endless staircase: the ball only climbs, with no cut and no compositing.</figcaption></figure>
 <figure><img src="images/turntable.gif" alt="Turntable animation of a model" loading="lazy"><figcaption>Turntable rendered to an H.264 MP4.</figcaption></figure>
 <figure><img src="images/physics.gif" alt="Rigid bodies and cloth baked to keyframes" loading="lazy"><figcaption>Rigid bodies and cloth baked to keyframes and morph targets that game engines play without physics.</figcaption></figure>
 <figure><img src="images/sculpt.jpg" alt="Sculpted head next to its low-poly game version" loading="lazy"><figcaption>Sculpt, then a 1,200-triangle low-poly copy with a baked normal map.</figcaption></figure>
