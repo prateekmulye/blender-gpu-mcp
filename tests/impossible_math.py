@@ -119,4 +119,11 @@ for a in np.linspace(0, math.pi / 2, 7):
     xv = (im.helicatenoid(uu, vv + d, a) - im.helicatenoid(uu, vv - d, a)) / (2 * d)
     g = np.stack([(xu * xu).sum(-1), (xu * xv).sum(-1), (xv * xv).sum(-1)])
     assert np.abs(g - np.stack([np.cosh(vv) ** 2, 0 * vv, np.cosh(vv) ** 2])).max() < 1e-6
+# A cut through a tesseract along its long diagonal is, halfway, a regular octahedron.
+v, e, edge = im.polytope("tesseract")
+d = v / np.linalg.norm(v, axis=1)[:, None]
+turn = np.linalg.qr(np.c_[d[0], np.eye(4)[:, :3]])[0][:, ::-1]
+mid = np.unique(np.round(im.slice4(v @ turn, e, 1e-9), 6), axis=0)
+assert len({tuple(np.round(p, 3)) for p in mid}) == 6 and np.ptp(np.linalg.norm(mid, axis=1)) < 1e-4, mid
+assert abs(im.hypervolume("16-cell", math.sqrt(2)) - 2 / 3) < 1e-12
 print("impossible geometry OK")

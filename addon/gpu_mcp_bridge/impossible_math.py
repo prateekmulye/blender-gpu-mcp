@@ -615,6 +615,23 @@ def rotation4(xw, yz):
     return m
 
 
+def slice4(v, edges, w):
+    """Where our 3D space, sitting at height w in the fourth direction, cuts the edges of a 4D shape: the corners
+    of its cross-section, as (n, 3) points."""
+    a, b = v[edges[:, 0]], v[edges[:, 1]]
+    da, db = a[:, 3] - w, b[:, 3] - w
+    cut = da * db < 0
+    t = (da[cut] / (da[cut] - db[cut]))[:, None]
+    return np.vstack([(a[cut] * (1 - t) + b[cut] * t)[:, :3], v[np.abs(v[:, 3] - w) == 0][:, :3]])
+
+
+def hypervolume(kind, edge):
+    """Textbook 4D content of a regular polytope with this edge length."""
+    r5 = math.sqrt(5)
+    return edge ** 4 * {"5-cell": r5 / 96, "tesseract": 1.0, "16-cell": 1 / 6, "24-cell": 2.0,
+                        "120-cell": 15 / 4 * (105 + 47 * r5), "600-cell": 25 / 4 * (2 + r5)}[kind]
+
+
 def project4(p, eye_w):
     """Perspective from the 4D eye at (0, 0, 0, eye_w). Returns 3D points and the local scale."""
     s = 1.0 / (eye_w - p[..., 3])

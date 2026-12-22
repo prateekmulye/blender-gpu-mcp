@@ -251,6 +251,29 @@ def check_shapes():
     tool("export_model", output="impossible/tess.glb", objects=["Tess"], animations=True)
 
 
+def check_slices():
+    # Our space cuts a 4D shape: nothing, then a solid, then nothing. All cuts together give the textbook 4D content.
+    s = tool("hyper_slice", name="Visitor", kind="tesseract", size=2, frames=[1, 25])
+    assert s["content_error"] < 1e-4 and s["most_corners"] == 8, s
+    assert abs(s["largest_volume_m3"] - 1) < 1e-4, s  # edge 1: flat on, every cut is the same cube
+    s = tool("hyper_slice", name="Visitor120", kind="120-cell", frames=[1, 25], tilt_deg=20, turns_xw=0.1)
+    assert s["content_error"] < 1e-4 and 1 < s["appears_at_frame"] < s["gone_after_frame"] < 25, s
+    refused("never meets", "hyper_slice", name="Miss", frames=[1, 5], w=[1.2, 1.4])
+    refused("already exists", "hyper_slice", name="Visitor", frames=[1, 5])
+
+
+def check_time():
+    # A moving thing with all its moments at once. The part stamped with a frame is the thing at that frame.
+    tool("reset_scene")
+    tool("add_primitive", kind="cube", name="Mover", size=0.5)
+    tool("keyframe", name="Mover", frame=1, location=[0, 0, 0])
+    tool("keyframe", name="Mover", frame=24, location=[0, 0, 1], rotation_deg=[0, 0, 90])
+    t = tool("time_solid", name="Block", object="Mover", frames=[1, 24], axis=[6, 0, 0], step=2, lines=4)
+    assert t["slice_error_m"] < 1e-5 and t["copies"] == 12, t
+    refused("already exists", "time_solid", name="Block", object="Mover", frames=[1, 24])
+    refused("must not be zero", "time_solid", name="Flat", object="Mover", frames=[1, 24], axis=[0, 0, 0])
+
+
 def check_portals():
     # 6. Portals: the picture through A must be the picture a camera would take from B's side.
     def world():
@@ -279,6 +302,14 @@ def check_portals():
     tool("keyframe", name="Walker", frame=1, location=[0, 4, 0])
     tool("keyframe", name="Walker", frame=20, location=[0, 8, 0])
     s = tool("portal_send", object="Walker", portal="Room A", frames=[1, 20])
+    assert 8 <= s["crosses_at_frame"] <= 13, s
+    # A character: its armature stays on this side, and the copy still arrives in the pose it has here.
+    tool("add_primitive", kind="cube", name="Hero", size=0.5, location=[0, 0, 0.5])
+    tool("armature_new", name="Bones", bones=[{"name": "spine", "head": [0, 0, 0], "tail": [0, 0, 1]}])
+    tool("rig_bind", armature="Bones", meshes=["Hero"], weights="envelope")
+    tool("keyframe", name="Bones", frame=1, location=[0, 4, 0])
+    tool("keyframe", name="Bones", frame=20, location=[0, 8, 0])
+    s = tool("portal_send", object="Hero", portal="Room A", frames=[1, 20])
     assert 8 <= s["crosses_at_frame"] <= 13, s
     refused("never crosses", "portal_send", object="Far", portal="Room A", frames=[1, 20])
     refused("not a portal", "portal_send", object="Walker", portal="Far", frames=[1, 20])
