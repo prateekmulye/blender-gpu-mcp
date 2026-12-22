@@ -109,7 +109,7 @@ AGENT_TOOLS = {
         "particles_to_objects", "force_field", "cloth", "soft_body", "collision", "fluid", "ocean", "bake_physics",
         "physics_info", "sim_to_keys", "node_graph", "set_props", "render_animation", "render_passes", "compositor",
         "fracture", "fracture_bond", "crumble", "strike", "destruct_bake", "impact_debris", "destruct_info",
-        "water_surface", "fog", "wet_surface", "caustics", "optic_material", "fluids_info"]},
+        "water_surface", "liquid_sim", "gas_sim", "fog", "wet_surface", "caustics", "optic_material", "fluids_info"]},
     "matchmove-artist": {"builtin": WRITE, "mcp": BASE + [
         "clip_load", "track_features", "track_info", "clean_tracks", "solve_camera", "track_to_empty", "mask",
         "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props"]},

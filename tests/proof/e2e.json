@@ -34,7 +34,7 @@
    "refused": 2
   },
   "bake_physics": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "batch": {
@@ -98,8 +98,8 @@
    "refused": 17
   },
   "fluid": {
-   "ok": 0,
-   "refused": 4
+   "ok": 1,
+   "refused": 3
   },
   "force_field": {
    "ok": 1,
