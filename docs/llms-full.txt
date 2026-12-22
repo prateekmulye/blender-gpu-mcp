@@ -267,9 +267,11 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 | `wet_surface` | Makes existing materials wet: a mirror film, the darker wet color, puddles, drying out |
 | `caustics` | Light focused through water and glass, or off mirrors |
 | `fog` | Fog and mist by visibility in meters: ground layers, patches, wind |
+| `liquid_sim` | Pouring, splashing and filling: water to honey, around cups, objects and characters, with every liter accounted for |
+| `gas_sim` | Smoke, steam, fire and explosions that rise, drift and flow around things (needs the Blender app) |
 | `fluids_info` | What is in the scene |
 
-Checked in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. The water is one unbroken surface; pouring, drops, smoke and fire need Mantaflow (`fluid`).
+Checked in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. `water_surface` is one unbroken surface. `liquid_sim` pours and splashes with our own solver, because Mantaflow's poured liquid grew to 2 to 6 times its volume; its sloshing period is within 3% of theory. `gas_sim` uses Mantaflow, so it needs the Blender app.
 
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 

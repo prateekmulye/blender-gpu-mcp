@@ -42,6 +42,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/fluids.py target/debug/blender-gpu-mcp "$ws/fluids"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check

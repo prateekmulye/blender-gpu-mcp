@@ -72,6 +72,31 @@ pub fn tools() -> Vec<Tool> {
                      "store":{"type":"string","enum":["cache","keys"],"description":"cache (default): a file in the workspace's hidden cache folder. keys: shape keys inside the .blend, for GLB export; keep it small."},
                      "remove":flag("Delete the water, its cache and the floats' keys.")}), &[]))
             .timeout(1800),
-        f("fluids_info", "Read what fluids made: waters with level, steepness and volume, fogs with visibility, wet objects, caustic objects and lights.", obj(json!({}), &[])),
+        f("liquid_sim", "Simulate liquid that pours, splashes, fills cups and runs around things: water, milk, oil, honey, mercury. Start it as a stream (pours), as objects that turn to liquid (fill), or both. Moving solids and animated characters push it. No liquid is made or lost: the reply lists liters put in, in the box, and shown. Repeats exactly. For calm pools use water_surface, which is far quicker.",
+          obj(json!({"name":name("Liquid object name (default Liquid). An existing one is rebuilt."),"size":size(3, "Size of the box it happens in, meters (default 2, 2, 2). Keep it tight: detail is longest side / resolution."),
+                     "location":vec3("Center of the box's bottom face."),"resolution":int(16, 256, "Cells along the longest side (default 48). 32 to try, 64 to 96 for finals."),
+                     "frames":frames("[start, end]."),"liquid":{"type":"string","enum":["water","sea_water","alcohol","milk","oil","mercury","honey"]},
+                     "viscosity":num(0.0, 10000.0, "Pascal seconds, in place of the liquid's own: water 0.001, oil 0.08, honey 10, ketchup 50."),
+                     "fill":names("Closed mesh that is liquid at the start. It is hidden in renders."),
+                     "pours":{"type":"array","minItems":1,"maxItems":16,"description":"Streams.","items":{"type":"object","additionalProperties":false,"required":["at"],"properties":{
+                         "at":vec3("Where the stream starts, inside the box."),"direction":vec3("Default straight down."),"radius":num(0.001, 100.0, "Meters (default 0.05). At least one cell."),
+                         "speed":num(0.05, 50.0, "Meters per second (default 1)."),"frames":frames("When it runs (default all along).")}}},
+                     "solids":names("Mesh the liquid cannot enter: cup, floor, rock, character. Cups may be thin."),
+                     "walls":{"type":"string","enum":["closed","open"],"description":"closed keeps liquid in the box (default); open lets it run off the sides."},
+                     "remove":flag("Delete the liquid and its cache.")}), &[]))
+            .timeout(3600),
+        f("gas_sim", "Simulate smoke, steam, fire or an explosion that rises, swirls, drifts with the wind and flows around solids, with a lit volume material. Give a point (at) or meshes that give it off (sources). Needs the Blender app, not the bpy module. Repeats exactly on one machine.",
+          obj(json!({"name":name("Gas object name (default Gas). An existing one is rebuilt."),"kind":{"type":"string","enum":["smoke","steam","fire","explosion"]},
+                     "at":vec3("Center of a round source."),"radius":num(0.001, 100.0, "Of the round source, meters (default 0.15)."),"sources":names("Mesh that gives it off, in place of at."),
+                     "size":size(3, "Box it happens in, meters (default 2, 2, 4). Gas is cut off at its sides."),"location":vec3("Center of the box's bottom face."),
+                     "resolution":int(16, 256, "Cells along the longest side (default 96)."),"frames":frames("[start, end]."),
+                     "emit_frames":frames("When the source gives off gas (default all along; explosion the first 6 frames)."),
+                     "heat":num(-5.0, 10.0, "Hotter rises faster; below 0 sinks, like dry ice (smoke 1, steam and fire 1.5, explosion 4)."),
+                     "thickness":num(0.01, 100.0, "How dense it looks (default 1)."),"color":rgb("Share of light it scatters on: white steam 0.99, black soot 0.1."),
+                     "fade_seconds":num(0.0, 600.0, "Gas thins out over this time. 0 never."),"swirl":num(0.0, 4.0, "Extra small eddies (default 0.15)."),
+                     "wind":vec3("Meters per second (default: the scene's wind)."),"solids":names("Mesh the gas flows around."),
+                     "detail":flag("Finer wisps at twice the resolution. Slower."),"remove":flag("Delete the gas and its cache.")}), &[]))
+            .timeout(3600),
+        f("fluids_info", "Read what fluids made: waters with level, steepness and volume, liquid and gas simulations with their measurements, fogs with visibility, wet objects, caustic objects and lights.", obj(json!({}), &[])),
     ]
 }

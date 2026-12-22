@@ -924,7 +924,13 @@ def op_fluids_info(args):
         i["cache_missing"] = bool(i["cache"]) and not os.path.isfile(os.path.join(_cache_root(), os.path.basename(i["cache"])))
         i.pop("cache")
         waters.append(i)
-    return {"waters": waters,
+    sims = []
+    for o in objs:
+        if o.get("bgmcp_fluidsim"):
+            i = json.loads(o["bgmcp_fluidsim"])
+            sims.append({"name": o.name, "kind": i.get("liquid") or i.get("gas"), "frames": i["frames"], "cell_m": i["cell_m"], "measured": i.get("measured", []),
+                         "cache_missing": not os.path.isdir(os.path.join(_cache_root(), os.path.basename(i["cache"])))})
+    return {"waters": waters, "sims": sims,
             "fogs": [{"fog": o.name, **json.loads(o["bgmcp_fog"])} for o in objs if o.get("bgmcp_fog")],
             "wet": [o.name for o in shaded if any(m and m.get("bgmcp_dry") for m in o.data.materials)],
             "substances": {o.name: m["bgmcp_optic"] for o in shaded for m in o.data.materials if m and m.get("bgmcp_optic")},
