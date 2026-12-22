@@ -2,15 +2,19 @@
  "suite": "tests/scene_check.py",
  "tools": {
   "add_primitive": {
-   "ok": 11,
+   "ok": 12,
    "refused": 1
   },
-  "delete_object": {
+  "animate": {
    "ok": 1,
    "refused": 0
   },
-  "describe": {
+  "delete_object": {
    "ok": 2,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 3,
    "refused": 0
   },
   "guide": {
@@ -47,7 +51,7 @@
   },
   "transform": {
    "ok": 11,
-   "refused": 3
+   "refused": 5
   }
  }
 }

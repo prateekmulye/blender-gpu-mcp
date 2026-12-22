@@ -148,6 +148,15 @@ assert "Nowhere" in refused("transform", name="Book", on="Nowhere")
 refused("transform", name="Book", on="Book")
 assert tool("list_objects") == before, "a refused placement changed the scene"
 
+# A name that is taken is said out loud, a missing one shows what exists, and a
+# plain object name works as an address.
+got = tool("add_primitive", kind="cube", name="Book")
+assert got["name"] == "Book.001" and "Book already existed" in got["note"], got
+tool("delete_object", name="Book.001")
+assert "The scene has: " in refused("transform", name="Bok") and "Book" in refused("transform", name="Bok")
+tool("animate", target="Book", prop="location", keys=[[1, [0, 0, 5]], [10, [0, 0, 6]]])
+assert tool("describe", target="Book", props=["name"])["props"]["name"]["value"] == "Book"
+
 # The written guides are served by the same server.
 assert "film-pipeline" in tool("guide")
 

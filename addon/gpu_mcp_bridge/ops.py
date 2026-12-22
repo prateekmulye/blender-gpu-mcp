@@ -127,7 +127,9 @@ def _path(args, key, exts, must_exist=False):
 def _obj(name):
     o = bpy.data.objects.get(name)
     if o is None:
-        raise OpError(f"no object named {name!r}")
+        have = [x.name for x in islice(_scene().objects, 12)]
+        more = len(_scene().objects) - len(have)
+        raise OpError(f"no object named {name!r}. The scene has: {', '.join(have) or 'nothing'}{f' and {more} more' if more else ''}")
     return o
 
 
@@ -358,6 +360,7 @@ def op_list_objects(args):
 def op_add_primitive(args):
     kind = _choice(args, "kind", "cube", PRIMITIVES)
     name = _name(args)
+    taken = name in bpy.data.objects
     size = _num(args, "size", 1.0, 0.001, 1000)
     loc = _vec(args, "location", [0, 0, 0])
     seg = _int(args, "segments", 32, 3, 256)
@@ -384,7 +387,10 @@ def op_add_primitive(args):
     o.data.name = name
     _apply_transform_args(o, args)
     try:
-        return _placed(o, args, new=True)
+        out = _placed(o, args, new=True)
+        if taken:
+            out["note"] = f"{name} already existed, so this is a second object called {o.name}. Use transform to change {name}"
+        return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)
         raise
@@ -496,16 +502,15 @@ def _select_only(objs):
 
 def op_delete(args):
     o = _obj(_name(args))
+    name = o.name
     if o.rigid_body or o.rigid_body_constraint:
-        # Removing the data directly leaves the played physics world pointing at
-        # freed memory: broken positions, then a crash. The operator detaches it first.
+        # Removing the data directly leaves the played physics world pointing at freed
+        # memory: broken positions, then a crash. The operator detaches it first,
+        # but not with use_global=True, which crashes the same way.
         with bpy.context.temp_override(selected_objects=[o], active_object=o, object=o):
-            if o.rigid_body_constraint:
-                bpy.ops.rigidbody.constraint_remove()
-            if o.rigid_body:
-                bpy.ops.rigidbody.object_remove()
-        bpy.data.objects.remove(o, do_unlink=True)
-    else:
+            bpy.ops.object.delete(confirm=False)
+    o = bpy.data.objects.get(name)
+    if o is not None:  # no physics, or not in this scene
         bpy.data.objects.remove(o, do_unlink=True)
     return {"deleted": True}
 

@@ -368,7 +368,7 @@ def selftest():
 
 
 def chat(messages, tools):
-    body = {"model": opt.model, "messages": messages, "tools": tools, "temperature": 0, "seed": 1, "max_tokens": 900}
+    body = {"model": opt.model, "messages": messages, "tools": tools, "temperature": 0, "seed": 1, "max_tokens": 2000}
     if not opt.think:
         body["chat_template_kwargs"] = {"enable_thinking": False}
     head = {"Content-Type": "application/json"}
@@ -386,8 +386,13 @@ def run(name):
     s = Server()
     try:
         s.must("reset_scene")
+        extra = ["advanced", "modeling", "animation", "vfx"]  # for the setup and the measuring, not for the model
         if setup:
+            if opt.mode == "default":
+                s.must("toolsets", enable=extra)
             setup(s)
+            if opt.mode == "default":
+                s.must("toolsets", disable=extra)
         messages = [{"role": "system", "content": s.instructions + " Finish the whole job with tool calls, then answer in one sentence."},
                     {"role": "user", "content": ask}]
         calls = errors = read = wrote = 0
@@ -420,7 +425,7 @@ def run(name):
                     print("   ", "ok " if ok else "ERR", c["function"]["name"], c["function"]["arguments"][:200], "->", text[:160].replace("\n", " "), flush=True)
                 messages.append({"role": "tool", "tool_call_id": c.get("id", ""), "content": ("" if ok else "ERROR: ") + text[:6000]})
         if opt.mode == "default":
-            s.must("toolsets", enable=["advanced", "modeling", "animation", "vfx"])
+            s.must("toolsets", enable=extra)
         try:
             done, why = bool(verify(s)), ""
         except (AssertionError, KeyError, StopIteration, IndexError, TypeError, ValueError) as e:

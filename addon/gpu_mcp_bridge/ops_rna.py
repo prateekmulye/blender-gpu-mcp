@@ -145,6 +145,8 @@ def _resolve(addr):
         cur = bpy.context.scene
     elif head in ROOTS:
         cur = getattr(bpy.data, head)
+    elif isinstance(head, str) and head in bpy.data.objects:  # "Ball" can only mean objects/Ball
+        return _resolve(["objects", *segs])
     else:
         raise OpError(f"target must start with scene or one of: {', '.join(ROOTS)}")
     for s in segs[1:]:
