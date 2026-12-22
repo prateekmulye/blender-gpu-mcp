@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in blender-gpu-mcp doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The tool call or prompt, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `blender-gpu-mcp doctor`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version
+      placeholder: Claude Code 2.x, Claude Desktop, Cursor...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: Remove anything private before pasting.
+      render: text
