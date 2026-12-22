@@ -286,6 +286,18 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 `render_animation` exports the edit with sound (AAC, or Opus for WebM). For a faster video draft, reduce the resolution and keep every frame so the picture stays in sync. When FFmpeg is available, the test suite decodes an MP4 and checks that two flashes line up with their tones.
 
+**`style` toolset**: any look as a saved recipe, matched to reference pictures and repeatable (enable with `toolsets {"enable":["style"]}`):
+
+| Tool | What it does |
+|---|---|
+| `style_recipe` | Write or edit a recipe of 70 settings from a look, plain words or exact values, with revisions |
+| `style_apply` | Put it on any scene: light, restyled copies of the materials, lines, brush, print dots, paper, grade, held poses. Clearing brings the scene back exactly |
+| `style_measure` | How close two looks are, in total and for eight parts, with sentences saying what to change |
+| `style_match` | Render, measure, adjust, stop at a target or limit. No randomness, every step logged |
+| `style_replay` | Render logged steps again and compare every pixel |
+| `style_brief` | Prompt, palette, seed and styled start frame for an image or video model |
+| `style_info` | Looks, words, settings, saved recipes |
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -366,6 +378,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
+| [`style-matching`](skills/style-matching/SKILL.md) | Use when a scene, shot or series needs a particular look - cartoon or anime, comic, oil painting, watercolor, claymation, blueprint, ink, film noir, photoreal, or the look of reference pictures - and the look has to be repeatable. Covers writing a style recipe from words, matching reference pictures with a measured loop, reading the closeness report without seeing the picture, keeping one look over many shots, stop-motion timing, and handing the same look to an image or video model. |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.

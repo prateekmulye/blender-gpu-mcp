@@ -25,6 +25,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
+| style | A saved, repeatable look on any scene, matched to reference pictures with a measured score |
 
 ## Habits that save tokens and mistakes
 
@@ -67,6 +68,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot |
+| A cartoon, painted, clay, noir or reference look, the same in every shot | style-matching (agent style-director) |
 | Edit, storyboard or animatic | edit-and-animatic |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
