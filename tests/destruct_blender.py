@@ -485,6 +485,26 @@ class Motion(Base):
         self.assertGreater(max((a.translation - b.translation).length for a, b in zip(start, end)), 0.3)
 
 
+    def test_links_and_bodies_cut_from_a_played_chain(self):
+        """The hardest case for the crash above: removing them directly killed Blender in 7 runs of 8."""
+        from gpu_mcp_bridge import ops_destruct
+        for i in range(12):
+            box(f"P{i}", (0.8, 0.8, 0.8), (i, 0, 6))
+        do("rigid_body", objects=["P0"], type="passive")
+        do("rigid_body", objects=[f"P{i}" for i in range(1, 12)], type="active")
+        for i in range(11):
+            do("rigid_connect", a=f"P{i}", b=f"P{i + 1}", type="hinge", name=f"J{i}")
+        for f in range(1, 15):
+            at_frame(f, [])
+        for cut in (["J0"], ["J4", "J2"], ["P8", "P3"]):
+            ops_destruct._free([bpy.data.objects[n] for n in cut])
+            for f in (15, 16, 17, 18, 19, 1, 2, 3):
+                at_frame(f, [])
+        for f in range(1, 30):
+            z = at_frame(f, [bpy.data.objects["P5"]])[0].translation.z
+        self.assertTrue(-2 < z < 3, z)  # cut loose, it falls 6.7 m in 28 frames
+
+
 class Debris(Base):
     def instances(self, o, frame):
         bpy.context.scene.frame_set(frame)
