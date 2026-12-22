@@ -277,7 +277,8 @@ def _pick_seams(loops, frames):
 
 def _companion(name, suffix):
     """A name for an object that goes with another; never the same name, however long that is."""
-    return name[: 63 - len(suffix)] + suffix
+    out = name[: 63 - len(suffix)] + suffix
+    return out if out != name else name[: 62 - len(suffix)] + suffix  # a full-length name that ends in the suffix
 
 
 def _spec_of(o):

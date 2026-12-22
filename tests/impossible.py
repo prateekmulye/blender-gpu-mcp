@@ -159,13 +159,13 @@ def check_stairs():
     refused("already carries", "impossible_travel", object="Stairs", actor="Ball")
     c = tool("impossible_check", object="Stairs", frames=[1, 48])  # both copies are measured, each while it shows
     assert c["verdict"] == "holds" and c["frames_checked"] == 48 and "hidden" not in str(c["notes"]), c
-    long = "L" * 63
+    long = "L" * 61 + " B"  # full length, and it already ends like a twin
     tool("impossible_object", name=long, kind="stairs", size=3, location=[0, 0, 0])
     refused("already has location", "impossible_travel", object=long, actor="Ball")
     tool("add_primitive", kind="cube", name="Tile", size=1, scale=[0.4, 0.2, 0.04], rotation_deg=[0, 90, 0])
     tool("animate", target="objects/Tile", prop="pass_index", keys=[[1, 1], [9, 5]], interpolation="CONSTANT")
     t = tool("impossible_travel", object=long, actor="Tile", frames=[1, 48], laps=-1)
-    assert t["twin"] == "L" * 61 + " B" and not t["always_climbs"], t
+    assert t["twin"] == "L" * 60 + " B" and not t["always_climbs"], t
     # It stands on its turned long side: 0.2 m above the tread, where the 0.3 m ball's center is 0.15 m.
     tool("add_primitive", kind="uv_sphere", name="Ball2", size=0.3)
     tool("impossible_object", name="Again", kind="stairs", size=3)
@@ -173,7 +173,7 @@ def check_stairs():
     assert 0.035 < t["first"][2] - b["first"][2] < 0.051, (t, b)  # the actor is scaled a little for the view
     kept = tool("anim_info", object="Tile")
     assert t["frames"] == [1, 48] and kept["object"]["channels"] == 1 + 3 + 3, kept  # pass_index is kept, location and scale are added
-    for n_ in (long, "L" * 61 + " B", "Again", "Again B", "Tile", "Ball2"):
+    for n_ in (long, "L" * 60 + " B", "Again", "Again B", "Tile", "Ball2"):
         tool("delete_object", name=n_)
     # The keys show one copy at a time. With the ball gone, every frame must be the same picture.
     tool("delete_object", name="Ball")
