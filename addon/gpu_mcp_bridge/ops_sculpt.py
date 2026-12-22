@@ -17,7 +17,7 @@ import mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
-from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
+from .ops import OpError, _choice, _cycles_preferences, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
 
 BRUSHES = ("draw", "clay", "inflate", "smooth", "flatten", "pinch", "crease", "grab")
 FALLOFFS = ("smooth", "sphere", "sharp", "linear", "constant")
@@ -301,6 +301,7 @@ def op_bake_normals(args):
     if size & (size - 1):
         raise OpError("size must be a power of two (64..4096)")
     extrusion = _num(args, "cage_extrusion", 0.02, 0, 10)
+    _cycles_preferences()
     scene = _scene()
     # UVs for the low-poly mesh
     _select_only([low])
