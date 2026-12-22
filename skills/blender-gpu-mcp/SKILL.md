@@ -30,6 +30,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | impossible | Penrose loops and endless stairs solved for the camera, mirror objects, 4D shapes, sphere eversion, portals, and a check that measures them |
 | worlds | Eroded terrain, landforms, roads, cities, props, scatter of millions with level of detail, tiles and heightmaps |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
+| surface | Layered procedural materials with wear and dirt, texture baking, seamless tiles, painting a mesh from image-model pictures |
 
 ## Habits that save tokens and mistakes
 
@@ -76,6 +77,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` |
 | A prop or building block for a game | game-prop |
 | A sculpted character that animates in an engine | sculpt-to-game-character |
+| Materials, wear, baked textures, texturing with a diffusion model | surface-and-texture (agent texture-artist) |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot |

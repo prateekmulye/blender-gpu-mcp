@@ -22,6 +22,10 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 - The add-on is plain Python with no native code, so nothing unverified is ever loaded into Blender's process. The headless bridge is embedded in the binary and re-verified by SHA-256 before each start.
 - Releases come with `SHA256SUMS`; `scripts/install.sh` checks them before installing anything.
 
+## Helper scripts
+
+- `scripts/localpaint.py` is not part of the server or add-on and no tool runs it. You run it to paint a `surface_views` pack with an open image model: it talks to a ComfyUI server on this machine (another host only with `--allow-remote`) or loads a model through the diffusers library (downloads only with `--download`). It reads the pack and writes to `gen/` in the workspace.
+
 ## Known limits
 
 - Anyone running as your user can already read the token and talk to the bridge; blender-gpu-mcp does not defend against malware on your account.

@@ -100,6 +100,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
     ("render", "Rendering and compositing: animation to MP4/WebM/ProRes or image sequences, render passes to multilayer EXR, camera lens and depth of field, light rigs, sky/HDRI worlds, render settings, compositor effects."),
     ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, soft bodies, collisions, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
+    ("surface", "Surfaces: layered procedural materials with wear, dirt and growth, baking any material to engine textures, tiling pictures, and painting a mesh with images from a diffusion model (control views out, multi-view projection in, measured check)."),
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
@@ -124,6 +125,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_crowd::tools());
     v.extend(crate::tools_render::tools());
     v.extend(crate::tools_vfx::tools());
+    v.extend(crate::tools_surface::tools());
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_handoff::tools());

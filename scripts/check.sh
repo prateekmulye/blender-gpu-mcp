@@ -29,6 +29,7 @@ python3 tests/skills_check.py
 python3 tests/screenplay.py
 cargo build --locked
 python3 scripts/proof.py check   # every tool and claim still has its evidence
+python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then
@@ -47,6 +48,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py   # needs numpy, which Blender has
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/motion.py target/debug/blender-gpu-mcp "$ws/motion"
   python3 tests/crowds.py target/debug/blender-gpu-mcp "$ws/crowds"
@@ -59,6 +61,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   python3 tests/measured.py target/debug/blender-gpu-mcp
   python3 bench/models.py --exe target/debug/blender-gpu-mcp --selftest   # the benchmark's own checks; no model needed
+  python3 tests/surface.py target/debug/blender-gpu-mcp "$ws/surface"   # materials, bakes, projection from many views
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \

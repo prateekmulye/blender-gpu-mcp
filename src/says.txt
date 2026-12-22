@@ -137,3 +137,9 @@ lod_make: make low detail copies of a model for far away, LOD
 scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
+surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
+surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
+surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo
+surface_views: render depth, normal and edge pictures from all sides for an image model, get control images for texturing
+surface_project: paint the mesh with these AI pictures, project images onto the model, texture it with a diffusion model, fill in the missing spots
+surface_check: check whether the painted texture matches the pictures, score the projection

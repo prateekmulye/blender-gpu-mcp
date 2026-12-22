@@ -386,6 +386,25 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 In the test suite a million trees take under a million stored triangles. Eroded valleys match the slope law of real rivers, roads keep their grade, and buildings never overlap. A simpler level of detail strays less than a pixel at its default switch distance. Each claim names the line that checks it in [`tests/claims/worlds.json`](tests/claims/worlds.json). All of this ran on Linux with a CPU only, not yet on a Mac or a GPU. Limits: cities stand on level ground, roads have no bridges or tunnels, and windows and surface patterns are shaders, so a GLB carries plain colours.
 
+**`surface` toolset**: materials, baking and painting with image models (enable with `toolsets {"enable":["surface"]}`):
+
+| Tool | What it does |
+|---|---|
+| `surface_material` | Up to 8 procedural layers from 30 presets or your own patterns, masked by worn edges, dirty corners, facing, height or noise; real-world sizes, micro grain, animated growth and evolving patterns |
+| `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
+| `surface_tile` | A photo or generated swatch to a seamless texture set |
+| `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
+| `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
+
+![One material over 60 frames: worn blue paint, spreading rust, settling snow](docs/images/surface-growth.jpg)
+
+![Top: six pictures from an open diffusion model. Bottom: the mesh painted with them, from angles no picture showed](docs/images/surface-diffusion.jpg)
+
+The second picture is Dreamshaper 8 (Stable Diffusion 1.5) with a depth ControlNet, run free on a 4-core CPU: the front first, then each side filled in with `surface_project` mode `fill`. The sides share one look, but not perfectly: `surface_check` passed 2 of the 6 views at its default limits (21 to 26 dB). One sheet from the same model scored 14 to 19 dB and passed none.
+
+The pictures can come from any image model that follows a depth, normal or edge picture. `scripts/localpaint.py` runs that step on your own machine through ComfyUI or the diffusers library. `tests/surface.py` measures the projection with pictures whose right answer is known.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -469,6 +488,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
+| [`surface-and-texture`](skills/surface-and-texture/SKILL.md) | Use when giving a mesh a material, wear, dirt, snow, growth or a texture - layered procedural materials at real-world scale, micro detail for close-ups, baking to image maps for GLB and game engines, turning a photo or generated swatch into a seamless tile, and painting a mesh with pictures from any image or diffusion model (depth, normal or edge guided) from many sides without visible seams. Covers the surface toolset, prompts, local open models, fixing missing spots, and what each number in the reports means. |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 | [`world-building`](skills/world-building/SKILL.md) | Use when a scene needs a whole landscape, city, road network, forest or anything measured in kilometers or hundreds of thousands of copies: eroded terrain, graded roads, street plans, rule-based scatter with level of detail, tiles and heightmaps for a game engine. |
 
