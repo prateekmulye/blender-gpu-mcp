@@ -55,12 +55,15 @@ It reports the seam before and after (1 means the edge is no rougher than the pi
    Use `ring8` or `full10` for shapes with deep folds, `ring4` for things that stand on the ground.
 2. Generate. Prefer the **sheet** (all sides in one picture): one generation shares one style, so the sides agree. Single views give more pixels but drift apart in colour and design.
    - Prompt: the material, then the `words` for each side in reading order, then "even flat lighting, plain dark background". Baked-in shadows and highlights look wrong once the object is lit again.
+   - Name the material, not the creature. "Jade monkey" puts a second face on the underside; "polished jade with gold inlay" does not.
    - The picture must keep the outline. Use depth or normal control at full strength; a plain restyle without control will not line up.
 3. `surface_project` `{"pack":"golem","sheet":"gen/golem_v1_sheet.png","size":2048,"unwrap":true}`
    Or single pictures: `{"pack":"golem","images":[{"view":1,"path":"gen/golem_1.png"},{"view":3,"path":"gen/golem_3.png"}]}`
 4. `surface_check` `{"pack":"golem"}`, then look at it: `render` with `return_image` from an angle that was not in the pack.
 
 Fix what is missing: `surface_views` `{"object":"Golem","name":"golem","controls":["current","missing","depth"]}` renders the paint so far and a white mask of bare spots. Inpaint only the white part, then project with `"mode":"fill"`, which never touches paint that is already there.
+
+Side by side: when the sides of a sheet come back in different colours (small models such as SD 1.5 do this), paint the front alone, then repeat for each other side: `surface_views` with `current`, `missing` and `depth`, inpaint that one view, project with `"mode":"fill"`. Every new side then continues the paint it can already see.
 
 Read the reports:
 
