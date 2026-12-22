@@ -371,6 +371,22 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 | `surface_morph` | Sphere eversion ([Bednorz and Bednorz](https://arxiv.org/abs/1711.10466)), or a catenoid bent into a helicoid without stretching, with the measured proof |
 | `portal_pair`, `portal_send` | Two places joined by doorways that light really passes through, at any relative size, and objects that travel between them (Cycles) |
 
+**`worlds` toolset**: landscapes, cities and forests (enable with `toolsets {"enable":["worlds"]}`):
+
+| Tool | What it does |
+|---|---|
+| `terrain_new` | Landscape up to 16 km a side from 11 presets or a heightmap image, carved by rivers, rain and rockslides |
+| `terrain_erode`, `terrain_shape` | Weathers it further; places hills, ridges, building pads, craters and rivers |
+| `terrain_query` | Heights, slopes, water flow, peaks and flat building spots in numbers |
+| `terrain_heightmap`, `terrain_tiles` | 16-bit heightmaps and masks, or tiles with levels of detail, for game engines |
+| `road_new` | A road that keeps under a maximum grade, with cut and fill, and finds its own way if asked |
+| `city_new` | Streets, blocks, parks and up to 60,000 buildings in 5 styles and 3 layouts |
+| `prop_new`, `lod_make` | Trees, bushes, grass, rocks and lamps with levels of detail; levels of detail for your own meshes |
+| `scatter`, `scatter_to_objects` | Up to 5 million instances placed by rules, with detail that follows the live camera; real objects when you need them |
+| `world_report` | Instances and triangles for the current camera, layer by layer |
+
+In the test suite a million trees take under a million stored triangles. Eroded valleys match the slope law of real rivers, roads keep their grade, and buildings never overlap. A simpler level of detail strays less than a pixel at its default switch distance. Each claim names the line that checks it in [`tests/claims/worlds.json`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/claims/worlds.json). All of this ran on Linux with a CPU only, not yet on a Mac or a GPU. Limits: cities stand on level ground, roads have no bridges or tunnels, and windows and surface patterns are shaders, so a GLB carries plain colours.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -455,6 +471,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`sculpt-to-game-character`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
 | [`vfx-shot`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
+| [`world-building`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/world-building/SKILL.md) | Use when a scene needs a whole landscape, city, road network, forest or anything measured in kilometers or hundreds of thousands of copies: eroded terrain, graded roads, street plans, rule-based scatter with level of detail, tiles and heightmaps for a game engine. |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.
 

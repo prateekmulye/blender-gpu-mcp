@@ -268,6 +268,8 @@ mod tests {
             "find_tools",
             "scene_check",
             "impossible_check",
+            "terrain_query",
+            "world_report",
         ];
         for name in reads
             .into_iter()

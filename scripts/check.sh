@@ -53,6 +53,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py   # needs numpy, which Blender ships
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
+  python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   python3 tests/measured.py target/debug/blender-gpu-mcp
@@ -62,6 +64,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
   (cd tests/web-check && node check.mjs "$ws" models/head_low.glb sprites/doodle.asset.json)  # baked normal map, Grease Pencil sheet
+  (cd tests/web-check && for m in tiles grove town; do node check.mjs "$ws" "worlds/models/$m.glb" sprites/crate.asset.json; done)  # terrain, trees, city
   (cd tests/web-check && node check.mjs "$ws" models/limb.glb sprites/crate.asset.json)  # skin, morph target, clips that move
   (cd tests/web-check && node check.mjs "$ws" models/crate2.glb sprites/crate.asset.json)  # modeled, boolean, unwrapped
   (cd tests/web-check && node check.mjs "$ws" models/vfx.glb sprites/crate.asset.json)  # rigid bodies as keys, cloth as morph targets

@@ -124,3 +124,16 @@ crowd_cast: choose who is in the crowd, extras, different clothes and colors, ma
 crowd_new: crowd of people walking, busy street, herd of animals, flock of birds, school of fish, stampede, run from danger
 crowd_info: how many people in the crowd, do they bump into each other, who is closest to the camera
 crowd_promote: close-up of one person in the crowd, make a crowd member a real character
+terrain_new: make a landscape, mountains, hills, desert, canyon, island, volcano, moon surface, ground from a heightmap
+terrain_erode: weather the terrain, carve valleys, add rain erosion, rockslides, make mountains look natural
+terrain_shape: add a hill, ridge, river, lake bed, crater or flat building pad at a place
+terrain_query: how high or steep is the ground here, find the peaks, find a flat spot to build
+terrain_heightmap: export a heightmap or mask for Unity, Unreal or Godot
+terrain_tiles: split the terrain into chunks with level of detail for a game engine
+road_new: build a road or highway across the land, winding mountain pass, connect two places
+city_new: build a city, town, village streets, skyline, skyscrapers, suburb, industrial area
+prop_new: make a tree, pine, bush, grass, rock or street lamp
+lod_make: make low detail copies of a model for far away, LOD
+scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
+scatter_to_objects: turn scattered instances into real objects to export or move by hand
+world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
