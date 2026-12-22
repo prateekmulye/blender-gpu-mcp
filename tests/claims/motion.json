@@ -73,5 +73,10 @@
     "claim": "A walking, talking character exports to GLB with its skin, face shapes and clips",
     "test": "tests/motion.py",
     "line": "assert {\"rotation\", \"translation\", \"weights\"} <= moving, moving"
+  },
+  {
+    "claim": "Knees only bend forward, in every generated gait",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y"
   }
 ]
