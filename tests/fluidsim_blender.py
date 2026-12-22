@@ -39,10 +39,11 @@ def run(liquid, seconds, each=None, fps=24):
             each((f + 1) / fps)
 
 
-def cup(name="Cup", r=0.3, high=0.6, thick=0.012, n=48):
+def cup(name="Cup", r=0.3, high=0.6, thick=0.012, n=48, rim=None, floor=None):
     """A cup with walls thinner than a cell."""
-    ring = [(r, 0), (r, high), (r - thick, high), (r - thick, thick)]
-    v = [(q * math.cos(2 * math.pi * i / n), q * math.sin(2 * math.pi * i / n), z) for q, z in ring for i in range(n)] + [(0, 0, 0), (0, 0, thick)]
+    rim, floor = rim or r, floor or thick
+    ring = [(r, 0), (rim, high), (rim - thick, high), (r - thick, floor)]
+    v = [(q * math.cos(2 * math.pi * i / n), q * math.sin(2 * math.pi * i / n), z) for q, z in ring for i in range(n)] + [(0, 0, 0), (0, 0, floor)]
     f = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(3) for i in range(n)]
     f += [(4 * n, (i + 1) % n, i) for i in range(n)] + [(3 * n + i, 3 * n + (i + 1) % n, 4 * n + 1) for i in range(n)]
     me = bpy.data.meshes.new(name)
@@ -162,6 +163,16 @@ class Liquid(Base):
         inside = np.hypot(x[:, 0], x[:, 1]) < 0.3
         self.assertGreater(inside.mean(), 0.995)
         self.assertEqual(r["measured"][-1]["liters_left_box"], 0)
+
+    def test_a_long_pour_never_bursts(self):
+        # Nothing may move faster than water that fell the whole height, however long drops rest on thin walls.
+        cup(r=0.3, rim=0.36, high=0.9, thick=0.015, floor=0.03, n=64)
+        do("liquid_sim", size=[0.8, 0.8, 1.5], resolution=56, frames=[1, 60], solids=["Cup"],
+           pours=[{"at": [-0.12, 0, 1.4], "direction": [0.15, 0, -1], "radius": 0.045, "speed": 1.6}])
+        fastest = np.linalg.norm(np.diff(particles(), axis=0), axis=2).max() * 24
+        limit = math.sqrt(1.6 ** 2 + 2 * G * 1.4)
+        print(f"fastest {fastest:.2f} m/s, a full fall gives {limit:.2f}")
+        self.assertLess(fastest, 1.1 * limit)
 
     def test_sinking_ball_raises_the_level(self):
         do("add_primitive", kind="cube", name="Fill", size=0.6, location=[0, 0, 0.15], scale=[1, 1, 0.5])
