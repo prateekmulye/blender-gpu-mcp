@@ -33,7 +33,7 @@ def manifest(path, kind, id_, version):
     return data
 
 
-p = subprocess.Popen([str(server), "serve", "--workspace", str(author), "--toolsets", "studio,render"],
+p = subprocess.Popen([str(server), "serve", "--workspace", str(author), "--toolsets", "studio,render,animation"],
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 seq = 0
 
@@ -64,7 +64,7 @@ try:
     rpc("initialize", dict(protocolVersion="2025-06-18", capabilities={},
                            clientInfo={"name": "studio-publish-test", "version": "1"}))
     names = {t["name"] for t in rpc("tools/list", {})["tools"]}
-    assert {"asset_publish", "asset_link", "shot_publish"} <= names
+    assert {"asset_publish", "asset_link", "asset_override", "shot_publish"} <= names
     for version in (1, 2):
         tool("reset_scene")
         tool("add_primitive", name=f"Beacon Revision {version}", kind="cube", size=1.25)
@@ -76,6 +76,11 @@ try:
     assert asset_v1["blend"]["sha256"] != asset_v2["blend"]["sha256"]
     tool("asset_link", name="beacon", version=3, error="not published")
     tool("asset_publish", name="con", version=1, error="portable lowercase")
+    tool("reset_scene")
+    tool("asset_override", name="beacon", version=1, error="link the asset")
+    tool("asset_link", name="beacon", version=1)
+    tool("asset_override", name="beacon", version=1, error="no armatures")
+    assert [o["name"] for o in tool("list_objects")["objects"]] == ["Beacon Revision 1"]
     tool("batch", atomic=True, steps=[{"tool": "shot_publish", "args": {"name": "never", "version": 1}}],
          error="scene-rollback batch")
     assert not (author / "studio/shots/never").exists()
@@ -108,8 +113,41 @@ try:
     try:
         tool("shot_publish", name="establish", version=3, error="checksum mismatch")
         tool("asset_link", name="beacon", version=1, error="checksum mismatch")
+        tool("asset_override", name="beacon", version=1, error="checksum mismatch")
     finally:
         asset_blend.write_bytes(original_asset)
+    tool("reset_scene")
+    tool("armature_new", name="Shared Rig", bones=[
+        {"name": "Root", "head": [0, 0, 0], "tail": [0, 1, 0]},
+    ])
+    rig_asset = tool("asset_publish", name="rig", version=1)
+    tool("pose_keys", armature="Shared Rig", action="Pinned Source Pose", keys=[
+        {"frame": 1, "bones": {"Root": {"location": [4, 0, 0]}}},
+    ])
+    animated_asset = tool("asset_publish", name="animated-rig", version=1)
+    before = digest(author / animated_asset["blend"]["path"])
+    tool("reset_scene")
+    tool("asset_link", name="animated-rig", version=1)
+    tool("pose_keys", armature="Shared Rig", error="editable local armature", keys=[
+        {"frame": 1, "bones": {"Root": {"location": [2, 0, 0]}}},
+    ])
+    animated_override = tool("asset_override", name="animated-rig", version=1)
+    tool("pose_keys", armature=animated_override["armatures"][0], error="active action is linked",
+         action="Do Not Rename", keys=[{"frame": 1, "bones": {"Root": {"location": [2, 0, 0]}}}])
+    assert digest(author / animated_asset["blend"]["path"]) == before
+    assert tool("shot_publish", name="animated", version=1)["assets"] == [animated_asset]
+    tool("reset_scene")
+    tool("asset_link", name="rig", version=1)
+    override = tool("asset_override", name="rig", version=1)
+    assert override["asset"] == rig_asset and len(override["armatures"]) == 1, override
+    assert tool("asset_override", name="rig", version=1) == override
+    assert tool("asset_link", name="rig", version=1) == rig_asset
+    armature, = override["armatures"]
+    assert [o["name"] for o in tool("list_objects")["objects"]] == [armature]
+    tool("pose_keys", armature=armature, action="Local Shot Pose", keys=[
+        {"frame": 1, "bones": {"Root": {"location": [2, 0, 0]}}},
+    ])
+    assert tool("shot_publish", name="posed", version=1)["assets"] == [rig_asset]
 finally:
     p.stdin.close()
     assert p.wait(timeout=30) == 0
@@ -210,3 +248,38 @@ for shot, version, expected_lens in [("closeup", 1, 55), ("establish", 1, 35), (
     assert json.loads(result) == [expected_lens, 1, 6], reopened.stdout
     print(f"reopened {shot} v{version:04d}: lens {expected_lens}, shared beacon v0001, frames 1–6")
 print("verified both pinned asset versions, immutable original shots, and isolated revision")
+
+rig_reopened = open_blender(clean / "studio/shots/posed/v0001/shot.blend", f"""
+import sys
+sys.path.insert(0, {str(Path(__file__).resolve().parents[1] / "addon")!r})
+from gpu_mcp_bridge import bridge
+bridge.configure({str(clean)!r})
+scene = bpy.context.scene
+rig, = scene.objects
+linked_name = rig.override_library.hierarchy_root.override_library.reference.name
+assert linked_name == "rig"
+overrides = [c for c in scene.collection.children if c.override_library is not None]
+result = bridge.handle({{"op":"asset_override", "args":{{"name":"rig", "version":1}}}})
+assert result["ok"] and result["result"]["armatures"] == [rig.name], result
+assert [c for c in scene.collection.children if c.override_library is not None] == overrides
+assert rig.library is None and rig.override_library.reference.library
+assert rig.override_library.reference.animation_data is None
+action = rig.animation_data.action
+assert action.name == 'Local Shot Pose' and action.library is None
+bpy.context.scene.frame_set(1)
+assert rig.pose.bones['Root'].location.x == 2
+print('STUDIO OVERRIDE REOPEN PASS')
+""")
+assert "STUDIO OVERRIDE REOPEN PASS" in rig_reopened.stdout, rig_reopened.stdout
+print("typed rig override reused one local hierarchy and reopened a pinned, posed shot")
+
+animated_reopened = open_blender(clean / "studio/shots/animated/v0001/shot.blend", """
+rig, = bpy.context.scene.objects
+action = rig.animation_data.action
+assert action.name == 'Pinned Source Pose' and action.library is not None
+bpy.context.scene.frame_set(1)
+assert rig.pose.bones['Root'].location.x == 4
+print('STUDIO LINKED ACTION UNCHANGED')
+""")
+assert "STUDIO LINKED ACTION UNCHANGED" in animated_reopened.stdout, animated_reopened.stdout
+print("refused pose keys on linked action; reopened publish with original action and pose")

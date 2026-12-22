@@ -191,6 +191,14 @@ def op_rig_bind(args):
 
 def op_pose_keys(args):
     rig = _armature(_name(args, "armature"))
+    if rig.library is not None or (rig.override_library and rig.override_library.is_system_override):
+        raise OpError("pose_keys requires an editable local armature")
+    ad = rig.animation_data
+    action = ad.action if ad else None
+    linked = action is not None and action.library is not None
+    if linked and not args.get("copy_linked_action"):
+        raise OpError("active action is linked; set copy_linked_action to make a local copy")
+    action_name = _name(args, "action", required=False)
     keys = args.get("keys")
     if not isinstance(keys, list) or not 1 <= len(keys) <= 512:
         raise OpError("keys must list 1 to 512 poses")
@@ -213,6 +221,22 @@ def op_pose_keys(args):
             total += 1
     if total > MAX_KEYS:
         raise OpError(f"at most {MAX_KEYS} bone keys per call")
+    if linked:
+        slot = getattr(ad, "action_slot", None)
+        local = action.copy()
+        try:
+            ad.action = local
+            if ad.action != local:
+                raise OpError("Blender refused the copied action")
+            if slot is not None:
+                ad.action_slot = next(s for s in local.slots if s.identifier == slot.identifier)
+        except (AttributeError, RuntimeError, StopIteration, TypeError) as exc:
+            if ad.action == local:
+                ad.action = action
+                if slot is not None:
+                    ad.action_slot = slot
+            bpy.data.actions.remove(local)
+            raise OpError("could not assign a local copy of the active action") from exc
     frames = set()
     for fr, bn, rot, loc, scl in plan:
         pb = rig.pose.bones[bn]
@@ -228,8 +252,8 @@ def op_pose_keys(args):
             pb.keyframe_insert("scale", frame=fr)
         frames.add(fr)
     _style(_fcurves(rig), frames, interp, easing, cycle)
-    if args.get("action"):
-        rig.animation_data.action.name = _name(args, "action")
+    if action_name:
+        rig.animation_data.action.name = action_name
     act = rig.animation_data.action
     return {"armature": rig.name, "action": act.name, "keys": total,
             "frames": [min(frames), max(frames)], "channels": len(_fcurves(rig))}
