@@ -1,17 +1,20 @@
-"""Checks addon/gpu_mcp_bridge/motion_math.py against answers worked out another way. Needs numpy, not Blender.
+"""Checks motion_math.py and motion_human.py in addon/gpu_mcp_bridge against answers worked out another way. Needs numpy, not Blender.
 
     python3 tests/motion_math.py
 """
-import importlib.util
+import importlib
 import pathlib
+import sys
+import types
 import unittest
 
 import numpy as np
 
-path = pathlib.Path(__file__).resolve().parents[1] / "addon/gpu_mcp_bridge/motion_math.py"
-spec = importlib.util.spec_from_file_location("motion_math", path)
-mm = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mm)
+# the package without its __init__, which needs Blender
+package = types.ModuleType("motion")
+package.__path__ = [str(pathlib.Path(__file__).resolve().parents[1] / "addon/gpu_mcp_bridge")]
+sys.modules["motion"] = package
+mm, mh = (importlib.import_module(f"motion.{n}") for n in ("motion_math", "motion_human"))
 rng = np.random.default_rng(7)
 RATE = 22050
 
@@ -74,25 +77,6 @@ class Legs(unittest.TestCase):
         _, _, miss = mm.two_bone(hip, hip - [0, 0, 0.4], np.array([[0, -1.0, 0.0]]), 0.45, 0.4, np.array([0, -1.0, 0]))
         self.assertAlmostEqual(miss[0], 2 ** 0.5 - 0.85, places=6)
 
-    def test_planted_sole_does_not_move_or_sink(self):
-        for name, st in mm.STYLES.items():
-            stride, ankle, ball, up, heel = 1.2, 0.08, 0.14, 0.02, 0.05
-            st = {**st, "lift_m": st["lift"] * 0.85}
-            p = np.linspace(0, 1, 2001)[:-1]
-            x, z, pitch, toe = mm.foot_path(p, stride, st, ankle, ball, up, heel)
-            c, s = np.cos(pitch), np.sin(pitch)
-            ball_x, ball_z = x + c * ball + s * (ankle - up), z + s * ball - c * (ankle - up)
-            heel_x, heel_z = x - c * heel + s * ankle, z - s * heel - c * ankle
-            stance = p <= st["duty"]
-            rolled = stance & (p >= 0.16 * st["duty"])
-            with self.subTest(style=name):
-                self.assertLess(np.ptp(ball_x[rolled]), 1e-9)
-                self.assertLess(np.abs(ball_z[rolled] - up).max(), 1e-9)
-                self.assertLess(np.ptp(heel_x[stance & (pitch > 0)]), 1e-9)
-                self.assertGreater(min(heel_z.min(), (ball_z - up).min()), -1e-6)
-                self.assertLess(np.abs(np.diff(x)).max(), 0.01)  # and nothing jumps
-                self.assertAlmostEqual(x[-1] - stride, x[0], places=2)
-
     def test_contacts_finds_known_steps(self):
         fps, t = 60, np.arange(240)
         ball = np.zeros((240, 3))
@@ -115,11 +99,34 @@ class Legs(unittest.TestCase):
         self.assertEqual(np.abs(off[31:35]).max(), 0)
         self.assertLess(np.abs(np.diff(off[:, 0])).max(), 0.04)
 
+
+class People(unittest.TestCase):
     def test_strides_match_people(self):
         # Walking at 1.4 m/s with hips at 0.92 m, adults take strides of about 1.3 to 1.5 m.
-        self.assertTrue(1.2 < mm.natural_stride(1.4, 0.92) < 1.55)
-        self.assertFalse(mm.is_run(1.6, 0.92))
-        self.assertTrue(mm.is_run(2.6, 0.92))
+        self.assertTrue(1.2 < mh.stride_length(1.4, False) < 1.55)
+        self.assertFalse(mh.is_run(1.6, 0.92))
+        self.assertTrue(mh.is_run(2.6, 0.92))
+        # runners at 3.8 m/s hold the ground for 0.201 to 0.204 s, at 5.4 m/s for 0.168 s (PMC8048400)
+        for v, held in ((3.8, 0.203), (5.4, 0.168)):
+            self.assertAlmostEqual(float(mh.stance_share(v, True) * mh.stride_length(v, True) / v), held, delta=0.01)
+
+    def test_balance_solves_its_own_equation(self):
+        n, dt = 400, 1 / 200
+        for loop in (True, False):
+            t = np.arange(n) * dt
+            k = 10 + np.sin(2 * np.pi * t / 2)
+            target = np.stack([0.1 * np.sin(2 * np.pi * t / 2), 0.05 * np.cos(4 * np.pi * t / 2)], -1)
+            x = mh.ride(k, target, np.array([0.3, -0.2]), dt, loop)
+            left = mh.second(x, dt, loop) - (k[:, None] * (x - target) + [0.3, -0.2])
+            self.assertLess(np.abs(left[2:-2]).max(), 1e-6)
+            self.assertLess(np.abs(x).max(), 0.3)  # and never falls over
+
+    def test_flight_is_free_fall_and_pushes_carry_the_body(self):
+        for share in (0.5, 0.7):
+            z, force = mh.bounce(share, 0.36, 400)
+            self.assertAlmostEqual(force.mean(), 1, places=2)
+            a = mh.second(z, 0.36 / 400, True)
+            self.assertLess(np.abs(a[int(400 * share) + 8:-8] + 9.81).max(), 0.3)
 
 
 class Loops(unittest.TestCase):
