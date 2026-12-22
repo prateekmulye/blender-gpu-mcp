@@ -21,7 +21,7 @@ from .ops_video import MAX_CHANNEL, MAX_FRAME, _sed
 SUB_EXT = (".srt", ".vtt")
 MAX_CUES = 10000
 CLOCK = r"(?:(\d{1,3}):)?(\d{1,2}):(\d{1,2})[,.](\d{1,3})"
-TIMES = re.compile(rf"^\s*{CLOCK}\s*-->\s*{CLOCK}(?:\s+(.*))?$")
+TIMES = rf"^\s*{CLOCK}\s*-->\s*{CLOCK}(?:\s+(.*))?$"
 # Common delivery limits (Netflix's English timed text guide uses 42 characters, 2 lines and 20 characters per second).
 LINE, LINES, SPEED, SHORT, LONG = 42, 2, 20, Fraction(5, 6), 7
 
@@ -53,7 +53,7 @@ def _cues(text, vtt):
         raise OpError("a WebVTT file must start with WEBVTT")
     out, bad, lost, i = [], [], set(), 0
     while i < len(lines):
-        m = TIMES.match(lines[i])
+        m = re.match(TIMES, lines[i])
         if not m:
             if "-->" in lines[i]:
                 bad.append(f"line {i + 1}: {lines[i].strip()[:60]}")
@@ -61,7 +61,7 @@ def _cues(text, vtt):
             continue
         at, i, words = i + 1, i + 1, []
         while i < len(lines) and lines[i].strip():
-            if TIMES.match(lines[i]):  # no blank line before the next cue: its number is not text
+            if re.match(TIMES, lines[i]):  # no blank line before the next cue: its number is not text
                 if words and words[-1].strip().isdigit():
                     words.pop()
                 break

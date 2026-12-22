@@ -1020,8 +1020,8 @@ def _write_edl(edit, video, sounds, out, style, drop, links):
         f.write(text)
 
 
-EVENT = re.compile(r"^\s*(\d{1,6})\s+(\S+)\s+(\S+)\s+(C|D|W\d{3}|KB|K|KO)\s+(?:(\d{1,4})\s+)?"
-                   r"(\d\d:\d\d:\d\d[:;.,]\d\d)\s+(\d\d:\d\d:\d\d[:;.,]\d\d)\s+(\d\d:\d\d:\d\d[:;.,]\d\d)\s+(\d\d:\d\d:\d\d[:;.,]\d\d)\s*$", re.I)
+EVENT = (r"^\s*(\d{1,6})\s+(\S+)\s+(\S+)\s+(C|D|W\d{3}|KB|K|KO)\s+(?:(\d{1,4})\s+)?"
+         r"(\d\d:\d\d:\d\d[:;.,]\d\d)\s+(\d\d:\d\d:\d\d[:;.,]\d\d)\s+(\d\d:\d\d:\d\d[:;.,]\d\d)\s+(\d\d:\d\d:\d\d[:;.,]\d\d)\s*$")
 
 
 def _edl_rows(path, fps):
@@ -1033,7 +1033,7 @@ def _edl_rows(path, fps):
     title, drop, rows, notes = "", False, [], []
     for n, line in enumerate(text.splitlines(), 1):
         line = line.rstrip()
-        m = EVENT.match(line)
+        m = re.match(EVENT, line, re.I)
         if m:
             if len(rows) >= MAX_CLIPS:
                 raise OpError(f"the list has more than {MAX_CLIPS} events")
