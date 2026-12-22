@@ -7,7 +7,9 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 ### Added
 
 - One native Rust MCP server for Blender 5.3 (the only tested version; the server refuses anything older than 4.2), built Apple Silicon first as a universal macOS binary, with Cycles on Metal by default and OptiX, CUDA, HIP or oneAPI elsewhere (only Metal and CPU have been run).
-- 238 typed tools in 28 toolsets: core (build, materials, render, sprite atlases, glTF export with manifests and budgets), Grease Pencil, sculpt, modeling, UV, animation, render (video, passes, lens, light rigs, sky, compositor), VFX (rigid bodies, cloth, particles, fields, ocean, sims to keys), tracking (feature tracker, libmv camera solve, masks, keying), video (sequencer, storyboards, animatics), handoff (two-way bridge to AI video models), studio (versioned asset and shot publishes), impossible (geometry that cannot exist, solved and measured) and advanced (type-checked access to Blender's data without Python).
+- 238 typed tools in 28 toolsets: core (build, materials, render, sprite atlases, glTF export with manifests and budgets), Grease Pencil, sculpt, brushes (Blender's own brushes for sculpting, painting, hair and Grease Pencil), modeling, UV, animation, render (video, passes, lens, light rigs, sky, compositor), VFX (rigid bodies, cloth, particles, fields, ocean, sims to keys), tracking (feature tracker, libmv camera solve, masks, keying), video (sequencer, storyboards, animatics), handoff (two-way bridge to AI video models), studio (versioned asset and shot publishes), impossible (geometry that cannot exist, solved and measured) and advanced (type-checked access to Blender's data without Python).
+- The `brushes` toolset: `brush_stroke` runs every Blender brush type along world points with nothing on screen, `brush_shape` does box, lasso, polygon and line masks, trims and cuts, and `paint_canvas`, `udim_layout`, `uv_brush`, `sculpt_filter` and `brush_info` cover pictures, layers, UDIM tiles and UVs. 50 brushes are compared with strokes recorded from a mouse.
+- `describe` returns chosen settings for every item of a list at once.
 - Works with small models: `serve --compact` lists six tools that reach all the others (`find_tools` searches in plain words, `run_tool` runs by name); argument slips with one possible meaning are fixed and reported; `on` stands an object on the ground or on another object; `scene_check` measures framing, overlaps and light for models without vision; every skill and role is served as MCP prompts, resources and the `guide` tool.
 - `bench/models.py`: 20 jobs, each graded by measuring the Blender scene, for any model behind an OpenAI-compatible API.
 - A proof ledger (`scripts/proof.py`): every tool has a recorded success in real Blender inside a passing suite, or a written reason why not.
@@ -46,6 +48,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- `sculpt_prepare` left the old UV map stretched over the rebuilt mesh, so paint could land in two places. It now removes the map and says so.
 - Object bounds and positions read right after a move are current. Before, `mesh_info` and tools that place things could use where the object had been.
 - `loop_cut` cuts the whole ring from one edge. Before, it said it worked and changed nothing.
 - `mesh_edit` picks edges by region and at random. Before, it picked none.

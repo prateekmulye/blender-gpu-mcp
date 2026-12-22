@@ -44,6 +44,26 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_sculpt.py"),
     ),
     (
+        "brush_math.py",
+        include_str!("../addon/gpu_mcp_bridge/brush_math.py"),
+    ),
+    (
+        "ops_brush.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush.py"),
+    ),
+    (
+        "ops_brush_own.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_own.py"),
+    ),
+    (
+        "ops_brush_shape.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_shape.py"),
+    ),
+    (
+        "ops_brush_canvas.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_canvas.py"),
+    ),
+    (
         "ops_rna.py",
         include_str!("../addon/gpu_mcp_bridge/ops_rna.py"),
     ),

@@ -39,6 +39,13 @@ gp_info: drawings strokes how many layers check drawing
 sculpt_prepare: ready for sculpting clay even mesh remesh dense retopology topology resolution
 sculpt_stroke: carve shape clay push pull nose cheeks face muscles smooth inflate pinch crease mould organic
 sculpt_detail: pores wrinkles bumps scales bark rock rough surface skin detail cracks texture relief
+brush_stroke: clay strips snake hook pose cloth comb hair cut grow trim haircut paint texture picture vertex colour weights skin erase drawing airbrush smear blur clone stamp mask brush
+brush_shape: cut off slice lasso box select region mask hide part trim chop straight line gradient weights
+sculpt_filter: change colour of whole sculpt tint hue contrast mask by colour
+paint_canvas: new texture blank image paint layer opacity stencil texture painting save painted picture
+udim_layout: udim tiles several textures high resolution film asset split uv 1001 1002
+uv_brush: move uvs by hand drag nudge tear seam open pinch relax uv
+brush_info: which brushes are there list brush settings options
 sculpt_lowpoly: reduce polygons lighter optimise game ready decimate fewer triangles phone lod
 bake_normals: keep high detail on low resolution model normal map bake fake detail
 mesh_edit: extrude pull out faces edges vertices inset window loop cut bevel hole panel hard surface pull up walls model by hand

@@ -205,7 +205,11 @@ def _():
     T("driver", target="objects/Door", prop="rotation_euler", index=2, **{"from": [{"distance": ["Door", "Guest"]}], "map": [[1, 90], [5, 0]]})
     T("transform", name="Guest", location=[0, 3, 0])
     T("bake_anim", object="Door", start=1, end=2)  # what the driver gives, as keys
-    near(val("objects/Door", "rotation_euler")[2], 0.7854, 0.01)
+    near(val(target=v)["objects/Door", [[-0.5, 0, 0]], weight=0.8)
+    w = weight()
+    near(max(w), 0.8, 0.01)
+    assert all(p[0] < 0 for p, x in zip(at, w) if x > 0.01)
+    paint("rotation_euler")[2], 0.7854, 0.01)
 
 
 @task(W, "Keep and apply a library of poses")

@@ -19,6 +19,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | precision | Hard-surface and CAD parts built in the server in milliseconds (exact booleans, bevels, shells, hole patterns, revolve, lint, previews, STEP/3MF/STL), then placed in Blender |
 | modeling, uv | Edit-mesh steps by rule, curves, text, booleans, mesh health; unwrap, pack, texel density, checker |
 | sculpt | Remesh, brush strokes, low-poly copy, normal-map bake |
+| brushes | Blender's own brushes along a path: sculpt, picture, vertex and weight paint, hair, Grease Pencil; masks, trims, UDIM tiles |
 | animation | Armatures, auto weights, pose keys, keys on any setting, shape keys, NLA, bake, turntable |
 | motion | Walk and run cycles, motion capture, retargeting, foot lock, faces, lip sync |
 | crowds | Animals, and crowds, herds and flocks whose members avoid each other |
@@ -103,6 +104,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | A prop or building block for a game | game-prop (agent modeler) |
 | A sculpted character that animates in an engine | sculpt-to-game-character (agent sculptor, agent technical-artist) |
 | Materials, wear, baked textures, texturing with a diffusion model | surface-and-texture (agent texture-artist) |
+| Shape, paint or groom by hand with brushes | sculpt-and-paint |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot (agent matchmove-artist) |

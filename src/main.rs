@@ -17,6 +17,7 @@ mod tools_crowd;
 mod tools_destruct;
 mod tools_editorial;
 mod tools_fluids;
+mod tools_brush;
 mod tools_gp;
 mod tools_handoff;
 mod tools_impossible;

@@ -242,7 +242,21 @@ On Sculta's 12-task hard-surface benchmark (flange, L-bracket, pipe tee, slotted
 | `sculpt_lowpoly` | A low-poly copy at a triangle budget for games |
 | `bake_normals` | Bakes the sculpt into a normal map for the low-poly copy and wires it into its material; the GLB carries the map and tangents |
 
-Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
+These brushes are a small vertex engine. For Blender's own brushes, use the next toolset.
+
+**`brushes` toolset** (enable with `toolsets {"enable":["brushes"]}`):
+
+| Tool | What it does |
+|---|---|
+| `brush_stroke` | Strokes Blender's own brushes along world points, with nothing on screen: sculpt, paint pictures (UDIM tiles, stencils and textures included), vertex colours and weights, groom hair, and draw, erase, sculpt and tint Grease Pencil |
+| `brush_shape` | Box, lasso, polygon and line: mask, hide, face sets, trim, add, flatten, weight gradients, erase and cut drawn lines |
+| `sculpt_filter` | Changes the vertex colours of the whole mesh, or masks everything of one colour |
+| `paint_canvas` | Makes a picture to paint on, see-through layers over it, and saves it, one file per UDIM tile |
+| `udim_layout` | Spreads UV islands over several UDIM tiles |
+| `uv_brush` | Grab, pinch, relax and rip UVs |
+| `brush_info` | Lists the brushes, and any brush's settings with their ranges |
+
+Blender runs most of these strokes itself. Its hair brushes, and its sculpt, colour and weight brushes for Grease Pencil, only answer to a moving mouse, so those are rewritten here (and so is the side rule of Grab Silhouette) and fitted to recorded mouse strokes. [`tests/brush_truth`](tests/brush_truth) compares 50 brushes with strokes recorded in Blender's window: 40 change the surface by an amount within 10% of the real one. The ones that differ most are listed in `check.py` there, Grab Planar Cloth first: it moves a third more. Strokes repeat to within 0.5 mm on a 2 m object, except cloth, Snake Hook and Density brushes, which Blender itself works out slightly differently each time.
 
 **`precision` toolset** (server-side hard-surface and CAD modeling; enable with `toolsets {"enable":["precision"]}`):
 
@@ -709,6 +723,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
+| [`sculpt-and-paint`](skills/sculpt-and-paint/SKILL.md) | Use when shaping or painting by hand with Blender's own brushes: sculpting, texture painting and UDIM tiles, vertex colours, skin weights, hair grooming, and drawing or erasing Grease Pencil. Says which brush does what and how to check each pass |
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
 | [`surface-and-texture`](skills/surface-and-texture/SKILL.md) | Use when giving a mesh a material, wear, dirt, snow, growth or a texture - layered procedural materials at real-world scale, micro detail for close-ups, baking to image maps for GLB and game engines, turning a photo or generated swatch into a seamless tile, and painting a mesh with pictures from any image or diffusion model (depth, normal or edge guided) from many sides without visible seams. Covers the surface toolset, prompts, local open models, fixing missing spots, and what each number in the reports means. |
@@ -770,11 +785,11 @@ BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
-**How much of Blender is covered.** [`docs/COVERAGE.md`](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, in an open pull request or missing, with the reason. Today 203 of 255 tasks are proven by a test that does the task and measures the result. By Blender's own lists, that reaches 153 of 231 toolbar buttons, 14 of 80 brush types, and 719 of 728 nodes, modifiers, constraints, strips and object types. The largest gap is painting and sculpting with Blender's own brushes. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
+**How much of Blender is covered.** [`docs/COVERAGE.md`](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, in an open pull request or missing, with the reason. Today 203 of 255 tasks are proven by a test that does the task and measures the result. By Blender's own lists, that reaches 215 of 231 toolbar buttons, 80 of 80 brush types, and 719 of 728 nodes, modifiers, constraints, strips and object types. The largest gaps are named on that page with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
 
 **The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](tests/claims) points at a check that is gone. Today 238 of 238 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
 
-`--e2e` runs `tests/impossible.py`, which builds every impossible object in real Blender, renders pairs with different joins and compares the pixels.
+`--e2e` runs `tests/impossible.py` builds every impossible object in real Blender, renders pairs with different joins and compares the pixels.
 
 `--e2e` also runs `tests/precise_check.py`, which places precision parts in Blender and checks them there, and `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 
