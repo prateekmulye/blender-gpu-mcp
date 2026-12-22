@@ -1,0 +1,15 @@
+[
+ {"claim": "An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves", "test": "tests/impossible.py", "line": "assert c[\"verdict\"] == \"holds\" and c[\"worst_error_px\"] < 0.01, c"},
+ {"claim": "The picture is the same wherever the hidden join is", "test": "tests/impossible.py", "line": "assert worst < 0.005, worst"},
+ {"claim": "The join can be sent to a chosen beam", "test": "tests/impossible.py", "line": "assert r[\"join_in_part\"] == part and r[\"picture_changes_with_join\"] < 0.002, r"},
+ {"claim": "A moving camera is solved again on every frame", "test": "tests/impossible.py", "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == 24 and c[\"worst_error_px\"] < 0.01, c"},
+ {"claim": "A ball climbs the endless stairs on every step", "test": "tests/impossible.py", "line": "assert t[\"join_switches\"] >= 1 and t[\"always_climbs\"], t"},
+ {"claim": "One solid shows a circle to the camera and another shape in the mirror", "test": "tests/impossible.py", "line": "assert a[\"shape_error_deg\"] < 1e-4 and a[\"relief_m\"] > 0.05 and a[\"in_mirror\"] == \"diamond\", a"},
+ {"claim": "The 120-cell has its 600 corners and 1200 edges", "test": "tests/impossible.py", "line": "assert (h[\"points_4d\"], h[\"edges_4d\"]) == (600, 1200), h"},
+ {"claim": "The slices of a 4D shape add up to its textbook content", "test": "tests/impossible.py", "line": "assert s[\"content_error\"] < 1e-4 and s[\"most_corners\"] == 8, s"},
+ {"claim": "Each slice of a time solid is the actor at that moment", "test": "tests/impossible.py", "line": "assert t[\"slice_error_m\"] < 1e-5 and t[\"copies\"] == 12, t"},
+ {"claim": "The sphere turns inside out without a crease", "test": "tests/impossible.py", "line": "assert e[\"turned_inside_out\"] and e[\"least_stretch\"] > 0.001 and abs(e[\"volume_start\"] + e[\"volume_end\"]) < 1e-3, e"},
+ {"claim": "The catenoid bends into the helicoid with no stretch", "test": "tests/impossible.py", "line": "assert m[\"largest_stretch\"] < 0.002, m"},
+ {"claim": "The view through a portal is the view a camera would have on the other side", "test": "tests/impossible.py", "line": "assert d < 0.02, d"},
+ {"claim": "A handoff pack warns when depth or edges would reveal an impossible object", "test": "tests/impossible.py", "line": "assert \"Tri\" in r[\"warning\"] and \"Solid\" not in r[\"warning\"], r"}
+]

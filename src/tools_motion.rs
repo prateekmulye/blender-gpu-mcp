@@ -113,7 +113,7 @@ pub fn tools() -> Vec<Tool> {
                      "speed":num(0.1, 10.0, "Playback rate."),"phase":num(0.0, 1.0, "Start part way through the cycle."),"blend_in":int(0, 240, "Fade-in frames."),
                      "travel":yes("Move the rig with the walk (default true for in-place walks)."),"track":name("NLA track name.")}), &["armature","clip"])),
         t("motion_info", "List clips with length, speed and loop flags; for one clip, its footsteps and source, and with armature, whether it fits that rig plus measured foot slide, floor contact and loop seam.",
-          obj(json!({"clip":name("Clip."),"armature":name("Armature to measure on.")}), &[])),
+          obj(json!({"clip":name("Clip."),"armature":name("Armature to measure on.")}), &[])).read_only(),
         t("face_setup", "Give a face the controls that face_keys and lip_sync use. Finds existing shape keys (ARKit, VRM, Oculus names), takes a map for other names, or makes 11 to 16 new ones from landmarks in world space. Lips part only where the mesh has a mouth opening.",
           obj(json!({"object":name("Face mesh."),
                      "landmarks":{"type":"object","additionalProperties":false,"required":["mouth","mouth_width"],"properties":{"mouth":vec3("Centre of the line between the lips."),"mouth_width":num(0.0001, 100.0, "Meters."),

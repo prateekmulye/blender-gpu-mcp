@@ -182,3 +182,15 @@ micro_grow: grow appear form over time crystallize freeze build up dissolve shri
 micro_swarm: crowd of particles floating drifting bloodstream blood flow swimming bacteria dust jitter many copies
 micro_zoom: powers of ten endless infinite zoom in dive into closer and closer shrink down
 micro_info: how big is it real size microns what micro objects are there
+
+# impossible
+impossible_object: escher penrose triangle optical illusion paradox endless infinite staircase never ending stairs loop tribar waterfall cannot exist
+impossible_travel: ball climbs forever goes round the endless stairs keeps walking up never arrives marble runs along the illusion
+impossible_check: does the trick still work is the illusion broken can you see the seam gap verify measure paradox
+ambiguous_object: mirror shows a different shape round in reality square in reflection two faced trick sugihara cylinder
+hyper_object: fourth dimension 4d hypercube tesseract rotating inside itself higher dimensional polytope linked rings
+hyper_slice: four dimensional visitor passing through our world solid appears from nothing grows changes and vanishes cross section flatland
+time_solid: past present and future at once frozen motion trail block universe spacetime sculpture time as a shape long exposure body
+surface_morph: turn a sphere inside out eversion soap film twist minimal surface bend without stretching
+portal_pair: doorway to another place teleport gate see through to a different world bigger inside than outside wormhole
+portal_send: walk through the portal character steps in one door and comes out the other teleport object cross

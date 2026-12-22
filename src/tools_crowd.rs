@@ -62,7 +62,7 @@ pub fn tools() -> Vec<Tool> {
                      "tune":{"type":"object","additionalProperties":false,"description":"Herds and flocks, 1 is normal.","properties":{"cohesion":num(0.0, 5.0, "Stay close."),"alignment":num(0.0, 5.0, "Move alike."),"separation":num(0.0, 5.0, "Flocks: keep apart.")}},
                      "replace":yes("Make this crowd again under the same name.")}), &["name","cast","groups"])).timeout(1800),
         t("crowd_info", "List crowds and casts; for one crowd, its measured speed, closest gap, frames with contact, share of each clip and foot slide in cm. near finds agent numbers for crowd_promote.",
-          obj(json!({"crowd":name("Crowd."),"near":near()}), &[])).timeout(300),
+          obj(json!({"crowd":name("Crowd."),"near":near()}), &[])).read_only().timeout(300),
         t("crowd_promote", "Turn chosen agents into full rigged characters for close-ups, posing or GLB export. Each keeps its path, timing, size and colors, its planted feet are pinned to the ground, and its copy in the crowd is hidden.",
           obj(json!({"crowd":name("Crowd."),"agents":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"integer","minimum":0,"maximum":4999},"description":"Agent numbers. Give agents or near."},
                      "near":near(),"prefix":name("New names start with this (default the crowd's name).")}), &["crowd"])).timeout(900),

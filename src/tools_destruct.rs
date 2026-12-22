@@ -81,6 +81,6 @@ pub fn tools() -> Vec<Tool> {
                      "seed":seed(),"remove":flag("Delete this debris.")}), &["group"]))
             .timeout(900),
         d("destruct_info", "Fracture groups with piece count and sizes, mass, bonds and their strength in newtons, keyed frames and recorded events; debris collections.",
-          obj(json!({}), &[])),
+          obj(json!({}), &[])).read_only(),
     ]
 }

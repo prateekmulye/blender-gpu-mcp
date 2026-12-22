@@ -4,6 +4,7 @@
 Standard library only. Pictures are compared inside Blender by the tools themselves,
 and here from rendered PNGs.
 """
+# proof: {exe} {ws}
 import json
 import os
 import struct
