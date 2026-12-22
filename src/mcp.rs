@@ -258,6 +258,7 @@ mod tests {
             "list_workspace",
             "describe",
             "mesh_info",
+            "sculpt_probe",
             "uv_info",
             "gp_info",
             "physics_info",

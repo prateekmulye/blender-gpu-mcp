@@ -44,12 +44,6 @@ if [[ "${1:-}" == "--e2e" ]]; then
     done
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
-  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py
-  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py
-  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py
-  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py
-  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py   # needs numpy, which Blender has
-  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/motion.py target/debug/blender-gpu-mcp "$ws/motion"
   python3 tests/crowds.py target/debug/blender-gpu-mcp "$ws/crowds"

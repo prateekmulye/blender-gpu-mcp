@@ -29,6 +29,12 @@ Enable: `toolsets {"enable":["modeling","sculpt","animation","render"]}`.
 
 Then refine: `sculpt_prepare` + `sculpt_stroke` for organic forms (sculpt-to-game-character), `mesh_edit` for hard parts, `join_objects` when the parts are final.
 
+## Refine a local feature
+
+Use `sculpt_probe` on the base mesh to find a vertex close to the artist's world-space reference point. Confirm the returned anchor belongs to the intended eyelid, lip, or other surface in Blender. Nearby surfaces can be close enough for the wrong one to win the probe.
+
+Checkpoint the asset. Divide each `seed_world_nm` coordinate by one billion to get `expected_seed_world` in meters. Pass that position and the probe's vertex index into `sculpt_micro_edit` with a small displacement and `dry_run: true`. Check the affected vertex count and measured displacement before applying the same edit. Re-probe after a change to topology or object placement. Compare before and after from the same reference camera, and ask the artist to review anatomy and likeness. This brush runs on CPU. Check the actual render device separately.
+
 ## Naming = continuity
 
 Name every character, prop and location once and use it everywhere: object names, files, shot-list `assets`, and AI prompts. For example `char_keeper`, `prop_kite`, `loc_hill`. The 2nd-place Higgsfield film did exactly this so prompts could refer to each asset by role.

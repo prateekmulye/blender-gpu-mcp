@@ -279,7 +279,12 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
     }
     sess.depth -= 1;
-    let mutating = res.is_ok() && is_mutating(tool);
+    let mutating = res.as_ref().is_ok_and(|out| {
+        is_mutating(tool)
+            && !(tool == "sculpt_micro_edit"
+                && (args["dry_run"].as_bool() == Some(true)
+                    || out.structured["vertex_moves"].as_u64() == Some(0)))
+    });
     let Some(d) = sess.durable.as_mut() else {
         return res;
     };

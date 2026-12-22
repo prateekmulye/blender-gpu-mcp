@@ -223,6 +223,8 @@ A list of a hundred tools is more than a small model can hold. This server also 
 |---|---|
 | `sculpt_prepare` | Voxel remesh, subdivide or quadriflow to a sculptable density (refused up front past 2 million vertices) |
 | `sculpt_stroke` | Up to 64 strokes per call with draw, clay, inflate, smooth, flatten, pinch, crease and grab brushes, falloff curves and X/Y/Z symmetry |
+| `sculpt_probe` | Read a nearby base-mesh vertex and its world position in nanometers for a local edit |
+| `sculpt_micro_edit` | Preview and apply a displacement limited by distance along connected mesh edges, with a stale-anchor check |
 | `sculpt_detail` | Procedural surface detail (clouds, voronoi, noise, marble, stucci, wood) |
 | `sculpt_lowpoly` | A low-poly copy at a triangle budget for games |
 | `bake_normals` | Bakes the sculpt into a normal map for the low-poly copy and wires it into its material; the GLB carries the map and tangents |
