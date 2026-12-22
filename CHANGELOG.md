@@ -7,7 +7,10 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 ### Added
 
 - One native Rust MCP server for Blender 5.3 (the only tested version; the server refuses anything older than 4.2), built Apple Silicon first as a universal macOS binary, with Cycles on Metal by default and OptiX, CUDA, HIP or oneAPI elsewhere (only Metal and CPU have been run).
-- 101 typed tools in 12 toolsets: core (build, materials, render, sprite atlases, glTF export with manifests and budgets), Grease Pencil, sculpt, modeling, UV, animation, render (video, passes, lens, light rigs, sky, compositor), VFX (rigid bodies, cloth, particles, fields, ocean, sims to keys), tracking (feature tracker, libmv camera solve, masks, keying), video (sequencer, storyboards, animatics), handoff (two-way bridge to AI video models) and advanced (type-checked access to Blender's data without Python).
+- 108 typed tools in 14 toolsets: core (build, materials, render, sprite atlases, glTF export with manifests and budgets), Grease Pencil, sculpt, modeling, UV, animation, render (video, passes, lens, light rigs, sky, compositor), VFX (rigid bodies, cloth, particles, fields, ocean, sims to keys), tracking (feature tracker, libmv camera solve, masks, keying), video (sequencer, storyboards, animatics), handoff (two-way bridge to AI video models) and advanced (type-checked access to Blender's data without Python).
+- Works with small models: `serve --compact` lists six tools that reach all the others (`find_tools` searches in plain words, `run_tool` runs by name); argument slips with one possible meaning are fixed and reported; `scene_check` measures framing, overlaps and light for models without vision; every skill and role is served as MCP prompts, resources and the `guide` tool.
+- `bench/models.py`: 12 jobs, each graded by measuring the Blender scene, for any model behind an OpenAI-compatible API.
+- A proof ledger (`scripts/proof.py`): every tool has a recorded success in real Blender inside a passing suite, or a written reason why not.
 - Token savers: `batch` (up to 64 calls per round trip), toolsets switched on only when needed, compact replies and small render previews.
 - Claude skills (recipes) for every Blender workspace, linted against the real tool schemas.
 - The **bgmcp** Claude Code plugin: 25 skills (7 of them slash commands) and 3 agents for film and game studio work, installable from this repository's marketplace.
@@ -16,6 +19,10 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - Sessions that survive crashes and restarts: journal and autosave in `.bgmcp/`, automatic resume with journal replay, a heartbeat, `checkpoint` restore points, all-or-nothing `batch` (`atomic`), the `project` tool for the brief, characters, shots and decisions, and progress notifications plus `.preview/status.json` for long renders.
 - `serve --http`: optional Streamable HTTP transport on 127.0.0.1 (bearer token, Host and Origin checks, SSE progress) so one Blender session outlives client restarts and can be shared; stdio stays the default.
 - Website with llms.txt, sitemap and structured data; crates.io and MCP registry metadata.
+
+### Fixed
+
+- Object bounds and positions read right after a move are current. Before, `mesh_info` and tools that place things could use where the object had been.
 
 ### Security
 

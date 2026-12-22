@@ -15,6 +15,7 @@ import time
 
 import bpy
 import mathutils
+import numpy as np
 
 WORKSPACE = None  # set by bridge.configure()
 PROGRESS = None  # set by the bridge while a request runs: sends a progress line
@@ -382,7 +383,11 @@ def op_add_primitive(args):
     o.name = name
     o.data.name = name
     _apply_transform_args(o, args)
-    return {"name": o.name}
+    try:
+        return _placed(o, args, new=True)
+    except OpError:
+        bpy.data.objects.remove(o, do_unlink=True)
+        raise
 
 
 def _apply_transform_args(o, args):
@@ -394,13 +399,90 @@ def _apply_transform_args(o, args):
         o.scale = _vec(args, "scale", None, 0.0001, 1000)
 
 
+SOLID = ("MESH", "CURVE", "SURFACE", "META", "FONT")
+
+
+def _world_verts(o):
+    """The finished surface's points in world space, or None if it has none."""
+    if o.type not in SOLID:
+        return None
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    try:
+        if me is None or not me.vertices:
+            return None
+        co = np.empty(len(me.vertices) * 3, "f")
+        me.vertices.foreach_get("co", co)
+    finally:
+        ev.to_mesh_clear()
+    m = np.array(ev.matrix_world)
+    return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+
+
+def _surface_below(target, x, y, top):
+    """Height of the target's highest surface point at x, y, or None."""
+    ev = target.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    inv = ev.matrix_world.inverted_safe()
+    start = inv @ mathutils.Vector((x, y, top + 1))
+    way = (inv.to_3x3() @ mathutils.Vector((0, 0, -1))).normalized()
+    hit, where, _, _ = ev.ray_cast(start, way)
+    return (ev.matrix_world @ where).z if hit else None
+
+
+def _placed(o, args, new=False):
+    """Set the object down if `on` asks for it, and say where it ended up."""
+    bpy.context.view_layer.update()
+    pts = _world_verts(o)
+    out = {"name": o.name}
+    if "on" in args:
+        if pts is None:
+            raise OpError(f"{o.name} has no surface, so it cannot stand on anything")
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+        mid, move = (lo + hi) / 2, np.zeros(3)
+        floor = 0.0
+        if args["on"] != "ground":
+            target = _obj(args["on"])
+            base = _world_verts(target) if target.type == "MESH" else None
+            if target is o or base is None:
+                raise OpError(f"on must be \"ground\" or another mesh object, not {target.name}")
+            tlo, thi = base.min(axis=0), base.max(axis=0)
+            floor = _surface_below(target, mid[0], mid[1], thi[2])
+            if floor is None or new and "location" not in args:
+                if "location" in args:
+                    raise OpError(f"location is not above {target.name}, which spans x {tlo[0]:.2f} to {thi[0]:.2f} and "
+                                  f"y {tlo[1]:.2f} to {thi[1]:.2f}. Leave location out to use its middle")
+                move[:2] = ((tlo + thi) / 2 - mid)[:2]
+                floor = _surface_below(target, mid[0] + move[0], mid[1] + move[1], thi[2])
+                if floor is None:
+                    raise OpError(f"{target.name} has no surface at its middle. Give a location above it")
+        move[2] = floor - lo[2]
+        world = o.matrix_world.copy()
+        world.translation += mathutils.Vector(move)
+        o.matrix_world = world
+        pts = pts + move
+        out["on"] = args["on"]
+    out["location"] = list(o.location)
+    if pts is not None:
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+        out["size"] = [float(v) for v in hi - lo]
+        out["bottom"], out["top"] = float(lo[2]), float(hi[2])
+    return out
+
+
 def op_transform(args):
     o = _obj(_name(args))
+    was = o.location.copy(), o.rotation_euler.copy(), o.scale.copy()
     _apply_transform_args(o, args)
+    if "on" in args:  # may refuse, so before anything is baked into the mesh
+        try:
+            _placed(o, args)
+        except OpError:
+            o.location, o.rotation_euler, o.scale = was
+            raise
     if args.get("apply"):
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    return {"name": o.name, "location": list(o.location)}
+    return _placed(o, args)
 
 
 def _select_only(objs):

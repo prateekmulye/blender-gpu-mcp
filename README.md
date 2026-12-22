@@ -38,7 +38,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 26 tools. Turning on all 11 optional toolsets lists 101 tools. Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
+**What it costs in tokens.** By default the server lists 29 tools (23 KB). Turning on all optional toolsets lists 108 tools (114 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -50,7 +50,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 101 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 108 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
@@ -139,7 +139,7 @@ Add it to Claude Code:
 claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
 ```
 
-Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, and `--structured` to add MCP `structuredContent` to replies.
+Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
 
 ### Built to spend few tokens
 
@@ -148,11 +148,29 @@ Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORK
 - **`toolsets`.** Only enabled toolsets appear in `tools/list`. New areas (Grease Pencil, sculpting, VFX, video editing) ship as toolsets you switch on when you need them; the server sends `notifications/tools/list_changed` when the list changes.
 - **Small previews.** `render` with `return_image` shows the model a downscaled copy (`preview_size`, default 384 px on the longest side) while the full-size PNG stays in the workspace.
 
+### Works with small models
+
+A list of a hundred tools is more than a small model can hold. This server also works with a small model on your own computer. Nothing here calls a model: these are plain functions any MCP client can use.
+
+- **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
+- **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
+- **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
+- **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
+
+**Measured, not promised.** [`bench/models.py`](bench/models.py) gives a model 12 small jobs, such as "Move the Vase so it stands on the Table", and measures the Blender scene afterwards. It works with any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one).
+
+<!-- bench table -->
+
+`find_tools` had the right tool among its five answers for 80% of 104 requests that were not used to build it. Another model (Qwen3-4B) wrote them from the tool descriptions, one per tool, and the vague ones were kept.
+
 ## Tools
 
 | Tool | What it does |
 |---|---|
 | `blender_status`, `gpu_info`, `list_objects`, `list_workspace` | Read-only checks (`gpu_info` shows which GPU backend Cycles will use) |
+| `find_tools`, `guide` | Search every tool in plain words; read the skills and roles |
+| `scene_check` | Measure the shot without looking: framing, hidden or floating objects, overlaps, light |
+| `run_tool` (compact) | Run any tool by name, for `serve --compact` |
 | `reset_scene`, `add_primitive`, `transform`, `delete_object`, `join_objects`, `shade` | Build geometry |
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
@@ -418,6 +436,8 @@ BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh -
 BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
+
+**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](tests/claims) points at a check that is gone. Today 107 of 108 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
 
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 

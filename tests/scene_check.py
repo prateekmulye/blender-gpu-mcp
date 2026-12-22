@@ -116,6 +116,38 @@ tool("add_primitive", kind="cube", name="Mover", size=1, location=[8, 8, 8])
 tool("transform", name="Mover", location=[0, 0, 3])
 assert tool("mesh_info", object="Mover")["bounds_max"] == [0.5, 0.5, 3.5]
 
+# Standing things on things: exact, on flat and curved tops, never by guesswork.
+def refused(name, /, **args):
+    try:
+        tool(name, **args)
+    except AssertionError as e:
+        return str(e)
+    raise SystemExit(f"{name} {args} should have been refused")
+
+
+tool("reset_scene")
+got = tool("add_primitive", kind="cube", name="Table", size=2, scale=[1, 1, 0.4], on="ground")
+assert (got["bottom"], got["top"], got["size"]) == (0, 0.8, [2, 2, 0.8]), got
+got = tool("add_primitive", kind="uv_sphere", name="Ball", size=1, on="Table")
+assert got["location"] == [0, 0, 1.3] and got["bottom"] == 0.8, got
+tool("add_primitive", kind="cone", name="Cone", size=0.5, location=[7, 7, 3], rotation_deg=[0, 0, 30])
+got = tool("transform", name="Cone", on="Table")  # was not above it: goes to the middle
+assert got["location"][:2] == [0, 0] and got["bottom"] == 0.8, got
+got = tool("transform", name="Cone", location=[0.6, 0.6, 9], on="Table")  # above it: stays there
+near(got["location"][0], 0.6, 1e-3), near(got["location"][1], 0.6, 1e-3), near(got["bottom"], 0.8, 1e-3)
+tool("transform", name="Table", location=[5, 0, 0.4], rotation_deg=[0, 0, 45])
+got = tool("add_primitive", kind="cube", name="Book", size=0.2, on="Table")
+assert got["location"][:2] == [5, 0] and abs(got["bottom"] - 0.8) < 1e-3, got
+tool("add_primitive", kind="uv_sphere", name="Hill", size=10, segments=128, location=[-20, 0, 0])
+got = tool("add_primitive", kind="cube", name="Hut", size=0.1, location=[-17, 0, 0], on="Hill")
+near(got["bottom"], 4, 0.02)  # the dome's height 3 m from its middle, by Pythagoras
+before = tool("list_objects")
+assert "not above Table" in refused("add_primitive", kind="cube", name="Far", location=[50, 0, 0], on="Table")
+assert "not above Table" in refused("transform", name="Book", location=[50, 0, 0], on="Table")
+assert "Nowhere" in refused("transform", name="Book", on="Nowhere")
+refused("transform", name="Book", on="Book")
+assert tool("list_objects") == before, "a refused placement changed the scene"
+
 # The written guides are served by the same server.
 assert "film-pipeline" in tool("guide")
 

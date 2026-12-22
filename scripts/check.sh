@@ -27,6 +27,8 @@ if grep -n '0\.0\.0\.0' addon/gpu_mcp_bridge/*.py src/*.rs; then
 fi
 python3 tests/skills_check.py
 python3 tests/screenplay.py
+cargo build --locked
+python3 scripts/proof.py check   # every tool and claim still has its evidence
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then
@@ -44,6 +46,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
+  python3 tests/scene_check.py target/debug/blender-gpu-mcp
+  python3 tests/measured.py target/debug/blender-gpu-mcp
+  python3 bench/models.py --exe target/debug/blender-gpu-mcp --selftest   # the benchmark's own checks; no model needed
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \

@@ -7,7 +7,7 @@ gpu_info: graphics card metal nvidia cuda amd hardware speed faster device accel
 reset_scene: blank empty new file start over fresh begin again wipe clear everything clean slate
 list_objects: what is in my scene how many objects where are they inventory contents positions names see what exists
 add_primitive: put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object
-transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower
+transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower stand onto on top of rest sit
 delete_object: remove get rid throw away erase trash discard take out clear
 join_objects: combine merge parts single mesh together one object unite
 shade: smooth faceted flat shading polished normals low poly look
@@ -71,9 +71,9 @@ rigid_body: fall tumble pile up crash collide smash dominoes drop knock over bou
 rigid_connect: hinge door chain beads string rope bridge joined pendulum swing wheel spring breakable attach link
 particles: rain snow sparks dust confetti fireworks leaves smoke puffs fur hair grass scatter rocks trees swarm bubbles debris spray stars
 force_field: wind gust tornado vortex swirl magnet push pull attract blow turbulence breeze
-cloth: flag cape curtain dress shirt fabric tablecloth drape hanging silk banner sail blanket flutter
+cloth: flag cape curtain dress shirt fabric tablecloth drape hanging silk banner sail blanket flutter flag waving in the wind
 soft_body: jelly wobble squash bouncy rubber squishy gelatin toy slime flesh jiggle
-collision: falls through passes through intersects table floor block stop solid hit
+collision: falls through passes through intersects stop solid hit obstacle fabric lands drapes over
 fluid: water smoke fire flames campfire explosion liquid pour splash steam chimney burn fog lava honey river
 ocean: sea waves water storm beach boat foam lake
 bake_physics: calculate simulation cache run the physics simulate

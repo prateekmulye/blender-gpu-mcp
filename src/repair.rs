@@ -26,11 +26,15 @@ const ALIASES: &[(&str, &str)] = &[
     ("frame_rate", "fps"),
     ("look_at", "target"),
     ("name", "object"),
+    ("name", "objects"),
     ("name", "tool"),
+    ("names", "objects"),
     ("object", "name"),
+    ("object", "objects"),
     ("object_name", "name"),
     ("object_name", "object"),
     ("output_path", "output"),
+    ("objects", "names"),
     ("parameters", "args"),
     ("params", "args"),
     ("path", "output"),
@@ -45,6 +49,13 @@ const ALIASES: &[(&str, &str)] = &[
     ("tool_name", "tool"),
     ("translation", "location"),
     ("type", "kind"),
+];
+
+/// The same choice by an everyday name.
+const CHOICES: &[(&str, &str)] = &[
+    ("ball", "uv_sphere"),
+    ("box", "cube"),
+    ("sphere", "uv_sphere"),
 ];
 
 /// `rotationDeg`, `Rotation-Deg` -> `rotation_deg`.
@@ -146,9 +157,14 @@ fn fix(schema: &Value, value: Value, path: &str, notes: &mut Vec<String>) -> Val
     // A choice written another way: "UV Sphere" for "uv_sphere".
     if let (Some(options), Some(s)) = (schema.get("enum").and_then(Value::as_array), value.as_str())
     {
+        let plain = snake(s);
+        let other = CHOICES.iter().find(|(from, _)| *from == plain);
         let same: Vec<&Value> = options
             .iter()
-            .filter(|o| o.as_str().is_some_and(|o| snake(o) == snake(s)))
+            .filter(|o| {
+                o.as_str()
+                    .is_some_and(|o| snake(o) == plain || other.is_some_and(|(_, to)| *to == o))
+            })
             .collect();
         if let [one] = same[..] {
             notes.push(format!("{path}: {one}"));
@@ -287,6 +303,25 @@ fn fix_object(
     Value::Object(out)
 }
 
+/// Every top-level problem, not only the first.
+fn problems(schema: &Value, args: &Value) -> String {
+    let (Some(props), Some(given)) = (schema["properties"].as_object(), args.as_object()) else {
+        return String::new();
+    };
+    let required = schema["required"].as_array().into_iter().flatten();
+    let missing = required
+        .filter_map(Value::as_str)
+        .filter(|r| !given.contains_key(*r))
+        .map(|r| format!("arguments.{r} is required"));
+    let wrong = given.iter().filter_map(|(k, v)| match props.get(k) {
+        Some(sub) => validate(sub, v, &format!("arguments.{k}")).err(),
+        None => (schema["additionalProperties"] == Value::Bool(false))
+            .then(|| format!("arguments.{k} is not a known argument")),
+    });
+    let all: Vec<String> = missing.chain(wrong).take(8).collect();
+    all.join("\n")
+}
+
 /// Arguments that pass the schema, with what was changed, or an error that
 /// says how to call the tool.
 pub fn repair(tool: &str, schema: &Value, args: Value) -> Result<(Value, Vec<String>), String> {
@@ -295,11 +330,14 @@ pub fn repair(tool: &str, schema: &Value, args: Value) -> Result<(Value, Vec<Str
     };
     let mut notes = Vec::new();
     let fixed = fix(schema, args, "arguments", &mut notes);
-    let Err(error) = validate(schema, &fixed, "arguments") else {
+    if validate(schema, &fixed, "arguments").is_ok() {
         return Ok((fixed, notes));
-    };
-    // Report what is still wrong after the easy fixes, so one retry is enough.
-    let mut text = if notes.is_empty() { first } else { error };
+    }
+    // Report everything still wrong after the easy fixes, so one retry is enough.
+    let mut text = problems(schema, &fixed);
+    if text.is_empty() {
+        text = first;
+    }
     if let (Some(props), Some(given)) = (schema["properties"].as_object(), fixed.as_object()) {
         for k in given.keys().filter(|k| !props.contains_key(*k)) {
             let near = closest(k, props.keys().map(String::as_str));
@@ -382,6 +420,26 @@ mod tests {
         );
         let whole = repair("set_timeline", &schema("set_timeline"), json!({"fps":24.0})).unwrap();
         assert_eq!(whole.0, json!({"fps":24}));
+    }
+
+    #[test]
+    fn one_reply_names_every_problem() {
+        let e = bad(
+            "add_primitive",
+            json!({"kind":"dodecahedron","size":"wide","depth":1}),
+        );
+        for part in [
+            "arguments.name is required",
+            "arguments.kind must be one of",
+            "arguments.size must be a number",
+            "arguments.depth is not a known argument",
+        ] {
+            assert!(e.contains(part), "{part} missing from {e}");
+        }
+        let v = good("collision", json!({"object":"Floor"}));
+        assert_eq!(v["objects"], json!(["Floor"]));
+        let v = good("add_primitive", json!({"kind":"box","name":"A"}));
+        assert_eq!(v["kind"], "cube");
     }
 
     #[test]

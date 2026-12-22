@@ -22,7 +22,7 @@ find_tools turns a plain sentence into the right tool and its arguments; guide h
 
 const COMPACT_INSTRUCTIONS: &str = "Makes 3D scenes, animation and renders in a local Blender. \
 Work one step at a time: 1) find_tools with a plain sentence, 2) run_tool with the name and args it shows, 3) read the reply, then the next step. \
-Sizes are meters, +Z is up, colors are 0..1. File paths are relative, for example renders/a.png. \
+Sizes are meters, +Z is up, colors are 0..1. To stand something on the ground or on an object, pass on instead of working out the height. File paths are relative, for example renders/a.png. \
 list_objects shows the scene and scene_check tells you in words what the picture looks like. guide has know-how pages. Keep existing objects unless asked to remove them.";
 
 /// Where request-related notifications (progress) go: stdout for stdio, the

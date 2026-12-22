@@ -1,4 +1,4 @@
-"""Can a given AI model really drive this server? Twelve small jobs, each
+"""Can a given AI model really drive this server? Twenty small jobs, each
 checked by measuring the Blender scene afterwards, never by asking the model.
 
     BLENDER_PATH=... python3 bench/models.py --exe target/release/blender-gpu-mcp \
@@ -186,7 +186,8 @@ def sea(s):
     """Some surface's highest and lowest points change as time passes."""
     def heights(frame):
         s.must("set_props", target="scene", props={"frame_current": frame})
-        return {o["name"]: [b[2] for b in box(s, o["name"])] for o in objects(s, "MESH")}
+        info = {o["name"]: s.must("mesh_info", object=o["name"]) for o in objects(s, "MESH")}
+        return {n: [i["bounds_min"][2], i["bounds_max"][2]] for n, i in info.items()}
     a, b = heights(1), heights(20)
     return any(a[n][1] - a[n][0] > 0.05 and a[n] != b[n] for n in a)
 
@@ -197,6 +198,78 @@ def game_file(s):
         return False
     with open(path, "rb") as f:
         return f.read(4) == b"glTF"
+
+
+def gold(s):
+    mat = next(o for o in objects(s) if o["name"] == "Ring")["materials"]
+    if not mat:
+        return False
+    def value(name):
+        return s.must("describe", target=f"materials/{mat[0]}/node_tree/nodes/Principled BSDF/inputs/{name}", props=["default_value"])["props"]["default_value"]["value"]
+    r, g, b = value("Base Color")[:3]
+    return value("Metallic") > 0.8 and value("Roughness") < 0.45 and r > g > b and b < 0.6
+
+
+def spin(s):
+    """Half a turn away at half time, about the vertical axis, and moving in between."""
+    def heading(frame):
+        s.must("set_props", target="scene", props={"frame_current": frame})
+        m = s.must("describe", target="objects/Gear", props=["matrix_world"])["props"]["matrix_world"]["value"]
+        return m[0][0], m[2][2]
+    a, q, b, c = heading(1), heading(13), heading(25), heading(49)
+    return near(a[0], -b[0], 0.15) and near(a[0], c[0], 0.05) and near(b[1], 1, 0.02) and near(abs(q[0]), 0, 0.6)
+
+
+def lamp(s):
+    for o in objects(s, "LIGHT"):
+        d = s.must("describe", target=f"objects/{o['name']}/data", props=["type", "color"])["props"]
+        x, y, z = o["location"]
+        warm = d["color"]["value"][0] > d["color"]["value"][2] + 0.05
+        if d["type"]["value"] == "POINT" and abs(x) < 0.3 and abs(y) < 0.3 and 2.9 < z < 5.2 and warm:  # above its foot, middle or top
+            return True
+    return False
+
+
+def drape(s):
+    s.must("bake_physics", frames=[1, 60])
+    s.must("set_props", target="scene", props={"frame_current": 60})
+    lo, hi = box(s, "Sheet")
+    return hi[2] - lo[2] > 0.5 and 0.9 < hi[2] < 1.4  # it started flat at 1.5; the ball's top is at 1
+
+
+def rounded(s):
+    lo, hi = box(s, "Crate")
+    o = next(o for o in objects(s) if o["name"] == "Crate")
+    more = "BEVEL" in o["modifiers"] or s.must("mesh_info", object="Crate")["verts"] >= 24
+    return more and all(near(h - l, 1, 0.02) for l, h in zip(lo, hi))
+
+
+def light_mesh(s):
+    lo, hi = box(s, "Rock")
+    return 50 < s.must("mesh_info", object="Rock")["triangles"] <= 500 and all(near(h - l, 2, 0.15) for l, h in zip(lo, hi))
+
+
+def removed(s):
+    return sorted(o["name"] for o in objects(s)) == ["Chair", "Floor", "Table"]
+
+
+def sprites(s):
+    path = os.path.join(s.ws, "sprites", "crate.png")
+    data = os.path.join(s.ws, "sprites", "crate.json")
+    return os.path.isfile(path) and os.path.isfile(data) and len(json.load(open(data))["frames"]) == 8
+
+
+def room(s):
+    s.must("add_primitive", kind="plane", name="Floor", size=10)
+    s.must("add_primitive", kind="cube", name="Table", size=1, location=[0, 0, 0.5])
+    s.must("add_primitive", kind="cube", name="Chair", size=0.5, location=[1, 0, 0.25])
+    s.must("add_primitive", kind="cone", name="Vase", size=0.3, location=[0, 0, 1.15])
+
+
+def sheet(s):
+    s.must("add_primitive", kind="uv_sphere", name="Ball", size=2)
+    s.must("add_primitive", kind="plane", name="Sheet", size=3, location=[0, 0, 1.5])
+    s.must("mesh_edit", object="Sheet", steps=[{"op": "subdivide", "cuts": 24}])
 
 
 def floor_and(kind, name, **args):
@@ -226,6 +299,17 @@ TASKS = {
     "hole": ("Cut a round hole through the Wall.", lambda s: s.must("add_primitive", kind="cube", name="Wall", size=1, scale=[4, 0.3, 3], location=[0, 0, 1.5]) and s.must("transform", name="Wall", apply=True), hole),
     "sea": ("Make a sea surface with moving waves.", None, sea),
     "game-file": ("Export the Crate for my web game as models/crate.glb.", floor_and("cube", "Crate", size=1, location=[0, 0, 0.5]), game_file),
+    # Written after the first twelve had been used to find weak spots, and first
+    # run when the tools were finished: these measure without that head start.
+    "gold": ("Make the Ring look like polished gold.", floor_and("torus", "Ring", size=2, location=[0, 0, 0.5]), gold),
+    "spin": ("Spin the Gear one full turn around its vertical axis, from frame 1 to frame 49.", floor_and("cube", "Gear", size=1, location=[0, 0, 0.5]), spin),
+    "lamp": ("Hang a warm point light 3 meters above the Statue.", floor_and("cone", "Statue", size=2, location=[0, 0, 1]), lamp),
+    "drape": ("Make the Sheet fall like fabric and drape over the Ball.", sheet, drape),
+    "round-edges": ("Give the Crate slightly rounded edges.", floor_and("cube", "Crate", size=1, location=[0, 0, 0.5]), rounded),
+    "light-mesh": ("The Rock is too heavy for my phone game. Reduce it to at most 500 triangles, for good.",
+                   floor_and("uv_sphere", "Rock", size=2, segments=64, location=[0, 0, 1]), light_mesh),
+    "remove": ("Get rid of the Vase but keep everything else.", room, removed),
+    "sprites": ("Turn the Crate into a game sprite seen from 8 directions, saved as sprites/crate.png.", floor_and("cube", "Crate", size=1, location=[0, 0, 0.5]), sprites),
 }
 
 
@@ -246,6 +330,14 @@ ANSWERS = {
              ("boolean", {"object": "Wall", "cutter": "Drill", "operation": "difference"})],
     "sea": [("ocean", {"object": "Sea"})],
     "game-file": [("export_model", {"output": "models/crate.glb", "objects": ["Crate"]})],
+    "gold": [("set_material", {"name": "Ring", "base_color": [1, 0.7, 0.3, 1], "metallic": 1, "roughness": 0.2})],
+    "spin": [("keyframe", {"name": "Gear", "frame": f, "rotation_deg": [0, 0, a]}) for f, a in ((1, 0), (49, 360))],
+    "lamp": [("add_light", {"kind": "point", "name": "Lamp", "energy": 200, "color": [1, 0.8, 0.5], "location": [0, 0, 5]})],
+    "drape": [("cloth", {"object": "Sheet", "preset": "cotton"}), ("collision", {"objects": ["Ball"]})],
+    "round-edges": [("add_modifier", {"name": "Crate", "kind": "bevel", "width": 0.05})],
+    "light-mesh": [("add_modifier", {"name": "Rock", "kind": "decimate", "ratio": 0.1, "apply": True})],
+    "remove": [("delete_object", {"name": "Vase"})],
+    "sprites": [("render_sprites", {"output": "sprites/crate.png", "objects": ["Crate"], "directions": 8, "frame_size": 64, "engine": "cycles", "samples": 1})],
 }
 
 
