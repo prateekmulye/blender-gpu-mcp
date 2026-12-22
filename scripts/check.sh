@@ -57,6 +57,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP
+  python3 tests/interchange.py target/debug/blender-gpu-mcp "$ws/interchange"   # USD, Alembic, layers, color, read by a second program
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   python3 tests/measured.py target/debug/blender-gpu-mcp

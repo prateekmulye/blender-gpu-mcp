@@ -143,3 +143,19 @@ surface_tile: make this photo a seamless tile, turn a picture into a repeating t
 surface_views: render depth, normal and edge pictures from all sides for an image model, get control images for texturing
 surface_project: paint the mesh with these AI pictures, project images onto the model, texture it with a diffusion model, fill in the missing spots
 surface_check: check whether the painted texture matches the pictures, score the projection
+usd_export: export to USD, USDZ, send to Maya, Houdini, Unreal, save as usd
+usd_import: open a USD file, import usdz, bring in a client's set
+usd_info: what is in this USD file, inspect usd, units, up axis, variants
+usd_compose: build a shot from assets, reference assets, USD layers, variants, shot file
+alembic_export: export alembic, abc cache, bake the animation to a cache
+alembic_import: import alembic, load an abc cache
+exchange_check: did the export come out right, compare the file with the scene, verify the export
+view_layers: render layers, split foreground and background, holdout, light groups, passes for comp, AOVs
+layers_render: render EXR for comp, multilayer EXR, ACEScg render, separate lights
+color_manage: change the view transform, use ACES, AgX, exposure, working color space
+color_info: which color spaces are there, list views and looks, OCIO config
+image_convert: convert color space, log to linear, apply a LUT, DPX to EXR, make dailies
+lut_export: make a LUT, cube file for Resolve or Premiere, save the look
+color_config: use the client's LUT in Blender, custom OCIO config, CDL grade, show look
+delivery_pack: package the files for the client, turnover, send to another studio
+delivery_check: is this delivery complete, verify checksums, check what I received

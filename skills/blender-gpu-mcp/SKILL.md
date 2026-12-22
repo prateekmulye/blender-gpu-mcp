@@ -29,6 +29,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | compact | `run_tool`, for clients that list only six tools (`serve --compact`) |
 | impossible | Penrose loops and endless stairs solved for the camera, mirror objects, 4D shapes, sphere eversion, portals, and a check that measures them |
 | worlds | Eroded terrain, landforms, roads, cities, props, scatter of millions with level of detail, tiles and heightmaps |
+| interchange | USD and Alembic in and out, view layers, light groups, EXR, ACES, OCIO, LUTs, deliveries |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 | surface | Layered procedural materials with wear and dirt, texture baking, seamless tiles, painting a mesh from image-model pictures |
 
@@ -70,6 +71,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Crowds, herds, flocks, extras | crowd-animation |
 | Fire, smoke, destruction, rain, magic | film-vfx |
 | Escher worlds, paradoxes, portals, 4D, optical illusions | impossible-geometry |
+| Files to or from another studio, USD, EXR layers, ACES, LUTs | studio-interchange |
 | Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` |
 | One finished CG shot | `/bgmcp:shot` |
 | Review frames like a DP | agent shot-critic |

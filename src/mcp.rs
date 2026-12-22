@@ -270,6 +270,9 @@ mod tests {
             "impossible_check",
             "terrain_query",
             "world_report",
+            "usd_info",
+            "color_info",
+            "delivery_check",
         ];
         for name in reads
             .into_iter()

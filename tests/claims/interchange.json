@@ -1,0 +1,97 @@
+[
+ {
+  "claim": "USD exports, Y up in meters or Z up in centimeters, land within 0.1 mm of the Blender scene, bent character included, when read with the OpenUSD library.",
+  "test": "tests/interchange.py",
+  "line": "assert gap(mesh(seen, obj)[\"points\"][f], truth[obj][f]) < 1e-4, (name, obj, f)"
+ },
+ {
+  "claim": "USD exports pass OpenUSD's own validators.",
+  "test": "tests/interchange.py",
+  "line": "assert r[\"objects_missing\"] == [] and r[\"problems\"] == [], r"
+ },
+ {
+  "claim": "A USD export never replaces a different texture by surprise.",
+  "test": "tests/interchange.py",
+  "line": "assert \"different\" in e and not os.path.exists(at(\"tex/poster2.usda\")), e"
+ },
+ {
+  "claim": "A USD file that links outside the workspace is refused before it is opened.",
+  "test": "tests/interchange.py",
+  "line": "assert \"outside the workspace\" in tool(t, ok=False, path=f\"{name}.usda\"), name"
+ },
+ {
+  "claim": "exchange_check catches an object that changed by 1% after the export.",
+  "test": "tests/interchange.py",
+  "line": "assert bad[\"verdict\"] == \"fail\" and [o[\"name\"] for o in bad[\"objects\"] if not o[\"ok\"]] == [\"Arm\"], bad"
+ },
+ {
+  "claim": "usd_compose turns and scales a centimeter, Y-up asset to sit right in a meter, Z-up shot.",
+  "test": "tests/interchange.py",
+  "line": "assert abs(min(q[axis] for q in a) - lo) < 1e-4 and abs(max(q[axis] for q in a) - hi) < 1e-4, (axis, a)"
+ },
+ {
+  "claim": "Alembic exports hold the bent pose of the last frame, found by a reader that is not Blender's.",
+  "test": "tests/interchange.py",
+  "line": "assert min(gap(a, local) for a in arrays) < 1e-4, \"the last pose is not in the file\""
+ },
+ {
+  "claim": "Text, which Blender's Alembic writer drops, is reported instead of silently lost.",
+  "test": "tests/interchange.py",
+  "line": "assert tool(\"alembic_export\", output=path, frames=[1, 1])[\"type_left_out\"] == [\"Words\"]"
+ },
+ {
+  "claim": "Front layer over back layer gives the picture rendered in one go.",
+  "test": "tests/interchange.py",
+  "line": "assert o[\"mean\"] < 0.01 and 0.02 < o[\"front_covers\"] < 0.5, o"
+ },
+ {
+  "claim": "Light groups add up to the picture.",
+  "test": "tests/interchange.py",
+  "line": "assert s[\"mean\"] < 0.001 and min(s[\"each\"].values()) > 0.01, s"
+ },
+ {
+  "claim": "EXR files are converted to the color space they name.",
+  "test": "tests/interchange.py",
+  "line": "assert witness(\"aces\", path=at(\"ws/709.exr\"), to=[at(\"ws/ap1.exr\"), \"ACEScg\"])[\"relative\"] < 0.002"
+ },
+ {
+  "claim": "ACES conversions match matrices worked out from the published primaries.",
+  "test": "tests/interchange.py",
+  "line": "assert witness(\"aces\", path=at(\"ramp.exr\"), to=[at(f\"conv/{space}.exr\"), space])[\"relative\"] < 0.002"
+ },
+ {
+  "claim": "A view baked by image_convert is the picture Blender writes, for AgX, ACES 2.0 and Filmic.",
+  "test": "tests/interchange.py",
+  "line": "assert witness(\"diff\", a=at(f\"view/{i}.tif\"), b=at(f\"view/b{i}.tif\"))[\"max\"] < 0.001, view"
+ },
+ {
+  "claim": "A 65-point LUT of an AgX look is on average within 0.3 of an 8-bit step of what Blender writes.",
+  "test": "tests/interchange.py",
+  "line": "assert r[\"mean_8bit\"] < 0.3 and r[\"p99_8bit\"] < 2.5 and r[\"worst_8bit\"] < 8 and r[\"checked_against\"] == \"Blender\", r"
+ },
+ {
+  "claim": "A client's LUT becomes a view that a fresh Blender applies correctly from the color folder.",
+  "test": "tests/interchange.py",
+  "line": "assert c[\"max\"] < 0.002, c"
+ },
+ {
+  "claim": "A color folder still works after it is moved.",
+  "test": "tests/interchange.py",
+  "line": "assert s[\"source\"] == \"PROJECT\" and not s[\"missing\"], s"
+ },
+ {
+  "claim": "A studio's color config that reads files outside the workspace is refused.",
+  "test": "tests/interchange.py",
+  "line": "assert (\"could not be located\" if i == 3 else \"outside the workspace\") in e and top not in e, (bad, e)"
+ },
+ {
+  "claim": "A delivery opens on its own after it is copied elsewhere.",
+  "test": "tests/interchange.py",
+  "line": "assert len(witness(\"usd\", path=os.path.join(away, \"usd/top.usda\"), frames=[1])[\"meshes\"]) == 2"
+ },
+ {
+  "claim": "delivery_check finds changed, missing and extra files.",
+  "test": "tests/interchange.py",
+  "line": "assert c[\"verdict\"] == \"fail\" and (c[\"changed\"], c[\"missing\"], c[\"extra\"]) == ([\"abc/box.abc\"], [\"lut/show.cube\"], [\"extra.txt\"]), c"
+ }
+]
