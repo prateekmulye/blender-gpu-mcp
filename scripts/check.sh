@@ -51,6 +51,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
     && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
   (cd tests/web-check && node check.mjs "$ws" models/head_low.glb sprites/doodle.asset.json)  # baked normal map, Grease Pencil sheet
+  (cd tests/web-check && for m in tiles grove town; do node check.mjs "$ws" "worlds/models/$m.glb" sprites/crate.asset.json; done)  # terrain, trees, city
   (cd tests/web-check && node check.mjs "$ws" models/limb.glb sprites/crate.asset.json)  # skin, morph target, clips that move
   (cd tests/web-check && node check.mjs "$ws" models/crate2.glb sprites/crate.asset.json)  # modeled, boolean, unwrapped
   (cd tests/web-check && node check.mjs "$ws" models/vfx.glb sprites/crate.asset.json)  # rigid bodies as keys, cloth as morph targets
