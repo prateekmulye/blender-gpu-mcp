@@ -10,6 +10,7 @@ every check runs before the scene changes.
 import json
 import math
 
+import bmesh
 import bpy
 import mathutils
 import numpy as np
@@ -242,12 +243,14 @@ def _mismatch(a, b):
     return float((a != b)[seen].mean()) if seen.any() else 1.0
 
 
-def _pick_seams(loops, frames):
+def _pick_seams(loops, frames, want=None):
     """Two places for the cut that work in every frame, and how much the picture differs between them."""
     common = [i for i in loops[0].seams() if all(i in lp.seams() for lp in loops[1:])]
     if len(common) < 2:
         raise OpError("no place to hide the join works for every camera position; use fewer frames, thinner beams or a "
                       "camera that sees all three axes")
+    if want is not None and want not in common:
+        raise OpError(f"the join cannot hide in part {want + 1} for this camera; these parts work: {sorted(i + 1 for i in common)}")
     n = loops[0].n
 
     def apart(i, j):
@@ -262,8 +265,8 @@ def _pick_seams(loops, frames):
             pictures[s, k] = _picture(loops[k], s)
         return pictures[s, k]
 
-    first = common[0]
-    for second in sorted(common[1:], key=lambda j: -apart(first, j))[:4]:
+    first = common[0] if want is None else want
+    for second in sorted((i for i in common if i != first), key=lambda j: -apart(first, j))[:4]:
         m = max(_mismatch(look(first, k), look(second, k)) for k in probe)
         if best is None or m < best[2] - 1e-9:
             best = (first, second, m)
@@ -340,7 +343,9 @@ def op_impossible_object(args):
         spec["path"] = _auto_path(kind, views[0], loc)
     spec["views"] = [[v[0], *(round(x, 9) for x in v[1:])] for v in views]
     loops = [_solve(lambda v=v: _loop(spec, v), frames[0] + i if frames else None) for i, v in enumerate(spec["views"])]
-    seam, other, differ = _pick_seams(loops, frames)
+    if "join" in args:
+        _int(args, "join", 1, 1, loops[0].n)
+    seam, other, differ = _pick_seams(loops, frames, args["join"] - 1 if "join" in args else None)
     _budget(len(loops[0].mesh(seam)[0]), len(loops))
     spec["seams"] = [seam, other]
     mats = [_solid(f"{name} {a}"[:63], c, flat) for a, c in zip("xyz", colors)]
@@ -349,7 +354,7 @@ def op_impossible_object(args):
     lp = loops[0]
     out = {"name": o.name, "kind": kind, "vertices": len(o.data.vertices),
            "real_gap_m": round(lp.turn.gap, 4), "picture_changes_with_join": round(differ, 5),
-           "solved_frames": len(loops)}
+           "solved_frames": len(loops), "join_in_part": seam + 1}
     if lp.kind == "beams":
         out["path"] = spec["path"]
         out["beam_lengths_m"] = [round(float(x), 4) for x in lp.lengths]
@@ -834,6 +839,317 @@ def op_hyper_object(args):
     return out
 
 
+# ------------------------------------------------- slices and time
+
+FRAME_ATTR = "bgmcp_frame"
+
+
+def _by_frame(o, mode, attr=FRAME_ATTR):
+    """A modifier that keeps the faces stamped with the current frame ("now"), all the others ("others"), or the
+    earlier ones ("past")."""
+    ng = bpy.data.node_groups.new(f"{o.name} {mode}"[:63], "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    n = ng.nodes.new
+    gi, go, stamp, time, cmp_, cut = (n("NodeGroupInput"), n("NodeGroupOutput"), n("GeometryNodeInputNamedAttribute"),
+                                      n("GeometryNodeInputSceneTime"), n("FunctionNodeCompare"), n("GeometryNodeDeleteGeometry"))
+    stamp.data_type = "FLOAT"
+    stamp.inputs[0].default_value = attr
+    cmp_.data_type = "FLOAT"
+    cut.domain = "FACE"
+    # "now" rounds half a frame, so motion blur between frames never shows two at once.
+    sub = n("ShaderNodeMath")
+    sub.operation = "SUBTRACT"
+    ng.links.new(stamp.outputs["Attribute"], sub.inputs[0])
+    ng.links.new(time.outputs["Frame"], sub.inputs[1])
+    value = sub.outputs[0]
+    if mode != "past":
+        ab = n("ShaderNodeMath")
+        ab.operation = "ABSOLUTE"
+        ng.links.new(value, ab.inputs[0])
+        value = ab.outputs[0]
+    cmp_.operation = "LESS_THAN" if mode == "others" else "GREATER_THAN"
+    ng.links.new(value, cmp_.inputs[0])
+    cmp_.inputs[1].default_value = -0.5 if mode == "past" else 0.5
+    ng.links.new(gi.outputs[0], cut.inputs["Geometry"])
+    ng.links.new(cmp_.outputs[0], cut.inputs["Selection"])
+    ng.links.new(cut.outputs[0], go.inputs[0])
+    m = o.modifiers.new("Frame", "NODES")
+    m.node_group = ng
+    return m
+
+
+def _stamp(me, frames_of_faces):
+    at = me.attributes.new(FRAME_ATTR, "FLOAT", "FACE")
+    at.data.foreach_set("value", np.asarray(frames_of_faces, dtype=np.float32))
+
+
+def _hull(points):
+    """Convex hull with flat faces merged: vertices, faces, edges and volume."""
+    bm = bmesh.new()
+    try:
+        for q in points:
+            bm.verts.new(q)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+        if len(bm.verts) < 4:
+            return None
+        r = bmesh.ops.convex_hull(bm, input=bm.verts[:])
+        bmesh.ops.delete(bm, geom=list({g for g in r["geom_interior"] + r["geom_unused"] if isinstance(g, bmesh.types.BMVert)}),
+                         context="VERTS")
+        if not bm.faces:
+            return None
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        volume = abs(bm.calc_volume())
+        bmesh.ops.dissolve_limit(bm, angle_limit=1e-3, verts=bm.verts[:], edges=bm.edges[:])
+        bm.verts.index_update()
+        return (np.array([v.co[:] for v in bm.verts]), [[v.index for v in f.verts] for f in bm.faces],
+                np.array([[v.index for v in e.verts] for e in bm.edges]), volume)
+    finally:
+        bm.free()
+
+
+def op_hyper_slice(args):
+    name = _new_name(args)
+    kind = _choice(args, "kind", "tesseract", im.POLYTOPES)
+    size = _num(args, "size", 2.0, 0.01, 1000)
+    loc = _vec(args, "location", [0, 0, 0])
+    frames = _frames(args, required=True)
+    lo, hi = _vec(args, "w", [-1.0, 1.0], -1.5, 1.5, n=2)
+    txw, tyz = _num(args, "turns_xw", 0.0, -100, 100), _num(args, "turns_yz", 0.0, -100, 100)
+    tilt = math.radians(_num(args, "tilt_deg", 0.0, -180, 180))
+    thick = _num(args, "thickness", 0.02, 0, 0.3)
+    glow = _num(args, "glow", 1.0, 0, 100)
+    color = _vec(args, "color", [0.25, 0.75, 1.0], 0, 1)
+    edge_color = _vec(args, "edge_color", [1.0, 0.72, 0.3], 0, 1)
+    v, e, edge = im.polytope(kind)
+    total = frames[1] - frames[0] + 1
+    base = im.rotation4(tilt, tilt * 0.618)
+    verts, faces, slots, stamp, volumes, corners = [], [], [], [], [], []
+    count = 0
+    for i in range(total):
+        u = i / (total - 1)
+        turned = v @ (im.rotation4(2 * math.pi * txw * u, 2 * math.pi * tyz * u) @ base).T
+        h = _hull(im.slice4(turned, e, lo + (hi - lo) * u))
+        volumes.append(h[3] if h else 0.0)
+        corners.append(len(h[0]) if h else 0)
+        if not h:
+            continue
+        p, fs, es, _ = h
+        parts = [(p * size / 2, fs, 0)]
+        if thick:
+            bars, _ = im.tubes((p[es] * size / 2), np.full((len(es), 2), thick * size / 2), 6, False)
+            parts.append((bars, im.tube_faces(len(es), 2, 6, False), 1))
+        for pts, f2, slot in parts:
+            faces += [[a + count for a in f] for f in f2]
+            slots += [slot] * len(f2)
+            stamp += [frames[0] + i] * len(f2)
+            verts.append(pts)
+            count += len(pts)
+        if count > MAX_SAMPLES:
+            raise OpError("too many slices for this shape: use fewer frames or thickness 0")
+    if not verts:
+        raise OpError("our space never meets the shape for these w values; the shape reaches from -1 to 1")
+    # Cavalieri: the slices, added up along the fourth direction, must give the known 4D content.
+    # Between the heights of two corners the volume is a cubic, so two Gauss points per stretch are exact.
+    turned = v @ base.T
+    levels = np.unique(np.round(turned[:, 3], 9))
+    half, middle = np.diff(levels) / 2, (levels[1:] + levels[:-1]) / 2
+    content = 0.0
+    for g in (-1 / math.sqrt(3), 1 / math.sqrt(3)):
+        for a, m in zip(half, middle):
+            cut = _hull(im.slice4(turned, e, m + g * a))
+            content += float(a * cut[3]) if cut else 0.0
+    known = im.hypervolume(kind, edge)
+    o = _mesh_object(name, np.vstack(verts), faces, loc, slots)
+    _stamp(o.data, stamp)
+    glass, nt, mo = _material(f"{name} faces"[:63])
+    bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bs.inputs["Base Color"].default_value = (*color, 1)
+    bs.inputs["Roughness"].default_value = 0.12
+    bs.inputs["Emission Color"].default_value = (*color, 1)
+    bs.inputs["Emission Strength"].default_value = glow * 0.12
+    nt.links.new(bs.outputs[0], mo.inputs["Surface"])
+    glass.diffuse_color = (*color, 1)
+    rim, nt, mo = _material(f"{name} edges"[:63])
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = (*edge_color, 1)
+    em.inputs[1].default_value = max(glow, 0.2)
+    nt.links.new(em.outputs[0], mo.inputs["Surface"])
+    rim.diffuse_color = (*edge_color, 1)
+    o.data.materials.append(glass)
+    o.data.materials.append(rim)
+    _by_frame(o, "now")
+    seen = [i for i, x in enumerate(volumes) if x > 0]
+    return {"name": o.name, "kind": kind, "frames": frames, "vertices": count,
+            "appears_at_frame": frames[0] + seen[0], "gone_after_frame": frames[0] + seen[-1],
+            "most_corners": max(corners), "largest_volume_m3": round(max(volumes) * (size / 2) ** 3, 5),
+            "content_4d": round(content, 6), "content_4d_textbook": round(known, 6),
+            "content_error": round(abs(content - known) / known, 6),
+            "note": "each frame is an exact cut through the 4D shape; adding all the cuts gives its textbook 4D content"}
+
+
+def _spread(points, n):
+    """n points far from each other, starting at the highest."""
+    pick = [int(np.argmax(points[:, 2]))]
+    d = np.linalg.norm(points - points[pick[0]], axis=1)
+    while len(pick) < n:
+        pick.append(int(np.argmax(d)))
+        d = np.minimum(d, np.linalg.norm(points - points[pick[-1]], axis=1))
+    return pick
+
+
+def op_time_solid(args):
+    actor = _obj(_name(args, "object"))
+    name = _new_name(args)
+    if actor.type != "MESH":
+        raise OpError("object must be a mesh")
+    now_name = _companion(name, " now")
+    line_name = _companion(name, " lines")
+    for x in (now_name, line_name):
+        if x in bpy.data.objects:
+            raise OpError(f"{x!r} already exists")
+    frames = _frames(args, required=True)
+    axis = np.array(_vec(args, "axis", [0, 4, 0], -10000, 10000))
+    if np.linalg.norm(axis) < 1e-6:
+        raise OpError("axis must not be zero: it is the direction and length that time gets in space")
+    step = _int(args, "step", 2, 1, 100)
+    lines = _int(args, "lines", 6, 0, 64)
+    reveal = _choice(args, "reveal", "whole", ("whole", "past"))
+    color = _vec(args, "color", [0.35, 0.7, 1.0], 0, 1)
+    line_color = _vec(args, "line_color", [1.0, 0.7, 0.25], 0, 1)
+    opacity = _num(args, "opacity", 0.12, 0.005, 1)
+    glow = _num(args, "glow", 1.0, 0, 100)
+    span = frames[1] - frames[0]
+    every = list(range(frames[0], frames[1] + 1))
+    shots, topo, slots, used = {}, None, None, None
+    with _AtFrames() as at:
+        for f in every:
+            at(f)
+            ev = actor.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            me = ev.to_mesh()
+            co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+            me.vertices.foreach_get("co", co)
+            if topo is None:
+                topo = [tuple(q.vertices) for q in me.polygons]
+                slots = np.empty(len(topo), dtype=np.int32)
+                me.polygons.foreach_get("material_index", slots)
+                if not topo:
+                    ev.to_mesh_clear()
+                    raise OpError(f"{actor.name} has no faces")
+                used = np.unique(np.concatenate([np.array(t) for t in topo]))  # loose points have no surface to stamp
+                whole = len(co)
+                if len(me.vertices) * len(every) > MAX_SAMPLES:
+                    n = len(me.vertices)
+                    ev.to_mesh_clear()
+                    raise OpError(f"{n:,} vertices over {len(every)} frames is over the limit of {MAX_SAMPLES:,}. "
+                                  "Use fewer frames or a lighter mesh")
+            elif len(co) != whole or len(me.polygons) != len(topo):
+                ev.to_mesh_clear()
+                raise OpError(f"{actor.name} changes its number of vertices at frame {f}; apply that modifier first")
+            ev.to_mesh_clear()
+            mw = np.array(ev.matrix_world)
+            shots[f] = co.reshape(-1, 3)[used].astype(float) @ mw[:3, :3].T + mw[:3, 3] + axis * (f - frames[0]) / span
+    nv, tris = len(shots[frames[0]]), np.array([len(t) for t in topo])
+    flat = np.searchsorted(used, np.concatenate([np.array(t) for t in topo]))
+
+    def stack(nm, which):
+        """One mesh with the actor at each of these frames."""
+        me = bpy.data.meshes.new(nm)
+        k = len(which)
+        me.vertices.add(nv * k)
+        me.vertices.foreach_set("co", np.concatenate([shots[f] for f in which]).astype(np.float32).ravel())
+        me.loops.add(len(flat) * k)
+        me.loops.foreach_set("vertex_index", (flat[None] + np.arange(k)[:, None] * nv).ravel().astype(np.int32))
+        me.polygons.add(len(topo) * k)
+        size = np.tile(tris, k)
+        me.polygons.foreach_set("loop_start", np.r_[0, np.cumsum(size)[:-1]].astype(np.int32))
+        me.polygons.foreach_set("material_index", np.tile(slots, k))
+        me.polygons.foreach_set("use_smooth", np.ones(len(topo) * k, dtype=bool))
+        me.update(calc_edges=True)
+        _stamp(me, np.repeat(np.array(which), len(topo)))
+        o = bpy.data.objects.new(nm, me)
+        _scene().collection.objects.link(o)
+        return o
+
+    solid = stack(name, every[::step])
+    now = stack(now_name, every)
+    for m in actor.data.materials:
+        now.data.materials.append(m)
+    _by_frame(now, "now")
+    _by_frame(solid, "past" if reveal == "past" else "others")  # never two surfaces in one place
+    mat, nt, mo = _material(f"{name} mat"[:63])
+    n = nt.nodes.new
+    facing, clear, em, mix, bright, at_, clock = (n("ShaderNodeLayerWeight"), n("ShaderNodeBsdfTransparent"), n("ShaderNodeEmission"),
+                                                  n("ShaderNodeMixShader"), n("ShaderNodeMath"), n("ShaderNodeAttribute"), n("ShaderNodeValue"))
+    facing.inputs[0].default_value = 0.35
+    at_.attribute_name = FRAME_ATTR
+    clock.label = "current frame"
+    clock.outputs[0].driver_add("default_value").driver.expression = "frame"
+    near, dist = n("ShaderNodeMapRange"), n("ShaderNodeMath")
+    dist.operation = "SUBTRACT"
+    nt.links.new(at_.outputs["Fac"], dist.inputs[0])
+    nt.links.new(clock.outputs[0], dist.inputs[1])
+    ab = n("ShaderNodeMath")
+    ab.operation = "ABSOLUTE"
+    nt.links.new(dist.outputs[0], ab.inputs[0])
+    nt.links.new(ab.outputs[0], near.inputs["Value"])
+    near.inputs["From Max"].default_value = max(4, span * 0.12)
+    near.inputs["To Min"].default_value = glow * 3  # the present lights up what is close to it in time
+    near.inputs["To Max"].default_value = glow
+    nt.links.new(near.outputs[0], em.inputs["Strength"])
+    em.inputs["Color"].default_value = (*color, 1)
+    bright.operation = "MULTIPLY_ADD"
+    nt.links.new(facing.outputs["Facing"], bright.inputs[0])
+    bright.inputs[1].default_value = opacity * 2
+    bright.inputs[2].default_value = opacity * 0.25
+    # Layers fade out as the present passes them, so it is never lost among them.
+    fade, thin = n("ShaderNodeMapRange"), n("ShaderNodeMath")
+    fade.inputs["From Max"].default_value = step * 1.5
+    nt.links.new(ab.outputs[0], fade.inputs["Value"])
+    thin.operation = "MULTIPLY"
+    nt.links.new(bright.outputs[0], thin.inputs[0])
+    nt.links.new(fade.outputs[0], thin.inputs[1])
+    nt.links.new(thin.outputs[0], mix.inputs[0])
+    nt.links.new(clear.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], mo.inputs["Surface"])
+    mat.diffuse_color = (*color, opacity)
+    for _ in range(max(1, len(actor.data.materials))):
+        solid.data.materials.append(mat)
+    out = {"name": solid.name, "now": now.name, "frames": frames, "copies": len(every[::step]), "axis_m": [float(x) for x in axis]}
+    if lines:
+        pick = _spread(shots[frames[0]], min(lines, nv))
+        path = np.array([[shots[f][i] for f in every] for i in pick])
+        r = float(np.ptp(shots[frames[0]], axis=0).max()) * 0.006
+        pts, _ = im.tubes(path, np.full(path.shape[:2], r), 8, False)
+        lo = _mesh_object(line_name, pts, im.tube_faces(len(pick), len(every), 8, False), [0, 0, 0], smooth=True)
+        lm, nt, mo = _material(f"{line_name} mat"[:63])
+        e2 = nt.nodes.new("ShaderNodeEmission")
+        e2.inputs[0].default_value = (*line_color, 1)
+        e2.inputs[1].default_value = max(glow, 0.2) * 1.5
+        nt.links.new(e2.outputs[0], mo.inputs["Surface"])
+        lm.diffuse_color = (*line_color, 1)
+        lo.data.materials.append(lm)
+        out["lines"] = lo.name
+    # Proof: the part of the solid stamped with a frame is the actor at that frame, moved along the axis.
+    worst = 0.0
+    with _AtFrames() as at:
+        for f in sorted({frames[0], (frames[0] + frames[1]) // 2, frames[1]}):
+            at(f)
+            a, b = _world_verts(actor)[0][used], _world_verts(now)[0]
+            worst = max(worst, float(np.abs(a + axis * (f - frames[0]) / span - b).max()) if len(a) == len(b) else math.inf)
+    if not math.isfinite(worst):
+        raise OpError("the slice of the solid does not match the object; this should not happen")
+    out["slice_error_m"] = round(worst, 7)
+    cy = getattr(_scene(), "cycles", None)
+    need = min(1024, len(every[::step]) * 2 + 8)
+    if cy is not None and cy.transparent_max_bounces < need:
+        cy.transparent_max_bounces = need
+        out["transparent_bounces"] = need
+    out["note"] = f"{actor.name} is still in the scene: hide it to see it only as the present slice, {now.name}"
+    return out
+
+
 # ------------------------------------------------------- surface morphs
 
 def op_surface_morph(args):
@@ -1053,8 +1369,19 @@ def op_portal_send(args):
     crossing = next((frames[0] + i for i in range(1, len(dist)) if dist[i - 1] > 0 >= dist[i]), None)
     if crossing is None:
         raise OpError(f"{actor.name} never crosses the front of {side.name} in frames {frames[0]}-{frames[1]}; animate it first")
-    c = actor.copy()  # shares the mesh
-    c.name = name
+    bound = any(getattr(md, "object", None) or md.type in ("ARMATURE", "SURFACE_DEFORM") for md in actor.modifiers)
+    if bound or actor.parent_type == "ARMATURE":
+        # An armature or lattice stays behind, so the copy reads the finished shape instead of repeating the modifiers.
+        c = bpy.data.objects.new(name, bpy.data.meshes.new(name))
+        ng = bpy.data.node_groups.new(name, "GeometryNodeTree")
+        ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        info, end = ng.nodes.new("GeometryNodeObjectInfo"), ng.nodes.new("NodeGroupOutput")
+        info.inputs["Object"].default_value = actor
+        ng.links.new(info.outputs["Geometry"], end.inputs[0])
+        c.modifiers.new("Arrival", "NODES").node_group = ng
+    else:
+        c = actor.copy()  # shares the mesh
+        c.name = name
     c.animation_data_clear()
     c.parent = None
     c.constraints.clear()
@@ -1081,6 +1408,8 @@ OPS = {
     "impossible_check": op_impossible_check,
     "ambiguous_object": op_ambiguous_object,
     "hyper_object": op_hyper_object,
+    "hyper_slice": op_hyper_slice,
+    "time_solid": op_time_solid,
     "surface_morph": op_surface_morph,
     "portal_pair": op_portal_pair,
     "portal_send": op_portal_send,

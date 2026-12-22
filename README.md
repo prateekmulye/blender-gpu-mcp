@@ -334,6 +334,8 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 | `impossible_check` | Measures the illusion: the join's error in pixels per frame, or how closely an outline matches its shape, with notes on what could give it away |
 | `ambiguous_object` | A solid that is one shape from the camera and another in a mirror or from a second viewpoint, after [Kokichi Sugihara](https://www.isc.meiji.ac.jp/~kokichis/ambiguousc/ambiguouscylindere.html); built-in or custom outlines |
 | `hyper_object` | The six regular 4D polytopes and the Hopf fibration, turned in 4D, projected to 3D and baked to shape keys |
+| `hyper_slice` | A 4D polytope passing through our space: every frame is the exact cross-section, and the slices add up to the textbook 4D content |
+| `time_solid` | An animated mesh or character with all its moments standing at once, time as a direction in space, and the present moving through it |
 | `surface_morph` | Sphere eversion ([Bednorz and Bednorz](https://arxiv.org/abs/1711.10466)), or a catenoid bent into a helicoid without stretching, with the measured proof |
 | `portal_pair`, `portal_send` | Two places joined by doorways that light really passes through, at any relative size, and objects that travel between them (Cycles) |
 

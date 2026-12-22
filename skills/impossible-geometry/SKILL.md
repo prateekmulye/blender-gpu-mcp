@@ -16,6 +16,8 @@ Video models draw impossible ideas from memory, so the trick drifts between fram
 | Something that travels it forever | `impossible_travel` | A ball that only climbs, and is back where it started |
 | One shape here, another in the mirror | `ambiguous_object` | A round tube whose reflection is square |
 | A shape from the fourth dimension | `hyper_object` | A tesseract or Hopf fibration that turns through itself |
+| A 4D visitor crossing our world | `hyper_slice` | A solid appears from nothing, changes its sides and vanishes |
+| Time made visible | `time_solid` | A dancer with every past and future pose standing beside them |
 | A surface doing what it should not | `surface_morph` | A sphere turned inside out with no crease |
 | Two places joined | `portal_pair`, `portal_send` | A door into a hall larger than its building |
 | Proof | `impossible_check` | Error in pixels, per frame |
@@ -40,6 +42,8 @@ Your own loop: `kind` `path` and `path` as beam directions in order, for example
 
 Keep `shading` `flat` (the default). One tone per direction means no light or shadow can give the join away. With `lit`, use soft light and check a render by eye.
 
+To stand a person or a prop inside the loop, choose where the join hides: `"join":3` puts it in the third beam. The parts beside the join are the nearest and the farthest, so with the right depth one beam passes in front of the subject and another behind. Render a still, and move the subject along the view until both crossings look right. Keep the join itself off the subject.
+
 Send an actor round it. Its origin must be at its center:
 
 `impossible_travel` with `{"object":"Stairs","actor":"Ball","frames":[1,84],"laps":1}`
@@ -62,11 +66,24 @@ Turn it by 180 degrees about Z and the two shapes swap, which is the best shot o
 - View the eversion from above, at 45 degrees. `windows` lets the viewer follow both sides. It passes through itself: that is the theorem, not a fault. Say so if the user expects a physical sheet.
 - Both are baked to shape keys, so `export_model` can take them to a game engine. Keep `detail` and the frame range low for that: every frame is one morph target.
 
+### Slices and time
+
+`hyper_slice` with `{"name":"Visitor","kind":"120-cell","size":3,"frames":[1,120],"tilt_deg":17}`
+
+`hyper_object` shows the shadow of a 4D shape. `hyper_slice` shows what would really stand in the room if the shape passed through our space. A tesseract with no tilt arrives as a cube and leaves as one, so tilt it. Tell the viewer's story with a person: a hand that rises as the shape grows.
+
+`time_solid` with `{"name":"Block","object":"Dancer","frames":[1,144],"axis":[8,0,0],"step":6,"lines":12}`
+
+- The actor may have an armature. Hide it afterwards: `Block now` plays its part as the present slice.
+- Point `axis` across the motion. A person who faces along the axis reads best, seen from ahead and to the side.
+- A small `step` gives a smooth solid, a large one separate glass figures. With many layers lower `opacity`.
+- To let someone walk along time, move them so that their position along `axis` keeps up with the present: the full axis length over the full frame range.
+
 ## 5. Portals (Cycles only)
 
 `portal_pair` with `{"name":"Door","a_location":[0,0,1.1],"a_facing":[0,-1,0],"b_location":[200,8,3.3],"b_facing":[0,-1,0],"width":1.1,"height":2.1,"b_scale":3}`
 
-Each facing is the direction the open front looks. Build the far place well away from the first, with its own light. `b_scale` 3 makes the far place look a third of its size, so a large hall fits behind a small door. Key an object through the front, then carry it across:
+Each facing is the direction the open front looks. Build the far place well away from the first, with its own light. `b_scale` 3 makes the far place look a third of its size, so a large hall fits behind a small door. Key an object or a rigged character through the front, then carry it across:
 
 `portal_send` with `{"object":"Runner","portal":"Door A","frames":[1,96]}`
 
@@ -92,6 +109,7 @@ A depth map shows the broken shape, so it tells the model the secret, and so doe
 
 - Use the start and end frames, plus the beauty video as the reference if the model takes one. Clay frames are lit, so look at them before you send them.
 - Keep clips short, and prompt the surface and mood only: "weathered marble staircase, morning haze, the ball rolls steadily". Never describe the paradox. The model tries to repair it.
+- Score what returns against the flat frames you sent: `python3 tests/illusion_score.py score FRAMES CLIP.mp4` in the project's repository says if every face still meets where the illusion needs it. With a person in the shot, render the object alone for FRAMES and add `--guest MASKS`, a folder of masks that are white where the person is in front.
 - Check what returns with `continuity_check`, then look at the join itself: a model that "fixed" the triangle can still score well.
 - Mirror objects, 4D shapes and eversions are true solids, so depth is safe for them. For portals, depth stops at the door.
 - Generations cost money: follow the spending rules in ai-video-handoff.
