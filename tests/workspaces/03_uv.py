@@ -24,8 +24,11 @@ def _():
 @task(W, "Project from a cube, cylinder, sphere or lightmap")
 def _():
     cube()
+    seen_uvs = []
     for m in ("cube", "cylinder", "sphere", "lightmap"):
         T("uv_unwrap", objects=["Cube"], method=m)
+        seen_uvs.append(uv())
+    assert len({str(s) for s in seen_uvs}) == 4, "four ways, four layouts"
 
 
 @task(W, "Move, rotate and scale UVs", "IMAGE UV move", "IMAGE UV rotate", "IMAGE UV scale")
@@ -65,6 +68,8 @@ def _():
 def _():
     cube("A"), cube("B", size=1, location=[5, 0, 0])
     T("uv_unwrap", objects=["A", "B"], method="smart", texel_density=128, texture_size=1024)
+    a, b = (T("uv_info", object=n)["texel_density_px_per_m"] for n in "AB")
+    near(a, b, 1)
 
 
 @task(W, "Check stretching with a checker picture")
@@ -72,6 +77,9 @@ def _():
     cube()
     T("uv_unwrap", objects=["Cube"], method="smart")
     T("uv_checker", objects=["Cube"], on=True)
+    T("set_camera", location=[0, -6, 0], target=[0, 0, 0])
+    T("set_world", color=[1, 1, 1], strength=1)
+    assert spread(still()) > 0.2
 
 
 @task(W, "Keep several UV maps on one mesh")

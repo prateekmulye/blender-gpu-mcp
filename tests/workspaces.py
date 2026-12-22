@@ -14,7 +14,7 @@ is on no task, so nothing can be left off the map by forgetting it. A full run
 writes coverage/tasks.json. Standard library only.
 """
 # proof: {exe}
-import json, math, subprocess, sys, tempfile, time, traceback, wave
+import hashlib, json, math, random, struct, subprocess, sys, tempfile, time, traceback, wave, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,6 +92,42 @@ def x_at(frame, name="Cube"):
     return val(f"objects/{name}", "location")[0]
 
 
+def pixels(name):
+    """An 8 or 16 bit PNG as rows of pixels, each a tuple of channels from 0 to 1."""
+    raw = (ws / name).read_bytes()
+    at, body = 8, b""
+    while at < len(raw):
+        size, kind = struct.unpack(">I4s", raw[at:at + 8])
+        if kind == b"IHDR":
+            w, h, depth, color = struct.unpack(">IIBB", raw[at + 8:at + 18])
+        elif kind == b"IDAT":
+            body += raw[at + 8:at + 8 + size]
+        at += size + 12
+    ch, wide = {0: 1, 2: 3, 4: 2, 6: 4}[color], depth // 8
+    data, step, stride, last, rows = zlib.decompress(body), ch * wide, w * ch * wide, None, []
+    last = bytearray(stride)
+    for y in range(h):
+        f, line = data[y * (stride + 1)], bytearray(data[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a, b, c = (line[i - step] if i >= step else 0), last[i], (last[i - step] if i >= step else 0)
+            near_ = min((a, b, c), key=lambda v: abs(a + b - c - v))
+            line[i] = (line[i] + (0, a, b, (a + b) // 2, near_)[f]) & 255
+        last = line
+        rows.append([tuple(line[x * step + k * wide] / 255 for k in range(ch)) for x in range(w)])
+    return rows
+
+
+def spread(name):
+    """How much a picture varies: 0 for one flat colour."""
+    flat = [sum(p[:3]) / 3 for row in pixels(name) for p in row]
+    return max(flat) - min(flat)
+
+
+def still(name="still.png", **kw):
+    T("render", output=name, **{"width": 64, "height": 48, "engine": "eevee", "samples": 1, **kw})
+    return name
+
+
 def task(where, title, *covers):
     def add(fn):
         rows.append({"workspace": where, "task": title, "covers": list(covers), "fn": fn})
@@ -143,4 +179,7 @@ print(f"{sum(r['state'] == 'proven' for r in ran)} proven, {sum(r['state'] == 'i
 if fails:
     sys.exit(1)
 if not only:
-    (ROOT / "coverage" / "tasks.json").write_text(json.dumps(rows, indent=1) + "\n")
+    h = hashlib.sha256()
+    for part in sorted((ROOT / "tests" / "workspaces").glob("*.py")):
+        h.update(part.read_bytes())
+    (ROOT / "coverage" / "tasks.json").write_text(json.dumps({"source": h.hexdigest(), "tasks": rows}, indent=1) + "\n")

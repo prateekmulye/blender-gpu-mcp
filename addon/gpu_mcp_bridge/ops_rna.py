@@ -644,6 +644,10 @@ def op_constraint(args):
     except Exception:
         owner.constraints.remove(c)
         raise
+    aim = getattr(c, "target", None)
+    if aim is not None:
+        bpy.context.view_layer.update()  # a path is only measured once something asks and it is then
+        aim.update_tag()  # refreshed; without this, Follow Path does nothing
     return {"object": o.name, "bone": bone, "constraint": c.name, "set": set_}
 
 
@@ -976,8 +980,13 @@ def _editor(op_id, data, active, kind=None):
         return
     area = max(win.screen.areas, key=lambda a: a.width * a.height)
     before = area.ui_type
+    if kind is None and isinstance(data, bpy.types.Mask | bpy.types.MovieClip):
+        kind = "CLIP_EDITOR"  # moving a mask or a marker is done where it is shown
     kind = kind or EDITORS.get(op_id.split(".")[0], "VIEW_3D")
     scene = bpy.context.scene
+    masking = op_id.startswith("mask.") or isinstance(data, bpy.types.Mask)
+    if kind == "CLIP_EDITOR" and masking and not len(bpy.data.movieclips):
+        kind = "IMAGE_EDITOR"  # the clip editor shows no mask without footage
     try:
         if isinstance(data, bpy.types.ShaderNodeTree | bpy.types.CompositorNodeTree | bpy.types.GeometryNodeTree | bpy.types.TextureNodeTree):
             area.ui_type = data.bl_idname
@@ -995,9 +1004,12 @@ def _editor(op_id, data, active, kind=None):
         elif kind == "CLIP_EDITOR":
             clips, masks = bpy.data.movieclips, bpy.data.masks
             space.clip = data if isinstance(data, bpy.types.MovieClip) else (clips[0] if len(clips) else None)
-            space.mode = "MASK" if op_id.startswith("mask.") else "TRACKING"
+            space.mode = "MASK" if masking else "TRACKING"
             if space.mode == "MASK":
                 space.mask = data if isinstance(data, bpy.types.Mask) else (masks[0] if len(masks) else None)
+        elif kind == "IMAGE_EDITOR":
+            space.mode = "MASK"
+            space.mask = data if isinstance(data, bpy.types.Mask) else (bpy.data.masks[0] if len(bpy.data.masks) else None)
         elif kind == "UV" and isinstance(data, bpy.types.Image):
             space.image = data
         elif kind == "SEQUENCE_EDITOR":
@@ -1029,6 +1041,8 @@ def op_run_op(args):
     mode = args.get("mode", "OBJECT")
     if mode not in MODES:
         raise OpError(f"mode must be one of: {', '.join(MODES)}")
+    if mode == "EDIT_GREASE_PENCIL":
+        mode = "EDIT"  # Blender reports the first name but only takes the second
     if mode != "OBJECT" and active is None:
         raise OpError(f"{mode} mode needs an object; list it in objects")
     sel = args.get("select")

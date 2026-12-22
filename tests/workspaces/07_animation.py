@@ -149,6 +149,8 @@ def _():
     op("object.empty_add", location=[0, 1, 1])
     T("constraint", object="Rig", bone="Lower", type="IK", props={"target": {"ref": "objects/Empty"}, "chain_count": 2})
     T("bake_anim", object="Rig", start=1, end=3)
+    m = val("objects/Rig/pose/bones/Lower", "tail")
+    near(m, [0, 1, 1], 0.05)
 
 
 @task(W, "Follow a path, look at a target, stick to a surface")
@@ -157,6 +159,10 @@ def _():
     T("curve_new", name="Path", points=[[0, 0, 0], [5, 0, 0], [10, 0, 0]])
     T("constraint", object="Cube", type="FOLLOW_PATH", props={"target": {"ref": "objects/Path"}})
     T("constraint", object="Cube", type="DAMPED_TRACK", props={"target": {"ref": "objects/Target"}})
+    put("objects/Cube/constraints/" + T("describe", target="objects/Cube/constraints")["items"][0], use_fixed_location=True, offset_factor=1.0)
+    put("scene", frame_current=2)
+    m = val("objects/Cube", "matrix_world")
+    near([row[3] for row in m[:3]], [10, 0, 0], 0.05)
 
 
 @task(W, "Make face shapes and drive them with keys")
@@ -165,6 +171,8 @@ def _():
     T("shape_key", object="Cube", name="Tall", region={"min": [-2, -2, 0], "max": [2, 2, 2]}, offset=[0, 0, 1])
     key = T("describe", target="shape_keys")["items"][0]
     T("animate", target=f"shape_keys/{key}/key_blocks/Tall", prop="value", keys=[[1, 0], [11, 1]])
+    put("scene", frame_current=6)
+    assert 0.2 < val(f"shape_keys/{key}/key_blocks/Tall", "value") < 0.8
 
 
 @task(W, "Bake constraints and physics into plain keys")
