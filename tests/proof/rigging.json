@@ -1,0 +1,69 @@
+{
+ "suite": "tests/rigging.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "clip_use": {
+   "ok": 1,
+   "refused": 0
+  },
+  "control_keys": {
+   "ok": 2,
+   "refused": 1
+  },
+  "control_rig": {
+   "ok": 2,
+   "refused": 2
+  },
+  "custom_props": {
+   "ok": 1,
+   "refused": 2
+  },
+  "driver": {
+   "ok": 2,
+   "refused": 2
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gait_cycle": {
+   "ok": 1,
+   "refused": 0
+  },
+  "pose_library": {
+   "ok": 6,
+   "refused": 3
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_info": {
+   "ok": 1,
+   "refused": 1
+  },
+  "rig_switch": {
+   "ok": 2,
+   "refused": 1
+  },
+  "rig_transfer": {
+   "ok": 2,
+   "refused": 1
+  },
+  "rigify_rig": {
+   "ok": 1,
+   "refused": 1
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

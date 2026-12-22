@@ -392,6 +392,22 @@ Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond
 
 Checked in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. `water_surface` is one unbroken surface. `liquid_sim` pours and splashes with our own solver, because Mantaflow's poured liquid grew to 2 to 6 times its volume; its sloshing period is within 3% of theory. `gas_sim` uses Mantaflow, so it needs the Blender app.
 
+**`rigging` toolset** (enable with `toolsets {"enable":["rigging"]}`):
+
+| Tool | What it does |
+|---|---|
+| `control_rig` | A full control rig on a biped skeleton in one step: IK and FK arms and legs, foot roll, spine, neck, head, finger sliders, eyes, jaw, human joint limits. The skeleton and its clips stay as they are, and it comes off again |
+| `control_keys` | Poses and keys controls by name, in world meters; natural elbows and wrists; reports what is out of reach or beyond a joint; `on_top` changes a whole walk with one key |
+| `rig_switch` | Between IK and FK, between spaces (a hand that follows the chest), limits and the whole rig on or off, with the pose matched |
+| `rig_transfer` | Puts a clip (motion capture, walk) on the controls, and control animation back into a clip |
+| `rig_info` | Controls, sliders, spaces and joints asked to go too far |
+| `rigify_rig` | A complete Rigify rig for a human, horse, cat, wolf, bird or shark, with automatic skin weights |
+| `driver` | One setting follows others: settings, movement, distances and angles through [in, out] points. No formulas, so no code |
+| `custom_props` | Your own data on objects, bones, materials and more, with limits and choices; exported as glTF extras |
+| `pose_library` | Poses saved as Blender pose assets: applied by amount, mirrored, on rigs of other sizes, carried between files |
+
+Checked in Blender's evaluated scene: building the rig moves the rest pose by less than 0.01 mm, a run copied onto the controls stays within 0.1 mm of the clip with IK or FK, IK and FK switches move the body by less than 0.1 mm, and a mirrored pose is a mirror image within 0.01 mm. Two skeletons were used: our own, and the same body with Mixamo names, centimeters, Y up and random bone rolls. Rigs from real Mixamo or studio files have not been tried. Joint limits start from published ranges ([CDC](https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html), GARP table 3.5.1); fingers, toes and collar bones are estimates, and shoulders have none.
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -658,6 +674,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`blender-gpu-mcp`](skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
 | [`character-motion`](skills/character-motion/SKILL.md) | Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency). |
 | [`crowd-animation`](skills/crowd-animation/SKILL.md) | Use when a shot needs many moving people or animals - a busy street, an audience, an army, a herd, a stampede, a flock of birds or a school of fish that avoid each other, walls and threats and do not move in step. Not for one or two characters (character-motion) or for scattering still props (procedural-environment). |
+| [`character-rigging`](skills/character-rigging/SKILL.md) | Use when a character needs controls to be posed by hand - a full control rig, IK and FK, hands that hold something, editing motion capture by hand, saved poses, animal rigs, drivers and custom properties |
 | [`characters-and-consistency`](skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
 | [`cinematography`](skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
 | [`destruction`](skills/destruction/SKILL.md) | Use when something solid has to break in Blender - walls smashed, glass shattered, bricks knocked out, wood splintered, columns crumbling, blasts - with pieces that hold until they are hit, and debris and dust where the impacts are. Not for fire, smoke or explosions as fluids (film-vfx) or cloth tearing. |

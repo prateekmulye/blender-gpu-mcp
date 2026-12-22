@@ -1899,10 +1899,66 @@
   },
   {
    "workspace": "Animation",
-   "task": "Drive one setting with a formula of others (drivers)",
+   "task": "Drive one setting with others (drivers), with no formula",
    "covers": [],
-   "state": "missing",
-   "why": "Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely."
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "driver",
+    "transform",
+    "bake_anim"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Keep and apply a library of poses",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "armature_new",
+    "set_props",
+    "pose_library"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Build a full control rig in one step",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "biped_new",
+    "control_rig",
+    "control_keys",
+    "rig_info",
+    "rig_switch"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Build an animal rig with Rigify",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "rigify_rig"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Edit a recorded or made clip by hand on the controls",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "biped_new",
+    "control_rig",
+    "gait_cycle",
+    "rig_transfer",
+    "control_keys"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Animation",
@@ -1918,54 +1974,10 @@
   },
   {
    "workspace": "Animation",
-   "task": "Keep and apply a library of poses",
-   "covers": [],
-   "state": "missing",
-   "why": "Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project."
-  },
-  {
-   "workspace": "Animation",
-   "task": "Build a full control rig in one step (Rigify)",
-   "covers": [],
-   "state": "missing",
-   "why": "The add-on is not driven by any tool."
-  },
-  {
-   "workspace": "Animation",
    "task": "Move keys with sound",
    "covers": [],
    "state": "missing",
    "why": "Baking sound to a curve reads a file through the graph editor, which is off."
-  },
-  {
-   "workspace": "Animation",
-   "task": "Bring motion capture onto a character",
-   "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
-   "tools": [
-    "motion_import"
-   ]
-  },
-  {
-   "workspace": "Animation",
-   "task": "Walk and run cycles with planted feet",
-   "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
-   "tools": [
-    "gait_cycle"
-   ]
-  },
-  {
-   "workspace": "Animation",
-   "task": "Lip sync and facial expressions",
-   "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
-   "tools": [
-    "lip_sync"
-   ]
   },
   {
    "workspace": "Animation",
@@ -1976,6 +1988,40 @@
    "tools": [
     "crowd_new"
    ]
+  },
+  {
+   "workspace": "Animation",
+   "task": "Bring motion capture onto a character",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "motion_import"
+   ],
+   "test": "tests/motion.py",
+   "line": "assert got[\"arm_direction_error_deg\"] < 1"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Walk and run cycles with planted feet",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "gait_cycle"
+   ],
+   "test": "tests/motion.py",
+   "line": "assert walk[\"loop\"] and walk[\"slide_cm\"] < 0.1, walk"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Lip sync and facial expressions",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "lip_sync",
+    "face_keys"
+   ],
+   "test": "tests/motion.py",
+   "line": "assert \"jaw_open\" in spoken[\"moved\"] and spoken[\"sound\"], spoken"
   },
   {
    "workspace": "Rendering",
@@ -2395,17 +2441,23 @@
   },
   {
    "workspace": "Scripting",
+   "task": "Keep your own data on objects (custom properties)",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "custom_props",
+    "animate",
+    "set_props"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Scripting",
    "task": "Write and run Python",
    "covers": [],
    "state": "missing",
    "why": "Off on purpose: no tool runs code a model wrote. Settings, operators and nodes are open instead."
-  },
-  {
-   "workspace": "Scripting",
-   "task": "Keep your own data on objects (custom properties)",
-   "covers": [],
-   "state": "missing",
-   "why": "Not built. Needed for game export and rig controls, and safe to add."
   },
   {
    "workspace": "Grease Pencil",

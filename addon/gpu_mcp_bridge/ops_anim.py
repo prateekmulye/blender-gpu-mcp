@@ -267,6 +267,8 @@ def op_animate(args):
     if not hasattr(owner, "bl_rna") or isinstance(owner, bpy.types.bpy_prop_collection):
         raise OpError("target must be a single item")
     prop = args.get("prop")
+    if isinstance(prop, str) and prop not in owner.bl_rna.properties and hasattr(owner, "keys") and prop in owner.keys():
+        return _animate_custom(owner, prop, args)
     if not isinstance(prop, str) or prop not in owner.bl_rna.properties:
         raise OpError(f"{args.get('target')} has no setting {prop!r}")
     p = owner.bl_rna.properties[prop]
@@ -310,6 +312,37 @@ def op_animate(args):
     fcs = _fcurves(idb, path)
     if index is not None:
         fcs = [f for f in fcs if f.array_index == index]
+    _style(fcs, {fr for fr, _ in plan}, interp, easing, cycle)
+    return {"target": args["target"], "prop": prop, "path": path, "keys": len(plan),
+            "frames": [min(f for f, _ in plan), max(f for f, _ in plan)], "curves": len(fcs)}
+
+
+def _animate_custom(owner, prop, args):
+    """Key a custom property, such as a rig slider, inside its own limits."""
+    from .ops_drive import prop_path
+    path, _, tail = prop_path(owner, prop, "target")
+    old = owner[prop]
+    if hasattr(old, "__len__"):
+        raise OpError(f"{prop} is a list; only single numbers can be keyed")
+    ui = owner.id_properties_ui(prop).as_dict() if not isinstance(old, bool) else {}
+    keys = args.get("keys")
+    if not isinstance(keys, list) or not 1 <= len(keys) <= MAX_KEYS:
+        raise OpError(f"keys must list 1 to {MAX_KEYS} [frame, value] pairs")
+    interp, easing, cycle = _check_style(args)
+    plan = []
+    for i, k in enumerate(keys):
+        if not isinstance(k, list) or len(k) != 2:
+            raise OpError(f"keys[{i}] must be [frame, value]")
+        v = k[1]
+        if isinstance(old, bool) != isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or (isinstance(old, int) and v != int(v)):
+            raise OpError(f"keys[{i}][1] does not fit {prop}, which is {type(old).__name__}")
+        if not ui.get("min", -math.inf) <= v <= ui.get("max", math.inf):
+            raise OpError(f"keys[{i}][1] must be between {ui['min']} and {ui['max']}")
+        plan.append((_frame(k[0], f"keys[{i}][0]"), type(old)(v)))
+    for fr, v in plan:
+        owner[prop] = v
+        owner.keyframe_insert(tail, frame=fr)
+    fcs = _fcurves(owner.id_data, path)
     _style(fcs, {fr for fr, _ in plan}, interp, easing, cycle)
     return {"target": args["target"], "prop": prop, "path": path, "keys": len(plan),
             "frames": [min(f for f, _ in plan), max(f for f, _ in plan)], "curves": len(fcs)}

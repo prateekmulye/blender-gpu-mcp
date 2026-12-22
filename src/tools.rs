@@ -114,6 +114,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("motion", "Character motion and faces: BVH/FBX motion capture, retargeting, walk/run cycles, foot locking, clip edits and reuse, facial controls, lip sync from audio, a ready character."),
     ("crowds", "Crowds, herds and flocks: people and animals that avoid each other, walls and threats and vary their clips, ready animals, close-up characters taken from a crowd."),
     ("micro", "Microscopic worlds: cells, tissue, dividing embryos, viruses, DNA, crystals and atoms, snowflakes, fibres and cloth, neurons and vessels, reaction-diffusion patterns, swarms, microscope looks, endless zooms."),
+    ("rigging", "Character rigging: a full control rig in one step, posing by control name, IK/FK switching, clips onto controls and back, Rigify, drivers without formulas, custom properties, a pose library."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
@@ -139,6 +140,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_crowd::tools());
     v.extend(crate::tools_precise::tools());
     v.extend(crate::tools_render::tools());
+    v.extend(crate::tools_rig::tools());
     v.extend(crate::tools_vfx::tools());
     v.extend(crate::tools_surface::tools());
     v.extend(crate::tools_destruct::tools());

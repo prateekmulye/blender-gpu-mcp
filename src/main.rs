@@ -27,6 +27,7 @@ mod tools_model;
 mod tools_motion;
 mod tools_precise;
 mod tools_render;
+mod tools_rig;
 mod tools_rna;
 mod tools_sculpt;
 mod tools_style;

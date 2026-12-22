@@ -1192,6 +1192,7 @@ def op_export_gltf(args):
             export_animations=anims,
             export_anim_single_armature=not any("bgmcp_agent" in o for o in objs),  # a crowd character brings only its own path
             export_extras=True,
+            export_def_bones=controls,
             **images,
             export_keep_originals=False,
             export_texture_dir="",
@@ -1342,7 +1343,7 @@ OPS.update(ops_color.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
 
-from . import ops_face, ops_gaze, ops_human, ops_motion  # noqa: E402
+from . import ops_drive, ops_face, ops_gaze, ops_human, ops_motion, ops_rig  # noqa: E402
 
 OPS.update(ops_motion.OPS)
 OPS.update(ops_face.OPS)
@@ -1369,3 +1370,5 @@ OPS.update(ops_style.OPS)
 from . import ops_matter  # noqa: E402
 
 OPS.update(ops_matter.OPS)
+OPS.update(ops_drive.OPS)
+OPS.update(ops_rig.OPS)

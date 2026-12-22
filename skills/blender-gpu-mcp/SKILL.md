@@ -22,6 +22,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | animation | Armatures, auto weights, pose keys, keys on any setting, shape keys, NLA, bake, turntable |
 | motion | Walk and run cycles, motion capture, retargeting, foot lock, faces, lip sync |
 | crowds | Animals, and crowds, herds and flocks whose members avoid each other |
+| rigging | Control rigs, IK/FK, posing by control name, editing clips by hand, Rigify, drivers, custom properties, saved poses |
 | grease_pencil | 2D drawing and frame-by-frame animation |
 | render | Video and sequence output, EXR passes, lens, light rigs, sky/HDRI, settings, compositor |
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |

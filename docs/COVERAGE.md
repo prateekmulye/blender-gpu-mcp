@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 203 | 20 | 32 | 255 | 80% |
+| Professional tasks, by workspace (below) | 203 | 17 | 32 | 255 | 80% |
 | Blender's own toolbar buttons | 153 | 0 | 78 | 231 | 66% |
 | Blender's own brush types | 14 | 0 | 66 | 80 | 18% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -28,11 +28,11 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Sculpting | 19 | 0 | 3 | 86% |
 | Texture Paint | 5 | 3 | 2 | 50% |
 | Shading | 10 | 1 | 1 | 83% |
-| Animation | 20 | 4 | 5 | 69% |
+| Animation | 28 | 1 | 2 | 90% |
 | Rendering | 11 | 2 | 1 | 79% |
 | Compositing | 6 | 1 | 1 | 75% |
 | Geometry Nodes | 7 | 0 | 1 | 88% |
-| Scripting | 5 | 0 | 2 | 71% |
+| Scripting | 6 | 0 | 1 | 86% |
 | Grease Pencil | 12 | 0 | 5 | 71% |
 | Video Editing | 15 | 0 | 1 | 94% |
 | Motion Tracking | 10 | 1 | 1 | 83% |
@@ -202,14 +202,16 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Bake constraints and physics into plain keys (`add_primitive`, `keyframe`, `constraint`, `bake_anim`, `set_props`; tests/workspaces.py)
 - [x] Mark beats and switch cameras on the timeline (`run_op`, `markers`, `vse_info`; tests/workspaces.py)
 - [x] Show motion paths (`add_primitive`, `keyframe`, `run_op`; tests/workspaces.py)
-- [ ] In pull request #84: Bring motion capture onto a character (`motion_import`)
-- [ ] In pull request #84: Walk and run cycles with planted feet (`gait_cycle`)
-- [ ] In pull request #84: Lip sync and facial expressions (`lip_sync`)
+- [x] Drive one setting with others (drivers), with no formula (`add_primitive`, `driver`, `transform`, `bake_anim`; tests/workspaces.py)
+- [x] Keep and apply a library of poses (`armature_new`, `set_props`, `pose_library`; tests/workspaces.py)
+- [x] Build a full control rig in one step (`biped_new`, `control_rig`, `control_keys`, `rig_info`, `rig_switch`; tests/workspaces.py)
+- [x] Build an animal rig with Rigify (`rigify_rig`; tests/workspaces.py)
+- [x] Edit a recorded or made clip by hand on the controls (`biped_new`, `control_rig`, `gait_cycle`, `rig_transfer`, `control_keys`; tests/workspaces.py)
+- [x] Bring motion capture onto a character (`motion_import`; tests/motion.py)
+- [x] Walk and run cycles with planted feet (`gait_cycle`; tests/motion.py)
+- [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py)
 - [ ] In pull request #87: Animate crowds, herds and flocks (`crowd_new`)
-- [ ] **Missing:** Drive one setting with a formula of others (drivers). Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely.
 - [ ] **Missing:** Paint bone weights with a brush. No brush tool yet. Blender's weight strokes do run with nothing on screen.
-- [ ] **Missing:** Keep and apply a library of poses. Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project.
-- [ ] **Missing:** Build a full control rig in one step (Rigify). The add-on is not driven by any tool.
 - [ ] **Missing:** Move keys with sound. Baking sound to a curve reads a file through the graph editor, which is off.
 
 ### Rendering
@@ -258,8 +260,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Run many steps as one, all or nothing (`batch`; tests/workspaces.py)
 - [x] Build a mesh from numbers (`mesh_from_data`, `mesh_info`; tests/workspaces.py)
 - [x] Go back to an earlier state of the file (`add_primitive`, `checkpoint`, `delete_object`; tests/workspaces.py)
+- [x] Keep your own data on objects (custom properties) (`add_primitive`, `custom_props`, `animate`, `set_props`; tests/workspaces.py)
 - [ ] **Missing:** Write and run Python. Off on purpose: no tool runs code a model wrote. Settings, operators and nodes are open instead.
-- [ ] **Missing:** Keep your own data on objects (custom properties). Not built. Needed for game export and rig controls, and safe to add.
 
 ### Grease Pencil
 

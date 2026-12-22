@@ -35,5 +35,15 @@ def _():
     assert "Cube" in names()
 
 
+@task(W, "Keep your own data on objects (custom properties)")
+def _():
+    cube()
+    T("custom_props", target="objects/Cube", set=[{"name": "health", "value": 80, "min": 0, "max": 100}, {"name": "loot", "value": "key"}])
+    T("animate", target="objects/Cube", prop="health", keys=[[1, 80], [11, 20]], interpolation="LINEAR")
+    put("scene", frame_current=6)
+    got = {r["name"]: r["value"] for r in T("custom_props", target="objects/Cube")["properties"]}
+    near(got["health"], 50, 1)
+    assert got["loot"] == "key"
+
+
 gap(W, "Write and run Python", "Off on purpose: no tool runs code a model wrote. Settings, operators and nodes are open instead.")
-gap(W, "Keep your own data on objects (custom properties)", "Not built. Needed for game export and rig controls, and safe to add.")

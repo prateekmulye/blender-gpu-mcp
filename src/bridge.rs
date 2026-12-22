@@ -171,6 +171,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_fluidsim.py",
         include_str!("../addon/gpu_mcp_bridge/ops_fluidsim.py"),
     ),
+    (
+        "ops_drive.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_drive.py"),
+    ),
+    (
+        "ops_rig.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_rig.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "ops_studio.py",
