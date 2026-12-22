@@ -22,6 +22,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | grease_pencil | 2D drawing and frame-by-frame animation |
 | render | Video and sequence output, EXR passes, lens, light rigs, sky/HDRI, settings, compositor |
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
+| micro | Cells, tissue, viruses, DNA, crystals, snowflakes, fibres, neurons, growing patterns, swarms, microscope looks, zooms |
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
@@ -54,6 +55,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Previs, animatic, shot cameras | cinematography, `/bgmcp:previs` (agent cinematographer) |
 | Mood, light, haze, grade | lighting-and-color |
 | Locations, terrain, scatter, set dressing | environment-and-sets |
+| Cells, viruses, crystals, snow, cloth up close, growth, microscope looks | micro-worlds |
 | Characters, turnarounds, same look every shot | characters-and-consistency |
 | Timing, easing, acting, cycles | animation-acting |
 | Fire, smoke, destruction, rain, magic | film-vfx |
