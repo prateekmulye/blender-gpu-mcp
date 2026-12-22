@@ -18,6 +18,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | core | Scene, primitives, materials, modifiers, lights, camera, keyframes, render, sprites, glTF export, save |
 | modeling, uv | Edit-mesh steps by rule, curves, text, booleans, mesh health; unwrap, pack, texel density, checker |
 | sculpt | Remesh, brush strokes, low-poly copy, normal-map bake |
+| brushes | Blender's own brushes along a path: sculpt, picture, vertex and weight paint, hair, Grease Pencil; masks, trims, UDIM tiles |
 | animation | Armatures, auto weights, pose keys, keys on any setting, shape keys, NLA, bake, turntable |
 | grease_pencil | 2D drawing and frame-by-frame animation |
 | render | Video and sequence output, EXR passes, lens, light rigs, sky/HDRI, settings, compositor |
@@ -68,6 +69,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` |
 | A prop or building block for a game | game-prop |
 | A sculpted character that animates in an engine | sculpt-to-game-character |
+| Shape, paint or groom by hand with brushes | sculpt-and-paint |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot |

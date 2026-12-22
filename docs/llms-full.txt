@@ -39,7 +39,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 29 tools (23 KB). Turning on all optional toolsets lists 108 tools (114 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
+**What it costs in tokens.** By default the server lists 29 tools (23 KB). Turning on all optional toolsets lists 115 tools (131 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -51,7 +51,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 108 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 115 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
@@ -205,7 +205,21 @@ A list of a hundred tools is more than a small model can hold. This server also 
 | `sculpt_lowpoly` | A low-poly copy at a triangle budget for games |
 | `bake_normals` | Bakes the sculpt into a normal map for the low-poly copy and wires it into its material; the GLB carries the map and tangents |
 
-Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
+These brushes are a small vertex engine. For Blender's own brushes, use the next toolset.
+
+**`brushes` toolset** (enable with `toolsets {"enable":["brushes"]}`):
+
+| Tool | What it does |
+|---|---|
+| `brush_stroke` | Strokes Blender's own brushes along world points, with nothing on screen: sculpt, paint pictures (UDIM tiles, stencils and textures included), vertex colours and weights, groom hair, and draw, erase, sculpt and tint Grease Pencil |
+| `brush_shape` | Box, lasso, polygon and line: mask, hide, face sets, trim, add, flatten, weight gradients, erase and cut drawn lines |
+| `sculpt_filter` | Changes the vertex colours of the whole mesh, or masks everything of one colour |
+| `paint_canvas` | Makes a picture to paint on, see-through layers over it, and saves it, one file per UDIM tile |
+| `udim_layout` | Spreads UV islands over several UDIM tiles |
+| `uv_brush` | Grab, pinch, relax and rip UVs |
+| `brush_info` | Lists the brushes, and any brush's settings with their ranges |
+
+Blender runs most of these strokes itself. Its hair brushes, and its sculpt, colour and weight brushes for Grease Pencil, only answer to a moving mouse, so those are rewritten here (and so is the side rule of Grab Silhouette) and fitted to recorded mouse strokes. [`tests/brush_truth`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/brush_truth) compares 50 brushes with strokes recorded in Blender's window: 40 change the surface by an amount within 10% of the real one. The ones that differ most are listed in `check.py` there, Grab Planar Cloth first: it moves a third more. Strokes repeat to within 0.5 mm on a 2 m object, except cloth, Snake Hook and Density brushes, which Blender itself works out slightly differently each time.
 
 **`modeling` toolset** (enable with `toolsets {"enable":["modeling"]}`):
 
@@ -321,7 +335,7 @@ Render drawings with `render` (pass `look: "standard"` for exact flat colors) or
 
 ## Claude Code plugin: a film and game studio
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 25 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 26 skills (7 of them slash commands) and 3 agents that teach Claude to work like a director, cinematographer, set designer, animator, VFX artist and level designer, using only the typed tools above.
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
@@ -382,6 +396,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`physics-for-games`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
 | [`product-turntable`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
+| [`sculpt-and-paint`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sculpt-and-paint/SKILL.md) | Use when shaping or painting by hand with Blender's own brushes: sculpting, texture painting and UDIM tiles, vertex colours, skin weights, hair grooming, and drawing or erasing Grease Pencil. Says which brush does what and how to check each pass |
 | [`sculpt-to-game-character`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
 | [`vfx-shot`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
@@ -437,9 +452,9 @@ BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
-**How much of Blender is covered.** [`docs/COVERAGE.md`](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, in an open pull request or missing, with the reason. Today 199 of 252 tasks are proven by a test that does the task and measures the result. By Blender's own lists, that reaches 153 of 231 toolbar buttons, 14 of 80 brush types, and 719 of 728 nodes, modifiers, constraints, strips and object types. The largest gap is painting and sculpting with Blender's own brushes. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
+**How much of Blender is covered.** [`docs/COVERAGE.md`](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, in an open pull request or missing, with the reason. Today 254 of 295 tasks are proven by a test that does the task and measures the result. By Blender's own lists, that reaches 215 of 231 toolbar buttons, 80 of 80 brush types, and 719 of 728 nodes, modifiers, constraints, strips and object types. The largest gaps are named on that page with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
 
-**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/claims) points at a check that is gone. Today 107 of 108 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
+**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/claims) points at a check that is gone. Today all 115 tools are proven this way. `fluid` needs the full Blender app, so its suite was recorded there. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
 
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 

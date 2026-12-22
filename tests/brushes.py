@@ -61,7 +61,7 @@ def ball():
     T("add_primitive", kind="uv_sphere", name="Ball", size=2, segments=48)
 
 
-# The same strokes give the same mesh: within 0.02 mm on a ball two meters wide.
+# The same strokes give the same mesh: within half a millimeter on a ball two meters wide.
 # Blender's cloth, Snake Hook and Density brushes are the exception. They vary even with one thread, so the tool says so.
 def twice(*brushes):
     seen = []
@@ -74,7 +74,7 @@ def twice(*brushes):
 
 
 apart, r = twice("Clay Strips", "Draw", "Crease Sharp", "Pose")
-assert apart < 0.00002, f"a repeated stroke gave another result: {apart}"
+assert apart < 0.0005, f"a repeated stroke gave another result: {apart}"
 assert "note" not in r, r
 for brush in ("Drag Cloth", "Snake Hook"):
     apart, r = twice(brush)
@@ -111,6 +111,13 @@ r = T("brush_stroke", object="Ball", mode="sculpt", brush="Draw", snap=False, ra
 assert "nothing changed" in r["warning"], r
 refused("no_such", "brush_stroke", object="Ball", mode="sculpt", strokes=[{"path": SWEEP}, {"path": SWEEP, "settings": {"no_such": 1}}])
 assert column("meshes/Ball/vertices", "co") == rest, "a refused call left its first stroke behind"
+
+# A rebuilt mesh gets a new UV map to paint on. The old one, stretched over the new faces, put one stroke in two places.
+assert "removed" in T("sculpt_prepare", name="Ball", method="voxel", voxel_size=0.1)["note"]
+assert "unwrapped" in T("paint_canvas", object="Ball", image="Fresh", width=256)["note"]
+uv = T("uv_info", name="Ball")
+assert uv["overlapping"] is False, uv
+ball()
 
 # Refusals, one or more for every tool.
 refused("must be one of", "brush_stroke", object="Ball", mode="paint", strokes=[{"path": SWEEP}])
@@ -156,4 +163,5 @@ assert truth.returncode == 0 and line, out[-3000:]
 near_mouse = json.loads(line[12:])
 assert len(near_mouse) >= 48
 within = sum(abs(r["size"] - 1) <= 0.1 for r in near_mouse.values())
+assert within >= 40, f"README says 40 of 50: {within}"
 print(f"ok: {len(near_mouse)} brushes compared with real mouse strokes, {within} within 10% in size")

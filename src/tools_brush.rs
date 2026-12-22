@@ -65,7 +65,7 @@ const MODES: &[&str] = &[
 pub fn tools() -> Vec<Tool> {
     let t = |n, d, s| Tool::new("brushes", n, d, s);
     vec![
-        t("brush_stroke", "Stroke any of Blender's own brushes along world points: sculpt (clay strips, pose, cloth, snake hook, mask, face sets...), paint pictures, vertex colours and weights, comb, cut and grow hair, and draw, erase, sculpt and tint Grease Pencil. The path snaps to the surface. Says how much changed. Repeats give the same result, except cloth, snake hook and density brushes, which vary a little. brush_info lists the brushes.",
+        t("brush_stroke", "Stroke any of Blender's own brushes along world points: sculpt (clay strips, pose, cloth, snake hook, mask, face sets...), paint pictures, vertex colours and weights, comb, cut and grow hair, and draw, erase, sculpt and tint Grease Pencil. The path snaps to the surface. Says how much changed. Repeats agree closely, except cloth, snake hook and density brushes, which vary a little. brush_info lists the brushes.",
           obj(json!({"object":name("What to brush."),
                      "mode":{"type":"string","enum":MODES,"description":"image paints a picture (see paint_canvas), vertex colours, weight a vertex group. hair needs a hair (Curves) object."},
                      "brush":name("Brush name or type, for example Clay Strips."),

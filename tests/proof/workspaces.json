@@ -6,7 +6,7 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 165,
+   "ok": 202,
    "refused": 0
   },
   "anim_info": {
@@ -43,6 +43,14 @@
   },
   "boolean": {
    "ok": 1,
+   "refused": 0
+  },
+  "brush_shape": {
+   "ok": 22,
+   "refused": 0
+  },
+  "brush_stroke": {
+   "ok": 110,
    "refused": 0
   },
   "camera_lens": {
@@ -82,7 +90,7 @@
    "refused": 0
   },
   "describe": {
-   "ok": 538,
+   "ok": 1236,
    "refused": 0
   },
   "force_field": {
@@ -90,7 +98,7 @@
    "refused": 0
   },
   "gp_draw": {
-   "ok": 13,
+   "ok": 27,
    "refused": 0
   },
   "gp_frames": {
@@ -106,7 +114,7 @@
    "refused": 0
   },
   "gp_material": {
-   "ok": 1,
+   "ok": 12,
    "refused": 0
   },
   "gp_modifier": {
@@ -114,7 +122,7 @@
    "refused": 0
   },
   "gp_new": {
-   "ok": 12,
+   "ok": 26,
    "refused": 0
   },
   "join_objects": {
@@ -130,7 +138,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 13,
+   "ok": 17,
    "refused": 0
   },
   "markers": {
@@ -150,11 +158,11 @@
    "refused": 0
   },
   "mesh_info": {
-   "ok": 78,
+   "ok": 88,
    "refused": 0
   },
   "modifier": {
-   "ok": 17,
+   "ok": 18,
    "refused": 0
   },
   "nla_strip": {
@@ -163,6 +171,10 @@
   },
   "node_graph": {
    "ok": 10,
+   "refused": 0
+  },
+  "paint_canvas": {
+   "ok": 21,
    "refused": 0
   },
   "particles": {
@@ -178,7 +190,7 @@
    "refused": 0
   },
   "render": {
-   "ok": 14,
+   "ok": 15,
    "refused": 0
   },
   "render_animation": {
@@ -194,7 +206,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 191,
+   "ok": 252,
    "refused": 0
   },
   "rig_bind": {
@@ -202,7 +214,7 @@
    "refused": 0
   },
   "run_op": {
-   "ok": 172,
+   "ok": 188,
    "refused": 0
   },
   "save_blend": {
@@ -221,6 +233,10 @@
    "ok": 1,
    "refused": 0
   },
+  "sculpt_filter": {
+   "ok": 2,
+   "refused": 0
+  },
   "sculpt_lowpoly": {
    "ok": 2,
    "refused": 0
@@ -234,7 +250,7 @@
    "refused": 0
   },
   "set_camera": {
-   "ok": 19,
+   "ok": 20,
    "refused": 0
   },
   "set_material": {
@@ -242,11 +258,11 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 61,
+   "ok": 62,
    "refused": 0
   },
   "set_world": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "shape_key": {
@@ -293,6 +309,14 @@
    "ok": 1,
    "refused": 0
   },
+  "udim_layout": {
+   "ok": 2,
+   "refused": 0
+  },
+  "uv_brush": {
+   "ok": 6,
+   "refused": 0
+  },
   "uv_checker": {
    "ok": 3,
    "refused": 0
@@ -302,7 +326,7 @@
    "refused": 0
   },
   "uv_unwrap": {
-   "ok": 15,
+   "ok": 21,
    "refused": 0
   },
   "vse_info": {

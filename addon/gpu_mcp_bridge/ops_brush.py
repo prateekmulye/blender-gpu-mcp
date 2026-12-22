@@ -724,6 +724,27 @@ def _drop(data):
         coll.remove(data)
 
 
+def _silhouette(o, was, start):
+    """Keep only the points on the side the pull goes to.
+
+    Blender's own rule reads the surface under a hovering mouse. With no mouse that is
+    blank and the brush moves nothing, or a few points by chance, so it is applied here
+    to what the plain grab moved. Pushing inwards moves the far side of the outline."""
+    n = len(o.data.vertices)
+    now, facing = np.empty(n * 3, np.float32), np.empty(n * 3, np.float32)
+    o.data.vertices.foreach_get("co", now)
+    move = now.reshape(-1, 3) - was[0]
+    size = np.linalg.norm(move, axis=1)
+    if not size.max() > 0:
+        return
+    way = move / np.maximum(size, 1e-12)[:, None]
+    near = int(np.argmin(np.linalg.norm(was[0] - np.array(start), axis=1)))
+    sign = -1.0 if float(way[near] @ was[1][near]) < -0.05 else 1.0
+    move *= np.maximum((way * was[1]).sum(axis=1) * sign, 0)[:, None]
+    o.data.vertices.foreach_set("co", (was[0] + move).ravel().astype(np.float32))
+    o.data.update()
+
+
 def _one_stroke(args, o, kind, mode, op, s, label, name, pts, press, radius, look, snap, sym, onto, canvas, stencil):
     tree = _surface(o)
     kept = _Kept()
@@ -784,6 +805,14 @@ def _one_stroke(args, o, kind, mode, op, s, label, name, pts, press, radius, loo
         return len(dabs)
     box = [o.matrix_world @ Vector(c) for c in o.bound_box]
     done = 0
+    outline = None
+    if kind == "sculpt" and btype == "GRAB":
+        n = len(o.data.vertices)
+        outline = np.empty(n * 3, np.float32), np.empty(n * 3, np.float32)
+        o.data.vertices.foreach_get("co", outline[0])
+        o.data.vertices.foreach_get("normal", outline[1])
+        outline = [x.reshape(-1, 3) for x in outline]
+        o_start = o.matrix_world.inverted() @ dabs[0][0]
     for a, b, d in looks:
         part = dabs[a:b]
         center, size = _bounds([p for p, _ in part])
@@ -818,6 +847,10 @@ def _one_stroke(args, o, kind, mode, op, s, label, name, pts, press, radius, loo
                     kept.set(brush, strength=brush.strength * math.sqrt(less))  # Blender squares it
                     if btype in ("CREASE", "BLOB"):  # their pull inwards leaves the strength out
                         kept.set(brush, crease_pinch_factor=brush.crease_pinch_factor * math.sqrt(less))
+                if outline and not brush.use_grab_silhouette:
+                    outline = None
+                elif outline:
+                    kept.set(brush, use_grab_silhouette=False)
                 _run(op, view, [(move @ p, pr) for p, pr in part], t, px, invert)
             finally:
                 kept.restore()
@@ -827,6 +860,8 @@ def _one_stroke(args, o, kind, mode, op, s, label, name, pts, press, radius, loo
                 for x in tex:
                     bpy.data.textures.remove(x)
         done += len(part)
+    if outline:
+        _silhouette(o, outline, o_start)
     return done
 
 
@@ -841,6 +876,8 @@ def _needs(o, btype, name):
     multires = next((m for m in o.modifiers if m.type == "MULTIRES"), None)
     if btype in ("DISPLACEMENT_ERASER", "DISPLACEMENT_SMEAR") and (multires is None or multires.total_levels < 1):
         raise OpError(f"{name} works on multires detail: add a MULTIRES modifier and subdivide it first")
+    if name == "Grab Silhouette" and (multires is not None or o.data.shape_keys):
+        raise OpError("Grab Silhouette works on a plain mesh here, not on multires detail or shape keys; use Grab")
     if multires is not None and btype == "SIMPLIFY":
         raise OpError(f"{name} changes the mesh's points, which a MULTIRES modifier does not allow")
     if btype == "BOUNDARY":

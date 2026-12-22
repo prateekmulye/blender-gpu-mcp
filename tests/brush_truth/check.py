@@ -35,7 +35,6 @@ LOOSE = {
     "sculpt/Scrape Multiplane": (0.7, 1.2, 0.8),    # hardly moves a round ball at all
     "sculpt/Push Cloth": (0.7, 1.2, 0.95),
     "sculpt/Grab Planar Cloth": (0.9, 1.4, 0.85),   # cloth that folds differently
-    "sculpt/Grab Silhouette": (0.9, 1.1, -1),       # picks its side from the first mouse move; same size only
     "gp_sculpt/Randomize": (0.8, 1.2, -1),          # random by design; same size only
 }
 SWEEP = [[x, -math.sqrt(1 - x * x), 0] for x in (-0.5, -0.3, -0.1, 0.1, 0.3, 0.5)]
@@ -148,6 +147,12 @@ def main():
         mine = (after - before).astype(float)
         real = np.zeros_like(mine)
         real[TRUTH[key + "/i"]] = TRUTH[key + "/d"]
+        if brush == "Grab Silhouette":
+            # The mouse went exactly along the surface, where the side it moves is a toss-up, and it
+            # got the lower one. The tool takes the side of the pull. The ball is the same on both.
+            at = np.round(before, 4) + 0.0
+            other = {tuple(v): i for i, v in enumerate(at.tolist())}
+            real = real[[other[x, y, -z + 0.0] for x, y, z in at.tolist()]]
         norm = np.linalg.norm
         size, way = norm(mine) / norm(real), float((mine * real).sum() / max(norm(mine) * norm(real), 1e-12))
         report[key] = {"size": round(float(size), 3), "direction": round(way, 3)}

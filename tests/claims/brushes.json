@@ -1,0 +1,15 @@
+[
+ {"claim": "Blender's own brushes run along a path with nothing on screen", "test": "tests/workspaces/04_sculpting.py", "line": "assert \"warning\" not in r, (brush, r)"},
+ {"claim": "50 brushes are compared with strokes recorded from a mouse in Blender's window", "test": "tests/brush_truth/check.py", "line": "CLOSE = (0.8, 1.2, 0.95)"},
+ {"claim": "40 of the 50 change the surface by within 10% of what the mouse did", "test": "tests/brushes.py", "line": "assert within >= 40"},
+ {"claim": "A repeated stroke lands within 0.5 mm on a 2 m object", "test": "tests/brushes.py", "line": "assert apart < 0.0005"},
+ {"claim": "Brushes that vary from run to run say so in the reply", "test": "tests/brushes.py", "line": "assert \"slightly differently each time\" in r[\"note\"], r"},
+ {"claim": "A refused stroke changes nothing, even when earlier strokes in the call were fine", "test": "tests/brushes.py", "line": "a refused call left its first stroke behind"},
+ {"claim": "Masked parts of a sculpt stay put", "test": "tests/workspaces/04_sculpting.py", "line": "\"masked points moved\""},
+ {"claim": "Box, lasso and polygon act on exactly what they cover", "test": "tests/workspaces/04_sculpting.py", "line": "assert all(m[i] == 1 for i, v in enumerate(p) if inside(v)) and all(m[i] == 0 for i, v in enumerate(p) if outside(v))"},
+ {"claim": "One stroke paints across several UDIM tiles", "test": "tests/workspaces/05_texture_paint.py", "line": "assert red > 100, (f, red)"},
+ {"claim": "Paint survives a restore point", "test": "tests/brushes.py", "line": "the red paint was lost"},
+ {"claim": "Combing hair keeps its roots in place", "test": "tests/workspaces/16_physics_hair.py", "line": "\"roots stay\""},
+ {"claim": "Trim lines cuts a drawn line at the crossing", "test": "tests/workspaces/12_grease_pencil.py", "line": "the piece beyond the crossing should go"},
+ {"claim": "A weight gradient is even from one end to the other", "test": "tests/workspaces/07_animation.py", "line": "assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))"}
+]
