@@ -153,10 +153,5 @@
     "claim": "A close-up character exports to GLB with its skin and its own path, and no other clip",
     "test": "tests/crowds.py",
     "line": "assert g[\"skins\"] and [a[\"name\"] for a in g[\"animations\"]] == [f\"Hero{hero}Path\"] and len(g[\"animations\"][0][\"channels\"]) > 20, \"the character must bring its own path and no other clip\""
-  },
-  {
-    "claim": "Knees only bend forward in generated gaits",
-    "test": "tests/motion_blender.py",
-    "line": "self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y"
   }
 ]
