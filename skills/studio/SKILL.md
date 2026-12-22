@@ -74,7 +74,7 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, plate |
 | Comp and grade | compositor-colorist | render, tracking, interchange, advanced | comp tree, graded frames |
 | AI video | ai-video-supervisor | animation, render, impossible, handoff, studio, advanced | handoff packs, prompts, continuity checks |
-| Edit | editor | render, video, advanced | cut, `vse_info` report |
+| Edit | editor | render, video, editorial, advanced | cut, `vse_info` report |
 | Games | level-designer, technical-artist | modeling, uv, sculpt, surface, animation, render, vfx, worlds, studio, interchange, advanced | GLB, sprites, budgets |
 | Review | shot-critic | none | ranked fix list |
 

@@ -49,9 +49,22 @@ tools:
   - mcp__blender-gpu-mcp__set_timeline
   - mcp__plugin_bgmcp_blender-gpu-mcp__set_props
   - mcp__blender-gpu-mcp__set_props
+  - mcp__plugin_bgmcp_blender-gpu-mcp__edit_export
+  - mcp__blender-gpu-mcp__edit_export
+  - mcp__plugin_bgmcp_blender-gpu-mcp__edit_import
+  - mcp__blender-gpu-mcp__edit_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__edit_info
+  - mcp__blender-gpu-mcp__edit_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__edit_check
+  - mcp__blender-gpu-mcp__edit_check
+  - mcp__plugin_bgmcp_blender-gpu-mcp__subtitles_import
+  - mcp__blender-gpu-mcp__subtitles_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__subtitles_export
+  - mcp__blender-gpu-mcp__subtitles_export
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:edit-and-animatic
+  - bgmcp:editorial-exchange
   - bgmcp:film-traditions
 color: purple
 ---

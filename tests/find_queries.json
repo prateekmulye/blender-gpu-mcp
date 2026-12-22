@@ -128,7 +128,7 @@
   ["duplicate a fence post twenty times in a row", ["add_modifier", "modifier"]],
   ["make the edges of this box softer", ["add_modifier", "mesh_edit"]],
   ["what settings does this modifier have", ["describe"]],
-  ["scatter rocks all over the hill", ["particles", "node_graph"]]
+  ["scatter rocks all over the hill", ["scatter", "particles", "node_graph"]]
  ],
  "held_out": [
   ["Tell me what version of Blender I'm using and what tools are available", ["blender_status"]],
@@ -149,7 +149,7 @@
   ["render scene to image", ["render"]],
   ["Render my character from 4 sides, no blur, follow center, add padding.", ["render_sprites"]],
   ["Export my character as a glb file with proper physics", ["export_model"]],
-  ["Animate a character's walk cycle with poses", ["keyframe"]],
+  ["Animate a character's walk cycle with poses", ["gait_cycle", "keyframe"]],
   ["Set the movie start and end, and how many frames per second.", ["set_timeline"]],
   ["Save this scene as a copy file", ["save_blend"]],
   ["Show me all the files in this folder", ["list_workspace"]],

@@ -38,7 +38,7 @@ Every image below came from real tool calls to this server, driven by [`tests/sh
 
 **Motion tracking.** A frame of the parallax footage from the end-to-end test. `track_features` tracks it and `solve_camera` (libmv) recovers the camera with a 1.71 px average error, all headless.
 
-**What it costs in tokens.** By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 218 tools (310 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
+**What it costs in tokens.** By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 224 tools (318 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs. One Blender 5.3.0 replay of the physics showcase used 17 calls and about 10.8 KB of tool request and reply JSON, excluding discovery. Hardware timings and client token counts vary.
 
 ## Why another Blender MCP?
 
@@ -50,7 +50,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 218 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 224 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |
@@ -547,7 +547,7 @@ Render drawings with `render` (pass `look: "standard"` for exact flat colors) or
 
 ## Claude Code plugin: a film and game studio
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 41 skills (8 of them slash commands) and 25 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bgmcp:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
+This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 42 skills (8 of them slash commands) and 25 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bgmcp:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
@@ -725,7 +725,7 @@ python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.a
 
 **How much of Blender is covered.** [`docs/COVERAGE.md`](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, in an open pull request or missing, with the reason. Today 203 of 255 tasks are proven by a test that does the task and measures the result. By Blender's own lists, that reaches 153 of 231 toolbar buttons, 14 of 80 brush types, and 719 of 728 nodes, modifiers, constraints, strips and object types. The largest gap is painting and sculpting with Blender's own brushes. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
 
-**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](tests/claims) points at a check that is gone. Today 217 of 218 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
+**The proof ledger.** `scripts/proof.py run` drives real Blender through every test suite and records in [`tests/proof/`](tests/proof) which tools succeeded in which passing suite. `scripts/proof.py check` fails if a tool has no such record and no written reason, or if a claim in [`tests/claims/`](tests/claims) points at a check that is gone. Today 224 of 224 tools are proven this way. The exception is `fluid`, which needs the full Blender app. A record means the tool ran without error inside a suite whose checks passed. The claims name the exact line that measures a result.
 
 `--e2e` runs `tests/impossible.py`, which builds every impossible object in real Blender, renders pairs with different joins and compares the pixels.
 

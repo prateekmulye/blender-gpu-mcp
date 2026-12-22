@@ -13,7 +13,7 @@ import json, os, subprocess, sys, time
 
 exe, ws = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff"
+SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff,style,video,editorial"
 LAST = 72
 
 
@@ -159,6 +159,19 @@ sent = s("exchange_check", path="out/hero.usdc", tolerance_mm=0.5)
 assert sent["verdict"] in ("match", "matches", "pass", "ok"), sent
 pack = s("handoff_pack", shot="Square", tier="draft", engine="cycles", samples=1, width=192, height=108, frames=[1, LAST], controls=["beauty", "depth"])
 assert "Triangle" in pack["warning"], pack
+# The shot goes into an edit, and the edit out to another editor.
+s("scene_use", name="Cut", create=True)
+s("strip_add", kind="image", path="handoff/Square/beauty_start.png", name="Square shot", start=1, length=LAST, channel=1)
+s("edit_export", output="out/cut.otio", scene="Cut")
+assert s("edit_check", path="out/cut.otio", scene="Cut")["verdict"] == "pass"
+s("scene_use", name="Scene")
+
+# A drawn look goes over everything and comes off again without a trace.
+s("style_recipe", name="ink-town", look="comic")
+s("style_apply", recipe="ink-town")
+s("style_apply", clear=True)
+assert measure(s) == first, "a style left something behind"
+
 s("render", output="together.png", engine="cycles", device="cpu", samples=4, width=320, height=180)
 s("save_blend", output="together.blend")
 s.stop()

@@ -118,7 +118,8 @@ AGENT_TOOLS = {
         "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props"]},
     "editor": {"builtin": WRITE, "mcp": BASE + [
         "scene_use", "strip_add", "strip_edit", "strip_split", "transition", "markers", "vse_info", "storyboard",
-        "render_animation", "set_timeline", "set_props"]},
+        "render_animation", "set_timeline", "set_props",
+        "edit_export", "edit_import", "edit_info", "edit_check", "subtitles_import", "subtitles_export"]},
     "ai-video-supervisor": {"builtin": WRITE + WEB, "mcp": BASE + [
         "handoff_pack", "plate_ingest", "continuity_check", "render_passes", "camera_lens", "anim_info",
         "shot_publish", "asset_link",

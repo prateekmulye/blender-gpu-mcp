@@ -182,7 +182,7 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
             d.add(t.name, 4.0);
             d.add(first_sentence(t.description), 2.0);
             d.add(t.description, 1.0);
-            d.add(says(t.name), 2.5);
+            d.add(says(t.name), 4.0);
             add_schema(&mut d, &t.schema);
             d
         })

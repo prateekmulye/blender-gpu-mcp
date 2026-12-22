@@ -711,7 +711,7 @@ class MassiveScale(Base):
         self.assertGreater(city["buildings"], 50_000)
 
 
-args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 classes = [Terrain, Erosion, Landforms, RoadsAndCities, Scatter, LevelOfDetail, MassiveScale]
 suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(c) for c in classes if not args or c.__name__ in args)
 if not suite.countTestCases():

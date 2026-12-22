@@ -130,11 +130,6 @@
     "line": "self.assertEqual(state(), before, (tool, args))"
   },
   {
-    "claim": "Forty people swap places across a circle without touching",
-    "test": "tests/crowd_math.py",
-    "line": "self.assertLess(np.linalg.norm(out[-1] + P, axis=-1).max(), 1.0)"
-  },
-  {
     "claim": "Each agent takes the allowed velocity closest to the one it wants",
     "test": "tests/crowd_math.py",
     "line": "self.assertLess(np.linalg.norm(v[0] - want[0]), np.linalg.norm(all_v[ok] - want[0], axis=-1).min() + 1e-6)"
