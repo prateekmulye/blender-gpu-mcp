@@ -215,6 +215,12 @@ def check_ambiguous():
     assert c["verdict"] == "broken" and c["worst_frame"] > 1 and c["frames_checked"] == 9 and c["worst_error_px"] < 150, c
     tool("set_props", target="scene", props={"frame_current": 1})
     assert tool("impossible_check", object="Trick")["verdict"] == "holds"
+    # Every part of the solid counts, not only the rim: here the outer wall moves and the rim stays.
+    pick = {"op": "select", "by": "indices", "mode": "vert", "indices": [a["vertices"] - 1]}
+    tool("mesh_edit", object="Trick", steps=[pick, {"op": "transform", "move": [0.3, 0, 0]}])
+    assert tool("impossible_check", object="Trick")["verdict"] == "broken"
+    tool("mesh_edit", object="Trick", steps=[pick, {"op": "transform", "move": [-0.3, 0, 0]}])
+    assert tool("impossible_check", object="Trick")["verdict"] == "holds"
     info = tool("mesh_info", object="Trick")
     assert info["watertight"] and info["normals_outward"], info
     b = tool("ambiguous_object", name="Two", shape="hexagon", second_shape="circle", second_azimuth_deg=120, location=[4, 3, 0])

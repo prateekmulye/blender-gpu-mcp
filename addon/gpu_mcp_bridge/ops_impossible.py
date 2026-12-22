@@ -468,14 +468,26 @@ def _off_outline(pts, line):
 
 
 def _world_verts(o):
-    """The vertices as they are now, with shape keys, edits and modifiers."""
+    """The vertices as they are now, with shape keys, edits and modifiers, and the number of faces."""
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = ev.to_mesh()
     v = np.empty(len(me.vertices) * 3, dtype=np.float32)
     me.vertices.foreach_get("co", v)
+    faces = len(me.polygons)
     ev.to_mesh_clear()
     mw = np.array(ev.matrix_world)
-    return v.reshape(-1, 3).astype(float) @ mw[:3, :3].T + mw[:3, 3]
+    return v.reshape(-1, 3).astype(float) @ mw[:3, :3].T + mw[:3, 3], faces
+
+
+def _bent(sc, cam, o, want, faces, size):
+    """How far the mesh that is really there is from the solved one, in pixels, and its vertices."""
+    have, count = _world_verts(o)
+    if len(want) != len(have) or count != faces:
+        raise _changed(o)
+    off = np.linalg.norm(want - have, axis=1) > 1e-5 * size
+    if not off.any():
+        return 0.0, have
+    return float(np.linalg.norm(_pixels(sc, cam, want[off]) - _pixels(sc, cam, have[off]), axis=1).max()), have
 
 
 def _changed(o):
@@ -522,12 +534,8 @@ def op_impossible_check(args):
                 if real.hide_viewport:
                     unseen += 1
                 else:
-                    want, have = lp.mesh(seam)[0], _world_verts(real)
-                    if len(want) != len(have):
-                        raise _changed(real)
-                    off = np.linalg.norm(want - have, axis=1) > 1e-5 * spec["size"]
-                    if off.any():
-                        e = max(e, float(np.linalg.norm(_pixels(sc, cam, want[off]) - _pixels(sc, cam, have[off]), axis=1).max()))
+                    want, faces = lp.mesh(seam)[:2]
+                    e = max(e, _bent(sc, cam, real, want, len(faces), spec["size"])[0])
                 if e > worst:
                     worst, at_frame = e, f
                 if f in probe:
@@ -544,18 +552,18 @@ def op_impossible_check(args):
         eyes = [np.array(e) for e in spec["eyes"]]
         with _AtFrames() as at:
             rim, *targets = _rim(spec)
-            keep = _distinct(rim, spec["radius"] * 2)
+            solid, keep = _tube(spec, rim)
             n, seen = int(keep.sum()), []
             for f in todo:
                 at(f)
                 v = _view(cam)
                 pos = np.array(v[1:]) if v[0] == "eye" else np.array(spec["center"]) - np.array(v[1:]) * 1e4
                 which = int(np.linalg.norm(pos - eyes[1]) < np.linalg.norm(pos - eyes[0]))
-                have = _world_verts(o)
-                if len(have) != 4 * n:
-                    raise _changed(o)
+                # The whole solid has to be as it was made, wherever it is now, and its rim on the outline.
+                mw = np.array(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world)
+                bent, have = _bent(sc, cam, o, solid @ mw[:3, :3].T + mw[:3, 3], 4 * n, spec["radius"] * 2)
                 target = targets[which][keep] + np.array(spec["center"])
-                e = _off_outline(_pixels(sc, cam, have[:n]), _pixels(sc, cam, target))
+                e = max(bent, _off_outline(_pixels(sc, cam, have[:n]), _pixels(sc, cam, target)))
                 if e > worst:
                     worst, at_frame = e, f
                 if spec["shapes"][which] not in seen:
@@ -599,6 +607,14 @@ def _rim(spec, inset=0.0):
 def _distinct(rim, size):
     """Rim points that are not on top of the one before."""
     return np.linalg.norm(rim - np.roll(rim, 1, axis=0), axis=1) > size * 1e-6
+
+
+def _tube(spec, rim):
+    """The vertices of the solid under a rim, as four rings, and which rim points it uses."""
+    keep = _distinct(rim, spec["radius"] * 2)
+    inner = _rim(spec, spec["wall"] / spec["radius"])[0]
+    drop = np.array([0, 0, spec["height"]])
+    return np.vstack([rim[keep], inner[keep], inner[keep] - drop, rim[keep] - drop]), keep
 
 
 def op_ambiguous_object(args):
@@ -647,20 +663,16 @@ def op_ambiguous_object(args):
             away2 = (c - eye2) * [1, 1, 0]
             away2 = away2 / np.linalg.norm(away2)
             poly2 = _rotated(pb, -math.atan2(float(away2[0] * along[1] - away2[1] * along[0]), float(away2 @ along)))
-        spec = {"type": "ambiguous", "shapes": [front, back], "radius": size / 2, "samples": 96,
+        spec = {"type": "ambiguous", "shapes": [front, back], "radius": size / 2, "samples": 96, "wall": wall, "height": height,
                 "polys": [poly1.tolist(), poly2.tolist()], "center": c.tolist(), "eyes": [eye.tolist(), eye2.tolist()]}
         rim, ta, tb = _solve(lambda: _rim(spec))
         want = height - float(rim[:, 2].min())
         if abs(want - plane) < 1e-9:
             break
         plane = want
-    inner = _solve(lambda: _rim(spec, wall / (size / 2)))[0]
+    verts, keep = _solve(lambda: _tube(spec, rim))
     relief = float(np.ptp(rim[:, 2]))
-    keep = _distinct(rim, size)
-    rim_k, inner_k = rim[keep], inner[keep]
-    n = len(rim_k)
-    drop = np.array([0, 0, height])
-    verts = np.vstack([rim_k, inner_k, inner_k - drop, rim_k - drop])
+    n = int(keep.sum())
     faces = [(r * n + j, r * n + (j + 1) % n, ((r + 1) % 4) * n + (j + 1) % n, ((r + 1) % 4) * n + j)
              for r in range(4) for j in range(n)]
     o = _mesh_object(name, verts, faces, c.tolist())
