@@ -68,8 +68,8 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | 2D boards | storyboard-artist | grease_pencil, render, video, advanced | drawn boards, board animatic |
 | Animation | character-animator | animation, motion, crowds, grease_pencil, render, studio, advanced | keyed shots from acting sheets |
 | Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
-| Light per shot | lighting-artist | animation, render, interchange, advanced | lit shots |
-| VFX and sims | vfx-supervisor | render, vfx, destruct, advanced | baked sims |
+| Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |
+| VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, advanced | baked sims |
 | Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, plate |
 | Comp and grade | compositor-colorist | render, tracking, interchange, advanced | comp tree, graded frames |
 | AI video | ai-video-supervisor | animation, render, impossible, handoff, studio, advanced | handoff packs, prompts, continuity checks |
