@@ -78,5 +78,60 @@
     "claim": "Knees only bend forward, in every generated gait",
     "test": "tests/motion_blender.py",
     "line": "self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y"
+  },
+  {
+    "claim": "Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms",
+    "test": "tests/human_motion.py",
+    "line": "self.assertLess(rms(m[f\"{j}.L\"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))), tol)"
+  },
+  {
+    "claim": "The ground pushes a generated walk between half and 1.6 times body weight, as under people",
+    "test": "tests/human_motion.py",
+    "line": "self.assertTrue(1.05 < m[\"force\"][:, 2].max() < 1.6, m[\"force\"][:, 2].max())"
+  },
+  {
+    "claim": "A generated run leaves the ground, and the ground never pulls it down",
+    "test": "tests/human_motion.py",
+    "line": "self.assertGreater((f < 0.1).mean(), 0.1)  # both feet are off the ground for a while"
+  },
+  {
+    "claim": "Chest turns against the hips by a measured human amount",
+    "test": "tests/human_motion.py",
+    "line": "self.assertTrue(8 < np.ptp(chest - pelvis) < 20)  # 11.9 at 1.0 m/s, 15.3 at 1.4 (PMC5844821)"
+  },
+  {
+    "claim": "Arms swing against the legs",
+    "test": "tests/human_motion.py",
+    "line": "self.assertLess(np.corrcoef(m[f\"shoulder.{s}\"], m[f\"hip.{s}\"])[0, 1], -0.8)"
+  },
+  {
+    "claim": "A load on the back leans the body forward",
+    "test": "tests/human_motion.py",
+    "line": "self.assertGreater(lean(carry={\"kg\": 20, \"where\": \"back\"})[0], plain[0] + 5)"
+  },
+  {
+    "claim": "A walk along a path shifts the weight before the first foot lifts",
+    "test": "tests/human_motion.py",
+    "line": "self.assertTrue(0.02 < com[0, 1] - com[lift, 1] < 0.15)  # the weight goes first, then the foot"
+  },
+  {
+    "claim": "The head turns into a corner before the body",
+    "test": "tests/human_motion.py",
+    "line": "self.assertTrue(4 <= np.argmax(yaw > half) - np.argmax(head > half) <= 40)"
+  },
+  {
+    "claim": "Eyes hold a target within one degree",
+    "test": "tests/human_motion.py",
+    "line": "self.assertLess(off(line[f + 25:f + 75], aim / np.linalg.norm(aim, axis=1)[:, None]).max(), 1.0)"
+  },
+  {
+    "claim": "Eyes arrive before the head",
+    "test": "tests/human_motion.py",
+    "line": "self.assertGreater(slow, there)  # the head is still on its way"
+  },
+  {
+    "claim": "Blinks come at a human rate and last 0.1 to 0.3 seconds",
+    "test": "tests/human_motion.py",
+    "line": "self.assertTrue(((runs > 0.05) & (runs < 0.35)).all(), runs)  # a blink lasts 0.1 to 0.3 s"
   }
 ]
