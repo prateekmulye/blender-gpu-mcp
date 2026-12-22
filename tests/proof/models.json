@@ -29,6 +29,10 @@
    "ok": 1,
    "refused": 0
   },
+  "convert": {
+   "ok": 1,
+   "refused": 0
+  },
   "delete_object": {
    "ok": 1,
    "refused": 0
@@ -42,7 +46,7 @@
    "refused": 0
   },
   "find_tools": {
-   "ok": 33,
+   "ok": 35,
    "refused": 0
   },
   "keyframe": {
@@ -50,7 +54,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 21,
+   "ok": 24,
    "refused": 0
   },
   "mesh_edit": {
@@ -58,7 +62,7 @@
    "refused": 0
   },
   "mesh_info": {
-   "ok": 32,
+   "ok": 33,
    "refused": 2
   },
   "ocean": {
@@ -74,7 +78,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 40,
+   "ok": 41,
    "refused": 0
   },
   "rigid_body": {
@@ -82,7 +86,7 @@
    "refused": 0
   },
   "run_tool": {
-   "ok": 33,
+   "ok": 35,
    "refused": 0
   },
   "set_camera": {
@@ -98,7 +102,7 @@
    "refused": 0
   },
   "text_new": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "transform": {

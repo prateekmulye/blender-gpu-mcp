@@ -163,10 +163,20 @@ def falls(s):
 
 
 def lettering(s):
+    """Live text that says HELLO and has depth, or that text turned into a solid mesh."""
     for o in objects(s, "FONT"):
         body = s.must("describe", target=f"objects/{o['name']}/data", props=["body", "extrude"])["props"]
         if body["body"]["value"].strip().upper() == "HELLO" and body["extrude"]["value"] > 0:
             return True
+    # A mesh no longer knows its letters, so take them from the session's own log of calls.
+    with open(os.path.join(s.ws, ".bgmcp", "journal.jsonl"), encoding="utf-8") as f:
+        steps = [json.loads(line) for line in f]
+    typed = {c["args"]["name"] for c in steps if c["tool"] == "text_new" and c["args"].get("text", "").strip().upper() == "HELLO"}
+    for o in objects(s, "MESH"):
+        if o["name"] in typed:
+            lo, hi = box(s, o["name"])
+            thin, _, wide = sorted(h - l for l, h in zip(lo, hi))
+            return thin > 0.001 and wide > 2 * thin
     return False
 
 
@@ -341,10 +351,18 @@ ANSWERS = {
 }
 
 
+# Another right way to do a job. A check must not insist on the first.
+ALSO = {
+    "lettering": [("text_new", {"name": "Title", "text": "HELLO", "extrude": 0.1}), ("convert", {"object": "Title", "to": "mesh"})],
+}
+
+
 def selftest():
     opt.mode = "compact"
     for name, (prompt, setup, verify) in TASKS.items():
-        for steps, want in ((ANSWERS[name], True), ([], False)):
+        for steps, want in ((ANSWERS[name], True), (ALSO.get(name), True), ([], False)):
+            if steps is None:
+                continue
             s = Server()
             try:
                 s.must("reset_scene")
