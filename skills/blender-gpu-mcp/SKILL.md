@@ -72,6 +72,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot |
 | Edit, storyboard or animatic | edit-and-animatic |
+| A cut to or from Premiere, Resolve or Avid; subtitle files | editorial-exchange |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
 

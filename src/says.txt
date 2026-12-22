@@ -107,3 +107,9 @@ shot_publish: lock shot version deliver farm final hand over
 handoff_pack: ai video veo runway kling sora seedance diffusion controlnet reference frames depth edges conditioning generate
 plate_ingest: generated video ai clip came back import result bring back
 continuity_check: does ai video still match drift compare consistent same scene
+edit_export: send my cut to premiere resolve avid davinci otio edl timeline export sequence conform turnover editor
+edit_import: open premiere resolve avid timeline bring in the edit cut from editor otio edl load sequence relink media
+edit_info: what is in this edl otio timeline file which clips missing media reels before importing
+edit_check: does the timeline file match my edit compare cut changed frame accurate verify edl otio
+subtitles_import: load srt vtt captions subtitle file closed captions translation onto video
+subtitles_export: save captions subtitles srt vtt file youtube closed captions from text reading speed

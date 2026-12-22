@@ -49,6 +49,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   python3 tests/measured.py target/debug/blender-gpu-mcp
+  python3 tests/editorial.py target/debug/blender-gpu-mcp "$ws/editorial"   # edits out to OTIO and EDL and back, frame by frame
   python3 tests/workspaces.py target/debug/blender-gpu-mcp   # what professionals do in every workspace
   python3 tests/blender_parts.py target/debug/blender-gpu-mcp   # every node, modifier, constraint and strip
   python3 bench/models.py --exe target/debug/blender-gpu-mcp --selftest   # the benchmark's own checks; no model needed

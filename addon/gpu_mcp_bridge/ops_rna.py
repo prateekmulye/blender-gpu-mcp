@@ -341,7 +341,7 @@ def _convert(p, v, label):
             return set(v)
         if not isinstance(v, str):
             raise OpError(f"{label} must be a name")
-        if items and v not in items:
+        if len(items) > 1 and v not in items:  # a list Blender makes while running shows one name here; setting it checks it
             raise OpError(f"{label} must be one of: {', '.join(sorted(items)[:60])}")
         return v
     if t == "STRING":

@@ -76,6 +76,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_video.py"),
     ),
     (
+        "ops_editorial.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_editorial.py"),
+    ),
+    (
+        "ops_subtitles.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_subtitles.py"),
+    ),
+    (
         "ops_handoff.py",
         include_str!("../addon/gpu_mcp_bridge/ops_handoff.py"),
     ),
