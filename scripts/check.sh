@@ -27,6 +27,7 @@ if grep -n '0\.0\.0\.0' addon/gpu_mcp_bridge/*.py src/*.rs; then
 fi
 python3 tests/skills_check.py
 python3 tests/screenplay.py
+python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then
@@ -41,9 +42,11 @@ if [[ "${1:-}" == "--e2e" ]]; then
     done
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py   # needs numpy, which Blender has
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
+  python3 tests/surface.py target/debug/blender-gpu-mcp "$ws/surface"   # materials, bakes, projection from many views
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   (cd tests/web-check && npm ci --silent \
     && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \

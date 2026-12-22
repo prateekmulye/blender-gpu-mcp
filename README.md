@@ -286,6 +286,19 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 `render_animation` exports the edit with sound (AAC, or Opus for WebM). For a faster video draft, reduce the resolution and keep every frame so the picture stays in sync. When FFmpeg is available, the test suite decodes an MP4 and checks that two flashes line up with their tones.
 
+**`surface` toolset**: materials, baking and painting with image models (enable with `toolsets {"enable":["surface"]}`):
+
+| Tool | What it does |
+|---|---|
+| `surface_material` | Up to 8 procedural layers from 30 presets or your own patterns, masked by worn edges, dirty corners, facing, height or noise; real-world sizes, micro grain, animated growth and evolving patterns |
+| `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
+| `surface_tile` | A photo or generated swatch to a seamless texture set |
+| `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
+| `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
+
+The pictures can come from any image model that follows a depth, normal or edge picture. `scripts/localpaint.py` runs that step on your own machine through ComfyUI or the diffusers library. `tests/surface.py` measures the projection with pictures whose right answer is known.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -366,6 +379,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
+| [`surface-and-texture`](skills/surface-and-texture/SKILL.md) | Use when giving a mesh a material, wear, dirt, snow, growth or a texture - layered procedural materials at real-world scale, micro detail for close-ups, baking to image maps for GLB and game engines, turning a photo or generated swatch into a seamless tile, and painting a mesh with pictures from any image or diffusion model (depth, normal or edge guided) from many sides without visible seams. Covers the surface toolset, prompts, local open models, fixing missing spots, and what each number in the reports means. |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.

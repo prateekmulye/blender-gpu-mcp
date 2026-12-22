@@ -16,6 +16,7 @@ mod tools_model;
 mod tools_render;
 mod tools_rna;
 mod tools_sculpt;
+mod tools_surface;
 mod tools_track;
 mod tools_vfx;
 mod tools_video;
