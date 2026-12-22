@@ -1365,3 +1365,7 @@ from . import ops_fluids, ops_fluidsim  # noqa: E402
 OPS.update(ops_fluids.OPS)
 OPS.update(ops_fluidsim.OPS)
 OPS.update(ops_style.OPS)
+
+from . import ops_matter  # noqa: E402
+
+OPS.update(ops_matter.OPS)

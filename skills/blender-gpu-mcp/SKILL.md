@@ -37,6 +37,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 | surface | Layered procedural materials with wear and dirt, texture baking, seamless tiles, painting a mesh from image-model pictures |
 | style | A saved, repeatable look on any scene, matched to reference pictures with a measured score |
+| matter | 48 materials that move as in nature (solids, cloth, flesh, hair, plants, sand) under shared gravity, wind, spin and water; a gyroscope that checks motion |
 
 ## Habits that save tokens and mistakes
 
@@ -108,6 +109,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | A cut to or from Premiere, Resolve or Avid; subtitle files | editorial-exchange |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
+| Natural motion for any material, wind, other gravity, checking jumps | natural-motion (agent physics-artist) |
 
 ## Done means verified
 

@@ -105,6 +105,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("destruct", "Destruction: fracture solids into real pieces, bonds that carry a load and snap above it, crumbling, impacts and blasts, simulate to keys, debris and dust where things hit or tear."),
     ("fluids", "Liquids, gases and light: water that reacts to bodies, pouring and splashing, smoke and fire, fog, wet surfaces and puddles, caustics, and substances with measured reflection and refraction."),
     ("style", "Styles: a look as a saved recipe that repeats exactly (photoreal, cel, comic, painterly, watercolor, clay, technical, ink, noir or your own), measured closeness to reference pictures, and a loop that matches them step by step."),
+    ("matter", "Natural motion: say what things are made of (metal, stone, flesh, cloth, hair, plants, sand...) and simulate all of it together under shared gravity, wind, spin and water, with real physical values; a gyroscope that measures g-force and checks jumps."),
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("editorial", "Edits to and from Premiere, DaVinci Resolve, Avid and others: timeline files (OTIO, EDL) out and in, checked frame by frame, and subtitle files (SRT, WebVTT)."),
@@ -143,6 +144,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_destruct::tools());
     v.extend(crate::tools_fluids::tools());
     v.extend(crate::tools_style::tools());
+    v.extend(crate::tools_matter::tools());
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_editorial::tools());
