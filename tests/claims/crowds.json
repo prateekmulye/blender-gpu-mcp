@@ -173,5 +173,10 @@
     "claim": "Soles stay within about a centimeter of the floor while people change between standing and walking speeds",
     "test": "tests/crowd_blender.py",
     "line": "self.assertLess(np.abs(low[n + k * steps:n + (k + 1) * steps]).max(), 0.012, (a, b))"
+  },
+  {
+    "claim": "The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(max(tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons), 0.02, k)"
   }
 ]

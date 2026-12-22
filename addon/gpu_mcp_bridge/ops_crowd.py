@@ -212,10 +212,42 @@ def _shell(name, parts):
     return me
 
 
+def _pieces(me):
+    """Which connected piece of a mesh every vertex belongs to."""
+    e = np.empty(2 * len(me.edges), np.int32)
+    me.edges.foreach_get("vertices", e)
+    a, b = e.reshape(-1, 2).T
+    own = np.arange(len(me.vertices))
+    while True:
+        low = np.minimum(own[a], own[b])
+        new = own.copy()
+        np.minimum.at(new, own[a], low)
+        np.minimum.at(new, own[b], low)
+        new = new[new]
+        if np.array_equal(new, own):
+            return own
+        own = new
+
+
+def _faces(me):
+    """Material and one vertex of every face."""
+    mat, first, loops = np.empty(len(me.polygons), np.int32), np.empty(len(me.polygons), np.int32), np.empty(len(me.loops), np.int32)
+    me.polygons.foreach_get("material_index", mat)
+    me.polygons.foreach_get("loop_start", first)
+    me.loops.foreach_get("vertex_index", loops)
+    return mat, loops[first]
+
+
 def _thin(me, co, most):
     """Collapse a shell to about `most` vertices. Every vertex that is left keeps
-    following one original vertex, so all poses share the lighter shape."""
+    following one original vertex of the same piece, so all poses share the lighter shape."""
     me.vertices.foreach_set("co", co.astype(np.float32).ravel())
+    piece = _pieces(me)
+    mat, at = _faces(me)
+    kinds, tag = np.unique(np.stack([piece[at], mat], -1), axis=0, return_inverse=True)
+    tagged = len(kinds) < 32767  # the thinning carries material numbers along: let them name the piece for a moment
+    if tagged:
+        me.polygons.foreach_set("material_index", tag.ravel().astype(np.int32))
     o = bpy.data.objects.new(me.name, me)
     _scene().collection.objects.link(o)
     try:
@@ -226,11 +258,24 @@ def _thin(me, co, most):
     finally:
         bpy.data.objects.remove(o)
         bpy.data.meshes.remove(me)
-    tree = mathutils.kdtree.KDTree(len(co))
-    for i, p in enumerate(co.tolist()):
-        tree.insert(p, i)
-    tree.balance()
-    return new, np.array([tree.find(v.co)[1] for v in new.vertices])
+    where, own = np.zeros(len(new.vertices), int), _pieces(new)
+    if tagged:
+        tag, at = _faces(new)
+        new.polygons.foreach_set("material_index", kinds[tag, 1].astype(np.int32))
+        where[own[at]] = kinds[tag, 0]
+        where = where[own]
+    else:
+        piece = np.zeros(len(co), int)
+    keep = np.zeros(len(new.vertices), int)
+    for p in np.unique(where):
+        rows = np.nonzero(piece == p)[0]
+        tree = mathutils.kdtree.KDTree(len(rows))
+        for i, v in zip(rows.tolist(), co[rows].tolist()):
+            tree.insert(v, i)
+        tree.balance()
+        for i in np.nonzero(where == p)[0].tolist():
+            keep[i] = tree.find(new.vertices[i].co)[1]
+    return new, keep
 
 
 def _planted(note, foot, frame):
@@ -302,13 +347,20 @@ def _bake(member, K, index, coll, name, most):
             return []
         ev = rig.evaluated_get(bpy.context.evaluated_depsgraph_get())
         return [(np.array(base @ getattr(ev.pose.bones[b], end)) - at) @ spin.T - [0, 0, floor] for b, end in feet.values()]
-    shell = _shell(f"{name}Shell", parts)
+    shell, apart = _shell(f"{name}Shell", parts), None
     try:
         if not member["clips"]:
             if rig.type == "MESH":
                 low = _snap(parts, rig, turn, 0)[0][:, 2].min()
                 floor = float(low) if member.get("ground") else 0.0
             shoot()
+        elif len(shell.vertices) > most:
+            # thin it in its rest pose: with arms hanging down, a hand and the thigh beside it would get mixed up
+            rig.animation_data_create().action = None
+            for bone in rig.pose.bones:
+                bone.matrix_basis.identity()
+            bpy.context.view_layer.update()
+            apart = _snap(parts, rig, turn, floor)[0]
         held = {}
         for c, n in enumerate(member["clips"]):
             act = bpy.data.actions[n]
@@ -346,7 +398,7 @@ def _bake(member, K, index, coll, name, most):
         raise
     P = np.array(poses)
     if P.shape[1] > most:
-        shell, keep = _thin(shell, P[0], most)
+        shell, keep = _thin(shell, P[0] if apart is None else apart, most)
         P = P[:, keep]
     mid = (P[..., :2].min((0, 1)) + P[..., :2].max((0, 1))) / 2 if clips else (P[0, :, :2].min(0) + P[0, :, :2].max(0)) / 2
     P[..., :2] -= mid
