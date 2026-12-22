@@ -132,6 +132,8 @@ blender-gpu-mcp doctor                                        # expect: device G
 
 From source (Rust 1.80+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
+For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` from the extracted release archive or the source checkout. The script runs with Python 3 and uses its standard library.
+
 Add it to Claude Code:
 
 ```bash
@@ -260,11 +262,13 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 
 | Tool | What it does |
 |---|---|
-| `biped_new` | A ready character: named skeleton, simple skinned body, and a head with working jaw, lips, eyelids and brows |
+| `biped_new` | A ready character: named skeleton with fingers, simple skinned body, and a head with working jaw, lips, eyes, eyelids and brows |
 | `rig_map` | Shows which bones a rig uses for each body part (Mixamo, Rigify, Unreal, VRM, 3ds Max, CMU and SMPL style names) and lets you correct it |
 | `motion_import` | BVH or FBX motion capture as a clip at the scene's frame rate; works out units and up axis, finds the footsteps, optionally straight onto your rig |
 | `clip_retarget` | Moves a clip to a rig with other bone names, rest pose, proportions, scale and facing; planted feet stay locked |
-| `gait_cycle` | Seamless walk, run, sneak, march, tired walk or idle for any mapped biped, solved so planted feet do not slide |
+| `gait_cycle` | Seamless walk, run, sneak, march, tired walk or idle for any mapped biped: joints follow measured people at that speed, weight balances over the feet, chest and arms counter the legs; takes loads and pushes |
+| `walk_path` | Walks or runs a route with a weight shift into the first step, leaning turns led by the head, and a stop |
+| `look_at` | Eyes that jump, hold and blink, with the head following a moment later, layered over any body clip |
 | `foot_lock` | Takes foot sliding out of a clip and reports it before and after in centimeters |
 | `clip_edit` | Trim, change speed, mirror, close into a loop (finds the best cycle) or take out travel |
 | `clip_use` | Plays a clip with repeats, fades, phase offset and matching forward travel |
@@ -273,7 +277,11 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 | `face_keys` | Expressions and single controls over time, and natural blinks |
 | `lip_sync` | Mouth movement from a voice recording, analysed locally, or from exact cues; drives shape keys or a jaw bone |
 
-Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees. Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
+Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees.
+
+Generated walks and runs are built from published measurements of people and checked against them: joint curves of 54 walking adults ([Moissenet 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6606631/)) and 28 runners ([Fukuchi 2017](https://doi.org/10.7717/peerj.3298)), with ground forces worked out from the moving mass. Hip, knee and ankle stay within 9 degrees rms from 1.0 to 4.5 m/s. What still differs from people: the body rises and falls less in a walk (about 2 cm, people about 4), a heavy backpack leans the body a little too far, and there are no slopes, stairs, stumbles or shoves. Upper body timing in runs is an estimate.
+
+Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
 
 **`crowds` toolset** (enable with `toolsets {"enable":["crowds"]}`):
 
@@ -417,6 +425,29 @@ Every example in every skill is checked against the server's real tool schemas b
 - **Phaser**: `this.load.atlas('hero', 'hero.png', 'hero.json')`, then build animations from `sprite.animations.<name>.frames`.
 - **Bevy**: `TextureAtlasLayout::from_grid(UVec2::splat(frame_size), columns, rows, None, None)`, with animation indices `grid_first..=grid_last`.
 
+## Studio asset and shot publishes
+
+Enable the opt-in `studio` toolset with `--toolsets studio` or `toolsets {"enable":["studio"]}`.
+
+1. Author a collection using local data. Pack supported external media in Blender before publishing. Call `asset_publish {"name":"beacon","version":1,"collection":"Signal Beacon"}`. Omit `collection` to publish the active scene's collection tree.
+2. Open or create a shot and call `asset_link {"name":"beacon","version":1}`. The linked collection comes from that version's verified library. A subsequent asset publish uses a new version number. Existing shots keep their explicit pins.
+3. Call `shot_publish {"name":"establish","version":1}` to save the current Blender file and record the frame range and the exact pinned assets. Blender stores relative library paths. To revise it in desktop Blender, open the publish, use **Save As** to create an authoring copy outside `studio/` with **Remap Relative** on, then edit and publish a new shot version.
+4. Reopen or submit the shot's `shot.blend` from the same project layout. To move it to a clean machine, copy the entire `studio/` tree. Check the file sizes and SHA-256 hashes in `publish.json` before rendering. Write render outputs outside `studio/`. Give render workers a read-only mount for the publish tree.
+
+Asset publishes contain `studio/assets/<name>/vNNNN/asset.blend`. Shot publishes contain `studio/shots/<name>/vNNNN/shot.blend`. Each version also contains a `publish.json` manifest. Names are lowercase portable identifiers, beginning with a letter. Version numbers run from 1 through 9999. A completed publish cannot be replaced through the publish tools. Use trusted authoring files and storage with controlled access. Filesystem administrators can still change files directly. The pilot supports self-contained media and pinned asset libraries. Unpacked file references, unmanaged compositor file outputs, and non-studio libraries fail publish validation. Keep external simulations, add-on resources and farm output paths managed separately. Publish calls run outside scene-rollback batches and are skipped during journal replay.
+
+### Artist handoff for Texture Paint
+
+In desktop Blender, save the edited image in the Image Editor before packing it. Pack the image, save an authoring copy outside `studio/`, and call `asset_publish` from that copy. If Texture Paint leaves a linked Essentials brush in the authoring copy, the studio publisher can reject that library. In Blender 5.3.0, Outliner purge can remove the brush while leaving its Library entry even after save and reopen. The desktop check below removes the Library entry with Blender Python only after verifying it is the stock Essentials brush library and contains only unused brushes. Keep that cleanup confined to a disposable authoring copy and preserve its material and image dependencies. Use `asset_link` with the new asset version and `shot_publish` for delivery.
+
+Run the desktop check in a graphics-enabled Blender 5.3.0 session. `NEW_FOLDER` must not exist.
+
+```bash
+BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/blender-gpu-mcp NEW_FOLDER
+```
+
+The check paints a UV-mapped material with Blender's stock brush, rejects the unpacked image, then publishes the packed asset and a shot pinned to it. Only `studio/` is copied to the new location. A fresh desktop profile reopens the shot and measures decoded pixels, packed file bytes, shader binding, UVs, color space, and publish hashes. Brush strokes and packing are artist steps in this workflow.
+
 ## Testing
 
 Everything runs locally; no CI minutes are needed:
@@ -431,6 +462,8 @@ python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.a
 `--e2e` also runs `tests/session_check.py`: it kills Blender mid-session and restarts the server, and checks the scene comes back (autosave plus journal replay), that atomic batches roll back, and that progress notifications arrive.
 
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
+
+For the versioned studio publish workflow, see [rendering and recovery with Flamenco](docs/flamenco-studio-pilot.md).
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
 

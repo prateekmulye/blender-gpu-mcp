@@ -88,9 +88,25 @@ class Avoidance(unittest.TestCase):
         n, r = 40, np.full(40, 0.3)
         a = np.arange(n) / n * 2 * np.pi
         P = 9 * np.stack([np.cos(a), np.sin(a)], -1)
-        out, _ = cm.walk(P, r, np.full(n, 1.3), np.full(n, 1.8), [group([i], [-P[i]], 0.3) for i in range(n)], 900, DT)
-        self.assertGreater(min(gaps(p, r).min() for p in out), 0)
-        self.assertLess(np.linalg.norm(out[-1] + P, axis=-1).max(), 1.0)
+        for seed in range(5):  # half of these ended in a ring that stood still for good before people learned to step back
+            out, _ = cm.walk(P, r, np.full(n, 1.3), np.full(n, 1.8), [group([i], [-P[i]], 0.3) for i in range(n)], 900, DT, seed=seed)
+            self.assertGreater(min(gaps(p, r).min() for p in out), 0)
+            self.assertLess(np.linalg.norm(out[-1] + P, axis=-1).max(), 1.0, seed)
+
+    def test_nobody_picks_up_speed_faster_than_legs_can(self):
+        """People take about two steps to reach their pace; a frightened animal is quicker."""
+        P, r = np.stack([np.arange(6) * 3.0, np.zeros(6)], -1), np.full(6, 0.3)
+        far = [group([i], [(3.0 * i, 60)], 0.3) for i in range(6)]
+        speed = lambda out: np.linalg.norm(np.diff(out, axis=0), axis=-1) / DT
+        calm = speed(cm.walk(P, r, np.full(6, 1.3), np.full(6, 5.0), far, 96, DT)[0])
+        self.assertLess(np.diff(calm, axis=0).max() / DT, 1.05)
+        self.assertTrue(np.all((calm[12] < 0.65) & (calm[40] > 1.2)))
+        wolf = np.zeros((96, 1, 2)) + [7.5, -2]
+        fled = speed(cm.walk(P, r, np.full(6, 1.3), np.full(6, 5.0), far, 96, DT, threats=(wolf, [30.0]))[0])
+        self.assertLess(np.diff(fled, axis=0).max() / DT, 6.3)
+        self.assertGreater(fled[30].min(), 3)
+        going = speed(cm.walk(P, r, np.full(6, 1.3), np.full(6, 5.0), far, 24, DT, under_way=True)[0])
+        self.assertTrue(np.all(np.abs(going - 1.3) < 0.1))
 
     def test_nobody_enters_a_wall(self):
         r = np.full(30, 0.3)

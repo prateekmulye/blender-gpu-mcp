@@ -80,8 +80,20 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/motion_math.py"),
     ),
     (
+        "motion_human.py",
+        include_str!("../addon/gpu_mcp_bridge/motion_human.py"),
+    ),
+    (
         "ops_motion.py",
         include_str!("../addon/gpu_mcp_bridge/ops_motion.py"),
+    ),
+    (
+        "ops_gaze.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_gaze.py"),
+    ),
+    (
+        "ops_human.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_human.py"),
     ),
     (
         "ops_face.py",

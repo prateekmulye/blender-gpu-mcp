@@ -53,6 +53,7 @@ Enable: `toolsets {"enable":["crowds","motion"]}`. Three steps: a character or a
 - Set the scene's frame rate and range before `crowd_new`.
 - Each agent keeps clear of a disc as wide as its longest step, so bodies do not cut into each other. For a tighter crowd, 0.8 stayed clean in our test street; at 0.6 a few arms brush past each other, so check by eye.
 - An obstacle counts as its convex outline. Split an L-shaped or hollow building into parts, or people treat the inside as solid. Anything above head height is ignored.
+- A `walk` crowd with a `route` is already walking on the first frame. Everyone else starts from standing and needs a second or two to reach their pace.
 - Two dense streams that meet head on in a narrow place do jam, and some people are carried back, as in life. Give opposite groups their own lanes.
 - Feet of crowd copies wobble by about a centimeter. For anyone larger than a third of the frame, use `crowd_promote` with `{"crowd":"Street","near":{"object":"Camera","frame":80,"count":3}}`: feet are then pinned, and you can pose the bones.
 - People stay upright on slopes; four-legged animals lie along them. Nobody climbs steeper than `max_slope_deg`.

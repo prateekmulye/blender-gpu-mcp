@@ -21,7 +21,8 @@ from . import crowd_math as cm
 from . import motion_math as mm
 from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec, progress
 from .ops_creature import KEY as CREATURE
-from .ops_motion import Body, _assign, _bag, _bones_of, _clip_for, _clip_name, _note, _sample, _skeleton, _write, op_gait_cycle
+from .ops_human import op_gait_cycle
+from .ops_motion import Body, _assign, _bag, _bones_of, _clip_for, _clip_name, _note, _sample, _skeleton, _write
 
 CAST, CROWD = "bgmcp_cast", "bgmcp_crowd"
 MAX_AGENTS, MAX_ROWS, MAX_POSES, MAX_PROMOTE = 5000, 3_000_000, 20_000, 24
@@ -258,7 +259,8 @@ def _match(A, B):
 
 def _mixes(clips, K, poses):
     """Which changes of gait to bake: between neighbours in speed, both ways.
-    Standing blends into the slowest walk from 8 steps; moving gaits from 4."""
+    Standing blends into the slowest walk from 8 steps; moving gaits
+    from 6, so that nobody waits long for a start or skips to one."""
     out = []
     order = [c for c in sorted(range(len(clips)), key=lambda c: clips[c]["speed"]) if clips[c]["drive"] == "travel" or clips[c]["speed"] == 0]
     X = {c: np.array(poses[c * K:c * K + K])[:, ::max(1, len(poses[0]) // 200)] for c in order}
@@ -271,9 +273,9 @@ def _mixes(clips, K, poses):
         elif clips[a]["speed"] > 0:
             for u, v in ((a, b), (b, a)):
                 to, _ = _match(X[u], X[v])
-                for m in range(4):
-                    i = int((m + 0.5) * K / 4)
-                    out.append([u, v, (i + 0.5) / K, (int(to[i]) + 0.5) / K, 0.3])
+                for m in range(6):
+                    i = int((m + 0.5) * K / 6)
+                    out.append([u, v, (i + 0.5) / K, (int(to[i]) + 0.5) / K, 0.45])
     return out
 
 
@@ -336,6 +338,9 @@ def _bake(member, K, index, coll, name, most):
                     bone.matrix_basis = u.lerp(v, float(mm.smooth(t)))
                 bpy.context.view_layer.update()
                 shoot()
+                # turning joints half way does not keep a sole on the floor: put the body as high as its two halves are
+                low = [float(poses[c * K + int((p + span * t) * K) % K][:, 2].min()) for c, p in ((a, pa), (b, pb))]
+                poses[-1][:, 2] += low[0] + (low[1] - low[0]) * float(mm.smooth(t)) - poses[-1][:, 2].min()
     except Exception:
         bpy.data.meshes.remove(shell)
         raise
@@ -911,7 +916,7 @@ def op_crowd_new(args):
 
     # move
     if flat:
-        path, fear = cm.walk(P0, r, speed, top, routes, F, dt, walls, grid, moving, herd, seed, tick)
+        path, fear = cm.walk(P0, r, speed, top, routes, F, dt, walls, grid, moving, herd, seed, tick, kind == "walk" and leader is None)
         path = cm.settle(cm.smooth_time(path, 0.12 / dt), r, walls)
         yaw0 = np.concatenate([np.full(len(g["rows"]), np.nan if p[3] is None else p[3]) for g, p in zip(routes, plans)])
         loose = np.isnan(yaw0)
@@ -1124,7 +1129,7 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
         spans = []
         for a, b in mm.runs(down[k]):
             while a < b:  # when the body leaves a standing foot behind, take a small step
-                far = np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.22 * size
+                far = np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.12 * size
                 cut = a + int(np.argmax(far)) - 1 if far.any() else b
                 spans.append((a, max(cut, a)))
                 if not far.any():

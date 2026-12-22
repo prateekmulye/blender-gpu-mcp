@@ -350,8 +350,13 @@ def avoid(P, V, r, want, top, who, live, walls=(), dt=1 / 24, ahead=AHEAD, wall_
 
 # ------------------------------------------------------------- walkers and herds
 
-def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, herd=None, seed=0, tick=None):
+START, FLEE = 1.0, 6.0  # how fast someone picks up speed, at ease and in panic, m/s2
+
+
+def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, herd=None, seed=0, tick=None, under_way=False):
     """Paths on the ground, F x N x 2, and how alarmed each agent is.
+    Nobody picks up speed faster than legs can; under_way: whoever has a
+    route is walking it on the first frame already.
 
     routes: one per group: rows (agents), goals (list of points), slots (places
     to stand around the last goal, one each), ways (a field per goal or None), repeat, near,
@@ -367,7 +372,7 @@ def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, her
     out[0] = P
     fat = r * 1.05  # planned a little wide; smoothing the path afterwards uses the slack
     reach = 2 * r.max() + 2 * float(np.max(top)) * 1.2
-    drift, held = rng.uniform(0, 2 * np.pi, N), np.zeros(N)
+    drift, held, gain = rng.uniform(0, 2 * np.pi, N), np.zeros(N), np.zeros(N)
     for f in range(1, F):
         who, live = neighbours(P, 10, reach)
         want, eager, hurry = np.zeros((N, 2)), np.ones(N), np.zeros(N)
@@ -442,12 +447,20 @@ def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, her
             alarm[f] = fear
         # whoever is held up drifts to the right, as people do: it undoes deadlocks
         ahead = np.sum(V * unit(want), -1) / speed
-        held += (np.clip(1 - ahead, 0, 1) * (eager > 0.9) - held) * min(1, dt / 0.8)
-        want = turned(-1.3 * np.clip(held * 1.6 - 0.5, 0, 1), want)
+        held += (np.clip(1 - ahead, 0, 1) * (eager > 0.9) * (gain < 0.5) - held) * min(1, dt / 0.8)
+        # and in a jam where everyone leans on everyone, now one and then another steps back
+        yields = (held > 0.85) & (np.sin(drift + 1.1 * f * dt * (1 + 0.3 * np.sin(5 * drift))) > 0.6)
+        want = np.where(yields[:, None], -0.6 * want, turned(-1.3 * np.clip(held * 1.6 - 0.5, 0, 1), want))
         want = want * (pace * eager)[:, None] + rng.normal(0, 0.01, (N, 2)) * (eager > 0)[:, None]
         limit = np.maximum(pace * 1.25, 0.5 * speed)
+        if under_way and f == 1:
+            V = want.copy()
         new = avoid(P, V, fat, want, limit, who, live, walls, dt)
+        rush = (START + (FLEE - START) * np.maximum(fear, hurry)) * dt
+        had = norm(V)
         V = V + (new - V) * min(1, dt / 0.08)
+        V *= np.minimum(1, (had + rush) / np.maximum(norm(V), EPS))[:, None]
+        gain = (norm(V) - had) / rush
         was = P
         P = push_out(push_apart(P + V * dt, fat, who, live), fat, walls)
         V = (P - was) / dt
@@ -617,7 +630,8 @@ def fly(P, r, speed, routes, F, dt, boxes=None, bounds=None, floor=None, threats
 
 # ------------------------------------------------------------- which clip, which step
 
-STEPS = 8  # in-between poses in every change of gait
+HURRY = 1.7  # how much faster than recorded a step may play
+STEPS = 16  # in-between poses in every change of gait
 
 
 def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
@@ -646,18 +660,22 @@ def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
         options.setdefault((a, b), []).append((m, pa, 1))
         if span == 0:
             options.setdefault((b, a), []).append((m, pb, -1))
-    pace = smooth_time(np.abs(moved) / dt / size, 0.12 / dt)
+    pace = np.abs(moved) / dt / size
+    pace[0] = pace[min(1, F - 1)]  # nothing moved before the first frame
+    pace = smooth_time(pace, 0.12 / dt)
     clip = ladder[np.searchsorted(edge, pace[0])]
     phase, own = rng.uniform(0, 1, N), rng.uniform(0.9, 1.1, N)
     wait, since = np.zeros(N), np.full(N, 9.0)
-    mix, part, way, rate = np.full(N, -1), np.zeros(N), np.zeros(N), np.zeros(N)
+    mix, part, way, rate, most = np.full(N, -1), np.zeros(N), np.zeros(N), np.zeros(N), np.zeros(N)
     out_c, out_p = np.empty((F, N), int), np.empty((F, N))
     for f in range(F):
         if f:
             ground = np.where(travel[clip] > 0, np.maximum(moved[f] / np.maximum(travel[clip] * size, EPS), least[clip] * dt), 0)
+            # a person speeding up is ahead of the clip for a moment: let a foot slip rather than whirl
+            ground = np.where(least[clip] > 0, ground, np.minimum(ground, HURRY * dt / seconds[clip]))
             step = np.where(timed[clip], dt / seconds[clip] * own, ground)
             busy = mix >= 0
-            part = part + way * np.maximum(moved[f] * rate, dt / 0.4)
+            part = part + way * np.maximum(np.minimum(moved[f] * rate, most), dt / 0.8)
             for i in np.nonzero(busy & ((part >= 1) | (part <= 0)))[0]:
                 a, b, pa, pb, span = mixes[mix[i]]
                 clip[i], phase[i] = (b, (pb + span) % 1.0) if part[i] >= 1 else (a, pa)
@@ -684,11 +702,14 @@ def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
                     if speeds[a] == 0:  # any moment is a good one to start from standing
                         gap, (m, _, w) = 0, ready[rng.integers(len(ready))]
                     else:
-                        gap, (m, _, w) = min(((abs((phase[i] - o[1] + 0.5) % 1 - 0.5), o) for o in ready), key=lambda x: x[0])
-                    if gap < 0.04 or wait[i] > 0.35:
+                        # one it has just passed: starting one that is still ahead would skip part of a step
+                        gap, (m, _, w) = min((((phase[i] - o[1]) % 1, o) for o in ready), key=lambda x: x[0])
+                    if gap <= max(step[i], 0.02) or wait[i] > 0.35:
                         span = mixes[m][4]
-                        mix[i], way[i], part[i], wait[i] = m, w, 0.06 if w > 0 else 0.94, 0
+                        late = min(gap / span, 0.3) if span else 0
+                        mix[i], way[i], part[i], wait[i] = m, w, max(late, 0.04) if w > 0 else 0.96, 0
                         rate[i] = 2 / ((travel[a] + travel[b]) * size[i] * span) if span else 0
+                        most[i] = 2 * HURRY * dt / ((seconds[a] + seconds[b]) * span) if span else 0
                 elif wrapped[i] or wait[i] > 0.35:
                     k = int(phase[i] * K) % K
                     clip[i], phase[i], wait[i], since[i] = b, (match[a, b][0][k] + 0.5) / K, 0, 0

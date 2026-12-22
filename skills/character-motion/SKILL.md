@@ -1,7 +1,7 @@
 ---
 name: character-motion
-description: Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency).
-when_to_use: Mocap, motion capture, BVH, FBX, Mixamo, retarget, walk cycle, run cycle, locomotion, foot sliding, foot lock, loop, crowd clip, face, expression, blink, lip sync, talking, dialogue, visemes.
+description: Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, walks along a path, eye contact and glances, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency).
+when_to_use: Mocap, motion capture, BVH, FBX, Mixamo, retarget, walk cycle, run cycle, locomotion, foot sliding, foot lock, look at, eye line, gaze, loop, crowd clip, face, expression, blink, lip sync, talking, dialogue, visemes.
 ---
 
 # Character motion and faces
@@ -13,6 +13,8 @@ Enable: `toolsets {"enable":["motion","animation"]}`.
 | You have | Do |
 |---|---|
 | Nothing yet | `biped_new`, then `gait_cycle` and `clip_use` |
+| A character that must go somewhere | `walk_path`, then `clip_use` |
+| A body that moves but looks lifeless | `look_at` on top |
 | A .bvh or .fbx in the workspace | `motion_import` with `onto` your rig |
 | A clip on another rig | `clip_retarget` |
 | A clip whose feet skate | `foot_lock` |
@@ -27,6 +29,18 @@ Enable: `toolsets {"enable":["motion","animation"]}`.
 4. Next clip: `clip_use` with `{"armature":"Ann","clip":"Run","start":97,"repeat":3,"blend_in":6}`. Start it where the last one ended.
 5. `lip_sync` with `{"object":"AnnHead","audio":"audio/line1.wav","start":24}`.
 6. `face_keys` with `{"object":"AnnHead","keys":[{"frame":1,"expression":"neutral"},{"frame":20,"expression":"happy","amount":0.6}],"blinks":{"start":1,"end":240}}`.
+
+## Going somewhere, and looking alive
+
+1. `walk_path` with `{"armature":"Ann","points":[[0,-3],[2,-5]],"name":"ToDoor"}`. It starts standing where the rig is now, turns through the corner and stops at the last point. Do not move the rig between this and the next step.
+2. `clip_use` with `{"armature":"Ann","clip":"ToDoor","start":1}`.
+3. `look_at` last, with `{"armature":"Ann","start":1,"end":150,"targets":[{"object":"Door"},{"frame":70,"at":[1,-9,1.6]},{"frame":110,"ahead":true}]}`. The eyes jump, the head follows, blinks come at a human rate. Change targets every one to three seconds; a held stare looks odd.
+
+- People look at a thing before they walk to it: put the first target before the first step.
+- If `let_go_at` is in the reply, the character passed that target and stopped looking.
+- With a voice or expressions on the same face, pass `"face_motion":false`.
+- Loads and wind: `gait_cycle` with `{"armature":"Ann","style":"walk","name":"Pack","carry":{"kg":12,"where":"back"},"push":{"forward":-0.05}}`.
+- Not covered: stairs, slopes, stumbling, sitting, picking things up. Use motion capture for those.
 
 ## Motion capture
 

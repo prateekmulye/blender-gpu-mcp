@@ -49,7 +49,7 @@ pub fn tools() -> Vec<Tool> {
                      "kind":{"type":"string","enum":["walk","herd","flock"],"description":"Default walk."},
                      "groups":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","additionalProperties":false,"required":["count","start"],"properties":{
                         "count":int(1, 5000, "Agents."),"start":area("Where they start, well spread."),
-                        "route":{"type":"array","maxItems":32,"items":vec3("Point."),"description":"Points to pass in order; they find the way around obstacles and stop at the last. Empty: they stand, graze or circle."},
+                        "route":{"type":"array","maxItems":32,"items":vec3("Point."),"description":"Points to pass in order; they find the way around obstacles and stop at the last. A walk crowd is on its way from the first frame. Empty: they stand, graze or circle."},
                         "repeat":yes("Go round the route again and again."),"speed":num(0.01, 60.0, "Meters per second (default suits the clips)."),
                         "facing_deg":num(-360.0, 360.0, "Way they face at the start: 0 is +X, 90 is +Y (default mixed).")}}},
                      "start":int(-100_000, 1_000_000, "First frame (default scene start)."),"frames":int(2, 5000, "Length (default to the scene end). At most 3 million agents x frames."),

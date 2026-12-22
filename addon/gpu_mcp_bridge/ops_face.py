@@ -26,7 +26,8 @@ FACE_KEY = "bgmcp_face"
 AUDIO = (".wav", ".flac", ".ogg", ".mp3")
 MAX_SECONDS = 600
 CONTROLS = ("jaw_open", "mouth_wide", "mouth_narrow", "lips_press", "lip_bite", "teeth", "smile", "frown",
-            "blink.L", "blink.R", "eye_wide.L", "eye_wide.R", "brow_up", "brow_down", "brow_sad", "cheek_puff")
+            "blink.L", "blink.R", "eye_wide.L", "eye_wide.R", "brow_up", "brow_down", "brow_sad", "cheek_puff",
+            "look_left", "look_right", "look_up", "look_down")
 # Each control in the words other face standards use: every listed key moves together.
 KNOWN = {
     "jaw_open": (("jawopen",), ("mouthopen",), ("visemeaa",), ("a",), ("aa",), ("mtha",)),
@@ -43,6 +44,9 @@ KNOWN = {
     "brow_up": (("browinnerup", "browouterupleft", "browouterupright"), ("browup",)),
     "brow_down": (("browdownleft", "browdownright"), ("browdown",), ("angry",)),
     "brow_sad": (("browinnerup",),), "cheek_puff": (("cheekpuff",),),
+    # left and right are the character's own
+    "look_left": (("eyelookoutleft", "eyelookinright"), ("lookleft",)), "look_right": (("eyelookinleft", "eyelookoutright"), ("lookright",)),
+    "look_up": (("eyelookupleft", "eyelookupright"), ("lookup",)), "look_down": (("eyelookdownleft", "eyelookdownright"), ("lookdown",)),
 }
 # How each mouth shape is built from the controls at full strength.
 SHAPES = {
@@ -139,7 +143,7 @@ def _sculpt(o, marks, strength):
     if chin[2] >= mouth[2]:
         raise OpError("chin must be below the mouth")
     sk = o.data.shape_keys
-    wanted = [c for c in CONTROLS if eyes or c.split(".")[0] not in ("blink", "eye_wide", "brow_up", "brow_down", "brow_sad")]
+    wanted = [c for c in CONTROLS if not c.startswith("look_") and (eyes or c.split(".")[0] not in ("blink", "eye_wide", "brow_up", "brow_down", "brow_sad"))]
     clash = [c for c in wanted if sk is not None and c in sk.key_blocks]
     if clash:
         raise OpError(f"{o.name} already has a shape key {clash[0]!r}")
@@ -226,12 +230,41 @@ def _sculpt(o, marks, strength):
 
 # ------------------------------------------------------------- a head that is ready to act
 
+def _head_size(h, build):
+    return 0.937 * h, 0.047 * h * build ** 0.5, 0.057 * h * build ** 0.5, 0.068 * h
+
+
+def _skull(h, build, a, z):
+    """A point on the head at height z, a radians round from the front."""
+    cz, rx, ry, rz = _head_size(h, build)
+    mz, ez, ex = 0.898 * h, 0.941 * h, 0.0185 * h
+    t = np.clip((z - cz) / rz, -1, 1)
+    r = math.sqrt(max(1 - t * t, 0)) ** (0.8 if t < 0 else 0.95)
+    x, y = rx * r * math.sin(a), -ry * r * math.cos(a)
+    if t < 0:
+        x *= 1 - 0.16 * t * t
+    g = lambda px, pz, sx, sz: math.exp(-((x - px) / sx) ** 2 - ((z - pz) / sz) ** 2) if y < 0 else 0.0
+    y -= 0.016 * h * g(0, 0.921 * h, 0.0065 * h, 0.009 * h) + 0.006 * h * g(0, 0.934 * h, 0.005 * h, 0.012 * h)  # nose
+    y += 0.006 * h * sum(g(s * ex, ez, 0.013 * h, 0.011 * h) for s in (1, -1))  # eye sockets
+    y -= 0.0035 * h * g(0, mz, 0.017 * h, 0.006 * h) + 0.005 * h * g(0, 0.878 * h, 0.013 * h, 0.009 * h)  # lips and chin
+    return np.array([x, y, z])
+
+
+def eye_centers(h, build):
+    """Where the eyeballs of build_head turn, in armature space."""
+    x, z = 0.0185 * h, 0.941 * h
+    y = float(_skull(h, build, math.asin(min(x / _head_size(h, build)[1], 0.99)), z)[1]) + 0.55 * 0.0108 * h
+    return {"L": np.array([x, y, z]), "R": np.array([-x, y, z])}
+
+
 def build_head(name, h, build, skin):
     """A stylized head for biped_new, in armature space, with lips that part over
     a real mouth, eyeballs with lids, brows, and every control already made."""
-    cz, rx, ry, rz = 0.937 * h, 0.047 * h * build ** 0.5, 0.057 * h * build ** 0.5, 0.068 * h
+    cz, rx, ry, rz = _head_size(h, build)
     mz, mw, my = 0.898 * h, 0.036 * h, 0.0
     ez, ex, er = 0.941 * h, 0.0185 * h, 0.0108 * h
+    skull = lambda a, z: _skull(h, build, a, z)
+    balls = {}
     verts, faces, mats = [], [], []
 
     def add(vs, fs, mat):
@@ -241,18 +274,6 @@ def build_head(name, h, build, skin):
         mats.extend([mat] * len(fs))
         return k
 
-    def skull(a, z):
-        """A point on the head at height z, a radians round from the front."""
-        t = np.clip((z - cz) / rz, -1, 1)
-        r = math.sqrt(max(1 - t * t, 0)) ** (0.8 if t < 0 else 0.95)
-        x, y = rx * r * math.sin(a), -ry * r * math.cos(a)
-        if t < 0:
-            x *= 1 - 0.16 * t * t
-        g = lambda px, pz, sx, sz: math.exp(-((x - px) / sx) ** 2 - ((z - pz) / sz) ** 2) if y < 0 else 0.0
-        y -= 0.016 * h * g(0, 0.921 * h, 0.0065 * h, 0.009 * h) + 0.006 * h * g(0, 0.934 * h, 0.005 * h, 0.012 * h)  # nose
-        y += 0.006 * h * sum(g(s * ex, ez, 0.013 * h, 0.011 * h) for s in (1, -1))  # eye sockets
-        y -= 0.0035 * h * g(0, mz, 0.017 * h, 0.006 * h) + 0.005 * h * g(0, 0.878 * h, 0.013 * h, 0.009 * h)  # lips and chin
-        return np.array([x, y, z])
     around = 96
     ang = [2 * math.pi * j / around for j in range(around)]
     heights = sorted({round(cz + rz * math.sin(math.pi * (i / 44 - 0.5)), 6) for i in range(1, 44)}
@@ -286,7 +307,7 @@ def build_head(name, h, build, skin):
     add(rims[0] + backs[0] + backs[1] + rims[1], strip(0, k) + strip(k, 2 * k) + strip(2 * k, 3 * k), 3)
     lid, brow = {}, {}
     for s, sx in (("L", 1), ("R", -1)):
-        at = np.array([sx * ex, float(skull(math.asin(min(ex / rx, 0.99)), ez)[1]) + 0.55 * er, ez])
+        at = eye_centers(h, build)[s]
         ball, fs, iris = [], [], []
         for i in range(17):  # rings around the line of sight
             t = math.pi * i / 16
@@ -298,6 +319,7 @@ def build_head(name, h, build, skin):
                 f = (i * 24 + j, i * 24 + (j + 1) % 24, (i + 1) * 24 + (j + 1) % 24, (i + 1) * 24 + j)
                 (iris if i < 3 else fs).append(f)
         k = add(ball, fs, 1)
+        balls[s] = range(k, k + len(ball))
         faces.extend(tuple(k + i for i in f) for f in iris)
         mats.extend([2] * len(iris))
 
@@ -351,7 +373,7 @@ def build_head(name, h, build, skin):
             rise = np.repeat(np.linspace(inner, outer, rows), 4)[:, None] * h / 1000
             moves.append((k, base[k:k + 4 * rows] + rise * mm.UP))
         key(label, moves)
-    return o
+    return o, balls
 
 
 def paint(name, color, rough=0.6):
