@@ -2,7 +2,7 @@
 name = "blender-gpu-mcp"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.82"
 license = "GPL-3.0-or-later"
 description = "Apple Silicon first, GPU-accelerated (Metal) MCP server for Blender 5.3 that makes game-ready glTF and sprite atlases, sandboxed and local"
 repository = "https://github.com/prateekmulye/blender-gpu-mcp"
@@ -11,7 +11,7 @@ documentation = "https://prateekmulye.github.io/blender-gpu-mcp/"
 readme = "README.md"
 keywords = ["blender", "mcp", "apple-silicon", "gltf", "claude"]
 categories = ["command-line-utilities", "graphics", "rendering", "game-development"]
-include = ["/build.rs", "/src/**", "/addon/**", "/skills/**", "/agents/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/SECURITY.md", "/CHANGELOG.md", "/server.json"]
+include = ["/build.rs", "/src/**", "/addon/**", "/skills/**", "/agents/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/SECURITY.md", "/CHANGELOG.md", "/server.json", "/crates/**"]
 
 [[bin]]
 name = "blender-gpu-mcp"
@@ -23,6 +23,12 @@ serde_json = "1"
 sha2 = "0.10"
 getrandom = "0.2"
 base64 = "0.22"
+# Precision modeling kernel: in-tree fork of Sculta (GPL-3.0-or-later), see crates/NOTICE.md.
+sculta-core = { path = "crates/solid-core", package = "bgmcp-solid" }
+sculta-lang = { path = "crates/solid-lang", package = "bgmcp-solid-lang" }
+
+[workspace]
+members = [".", "crates/solid-core", "crates/solid-lang"]
 
 [profile.release]
 lto = true

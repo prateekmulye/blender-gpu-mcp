@@ -96,6 +96,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("compact", "One generic caller, for models with little context: find a tool with find_tools, then run it by name. On by itself with serve --compact."),
     ("sculpt", "Sculpting: voxel/quad remesh, brush strokes with symmetry, procedural detail, game low-poly copies and normal-map baking."),
     ("advanced", "All of Blender, type-checked: inspect and set any setting, any modifier or constraint, any node graph (shader, geometry, compositor), allowlisted operators."),
+    ("precision", "Precision hard-surface/CAD modeling in the server (milliseconds, no Blender start): exact booleans, bevels, shells, hole patterns, revolve, sweeps, lint, instant previews, STEP/3MF/STL export, then place in Blender."),
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
     ("render", "Rendering and compositing: animation to MP4/WebM/ProRes or image sequences, render passes to multilayer EXR, camera lens and depth of field, light rigs, sky/HDRI worlds, render settings, compositor effects."),
@@ -116,6 +117,12 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
 
+/// Every tool definition, built once: per-call lookups must not rebuild ~110 JSON schemas.
+pub fn tool_defs() -> &'static [Tool] {
+    static DEFS: std::sync::OnceLock<Vec<Tool>> = std::sync::OnceLock::new();
+    DEFS.get_or_init(all_tools)
+}
+
 /// Every tool, in every toolset.
 pub fn all_tools() -> Vec<Tool> {
     let mut v = core_tools();
@@ -126,6 +133,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_model::tools());
     v.extend(crate::tools_motion::tools());
     v.extend(crate::tools_crowd::tools());
+    v.extend(crate::tools_precise::tools());
     v.extend(crate::tools_render::tools());
     v.extend(crate::tools_vfx::tools());
     v.extend(crate::tools_surface::tools());
@@ -645,6 +653,8 @@ pub struct Session {
     pub durable: Option<crate::session::Durable>,
     /// Nesting of calls (a batch step is depth 1).
     pub depth: u32,
+    /// Precision modeling scene (created on first use, lives in the server).
+    pub precise: Option<Box<sculta_core::Scene>>,
 }
 
 /// What a small model sees with --compact. The rest is one find_tools away.
@@ -679,6 +689,7 @@ impl Session {
             compact: false,
             durable: None,
             depth: 0,
+            precise: None,
         }
     }
 
@@ -821,12 +832,14 @@ pub(crate) fn prepare(
 }
 
 /// Run a tool as is: validation and dispatch only.
-fn validate_access(sess: &Session, tool: &str) -> Result<Tool, String> {
-    let def = all_tools()
-        .into_iter()
+fn validate_access(
+    sess: &Session,
+    tool: &str) -> Result<&'static Tool, String> {
+    let def = tool_defs()
+        .iter()
         .find(|t| t.name == tool)
         .ok_or_else(|| unknown_tool(tool))?;
-    if !sess.allows(&def) {
+    if !sess.allows(def) {
         if sess.fixed_tools.is_some() {
             return Err(format!(
                 "{tool} is outside this session's fixed --tools list"
@@ -855,6 +868,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "guide" => return crate::guide::run(&args),
         "find_tools" => return crate::find::run(sess, &args),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        t if t.starts_with("precise_") => return crate::tools_precise::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
         "render_animation"
             if args.get("video").is_some() && args["step"].as_u64().unwrap_or(1) > 1 =>
@@ -1238,6 +1252,12 @@ fn short_summary(v: &Value) -> String {
                 Value::Number(n) => parts.push(format!("{k}={n}")),
                 _ => {}
             }
+        }
+    }
+    // Health warnings (mesh_info, boolean, export_model) must reach the model even in a batch.
+    if let Some(Value::Array(ws)) = v.get("warnings") {
+        for w in ws.iter().filter_map(Value::as_str) {
+            parts.push(format!("WARNING: {w}"));
         }
     }
     parts.join(" ")
