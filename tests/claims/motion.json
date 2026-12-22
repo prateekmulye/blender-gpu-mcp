@@ -1,0 +1,82 @@
+[
+  {
+    "claim": "Imported BVH joints land within 2 mm of the file's own skeleton math",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(np.abs(seen - truth[::5]).max(), 2e-3)  # every fifth of 120 per second"
+  },
+  {
+    "claim": "BVH units and up axis are worked out from the skeleton",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertEqual((a[\"up\"], b[\"up\"], c[\"up\"]), (\"Y\", \"Z\", \"Z\"))"
+  },
+  {
+    "claim": "Damaged motion files are refused and the scene is left as it was",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertEqual(state(), before, \"a refused call changed the scene\")"
+  },
+  {
+    "claim": "An FBX walk survives export and import within 1 mm",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(np.abs(seen - truth).max(), 1e-3)"
+  },
+  {
+    "claim": "Limb directions survive a T-pose to A-pose retarget within 0.3 degrees",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(angle((p[:, 1] - p[:, 0]) @ turn.T, q[:, 1] - q[:, 0]).max(), 0.3, (side, a))"
+  },
+  {
+    "claim": "Mixamo, Rigify, VRM, 3ds Max and SMPL bone names are recognised",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertEqual({k: got.get(k) for k in want}, dict(zip(want, truth)))"
+  },
+  {
+    "claim": "CMU bone names are recognised, stub joints included",
+    "test": "tests/motion_blender.py",
+    "line": "(\"Hips\", \"LeftUpLeg\", \"RightLeg\", \"LeftArm\", \"RightHand\", \"Head\"))"
+  },
+  {
+    "claim": "Planted feet stay within 1 mm over a full cycle in five styles on two rigs",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(slide(o, toes, spans, carry=step), 1e-3)"
+  },
+  {
+    "claim": "Foot lock takes 2 cm of added skating down to under 1 mm",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(slide(ann, toes, spans), 1e-3)"
+  },
+  {
+    "claim": "Loop auto finds the step cycle in a longer take",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(min(abs(span - N * k) for k in (1, 2, 3)), 2, (span, N))"
+  },
+  {
+    "claim": "A repeated in-place walk travels without skating, through the seams",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess(np.linalg.norm((p - p[0])[:, :2], axis=-1).max(), 1e-3)"
+  },
+  {
+    "claim": "The mouth opens widest on 'ah' and closes between sounds",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertEqual(max(got, key=lambda v: got[v][\"jaw_open\"]), \"aa\", got)"
+  },
+  {
+    "claim": "At least 80% of synthesized words not used for tuning get the right main mouth shape (54 of 60 measured)",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertGreaterEqual(right / total, 0.8)"
+  },
+  {
+    "claim": "Existing ARKit-style shape keys are found, others can be mapped",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertEqual(got, {\"jawOpen\": 1, \"eyeBlinkLeft\": 1, \"eyeBlinkRight\": 1, \"mouthSmileLeft\": 0.5, \"mouthSmileRight\": 0.5, \"OddName\": 0.25})"
+  },
+  {
+    "claim": "A walking, talking character exports to GLB with its skin, face shapes and clips",
+    "test": "tests/motion.py",
+    "line": "assert {\"rotation\", \"translation\", \"weights\"} <= moving, moving"
+  },
+  {
+    "claim": "Knees only bend forward, in every generated gait",
+    "test": "tests/motion_blender.py",
+    "line": "self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y"
+  }
+]

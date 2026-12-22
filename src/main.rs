@@ -17,6 +17,7 @@ mod tools_gp;
 mod tools_handoff;
 mod tools_impossible;
 mod tools_model;
+mod tools_motion;
 mod tools_render;
 mod tools_rna;
 mod tools_sculpt;

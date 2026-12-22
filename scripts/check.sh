@@ -43,7 +43,10 @@ if [[ "${1:-}" == "--e2e" ]]; then
     done
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
+  python3 tests/motion.py target/debug/blender-gpu-mcp "$ws/motion"
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py   # needs numpy, which Blender ships
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
@@ -59,6 +62,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   (cd tests/web-check && node check.mjs "$ws" models/limb.glb sprites/crate.asset.json)  # skin, morph target, clips that move
   (cd tests/web-check && node check.mjs "$ws" models/crate2.glb sprites/crate.asset.json)  # modeled, boolean, unwrapped
   (cd tests/web-check && node check.mjs "$ws" models/vfx.glb sprites/crate.asset.json)  # rigid bodies as keys, cloth as morph targets
+  (cd tests/web-check && node check.mjs "$ws" motion/models/walker.glb sprites/crate.asset.json)  # a walking, talking character
   (cd tests/bevy-check && cargo run --release -- "$ws" models/crate.glb sprites/crate.asset.json)
   (cd tests/bevy-check && cargo run --release -- "$ws" models/head_low.glb sprites/doodle.asset.json)
   (cd tests/bevy-check && cargo run --release -- "$ws" models/limb.glb sprites/crate.asset.json)

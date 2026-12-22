@@ -104,6 +104,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
     ("impossible", "Impossible geometry: Penrose loops and endless stairs that survive a moving camera, objects that change shape in a mirror, 4D polytopes, sphere eversion, portals, and a check that measures each illusion."),
+    ("motion", "Character motion and faces: BVH/FBX motion capture, retargeting, walk/run cycles, foot locking, clip edits and reuse, facial controls, lip sync from audio, a ready character."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
@@ -117,6 +118,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_rna::tools());
     v.extend(crate::tools_anim::tools());
     v.extend(crate::tools_model::tools());
+    v.extend(crate::tools_motion::tools());
     v.extend(crate::tools_render::tools());
     v.extend(crate::tools_vfx::tools());
     v.extend(crate::tools_track::tools());
