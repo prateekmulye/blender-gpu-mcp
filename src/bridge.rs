@@ -177,6 +177,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_surface.py"),
     ),
     (
+        "style_data.py",
+        include_str!("../addon/gpu_mcp_bridge/style_data.py"),
+    ),
+    (
+        "style_math.py",
+        include_str!("../addon/gpu_mcp_bridge/style_math.py"),
+    ),
+    (
+        "ops_style.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_style.py"),
+    ),
+    (
         "ops_session.py",
         include_str!("../addon/gpu_mcp_bridge/ops_session.py"),
     ),

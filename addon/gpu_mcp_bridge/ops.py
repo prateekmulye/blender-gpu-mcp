@@ -1320,7 +1320,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_check, ops_color, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_check, ops_color, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_check.OPS)
 OPS.update(ops_gp.OPS)
@@ -1362,3 +1362,4 @@ from . import ops_fluids, ops_fluidsim  # noqa: E402
 
 OPS.update(ops_fluids.OPS)
 OPS.update(ops_fluidsim.OPS)
+OPS.update(ops_style.OPS)

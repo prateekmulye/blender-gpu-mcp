@@ -276,6 +276,7 @@ mod tests {
             "delivery_check",
             "micro_info",
             "precise_inspect",
+            "style_info",
         ];
         for name in reads
             .into_iter()

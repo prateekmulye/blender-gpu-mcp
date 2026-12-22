@@ -36,6 +36,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | interchange | USD and Alembic in and out, view layers, light groups, EXR, ACES, OCIO, LUTs, deliveries |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 | surface | Layered procedural materials with wear and dirt, texture baking, seamless tiles, painting a mesh from image-model pictures |
+| style | A saved, repeatable look on any scene, matched to reference pictures with a measured score |
 
 ## Habits that save tokens and mistakes
 
@@ -102,6 +103,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot (agent matchmove-artist) |
+| A cartoon, painted, clay, noir or reference look, the same in every shot | style-matching (agent style-director) |
 | Edit, storyboard or animatic | edit-and-animatic (agent editor) |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |

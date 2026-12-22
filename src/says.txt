@@ -214,3 +214,10 @@ water_surface: pool, pond, lake, ripples, waves, wake, something falls in the wa
 liquid_sim: pour water, fill a glass, splash, spill, waterfall, honey, milk, juice, flood, liquid hits an object, jump into water, tap running
 gas_sim: smoke, chimney, steam, hot drink, campfire, flames, torch, burning, explosion, blast, fireball, dry ice
 fluids_info: what water, fog, wet things and caustics are in the scene
+style_recipe: make it look like a cartoon, anime, oil painting, watercolor, claymation, comic, blueprint or film noir, save this look, edit the style, copy the look of these pictures
+style_apply: put the style on the scene, use my saved look here, take the style off again, give every shot the same look
+style_measure: how close is this to the reference picture, compare the look of two pictures, what does this picture look like, is it animated on twos
+style_match: match this reference image, make my render look like this picture, keep adjusting until it looks the same
+style_replay: run the match again and check it comes out the same, prove the result is repeatable
+style_brief: write a prompt for an image or video model in this style, get a start frame in my style
+style_info: which styles are there, show my saved looks, which settings can I change

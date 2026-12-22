@@ -497,6 +497,18 @@ How it is checked: [`tests/interchange.py`](tests/interchange.py) reads each fil
 
 The test suite measures the finished shapes against published values: the size, volume and area of a red blood cell, the angles of minerals, bond lengths, the helix of DNA, the protein counts of virus shells, and Einstein's law for Brownian motion. A dividing embryo keeps its volume on every frame it samples, all six arms of a snowflake are equal, and woven or knitted threads cross without touching. Each claim names the line that checks it in [`tests/claims/micro.json`](tests/claims/micro.json). All of this ran on Linux with a CPU only, not yet on a Mac or a GPU. Limits: it is accurate geometry for pictures, not a scientific simulation; the looks are Blender shaders made for Cycles, so a GLB carries the plain colours; `micro_grow` plays in renders but not in a GLB.
 
+**`style` toolset**: any look as a saved recipe, matched to reference pictures and repeatable (enable with `toolsets {"enable":["style"]}`):
+
+| Tool | What it does |
+|---|---|
+| `style_recipe` | Write or edit a recipe of 70 settings from a look, plain words or exact values, with revisions |
+| `style_apply` | Put it on any scene: light, restyled copies of the materials, lines, brush, print dots, paper, grade, held poses. Clearing brings the scene back exactly |
+| `style_measure` | How close two looks are, in total and for eight parts, with sentences saying what to change |
+| `style_match` | Render, measure, adjust, stop at a target or limit. No randomness, every step logged |
+| `style_replay` | Render logged steps again and compare every pixel |
+| `style_brief` | Prompt, palette, seed and styled start frame for an image or video model |
+| `style_info` | Looks, words, settings, saved recipes |
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -630,6 +642,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
 | [`surface-and-texture`](skills/surface-and-texture/SKILL.md) | Use when giving a mesh a material, wear, dirt, snow, growth or a texture - layered procedural materials at real-world scale, micro detail for close-ups, baking to image maps for GLB and game engines, turning a photo or generated swatch into a seamless tile, and painting a mesh with pictures from any image or diffusion model (depth, normal or edge guided) from many sides without visible seams. Covers the surface toolset, prompts, local open models, fixing missing spots, and what each number in the reports means. |
 | [`studio-interchange`](skills/studio-interchange/SKILL.md) | Use when a shot, asset or picture must move between Blender and another studio's tools (Maya, Houdini, Nuke, Resolve, Unreal and others) - USD and Alembic in and out, shot files that reference assets, view layers and light groups to multilayer EXR, ACES and OpenColorIO color, LUTs and CDLs, checked delivery folders. Not for web and game GLB (game-prop) or AI video packs (ai-video-handoff). |
+| [`style-matching`](skills/style-matching/SKILL.md) | Use when a scene, shot or series needs a particular look - cartoon or anime, comic, oil painting, watercolor, claymation, blueprint, ink, film noir, photoreal, or the look of reference pictures - and the look has to be repeatable. Covers writing a style recipe from words, matching reference pictures with a measured loop, reading the closeness report without seeing the picture, keeping one look over many shots, stop-motion timing, and handing the same look to an image or video model. |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
 | [`world-building`](skills/world-building/SKILL.md) | Use when a scene needs a whole landscape, city, road network, forest or anything measured in kilometers or hundreds of thousands of copies: eroded terrain, graded roads, street plans, rule-based scatter with level of detail, tiles and heightmaps for a game engine. |
 | [`water-fog-and-reflections`](skills/water-fog-and-reflections/SKILL.md) | Use when a Blender scene needs water that reacts to things moving in it, floating objects, wet ground and puddles, fog or mist, light patterns under water, or glass, liquid and metal with correct reflection and refraction. Not for pouring, splashing drops, smoke or fire (film-vfx) or open sea to the horizon (ocean in vfx). |
