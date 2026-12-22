@@ -275,6 +275,11 @@ def _pick_seams(loops, frames):
     return best
 
 
+def _companion(name, suffix):
+    """A name for an object that goes with another; never the same name, however long that is."""
+    return name[: 63 - len(suffix)] + suffix
+
+
 def _spec_of(o):
     raw = o.get(TAG)
     if not isinstance(raw, str):
@@ -371,10 +376,13 @@ def op_impossible_travel(args):
     if laps == 0:
         raise OpError("laps must not be 0")
     offset = _num(args, "start", 0.0, 0, 1)
-    twin_name = f"{o.name} B"[:63]
+    twin_name = _companion(o.name, " B")
     if twin_name in bpy.data.objects:
         raise OpError(f"{o.name} already carries an actor (object {twin_name!r} exists)")
     _unmoved(o, spec)
+    ad = actor.animation_data
+    if ad and (any(fc.data_path in ("location", "scale") for fc in [*ops._fcurves(ad), *ad.drivers]) or len(ad.nla_tracks)):
+        raise OpError(f"{actor.name} already has location or scale animation (or NLA strips), which this would replace; use a copy of it")
     total = frames[1] - frames[0] + 1
     if spec["frames"]:
         a, b = spec["frames"]
@@ -387,7 +395,8 @@ def op_impossible_travel(args):
     n = loops[0].n
     stairs = loops[0].kind == "stairs"
     base = np.array(actor.scale)
-    low = min(c[2] for c in actor.bound_box) * base[2] if stairs else 0.0
+    turned = actor.matrix_basis.to_3x3()  # rotation and scale
+    low = min((turned @ mathutils.Vector(c)).z for c in actor.bound_box) if stairs else 0.0
     # The picture does not depend on where the join is, so the join can stay away from
     # the actor: two copies with different joins, and only one shown at a time.
     keys, shown, tight = [], [], []
@@ -414,7 +423,8 @@ def op_impossible_travel(args):
     all_loops = [_loop(spec, v) for v in spec["views"]]
     twin = _build_loop(twin_name, spec, all_loops, s2, mats)
     twin["bgmcp_twin_of"] = o.name
-    actor.animation_data_clear()
+    if ad and ad.action and ad.action.users > 1:
+        ad.action = ad.action.copy()  # other objects keep theirs as it is
     for i, (p, s) in enumerate(keys):
         f = frames[0] + i
         actor.location, actor.scale = p, s
@@ -427,12 +437,14 @@ def op_impossible_travel(args):
                 obj.keyframe_insert("hide_viewport", frame=f)
     jumps = {frames[0] + i for i in range(1, len(shown)) if shown[i] != shown[i - 1]}
     for fc in ops._fcurves(actor.animation_data):
+        if fc.data_path not in ("location", "scale"):
+            continue
         for kp in fc.keyframe_points:  # never blend across a jump between copies
             kp.interpolation = "CONSTANT" if round(kp.co.x) + 1 in jumps else "LINEAR"
     _scene().frame_set(_scene().frame_current)
     first, last = keys[0][0], keys[-1][0]
     out = {"actor": actor.name, "object": o.name, "twin": twin.name, "frames": frames, "laps": laps,
-           "join_switches": len(jumps), "always_climbs": stairs, "loops_seamlessly": not spec["frames"],
+           "join_switches": len(jumps), "always_climbs": stairs and laps > 0, "loops_seamlessly": not spec["frames"],
            "first": [round(float(x), 4) for x in first], "last": [round(float(x), 4) for x in last]}
     if tight:
         out["note"] = (f"{actor.name} is wide for this loop: it touches a join on {len(tight)} frames (first {tight[0]}). "
@@ -445,6 +457,29 @@ def _unmoved(o, spec):
     mw = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
     if max(abs(mw[i][j] - want[i][j]) for i in range(4) for j in range(4)) > 1e-4:
         raise OpError(f"{o.name} was moved, rotated or scaled after it was solved; build it again at the new location")
+
+
+def _off_outline(pts, line):
+    """The largest distance of the points from a closed line, in the picture."""
+    a, d = line, np.roll(line, -1, axis=0) - line
+    t = ((pts[:, None] - a) * d).sum(axis=2) / np.maximum((d * d).sum(axis=1), 1e-12)
+    near = a + np.clip(t, 0, 1)[..., None] * d
+    return float(np.linalg.norm(pts[:, None] - near, axis=2).min(axis=1).max())
+
+
+def _world_verts(o):
+    """The vertices as they are now, with shape keys, edits and modifiers."""
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    v = np.empty(len(me.vertices) * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", v)
+    ev.to_mesh_clear()
+    mw = np.array(ev.matrix_world)
+    return v.reshape(-1, 3).astype(float) @ mw[:3, :3].T + mw[:3, 3]
+
+
+def _changed(o):
+    return OpError(f"the mesh of {o.name} was changed after it was solved, so the illusion cannot be measured; build it again")
 
 
 def _pixels(sc, cam, pts):
@@ -472,6 +507,8 @@ def op_impossible_check(args):
     if spec["type"] == "loop":
         _unmoved(o, spec)
         probe = set(todo[:: max(1, len(todo) // 3)])
+        twin = next((x for x in sc.objects if x.get("bgmcp_twin_of") == o.name), None)
+        unseen = 0
         with _AtFrames() as at:
             for f in todo:
                 at(f)
@@ -479,10 +516,24 @@ def op_impossible_check(args):
                 lp = _loop(spec, spec["views"][i])
                 near, far = lp.mesh(spec["seams"][0])[3]
                 e = float(np.linalg.norm(_pixels(sc, cam, near) - _pixels(sc, cam, far), axis=1).max())
+                # The solution holds; now the mesh that is really there. While something travels
+                # the loop, that is one copy or the other.
+                real, seam = (twin, spec["seams"][1]) if twin and o.hide_viewport else (o, spec["seams"][0])
+                if real.hide_viewport:
+                    unseen += 1
+                else:
+                    want, have = lp.mesh(seam)[0], _world_verts(real)
+                    if len(want) != len(have):
+                        raise _changed(real)
+                    off = np.linalg.norm(want - have, axis=1) > 1e-5 * spec["size"]
+                    if off.any():
+                        e = max(e, float(np.linalg.norm(_pixels(sc, cam, want[off]) - _pixels(sc, cam, have[off]), axis=1).max()))
                 if e > worst:
                     worst, at_frame = e, f
                 if f in probe:
                     pictures.append(_mismatch(_picture(lp, spec["seams"][0]), _picture(lp, spec["seams"][1])))
+        if unseen:
+            notes.append(f"{o.name} is hidden on {unseen} of these frames, so its mesh was not measured there")
         gap = lp.turn.gap
         lit = any(n.type != "EMISSION" for m in o.data.materials if m for n in m.node_tree.nodes if n.type.startswith(("BSDF", "EMISSION")))
         if lit:
@@ -492,21 +543,29 @@ def op_impossible_check(args):
     else:
         eyes = [np.array(e) for e in spec["eyes"]]
         with _AtFrames() as at:
-            at(todo[0])
-            v = _view(cam)
-            pos = np.array(v[1:]) if v[0] == "eye" else np.array(spec["center"]) - np.array(v[1:]) * 1e4
-            which = int(np.linalg.norm(pos - eyes[1]) < np.linalg.norm(pos - eyes[0]))
-            mw = np.array(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world)
             rim, *targets = _rim(spec)
-            rim = rim @ mw[:3, :3].T + mw[:3, 3]
-            target = targets[which] + np.array(spec["center"])
-            worst = float(np.linalg.norm(_pixels(sc, cam, rim) - _pixels(sc, cam, target), axis=1).max())
-        out = {"object": o.name, "seen_from_camera": spec["shapes"][which]}
+            keep = _distinct(rim, spec["radius"] * 2)
+            n, seen = int(keep.sum()), []
+            for f in todo:
+                at(f)
+                v = _view(cam)
+                pos = np.array(v[1:]) if v[0] == "eye" else np.array(spec["center"]) - np.array(v[1:]) * 1e4
+                which = int(np.linalg.norm(pos - eyes[1]) < np.linalg.norm(pos - eyes[0]))
+                have = _world_verts(o)
+                if len(have) != 4 * n:
+                    raise _changed(o)
+                target = targets[which][keep] + np.array(spec["center"])
+                e = _off_outline(_pixels(sc, cam, have[:n]), _pixels(sc, cam, target))
+                if e > worst:
+                    worst, at_frame = e, f
+                if spec["shapes"][which] not in seen:
+                    seen.append(spec["shapes"][which])
+        out = {"object": o.name, "seen_from_camera": " then ".join(seen)}
     ok = worst <= limit and (not pictures or max(pictures) <= 0.02)
     out.update(verdict="holds" if ok else "broken", worst_error_px=round(worst, 4), worst_frame=at_frame,
                frames_checked=len(todo))
     if not ok:
-        notes.insert(0, "the camera is not where the object was solved for; delete the object and build it again"
+        notes.insert(0, "the camera or the object is not as it was solved; delete the object and build it again"
                      + (" with frames covering the move" if spec["type"] == "loop" else ""))
     out["notes"] = notes
     return out
@@ -537,6 +596,11 @@ def _rim(spec, inset=0.0):
                             np.array(spec["eyes"][0]) - c, np.array(spec["eyes"][1]) - c, spec["samples"], inset)
 
 
+def _distinct(rim, size):
+    """Rim points that are not on top of the one before."""
+    return np.linalg.norm(rim - np.roll(rim, 1, axis=0), axis=1) > size * 1e-6
+
+
 def op_ambiguous_object(args):
     name = _new_name(args)
     front, pa = _outline(args, "shape", "shape_points", "circle")
@@ -552,7 +616,7 @@ def op_ambiguous_object(args):
         if "mirror_distance" in args:
             raise OpError("give mirror_distance or second_azimuth_deg, not both")
     reach = _num(args, "mirror_distance", size * 1.0, size * 0.55, size * 100)
-    mname = f"{name} Mirror"[:63]
+    mname = _companion(name, " Mirror")
     if azimuth is None and mname in bpy.data.objects:
         raise OpError(f"an object named {mname!r} already exists")
     v = _view(_camera())
@@ -592,7 +656,7 @@ def op_ambiguous_object(args):
         plane = want
     inner = _solve(lambda: _rim(spec, wall / (size / 2)))[0]
     relief = float(np.ptp(rim[:, 2]))
-    keep = np.linalg.norm(rim - np.roll(rim, 1, axis=0), axis=1) > size * 1e-6
+    keep = _distinct(rim, size)
     rim_k, inner_k = rim[keep], inner[keep]
     n = len(rim_k)
     drop = np.array([0, 0, height])
@@ -620,7 +684,7 @@ def op_ambiguous_object(args):
         nt.links.new(g.outputs[0], mo.inputs["Surface"])
         mir.data.materials.append(m)
         out["mirror"] = mir.name
-        out["note"] = "render with cycles so the mirror reflects; turn the object 180 degrees about z and the two shapes swap"
+        out["note"] = "render with cycles so the mirror reflects; turn the object 180 degrees about z and the two shapes very nearly swap"
     else:
         out["from_second_view"] = back
         out["second_camera"] = [round(float(x), 4) for x in eye2]
@@ -691,8 +755,10 @@ def op_hyper_object(args):
         sides, closed = (8 if small else 5), False
         cloud = v
         joints = _ico(2 if small and total <= 400 else (1 if small else 0))
-        depth = lines[:, :, 3].mean(axis=1)
-        hue = 0.55 + 0.35 * (depth + 1) / 2
+        # How far the middle of an edge is from the y-z plane. Quarter turns keep it, so the colors loop with the shape.
+        mid = lines.mean(axis=1)
+        away = mid[:, 0] ** 2 + mid[:, 3] ** 2
+        hue = 0.55 + 0.35 * away / away.max()
     m, k, _ = lines.shape
     count = m * k * sides + (len(cloud) * len(joints[0]) if joints else 0)
     _budget(count, total)
@@ -717,7 +783,11 @@ def op_hyper_object(args):
     for i in range(total):
         pts, last = shape(i, last)
         shapes.append(pts)
-    back = im.loop_error(cloud, cloud @ im.rotation4(2 * math.pi * txw, 2 * math.pi * tyz).T)
+    whole = im.rotation4(2 * math.pi * txw, 2 * math.pi * tyz).T
+    if kind == "hopf":  # each circle has its own color, so it must land on itself
+        back = max(im.loop_error(x, x @ whole) for x in lines)
+    else:
+        back = im.loop_error(cloud, cloud @ whole)
     o = _mesh_object(name, shapes[0], faces, loc, smooth=True)
     col = np.ones((count, 4), dtype=np.float32)
     tone = np.array([_hue(h) for h in hue])
@@ -887,7 +957,7 @@ def _portal_map(a, b, scale):
 
 def op_portal_pair(args):
     name = _name(args)
-    names = [f"{name} {x}"[:63] for x in ("A", "B", "A Rim", "B Rim")]
+    names = [_companion(name, f" {x}") for x in ("A", "B", "A Rim", "B Rim")]
     if any(n in bpy.data.objects for n in names):
         raise OpError(f"a portal named {name!r} already exists")
     if "ShaderNodeBsdfRayPortal" not in dir(bpy.types):
@@ -954,7 +1024,7 @@ def op_portal_send(args):
         raise OpError(f"{side.name} is not a portal side made by portal_pair")
     if actor.type != "MESH" or actor == side:
         raise OpError("object must be a mesh that is not the portal")
-    name = f"{actor.name} through {side.name}"[:63]
+    name = _companion(actor.name, f" through {side.name}"[:40])
     if name in bpy.data.objects:
         raise OpError(f"{name!r} already exists")
     frames = _frames(args, required=True)

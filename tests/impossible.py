@@ -13,7 +13,7 @@ import zlib
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-p = subprocess.Popen([exe, "serve", "--no-resume", "--workspace", ws, "--toolsets", "core,impossible,animation,modeling,render"],
+p = subprocess.Popen([exe, "serve", "--no-resume", "--workspace", ws, "--toolsets", "core,impossible,animation,modeling,render,advanced"],
                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 n = 0
 
@@ -106,6 +106,9 @@ def check_triangle():
     info = tool("mesh_info", object="Tri")
     assert info["watertight"] and info["normals_outward"], info
     refused("already exists", "impossible_object", name="Tri")
+    tool("mesh_edit", object="Tri", steps=[{"op": "select", "by": "all"}, {"op": "transform", "move": [0.3, 0, 0]}])
+    assert tool("impossible_check", object="Tri")["verdict"] == "broken"  # the mesh is measured, not the plan for it
+    tool("mesh_edit", object="Tri", steps=[{"op": "select", "by": "all"}, {"op": "transform", "move": [-0.3, 0, 0]}])
     tool("camera_lens", lens_mm=80)  # zooming does not move the eye
     assert tool("impossible_check", object="Tri")["verdict"] == "holds"
     tool("set_camera", location=[7, -5, 5], target=[0, 0, 0])
@@ -129,7 +132,17 @@ def check_handoff():
     tool("impossible_object", name="Tri", kind="triangle", size=2)
     r = tool("handoff_pack", shot="Edges", controls=["beauty", "edges"], **pack)
     assert "Tri" in r["warning"] and "Solid" not in r["warning"], r
-    assert "warning" not in tool("handoff_pack", shot="Safe", controls=["beauty", "normal"], **pack)
+    s = tool("handoff_pack", shot="Safe", controls=["beauty", "normal"], sequence=True, **pack)
+    assert "warning" not in s and os.path.getsize(os.path.join(ws, "handoff/Safe/normal.mp4")) > 0, s
+    # The same when the scene rests on the frame where the traveler's second copy is the one that shows.
+    tool("add_primitive", kind="uv_sphere", name="Bead", size=0.3)
+    tool("impossible_travel", object="Tri", actor="Bead", frames=[1, 24])
+    for f in (1, 8, 16, 24):
+        tool("set_props", target="scene", props={"frame_current": f})
+        r = tool("handoff_pack", shot=f"Travel{f}", controls=["depth"], **pack)
+        assert "Tri" in r["warning"], r
+        with open(os.path.join(ws, f"handoff/Travel{f}/handoff.json")) as fh:
+            assert "Tri" in json.load(fh)["warning"]
 
 
 def check_stairs():
@@ -144,6 +157,24 @@ def check_stairs():
     t = tool("impossible_travel", object="Stairs", actor="Ball", frames=[1, 48])
     assert t["join_switches"] >= 1 and t["always_climbs"], t
     refused("already carries", "impossible_travel", object="Stairs", actor="Ball")
+    c = tool("impossible_check", object="Stairs", frames=[1, 48])  # both copies are measured, each while it shows
+    assert c["verdict"] == "holds" and c["frames_checked"] == 48 and "hidden" not in str(c["notes"]), c
+    long = "L" * 63
+    tool("impossible_object", name=long, kind="stairs", size=3, location=[0, 0, 0])
+    refused("already has location", "impossible_travel", object=long, actor="Ball")
+    tool("add_primitive", kind="cube", name="Tile", size=1, scale=[0.4, 0.2, 0.04], rotation_deg=[0, 90, 0])
+    tool("animate", target="objects/Tile", prop="pass_index", keys=[[1, 1], [9, 5]], interpolation="CONSTANT")
+    t = tool("impossible_travel", object=long, actor="Tile", frames=[1, 48], laps=-1)
+    assert t["twin"] == "L" * 61 + " B" and not t["always_climbs"], t
+    # It stands on its turned long side: 0.2 m above the tread, where the 0.3 m ball's center is 0.15 m.
+    tool("add_primitive", kind="uv_sphere", name="Ball2", size=0.3)
+    tool("impossible_object", name="Again", kind="stairs", size=3)
+    b = tool("impossible_travel", object="Again", actor="Ball2", frames=[1, 48], laps=-1)
+    assert 0.035 < t["first"][2] - b["first"][2] < 0.051, (t, b)  # the actor is scaled a little for the view
+    kept = tool("anim_info", object="Tile")
+    assert t["frames"] == [1, 48] and kept["object"]["channels"] == 1 + 3 + 3, kept  # pass_index is kept, location and scale are added
+    for n_ in (long, "L" * 61 + " B", "Again", "Again B", "Tile", "Ball2"):
+        tool("delete_object", name=n_)
     # The keys show one copy at a time. With the ball gone, every frame must be the same picture.
     tool("delete_object", name="Ball")
     tool("render_settings", contrast="none")
@@ -178,6 +209,12 @@ def check_ambiguous():
     assert a["shape_error_deg"] < 1e-4 and a["relief_m"] > 0.05 and a["in_mirror"] == "diamond", a
     c = tool("impossible_check", object="Trick")
     assert c["verdict"] == "holds" and c["seen_from_camera"] == "circle", c
+    # Turned halfway it is close to the other shape but not solved for it, and the check says which frame is worst.
+    tool("animate", target="objects/Trick", prop="rotation_euler", index=2, keys=[[1, 0], [9, 3.14159265]], interpolation="LINEAR")
+    c = tool("impossible_check", object="Trick", frames=[1, 9])
+    assert c["verdict"] == "broken" and c["worst_frame"] > 1 and c["frames_checked"] == 9 and c["worst_error_px"] < 150, c
+    tool("set_props", target="scene", props={"frame_current": 1})
+    assert tool("impossible_check", object="Trick")["verdict"] == "holds"
     info = tool("mesh_info", object="Trick")
     assert info["watertight"] and info["normals_outward"], info
     b = tool("ambiguous_object", name="Two", shape="hexagon", second_shape="circle", second_azimuth_deg=120, location=[4, 3, 0])

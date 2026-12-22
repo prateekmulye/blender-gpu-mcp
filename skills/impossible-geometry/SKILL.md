@@ -36,7 +36,7 @@ Impossible objects and mirror objects are solved **for the scene camera**. Set i
 
 `impossible_object` with `{"name":"Tri","kind":"triangle","size":2.4,"width":0.42,"frames":[1,96]}`
 
-Your own loop: `kind` `path` and `path` as beam directions in order, for example `["+x","+y","-x","+z"]`. It must use all three axes and turn at each joint.
+Your own loop: `kind` `path` and `path` as beam directions in order, for example `["-x","+y","+x","-z"]` for the camera above. It must use all three axes, turn at each joint, and lead away from the camera overall. If it is refused, reverse a direction.
 
 Keep `shading` `flat` (the default). One tone per direction means no light or shadow can give the join away. With `lit`, use soft light and check a render by eye.
 
@@ -50,7 +50,7 @@ If the reply carries a `note` that the actor is too wide, make the actor smaller
 
 `ambiguous_object` with `{"name":"Trick","shape":"circle","second_shape":"square","size":2,"height":1.1,"mirror_distance":1.7}`
 
-Turn it by 180 degrees about Z and the two shapes swap, which is the best shot of all: hold, turn, hold. Put a table under it and leave room for the reflection. Any outline works if each left-to-right position crosses it only twice. The object is a real solid, so it can be exported and 3D printed, and works by eye from the camera's position.
+Turn it by 180 degrees about Z and the two shapes swap, which is the best shot of all: hold, turn, hold. The swap is close, not exact, because the mirror is not at the object's center. Only the first pose is solved exactly. Put a table under it and leave room for the reflection. Any outline works if each left-to-right position crosses it only twice. The object is a real solid, so it can be exported and 3D printed, and works by eye from the camera's position.
 
 ## 4. The fourth dimension and surfaces
 
@@ -98,4 +98,4 @@ A depth map shows the broken shape, so it tells the model the secret, and so doe
 
 ## Done means
 
-`impossible_check` says `holds` on every frame, the stills look right, any note is dealt with or told to the user, and the clip loops if it should.
+For `impossible_object` and `ambiguous_object`, `impossible_check` says `holds` on every frame meant to hold. The other tools report their own measurements (`loops_seamlessly`, `turned_inside_out`, `largest_stretch`, `crosses_at_frame`): read those. Then the stills look right, any note is dealt with or told to the user, and the clip loops if it should.

@@ -82,7 +82,7 @@ AI video models draw a paradox from memory, so it drifts from frame to frame. In
 | ![Impossible triangle with a moving camera](docs/images/impossible-orbit.gif) | ![Endless staircase](docs/images/impossible-stairs.gif) |
 | **It stays impossible while the camera moves.** The beam lengths are solved again on every frame, and a bead travels round the loop | **A staircase that only climbs.** The ball never steps down and is back where it started. No cut, no compositing |
 | ![Mirror object](docs/images/impossible-mirror.gif) | ![Portal](docs/images/impossible-portal.gif) |
-| **One solid, two shapes.** The tube is round to you and a diamond in the mirror. Turn it halfway and they swap | **Bigger on the inside.** The hall behind the door is three times larger than the door says, and a ball rolls through |
+| **One solid, two shapes.** The tube is round to you and a diamond in the mirror. Turn it halfway and they swap, very nearly | **Bigger on the inside.** The hall behind the door is three times larger than the door says, and a ball rolls through |
 | ![Sphere eversion](docs/images/impossible-eversion.gif) | ![24-cell and Hopf fibration](docs/images/impossible-hyper.gif) |
 | **A sphere turned inside out** with no tear or crease (it may pass through itself) | **Four dimensions.** A 24-cell and the Hopf fibration, turning in 4D |
 

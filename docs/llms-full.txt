@@ -83,7 +83,7 @@ AI video models draw a paradox from memory, so it drifts from frame to frame. In
 | ![Impossible triangle with a moving camera](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/impossible-orbit.gif) | ![Endless staircase](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/impossible-stairs.gif) |
 | **It stays impossible while the camera moves.** The beam lengths are solved again on every frame, and a bead travels round the loop | **A staircase that only climbs.** The ball never steps down and is back where it started. No cut, no compositing |
 | ![Mirror object](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/impossible-mirror.gif) | ![Portal](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/impossible-portal.gif) |
-| **One solid, two shapes.** The tube is round to you and a diamond in the mirror. Turn it halfway and they swap | **Bigger on the inside.** The hall behind the door is three times larger than the door says, and a ball rolls through |
+| **One solid, two shapes.** The tube is round to you and a diamond in the mirror. Turn it halfway and they swap, very nearly | **Bigger on the inside.** The hall behind the door is three times larger than the door says, and a ball rolls through |
 | ![Sphere eversion](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/impossible-eversion.gif) | ![24-cell and Hopf fibration](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/impossible-hyper.gif) |
 | **A sphere turned inside out** with no tear or crease (it may pass through itself) | **Four dimensions.** A 24-cell and the Hopf fibration, turning in 4D |
 
@@ -461,7 +461,7 @@ python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.a
 
 `--e2e` drives real Blender over MCP: it builds, animates, renders, exports and renders a sprite atlas, and checks that sandbox escapes fail. It then loads the results with the Khronos glTF Validator, three.js `GLTFLoader`, Phaser 4 in headless Chromium, and Bevy 0.20's own glTF and image loaders.
 
-For the versioned studio publish workflow, see [rendering and recovery with Flamenco](docs/flamenco-studio-pilot.md).
+For the versioned studio publish workflow, see [rendering and recovery with Flamenco](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/flamenco-studio-pilot.md).
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
 
