@@ -1,0 +1,6 @@
+optic_material: make it water, glass, ice, crystal, diamond, oil, milk, a mirror, gold, silver, chrome, liquid look, see-through, soap bubble colors
+wet_surface: wet street, after the rain, puddles, damp stone, soaked, shiny wet road, dry out
+caustics: light patterns on the pool floor, light through a glass, focused sunlight, shimmering light under water
+fog: mist, haze, low clouds, foggy morning, steam in a room, light beams, god rays, visibility, smog
+water_surface: pool, pond, lake, ripples, waves, wake, something falls in the water, floating boat, wading, bobbing, puddle that reacts
+fluids_info: what water, fog, wet things and caustics are in the scene

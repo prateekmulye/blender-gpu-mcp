@@ -257,6 +257,19 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 
 The test suite drops crates, drapes a pinned banner, bakes both to keys and morph targets, exports a GLB and plays it in three.js and Bevy. Fluids need the Blender app: Mantaflow aborts inside the `bpy` Python module (even Blender's own Quick Smoke does), so there `fluid` refuses before changing anything.
 
+**`fluids` toolset** (enable with `toolsets {"enable":["fluids"]}`):
+
+| Tool | What it does |
+|---|---|
+| `water_surface` | Pools and ponds that react to animated bodies and characters, with waves, wakes, a rising level and floating things |
+| `optic_material` | Water, ice, glass, diamond, oil, milk and seven metals with measured refraction, reflection and depth color |
+| `wet_surface` | Makes existing materials wet: a mirror film, the darker wet color, puddles, drying out |
+| `caustics` | Light focused through water and glass, or off mirrors |
+| `fog` | Fog and mist by visibility in meters: ground layers, patches, wind |
+| `fluids_info` | What is in the scene |
+
+Checked in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. The water is one unbroken surface; pouring, drops, smoke and fire need Mantaflow (`fluid`).
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -367,6 +380,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`sculpt-to-game-character`](skills/sculpt-to-game-character/SKILL.md) | Sculpt a character or creature, make a game-ready low-poly copy with a baked normal map, rig and skin it, key a few animation clips and export a skinned GLB that plays in three.js and Bevy. |
 | [`sprite-animation-2d`](skills/sprite-animation-2d/SKILL.md) | Draw and animate 2D characters or effects frame by frame with Grease Pencil and export a transparent sprite atlas with Phaser JSON and a Bevy grid, or render 3D models to 4/8-direction sprites. |
 | [`vfx-shot`](skills/vfx-shot/SKILL.md) | Put CG into live footage. Load the shot, track features, solve the camera, place and light CG on the solved scene, and composite the render over the plate with masks or green-screen keying. |
+| [`water-fog-and-reflections`](skills/water-fog-and-reflections/SKILL.md) | Use when a Blender scene needs water that reacts to things moving in it, floating objects, wet ground and puddles, fog or mist, light patterns under water, or glass, liquid and metal with correct reflection and refraction. Not for pouring, splashing drops, smoke or fire (film-vfx) or open sea to the horizon (ocean in vfx). |
 
 Every example in every skill is checked against the server's real tool schemas by `tests/skills_check.py --schemas` (run by `scripts/check.sh --e2e`), so a skill can't teach Claude an argument the server would refuse.
 
