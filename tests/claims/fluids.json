@@ -133,5 +133,10 @@
     "claim": "Wind carries smoke along",
     "test": "tests/fluidsim_blender.py",
     "line": "self.assertGreater(blown[\"gas_center\"][0], 0.1)"
+  },
+  {
+    "claim": "In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it",
+    "test": "tests/fluidsim_blender.py",
+    "line": "self.assertLess(fastest, 1.1 * limit)"
   }
 ]

@@ -139,7 +139,7 @@ class Liquid:
 
     def solid(self, phi, speed, thin=None):
         """phi: distance to the nearest solid at cell centers, negative inside. speed: its velocity there."""
-        self.phi = phi
+        self.phi, self.speed = phi, speed
         self.wall = []
         for a in AXES:
             w, us = np.ones(self.faces[a]), np.zeros(self.faces[a])
@@ -433,7 +433,12 @@ class Liquid:
                     hi, lo = (_gather(_corners(at[near] + s * e, self.n), self.phi.ravel())[0] for s in (1, -1))
                     grad[:, a] = hi - lo
                 size = np.linalg.norm(grad, axis=1, keepdims=True)
-                self.x[near] += (0.02 * self.h - d[near])[:, None] * grad / np.maximum(size, 1e-9)
+                grad /= np.maximum(size, 1e-9)
+                self.x[near] += (0.02 * self.h - d[near])[:, None] * grad
+                # Contact stops the speed too, or a resting drop stores up gravity and bursts away later.
+                push = np.stack(_gather(_corners(at[near], self.n), *(c.ravel() for c in self.speed)), 1)
+                into = np.minimum(((self.v[near] - push) * grad).sum(1), 0)
+                self.v[near] -= into[:, None] * grad
         out = self.x[:, 2] >= self.size[2]
         if self.open:
             out |= ((self.x[:, :2] < 0) | (self.x[:, :2] > self.size[:2])).any(1)
@@ -441,7 +446,9 @@ class Liquid:
             self.left += int(out.sum())
             self.x, self.v, self.id = self.x[~out], self.v[~out], self.id[~out]
             self.was = self.was[~out]
-        self.x = np.clip(self.x, tiny, self.size - tiny)
+        x = np.clip(self.x, tiny, self.size - tiny)
+        self.v = np.where(x > self.x, np.maximum(self.v, 0), np.where(x < self.x, np.minimum(self.v, 0), self.v))
+        self.x = x
 
     def pace(self, dt, extra=0.0):
         """Steps needed so nothing crosses more than 1.5 cells at once."""
