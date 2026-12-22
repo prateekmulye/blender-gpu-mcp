@@ -17,7 +17,8 @@ Key facts:
 - [README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md): features, install, every tool, engine export notes, testing
 - [Full text for LLMs](https://prateekmulye.github.io/blender-gpu-mcp/llms-full.txt): the README as plain Markdown
 - [Security model](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/SECURITY.md)
-- [Claude skills (recipes)](https://github.com/prateekmulye/blender-gpu-mcp/tree/main/skills): game props, sculpt to game character, 2D sprite animation, physics for games, procedural environments, product turntables, VFX shots, animatics
+- [Claude skills (recipes)](https://github.com/prateekmulye/blender-gpu-mcp/tree/main/skills): game props, sculpt to game character, 2D sprite animation, physics for games, procedural environments, product turntables, VFX shots, animatics, film pipeline, cinematography, acting methods, action design, animation styles, film traditions
+- [Studio agents](https://github.com/prateekmulye/blender-gpu-mcp/tree/main/agents): 23 Claude Code agents (director, screenwriter, performance and action directors, layout, cinematographer, boards, art departments per Blender workspace, animation, lighting, compositing, VFX, matchmove, editor, AI-video supervisor, games, critic) started from `/bgmcp:studio`
 
 ## Optional
 

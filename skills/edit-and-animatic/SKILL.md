@@ -31,6 +31,12 @@ Enable: `toolsets {"enable":["video","render"]}` (and `grease_pencil` for drawn 
   - `strip_split` cuts at a frame. `transition` adds cross, gamma_cross or wipe, and makes the overlap itself.
 - Check `vse_info`: no unintended gaps, captions over the right shots, music covering the cut.
 
+## Cutting decisions: Murch's Rule of Six
+
+When two cuts compete, rank them by Walter Murch's priorities from *In the Blink of an Eye*: **emotion 51 %, story 23 %, rhythm 10 %, eye trace 7 %, two-dimensional plane of the screen 5 %, three-dimensional space 4 %**. A cut that keeps the emotion true wins even if it breaks screen direction; never give up emotion to protect continuity. Source: Murch's Rule of Six, summarised at https://cloud.wikis.utexas.edu/wiki/spaces/rtf318/pages/80022510/Murch+s+Rule+of+Six (checked 14 December 2026).
+
+Tradition matters too (film-traditions): continuity cutting hides the cut; song sequences cut on the music and may jump place between verses; put a reversal before an interval marker.
+
 ## 3. Export
 - `render_animation` with `{"video":"renders/animatic.mp4","engine":"workbench","width":1280,"height":720}`. Workbench is fast for boards. Use eevee for look-dev animatics.
 - Sound is muxed in automatically: AAC in MP4, Opus in WebM.
