@@ -845,7 +845,8 @@ FRAME_ATTR = "bgmcp_frame"
 
 
 def _by_frame(o, mode, attr=FRAME_ATTR):
-    """A modifier that keeps the faces stamped with the current frame ("now"), or with it and earlier ones ("past")."""
+    """A modifier that keeps the faces stamped with the current frame ("now"), all the others ("others"), or the
+    earlier ones ("past")."""
     ng = bpy.data.node_groups.new(f"{o.name} {mode}"[:63], "GeometryNodeTree")
     ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -862,14 +863,14 @@ def _by_frame(o, mode, attr=FRAME_ATTR):
     ng.links.new(stamp.outputs["Attribute"], sub.inputs[0])
     ng.links.new(time.outputs["Frame"], sub.inputs[1])
     value = sub.outputs[0]
-    if mode == "now":
+    if mode != "past":
         ab = n("ShaderNodeMath")
         ab.operation = "ABSOLUTE"
         ng.links.new(value, ab.inputs[0])
         value = ab.outputs[0]
-    cmp_.operation = "GREATER_THAN"
+    cmp_.operation = "LESS_THAN" if mode == "others" else "GREATER_THAN"
     ng.links.new(value, cmp_.inputs[0])
-    cmp_.inputs[1].default_value = 0.5
+    cmp_.inputs[1].default_value = -0.5 if mode == "past" else 0.5
     ng.links.new(gi.outputs[0], cut.inputs["Geometry"])
     ng.links.new(cmp_.outputs[0], cut.inputs["Selection"])
     ng.links.new(cut.outputs[0], go.inputs[0])
@@ -1075,8 +1076,7 @@ def op_time_solid(args):
     for m in actor.data.materials:
         now.data.materials.append(m)
     _by_frame(now, "now")
-    if reveal == "past":
-        _by_frame(solid, "past")
+    _by_frame(solid, "past" if reveal == "past" else "others")  # never two surfaces in one place
     mat, nt, mo = _material(f"{name} mat"[:63])
     n = nt.nodes.new
     facing, clear, em, mix, bright, at_, clock = (n("ShaderNodeLayerWeight"), n("ShaderNodeBsdfTransparent"), n("ShaderNodeEmission"),
@@ -1102,7 +1102,14 @@ def op_time_solid(args):
     nt.links.new(facing.outputs["Facing"], bright.inputs[0])
     bright.inputs[1].default_value = opacity * 2
     bright.inputs[2].default_value = opacity * 0.25
-    nt.links.new(bright.outputs[0], mix.inputs[0])
+    # Layers fade out as the present passes them, so it is never lost among them.
+    fade, thin = n("ShaderNodeMapRange"), n("ShaderNodeMath")
+    fade.inputs["From Max"].default_value = step * 1.5
+    nt.links.new(ab.outputs[0], fade.inputs["Value"])
+    thin.operation = "MULTIPLY"
+    nt.links.new(bright.outputs[0], thin.inputs[0])
+    nt.links.new(fade.outputs[0], thin.inputs[1])
+    nt.links.new(thin.outputs[0], mix.inputs[0])
     nt.links.new(clear.outputs[0], mix.inputs[1])
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], mo.inputs["Surface"])
