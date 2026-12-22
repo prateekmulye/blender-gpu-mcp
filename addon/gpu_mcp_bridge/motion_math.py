@@ -11,6 +11,7 @@ import math
 
 import numpy as np
 
+GRAVITY = 9.81
 UP = np.array([0.0, 0.0, 1.0])
 EPS = 1e-9
 
@@ -263,86 +264,6 @@ def lock_offsets(ball, spans, blend):
                 o = o + off[right] * (1 - smooth((right - f) / (blend + 1)))
             off[f] = o
     return off
-
-
-# ------------------------------------------------------------- gaits
-
-STYLES = {
-    # duty: share of the cycle each foot is down. bounce, sway, width, lift and
-    # crouch are fractions of leg length; angles are degrees.
-    "walk": dict(duty=0.62, bounce=0.022, sway=0.022, width=0.10, lift=0.05, crouch=0.01, lean=3, arms=24, elbow=18,
-                 elbow_swing=12, strike=18, push=48, hip_yaw=6, hip_roll=4, chest_yaw=7, stride=1.0),
-    "run": dict(duty=0.36, bounce=-0.045, sway=0.012, width=0.05, lift=0.24, crouch=0.05, lean=9, arms=42, elbow=85,
-                elbow_swing=18, strike=4, push=58, hip_yaw=9, hip_roll=5, chest_yaw=13, stride=1.0),
-    "sneak": dict(duty=0.68, bounce=0.012, sway=0.03, width=0.13, lift=0.12, crouch=0.13, lean=20, arms=10, elbow=60,
-                  elbow_swing=6, strike=4, push=30, hip_yaw=5, hip_roll=3, chest_yaw=4, stride=0.85),
-    "march": dict(duty=0.60, bounce=0.02, sway=0.01, width=0.08, lift=0.26, crouch=0.0, lean=0, arms=45, elbow=12,
-                  elbow_swing=4, strike=8, push=40, hip_yaw=4, hip_roll=2, chest_yaw=4, stride=0.95),
-    "tired": dict(duty=0.68, bounce=0.028, sway=0.04, width=0.14, lift=0.025, crouch=0.04, lean=14, arms=9, elbow=10,
-                  elbow_swing=4, strike=6, push=30, hip_yaw=3, hip_roll=6, chest_yaw=3, stride=0.8),
-}
-GRAVITY = 9.81
-
-
-def natural_stride(speed, hip):
-    """Stride length (two steps) people and animals with this hip height use at a
-    speed: Alexander's dynamic similarity rule, 2.3 Froude^0.3 hip heights."""
-    return 2.3 * (speed * speed / (GRAVITY * hip)) ** 0.3 * hip
-
-
-def is_run(speed, hip):
-    return speed * speed / (GRAVITY * hip) > 0.5  # people switch to a run near Froude 0.5
-
-
-def foot_path(p, stride, st, ankle, ball, ball_up, heel):
-    """One foot over the cycle, in the ground frame of a body that moves stride
-    per cycle and passes x = 0 at p = 0. p = 0 is the first touch.
-
-    Returns ankle forward, ankle height, foot pitch (toe up is positive, radians)
-    and toe pitch. While the pitch is up the heel point stays put; while it is
-    down the ball does. In between the whole sole does."""
-    duty, up, down = st["duty"], math.radians(st["strike"]), math.radians(st["push"])
-    x0 = stride * duty * st.get("ahead", 0.5)
-    flat, off = 0.16 * duty, 0.58 * duty
-
-    def stance(q):
-        pitch = np.where(q < flat, up * (1 - smooth(q / flat)), -down * np.clip((q - off) / (duty - off), 0, 1) ** 2)
-        c, s = np.cos(pitch), np.sin(pitch)
-        px, dx = np.where(pitch > 0, -heel, ball), np.where(pitch > 0, heel, -ball)
-        pz = np.where(pitch > 0, 0.0, ball_up)  # roll over the heel, then over the toe joint
-        return x0 + px + c * dx - s * (ankle - pz), pz + s * dx + c * (ankle - pz), pitch
-
-    def swing(q):
-        u = (q - duty) / (1 - duty)
-        h = 1e-4
-        xa, za, pa = stance(np.array([duty - h, duty]))
-        xb, zb, pb = stance(np.array([0.0, h]))
-        span = 1 - duty
-        m0, m1 = (np.array([(v[1] - v[0]) / h * span for v in (xa, za, pa)]),
-                  np.array([(v[1] - v[0]) / h * span for v in (xb, zb, pb)]))
-        m0[2] = 0.35 * m0[2]
-        out = []
-        for a, b, d0, d1 in ((xa[1], xb[0] + stride, m0[0], m1[0]), (za[1], zb[0], m0[1], m1[1]), (pa[1], pb[0], m0[2], m1[2])):
-            out.append((2 * u ** 3 - 3 * u ** 2 + 1) * a + (u ** 3 - 2 * u ** 2 + u) * d0
-                       + (3 * u ** 2 - 2 * u ** 3) * b + (u ** 3 - u ** 2) * d1)
-        x, z, pitch = out
-        bump = np.sin(np.pi * np.clip(u, 0, 1)) ** 2
-        z = z + st["lift_m"] * bump
-        # toe and heel never cut into the ground on the way through
-        s, c = np.sin(pitch), np.cos(pitch)
-        low = np.minimum(z + s * ball - c * (ankle - ball_up) - ball_up, z - s * heel - c * ankle)
-        clear = 0.012 * bump
-        z = z + np.maximum(clear - low, 0)
-        return x, z, pitch
-
-    p = np.asarray(p, float) % 1.0
-    down_now = p <= duty
-    sx, sz, sp = stance(np.where(down_now, p, 0))
-    wx, wz, wp = swing(np.where(down_now, 1.0, p))
-    x, z, pitch = np.where(down_now, sx, wx), np.where(down_now, sz, wz), np.where(down_now, sp, wp)
-    u = (p - duty) / (1 - duty)
-    toe = np.where(down_now, np.maximum(pitch, 0), np.where(pitch < 0, pitch * smooth(u * 2.5), pitch))
-    return x, z, pitch, toe
 
 
 # ------------------------------------------------------------- loops

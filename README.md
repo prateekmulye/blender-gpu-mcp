@@ -326,11 +326,13 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 
 | Tool | What it does |
 |---|---|
-| `biped_new` | A ready character: named skeleton, simple skinned body, and a head with working jaw, lips, eyelids and brows |
+| `biped_new` | A ready character: named skeleton with fingers, simple skinned body, and a head with working jaw, lips, eyes, eyelids and brows |
 | `rig_map` | Shows which bones a rig uses for each body part (Mixamo, Rigify, Unreal, VRM, 3ds Max, CMU and SMPL style names) and lets you correct it |
 | `motion_import` | BVH or FBX motion capture as a clip at the scene's frame rate; works out units and up axis, finds the footsteps, optionally straight onto your rig |
 | `clip_retarget` | Moves a clip to a rig with other bone names, rest pose, proportions, scale and facing; planted feet stay locked |
-| `gait_cycle` | Seamless walk, run, sneak, march, tired walk or idle for any mapped biped, solved so planted feet do not slide |
+| `gait_cycle` | Seamless walk, run, sneak, march, tired walk or idle for any mapped biped: joints follow measured people at that speed, weight balances over the feet, chest and arms counter the legs; takes loads and pushes |
+| `walk_path` | Walks or runs a route with a weight shift into the first step, leaning turns led by the head, and a stop |
+| `look_at` | Eyes that jump, hold and blink, with the head following a moment later, layered over any body clip |
 | `foot_lock` | Takes foot sliding out of a clip and reports it before and after in centimeters |
 | `clip_edit` | Trim, change speed, mirror, close into a loop (finds the best cycle) or take out travel |
 | `clip_use` | Plays a clip with repeats, fades, phase offset and matching forward travel |
@@ -339,7 +341,11 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 | `face_keys` | Expressions and single controls over time, and natural blinks |
 | `lip_sync` | Mouth movement from a voice recording, analysed locally, or from exact cues; drives shape keys or a jaw bone |
 
-Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees. Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
+Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees.
+
+Generated walks and runs are built from published measurements of people and checked against them: joint curves of 54 walking adults ([Moissenet 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6606631/)) and 28 runners ([Fukuchi 2017](https://doi.org/10.7717/peerj.3298)), with ground forces worked out from the moving mass. Hip, knee and ankle stay within 9 degrees rms from 1.0 to 4.5 m/s. What still differs from people: the body rises and falls less in a walk (about 2 cm, people about 4), a heavy backpack leans the body a little too far, and there are no slopes, stairs, stumbles or shoves. Upper body timing in runs is an estimate.
+
+Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
 
 **`crowds` toolset** (enable with `toolsets {"enable":["crowds"]}`):
 

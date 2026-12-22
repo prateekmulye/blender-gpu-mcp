@@ -415,6 +415,22 @@ def _new_action(name, id_type, slot_name):
     return act, slot, anim_utils.action_ensure_channelbag_for_slot(act, slot)
 
 
+def _turns(mode, rot):
+    """Rotation matrices as the channels that a bone in this rotation mode reads."""
+    quat = mm.continuous(mm.mat_to_quat(rot))
+    if len(mode) == 3:
+        values, last = np.empty((len(rot), 3)), None
+        for i, q in enumerate(quat):
+            q = mathutils.Quaternion(q)
+            last = q.to_euler(mode, last) if last is not None else q.to_euler(mode)
+            values[i] = last[:]
+        return values, "rotation_euler"
+    if mode == "AXIS_ANGLE":
+        half = np.arccos(np.clip(quat[:, :1], -1, 1))
+        return np.concatenate([2 * half, mm.unit(quat[:, 1:], np.array([0, 1.0, 0]))], -1), "rotation_axis_angle"
+    return quat, "rotation_quaternion"
+
+
 def _write(rig, skel, name, rot, loc, bones, moved, note):
     """Save a pose per frame, from frame 1, as an action on the rig."""
     F = len(rot)
@@ -423,20 +439,7 @@ def _write(rig, skel, name, rot, loc, bones, moved, note):
     for b in sorted(bones):
         n = skel.names[b]
         path = f'pose.bones["{bpy.utils.escape_identifier(n)}"].'
-        mode = skel.modes[b]
-        quat = mm.continuous(mm.mat_to_quat(rot[:, b]))
-        if len(mode) == 3:
-            values, last = np.empty((F, 3)), None
-            for i, q in enumerate(quat):
-                q = mathutils.Quaternion(q)
-                last = q.to_euler(mode, last) if last is not None else q.to_euler(mode)
-                values[i] = last[:]
-            kind = "rotation_euler"
-        elif mode == "AXIS_ANGLE":
-            half = np.arccos(np.clip(quat[:, :1], -1, 1))
-            values, kind = np.concatenate([2 * half, mm.unit(quat[:, 1:], np.array([0, 1.0, 0]))], -1), "rotation_axis_angle"
-        else:
-            values, kind = quat, "rotation_quaternion"
+        values, kind = _turns(skel.modes[b], rot[:, b])
         for i in range(values.shape[1]):
             _curve(bag, path + kind, i, n, frames, values[:, i])
         if b in moved:
@@ -947,185 +950,6 @@ def op_clip_retarget(args):
 
 # ------------------------------------------------------------- procedural gaits
 
-TUNE = {"arm_swing_deg": ("arms", 0, 90), "elbow_deg": ("elbow", 0, 140), "lean_deg": ("lean", -20, 45),
-        "bounce": ("bounce", -0.15, 0.15), "sway": ("sway", 0, 0.15), "step_width": ("width", 0, 0.5),
-        "knee_lift": ("lift", 0, 0.6), "crouch": ("crouch", 0, 0.35), "hip_yaw_deg": ("hip_yaw", 0, 25)}
-
-
-def _turned(axis, deg):
-    return mm.axis_angle(axis, np.radians(deg))
-
-
-def op_gait_cycle(args):
-    rig = _armature(_name(args, "armature"))
-    body = Body(rig)
-    fps = _scene().render.fps / _scene().render.fps_base
-    style = _choice(args, "style", "auto", ("auto", "idle") + tuple(mm.STYLES))
-    L = body.leg
-    hip = float(np.mean([body.skel.P0[body.at[f"upper_leg.{s}"]][2] for s in "LR"])) - body.floor
-    speed = _num(args, "speed", {"idle": 0.0, "run": 3.4 * math.sqrt(L / 0.9), "sneak": 0.7, "tired": 0.8}.get(style, 1.35)
-                 * (1 if style in ("run", "idle") else math.sqrt(L / 0.9)), 0, 15)
-    if style == "auto":
-        style = "idle" if speed == 0 else "run" if mm.is_run(speed, hip) else "walk"
-    if style != "idle" and speed < 0.05 * math.sqrt(L):
-        raise OpError("speed is too slow to walk; use style idle to stand")
-    st = dict(mm.STYLES.get(style, mm.STYLES["walk"]))
-    tune = args.get("tune", {})
-    if not isinstance(tune, dict) or set(tune) - set(TUNE):
-        raise OpError(f"tune takes {', '.join(TUNE)}")
-    for k in tune:
-        key, lo, hi = TUNE[k]
-        st[key] = _num(tune, k, 0, lo, hi)
-    in_place = args.get("in_place", True) is not False
-    name = _clip_name(args, f"{rig.name}{style.title()}")
-    if style == "idle":
-        return _idle(args, rig, body, name, fps)
-    stride = _num(args, "stride", mm.natural_stride(speed, hip) * st["stride"], 0.02, 20)
-    N = int(round(stride / speed * fps))
-    if N < 6:
-        raise OpError(f"that is {N} frames per cycle at {fps:g} fps; slow down, lengthen the stride or raise the frame rate (6 at least)")
-    if N > 600:
-        raise OpError("that is over 600 frames per cycle; speed up or shorten the stride")
-    stride = speed * N / fps  # whole frames, so the loop closes and the speed is exact
-    st["lift_m"] = st["lift"] * L
-    f, l, u = body.forward, body.left, mm.UP
-    sk = body.skel
-    t = np.arange(N + 1) / N
-    mid = st["duty"] / 2
-    wave = lambda x, k=1: np.cos(2 * np.pi * k * (t - x))
-    pelvis = _turned(u, -st["hip_yaw"] * wave(0)) @ _turned(l, np.full(N + 1, st["lean"] * 0.3)) @ _turned(f, st["hip_roll"] * wave(mid))
-    chest = _turned(u, st["chest_yaw"] * wave(0)) @ _turned(l, np.full(N + 1, float(st["lean"])))
-    want = {body.at["hips"]: pelvis @ sk.R0[body.at["hips"]]}
-    for i, b in enumerate(body.spine):
-        want[b] = mm.slerp(pelvis, chest, np.full(N + 1, (i + 1) / len(body.spine))) @ sk.R0[b]
-    top = chest if body.spine else pelvis
-    calm = _turned(l, np.full(N + 1, st["lean"] * 0.25))
-    for r, k in (("neck", 0.5), ("head", 1.0)):
-        if r in body.at:
-            want[body.at[r]] = mm.slerp(top, calm, np.full(N + 1, k)) @ sk.R0[body.at[r]]
-    for s, sign in (("L", -1), ("R", 1)):
-        if f"upper_arm.{s}" not in body.at:
-            continue
-        swing = sign * st["arms"] * wave(0)
-        _arm(body, want, s, 4 + swing, st["elbow"] + st["elbow_swing"] * sign * wave(0), chest, st["elbow"] > 40)
-    # legs: put the feet where the hips can ride highest and still reach every planted foot
-    hips = body.at["hips"]
-    joints = {s: sk.P0[body.at[f"upper_leg.{s}"]] - sk.P0[hips] for s in "LR"}
-    center = (sk.P0[body.at["upper_leg.L"]] + sk.P0[body.at["upper_leg.R"]]) / 2
-    drift = np.outer(st["sway"] * L * wave(mid), l) + np.outer(st["bounce"] * L * wave(mid, 2), u)
-    best = None
-    for ahead in np.linspace(0.2, 0.6, 17):
-        feet, turns, tops, far = {}, {}, [], 0.0
-        for s, shift in (("L", 0.0), ("R", 0.5)):
-            p = (t + shift) % 1.0
-            ankle, ball = sk.P0[body.at[f"foot.{s}"]], body.ball0[s]
-            reach = max(float((ball - ankle) @ f), 0.05 * L)
-            x, z, pitch, toe = mm.foot_path(p, stride, {**st, "ahead": ahead}, ankle[2] - body.floor, reach,
-                                            float(ball[2]) - body.floor, 0.35 * reach)
-            side = (1 if s == "L" else -1) * st["width"] * L / 2
-            feet[s] = np.outer(x - stride * p, f) + side * l + np.outer(z + body.floor, u)
-            turns[s] = pitch, toe
-            down = p <= st["duty"] + 1e-9
-            off = np.einsum("fij,j->fi", pelvis, joints[s]) - (center - sk.P0[hips]) + drift
-            flat = np.linalg.norm((feet[s] - off)[:, :2], axis=-1)
-            far = max(far, flat[down].max())
-            tops.append((feet[s][:, 2] + np.sqrt(np.maximum((0.995 * L) ** 2 - flat ** 2, 0)) - off[:, 2])[down].min())
-        if best is None or min(tops) > best[0]:
-            best = float(min(tops)), feet, turns, far
-    height, feet, turns, far = best
-    if far > 0.97 * L:
-        raise OpError(f"a {stride:.2f} m stride is too long for {L:.2f} m legs; lower the speed or the stride")
-    height = min(height, float(center[2])) - st["crouch"] * L
-    if height - body.floor < 0.45 * L:
-        raise OpError(f"a {stride:.2f} m stride needs a squat this deep to reach; lower the speed or the stride")
-    for s, (pitch, toe) in turns.items():
-        want[body.at[f"foot.{s}"]] = _turned(l, -np.degrees(pitch)) @ sk.R0[body.at[f"foot.{s}"]]
-        if f"toe.{s}" in body.at:
-            want[body.at[f"toe.{s}"]] = _turned(l, -np.degrees(toe)) @ sk.R0[body.at[f"toe.{s}"]]
-    pos = (sk.P0[hips] - center) + drift + height * u
-    home = center * np.array([1, 1, 0])
-    for s in "LR":
-        up, low, foot = (body.at[f"{r}.{s}"] for r in ("upper_leg", "lower_leg", "foot"))
-        a = pos + np.einsum("fij,j->fi", pelvis, joints[s])
-        knee, ankle, _ = mm.two_bone(a, (a + feet[s]) / 2 + f * 1e-3, feet[s], body.thigh, body.shin, f)
-        for b, d0, d1 in ((up, sk.P0[low] - sk.P0[up], knee - a), (low, sk.P0[foot] - sk.P0[low], ankle - knee)):
-            want[b] = mm.frame_from(d1, np.broadcast_to(l, d1.shape)) @ mm.frame_from(d0, l).T @ sk.R0[b]
-    rot, loc = sk.rest(N + 1)
-    travel = np.outer(t * stride, f)
-    R, P = sk.solve(rot, loc, want, {hips: pos + home + (0 if in_place else travel)})
-    note = {"kind": "gait", "style": style, "loop": True, "in_place": in_place, "cycle": N, "leg": L, "speed": speed,
-            "travel": [stride, 0.0], "signature": body.signature()}
-    ground = _ground(note, body, N + 1)
-    down = {}
-    for s, shift in (("L", 0.0), ("R", 0.5)):
-        p = (t + shift) % 1.0
-        down[s] = [r for r in mm.runs((p >= 0.16 * st["duty"] - 1e-9) & (p <= st["duty"] + 1e-9))]
-    note["contacts"] = {s: [[a + 1, b + 1] for a, b in v] for s, v in down.items()}
-    act = _write(rig, sk, name, rot, loc, set(want), {hips}, note)
-    return _summary(act, _note(act), armature=rig.name, style=style, cycle_frames=N, stride_m=round(stride, 3),
-                    steps_per_minute=round(120 * fps / N, 1), planted_share=st["duty"],
-                    slide_cm=_slide_cm(body, R, P, ground, down), note="play and repeat it with clip_use")
-
-
-def _arm(body, want, s, swing, bend, chest, tuck):
-    """Hang an arm from whatever rest pose it has, then swing it about the shoulders."""
-    sk, f, l = body.skel, body.forward, body.left
-    out = l if s == "L" else -l
-    up, low, hand = (body.at.get(f"{r}.{s}") for r in ("upper_arm", "lower_arm", "hand"))
-    hang = mm.unit(-mm.UP + 0.14 * out)
-    aim = lambda a, b: (sk.P0[b] if b is not None else sk.tail[a]) - sk.P0[a]
-    lead = mm.slerp(np.eye(3), chest, np.full(len(chest), 0.6))
-    d = lead @ _turned(l, -swing) @ mm.align(aim(up, low), hang)
-    want[up] = d @ sk.R0[up]
-    if low is not None:
-        inward = mm.unit(-mm.UP - (0.28 if tuck else 0.02) * out)
-        d = lead @ _turned(l, -(swing + bend)) @ mm.align(aim(low, hand), inward)
-        want[low] = d @ sk.R0[low]
-        if hand is not None:
-            want[hand] = d @ sk.R0[hand]
-    if f"shoulder.{s}" in body.at:
-        b = body.at[f"shoulder.{s}"]
-        want[b] = (chest if body.spine else np.broadcast_to(np.eye(3), chest.shape)) @ sk.R0[b]
-
-
-def _idle(args, rig, body, name, fps):
-    """Standing: slow breathing and a weight shift, feet planted, loops."""
-    N = int(round(_num(args, "seconds", 4.0, 1.0, 30.0) * fps))
-    sk, f, l, u, L = body.skel, body.forward, body.left, mm.UP, body.leg
-    t = np.arange(N + 1) / N
-    sway, breath = np.sin(2 * np.pi * t), np.sin(2 * np.pi * t * max(1, round(N / fps / 4)) - 0.6)
-    pelvis = _turned(f, 1.2 * sway) @ _turned(u, 1.5 * sway)
-    chest = _turned(f, -0.8 * sway) @ _turned(l, 1.0 - 1.4 * breath)
-    hips = body.at["hips"]
-    want = {hips: pelvis @ sk.R0[hips]}
-    for i, b in enumerate(body.spine):
-        want[b] = mm.slerp(pelvis, chest, np.full(N + 1, (i + 1) / len(body.spine))) @ sk.R0[b]
-    for r in ("neck", "head"):
-        if r in body.at:
-            want[body.at[r]] = _turned(u, 2.5 * np.sin(2 * np.pi * t + 1)) @ sk.R0[body.at[r]]
-    for s in "LR":
-        if f"upper_arm.{s}" in body.at:
-            _arm(body, want, s, 2 + 1.5 * breath, np.full(N + 1, 14.0), chest, False)
-    pos = sk.P0[hips] + np.outer(0.018 * L * sway, l) - (0.012 * L + 0.003 * L * (1 - breath))[:, None] * u
-    for s in "LR":
-        up, low, foot = (body.at[f"{r}.{s}"] for r in ("upper_leg", "lower_leg", "foot"))
-        a = pos + np.einsum("fij,j->fi", pelvis, sk.P0[up] - sk.P0[hips])
-        knee, ankle, _ = mm.two_bone(a, (a + sk.P0[foot]) / 2 + f * 1e-3, np.tile(sk.P0[foot], (N + 1, 1)), body.thigh, body.shin, f)
-        for b, d0, d1 in ((up, sk.P0[low] - sk.P0[up], knee - a), (low, sk.P0[foot] - sk.P0[low], ankle - knee)):
-            want[b] = mm.frame_from(d1, np.broadcast_to(l, d1.shape)) @ mm.frame_from(d0, l).T @ sk.R0[b]
-        want[foot] = np.broadcast_to(sk.R0[foot], (N + 1, 3, 3))
-    rot, loc = sk.rest(N + 1)
-    R, P = sk.solve(rot, loc, want, {hips: pos})
-    down = {s: [[0, N]] for s in "LR"}
-    note = {"kind": "gait", "style": "idle", "loop": True, "in_place": True, "cycle": N, "leg": L, "speed": 0.0, "travel": [0.0, 0.0],
-            "signature": body.signature(), "contacts": {s: [[1, N + 1]] for s in "LR"}}
-    act = _write(rig, sk, name, rot, loc, set(want), {hips}, note)
-    return _summary(act, _note(act), armature=rig.name, style="idle", cycle_frames=N,
-                    slide_cm=_slide_cm(body, R, P, np.zeros((N + 1, 3)), down), note="play and repeat it with clip_use")
-
-
-# ------------------------------------------------------------- clip edits
-
 def _heading(body, R):
     h = R[:, body.at["hips"]] @ body.skel.R0[body.at["hips"]].T @ body.forward
     h[:, 2] = 0
@@ -1405,7 +1229,9 @@ def op_biped_new(args):
     face = body and args.get("face", True) is not False
     if face and f"{name}Head" in bpy.data.objects:
         raise OpError(f"an object named {name}Head already exists")
+    fingers = args.get("fingers", True) is not False
     from .ops_anim import op_armature_new
+    from .ops_face import build_head, eye_centers, paint
     bones, shapes = [], []
 
     def bone(n, a, b, parent, r=None):
@@ -1421,11 +1247,23 @@ def op_biped_new(args):
         bone(f"shoulder.{s}", (0.015 * x, 0, 0.805), (0.1 * x, 0.006, 0.815), "chest", (0.034, 0.034))
         bone(f"upper_arm.{s}", (0.105 * x, 0.006, 0.812), (0.265 * x, 0.012, 0.812), f"shoulder.{s}", (0.03, 0.03))
         bone(f"lower_arm.{s}", (0.265 * x, 0.012, 0.812), (0.415 * x, 0.004, 0.812), f"upper_arm.{s}", (0.024, 0.024))
-        bone(f"hand.{s}", (0.415 * x, 0.004, 0.812), (0.51 * x, 0.0, 0.81), f"lower_arm.{s}", (0.026, 0.013))
+        bone(f"hand.{s}", (0.415 * x, 0.004, 0.812), ((0.472 if fingers else 0.51) * x, 0.0, 0.81), f"lower_arm.{s}", (0.024, 0.011) if fingers else (0.026, 0.013))
+        if fingers:  # palm down, thumb to the front
+            for f, y, out, long in (("index", -0.0150, 0.4715, 0.96), ("middle", -0.0050, 0.4735, 1.06), ("ring", 0.0050, 0.4715, 1.0), ("pinky", 0.0145, 0.4665, 0.78)):
+                for i, size in enumerate((0.0235, 0.0145, 0.0115)):
+                    bone(f"{f}{i + 1}.{s}", (out * x, y, 0.8105), ((out + size * long) * x, y, 0.8105), f"{f}{i}.{s}" if i else f"hand.{s}", (0.0047 - 0.0004 * i,) * 2)
+                    out += size * long
+            thumb = ((0.428, -0.014), (0.449, -0.029), (0.465, -0.035), (0.478, -0.0385))
+            for i in range(3):
+                bone(f"thumb{i + 1}.{s}", (thumb[i][0] * x, thumb[i][1], 0.808), (thumb[i + 1][0] * x, thumb[i + 1][1], 0.808),
+                     f"thumb{i}.{s}" if i else f"hand.{s}", (0.0062 - 0.0006 * i,) * 2)
         bone(f"upper_leg.{s}", (0.055 * x, 0, 0.525), (0.055 * x, -0.006, 0.285), "hips", (0.048, 0.05))
         bone(f"lower_leg.{s}", (0.055 * x, -0.006, 0.285), (0.055 * x, 0.008, 0.045), f"upper_leg.{s}", (0.034, 0.036))
         bone(f"foot.{s}", (0.055 * x, 0.008, 0.045), (0.058 * x, -0.075, 0.012), f"lower_leg.{s}")
         bone(f"toe.{s}", (0.058 * x, -0.075, 0.012), (0.06 * x, -0.112, 0.012), f"foot.{s}")
+    if face:
+        for s, at in eye_centers(h, build).items():
+            bone(f"eye.{s}", at / h, at / h - [0, 0.02, 0], "head")
     made = op_armature_new({"name": name, "bones": bones, "location": loc})
     rig = bpy.data.objects[made["name"]]
     rig.rotation_euler = (0, 0, math.radians(heading))
@@ -1433,15 +1271,14 @@ def op_biped_new(args):
     if body:
         verts, faces, groups = [], [], {}
         for n, a, b, r in shapes:
-            _pill(verts, faces, groups, n, a, b, r)
+            _pill(verts, faces, groups, n, a, b, r, *((8, 4) if n[:-3] in FINGERS else ()))
         for s, x in (("L", 1), ("R", -1)):
             w = 0.026 * h * build
             _box(verts, faces, groups, f"foot.{s}", ((0.057 * x) * h - w, -0.075 * h, 0), ((0.057 * x) * h + w, 0.035 * h, 0.05 * h), 0.5)
             _box(verts, faces, groups, f"toe.{s}", ((0.057 * x) * h - w, -0.115 * h, 0), ((0.057 * x) * h + w, -0.075 * h, 0.026 * h), 1.0)
-        from .ops_face import build_head, paint
         me = bpy.data.meshes.new(f"{name}Body")
         me.from_pydata([tuple(v) for v in verts], [], faces)
-        looks = [("Skin", (0.62, 0.37, 0.25, 1), ("neck", "head", "hand")), ("Top", (0.07, 0.2, 0.36, 1), ("chest", "spine", "shoulder", "upper_arm", "lower_arm")),
+        looks = [("Skin", (0.62, 0.37, 0.25, 1), ("neck", "head", "hand") + tuple(f"{f}{i}" for f in FINGERS for i in (1, 2, 3))), ("Top", (0.07, 0.2, 0.36, 1), ("chest", "spine", "shoulder", "upper_arm", "lower_arm")),
                  ("Bottom", (0.06, 0.06, 0.08, 1), ("hips", "upper_leg", "lower_leg")), ("Shoes", (0.5, 0.48, 0.44, 1), ("foot", "toe"))]
         part = np.zeros(len(verts), np.int32)
         for i, (label, color, parts) in enumerate(looks):
@@ -1459,8 +1296,11 @@ def op_biped_new(args):
         ob.modifiers.new("Armature", "ARMATURE").object = rig
         out["mesh"] = ob.name
         if face:
-            head = build_head(f"{name}Head", h, build, me.materials[0])
-            head.vertex_groups.new(name="head").add(range(len(head.data.vertices)), 1.0, "REPLACE")
+            head, balls = build_head(f"{name}Head", h, build, me.materials[0])
+            turning = {i for r in balls.values() for i in r}
+            head.vertex_groups.new(name="head").add([i for i in range(len(head.data.vertices)) if i not in turning], 1.0, "REPLACE")
+            for s, idx in balls.items():
+                head.vertex_groups.new(name=f"eye.{s}").add(list(idx), 1.0, "REPLACE")
             head.parent = rig
             head.modifiers.new("Armature", "ARMATURE").object = rig
             out["face"] = head.name
@@ -1510,7 +1350,6 @@ OPS = {
     "rig_map": op_rig_map,
     "motion_import": op_motion_import,
     "clip_retarget": op_clip_retarget,
-    "gait_cycle": op_gait_cycle,
     "foot_lock": op_foot_lock,
     "clip_edit": op_clip_edit,
     "clip_use": op_clip_use,

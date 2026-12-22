@@ -90,9 +90,26 @@ s("biped_new", ok=False, name="Ann")
 walk = s("gait_cycle", armature="Ann", style="walk", name="Walk")
 assert walk["loop"] and walk["slide_cm"] < 0.1, walk
 s("gait_cycle", ok=False, armature="Ann", style="moonwalk")
+s("gait_cycle", armature="Ann", style="walk", name="Loaded", carry={"kg": 12, "where": "back"}, push={"left": 0.05})
+s("gait_cycle", ok=False, armature="Ann", carry={"kg": 500})
+s("gait_cycle", ok=False, armature="Ann", carry={"where": "back"})
 s("gait_cycle", ok=False, armature="Ann", speed=99)
 played = s("clip_use", armature="Ann", clip="Walk", start=1, repeat=2)
 assert played["travel_m"] > 1
+
+s("biped_new", name="Eve", height=1.6, location=[5, 0, 0])
+route = s("walk_path", armature="Eve", points=[[5, -3], [7, -5]], name="Route")
+assert route["slide_cm"] < 0.1, route
+s("walk_path", ok=False, armature="Eve", points=[[5, 0]])
+s("walk_path", ok=False, armature="Eve", points=[[5, -3]], speed=9, style="walk")
+s("clip_use", armature="Eve", clip="Route", start=1)
+look = s("look_at", armature="Eve", start=1, end=100, targets=[{"at": [9, -6, 1.5]}, {"frame": 60, "ahead": True}])
+assert look["eyes"] == "bones" and look["off_target_deg"] < 2, look
+s("look_at", ok=False, armature="Eve", start=1, end=100, targets=[{"at": [5, 9, 1.5]}])
+s("look_at", ok=False, armature="Eve", targets=[{"frame": 1}])
+s("delete_object", name="Eve")
+s("delete_object", name="EveBody")
+s("delete_object", name="EveHead")
 
 got = s("motion_import", path="mocap/walk.bvh", onto="Ann", name="Mocap")
 assert got["armature"] == "Ann" and got["units"] == "centimeters", got

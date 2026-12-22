@@ -112,6 +112,8 @@ rig_map: which bone is which, bone names, skeleton not recognised, fix bone mapp
 motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
 clip_retarget: put this animation on another character, transfer motion between skeletons
 gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle
+walk_path: walk over there, go around the table, walk to the door and stop, follow a route, start and stop walking
+look_at: look at the camera, glance around, eye contact, watch the ball, eyes follow something, blink naturally
 foot_lock: feet are sliding, skating, floating, plant the feet on the ground
 clip_edit: loop this animation, mirror it, speed it up, slow it down, trim it, walk on the spot
 clip_use: play the walk, repeat the animation, blend from walk to run, make them walk forward

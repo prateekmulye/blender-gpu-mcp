@@ -1,5 +1,5 @@
 //! Motion toolset: motion capture import, retargeting between rigs, procedural
-//! gaits, foot locking, clip edits and reuse, facial controls and lip sync.
+//! gaits and paths, gaze, foot locking, clip edits and reuse, facial controls and lip sync.
 //! A clip is a Blender action that remembers its loop, speed and footsteps.
 
 use serde_json::{json, Value};
@@ -23,6 +23,10 @@ const CONTROLS: &[&str] = &[
     "brow_down",
     "brow_sad",
     "cheek_puff",
+    "look_left",
+    "look_right",
+    "look_up",
+    "look_down",
 ];
 
 fn int(lo: i64, hi: i64, desc: &str) -> Value {
@@ -64,6 +68,19 @@ fn control_map(value: Value) -> Value {
     json!({"type":"object","minProperties":1,"additionalProperties":false,"properties":props})
 }
 
+fn tune() -> Value {
+    json!({"type":"object","additionalProperties":false,"description":"Overrides. Lengths are fractions of leg length.","properties":{
+                        "arm_swing_deg":num(0.0, 90.0, "Each way."),"elbow_deg":num(0.0, 140.0, "Bend."),"lean_deg":num(-20.0, 45.0, "Forward."),
+                        "bounce":num(-0.15, 0.15, "Up at mid-step; negative for runs."),"sway":num(0.0, 0.15, "Side to side."),"step_width":num(0.0, 0.5, "Between the feet."),
+                        "knee_lift":num(0.0, 0.6, "Extra foot height in the swing."),"crouch":num(0.0, 0.35, "Lower hips."),"hip_yaw_deg":num(0.0, 25.0, "Twist.")}})
+}
+
+fn carry() -> Value {
+    json!({"type":"object","additionalProperties":false,"required":["kg"],"description":"A load; the body leans to balance it and the arms hold it.","properties":{
+        "kg":num(0.0, 100_000.0, "Up to 60% of the body."),"where":{"type":"string","enum":["back","front","left_hand","right_hand","both_hands","head"],"description":"Default back."},
+        "body_kg":num(0.01, 100_000.0, "Weight of the character (default from height).")}})
+}
+
 pub fn tools() -> Vec<Tool> {
     let t = |n, d, s| Tool::new("motion", n, d, s);
     let steps = json!({"type":"array","maxItems":2000,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1,"maximum":20000}}});
@@ -73,10 +90,10 @@ pub fn tools() -> Vec<Tool> {
     }
     controls["description"] = json!("0 to 1 each. blink and eye_wide move both eyes.");
     vec![
-        t("biped_new", "Make a ready-to-animate character: a named skeleton, a simple skinned body and a head with working jaw, lips, eyelids and brows. Stands at location, faces -Y. Use it as a stand-in or a retarget target.",
+        t("biped_new", "Make a ready-to-animate character: a named skeleton, a simple skinned body with fingers, and a head with working jaw, lips, eyes, eyelids and brows. Stands at location, faces -Y. Use it as a stand-in or a retarget target.",
           obj(json!({"name":name("Armature name; meshes become <name>Body and <name>Head."),"height":num(0.2, 20.0, "Meters (default 1.75)."),
                      "build":num(0.5, 2.0, "Slim to heavy (default 1)."),"location":vec3("Feet, in meters."),"heading_deg":num(-360.0, 360.0, "Turn about Z."),
-                     "body":yes("Add meshes (default true)."),"face":yes("Add the head with facial controls (default true).")}), &["name"])),
+                     "body":yes("Add meshes (default true)."),"face":yes("Add the head with facial controls and eye bones (default true)."),"fingers":yes("Add finger bones (default true).")}), &["name"])),
         t("rig_map", "Show which bones a rig uses for each body part (guessed from Mixamo, Rigify, Unreal, VRM, 3ds Max, CMU and SMPL style names and the hierarchy), and correct it with map. Saved on the rig.",
           obj(json!({"armature":name("Armature."),"map":body_map()}), &["armature"])),
         t("motion_import", "Import motion capture from a .bvh or .fbx file as a clip at the scene's frame rate. Works out the units from the skeleton's height and finds the footsteps. onto puts the motion straight onto your own rig and removes the imported skeleton.",
@@ -88,14 +105,24 @@ pub fn tools() -> Vec<Tool> {
           obj(json!({"clip":name("Clip on the source rig."),"source":name("Armature the clip was made for."),"target":name("Armature that receives it."),
                      "name":name("New clip name."),"foot_lock":yes("Hold planted feet still (default true)."),
                      "reference_frame":int(-1_048_574, 1_048_574, "A clip frame where the source stands in the target's rest pose. Use when the source rest pose is not a T or A pose.")}), &["clip","source","target"])).timeout(900),
-        t("gait_cycle", "Generate a seamless walk, run, sneak, march, tired walk or idle on any mapped biped, solved with leg IK so planted feet do not slide. Stride and cadence follow leg length and speed. Play it with clip_use.",
+        t("gait_cycle", "Generate a seamless walk, run, sneak, march, tired walk or idle on any mapped biped. Joints follow measurements of real people at that speed and size, the weight balances over the feet, chest and arms counter the legs, and planted feet do not slide. Play it with clip_use. For a walk that starts, turns and stops use walk_path.",
           obj(json!({"armature":name("Armature."),"name":name("Clip name."),"style":{"type":"string","enum":["auto","walk","run","sneak","march","tired","idle"],"description":"auto walks or runs by speed."},
                      "speed":num(0.0, 15.0, "Meters per second (default suits the style and leg length)."),"stride":num(0.02, 20.0, "Meters per two steps (default natural for the speed)."),
                      "in_place":yes("Walk on the spot so the clip can repeat (default true). false moves the hips forward."),"seconds":num(1.0, 30.0, "Idle only: loop length."),
-                     "tune":{"type":"object","additionalProperties":false,"description":"Overrides. Lengths are fractions of leg length.","properties":{
-                        "arm_swing_deg":num(0.0, 90.0, "Each way."),"elbow_deg":num(0.0, 140.0, "Bend."),"lean_deg":num(-20.0, 45.0, "Forward."),
-                        "bounce":num(-0.15, 0.15, "Up at mid-step; negative for runs."),"sway":num(0.0, 0.15, "Side to side."),"step_width":num(0.0, 0.5, "Between the feet."),
-                        "knee_lift":num(0.0, 0.6, "Extra foot height in the swing."),"crouch":num(0.0, 0.35, "Lower hips."),"hip_yaw_deg":num(0.0, 25.0, "Twist.")}}}), &["armature"])),
+                     "tune":tune(),"carry":carry(),
+                     "push":{"type":"object","additionalProperties":false,"minProperties":1,"description":"A steady push the body leans into, as a share of its weight: wind from the front is forward -0.1.","properties":{"forward":num(-0.3, 0.3, "Push ahead."),"left":num(-0.3, 0.3, "Push to the character's left.")}}}), &["armature"])),
+        t("walk_path", "Walk or run a route from where the character stands: weight shifts first, then steps, speeds up, leans through turns with the head leading, slows and stops with feet together. Makes one clip that carries its own travel; play it with clip_use at the same place.",
+          obj(json!({"armature":name("Armature."),"points":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"description":"Places to pass, [x, y] in world meters, not counting the start. Corners are rounded."},
+                     "style":{"type":"string","enum":["auto","walk","run","sneak","march","tired"],"description":"auto walks or runs by speed."},"speed":num(0.05, 15.0, "Top speed in meters per second."),
+                     "stand_before":num(0.3, 20.0, "Seconds standing first (default 0.6)."),"stand_after":num(0.5, 20.0, "Seconds standing at the end (default 1)."),
+                     "name":name("Clip name."),"carry":carry(),"tune":tune()}), &["armature","points"])),
+        t("look_at", "Make a character look at things: eyes jump first, the head and neck follow, then the eyes hold with tiny shifts, blinks and small face movement. Goes on top of the body's clips, so place those first; call again to replace it.",
+          obj(json!({"armature":name("Armature with a head bone."),"targets":{"type":"array","minItems":1,"maxItems":500,"description":"In frame order. Each holds until the next.","items":{"type":"object","additionalProperties":false,"properties":{
+                        "frame":int(-100_000, 1_000_000, "Look here from this frame (first: default start)."),"at":vec3("Point in world meters."),"object":name("Follow this object instead."),"bone":name("Bone of that armature."),
+                        "ahead":yes("true: straight ahead again."),"head":num(0.0, 1.0, "How much the head joins in (default 1; 0 is eyes only).")}}},
+                     "start":int(-100_000, 1_000_000, "Frame (default scene start)."),"end":int(-100_000, 1_000_000, "Frame (default scene end)."),
+                     "liveliness":num(0.0, 2.0, "Small movements (default 1, 0 is a statue)."),"blinks_per_minute":num(0.0, 60.0, "Default 17."),"seed":int(0, 1_000_000, "Pattern."),
+                     "face":name("Face mesh (default: found on the rig)."),"face_motion":yes("Move brows and mouth a little (default true). false when face_keys or lip_sync own the face."),"name":name("Clip name.")}), &["armature","targets"])),
         t("foot_lock", "Remove foot sliding from a clip: finds when each foot is planted (or takes contacts), pins it with leg IK and lowers the hips if a leg would overstretch. Writes a new clip and reports slide before and after in cm.",
           obj(json!({"armature":name("Armature."),"clip":name("Clip."),"name":name("New clip name."),
                      "contacts":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"L":steps.clone(),"R":steps},"description":"Planted frames per foot, counted from 1 at the clip's start: {\"L\":[[1,12]],\"R\":[[13,24]]}. Default: detected."},
