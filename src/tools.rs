@@ -832,9 +832,7 @@ pub(crate) fn prepare(
 }
 
 /// Run a tool as is: validation and dispatch only.
-fn validate_access(
-    sess: &Session,
-    tool: &str) -> Result<&'static Tool, String> {
+fn validate_access(sess: &Session, tool: &str) -> Result<&'static Tool, String> {
     let def = tool_defs()
         .iter()
         .find(|t| t.name == tool)
@@ -853,7 +851,11 @@ fn validate_access(
     Ok(def)
 }
 
-pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<Tool, String> {
+pub(crate) fn validate_call(
+    sess: &Session,
+    tool: &str,
+    args: &Value,
+) -> Result<&'static Tool, String> {
     let def = validate_access(sess, tool)?;
     schema::validate(&def.schema, args, "arguments")?;
     Ok(def)

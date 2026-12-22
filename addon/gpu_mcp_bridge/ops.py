@@ -168,10 +168,13 @@ def mesh_health(me):
     finally:
         bm.free()
     me.calc_loop_triangles()
-    lo = [min((v.co[i] for v in me.vertices), default=0.0) for i in range(3)]
-    hi = [max((v.co[i] for v in me.vertices), default=0.0) for i in range(3)]
-    diag2 = sum((b - a) ** 2 for a, b in zip(lo, hi)) or 1.0
-    degenerate = sum(1 for t in me.loop_triangles if t.area <= 1e-12 * diag2)
+    co = np.zeros(len(me.vertices) * 3, "f")
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    diag2 = float(((co.max(axis=0) - co.min(axis=0)) ** 2).sum()) if len(co) else 0.0
+    area = np.zeros(len(me.loop_triangles), "f")
+    me.loop_triangles.foreach_get("area", area)
+    degenerate = int((area <= 1e-12 * (diag2 or 1.0)).sum())
     outward = None if vol is None else vol > 0
     warnings = []
     if non_manifold:
