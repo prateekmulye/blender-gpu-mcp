@@ -105,5 +105,5 @@ def _():
 
 
 gap(W, "Send a render to a farm or another computer", "The tool has no network code on purpose.")
-later(W, "Render view layers for compositing in one call", 89, "layers_render")
-later(W, "Studio colour: ACES, OCIO and lookup tables", 89, "color_manage")
+seen(W, "Render view layers for compositing in one call", "tests/interchange.py", 'assert s["mean"] < 0.001 and min(s["each"].values()) > 0.01, s', ["layers_render"])
+seen(W, "Studio colour: ACES, OCIO and lookup tables", "tests/interchange.py", 'assert witness("aces", path=at("ramp.exr"), to=[at(f"conv/{space}.exr"), space])["relative"] < 0.002', ["color_manage", "lut_export"])

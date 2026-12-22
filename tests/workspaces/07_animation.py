@@ -205,11 +205,7 @@ def _():
     T("driver", target="objects/Door", prop="rotation_euler", index=2, **{"from": [{"distance": ["Door", "Guest"]}], "map": [[1, 90], [5, 0]]})
     T("transform", name="Guest", location=[0, 3, 0])
     T("bake_anim", object="Door", start=1, end=2)  # what the driver gives, as keys
-    near(val(target=v)["objects/Door", [[-0.5, 0, 0]], weight=0.8)
-    w = weight()
-    near(max(w), 0.8, 0.01)
-    assert all(p[0] < 0 for p, x in zip(at, w) if x > 0.01)
-    paint("rotation_euler")[2], 0.7854, 0.01)
+    near(val("objects/Door", "rotation_euler")[2], 0.7854, 0.01)
 
 
 @task(W, "Keep and apply a library of poses")
@@ -250,9 +246,33 @@ def _():
     assert r["loop"] and r["slide_cm"] < 0.1
 
 
-gap(W, "Paint bone weights with a brush", "No brush tool yet. Blender's weight strokes do run with nothing on screen.", "PAINT_WEIGHT brush", "PAINT_WEIGHT smear", "brush WEIGHT DRAW", "brush WEIGHT SMEAR")
+@task(W, "Paint, smear and fade bone weights with a brush", "PAINT_WEIGHT brush", "PAINT_WEIGHT smear", "brush WEIGHT DRAW", "brush WEIGHT SMEAR")
+def _():
+    op("mesh.primitive_grid_add", x_subdivisions=10, y_subdivisions=10, size=2)
+    at = column("meshes/Grid/vertices", "co")
+
+    def paint(b, path, **kw):
+        assert "warning" not in T("brush_stroke", object="Grid", mode="weight", group="Upper", brush=b, radius=0.4, strength=1, strokes=[{"path": path}], **kw)
+
+    def weight():
+        out = []
+        for i in range(len(at)):
+            v = f"meshes/Grid/vertices/{i}/groups"
+            out.append(val(f"{v}/0", "weight") if T("describe", target=v)["n"] else 0)
+        return out
+
+    paint("Set Weight", [[-0.5, 0, 0]], weight=0.8)
+    w = weight()
+    near(max(w), 0.8, 0.01)
+    assert all(p[0] < 0 for p, x in zip(at, w) if x > 0.01)
+    paint("Smear", [[-0.5, 0, 0], [0.4, 0, 0]])
+    assert max(x for p, x in zip(at, weight()) if p[0] > 0.05) > 0.1
+    T("brush_shape", object="Grid", action="weight_gradient", group="Upper", points=[[-1, 0, 0], [1, 0, 0]], view="top", from_weight=1, to_weight=0)
+    assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))
+
+
 gap(W, "Move keys with sound", "Baking sound to a curve reads a file through the graph editor, which is off.")
-later(W, "Animate crowds, herds and flocks", 87, "crowd_new")
+seen(W, "Animate crowds, herds and flocks", "tests/crowd_blender.py", 'self.assertEqual(hits, 0)', ["crowd_cast", "crowd_new"])
 seen(W, "Bring motion capture onto a character", "tests/motion.py", 'assert got["arm_direction_error_deg"] < 1', ["motion_import"])
 seen(W, "Walk and run cycles with planted feet", "tests/motion.py", 'assert walk["loop"] and walk["slide_cm"] < 0.1, walk', ["gait_cycle"])
 seen(W, "Lip sync and facial expressions", "tests/motion.py", 'assert "jaw_open" in spoken["moved"] and spoken["sound"], spoken', ["lip_sync", "face_keys"])

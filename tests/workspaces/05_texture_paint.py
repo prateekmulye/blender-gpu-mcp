@@ -176,6 +176,6 @@ def _():
     assert min(v for v, p in zip(green(), at) if p[0] > 0.05) < 0.9
 
 
-later(W, "Paint a model by projecting pictures from an image model", 88, "surface_project")
-later(W, "Add wear, dirt and growth in layers", 88, "surface_material")
-later(W, "Bake every map a game engine needs", 88, "surface_bake")
+seen(W, "Paint a model by projecting pictures from an image model", "tests/surface.py", 'assert min(held) > 26, held', ["surface_views", "surface_project"])
+seen(W, "Add wear, dirt and growth in layers", "tests/surface.py", 'assert grown[0] < 0.1 and grown[0] < grown[1] < grown[2] and grown[2] > 0.3, grown', ["surface_material"])
+seen(W, "Bake every map a game engine needs", "tests/surface.py", 'assert {"baseColorTexture", "metallicRoughnessTexture"} <= set(pbr) and {"normalTexture", "occlusionTexture", "emissiveTexture"} <= set(m), m', ["surface_bake"])

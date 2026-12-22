@@ -135,4 +135,4 @@ def _():
     assert all(0 <= v[1] <= 1 for v in uv)
 
 
-later(W, "Tile pictures without visible seams", 88, "surface_tile")
+seen(W, "Tile pictures without visible seams", "tests/surface.py", 'assert t["seam_before"] > 1.5 and t["seamless"], t', ["surface_tile"])

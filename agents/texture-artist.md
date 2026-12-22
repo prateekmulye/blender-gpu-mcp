@@ -59,8 +59,23 @@ tools:
   - mcp__blender-gpu-mcp__turntable
   - mcp__plugin_bgmcp_blender-gpu-mcp__export_model
   - mcp__blender-gpu-mcp__export_model
+  - mcp__plugin_bgmcp_blender-gpu-mcp__brush_stroke
+  - mcp__blender-gpu-mcp__brush_stroke
+  - mcp__plugin_bgmcp_blender-gpu-mcp__brush_shape
+  - mcp__blender-gpu-mcp__brush_shape
+  - mcp__plugin_bgmcp_blender-gpu-mcp__sculpt_filter
+  - mcp__blender-gpu-mcp__sculpt_filter
+  - mcp__plugin_bgmcp_blender-gpu-mcp__paint_canvas
+  - mcp__blender-gpu-mcp__paint_canvas
+  - mcp__plugin_bgmcp_blender-gpu-mcp__udim_layout
+  - mcp__blender-gpu-mcp__udim_layout
+  - mcp__plugin_bgmcp_blender-gpu-mcp__uv_brush
+  - mcp__blender-gpu-mcp__uv_brush
+  - mcp__plugin_bgmcp_blender-gpu-mcp__brush_info
+  - mcp__blender-gpu-mcp__brush_info
 skills:
   - bgmcp:blender-gpu-mcp
+  - bgmcp:sculpt-and-paint
   - bgmcp:surface-and-texture
 ---
 

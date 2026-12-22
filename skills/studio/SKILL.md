@@ -59,9 +59,9 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Fights, chases, stunts | action-director | animation, motion, render, destruct, video, advanced | `production/action/<seq>.md`, stuntvis scene |
 | Sets and worlds | production-designer | modeling, sculpt, render, vfx, worlds, micro, impossible, studio, advanced | blockout and dressing, `production/look.md` palette |
 | Hard-surface props | modeler | modeling, uv, precision, studio, advanced | models with clean UVs |
-| Organic characters | sculptor | modeling, uv, sculpt, advanced | sculpt, low-poly, normal bake |
+| Organic characters | sculptor | modeling, uv, sculpt, brushes, advanced | sculpt, low-poly, normal bake |
 | Materials, look | lookdev-artist | uv, surface, animation, render, interchange, advanced | materials, turntable |
-| Textures, wear, baked maps | texture-artist | modeling, uv, surface, animation, advanced | textured meshes, texture files, check scores |
+| Textures, wear, baked maps | texture-artist | modeling, uv, surface, brushes, animation, advanced | textured meshes, texture files, check scores |
 | Rigs | rigger | modeling, animation, rigging, motion, crowds, advanced | armature, weights, face shapes |
 | Layout and staging | layout-artist | animation, render, video, studio, advanced | cameras per shot, layout animatic |
 | Camera and light plan | cinematographer | animation, render, micro, impossible, video, advanced | lenses, moves, light, review frames |

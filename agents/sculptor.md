@@ -57,8 +57,17 @@ tools:
   - mcp__blender-gpu-mcp__sculpt_probe
   - mcp__plugin_bgmcp_blender-gpu-mcp__sculpt_micro_edit
   - mcp__blender-gpu-mcp__sculpt_micro_edit
+  - mcp__plugin_bgmcp_blender-gpu-mcp__brush_stroke
+  - mcp__blender-gpu-mcp__brush_stroke
+  - mcp__plugin_bgmcp_blender-gpu-mcp__brush_shape
+  - mcp__blender-gpu-mcp__brush_shape
+  - mcp__plugin_bgmcp_blender-gpu-mcp__sculpt_filter
+  - mcp__blender-gpu-mcp__sculpt_filter
+  - mcp__plugin_bgmcp_blender-gpu-mcp__brush_info
+  - mcp__blender-gpu-mcp__brush_info
 skills:
   - bgmcp:blender-gpu-mcp
+  - bgmcp:sculpt-and-paint
   - bgmcp:sculpt-to-game-character
   - bgmcp:characters-and-consistency
 color: green

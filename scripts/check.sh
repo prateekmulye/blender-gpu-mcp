@@ -56,6 +56,12 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py
+  # Against 57 recorded people. The recordings are a 717 MB download, see the top of the file.
+  if [[ -n "${WALK_DATA:-}" ]]; then
+    "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/recorded_walk.py -- "$WALK_DATA"
+  else
+    echo "SKIPPED: tests/recorded_walk.py (set WALK_DATA to the unpacked recordings)"
+  fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy

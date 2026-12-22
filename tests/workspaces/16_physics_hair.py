@@ -158,5 +158,5 @@ def _():
 gap(W, "Groom the old particle hair with a brush, and draw or pen curves freehand", "Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse.",
     "PARTICLE *", "EDIT_CURVES draw", "EDIT_CURVES pen")
 gap(W, "Smoke, fire and liquids inside this proof run", "The fluid tool exists, but the Blender used here cannot simulate fluids. It is checked in the full app only.")
-later(W, "Water, fog, wet looks and light through water", 92, "fluid_presets")
-later(W, "Break things apart", 90, "fracture")
+seen(W, "Water, fog, wet looks and light through water", "tests/fluids_blender.py", 'self.assertAlmostEqual(bent, want, delta=0.2)', ["water_surface", "fog", "wet_surface", "caustics", "optic_material"])
+seen(W, "Break things apart", "tests/destruct_blender.py", 'self.assertLess(abs(got - total) / total, 1e-3)', ["fracture", "fracture_bond", "destruct_bake"])

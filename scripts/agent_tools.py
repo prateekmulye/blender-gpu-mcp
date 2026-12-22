@@ -74,7 +74,8 @@ AGENT_TOOLS = {
     "sculptor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "shade", "set_material", "sculpt_prepare", "sculpt_stroke", "sculpt_detail",
         "sculpt_lowpoly", "bake_normals", "mesh_info", "uv_unwrap", "uv_info", "export_model",
-        "sculpt_probe", "sculpt_micro_edit"]},
+        "sculpt_probe", "sculpt_micro_edit",
+        "brush_stroke", "brush_shape", "sculpt_filter", "brush_info"]},
     "lookdev-artist": {"builtin": WRITE, "mcp": BASE + [
         "set_material", "node_graph", "set_props", "uv_checker", "uv_info", "set_world", "world_sky", "light_rig",
         "render_settings", "turntable", "shade",
@@ -82,7 +83,8 @@ AGENT_TOOLS = {
     "texture-artist": {"builtin": WRITE, "mcp": BASE + [
         "surface_material", "surface_bake", "surface_tile", "surface_views", "surface_project", "surface_check",
         "set_material", "node_graph", "set_props", "mesh_info", "uv_unwrap", "uv_info", "uv_checker", "shade",
-        "turntable", "export_model"]},
+        "turntable", "export_model",
+        "brush_stroke", "brush_shape", "sculpt_filter", "paint_canvas", "udim_layout", "uv_brush", "brush_info"]},
     "rigger": {"builtin": WRITE, "mcp": BASE + [
         "armature_new", "rig_bind", "shape_key", "constraint", "set_props", "pose_keys", "anim_info", "mesh_info",
         "biped_new", "rig_map", "face_setup", "creature_new", "motion_info",

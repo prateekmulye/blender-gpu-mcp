@@ -77,4 +77,4 @@ def _():
 
 
 gap(W, "Follow a moving object's position and turning in footage", "Object solve needs its own tracks list, and solve_camera only solves the camera.")
-later(W, "Turn filmed people into motion", 84, "motion_import")
+seen(W, "Bring in the motion of filmed people from a capture file (BVH or FBX)", "tests/motion_blender.py", 'self.assertLess(np.abs(seen - truth[::5]).max(), 2e-3)  # every fifth of 120 per second', ["motion_import"])
