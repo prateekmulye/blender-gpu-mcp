@@ -70,6 +70,11 @@
   "line": "self.assertLess(row(r, \"Cloth\")[\"stretched\"], 0.04)"
  },
  {
+  "claim": "a silk flag in a gusty breeze stretches under 6 percent at its worst moment",
+  "test": "tests/matter_blender.py",
+  "line": "self.assertLess(max(np.percentile(q / long[0], 99) for q in long) - 1, 0.06, \"silk hardly stretches while it flaps\")"
+ },
+ {
   "claim": "sheets droop within 10 percent of the bending formula",
   "test": "tests/matter_blender.py",
   "line": "self.near(-p[:, 2].min(), want, 0.1, f\"{mat} droop\")"

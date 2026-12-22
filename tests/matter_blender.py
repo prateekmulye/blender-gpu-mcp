@@ -354,6 +354,20 @@ class Soft(Base):
         do("matter_bake", clear=True)
         self.assertIsNone(c.data.shape_keys)
 
+    def test_a_flag_flies_without_stretching(self):
+        do("forces", wind=[7, 1.5, 0], gust=0.45, gust_size=3)
+        mesh("cylinder", "Pole", (0, 0, 0), radius=0.02, depth=1.2)
+        do("matter", objects=["Pole"], material="steel", behaves="still")
+        f = mesh("grid", "Flag", (0.43, 0, 0), (0.8, 0.5, 1), (90, 0, 0), size=1, x_subdivisions=24, y_subdivisions=15)
+        do("matter", objects=["Flag"], material="silk", hold="-x", on="Pole", hold_depth=0.02)
+        do("matter_bake", frames=[1, 36])
+        ij = np.array([e.vertices[:] for e in f.data.edges])
+        long = [np.linalg.norm(p[ij[:, 0]] - p[ij[:, 1]], axis=1) for p in (points("Flag", k) for k in range(1, 37))]
+        self.assertLess(max(np.percentile(q / long[0], 99) for q in long) - 1, 0.06, "silk hardly stretches while it flaps")
+        tip = np.array([points("Flag", k)[:, 0].max() for k in range(12, 37)])
+        self.assertGreater(tip.min(), 0.35, "the wind holds it out")
+        self.assertGreater(np.ptp(tip), 0.005, "and it keeps flapping")
+
     def test_sheets_droop_by_their_bending_stiffness(self):
         # A strip clamped at one end: droop = m g L^4 / 8 B while it is small.
         for mat, L in (("paper", 0.06), ("leather", 0.04)):

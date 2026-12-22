@@ -297,7 +297,7 @@ class Solver:
         self.solids, self.parts, self.plants = [], [], []
         self.joints = []
         self.iterations = 60
-        self.sweeps = 10  # rounds of evening out the stretch of sheets in a step
+        self.sweeps = 30  # rounds of evening out the stretch of sheets in a step
         self.pulls, self.edges, self.webs, self.rods, self.tets = [], [], [], [], []
         self.cached = (np.empty(0, np.int64), np.empty((0, 6)))
         self.hits = []  # (seconds, solid a, b, speed, point)
@@ -741,7 +741,8 @@ class Solver:
                 if len(ij):
                     a, b = ij.T
                     need = self.spread[a] + self.spread[b]
-                    self.pair_q = ij[(norm(self.rest[a] - self.rest[b]) > need) & (self.im[a] + self.im[b] > 0)]
+                    # Close neighbours are left to the bending: kept apart too, a tight fold would snag and tear.
+                    self.pair_q = ij[(norm(self.rest[a] - self.rest[b]) > 5 * need) & (self.im[a] + self.im[b] > 0)]
 
     def _faces(self, pairs):
         """Lay out every flat-sided pair, both ways round: points of a against faces of b."""
