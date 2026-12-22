@@ -79,6 +79,30 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_handoff.py",
         include_str!("../addon/gpu_mcp_bridge/ops_handoff.py"),
     ),
+    (
+        "motion_math.py",
+        include_str!("../addon/gpu_mcp_bridge/motion_math.py"),
+    ),
+    (
+        "motion_human.py",
+        include_str!("../addon/gpu_mcp_bridge/motion_human.py"),
+    ),
+    (
+        "ops_motion.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_motion.py"),
+    ),
+    (
+        "ops_gaze.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_gaze.py"),
+    ),
+    (
+        "ops_human.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_human.py"),
+    ),
+    (
+        "ops_face.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_face.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "ops_studio.py",
