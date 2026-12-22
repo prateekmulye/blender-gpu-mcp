@@ -1175,13 +1175,14 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
     height, and which way the joint bends. Returns bone goals, how far the hips drop, and the
     frames each foot is held."""
     F = len(P)
-    goals, held, need, size = {}, {}, np.zeros(F), min(np.linalg.norm(sk.P0[leg[1]] - sk.P0[leg[0]]) + np.linalg.norm(sk.P0[leg[2]] - sk.P0[leg[1]]) for leg in legs.values())
+    yaw = np.unwrap(np.arctan2(forward[:, 1], forward[:, 0]))
+    goals, held, feet, need, size = {}, {}, {}, np.zeros(F), min(np.linalg.norm(sk.P0[leg[1]] - sk.P0[leg[0]]) + np.linalg.norm(sk.P0[leg[2]] - sk.P0[leg[1]]) for leg in legs.values())
     for k, (up, low, foot, tip, rest, _) in legs.items():
         ball = P[:, foot] + R[:, foot] @ tip
         spans = []
         for a, b in mm.runs(down[k]):
-            while a < b:  # when the body leaves a standing foot behind, take a small step
-                far = np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.12 * size
+            while a < b:  # when the body leaves a standing foot behind or turns away from it, take a small step
+                far = (np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.12 * size) | (np.abs(yaw[a:b + 1] - yaw[a]) > 0.4)
                 cut = a + int(np.argmax(far)) - 1 if far.any() else b
                 spans.append((a, max(cut, a)))
                 if not far.any():
@@ -1199,7 +1200,10 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
             gap = np.abs(t[:, None] - t[on][None]).min(1)
             w = 1 - mm.smooth(gap / (blend + 1))
             off[:, 2] = np.where(on, lift, np.maximum(np.interp(t, t[on], lift[on]) * w, lift + 0.0))
-        goals[k] = P[:, foot] + off
+        # the body turns over a standing foot; the foot itself does not swivel
+        still = mm.lock_offsets(np.stack([yaw, 0 * yaw, 0 * yaw], -1), spans, blend)[:, 0] if spans else np.zeros(F)
+        feet[k] = mm.axis_angle(mm.UP, np.clip(still, -0.6, 0.6)) @ R[:, foot]
+        goals[k] = ball + off - feet[k] @ tip
         flat = np.linalg.norm((goals[k] - P[:, up])[:, :2], axis=-1)
         need = np.maximum(need, np.where(on, P[:, up, 2] - goals[k][:, 2] - np.sqrt(np.maximum((0.998 * size) ** 2 - flat ** 2, 0)), 0))
     need = np.clip(need, 0, 0.3 * size)
@@ -1212,7 +1216,7 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
         knee, ankle, _ = mm.two_bone(a, j, goals[k], la, lb, forward * sign)
         want[up] = mm.align(j - a, knee - a) @ R[:, up]
         want[low] = mm.align(t - j, ankle - knee) @ R[:, low]
-        want[foot] = R[:, foot]
+        want[foot] = feet[k]
     return want, drop, held
 
 

@@ -120,9 +120,9 @@
     "line": "self.assertLess(max(off), 0.06, i)"
   },
   {
-    "claim": "Planted feet of a close-up character stay within 2 mm a frame in the median",
+    "claim": "Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertLess(np.median(slip), 0.002, i)"
+    "line": "self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put"
   },
   {
     "claim": "Refused calls change nothing",

@@ -336,7 +336,7 @@ class Street(unittest.TestCase):
             for f in range(30, 230):
                 a, b = (np.concatenate([body(n, g) for n in meshes]) for g in (f, f + 1))
                 slip.append(planted_step(a, b))
-            self.assertLess(np.median(slip), 0.002, i)
+            self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put
 
     def test_refusals_change_nothing(self):
         call("gait_cycle", armature="Ann", style="walk", in_place=False, name="Going")
