@@ -496,7 +496,17 @@ def _select_only(objs):
 
 def op_delete(args):
     o = _obj(_name(args))
-    bpy.data.objects.remove(o, do_unlink=True)
+    if o.rigid_body or o.rigid_body_constraint:
+        # Removing the data directly leaves the played physics world pointing at
+        # freed memory: broken positions, then a crash. The operator detaches it first.
+        with bpy.context.temp_override(selected_objects=[o], active_object=o, object=o):
+            if o.rigid_body_constraint:
+                bpy.ops.rigidbody.constraint_remove()
+            if o.rigid_body:
+                bpy.ops.rigidbody.object_remove()
+        bpy.data.objects.remove(o, do_unlink=True)
+    else:
+        bpy.data.objects.remove(o, do_unlink=True)
     return {"deleted": True}
 
 

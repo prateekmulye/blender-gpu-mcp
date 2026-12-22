@@ -22,6 +22,7 @@ def tool(name, /, **args):
             break
     text = m["result"]["content"][0]["text"]
     assert not m["result"]["isError"], f"{name}: {text}"
+    assert "Blender restarted" not in text and "Blender closed" not in text, f"{name} {args}: {text[:300]}"
     return json.loads(text) if text.startswith("{") else text
 
 
@@ -55,6 +56,27 @@ assert abs(low - 1.5) < 0.01 and abs(high - 2.5) < 0.01, runs[0]
 assert min(b for b, _ in runs) > -0.1, "it fell through the floor"
 assert min(b for b, _ in runs) < 0.2, "it never landed"
 assert min(t - b for b, t in runs) < 0.9, "it never squashed"
+
+# delete_object: joints and bodies can go after the simulation has played, and
+# Blender keeps playing. (It used to crash; a chain makes that near certain.)
+tool("reset_scene")
+for i in range(12):
+    tool("add_primitive", kind="cube", name=f"P{i}", size=0.8, location=[i, 0, 6])
+tool("rigid_body", objects=["P0"], type="passive")
+tool("rigid_body", objects=[f"P{i}" for i in range(1, 12)], type="active")
+for i in range(11):
+    tool("rigid_connect", a=f"P{i}", b=f"P{i + 1}", type="hinge", name=f"J{i}")
+for f in range(1, 15):
+    heights("P5", f)
+for gone in ("J0", "J4", "P8", "J2", "P3"):
+    tool("delete_object", name=gone)
+    for f in (15, 16, 17, 18, 19, 1, 2, 3):
+        heights("P5", f)
+for f in range(1, 30):
+    low, _ = heights("P5", f)
+assert low < 3, f"with its chain cut P5 should fall, but it is at {low}"
+left = {o["name"] for o in tool("list_objects")["objects"]}
+assert not left & {"J0", "J4", "P8", "J2", "P3"} and "P5" in left, left
 
 p.stdin.close()
 assert p.wait(timeout=60) == 0

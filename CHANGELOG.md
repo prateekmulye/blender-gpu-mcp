@@ -23,6 +23,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 ### Fixed
 
 - Object bounds and positions read right after a move are current. Before, `mesh_info` and tools that place things could use where the object had been.
+- Deleting a physics joint or body after the simulation has played no longer crashes Blender.
 
 ### Security
 

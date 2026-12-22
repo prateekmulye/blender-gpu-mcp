@@ -1,8 +1,8 @@
 {
  "model": "qwen3-4b",
  "mode": "default",
- "passed": 0,
- "of": 2,
+ "passed": 2,
+ "of": 15,
  "tasks": [
   {
    "task": "red-box",
@@ -27,6 +27,162 @@
    "last_prompt_tokens": 7046,
    "output_tokens": 132,
    "seconds": 67.8
+  },
+  {
+   "task": "put-on-table",
+   "pass": false,
+   "calls": 2,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6793,
+   "last_prompt_tokens": 6978,
+   "output_tokens": 86,
+   "seconds": 39.9
+  },
+  {
+   "task": "fence",
+   "pass": false,
+   "calls": 14,
+   "errors": 0,
+   "end": "turns",
+   "why": "",
+   "first_prompt_tokens": 6812,
+   "last_prompt_tokens": 7859,
+   "output_tokens": 655,
+   "seconds": 301.4
+  },
+  {
+   "task": "slide",
+   "pass": true,
+   "calls": 6,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6802,
+   "last_prompt_tokens": 7420,
+   "output_tokens": 357,
+   "seconds": 198.3
+  },
+  {
+   "task": "picture",
+   "pass": false,
+   "calls": 6,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6816,
+   "last_prompt_tokens": 7372,
+   "output_tokens": 275,
+   "seconds": 215.0
+  },
+  {
+   "task": "orbit",
+   "pass": false,
+   "calls": 9,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6794,
+   "last_prompt_tokens": 7705,
+   "output_tokens": 355,
+   "seconds": 216.2
+  },
+  {
+   "task": "falls",
+   "pass": false,
+   "calls": 12,
+   "errors": 3,
+   "end": "answered",
+   "why": "AssertionError: bake_physics: nothing to bake: add rigid bodies, particles, cloth, soft bodies or a fluid first",
+   "first_prompt_tokens": 6788,
+   "last_prompt_tokens": 8201,
+   "output_tokens": 834,
+   "seconds": 422.5
+  },
+  {
+   "task": "lettering",
+   "pass": false,
+   "calls": 14,
+   "errors": 0,
+   "end": "turns",
+   "why": "",
+   "first_prompt_tokens": 6788,
+   "last_prompt_tokens": 7802,
+   "output_tokens": 655,
+   "seconds": 285.9
+  },
+  {
+   "task": "hole",
+   "pass": false,
+   "calls": 12,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6784,
+   "last_prompt_tokens": 8156,
+   "output_tokens": 558,
+   "seconds": 277.6
+  },
+  {
+   "task": "sea",
+   "pass": false,
+   "calls": 14,
+   "errors": 1,
+   "end": "turns",
+   "why": "",
+   "first_prompt_tokens": 6784,
+   "last_prompt_tokens": 7769,
+   "output_tokens": 629,
+   "seconds": 260.9
+  },
+  {
+   "task": "game-file",
+   "pass": true,
+   "calls": 5,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6790,
+   "last_prompt_tokens": 7621,
+   "output_tokens": 238,
+   "seconds": 110.8
+  },
+  {
+   "task": "gold",
+   "pass": false,
+   "calls": 8,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6784,
+   "last_prompt_tokens": 7856,
+   "output_tokens": 374,
+   "seconds": 208.6
+  },
+  {
+   "task": "spin",
+   "pass": false,
+   "calls": 7,
+   "errors": 1,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6797,
+   "last_prompt_tokens": 7463,
+   "output_tokens": 388,
+   "seconds": 170.7
+  },
+  {
+   "task": "lamp",
+   "pass": false,
+   "calls": 4,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6788,
+   "last_prompt_tokens": 7226,
+   "output_tokens": 214,
+   "seconds": 99.1
   }
  ]
 }
