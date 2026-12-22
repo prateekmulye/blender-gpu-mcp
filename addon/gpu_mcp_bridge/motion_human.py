@@ -13,6 +13,9 @@ Where the numbers come from:
   arms            PMC6935151 table 2 (healthy adults at 1.27 m/s) and the
                   speed trend in PMC4549059
   segment masses  de Leva 1996, J Biomech 29:1223
+  tuning, walking Mendeley Data svx74xcrjr v3 (motion capture of 57 adults; CC BY
+                  4.0): size and timing of the upper body, stride and swing were
+                  set on 29 of them and checked on the other 28
 Marked "estimate" below: values chosen by eye where no measurement was found.
 """
 
@@ -29,7 +32,8 @@ LEG = 0.92  # hip height of the people measured, meters
 # degrees that the study gives as its own error.
 TILT = 3.0
 KNEE = 4.0  # the table has a straight knee at -3; living knees land a little bent
-SOLE = 3.0
+SOLE = 0.0
+SWING = 0.18  # averages over people whose peaks differ in time run low; recorded knees lift this much more
 LEAN_RUN = 8.0  # a runner tips the pelvis further forward (estimate)
 PERSON = np.array([1.0, 0.0, 30.0, 0.5, 22.0])  # intercept, speed, age, half way between the sexes, BMI
 
@@ -88,12 +92,12 @@ def stride_length(v, run):
     """Two steps, in meters, for the measured size at v m/s: a power law through
     the walkers of PMC2843703 and the runners of Fukuchi et al."""
     fr = np.maximum(v, 1e-6) ** 2 / (GRAVITY * LEG)
-    return LEG * np.where(run, 2.36 * fr ** 0.4, 2.4 * fr ** 0.3)
+    return LEG * np.where(run, 2.36 * fr ** 0.4, 2.55 * fr ** 0.3)
 
 
 def stance_share(v, run):
     """Share of the cycle that a foot is on the ground."""
-    walk = (72.4992 - 21.823 * v / math.sqrt(GRAVITY * LEG) - 0.2117) / 100
+    walk = (72.4992 - 21.823 * v / math.sqrt(GRAVITY * LEG) - 1.7) / 100
     held = 0.203 * (3.8 / np.maximum(v, 0.5)) ** 0.6
     return np.clip(np.where(run, held * v / stride_length(v, True), walk), 0.18, 0.72)
 
@@ -141,6 +145,7 @@ def leg_angles(v, run, n=200):
         for j, rows in _WALK.items():
             out[j] = low_pass(_loop_spline([(np.dot(a, who) - 1) / 100 for a, _ in rows], [np.dot(b, who) for _, b in rows], at), 9)
         out["hip"], out["knee"] = out["hip"] - TILT, out["knee"] + KNEE
+        out["knee"] = out["knee"] + SWING * np.maximum(out["knee"] - 15, 0)
         return out
     row = [np.interp(v, _RUN[:, 0], _RUN[:, i]) for i in range(1, 6)]
     slope = (_RUN[-1, 1:6] - _RUN[0, 1:6]) / 2.0
@@ -161,8 +166,8 @@ def upper_body(v, run):
                     elbow=92.0, elbow_half=14.0 * k, lean=6.0 + 1.0 * v)
     twist, side = max(3.4 + 8.5 * v, 4.0), max(0.2 + 8.5 * v, 2.5)  # chest against pelvis, by speed
     grow = np.clip(1 + 1.1 * (v - 1.27), 0.25, 2.0)
-    return dict(pelvis_yaw=twist / 4, chest_yaw=twist / 4, pelvis_roll=max(side - 3.3, 1.5) / 2, chest_roll=1.65, nod=1.5,
-                arm=12.25 * grow, arm_mean=4.3, elbow=13.4 * min(1.0, 0.5 + 0.5 * grow), elbow_half=14.0 * min(grow, 1.4), lean=0.5 * v)
+    return dict(pelvis_yaw=0.38 * twist, chest_yaw=0.24 * twist, pelvis_roll=max(side - 3.3, 1.5) * 0.28, chest_roll=2.6, nod=1.3,
+                arm=12.25 * grow, arm_mean=-2.0, elbow=16 + 11 * min(1.0, grow), elbow_half=14.0 * min(grow, 1.4), lean=2.2 * v)
 
 
 # ------------------------------------------------------------- balance
@@ -227,8 +232,3 @@ def soften(x, sigma, loop):
     y = x[i % n] if loop else x[np.clip(i, 0, n - 1)]
     flat = y.reshape(len(y), -1)
     return np.stack([np.convolve(c, g, "valid") for c in flat.T], -1).reshape(x.shape)
-
-
-def pulse(t, a, b, rise):
-    """0 outside a..b, 1 inside, with smooth ends inside the span."""
-    return smooth((t - a) / rise) * smooth((b - t) / rise)
