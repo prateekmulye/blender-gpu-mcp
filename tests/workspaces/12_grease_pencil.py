@@ -118,9 +118,156 @@ def _():
     assert "Rig" in str(val("objects/Ink", "parent"))
 
 
-gap(W, "Push, grab, pinch, twist and smooth strokes with a brush", "No brush tool yet for drawings; whole selections can be edited.",
-    "SCULPT_GREASE_PENCIL *", "brush GPENCIL_SCULPT *")
-gap(W, "Paint colour and weight on strokes with a brush", "No brush tool yet for drawings.", "VERTEX_GREASE_PENCIL *", "brush GPENCIL_VERTEX *", "WEIGHT_GREASE_PENCIL *", "brush GPENCIL_WEIGHT *", "brush GPENCIL TINT")
-gap(W, "Rub out part of a line", "Whole strokes can be deleted, but there is no eraser yet.", "PAINT_GREASE_PENCIL Erase", "brush GPENCIL ERASE")
-gap(W, "Bend drawings, place a texture on them, and edit curve handles with the pen", "These need a mouse drag; no tool stands in for one yet.", "EDIT_GREASE_PENCIL bend", "EDIT_GREASE_PENCIL texture_gradient", "EDIT_GREASE_PENCIL pen")
-gap(W, "Trim or carve lines where they cross", "Blender's trim works on a lasso drawn on screen, and no tool draws one yet.", "PAINT_GREASE_PENCIL trim", "PAINT_GREASE_PENCIL carver")
+def rake(**kw):
+    """Three straight lines of 41 points across the front, from x -1 to 1 at z -0.2, 0 and 0.2."""
+    T("gp_new", name="Ink")
+    T("gp_material", object="Ink", material="Plain", color=[0, 0, 0])
+    T("gp_draw", object="Ink", frame=1, strokes=[{"points": [[-1 + i / 20, z] for i in range(41)], "radius": 0.02, "opacity": 0.6, **kw} for z in (-0.2, 0, 0.2)])
+    return "grease_pencils/" + T("describe", target="grease_pencils")["items"][0] + "/layers/0/frames/0/drawing/attributes/"
+
+
+def rub(mode, brush, path, **kw):
+    r = T("brush_stroke", object="Ink", mode=mode, brush=brush, radius=0.3, strength=kw.pop("strength", 1), strokes=[{"path": path}], **kw)
+    assert "warning" not in r, (brush, r)
+    return r
+
+
+def far_side(before, after, at):
+    return max(math.dist(p, q) for p, q, x in zip(before, after, at) if x[0] > 0.6)
+
+
+for title, name, kind in (("Grab part of a line and pull it", "Grab", "GRAB"), ("Push lines along the stroke", "Pull", "PUSH"), ("Pinch lines together", "Pinch", "PINCH"),
+                          ("Twist lines around a point", "Twist", "TWIST"), ("Shake lines at random", "Randomize", "RANDOMIZE")):
+    def _(name=name):
+        d = rake()
+        before = column(d + "position/data", "vector")
+        for _ in range(1 if name in ("Grab", "Pull", "Randomize") else 5):
+            rub("gp_sculpt", name, {"Grab": [[-0.3, 0, 0], [-0.3, 0, 0.2]], "Pull": [[-0.3, 0, 0], [-0.3, 0, 0.2]], "Randomize": [[-0.4, 0, 0], [-0.2, 0, 0]]}.get(name, [[-0.3, 0, 0.02]]))
+        after = column(d + "position/data", "vector")
+        near_ = [i for i, p in enumerate(before) if math.dist(p, (-0.3, 0, 0)) < 0.25]
+        assert max(math.dist(before[i], after[i]) for i in near_) > 0.005 and far_side(before, after, before) == 0
+        spread_ = lambda ps: max(ps[i][2] for i in near_) - min(ps[i][2] for i in near_)
+        if name in ("Grab", "Pull"):
+            assert sum(after[i][2] - before[i][2] for i in near_) / len(near_) > 0.02
+        if name == "Pinch":
+            assert spread_(after) < spread_(before)
+        if name == "Twist":
+            left, right = [[after[i][2] - before[i][2] for i in near_ if before[i][2] == 0 and (before[i][0] < -0.35) == s and before[i][0] != -0.3] for s in (True, False)]
+            assert sum(left) * sum(right) < 0, (left, right)
+        if name == "Randomize":
+            assert len({round(after[i][2] - before[i][2], 3) for i in near_}) > 5
+    task(W, title, f"brush GPENCIL_SCULPT {kind}", *(["SCULPT_GREASE_PENCIL brush"] if name == "Grab" else []))(_)
+
+
+@task(W, "Smooth a shaky line with a brush", "brush GPENCIL_SCULPT SMOOTH")
+def _():
+    T("gp_new", name="Ink")
+    T("gp_draw", object="Ink", frame=1, strokes=[{"points": [[-1 + i / 20, 0.03 * (i % 2)] for i in range(41)]}])
+    d = "grease_pencils/" + T("describe", target="grease_pencils")["items"][0] + "/layers/0/frames/0/drawing/attributes/"
+
+    def shake():
+        z = [v[2] for v in column(d + "position/data", "vector")]
+        return [abs(a - b) for a, b in zip(z, z[1:])]
+
+    before = shake()
+    for _ in range(4):
+        rub("gp_sculpt", "Smooth", [[-0.4, 0, 0], [0.1, 0, 0]])
+    after = shake()
+    assert after[16] < 0.4 * before[16] and after[-1] == before[-1], (before[16], after[16])
+
+
+@task(W, "Thicken lines and strengthen their ink with a brush", "brush GPENCIL_SCULPT THICKNESS", "brush GPENCIL_SCULPT STRENGTH")
+def _():
+    d = rake()
+    for name, what in (("Thickness", "radius"), ("Strength", "opacity")):
+        before = column(d + f"{what}/data", "value")
+        rub("gp_sculpt", name, [[-0.5, 0, 0], [0, 0, 0]])
+        after = column(d + f"{what}/data", "value")
+        assert after[41 + 15] > before[41 + 15] and after[41 + 40] == before[41 + 40], name
+
+
+@task(W, "Stamp copies of a drawing with a brush", "SCULPT_GREASE_PENCIL clone", "brush GPENCIL_SCULPT CLONE")
+def _():
+    d = rake()
+    T("brush_stroke", object="Ink", mode="gp_sculpt", brush="Clone", radius=0.3, strokes=[{"path": [[0, 0, 1.5]], "clone_from": [0, 0, 0]}])
+    p = column(d + "position/data", "vector")
+    assert len(p) == 6 * 41
+    near(sum(v[2] for v in p[123:]) / 123, 1.5, 0.02)
+
+
+@task(W, "Paint, replace, blur, average and smear colour along lines", "VERTEX_GREASE_PENCIL *", "brush GPENCIL_VERTEX *", "brush GPENCIL TINT")
+def _():
+    d = rake()
+    colour = lambda: column(d + "vertex_color/data", "color")[41:82]
+    rub("gp_vertex", "Paint", [[-0.5, 0, 0]], color=[1, 0, 0])
+    c = colour()
+    near(c[10][:3], [1, 0, 0], 0.05)
+    assert c[40][3] == 0 and c[10][3] > 0.9
+    rub("gp_vertex", "Smear", [[-0.4, 0, 0], [0.2, 0, 0]])
+    assert colour()[20][3] > c[20][3]
+    rub("gp_vertex", "Replace", [[-0.5, 0, 0]], color=[0, 0, 1])
+    near(colour()[10][:3], [0, 0, 1], 0.05)
+    rough = lambda c_: max(abs(a[3] - b[3]) + abs(a[2] - b[2]) for a, b in zip(c_[9:24], c_[10:25]))
+    before = rough(colour())
+    for _ in range(3):
+        rub("gp_vertex", "Blur", [[-0.5, 0, 0], [0.3, 0, 0]])
+    assert rough(colour()) < before
+    before = colour()
+    rub("gp_vertex", "Average", [[-0.25, 0, 0], [-0.15, 0, 0]])
+    var = lambda c_: max(x[3] for x in c_[13:20]) - min(x[3] for x in c_[13:20])
+    assert var(colour()) <= var(before) and colour() != before
+    rub("gp_draw", "Tint", [[0.6, 0, 0]], color=[0, 1, 0])
+    c = colour()[32]
+    assert c[1] > 0.5 > c[0]
+
+
+@task(W, "Paint, blur, average and smear weights along lines", "WEIGHT_GREASE_PENCIL *", "brush GPENCIL_WEIGHT *")
+def _():
+    rake()
+    r = rub("gp_weight", "Paint", [[-0.5, 0, 0]], group="Hold", weight=1)
+    near(r["largest_change"], 1, 0.02)
+    assert "Hold" in T("describe", target="objects/Ink/vertex_groups")["items"]
+    near(rub("gp_weight", "Smear", [[-0.4, 0, 0], [0.2, 0, 0]], group="Hold")["largest_change"], 0.6, 0.4)
+    assert rub("gp_weight", "Blur", [[-0.3, 0, 0], [0.2, 0, 0]], group="Hold")["largest_change"] > 0.01
+    assert rub("gp_weight", "Average", [[-0.2, 0, 0]], group="Hold")["largest_change"] > 0.01
+
+
+@task(W, "Rub out part of a line", "PAINT_GREASE_PENCIL Erase", "brush GPENCIL ERASE")
+def _():
+    d = rake()
+    rub("gp_draw", "Eraser Hard", [[0, 0, -0.1], [0, 0, 0.1]])
+    p = column(d + "position/data", "vector")
+    assert not any(math.dist(v, (0, 0, 0)) < 0.25 for v in p) and any(abs(v[0]) > 0.5 for v in p)
+    near(max(v[0] for v in p), 1, 1e-3)
+    T("brush_shape", object="Ink", action="erase", shape="box", points=[[0.4, 0, -1], [2, 0, 1]])
+    assert max(v[0] for v in column(d + "position/data", "vector")) < 0.42
+
+
+@task(W, "Trim or carve lines where they cross", "PAINT_GREASE_PENCIL trim", "PAINT_GREASE_PENCIL carver")
+def _():
+    for action in ("trim_lines", "carve_lines"):
+        T("reset_scene")
+        T("gp_new", name="Ink")
+        T("gp_draw", object="Ink", frame=1, strokes=[{"points": [[-1 + i / 10, 0] for i in range(21)]}, {"points": [[0.45, -1 + i / 10] for i in range(21)]}])
+        d = "grease_pencils/" + T("describe", target="grease_pencils")["items"][0] + "/layers/0/frames/0/drawing/attributes/position/data"
+        T("brush_shape", object="Ink", action=action, shape="lasso", points=[[0.7, 0, -0.1], [0.9, 0, -0.1], [0.9, 0, 0.1], [0.7, 0, 0.1]])
+        p = column(d, "vector")
+        flat = [v[0] for v in p if abs(v[2]) < 1e-4 and abs(v[0] - 0.45) > 1e-3]
+        assert min(flat) < -0.99, action
+        if action == "trim_lines":
+            assert max(flat) < 0.46, "the piece beyond the crossing should go"
+        else:
+            ends = sorted(x for x in flat if x > 0.65)
+            assert any(b - a > 0.05 and abs(b - a - 0.1) > 0.01 and 0.7 < a < b < 0.9 for a, b in zip(ends, ends[1:])), ends
+
+
+@task(W, "Turn and place a fill's texture along a line", "EDIT_GREASE_PENCIL texture_gradient")
+def _():
+    T("gp_new", name="Ink")
+    T("gp_material", object="Ink", material="Fill", color=[0, 0, 0], fill_color=[1, 0, 0])
+    T("gp_draw", object="Ink", frame=1, strokes=[{"shape": "rect", "center": [0, 0], "size": [1, 1], "material": "Fill", "fill": True}])
+    r = T("brush_shape", object="Ink", action="texture_gradient", points=[[-0.5, 0, -0.5], [0.5, 0, 0.5]])
+    assert r["changed"], r
+
+
+gap(W, "Bend drawings, and edit curve handles with the pen", "These need a mouse drag; no tool stands in for one yet.", "EDIT_GREASE_PENCIL bend", "EDIT_GREASE_PENCIL pen")

@@ -122,10 +122,192 @@ def _():
     assert (ws / "n.png").stat().st_size > 500
 
 
-SCULPT_MISSING = [b for b in json.loads((ROOT / "coverage" / "blender.json").read_text())["brushes"] if b.startswith("SCULPT ") and b.split()[1] not in BRUSHES.values()]
-gap(W, "Use Blender's other sculpt brushes: clay strips, snake hook, pose, cloth, layer, scrape, elastic and 17 more",
-    "The tool has its own eight brushes. Blender's own strokes do run with nothing on screen once an undo step exists, so a brush tool can be built.",
-    *(f"brush {b}" for b in SCULPT_MISSING), "SCULPT paint", "SCULPT mask", "SCULPT draw_face_sets", "SCULPT displacement_*")
-gap(W, "Mask, hide, trim or group with a box, lasso or line", "Needs a shape drawn over the view.",
-    *(f"SCULPT {shape}_*" for shape in ("box", "lasso", "line", "polyline")))
-gap(W, "Filter cloth or colour over the whole sculpt", "Not tried with a result we could measure yet.", "SCULPT cloth_filter", "SCULPT color_filter", "SCULPT mask_by_color")
+def coarse(name="Ball"):
+    T("add_primitive", kind="uv_sphere", name=name, size=2, segments=60)
+
+
+def points_of(name="Ball"):
+    """Every vertex of a small mesh, read back from Blender."""
+    return column(f"meshes/{name}/vertices", "co")
+
+
+def volume(name="Ball"):
+    """Exact for flat faces: the sum of the pyramids from the middle to each face."""
+    p, total = points_of(name), 0
+    for f in column(f"meshes/{name}/polygons", "vertices"):
+        for b, c in zip(f[1:], f[2:]):
+            (x, y, z), (u, v, w), (r, s, t) = p[f[0]], p[b], p[c]
+            total += (x * (v * t - w * s) - y * (u * t - w * r) + z * (u * s - v * r)) / 6
+    return total
+
+
+def attribute(name, prop="value", mesh="Ball"):
+    return column(f"meshes/{mesh}/attributes/{name}/data", prop)
+
+
+def stroke(brush, path, name="Ball", **kw):
+    r = T("brush_stroke", object=name, mode="sculpt", brush=brush, radius=kw.pop("radius", 0.4), strokes=[{"path": path}], **kw)
+    assert "warning" not in r, (brush, r)
+    return r
+
+
+def moves(a, b):
+    """How far each vertex went outward (from the middle) and in any direction."""
+    size = lambda v: math.sqrt(sum(x * x for x in v))
+    return [size(q) - size(p) for p, q in zip(a, b)], [size([y - x for x, y in zip(p, q)]) for p, q in zip(a, b)]
+
+
+SWEEP = [[-0.3, -1, 0], [0, -1, 0], [0.3, -1, 0]]
+PULL = [[0, -1, 0], [0.3, -1, 0.1]]
+TURN = [[0, -1, 0]] + [[0.15 * math.cos(t / 4), -1, 0.15 * math.sin(t / 4)] for t in range(12)]
+for title, brush, kind, way, path in (
+        ("Build up clay in strips", "Clay Strips", "CLAY_STRIPS", 1, SWEEP), ("Push clay like a thumb", "Clay Thumb", "CLAY_THUMB", 1, SWEEP),
+        ("Swell a rounded ridge", "Blob", "BLOB", 1, SWEEP), ("Raise an even layer", "Layer", "LAYER", 1, SWEEP),
+        ("Cut a sharp groove", "Draw Sharp", "DRAW_SHARP", -1, SWEEP), ("Scrape two flat sides with an edge between", "Scrape Multiplane", "MULTIPLANE_SCRAPE", -1, SWEEP),
+        ("Pull out a horn or tentacle", "Snake Hook", "SNAKE_HOOK", 0, PULL), ("Smudge the surface with a thumb", "Thumb", "THUMB", 0, PULL),
+        ("Nudge the surface sideways", "Nudge", "NUDGE", 0, PULL), ("Pull as if it were rubber", "Elastic Grab", "ELASTIC_DEFORM", 0, PULL),
+        ("Bend a limb around a joint", "Pose", "POSE", 0, PULL), ("Twist a part around", "Twist", "ROTATE", 0, TURN),
+        ("Drag a surface like cloth, with folds", "Drag Cloth", "CLOTH", 0, PULL), ("Slide points along the surface and keep the shape", "Relax Slide", "TOPOLOGY", None, SWEEP)):
+    def _(brush=brush, way=way, path=path):
+        coarse()
+        if brush == "Scrape Multiplane":
+            stroke("Draw", path, strength=1)
+        before = points_of()
+        for _ in range(4 if brush == "Scrape Multiplane" else 1):
+            stroke(brush, path)
+        out, far = moves(before, points_of())
+        front = [i for i, v in enumerate(before) if v[1] < 0.01]
+        assert max(far) > 0.005, (brush, max(far))
+        if way:
+            assert max(o * way for o in out) > 0.01 and max(o * way for o in out) > 2 * max(-o * way for o in out), (brush, min(out), max(out))
+        if way is None:
+            assert max(map(abs, out)) < 0.6 * max(far), (max(map(abs, out)), max(far))
+        assert brush in ("Pose", "Drag Cloth", "Elastic Grab") or max(far[i] for i in range(len(far)) if i not in front) < 1e-5, brush
+    task(W, title, f"brush SCULPT {kind}")(_)
+
+
+@task(W, "Bend the open edge of a sheet", "brush SCULPT BOUNDARY")
+def _():
+    op("mesh.primitive_grid_add", x_subdivisions=16, y_subdivisions=16, size=2)
+    stroke("Boundary", [[1, 0, 0], [1, 0, 0.4]], "Grid", radius=0.6)
+    p = points_of("Grid")
+    assert max(abs(v[2]) for v in p if v[0] > 0.5) > 0.05
+    assert max(abs(v[2]) for v in p if v[0] < 0) < 1e-4
+
+
+@task(W, "Paint a mask that protects parts, and erase it", "SCULPT mask", "brush SCULPT MASK")
+def _():
+    coarse()
+    stroke("Mask", SWEEP, strength=1)
+    before = points_of()
+    m = attribute(".sculpt_mask")
+    full = [i for i, x in enumerate(m) if x == 1]
+    assert full and all(before[i][1] < 0 for i in full)
+    stroke("Draw", SWEEP, strength=1)
+    far = moves(before, points_of())[1]
+    assert max(far[i] for i in full) < 0.01 * max(far), "masked points moved"
+    T("brush_stroke", object="Ball", mode="sculpt", brush="Mask", radius=0.8, strength=1, strokes=[{"path": SWEEP, "invert": True}])
+    assert max(attribute(".sculpt_mask")) < max(m)
+
+
+@task(W, "Paint groups of faces (face sets)", "SCULPT draw_face_sets", "brush SCULPT DRAW_FACE_SETS")
+def _():
+    coarse()
+    stroke("Face Set Paint", SWEEP)
+    sets = attribute(".sculpt_face_set")
+    assert len(set(sets)) == 2
+
+
+@task(W, "Paint, blur and smear colour while sculpting", "SCULPT paint", "brush SCULPT PAINT", "brush SCULPT BLUR", "brush SCULPT SMEAR")
+def _():
+    coarse()
+    stroke("Paint Hard", [[0, -1, 0]], color=[1, 0, 0], strength=1)
+    red = [c[1] for c in attribute("Color", "color")]
+    assert min(red) < 0.05 and max(red) > 0.95
+    stroke("Smear", [[0, -1, 0], [0.6, -0.8, 0]], strength=1)
+    smeared = [c[1] for c in attribute("Color", "color")]
+    assert smeared != red
+    stroke("Blur", SWEEP, strength=1)
+    assert [c[1] for c in attribute("Color", "color")] != smeared
+
+
+@task(W, "Add and remove detail only where you brush", "brush SCULPT SIMPLIFY")
+def _():
+    coarse()
+    before = info("Ball")["verts"]
+    stroke("Density", SWEEP, detail=25)
+    assert info("Ball")["verts"] > before + 100
+
+
+@task(W, "Press a sculpt onto another object", "brush SCULPT SCENE_PROJECT")
+def _():
+    coarse()
+    cube("Wall", size=1, location=[0, -1.6, 0])
+    stroke("Scene Project", SWEEP, onto=["Wall"], strength=1)
+    assert min(v[1] for v in points_of()) < -1.02
+
+
+@task(W, "Smear and wipe off fine detail in a multires sculpt", "SCULPT displacement_*", "brush SCULPT DISPLACEMENT_ERASER", "brush SCULPT DISPLACEMENT_SMEAR")
+def _():
+    T("add_primitive", kind="uv_sphere", name="Ball", size=2, segments=16)
+    T("modifier", object="Ball", type="MULTIRES", name="Multires")
+    for _ in range(2):
+        op("object.multires_subdivide", ["Ball"], modifier="Multires")
+    front = lambda: -info("Ball")["bounds_min"][1]
+    smooth = front()
+    stroke("Draw", [[0, -1, 0]], strength=1)
+    raised = front()
+    assert raised > smooth + 0.02
+    stroke("Smear Multires Displacement", PULL, strength=1)
+    for _ in range(4):
+        stroke("Erase Multires Displacement", SWEEP, strength=1, radius=0.7)
+    assert front() < smooth + 0.3 * (raised - smooth), (smooth, raised, front())
+
+
+OUTLINE = [[-0.5, -2, -0.5], [0.5, -2, -0.5], [0.5, -2, 0.5], [-0.5, -2, 0.5]]
+for shape, pts in (("box", [OUTLINE[0], OUTLINE[2]]), ("lasso", OUTLINE), ("polygon", OUTLINE), ("line", [[-3, 0, 0], [3, 0, 0]])):
+    def _(shape=shape, pts=pts):
+        inside = (lambda v: v[2] > 0.1) if shape == "line" else (lambda v: abs(v[0]) < 0.45 and abs(v[2]) < 0.45)
+        outside = (lambda v: v[2] < -0.1) if shape == "line" else (lambda v: abs(v[0]) > 0.55 or abs(v[2]) > 0.55)
+        kw = {"object": "Ball", "shape": shape, "points": pts, "view": "front", **({"side": [0, 0, 1]} if shape == "line" else {})}
+        coarse()
+        p = points_of()
+        T("brush_shape", action="mask", **kw)
+        m = attribute(".sculpt_mask")
+        assert all(m[i] == 1 for i, v in enumerate(p) if inside(v)) and all(m[i] == 0 for i, v in enumerate(p) if outside(v))
+        T("brush_shape", action="face_set", **kw)
+        assert len(set(attribute(".sculpt_face_set"))) == 2
+        T("brush_shape", action="hide", **kw)
+        h = column("meshes/Ball/vertices", "hide")
+        assert all(h[i] for i, v in enumerate(p) if inside(v)) and not any(h[i] for i, v in enumerate(p) if outside(v))
+        T("reset_scene")
+        cube("Ball")
+        T("brush_shape", action="trim", **kw)
+        assert info("Ball")["watertight"]
+        near(volume(), 4 if shape == "line" else 6, 0.05)
+    task(W, f"Mask, group, hide and cut away with a {shape}", f"SCULPT {'polyline' if shape == 'polygon' else shape}_*")(_)
+
+
+@task(W, "Flatten everything beyond a line")
+def _():
+    coarse()
+    T("brush_shape", object="Ball", action="flatten", points=[[-2, 0, 0.5], [2, 0, 0.5]], view="front", side=[0, 0, 1])
+    m = info("Ball")
+    near(m["bounds_max"][2], 0.5, 0.02)
+    near(m["bounds_min"][2], -1, 0.001)
+
+
+@task(W, "Change the colours of the whole sculpt, and mask one colour", "SCULPT color_filter", "SCULPT mask_by_color")
+def _():
+    coarse()
+    stroke("Paint Hard", [[0, -1, 0]], color=[1, 0, 0], strength=1)
+    T("sculpt_filter", object="Ball", filter="mask_by_color", at=[0, -1, 0])
+    m, c = attribute(".sculpt_mask"), attribute("Color", "color")
+    assert any(m) and all(x[1] < 0.6 for x, k in zip(c, m) if k > 0.9)
+    T("sculpt_filter", object="Ball", filter="color", type="fill", color=[0, 0, 1])
+    after = attribute("Color", "color")
+    assert all(near(a[:3], b[:3], 0.02) is None for a, b, k in zip(c, after, m) if k == 1)
+    near(after[m.index(0)][:3], [0, 0, 1], 0.02)
+
+
+gap(W, "Let the whole sculpt fall or swell like cloth in one go", "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.", "SCULPT cloth_filter")

@@ -95,6 +95,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
     ("compact", "One generic caller, for models with little context: find a tool with find_tools, then run it by name. On by itself with serve --compact."),
     ("sculpt", "Sculpting: voxel/quad remesh, brush strokes with symmetry, procedural detail, game low-poly copies and normal-map baking."),
+    ("brushes", "Blender's own brushes along a path: sculpt, texture, vertex and weight paint, hair and Grease Pencil; box, lasso and line masks and trims; paint layers, UDIM tiles, UV brushes."),
     ("advanced", "All of Blender, type-checked: inspect and set any setting, any modifier or constraint, any node graph (shader, geometry, compositor), allowlisted operators."),
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
@@ -113,6 +114,7 @@ pub fn all_tools() -> Vec<Tool> {
     let mut v = core_tools();
     v.extend(crate::tools_gp::tools());
     v.extend(crate::tools_sculpt::tools());
+    v.extend(crate::tools_brush::tools());
     v.extend(crate::tools_rna::tools());
     v.extend(crate::tools_anim::tools());
     v.extend(crate::tools_model::tools());
