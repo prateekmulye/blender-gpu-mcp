@@ -1108,3 +1108,7 @@ OPS.update(ops_handoff.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
 OPS.update(ops_surface.OPS)
+
+from . import ops_matter  # noqa: E402
+
+OPS.update(ops_matter.OPS)

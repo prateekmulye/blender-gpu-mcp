@@ -246,6 +246,7 @@ mod tests {
             "track_info",
             "anim_info",
             "vse_info",
+            "matter_info",
         ];
         for name in reads
             .into_iter()

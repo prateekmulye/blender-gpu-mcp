@@ -4,3 +4,8 @@ surface_tile: make this photo a seamless tile, turn a picture into a repeating t
 surface_views: render depth, normal and edge pictures from all sides for an image model, get control images for texturing
 surface_project: paint the mesh with these AI pictures, project images onto the model, texture it with a diffusion model, fill in the missing spots
 surface_check: check whether the painted texture matches the pictures, score the projection
+forces: change gravity, moon or mars gravity, weightless in space, make it windy with gusts, spinning space station, how high is the water so things float
+matter: make it behave like steel, wood, rubber, jelly, flesh, cloth, hair, grass or sand, what is it made of, give it real weight and friction
+matter_bake: simulate how everything moves for real, let it fall, drape, swing, sway, spill and settle, bake the natural motion
+gyroscope: how many g does it feel, does this jump look real or floaty, keep the camera level, tilt the drink the way it should
+matter_info: which materials are there, how stiff and heavy is wood, what is set up in this scene

@@ -305,6 +305,20 @@ The second picture is Dreamshaper 8 (Stable Diffusion 1.5) with a depth ControlN
 
 The pictures can come from any image model that follows a depth, normal or edge picture. `scripts/localpaint.py` runs that step on your own machine through ComfyUI or the diffusers library. `tests/surface.py` measures the projection with pictures whose right answer is known.
 
+**`matter` toolset**: natural motion for 48 organic and inorganic materials (enable with `toolsets {"enable":["matter"]}`):
+
+| Tool | What it does |
+|---|---|
+| `matter` | Says what an object is made of: real density, stiffness, friction, bounce, damping and a look. Decides how it moves: solid, soft, sheet, strand, plant, grains or still |
+| `forces` | One set of forces for everything: gravity (eight places or your own, also changing over time), air, gusty wind, a spinning room or station, still water |
+| `matter_bake` | Simulates all of it together and writes plain keys and shape keys, with a report of masses, hits, speeds and warnings. The same scene gives the same motion |
+| `gyroscope` | Measures g-force, spin and felt down of anything animated, checks a jump or fall against gravity, and can add an empty that stays level |
+| `matter_info` | The materials with their numbers, and what is set in this scene |
+
+![Balls of six materials, cloth, soft bodies, grains, wind, and a gyroscope with a chain, all from the matter toolset](docs/images/matter.jpg)
+
+`tests/matter_blender.py` checks the motion against textbook formulas: free fall, bounce, friction on a slope, rolling, pendulum and gyroscope periods, terminal speed, floating depth, cloth droop, squash, and the slope of a sand heap. Approximate: material values are typical ones, air drag is an estimate, plants do not collide, sheets and soft bodies do not float, and grains are not exported to GLB. Tested in Blender 5.3 as a Python module on Linux, without a GPU; not yet on a Mac.
+
 **`advanced` toolset**: the rest of Blender, type-checked, still without raw Python (enable with `toolsets {"enable":["advanced"]}`):
 
 | Tool | What it does |
@@ -380,6 +394,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`game-level-design`](skills/game-level-design/SKILL.md) | Use when designing a playable game space - arena, platformer course, dungeon, town, racing track or puzzle room - from gray-box to an engine-ready GLB with colliders for three.js, Phaser or Bevy. Player metrics, landmarks, sightlines, cover, flow, modular grid pieces and export. Not for a single prop (game-prop), a 2D sprite (sprite-animation-2d) or a non-playable film set (environment-and-sets). |
 | [`game-prop`](skills/game-prop/SKILL.md) | Model, unwrap, texture and export a game-ready prop (crate, barrel, weapon, furniture, building piece) as a GLB that loads in three.js and Bevy within a phone, web or desktop budget. |
 | [`lighting-and-color`](skills/lighting-and-color/SKILL.md) | Use when lighting a shot or scene for mood (golden hour, night, noir, horror, sci-fi, overcast, interior practicals), adding atmosphere and haze, and grading the image (contrast look, exposure, bloom, colour balance, vignette). Maps each mood to exact world_sky, add_light, light_rig, node_graph, render_settings and compositor calls. Not for product studio lighting alone (product-turntable covers that). |
+| [`natural-motion`](skills/natural-motion/SKILL.md) | Use when things in a scene should move, fall, bend, sway or settle like they do in nature - metal, stone, wood, glass, cloth, leather, flesh, jelly, hair, rope, grass, trees, sand, gravel or snow together under shared gravity, wind, spin or water, on Earth, on other planets or in a space station. Also to check whether an animated jump, fall or camera move is physically believable (g-force, spin, felt down). Covers the matter toolset, choosing materials, forces, baking, reading the report and fixing what looks wrong. |
 | [`physics-for-games`](skills/physics-for-games/SKILL.md) | Simulate rigid-body destruction, falling props, cloth flags or capes, soft bodies and oceans in Blender, bake them, and convert them into keyframes and morph targets that three.js and Bevy play without a physics engine. |
 | [`procedural-environment`](skills/procedural-environment/SKILL.md) | Build terrain, scattered foliage or rocks and kitbashed structures with Geometry Nodes, modifiers and particle scattering, then freeze them into exportable meshes for game levels. |
 | [`product-turntable`](skills/product-turntable/SKILL.md) | Light, frame and render a product, prop or character as a polished still or a seamless turntable video (MP4/WebM), with studio lights, sky or HDRI, depth of field and a compositor finish. |

@@ -26,6 +26,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 | surface | Layered procedural materials with wear and dirt, texture baking, seamless tiles, painting a mesh from image-model pictures |
+| matter | 48 materials that move as in nature (solids, cloth, flesh, hair, plants, sand) under shared gravity, wind, spin and water; a gyroscope that checks motion |
 
 ## Habits that save tokens and mistakes
 
@@ -72,6 +73,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Edit, storyboard or animatic | edit-and-animatic |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
+| Natural motion for any material, wind, other gravity, checking jumps | natural-motion (agent physics-artist) |
 
 ## Done means verified
 
