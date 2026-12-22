@@ -18,6 +18,7 @@ mod tools_handoff;
 mod tools_model;
 mod tools_motion;
 mod tools_render;
+mod tools_rig;
 mod tools_rna;
 mod tools_sculpt;
 mod tools_track;

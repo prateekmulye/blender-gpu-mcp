@@ -1067,6 +1067,8 @@ def op_export_gltf(args):
         tagged.append((o, o.get("collider")))
         if collider != "none":
             o["collider"] = collider
+    # Game engines get the skeleton, not an animator's control bones beside it.
+    controls = any(o.type == "ARMATURE" and any("bgmcp_control" in b for b in o.data.bones) for o in objs)
     _select_only(objs)
     try:
         bpy.ops.export_scene.gltf(
@@ -1079,6 +1081,7 @@ def op_export_gltf(args):
             export_lights=bool(args.get("lights", False)),
             export_animations=anims,
             export_extras=True,
+            export_def_bones=controls,
             **images,
             export_keep_originals=False,
             export_texture_dir="",
@@ -1206,9 +1209,11 @@ OPS.update(ops_handoff.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
 
-from . import ops_face, ops_gaze, ops_human, ops_motion  # noqa: E402
+from . import ops_drive, ops_face, ops_gaze, ops_human, ops_motion, ops_rig  # noqa: E402
 
 OPS.update(ops_motion.OPS)
 OPS.update(ops_face.OPS)
 OPS.update(ops_human.OPS)
 OPS.update(ops_gaze.OPS)
+OPS.update(ops_drive.OPS)
+OPS.update(ops_rig.OPS)

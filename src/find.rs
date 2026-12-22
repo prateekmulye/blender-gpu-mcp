@@ -60,12 +60,18 @@ fn stem(w: &str) -> String {
     s
 }
 
+/// Common words are left out, unless there is nothing else: look_at is a tool.
 fn words(text: &str) -> Vec<String> {
-    text.to_lowercase()
+    let mut all: Vec<String> = text
+        .to_lowercase()
         .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| !w.is_empty() && !STOP.contains(w))
+        .filter(|w| !w.is_empty())
         .map(str::to_string)
-        .collect()
+        .collect();
+    if all.iter().any(|w| !STOP.contains(&w.as_str())) {
+        all.retain(|w| !STOP.contains(&w.as_str()));
+    }
+    all
 }
 
 /// Query terms with weights: the words themselves, then their other names.

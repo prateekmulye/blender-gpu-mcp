@@ -6,7 +6,7 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 165,
+   "ok": 168,
    "refused": 0
   },
   "anim_info": {
@@ -14,11 +14,11 @@
    "refused": 0
   },
   "animate": {
-   "ok": 4,
+   "ok": 5,
    "refused": 0
   },
   "armature_new": {
-   "ok": 8,
+   "ok": 9,
    "refused": 0
   },
   "asset_link": {
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "bake_anim": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "bake_normals": {
@@ -39,6 +39,10 @@
   },
   "batch": {
    "ok": 1,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 2,
    "refused": 0
   },
   "boolean": {
@@ -69,6 +73,14 @@
    "ok": 4,
    "refused": 0
   },
+  "control_keys": {
+   "ok": 2,
+   "refused": 0
+  },
+  "control_rig": {
+   "ok": 2,
+   "refused": 0
+  },
   "convert": {
    "ok": 5,
    "refused": 0
@@ -77,16 +89,28 @@
    "ok": 4,
    "refused": 0
   },
+  "custom_props": {
+   "ok": 2,
+   "refused": 0
+  },
   "delete_object": {
    "ok": 2,
    "refused": 0
   },
   "describe": {
-   "ok": 538,
+   "ok": 540,
+   "refused": 0
+  },
+  "driver": {
+   "ok": 1,
    "refused": 0
   },
   "force_field": {
    "ok": 7,
+   "refused": 0
+  },
+  "gait_cycle": {
+   "ok": 1,
    "refused": 0
   },
   "gp_draw": {
@@ -177,6 +201,10 @@
    "ok": 3,
    "refused": 0
   },
+  "pose_library": {
+   "ok": 2,
+   "refused": 0
+  },
   "render": {
    "ok": 14,
    "refused": 0
@@ -194,10 +222,26 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 191,
+   "ok": 197,
    "refused": 0
   },
   "rig_bind": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_switch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_transfer": {
+   "ok": 2,
+   "refused": 0
+  },
+  "rigify_rig": {
    "ok": 1,
    "refused": 0
   },
@@ -242,7 +286,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 61,
+   "ok": 65,
    "refused": 0
   },
   "set_world": {
@@ -282,7 +326,7 @@
    "refused": 0
   },
   "transform": {
-   "ok": 9,
+   "ok": 10,
    "refused": 0
   },
   "transition": {

@@ -121,3 +121,12 @@ motion_info: list animations, how long is the clip, check for foot sliding
 face_setup: give the face controls, facial rig, blendshapes, ARKit shape keys
 face_keys: smile, look sad, angry or surprised, raise eyebrows, blink, facial expression
 lip_sync: make the character talk, move the mouth to this audio, voice, dialogue
+control_rig: build a full rig with controls, IK legs and arms, animator controls, make this skeleton easy to pose
+control_keys: put the hand on the door handle, pose the character by hand, crouch, step, point, keyframe the rig controls
+rig_switch: change arm from FK to IK without popping, hand follows the head or chest, turn the control rig off
+rig_transfer: edit mocap by hand, put the walk on the controls, bake the rig back to a clip
+rig_info: which controls does this rig have, list handles and sliders
+rigify_rig: Rigify, rig a horse, dog, cat, wolf, bird or shark, generate an animal rig
+driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key
+custom_props: add my own data to an object, health, item id, slider on a rig, metadata for the game engine, glTF extras
+pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets

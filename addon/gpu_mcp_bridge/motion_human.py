@@ -232,3 +232,33 @@ def soften(x, sigma, loop):
 def pulse(t, a, b, rise):
     """0 outside a..b, 1 inside, with smooth ends inside the span."""
     return smooth((t - a) / rise) * smooth((b - t) / rise)
+
+
+# ------------------------------------------------------------- joint limits
+
+# How far joints turn, in degrees, as (bend, twist, side) ranges. Bend is flexion: the joint
+# closes, the back leans forward, the foot and toes lift. Elbows and knees count from a
+# straight limb, everything else from the rest pose. Starting points: CDC Normal Joint Range
+# of Motion Study, ages 20 to 44 (hip 131 to 134, knee 138 to 142, elbow 145 to 150, forearm
+# 77 to 91, ankle -55 to -62), and the average ranges in the Australian GARP table 3.5.1
+# (wrist, neck, back). Widened by about 10% for supple people; ankles go further under body
+# weight than in either table, and forearms stand 10 to 15 off the upper arm sideways. Fingers, toes and collar bones are our own estimates.
+# "spine" and "neck" are whole columns: share them between the bones. The shoulder is a ball
+# joint whose range depends on the direction, so it has no entry.
+JOINT_LIMITS = {
+    "spine": ((-35, 95), (-40, 40), (-35, 35)),
+    "neck": ((-60, 55), (-85, 85), (-50, 50)),
+    "shoulder": ((-15, 45), (-30, 30), (-35, 35)),
+    "lower_arm": ((-8, 155), (-100, 100), (-16, 16)),
+    "hand": ((-75, 85), (-25, 25), (-40, 40)),
+    "upper_leg": ((-30, 140), (-55, 55), (-55, 55)),
+    "lower_leg": ((-6, 155), (-35, 35), (-10, 10)),
+    "foot": ((-65, 38), (-35, 35), (-40, 40)),
+    "toe": ((-50, 90), (-15, 15), (-20, 20)),
+    "finger1": ((-30, 95), (-15, 15), (-28, 28)),
+    "finger2": ((-6, 115), (-10, 10), (-10, 10)),
+    "finger3": ((-12, 88), (-10, 10), (-10, 10)),
+    "thumb1": ((-50, 55), (-45, 45), (-50, 50)),
+    "thumb2": ((-15, 65), (-15, 15), (-15, 15)),
+    "thumb3": ((-20, 88), (-10, 10), (-10, 10)),
+}

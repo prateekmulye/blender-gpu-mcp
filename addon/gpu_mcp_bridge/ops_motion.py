@@ -25,6 +25,8 @@ from .ops_anim import _armature
 
 CLIP_KEY = "bgmcp_clip"
 MAP_KEY = "bgmcp_rig_map"
+CONTROL_KEY = "bgmcp_control"  # marks the bones control_rig adds beside a skeleton
+SETTINGS = "c_settings"
 MAX_FRAMES = 20_000
 MAX_JOINTS = 512
 MAX_BVH_BYTES = 256 << 20
@@ -78,7 +80,7 @@ def _common(bones):
 def _guess(rig):
     """Bone names per body part, from the names people and tools use (Mixamo,
     Rigify, Unreal, VRM, 3ds Max, CMU and SMPL style) and from the hierarchy."""
-    bones = rig.data.bones
+    bones = [b for b in rig.data.bones if CONTROL_KEY not in b]
     named = {b.name: _tokens(b.name) for b in bones}
     by_depth = sorted(bones, key=lambda b: len(_ancestors(b)))
     keys = {k for _, k in named.values()}
@@ -100,7 +102,7 @@ def _guess(rig):
         for chain in (("upper_leg", "lower_leg", "foot", "toe"), ("upper_arm", "lower_arm", "hand")):
             for a, b in zip(chain, chain[1:]):  # drop names the hierarchy contradicts
                 pa, pb = roles.get(f"{a}.{side}"), roles.get(f"{b}.{side}")
-                if pa and pb and bones[pa] not in _ancestors(bones[pb])[1:]:
+                if pa and pb and rig.data.bones[pa] not in _ancestors(rig.data.bones[pb])[1:]:
                     roles.pop(f"{b}.{side}")
         hand = roles.get(f"hand.{side}")
         if hand:
@@ -110,8 +112,8 @@ def _guess(rig):
                        and any(w in b.name.lower() for w in words)][:3]
                 roles.update({f"{f}{i + 1}.{side}": n for i, n in enumerate(got)})
     pick = lambda words: next((b.name for b in by_depth if named[b.name][0] is None and named[b.name][1] in words), None)
-    legs = [bones[roles[r]] for r in ("upper_leg.L", "upper_leg.R") if r in roles]
-    arms = [bones[roles.get(f"shoulder.{s}") or roles[f"upper_arm.{s}"]] for s in "LR"
+    legs = [rig.data.bones[roles[r]] for r in ("upper_leg.L", "upper_leg.R") if r in roles]
+    arms = [rig.data.bones[roles.get(f"shoulder.{s}") or roles[f"upper_arm.{s}"]] for s in "LR"
             if f"upper_arm.{s}" in roles]
     chest = _common([a.parent for a in arms if a.parent]) if len(arms) == 2 and all(a.parent for a in arms) else None
     hips = None
@@ -121,7 +123,7 @@ def _guess(rig):
     if hips:
         roles["hips"] = hips
     head, neck = pick({"head"}), pick({"neck"})
-    if chest and hips and chest.name != hips and bones[hips] in _ancestors(chest):
+    if chest and hips and chest.name != hips and rig.data.bones[hips] in _ancestors(chest):
         path = [b.name for b in _ancestors(chest)]
         roles["spine"] = path[:path.index(hips)][::-1]
         if not head:  # Rigify calls the whole column spine.001, spine.002, ...
@@ -178,7 +180,7 @@ def _skeleton(rig):
         for c in b.children:
             walk(c)
     for b in rig.data.bones:
-        if b.parent is None:
+        if b.parent is None and CONTROL_KEY not in b:  # controls stand beside the skeleton, never inside it
             walk(b)
     at = {b.name: i for i, b in enumerate(order)}
     rest = np.array([np.array(b.matrix_local.to_3x3()) for b in order])
@@ -225,7 +227,7 @@ class Body:
         low = min(min(self.ball0[s][2], p[self.at[f"foot.{s}"]][2]) for s in "LR")
         self.floor = 0.0 if 0 <= low < 0.25 * self.leg else low
         self.warnings = []
-        held = [n for n in self.roles.values() if isinstance(n, str) and any(not c.mute for c in rig.pose.bones[n].constraints)]
+        held = [n for n in self.roles.values() if isinstance(n, str) and any(not c.mute and c.name != "Controls" for c in rig.pose.bones[n].constraints)]
         if held:
             self.warnings.append(f"{len(held)} of these bones have constraints (for example {held[0]}), which can override keys")
 
@@ -452,7 +454,23 @@ def _write(rig, skel, name, rot, loc, bones, moved, note):
     return act
 
 
+def controls_off(rig):
+    """Let clips move a rig that has a control rig. The controls' own action is
+    kept in the file; rig_switch turns the controls on again."""
+    pb = rig.pose.bones.get(SETTINGS)
+    if pb is None or "controls" not in pb:
+        return False
+    was = bool(pb["controls"])
+    pb["controls"] = 0.0
+    ad = rig.animation_data
+    if ad and ad.action and "bgmcp_controls" in ad.action:
+        ad.action = None
+    rig.update_tag()
+    return was
+
+
 def _assign(rig, act, slot):
+    controls_off(rig)
     ad = rig.animation_data or rig.animation_data_create()
     ad.action = act
     ad.action_slot = slot
@@ -1120,8 +1138,11 @@ def op_clip_use(args):
         raise OpError(f"{rig.name} has a parent; move the parent instead, or set travel to false")
     end = start + repeat * length
     lead = phase * length  # begin early so the cycle is already part way through at start
-    ad = rig.animation_data or rig.animation_data_create()
     base = _name(args, "track", required=False) or "Motion"
+    if fade > repeat * length:
+        raise OpError("blend_in is longer than the clip plays")
+    switched = controls_off(rig)
+    ad = rig.animation_data or rig.animation_data_create()
 
     def place(track_name, action, sl, first, last, rep, scale):
         for t in ad.nla_tracks:
@@ -1137,8 +1158,6 @@ def op_clip_use(args):
         s.frame_start_ui = first
         s.extrapolation = "HOLD_FORWARD"
         return track, s
-    if fade > repeat * length:
-        raise OpError("blend_in is longer than the clip plays")
     if ad.action is not None and _note(ad.action):
         ad.action = None  # the clip now plays from the track instead
     track, strip = place(base, act, slot, start - lead, end, repeat + phase, 1 / speed)
@@ -1146,6 +1165,8 @@ def op_clip_use(args):
     strip.blend_in = fade
     out = {"armature": rig.name, "clip": act.name, "track": track.name, "frames": [start, round(end, 2)],
            "repeats": round(repeat, 3), "phase": phase}
+    if switched:
+        out["controls"] = "turned off so the clip shows; rig_transfer copies it onto the controls"
     if travel:
         k = body.leg / note["leg"]
         step = body.axes[:, :2] @ np.array(note["travel"]) * k * repeat
