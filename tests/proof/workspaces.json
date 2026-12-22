@@ -1,0 +1,317 @@
+{
+ "suite": "tests/workspaces.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 165,
+   "refused": 0
+  },
+  "anim_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "animate": {
+   "ok": 4,
+   "refused": 0
+  },
+  "armature_new": {
+   "ok": 8,
+   "refused": 0
+  },
+  "asset_link": {
+   "ok": 1,
+   "refused": 0
+  },
+  "asset_publish": {
+   "ok": 1,
+   "refused": 0
+  },
+  "bake_anim": {
+   "ok": 2,
+   "refused": 0
+  },
+  "bake_normals": {
+   "ok": 2,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "boolean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "camera_lens": {
+   "ok": 4,
+   "refused": 0
+  },
+  "checkpoint": {
+   "ok": 4,
+   "refused": 0
+  },
+  "clip_load": {
+   "ok": 5,
+   "refused": 0
+  },
+  "collision": {
+   "ok": 1,
+   "refused": 0
+  },
+  "compositor": {
+   "ok": 2,
+   "refused": 0
+  },
+  "constraint": {
+   "ok": 4,
+   "refused": 0
+  },
+  "convert": {
+   "ok": 5,
+   "refused": 0
+  },
+  "curve_new": {
+   "ok": 4,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 2,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 538,
+   "refused": 0
+  },
+  "force_field": {
+   "ok": 7,
+   "refused": 0
+  },
+  "gp_draw": {
+   "ok": 13,
+   "refused": 0
+  },
+  "gp_frames": {
+   "ok": 3,
+   "refused": 0
+  },
+  "gp_info": {
+   "ok": 7,
+   "refused": 0
+  },
+  "gp_layer": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gp_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gp_modifier": {
+   "ok": 13,
+   "refused": 0
+  },
+  "gp_new": {
+   "ok": 12,
+   "refused": 0
+  },
+  "join_objects": {
+   "ok": 3,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 24,
+   "refused": 0
+  },
+  "light_rig": {
+   "ok": 13,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 13,
+   "refused": 0
+  },
+  "markers": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mask": {
+   "ok": 4,
+   "refused": 0
+  },
+  "mesh_edit": {
+   "ok": 20,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 4,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 78,
+   "refused": 0
+  },
+  "modifier": {
+   "ok": 17,
+   "refused": 0
+  },
+  "nla_strip": {
+   "ok": 2,
+   "refused": 0
+  },
+  "node_graph": {
+   "ok": 10,
+   "refused": 0
+  },
+  "particles": {
+   "ok": 2,
+   "refused": 0
+  },
+  "physics_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "pose_keys": {
+   "ok": 3,
+   "refused": 0
+  },
+  "render": {
+   "ok": 14,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 6,
+   "refused": 0
+  },
+  "render_passes": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_settings": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 191,
+   "refused": 0
+  },
+  "rig_bind": {
+   "ok": 1,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 172,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scene_check": {
+   "ok": 3,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sculpt_detail": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sculpt_lowpoly": {
+   "ok": 2,
+   "refused": 0
+  },
+  "sculpt_prepare": {
+   "ok": 25,
+   "refused": 0
+  },
+  "sculpt_stroke": {
+   "ok": 12,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 19,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 8,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 61,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 2,
+   "refused": 0
+  },
+  "shape_key": {
+   "ok": 1,
+   "refused": 0
+  },
+  "soft_body": {
+   "ok": 1,
+   "refused": 0
+  },
+  "solve_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 20,
+   "refused": 0
+  },
+  "strip_edit": {
+   "ok": 6,
+   "refused": 0
+  },
+  "strip_split": {
+   "ok": 1,
+   "refused": 0
+  },
+  "text_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "track_features": {
+   "ok": 4,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 9,
+   "refused": 0
+  },
+  "transition": {
+   "ok": 1,
+   "refused": 0
+  },
+  "turntable": {
+   "ok": 1,
+   "refused": 0
+  },
+  "uv_checker": {
+   "ok": 3,
+   "refused": 0
+  },
+  "uv_info": {
+   "ok": 4,
+   "refused": 0
+  },
+  "uv_unwrap": {
+   "ok": 15,
+   "refused": 0
+  },
+  "vse_info": {
+   "ok": 5,
+   "refused": 0
+  },
+  "world_sky": {
+   "ok": 3,
+   "refused": 0
+  }
+ }
+}

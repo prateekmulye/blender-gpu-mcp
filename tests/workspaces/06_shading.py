@@ -74,6 +74,8 @@ def _():
     T("node_graph", tree="materials/Bumpy", create=True, nodes=[{"name": "Bump", "type": "ShaderNodeBump"}, {"name": "N", "type": "ShaderNodeTexNoise"}],
       links=[{"from": ["N", 0], "to": ["Bump", "Height"]}, {"from": ["Bump", 0], "to": ["Principled BSDF", "Normal"]}])
     put("materials/Bumpy", displacement_method="BOTH")
+    assert val("materials/Bumpy/node_tree/nodes/Principled BSDF/inputs/Normal", "is_linked")
+    assert val("materials/Bumpy", "displacement_method") == "BOTH"
 
 
 @task(W, "Fill a space with fog or smoke shading")
@@ -81,6 +83,12 @@ def _():
     cube()
     T("node_graph", tree="materials/Fog", create=True, clear=True, nodes=[{"name": "V", "type": "ShaderNodeVolumePrincipled", "inputs": {"Density": 0.2}}, {"name": "Out", "type": "ShaderNodeOutputMaterial"}],
       links=[{"from": ["V", 0], "to": ["Out", "Volume"]}])
+    op("object.material_slot_add", ["Cube"])
+    put("objects/Cube/material_slots/0", material={"ref": "materials/Fog"})
+    T("set_camera", location=[0, -6, 0], target=[0, 0, 0])
+    T("set_world", color=[1, 1, 1], strength=1)
+    fog = pixels(still(engine="cycles", samples=8))
+    assert fog[24][32] != fog[2][2]
 
 
 @task(W, "Animate a material")

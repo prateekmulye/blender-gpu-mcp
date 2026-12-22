@@ -11,6 +11,9 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - Works with small models: `serve --compact` lists six tools that reach all the others (`find_tools` searches in plain words, `run_tool` runs by name); argument slips with one possible meaning are fixed and reported; `on` stands an object on the ground or on another object; `scene_check` measures framing, overlaps and light for models without vision; every skill and role is served as MCP prompts, resources and the `guide` tool.
 - `bench/models.py`: 20 jobs, each graded by measuring the Blender scene, for any model behind an OpenAI-compatible API.
 - A proof ledger (`scripts/proof.py`): every tool has a recorded success in real Blender inside a passing suite, or a written reason why not.
+- A coverage map of every Blender workspace ([`docs/COVERAGE.md`](docs/COVERAGE.md)), counted from Blender's own lists and from tests that measure each task.
+- `run_op` reaches the graph, dope sheet, NLA, UV, video, clip, mask and node editors with nothing on screen (`data`, `editor`).
+- Video: meta, glow, blur, speed, blend, compositor and multicam strips; curves, mask, equaliser, pitch and echo modifiers.
 - Token savers: `batch` (up to 64 calls per round trip), toolsets switched on only when needed, compact replies and small render previews.
 - Claude skills (recipes) for every Blender workspace, linted against the real tool schemas.
 - The **bgmcp** Claude Code plugin: 25 skills (7 of them slash commands) and 3 agents for film and game studio work, installable from this repository's marketplace.
@@ -23,6 +26,11 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 ### Fixed
 
 - Object bounds and positions read right after a move are current. Before, `mesh_info` and tools that place things could use where the object had been.
+- `loop_cut` cuts the whole ring from one edge. Before, it said it worked and changed nothing.
+- `mesh_edit` picks edges by region and at random. Before, it picked none.
+- A Follow Path constraint moves the object as soon as it is added.
+- `run_op`: Grease Pencil edit mode works, `duplicate_move` moves the copy and not the original, a refused step gives its real reason, and sculpt and paint operators no longer crash in the background.
+- Points, splines and other lists without names can be addressed by number.
 - Deleting a physics joint or body after the simulation has played no longer crashes Blender.
 
 ### Security

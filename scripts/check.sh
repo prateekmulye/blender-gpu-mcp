@@ -29,6 +29,7 @@ python3 tests/skills_check.py
 python3 tests/screenplay.py
 cargo build --locked
 python3 scripts/proof.py check   # every tool and claim still has its evidence
+python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
 echo "policy checks passed"
 
 if [[ "${1:-}" == "--e2e" ]]; then
@@ -48,6 +49,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   python3 tests/measured.py target/debug/blender-gpu-mcp
+  python3 tests/workspaces.py target/debug/blender-gpu-mcp   # what professionals do in every workspace
+  python3 tests/blender_parts.py target/debug/blender-gpu-mcp   # every node, modifier, constraint and strip
   python3 bench/models.py --exe target/debug/blender-gpu-mcp --selftest   # the benchmark's own checks; no model needed
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
   (cd tests/web-check && npm ci --silent \
