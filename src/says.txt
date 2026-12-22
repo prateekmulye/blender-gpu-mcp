@@ -119,3 +119,8 @@ motion_info: list animations, how long is the clip, check for foot sliding
 face_setup: give the face controls, facial rig, blendshapes, ARKit shape keys
 face_keys: smile, look sad, angry or surprised, raise eyebrows, blink, facial expression
 lip_sync: make the character talk, move the mouth to this audio, voice, dialogue
+creature_new: make an animal, deer, horse, dog, cow, bird, seagull, fish, with walk and gallop
+crowd_cast: choose who is in the crowd, extras, different clothes and colors, many people from one character
+crowd_new: crowd of people walking, busy street, herd of animals, flock of birds, school of fish, stampede, run from danger
+crowd_info: how many people in the crowd, do they bump into each other, who is closest to the camera
+crowd_promote: close-up of one person in the crowd, make a crowd member a real character

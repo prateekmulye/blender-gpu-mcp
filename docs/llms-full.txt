@@ -316,6 +316,18 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 
 Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees. Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
 
+**`crowds` toolset** (enable with `toolsets {"enable":["crowds"]}`):
+
+| Tool | What it does |
+|---|---|
+| `creature_new` | A ready animal with looping clips: four-legged (graze, walk, trot, gallop), bird (flap, glide) or fish (swim) |
+| `crowd_cast` | Chooses who can appear: bakes the clips of 1 to 16 characters into light pose copies, with in-between steps for changes of gait and colors that vary per agent |
+| `crowd_new` | Up to 5000 agents that walk routes, graze and flee as a herd, or fly as a flock, around each other, obstacles, steep ground and threats |
+| `crowd_info` | Crowds and casts, and what one measures: closest gap, contacts, speed, share of each clip, foot slide, who is nearest to the camera |
+| `crowd_promote` | Turns chosen agents into full rigged characters with the same path, timing and colors, and pinned feet |
+
+The tests read what Blender draws, not what the tool reports: in a street of 70 people, a fleeing herd of 60 and a flock of 250, no two bodies cut into each other on any checked frame, and nobody enters an obstacle. The paths are stored, so any frame renders alone. Not covered: agents count as discs, not body shapes; obstacles stand still; feet of crowd copies wobble by about a centimeter until you promote them; a crowd itself does not export to GLB. Tried on Linux with the CPU only, with clips made by these tools; motion capture casts, motion blur and Metal have not been tried.
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -426,6 +438,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`animation-acting`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/animation-acting/SKILL.md) | Use when animating anything that should feel alive - characters, creatures, props, vehicles or cameras - for film or games. Timing and spacing, easing, anticipation and overshoot, arcs, holds, cycles and layered actions, mapped to animate, pose_keys, shape_key, nla_strip and bake_anim settings. Not for physics simulations (film-vfx, physics-for-games) or camera framing (cinematography). |
 | [`blender-gpu-mcp`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
 | [`character-motion`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/character-motion/SKILL.md) | Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency). |
+| [`crowd-animation`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/crowd-animation/SKILL.md) | Use when a shot needs many moving people or animals - a busy street, an audience, an army, a herd, a stampede, a flock of birds or a school of fish that avoid each other, walls and threats and do not move in step. Not for one or two characters (character-motion) or for scattering still props (procedural-environment). |
 | [`characters-and-consistency`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
 | [`cinematography`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
 | [`edit-and-animatic`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |

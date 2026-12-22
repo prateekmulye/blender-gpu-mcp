@@ -1078,6 +1078,7 @@ def op_export_gltf(args):
             export_cameras=bool(args.get("cameras", False)),
             export_lights=bool(args.get("lights", False)),
             export_animations=anims,
+            export_anim_single_armature=not any("bgmcp_agent" in o for o in objs),  # a crowd character brings only its own path
             export_extras=True,
             **images,
             export_keep_originals=False,
@@ -1211,3 +1212,7 @@ from . import ops_face, ops_motion  # noqa: E402
 
 OPS.update(ops_motion.OPS)
 OPS.update(ops_face.OPS)
+
+from . import ops_creature, ops_crowd  # noqa: E402
+
+OPS.update({**ops_creature.OPS, **ops_crowd.OPS})
