@@ -67,6 +67,7 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Camera and light plan | cinematographer | animation, render, micro, impossible, video, advanced | lenses, moves, light, review frames |
 | 2D boards | storyboard-artist | grease_pencil, render, video, advanced | drawn boards, board animatic |
 | Animation | character-animator | animation, motion, crowds, grease_pencil, render, studio, advanced | keyed shots from acting sheets |
+| Look from words or references | style-director | style, render, advanced | style recipe, measured closeness, sheet |
 | Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
 | Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |
 | VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, advanced | baked sims |

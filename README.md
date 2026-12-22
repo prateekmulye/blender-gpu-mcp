@@ -579,6 +579,7 @@ Start agents through `/bgmcp:studio`, which switches on each agent's toolsets be
 | `texture-artist` | Gives meshes finished materials: layered procedural surfaces with wear and dirt, baked maps for engines, seamless tiles, and multi-view painting from an image model's pictures. |
 | `rigger` | Builds rigs that animators can act with: armatures with sensible bone names, automatic weights checked on extreme poses, constraints and IK where needed, and face shape keys (brows, blinks, mouth shapes) named for the acting sheets. |
 | `character-animator` | Animates characters, creatures and props from acting sheets and action briefs: blocking in stepped keys, splining, offsets and arcs, face keys, cycles and NLA layering, in the timing style of the look (on ones, twos or threes). |
+| `style-director` | Turns words or reference pictures into a saved style recipe, runs the measured matching loop and checks that every shot keeps the look |
 | `stylization-artist` | Turns CG into a chosen non-photoreal style and keeps it consistent: stepped timing rules, Grease Pencil line art over 3D, no-blur and print-offset effects in the compositor, painted-texture rules and 2D effect layers, for comic-book, painterly, anime or stop-motion looks. |
 | `lighting-artist` | Lights shots for mood and continuity: key, fill, rim and practicals motivated by the set, sky and sun, haze, exposure and light linking to separate subjects, with per-shot light keyed to the story. |
 | `compositor-colorist` | Composites and grades: render passes, glare, lens and vignette, keying, masks, renders over footage, and a consistent grade per sequence in Blender's compositor. |
@@ -598,6 +599,7 @@ Start agents through `/bgmcp:studio`, which switches on each agent's toolsets be
 | Shading, Texture Paint | lookdev-artist, texture-artist |
 | Animation | rigger, character-animator, action-director (stuntvis) |
 | Rendering | lighting-artist, cinematographer |
+| Style matching | style-director |
 | Compositing | compositor-colorist, stylization-artist |
 | Geometry Nodes, Physics | production-designer, vfx-supervisor |
 | 2D Animation, Storyboarding | storyboard-artist |

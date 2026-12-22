@@ -93,6 +93,9 @@ AGENT_TOOLS = {
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
         "motion_info", "face_setup", "face_keys", "lip_sync", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
         "crowd_promote", "asset_override", "walk_path", "look_at"]},
+    "style-director": {"builtin": WRITE, "mcp": BASE + [
+        "style_recipe", "style_apply", "style_measure", "style_match", "style_replay", "style_brief", "style_info",
+        "render_settings", "render_passes"]},
     "stylization-artist": {"builtin": WRITE, "mcp": BASE + [
         "set_material", "node_graph", "set_props", "compositor", "render_settings", "render_animation", "gp_new",
         "gp_material", "gp_layer", "gp_modifier", "gp_info", "animate", "anim_info", "shade"]},
