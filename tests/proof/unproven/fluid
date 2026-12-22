@@ -1,0 +1,1 @@
+Mantaflow aborts inside the bpy Python module, so the server refuses fluids there, and that is what these records were made on. tests/e2e.py does bake a fire and count its .vdb files when BLENDER_PATH is the full Blender app. Delete this file after recording e2e there.

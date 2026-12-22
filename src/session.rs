@@ -208,8 +208,12 @@ fn needs_blender(tool: &str, args: &Value) -> bool {
 /// Every tool call goes through here (batch steps too): heartbeat, resume
 /// after a lost Blender, journal, autosave, and notes for the reply.
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
+    let by_name = tool == "run_tool";
     let (tool, args, notes) = tools::prepare(sess, tool, args)?;
     let res = run_checked(sess, &tool, args);
+    if by_name {
+        prove("run_tool", res.is_ok());
+    }
     prove(&tool, res.is_ok());
     let mut out = res?;
     if !notes.is_empty() {

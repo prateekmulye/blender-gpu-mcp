@@ -2,6 +2,7 @@
 
 BLENDER_PATH=/path/to/Blender python3 tests/studio_publish.py SERVER NEW_FOLDER
 """
+# proof: {exe} {ws}/publish
 import hashlib
 import json
 import os

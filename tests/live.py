@@ -2,6 +2,7 @@
 
     BLENDER_PATH=... python3 tests/live.py target/debug/blender-gpu-mcp
 """
+# proof: {exe}
 from itertools import count
 import json
 import os

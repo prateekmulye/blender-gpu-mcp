@@ -10,6 +10,7 @@ from BENCH_API_KEY. Hosted models cost money: this makes up to 14 calls per job.
 This is a separate script; the server itself never talks to a model.
 Standard library only.
 """
+# proof: --exe {exe} --selftest
 import argparse, json, math, os, shutil, subprocess, tempfile, time, urllib.request
 
 TURNS = 14
@@ -250,15 +251,16 @@ ANSWERS = {
 
 def selftest():
     opt.mode = "compact"
-    for name, (_, setup, verify) in TASKS.items():
+    for name, (prompt, setup, verify) in TASKS.items():
         for steps, want in ((ANSWERS[name], True), ([], False)):
             s = Server()
             try:
                 s.must("reset_scene")
                 if setup:
                     setup(s)
-                for tool, args in steps:
-                    ok, text = s.call(tool, args)
+                for tool, args in steps:  # the way a compact client does it: search, then run by name
+                    s.call("find_tools", {"task": prompt})
+                    ok, text = s.call("run_tool", {"tool": tool, "args": args})
                     assert ok, f"{name} {tool}: {text}"
                 try:
                     got = bool(verify(s))

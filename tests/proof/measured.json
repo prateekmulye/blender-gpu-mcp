@@ -1,0 +1,41 @@
+{
+ "suite": "tests/measured.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 4,
+   "refused": 0
+  },
+  "bake_physics": {
+   "ok": 1,
+   "refused": 0
+  },
+  "collision": {
+   "ok": 1,
+   "refused": 0
+  },
+  "join_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 15,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 14,
+   "refused": 0
+  },
+  "soft_body": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

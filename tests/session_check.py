@@ -6,6 +6,7 @@ progress notifications and the live status file.
 (In containers BLENDER_PATH can be tests/fake-blender.sh with BPY_PYTHON set.)
 Standard library only. Linux and macOS (uses pgrep to find Blender).
 """
+# proof: {exe} {ws}
 import json, os, shutil, signal, subprocess, sys, time
 
 

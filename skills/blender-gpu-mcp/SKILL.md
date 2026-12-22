@@ -24,6 +24,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
+| compact | `run_tool`, for clients that list only six tools (`serve --compact`) |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 
 ## Habits that save tokens and mistakes
@@ -31,6 +32,8 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 - **Restore points.** `checkpoint {"action":"save","name":"blocking-done"}` before a risky change; `batch` with `"atomic":true` for all-or-nothing edits. If a reply starts with "Blender restarted" or "Continuing the previous session", read what was restored before going on.
 - **Batch.** Put up to 64 calls in one `batch`. Prefer one `mesh_edit` with many steps over many calls.
 - **Look before you guess.** Use `describe` (advanced) to read a target's settings and enum options before `set_props`. Use `mesh_info`, `uv_info`, `physics_info`, `track_info`, `vse_info` and `anim_info` to check results.
+- **Unsure which tool?** `find_tools` with `{"task":"make the flag wave in the wind"}` searches every toolset in plain words and shows the arguments.
+- **Check your work without looking.** `scene_check` measures what is in frame, hidden, floating, sunk into something else, or too dark to see, and says what to fix.
 - **Small previews.** `render` with `return_image: true` shows you a downscaled copy (`preview_size`). The full image stays on disk.
 - **Paths are workspace-relative** (`models/hero.glb`). Absolute paths, `..` and hidden folders are refused. So are file-path settings inside `set_props`.
 - **Errors are atomic.** A failed call leaves the scene as it was, so fix the argument it names and retry.

@@ -276,7 +276,8 @@ mod tests {
         }
         for t in tools {
             let name = t["name"].as_str().unwrap();
-            let read = reads.contains(&name);
+            // A new toolset's *_info tool only reads. gpu_info may switch the render device.
+            let read = reads.contains(&name) || name.ends_with("_info") && name != "gpu_info";
             assert_eq!(t["annotations"]["readOnlyHint"], read, "{name}");
             assert_eq!(t["annotations"]["destructiveHint"], !read, "{name}");
         }

@@ -4,6 +4,7 @@
 (In CI/containers BLENDER_PATH can be tests/fake-blender.sh with BPY_PYTHON set.)
 Uses only the standard library.
 """
+# proof: {exe} {ws}
 import json, os, subprocess, sys
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])

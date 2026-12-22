@@ -3,6 +3,7 @@
     BLENDER_PATH=... python3 tests/scene_check.py target/debug/blender-gpu-mcp
 Standard library only.
 """
+# proof: {exe}
 import json, subprocess, sys, tempfile
 
 ws = tempfile.mkdtemp(prefix="bgmcp-check-")
@@ -114,6 +115,9 @@ assert tool("describe", target="scene/render", props=["resolution_x", "engine", 
 tool("add_primitive", kind="cube", name="Mover", size=1, location=[8, 8, 8])
 tool("transform", name="Mover", location=[0, 0, 3])
 assert tool("mesh_info", object="Mover")["bounds_max"] == [0.5, 0.5, 3.5]
+
+# The written guides are served by the same server.
+assert "film-pipeline" in tool("guide")
 
 p.stdin.close()
 assert p.wait(timeout=60) == 0
