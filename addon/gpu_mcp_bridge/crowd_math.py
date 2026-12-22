@@ -350,8 +350,13 @@ def avoid(P, V, r, want, top, who, live, walls=(), dt=1 / 24, ahead=AHEAD, wall_
 
 # ------------------------------------------------------------- walkers and herds
 
-def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, herd=None, seed=0, tick=None):
+START, FLEE = 1.0, 6.0  # how fast someone picks up speed, at ease and in panic, m/s2
+
+
+def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, herd=None, seed=0, tick=None, under_way=False):
     """Paths on the ground, F x N x 2, and how alarmed each agent is.
+    Nobody picks up speed faster than legs can; under_way: whoever has a
+    route is walking it on the first frame already.
 
     routes: one per group: rows (agents), goals (list of points), slots (places
     to stand around the last goal, one each), ways (a field per goal or None), repeat, near,
@@ -367,7 +372,7 @@ def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, her
     out[0] = P
     fat = r * 1.05  # planned a little wide; smoothing the path afterwards uses the slack
     reach = 2 * r.max() + 2 * float(np.max(top)) * 1.2
-    drift, held = rng.uniform(0, 2 * np.pi, N), np.zeros(N)
+    drift, held, gain = rng.uniform(0, 2 * np.pi, N), np.zeros(N), np.zeros(N)
     for f in range(1, F):
         who, live = neighbours(P, 10, reach)
         want, eager, hurry = np.zeros((N, 2)), np.ones(N), np.zeros(N)
@@ -442,12 +447,20 @@ def walk(P, r, speed, top, routes, F, dt, walls=(), grid=None, threats=None, her
             alarm[f] = fear
         # whoever is held up drifts to the right, as people do: it undoes deadlocks
         ahead = np.sum(V * unit(want), -1) / speed
-        held += (np.clip(1 - ahead, 0, 1) * (eager > 0.9) - held) * min(1, dt / 0.8)
-        want = turned(-1.3 * np.clip(held * 1.6 - 0.5, 0, 1), want)
+        held += (np.clip(1 - ahead, 0, 1) * (eager > 0.9) * (gain < 0.5) - held) * min(1, dt / 0.8)
+        # and in a jam where everyone leans on everyone, now one and then another steps back
+        yields = (held > 0.85) & (np.sin(drift + 1.1 * f * dt * (1 + 0.3 * np.sin(5 * drift))) > 0.6)
+        want = np.where(yields[:, None], -0.6 * want, turned(-1.3 * np.clip(held * 1.6 - 0.5, 0, 1), want))
         want = want * (pace * eager)[:, None] + rng.normal(0, 0.01, (N, 2)) * (eager > 0)[:, None]
         limit = np.maximum(pace * 1.25, 0.5 * speed)
+        if under_way and f == 1:
+            V = want.copy()
         new = avoid(P, V, fat, want, limit, who, live, walls, dt)
+        rush = (START + (FLEE - START) * np.maximum(fear, hurry)) * dt
+        had = norm(V)
         V = V + (new - V) * min(1, dt / 0.08)
+        V *= np.minimum(1, (had + rush) / np.maximum(norm(V), EPS))[:, None]
+        gain = (norm(V) - had) / rush
         was = P
         P = push_out(push_apart(P + V * dt, fat, who, live), fat, walls)
         V = (P - was) / dt
@@ -618,7 +631,7 @@ def fly(P, r, speed, routes, F, dt, boxes=None, bounds=None, floor=None, threats
 # ------------------------------------------------------------- which clip, which step
 
 HURRY = 1.7  # how much faster than recorded a step may play
-STEPS = 12  # in-between poses in every change of gait
+STEPS = 16  # in-between poses in every change of gait
 
 
 def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
@@ -647,7 +660,9 @@ def play(clips, K, moved, dt, size, match, mixes, rng, climb=None):
         options.setdefault((a, b), []).append((m, pa, 1))
         if span == 0:
             options.setdefault((b, a), []).append((m, pb, -1))
-    pace = smooth_time(np.abs(moved) / dt / size, 0.12 / dt)
+    pace = np.abs(moved) / dt / size
+    pace[0] = pace[min(1, F - 1)]  # nothing moved before the first frame
+    pace = smooth_time(pace, 0.12 / dt)
     clip = ladder[np.searchsorted(edge, pace[0])]
     phase, own = rng.uniform(0, 1, N), rng.uniform(0.9, 1.1, N)
     wait, since = np.zeros(N), np.full(N, 9.0)

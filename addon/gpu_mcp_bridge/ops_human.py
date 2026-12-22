@@ -371,8 +371,12 @@ def _act(body, plan, st):
             goal[s], way = _swing(body, ft, plan, st, pos + hip[s], fwd)
             face = _rot(u0, way)
             want[body.at[f"foot.{s}"]] = face @ _rot(l0, -ft["pitch"]) @ sk.R0[body.at[f"foot.{s}"]]
-            if f"toe.{s}" in body.at:
-                want[body.at[f"toe.{s}"]] = face @ _rot(l0, -ft["toe"]) @ sk.R0[body.at[f"toe.{s}"]]
+            if (tip := body.at.get(f"toe.{s}")) is not None:  # just off the ground the toes stay bent up, or their tips would dig in
+                a, reach, ball_up, _ = ft["size"]
+                c, d = np.cos(np.radians(ft["pitch"])), np.sin(np.radians(ft["pitch"]))
+                room = goal[s][:, 2] + d * reach - c * (a - ball_up) - ball_up - body.floor
+                long = 1.15 * float(np.linalg.norm(sk.tail[tip] - sk.P0[tip]))
+                want[tip] = face @ _rot(l0, -np.maximum(ft["toe"], -np.degrees(np.arcsin(np.clip(room / long, 0, 1))))) @ sk.R0[tip]
             # how high this leg holds the hips with the knee bent as measured, and at the most
             flat = ((goal[s] - pos - hip[s])[:, :2] ** 2).sum(-1)
             bend = np.radians(np.maximum(ft["knee"], 1))

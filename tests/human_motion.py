@@ -72,6 +72,21 @@ class Human(unittest.TestCase):
             self.assertTrue(2.0 < f.max() < 3.1, f.max())
             self.assertAlmostEqual(f.mean(), 1, places=2)
 
+    def test_no_part_of_the_skin_goes_into_the_floor(self):
+        """Toes used to scrape 3 cm deep right after they left the ground."""
+        for style, speed in (("walk", 0.45), ("walk", 1.35), ("walk", 1.8), ("run", 2.7), ("sneak", 0.7), ("tired", 0.8)):
+            c = self.call("gait_cycle", armature="Ann", style=style, speed=speed)
+            low = []
+            for f in range(1, c["cycle_frames"] + 1):
+                self.scene.frame_set(f)
+                o = bpy.data.objects["AnnBody"].evaluated_get(bpy.context.evaluated_depsgraph_get())
+                co = np.empty(3 * len(o.data.vertices), np.float32)
+                o.data.vertices.foreach_get("co", co)
+                m = np.array(o.matrix_world)
+                low.append((co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])[:, 2].min())
+            with self.subTest(style=style, speed=speed):
+                self.assertGreater(min(low), -0.012)
+
     def test_weight_rides_over_the_planted_foot(self):
         for style in ("walk", "sneak", "tired"):
             c, m = self.gait(style, 1.0)

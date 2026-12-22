@@ -153,5 +153,25 @@
     "claim": "A close-up character exports to GLB with its skin and its own path, and no other clip",
     "test": "tests/crowds.py",
     "line": "assert g[\"skins\"] and [a[\"name\"] for a in g[\"animations\"]] == [f\"Hero{hero}Path\"] and len(g[\"animations\"][0][\"channels\"]) > 20, \"the character must bring its own path and no other clip\""
+  },
+  {
+    "claim": "People pick up speed no faster than about 1 m/s each second, and frightened animals no faster than about 6",
+    "test": "tests/crowd_math.py",
+    "line": "self.assertLess(np.diff(calm, axis=0).max() / DT, 1.05)"
+  },
+  {
+    "claim": "Forty people who all cross the same middle get through, with five different seeds",
+    "test": "tests/crowd_math.py",
+    "line": "self.assertLess(np.linalg.norm(out[-1] + P, axis=-1).max(), 1.0, seed)"
+  },
+  {
+    "claim": "A walking crowd with a route is already on its way on the first frame",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(np.median(speed[0]), 1.0)"
+  },
+  {
+    "claim": "Soles stay within about a centimeter of the floor while people change between standing and walking speeds",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(np.abs(low[n + k * steps:n + (k + 1) * steps]).max(), 0.012, (a, b))"
   }
 ]

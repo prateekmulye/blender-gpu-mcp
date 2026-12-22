@@ -33,6 +33,10 @@ python3 scripts/proof.py check   # every tool and claim still has its evidence
 python3 scripts/counts.py --check   # the numbers in the docs are the server's own
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
+# A merge can drop a line below without a conflict. Every suite with claims must be run here.
+for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
+  grep -q -- "$suite" <(sed -n '/--e2e" \]\]/,$p' "$0") || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
+done
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
 echo "policy checks passed"
 
@@ -57,6 +61,12 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_state.py       # a style comes off without a trace
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py   # the ruler finds the same look in another scene
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py   # needs numpy, which Blender has
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py
+  BLENDER_PATH="${BLENDER_PATH:-$(command -v blender)}" \
+    python3 tests/sculpt_precision.py target/debug/blender-gpu-mcp "$ws/sculpt-precision"
   python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
   python3 tests/motion.py target/debug/blender-gpu-mcp "$ws/motion"
   python3 tests/crowds.py target/debug/blender-gpu-mcp "$ws/crowds"

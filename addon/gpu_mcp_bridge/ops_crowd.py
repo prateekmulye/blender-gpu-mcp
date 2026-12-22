@@ -338,6 +338,9 @@ def _bake(member, K, index, coll, name, most):
                     bone.matrix_basis = u.lerp(v, float(mm.smooth(t)))
                 bpy.context.view_layer.update()
                 shoot()
+                # turning joints half way does not keep a sole on the floor: put the body as high as its two halves are
+                low = [float(poses[c * K + int((p + span * t) * K) % K][:, 2].min()) for c, p in ((a, pa), (b, pb))]
+                poses[-1][:, 2] += low[0] + (low[1] - low[0]) * float(mm.smooth(t)) - poses[-1][:, 2].min()
     except Exception:
         bpy.data.meshes.remove(shell)
         raise
@@ -913,7 +916,7 @@ def op_crowd_new(args):
 
     # move
     if flat:
-        path, fear = cm.walk(P0, r, speed, top, routes, F, dt, walls, grid, moving, herd, seed, tick)
+        path, fear = cm.walk(P0, r, speed, top, routes, F, dt, walls, grid, moving, herd, seed, tick, kind == "walk" and leader is None)
         path = cm.settle(cm.smooth_time(path, 0.12 / dt), r, walls)
         yaw0 = np.concatenate([np.full(len(g["rows"]), np.nan if p[3] is None else p[3]) for g, p in zip(routes, plans)])
         loose = np.isnan(yaw0)
@@ -1126,7 +1129,7 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
         spans = []
         for a, b in mm.runs(down[k]):
             while a < b:  # when the body leaves a standing foot behind, take a small step
-                far = np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.22 * size
+                far = np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.12 * size
                 cut = a + int(np.argmax(far)) - 1 if far.any() else b
                 spans.append((a, max(cut, a)))
                 if not far.any():

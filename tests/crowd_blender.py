@@ -256,6 +256,22 @@ class Street(unittest.TestCase):
         self.assertLess(np.median(slide), 0.012)  # one of 64 poses is 2 cm of a step; the body moves about 5 cm
         self.assertGreater(np.median(travel), 0.045)
 
+    def test_the_street_is_already_busy_on_the_first_frame(self):
+        speed = np.linalg.norm(np.diff(self.P[:6, :, :2], axis=0), axis=-1) / DT
+        self.assertGreater(np.median(speed[0]), 1.0)
+        self.assertGreater(len(set(self.seen[0][1])), 45)
+
+    def test_soles_stay_on_the_floor_while_the_gait_changes(self):
+        """Every baked pose, the in-between ones too: standing and walking never sink in or float."""
+        cast = json.loads(bpy.data.collections["People"]["bgmcp_cast"])
+        copies = sorted(bpy.data.collections["People"].objects, key=lambda o: o.name)
+        for m in cast["members"]:
+            low = np.array([points(o.data)[:, 2].min() for o in copies[m["first"]:m["first"] + m["poses"]]])
+            n, steps = len(m["clips"]) * cast["K"], (m["poses"] - len(m["clips"]) * cast["K"]) // len(m["mixes"])
+            for k, (a, b, *_) in enumerate(m["mixes"]):
+                if max(m["clips"][a]["speed"], m["clips"][b]["speed"]) < 2:
+                    self.assertLess(np.abs(low[n + k * steps:n + (k + 1) * steps]).max(), 0.012, (a, b))
+
     def test_nobody_jumps_or_snaps(self):
         worst = 0
         for f in range(1, 240, 3):
