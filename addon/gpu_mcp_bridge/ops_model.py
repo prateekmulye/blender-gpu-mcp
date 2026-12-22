@@ -98,6 +98,10 @@ def _select(o, rule, label):
             for v in bm.verts:
                 if inside(mw @ v.co):
                     v.select = True
+            if mode == "edge":  # an edge counts when both of its ends are inside
+                for e in bm.edges:
+                    if inside(mw @ e.verts[0].co) and inside(mw @ e.verts[1].co):
+                        e.select = True
     elif kind == "material":
         idx = _int(rule, "index", 0, 0, 32766)
         pick_faces(lambda f: f.material_index == idx)
@@ -120,9 +124,9 @@ def _select(o, rule, label):
         if mode == "face":
             pick_faces(lambda f: rng.random() < ratio)
         else:
-            for v in bm.verts:
+            for x in bm.edges if mode == "edge" else bm.verts:
                 if rng.random() < ratio:
-                    v.select = True
+                    x.select = True
     elif kind == "indices":
         ids = rule.get("indices")
         seq = {"vert": bm.verts, "edge": bm.edges, "face": bm.faces}[mode]
@@ -145,6 +149,31 @@ def _select(o, rule, label):
 
 
 # ------------------------------------------------------------- edit steps
+
+def _select_ring(o, label):
+    """Grow each selected edge to its whole ring: across every quad to the opposite edge."""
+    bm = bmesh.from_edit_mesh(o.data)
+    todo = [e for e in bm.edges if e.select]
+    ring = set(todo)
+    while todo:
+        e = todo.pop()
+        for f in e.link_faces:
+            if len(f.edges) == 4:
+                other = next(x for x in f.edges if not set(x.verts) & set(e.verts))
+                if other not in ring:
+                    ring.add(other)
+                    todo.append(other)
+    if len(ring) < 2:
+        raise OpError(f"{label}: select an edge the loop should cut across (mode edge); it has no four-sided face next to it")
+    bpy.context.tool_settings.mesh_select_mode = (False, True, False)
+    for seq in (bm.verts, bm.edges, bm.faces):
+        for x in seq:
+            x.select = False
+    for e in ring:
+        e.select = True
+    bm.select_flush_mode()
+    bmesh.update_edit_mesh(o.data, loop_triangles=False, destructive=False)
+
 
 def _selected_verts(o):
     bm = bmesh.from_edit_mesh(o.data)
@@ -216,7 +245,9 @@ def _step(o, st, i, separated):
         elif op == "subdivide":
             bpy.ops.mesh.subdivide(number_cuts=_int(st, "cuts", 1, 1, 32), smoothness=_num(st, "smoothness", 0, 0, 1))
         elif op == "loop_cut":
-            bpy.ops.mesh.subdivide_edgering(number_cuts=_int(st, "cuts", 1, 1, 32))
+            cuts = _int(st, "cuts", 1, 1, 32)
+            _select_ring(o, label)
+            bpy.ops.mesh.subdivide_edgering(number_cuts=cuts)
         elif op == "spin":
             bpy.ops.mesh.spin(steps=_int(st, "steps", 8, 1, 256), angle=math.radians(_num(st, "angle_deg", 360, -3600, 3600)),
                               center=_vec(st, "center", [0, 0, 0]), axis=_vec(st, "axis", [0, 0, 1], -1, 1),

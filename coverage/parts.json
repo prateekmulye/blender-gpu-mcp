@@ -1,0 +1,59 @@
+{
+ "modifiers": {
+  "of": 83,
+  "usable": 83,
+  "refused": {}
+ },
+ "constraints": {
+  "of": 29,
+  "usable": 29,
+  "refused": {}
+ },
+ "shader_nodes": {
+  "of": 105,
+  "usable": 104,
+  "refused": {
+   "ShaderNodeScript": "nodes[0]: 'ShaderNodeScript' is not a node type allowed in a ShaderNodeTree (describe {\"types\":\"...node\"} lists them)"
+  }
+ },
+ "compositor_nodes": {
+  "of": 88,
+  "usable": 87,
+  "refused": {
+   "CompositorNodeOutputFile": "nodes[0]: 'CompositorNodeOutputFile' is not a node type allowed in a CompositorNodeTree (describe {\"types\":\"...node\"} lists them)"
+  }
+ },
+ "geometry_nodes": {
+  "of": 338,
+  "usable": 331,
+  "refused": {
+   "GeometryNodeImportCSV": "nodes[0]: 'GeometryNodeImportCSV' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)",
+   "GeometryNodeImportOBJ": "nodes[0]: 'GeometryNodeImportOBJ' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)",
+   "GeometryNodeImportPLY": "nodes[0]: 'GeometryNodeImportPLY' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)",
+   "GeometryNodeImportSPZ": "nodes[0]: 'GeometryNodeImportSPZ' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)",
+   "GeometryNodeImportSTL": "nodes[0]: 'GeometryNodeImportSTL' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)",
+   "GeometryNodeImportText": "nodes[0]: 'GeometryNodeImportText' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)",
+   "GeometryNodeImportVDB": "nodes[0]: 'GeometryNodeImportVDB' is not a node type allowed in a GeometryNodeTree (describe {\"types\":\"...node\"} lists them)"
+  }
+ },
+ "texture_nodes": {
+  "of": 34,
+  "usable": 34,
+  "refused": {}
+ },
+ "objects": {
+  "of": 16,
+  "usable": 16,
+  "refused": {}
+ },
+ "strips": {
+  "of": 24,
+  "usable": 24,
+  "refused": {}
+ },
+ "strip_modifiers": {
+  "of": 11,
+  "usable": 11,
+  "refused": {}
+ }
+}

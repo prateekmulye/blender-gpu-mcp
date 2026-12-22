@@ -1,0 +1,68 @@
+{
+ "model": "gpt-oss-20b",
+ "mode": "default",
+ "passed": 2,
+ "of": 5,
+ "tasks": [
+  {
+   "task": "red-box",
+   "pass": true,
+   "calls": 1,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 2753,
+   "last_prompt_tokens": 2886,
+   "output_tokens": 355,
+   "seconds": 156.3
+  },
+  {
+   "task": "stack",
+   "pass": false,
+   "calls": 2,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 2748,
+   "last_prompt_tokens": 2934,
+   "output_tokens": 769,
+   "seconds": 166.8
+  },
+  {
+   "task": "put-on-table",
+   "pass": false,
+   "calls": 3,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 2736,
+   "last_prompt_tokens": 2985,
+   "output_tokens": 1243,
+   "seconds": 464.8
+  },
+  {
+   "task": "fence",
+   "pass": false,
+   "calls": 1,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 2756,
+   "last_prompt_tokens": 3154,
+   "output_tokens": 1243,
+   "seconds": 383.6
+  },
+  {
+   "task": "slide",
+   "pass": true,
+   "calls": 2,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 2745,
+   "last_prompt_tokens": 3002,
+   "output_tokens": 327,
+   "seconds": 83.2
+  }
+ ]
+}
