@@ -327,6 +327,20 @@ Every number is checked in Blender's own evaluated scene, not in the tool's: pla
 
 The tests read what Blender draws, not what the tool reports: in a street of 70 people, a fleeing herd of 60 and a flock of 250, no two bodies cut into each other on any checked frame, and nobody enters an obstacle. The paths are stored, so any frame renders alone. Not covered: agents count as discs, not body shapes; obstacles stand still; feet of crowd copies wobble by about a centimeter until you promote them; a crowd itself does not export to GLB. Tried on Linux with the CPU only, with clips made by these tools; motion capture casts, motion blur and Metal have not been tried.
 
+**`destruct` toolset** (enable with `toolsets {"enable":["destruct"]}`):
+
+| Tool | What it does |
+|---|---|
+| `fracture` | Breaks a closed solid into pieces that fit back together exactly: chunks, impact, glass, wood splinters or bricks, with rough inner faces in their own material; can break further near a point |
+| `fracture_bond` | Breakable bonds sized by the real contact area and a strength in kPa, anchored sides, clumps |
+| `crumble` | Pieces let go in a front that travels at a set speed |
+| `strike` | A projectile that arrives on a given frame at a given speed, or a blast |
+| `destruct_bake` | Simulates, reports what broke and when, and writes plain keys; or only tries it out |
+| `impact_debris` | Chips and dust where and when the simulation recorded hits and tears, with no cache |
+| `destruct_info` | Groups, piece sizes, mass, bond strengths, recorded events |
+
+Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond holds 85% of its rated load and snaps at 115% across frame rates and substeps, and a projectile arrives at its speed within 1%. Chips and dust do not bounce off moving pieces and do not go into a GLB; the pieces' keys do.
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -491,6 +505,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`crowd-animation`](skills/crowd-animation/SKILL.md) | Use when a shot needs many moving people or animals - a busy street, an audience, an army, a herd, a stampede, a flock of birds or a school of fish that avoid each other, walls and threats and do not move in step. Not for one or two characters (character-motion) or for scattering still props (procedural-environment). |
 | [`characters-and-consistency`](skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
 | [`cinematography`](skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
+| [`destruction`](skills/destruction/SKILL.md) | Use when something solid has to break in Blender - walls smashed, glass shattered, bricks knocked out, wood splintered, columns crumbling, blasts - with pieces that hold until they are hit, and debris and dust where the impacts are. Not for fire, smoke or explosions as fluids (film-vfx) or cloth tearing. |
 | [`edit-and-animatic`](skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |
 | [`environment-and-sets`](skills/environment-and-sets/SKILL.md) | Use when building a location, set, landscape or interior for a film shot or a game scene - terrain, buildings, scattered rocks and trees, sky backdrops, depth layers and set dressing - at real-world scale with the camera in mind. Not for a single prop (game-prop) or a playable level layout (game-level-design), though both reuse these steps. |
 | [`film-pipeline`](skills/film-pipeline/SKILL.md) | Use for any short film, trailer, music video, AI film contest entry (Higgsfield and similar) or animated story. The master plan from idea to delivered video, what contest winners did, the shot-list format every other film skill reads, and which skill or command handles each stage. Not for a single still or product shot (product-turntable) or game assets (game-prop, game-level-design). |

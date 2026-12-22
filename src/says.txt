@@ -159,3 +159,10 @@ lut_export: make a LUT, cube file for Resolve or Premiere, save the look
 color_config: use the client's LUT in Blender, custom OCIO config, CDL grade, show look
 delivery_pack: package the files for the client, turnover, send to another studio
 delivery_check: is this delivery complete, verify checksums, check what I received
+fracture: break, shatter, smash, crack, split into pieces, broken glass, brick wall to bricks, wood splinters
+fracture_bond: hold broken pieces together, glue, breakable joints, mortar, make the wall stand until it is hit
+crumble: fall apart slowly, disintegrate, collapse bit by bit, erode, turn to rubble, crumbling column
+strike: hit it with a ball, wrecking ball, bullet, cannonball, throw at the wall, explode, blast, bomb
+destruct_bake: run the destruction, simulate the collapse, bake the pieces to keyframes
+impact_debris: debris, rubble chips, flying bits, dust cloud where it hits, smoke of a collapse
+destruct_info: what is broken, how many pieces, how strong are the bonds, list destruction

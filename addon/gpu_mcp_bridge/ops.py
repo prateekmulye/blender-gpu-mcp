@@ -1228,3 +1228,7 @@ from . import ops_creature, ops_crowd  # noqa: E402
 OPS.update({**ops_creature.OPS, **ops_crowd.OPS})
 OPS.update(ops_worlds.OPS)
 OPS.update(ops_surface.OPS)
+
+from . import ops_destruct  # noqa: E402
+
+OPS.update(ops_destruct.OPS)
