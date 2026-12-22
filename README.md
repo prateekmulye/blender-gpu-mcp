@@ -154,12 +154,11 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 - **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
 - **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
+- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. Replies give the object's size, bottom and top.
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 
-**Measured, not promised.** [`bench/models.py`](bench/models.py) gives a model 12 small jobs, such as "Move the Vase so it stands on the Table", and measures the Blender scene afterwards. It works with any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one).
-
-<!-- bench table -->
+**Measured, not promised.** [`bench/models.py`](bench/models.py) gives a model 20 small jobs, such as "Move the Vase so it stands on the Table", and measures the Blender scene afterwards. It works with any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one).
 
 `find_tools` had the right tool among its five answers for 80% of 104 requests that were not used to build it. Another model (Qwen3-4B) wrote them from the tool descriptions, one per tool, and the vague ones were kept.
 

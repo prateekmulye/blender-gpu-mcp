@@ -2,8 +2,8 @@
  "suite": "tests/scene_check.py",
  "tools": {
   "add_primitive": {
-   "ok": 5,
-   "refused": 0
+   "ok": 11,
+   "refused": 1
   },
   "delete_object": {
    "ok": 1,
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 2,
+   "ok": 4,
    "refused": 0
   },
   "mesh_info": {
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "scene_check": {
@@ -46,8 +46,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 8,
-   "refused": 0
+   "ok": 11,
+   "refused": 3
   }
  }
 }

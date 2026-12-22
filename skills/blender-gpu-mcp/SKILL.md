@@ -42,6 +42,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 ## Pitfalls that cost a retry
 
 - `add_primitive` `size` is the full bounding size (the diameter for spheres, cylinders and cones). The final size is `size` × `scale`.
+- `location` is the object's middle, so a 2 m cube at z 0 is half underground. Pass `on` (`ground` or an object's name) to `add_primitive` or `transform` and the height is set for you.
 - `set_camera` moves the scene's current camera. After `storyboard`, that is a shot camera, so aim shot cameras with `constraint` `TRACK_TO` instead.
 - `render` with `width`/`height` changes the scene's resolution for later renders, and `storyboard` copies the current resolution into its animatic. Video needs even sizes.
 - `set_material` sets every value it doesn't receive back to its default. To give several objects one material, set it once, then `set_props` with `{"target":"objects/B","props":{"active_material":{"ref":"materials/Shared"}}}`.
