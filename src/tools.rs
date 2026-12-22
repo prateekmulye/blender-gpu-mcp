@@ -104,6 +104,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
+    ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
 
@@ -120,6 +121,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_handoff::tools());
+    v.extend(crate::tools_worlds::tools());
     v.extend(studio_tools());
     v.extend(session_tools());
     v.extend(crate::session::tools());

@@ -246,6 +246,8 @@ mod tests {
             "track_info",
             "anim_info",
             "vse_info",
+            "terrain_query",
+            "world_report",
         ];
         for name in reads
             .into_iter()

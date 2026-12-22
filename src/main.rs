@@ -19,6 +19,7 @@ mod tools_sculpt;
 mod tools_track;
 mod tools_vfx;
 mod tools_video;
+mod tools_worlds;
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;

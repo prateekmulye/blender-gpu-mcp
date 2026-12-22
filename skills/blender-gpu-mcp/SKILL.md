@@ -24,6 +24,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
 | tracking | Footage, feature tracking, camera solve, masks |
 | video | Sequencer edits, transitions, markers, storyboards, animatics |
+| worlds | Eroded terrain, landforms, roads, cities, props, scatter of millions with level of detail, tiles and heightmaps |
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 
 ## Habits that save tokens and mistakes
@@ -53,7 +54,8 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Story and shot list from an idea | `/bgmcp:shotlist` (agent story-director) |
 | Previs, animatic, shot cameras | cinematography, `/bgmcp:previs` (agent cinematographer) |
 | Mood, light, haze, grade | lighting-and-color |
-| Locations, terrain, scatter, set dressing | environment-and-sets |
+| Locations, sets, set dressing | environment-and-sets |
+| Landscapes, cities, roads, forests, anything kilometers wide | world-building |
 | Characters, turnarounds, same look every shot | characters-and-consistency |
 | Timing, easing, acting, cycles | animation-acting |
 | Fire, smoke, destruction, rain, magic | film-vfx |

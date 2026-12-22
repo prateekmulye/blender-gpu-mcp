@@ -970,8 +970,13 @@ def op_export_gltf(args):
         tagged.append((o, o.get("collider")))
         if collider != "none":
             o["collider"] = collider
-    _select_only(objs)
+    # Blender can't select a hidden object, so a named one (a level of detail, say) would be left out without a word.
+    hidden = [(o, o.hide_viewport, o.hide_get()) for o in objs if names and (o.hide_viewport or o.hide_get())]
+    for o, _, _ in hidden:
+        o.hide_viewport = False
+        o.hide_set(False)
     try:
+        _select_only(objs)
         bpy.ops.export_scene.gltf(
             filepath=out,
             export_format="GLB" if out.lower().endswith(".glb") else "GLTF_SEPARATE",
@@ -990,6 +995,9 @@ def op_export_gltf(args):
             export_tangents=_uses_normal_map(objs),
         )
     finally:
+        for o, viewport, eye in hidden:
+            o.hide_set(eye)
+            o.hide_viewport = viewport
         for o, old in tagged:
             if old is None:
                 o.pop("collider", None)
@@ -1092,7 +1100,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
@@ -1107,3 +1115,4 @@ OPS.update(ops_video.OPS)
 OPS.update(ops_handoff.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
+OPS.update(ops_worlds.OPS)
