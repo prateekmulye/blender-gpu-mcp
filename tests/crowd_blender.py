@@ -194,9 +194,14 @@ class Casts(unittest.TestCase):
         full = call("crowd_cast", name="Full", members=[{"object": "Ann"}], poses=8, max_vertices=100000)
         self.assertLess(got["members"][0]["vertices"], 1700)
         self.assertGreater(full["members"][0]["vertices"], 2 * got["members"][0]["vertices"])
-        thin, fine = (sorted(bpy.data.collections[n].objects, key=lambda o: o.name)[20].data for n in ("Thin", "Full"))
-        tree = BVHTree.FromPolygons(points(fine).tolist(), [tuple(p.vertices) for p in fine.polygons])
-        self.assertLess(max(tree.find_nearest(v)[3] for v in points(thin).tolist()), 0.01)
+        thin, full = (sorted(bpy.data.collections[n].objects, key=lambda o: o.name) for n in ("Thin", "Full"))
+        for k in range(0, len(thin), 5):
+            fine = full[k].data
+            tree = BVHTree.FromPolygons(points(fine).tolist(), [tuple(p.vertices) for p in fine.polygons])
+            V = points(thin[k].data)
+            self.assertLess(max(tree.find_nearest(v)[3] for v in V.tolist()), 0.01)
+            # the faces too: a face from the thigh to the hand would be a flap between them
+            self.assertLess(max(tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons), 0.02, k)
 
 
 class Street(unittest.TestCase):
@@ -331,7 +336,7 @@ class Street(unittest.TestCase):
             for f in range(30, 230):
                 a, b = (np.concatenate([body(n, g) for n in meshes]) for g in (f, f + 1))
                 slip.append(planted_step(a, b))
-            self.assertLess(np.median(slip), 0.002, i)
+            self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put
 
     def test_refusals_change_nothing(self):
         call("gait_cycle", armature="Ann", style="walk", in_place=False, name="Going")

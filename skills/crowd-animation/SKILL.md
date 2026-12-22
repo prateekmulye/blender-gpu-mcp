@@ -51,7 +51,7 @@ Enable: `toolsets {"enable":["crowds","motion"]}`. Three steps: a character or a
 
 - The paths are worked out once and stored. Move an obstacle, the ground or a threat, and you must run `crowd_new` again. Any frame then renders alone, so a farm can split the shot.
 - Set the scene's frame rate and range before `crowd_new`.
-- Each agent keeps clear of a disc as wide as its longest step, so bodies do not cut into each other. For a tighter crowd, at 0.8 one pair in 4785 close ones touched in our test street, and at 0.6 one in a hundred did, so check by eye.
+- Each agent keeps clear of a disc as wide as its longest step, so bodies do not cut into each other. For a tighter crowd, at 0.8 none of 4,697 close pairs touched in our test street, and at 0.6 about one in 160 did, so check by eye.
 - An obstacle counts as its convex outline. Split an L-shaped or hollow building into parts, or people treat the inside as solid. Anything above head height is ignored.
 - A `walk` crowd with a `route` is already walking on the first frame. Everyone else starts from standing and needs a second or two to reach their pace.
 - Two dense streams that meet head on in a narrow place do jam, and some people are carried back, as in life. Give opposite groups their own lanes.
