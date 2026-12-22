@@ -1174,6 +1174,8 @@ def op_export_gltf(args):
         tagged.append((o, o.get("collider")))
         if collider != "none":
             o["collider"] = collider
+    # Game engines get the skeleton, not an animator's control bones beside it.
+    controls = any(o.type == "ARMATURE" and any("bgmcp_control" in b for b in o.data.bones) for o in objs)
     # Blender can't select a hidden object, so a named one (a level of detail, say) would be left out without a word.
     hidden = [(o, o.hide_viewport, o.hide_get()) for o in objs if names and (o.hide_viewport or o.hide_get())]
     for o, _, _ in hidden:

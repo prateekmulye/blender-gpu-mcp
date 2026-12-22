@@ -101,8 +101,19 @@ tools:
   - mcp__blender-gpu-mcp__walk_path
   - mcp__plugin_bgmcp_blender-gpu-mcp__look_at
   - mcp__blender-gpu-mcp__look_at
+  - mcp__plugin_bgmcp_blender-gpu-mcp__control_keys
+  - mcp__blender-gpu-mcp__control_keys
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_switch
+  - mcp__blender-gpu-mcp__rig_switch
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_transfer
+  - mcp__blender-gpu-mcp__rig_transfer
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_info
+  - mcp__blender-gpu-mcp__rig_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__pose_library
+  - mcp__blender-gpu-mcp__pose_library
 skills:
   - bgmcp:blender-gpu-mcp
+  - bgmcp:character-rigging
   - bgmcp:animation-acting
   - bgmcp:acting-methods
   - bgmcp:animation-styles

@@ -87,6 +87,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | Timing, easing, acting, cycles | animation-acting (agent character-animator) |
 | Comic-book, painterly, anime or stop-motion look | animation-styles (agent stylization-artist) |
 | Walks, runs, motion capture, talking faces | character-motion |
+| Rigs, hand posing, drivers, saved poses | character-rigging |
 | Crowds, herds, flocks, extras | crowd-animation |
 | Fire, smoke, rain, magic | film-vfx (agent vfx-supervisor) |
 | Escher worlds, paradoxes, portals, 4D, optical illusions | impossible-geometry |

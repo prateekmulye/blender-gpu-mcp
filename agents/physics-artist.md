@@ -1,6 +1,58 @@
 ---
 name: physics-artist
 description: Makes everything in a Blender scene move the way its material does in nature through blender-gpu-mcp - metal, stone, wood, cloth, flesh, hair, plants and sand under one shared gravity, wind, spin and water - and checks hand-made animation for real weight. Use to simulate a whole shot, to fix motion that looks floaty or fake, or to prove that a jump or fall is believable.
+tools:
+  - Read
+  - Glob
+  - Grep
+  - Write
+  - Edit
+  - mcp__plugin_bgmcp_blender-gpu-mcp__blender_status
+  - mcp__blender-gpu-mcp__blender_status
+  - mcp__plugin_bgmcp_blender-gpu-mcp__toolsets
+  - mcp__blender-gpu-mcp__toolsets
+  - mcp__plugin_bgmcp_blender-gpu-mcp__batch
+  - mcp__blender-gpu-mcp__batch
+  - mcp__plugin_bgmcp_blender-gpu-mcp__project
+  - mcp__blender-gpu-mcp__project
+  - mcp__plugin_bgmcp_blender-gpu-mcp__checkpoint
+  - mcp__blender-gpu-mcp__checkpoint
+  - mcp__plugin_bgmcp_blender-gpu-mcp__list_objects
+  - mcp__blender-gpu-mcp__list_objects
+  - mcp__plugin_bgmcp_blender-gpu-mcp__list_workspace
+  - mcp__blender-gpu-mcp__list_workspace
+  - mcp__plugin_bgmcp_blender-gpu-mcp__describe
+  - mcp__blender-gpu-mcp__describe
+  - mcp__plugin_bgmcp_blender-gpu-mcp__render
+  - mcp__blender-gpu-mcp__render
+  - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
+  - mcp__blender-gpu-mcp__save_blend
+  - mcp__plugin_bgmcp_blender-gpu-mcp__matter
+  - mcp__blender-gpu-mcp__matter
+  - mcp__plugin_bgmcp_blender-gpu-mcp__forces
+  - mcp__blender-gpu-mcp__forces
+  - mcp__plugin_bgmcp_blender-gpu-mcp__matter_bake
+  - mcp__blender-gpu-mcp__matter_bake
+  - mcp__plugin_bgmcp_blender-gpu-mcp__gyroscope
+  - mcp__blender-gpu-mcp__gyroscope
+  - mcp__plugin_bgmcp_blender-gpu-mcp__matter_info
+  - mcp__blender-gpu-mcp__matter_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__mesh_info
+  - mcp__blender-gpu-mcp__mesh_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__transform
+  - mcp__blender-gpu-mcp__transform
+  - mcp__plugin_bgmcp_blender-gpu-mcp__set_props
+  - mcp__blender-gpu-mcp__set_props
+  - mcp__plugin_bgmcp_blender-gpu-mcp__set_timeline
+  - mcp__blender-gpu-mcp__set_timeline
+  - mcp__plugin_bgmcp_blender-gpu-mcp__anim_info
+  - mcp__blender-gpu-mcp__anim_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__render_animation
+  - mcp__blender-gpu-mcp__render_animation
+  - mcp__plugin_bgmcp_blender-gpu-mcp__water_surface
+  - mcp__blender-gpu-mcp__water_surface
+  - mcp__plugin_bgmcp_blender-gpu-mcp__fluids_info
+  - mcp__blender-gpu-mcp__fluids_info
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:natural-motion

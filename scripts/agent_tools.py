@@ -85,14 +85,16 @@ AGENT_TOOLS = {
         "turntable", "export_model"]},
     "rigger": {"builtin": WRITE, "mcp": BASE + [
         "armature_new", "rig_bind", "shape_key", "constraint", "set_props", "pose_keys", "anim_info", "mesh_info",
-        "biped_new", "rig_map", "face_setup", "creature_new", "motion_info"]},
+        "biped_new", "rig_map", "face_setup", "creature_new", "motion_info",
+        "control_rig", "control_keys", "rig_switch", "rig_info", "rigify_rig", "driver", "custom_props", "pose_library"]},
     "character-animator": {"builtin": WRITE, "mcp": BASE + [
         "keyframe", "animate", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
         "set_timeline", "set_props", "constraint", "render_animation", "render_settings", "gp_new", "gp_draw",
         "gp_frames", "gp_info",
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
         "motion_info", "face_setup", "face_keys", "lip_sync", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
-        "crowd_promote", "asset_override", "walk_path", "look_at"]},
+        "crowd_promote", "asset_override", "walk_path", "look_at", "control_keys", "rig_switch", "rig_transfer", "rig_info",
+        "pose_library"]},
     "style-director": {"builtin": WRITE, "mcp": BASE + [
         "style_recipe", "style_apply", "style_measure", "style_match", "style_replay", "style_brief", "style_info",
         "render_settings", "render_passes"]},
@@ -107,6 +109,9 @@ AGENT_TOOLS = {
         "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
         "clip_load",
         "view_layers", "layers_render", "color_manage", "color_info", "image_convert", "lut_export", "color_config"]},
+    "physics-artist": {"builtin": WRITE, "mcp": BASE + [
+        "matter", "forces", "matter_bake", "gyroscope", "matter_info", "mesh_info", "transform", "set_props", "set_timeline",
+        "anim_info", "render_animation", "water_surface", "fluids_info"]},
     "vfx-supervisor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "set_material", "rigid_body", "rigid_connect", "particles",
         "particles_to_objects", "force_field", "cloth", "soft_body", "collision", "fluid", "ocean", "bake_physics",

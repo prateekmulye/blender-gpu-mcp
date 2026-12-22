@@ -109,6 +109,15 @@ plate_ingest: generated video ai clip came back import result bring back
 continuity_check: does ai video still match drift compare consistent same scene
 biped_new: make a person, stand-in character, mannequin, human figure, dummy with a rig and face
 rig_map: which bone is which, bone names, skeleton not recognised, fix bone mapping
+control_rig: build a full rig with controls, IK legs and arms, animator controls, make this skeleton easy to pose
+control_keys: put the hand on the door handle, pose the character by hand, crouch, step, point, keyframe the rig controls
+rig_switch: change arm from FK to IK without popping, hand follows the head or chest, turn the control rig off
+rig_transfer: edit mocap by hand, put the walk on the controls, bake the rig back to a clip
+rig_info: which controls does this rig have, list handles and sliders
+rigify_rig: Rigify, rig a horse, dog, cat, wolf, bird or shark, generate an animal rig
+driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key
+custom_props: add my own data to an object, health, item id, slider on a rig, metadata for the game engine, glTF extras
+pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets
 motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
 clip_retarget: put this animation on another character, transfer motion between skeletons
 gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle

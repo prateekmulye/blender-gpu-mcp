@@ -13,7 +13,7 @@ import json, os, subprocess, sys, time
 
 exe, ws = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff,style,video,editorial"
+SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff,style,video,editorial,rigging,matter"
 LAST = 72
 
 
@@ -102,6 +102,24 @@ s("portal_pair", name="Door", a_location=[5.2, 0, 1.75], a_facing=[0, -1, 0], b_
 crossed = [s("portal_send", object=part, portal="Door A", frames=[1, LAST])["crosses_at_frame"] for part in ("HeroBody", "HeroHead")]
 assert max(crossed) - min(crossed) <= 6, crossed
 
+# A guard who stands breathing with full rig controls, and turns the head on top of that motion.
+s("biped_new", name="Guard", height=1.85, location=[10, -6, 0.05], heading_deg=230)
+s("gait_cycle", armature="Guard", name="Breathe", style="idle")
+s("control_rig", armature="Guard")
+s("clip_use", armature="Guard", clip="Breathe", start=1, until=LAST)
+copied = s("rig_transfer", armature="Guard", to="controls", start=1, end=LAST)
+assert copied["largest_difference"]["mm"] < 0.1, copied
+s("control_keys", armature="Guard", on_top=True, keys=[
+    {"frame": 20, "controls": {"head": {"turn_deg": [0, 0, 0]}}}, {"frame": 40, "controls": {"head": {"turn_deg": [0, 30, 0]}}}])
+
+# A steel ball let go from 2 m under the scene's own gravity, among people and bricks that it must leave alone.
+s("add_primitive", kind="uv_sphere", name="Steel ball", size=0.3, location=[6, -9, 0.05 + 0.15 + 2])
+s("matter", objects=["Steel ball"], material="steel")
+s("matter", objects=["Square"], material="concrete", behaves="still")
+dropped = s("matter_bake", frames=[1, LAST])
+fell = next(o for o in dropped["objects"] if o["object"] == "Steel ball")["first_hit"]  # 0.639 s and 6.26 m/s from 2 m
+assert fell[0] == 17 and abs(fell[1] - 6.26) < 0.05, dropped
+
 # A basin with a floating cork, and a square still wet from rain.
 s("add_primitive", kind="cube", name="Basin", size=1, scale=[4.4, 3.4, 0.7], location=[-8.8, -4, 0.4])
 s("add_primitive", kind="cube", name="Hollow", size=1, scale=[4, 3, 0.7], location=[-8.8, -4, 0.55])
@@ -144,6 +162,8 @@ def measure(s):
     c = s("world_report")
     out["trees"] = next(x["instances"] for x in c["layers"] if x["layer"] == "Forest")
     assert out["trees"] == forest["instances"], c
+    out["guard"] = s("rig_info", armature="Guard")
+    out["matter"] = s("matter_info")
     out["first objects"] = s("list_objects")["objects"]
     return out
 

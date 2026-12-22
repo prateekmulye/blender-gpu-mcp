@@ -62,14 +62,15 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Organic characters | sculptor | modeling, uv, sculpt, advanced | sculpt, low-poly, normal bake |
 | Materials, look | lookdev-artist | uv, surface, animation, render, interchange, advanced | materials, turntable |
 | Textures, wear, baked maps | texture-artist | modeling, uv, surface, animation, advanced | textured meshes, texture files, check scores |
-| Rigs | rigger | modeling, animation, motion, crowds, advanced | armature, weights, face shapes |
+| Rigs | rigger | modeling, animation, rigging, motion, crowds, advanced | armature, weights, face shapes |
 | Layout and staging | layout-artist | animation, render, video, studio, advanced | cameras per shot, layout animatic |
 | Camera and light plan | cinematographer | animation, render, micro, impossible, video, advanced | lenses, moves, light, review frames |
 | 2D boards | storyboard-artist | grease_pencil, render, video, advanced | drawn boards, board animatic |
-| Animation | character-animator | animation, motion, crowds, grease_pencil, render, studio, advanced | keyed shots from acting sheets |
+| Animation | character-animator | animation, rigging, motion, crowds, grease_pencil, render, studio, advanced | keyed shots from acting sheets |
 | Look from words or references | style-director | style, render, advanced | style recipe, measured closeness, sheet |
 | Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
 | Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |
+| Natural motion of things | physics-artist | matter, fluids, render, advanced | baked motion, warnings, fingerprint |
 | VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, advanced | baked sims |
 | Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, plate |
 | Comp and grade | compositor-colorist | render, tracking, interchange, advanced | comp tree, graded frames |
