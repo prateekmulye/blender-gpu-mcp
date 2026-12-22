@@ -295,7 +295,25 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 
 Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees.
 
-Generated walks and runs are built from published measurements of people and checked against them: joint curves of 54 walking adults ([Moissenet 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6606631/)) and 28 runners ([Fukuchi 2017](https://doi.org/10.7717/peerj.3298)), with ground forces worked out from the moving mass. Hip, knee and ankle stay within 9 degrees rms from 1.0 to 4.5 m/s. What still differs from people: the body rises and falls less in a walk (about 2 cm, people about 4), a heavy backpack leans the body a little too far, and there are no slopes, stairs, stumbles or shoves. Upper body timing in runs is an estimate.
+Generated walks and runs are built from published measurements of people and checked against them: joint curves of 54 walking adults ([Moissenet 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6606631/)) and 28 runners ([Fukuchi 2017](https://doi.org/10.7717/peerj.3298)), with ground forces worked out from the moving mass. Hip, knee and ankle stay within 9 degrees rms from 1.0 to 4.5 m/s.
+
+The plain walk was also compared with motion capture of 57 adults walking at their own pace ([public dataset, CC BY 4.0](https://data.mendeley.com/datasets/svx74xcrjr/3)): each person against a walk made for the same leg length and speed. A score of 1 means the walk is as close to a person as another person is; lower is closer. It was tuned on 29 people. These are the results for the other 28 ([all numbers](tests/recorded_walk.json)):
+
+| | hip | knee | ankle | shoulder | elbow | pelvis turn | chest turn | head turn | body rise |
+|---|---|---|---|---|---|---|---|---|---|
+| Score | 0.88 | 1.22 | 1.22 | 0.72 | 0.96 | 0.80 | 0.72 | 0.69 | 1.15 |
+
+The 28 were never tuned on, but they were looked at three times during the work, so they are not a perfectly blind test.
+
+What still differs from people: the ankle rises 18 cm over a stride (people 14), the knee is about 7 degrees more bent at touch-down, the hip swings about 6 degrees further, and the body rises and falls 3.3 cm (people 3.9). Both sides move alike, which no person does exactly. Runs, turns and eye movements follow published numbers but were not compared with recordings, walks faster than 1.7 m/s are outside what was recorded, and the timing of a runner's upper body is an estimate. There are no slopes, stairs, stumbles or shoves.
+
+To check these claims yourself, from the repository folder:
+
+| Claim | Command |
+|---|---|
+| Planted feet, retargeting, capture files, lip sync (needs `espeak-ng`) | `blender -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` |
+| Published joint curves, ground force, balance, routes, gaze and blinks | `blender -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` |
+| Comparison with recorded people | Download the dataset (717 MB) and unpack it, then `blender -b --factory-startup --python-exit-code 1 -P tests/recorded_walk.py -- FOLDER` |
 
 Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
 

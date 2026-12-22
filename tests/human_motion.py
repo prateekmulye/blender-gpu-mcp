@@ -9,6 +9,7 @@ import sys
 import unittest
 
 import bpy
+from mathutils import Matrix
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,6 +72,21 @@ class Human(unittest.TestCase):
             self.assertGreater((f < 0.1).mean(), 0.1)  # both feet are off the ground for a while
             self.assertTrue(2.0 < f.max() < 3.1, f.max())
             self.assertAlmostEqual(f.mean(), 1, places=2)
+
+    def test_no_part_of_the_skin_goes_into_the_floor(self):
+        """Toes used to scrape 3 cm deep right after they left the ground."""
+        for style, speed in (("walk", 0.45), ("walk", 1.35), ("walk", 1.8), ("run", 2.7), ("sneak", 0.7), ("tired", 0.8)):
+            c = self.call("gait_cycle", armature="Ann", style=style, speed=speed)
+            low = []
+            for f in range(1, c["cycle_frames"] + 1):
+                self.scene.frame_set(f)
+                o = bpy.data.objects["AnnBody"].evaluated_get(bpy.context.evaluated_depsgraph_get())
+                co = np.empty(3 * len(o.data.vertices), np.float32)
+                o.data.vertices.foreach_get("co", co)
+                m = np.array(o.matrix_world)
+                low.append((co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])[:, 2].min())
+            with self.subTest(style=style, speed=speed):
+                self.assertGreater(min(low), -0.012)
 
     def test_weight_rides_over_the_planted_foot(self):
         for style in ("walk", "sneak", "tired"):
@@ -172,6 +188,34 @@ class Human(unittest.TestCase):
         self.assertGreater(min(hr.angles(P, _, R, s)["knee"].min() for s in "LR"), -0.5)
         self.refuse("points", "walk_path", armature="Ann", points=[])
         self.refuse("already is", "walk_path", armature="Ann", points=[[0, 0]])
+
+    def test_a_route_is_in_world_meters_whatever_the_rig_is(self):
+        def y_up():  # as Mixamo and FBX files come in
+            self.rig.data.transform(Matrix.Rotation(-math.pi / 2, 4, "X"))
+            self.rig.rotation_euler = (math.pi / 2, 0, 0)
+
+        for kind, change in (("turned", lambda: setattr(self.rig, "rotation_euler", (0, 0, 2.0))), ("Y up", y_up),
+                             ("small", lambda: setattr(self.rig, "scale", (0.4,) * 3)), ("moved", lambda: setattr(self.rig, "location", (1, 2, 0)))):
+            with self.subTest(kind):
+                self.setUp()
+                change()
+                bpy.context.view_layer.update()
+                x, y = self.rig.location[:2]
+                c = self.call("walk_path", armature="Ann", points=[[x + 1.5, y - 2]])
+                P, *_ = self.moves(c)
+                legs = (P["upper_leg.L"] + P["upper_leg.R"]) / 2
+                np.testing.assert_allclose(legs[0, :2], [x, y], atol=0.06)
+                np.testing.assert_allclose(legs[-1, :2], [x + 1.5, y - 2], atol=0.06)
+                self.assertAlmostEqual(c["route_m"], 2.5, delta=0.02)
+                self.assertLessEqual(c["slide_cm"], 0.05)
+                self.assertLess(P["foot.L"][:, 2].min(), 0.12)
+
+    def test_ankles_stay_in_the_range_a_loaded_ankle_has(self):
+        # 38 degrees is the most the joint limits of the rigging tools allow a loaded ankle (estimate); a gait stays short of it
+        for style, speed in (("walk", 1.35), ("walk", 1.8), ("sneak", 0.7), ("tired", 0.8), ("march", 1.3), ("run", 3.0)):
+            with self.subTest(style=style, speed=speed):
+                _, m = self.gait(style, speed)
+                self.assertLess(max(m[f"ankle.{s}"].max() for s in "LR"), 36)
 
     def look(self, frames):
         rows = []
