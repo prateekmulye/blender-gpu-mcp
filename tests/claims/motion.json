@@ -133,5 +133,10 @@
     "claim": "Blinks come at a human rate and last 0.1 to 0.3 seconds",
     "test": "tests/human_motion.py",
     "line": "self.assertTrue(((runs > 0.05) & (runs < 0.35)).all(), runs)  # a blink lasts 0.1 to 0.3 s"
+  },
+  {
+    "claim": "No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps",
+    "test": "tests/human_motion.py",
+    "line": "self.assertGreater(min(low), -0.012)"
   }
 ]
