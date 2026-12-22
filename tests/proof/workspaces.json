@@ -238,7 +238,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 195,
+   "ok": 201,
    "refused": 0
   },
   "rig_bind": {
@@ -302,7 +302,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 62,
+   "ok": 66,
    "refused": 0
   },
   "set_world": {

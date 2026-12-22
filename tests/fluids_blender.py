@@ -290,6 +290,8 @@ class Caustics(Base):
         sc.cycles.caustics_refractive = False
         self.assertLess(self.light(32)[0], 0.02)
         do("caustics", through=["Ball"], onto=["Floor"], method="full")
+        # Plain path tracing finds the lamp by chance, so a wider one: with 0.5 m the answer moved by 0.09 from seed to seed.
+        bpy.data.lights["Lamp"].shadow_soft_size = 3
         full, _ = self.light(2000)
         self.assertAlmostEqual(full, want, delta=0.08)
 
