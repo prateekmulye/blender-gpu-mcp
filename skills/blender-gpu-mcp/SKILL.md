@@ -19,6 +19,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | modeling, uv | Edit-mesh steps by rule, curves, text, booleans, mesh health; unwrap, pack, texel density, checker |
 | sculpt | Remesh, brush strokes, low-poly copy, normal-map bake |
 | animation | Armatures, auto weights, pose keys, keys on any setting, shape keys, NLA, bake, turntable |
+| motion | Walk and run cycles, motion capture, retargeting, foot lock, faces, lip sync |
 | grease_pencil | 2D drawing and frame-by-frame animation |
 | render | Video and sequence output, EXR passes, lens, light rigs, sky/HDRI, settings, compositor |
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
@@ -56,6 +57,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | Locations, terrain, scatter, set dressing | environment-and-sets |
 | Characters, turnarounds, same look every shot | characters-and-consistency |
 | Timing, easing, acting, cycles | animation-acting |
+| Walks, runs, motion capture, talking faces | character-motion |
 | Fire, smoke, destruction, rain, magic | film-vfx |
 | Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` |
 | One finished CG shot | `/bgmcp:shot` |

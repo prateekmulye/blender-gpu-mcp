@@ -1107,3 +1107,8 @@ OPS.update(ops_video.OPS)
 OPS.update(ops_handoff.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
+
+from . import ops_face, ops_motion  # noqa: E402
+
+OPS.update(ops_motion.OPS)
+OPS.update(ops_face.OPS)

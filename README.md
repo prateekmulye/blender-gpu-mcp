@@ -257,6 +257,25 @@ Blender's own sculpt brushes need an interactive viewport, so they cannot run he
 
 The test suite drops crates, drapes a pinned banner, bakes both to keys and morph targets, exports a GLB and plays it in three.js and Bevy. Fluids need the Blender app: Mantaflow aborts inside the `bpy` Python module (even Blender's own Quick Smoke does), so there `fluid` refuses before changing anything.
 
+**`motion` toolset** (enable with `toolsets {"enable":["motion"]}`):
+
+| Tool | What it does |
+|---|---|
+| `biped_new` | A ready character: named skeleton, simple skinned body, and a head with working jaw, lips, eyelids and brows |
+| `rig_map` | Shows which bones a rig uses for each body part (Mixamo, Rigify, Unreal, VRM, 3ds Max, CMU and SMPL style names) and lets you correct it |
+| `motion_import` | BVH or FBX motion capture as a clip at the scene's frame rate; works out units and up axis, finds the footsteps, optionally straight onto your rig |
+| `clip_retarget` | Moves a clip to a rig with other bone names, rest pose, proportions, scale and facing; planted feet stay locked |
+| `gait_cycle` | Seamless walk, run, sneak, march, tired walk or idle for any mapped biped, solved so planted feet do not slide |
+| `foot_lock` | Takes foot sliding out of a clip and reports it before and after in centimeters |
+| `clip_edit` | Trim, change speed, mirror, close into a loop (finds the best cycle) or take out travel |
+| `clip_use` | Plays a clip with repeats, fades, phase offset and matching forward travel |
+| `motion_info` | Clips with length, speed, footsteps and measured slide, floor contact and loop seam |
+| `face_setup` | Facial controls from existing shape keys (ARKit, VRM, Oculus names) or new ones made from landmarks |
+| `face_keys` | Expressions and single controls over time, and natural blinks |
+| `lip_sync` | Mouth movement from a voice recording, analysed locally, or from exact cues; drives shape keys or a jaw bone |
+
+Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees. Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
+
 **`tracking` toolset** (enable with `toolsets {"enable":["tracking"]}`):
 
 | Tool | What it does |
@@ -352,6 +371,7 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`ai-video-handoff`](skills/ai-video-handoff/SKILL.md) | Use when Blender previs must feed an AI image or video model (Higgsfield, Seedance, Veo, Kling, Runway, Luma, LTX, Wan VACE, Cosmos Transfer and similar) or when a generated clip comes back into Blender - handoff_pack renders the conditioning pack (start/end frames, depth, normals, edges, pose, exact camera, control videos) at a quality tier, plate_ingest brings the clip in, continuity_check measures drift and says whether to reuse the Blender camera. Also covers spending rules. Not for fully rendered CG shots (cinematography plus film-vfx). |
 | [`animation-acting`](skills/animation-acting/SKILL.md) | Use when animating anything that should feel alive - characters, creatures, props, vehicles or cameras - for film or games. Timing and spacing, easing, anticipation and overshoot, arcs, holds, cycles and layered actions, mapped to animate, pose_keys, shape_key, nla_strip and bake_anim settings. Not for physics simulations (film-vfx, physics-for-games) or camera framing (cinematography). |
 | [`blender-gpu-mcp`](skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
+| [`character-motion`](skills/character-motion/SKILL.md) | Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency). |
 | [`characters-and-consistency`](skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
 | [`cinematography`](skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
 | [`edit-and-animatic`](skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |

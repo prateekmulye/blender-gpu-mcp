@@ -1,0 +1,12 @@
+biped_new: make a person, stand-in character, mannequin, human figure, dummy with a rig and face
+rig_map: which bone is which, bone names, skeleton not recognised, fix bone mapping
+motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
+clip_retarget: put this animation on another character, transfer motion between skeletons
+gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle
+foot_lock: feet are sliding, skating, floating, plant the feet on the ground
+clip_edit: loop this animation, mirror it, speed it up, slow it down, trim it, walk on the spot
+clip_use: play the walk, repeat the animation, blend from walk to run, make them walk forward
+motion_info: list animations, how long is the clip, check for foot sliding
+face_setup: give the face controls, facial rig, blendshapes, ARKit shape keys
+face_keys: smile, look sad, angry or surprised, raise eyebrows, blink, facial expression
+lip_sync: make the character talk, move the mouth to this audio, voice, dialogue
