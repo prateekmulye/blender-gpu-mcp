@@ -1362,6 +1362,11 @@ OPS.update(ops_worlds.OPS)
 from . import ops_editable  # noqa: E402
 
 OPS.update(ops_editable.OPS)
+
+from . import ops_framing, ops_layout, ops_review, ops_tree  # noqa: E402
+
+for _m in (ops_tree, ops_layout, ops_framing, ops_review):
+    OPS.update(_m.OPS)
 OPS.update(ops_surface.OPS)
 
 from . import ops_destruct  # noqa: E402

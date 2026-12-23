@@ -121,6 +121,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
     ("editable", "Worlds that stay editable: streams, bridges, trees and flowers from a short description, changed later in one line while everything an artist moved, reshaped, painted or animated by hand stays."),
+    ("layout", "Layout and framing: what hangs from what, placing things on surfaces and in line, what floats, collides or blocks a path, what each camera sees of the things that matter, and review sheets."),
     ("interchange", "Studio file exchange: USD and Alembic in and out, shot files that reference assets, a measured check against the scene, view layers and light groups to EXR, color management (OpenColorIO, ACES, LUTs), checked delivery folders."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
@@ -159,6 +160,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_impossible::tools());
     v.extend(crate::tools_worlds::tools());
     v.extend(crate::tools_editable::tools());
+    v.extend(crate::tools_layout::tools());
     v.extend(crate::tools_interchange::tools());
     v.extend(crate::tools_micro::tools());
     v.extend(studio_tools());
@@ -1155,8 +1157,26 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
                     a.insert(p.key.into(), json!(abs));
                 }
             }
-            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s))?;
-            let r = relativize(&ws, r);
+            // A tool with return_image writes a small copy for the model to look at.
+            let shown = (a.remove("return_image") == Some(json!(true))).then(|| preview_path(&ws));
+            if let Some(p) = &shown {
+                a.insert("preview".into(), json!(p));
+            }
+            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s));
+            let picture = shown.map(|p| {
+                let b = fs::read(&p);
+                let _ = fs::remove_file(&p);
+                b
+            });
+            let mut r = relativize(&ws, r?);
+            if let Some(b) = picture {
+                if let Some(o) = r.as_object_mut() {
+                    o.remove("preview");
+                }
+                let mut out = simple(r);
+                out.image_png = Some(b.map_err(|e| format!("preview: {e}"))?);
+                return Ok(out);
+            }
             if tool == "render_animation" {
                 if let Some(divisor) = r.get("fps_base").cloned() {
                     let mut compacted = compact(r);

@@ -45,6 +45,8 @@ const OUTPUT_ONLY: &[&str] = &[
     "turntable",
     "storyboard",
     "world_options",
+    "frame_check",
+    "review_sheet",
     "bake_normals",
     "cutout",
 ];
