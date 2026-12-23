@@ -2,15 +2,23 @@
  "suite": "tests/handoff.py",
  "tools": {
   "add_light": {
+   "ok": 2,
+   "refused": 0
+  },
+  "add_modifier": {
    "ok": 1,
    "refused": 0
   },
   "add_primitive": {
-   "ok": 8,
+   "ok": 45,
    "refused": 0
   },
   "armature_new": {
    "ok": 1,
+   "refused": 0
+  },
+  "camera_lens": {
+   "ok": 6,
    "refused": 0
   },
   "clip_load": {
@@ -18,7 +26,7 @@
    "refused": 0
   },
   "continuity_check": {
-   "ok": 15,
+   "ok": 21,
    "refused": 1
   },
   "describe": {
@@ -26,7 +34,7 @@
    "refused": 0
   },
   "handoff_pack": {
-   "ok": 6,
+   "ok": 7,
    "refused": 1
   },
   "keyframe": {
@@ -34,12 +42,16 @@
    "refused": 0
   },
   "node_graph": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "plate_ingest": {
    "ok": 4,
    "refused": 1
+  },
+  "render": {
+   "ok": 6,
+   "refused": 0
   },
   "render_animation": {
    "ok": 1,
@@ -50,19 +62,19 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "set_camera": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "set_material": {
-   "ok": 5,
+   "ok": 42,
    "refused": 0
   },
   "set_props": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "set_timeline": {
@@ -70,7 +82,7 @@
    "refused": 0
   },
   "set_world": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   }
  }
