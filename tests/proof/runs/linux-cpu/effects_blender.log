@@ -1,0 +1,148 @@
+test_a_cape_lies_on_the_back_of_a_dressed_body (__main__.Garments.test_a_cape_lies_on_the_back_of_a_dressed_body) ... ./addon/gpu_mcp_bridge/ops_face.py:381: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+./addon/gpu_mcp_bridge/ops_worlds.py:643: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_a_character_stored_lying_down_in_centimeters_gets_the_same_clothes (__main__.Garments.test_a_character_stored_lying_down_in_centimeters_gets_the_same_clothes) ... ok
+test_a_shirt_hem_hangs_level (__main__.Garments.test_a_shirt_hem_hangs_level) ... ok
+test_hems_are_clean_and_where_asked (__main__.Garments.test_hems_are_clean_and_where_asked) ... ok
+test_refusals (__main__.Garments.test_refusals) ... ok
+test_shirt_goes_over_trousers (__main__.Garments.test_shirt_goes_over_trousers) ... ok
+test_skin_never_shows_through_clothes_while_walking (__main__.Garments.test_skin_never_shows_through_clothes_while_walking) ... /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+ok
+test_skirt_swings_and_keeps_its_length (__main__.Garments.test_skirt_swings_and_keeps_its_length) ... ok
+test_effects_see_every_render_layer_in_its_place (__main__.Live.test_effects_see_every_render_layer_in_its_place)
+A red card in front of a green one, each on its own layer, must look as if rendered together. ... ./addon/gpu_mcp_bridge/ops.py:597: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+./addon/gpu_mcp_bridge/ops.py:892: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:21.078  render           | Saved: 'TMP/tmp2kvrhqsa/one.png'
+./addon/gpu_mcp_bridge/ops_render.py:524: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  old = sc.compositing_node_group
+./addon/gpu_mcp_bridge/ops_render.py:525: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  sc.compositing_node_group = group
+00:21.415  render           | Saved: 'TMP/tmp2kvrhqsa/two.png'
+ok
+test_live_compositor_reaches_every_view (__main__.Live.test_live_compositor_reaches_every_view) ... ok
+test_a_ball_leaves_a_groove_of_its_own_shape (__main__.Marks.test_a_ball_leaves_a_groove_of_its_own_shape) ... ok
+test_marks_appear_when_touched_and_any_frame_shows_alone (__main__.Marks.test_marks_appear_when_touched_and_any_frame_shows_alone) ... ok
+test_nothing_touching_is_an_error_and_changes_nothing (__main__.Marks.test_nothing_touching_is_an_error_and_changes_nothing) ... ok
+test_wet_marks_dry_and_change_the_material (__main__.Marks.test_wet_marks_dry_and_change_the_material) ... ok
+test_a_grey_ramp_reads_as_what_it_is (__main__.Scopes.test_a_grey_ramp_reads_as_what_it_is) ... ok
+test_colours_land_at_their_broadcast_angles (__main__.Scopes.test_colours_land_at_their_broadcast_angles) ... ok
+test_faults_are_named (__main__.Scopes.test_faults_are_named) ... ok
+test_a_band_hears_only_itself (__main__.Sound.test_a_band_hears_only_itself) ... ok
+test_beats_and_tempo (__main__.Sound.test_beats_and_tempo) ... ok
+test_refusals (__main__.Sound.test_refusals) ... ok
+test_a_broken_file_is_refused (__main__.Volumes.test_a_broken_file_is_refused) ... ok
+test_sequence_plays_and_renders (__main__.Volumes.test_sequence_plays_and_renders) ... ./addon/gpu_mcp_bridge/ops.py:748: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if not world.use_nodes:
+00:26.184  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:26.184  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:29.033  render           | Saved: 'TMP/tmp2kvrhqsa/puff5.png'
+00:31.632  render           | Saved: 'TMP/tmp2kvrhqsa/puff7.png'
+00:34.588  render           | Saved: 'TMP/tmp2kvrhqsa/puff9.png'
+ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 33.954s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+bake: frame 1 :: 40
+bake: frame 2 :: 40
+bake: frame 3 :: 40
+bake: frame 4 :: 40
+bake: frame 5 :: 40
+bake: frame 6 :: 40
+bake: frame 7 :: 40
+bake: frame 8 :: 40
+bake: frame 9 :: 40
+bake: frame 10 :: 40
+bake: frame 11 :: 40
+bake: frame 12 :: 40
+bake: frame 13 :: 40
+bake: frame 14 :: 40
+bake: frame 15 :: 40
+bake: frame 16 :: 40
+bake: frame 17 :: 40
+bake: frame 18 :: 40
+bake: frame 19 :: 40
+bake: frame 20 :: 40
+bake: frame 21 :: 40
+bake: frame 22 :: 40
+bake: frame 23 :: 40
+bake: frame 24 :: 40
+bake: frame 25 :: 40
+bake: frame 26 :: 40
+bake: frame 27 :: 40
+bake: frame 28 :: 40
+bake: frame 29 :: 40
+bake: frame 30 :: 40
+bake: frame 31 :: 40
+bake: frame 32 :: 40
+bake: frame 33 :: 40
+bake: frame 34 :: 40
+bake: frame 35 :: 40
+bake: frame 36 :: 40
+bake: frame 37 :: 40
+bake: frame 38 :: 40
+bake: frame 39 :: 40
+bake: frame 40 :: 40
+bake: frame 1 :: 50
+bake: frame 2 :: 50
+bake: frame 3 :: 50
+bake: frame 4 :: 50
+bake: frame 5 :: 50
+bake: frame 6 :: 50
+bake: frame 7 :: 50
+bake: frame 8 :: 50
+bake: frame 9 :: 50
+bake: frame 10 :: 50
+bake: frame 11 :: 50
+bake: frame 12 :: 50
+bake: frame 13 :: 50
+bake: frame 14 :: 50
+bake: frame 15 :: 50
+bake: frame 16 :: 50
+bake: frame 17 :: 50
+bake: frame 18 :: 50
+bake: frame 19 :: 50
+bake: frame 20 :: 50
+bake: frame 21 :: 50
+bake: frame 22 :: 50
+bake: frame 23 :: 50
+bake: frame 24 :: 50
+bake: frame 25 :: 50
+bake: frame 26 :: 50
+bake: frame 27 :: 50
+bake: frame 28 :: 50
+bake: frame 29 :: 50
+bake: frame 30 :: 50
+bake: frame 31 :: 50
+bake: frame 32 :: 50
+bake: frame 33 :: 50
+bake: frame 34 :: 50
+bake: frame 35 :: 50
+bake: frame 36 :: 50
+bake: frame 37 :: 50
+bake: frame 38 :: 50
+bake: frame 39 :: 50
+bake: frame 40 :: 50
+bake: frame 41 :: 50
+bake: frame 42 :: 50
+bake: frame 43 :: 50
+bake: frame 44 :: 50
+bake: frame 45 :: 50
+bake: frame 46 :: 50
+bake: frame 47 :: 50
+bake: frame 48 :: 50
+bake: frame 49 :: 50
+bake: frame 50 :: 50

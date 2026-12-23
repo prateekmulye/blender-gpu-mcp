@@ -14,6 +14,7 @@ from pathlib import Path
 
 import bpy
 import bmesh
+import mathutils
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
@@ -208,6 +209,47 @@ class Liquid(Base):
         self.assertGreater(end["liters_left_box"], 0.6 * end["liters_put_in"])
         self.assertAlmostEqual(end["liters_left_box"] + end["liters_in_box"], r["measured"][0]["liters_in_box"], delta=0.01)
 
+    def wave(self, **kw):
+        """A block of water that falls and runs into a post."""
+        do("add_primitive", kind="cube", name="Dam", size=1, scale=[0.5, 0.7, 0.8], location=[-0.7, 0, 0.42])
+        do("add_primitive", kind="cube", name="Post", size=0.3, location=[0.3, 0, 0.15])
+        return do("liquid_sim", size=[2, 0.8, 1.4], resolution=40, frames=[1, 24], fill=["Dam"], solids=["Post"], **kw)
+
+    def test_a_crash_turns_white_and_each_kind_is_where_it_belongs(self):
+        r = self.wave(foam=0.5)
+        for kind in ("spray", "foam", "bubbles"):
+            self.assertGreater(max(m[kind] for m in r["measured"]), 50, kind)
+        self.assertEqual([r["measured"][0][k] for k in ("spray", "foam", "bubbles")], [0, 0, 0])  # clear before it moves
+        o = bpy.data.objects["Liquid Foam"]
+        born, gone = (np.array([v.value for v in o.data.attributes[k].data]) for k in ("born", "gone"))
+        at = particles("Liquid Foam")[19]
+        seen = (born <= 20) & (gone > 20)
+        water = particles()[19]
+        tree = mathutils.kdtree.KDTree(len(water))
+        for i, p in enumerate(water):
+            tree.insert(p, i)
+        tree.balance()
+        around = np.array([len(tree.find_range(p, 1.5 * r["cell_m"])) for p in at[seen]])
+        high = at[seen][:, 2]
+        self.assertGreater(high[around < 10].mean(), high[around > 90].mean())  # what flies is above what is under water
+        half = r["cell_m"] * 0.5
+        inside = (np.abs(at[seen][:, :2] - [0.3, 0]) < 0.15 - half).all(1) & (at[seen][:, 2] < 0.3 - half)
+        self.assertEqual(int(inside.sum()), 0)  # none inside the post
+
+    def test_calm_water_stays_clear(self):
+        do("add_primitive", kind="cube", name="Pool", size=1, scale=[1, 1, 0.4], location=[0, 0, 0.2])
+        r = do("liquid_sim", size=[1, 1, 0.8], resolution=20, frames=[1, 20], fill=["Pool"], foam=1)
+        self.assertEqual(r["foam"]["most_at_once"], 0)
+
+    def test_foam_never_changes_the_water(self):
+        seen = []
+        for foam in (0, 1, 1):
+            self.setUp()
+            self.wave(foam=foam)
+            seen.append([hashlib.sha256(particles(n).tobytes()).hexdigest() for n in ("Liquid", "Liquid Foam") if n in bpy.data.objects])
+        self.assertEqual(seen[0][0], seen[1][0])
+        self.assertEqual(seen[1], seen[2])
+
     def test_repeats_exactly(self):
         cup()
         seen = set()
@@ -220,11 +262,11 @@ class Liquid(Base):
         cup()
         do("add_primitive", kind="cube", name="Fill", size=0.2, location=[0, 0, 0.2])
         clean = state()
-        args = dict(size=[0.8, 0.8, 1], resolution=24, frames=[1, 5], solids=["Cup"], fill=["Fill"])
+        args = dict(size=[0.8, 0.8, 1], resolution=24, frames=[1, 12], solids=["Cup"], fill=["Fill"], foam=1)
         do("liquid_sim", **args)
         self.assertTrue(bpy.data.objects["Fill"].hide_render)
         do("liquid_sim", **args)
-        self.assertEqual(sum("Liquid" in o.name for o in bpy.data.objects), 1)
+        self.assertEqual(sorted(o.name for o in bpy.data.objects if "Liquid" in o.name), ["Liquid", "Liquid Foam"])
         do("liquid_sim", remove=True)
         self.assertEqual(state(), clean)
         self.assertFalse(bpy.data.objects["Fill"].hide_render)

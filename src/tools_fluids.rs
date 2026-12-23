@@ -72,7 +72,7 @@ pub fn tools() -> Vec<Tool> {
                      "store":{"type":"string","enum":["cache","keys"],"description":"cache (default): a file in the workspace's hidden cache folder. keys: shape keys inside the .blend, for GLB export; keep it small."},
                      "remove":flag("Delete the water, its cache and the floats' keys.")}), &[]))
             .timeout(1800),
-        f("liquid_sim", "Simulate liquid that pours, splashes, fills cups and runs around things: water, milk, oil, honey, mercury. Start it as a stream (pours), as objects that turn to liquid (fill), or both. Moving solids and animated characters push it. No liquid is made or lost: the reply lists liters put in, in the box, and shown. Repeats exactly. For calm pools use water_surface, which is far quicker.",
+        f("liquid_sim", "Simulate liquid that pours, splashes, fills cups and runs around things: water, milk, oil, honey, mercury, with white spray, foam and bubbles if you like. Start it as a stream (pours), as objects that turn to liquid (fill), or both. Moving solids and animated characters push it. No liquid is made or lost: the reply lists liters put in, in the box, and shown. Repeats exactly. For calm pools use water_surface, which is far quicker.",
           obj(json!({"name":name("Liquid object name (default Liquid). An existing one is rebuilt."),"size":size(3, "Size of the box it happens in, meters (default 2, 2, 2). Keep it tight: detail is longest side / resolution."),
                      "location":vec3("Center of the box's bottom face."),"resolution":int(16, 256, "Cells along the longest side (default 48). 32 to try, 64 to 96 for finals."),
                      "frames":frames("[start, end]."),"liquid":{"type":"string","enum":["water","sea_water","alcohol","milk","oil","mercury","honey"]},
@@ -83,6 +83,8 @@ pub fn tools() -> Vec<Tool> {
                          "speed":num(0.05, 50.0, "Meters per second (default 1)."),"frames":frames("When it runs (default all along).")}}},
                      "solids":names("Mesh the liquid cannot enter: cup, floor, rock, character. Cups may be thin."),
                      "walls":{"type":"string","enum":["closed","open"],"description":"closed keeps liquid in the box (default); open lets it run off the sides."},
+                     "foam":num(0.0, 1.0, "White water: spray that flies, foam that floats, bubbles that rise, born where the liquid crashes (default 0, off; 0.5 is natural)."),
+                     "foam_seconds":num(0.1, 60.0, "How long foam lasts (default 1.5; sea water longer)."),
                      "remove":flag("Delete the liquid and its cache.")}), &[]))
             .timeout(3600),
         f("gas_sim", "Simulate smoke, steam, fire or an explosion that rises, swirls, drifts with the wind and flows around solids, with a lit volume material. Give a point (at) or meshes that give it off (sources). Needs the Blender app, not the bpy module. Repeats exactly on one machine.",

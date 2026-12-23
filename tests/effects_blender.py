@@ -110,6 +110,48 @@ class Garments(unittest.TestCase):
         self.assertLess(float(np.abs(z[z < 0.8] - knee).max()), 0.02)  # half the leg ends at the knee, all round
         self.assertEqual(max(count.values()), 2)
 
+    def test_a_cape_lies_on_the_back_of_a_dressed_body(self):
+        for kind in ("trousers", "shirt"):
+            call("garment_new", body="PBody", kind=kind)
+        call("garment_new", body="PBody", kind="cape", cloth=True, detail=0.035)
+        rig = bpy.data.objects["P"]
+        rig.rotation_euler.x = math.radians(75)  # face down, so the cape rests on the back
+        call("bake_physics", frames=[1, 40])
+        bpy.context.scene.frame_set(40)
+        shirt, (co, _, _) = self.tree("P Shirt"), shown("P Cape")
+        fell = sum(shirt.ray_cast(mathutils.Vector(p), mathutils.Vector((0, 0, 1)))[0] is not None for p in co)
+        self.assertLess(fell / len(co), 0.02)
+
+    def test_a_shirt_hem_hangs_level(self):
+        call("garment_new", body="PBody", kind="shirt", length=0.08)
+        co, _, _ = shown("P Shirt")
+        J = bpy.data.objects["P"].data.bones
+        hip, ankle = J["upper_leg.L"].head_local.z, J["foot.L"].head_local.z
+        hem = hip - 0.08 * (hip - ankle)
+        self.assertLess(abs(float(co[:, 2].min()) - hem), 0.004)
+
+    def test_a_character_stored_lying_down_in_centimeters_gets_the_same_clothes(self):
+        call("garment_new", body="PBody", kind="trousers", name="A")
+        call("garment_new", body="PBody", kind="shirt", name="B")
+        call("garment_new", body="PBody", kind="cape", name="C")
+        upright = {n: shown(n)[0] for n in "ABC"}
+        reset(60)
+        call("biped_new", name="P", face=False)
+        rig, body = bpy.data.objects["P"], bpy.data.objects["PBody"]
+        store = mathutils.Matrix.Rotation(-math.pi / 2, 4, "X") @ mathutils.Matrix.Scale(100, 4)
+        rig.data.transform(store)
+        body.data.transform(store)
+        rig.matrix_world = rig.matrix_world @ store.inverted()
+        bpy.context.view_layer.update()
+        self.assertAlmostEqual(float(np.ptp(shown("PBody")[0][:, 2])), 1.75, delta=0.2)
+        for n, kind in (("A", "trousers"), ("B", "shirt"), ("C", "cape")):
+            call("garment_new", body="PBody", kind=kind, name=n)
+            near = mathutils.kdtree.KDTree(len(upright[n]))
+            for i, v in enumerate(upright[n]):
+                near.insert(v, i)
+            near.balance()
+            self.assertLess(max(near.find(v)[2] for v in shown(n)[0]), 0.002)
+
     def test_shirt_goes_over_trousers(self):
         call("garment_new", body="PBody", kind="trousers")
         call("garment_new", body="PBody", kind="shirt")
@@ -351,6 +393,28 @@ class Live(unittest.TestCase):
         self.assertEqual(modes(), {"ALWAYS"})
         call("compositor", effects=[])
         self.assertEqual(modes(), {"DISABLED"})
+
+    def test_effects_see_every_render_layer_in_its_place(self):
+        """A red card in front of a green one, each on its own layer, must look as if rendered together."""
+        reset()
+        for name, y, x, color in (("Red", 0, -0.5, (1, 0, 0, 1)), ("Green", 2, 0.5, (0, 1, 0, 1))):
+            call("add_primitive", kind="plane", name=name, size=2, location=[x, y, 0], rotation_deg=[90, 0, 0])
+            call("set_material", name=name, material=name, base_color=[0, 0, 0, 1], emission_color=list(color), emission_strength=1)
+        call("world_sky", kind="color", color=[0, 0, 1], strength=1)
+        call("set_camera", location=[0, -8, 0], target=[0, 0, 0], lens_mm=50)
+        size = dict(width=96, height=54, engine="cycles", samples=1, device="cpu", denoise=False)
+
+        def look(path):
+            call("render", output=str(WS / path), **size)
+            i = bpy.data.images.load(str(WS / path), check_existing=False)
+            a = np.array(i.pixels[:]).reshape(54, 96, 4)[..., :3]
+            bpy.data.images.remove(i)
+            return a
+        one = look("one.png")
+        call("view_layers", collections=[{"name": "A", "objects": ["Green"]}, {"name": "B", "objects": ["Red"]}], layers=[{"name": "back", "include": ["A"]}, {"name": "front", "include": ["B"]}])
+        told = call("compositor", effects=[{"effect": "exposure", "value": 0}])
+        self.assertEqual(told["layers"], ["back", "front"])
+        self.assertLess(np.abs(look("two.png") - one).mean(), 0.01)
 
 
 names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

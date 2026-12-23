@@ -38,7 +38,7 @@ GASES = {
     "explosion": ("BOTH", 4.0, (0.2, 0.17, 0.14), 0, 8.0, 14.0),
 }
 POUR_KEYS = ("at", "direction", "radius", "speed", "frames")
-MAX_DROPS, MAX_BYTES = 800_000, 2_000_000_000
+MAX_DROPS, MAX_BYTES, MAX_FOAM = 800_000, 2_000_000_000, 300_000
 MAX_CELL_FRAMES = 1_500_000_000
 
 
@@ -136,16 +136,19 @@ def _forget(o):
                 for m in mats:
                     _drop_material(m)
         bpy.data.collections.remove(c)
-    me, mats = o.data, [m for m in o.data.materials if m]
-    nodes = [m.node_group for m in o.modifiers if m.type == "NODES" and m.node_group]
-    bpy.data.objects.remove(o)
-    for n in nodes:
-        if n.users == 0:
-            bpy.data.node_groups.remove(n)
-    if me.users == 0:
-        bpy.data.meshes.remove(me)
-    for m in mats:
-        _drop_material(m)
+    for o in [bpy.data.objects.get(info.get("foam", "")), o]:
+        if not o:
+            continue
+        me, mats = o.data, [m for m in o.data.materials if m]
+        nodes = [m.node_group for m in o.modifiers if m.type == "NODES" and m.node_group]
+        bpy.data.objects.remove(o)
+        for n in nodes:
+            if n.users == 0:
+                bpy.data.node_groups.remove(n)
+        if me.users == 0:
+            bpy.data.meshes.remove(me)
+        for m in mats:
+            _drop_material(m)
     path = os.path.join(_cache_root(), os.path.basename(info["cache"]))
     if os.path.basename(path).startswith("sim_") and os.path.isdir(path) and not os.path.islink(path):
         shutil.rmtree(path)
@@ -419,6 +422,62 @@ def _surface_nodes(name, h, mat, size, closed):
     return t
 
 
+def _foam_look(name):
+    """White from every side, a little see-through at the edges, like a heap of tiny bubbles."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    b = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (0.93, 0.96, 0.98, 1)
+    b.inputs["Roughness"].default_value = 0.6
+    b.inputs["Emission Color"].default_value = (0.9, 0.95, 1, 1)
+    b.inputs["Emission Strength"].default_value = 0.08  # light that would scatter from grain to grain
+    return mat
+
+
+def _foam_nodes(name, mat):
+    """Points that exist from born to gone, each with its own size."""
+    t = bpy.data.node_groups.new(name, "GeometryNodeTree")
+    t.is_modifier = True
+    t.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    t.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    g = Graph(t)
+    src = g.node("NodeGroupInput")
+    frame = g.node("GeometryNodeInputSceneTime").outputs["Frame"]
+    born, gone, size = (g.node("GeometryNodeInputNamedAttribute", {"Name": k}, data_type="FLOAT").outputs["Attribute"] for k in ("born", "gone", "size"))
+    here = g.math("MULTIPLY", g.math("GREATER_THAN", frame, g.math("SUBTRACT", born, 0.001)), g.math("LESS_THAN", frame, gone))
+    # They shrink away over their last five frames.
+    left = g.math("MINIMUM", g.math("DIVIDE", g.math("SUBTRACT", gone, frame), 5.0), 1.0)
+    pts = g.node("GeometryNodeMeshToPoints", {"Mesh": src.outputs[0], "Selection": here, "Radius": g.math("MULTIPLY", size, left)}).outputs[0]
+    g.node("NodeGroupOutput", {0: g.node("GeometryNodeSetMaterial", {"Geometry": pts, "Material": mat}).outputs[0]})
+    return t
+
+
+def _particle_object(name, path, frames, total, a, b, base, loc, gone):
+    """A mesh with one vertex per particle ever born, moved by a cache on disk; born and gone say when each one shows."""
+    place, first = np.zeros((total, 3), np.float32), np.full(total, b + 1.0, np.float32)
+    # Particles wait where they will first be seen, so blur between frames has nothing to smear.
+    for f, (ids, x) in zip(range(b, a - 1, -1), reversed(frames)):
+        place[ids], first[ids] = x - base, f
+    with open(path, "wb") as out:
+        out.write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, total, float(a), 1.0, len(frames)))
+        for ids, x in frames:
+            place[ids] = x - base
+            out.write(place.astype("<f4").tobytes())
+    last = np.full(total, 1e6, np.float32)
+    if gone:
+        last[list(gone)] = list(gone.values())
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(total)
+    for key, data in (("born", first), ("gone", last)):
+        me.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", data)
+    o = bpy.data.objects.new(name, me)
+    o.location = loc
+    _scene().collection.objects.link(o)
+    m = o.modifiers.new("Particles", "MESH_CACHE")
+    m.cache_format, m.filepath, m.frame_start, m.interpolation = "PC2", path, a, "LINEAR"
+    return o
+
+
 def op_liquid(args):
     name = _name(args, required=False) or "Liquid"
     old = _old(name, "liquid")
@@ -433,6 +492,8 @@ def op_liquid(args):
     thick = _num(args, "viscosity", thick, 0, 10000)
     fill = _names(args, "fill", required=False, n=32)
     walls = _choice(args, "walls", "closed", ("closed", "open"))
+    foamy = _num(args, "foam", 0, 0, 1)
+    foam_s = _num(args, "foam_seconds", 1.5, 0.1, 60)
     pours = args.get("pours", [])
     if not isinstance(pours, list) or len(pours) > 16:
         raise OpError("pours must list up to 16")
@@ -488,6 +549,7 @@ def op_liquid(args):
         g = np.array(sc.gravity) if sc.use_gravity else np.zeros(3)
         nu = thick / density
         sim = liquid_math.Liquid(cells, cell, walls == "open", g, nu if nu > 2e-5 else 0.0)
+        white = liquid_math.Whitewater(sim, foamy, foam_s, MAX_FOAM) if foamy else None
         things = [_Solid(s) for s in solids]
         for s in things:
             s.read(dg)
@@ -504,7 +566,9 @@ def op_liquid(args):
     rows, frames, poured = [], [], 0.0
     ledger = {a: (sim.born, 0)}
     frames.append((sim.id.copy(), sim.x.astype(np.float32)))
-    gone = {}
+    gone, white_frames, white_gone, white_kinds = {}, [], {}, {}
+    if white:
+        white_frames.append((white.id.copy(), white.x.astype(np.float32)))
     try:
         for f in range(a, b):
             if (f - a) % 4 == 0:
@@ -516,7 +580,7 @@ def op_liquid(args):
                     s.read(dg)
             on = [(k, p) for k, p in enumerate(plan) if p[6] <= f <= p[7]]
             n = sim.pace(dt, max([p[5] for _, p in on] + [s.fastest(dt) for s in things] + [0]))
-            before = sim.id
+            before, was_white = sim.id, white.id if white else None
             for i in range(n):
                 if i or not all(s.still for s in things):
                     _set_solids(sim, things, (i + 1) / n, dt, lo)
@@ -525,10 +589,19 @@ def op_liquid(args):
                 for k, (at, way, side, up, r, v, *_) in on:
                     sim.pour(k, at, way, side, up, r, v, dt / n)
                 sim.step(dt / n)
+                if white:
+                    white.step(dt / n)
             for k in np.setdiff1d(before, sim.id):
                 gone[int(k)] = f + 1
             frames.append((sim.id.copy(), sim.x.astype(np.float32)))
             ledger[f + 1] = (sim.born, sim.left)
+            if white:
+                for k in np.setdiff1d(was_white, white.id):
+                    white_gone[int(k)] = f + 1
+                white_frames.append((white.id.copy(), white.x.astype(np.float32)))
+                white_kinds[f + 1] = np.bincount(white.kinds(), minlength=4)[1:].tolist() if len(white.x) else [0, 0, 0]
+                if white.born * (b - a + 1) * 12 > MAX_BYTES:
+                    raise OpError("the foam would take over 2 GB of disk: lower foam, foam_seconds, resolution or frames")
     finally:
         sc.frame_set(now)
     if not sim.born:
@@ -541,32 +614,13 @@ def op_liquid(args):
     path = os.path.join(folder, "liquid.pc2")
     base = np.array([size[0] / 2, size[1] / 2, 0])
     total = sim.born
-    place, first = np.zeros((total, 3), np.float32), np.full(total, b + 1.0, np.float32)
-    # Particles wait where they will first be seen, so blur between frames has nothing to smear.
-    for f, (ids, x) in zip(range(b, a - 1, -1), reversed(frames)):
-        place[ids], first[ids] = x - base, f
-    with open(path, "wb") as out:
-        out.write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, total, float(a), 1.0, len(frames)))
-        for ids, x in frames:
-            place[ids] = x - base
-            out.write(place.astype("<f4").tobytes())
-    last = np.full(total, 1e6, np.float32)
-    if gone:
-        last[list(gone)] = list(gone.values())
-    me = bpy.data.meshes.new(name)
-    me.vertices.add(total)
-    for key, data in (("born", first), ("gone", last)):
-        me.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", data)
-    o = bpy.data.objects.new(name, me)
-    o.location = loc
-    sc.collection.objects.link(o)
+    o = _particle_object(name, path, frames, total, a, b, base, loc, gone)
+    me = o.data
     info = {"kind": "liquid", "liquid": kind, "frames": [a, b], "cell_m": round(cell, 5), "solids": [], "hidden": {f.name: f.hide_render for f in fill},
             "collections": [], "cache": f"sim_{name}", "tag": "", "density": density, "particles": total}
     o["bgmcp_fluidsim"] = json.dumps(info)
     for f in fill:
         f.hide_render = True
-    m = o.modifiers.new("Particles", "MESH_CACHE")
-    m.cache_format, m.filepath, m.frame_start, m.interpolation = "PC2", path, a, "LINEAR"
     if look:
         # The look tool wants a closed solid, which particles only become in the modifier.
         cube = _solid_box(f"{name} look"[:63], (1, 1, 1), loc)
@@ -578,6 +632,15 @@ def op_liquid(args):
     else:
         me.materials.append(_honey())
     o.modifiers.new("Surface", "NODES").node_group = _surface_nodes(name, cell, me.materials[0], size, walls == "closed")
+    if white and white.born:
+        # Ids of those born and lost inside one frame never show; they stay hidden.
+        extra = f"{name} Foam"[:63]
+        w = _particle_object(extra, os.path.join(folder, "foam.pc2"), white_frames, white.born, a, b, base, loc, white_gone)
+        size_of = np.random.default_rng(3).lognormal(0, 0.45, white.born) * 0.07 * cell
+        w.data.attributes.new("size", "FLOAT", "POINT").data.foreach_set("value", np.minimum(size_of, 0.25 * cell).astype(np.float32))
+        w.data.materials.append(_foam_look(extra))
+        w.modifiers.new("Points", "NODES").node_group = _foam_nodes(extra, w.data.materials[0])
+        info["foam"] = w.name
     given = lambda f: sum(want) + sum(math.pi * p[4] ** 2 * p[5] * dt * max(0, min(f, p[7] + 1) - p[6]) for p in plan)
     for f in sorted({int(round(x)) for x in np.linspace(a, b, 7)}):
         sc.frame_set(f)
@@ -586,10 +649,16 @@ def op_liquid(args):
         rows.append({"frame": f, "liters_put_in": round(given(f) * 1000, 3), "liters_in_box": round((born - left) * each * 1000, 3),
                      "liters_left_box": round(left * each * 1000, 3), "liters_shown": round(_mesh_volume(e.data) * 1000, 3) if len(e.data.polygons) else 0.0,
                      "highest": round(float(frames[f - a][1][:, 2].max()) + loc[2], 3) if len(frames[f - a][0]) else None})
+        if white:
+            rows[-1].update(zip(("spray", "foam", "bubbles"), white_kinds.get(f, [0, 0, 0])))
     sc.frame_set(now)
     info["measured"] = rows
     o["bgmcp_fluidsim"] = json.dumps(info)
     r = {"liquid": name, "kind": kind, "frames": [a, b], "cell_m": round(cell, 5), "particles": total, "measured": rows}
+    if white:
+        r["foam"] = {"object": info.get("foam"), "most_at_once": max(len(i) for i, _ in white_frames)}
+        if not white.born:
+            r["foam"]["why"] = "this liquid never moved fast enough to turn white"
     if sim.left:
         r["note"] = f"{sim.left * each * 1000:.3g} liters left the box; make size larger or walls closed to keep them"
     return r

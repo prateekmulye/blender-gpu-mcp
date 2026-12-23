@@ -27,6 +27,23 @@ LEGS = ("upper_leg", "lower_leg", "foot", "toe")
 ARMS = ("upper_arm", "lower_arm", "hand")
 
 
+def _upright(rig, roles):
+    """Turns and scales the skeleton's own space so the figure stands along Z and lengths are meters.
+    Many downloaded characters are stored lying down, in centimeters."""
+    b = rig.data.bones
+    up = np.array(b[roles["upper_leg.L"]].head_local) - np.array(b[roles["foot.L"]].head_local)
+    axis = int(np.abs(up).argmax())
+    turn = np.eye(3)
+    if axis != 2 or up[2] < 0:
+        z = np.zeros(3)
+        z[axis] = np.sign(up[axis])
+        x = np.array([0.0, 1.0, 0.0]) if axis == 0 else np.array([1.0, 0.0, 0.0])
+        turn = np.stack([x, np.cross(z, x), z])
+    out = np.eye(4)
+    out[:3, :3] = turn * float(np.mean(rig.matrix_world.to_scale()))
+    return out
+
+
 class Fit:
     """The body in its rest pose: points, faces, weights and where each point sits on the skeleton."""
 
@@ -35,7 +52,8 @@ class Fit:
         n = len(me.vertices)
         co = np.empty(n * 3)
         me.vertices.foreach_get("co", co)
-        w = np.array(rig.matrix_world.inverted() @ body.matrix_world)
+        self.space = _upright(rig, roles)
+        w = self.space @ np.array(rig.matrix_world.inverted() @ body.matrix_world)
         self.co = co.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]
         me.calc_loop_triangles()
         tri = np.empty(len(me.loop_triangles) * 3, np.int32)
@@ -66,8 +84,8 @@ class Fit:
         share = np.stack([self.w[:, limb == k].sum(1) for k in (0, 1, -1, 2, -2)], -1)
         self.limb = np.array([0, 1, -1, 2, -2])[share.argmax(1)]
         self.head = self.w[:, head].sum(1)
-        self.joint = {r: (np.array(names[b].head_local), np.array(names[b].tail_local)) for r, b in roles.items() if isinstance(b, str)}
-        self.spine = [np.array(names[b].head_local) for b in roles.get("spine", [])]
+        self.joint = {r: (self.space[:3, :3] @ np.array(names[b].head_local), self.space[:3, :3] @ np.array(names[b].tail_local)) for r, b in roles.items() if isinstance(b, str)}
+        self.spine = [self.space[:3, :3] @ np.array(names[b].head_local) for b in roles.get("spine", [])]
         self.scale = float(np.linalg.norm(self.joint["upper_leg.L"][0] - self.joint["foot.L"][0])) / 0.84  # 1 for a grown person
 
     def along(self, kind, side):
@@ -199,12 +217,12 @@ def _outside(tree, pts, out, gap, reach):
     return q
 
 
-def _worn(body, rig):
+def _worn(body, rig, space):
     """The garments already made for this body, in its rest pose."""
     out = []
     for o in rig.children:
         if o.get(KEY) == body.name and o.type == "MESH":
-            out.append(BVHTree.FromPolygons([v.co[:] for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]))
+            out.append(BVHTree.FromPolygons([(space[:3, :3] @ np.array(v.co)).tolist() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]))
     return out
 
 
@@ -295,19 +313,27 @@ def op_garment_new(args):
             bmesh.ops.reverse_faces(bm, faces=bm.faces)
         near = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
         rim = np.array([v.is_boundary for v in bm.verts])
+        level = np.zeros(len(p), bool)
+        if kind != "trousers":  # a hem hangs level: where hips and thighs run into each other it must not be pushed down
+            level = np.abs(fit.limb[a]) != 2
+            edge = level & rim & (p[:, 2] < hem + 0.01 * k)
+            out[edge, 2] = 0
+            out[edge] /= np.maximum(np.linalg.norm(out[edge], axis=1, keepdims=True), 1e-6)
         q = p + out * ease
         for _ in range(4):  # cloth bridges the small hollows of the body
             m = np.array([q[n].mean(0) if n else q[i] for i, n in enumerate(near)])
             q = np.where(rim[:, None], q, q * 0.5 + m * 0.5)
         # Bodies are often built from parts that run into each other, so look for the outermost surface
         # near each point, of the body and of what it already wears, and stay outside that.
-        layers = [(body_tree, ease)] + [(tree, ease * 0.6) for tree in _worn(body, rig)]
+        layers = [(body_tree, ease)] + [(tree, ease * 0.6) for tree in _worn(body, rig, fit.space)]
         for last in (False, True):
             for tree, gap in layers:
                 q = _outside(tree, q, out, gap, 0.05 * k)
             if not last:
                 m = np.array([q[n].mean(0) if n else q[i] for i, n in enumerate(near)])
                 q = np.where(rim[:, None], q, q * 0.4 + m * 0.6)
+        if level.any():
+            q[level, 2] = np.maximum(q[level, 2], hem)
         faces += [[v.index for v in f.verts] for f in bm.faces]
         bm.free()
         co, weight, hang = [q], [w], [np.zeros(len(q))]
@@ -355,10 +381,17 @@ def op_garment_new(args):
     own = np.repeat(start, np.diff(np.append(start, len(loops))))
     turn += math.tau * np.round((turn[own] - turn) / math.tau)
     uv.data.foreach_set("uv", np.stack([turn * 0.18 * k, co[loops, 2]], -1).astype(np.float32).ravel())
+    back = np.linalg.inv(fit.space[:3, :3])
+    me.vertices.foreach_set("co", (co @ back.T).astype(np.float32).ravel())
+    if np.linalg.det(back) < 0:
+        raise OpError("the skeleton is mirrored; apply its scale first")
+    me.update()
     o = bpy.data.objects.new(name, me)
     _scene().collection.objects.link(o)
     o.parent = rig
     o[KEY] = body.name
+    if field is not None:
+        o[KEY + "_ease"] = ease
     for i, b in enumerate(fit.bones):
         on = np.nonzero(weight[:, i] > 1e-4)[0]
         if len(on) and b in rig.data.bones:
@@ -382,10 +415,20 @@ def op_garment_new(args):
             pin.add([v], float(np.clip(1 - hang[v] * 14, 0, 1)), "REPLACE")
         cloth = op_cloth({"object": name, "preset": _choice(args, "fabric", "cotton", ("cotton", "silk", "denim", "leather")), "pin_group": "Held", "quality": 8,
                           "thickness": max(0.002, min(ease * 0.6, 0.012))})
+        # The cloth keeps clear of what is worn under it too.
+        under = max((float(c.get(KEY + "_ease", 0)) for c in rig.children if c.get(KEY) == body.name and c is not o), default=0.0)
+        gap = max(0.002, min(ease * 0.4, 0.01)) + under
         if not any(m.type == "COLLISION" for m in body.modifiers):
-            op_collision({"objects": [body.name], "thickness": max(0.002, min(ease * 0.4, 0.01)), "friction": 5})
+            op_collision({"objects": [body.name], "thickness": gap, "friction": 5})
+        elif body.collision:
+            body.collision.thickness_outer = max(body.collision.thickness_outer, gap)
+        # Skin hidden under other clothes must still stop the cloth, so the collision comes before the hiding.
+        first = next((i for i, m in enumerate(body.modifiers) if m.type == "MASK"), None)
+        at = next((i for i, m in enumerate(body.modifiers) if m.type == "COLLISION"), None)
+        if first is not None and at is not None and at > first:
+            body.modifiers.move(at, first)
     thick = o.modifiers.new("Thickness", "SOLIDIFY")
-    thick.thickness, thick.offset = _num(args, "thickness", 0.0015, 0.0002, 0.05), 1
+    thick.thickness, thick.offset = _num(args, "thickness", 0.0015, 0.0002, 0.05) / float(np.mean(rig.matrix_world.to_scale())), 1  # the modifier counts in the skeleton's own units
     hidden = 0
     if field is not None and _bool(args, "hide_body", True):
         # The skin under the fabric cannot poke through if it is not drawn. A margin stays at every hem.

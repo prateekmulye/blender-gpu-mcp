@@ -1,0 +1,70 @@
+[
+  {
+    "claim": "Clothes cut to a walking body cover it in at least 99% of looks from all round, even with the hidden skin switched back on",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertGreater(worst, 0.99)",
+    "short": "Clothes stay over the skin while walking"
+  },
+  {
+    "claim": "A hem ends where asked, within 2 cm all round",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(float(np.abs(z[z < 0.8] - knee).max()), 0.02)"
+  },
+  {
+    "claim": "A cape lies on the back of a dressed body: under 2% of its points fall through",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(fell / len(co), 0.02)"
+  },
+  {
+    "claim": "A character stored lying down in centimeters gets the same clothes, within 2 mm",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(max(near.find(v)[2] for v in shown(n)[0]), 0.002)"
+  },
+  {
+    "claim": "A swinging skirt keeps its length within 6%",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(abs(length[1] / length[0] - 1), 0.06)"
+  },
+  {
+    "claim": "A rolling ball leaves a groove of its own shape, within 4 mm on average",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(float(np.abs(x[:, 2] - want).mean()), 0.004)"
+  },
+  {
+    "claim": "Tracks appear when they are touched, and any frame can be opened alone",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertEqual(reach(30), jumped)"
+  },
+  {
+    "claim": "Beats in a recording are found within 0.03 seconds",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(float(np.abs(np.array(got[\"beats\"]) - want).max()), 0.03)",
+    "short": "Finds the beat within 0.03 seconds"
+  },
+  {
+    "claim": "An object keyed to the high notes ignores the drum",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(float(size[(t < 1.8) | (t > 4.4)].max()), 1.1)"
+  },
+  {
+    "claim": "The vectorscope puts the six bar colors within 1 degree of their broadcast angles",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(abs(s[\"hue_angle_deg\"] - angle), 1.0)"
+  },
+  {
+    "claim": "Smoke and fire files from other programs show up where the file puts them, within 12 cm",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(max(abs(m - w) for m, w in zip(middle, (0.5, 1.5, 2.5))), 0.12)"
+  },
+  {
+    "claim": "The compositor joins several render layers by depth and matches one render of the whole scene",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(np.abs(look(\"two.png\") - one).mean(), 0.01)"
+  },
+  {
+    "claim": "45 scenes, one for each kind of work in the video \"Everything Blender can do in one video\", are built and measured through the server",
+    "test": "tests/video_features.py",
+    "line": "assert not failed and (only or len(features) == 45), failed",
+    "short": "45 kinds of Blender work, each built and measured"
+  }
+]

@@ -454,3 +454,102 @@ class Liquid:
         """Steps needed so nothing crosses more than 1.5 cells at once."""
         fast = max(np.abs(self.v).max() if len(self.v) else 0, extra) + np.abs(self.g).max() * dt
         return int(np.clip(np.ceil(fast * dt / (1.5 * self.h)), 1, 40))
+
+
+class Whitewater:
+    """Spray, foam and bubbles that ride on a Liquid and never push it.
+
+    After Ihmsen and others, "Unified spray, foam and air bubbles for particle-based
+    fluids" (2012): they are born where fast liquid mixes (particles in one cell going
+    different ways) or a surface breaks up, and what each one is follows from the
+    liquid around it at that moment. Spray flies, foam floats along and fades,
+    bubbles are carried and rise.
+    """
+    SPRAY, FOAM, BUBBLE = 1, 2, 3
+
+    def __init__(self, sim, amount, seconds, most, seed=0):
+        self.sim, self.amount, self.seconds, self.most = sim, amount, seconds, most
+        self.rng = np.random.default_rng([seed, 7])
+        self.x, self.v = np.zeros((0, 3)), np.zeros((0, 3))
+        self.id, self.life = np.zeros(0, np.int64), np.zeros(0)
+        self.born = 0
+
+    def kinds(self, fill=None):
+        """What each one is now: little liquid around it is spray, all liquid is a bubble, between is foam."""
+        s = self.sim
+        fill = s._fill() if fill is None else fill
+        share = _gather(_corners(s._at(None, self.x), s.n), fill.ravel())[0]
+        return np.where(share < 0.15, self.SPRAY, np.where(share > 0.8, self.BUBBLE, self.FOAM))
+
+    def step(self, dt):
+        s = self.sim
+        size = int(np.prod(s.n))
+        fill = s._fill()
+        if len(s.x):
+            here = list(_corners(s._at(None), s.n))
+            m = _splat(here, None, size)
+            some = np.maximum(m, 1e-9)
+            flow = [_splat(here, s.v[:, a], size) / some for a in AXES]
+            spread = np.sqrt(sum(np.maximum(_splat(here, s.v[:, a] ** 2, size) / some - flow[a] ** 2, 0) for a in AXES))
+        else:
+            m, flow, spread = np.zeros(size), [np.zeros(size)] * 3, np.zeros(size)
+        if len(self.x):
+            kind = self.kinds(fill)
+            at = _corners(s._at(None, self.x), s.n)
+            near = np.stack(_gather(at, *flow), 1)
+            g = np.linalg.norm(s.g)
+            fly, foam, bubble = kind == self.SPRAY, kind == self.FOAM, kind == self.BUBBLE
+            self.v[fly] += s.g * dt
+            self.v[foam] = near[foam]
+            # A small bubble soon has the speed of the water around it plus its own rise, about 0.25 m/s.
+            rise = -s.g / max(g, 1e-9) * 0.25 * (g > 0)
+            self.v[bubble] += (near[bubble] + rise - self.v[bubble]) * min(1.0, 12 * dt)
+            self.x = self.x + self.v * dt
+            self.life = self.life - dt * np.where(foam, 1.0, 0.25)
+            self._tidy()
+        room = self.most - len(self.x)
+        if not len(s.x) or room <= 0:
+            return
+        here = _corners(s._at(None), s.n)
+        mixing = _gather(here, spread)[0]
+        speed = np.linalg.norm(s.v, axis=1)
+        # Below these speeds water stays clear; well above them it is white. Froude-like: small scenes foam at smaller speeds.
+        scale = np.sqrt(max(np.linalg.norm(s.g), 1.0) * s.h)
+        rate = np.clip((mixing - 0.5 * scale) / (2.5 * scale), 0, 1) * np.clip((speed - 1.5 * scale) / (4 * scale), 0, 1)
+        want = rate * self.amount * 120 * dt
+        k = np.floor(want + self.rng.random(len(want))).astype(np.int64)
+        src = np.repeat(np.arange(len(k)), k)
+        if len(src) > room:
+            src = src[np.sort(self.rng.permutation(len(src))[:room])]
+        n = len(src)
+        self.x = np.vstack((self.x, s.x[src] + self.rng.uniform(-0.5, 0.5, (n, 3)) * s.h))
+        self.v = np.vstack((self.v, s.v[src] * self.rng.uniform(0.85, 1.15, (n, 1)) + self.rng.normal(0, 1, (n, 3)) * 0.35 * mixing[src][:, None]))
+        self.id = np.concatenate((self.id, np.arange(self.born, self.born + n)))
+        self.life = np.concatenate((self.life, self.seconds * self.rng.uniform(0.4, 1.0, n)))
+        self.born += n
+        self._tidy()
+
+    def _tidy(self):
+        """Keep them out of solids and inside the box; drop what faded or flew off."""
+        s = self.sim
+        if s.phi is not None and len(self.x):
+            at = s._at(None, self.x)
+            d = _gather(_corners(at, s.n), s.phi.ravel())[0]
+            near = np.nonzero(d < 0)[0]
+            if len(near):
+                grad = np.zeros((len(near), 3))
+                for a in AXES:
+                    e = np.zeros(3)
+                    e[a] = 0.5
+                    hi, lo = (_gather(_corners(at[near] + q * e, s.n), s.phi.ravel())[0] for q in (1, -1))
+                    grad[:, a] = hi - lo
+                grad /= np.maximum(np.linalg.norm(grad, axis=1, keepdims=True), 1e-9)
+                self.x[near] -= d[near][:, None] * grad
+                self.v[near] -= np.minimum((self.v[near] * grad).sum(1), 0)[:, None] * grad
+        keep = (self.life > 0) & (self.x[:, 2] < s.size[2])
+        if s.open:
+            keep &= ((self.x[:, :2] > 0) & (self.x[:, :2] < s.size[:2])).all(1)
+        self.x, self.v, self.id, self.life = self.x[keep], self.v[keep], self.id[keep], self.life[keep]
+        x = np.clip(self.x, 1e-3 * s.h, s.size - 1e-3 * s.h)
+        self.v = np.where(x == self.x, self.v, 0)
+        self.x = x

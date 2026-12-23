@@ -1,0 +1,130 @@
+{
+ "suite": "tests/vehicles_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py",
+ "date": "2026-12-23 07:16 UTC",
+ "seconds": 18,
+ "commit": "2bb5011eb9b8",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "bcae5f50ee56693b",
+ "product": "42b88db1a7c6ee6c",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A driven car's tyres stand still where they touch the road, within 2% of its speed",
+   "line": "self.assertLess(float((rub[moving] / hub[moving]).max()), 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float((rub[moving] / hub[moving]).max())",
+     "measured": 0.00412225,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "On rough ground every tyre stays within 3 cm of the surface, on every frame looked at",
+   "line": "self.assertLess(worst, 0.03)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "worst",
+     "measured": 0.0206187,
+     "is": "<",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "In a bend the inner front wheel steers more than the outer one",
+   "line": "self.assertGreater(fl, fr)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fl",
+     "measured": 0.243315,
+     "is": ">",
+     "limit": 0.213787
+    }
+   ]
+  },
+  {
+   "claim": "The body leans out of a bend",
+   "line": "self.assertGreater(left.z, right.z)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "left.z",
+     "measured": 1.03106,
+     "is": ">",
+     "limit": 0.966955
+    }
+   ]
+  },
+  {
+   "claim": "The nose dips under braking",
+   "line": "self.assertGreater(tail.z, nose.z + 0.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tail.z",
+     "measured": 0.565753,
+     "is": ">",
+     "limit": 0.443702
+    }
+   ]
+  },
+  {
+   "claim": "Rigging your own car model moves none of its parts",
+   "line": "self.assertLess(float(np.abs(poses([\"Tub\", *names], [1]) - before).max()), 1e-5)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.abs(poses(['Tub', *names], [1]) - before).max())",
+     "measured": 1.19209e-07,
+     "is": "<",
+     "limit": 1e-05
+    }
+   ]
+  },
+  {
+   "claim": "60 cars in a city keep at least 30 cm apart, bumper to bumper and side to side",
+   "line": "self.assertGreater(worst, 0.3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "worst",
+     "measured": 4.58074,
+     "is": ">",
+     "limit": 0.3
+    }
+   ]
+  },
+  {
+   "claim": "None of the 60 cars drives into a building or over a kerb",
+   "line": "self.assertEqual(on, 0)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "on",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "The same seed gives the same traffic",
+   "line": "self.assertTrue(np.array_equal(got[0], got[1]))",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -9,6 +9,7 @@ from .ops import OpError, _choice, _int, _name, _num, _path, _scene, _vec
 from .ops_anim import op_animate
 from .ops_face import _load_audio
 from .ops_handoff import _save_pixels
+from .ops_rna import _resolve
 from .ops_style import _picture
 
 BANDS = {"all": (20, 20000), "bass": (20, 200), "mid": (200, 2500), "treble": (2500, 16000), "voice": (120, 4000)}
@@ -94,6 +95,12 @@ def op_sound_keys(args):
         raise OpError(f"this recording has nothing above {rate / 2:.0f} Hz")
     follow = _choice(args, "follow", "level", ("level", "beats"))
     low, high = _span(args, "low", 0.0), _span(args, "high", 1.0)
+    parts = max(len(low), len(high))
+    if parts == 1 and "index" not in args:  # one number for a vector such as scale means the same for each part
+        known = getattr(_resolve(args.get("target", "")), "bl_rna", None)
+        known = known and known.properties.get(str(args.get("prop")))
+        parts = max(getattr(known, "array_length", 0), 1)
+    low, high = (np.repeat(v, parts) if len(v) == 1 else v for v in (low, high))
     if len(low) != len(high):
         raise OpError("low and high must have the same number of parts")
     attack, release = _num(args, "attack", 0.02, 0, 10), _num(args, "release", 0.15, 0, 10)

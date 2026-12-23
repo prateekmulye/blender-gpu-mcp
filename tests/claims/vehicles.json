@@ -1,0 +1,49 @@
+[
+  {
+    "claim": "A driven car's tyres stand still where they touch the road, within 2% of its speed",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertLess(float((rub[moving] / hub[moving]).max()), 0.02)",
+    "short": "Tyres roll without slipping"
+  },
+  {
+    "claim": "On rough ground every tyre stays within 3 cm of the surface, on every frame looked at",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertLess(worst, 0.03)"
+  },
+  {
+    "claim": "In a bend the inner front wheel steers more than the outer one",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertGreater(fl, fr)"
+  },
+  {
+    "claim": "The body leans out of a bend",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertGreater(left.z, right.z)"
+  },
+  {
+    "claim": "The nose dips under braking",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertGreater(tail.z, nose.z + 0.01)"
+  },
+  {
+    "claim": "Rigging your own car model moves none of its parts",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertLess(float(np.abs(poses([\"Tub\", *names], [1]) - before).max()), 1e-5)"
+  },
+  {
+    "claim": "60 cars in a city keep at least 30 cm apart, bumper to bumper and side to side",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertGreater(worst, 0.3)",
+    "short": "60 city cars never touch"
+  },
+  {
+    "claim": "None of the 60 cars drives into a building or over a kerb",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertEqual(on, 0)"
+  },
+  {
+    "claim": "The same seed gives the same traffic",
+    "test": "tests/vehicles_blender.py",
+    "line": "self.assertTrue(np.array_equal(got[0], got[1]))"
+  }
+]

@@ -271,7 +271,7 @@ def _():
     assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))
 
 
-gap(W, "Move keys with sound", "Baking sound to a curve reads a file through the graph editor, which is off.")
+seen(W, "Move keys with sound", "tests/effects_blender.py", 'self.assertLess(float(size[(t < 1.8) | (t > 4.4)].max()), 1.1)', ["sound_keys"])
 seen(W, "Animate crowds, herds and flocks", "tests/crowd_blender.py", 'self.assertEqual(hits, 0)', ["crowd_cast", "crowd_new"])
 seen(W, "Bring motion capture onto a character", "tests/motion.py", 'assert got["arm_direction_error_deg"] < 1', ["motion_import"])
 seen(W, "Walk and run cycles with planted feet", "tests/motion.py", 'assert walk["loop"] and walk["slide_cm"] < 0.1, walk', ["gait_cycle"])

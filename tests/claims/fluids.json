@@ -148,5 +148,8 @@
     "claim": "The gauges H1 and H3 are swapped in the published dam break file: its H1 is wet before the water reaches the box that H1 stands behind. They are read swapped here. Read as labelled, those two miss by about 7 cm",
     "test": "tests/dam_break.py",
     "line": "assert wet[\"H1\"] < box_hit < wet[\"H3\"], (\"the file's H1 can't be the gauge behind the box\", wet, box_hit)"
-  }
+  },
+  {"claim": "Crashing water throws spray, foam and bubbles, and none of it ends up inside an obstacle", "test": "tests/fluidsim_blender.py", "line": "self.assertEqual(int(inside.sum()), 0)  # none inside the post"},
+  {"claim": "Calm water stays clear", "test": "tests/fluidsim_blender.py", "line": "self.assertEqual(r[\"foam\"][\"most_at_once\"], 0)"},
+  {"claim": "Turning foam on does not change the water itself", "test": "tests/fluidsim_blender.py", "line": "self.assertEqual(seen[1], seen[2])"}
 ]

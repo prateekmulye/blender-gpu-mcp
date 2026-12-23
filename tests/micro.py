@@ -266,6 +266,13 @@ class Cells(Case):
         self.assertEqual(open_edges(obj("x")), 0)
         self.assertGreater(open_edges(obj("y")), 20)
 
+    def test_a_cell_without_its_nucleus_keeps_everything_else(self):
+        full, bare = call("cell_new", name="x", seed=1), call("cell_new", name="y", seed=1, nucleus=False)
+        self.assertEqual(set(full["parts"]) - set(bare["parts"]), {"nucleus", "nucleolus"})
+        self.assertEqual(len(points(obj("x"))) - len(points(obj("y"))), 2562 + 642)
+        with self.assertRaisesRegex(Exception, "nucleus only applies"):
+            call("cell_new", name="z", kind="diatom", nucleus=False)
+
     def test_the_same_seed_gives_the_same_cell(self):
         for n, s in (("a", 5), ("b", 5), ("c", 6)):
             call("cell_new", name=n, seed=s)
