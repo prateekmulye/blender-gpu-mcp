@@ -8,7 +8,7 @@ Machine: Linux cloud container, 4 CPU cores (Xeon 2.3 GHz), 15 GB, no GPU, Blend
 |---|---|
 | ours, new | c341b40 (draft PR 103) |
 | ours, faults fixed | e12de2a (draft PR 104): section 2 only |
-| ours, old | 80999d7 (main, the handoff's baseline) |
+| ours, 80999d7 | 80999d7 (main, the handoff's baseline) |
 | EL4CTEO | 531d468, v0.7.0 |
 | melihbozkurt10 | 874a43b |
 | djeada | 28867c7, v0.5.0 |
@@ -21,16 +21,19 @@ Median milliseconds to move every object once. 21 pairs at 100 objects (three se
 
 | | 100, one call each | 500 | 1,000 | 100, batched | 500 | 1,000 |
 |---|---|---|---|---|---|---|
-| ours, new | **86** | 884 | 2,909 | 70 | 880 | 2,865 |
+| ours, c742b64 (timed later, see below) | **51** | **339** | **1,282** | 32 | 221 | 997 |
+| ours, c341b40 | 86 | 884 | 2,909 | 70 | 880 | 2,865 |
 | ours, old | 518 | 3,017 | 6,007 | 368 | 2,236 | 4,904 |
-| melihbozkurt10 | 129 | **679** | **1,463** | 13 | 80 | 239 |
+| melihbozkurt10 | 129 | 679 | 1,463 | 13 | 80 | 239 |
 | EL4CTEO | 251 | 4,334 | 16,373 | 13 | 472 | 1,747 |
 | frugal, typed steps | 545 | 2,751 | 5,549 | **7** | **50** | **132** |
 | frugal, one Python script | 546 | 2,768 | 5,709 | 6 | 25 | 44 |
 | djeada | 705 | 6,003 | 16,766 | 147 | 2,457 | 9,974 |
 | plain Blender | 7 | 397 | 1,584 | 0.9 | 10 | 36 |
 
-We lose every batched size, by about 20 times to frugal at 1,000 objects.
+We lose every batched size: at 1,000 objects c742b64 takes about 7.5 times as long as frugal, and c341b40 took about 22 times as long.
+
+c742b64 was timed about two hours after the rest, with c341b40 again beside it and the order swapped each session (`results/speed_recheck`). c341b40 then gave 96, 948 and 3,142 ms for single moves and 74, 937 and 3,019 ms for batches, 5 to 12% slower than its first runs. So the machine was a little slower, not faster, for the new build.
 
 Read these with care:
 - The products do different work per call. Ours also writes a journal and autosaves; others return more detail or keep an undo step.
