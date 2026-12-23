@@ -2,7 +2,7 @@
   {
     "claim": "Pieces of every pattern are closed and add up to the solid's volume within 0.1%",
     "test": "tests/destruct_blender.py",
-    "line": "self.assertLess(abs(got - total) / total, 1e-3)"
+    "line": "self.assertLess(abs(got - total) / total, 1e-3)", "short": "Broken pieces add up to the solid's volume", "headline": 11, "unit": "%", "times": 100
   },
   {
     "claim": "Rough pieces fit back together with no gap and no overlap",

@@ -1,0 +1,37 @@
+{
+ "suite": "Cargo.toml",
+ "tools": {
+  "batch": {
+   "ok": 3,
+   "refused": 4
+  },
+  "checkpoint": {
+   "ok": 1,
+   "refused": 1
+  },
+  "find_tools": {
+   "ok": 1,
+   "refused": 0
+  },
+  "guide": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_workspace": {
+   "ok": 4,
+   "refused": 1
+  },
+  "project": {
+   "ok": 7,
+   "refused": 1
+  },
+  "run_tool": {
+   "ok": 1,
+   "refused": 1
+  },
+  "toolsets": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

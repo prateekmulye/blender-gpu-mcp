@@ -2,6 +2,7 @@
 
     blender -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py [-- TestName ...]
 """
+# proof: in-blender
 import hashlib
 import json
 import math

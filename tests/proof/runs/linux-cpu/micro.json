@@ -1,0 +1,571 @@
+{
+ "suite": "tests/micro.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/micro.py",
+ "date": "2026-12-22 23:44 UTC",
+ "seconds": 360,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "59fb6508ad1ea1fd",
+ "product": "776b0c39fecc1cd5",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The scale bar and the field of view are right to 0.1 percent, from 2 nm to 7.3 mm",
+   "line": "self.assertAlmostEqual((max(bar) - min(bar)) * field / size, 1, delta=1e-3)",
+   "times": 10,
+   "checks": [
+    {
+     "what": "(max(bar) - min(bar)) * field / size, off from 1",
+     "measured": 2.71201e-06,
+     "is": "<=",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "focus_depth_um is the depth that stays sharp, by the thin-lens formula on the camera's settings",
+   "line": "self.assertAlmostEqual(blur(cam.dof.focus_distance + 1) * 400, 1, delta=0.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "blur(cam.dof.focus_distance + 1) * 400, off from 1",
+     "measured": 5.4833e-08,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "Switching the look changes no shape and no stored colour",
+   "line": "self.assertTrue((points(obj()) == shape).all() and (tints(obj()) == colour).all())",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "The electron-microscope look renders without colour",
+   "line": "self.assertLess(np.ptp(px, axis=2).max(), 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.ptp(px, axis=2).max()",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "In brightfield, layers darken each other by multiplying, as on a slide",
+   "line": "self.assertAlmostEqual(got[1] / got[0], got[2] / got[1], delta=0.03)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got[1] / got[0], off from got[2] / got[1]",
+     "measured": 0.00172705,
+     "is": "<=",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "A red blood cell has the published volume (94 µm3)",
+   "line": "self.assertAlmostEqual(shell_volumes(obj()).sum() * UM ** 3, 94, delta=2)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "shell_volumes(obj()).sum() * UM ** 3, off from 94",
+     "measured": 0.125669,
+     "is": "<=",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "A red blood cell has the published surface area (135 µm2)",
+   "line": "self.assertAlmostEqual(area, 135, delta=3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "area, off from 135",
+     "measured": 1.09963,
+     "is": "<=",
+     "limit": 3
+    }
+   ]
+  },
+  {
+   "claim": "The organelles of animal and plant cells never cut each other (three seeds of each)",
+   "line": "self.assertEqual(crossings(obj(n)), set(), n)",
+   "times": 12,
+   "checks": []
+  },
+  {
+   "claim": "Tissue cells fill the asked shape: sharp cells without a gap add up to its volume within 3 percent",
+   "line": "self.assertAlmostEqual(v.sum() * UM ** 3 / (60 * 1000), 1, delta=0.03)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "v.sum() * UM ** 3 / (60 * 1000), off from 1",
+     "measured": 0.00227043,
+     "is": "<=",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "Neighbouring tissue cells never touch: they keep their gap",
+   "line": "self.assertGreater(near * UM, 0.35)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "near * UM",
+     "measured": 0.400013,
+     "is": ">",
+     "limit": 0.35
+    }
+   ]
+  },
+  {
+   "claim": "Every tissue cell holds one nucleus",
+   "line": "self.assertEqual(len(homes), 40)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(homes)",
+     "measured": 40,
+     "is": "==",
+     "limit": 40
+    }
+   ]
+  },
+  {
+   "claim": "Tissue goes up to 3,000 cells",
+   "line": "self.assertEqual((r[\"cells\"], len(shell_volumes(obj()))), (3000, 6000))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(r['cells'], len(shell_volumes(obj())))",
+     "measured": [
+      3000,
+      6000
+     ],
+     "is": "==",
+     "limit": [
+      3000,
+      6000
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A dividing embryo keeps its volume within 2 percent, checked every fourth frame over four generations",
+   "line": "self.assertAlmostEqual(v / want, 1, delta=0.02, msg=f)",
+   "times": 33,
+   "checks": [
+    {
+     "what": "v / want, off from 1",
+     "measured": 0.00690542,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "The number of cells doubles with each generation",
+   "line": "self.assertEqual(n, 2 ** (min((f - 1) // 32, 3) + 1), f)",
+   "times": 33,
+   "checks": [
+    {
+     "what": "n",
+     "measured": 2,
+     "is": "==",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "No wall shows inside a clear cell before it has split",
+   "line": "self.assertFalse(flat.any(), f\"a wall across the cell at frame {f}\")",
+   "times": 6,
+   "checks": []
+  },
+  {
+   "claim": "Daughter cells do not overlap when division ends",
+   "line": "self.assertGreater(np.linalg.norm(a - b), 2 * r * 0.99)",
+   "times": 28,
+   "checks": [
+    {
+     "what": "np.linalg.norm(a - b)",
+     "measured": 3.0,
+     "is": ">",
+     "limit": 2.97
+    }
+   ]
+  },
+  {
+   "claim": "A virus shell follows Caspar and Klug: 12 five-fold and 10(T-1) six-fold groups, for seven shells up to T=28",
+   "line": "self.assertEqual((five.sum(), (~five).sum()), (12 * 5, 10 * (T - 1) * 6))",
+   "times": 7,
+   "checks": [
+    {
+     "what": "(five.sum(), (~five).sum())",
+     "measured": [
+      60,
+      0
+     ],
+     "is": "==",
+     "limit": [
+      60,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A virus shell keeps the rotations of an icosahedron",
+   "line": "self.assertLess(gap.max(), 1e-3 * np.abs(c).max(), (ax, turn))",
+   "times": 5,
+   "checks": [
+    {
+     "what": "gap.max()",
+     "measured": 2.80524e-07,
+     "is": "<",
+     "limit": 0.00125782
+    }
+   ]
+  },
+  {
+   "claim": "DNA rises 0.34 nm per base pair",
+   "line": "self.assertAlmostEqual(np.ptp(mid[:, 2]) / 63, 0.34, delta=0.001)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.ptp(mid[:, 2]) / 63, off from 0.34",
+     "measured": 1.21101e-09,
+     "is": "<=",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "DNA turns once per 10.5 base pairs",
+   "line": "self.assertAlmostEqual(63 / ((ang[-1] - ang[0]) / math.tau), 10.5, delta=0.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "63 / ((ang[-1] - ang[0]) / math.tau), off from 10.5",
+     "measured": 0.0,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "DNA is right-handed",
+   "line": "self.assertGreater((ang[-1] - ang[0]) * (mid[-1, 2] - mid[0, 2]), 0)  # right-handed",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(ang[-1] - ang[0]) * (mid[-1, 2] - mid[0, 2])",
+     "measured": 807.515,
+     "is": ">",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "The bases of a DNA strand spell the given sequence, and each meets its partner",
+   "line": "self.assertEqual(sorted(spans[i]), sorted((letter, M.PAIR[letter])), i)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "sorted(spans[i])",
+     "measured": [
+      "C",
+      "G"
+     ],
+     "is": "==",
+     "limit": [
+      "C",
+      "G"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Eight minerals have their textbook angles between faces, within 0.15 degrees",
+   "line": "self.has(got, w)",
+   "times": 17,
+   "checks": []
+  },
+  {
+   "claim": "All 14 minerals are closed, convex solids",
+   "line": "self.assertLess(np.linalg.norm(total), 1e-4, mineral)",
+   "times": 14,
+   "checks": [
+    {
+     "what": "np.linalg.norm(total)",
+     "measured": 6.8691e-08,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "Crystals on a mesh sit on its surface",
+   "line": "self.assertLess(np.abs(np.linalg.norm(tips.mean(1), axis=1) - 5).max(), 0.05)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "np.abs(np.linalg.norm(tips.mean(1), axis=1) - 5).max()",
+     "measured": 0.0116035,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "Eleven atomic structures have their published nearest-neighbour distance, within 0.012 Å",
+   "line": "self.assertAlmostEqual(first, bond, delta=0.012, msg=s)",
+   "times": 11,
+   "checks": [
+    {
+     "what": "first, off from bond",
+     "measured": 0.0029136,
+     "is": "<=",
+     "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "Eleven atomic structures have the right number of neighbours per atom",
+   "line": "self.assertEqual((d < first * 1.04).sum(1).max(), near, s)",
+   "times": 11,
+   "checks": [
+    {
+     "what": "(d < first * 1.04).sum(1).max()",
+     "measured": 6,
+     "is": "==",
+     "limit": 6
+    }
+   ]
+  },
+  {
+   "claim": "All six arms of a snowflake are equal, in every preset",
+   "line": "self.assertLessEqual(len(key(turned) - near), 0, k)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "len(key(turned) - near)",
+     "measured": 0,
+     "is": "<=",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "A snowflake is one closed piece",
+   "line": "self.assertEqual(shell_ids(o).max(), 0, \"one piece\")",
+   "times": 5,
+   "checks": [
+    {
+     "what": "shell_ids(o).max()",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Woven threads cross without touching, in every pattern",
+   "line": "self.assertEqual(crossings(o), set(), p)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "Knitted rows loop over and under each other",
+   "line": "self.assertIn(\"+--+\" * 2, signs)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "'+--+' * 2",
+     "measured": "+--++--+",
+     "is": "in",
+     "limit": "+--++--++--++--+"
+    }
+   ]
+  },
+  {
+   "claim": "Vessels follow Murray's law at each fork: the cubes of the widths add up within 2 percent",
+   "line": "self.assertAlmostEqual((after ** 3 + sum(r ** 3 for r in here)) / before ** 3, 1, delta=0.02)",
+   "times": 32,
+   "checks": [
+    {
+     "what": "(after ** 3 + sum((r ** 3 for r in here))) / before ** 3, off from 1",
+     "measured": 2.0352e-06,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "Every branch of a branching tree is joined to the rest",
+   "line": "self.assertLessEqual(roots, {\"vessel\": 1, \"coral\": 1, \"mycelium\": 9, \"neuron\": 7}[kind], kind)",
+   "times": 4,
+   "checks": [
+    {
+     "what": "roots",
+     "measured": 7,
+     "is": "<=",
+     "limit": 7
+    }
+   ]
+  },
+  {
+   "claim": "Pattern diffusion makes and loses nothing, on any of the tested meshes",
+   "line": "self.assertAlmostEqual(float(u.sum(dtype=float)) / total, 1, delta=1e-4, msg=o.name)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "float(u.sum(dtype=float)) / total, off from 1",
+     "measured": 7.68307e-06,
+     "is": "<=",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "Every pattern preset stays alive and fills between 5 and 95 percent",
+   "line": "self.assertTrue(0.05 < cover < 0.95, (p, cover))",
+   "times": 7,
+   "checks": [
+    {
+     "what": "cover",
+     "measured": 0.289931,
+     "is": ">",
+     "limit": 0.05
+    },
+    {
+     "what": "cover",
+     "measured": 0.861875,
+     "is": "<",
+     "limit": 0.95
+    }
+   ]
+  },
+  {
+   "claim": "A pattern grows on a mesh you already have, by the asked height",
+   "line": "self.assertAlmostEqual(moved.max(), 2, delta=0.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "moved.max(), off from 2",
+     "measured": 2.32999e-06,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "An animated pattern ends like the still one",
+   "line": "self.assertLess(np.abs(points(obj(\"moving\"), True) - points(obj(\"still\"))).max(), 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(points(obj('moving'), True) - points(obj('still'))).max()",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "Growth only adds, and ends as exactly the full object",
+   "line": "self.assertTrue(np.allclose(points(o, True), whole, atol=1e-6), op)",
+   "times": 6,
+   "checks": []
+  },
+  {
+   "claim": "No part flies outside the finished shape while it grows",
+   "line": "self.assertTrue((p >= lo).all() and (p <= hi).all(), f\"{op}: a part flew off at frame {f}\")",
+   "times": 41,
+   "checks": []
+  },
+  {
+   "claim": "Brownian motion follows Einstein's law: mean squared distance is 6 D t, within 10 percent",
+   "line": "self.assertAlmostEqual(((p[i] - p[0]) ** 2).sum(1).mean() / (6 * D * t), 1, delta=0.1)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "((p[i] - p[0]) ** 2).sum(1).mean() / (6 * D * t), off from 1",
+     "measured": 0.0221659,
+     "is": "<=",
+     "limit": 0.1
+    }
+   ]
+  },
+  {
+   "claim": "Flow is fastest in the middle by Poiseuille's law",
+   "line": "self.assertTrue(np.allclose(v, 60 * (1 - (r / 30) ** 2), atol=0.5))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Copies in a swarm never overlap on a keyed frame",
+   "line": "self.assertGreaterEqual(min(self.nearest(x) for x in p), 3.98)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "min((self.nearest(x) for x in p))",
+     "measured": 4.00234,
+     "is": ">=",
+     "limit": 3.98
+    }
+   ]
+  },
+  {
+   "claim": "A zoom magnifies by the same factor on every frame",
+   "line": "self.assertTrue(np.allclose(ratio, 1000 ** (5 / 60), rtol=1e-3))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The target stays in the middle of the picture during a zoom",
+   "line": "self.assertTrue(abs(x.x - 0.5) < 2e-3 and abs(x.y - 0.5) < 2e-3)",
+   "times": 13,
+   "checks": [
+    {
+     "what": "abs(x.x - 0.5)",
+     "measured": 2.98023e-07,
+     "is": "<",
+     "limit": 0.002
+    },
+    {
+     "what": "abs(x.y - 0.5)",
+     "measured": 7.15256e-07,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "A refused request leaves the scene as it was, for 52 bad requests",
+   "line": "self.assertEqual(before, scene_state(), f\"{op} {args} changed the scene before refusing\")",
+   "times": 54,
+   "checks": []
+  },
+  {
+   "claim": "The same seed gives the same cell",
+   "line": "self.assertTrue((points(obj(\"a\")) == points(obj(\"b\"))).all())",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "suite": "tests/safety.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "alembic_export": {
+   "ok": 0,
+   "refused": 6
+  },
+  "alembic_import": {
+   "ok": 0,
+   "refused": 6
+  },
+  "bake_normals": {
+   "ok": 0,
+   "refused": 6
+  },
+  "clip_load": {
+   "ok": 0,
+   "refused": 6
+  },
+  "color_config": {
+   "ok": 0,
+   "refused": 6
+  },
+  "color_info": {
+   "ok": 0,
+   "refused": 6
+  },
+  "continuity_check": {
+   "ok": 0,
+   "refused": 6
+  },
+  "delivery_check": {
+   "ok": 0,
+   "refused": 6
+  },
+  "exchange_check": {
+   "ok": 0,
+   "refused": 6
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 6
+  },
+  "image_convert": {
+   "ok": 0,
+   "refused": 24
+  },
+  "import_model": {
+   "ok": 0,
+   "refused": 6
+  },
+  "layers_render": {
+   "ok": 0,
+   "refused": 6
+  },
+  "lip_sync": {
+   "ok": 0,
+   "refused": 6
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_workspace": {
+   "ok": 0,
+   "refused": 6
+  },
+  "lut_export": {
+   "ok": 0,
+   "refused": 12
+  },
+  "motion_import": {
+   "ok": 0,
+   "refused": 6
+  },
+  "plate_ingest": {
+   "ok": 0,
+   "refused": 6
+  },
+  "precise_export": {
+   "ok": 0,
+   "refused": 6
+  },
+  "render": {
+   "ok": 0,
+   "refused": 6
+  },
+  "render_animation": {
+   "ok": 0,
+   "refused": 12
+  },
+  "render_passes": {
+   "ok": 0,
+   "refused": 6
+  },
+  "render_sprites": {
+   "ok": 0,
+   "refused": 6
+  },
+  "run_op": {
+   "ok": 0,
+   "refused": 14
+  },
+  "save_blend": {
+   "ok": 0,
+   "refused": 6
+  },
+  "set_props": {
+   "ok": 0,
+   "refused": 4
+  },
+  "strip_add": {
+   "ok": 0,
+   "refused": 6
+  },
+  "surface_tile": {
+   "ok": 0,
+   "refused": 6
+  },
+  "terrain_heightmap": {
+   "ok": 0,
+   "refused": 6
+  },
+  "terrain_new": {
+   "ok": 0,
+   "refused": 6
+  },
+  "usd_compose": {
+   "ok": 0,
+   "refused": 6
+  },
+  "usd_export": {
+   "ok": 0,
+   "refused": 6
+  },
+  "usd_import": {
+   "ok": 0,
+   "refused": 6
+  },
+  "usd_info": {
+   "ok": 0,
+   "refused": 6
+  },
+  "world_sky": {
+   "ok": 0,
+   "refused": 6
+  }
+ }
+}

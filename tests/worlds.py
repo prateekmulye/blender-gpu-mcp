@@ -3,6 +3,7 @@ docs make, from the finished scene and not from the tool's own reply.
 
     "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/worlds.py -- [TestClass ...]
 """
+# proof: in-blender
 import json
 import math
 import sys

@@ -1,0 +1,251 @@
+{
+ "suite": "tests/motion_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py",
+ "date": "2026-12-22 23:53 UTC",
+ "seconds": 29,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "10d4009dcb3dda51",
+ "product": "776b0c39fecc1cd5",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Imported BVH joints land within 2 mm of the file's own skeleton math",
+   "line": "self.assertLess(np.abs(seen - truth[::5]).max(), 2e-3)  # every fifth of 120 per second",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(seen - truth[::5]).max()",
+     "measured": 3.24978e-05,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "BVH units and up axis are worked out from the skeleton",
+   "line": "self.assertEqual((a[\"up\"], b[\"up\"], c[\"up\"]), (\"Y\", \"Z\", \"Z\"))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(a['up'], b['up'], c['up'])",
+     "measured": [
+      "Y",
+      "Z",
+      "Z"
+     ],
+     "is": "==",
+     "limit": [
+      "Y",
+      "Z",
+      "Z"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Damaged motion files are refused and the scene is left as it was",
+   "line": "self.assertEqual(state(), before, \"a refused call changed the scene\")",
+   "times": 26,
+   "checks": [
+    {
+     "what": "state()",
+     "measured": [
+      [
+       "Ann",
+       "AnnBody",
+       "Big",
+       "BigBody"
+      ],
+      [
+       "AnnTravel11",
+       "BigTravel1",
+       "W"
+      ],
+      24,
+      250
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "Ann",
+       "AnnBody",
+       "Big",
+       "BigBody"
+      ],
+      [
+       "AnnTravel11",
+       "BigTravel1",
+       "W"
+      ],
+      24,
+      250
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "An FBX walk survives export and import within 1 mm",
+   "line": "self.assertLess(np.abs(seen - truth).max(), 1e-3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(seen - truth).max()",
+     "measured": 1.37091e-06,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Limb directions survive a T-pose to A-pose retarget within 0.3 degrees",
+   "line": "self.assertLess(angle((p[:, 1] - p[:, 0]) @ turn.T, q[:, 1] - q[:, 0]).max(), 0.3, (side, a))",
+   "times": 8,
+   "checks": [
+    {
+     "what": "angle((p[:, 1] - p[:, 0]) @ turn.T, q[:, 1] - q[:, 0]).max()",
+     "measured": 0.0002744,
+     "is": "<",
+     "limit": 0.3
+    }
+   ]
+  },
+  {
+   "claim": "Mixamo, Rigify, VRM, 3ds Max and SMPL bone names are recognised",
+   "line": "self.assertEqual({k: got.get(k) for k in want}, dict(zip(want, truth)))",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "CMU bone names are recognised, stub joints included",
+   "line": "(\"Hips\", \"LeftUpLeg\", \"RightLeg\", \"LeftArm\", \"RightHand\", \"Head\"))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(roles['hips'], roles['upper_leg.L'], roles['lower_leg.R'], roles['upper_arm.L'], roles['hand.R'], roles['head'])",
+     "measured": [
+      "Hips",
+      "LeftUpLeg",
+      "RightLeg",
+      "LeftArm",
+      "RightHand",
+      "Head"
+     ],
+     "is": "==",
+     "limit": [
+      "Hips",
+      "LeftUpLeg",
+      "RightLeg",
+      "LeftArm",
+      "RightHand",
+      "Head"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Planted feet stay within 1 mm over a full cycle in five styles on two rigs",
+   "line": "self.assertLess(slide(o, toes, spans, carry=step), 1e-3)",
+   "times": 10,
+   "checks": [
+    {
+     "what": "slide(o, toes, spans, carry=step)",
+     "measured": 0.000237938,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Foot lock takes 2 cm of added skating down to under 1 mm",
+   "line": "self.assertLess(slide(ann, toes, spans), 1e-3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "slide(ann, toes, spans)",
+     "measured": 1.8128e-07,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Loop auto finds the step cycle in a longer take",
+   "line": "self.assertLess(min(abs(span - N * k) for k in (1, 2, 3)), 2, (span, N))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min((abs(span - N * k) for k in (1, 2, 3)))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "A repeated in-place walk travels without skating, through the seams",
+   "line": "self.assertLess(np.linalg.norm((p - p[0])[:, :2], axis=-1).max(), 1e-3)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "np.linalg.norm((p - p[0])[:, :2], axis=-1).max()",
+     "measured": 5.3312e-07,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "The mouth opens widest on 'ah' and closes between sounds",
+   "line": "self.assertEqual(max(got, key=lambda v: got[v][\"jaw_open\"]), \"aa\", got)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(got, key=lambda v: got[v]['jaw_open'])",
+     "measured": "aa",
+     "is": "==",
+     "limit": "aa"
+    }
+   ]
+  },
+  {
+   "claim": "At least 80% of synthesized words not used for tuning get the right main mouth shape (54 of 60 measured)",
+   "line": "self.assertGreaterEqual(right / total, 0.8)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "right / total",
+     "measured": 0.9,
+     "is": ">=",
+     "limit": 0.8
+    }
+   ]
+  },
+  {
+   "claim": "Existing ARKit-style shape keys are found, others can be mapped",
+   "line": "self.assertEqual(got, {\"jawOpen\": 1, \"eyeBlinkLeft\": 1, \"eyeBlinkRight\": 1, \"mouthSmileLeft\": 0.5, \"mouthSmileRight\": 0.5, \"OddName\": 0.25})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Knees only bend forward, in every generated gait",
+   "line": "self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y",
+   "times": 436,
+   "checks": [
+    {
+     "what": "(knee - hip - t * (ankle - hip))[1]",
+     "measured": -0.0210865,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  }
+ ]
+}

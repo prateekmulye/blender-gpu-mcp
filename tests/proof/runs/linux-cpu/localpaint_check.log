@@ -1,0 +1,25 @@
+ok   sheet: one picture for all sides 
+ok   sheet: keeps the grid's shape, numbers stay numbers
+ok   sheet: the prompt names every side in order
+ok   sheet: the pack's own depth sheet is what was sent
+ok   sheet: next call
+ok   sheet: takes the saved picture, not the preview
+ok   sidecar records the hash
+ok   views: one call per side 
+ok   views: each prompt names its own side
+ok   fill: next call fills 
+ok   fill: sends control, paint so far and missing mask of that view
+ok   never overwrites a picture: localpaint: gen/crate_a_sheet.png already exists: use another --tag
+ok   refuses a workflow that ignores an input: localpaint: the workflow never uses init_image, mask_image, so the result would not follow the mesh
+ok   refuses a placeholder with nothing to fill it: localpaint: the workflow uses placeholders this mode does not provide: init_image, mask_image
+ok   names the missing control: localpaint: the pack has no normal picture: run surface_views again with normal in controls
+ok   refuses an unknown view: localpaint: the pack has no view 9
+ok   refuses a tag that is a path: localpaint: --tag uses letters, digits, _ . - (max 40)
+ok   loopback only by default: localpaint: --comfy-url is not on this machine: pass --allow-remote for a server you run yourself
+ok   a lookalike host is not loopback: localpaint: --comfy-url is not on this machine: pass --allow-remote for a server you run yourself
+ok   diffusers needs a model: localpaint: diffusers needs --model and one --controlnet for each --control, in the same order
+ok   dry run sends nothing
+ok   a picture of the wrong shape is reported
+ok   a server error is passed on
+ok   a pack file outside the workspace is refused
+localpaint checks passed

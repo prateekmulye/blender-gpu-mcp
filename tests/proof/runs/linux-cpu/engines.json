@@ -1,0 +1,91 @@
+{
+ "suite": "tests/engines.py",
+ "command": "python3 tests/engines.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 00:03 UTC",
+ "seconds": 181,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "a57f3a6808fdcdfb",
+ "product": "776b0c39fecc1cd5",
+ "calls": 508,
+ "refused": 148,
+ "claims": [
+  {
+   "claim": "Exported GLB files pass the Khronos glTF Validator without an error",
+   "line": "assert errors == 0, f\"{errors} glTF",
+   "times": 1,
+   "checks": [
+    {
+     "what": "errors",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Exported GLB files need no extension",
+   "line": "assert required == 0",
+   "times": 1,
+   "checks": [
+    {
+     "what": "required",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Five exports load in three.js, with their skins, clips and morph targets",
+   "line": "assert passed[\"three.js\"] == len(MODELS)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "passed['three.js']",
+     "measured": 5,
+     "is": "==",
+     "limit": 5
+    }
+   ]
+  },
+  {
+   "claim": "Sprite atlases load in Phaser",
+   "line": "assert passed[\"Phaser\"] == len(MODELS)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "passed['Phaser']",
+     "measured": 5,
+     "is": "==",
+     "limit": 5
+    }
+   ]
+  },
+  {
+   "claim": "The same five exports load in Bevy",
+   "line": "assert passed[\"Bevy\"] == len(MODELS)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "passed['Bevy']",
+     "measured": 5,
+     "is": "==",
+     "limit": 5
+    }
+   ]
+  },
+  {
+   "claim": "The engine check notices a model that does not load",
+   "line": "assert \"BEVY FAIL: model did not load\" in out",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

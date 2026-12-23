@@ -1,0 +1,43 @@
+test_a_bond_carries_its_load_and_snaps_above_it (__main__.Bonds.test_a_bond_carries_its_load_and_snaps_above_it) ... ok
+test_a_bonded_wall_stands_and_an_unbonded_one_falls (__main__.Bonds.test_a_bonded_wall_stands_and_an_unbonded_one_falls) ... ok
+test_bond_area_is_the_real_contact_area (__main__.Bonds.test_bond_area_is_the_real_contact_area) ... ok
+test_clusters_break_into_clumps (__main__.Bonds.test_clusters_break_into_clumps) ... ok
+test_torn_pieces_still_collide (__main__.Bonds.test_torn_pieces_still_collide) ... ok
+test_chips_and_dust_follow_the_impacts (__main__.Debris.test_chips_and_dust_follow_the_impacts) ... ok
+test_dust_shows_in_a_render_and_clears (__main__.Debris.test_dust_shows_in_a_render_and_clears) ... 00:57.313  render           | Saved: 'TMP/tmpwss79joz/d.png'
+00:57.568  render           | Saved: 'TMP/tmpwss79joz/d.png'
+01:30.761  render           | Saved: 'TMP/tmpwss79joz/d.png'
+01:31.300  render           | Saved: 'TMP/tmpwss79joz/d.png'
+01:31.848  render           | Saved: 'TMP/tmpwss79joz/d.png'
+01:32.281  render           | Saved: 'TMP/tmpwss79joz/d.png'
+ok
+test_bad_input_is_refused_and_changes_nothing (__main__.Fracture.test_bad_input_is_refused_and_changes_nothing) ... ok
+test_curved_hollow_turned_and_scaled_solids (__main__.Fracture.test_curved_hollow_turned_and_scaled_solids) ... ok
+test_every_pattern_keeps_the_volume_and_closes_every_piece (__main__.Fracture.test_every_pattern_keeps_the_volume_and_closes_every_piece) ... ok
+test_joined_parts_that_overlap_become_one_solid (__main__.Fracture.test_joined_parts_that_overlap_become_one_solid) ... ok
+test_mass_seed_replace_refine_and_remove (__main__.Fracture.test_mass_seed_replace_refine_and_remove) ... ok
+test_open_sheet_needs_thickness (__main__.Fracture.test_open_sheet_needs_thickness) ... ok
+test_outside_keeps_its_look_and_the_break_gets_the_inside_color (__main__.Fracture.test_outside_keeps_its_look_and_the_break_gets_the_inside_color) ... ok
+test_patterns_do_what_they_are_named_for (__main__.Fracture.test_patterns_do_what_they_are_named_for) ... ok
+test_rough_pieces_fit_with_no_gap_and_no_overlap (__main__.Fracture.test_rough_pieces_fit_with_no_gap_and_no_overlap) ... ok
+test_the_same_seed_breaks_the_same_way_in_a_new_session (__main__.Fracture.test_the_same_seed_breaks_the_same_way_in_a_new_session) ... ok
+test_a_blast_throws_at_the_speed_asked (__main__.Motion.test_a_blast_throws_at_the_speed_asked) ... ok
+test_a_crumble_front_moves_at_its_speed (__main__.Motion.test_a_crumble_front_moves_at_its_speed) ... ok
+test_a_projectile_arrives_on_time_at_its_speed (__main__.Motion.test_a_projectile_arrives_on_time_at_its_speed) ... ok
+test_free_fall_hits_the_floor_when_it_should (__main__.Motion.test_free_fall_hits_the_floor_when_it_should) ... ok
+test_keys_replay_the_simulation_and_the_physics_is_gone (__main__.Motion.test_keys_replay_the_simulation_and_the_physics_is_gone) ... 02:41.457  blend            | Read blend: "TMP/tmphhc7bcr9/again.blend"
+ok
+test_links_and_bodies_cut_from_a_played_chain (__main__.Motion.test_links_and_bodies_cut_from_a_played_chain)
+The hardest case for the crash above: removing them directly killed Blender in 7 runs of 8. ... ok
+test_playing_the_scene_after_any_change_does_not_crash (__main__.Motion.test_playing_the_scene_after_any_change_does_not_crash)
+Blender dies (not an exception) when a body or joint is deleted behind the physics world's back. ... ok
+test_share_leaves_the_rest_standing (__main__.Motion.test_share_leaves_the_rest_standing) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 214.132s
+
+OK
+Info: Saved copy as "again.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

@@ -21,6 +21,8 @@ Thanks for helping. Bug reports, Blender version reports and new tools are all w
 - Validate every argument before changing the scene: there is no undo in background mode.
 - Never add a tool that runs Python, shell commands, arbitrary operators or anything that reads or writes outside the workspace. `scripts/check.sh` fails on `exec`, `eval`, `compile`, network imports and non-loopback binds. See [SECURITY.md](SECURITY.md).
 - Cover it in `tests/e2e.py`, including at least one call that must be refused.
+- Prove what you say about it. A sentence with a number or a promise needs an entry in `tests/claims/<toolset>.json`: the claim, the test file, and the exact text of the line that checks it. Mark a new test file with `# proof: {exe} {ws}` (drives the server) or `# proof: in-blender`.
+- Record it with `python3 scripts/proof.py run <test>`, then `python3 scripts/proof.py page`. Commit the records in `tests/proof/`. `scripts/check.sh` fails when a claim has no recorded run, a test changed after its run, or a page gives a number without a link to its proof. If you can't prove something, reword it to what you measured or leave it out.
 - If a skill in `skills/` should use it, update the skill; `tests/skills_check.py` checks every example against the real schemas.
 
 ## Security problems

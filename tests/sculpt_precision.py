@@ -74,7 +74,7 @@ def main(exe, workspace):
 
     def fixture(action):
         subprocess.run([blender, "-b", "--factory-startup", "--disable-autoexec",
-                        "--python-exit-code", "1", "-P", __file__, "--", action, str(workspace)],
+                        "--python-exit-code", "1", "-P", os.environ.get("BGMCP_WITNESS", __file__), "--", action, str(workspace)],
                        check=True, timeout=60)
 
     fixture("create")

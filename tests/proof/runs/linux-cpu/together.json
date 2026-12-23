@@ -1,0 +1,101 @@
+{
+ "suite": "tests/together.py",
+ "command": "python3 tests/together.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-22 23:51 UTC",
+ "seconds": 93,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "9aa0b9c9b413df25",
+ "product": "776b0c39fecc1cd5",
+ "calls": 73,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "An impossible triangle still holds in a full scene, on every frame of a camera move",
+   "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == LAST and c[\"worst_error_px\"] < 0.05, c",
+   "times": 2,
+   "checks": [
+    {
+     "what": "c['verdict']",
+     "measured": "holds",
+     "is": "==",
+     "limit": "holds"
+    },
+    {
+     "what": "c['frames_checked']",
+     "measured": 72,
+     "is": "==",
+     "limit": 72
+    },
+    {
+     "what": "c['worst_error_px']",
+     "measured": 0.0001,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene",
+   "line": "assert c[\"agents\"] == 48 and c[\"frames_with_contact\"] == 0, c",
+   "times": 2,
+   "checks": [
+    {
+     "what": "c['agents']",
+     "measured": 48,
+     "is": "==",
+     "limit": 48
+    },
+    {
+     "what": "c['frames_with_contact']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "A material set on a wall before it breaks does not stop it breaking, and its bonds tear at the strike",
+   "line": "assert baked[\"bonds_torn\"] > 20 and 23 <= baked[\"first_motion\"] <= 26, baked",
+   "times": 1,
+   "checks": [
+    {
+     "what": "baked['bonds_torn']",
+     "measured": 285,
+     "is": ">",
+     "limit": 20
+    },
+    {
+     "what": "baked['first_motion']",
+     "measured": 24,
+     "is": ">=",
+     "limit": 23
+    },
+    {
+     "what": "baked['first_motion']",
+     "measured": 24,
+     "is": "<=",
+     "limit": 26
+    }
+   ]
+  },
+  {
+   "claim": "A town in the same scene does not change what the micro tools measure",
+   "line": "assert s(\"micro_info\") == micro",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "The same scene gives the same measurements after the server and Blender restart",
+   "line": "assert again == first, (first, again)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "suite": "tests/style_math.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/style_math.py",
+ "date": "2026-12-22 23:45 UTC",
+ "seconds": 14,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "f56e6ddc3209b18b",
+ "product": "776b0c39fecc1cd5",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "the backdrop is read behind the subject, not from the ground along the bottom edge",
+   "line": "assert np.allclose(back[\"top\"], sky, atol=.02) and np.allclose(back[\"bottom\"], sky, atol=.05), back",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "the search takes the same steps each time",
+   "line": "assert all((a == b).all() for a, b in zip(log, log2)), \"two searches must take the same steps\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "suite": "tests/localgen_check.py",
+ "command": "python3 tests/localgen_check.py",
+ "date": "2026-12-22 23:38 UTC",
+ "seconds": 12,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "751d5a2f48f179ed",
+ "product": "776b0c39fecc1cd5",
+ "calls": 0,
+ "refused": 0,
+ "claims": []
+}

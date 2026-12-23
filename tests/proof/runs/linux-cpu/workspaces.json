@@ -1,0 +1,78 @@
+{
+ "suite": "tests/workspaces.py",
+ "command": "python3 tests/workspaces.py target/debug/blender-gpu-mcp",
+ "date": "2026-12-23 00:03 UTC",
+ "seconds": 237,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "13cb01447b05b326",
+ "product": "776b0c39fecc1cd5",
+ "calls": 1606,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A loop cut goes all the way around from one picked edge",
+   "line": "assert info(\"Cube\")[\"faces\"] == 14, info(\"Cube\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "info('Cube')['faces']",
+     "measured": 14,
+     "is": "==",
+     "limit": 14
+    }
+   ]
+  },
+  {
+   "claim": "A Follow Path constraint moves the object as soon as it is added",
+   "line": "near([row[3] for row in m[:3]], [10, 0, 0], 0.05)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[row[3] for row in m[:3]], off from [10, 0, 0]",
+     "measured": 0.0,
+     "is": "<=",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "A mask can be edited without any footage loaded",
+   "line": "assert val(at, \"co\") != before, step",
+   "times": 3,
+   "checks": [
+    {
+     "what": "val(at, 'co')",
+     "measured": [
+      0.3,
+      0.2
+     ],
+     "is": "!=",
+     "limit": [
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Picking edges by area picks edges",
+   "line": "\"boundary_edges\"] == before + 8",
+   "times": 1,
+   "checks": [
+    {
+     "what": "info('Sheet')['boundary_edges']",
+     "measured": 24,
+     "is": "==",
+     "limit": 24
+    }
+   ]
+  }
+ ]
+}

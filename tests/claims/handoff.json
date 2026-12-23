@@ -1,0 +1,6 @@
+[
+ {"claim": "A faithful plate keeps over 80% of the previs structure and passes the continuity check", "test": "tests/handoff.py", "line": "assert good[\"frames\"][\"start\"][\"structure_kept\"] > 0.8"},
+ {"claim": "The same set filmed from another camera is caught", "test": "tests/handoff.py", "line": "assert bad[\"frames\"][\"start\"][\"structure_kept\"] < 0.5", "headline": 15, "unit": "% of the structure kept", "times": 100},
+ {"claim": "Every file in a handoff pack matches its checksum", "test": "tests/handoff.py", "line": "assert hashlib.sha256(open(path, \"rb\").read()).hexdigest() == f[\"sha256\"]"},
+ {"claim": "The camera's focal length in pixels is exact", "test": "tests/handoff.py", "line": "assert abs(k[\"fx\"] - 35 / 36 * 960) < 0.01"}
+]

@@ -1,5 +1,5 @@
 [
- {"claim": "An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves", "test": "tests/impossible.py", "line": "assert c[\"verdict\"] == \"holds\" and c[\"worst_error_px\"] < 0.01, c"},
+ {"claim": "An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves", "test": "tests/impossible.py", "line": "assert c[\"verdict\"] == \"holds\" and c[\"worst_error_px\"] < 0.01, c", "short": "An impossible object closes in the picture to a hundredth of a pixel", "headline": 6, "unit": "px"},
  {"claim": "The picture is the same wherever the hidden join is", "test": "tests/impossible.py", "line": "assert worst < 0.005, worst"},
  {"claim": "The join can be sent to a chosen beam", "test": "tests/impossible.py", "line": "assert r[\"join_in_part\"] == part and r[\"picture_changes_with_join\"] < 0.002, r"},
  {"claim": "A moving camera is solved again on every frame", "test": "tests/impossible.py", "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == 24 and c[\"worst_error_px\"] < 0.01, c"},

@@ -2,6 +2,7 @@
 
     python3 tests/impossible_math.py
 """
+# proof: in-blender
 import math
 import pathlib
 import sys

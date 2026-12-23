@@ -68,7 +68,7 @@
         {"@type": "Question", "name": "Does it run Python that the AI writes?",
          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no raw Python tool. The model can only call named operations with checked, bounded inputs. Blender starts with --factory-startup --disable-autoexec, talks to the server over 127.0.0.1 with a 256-bit token, and every file path is confined to one workspace folder."}},
         {"@type": "Question", "name": "Does it use the GPU on an M1, M2, M3, M4 or M5 Mac?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Cycles renders on Metal by default on Apple Silicon, with GPU denoising. On an M5 Pro a 1280x720 Cycles product render took 2.8 seconds. The first Metal render compiles shaders and can take a few minutes once. Other systems use OptiX, CUDA, HIP or oneAPI, or the CPU."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Cycles is set to use Metal by default on Apple Silicon, with GPU denoising. No Mac run is recorded on the proof page yet, so no speeds are given. The first Metal render compiles shaders and can take a few minutes once. Other systems use OptiX, CUDA, HIP or oneAPI, or the CPU."}},
         {"@type": "Question", "name": "Which game engines can use the exports?",
          "acceptedAnswer": {"@type": "Answer", "text": "GLB files load in three.js and Bevy (both tested; Godot not yet tested) (+Y up, meters, no Draco, no required extensions), with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout. The test suite checks them with the Khronos glTF Validator, three.js, Phaser 4 and Bevy 0.20."}},
         {"@type": "Question", "name": "Does it collect telemetry?",
@@ -112,16 +112,17 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <body>
 <header>
 <h1>blender-gpu-mcp</h1>
-<p class="lead">A fast, safe <strong>Blender MCP server</strong>, built Apple Silicon first. One Rust binary lets Claude, Claude Code, Cursor or any Model Context Protocol client model, sculpt, animate, simulate and render in <strong>Blender 5.3</strong>, with Cycles on your Mac's <strong>Metal GPU</strong>, and export game-ready assets.</p>
+<p class="lead">A safe <strong>Blender MCP server</strong>, built Apple Silicon first. One Rust binary lets Claude, Claude Code, Cursor or any Model Context Protocol client model, sculpt, animate, simulate and render in <strong>Blender 5.3</strong>, with Cycles on your Mac's <strong>Metal GPU</strong>, and export game-ready assets.</p>
 <div class="cta">
 <a class="primary" href="https://github.com/prateekmulye/blender-gpu-mcp">View on GitHub</a>
+<a href="#proof">Proof</a>
 <a href="#install">Install</a>
 <a href="#faq">FAQ</a>
 </div>
 </header>
 <main>
 <ul class="facts">
-<li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. Linux is tested on CPU; Windows builds but is untested.</li>
+<li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. The recorded tests ran on Linux; Windows is untested.</li>
 <li><strong>GPU rendering by default.</strong> Cycles on Metal, then OptiX, CUDA, HIP or oneAPI, with GPU denoising. CPU only when there is no GPU, and it says so.</li>
 <li><strong>Safe by design.</strong> No raw Python tool. Loopback socket with a 256-bit token, every path confined to one workspace, no telemetry.</li>
 <li><strong>Covers Blender's workspaces.</strong> 218 typed tools in 25 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing, storyboards and impossible geometry.</li>
@@ -142,12 +143,39 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <figure><img src="images/sprite-atlas-8dir.png" alt="Eight-direction sprite atlas" loading="lazy"><figcaption>An 8-direction sprite atlas with Phaser JSON and a Bevy grid.</figcaption></figure>
 </div>
 
+<h2 id="proof">Every claim is measured</h2>
+<p>The numbers come from recorded runs in real Blender. <a href="proof.html">The proof page</a> has every claim, the line of code that decides it and the command that repeats it, and says what is not proven.</p>
+<!-- proof:start (written by scripts/proof.py page) -->
+<p>292 of 326 claims have a recorded run.</p>
+<table>
+<thead><tr><th>We say</th><th>Measured</th></tr></thead>
+<tbody>
+<tr><td><a href="proof.html#safety-no-tool-reads-or-writes-outside-the-workspace-folder">No tool reads or writes outside the workspace folder</a></td><td>228 escape attempts refused (limit: at least 100)</td></tr>
+<tr><td><a href="proof.html#safety-the-server-and-blender-hold-no-connection-to-anything">The server and Blender hold no connection to anything but this computer</a></td><td>holds</td></tr>
+<tr><td><a href="proof.html#core-after-blender-crashes-the-next-call-brings-the-scene">After Blender crashes, the next call brings the scene back</a></td><td>holds</td></tr>
+<tr><td><a href="proof.html#engines-five-exports-load-in-three-js-with-their-skins">Five exports load in three.js, with their skins, clips and morph targets</a></td><td>5 of 5</td></tr>
+<tr><td><a href="proof.html#engines-the-same-five-exports-load-in-bevy">The same five exports load in Bevy</a></td><td>5 of 5</td></tr>
+<tr><td><a href="proof.html#impossible-an-impossible-object-holds-to-a-hundredth-of-a">An impossible object closes in the picture to a hundredth of a pixel</a></td><td>0.0001 px (limit: under 0.01)</td></tr>
+<tr><td><a href="proof.html#motion-hip-knee-and-ankle-follow-published-curves-of-walking">Generated walks and runs follow the joint curves of measured people</a></td><td>7.72 degrees (limit: under 9)</td></tr>
+<tr><td><a href="proof.html#motion-planted-feet-stay-within-1-mm-over-a-full">Planted feet stay within 1 mm over a full cycle in five styles on two rigs</a></td><td>0.238 mm (limit: under 1)</td></tr>
+<tr><td><a href="proof.html#crowds-in-a-street-of-70-people-a-fleeing-herd">Bodies in a street, a fleeing herd and a flock never cut into each other</a></td><td>0 contacts</td></tr>
+<tr><td><a href="proof.html#fluids-water-glass-and-diamond-mirror-the-share-of-light">Water, glass and diamond reflect light as Fresnel&#x27;s equations say</a></td><td>0.0134% (limit: at most 0.6)</td></tr>
+<tr><td><a href="proof.html#destruct-pieces-of-every-pattern-are-closed-and-add-up">Broken pieces add up to the solid&#x27;s volume</a></td><td>0.00076% (limit: under 0.1)</td></tr>
+<tr><td><a href="proof.html#worlds-one-layer-holds-a-million-instances-with-under-a">One layer holds a million instances with under a million stored triangles</a></td><td>no record yet</td></tr>
+<tr><td><a href="proof.html#micro-a-red-blood-cell-has-the-published-volume-94">A red blood cell has the published volume (94 µm3)</a></td><td>0.126 µm³ away (limit: at most 2)</td></tr>
+<tr><td><a href="proof.html#interchange-usd-exports-y-up-in-meters-or-z-up">USD exports match the Blender scene, read with the OpenUSD library</a></td><td>0.00141 mm (limit: under 0.1)</td></tr>
+<tr><td><a href="proof.html#handoff-the-same-set-filmed-from-another-camera-is-caught">The same set filmed from another camera is caught</a></td><td>26.9% of the structure kept (limit: under 50)</td></tr>
+<tr><td><a href="proof.html#any-model-find-tools-finds-the-right-tool-from-plain-words">`find_tools` has the right tool in its first five for plain requests</a></td><td>tune requests, right tool in the first five: 0.961, limit 0.9 held_out requests, right tool in the first five: 0.760, limit 0.75</td></tr>
+</tbody>
+</table>
+<!-- proof:end -->
+
 <h2 id="install">Install</h2>
 <p>You need <a href="https://www.blender.org/download/">Blender 5.3</a> (tested on 5.3; older versions are not tested) and Rust 1.82 or later.</p>
 <pre><code>cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
 blender-gpu-mcp doctor      # on a Mac, expect: device GPU, backend METAL
 claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code></pre>
-<p>Run one small render once after installing: the first Metal render compiles shaders and can take a few minutes. Options, release archives with checksums, live mode and every tool are in the <a href="https://github.com/prateekmulye/blender-gpu-mcp#readme">README</a>.</p>
+<p>Run one small render once after installing: the first Metal render compiles shaders and can take a few minutes. Options and live mode are in <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md">Running the server</a>, and every tool is in the <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md">tool list</a>.</p>
 
 <h2>How it compares</h2>
 <table>
@@ -160,7 +188,7 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 <tr><td>Asset stores, AI 3D generators</td><td>No (no network code by design)</td><td>Some include them</td></tr>
 </tbody>
 </table>
-<p>The README has a <a href="https://github.com/prateekmulye/blender-gpu-mcp#how-it-compares">sourced, dated comparison</a> with named projects, including where this server is behind.</p>
+<p>There is a <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COMPARE.md">sourced, dated comparison</a> with named projects, including where this server is behind.</p>
 
 <h2 id="faq">FAQ</h2>
 <h3>What is blender-gpu-mcp?</h3>
@@ -170,7 +198,7 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 <h3>Does it run Python that the AI writes?</h3>
 <p>No. The model can only call named operations with checked inputs. Blender starts with <code>--factory-startup --disable-autoexec</code>, and every file path stays inside one workspace folder.</p>
 <h3>Does it use the GPU on an M1 to M5 Mac?</h3>
-<p>Yes. Cycles renders on Metal by default, with GPU denoising. On an M5 Pro a 1280x720 Cycles product render took 2.8 seconds.</p>
+<p>Cycles is set to use Metal by default, with GPU denoising. It has been used on an M5 Pro, but <a href="proof.html#not-proven">no Mac run is recorded yet</a>, so we give no speeds.</p>
 <h3>Which game engines can use the exports?</h3>
 <p>GLB files load in three.js and Bevy (both tested; Godot not yet tested), with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout.</p>
 <h3>Can I watch Claude work in Blender?</h3>
@@ -179,7 +207,7 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 <p>No telemetry: the server has no network client. It is free under GPL-3.0-or-later, and the assets you make are yours.</p>
 </main>
 <footer>
-<p><a href="https://github.com/prateekmulye/blender-gpu-mcp">Source</a> · <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/SECURITY.md">Security</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/prateekmulye/blender-gpu-mcp/issues">Issues</a></p>
+<p><a href="https://github.com/prateekmulye/blender-gpu-mcp">Source</a> · <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/SECURITY.md">Security</a> · <a href="proof.html">Proof</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/prateekmulye/blender-gpu-mcp/issues">Issues</a></p>
 <p>Blender is a trademark of the Blender Foundation. This project is not affiliated with or endorsed by it.</p>
 </footer>
 </body>

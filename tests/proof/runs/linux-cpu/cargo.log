@@ -1,0 +1,95 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
+
+running 41 tests
+test bridge::tests::every_addon_file_is_embedded ... ok
+test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
+test find::tests::every_tool_is_found_by_its_own_name ... ok
+test find::tests::plain_requests_find_their_tool ... tune: 96% of 128
+  missed "put the lamp on top of the box" wants ["transform"], got ["add_primitive", "prop_new", "strip_add", "add_light", "liquid_sim"]
+  missed "add glow around bright lights" wants ["compositor"], got ["add_light", "caustics", "micro_stage", "strip_add", "mask"]
+  missed "what is in my scene" wants ["list_objects"], got ["scene_use", "reset_scene", "storyboard", "precise_place", "style_apply"]
+  missed "heavy rain falling" wants ["particles"], got ["terrain_erode", "world_report", "rigid_body", "terrain_new", "wet_surface"]
+  missed "scatter rocks all over the hill" wants ["particles", "node_graph"], got ["particles_to_objects", "prop_new", "scatter", "terrain_new", "terrain_shape"]
+measured: tune requests, right tool in the first five: 0.961, limit 0.9
+held_out: 76% of 104
+  missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["surface_views", "precise_place", "scene_check", "layers_render", "uv_checker"]
+  missed "Make a cube 1 meter tall and point up." wants ["add_primitive"], got ["uv_unwrap", "lut_export", "sculpt_probe", "scatter", "tissue_new"]
+  missed "Put camera on that object and point it there" wants ["set_camera"], got ["time_solid", "color_info", "style_apply", "style_info", "micro_info"]
+  missed "Animate a character's walk cycle with poses" wants ["keyframe"], got ["pose_keys", "gait_cycle", "crowd_cast", "render_sprites", "portal_send"]
+  missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["clip_use", "render_settings", "add_light", "gait_cycle", "world_sky"]
+  missed "Make my drawing look real with shadows and details" wants ["gp_info"], got ["scatter_to_objects", "tissue_new", "scatter", "impossible_object", "gp_draw"]
+  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["biped_new", "hyper_object", "render_sprites", "asset_link", "shot_publish"]
+  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "run_op", "set_props", "constraint", "armature_new"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["solve_camera", "alembic_export", "style_recipe", "handoff_pack", "motion_import"]
+  missed "smooth the edge on my character's arm" wants ["modifier"], got ["armature_new", "gait_cycle", "snowflake_new", "pose_keys", "clip_retarget"]
+  missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "describe", "set_props"]
+  missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["biped_new", "look_at", "crowd_promote", "sim_to_keys", "keyframe"]
+  missed "Show me all the movements and parts of this character." wants ["anim_info"], got ["precise_place", "look_at", "precise_inspect", "rig_map", "precise_model"]
+  missed "fix the broken edges on my character's arm" wants ["mesh_edit"], got ["rig_map", "fracture_bond", "armature_new", "gait_cycle", "snowflake_new"]
+  missed "Check if my 3D model is safe and ready to use" wants ["mesh_info"], got ["checkpoint", "terrain_tiles", "render_sprites", "scene_check", "bake_normals"]
+  missed "Make the scene look real with smooth motion and good lighting" wants ["render_settings"], got ["solve_camera", "style_recipe", "micro_swarm", "motion_import", "caustics"]
+  missed "Add all final video effects to the clip" wants ["compositor"], got ["strip_add", "render_animation", "clip_load", "plate_ingest", "mask"]
+  missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["motion_info", "mask", "transition", "camera_lens", "strip_add"]
+  missed "Make a video with camera moves between scenes and text on top." wants ["storyboard"], got ["strip_add", "handoff_pack", "track_to_empty", "plate_ingest", "style_brief"]
+  missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "precise_inspect", "delivery_pack", "scatter_to_objects", "clip_load"]
+  missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["strip_add", "style_brief", "clip_edit", "run_op", "clip_load"]
+  missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "surface_views", "handoff_pack", "style_brief", "continuity_check"]
+  missed "Save my animation with all files and links" wants ["shot_publish"], got ["usd_export", "render_animation", "asset_link", "save_blend", "delivery_pack"]
+  missed "Show me all the tools I can use now" wants ["toolsets"], got ["style_measure", "set_props", "color_config", "batch", "micro_stage"]
+  missed "Show me what we're working on right now." wants ["project"], got ["style_measure", "strip_split", "scene_check", "ambiguous_object", "color_config"]
+measured: held_out requests, right tool in the first five: 0.760, limit 0.75
+ok
+test find::tests::says_has_one_line_for_every_tool_and_no_others ... ok
+test find::tests::signatures_are_short_and_name_every_argument ... ok
+test guide::tests::every_page_on_disk_is_served_with_a_name_and_a_description ... ok
+test guide::tests::long_pages_can_be_read_to_the_end ... ok
+test guide::tests::names_used_inside_the_pages_resolve ... ok
+test guide::tests::prompts_carry_the_request ... ok
+test http::tests::auth_origin_and_streaming ... ok
+test mcp::tests::live_startup_inspects_the_open_scene ... ok
+test mcp::tests::tool_hints_account_for_device_changes_and_destructive_steps ... ok
+test repair::tests::common_slips_are_fixed_and_reported ... ok
+test repair::tests::guesses_are_refused_with_directions ... ok
+test repair::tests::one_reply_names_every_problem ... ok
+test repair::tests::repaired_arguments_always_pass_the_schema ... ok
+test repair::tests::valid_arguments_are_never_touched ... ok
+test schema::tests::camera_and_compositor_check_nested_alternatives ... ok
+test schema::tests::checks_bounds_types_and_unknown_keys ... ok
+test schema::tests::pose_keys_validate_each_named_bone ... ok
+test schema::tests::render_passes_must_be_unique ... ok
+test schema::tests::settings_and_goal_check_boolean_and_numeric_alternatives ... ok
+test session::tests::checkpoint_names_are_checked ... ok
+test session::tests::journal_survives_restarts_and_no_resume_drops_autosave ... ok
+test session::tests::mutating_classification ... ok
+test session::tests::project_round_trip_without_blender ... ok
+test tools::tests::budgets_flag_heavy_models ... ok
+test tools::tests::compact_rounds_float_noise ... ok
+test tools::tests::every_tool_belongs_to_a_known_toolset ... ok
+test tools::tests::every_tool_schema_is_a_closed_object ... ok
+test tools::tests::failed_atlas_publication_restores_all_three_files_and_allows_retry ... ok
+test tools::tests::failed_manifest_move_restores_old_generation ... ok
+test tools::tests::nested_batch_rejected_before_changing_toolsets ... ok
+test tools::tests::paths_stay_inside_the_workspace ... ok
+test tools::tests::phone_budget_includes_the_limits ... ok
+test tools::tests::relativize_hides_the_workspace_path ... ok
+test tools_precise::tests::builds_exports_and_previews_without_blender ... ok
+test tools_precise::tests::files_stay_inside_the_workspace ... ok
+test tools_precise::tests::placing_needs_blender_and_says_so ... ok
+test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.26s
+
+     Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
+
+running 7 tests
+test any_client_can_read_the_skills_and_roles ... ok
+test compact_mode_lists_little_and_reaches_everything ... ok
+test dynamic_toolsets_still_expand_the_catalog ... ok
+test fixed_catalog_limits_both_direct_and_batch_calls ... ok
+test fixed_catalog_rejects_invalid_flags ... ok
+test fixed_catalog_runs_selected_tools ... ok
+test slips_in_arguments_are_fixed_and_said ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+

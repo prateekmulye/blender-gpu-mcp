@@ -1,0 +1,49 @@
+00:00.603  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:00.603  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:02.714  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:05.084  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:09.638  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:11.796  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:14.639  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:16.615  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:18.067  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:22.645  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:24.528  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:26.416  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:28.916  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:34.537  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:36.845  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:40.041  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:42.315  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:44.162  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:49.052  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:51.044  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+00:52.892  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:01.618  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:03.871  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:16.021  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:21.245  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:32.731  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:34.794  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:44.290  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:46.636  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+01:58.627  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:01.513  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:18.597  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:20.195  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:30.574  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:34.863  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:43.504  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:45.333  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+02:53.098  render           | Saved: 'TMP/tmpx9z4bvqr/p.png'
+measured SCALE = {'tone': 0.529, 'color': 0.639, 'line': 0.883, 'detail': 1.836, 'shading': 2.201, 'stroke': 0.938, 'balance': 0.191, 'backdrop': 0.462}
+  toys photoreal looks more like clay
+  toys cel looks more like photoreal
+  desk noir looks more like painterly
+found the same look in another scene: 24 of 27 (chance 3)
+same look, other scene: 64% close; other look, same scene: 38%
+small against large picture: {'photoreal': 96, 'cel': 91, 'comic': 96, 'painterly': 96, 'watercolor': 97, 'clay': 91, 'technical': 89, 'ink': 87, 'noir': 90}
+STYLE CALIBRATION PASS
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

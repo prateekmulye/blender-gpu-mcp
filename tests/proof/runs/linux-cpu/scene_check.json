@@ -1,0 +1,96 @@
+{
+ "suite": "tests/scene_check.py",
+ "command": "python3 tests/scene_check.py target/debug/blender-gpu-mcp",
+ "date": "2026-12-22 23:41 UTC",
+ "seconds": 7,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "fd5899e4d8e4726e",
+ "product": "776b0c39fecc1cd5",
+ "calls": 58,
+ "refused": 6,
+ "claims": [
+  {
+   "claim": "scene_check measures how much of the picture an object fills",
+   "line": "near(right - left, 20, 1)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "right - left, off from 20",
+     "measured": 0.0,
+     "is": "<=",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "scene_check names what hides an object",
+   "line": "assert o[\"Box\"][\"hidden_by\"] == [\"Wall\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "o['Box']['hidden_by']",
+     "measured": [
+      "Wall"
+     ],
+     "is": "==",
+     "limit": [
+      "Wall"
+     ]
+    },
+    {
+     "what": "'hidden behind Wall'",
+     "measured": "hidden behind Wall",
+     "is": "in",
+     "limit": "Box is 53% hidden behind Wall"
+    }
+   ]
+  },
+  {
+   "claim": "scene_check changes nothing in the scene",
+   "line": "assert tool(\"list_objects\") == before, \"the check moved something\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Standing an object on another is exact, on flat, turned and curved tops",
+   "line": "near(got[\"bottom\"], 4, 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['bottom'], off from 4",
+     "measured": 0.0007,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "A measurement right after a move sees the move",
+   "line": "[\"bounds_max\"] == [0.5, 0.5, 3.5]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tool('mesh_info', object='Mover')['bounds_max']",
+     "measured": [
+      0.5,
+      0.5,
+      3.5
+     ],
+     "is": "==",
+     "limit": [
+      0.5,
+      0.5,
+      3.5
+     ]
+    }
+   ]
+  }
+ ]
+}

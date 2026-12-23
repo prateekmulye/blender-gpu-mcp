@@ -5,11 +5,14 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 ## What the model can and cannot do
 
 - **Can:** call the named tools in `src/tools.rs`. Each has a closed JSON schema (unknown arguments are refused) with numeric bounds, checked in Rust and again in the bridge.
-- **Cannot:** run Python, shell commands or Blender operators by name. There is no `exec`, `eval` or "run script" tool, and `scripts/check.sh` fails the build if one appears.
-- **Cannot:** use the operators that step outside the scene through the generic `run_op` tool: file, script, preference, window and add-on operators are off by category, and operators that write presets (Python files in your Blender config), read or write the system clipboard, load assets from other `.blend` files, run collection exporters or importers, or bake caches to disk are refused by name. Settings that hold file paths, driver expressions, scripts or compiled shader code (Cycles custom camera bytecode) cannot be set, and point caches cannot be switched to disk.
+- **Cannot:** run Python or shell commands. There is no `exec`, `eval` or "run script" tool, and `scripts/check.sh` fails the build if one appears.
+- **Can, within limits:** run Blender operators from an allowed list through the generic `run_op` tool, and only when the `advanced` toolset is on.
+- **Cannot:** use the operators that step outside the scene through it: file, script, preference, window and add-on operators are off by category, and operators that write presets (Python files in your Blender config), read or write the system clipboard, load assets from other `.blend` files, run collection exporters or importers, or bake caches to disk are refused by name. Settings that hold file paths, driver expressions, scripts or compiled shader code (Cycles custom camera bytecode) cannot be set, and point caches cannot be switched to disk.
 - **Cannot:** read or write outside the workspace folder. Paths must be relative; `..`, absolute paths, drive letters, backslashes and symlinked folders that leave the workspace are refused in Rust, and the bridge re-checks with `realpath`.
 - **Cannot:** reach the network. blender-gpu-mcp has no HTTP client in its dependency tree, the bridge binds `127.0.0.1` only, and neither sends telemetry.
 - **Separate helper:** `scripts/localgen.py` is not part of the server or add-on and is never run by a tool. You run it yourself to generate a plate with an open model: it starts the local `ltx-2-mlx` command or talks to a ComfyUI server on this machine (another host only with `--allow-remote`). It reads only files listed in a handoff manifest, after checking their SHA-256, and writes to `gen/` in the workspace.
+
+How this is tested, and what each test found: [the safety part of the proof page](docs/PROOF.md#safety). Repeat it with `python3 scripts/proof.py run safety`.
 
 ## Connections
 
@@ -19,7 +22,7 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 
 ## Supply chain
 
-- Four direct Rust dependencies (`serde_json`, `sha2`, `getrandom`, `base64`), pinned by `Cargo.lock`, built with `--locked`.
+- Four direct Rust dependencies from crates.io (`serde_json`, `sha2`, `getrandom`, `base64`) and the precision kernel, whose source is in [`crates/`](crates/NOTICE.md). All are pinned by `Cargo.lock`, built with `--locked`.
 - The add-on is plain Python with no native code, so nothing unverified is ever loaded into Blender's process. The headless bridge is embedded in the binary and re-verified by SHA-256 before each start.
 - Releases come with `SHA256SUMS`; `scripts/install.sh` checks them before installing anything.
 

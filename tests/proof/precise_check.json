@@ -26,7 +26,7 @@
    "refused": 0
   },
   "precise_export": {
-   "ok": 3,
+   "ok": 5,
    "refused": 1
   },
   "precise_inspect": {
@@ -34,7 +34,7 @@
    "refused": 1
   },
   "precise_model": {
-   "ok": 8,
+   "ok": 10,
    "refused": 0
   },
   "precise_place": {
@@ -42,7 +42,7 @@
    "refused": 0
   },
   "precise_tx": {
-   "ok": 5,
+   "ok": 7,
    "refused": 0
   },
   "reset_scene": {

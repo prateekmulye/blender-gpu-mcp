@@ -1,0 +1,8 @@
+[
+ {"claim": "Exported GLB files pass the Khronos glTF Validator without an error", "test": "tests/engines.py", "line": "assert errors == 0, f\"{errors} glTF"},
+ {"claim": "Exported GLB files need no extension", "test": "tests/engines.py", "line": "assert required == 0"},
+ {"claim": "Five exports load in three.js, with their skins, clips and morph targets", "test": "tests/engines.py", "line": "assert passed[\"three.js\"] == len(MODELS)", "headline": 4, "unit": "of 5"},
+ {"claim": "Sprite atlases load in Phaser", "test": "tests/engines.py", "line": "assert passed[\"Phaser\"] == len(MODELS)"},
+ {"claim": "The same five exports load in Bevy", "test": "tests/engines.py", "line": "assert passed[\"Bevy\"] == len(MODELS)", "headline": 5, "unit": "of 5"},
+ {"claim": "The engine check notices a model that does not load", "test": "tests/engines.py", "line": "assert \"BEVY FAIL: model did not load\" in out"}
+]

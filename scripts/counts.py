@@ -7,6 +7,7 @@
 Counts what the server lists and what is in skills/ and agents/. The server has to
 find Blender to start, but no scene is opened. Standard library only.
 """
+# proof: --exe {exe} --check
 import argparse, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -42,12 +43,13 @@ RULES = [
     (r"Turning on all (?:\d+ )?optional toolsets lists \d+ tools(?: \(\d+ KB\))?", f"Turning on all optional toolsets lists {tools} tools ({all_kb} KB)"),
     (r"(`serve --compact` lists )\d+ tools \(\d+ KB\)", rf"\g<1>{small} tools ({small_kb} KB)"),
     (r"\b\d+ skills \(\d+ of them slash commands\) and \d+( specialist)? agents", f"{len(skills)} skills ({commands} of them slash commands) and {agents} specialist agents"),
+    (r"(\[Studio agents\]\([^)]*\): )\d+( Claude Code agents)", rf"\g<1>{agents}\2"),
     (r"(\(/bgmcp:studio\), )\d+( specialist agents)", rf"\g<1>{agents}\2"),
     (r"Today \d+ of \d+ tools are proven", f"Today {tools - unproven} of {tools} tools are proven"),
     (r"(Toolsets: core \()\d+( tools by default\), ).*", rf"\g<1>{core}\2" + ", ".join(n for n in sets if n != "core") + "."),
 ]
 wrong = []
-for f in ["README.md", "CHANGELOG.md", "docs/index.html", "docs/llms.txt", "server.json", ".claude-plugin/plugin.json"]:
+for f in ["README.md", "docs/TOOLS.md", "docs/SERVER.md", "docs/STUDIO.md", "docs/COMPARE.md", "SECURITY.md", "CHANGELOG.md", "docs/index.html", "docs/llms.txt", "server.json", ".claude-plugin/plugin.json"]:
     path = ROOT / f
     old = new = path.read_text(encoding="utf-8")
     for find, put in RULES:

@@ -4,6 +4,7 @@ Run with blender -b --factory-startup --python-exit-code 1 -P tests/motion_blend
 The tools work poses out in numpy. These tests never trust that: they step
 Blender's own frame clock and read the evaluated bones, and the motion capture
 files are written here with their own forward kinematics."""
+# proof: in-blender
 import math
 import shutil
 import subprocess

@@ -1,0 +1,19 @@
+{
+ "suite": "tests/blender_parts.py",
+ "command": "python3 tests/blender_parts.py target/debug/blender-gpu-mcp",
+ "date": "2026-12-22 23:29 UTC",
+ "seconds": 5,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d14296e00da64f4a",
+ "product": "776b0c39fecc1cd5",
+ "calls": 797,
+ "refused": 41,
+ "claims": []
+}

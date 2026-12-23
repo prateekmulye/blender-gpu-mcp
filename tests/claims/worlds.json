@@ -97,7 +97,7 @@
  {
   "claim": "One layer holds a million instances with under a million stored triangles",
   "test": "tests/worlds.py",
-  "line": "self.assertLess(rep[\"triangles_stored\"], 1_000_000)"
+  "line": "self.assertLess(rep[\"triangles_stored\"], 1_000_000)", "headline": 12
  },
  {
   "claim": "With a million trees, level of detail cuts the triangles to draw to under a tenth",

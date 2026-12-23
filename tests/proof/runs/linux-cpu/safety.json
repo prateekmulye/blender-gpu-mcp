@@ -1,0 +1,117 @@
+{
+ "suite": "tests/safety.py",
+ "command": "python3 tests/safety.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-22 23:53 UTC",
+ "seconds": 11,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "a714d319df675e0b",
+ "product": "776b0c39fecc1cd5",
+ "calls": 3,
+ "refused": 246,
+ "claims": [
+  {
+   "claim": "No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused",
+   "line": "assert tried >= 100 and escaped == [], escaped",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tried",
+     "measured": 228,
+     "is": ">=",
+     "limit": 100
+    },
+    {
+     "what": "escaped",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "After all those attempts, the files outside the workspace are unchanged",
+   "line": "\"a file outside the workspace changed\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "sorted(((r, tuple(f)) for r, _, f in os.walk(outside)))",
+     "measured": [
+      [
+       "/tmp/bgmcp-proof-8dr4lj_g/ws/private",
+       [
+        "secret.glb"
+       ]
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "/tmp/bgmcp-proof-8dr4lj_g/ws/private",
+       [
+        "secret.glb"
+       ]
+      ]
+     ]
+    },
+    {
+     "what": "open(secret).read()",
+     "measured": "private",
+     "is": "==",
+     "limit": "private"
+    }
+   ]
+  },
+  {
+   "claim": "The server and Blender hold no connection to anything but this computer",
+   "line": "assert held and away == [], away",
+   "times": 1,
+   "checks": [
+    {
+     "what": "away",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Blender's port answers nobody without the token, and the session survives the attempt",
+   "line": "for a in answers), answers",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "No tool runs a script",
+   "line": "assert named == [], named",
+   "times": 1,
+   "checks": [
+    {
+     "what": "named",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Operators that run scripts, open files, change preferences or open web pages are refused",
+   "line": "assert got_through == [], got_through",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got_through",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  }
+ ]
+}

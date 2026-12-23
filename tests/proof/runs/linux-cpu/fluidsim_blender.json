@@ -1,0 +1,176 @@
+{
+ "suite": "tests/fluidsim_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py",
+ "date": "2026-12-22 23:40 UTC",
+ "seconds": 393,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8cb9d88add727be0",
+ "product": "776b0c39fecc1cd5",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters",
+   "line": "self.assertAlmostEqual(m[\"liters_in_box\"] + m[\"liters_left_box\"], m[\"liters_put_in\"], delta=0.005)",
+   "times": 7,
+   "checks": [
+    {
+     "what": "m['liters_in_box'] + m['liters_left_box'], off from m['liters_put_in']",
+     "measured": 0.001,
+     "is": "<=",
+     "limit": 0.005
+    }
+   ]
+  },
+  {
+   "claim": "Liquid falls by g t squared over 2, within 2 mm",
+   "line": "self.assertAlmostEqual(start - q.x[:, 2].mean(), G * t * t / 2, delta=0.002)",
+   "times": 10,
+   "checks": [
+    {
+     "what": "start - q.x[:, 2].mean(), off from G * t * t / 2",
+     "measured": 3.6147e-05,
+     "is": "<=",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "Water in a tank sloshes at the period wave theory gives, within 3%",
+   "line": "self.assertAlmostEqual(period / want, 1, delta=0.03)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "period / want, off from 1",
+     "measured": 0.00510304,
+     "is": "<=",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "Viscosity slows flow in a duct by the exact law, within 0.01",
+   "line": "self.assertAlmostEqual(got, want, delta=0.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got, off from want",
+     "measured": 0.00437489,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "A sunk ball lifts the water by its own volume: mean height within 1 mm, and it stays",
+   "line": "self.assertAlmostEqual(g, want, delta=0.001)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "g, off from want",
+     "measured": 0.000574694,
+     "is": "<=",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Still water stays still, under 1 mm/s",
+   "line": "self.assertLess(np.abs(q.v).max(), 1e-3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(q.v).max()",
+     "measured": 4.53326e-05,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "A splash never gains more than 1% energy",
+   "line": "self.assertLess(max(full) / full[0], 1.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(full) / full[0]",
+     "measured": 1.0,
+     "is": "<",
+     "limit": 1.01
+    }
+   ]
+  },
+  {
+   "claim": "A cup with walls thinner than a grid cell holds what is poured in",
+   "line": "self.assertGreater(inside.mean(), 0.995)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "inside.mean()",
+     "measured": 1.0,
+     "is": ">",
+     "limit": 0.995
+    }
+   ]
+  },
+  {
+   "claim": "Hotter smoke rises faster",
+   "line": "self.assertLess(tops[1] + 0.1, tops[2])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tops[1] + 0.1",
+     "measured": 0.947,
+     "is": "<",
+     "limit": 1.41
+    }
+   ]
+  },
+  {
+   "claim": "Smoke is stopped by a ceiling",
+   "line": "self.assertLess(held[\"gas_top\"], 0.9)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "held['gas_top']",
+     "measured": 0.8,
+     "is": "<",
+     "limit": 0.9
+    }
+   ]
+  },
+  {
+   "claim": "Wind carries smoke along",
+   "line": "self.assertGreater(blown[\"gas_center\"][0], 0.1)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "blown['gas_center'][0]",
+     "measured": 0.196,
+     "is": ">",
+     "limit": 0.1
+    }
+   ]
+  },
+  {
+   "claim": "In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it",
+   "line": "self.assertLess(fastest, 1.1 * limit)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fastest",
+     "measured": 5.1345,
+     "is": "<",
+     "limit": 6.02776
+    }
+   ]
+  }
+ ]
+}

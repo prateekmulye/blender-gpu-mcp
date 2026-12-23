@@ -2,7 +2,7 @@
  {
   "claim": "USD exports, Y up in meters or Z up in centimeters, land within 0.1 mm of the Blender scene, bent character included, when read with the OpenUSD library.",
   "test": "tests/interchange.py",
-  "line": "assert gap(mesh(seen, obj)[\"points\"][f], truth[obj][f]) < 1e-4, (name, obj, f)"
+  "line": "assert gap(mesh(seen, obj)[\"points\"][f], truth[obj][f]) < 1e-4, (name, obj, f)", "short": "USD exports match the Blender scene, read with the OpenUSD library", "headline": 14, "unit": "mm", "times": 1000
  },
  {
   "claim": "USD exports pass OpenUSD's own validators.",

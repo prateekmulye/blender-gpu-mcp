@@ -1,0 +1,83 @@
+test_each_fork_obeys_the_law_by_itself (__main__.Branches.test_each_fork_obeys_the_law_by_itself) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+ok
+test_everything_is_joined_and_closed (__main__.Branches.test_everything_is_joined_and_closed) ... ok
+test_flatness (__main__.Branches.test_flatness) ... ok
+test_widths_follow_the_branching_law (__main__.Branches.test_widths_follow_the_branching_law) ... ok
+test_cutaway_opens_the_wall_only (__main__.Cells.test_cutaway_opens_the_wall_only) ... ok
+test_every_cell_is_made_of_closed_solid_parts_at_the_asked_size (__main__.Cells.test_every_cell_is_made_of_closed_solid_parts_at_the_asked_size) ... ok
+test_flagella_are_left_handed (__main__.Cells.test_flagella_are_left_handed) ... ok
+test_red_cell_has_the_measured_size_volume_and_area (__main__.Cells.test_red_cell_has_the_measured_size_volume_and_area) ... ok
+test_the_organelles_are_inside_and_do_not_cut_each_other (__main__.Cells.test_the_organelles_are_inside_and_do_not_cut_each_other) ... ok
+test_the_same_seed_gives_the_same_cell (__main__.Cells.test_the_same_seed_gives_the_same_cell) ... ok
+test_a_crust_sits_on_its_mesh_and_points_out_or_in (__main__.Crystals.test_a_crust_sits_on_its_mesh_and_points_out_or_in) ... ok
+test_angles_between_faces_are_the_minerals_own (__main__.Crystals.test_angles_between_faces_are_the_minerals_own) ... ok
+test_every_mineral_is_a_closed_convex_solid (__main__.Crystals.test_every_mineral_is_a_closed_convex_solid) ... ok
+test_forms_and_distances_shape_a_custom_crystal (__main__.Crystals.test_forms_and_distances_shape_a_custom_crystal) ... ok
+test_daughters_are_equal_round_and_do_not_overlap_at_the_end (__main__.Division.test_daughters_are_equal_round_and_do_not_overlap_at_the_end) ... ok
+test_every_daughter_gets_the_same_chromosomes (__main__.Division.test_every_daughter_gets_the_same_chromosomes) ... ok
+test_no_wall_shows_inside_before_the_split (__main__.Division.test_no_wall_shows_inside_before_the_split) ... ok
+test_the_two_halves_meet_until_the_neck_closes (__main__.Division.test_the_two_halves_meet_until_the_neck_closes) ... ok
+test_volume_is_kept_on_every_frame_and_cells_double (__main__.Division.test_volume_is_kept_on_every_frame_and_cells_double) ... ok
+test_bases_spell_the_sequence_and_pair (__main__.Dna.test_bases_spell_the_sequence_and_pair) ... ok
+test_it_is_b_dna (__main__.Dna.test_it_is_b_dna) ... ok
+test_unzip_opens_only_the_asked_part (__main__.Dna.test_unzip_opens_only_the_asked_part) ... ok
+test_alignment_lines_fibres_up (__main__.Fibres.test_alignment_lines_fibres_up) ... ok
+test_hair_is_a_closed_shaft_of_the_asked_width (__main__.Fibres.test_hair_is_a_closed_shaft_of_the_asked_width) ... ok
+test_knitted_rows_hold_each_other_without_touching (__main__.Fibres.test_knitted_rows_hold_each_other_without_touching) ... ok
+test_plies_and_filaments_do_not_cut_each_other (__main__.Fibres.test_plies_and_filaments_do_not_cut_each_other) ... ok
+test_woven_threads_cross_without_touching (__main__.Fibres.test_woven_threads_cross_without_touching) ... ok
+test_everything_growable_starts_empty_ends_whole_and_only_gains (__main__.Growth.test_everything_growable_starts_empty_ends_whole_and_only_gains) ... ok
+test_reverse_and_easing (__main__.Growth.test_reverse_and_easing) ... ok
+test_info_reports_what_is_there_and_changes_nothing (__main__.Info.test_info_reports_what_is_there_and_changes_nothing) ... ok
+test_bond_lengths_and_neighbours_match_the_real_crystals (__main__.Lattices.test_bond_lengths_and_neighbours_match_the_real_crystals) ... ok
+test_sticks_join_exactly_the_bonded_atoms (__main__.Lattices.test_sticks_join_exactly_the_bonded_atoms) ... ok
+test_an_animated_pattern_starts_bare_ends_like_the_still_one_and_colours_follow (__main__.Patterns.test_an_animated_pattern_starts_bare_ends_like_the_still_one_and_colours_follow) ... ok
+test_diffusion_makes_and_loses_nothing_on_any_mesh (__main__.Patterns.test_diffusion_makes_and_loses_nothing_on_any_mesh) ... ok
+test_every_preset_makes_its_own_living_pattern (__main__.Patterns.test_every_preset_makes_its_own_living_pattern) ... ok
+test_it_grows_on_a_mesh_you_already_have (__main__.Patterns.test_it_grows_on_a_mesh_you_already_have) ... ok
+test_bad_requests_change_nothing (__main__.Refusals.test_bad_requests_change_nothing) ... ok
+test_all_six_arms_are_equal_in_every_preset (__main__.Snow.test_all_six_arms_are_equal_in_every_preset) ... ok
+test_presets_run_from_open_branches_to_a_full_plate (__main__.Snow.test_presets_run_from_open_branches_to_a_full_plate) ... ok
+test_size_and_thickness (__main__.Snow.test_size_and_thickness) ... ok
+test_a_world_the_user_made_is_kept (__main__.Stage.test_a_world_the_user_made_is_kept) ... ./tests/micro.py:185: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+ok
+test_brightfield_layers_multiply (__main__.Stage.test_brightfield_layers_multiply) ... 01:30.346  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+01:30.606  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+01:30.949  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+ok
+test_focus_depth_is_the_sharp_range (__main__.Stage.test_focus_depth_is_the_sharp_range) ... ok
+test_looks_recolour_everything_and_change_no_shape (__main__.Stage.test_looks_recolour_everything_and_change_no_shape) ... 01:32.638  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+01:33.430  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+01:34.238  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+01:34.470  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+01:35.162  render           | Saved: 'TMP/tmp8lw9frod/r.png'
+ok
+test_scale_bar_and_field_are_true_to_scale (__main__.Stage.test_scale_bar_and_field_are_true_to_scale) ... ok
+test_scale_is_fixed_once_something_is_built (__main__.Stage.test_scale_is_fixed_once_something_is_built) ... ok
+test_brownian_motion_spreads_as_einstein_says (__main__.Swarms.test_brownian_motion_spreads_as_einstein_says) ... ok
+test_flow_is_fast_in_the_middle_and_nothing_collides_on_any_frame (__main__.Swarms.test_flow_is_fast_in_the_middle_and_nothing_collides_on_any_frame) ... ok
+test_still_scatter_and_shared_mesh (__main__.Swarms.test_still_scatter_and_shared_mesh) ... ok
+test_swimmers_keep_their_speed_and_nobody_overlaps_or_leaves (__main__.Swarms.test_swimmers_keep_their_speed_and_nobody_overlaps_or_leaves) ... ok
+test_cells_fill_the_shape_exactly_when_sharp (__main__.Tissue.test_cells_fill_the_shape_exactly_when_sharp) ... ok
+test_every_cell_holds_one_nucleus (__main__.Tissue.test_every_cell_holds_one_nucleus) ... ok
+test_neighbours_keep_their_gap (__main__.Tissue.test_neighbours_keep_their_gap) ... ok
+test_three_thousand_cells (__main__.Tissue.test_three_thousand_cells) ... ok
+test_shells_follow_caspar_and_klug (__main__.Viruses.test_shells_follow_caspar_and_klug) ... ok
+test_spikes_and_phage_parts_are_counted (__main__.Viruses.test_spikes_and_phage_parts_are_counted) ... ok
+test_the_shell_has_all_sixty_rotations_of_an_icosahedron (__main__.Viruses.test_the_shell_has_all_sixty_rotations_of_an_icosahedron) ... ok
+test_the_same_magnification_on_every_frame_with_the_target_held (__main__.Zoom.test_the_same_magnification_on_every_frame_with_the_target_held) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 356.982s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+{'spots': (50, 0.33), 'stripes': (12, 0.6), 'coral': (8, 0.65), 'mitosis': (43, 0.29), 'holes': (1, 0.86), 'maze': (5, 0.6), 'worms': (14, 0.54)}

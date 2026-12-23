@@ -1,0 +1,7 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/publish/author
+reopened closeup v0001: lens 55, shared beacon v0001, frames 1–6
+reopened establish v0001: lens 35, shared beacon v0001, frames 1–6
+reopened establish v0002: lens 42, shared beacon v0001, frames 1–6
+verified both pinned asset versions, immutable original shots, and isolated revision
+typed rig override reused one local hierarchy and reopened a pinned, posed shot
+refused pose keys on linked action; reopened publish with original action and pose

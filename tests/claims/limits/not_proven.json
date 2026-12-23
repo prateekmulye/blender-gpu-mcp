@@ -1,0 +1,22 @@
+[
+ {
+  "what": "Blender's own window and live mode.",
+  "why": "All runs used Blender without a window. Live mode has a test for the connection, not for a long working session."
+ },
+ {
+  "what": "Macs and graphics chips.",
+  "why": "Every record so far is from Linux on a processor. Windows builds from the same code and has never been tried."
+ },
+ {
+  "what": "Other professional programs.",
+  "why": "USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, not opened in Maya, Houdini, Nuke, Resolve or Unreal. Godot has not been tried."
+ },
+ {
+  "what": "Paid AI video models.",
+  "why": "The handoff pack and the check of what comes back are tested with plates made by the test. No clip from a paid model has been through it."
+ },
+ {
+  "what": "Taste.",
+  "why": "A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good."
+ }
+]

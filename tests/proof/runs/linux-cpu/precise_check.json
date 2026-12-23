@@ -1,0 +1,88 @@
+{
+ "suite": "tests/precise_check.py",
+ "command": "python3 tests/precise_check.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-22 23:53 UTC",
+ "seconds": 2,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8575ea4a8b2147d3",
+ "product": "776b0c39fecc1cd5",
+ "calls": 45,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "A part from the precision kernel is watertight and has the volume and bores its drawing asks for",
+   "line": "check(text.count(\"bore axis\") == 5 and \"vol=2.576\" in text, text)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "text.count('bore axis')",
+     "measured": 5,
+     "is": "==",
+     "limit": 5
+    }
+   ]
+  },
+  {
+   "claim": "A part exports to STEP, GLB and 3MF without Blender",
+   "line": ".startswith(start), f\"not a {kind} file\")",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A placed part arrives in Blender watertight, with outward normals",
+   "line": "check(info[\"watertight\"] and info[\"non_manifold_edges\"] == 0 and info[\"normals_outward\"], info)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "info['non_manifold_edges']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Placing an edited part again keeps one object and its material",
+   "line": "check(info2[\"materials\"] == [\"Steel\"], info2)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "info2['materials']",
+     "measured": [
+      "Steel"
+     ],
+     "is": "==",
+     "limit": [
+      "Steel"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A flange with five holes is built faster than with Blender's own booleans",
+   "line": "check(precise_ms < blender_ms",
+   "times": 1,
+   "checks": [
+    {
+     "what": "precise_ms",
+     "measured": 51.21,
+     "is": "<",
+     "limit": 59.1176
+    }
+   ]
+  },
+  {
+   "claim": "The same script gives the same GLB, byte for byte",
+   "line": "check(exports[0] == exports[1]",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

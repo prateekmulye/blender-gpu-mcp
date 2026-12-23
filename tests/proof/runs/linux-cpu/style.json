@@ -1,0 +1,159 @@
+{
+ "suite": "tests/style.py",
+ "command": "python3 tests/style.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-22 23:52 UTC",
+ "seconds": 651,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "438da62c6ac4c9d7",
+ "product": "776b0c39fecc1cd5",
+ "calls": 144,
+ "refused": 11,
+ "claims": [
+  {
+   "claim": "applying a recipe twice gives the same picture as applying it once",
+   "line": "assert photo(\"twice.png\") == one, \"applying twice must equal applying once\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "clearing a style gives the plain picture back, pixel for pixel",
+   "line": "assert photo(\"cleared.png\") == plain, \"clearing must give the plain picture back\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "a restored revision gives the old picture back, pixel for pixel",
+   "line": "assert photo(\"back.png\") == one, \"a restored revision must give the old picture back\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "a refused edit leaves the recipe unchanged",
+   "line": "assert tool(\"style_info\", recipe=\"ink-day\")[\"id\"] == a[\"id\"], \"a refused edit must not change the recipe\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tool('style_info', recipe='ink-day')['id']",
+     "measured": "481653cc312b6e69",
+     "is": "==",
+     "limit": "481653cc312b6e69"
+    }
+   ]
+  },
+  {
+   "claim": "a small and a large render of a cartoon recipe measure at least 80% alike",
+   "line": "assert size[\"closeness\"] >= 80, size",
+   "times": 1,
+   "checks": [
+    {
+     "what": "size['closeness']",
+     "measured": 92.3,
+     "is": ">=",
+     "limit": 80
+    }
+   ]
+  },
+  {
+   "claim": "style_match recognises a cartoon reference of another scene and moves at least 20 points closer within 30 renders",
+   "line": "assert r[\"closeness\"] >= r[\"before\"] + 20 and r[\"renders\"] <= 30 and not r[\"reached\"] and r[\"falls_short\"], r",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['closeness']",
+     "measured": 58.7,
+     "is": ">=",
+     "limit": 55.3
+    },
+    {
+     "what": "r['renders']",
+     "measured": 30,
+     "is": "<=",
+     "limit": 30
+    }
+   ]
+  },
+  {
+   "claim": "the same match in a different Blender process takes the same steps, down to the pixel hash",
+   "line": "assert f[\"run\"] == r[\"run\"] and other == steps, \"every step of a run must repeat, down to the pixel hash\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "f['run']",
+     "measured": "c99c8ca1ca",
+     "is": "==",
+     "limit": "c99c8ca1ca"
+    }
+   ]
+  },
+  {
+   "claim": "style_replay renders logged steps again with no pixel different",
+   "line": "assert again[\"same_scene\"] and again[\"identical\"] == 3 and again[\"largest_difference\"] == 0, again",
+   "times": 1,
+   "checks": [
+    {
+     "what": "again['identical']",
+     "measured": 3,
+     "is": "==",
+     "limit": 3
+    },
+    {
+     "what": "again['largest_difference']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "style_replay says when the scene has changed since the run",
+   "line": "assert not moved[\"same_scene\"] and moved[\"notes\"] and moved[\"identical\"] == 0, \"a changed scene must be reported\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "moved['identical']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "adjust limits a match to the chosen groups",
+   "line": "assert not [k for k in set(was) | set(now) if was.get(k) != now.get(k) and not k.startswith((\"grade.\", \"tones.\"))], (was, now)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "motion.hold 1, 2 and 3 are read back from rendered frames as 1, 2 and 3",
+   "line": "assert m[\"hold\"] == hold and m[\"frames\"] == 24, m",
+   "times": 3,
+   "checks": [
+    {
+     "what": "m['hold']",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    },
+    {
+     "what": "m['frames']",
+     "measured": 24,
+     "is": "==",
+     "limit": 24
+    }
+   ]
+  },
+  {
+   "claim": "style_brief writes the same prompt each time",
+   "line": "assert again[\"prompt\"] == brief[\"prompt\"] and \"start_frame\" not in again, again",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

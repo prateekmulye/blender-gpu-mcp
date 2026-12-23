@@ -2,6 +2,7 @@
 
     python3 tests/surface_math.py
 """
+# proof: in-blender
 import importlib.util
 import pathlib
 import unittest

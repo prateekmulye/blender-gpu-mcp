@@ -9,6 +9,7 @@ Renders nine looks of three unrelated scenes and asks:
   other two scenes (chance: 1 in 9),
 - does a picture score the same small and large.
 """
+# proof: in-blender
 import itertools
 import os
 import statistics

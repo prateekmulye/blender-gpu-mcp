@@ -1,0 +1,32 @@
+{
+ "suite": "tests/style_state.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/style_state.py",
+ "date": "2026-12-22 23:46 UTC",
+ "seconds": 88,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "6f0499aea3fb17e2",
+ "product": "776b0c39fecc1cd5",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "clearing a style restores every readable Blender setting, for all nine looks, on a scene with its own compositor, hidden lights and shared materials",
+   "line": "assert not left, (look, len(left), left[:12])",
+   "times": 9,
+   "checks": []
+  },
+  {
+   "claim": "one style put straight over another equals that style on a clean scene",
+   "line": "assert not diff(fresh, dump()), (a, \"then\", b, diff(fresh, dump())[:8])",
+   "times": 9,
+   "checks": []
+  }
+ ]
+}

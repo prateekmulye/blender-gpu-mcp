@@ -1,4 +1,5 @@
 """Blender-only fixtures. Run with blender -b --factory-startup --python-exit-code 1 -P tests/scene_state.py."""
+# proof: in-blender
 from contextlib import redirect_stderr
 from io import StringIO
 import sys

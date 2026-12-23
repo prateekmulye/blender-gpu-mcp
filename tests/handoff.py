@@ -152,6 +152,7 @@ tool("plate_ingest", path="gen/S01_bad.mp4", name="S01_bad", shot="S01", conform
 bad = tool("continuity_check", shot="S01", clip="S01_bad")
 assert bad["verdict"] == "fail", json.dumps(bad, indent=1)
 assert bad["recommendation"].startswith("solve_camera"), bad
+assert bad["frames"]["start"]["structure_kept"] < 0.5, bad
 print("structure kept: good", good["frames"]["start"]["structure_kept"], "bad", bad["frames"]["start"]["structure_kept"])
 
 # clip_load with fps used to fail (MovieClip.fps is read-only); the scene takes it now.

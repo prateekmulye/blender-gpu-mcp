@@ -3,6 +3,7 @@ Run with blender -b --factory-startup --python-exit-code 1 -P tests/human_motion
  Everything is measured by human_reference.py from
 evaluated bones, which shares no code with the add-on's motion engine.
 Published numbers are cited where they are used."""
+# proof: in-blender
 import math
 import os
 import sys

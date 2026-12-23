@@ -4,6 +4,7 @@ ltx-2-mlx (writes a test-pattern clip with ffmpeg) and a fake ComfyUI server.
 
   python3 tests/localgen_check.py
 """
+# proof: 
 
 import hashlib
 import json

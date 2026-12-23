@@ -1,0 +1,71 @@
+$ /usr/local/bin/python3 ./tests/e2e.py ./target/debug/blender-gpu-mcp WORKSPACE 
+ok  list_objects: {"next_offset":5100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+err list_objects: arguments.offset must be at least 0
+err list_objects: arguments.limit must be at least 1
+err list_objects: arguments.limit must be at most 500
+E2E PASS
+$ node check.mjs WORKSPACE models/crate.glb sprites/crate.asset.json 
+validator: 0 errors, 0 warnings, extensions used: KHR_materials_transmission,KHR_materials_emissive_strength, required: 
+three: 2 meshes (2 with UVs, 0 skinned, 0 bones, 0 morph targets), 1 animation clips [GemAction] of which moving [GemAction], 0 normal maps and 0 color maps decoded, userData colliders [Crate=convex,Gem=convex]
+phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
+WEB CHECK PASS
+$ cargo run --locked --release --quiet -- WORKSPACE models/crate.glb sprites/crate.asset.json 
+[2m2026-12-23T00:03:11.609050Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-23T00:03:11.648351Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:11.648619Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+BEVY OK: 1 scenes, 1 animations, 0 skins, 2 meshes, 2 materials (0 normal maps, 0 color maps), 2 nodes; extras [Crate: {"collider":"convex"}; Gem: {"collider":"convex"}]; atlas 256x512 = 32 frames
+$ node check.mjs WORKSPACE models/head_low.glb sprites/doodle.asset.json 
+validator: 0 errors, 0 warnings, extensions used: , required: 
+three: 1 meshes (1 with UVs, 0 skinned, 0 bones, 0 morph targets), 0 animation clips [] of which moving [], 1 normal maps and 0 color maps decoded, userData colliders []
+phaser: 2 frames, animations blink_s:2
+WEB CHECK PASS
+$ cargo run --locked --release --quiet -- WORKSPACE models/head_low.glb sprites/doodle.asset.json 
+[2m2026-12-23T00:03:12.941239Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-23T00:03:12.944339Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:12.944385Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+BEVY OK: 1 scenes, 0 animations, 0 skins, 1 meshes, 1 materials (1 normal maps, 0 color maps), 1 nodes; extras []; atlas 96x48 = 2 frames
+$ node check.mjs WORKSPACE models/limb.glb sprites/crate.asset.json 
+validator: 0 errors, 1 warnings, extensions used: , required: 
+  warning NODE_SKINNED_MESH_NON_ROOT: Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh. (/nodes/2)
+three: 1 meshes (1 with UVs, 1 skinned, 2 bones, 1 morph targets), 2 animation clips [Wave,LimbAction] of which moving [Wave,LimbAction], 0 normal maps and 0 color maps decoded, userData colliders []
+phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
+WEB CHECK PASS
+$ cargo run --locked --release --quiet -- WORKSPACE models/limb.glb sprites/crate.asset.json 
+[2m2026-12-23T00:03:14.428927Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-23T00:03:14.431919Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:14.431980Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+BEVY OK: 1 scenes, 2 animations, 1 skins, 1 meshes, 0 materials (0 normal maps, 0 color maps), 4 nodes; extras []; atlas 256x512 = 32 frames
+$ node check.mjs WORKSPACE models/crate2.glb sprites/crate.asset.json 
+validator: 0 errors, 0 warnings, extensions used: , required: 
+three: 1 meshes (1 with UVs, 0 skinned, 0 bones, 0 morph targets), 0 animation clips [] of which moving [], 0 normal maps and 0 color maps decoded, userData colliders []
+phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
+WEB CHECK PASS
+$ cargo run --locked --release --quiet -- WORKSPACE models/crate2.glb sprites/crate.asset.json 
+[2m2026-12-23T00:03:15.644667Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-23T00:03:15.647319Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:15.647379Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+BEVY OK: 1 scenes, 0 animations, 0 skins, 1 meshes, 0 materials (0 normal maps, 0 color maps), 1 nodes; extras []; atlas 256x512 = 32 frames
+$ node check.mjs WORKSPACE models/vfx.glb sprites/crate.asset.json 
+validator: 0 errors, 0 warnings, extensions used: , required: 
+three: 3 meshes (3 with UVs, 0 skinned, 0 bones, 10 morph targets), 3 animation clips [BannerAction,CrateAAction,CrateBAction] of which moving [BannerAction,CrateAAction,CrateBAction], 0 normal maps and 0 color maps decoded, userData colliders []
+phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
+WEB CHECK PASS
+$ cargo run --locked --release --quiet -- WORKSPACE models/vfx.glb sprites/crate.asset.json 
+[2m2026-12-23T00:03:16.827770Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-23T00:03:16.830585Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:16.830678Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+BEVY OK: 1 scenes, 3 animations, 0 skins, 3 meshes, 0 materials (0 normal maps, 0 color maps), 3 nodes; extras []; atlas 256x512 = 32 frames
+$ cargo run --locked --release --quiet -- WORKSPACE models/missing.glb sprites/crate.asset.json 
+[2m2026-12-23T00:03:17.179897Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-23T00:03:17.183535Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:17.183596Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-23T00:03:17.209778Z[0m [31mERROR[0m [2mbevy_asset::server[0m[2m:[0m Path not found: WORKSPACE/models/missing.glb
+BEVY FAIL: model did not load: Path not found: WORKSPACE/models/missing.glb
+ENGINES PASS

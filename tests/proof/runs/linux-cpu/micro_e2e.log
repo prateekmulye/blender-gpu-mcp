@@ -1,0 +1,81 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+err micro_stage: arguments.look must be one of "cinematic", "sem", "fluorescence", "brightfield", "darkfield"
+err cell_new: arguments.kind must be one of "animal", "plant", "red_blood", "white_blood", "bacterium", "diatom"
+err cell_new: arguments.script is not a known argument
+err tissue_new: arguments.count must be at most 3000
+err cell_divide: 6 generations need at least 96 frames, 16 for each division
+err virus_new: h and k cannot both be 0
+err dna_new: sequence must be 2 to 3000 letters of A, T, G and C
+err crystal_new: give a mineral, or symmetry, cell and forms together
+err crystal_lattice: this would make about 512,000 atoms; the limit is 12,000. Lower the count, size or detail
+err snowflake_new: arguments.vapour must be at most 0.98
+err fibre_new: kind weave does not take plies
+err branch_new: trunk_um must be under a fifth of size_um
+err pattern_grow: stages are the steps of an animation; give frames too
+err micro_grow: no object named 'missing'. The scene has: nothing
+err micro_swarm: no object named 'missing'. The scene has: nothing
+err micro_zoom: the zoom needs a perspective scene camera; micro_stage makes one
+err micro_info: arguments.path is not a known argument
+ok  micro_info: {"field":"100 µm","look":"cinematic","objects":[],"scale":"1 scene unit = 10 µm","scale_set":false,"swarms":{}}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
+ok  cell_new: {"body_volume_um3":3952.37,"faces":77350,"kind":"animal","name":"Cell","parts":{"golgi":1,"mitochondria":22,"nucleolus":1,"nucleus":1,"reticulum_sheets":3,"vesi
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"cinematic","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cinematic.png","seconds":1.905}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"sem","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"sem.png","seconds":1.335}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"fluorescence","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"fluorescence.png","seconds":0.931}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"brightfield","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"brightfield.png","seconds":0.472}
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"60 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 6 µm","scale_bar":"10 µm"}
+ok  tissue_new: {"cells":20,"faces":32000,"growable":true,"mean_cell_volume_um3":3159.26,"name":"Thing","scale":"1 scene unit = 6 µm","size_um":[50.4942,50.4911,50.47],"vertice
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"50 nm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 5 nm","scale_bar":"10 nm"}
+ok  virus_new: {"faces":62720,"kind":"capsid","name":"Thing","parts":{"T":3,"hexamers":20,"pentamers":12,"proteins":180},"scale":"1 scene unit = 5 nm","size_nm":[28.4204,28.48
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["62720 triangles, budget 50000 (web)"],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"me
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"5 nm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 5 Å","scale_bar":"1 nm"}
+ok  dna_new: {"base_pairs":7,"complement_start":"CTAATGT","faces":692,"growable":true,"length_nm":2.04,"name":"Thing","scale":"1 scene unit = 5 Å","sequence_start":"GATTACA"
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"80 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 8 µm","scale_bar":"10 µm"}
+ok  crystal_new: {"crystals":1,"faces":12,"faces_per_crystal":12,"forms_shown":[[1,1,0]],"growable":true,"name":"Thing","scale":"1 scene unit = 8 µm","size_um":[50,50,50],"verti
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"3 nm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 3 Å","scale_bar":"5 Å"}
+ok  crystal_lattice: {"atoms":{"Cl":32,"Na":32},"bond_length_angstrom":2.82,"bonds":144,"cell_angstrom":[5.64,5.64,5.64],"faces":88832,"name":"Thing","scale":"1 scene unit = 3 Å","s
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["91136 triangles, budget 50000 (web)"],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"me
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"2.5 mm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 250 µm","scale_bar":"500 µm"}
+ok  snowflake_new: {"faces":3608,"fill":0.314,"frozen_cells":1123,"growable":true,"growth_steps":674,"kind":"dendrite","name":"Thing","scale":"1 scene unit = 250 µm","size_um":[20
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"2 mm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 200 µm","scale_bar":"200 µm"}
+ok  fibre_new: {"crossings":25,"faces":6200,"growable":true,"kind":"weave","name":"Thing","pattern":"plain","scale":"1 scene unit = 200 µm","size_um":[2157.6,2157.6,390.4071],
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"2.5 mm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 250 µm","scale_bar":"500 µm"}
+ok  branch_new: {"branching_exponent":3,"faces":2979,"forks":41,"growable":true,"kind":"vessel","name":"Thing","scale":"1 scene unit = 250 µm","segments":246,"size_um":[2024.39
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"250 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 25 µm","scale_bar":"50 µm"}
+ok  pattern_grow: {"coverage":0.3519,"faces":3481,"feed":0.03,"kill":0.062,"name":"Thing","pattern":"spots","scale":"1 scene unit = 25 µm","size_um":[200,200,3],"steps":1500,"ver
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+ok  reset_scene: {"ok":true}
+ok  set_timeline: {"fps":24,"frame_end":48,"frame_start":1}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"150 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 15 µm","scale_bar":"20 µm"}
+ok  crystal_new: {"crystals":12,"faces":216,"faces_per_crystal":18,"forms_shown":[[0,1,1],[1,0,0],[1,0,1]],"growable":true,"name":"Druse","scale":"1 scene unit = 15 µm","size_um
+ok  micro_grow: {"ease":"slow_end","frames":[1,48],"note":"Plays in renders and video. A GLB gets the shape at the current frame, not the growth.","object":"Druse","reverse":fa
+ok  cell_new: {"body_volume_um3":93.8743,"faces":4992,"kind":"red_blood","name":"Red","parts":{},"scale":"1 scene unit = 15 µm","size_um":[7.82,7.82,2.5649],"vertices":4930}
+ok  micro_swarm: {"bounding_diameter":"7.82 µm","collection":"Blood","count":40,"fastest_um_s":100,"frames":[1,48],"lanes":19,"motion":"flow","scale":"1 scene unit = 15 µm"}
+ok  micro_zoom: {"camera":"Micro Camera","field":["400 µm","40 µm"],"frames":[1,48],"magnification":10,"scale_bar_hidden":true,"zoom_per_frame":1.0502}
+ok  micro_info: {"field":"150 µm","look":"cinematic","objects":[{"facts":{"count":12,"mineral":"quartz"},"growable":true,"kind":"crystal","name":"Druse","open_edges":1152,"size
+ok  reset_scene: {"ok":true}
+ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"250 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 25 µm","scale_bar":"50 µm"}
+ok  cell_divide: {"chromosomes":0,"collection":"Embryo","final_cells":4,"final_diameter_um":62.9961,"frames":[1,48],"objects":6,"scale":"1 scene unit = 25 µm","start_diameter_um
+ok  list_objects: {"objects":[{"location":[7.964,-13.794,11.1529],"materials":[],"modifiers":[],"name":"Micro Camera","rotation_deg":[55,0,30],"scale":[1,1,1],"type":"CAMERA"},{"
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179798
+micro e2e passed

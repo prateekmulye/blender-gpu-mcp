@@ -1,0 +1,9 @@
+[
+ {"claim": "No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused", "test": "tests/safety.py", "line": "assert tried >= 100 and escaped == [], escaped", "short": "No tool reads or writes outside the workspace folder", "headline": 1, "unit": "escape attempts refused"},
+ {"claim": "After all those attempts, the files outside the workspace are unchanged", "test": "tests/safety.py", "line": "\"a file outside the workspace changed\""},
+ {"claim": "The server and Blender hold no connection to anything but this computer", "test": "tests/safety.py", "line": "assert held and away == [], away", "headline": 2},
+ {"claim": "Blender's port answers nobody without the token, and the session survives the attempt", "test": "tests/safety.py", "line": "for a in answers), answers"},
+ {"claim": "No tool runs a script", "test": "tests/safety.py", "line": "assert named == [], named"},
+ {"claim": "Operators that run scripts, open files, change preferences or open web pages are refused", "test": "tests/safety.py", "line": "assert got_through == [], got_through"},
+ {"claim": "The HTTP server refuses a wrong token", "test": "tests/session_check.py", "line": "assert hcall(1, \"tools/list\", token=\"x\" * 64)[0] == 401"}
+]

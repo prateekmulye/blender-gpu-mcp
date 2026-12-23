@@ -2,6 +2,7 @@
 
     blender -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py [-- TestName ...]
 """
+# proof: in-blender
 import math
 import sys
 import tempfile

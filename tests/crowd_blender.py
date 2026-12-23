@@ -4,6 +4,7 @@ Run with blender -b --factory-startup --python-exit-code 1 -P tests/crowd_blende
 crowd_new works everything out in numpy and reports on itself. These tests never
 use those reports: they step Blender's own frame clock, read the instances and
 meshes the viewport and the renderer get, and measure those."""
+# proof: in-blender
 import json
 import math
 import sys

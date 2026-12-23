@@ -3,6 +3,7 @@
     blender -b --factory-startup --python-exit-code 1 -P tests/style_math.py
 or  python3 tests/style_math.py     (any Python with numpy)
 """
+# proof: in-blender
 import importlib.util
 import os
 import sys

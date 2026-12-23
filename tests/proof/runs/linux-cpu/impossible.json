@@ -1,0 +1,242 @@
+{
+ "suite": "tests/impossible.py",
+ "command": "python3 tests/impossible.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-22 23:38 UTC",
+ "seconds": 50,
+ "commit": "ce936b6daadc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8dbdea1f71628a54",
+ "product": "776b0c39fecc1cd5",
+ "calls": 126,
+ "refused": 18,
+ "claims": [
+  {
+   "claim": "An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves",
+   "line": "assert c[\"verdict\"] == \"holds\" and c[\"worst_error_px\"] < 0.01, c",
+   "times": 1,
+   "checks": [
+    {
+     "what": "c['verdict']",
+     "measured": "holds",
+     "is": "==",
+     "limit": "holds"
+    },
+    {
+     "what": "c['worst_error_px']",
+     "measured": 0.0001,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "The picture is the same wherever the hidden join is",
+   "line": "assert worst < 0.005, worst",
+   "times": 1,
+   "checks": [
+    {
+     "what": "worst",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.005
+    }
+   ]
+  },
+  {
+   "claim": "The join can be sent to a chosen beam",
+   "line": "assert r[\"join_in_part\"] == part and r[\"picture_changes_with_join\"] < 0.002, r",
+   "times": 3,
+   "checks": [
+    {
+     "what": "r['join_in_part']",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    },
+    {
+     "what": "r['picture_changes_with_join']",
+     "measured": 0,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "A moving camera is solved again on every frame",
+   "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == 24 and c[\"worst_error_px\"] < 0.01, c",
+   "times": 1,
+   "checks": [
+    {
+     "what": "c['verdict']",
+     "measured": "holds",
+     "is": "==",
+     "limit": "holds"
+    },
+    {
+     "what": "c['frames_checked']",
+     "measured": 24,
+     "is": "==",
+     "limit": 24
+    },
+    {
+     "what": "c['worst_error_px']",
+     "measured": 0.0001,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "A ball climbs the endless stairs on every step",
+   "line": "assert t[\"join_switches\"] >= 1 and t[\"always_climbs\"], t",
+   "times": 1,
+   "checks": [
+    {
+     "what": "t['join_switches']",
+     "measured": 2,
+     "is": ">=",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "One solid shows a circle to the camera and another shape in the mirror",
+   "line": "assert a[\"shape_error_deg\"] < 1e-4 and a[\"relief_m\"] > 0.05 and a[\"in_mirror\"] == \"diamond\", a",
+   "times": 1,
+   "checks": [
+    {
+     "what": "a['shape_error_deg']",
+     "measured": 0,
+     "is": "<",
+     "limit": 0.0001
+    },
+    {
+     "what": "a['relief_m']",
+     "measured": 0.2143,
+     "is": ">",
+     "limit": 0.05
+    },
+    {
+     "what": "a['in_mirror']",
+     "measured": "diamond",
+     "is": "==",
+     "limit": "diamond"
+    }
+   ]
+  },
+  {
+   "claim": "The 120-cell has its 600 corners and 1200 edges",
+   "line": "assert (h[\"points_4d\"], h[\"edges_4d\"]) == (600, 1200), h",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(h['points_4d'], h['edges_4d'])",
+     "measured": [
+      600,
+      1200
+     ],
+     "is": "==",
+     "limit": [
+      600,
+      1200
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The slices of a 4D shape add up to its textbook content",
+   "line": "assert s[\"content_error\"] < 1e-4 and s[\"most_corners\"] == 8, s",
+   "times": 1,
+   "checks": [
+    {
+     "what": "s['content_error']",
+     "measured": 0,
+     "is": "<",
+     "limit": 0.0001
+    },
+    {
+     "what": "s['most_corners']",
+     "measured": 8,
+     "is": "==",
+     "limit": 8
+    }
+   ]
+  },
+  {
+   "claim": "Each slice of a time solid is the actor at that moment",
+   "line": "assert t[\"slice_error_m\"] < 1e-5 and t[\"copies\"] == 12, t",
+   "times": 1,
+   "checks": [
+    {
+     "what": "t['slice_error_m']",
+     "measured": 0,
+     "is": "<",
+     "limit": 1e-05
+    },
+    {
+     "what": "t['copies']",
+     "measured": 12,
+     "is": "==",
+     "limit": 12
+    }
+   ]
+  },
+  {
+   "claim": "The sphere turns inside out without a crease",
+   "line": "assert e[\"turned_inside_out\"] and e[\"least_stretch\"] > 0.001 and abs(e[\"volume_start\"] + e[\"volume_end\"]) < 1e-3, e",
+   "times": 1,
+   "checks": [
+    {
+     "what": "e['least_stretch']",
+     "measured": 0.0115,
+     "is": ">",
+     "limit": 0.001
+    },
+    {
+     "what": "abs(e['volume_start'] + e['volume_end'])",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "The catenoid bends into the helicoid with no stretch",
+   "line": "assert m[\"largest_stretch\"] < 0.002, m",
+   "times": 1,
+   "checks": [
+    {
+     "what": "m['largest_stretch']",
+     "measured": 0.0001,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "The view through a portal is the view a camera would have on the other side",
+   "line": "assert d < 0.02, d",
+   "times": 1,
+   "checks": [
+    {
+     "what": "d",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "A handoff pack warns when depth or edges would reveal an impossible object",
+   "line": "assert \"Tri\" in r[\"warning\"] and \"Solid\" not in r[\"warning\"], r",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -37,7 +37,7 @@
   {
     "claim": "Planted feet stay within 1 mm over a full cycle in five styles on two rigs",
     "test": "tests/motion_blender.py",
-    "line": "self.assertLess(slide(o, toes, spans, carry=step), 1e-3)"
+    "line": "self.assertLess(slide(o, toes, spans, carry=step), 1e-3)", "headline": 8, "unit": "mm", "times": 1000
   },
   {
     "claim": "Foot lock takes 2 cm of added skating down to under 1 mm",
@@ -82,7 +82,7 @@
   {
     "claim": "Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms",
     "test": "tests/human_motion.py",
-    "line": "self.assertLess(rms(m[f\"{j}.L\"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))), tol)"
+    "line": "self.assertLess(rms(m[f\"{j}.L\"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))), tol)", "short": "Generated walks and runs follow the joint curves of measured people", "headline": 7, "unit": "degrees"
   },
   {
     "claim": "The ground pushes a generated walk between half and 1.6 times body weight, as under people",
