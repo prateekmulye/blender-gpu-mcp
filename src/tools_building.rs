@@ -88,7 +88,7 @@ pub fn tools() -> Vec<Tool> {
                      "detail":pick(&["light","full"], "full makes every window and post an object.")}), "the town"), &["id"]))
             .timeout(900),
         t("building_check", "Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {\"id\":\"town\"}.",
-          obj(json!({"world":name("Editable world (default the only one)."),"id":name("A building, a town, or a lot such as town.3 (default all)."),"from":xy("Start walking here (default the way in).")}), &[]))
+          obj(json!({"world":name("Editable world (default the only one)."),"id":name("A building, a town, or a lot such as town.3 (default all)."),"from":xy("Start walking here, outside the buildings (default the way in; leave it out unless asked).")}), &[]))
             .read_only().timeout(600),
     ]
 }

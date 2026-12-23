@@ -287,6 +287,21 @@ class Rules(Fresh):
         self.assertAlmostEqual(r["level"], 2.0, 4)
         self.assertEqual([c.name for c in bpy.data.objects["stage"].users_collection], ["Scene Collection"])
 
+    def test_the_start_up_cube_is_not_a_floor(self):
+        box("Cube", (0, 0, 0), (2, 2, 2))
+        r = call("building_make", id="temple", style="temple", bays=3)
+        self.assertEqual(r["level"], 0.0)
+        self.assertEqual([n for n in r["notes"] if n.startswith("Cube ")], r["notes"])
+        self.assertEqual(len(r["notes"]), 1)
+        self.assertEqual(call("building_make", id="temple", bays=5)["notes"], [])
+
+    def test_a_walk_that_starts_indoors_starts_outside(self):
+        call("building_make", id="temple", style="temple", bays=3)
+        r = call("building_check", id="temple", **{"from": [0, 0]})
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertIn("inside temple", r["note"])
+        self.assertNotIn("note", call("building_check", id="temple", **{"from": [0, -14]}))
+
     def test_joined_to_a_bridge_and_to_a_neighbour(self):
         swap({**LAND, "ground": {"relief": 0.5, "feature_size": 40}, "streams": [{"id": "brook", "points": [[-40, 0], [40, 0]], "width": 5}], "bridges": [{"id": "bridge", "from": [0, -6], "to": [0, 6]}],
               "buildings": [{"id": "tea", "style": "teahouse", "join": "bridge.to"}, {"id": "annex", "style": "shed", "join": "tea.right"}]})

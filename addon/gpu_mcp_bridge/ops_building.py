@@ -414,6 +414,13 @@ def _look(p, old, held, clash):
             things.append((o, t, _box(t)))
     reach = [(_owner(spec, x.id), x) for x in changing]
     around = {q["id"]: (np.array([*rects[q["id"]].min(0) - 4, q["level"] - 2]), np.array([*rects[q["id"]].max(0) + 4, q["level"] + q["plan"].plate + 14])) for q in lots}
+    for q in fresh:  # a thing shut in by the new walls touches nothing, so nothing else would mention it
+        turn, half = math.radians(q["turn"]), np.array([q["plan"].w, q["plan"].d]) / 2
+        for o, _t, box in things:
+            mid = (np.array(box[0]) + np.array(box[1]))[:2] / 2 - q["at"]
+            here = np.array([mid[0] * math.cos(turn) + mid[1] * math.sin(turn), mid[1] * math.cos(turn) - mid[0] * math.sin(turn)])
+            if q["id"] not in before and (np.abs(here) < half).all() and (np.array(box[1]) - np.array(box[0]))[:2].max() < half.min() * 2 and q["level"] - 0.5 < box[1][2] < q["level"] + q["plan"].plate:
+                p.notes.append(f"{o.name} is now shut in under or inside {q['id']}. If it is only a leftover, delete_object takes it away")
     made = {}
 
     def shape(x):
@@ -443,7 +450,10 @@ def _look(p, old, held, clash):
         tree, pts = tree or _tree(t), pts or _some(t)
         crossed = {i for i in held_by if before_tree(i).overlap(tree)}
         into = [x.id for x in close if x.id not in crossed and shape(x)[3] is not None and shape(x)[3].overlap(tree)]
-        if into and not crossed:
+        if into and not crossed and _start_up_cube(o):
+            if not any(n.startswith(o.name + " ") for n in p.notes):
+                p.notes.append(f"{o.name}, Blender's own start-up cube, is in the way of {into[0]}. delete_object takes it away")
+        elif into and not crossed:
             clash("in:" + o.name, "goes_through_your_object", f"{o.name} would have {into[0]} going through it. leave keeps your object where it is", ["leave"], [o.name, *into[:4]])
         elif held_by and not any(x.id not in crossed and _near(shape(x)[2], pts, TOUCHES) or x.id in crossed and shape(x)[2].overlap(tree) for x in close):
             rest = [i for i, got in there.items() if i not in old_tris and known.get(i, {}).get("kind") == "mesh" and _meet(_box(_faces(got[0])), box, TOUCHES)]
@@ -583,19 +593,23 @@ def op_building_check(args):
         for name in _hangs(q, there):
             doors[f"{q['id']}.{name}"] = _swing(q, name, there, around, index, say)
         _clear(q, around, index, there, say)
-    walks = []
+    walks, note, begin = [], None, None if args.get("from") is None else np.asarray(W._pair(args["from"], "from", -20000, 20000), float)
+    for q in lots if begin is not None else ():
+        if T.overlap(_walls(q), begin + np.array([[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]])):
+            note, begin = f"from lies inside {q['id']}, so the walk began at the way in instead", None
+            break
     for r in towns or [None]:
         some = [q for q in lots if r is None or q["town"] == r["t"]["id"]]
-        start = r["streets"][0]["line"][0] if r else args.get("from")
+        start = begin if begin is not None or not r else r["streets"][0]["line"][0]
         if start is None and len(some) == 1:
             foot = np.array(_sockets(some[0])["landing"][:2])
             start = foot + (foot - np.array(some[0]["at"])) / max(np.hypot(*(foot - np.array(some[0]["at"]))), 1e-6) * 4
-        if args.get("from") is not None:
-            start = W._pair(args["from"], "from", -20000, 20000)
         walks.append(_walk(np.asarray(start, float), some, around, index, land, lo, hi, say, r))
     loose = _loose(around, land, spec, wid, say)
     res = {"world": root.name, "buildings": len(lots), "ok": not problems, "problems": problems[:40], "walk": walks[0] if len(walks) == 1 else walks,
            "doors": {k: v for k, v in doors.items() if v < 90} or f"all {len(doors)} leaves open to 90 degrees", "standing_checked": loose}
+    if note:
+        res["note"] = note
     if len(problems) > 40:
         res["more_problems"] = len(problems) - 40
     if len(lots) == 1:
@@ -831,11 +845,20 @@ def _world(args):
     return have[0] if have else "World"
 
 
+def _start_up_cube(o):
+    """Blender's own cube, as every new file has it. Nobody made it, so nobody has to be asked."""
+    return o.name == "Cube" and len(o.data.vertices) == 8 and tuple(o.dimensions) == (2, 2, 2) and o.matrix_world == mathutils.Matrix() and not (o.children or o.modifiers or o.animation_data or o.data.shape_keys)
+
+
 def _floor(at):
-    """How high the scene's own floor is at a place, looking down from far above. 0 where there is none."""
+    """How high the scene's own floor is at a place, looking down from far above. None where nothing there would carry a building:
+    a cube or a table under its middle is a thing, not a floor."""
     dg = bpy.context.evaluated_depsgraph_get()
-    hit, where, _n, _i, _o, _m = _scene().ray_cast(dg, (at[0], at[1], 1e4), (0, 0, -1))
-    return round(where.z, 4) if hit else None
+    seen = [_scene().ray_cast(dg, (at[0] + dx, at[1] + dy, 1e4), (0, 0, -1)) for dx in (-3, 0, 3) for dy in (-3, 0, 3)]
+    z = np.array([where.z for hit, where, *_ in seen if hit])
+    if len(z) < 7 or (np.abs(z - np.median(z)) < 0.3).sum() < 7:
+        return None
+    return round(float(np.median(z)), 4)
 
 
 def _short(args, key, rules):
