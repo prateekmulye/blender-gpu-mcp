@@ -740,7 +740,7 @@ LIKES = {
     "broadleaf": dict(wet=(0.45, 0.22, 0.28), warm=(0.60, 0.25), deep=0.7, light=(0.9, 0.7), crowns=0.28),
     "pine": dict(wet=(0.28, 0.30, 0.28), warm=(0.38, 0.35), deep=0.2, light=(1.0, 0.6), crowns=0.28),
     "bush": dict(wet=(0.45, 0.25, 0.32), warm=(0.60, 0.30), deep=0.4, light=(0.7, 0.42), crowns=0.35),
-    "grass": dict(wet=(0.36, 0.30, 0.17), warm=(0.60, 0.35), deep=0.2, light=(1.0, 0.45), crowns=1.0),
+    "grass": dict(wet=(0.36, 0.30, 0.25), warm=(0.60, 0.35), deep=0.2, light=(1.0, 0.65), crowns=1.0),
     "flower": dict(wet=(0.45, 0.20, 0.22), warm=(0.65, 0.25), deep=0.4, light=(1.0, 0.45), crowns=1.0),
     "reed": dict(wet=(1.0, 0.13, 0.30), warm=(0.60, 0.40), deep=0.2, light=(1.0, 0.75), crowns=1.0),
     "fern": dict(wet=(0.62, 0.24, 0.24), warm=(0.52, 0.25), deep=0.4, light=(0.25, 0.42), crowns=1.0),
