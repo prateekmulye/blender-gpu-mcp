@@ -65,7 +65,9 @@ NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", 
 
 # ---------------------------------------------------------------- reading a description
 
-def _check(key, k, v, label):
+def _check(key, k, v, label, item=None):
+    if key in M.KITS:
+        return M.KITS[key].check(k, v, label, item or {})
     want = NUM[key].get(k)
     if want is None:
         raise OpError(f"{label} does not take {k!r}; it takes {', '.join(sorted(NUM[key]))}")
@@ -199,7 +201,7 @@ def _changed(old, ask, full=False):
             item = s[key][at]
             for k, v in row.items():
                 if k not in ("id", "shift", "times", "remove"):
-                    item[k] = _check(key, k, v, label)
+                    item[k] = _check(key, k, v, label, item)
             if "count" in row and row["count"] is not None and "density" not in row:
                 item["density"] = None
             if "density" in row and row["density"] is not None and "count" not in row:
@@ -216,7 +218,7 @@ def _changed(old, ask, full=False):
                     raise OpError(f"{label}.times.{k} must be a number above 0")
                 if not isinstance(item.get(k), (int, float)) or isinstance(item.get(k), bool):
                     raise OpError(f"{label}.{k} has no number to multiply; set it first")
-                item[k] = _check(key, k, round(item[k] * f) if k == "count" else item[k] * f, label)
+                item[k] = _check(key, k, round(item[k] * f) if k == "count" else item[k] * f, label, item)
             _whole(key, item, label, s)
     for row in ask.get("hold", []):
         if not isinstance(row, dict) or set(row) - {"object", "margin", "remove"}:
@@ -231,6 +233,8 @@ def _changed(old, ask, full=False):
 
 
 def _whole(key, item, label, s):
+    if key in M.KITS:
+        return M.KITS[key].whole(item, label, s)
     need = {"hills": ["at"], "pads": ["at"], "ponds": ["at"], "paths": ["points"], "streams": ["points"], "bridges": ["from", "to"]}.get(key, [])
     for k in need:
         if item.get(k) is None:
@@ -265,7 +269,11 @@ def _root(name):
 
 
 def _book(root):
-    return json.loads(root[BOOK])
+    book = json.loads(root[BOOK])
+    for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
+        for k in M.KITS:
+            s.setdefault(k, [])  # a file from before this list was there
+    return book
 
 
 def _find(wid):
@@ -567,7 +575,7 @@ class Plan:
 
 def _artists(root, wid, held):
     """Visible things with a surface that the world did not make."""
-    sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/") for o in c.objects}
+    sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/set.") for o in c.objects}
     out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and TAG not in o and o not in held and o not in sets
            and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o]
     return out
@@ -786,7 +794,7 @@ def _work(args, force=()):
     base = [M.VERSION, spec["seed"], spec["ground"], spec["hills"]]
     if spec["size"]:
         gkey = M.digest(base, [spec[k] for k in ("size", "resolution", "center", "season", "pads", "paths", "ponds", "streams")],
-                        [[b[k] for k in ("id", "from", "to", "width")] for b in spec["bridges"]], [[h["frozen"], h["margin"]] for h in spec["hold"]])
+                        [[b[k] for k in ("id", "from", "to", "width")] for b in spec["bridges"]], [[h["frozen"], h["margin"]] for h in spec["hold"]], *([k, spec[k]] for k in M.KITS if spec[k]))
         parts.append(Part("ground", "ground", gkey, None, "ground"))
         flow = {w["id"]: w for w in M.waters(spec)}
         for r in spec["ponds"] + spec["streams"]:
@@ -801,6 +809,9 @@ def _work(args, force=()):
                 return memo[name]
             for name in ("deck", "frame", *(("rail_left", "rail_right") if b["rails"] else ())):
                 parts.append(Part(f"{b['id']}.{name}", "mesh", M.digest(M.VERSION, spec["seed"], b, zs), lambda n=name, f=timber: f(n), f"{b['id']} {name.replace('_', ' ')}"))
+    for k, kit in M.KITS.items():
+        if spec[k]:
+            parts += [Part(ident, "mesh", key, make, label) for ident, key, make, label in kit.parts(spec)]
     if spec["light"]:
         parts.append(Part("light.sun", "lamp", M.digest(M.VERSION, spec["light"], spec["center"], spec["size"]), lambda: _sun(spec), "sun"))
         if spec["light"]["sky"]:
@@ -899,6 +910,10 @@ def _work(args, force=()):
             was = np.zeros(len(mine))
             was[then["hit"]] = then["mine"]
             p.moved_by_hand = mine != was
+
+    for k, kit in M.KITS.items():
+        if spec[k] or old and old[k]:
+            kit.look(p, old, held, clash)
 
     # --- layers
     for layer in spec["layers"]:
@@ -1063,7 +1078,7 @@ def _reasons(p, old):
             changed |= {i for i in a.keys() | b.keys() if a.get(i) != b.get(i)}
     else:
         return
-    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges") for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold"}
+    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges", *M.KITS) for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold"}
     for i in p.create + list(p.update):
         own = i.split(".")[0]
         if i == "ground":
@@ -1582,7 +1597,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     look = {k: v for k, v in layer.items() if k not in ("bloom", "size", "ground")}
     deps = [M.VERSION, spec["seed"], look, sorted(q["id"] for q in gone), [[i, np.array(o.matrix_world.translation).round(5).tolist()] for i, o in live],
             [[_outline(p.refs[a["object"]]), a["distance"]] for a in layer["avoid"]], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
-            [h["seen"] for h in spec["hold"]]]
+            [h["seen"] for h in spec["hold"]], *(kit.stamp(spec) for k, kit in M.KITS.items() if spec[k])]
     if surface is not None:
         deps += [_outline(surface), spec["size"]]
     else:
@@ -1695,6 +1710,9 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
             line = np.array([b["from"], b["to"]], float)
             d, _ = M.to_line(x, y, line, np.array([0, math.dist(*line)]), b["width"] / 2 + 0.6 + wide.max(initial=0))
             cut("bridge", d > b["width"] / 2 + 0.15 + wide)
+        for name, kit in M.KITS.items():
+            if spec[name]:
+                cut(name, kit.keep_off(spec, x, y, wide))
         for h in spec["hold"]:
             k = np.flatnonzero(ok)
             near = np.zeros(len(ok), bool)
@@ -1781,11 +1799,17 @@ def _base(part):
         return {"shape": "as made", "paint": "as made", "place": _place_at(part.at)}
     if part.kind == "lamp":
         return {"place": M.digest(part.made["set"], "", "XYZ"), "look": M.digest(part.made["look"])}
-    return {"shape": M.digest(part.made["co"].ravel(), part.made["loops"], part.made["sizes"]), "place": _place_at(part.made["at"])}
+    return {"shape": M.digest(part.made["co"].ravel(), part.made["loops"], part.made["sizes"]), "place": _place_at(part.made["at"], part.made.get("turn", 0.0))}
 
 
-def _place_at(at):
+def _pose(at, turn):
+    return mathutils.Matrix.LocRotScale(mathutils.Vector(at), mathutils.Euler((0, 0, turn)), None)
+
+
+def _place_at(at, turn=0.0):
     m = np.eye(4, dtype=np.float32)
+    if turn:
+        m[:3, :3] = np.array(mathutils.Euler((0, 0, turn)).to_matrix(), np.float32) + 0.0  # Blender's own sums for an object, so it reads back the same; no -0
     m[:3, 3] = at
     return M.digest(m, "")
 
@@ -1923,6 +1947,16 @@ def _home(p, part):
             p.born.append(("collections", c))
             c[TAG] = tag
         return c
+    name = next((h for h in (kit.home(p.spec, part.id) for kit in M.KITS.values()) if h), None)
+    if name:
+        tag = f"{p.wid}/in.{name}"
+        c = next((c for c in p.root.children_recursive if c.get(TAG) == tag), None)
+        if c is None:
+            c = bpy.data.collections.new(f"{p.world} {name}"[:63])
+            p.born.append(("collections", c))
+            c[TAG] = tag
+            p.root.children.link(c)
+        return c
     return p.root
 
 
@@ -1979,6 +2013,10 @@ def _put(p, part, o):
             me.materials.append(_material(p, role))
         o = _new_object(p, part, me, _home(p, part))
         o.location = part.made["at"]
+        if part.made.get("turn"):
+            o.rotation_euler = (0, 0, part.made["turn"])
+        if part.made.get("helper"):  # there for a game or a solver, never for the picture
+            o.hide_render, o.display_type = True, "WIRE"
         return o
     _keep_work(p, part, o)
     if "give back shape" in part.write:
@@ -2021,12 +2059,19 @@ def _put(p, part, o):
     if "place" in part.write or "carry" in part.write:
         was, parent = o.matrix_basis.copy(), o.parent
         back(lambda: (setattr(o, "parent", parent), setattr(o, "matrix_basis", was)))
-        at = mathutils.Vector(part.made["at"])
-        if "carry" in part.write:
-            o.matrix_basis = mathutils.Matrix.Translation(at - mathutils.Vector(p.book["parts"][part.id]["at"])) @ was
+        at, turn = mathutils.Vector(part.made["at"]), part.made.get("turn", 0.0)
+        rec = p.book["parts"][part.id]
+        if "carry" in part.write and (turn or rec.get("turn")):
+            o.matrix_basis = _pose(at, turn) @ _pose(rec["at"], rec.get("turn", 0.0)).inverted() @ was
+        elif "carry" in part.write:
+            o.matrix_basis = mathutils.Matrix.Translation(at - mathutils.Vector(rec["at"])) @ was
         else:
             o.parent = None
             o.matrix_basis = mathutils.Matrix.Translation(at)
+            if turn:
+                mode = o.rotation_mode
+                back(lambda: setattr(o, "rotation_mode", mode))
+                o.rotation_mode, o.rotation_euler = "XYZ", (0, 0, turn)
     return o
 
 
@@ -2183,6 +2228,8 @@ def _commit(p, summary, show=None):
                 rec["base"] = {"look": _sky_look(_scene().world)} if part.kind == "sky" else _base(part)
                 if part.kind == "mesh":
                     rec["at"] = part.made["at"]
+                    if part.made.get("turn") or "turn" in rec:
+                        rec["turn"] = part.made.get("turn", 0.0)
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and ("new" in part.write or "shape" in part.write):
                         if "new" in part.write or _same_tint(o.data, part.made):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
@@ -2263,7 +2310,7 @@ def _commit(p, summary, show=None):
         if store == "objects":
             data = x.data
             tree = x.modifiers["World Scatter"].node_group if x.modifiers.get("World Scatter") else None
-            sets |= {c for c in x.users_collection if str(c.get(TAG, "")).startswith(p.wid + "/set.")}
+            sets |= {c for c in x.users_collection if str(c.get(TAG, "")).startswith((p.wid + "/set.", p.wid + "/in."))}
             bpy.data.objects.remove(x)
             if tree is not None and tree.users == 0:
                 bpy.data.node_groups.remove(tree)
@@ -2272,7 +2319,7 @@ def _commit(p, summary, show=None):
         elif x.users == 0:
             getattr(bpy.data, store).remove(x)
     for c in sets:
-        if not c.objects:
+        if not c.objects and not c.children:
             bpy.data.collections.remove(c)
     bpy.context.view_layer.update()
     return book
