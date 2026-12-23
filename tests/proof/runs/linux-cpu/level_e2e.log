@@ -1,26 +1,26 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.7 s: {"ok":true}
-ok  world_plan 0.3 s: {"conflicts":[],"cost":{"triangles_after":515704,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","oaks","stones.0","
-ok  world_apply 0.1 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":515704,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","oak
-ok  save_blend 0.0 s: {"output":"0-world.blend"}
+ok  reset_scene 0.5 s: {"ok":true}
+ok  world_plan 1.3 s: {"conflicts":[],"cost":{"triangles_after":16651050,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","oaks.leaves","oa
+ok  world_apply 0.5 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":16651050,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","o
+ok  save_blend 0.1 s: {"output":"0-world.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (2 s ago, 10 objects).
-ok  export_model 1.4 s: {"asset":{"budget":{"pass":false,"problems":["515812 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forwa
-ok  export_model 1.3 s: {"asset":{"budget":{"pass":false,"problems":["515812 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forwa
+ok  open_blend 1.0 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (2 s ago, 25 objects).
+ok  export_model 3.1 s: {"asset":{"budget":{"pass":false,"problems":["2121912 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  export_model 3.0 s: {"asset":{"budget":{"pass":false,"problems":["2121912 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
 ok  list_objects 0.0 s: {"objects":[{"location":[17,-22,14],"materials":[],"modifiers":[],"name":"Overview","rotation_deg":[63.2727,0,37.6942],"scale":[1,1,1],"type":"CAMERA"
-ok  world_plan 0.1 s: {"ask":"Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the ground go and does not move your object. Choo
-err world_apply 0.0 s: nothing was written; first answer: on:Crate_03 (Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the groun
-ok  world_plan 0.1 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":558520,"tr
-ok  world_apply 0.1 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
-ok  export_model 1.7 s: {"asset":{"budget":{"pass":false,"problems":["558628 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forwa
+ok  world_plan 0.2 s: {"ask":"Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the ground go and does not move your object. Choo
+err world_apply 0.1 s: nothing was written; first answer: on:Crate_03 (Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the groun
+ok  world_plan 0.1 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":14923114,"
+ok  world_apply 0.3 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
+ok  export_model 3.4 s: {"asset":{"budget":{"pass":false,"problems":["2395280 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
 ok  list_objects 0.0 s: {"objects":[{"location":[17,-22,14],"materials":[],"modifiers":[],"name":"Overview","rotation_deg":[63.2727,0,37.6942],"scale":[1,1,1],"type":"CAMERA"
-ok  world_plan 0.1 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":515704,"tr
-ok  world_apply 0.1 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
-ok  export_model 1.3 s: {"asset":{"budget":{"pass":false,"problems":["515812 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forwa
-ok  world_plan 0.1 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"conflicts":[],"cost":{"triangles_after":1462660,"triangles
-ok  world_apply 0.1 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"changed":true,"conflicts":[],"cost":{"triangles_after":146
-ok  export_model 1.3 s: {"asset":{"budget":{"pass":false,"problems":["515812 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forwa
-err export_model 1.3 s: over the phone budget, export rejected: 515812 triangles, budget 15000 (phone)
+ok  world_plan 0.2 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":13111690,"
+ok  world_apply 0.3 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
+ok  export_model 3.2 s: {"asset":{"budget":{"pass":false,"problems":["2121912 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  world_plan 0.2 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"conflicts":[],"cost":{"triangles_after":18875770,"triangle
+ok  world_apply 0.3 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"changed":true,"conflicts":[],"cost":{"triangles_after":188
+ok  export_model 2.9 s: {"asset":{"budget":{"pass":false,"problems":["2121912 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+err export_model 2.7 s: over the phone budget, export rejected: 2121912 triangles, budget 15000 (phone); 7762384 bytes, budget 3145728 (phone)
 LEVEL READ OK
 {
  "made_by": "a script standing in for a level designer",
@@ -29,11 +29,11 @@ LEVEL READ OK
   "Outpost stones": 63
  },
  "nodes_by_hand": 11,
- "bytes": 2737576,
+ "bytes": 7762216,
  "different_plant_meshes": 6,
  "questions": [
   "Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the ground go and does not move your object",
-  "2 new oaks would stand in the picture of Overview on frame 1; the largest covers up to 24% of it. clear leaves those out; leave plants them"
+  "2 new oaks would stand in the picture of Overview on frame 1; the largest covers up to 19% of it. clear leaves those out; leave plants them"
  ],
  "oaks": {
   "before": 49,
@@ -42,8 +42,8 @@ LEVEL READ OK
  },
  "in_three_js": {
   "triangles": [
-   515812,
-   558628
+   2121912,
+   2395280
   ],
   "ground_moved_under_gameplay_m": 0.0
  }

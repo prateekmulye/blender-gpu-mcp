@@ -1,22 +1,26 @@
 ./addon/gpu_mcp_bridge/ops_worlds.py:643: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-00:01.162  blend            | Read blend: "TMP/tmpi_xow3li/before.blend"
-.....00:03.953  blend            | Read blend: "TMP/tmpi_xow3li/between.blend"
-.................00:13.964  render           | Saved: 'TMP/tmpi_xow3li/options/last/now.png'
-00:14.254  render           | Saved: 'TMP/tmpi_xow3li/options/last/narrow.png'
-00:14.534  render           | Saved: 'TMP/tmpi_xow3li/options/last/wide.png'
-.................00:19.383  blend            | Read blend: "TMP/tmpi_xow3li/moved/world.blend"
+00:00.945  blend            | Read blend: "TMP/tmp8qmkcvja/before.blend"
+.....00:02.697  blend            | Read blend: "TMP/tmp8qmkcvja/between.blend"
+.................00:13.801  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
+EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
+EGL Error (0x3009): EGL_BAD_MATCH: Arguments are inconsistent (for example, a valid context requires buffers not supplied by a valid surface).
+00:14.300  render           | Saved: 'TMP/tmp8qmkcvja/options/last/now.png'
+00:14.550  render           | Saved: 'TMP/tmp8qmkcvja/options/last/narrow.png'
+00:14.790  render           | Saved: 'TMP/tmp8qmkcvja/options/last/wide.png'
+.................00:18.059  blend            | Read blend: "TMP/tmp8qmkcvja/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 62 tests in 24.080s
+Ran 62 tests in 23.494s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
