@@ -127,7 +127,7 @@ OUTLINE = {  # half width at steps along the blade, as a share of its length
     "ovate": ([0, .12, .3, .5, .7, .87, 1], [.02, .19, .29, .28, .20, .10, 0]),
     "cherry": ([0, .12, .3, .52, .72, .88, 1], [.02, .15, .225, .24, .19, .085, 0]),
     "birch": ([0, .08, .22, .42, .62, .83, 1], [.03, .27, .37, .30, .20, .085, 0]),
-    "oak": ([0, .13, .2, .3, .38, .48, .57, .68, .76, .88, .96, 1], [.02, .10, .055, .17, .085, .245, .13, .29, .17, .24, .13, 0]),
+    "oak": ([0, .10, .15, .19, .22, .29, .34, .38, .41, .49, .54, .58, .61, .70, .76, .80, .83, .91, .97, 1], [.02, .05, .10, .115, .06, .155, .185, .175, .09, .225, .255, .235, .125, .265, .275, .235, .15, .19, .12, 0]),
 }
 MAPLE = [(-150, .20), (-128, .36), (-118, .27), (-102, .52), (-92, .66), (-80, .47), (-68, .40), (-62, .62), (-52, .72), (-43, .92), (-34, .70), (-24, .52), (-17, .72), (-9, .82), (0, 1.04)]  # angle, reach from the foot
 
@@ -984,16 +984,18 @@ def moss(size, seed, season):
         t = np.linspace(0, 1, rings)[1:]
         p = np.concatenate([mid[k][None], (mid[k][None, None] + np.stack([np.cos(w), np.sin(w)], 1)[None] * (t * wide[k])[:, None, None]).reshape(-1, 2)])
         q = np.arange(sides)
-        s.add(np.column_stack([p, np.maximum(1 - (np.r_[0, np.repeat(t, sides)]) ** 2, 0) ** 0.5 * tall[k] - 0.004 * size]), np.stack([q * 0, 1 + q, 1 + (q + 1) % sides], 1), low * 0.9)
+        s.add(np.column_stack([p, np.maximum(1 - (np.r_[0, np.repeat(t, sides)]) ** 2, 0) ** 0.5 * tall[k] - 0.004 * size]), np.stack([q * 0, 1 + q, 1 + (q + 1) % sides], 1), low + (high - low) * 0.28)
         i, j = (v.ravel() for v in np.meshgrid(np.arange(rings - 2), q, indexing="ij"))
         s.loops.append(np.stack([1 + i * sides + j, 1 + (i + 1) * sides + j, 1 + (i + 1) * sides + (j + 1) % sides, 1 + i * sides + (j + 1) % sides], 1).ravel() + s.n - len(p))
         s.sizes.append(np.full(len(i), 4))
         s.slot.append(np.zeros(len(i), int))
-    n = 1500
+    n = 2600
     q = M.rand(key + 1, np.arange(n)[:, None], np.arange(9)[None])
-    of = np.searchsorted(np.cumsum(wide ** 2) / (wide ** 2).sum(), q[:, 0]).clip(0, 8)
-    a = q[:, 1] * math.tau
-    p = mid[of] + np.stack([np.cos(a), np.sin(a)], 1) * (wide[of] * np.sqrt(q[:, 2]) * 1.03)[:, None]
+    of = np.searchsorted(np.cumsum(wide ** 2) / (wide ** 2).sum(), (np.arange(n) + 0.5) / n).clip(0, 8)
+    many = np.bincount(of, minlength=9)
+    turn = np.arange(n) - np.searchsorted(of, of)  # a sunflower's order covers each dome evenly
+    a = turn * 2.39996 + (q[:, 1] - 0.5) * 0.7
+    p = mid[of] + np.stack([np.cos(a), np.sin(a)], 1) * (wide[of] * np.sqrt((turn + q[:, 2]) / many[of]) * 1.02)[:, None]
     root = np.column_stack([p, top(p) - 0.006 * size])
     out = unit(np.column_stack([(p - mid[of]) / wide[of][:, None], np.full(n, 0.9)]) + (q[:, 3:6] - 0.5) * 0.9)
     long = size * (0.045 + 0.05 * q[:, 6])
