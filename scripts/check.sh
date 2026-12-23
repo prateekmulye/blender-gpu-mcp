@@ -97,6 +97,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp "$ws/buildings"   # the same through the server, saved, reopened and rendered
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
   python3 tests/film_e2e.py target/debug/blender-gpu-mcp "$ws/film"   # a shot from four departments
+  python3 tests/level_e2e.py target/debug/blender-gpu-mcp "$ws/level"   # a game level exported again after the world changed; needs Node
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/layout.py   # parents, placing, what cameras see, review sheets
   python3 tests/layout_e2e.py target/debug/blender-gpu-mcp "$ws/layout"   # a courtyard broken in known ways; needs a display or xvfb-run
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP

@@ -247,7 +247,7 @@ ok  describe: {"items":["em","out"],"n":2,"target":"materials/Glow/node_tree/nod
 err describe: node_groups/Reader: nothing named 'Reader'
 ok  set_camera: {"camera":"Camera","projection":"orthographic"}
 ok  set_world: {"world":"World"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","seconds":1.138}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","seconds":1.184}
 ok  modifier: {"applied":false,"modifier":"Bevel","object":"Card","set":["limit_method","segments","width"],"type":"BEVEL"}
 err modifier: Bevel.001.segments must be between 1 and 100 (Blender's normal range; pass beyond_soft true to go further)
 err modifier: type must be a Blender modifier type such as BEVEL, NODES, BOOLEAN; describe {"types":"modifier"} lists all 83
@@ -389,7 +389,7 @@ err mask: arguments.shapes[0].points needs at least 3 items
 err mask: Shot has no track 'Ghost'
 ok  mask: {"layers":1,"mask":"Follow","points":4}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["mask"],"nodes":4,"source":"render"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","seconds":1.238}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","seconds":1.117}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["over_clip","vignette"],"nodes":8,"source":"render"}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["keying"],"nodes":3,"source":"Shot"}
 err compositor: effects[0]: no mask named 'Nope'
@@ -423,7 +423,7 @@ ok  strip_add: {"channel":10,"frames":[11,21],"name":"Blue","type":"color"}
 ok  transition: {"frames":[7,11],"kind":"wipe","to_start":7,"transition":"Wipe Red>Blue"}
 ok  strip_edit: {"removed":"Red"}
 ok  markers: {"markers":[{"frame":6,"name":"beat"}]}
-ok  render_animation: {"bytes":59233,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"seconds":2.33,"vi
+ok  render_animation: {"bytes":59232,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"seconds":2.02,"vi
 ok  scene_use: {"frames":[1,24],"scene":"Turn","scenes":["Animatic","Scene","Turn"],"size":[160,90]}
 ok  set_timeline: {"fps":24,"frame_end":48,"frame_start":1}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Spinner","size":[1,1,1],"top":0.5}
@@ -432,7 +432,7 @@ ok  keyframe: {"frame":48,"keyed":["rotation_deg"],"name":"Spinner"}
 ok  set_camera: {"camera":"Camera.002","projection":"perspective"}
 ok  add_light: {"name":"Rim"}
 ok  gpu_info: {"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"anim/spinner.png","seconds":0.006}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"anim/spinner.png","seconds":0.005}
 ok  scene_use: {"frames":[1,48],"scene":"Sync","scenes":["Animatic","Scene","Sync","Turn"],"size":[64,64]}
 ok  strip_add: {"channel":1,"frames":[1,49],"name":"Turntable","scene":"Turn","type":"scene"}
 ok  strip_add: {"channel":2,"frames":[13,16],"name":"Flash13","type":"color"}
@@ -440,7 +440,7 @@ ok  strip_add: {"channel":3,"frames":[13,16],"name":"Beep13","source":"audio/cue
 ok  strip_add: {"channel":2,"frames":[37,40],"name":"Flash37","type":"color"}
 ok  strip_add: {"channel":3,"frames":[37,40],"name":"Beep37","source":"audio/cue.wav","type":"sound"}
 err render_animation: Video requires step=1 to preserve timing. Use frames for stepped image sequences.
-ok  render_animation: {"bytes":17277,"codec":"H264","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"seconds":0.23,"video
+ok  render_animation: {"bytes":17277,"codec":"H264","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"seconds":0.24,"video
 ok  scene_use: {"frames":[1,24],"scene":"Scene","scenes":["Animatic","Scene","Sync","Turn"],"size":[480,270]}
 ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
 err export_model: path "../escape.glb" is not allowed
