@@ -458,7 +458,7 @@ class Community(unittest.TestCase):
 
     def test_what_grows_in_the_shade_grows_in_the_shade(self):
         state = {q["id"]: q.get("grows_in") for q in self.said["parts"]}
-        share = {k: state[k].get("shade", 0) / sum(state[k].values()) for k in ("ferns", "grass", "leaves", "moss")}
+        share = {k: state[k].get("under trees", 0) / sum(state[k].values()) for k in ("ferns", "grass", "leaves", "moss")}
         print("  in the shade: " + ", ".join(f"{k} {v:.0%}" for k, v in share.items()))
         self.assertGreater(share["ferns"], 2 * share["grass"])
         look = self.before

@@ -259,7 +259,8 @@ def room(p, layer, x, y, grown, order):
     return np.array(keep, int)
 
 
-HABITATS = ("water's edge", "damp bank", "shade", "slope", "open ground")
+SHADED = 0.15  # the share of the sky that crowns take, from which a place counts as under trees
+HABITATS = ("water's edge", "damp bank", "under trees", "slope", "open ground")
 
 
 def habitat(land, canopy, x, y, z):
@@ -267,7 +268,7 @@ def habitat(land, canopy, x, y, z):
     q = land_at(land, None, x, y, z, None)
     dark, _t = shade(canopy, x, y)
     steep = land.at(land.slope, x, y)
-    return np.select([q["shore"] < 1.0, q["shore"] < 6.0, dark > 0.45, steep > 18], [0, 1, 2, 3], 4)
+    return np.select([q["shore"] < 1.0, q["shore"] < 6.0, dark > SHADED, steep > 18], [0, 1, 2, 3], 4)
 
 
 # ---------------------------------------------------------------- work done by hand

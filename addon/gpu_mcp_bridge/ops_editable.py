@@ -1705,7 +1705,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     if F.wild(layer):
         good, dark, trunk = F.fit(p, land if surface is None else None, layer, x, y, z, nor)
         if layer["under"]:
-            cut("canopy", dark > 0.15)
+            cut("canopy", dark > F.SHADED)
         if layer["wild"]:
             cut("habitat", M.rand(c["key"], c["i"], c["j"], c["k"], 6) < 1 - layer["wild"] * (1 - good))
         if layer["kind"] is not None:
@@ -2602,7 +2602,7 @@ def op_world_state(args):
                            drawn_triangles=_copies(_stand(o), [_tris(there[f"{ident}.{n}"][0]) if there.get(f"{ident}.{n}") else 0 for n in range(len(kids))], span), taken_out=[q["id"] for q in book["promoted"].get(ident, [])])
                 if ground is not None and any(x["id"] == ident and x["surface"] is None for x in book["spec"]["layers"]):
                     at = _stand(o)["co"].astype(float) if "variant" in o.data.attributes and "grow" in o.data.attributes else np.zeros((0, 3))
-                    many = np.bincount(F.habitat(ground, canopy, *at.T), minlength=len(F.HABITATS)) if len(at) else []
+                    many = np.bincount(F.habitat(ground, [c for c in canopy if c["id"] != ident], *at.T), minlength=len(F.HABITATS)) if len(at) else []
                     row["grows_in"] = {name: int(v) for name, v in zip(F.HABITATS, many) if v}
         rows.append(row)
     return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": {k: v for k, v in book["spec"].items() if v not in (None, [])}, "parts": rows,
