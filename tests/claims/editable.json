@@ -58,5 +58,20 @@
   "claim": "Asking for fewer plants keeps the ones that stay exactly where they were",
   "test": "tests/editable.py",
   "line": "self.assertTrue(all(np.array_equal(many[k], v) for k, v in few.items()))"
+ },
+ {
+  "claim": "A part with shape keys added by hand gets its new width on screen, and the keys keep their effect",
+  "test": "tests/editable.py",
+  "line": "self.assertGreater(float(np.ptp(now[:, 1])), 1.1 * float(np.ptp(was[:, 1])))"
+ },
+ {
+  "claim": "Undo never asks again about a part the artist chose to keep",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(plan(**{way: True})[\"conflicts\"], [], way)"
+ },
+ {
+  "claim": "Hand work done after a change stays when that change is undone",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(tuple(np.float32(got[who])), where)"
  }
 ]

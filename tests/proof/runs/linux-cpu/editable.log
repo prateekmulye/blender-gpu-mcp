@@ -8,14 +8,16 @@
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-.............00:09.907  render           | Saved: 'TMP/tmps5cx_8ds/options/last/now.png'
-00:10.301  render           | Saved: 'TMP/tmps5cx_8ds/options/last/narrow.png'
-00:10.668  render           | Saved: 'TMP/tmps5cx_8ds/options/last/wide.png'
-.................00:17.236  blend            | Read blend: "TMP/tmps5cx_8ds/moved/world.blend"
-................
+....00:03.261  blend            | Read blend: "TMP/tmp6cb7cv3k/between.blend"
+................00:15.286  render           | Saved: 'TMP/tmp6cb7cv3k/options/last/now.png'
+00:15.788  render           | Saved: 'TMP/tmp6cb7cv3k/options/last/narrow.png'
+00:16.334  render           | Saved: 'TMP/tmp6cb7cv3k/options/last/wide.png'
+.................00:25.492  blend            | Read blend: "TMP/tmp6cb7cv3k/moved/world.blend"
+......................
 ----------------------------------------------------------------------
-Ran 46 tests in 21.156s
+Ran 59 tests in 32.293s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: Saved as "between.blend"
 Info: Saved as "world.blend"

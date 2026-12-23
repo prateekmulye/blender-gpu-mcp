@@ -155,16 +155,12 @@ class Growth(unittest.TestCase):
         self.assertGreater((b["leaf"] > 0).sum(), 2 * (a["leaf"] > 0).sum())
 
     def test_every_leaf_and_blossom_grows_from_a_twig(self):
-        from mathutils.kdtree import KDTree
+        from mathutils.bvhtree import BVHTree
         for kind, size in TREES.items():
             m = G.plant(kind, size, 7, "spring")
             n, co = m["wood"], m["co"]
-            t = KDTree(n)
-            for i, c in enumerate(co[:n].tolist()):
-                t.insert(c, i)
-            t.balance()
-            pick = np.arange(n, len(co), max(1, (len(co) - n) // 4000))
-            near = np.array([t.find(co[i].tolist())[2] for i in pick])
+            skin = BVHTree.FromPolygons(co[:n].tolist(), m["loops"].reshape(-1, 4).tolist())
+            near = np.array([skin.find_nearest(c)[3] for c in co[n:][::max(1, (len(co) - n) // 6000)].tolist()])
             off = near > max(0.02 * size, 0.8 * m["span"])  # in proportion to the tree, 10 cm on one of 5 m, or to a leaf with its stalk
             print(f"  {kind}: farthest leaf {near.max() / size:.4f} of the height from wood")
             self.assertEqual(int(off.sum()), 0, kind)

@@ -151,7 +151,7 @@ def with_cuts(me, was, made):
     """The tree as it would be made now, with what was done to it by hand still done. None where that cannot be told,
     because its wood would be another shape."""
     n = was["wood"]
-    if n != made["wood"] or not np.array_equal(was["co"][:n], made["co"][:n]) or not np.array_equal(was["loops"], made["loops"]):
+    if me.shape_keys or n != made["wood"] or not np.array_equal(was["co"][:n], made["co"][:n]) or not np.array_equal(was["loops"], made["loops"]):
         return None
     hand = by_hand(me, was)
     if hand is None:
