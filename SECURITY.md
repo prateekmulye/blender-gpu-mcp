@@ -11,6 +11,8 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 - **Cannot:** reach the network. blender-gpu-mcp has no HTTP client in its dependency tree, the bridge binds `127.0.0.1` only, and neither sends telemetry.
 - **Separate helper:** `scripts/localgen.py` is not part of the server or add-on and is never run by a tool. You run it yourself to generate a plate with an open model: it starts the local `ltx-2-mlx` command or talks to a ComfyUI server on this machine (another host only with `--allow-remote`). It reads only files listed in a handoff manifest, after checking their SHA-256, and writes to `gen/` in the workspace.
 
+- **Helper scripts are separate.** `scripts/localcut.py` runs a segmentation model for the `cutout` tool. You start it yourself; the server cannot. It reads jobs only from the workspace, refuses frame paths that leave it, loads weights only as safetensors, and downloads nothing unless you pass `--download`. `cutout_load` checks every matte against its hash before using it.
+
 ## Connections
 
 - Headless mode: a fresh 256-bit token per Blender start, passed through an environment variable (not the command line) and removed from the environment by the bridge once read. Blender starts with `--factory-startup --disable-autoexec`.

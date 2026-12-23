@@ -15,6 +15,12 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - A proof ledger (`scripts/proof.py`): every tool has a recorded success in real Blender inside a passing suite, or a written reason why not.
 - One scene built with sixteen toolsets at once (`tests/together.py`): a town, a crowd, a breaking wall, an impossible triangle, a machined part and a portal into a cell. Every measuring tool runs with all of it in place, and again after a restart.
 - A coverage map of every Blender workspace ([`docs/COVERAGE.md`](docs/COVERAGE.md)), counted from Blender's own lists and from tests that measure each task.
+- Moving objects followed in footage (`solve_object`), and subjects cut out of footage by a segmentation model on your own machine (`cutout`, `cutout_load`, `scripts/localcut.py`), measured against footage whose true motion and edges are known (`tests/footage.py`, `bench/cutouts.py`).
+- `track_features` tracks no longer drift as things turn, can keep to a cut-out or stay off it, and can refill lost points.
+- Compositor effects `cutout` and `in_front`.
+- Fixed: `mask` shapes were squeezed toward the middle on frames that are not square, and a mask that follows a track stood still in rendered animations. Both are now measured on a wide picture.
+- Fixed: `set_props` stored matrices with rows and columns swapped.
+- Fixed: two servers starting at the same moment could fail to verify the add-on files.
 - `run_op` reaches the graph, dope sheet, NLA, UV, video, clip, mask and node editors with nothing on screen (`data`, `editor`).
 - Video: meta, glow, blur, speed, blend, compositor and multicam strips; curves, mask, equaliser, pitch and echo modifiers.
 - The `editorial` toolset: edits to and from Premiere Pro, DaVinci Resolve and Avid as OpenTimelineIO or EDL, checked frame by frame, and SRT and WebVTT subtitles. Not yet opened in those programs. Tested in `tests/editorial.py`.

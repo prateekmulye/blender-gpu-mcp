@@ -1,0 +1,89 @@
+{
+ "suite": "tests/footage.py",
+ "tools": {
+  "add_light": {
+   "ok": 3,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 3,
+   "refused": 0
+  },
+  "clean_tracks": {
+   "ok": 1,
+   "refused": 0
+  },
+  "clip_load": {
+   "ok": 3,
+   "refused": 0
+  },
+  "compositor": {
+   "ok": 7,
+   "refused": 1
+  },
+  "cutout": {
+   "ok": 6,
+   "refused": 8
+  },
+  "cutout_load": {
+   "ok": 5,
+   "refused": 5
+  },
+  "delete_object": {
+   "ok": 1,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 27,
+   "refused": 0
+  },
+  "mask": {
+   "ok": 2,
+   "refused": 0
+  },
+  "node_graph": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 4,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 5,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 3,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 32,
+   "refused": 0
+  },
+  "solve_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "solve_object": {
+   "ok": 5,
+   "refused": 7
+  },
+  "track_features": {
+   "ok": 6,
+   "refused": 1
+  },
+  "track_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "track_to_empty": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

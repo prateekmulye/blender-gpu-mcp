@@ -1323,7 +1323,7 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_cutout, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_brush.OPS)
 OPS.update(ops_brush_canvas.OPS)
@@ -1338,6 +1338,7 @@ OPS.update(ops_uv.OPS)
 OPS.update(ops_render.OPS)
 OPS.update(ops_vfx.OPS)
 OPS.update(ops_track.OPS)
+OPS.update(ops_cutout.OPS)
 OPS.update(ops_video.OPS)
 OPS.update(ops_editorial.OPS)
 OPS.update(ops_subtitles.OPS)

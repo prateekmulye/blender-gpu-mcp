@@ -1,0 +1,17 @@
+[
+ {"claim": "A moving object's place and turning are found from footage, within 2% of its distance and 1.5 degrees on the test shot", "test": "tests/footage.py", "line": "assert got[\"fit_px\"] < 0.3 and off < 2 and turn < 1.5"},
+ {"claim": "An object is followed while the camera moves too", "test": "tests/footage.py", "line": "assert got[\"fit_px\"] < 0.5 and turn < 2 and path < 0.15"},
+ {"claim": "The object solver finds boxes, flat signs and bumps, with noise and wrong points among the tracks", "test": "tests/rigid_check.py", "line": "assert deg < 2 and off < 0.5 and n == 40"},
+ {"claim": "Points on another moving thing are thrown out, not averaged in", "test": "tests/rigid_check.py", "line": "not set(range(12)) & set(got[\"points\"])"},
+ {"claim": "A cut-out keeps its soft edges through the compositor", "test": "tests/footage.py", "line": "assert max(errs) < 0.001, errs"},
+ {"claim": "A cut-out becomes a mask with keyed outlines that fit the subject", "test": "tests/footage.py", "line": "assert min(fits.values()) > 0.97, fits"},
+ {"claim": "CG can be placed behind a filmed subject", "test": "tests/footage.py", "line": "assert len(on) > 5000 and max(on) <= 2 and max(off) <= 2"},
+ {"claim": "Mattes changed after the model wrote them are refused", "test": "tests/footage.py", "line": "T.refused(\"cutout_load\", \"changed after\", name=\"subject\")"},
+ {"claim": "A frame where the subject was lost is named", "test": "tests/footage.py", "line": "assert odd[\"look_at\"][0] == {\"frame\": 9, \"why\": \"nothing cut out\"}"},
+ {"claim": "Mask shapes land where the frame says, on wide pictures too, and follow a track through a rendered animation", "test": "tests/footage.py", "line": "\"mask in the wrong place\""},
+ {"claim": "A real segmentation model, run on this machine, is scored against the true edges", "test": "bench/cutouts.py", "line": "if same[worst] < least:"},
+ {"claim": "When an object was hidden, the answer says which frames it could not follow", "test": "tests/footage.py", "line": "assert any(\"have no solve\" in w for w in sol[\"warnings\"]), sol"},
+ {"claim": "Matrices are set the way describe shows them", "test": "tests/footage.py", "line": "# rows go in as rows"},
+ {"claim": "A click on what to leave out keeps what was already right on that frame", "test": "tests/footage.py", "line": "assert all(abs(a - b) < 0.006 for a, b in zip(hint[\"box\"], want)), (hint, want)"},
+ {"claim": "One click repairs a cut-out that took a shadow along", "test": "bench/cutouts.py", "line": "\"head, found by words, one click to repair\""}
+]

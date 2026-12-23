@@ -441,14 +441,21 @@ Checked in Blender's evaluated scene: building the rig moves the rest pose by le
 | Tool | What it does |
 |---|---|
 | `clip_load` | Footage from the workspace (image sequence or video) as a movie clip; matches the scene's frame range and resolution |
-| `track_features` | Detects corners or follows given points through an image sequence with normalized cross-correlation, sub-pixel refinement and motion prediction; writes Blender tracks and reports how far each moved |
+| `track_features` | Detects corners or follows given points through an image sequence with normalized cross-correlation and motion prediction, then lets each patch turn and stretch so tracks do not drift; can keep to a cut-out or stay off it, and refill lost points; writes Blender tracks and reports how far each moved |
 | `clean_tracks` | Disables short tracks so the solver ignores them |
 | `track_info` | Tracks, frame ranges, positions and the solve error |
 | `track_to_empty` | A moving empty that follows a track in front of the camera, to attach CG to the footage |
 | `solve_camera` | Blender's libmv camera solve from the tracks, then a scene set up to match (camera follows the solve) |
+| `solve_object` | Follows a moving rigid thing in 3D: place and turning on every frame as a keyed empty, with CG attached to it. Drops points that move on their own, and checks itself through the scene camera |
+| `cutout` | Cuts a subject out of footage by itself: click it, box it or name it once. Writes a job for SAM 2.1, which runs on your own machine through `scripts/localcut.py` |
+| `cutout_load` | Brings the mattes back: checks each file, lists the frames that look wrong, makes a matte clip for the compositor and, if asked, an editable mask keyed over time |
 | `mask` | Rotoscoping masks from circles, rectangles and polygons, added or subtracted, optionally following a track |
 
-The tracker is our own numpy code, so it runs headless and reports exactly what it found. The camera solve uses Blender's libmv through a borrowed Clip Editor area. In the test suite it solves a 24-frame parallax shot rendered by the tool itself, with about 1.7 px reprojection error. The compositor gained `mask`, `keying` (green screen) and `over_clip` (render over footage) effects, and can start from a clip instead of the render.
+The tracker is our own numpy code, so it runs headless and reports exactly what it found. The camera solve uses Blender's libmv through a borrowed Clip Editor area. In the test suite it solves a 24-frame parallax shot rendered by the tool itself, with about 1.7 px reprojection error. The compositor gained `mask`, `keying` (green screen), `over_clip` (render over footage), `cutout` (keep only the subject) and `in_front` (put the filmed subject back over the render, so CG goes behind them) effects, and can start from a clip instead of the render.
+
+**Cut-outs from a local model.** The server starts no programs and opens no connections, so the model runs beside it: `python3 scripts/localcut.py --watch --workspace <folder>` does every job `cutout` writes. It uses SAM 2.1, and Grounding DINO for finding a subject by words and ViTMatte for hair and blur when asked. All three are free and Apache 2.0. Nothing is downloaded without `--download`, and the footage stays on your machine. Clicked once on the first frame, SAM 2.1 small overlaps the true shape by 98% to 99% on three test shots of 24 to 40 frames, including a head passing behind a pole (`bench/cutouts.py`, results in [`bench/results/cutouts.json`](bench/results/cutouts.json)). Found by words it took part of a shadow with it on one shot (91%), and one click to repair it brought that to 98%. It took 4 to 9 seconds a frame on 4 CPU cores. The test shots are rendered, so real filmed footage, hair and a GPU are still untested.
+
+**How well a moving object is followed.** On the same kind of shot, with the camera locked, a turning crate was followed to within 0.75% of its distance and 0.62 degrees. With the camera moving too, its path was within 5 cm over 2.15 m and its turning within 0.74 degrees. The object has to be rigid and well textured. Points on it that vanish behind something are let go, and the reply names how much of the shot has no solve (`tests/footage.py`). One camera cannot tell size from distance, so give one of the two.
 
 **`video` toolset**: Video Editing and Storyboarding (enable with `toolsets {"enable":["video"]}`):
 

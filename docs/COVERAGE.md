@@ -35,8 +35,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Scripting | 6 | 0 | 1 | 86% |
 | Grease Pencil | 25 | 0 | 1 | 96% |
 | Video Editing | 15 | 0 | 1 | 94% |
-| Motion Tracking | 11 | 0 | 1 | 92% |
-| Masking | 6 | 0 | 1 | 86% |
+| Motion Tracking | 11 | 0 | 0 | 92% |
+| Masking | 9 | 0 | 0 | 100% |
 | Physics and hair | 16 | 0 | 2 | 89% |
 
 ### Layout
@@ -353,18 +353,21 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py)
-- [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py)
-- [ ] **Missing:** Follow a moving object's position and turning in footage. Object solve needs its own tracks list, and solve_camera only solves the camera.
+- [x] Bring in the motion of and turning from a capture file (BVH or FBX) (`track_features`, `; tests/motion_blender.pysolve_object`; tests/footage.py)
+- [x] Follow a moving object while the camera moves too (`track_features`, `solve_camera`, `solve_object`; tests/footage.py)
+- [ ] In pull request #84: Turn filmed people into motion (`motion_import`)
 
 ### Masking
 
 - [x] Draw circles, boxes and free shapes, add and subtract (`mask`; tests/e2e.py)
-- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/e2e.py)
+- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/footage.py)
 - [x] Move, turn and scale mask points (`mask`, `run_op`; tests/workspaces.py)
 - [x] Soften edges and set how curves bend (`mask`, `set_props`, `run_op`; tests/workspaces.py)
 - [x] Animate a mask's shape over time (`mask`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Order, blend and hide mask layers (`mask`, `set_props`; tests/workspaces.py)
-- [ ] **Missing:** Cut a subject out of footage by itself (AI roto). Not built. It needs a segmentation model on the computer; the mask tool can take its outlines.
+- [x] Cut a subject out of footage by itself (AI roto) (`cutout`, `cutout_load`; bench/cutouts.py)
+- [x] Turn a cut-out into an outline that can be edited by hand (`cutout_load`, `compositor`; tests/footage.py)
+- [x] Put CG behind a filmed subject (`cutout_load`, `compositor`; tests/footage.py)
 
 ### Physics and hair
 

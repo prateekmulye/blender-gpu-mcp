@@ -3637,8 +3637,26 @@
    "workspace": "Motion Tracking",
    "task": "Follow a moving object's position and turning in footage",
    "covers": [],
-   "state": "missing",
-   "why": "Object solve needs its own tracks list, and solve_camera only solves the camera."
+   "state": "proven",
+   "tools": [
+    "track_features",
+    "solve_object"
+   ],
+   "test": "tests/footage.py",
+   "line": "assert got[\"fit_px\"] < 0.3 and off < 2 and turn < 1.5"
+  },
+  {
+   "workspace": "Motion Tracking",
+   "task": "Follow a moving object while the camera moves too",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "track_features",
+    "solve_camera",
+    "solve_object"
+   ],
+   "test": "tests/footage.py",
+   "line": "assert got[\"fit_px\"] < 0.5 and turn < 2 and path < 0.15"
   },
   {
    "workspace": "Motion Tracking",
@@ -3671,8 +3689,8 @@
     "mask",
     "track_features"
    ],
-   "test": "tests/e2e.py",
-   "line": "assert fm[\"points\"] == 4, fm"
+   "test": "tests/footage.py",
+   "line": "\"mask in the wrong place\""
   },
   {
    "workspace": "Masking",
@@ -3728,8 +3746,37 @@
    "workspace": "Masking",
    "task": "Cut a subject out of footage by itself (AI roto)",
    "covers": [],
-   "state": "missing",
-   "why": "Not built. It needs a segmentation model on the computer; the mask tool can take its outlines."
+   "state": "proven",
+   "tools": [
+    "cutout",
+    "cutout_load"
+   ],
+   "test": "bench/cutouts.py",
+   "line": "if same[worst] < least:"
+  },
+  {
+   "workspace": "Masking",
+   "task": "Turn a cut-out into an outline that can be edited by hand",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "cutout_load",
+    "compositor"
+   ],
+   "test": "tests/footage.py",
+   "line": "assert min(fits.values()) > 0.97, fits"
+  },
+  {
+   "workspace": "Masking",
+   "task": "Put CG behind a filmed subject",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "cutout_load",
+    "compositor"
+   ],
+   "test": "tests/footage.py",
+   "line": "assert len(on) > 5000 and max(on) <= 2 and max(off) <= 2"
   },
   {
    "workspace": "Physics and hair",

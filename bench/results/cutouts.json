@@ -1,0 +1,167 @@
+{
+ "model": "sam2.1-hiera-small",
+ "words_model": "grounding-dino-tiny",
+ "edge_model": "vitmatte-small-composition-1k",
+ "device": "cpu",
+ "machine": "Linux x86_64, 4 CPU cores",
+ "size": [
+  480,
+  270
+ ],
+ "jobs": [
+  {
+   "job": "crate, locked camera",
+   "hint": {
+    "points": [
+     [
+      0.3,
+      0.5
+     ]
+    ]
+   },
+   "edges": "soft",
+   "frames": 24,
+   "overlap_mean": 0.9924,
+   "overlap_worst": 0.9843,
+   "worst_frame": 1,
+   "alpha_error": 0.0011,
+   "edge_error": 0.0269,
+   "seconds_per_frame": 6.8,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "crate, moving camera",
+   "hint": {
+    "points": [
+     [
+      0.41,
+      0.45
+     ]
+    ]
+   },
+   "edges": "soft",
+   "frames": 24,
+   "overlap_mean": 0.9919,
+   "overlap_worst": 0.9885,
+   "worst_frame": 13,
+   "alpha_error": 0.00101,
+   "edge_error": 0.0276,
+   "seconds_per_frame": 9.08,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "head passing behind a pole",
+   "hint": {
+    "points": [
+     [
+      0.3,
+      0.5
+     ]
+    ]
+   },
+   "edges": "soft",
+   "frames": 40,
+   "overlap_mean": 0.9854,
+   "overlap_worst": 0.9802,
+   "worst_frame": 20,
+   "alpha_error": 0.00155,
+   "edge_error": 0.0429,
+   "seconds_per_frame": 7.91,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "head, hard edges",
+   "hint": {
+    "points": [
+     [
+      0.3,
+      0.5
+     ]
+    ]
+   },
+   "edges": "hard",
+   "frames": 12,
+   "overlap_mean": 0.9859,
+   "overlap_worst": 0.9835,
+   "worst_frame": 2,
+   "alpha_error": 0.00199,
+   "edge_error": 0.0575,
+   "seconds_per_frame": 4.56,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "head, fine edges",
+   "hint": {
+    "points": [
+     [
+      0.3,
+      0.5
+     ]
+    ]
+   },
+   "edges": "fine",
+   "frames": 12,
+   "overlap_mean": 0.9857,
+   "overlap_worst": 0.9829,
+   "worst_frame": 2,
+   "alpha_error": 0.0011,
+   "edge_error": 0.0307,
+   "seconds_per_frame": 6.3,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "crate, found by words",
+   "hint": {
+    "words": "orange cube"
+   },
+   "edges": "soft",
+   "frames": 6,
+   "overlap_mean": 0.9915,
+   "overlap_worst": 0.9885,
+   "worst_frame": 1,
+   "alpha_error": 0.00089,
+   "edge_error": 0.0295,
+   "seconds_per_frame": 4.32,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "head, found by words",
+   "hint": {
+    "words": "monkey head on the left"
+   },
+   "edges": "soft",
+   "frames": 6,
+   "overlap_mean": 0.912,
+   "overlap_worst": 0.826,
+   "worst_frame": 2,
+   "alpha_error": 0.00681,
+   "edge_error": 0.0846,
+   "seconds_per_frame": 4.03,
+   "tool_said_look_at": []
+  },
+  {
+   "job": "head, found by words, one click to repair",
+   "hint": {
+    "words": "monkey head on the left",
+    "repair": {
+     "frame": 1,
+     "avoid": [
+      [
+       0.256,
+       0.344
+      ]
+     ]
+    }
+   },
+   "edges": "soft",
+   "frames": 6,
+   "overlap_mean": 0.9834,
+   "overlap_worst": 0.9816,
+   "worst_frame": 4,
+   "alpha_error": 0.00178,
+   "edge_error": 0.0456,
+   "seconds_per_frame": 3.5,
+   "tool_said_look_at": []
+  }
+ ]
+}
