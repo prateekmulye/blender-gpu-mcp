@@ -535,9 +535,30 @@ def _cutout_clips(e, i):
     return m, src
 
 
+def _live_compositor(mode):
+    """Show the compositor's result in every 3D view of the file while you work."""
+    n = 0
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "VIEW_3D":
+                    space.shading.use_compositor = mode
+                    n += 1
+    return n
+
+
 def op_compositor(args):
     effects = args.get("effects")
     sc = _scene()
+    if "live" in args and not isinstance(args["live"], bool):
+        raise OpError("live must be true or false")
+    live = {}
+    if "live" in args or effects in (None, [], False):
+        live = {"live_views": _live_compositor("ALWAYS")} if args.get("live") else {"live_views": 0 * _live_compositor("DISABLED")}
+    return {**_compositor(args, effects, sc), **live}
+
+
+def _compositor(args, effects, sc):
     if effects in (None, [], False):
         _set_compositor(sc, None)
         return {"compositor": "off"}

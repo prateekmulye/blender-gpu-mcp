@@ -1376,5 +1376,14 @@ OPS.update(ops_style.OPS)
 from . import ops_matter  # noqa: E402
 
 OPS.update(ops_matter.OPS)
+
+from . import ops_vehicle  # noqa: E402
+
+OPS.update(ops_vehicle.OPS)
+
+from . import ops_garment, ops_marks, ops_signal  # noqa: E402
+
+for _m in (ops_garment, ops_marks, ops_signal):
+    OPS.update(_m.OPS)
 OPS.update(ops_drive.OPS)
 OPS.update(ops_rig.OPS)

@@ -34,6 +34,7 @@ mod tools_sculpt;
 mod tools_style;
 mod tools_surface;
 mod tools_track;
+mod tools_vehicle;
 mod tools_vfx;
 mod tools_video;
 mod tools_worlds;

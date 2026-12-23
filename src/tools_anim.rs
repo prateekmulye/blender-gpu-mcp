@@ -4,7 +4,7 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::{name, obj, vec3, Tool};
+use crate::tools::{name, obj, rel, vec3, PathArg, Tool};
 
 fn style() -> [(&'static str, Value); 3] {
     [
@@ -66,6 +66,17 @@ pub fn tools() -> Vec<Tool> {
                      "keys":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"array","minItems":2,"maxItems":2}},
                      "index":{"type":"integer","minimum":0,"maximum":63,"description":"Animate one component of a vector (0 = x)."},
                      "beyond_soft":{"type":"boolean"}})), &["target","prop","keys"])),
+        t("sound_keys", "Make any setting move with a sound: loudness, or the beats, of the whole recording or one band (bass, voice, treble, or [low, high] Hz) becomes keys on a light, a size, a shape key, a material value. Also finds the beats and tempo and can put a marker on every beat.",
+          obj(json!({"audio":rel("Sound file in the workspace (wav, mp3, ogg, flac, m4a)."),"target":{"type":"string","minLength":1,"maxLength":1024,"description":"Address as in describe, e.g. lights/Lamp, objects/Speaker, shape_keys/Key/key_blocks/Open."},
+                     "prop":{"type":"string","minLength":1,"maxLength":96,"description":"Setting, e.g. energy, scale, value."},"index":{"type":"integer","minimum":0,"maximum":63,"description":"One component of a vector (2 = z)."},
+                     "low":{"description":"Value in silence (default 0): a number, or a list for a vector.","anyOf":[{"type":"number"},{"type":"array","minItems":1,"maxItems":4,"items":{"type":"number"}}]},
+                     "high":{"description":"Value at the loudest (default 1).","anyOf":[{"type":"number"},{"type":"array","minItems":1,"maxItems":4,"items":{"type":"number"}}]},
+                     "band":{"anyOf":[{"type":"string","enum":["all","bass","mid","treble","voice"]},{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":1,"maximum":48000}}]},
+                     "follow":{"type":"string","enum":["level","beats"],"description":"level: loudness (default). beats: jump on each beat, then fall back."},
+                     "attack":{"type":"number","minimum":0,"maximum":10,"description":"Seconds to rise (default 0.02)."},"release":{"type":"number","minimum":0,"maximum":10,"description":"Seconds to fall (default 0.15)."},
+                     "curve":{"type":"number","minimum":0.1,"maximum":10,"description":"Above 1 only loud parts show."},"markers":{"type":"boolean","description":"Add a timeline marker on every beat."},
+                     "start":{"type":"integer","minimum":-100000,"maximum":1000000,"description":"Frame where the sound starts."},"frames":{"type":"integer","minimum":2,"maximum":4000}}), &["audio","target","prop"]))
+            .paths(&[PathArg { key: "audio", exts: &[".wav", ".mp3", ".ogg", ".flac", ".m4a", ".aac", ".opus"], output: false }]),
         t("shape_key", "Make a shape key (morph target) by moving, or scaling about their centre, the vertices inside a world-space box or vertex group, with a soft falloff. Animate it with animate on the address it returns.",
           obj(json!({"object":name("Mesh."),"name":name("Shape key name."),"offset":vec3("Move by, meters."),
                      "scale":{"type":"number","minimum":0,"maximum":100,"description":"Scale about the region's centre (1 = none)."},

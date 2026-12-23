@@ -807,6 +807,113 @@ def op_alembic_import(args):
             "warnings": [f"moving objects keep reading {_rel(path)}; leave it in place"] if moving else []}
 
 
+# ------------------------------------------------------------- volumes
+
+SMOKE = {"smoke": ((0.35, 0.35, 0.36), 1.0), "steam": ((0.95, 0.95, 0.97), 0.6), "cloud": ((1, 1, 1), 1.0), "fire": ((0.05, 0.045, 0.04), 1.0)}
+
+
+def _volume_look(name, look, grids, thickness):
+    """A lit volume that reads the file's own density, and its heat when it has any."""
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    for n in [n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"]:
+        nt.nodes.remove(n)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    v = nt.nodes.new("ShaderNodeVolumePrincipled")
+    v.location = (out.location.x - 320, out.location.y)
+    color, dense = SMOKE[look]
+    v.inputs["Color"].default_value = (*color, 1)
+    v.inputs["Density"].default_value = dense * thickness
+    v.inputs["Anisotropy"].default_value = 0.35 if look in ("cloud", "steam") else 0.0
+    density = "density" if "density" in grids else next((g for g in grids if g not in HEAT), grids[0])
+    v.inputs["Density Attribute"].default_value = density
+    heat = next((g for g in HEAT if g in grids), None)
+    if look == "fire" and heat:
+        a = nt.nodes.new("ShaderNodeAttribute")
+        a.attribute_name = heat
+        a.location = (v.location.x - 700, v.location.y - 300)
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.location = (v.location.x - 420, v.location.y - 300)
+        stops = ramp.color_ramp.elements
+        for i, (at, c) in enumerate(((0.1, (0, 0, 0, 1)), (1.0, (1, 0.8, 0.42, 1)), (0.35, (0.8, 0.06, 0.004, 1)), (0.65, (1, 0.32, 0.03, 1)))):
+            e = stops[i] if i < 2 else stops.new(at)
+            e.position, e.color = at, c
+        nt.links.new(a.outputs["Fac"], ramp.inputs[0])
+        nt.links.new(ramp.outputs[0], v.inputs["Emission Color"])
+        much = nt.nodes.new("ShaderNodeMath")
+        much.operation = "MULTIPLY"
+        much.inputs[1].default_value = 12.0
+        much.location = (v.location.x - 420, v.location.y - 560)
+        nt.links.new(a.outputs["Fac"], much.inputs[0])
+        nt.links.new(much.outputs[0], v.inputs["Emission Strength"])
+    nt.links.new(v.outputs[0], out.inputs["Volume"])
+    return m, density, heat
+
+
+HEAT = ("flame", "flames", "fire", "temperature", "heat")
+
+
+def op_vdb_import(args):
+    path = _path(args, "path", (".vdb",), must_exist=True)
+    name = _name(args) if "name" in args else os.path.splitext(os.path.basename(path))[0][:60]
+    if name in bpy.data.objects:
+        raise OpError(f"an object named {name!r} already exists")
+    look = _choice(args, "look", "smoke", tuple(SMOKE))
+    scale, thickness = _num(args, "scale", 1.0, 1e-4, 1e4), _num(args, "thickness", 1.0, 0.001, 1000)
+    at = _vec(args, "location", [0, 0, 0])
+    up = _choice(args, "up", "z", ("z", "y"))
+    # A numbered file is one frame of a sequence when its neighbours are there too.
+    folder, base = os.path.split(path)
+    hit = re.match(r"^(.*?)(\d+)(\.vdb)$", base, re.IGNORECASE)
+    numbers = []
+    if hit:
+        for f in os.listdir(folder):
+            m = re.match(r"^" + re.escape(hit[1]) + r"(\d+)\.vdb$", f, re.IGNORECASE)
+            if m:
+                numbers.append(int(m[1]))
+        numbers.sort()
+    moving = args.get("sequence", len(numbers) > 1)
+    if moving and len(numbers) < 2:
+        raise OpError("sequence needs numbered files next to each other, such as smoke_0001.vdb, smoke_0002.vdb")
+    vol = bpy.data.volumes.new(name)
+    sc = _scene()
+    try:
+        first = int(hit[2]) if hit else 0
+        vol.filepath = path
+        if not vol.grids.load():
+            raise OpError(f"could not read {_rel(path)}: {vol.grids.error_message[:200] or 'not a VDB file'}")
+        grids = [g.name for g in vol.grids]
+        if not grids:
+            raise OpError(f"{_rel(path)} holds no grids")
+        kinds = {g.name: g.data_type.lower() for g in vol.grids}
+        if moving:
+            vol.filepath = os.path.join(folder, next(f for f in sorted(os.listdir(folder)) if re.match(r"^" + re.escape(hit[1]) + rf"0*{numbers[0]}\.vdb$", f, re.IGNORECASE)))
+            vol.is_sequence = True
+            vol.frame_duration = numbers[-1] - numbers[0] + 1
+            vol.frame_start = _int(args, "start", sc.frame_start, -100_000, 1_000_000)
+            vol.frame_offset = numbers[0] - 1
+            vol.sequence_mode = {"hold": "EXTEND", "repeat": "REPEAT", "back_and_forth": "PING_PONG", "hide": "CLIP"}[_choice(args, "after", "hold", ("hold", "repeat", "back_and_forth", "hide"))]
+        mat, density, heat = _volume_look(f"{name} Volume"[:63], look, grids, thickness / scale)
+    except OpError:
+        bpy.data.volumes.remove(vol)
+        raise
+    vol.materials.append(mat)
+    o = bpy.data.objects.new(name, vol)
+    sc.collection.objects.link(o)
+    o.location, o.scale = at, (scale,) * 3
+    if up == "y":
+        o.rotation_euler = (math.pi / 2, 0, 0)
+    bpy.context.view_layer.update()
+    notes = [f"the scene keeps reading {_rel(path)}{' and its sequence' if moving else ''}; leave it in place"]
+    if look == "fire" and not heat:
+        notes.append("the file has no flame or temperature grid, so nothing glows")
+    gaps = [n for n in range(numbers[0], numbers[-1] + 1) if n not in set(numbers)] if moving else []
+    if gaps:
+        notes.append(f"{len(gaps)} frames are missing from the sequence, the first is {gaps[0]}")
+    return {"object": name, "grids": kinds, "density_grid": density, "heat_grid": heat if look == "fire" else None, "size_m": [round(v, 3) for v in o.dimensions],
+            "sequence": [vol.frame_start, vol.frame_start + vol.frame_duration - 1] if moving else None, "file_frame": first if hit else None, "notes": notes}
+
+
 # ------------------------------------------------------------- measuring
 
 def _hfov(cam, sc):
@@ -1161,6 +1268,7 @@ OPS = {
     "usd_compose": op_usd_compose,
     "alembic_export": op_alembic_export,
     "alembic_import": op_alembic_import,
+    "vdb_import": op_vdb_import,
     "exchange_check": op_exchange_check,
     "delivery_pack": op_delivery_pack,
     "delivery_check": op_delivery_check,

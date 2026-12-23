@@ -31,6 +31,14 @@ tools:
   - mcp__blender-gpu-mcp__keyframe
   - mcp__plugin_bgmcp_blender-gpu-mcp__animate
   - mcp__blender-gpu-mcp__animate
+  - mcp__plugin_bgmcp_blender-gpu-mcp__sound_keys
+  - mcp__blender-gpu-mcp__sound_keys
+  - mcp__plugin_bgmcp_blender-gpu-mcp__garment_new
+  - mcp__blender-gpu-mcp__garment_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__vehicle_rig
+  - mcp__blender-gpu-mcp__vehicle_rig
+  - mcp__plugin_bgmcp_blender-gpu-mcp__vehicle_drive
+  - mcp__blender-gpu-mcp__vehicle_drive
   - mcp__plugin_bgmcp_blender-gpu-mcp__pose_keys
   - mcp__blender-gpu-mcp__pose_keys
   - mcp__plugin_bgmcp_blender-gpu-mcp__shape_key

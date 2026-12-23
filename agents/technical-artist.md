@@ -83,6 +83,8 @@ tools:
   - mcp__blender-gpu-mcp__alembic_export
   - mcp__plugin_bgmcp_blender-gpu-mcp__alembic_import
   - mcp__blender-gpu-mcp__alembic_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__vdb_import
+  - mcp__blender-gpu-mcp__vdb_import
   - mcp__plugin_bgmcp_blender-gpu-mcp__exchange_check
   - mcp__blender-gpu-mcp__exchange_check
   - mcp__plugin_bgmcp_blender-gpu-mcp__delivery_pack

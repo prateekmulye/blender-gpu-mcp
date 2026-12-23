@@ -27,6 +27,8 @@ tools:
   - mcp__blender-gpu-mcp__render
   - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
   - mcp__blender-gpu-mcp__save_blend
+  - mcp__plugin_bgmcp_blender-gpu-mcp__picture_scopes
+  - mcp__blender-gpu-mcp__picture_scopes
   - mcp__plugin_bgmcp_blender-gpu-mcp__compositor
   - mcp__blender-gpu-mcp__compositor
   - mcp__plugin_bgmcp_blender-gpu-mcp__node_graph

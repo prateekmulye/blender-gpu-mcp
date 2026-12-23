@@ -79,6 +79,8 @@ rigid_connect: hinge door chain beads string rope bridge joined pendulum swing w
 particles: rain snow sparks dust confetti fireworks leaves smoke puffs fur hair grass scatter rocks trees swarm bubbles debris spray stars
 force_field: wind gust tornado vortex swirl magnet push pull attract blow turbulence breeze
 cloth: flag cape curtain dress shirt fabric tablecloth drape hanging silk banner sail blanket flutter flag waving in the wind
+contact_marks: footprints in snow or sand, tyre tracks in mud, wet footsteps, trail left behind, paint where it touches
+garment_new: put clothes on the character, outfit, trousers, jeans, skirt, cloak, cape for a hero, dress someone
 soft_body: jelly wobble squash bouncy rubber squishy gelatin toy slime flesh jiggle
 collision: falls through passes through intersects stop solid hit obstacle fabric lands drapes over
 fluid: water smoke fire flames campfire explosion liquid pour splash steam chimney burn fog lava honey river
@@ -104,6 +106,7 @@ strip_split: cut in two chop razor split shot at
 transition: fade dissolve cross wipe between clips scenes next smooth change
 vse_info: what is in the edit strips list check cut
 markers: mark moment beat chorus switch camera cut label time note
+picture_scopes: histogram, waveform, vectorscope, is the picture overexposed, colour cast, skin tone line, check the grade
 storyboard: plan shots animatic panels previs sequence before animating script boards
 describe: what settings options values does this have inspect read property list possible
 set_props: change setting no tool of its own custom property tweak parameter anything else advanced
@@ -126,6 +129,7 @@ rig_transfer: edit mocap by hand, put the walk on the controls, bake the rig bac
 rig_info: which controls does this rig have, list handles and sliders
 rigify_rig: Rigify, rig a horse, dog, cat, wolf, bird or shark, generate an animal rig
 driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key
+sound_keys: react to music, pulse with the bass, lights flash on the beat, audio visualizer, equalizer bars, find the tempo
 custom_props: add my own data to an object, health, item id, slider on a rig, metadata for the game engine, glTF extras
 pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets
 motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
@@ -170,6 +174,7 @@ usd_info: what is in this USD file, inspect usd, units, up axis, variants
 usd_compose: build a shot from assets, reference assets, USD layers, variants, shot file
 alembic_export: export alembic, abc cache, bake the animation to a cache
 alembic_import: import alembic, load an abc cache
+vdb_import: load a vdb, openvdb cloud, smoke cache from houdini or embergen, volume sequence
 exchange_check: did the export come out right, compare the file with the scene, verify the export
 view_layers: render layers, split foreground and background, holdout, light groups, passes for comp, AOVs
 layers_render: render EXR for comp, multilayer EXR, ACEScg render, separate lights
@@ -248,6 +253,9 @@ subtitles_import: load srt vtt captions subtitle file closed captions translatio
 subtitles_export: save captions subtitles srt vtt file youtube closed captions from text reading speed
 forces: change gravity, moon or mars gravity, weightless in space, make it windy with gusts, spinning space station, how high is the water so things float
 matter: make it behave like steel, wood, rubber, jelly, flesh, cloth, hair, grass or sand, what is it made of, give it real weight and friction
+vehicle_rig: rig a car, make a car, van or truck, set up wheels and suspension
+vehicle_drive: drive the car along the road, car chase, wheels turn and steer, truck over a hill, park
+traffic_new: traffic in the city, cars on the street, busy highway, rush hour
 matter_bake: simulate how everything moves for real, let it fall, drape, swing, sway, spill and settle, bake the natural motion
 gyroscope: how many g does it feel, does this jump look real or floaty, keep the camera level, tilt the drink the way it should
 matter_info: which materials are there, how stiff and heavy is wood, what is set up in this scene

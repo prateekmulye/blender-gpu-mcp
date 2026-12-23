@@ -20,6 +20,10 @@ pub fn tools() -> Vec<Tool> {
     vec![
         v("scene_use", "Switch the active scene (or create one with the current size and fps): edit an animatic or a cut in its own scene, then come back.",
           obj(json!({"name":name("Scene name."),"create":{"type":"boolean"}}), &["name"])),
+        v("picture_scopes", "Read a picture the way a colourist does: black point, white point, clipped and crushed shares, red, green and blue balance, saturation, hue and colour cast as numbers with plain advice, and with output a sheet with the waveform, RGB parade, histogram and vectorscope with the skin line. Measure a render, change the grade, measure again.",
+          obj(json!({"picture":rel("Picture in the workspace (png, jpg, webp, tiff)."),"output":rel("PNG for the drawn scopes."),
+                     "region":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number","minimum":0,"maximum":1},"description":"Only this part: [left, top, right, bottom] as shares of the picture."}}), &["picture"]))
+            .paths(&[PathArg { key: "picture", exts: &[".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"], output: false }, PathArg { key: "output", exts: &[".png"], output: true }]),
         v("strip_add", "Add a sequencer strip: movie (its audio comes along), image or image sequence, sound, another scene seen through a chosen camera, colour, text (size, position, alignment, outline, shadow, box), adjustment layer, movie clip, mask, meta strip (a group) or an effect on other strips (glow, blur, speed, mixes, compositor, multicam). The scene's frame range grows to fit unless fit_scene is false.",
           obj(json!({"kind":{"type":"string","enum":["movie","image","sound","scene","color","text","adjustment","clip","mask","meta","glow","blur","speed","alpha_over","alpha_under","add","subtract","multiply","color_mix","compositor","multicam"]},"name":name("Strip name."),
                      "inputs":{"type":"array","maxItems":64,"items":name("Strip."),"description":"Strips an effect works on (glow, blur and speed take one; mixes take two), or the strips a meta strip groups."},

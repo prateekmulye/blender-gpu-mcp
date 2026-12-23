@@ -45,6 +45,18 @@ tools:
   - mcp__blender-gpu-mcp__force_field
   - mcp__plugin_bgmcp_blender-gpu-mcp__cloth
   - mcp__blender-gpu-mcp__cloth
+  - mcp__plugin_bgmcp_blender-gpu-mcp__garment_new
+  - mcp__blender-gpu-mcp__garment_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__contact_marks
+  - mcp__blender-gpu-mcp__contact_marks
+  - mcp__plugin_bgmcp_blender-gpu-mcp__vdb_import
+  - mcp__blender-gpu-mcp__vdb_import
+  - mcp__plugin_bgmcp_blender-gpu-mcp__vehicle_rig
+  - mcp__blender-gpu-mcp__vehicle_rig
+  - mcp__plugin_bgmcp_blender-gpu-mcp__vehicle_drive
+  - mcp__blender-gpu-mcp__vehicle_drive
+  - mcp__plugin_bgmcp_blender-gpu-mcp__traffic_new
+  - mcp__blender-gpu-mcp__traffic_new
   - mcp__plugin_bgmcp_blender-gpu-mcp__soft_body
   - mcp__blender-gpu-mcp__soft_body
   - mcp__plugin_bgmcp_blender-gpu-mcp__collision

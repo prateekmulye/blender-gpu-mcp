@@ -73,6 +73,7 @@ pub fn tools() -> Vec<Tool> {
                      "bounces":{"type":"integer","minimum":0,"maximum":1024},"caustics":{"type":"boolean"},"persistent_data":{"type":"boolean"}}), &[])),
         r("compositor", "Build a compositor effect chain on the render (applied to render, render_animation and render_sprites): glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion and dispersion, blur, sharpen, denoise, tint, mask cut-outs, green-screen keying, render over footage. Start from the render or from a movie clip. The whole chain is checked first and replaces the previous one; an empty list turns it off.",
           obj(json!({"effects":{"type":"array","maxItems":32,"items":effect()},
-                     "source":{"description":"\"render\" (default) or {\"clip\": name} to start from footage.","anyOf":[{"type":"string","enum":["render"]},obj(json!({"clip":name("Movie clip.")}), &["clip"])]}}), &["effects"])),
+                     "source":{"description":"\"render\" (default) or {\"clip\": name} to start from footage.","anyOf":[{"type":"string","enum":["render"]},obj(json!({"clip":name("Movie clip.")}), &["clip"])]},
+                     "live":{"type":"boolean","description":"Show the effects in Blender's 3D views while you work, not only in renders."}}), &["effects"])),
     ]
 }
