@@ -1,9 +1,9 @@
 {
  "suite": "tests/vehicles_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py",
- "date": "2026-12-23 07:16 UTC",
- "seconds": 18,
- "commit": "2bb5011eb9b8",
+ "date": "2026-12-23 07:22 UTC",
+ "seconds": 14,
+ "commit": "50c0c824e467",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "bcae5f50ee56693b",
- "product": "42b88db1a7c6ee6c",
+ "product": "f7e6758042470f2f",
  "calls": 0,
  "refused": 0,
  "claims": [

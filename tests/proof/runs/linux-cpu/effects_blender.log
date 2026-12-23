@@ -8,6 +8,7 @@ test_a_shirt_hem_hangs_level (__main__.Garments.test_a_shirt_hem_hangs_level) ..
 test_hems_are_clean_and_where_asked (__main__.Garments.test_hems_are_clean_and_where_asked) ... ok
 test_refusals (__main__.Garments.test_refusals) ... ok
 test_shirt_goes_over_trousers (__main__.Garments.test_shirt_goes_over_trousers) ... ok
+test_shoulders_stay_smooth_when_the_arms_come_down (__main__.Garments.test_shoulders_stay_smooth_when_the_arms_come_down) ... ok
 test_skin_never_shows_through_clothes_while_walking (__main__.Garments.test_skin_never_shows_through_clothes_while_walking) ... /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
@@ -23,12 +24,12 @@ A red card in front of a green one, each on its own layer, must look as if rende
   if not mat.use_nodes:
 ./addon/gpu_mcp_bridge/ops.py:892: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:21.078  render           | Saved: 'TMP/tmp2kvrhqsa/one.png'
+00:15.911  render           | Saved: 'TMP/tmptteloo6x/one.png'
 ./addon/gpu_mcp_bridge/ops_render.py:524: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   old = sc.compositing_node_group
 ./addon/gpu_mcp_bridge/ops_render.py:525: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   sc.compositing_node_group = group
-00:21.415  render           | Saved: 'TMP/tmp2kvrhqsa/two.png'
+00:16.164  render           | Saved: 'TMP/tmptteloo6x/two.png'
 ok
 test_live_compositor_reaches_every_view (__main__.Live.test_live_compositor_reaches_every_view) ... ok
 test_a_ball_leaves_a_groove_of_its_own_shape (__main__.Marks.test_a_ball_leaves_a_groove_of_its_own_shape) ... ok
@@ -44,15 +45,15 @@ test_refusals (__main__.Sound.test_refusals) ... ok
 test_a_broken_file_is_refused (__main__.Volumes.test_a_broken_file_is_refused) ... ok
 test_sequence_plays_and_renders (__main__.Volumes.test_sequence_plays_and_renders) ... ./addon/gpu_mcp_bridge/ops.py:748: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   if not world.use_nodes:
-00:26.184  cycles           | WARNING CUEW initialization failed: Error opening the library
-00:26.184  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
-00:29.033  render           | Saved: 'TMP/tmp2kvrhqsa/puff5.png'
-00:31.632  render           | Saved: 'TMP/tmp2kvrhqsa/puff7.png'
-00:34.588  render           | Saved: 'TMP/tmp2kvrhqsa/puff9.png'
+00:20.495  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:20.496  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:22.787  render           | Saved: 'TMP/tmptteloo6x/puff5.png'
+00:25.001  render           | Saved: 'TMP/tmptteloo6x/puff7.png'
+00:27.198  render           | Saved: 'TMP/tmptteloo6x/puff9.png'
 ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 33.954s
+Ran 23 tests in 26.764s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**447 of 447 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**474 of 474 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -39,7 +39,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 60 tests, 62 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 63 tests, 69 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
@@ -107,7 +107,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | Claim | Measured | Test |
 |---|---|---|
 | <a id="any-model-a-small-model-can-start-with-six-tools-and"></a>A small model can start with six tools and still reach all the others | linux-cpu: holds | [`cargo`](../tests/catalog.rs#L179) |
-| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | linux-cpu: 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | [`cargo`](../src/find.rs#L369) |
+| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | linux-cpu: 97% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | [`cargo`](../src/find.rs#L369) |
 | <a id="any-model-slips-in-arguments-are-fixed-only-when-nothing-is"></a>Slips in arguments are fixed only when nothing is guessed, and the reply says so | linux-cpu: holds | [`cargo`](../src/repair.rs#L446) |
 | <a id="any-model-valid-arguments-are-never-changed"></a>Valid arguments are never changed | linux-cpu: holds | [`cargo`](../src/repair.rs#L377) |
 | <a id="any-model-any-mcp-client-can-read-the-skills-and-roles"></a>Any MCP client can read the skills and roles, not only Claude Code | linux-cpu: holds | [`cargo`](../tests/catalog.rs#L243) |
@@ -329,20 +329,23 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="fluids-the-same-settings-give-the-same-water-byte-for"></a>The same settings give the same water, byte for byte, on the same machine | linux-cpu: holds | [`fluids_blender`](../tests/fluids_blender.py#L425) |
 | <a id="fluids-floating-things-settle-at-the-depth-their-density-gives"></a>Floating things settle at the depth their density gives, within 4 mm on a 40 cm crate | linux-cpu: 0.00081 (limit: at most 0.004) | [`fluids_blender`](../tests/fluids_blender.py#L442) |
 | <a id="fluids-waves-too-steep-to-stand-break-without-losing-water"></a>Waves too steep to stand break without losing water | linux-cpu: 0.00046 (limit: under 0.00065) | [`fluids_blender`](../tests/fluids_blender.py#L415) |
-| <a id="fluids-poured-liquid-is-neither-made-nor-lost-liters-in"></a>Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters | linux-cpu: 0.001 (limit: at most 0.005) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L149) |
-| <a id="fluids-liquid-falls-by-g-t-squared-over-2-within"></a>Liquid falls by g t squared over 2, within 2 mm | linux-cpu: 0.000036 (limit: at most 0.002) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L92) |
-| <a id="fluids-water-in-a-tank-sloshes-at-the-period-wave"></a>Water in a tank sloshes at the period wave theory gives, within 3% | linux-cpu: 0.0051 (limit: at most 0.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L116) |
-| <a id="fluids-viscosity-slows-flow-in-a-duct-by-the-exact"></a>Viscosity slows flow in a duct by the exact law, within 0.01 | linux-cpu: 0.00437 (limit: at most 0.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L133) |
-| <a id="fluids-a-sunk-ball-lifts-the-water-by-its-own"></a>A sunk ball lifts the water by its own volume: mean height within 1 mm, and it stays | linux-cpu: 0.00057 (limit: at most 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L192) |
-| <a id="fluids-still-water-stays-still-under-1-mm-s"></a>Still water stays still, under 1 mm/s | linux-cpu: 0.000045 (limit: under 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L99) |
-| <a id="fluids-a-splash-never-gains-more-than-1-energy"></a>A splash never gains more than 1% energy | linux-cpu: 1 (limit: under 1.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L140) |
-| <a id="fluids-a-cup-with-walls-thinner-than-a-grid-cell"></a>A cup with walls thinner than a grid cell holds what is poured in | linux-cpu: 1 (limit: over 0.995) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L165) |
-| <a id="fluids-hotter-smoke-rises-faster"></a>Hotter smoke rises faster | linux-cpu: 0.947 (limit: under 1.41) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L261) |
-| <a id="fluids-smoke-is-stopped-by-a-ceiling"></a>Smoke is stopped by a ceiling | linux-cpu: 0.8 (limit: under 0.9) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L275) |
-| <a id="fluids-wind-carries-smoke-along"></a>Wind carries smoke along | linux-cpu: 0.196 (limit: over 0.1) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L267) |
-| <a id="fluids-in-a-long-pour-into-a-thin-glass-no"></a>In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it | linux-cpu: 5.13 (limit: under 6.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L176) |
+| <a id="fluids-poured-liquid-is-neither-made-nor-lost-liters-in"></a>Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters | linux-cpu: 0.001 (limit: at most 0.005) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L150) |
+| <a id="fluids-liquid-falls-by-g-t-squared-over-2-within"></a>Liquid falls by g t squared over 2, within 2 mm | linux-cpu: 0.000036 (limit: at most 0.002) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L93) |
+| <a id="fluids-water-in-a-tank-sloshes-at-the-period-wave"></a>Water in a tank sloshes at the period wave theory gives, within 3% | linux-cpu: 0.0051 (limit: at most 0.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L117) |
+| <a id="fluids-viscosity-slows-flow-in-a-duct-by-the-exact"></a>Viscosity slows flow in a duct by the exact law, within 0.01 | linux-cpu: 0.00437 (limit: at most 0.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L134) |
+| <a id="fluids-a-sunk-ball-lifts-the-water-by-its-own"></a>A sunk ball lifts the water by its own volume: mean height within 1 mm, and it stays | linux-cpu: 0.00057 (limit: at most 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L193) |
+| <a id="fluids-still-water-stays-still-under-1-mm-s"></a>Still water stays still, under 1 mm/s | linux-cpu: 0.000045 (limit: under 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L100) |
+| <a id="fluids-a-splash-never-gains-more-than-1-energy"></a>A splash never gains more than 1% energy | linux-cpu: 1 (limit: under 1.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L141) |
+| <a id="fluids-a-cup-with-walls-thinner-than-a-grid-cell"></a>A cup with walls thinner than a grid cell holds what is poured in | linux-cpu: 1 (limit: over 0.995) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L166) |
+| <a id="fluids-hotter-smoke-rises-faster"></a>Hotter smoke rises faster | linux-cpu: 0.947 (limit: under 1.41) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L303) |
+| <a id="fluids-smoke-is-stopped-by-a-ceiling"></a>Smoke is stopped by a ceiling | linux-cpu: 0.8 (limit: under 0.9) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L317) |
+| <a id="fluids-wind-carries-smoke-along"></a>Wind carries smoke along | linux-cpu: 0.196 (limit: over 0.1) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L309) |
+| <a id="fluids-in-a-long-pour-into-a-thin-glass-no"></a>In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it | linux-cpu: 5.13 (limit: under 6.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L177) |
 | <a id="fluids-in-a-real-dam-break-measured-at-marin-spheric"></a>In a real dam break measured at MARIN (SPHERIC test 2), liquid_sim gives the water height at all four gauges to within 5.5 cm on average over 6 seconds, from 55 cm of water. The limit was set before the first comparison | linux-cpu: 25.7 mm (limit: at most 55) | [`dam_break`](../tests/dam_break.py#L143) |
 | <a id="fluids-the-gauges-h1-and-h3-are-swapped-in-the"></a>The gauges H1 and H3 are swapped in the published dam break file: its H1 is wet before the water reaches the box that H1 stands behind. They are read swapped here. Read as labelled, those two miss by about 7 cm | linux-cpu: 0.218 (limit: under 0.393); 0.393 (limit: under 0.92) | [`dam_break`](../tests/dam_break.py#L126) |
+| <a id="fluids-crashing-water-throws-spray-foam-and-bubbles-and-none"></a>Crashing water throws spray, foam and bubbles, and none of it ends up inside an obstacle | linux-cpu: 0 | [`fluidsim_blender`](../tests/fluidsim_blender.py#L237) |
+| <a id="fluids-calm-water-stays-clear"></a>Calm water stays clear | linux-cpu: 0 | [`fluidsim_blender`](../tests/fluidsim_blender.py#L242) |
+| <a id="fluids-turning-foam-on-does-not-change-the-water-itself"></a>Turning foam on does not change the water itself | linux-cpu: holds | [`fluidsim_blender`](../tests/fluidsim_blender.py#L251) |
 
 <a id="destruct"></a>
 
@@ -407,6 +410,43 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="matter-all-48-materials-can-be-used-and-bring-a"></a>all 48 materials can be used and bring a look | linux-cpu: holds | [`matter_blender`](../tests/matter_blender.py#L571) |
 | <a id="matter-the-gyroscope-reads-felt-weight-within-1-percent"></a>the gyroscope reads felt weight within 1 percent | linux-cpu: 0.00373 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L586) |
 | <a id="matter-the-gyroscope-tells-a-real-jump-from-a-floaty"></a>the gyroscope tells a real jump from a floaty one | linux-cpu: "falls like a real thing" | [`matter_blender`](../tests/matter_blender.py#L606) |
+
+<a id="vehicles"></a>
+
+## Vehicles
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="vehicles-a-driven-car-s-tyres-stand-still-where-they"></a>A driven car's tyres stand still where they touch the road, within 2% of its speed | linux-cpu: 0.00412 (limit: under 0.02) | [`vehicles_blender`](../tests/vehicles_blender.py#L70) |
+| <a id="vehicles-on-rough-ground-every-tyre-stays-within-3-cm"></a>On rough ground every tyre stays within 3 cm of the surface, on every frame looked at | linux-cpu: 0.0206 (limit: under 0.03) | [`vehicles_blender`](../tests/vehicles_blender.py#L119) |
+| <a id="vehicles-in-a-bend-the-inner-front-wheel-steers-more"></a>In a bend the inner front wheel steers more than the outer one | linux-cpu: 0.243 (limit: over 0.214) | [`vehicles_blender`](../tests/vehicles_blender.py#L95) |
+| <a id="vehicles-the-body-leans-out-of-a-bend"></a>The body leans out of a bend | linux-cpu: 1.03 (limit: over 0.967) | [`vehicles_blender`](../tests/vehicles_blender.py#L137) |
+| <a id="vehicles-the-nose-dips-under-braking"></a>The nose dips under braking | linux-cpu: 0.566 (limit: over 0.444) | [`vehicles_blender`](../tests/vehicles_blender.py#L141) |
+| <a id="vehicles-rigging-your-own-car-model-moves-none-of-its"></a>Rigging your own car model moves none of its parts | linux-cpu: 0.00000012 (limit: under 0.00001) | [`vehicles_blender`](../tests/vehicles_blender.py#L152) |
+| <a id="vehicles-60-cars-in-a-city-keep-at-least-30"></a>60 cars in a city keep at least 30 cm apart, bumper to bumper and side to side | linux-cpu: 4.58 (limit: over 0.3) | [`vehicles_blender`](../tests/vehicles_blender.py#L206) |
+| <a id="vehicles-none-of-the-60-cars-drives-into-a-building"></a>None of the 60 cars drives into a building or over a kerb | linux-cpu: 0 | [`vehicles_blender`](../tests/vehicles_blender.py#L213) |
+| <a id="vehicles-the-same-seed-gives-the-same-traffic"></a>The same seed gives the same traffic | linux-cpu: holds | [`vehicles_blender`](../tests/vehicles_blender.py#L236) |
+
+<a id="effects"></a>
+
+## Clothes, marks, sound and scopes
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="effects-clothes-cut-to-a-walking-body-cover-it-in"></a>Clothes cut to a walking body cover it in at least 99% of looks from all round, even with the hidden skin switched back on | linux-cpu: 1 (limit: over 0.99) | [`effects_blender`](../tests/effects_blender.py#L106) |
+| <a id="effects-with-the-arms-down-a-shirt-stays-within-3"></a>With the arms down, a shirt stays within 3 cm of the skin everywhere, shoulders included | linux-cpu: 0.023 (limit: under 0.03) | [`effects_blender`](../tests/effects_blender.py#L147) |
+| <a id="effects-a-hem-ends-where-asked-within-2-cm-all"></a>A hem ends where asked, within 2 cm all round | linux-cpu: 0.0134 (limit: under 0.02) | [`effects_blender`](../tests/effects_blender.py#L119) |
+| <a id="effects-a-cape-lies-on-the-back-of-a-dressed"></a>A cape lies on the back of a dressed body: under 2% of its points fall through | linux-cpu: 0.00505 (limit: under 0.02) | [`effects_blender`](../tests/effects_blender.py#L132) |
+| <a id="effects-a-character-stored-lying-down-in-centimeters-gets-the"></a>A character stored lying down in centimeters gets the same clothes, within 2 mm | linux-cpu: 0.00032 (limit: under 0.002) | [`effects_blender`](../tests/effects_blender.py#L177) |
+| <a id="effects-a-swinging-skirt-keeps-its-length-within-6"></a>A swinging skirt keeps its length within 6% | linux-cpu: 0.0167 (limit: under 0.06) | [`effects_blender`](../tests/effects_blender.py#L196) |
+| <a id="effects-a-rolling-ball-leaves-a-groove-of-its-own"></a>A rolling ball leaves a groove of its own shape, within 4 mm on average | linux-cpu: 0.00071 (limit: under 0.004) | [`effects_blender`](../tests/effects_blender.py#L228) |
+| <a id="effects-tracks-appear-when-they-are-touched-and-any-frame"></a>Tracks appear when they are touched, and any frame can be opened alone | linux-cpu: holds | [`effects_blender`](../tests/effects_blender.py#L244) |
+| <a id="effects-beats-in-a-recording-are-found-within-0-03"></a>Beats in a recording are found within 0.03 seconds | linux-cpu: 0.01 (limit: under 0.03) | [`effects_blender`](../tests/effects_blender.py#L295) |
+| <a id="effects-an-object-keyed-to-the-high-notes-ignores-the"></a>An object keyed to the high notes ignores the drum | linux-cpu: 1 (limit: under 1.1) | [`effects_blender`](../tests/effects_blender.py#L317) |
+| <a id="effects-the-vectorscope-puts-the-six-bar-colors-within-1"></a>The vectorscope puts the six bar colors within 1 degree of their broadcast angles | linux-cpu: 0 (limit: under 1) | [`effects_blender`](../tests/effects_blender.py#L356) |
+| <a id="effects-smoke-and-fire-files-from-other-programs-show-up"></a>Smoke and fire files from other programs show up where the file puts them, within 12 cm | linux-cpu: 0.0123 (limit: under 0.12) | [`effects_blender`](../tests/effects_blender.py#L399) |
+| <a id="effects-the-compositor-joins-several-render-layers-by-depth-and"></a>The compositor joins several render layers by depth and matches one render of the whole scene | linux-cpu: 0.00055 (limit: under 0.01) | [`effects_blender`](../tests/effects_blender.py#L441) |
+| <a id="effects-45-scenes-one-for-each-kind-of-work-in"></a>45 scenes, one for each kind of work in the video "Everything Blender can do in one video", are built and measured through the server | linux-cpu: 45 | [`video_features`](../tests/video_features.py#L959) |
 
 <a id="footage"></a>
 
@@ -557,47 +597,48 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="micro-a-red-blood-cell-has-the-published-volume-94"></a>A red blood cell has the published volume (94 µm3) | linux-cpu: 0.126 µm³ away (limit: at most 2) | [`micro`](../tests/micro.py#L231) |
 | <a id="micro-a-red-blood-cell-has-the-published-surface-area"></a>A red blood cell has the published surface area (135 µm2) | linux-cpu: 1.1 (limit: at most 3) | [`micro`](../tests/micro.py#L233) |
 | <a id="micro-the-organelles-of-animal-and-plant-cells-never-cut"></a>The organelles of animal and plant cells never cut each other (three seeds of each) | linux-cpu: holds | [`micro`](../tests/micro.py#L248) |
-| <a id="micro-tissue-cells-fill-the-asked-shape-sharp-cells-without"></a>Tissue cells fill the asked shape: sharp cells without a gap add up to its volume within 3 percent | linux-cpu: 0.00227 (limit: at most 0.03) | [`micro`](../tests/micro.py#L283) |
-| <a id="micro-neighbouring-tissue-cells-never-touch-they-keep-their-gap"></a>Neighbouring tissue cells never touch: they keep their gap | linux-cpu: 0.4 (limit: over 0.35) | [`micro`](../tests/micro.py#L296) |
-| <a id="micro-every-tissue-cell-holds-one-nucleus"></a>Every tissue cell holds one nucleus | linux-cpu: 40 | [`micro`](../tests/micro.py#L310) |
-| <a id="micro-tissue-goes-up-to-3-000-cells"></a>Tissue goes up to 3,000 cells | linux-cpu: holds | [`micro`](../tests/micro.py#L314) |
-| <a id="micro-a-dividing-embryo-keeps-its-volume-within-2-percent"></a>A dividing embryo keeps its volume within 2 percent, checked every fourth frame over four generations | linux-cpu: 0.00691 (limit: at most 0.02) | [`micro`](../tests/micro.py#L338) |
-| <a id="micro-the-number-of-cells-doubles-with-each-generation"></a>The number of cells doubles with each generation | linux-cpu: 2 | [`micro`](../tests/micro.py#L339) |
-| <a id="micro-no-wall-shows-inside-a-clear-cell-before-it"></a>No wall shows inside a clear cell before it has split | linux-cpu: holds | [`micro`](../tests/micro.py#L384) |
-| <a id="micro-daughter-cells-do-not-overlap-when-division-ends"></a>Daughter cells do not overlap when division ends | linux-cpu: 3 (limit: over 2.97) | [`micro`](../tests/micro.py#L359) |
-| <a id="micro-a-virus-shell-follows-caspar-and-klug-12-five"></a>A virus shell follows Caspar and Klug: 12 five-fold and 10(T-1) six-fold groups, for seven shells up to T=28 | linux-cpu: holds | [`micro`](../tests/micro.py#L415) |
-| <a id="micro-a-virus-shell-keeps-the-rotations-of-an-icosahedron"></a>A virus shell keeps the rotations of an icosahedron | linux-cpu: 0.00000028 (limit: under 0.00126) | [`micro`](../tests/micro.py#L427) |
-| <a id="micro-dna-rises-0-34-nm-per-base-pair"></a>DNA rises 0.34 nm per base pair | linux-cpu: 0.0000000012 (limit: at most 0.001) | [`micro`](../tests/micro.py#L457) |
-| <a id="micro-dna-turns-once-per-10-5-base-pairs"></a>DNA turns once per 10.5 base pairs | linux-cpu: 0 (limit: at most 0.01) | [`micro`](../tests/micro.py#L459) |
-| <a id="micro-dna-is-right-handed"></a>DNA is right-handed | linux-cpu: 808 (limit: over 0) | [`micro`](../tests/micro.py#L460) |
-| <a id="micro-the-bases-of-a-dna-strand-spell-the-given"></a>The bases of a DNA strand spell the given sequence, and each meets its partner | linux-cpu: holds | [`micro`](../tests/micro.py#L479) |
-| <a id="micro-eight-minerals-have-their-textbook-angles-between-faces-within"></a>Eight minerals have their textbook angles between faces, within 0.15 degrees | linux-cpu: holds | [`micro`](../tests/micro.py#L510) |
-| <a id="micro-all-14-minerals-are-closed-convex-solids"></a>All 14 minerals are closed, convex solids | linux-cpu: 0.000000069 (limit: under 0.0001) | [`micro`](../tests/micro.py#L524) |
-| <a id="micro-crystals-on-a-mesh-sit-on-its-surface"></a>Crystals on a mesh sit on its surface | linux-cpu: 0.012 (limit: under 0.05) | [`micro`](../tests/micro.py#L546) |
-| <a id="micro-eleven-atomic-structures-have-their-published-nearest-neighbour-distance"></a>Eleven atomic structures have their published nearest-neighbour distance, within 0.012 Å | linux-cpu: 0.00291 (limit: at most 0.012) | [`micro`](../tests/micro.py#L565) |
-| <a id="micro-eleven-atomic-structures-have-the-right-number-of-neighbours"></a>Eleven atomic structures have the right number of neighbours per atom | linux-cpu: 6 | [`micro`](../tests/micro.py#L566) |
-| <a id="micro-all-six-arms-of-a-snowflake-are-equal-in"></a>All six arms of a snowflake are equal, in every preset | linux-cpu: 0 | [`micro`](../tests/micro.py#L592) |
-| <a id="micro-a-snowflake-is-one-closed-piece"></a>A snowflake is one closed piece | linux-cpu: 0 | [`micro`](../tests/micro.py#L585) |
-| <a id="micro-woven-threads-cross-without-touching-in-every-pattern"></a>Woven threads cross without touching, in every pattern | linux-cpu: holds | [`micro`](../tests/micro.py#L618) |
-| <a id="micro-knitted-rows-loop-over-and-under-each-other"></a>Knitted rows loop over and under each other | linux-cpu: "+--++--++--++--+" | [`micro`](../tests/micro.py#L653) |
-| <a id="micro-vessels-follow-murray-s-law-at-each-fork-the"></a>Vessels follow Murray's law at each fork: the cubes of the widths add up within 2 percent | linux-cpu: 0.000002 (limit: at most 0.02) | [`micro`](../tests/micro.py#L718) |
-| <a id="micro-every-branch-of-a-branching-tree-is-joined-to"></a>Every branch of a branching tree is joined to the rest | linux-cpu: 7 | [`micro`](../tests/micro.py#L733) |
-| <a id="micro-pattern-diffusion-makes-and-loses-nothing-on-any-of"></a>Pattern diffusion makes and loses nothing, on any of the tested meshes | linux-cpu: 0.0000077 (limit: at most 0.0001) | [`micro`](../tests/micro.py#L772) |
-| <a id="micro-every-pattern-preset-stays-alive-and-fills-between-5"></a>Every pattern preset stays alive and fills between 5 and 95 percent | linux-cpu: 0.29 (limit: over 0.05); 0.862 (limit: under 0.95) | [`micro`](../tests/micro.py#L783) |
-| <a id="micro-a-pattern-grows-on-a-mesh-you-already-have"></a>A pattern grows on a mesh you already have, by the asked height | linux-cpu: 0.0000023 (limit: at most 0.01) | [`micro`](../tests/micro.py#L797) |
-| <a id="micro-an-animated-pattern-ends-like-the-still-one"></a>An animated pattern ends like the still one | linux-cpu: 0 (limit: under 0.02) | [`micro`](../tests/micro.py#L823) |
-| <a id="micro-growth-only-adds-and-ends-as-exactly-the-full"></a>Growth only adds, and ends as exactly the full object | linux-cpu: holds | [`micro`](../tests/micro.py#L849) |
-| <a id="micro-no-part-flies-outside-the-finished-shape-while-it"></a>No part flies outside the finished shape while it grows | linux-cpu: holds | [`micro`](../tests/micro.py#L845) |
-| <a id="micro-brownian-motion-follows-einstein-s-law-mean-squared-distance"></a>Brownian motion follows Einstein's law: mean squared distance is 6 D t, within 10 percent | linux-cpu: 0.0222 (limit: at most 0.1) | [`micro`](../tests/micro.py#L897) |
-| <a id="micro-flow-is-fastest-in-the-middle-by-poiseuille-s"></a>Flow is fastest in the middle by Poiseuille's law | linux-cpu: holds | [`micro`](../tests/micro.py#L920) |
-| <a id="micro-copies-in-a-swarm-never-overlap-on-a-keyed"></a>Copies in a swarm never overlap on a keyed frame | linux-cpu: 4 (limit: at least 3.98) | [`micro`](../tests/micro.py#L906) |
-| <a id="micro-a-zoom-magnifies-by-the-same-factor-on-every"></a>A zoom magnifies by the same factor on every frame | linux-cpu: holds | [`micro`](../tests/micro.py#L949) |
-| <a id="micro-the-target-stays-in-the-middle-of-the-picture"></a>The target stays in the middle of the picture during a zoom | linux-cpu: 0.0000003 (limit: under 0.002); 0.00000072 (limit: under 0.002) | [`micro`](../tests/micro.py#L942) |
+| <a id="micro-tissue-cells-fill-the-asked-shape-sharp-cells-without"></a>Tissue cells fill the asked shape: sharp cells without a gap add up to its volume within 3 percent | linux-cpu: 0.00227 (limit: at most 0.03) | [`micro`](../tests/micro.py#L290) |
+| <a id="micro-neighbouring-tissue-cells-never-touch-they-keep-their-gap"></a>Neighbouring tissue cells never touch: they keep their gap | linux-cpu: 0.4 (limit: over 0.35) | [`micro`](../tests/micro.py#L303) |
+| <a id="micro-every-tissue-cell-holds-one-nucleus"></a>Every tissue cell holds one nucleus | linux-cpu: 40 | [`micro`](../tests/micro.py#L317) |
+| <a id="micro-tissue-goes-up-to-3-000-cells"></a>Tissue goes up to 3,000 cells | linux-cpu: holds | [`micro`](../tests/micro.py#L321) |
+| <a id="micro-a-dividing-embryo-keeps-its-volume-within-2-percent"></a>A dividing embryo keeps its volume within 2 percent, checked every fourth frame over four generations | linux-cpu: 0.00691 (limit: at most 0.02) | [`micro`](../tests/micro.py#L345) |
+| <a id="micro-the-number-of-cells-doubles-with-each-generation"></a>The number of cells doubles with each generation | linux-cpu: 2 | [`micro`](../tests/micro.py#L346) |
+| <a id="micro-no-wall-shows-inside-a-clear-cell-before-it"></a>No wall shows inside a clear cell before it has split | linux-cpu: holds | [`micro`](../tests/micro.py#L391) |
+| <a id="micro-daughter-cells-do-not-overlap-when-division-ends"></a>Daughter cells do not overlap when division ends | linux-cpu: 3 (limit: over 2.97) | [`micro`](../tests/micro.py#L366) |
+| <a id="micro-a-virus-shell-follows-caspar-and-klug-12-five"></a>A virus shell follows Caspar and Klug: 12 five-fold and 10(T-1) six-fold groups, for seven shells up to T=28 | linux-cpu: holds | [`micro`](../tests/micro.py#L422) |
+| <a id="micro-a-virus-shell-keeps-the-rotations-of-an-icosahedron"></a>A virus shell keeps the rotations of an icosahedron | linux-cpu: 0.00000028 (limit: under 0.00126) | [`micro`](../tests/micro.py#L434) |
+| <a id="micro-dna-rises-0-34-nm-per-base-pair"></a>DNA rises 0.34 nm per base pair | linux-cpu: 0.0000000012 (limit: at most 0.001) | [`micro`](../tests/micro.py#L464) |
+| <a id="micro-dna-turns-once-per-10-5-base-pairs"></a>DNA turns once per 10.5 base pairs | linux-cpu: 0 (limit: at most 0.01) | [`micro`](../tests/micro.py#L466) |
+| <a id="micro-dna-is-right-handed"></a>DNA is right-handed | linux-cpu: 808 (limit: over 0) | [`micro`](../tests/micro.py#L467) |
+| <a id="micro-the-bases-of-a-dna-strand-spell-the-given"></a>The bases of a DNA strand spell the given sequence, and each meets its partner | linux-cpu: holds | [`micro`](../tests/micro.py#L486) |
+| <a id="micro-eight-minerals-have-their-textbook-angles-between-faces-within"></a>Eight minerals have their textbook angles between faces, within 0.15 degrees | linux-cpu: holds | [`micro`](../tests/micro.py#L517) |
+| <a id="micro-all-14-minerals-are-closed-convex-solids"></a>All 14 minerals are closed, convex solids | linux-cpu: 0.000000069 (limit: under 0.0001) | [`micro`](../tests/micro.py#L531) |
+| <a id="micro-crystals-on-a-mesh-sit-on-its-surface"></a>Crystals on a mesh sit on its surface | linux-cpu: 0.0116 (limit: under 0.05) | [`micro`](../tests/micro.py#L553) |
+| <a id="micro-eleven-atomic-structures-have-their-published-nearest-neighbour-distance"></a>Eleven atomic structures have their published nearest-neighbour distance, within 0.012 Å | linux-cpu: 0.00291 (limit: at most 0.012) | [`micro`](../tests/micro.py#L572) |
+| <a id="micro-eleven-atomic-structures-have-the-right-number-of-neighbours"></a>Eleven atomic structures have the right number of neighbours per atom | linux-cpu: 6 | [`micro`](../tests/micro.py#L573) |
+| <a id="micro-all-six-arms-of-a-snowflake-are-equal-in"></a>All six arms of a snowflake are equal, in every preset | linux-cpu: 0 | [`micro`](../tests/micro.py#L599) |
+| <a id="micro-a-snowflake-is-one-closed-piece"></a>A snowflake is one closed piece | linux-cpu: 0 | [`micro`](../tests/micro.py#L592) |
+| <a id="micro-woven-threads-cross-without-touching-in-every-pattern"></a>Woven threads cross without touching, in every pattern | linux-cpu: holds | [`micro`](../tests/micro.py#L625) |
+| <a id="micro-knitted-rows-loop-over-and-under-each-other"></a>Knitted rows loop over and under each other | linux-cpu: "+--++--++--++--+" | [`micro`](../tests/micro.py#L660) |
+| <a id="micro-vessels-follow-murray-s-law-at-each-fork-the"></a>Vessels follow Murray's law at each fork: the cubes of the widths add up within 2 percent | linux-cpu: 0.000002 (limit: at most 0.02) | [`micro`](../tests/micro.py#L725) |
+| <a id="micro-every-branch-of-a-branching-tree-is-joined-to"></a>Every branch of a branching tree is joined to the rest | linux-cpu: 7 | [`micro`](../tests/micro.py#L740) |
+| <a id="micro-pattern-diffusion-makes-and-loses-nothing-on-any-of"></a>Pattern diffusion makes and loses nothing, on any of the tested meshes | linux-cpu: 0.0000077 (limit: at most 0.0001) | [`micro`](../tests/micro.py#L779) |
+| <a id="micro-every-pattern-preset-stays-alive-and-fills-between-5"></a>Every pattern preset stays alive and fills between 5 and 95 percent | linux-cpu: 0.29 (limit: over 0.05); 0.862 (limit: under 0.95) | [`micro`](../tests/micro.py#L790) |
+| <a id="micro-a-pattern-grows-on-a-mesh-you-already-have"></a>A pattern grows on a mesh you already have, by the asked height | linux-cpu: 0.0000023 (limit: at most 0.01) | [`micro`](../tests/micro.py#L804) |
+| <a id="micro-an-animated-pattern-ends-like-the-still-one"></a>An animated pattern ends like the still one | linux-cpu: 0 (limit: under 0.02) | [`micro`](../tests/micro.py#L830) |
+| <a id="micro-growth-only-adds-and-ends-as-exactly-the-full"></a>Growth only adds, and ends as exactly the full object | linux-cpu: holds | [`micro`](../tests/micro.py#L856) |
+| <a id="micro-no-part-flies-outside-the-finished-shape-while-it"></a>No part flies outside the finished shape while it grows | linux-cpu: holds | [`micro`](../tests/micro.py#L852) |
+| <a id="micro-brownian-motion-follows-einstein-s-law-mean-squared-distance"></a>Brownian motion follows Einstein's law: mean squared distance is 6 D t, within 10 percent | linux-cpu: 0.0222 (limit: at most 0.1) | [`micro`](../tests/micro.py#L904) |
+| <a id="micro-flow-is-fastest-in-the-middle-by-poiseuille-s"></a>Flow is fastest in the middle by Poiseuille's law | linux-cpu: holds | [`micro`](../tests/micro.py#L927) |
+| <a id="micro-copies-in-a-swarm-never-overlap-on-a-keyed"></a>Copies in a swarm never overlap on a keyed frame | linux-cpu: 4 (limit: at least 3.98) | [`micro`](../tests/micro.py#L913) |
+| <a id="micro-a-zoom-magnifies-by-the-same-factor-on-every"></a>A zoom magnifies by the same factor on every frame | linux-cpu: holds | [`micro`](../tests/micro.py#L956) |
+| <a id="micro-the-target-stays-in-the-middle-of-the-picture"></a>The target stays in the middle of the picture during a zoom | linux-cpu: 0.0000003 (limit: under 0.002); 0.00000072 (limit: under 0.002) | [`micro`](../tests/micro.py#L949) |
 | <a id="micro-a-refused-request-leaves-the-scene-as-it-was"></a>A refused request leaves the scene as it was, for 52 bad requests | linux-cpu: holds | [`micro`](../tests/micro.py#L143) |
-| <a id="micro-the-same-seed-gives-the-same-cell"></a>The same seed gives the same cell | linux-cpu: holds | [`micro`](../tests/micro.py#L272) |
+| <a id="micro-the-same-seed-gives-the-same-cell"></a>The same seed gives the same cell | linux-cpu: holds | [`micro`](../tests/micro.py#L279) |
 | <a id="micro-glb-exports-carry-the-colours-of-micro-objects"></a>GLB exports carry the colours of micro objects | linux-cpu: 0.503 (limit: over 0.241) | [`micro_e2e`](../tests/micro_e2e.py#L120) |
 | <a id="micro-a-dividing-embryo-exports-to-glb-with-its-shape"></a>A dividing embryo exports to GLB with its shape changes and motion | linux-cpu: holds | [`micro_e2e`](../tests/micro_e2e.py#L148) |
 | <a id="micro-in-a-glb-the-parent-cells-leave-as-their"></a>In a GLB the parent cells leave as their daughters appear, so the embryo plays right in an engine | linux-cpu: 0.00000048 (limit: under 0.001) | [`micro_e2e`](../tests/micro_e2e.py#L170) |
+| <a id="micro-a-cell-made-without-its-nucleus-keeps-every-other"></a>A cell made without its nucleus keeps every other part | linux-cpu: holds | [`micro`](../tests/micro.py#L271) |
 
 <a id="interchange"></a>
 
@@ -659,7 +700,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:32 UTC, 28 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 8 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 04:14 UTC, 37 s, commit `32e58add`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 07:32 UTC, 42 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-23 04:44 UTC, 0 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/counts.log) |
 | `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 04:44 UTC, 0 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-23 04:21 UTC, 275 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
@@ -670,11 +711,12 @@ What `run` does for each test, if you prefer to type it yourself.
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 7 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-23 04:29 UTC, 78 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:27 UTC, 94 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/e2e.log)<br>2026-12-23 04:00 UTC, 41 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/e2e.log) |
-| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:32 UTC, 42 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
+| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 07:34 UTC, 47 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
+| `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-23 07:23 UTC, 27 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
 | `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:29 UTC, 112 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/engines.log) |
 | `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
 | `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-23 04:30 UTC, 62 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
-| `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-23 04:28 UTC, 123 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
+| `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-23 07:26 UTC, 201 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
 | `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-23 04:20 UTC, 208 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/footage.log) |
 | `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 8 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/gpu.log)<br>2026-12-23 03:59 UTC, 19 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/gpu.log) |
 | `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:47 UTC, 48 s, commit `f2c87778`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
@@ -689,7 +731,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-23 04:28 UTC, 102 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
 | `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 3 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
 | `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/measured.log) |
-| `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-23 04:30 UTC, 99 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/micro.log) |
+| `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-23 07:24 UTC, 109 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/micro.log) |
 | `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 4 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
 | `models` | `python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest` | 2026-12-23 04:32 UTC, 37 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/models.log) |
 | `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 5 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/motion.log) |
@@ -713,6 +755,8 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:30 UTC, 96 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:31 UTC, 68 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 04:38 UTC, 223 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
+| `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-23 07:22 UTC, 14 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
+| `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 07:27 UTC, 249 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
+| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 07:31 UTC, 207 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
 | `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-23 04:23 UTC, 218 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
 | `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

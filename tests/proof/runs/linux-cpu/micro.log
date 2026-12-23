@@ -1,15 +1,16 @@
-test_each_fork_obeys_the_law_by_itself (__main__.Branches.test_each_fork_obeys_the_law_by_itself) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_each_fork_obeys_the_law_by_itself (__main__.Branches.test_each_fork_obeys_the_law_by_itself) ... /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ok
 test_everything_is_joined_and_closed (__main__.Branches.test_everything_is_joined_and_closed) ... ok
 test_flatness (__main__.Branches.test_flatness) ... ok
 test_widths_follow_the_branching_law (__main__.Branches.test_widths_follow_the_branching_law) ... ok
+test_a_cell_without_its_nucleus_keeps_everything_else (__main__.Cells.test_a_cell_without_its_nucleus_keeps_everything_else) ... ok
 test_cutaway_opens_the_wall_only (__main__.Cells.test_cutaway_opens_the_wall_only) ... ok
 test_every_cell_is_made_of_closed_solid_parts_at_the_asked_size (__main__.Cells.test_every_cell_is_made_of_closed_solid_parts_at_the_asked_size) ... ok
 test_flagella_are_left_handed (__main__.Cells.test_flagella_are_left_handed) ... ok
@@ -49,16 +50,16 @@ test_size_and_thickness (__main__.Snow.test_size_and_thickness) ... ok
 test_a_world_the_user_made_is_kept (__main__.Stage.test_a_world_the_user_made_is_kept) ... ./tests/micro.py:185: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ok
-test_brightfield_layers_multiply (__main__.Stage.test_brightfield_layers_multiply) ... 00:35.261  render           | Saved: 'TMP/tmp_evs83yq/r.png'
-00:35.427  render           | Saved: 'TMP/tmp_evs83yq/r.png'
-00:35.541  render           | Saved: 'TMP/tmp_evs83yq/r.png'
+test_brightfield_layers_multiply (__main__.Stage.test_brightfield_layers_multiply) ... 00:39.484  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
+00:39.578  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
+00:39.702  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
 ok
 test_focus_depth_is_the_sharp_range (__main__.Stage.test_focus_depth_is_the_sharp_range) ... ok
-test_looks_recolour_everything_and_change_no_shape (__main__.Stage.test_looks_recolour_everything_and_change_no_shape) ... 00:36.187  render           | Saved: 'TMP/tmp_evs83yq/r.png'
-00:36.472  render           | Saved: 'TMP/tmp_evs83yq/r.png'
-00:36.853  render           | Saved: 'TMP/tmp_evs83yq/r.png'
-00:36.930  render           | Saved: 'TMP/tmp_evs83yq/r.png'
-00:37.221  render           | Saved: 'TMP/tmp_evs83yq/r.png'
+test_looks_recolour_everything_and_change_no_shape (__main__.Stage.test_looks_recolour_everything_and_change_no_shape) ... 00:40.388  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
+00:40.751  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
+00:41.114  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
+00:41.210  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
+00:41.585  render           | Saved: 'TMP/tmpk5sz01k8/r.png'
 ok
 test_scale_bar_and_field_are_true_to_scale (__main__.Stage.test_scale_bar_and_field_are_true_to_scale) ... ok
 test_scale_is_fixed_once_something_is_built (__main__.Stage.test_scale_is_fixed_once_something_is_built) ... ok
@@ -76,7 +77,7 @@ test_the_shell_has_all_sixty_rotations_of_an_icosahedron (__main__.Viruses.test_
 test_the_same_magnification_on_every_frame_with_the_target_held (__main__.Zoom.test_the_same_magnification_on_every_frame_with_the_target_held) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 97.882s
+Ran 59 tests in 107.427s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

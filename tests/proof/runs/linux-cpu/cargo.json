@@ -1,9 +1,9 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-23 04:14 UTC",
- "seconds": 37,
- "commit": "32e58adde607",
+ "date": "2026-12-23 07:32 UTC",
+ "seconds": 42,
+ "commit": "50c0c824e467",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "b6dc53e38553b2e9",
- "product": "408efc6dcf44d7ee",
+ "tests": "762317d9b148614c",
+ "product": "f7e6758042470f2f",
  "calls": 20,
  "refused": 8,
  "claims": [
@@ -27,7 +27,7 @@
    "line": "\"held_out\"",
    "times": 1,
    "checks": [],
-   "note": "96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%)"
+   "note": "97% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%)"
   },
   {
    "claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so",

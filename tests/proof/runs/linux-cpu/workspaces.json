@@ -1,9 +1,9 @@
 {
  "suite": "tests/workspaces.py",
  "command": "python3 tests/workspaces.py target/release/blender-gpu-mcp",
- "date": "2026-12-23 04:38 UTC",
- "seconds": 223,
- "commit": "87d6b4c8fa25",
+ "date": "2026-12-23 07:31 UTC",
+ "seconds": 207,
+ "commit": "50c0c824e467",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "bd2c9763db98e991",
- "product": "408efc6dcf44d7ee",
+ "tests": "cf5234c730fedb06",
+ "product": "f7e6758042470f2f",
  "calls": 2722,
  "refused": 0,
  "claims": [

@@ -1,0 +1,425 @@
+{
+ "suite": "tests/video_features.py",
+ "tools": {
+  "add_light": {
+   "ok": 6,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 96,
+   "refused": 0
+  },
+  "armature_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "bake_physics": {
+   "ok": 1,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 5,
+   "refused": 0
+  },
+  "brush_stroke": {
+   "ok": 2,
+   "refused": 0
+  },
+  "city_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "clean_tracks": {
+   "ok": 1,
+   "refused": 0
+  },
+  "clip_load": {
+   "ok": 2,
+   "refused": 0
+  },
+  "clip_use": {
+   "ok": 1,
+   "refused": 0
+  },
+  "cloth": {
+   "ok": 1,
+   "refused": 0
+  },
+  "compositor": {
+   "ok": 6,
+   "refused": 0
+  },
+  "constraint": {
+   "ok": 1,
+   "refused": 0
+  },
+  "contact_marks": {
+   "ok": 1,
+   "refused": 0
+  },
+  "control_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "control_rig": {
+   "ok": 1,
+   "refused": 0
+  },
+  "convert": {
+   "ok": 1,
+   "refused": 0
+  },
+  "creature_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "crowd_cast": {
+   "ok": 2,
+   "refused": 0
+  },
+  "crowd_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "crowd_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "crumble": {
+   "ok": 1,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 126,
+   "refused": 0
+  },
+  "destruct_bake": {
+   "ok": 2,
+   "refused": 0
+  },
+  "driver": {
+   "ok": 2,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "face_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "forces": {
+   "ok": 1,
+   "refused": 0
+  },
+  "fracture": {
+   "ok": 2,
+   "refused": 0
+  },
+  "fracture_bond": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gait_cycle": {
+   "ok": 1,
+   "refused": 0
+  },
+  "garment_new": {
+   "ok": 3,
+   "refused": 0
+  },
+  "gas_sim": {
+   "ok": 2,
+   "refused": 0
+  },
+  "gp_draw": {
+   "ok": 4,
+   "refused": 0
+  },
+  "gp_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "impact_debris": {
+   "ok": 1,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 4,
+   "refused": 0
+  },
+  "layers_render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "lip_sync": {
+   "ok": 1,
+   "refused": 0
+  },
+  "liquid_sim": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "markers": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mask": {
+   "ok": 2,
+   "refused": 0
+  },
+  "matter": {
+   "ok": 3,
+   "refused": 0
+  },
+  "matter_bake": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mesh_edit": {
+   "ok": 4,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "modifier": {
+   "ok": 1,
+   "refused": 0
+  },
+  "nla_strip": {
+   "ok": 1,
+   "refused": 0
+  },
+  "node_graph": {
+   "ok": 3,
+   "refused": 0
+  },
+  "ocean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "paint_canvas": {
+   "ok": 1,
+   "refused": 0
+  },
+  "particles": {
+   "ok": 1,
+   "refused": 0
+  },
+  "picture_scopes": {
+   "ok": 1,
+   "refused": 0
+  },
+  "pose_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "prop_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "render": {
+   "ok": 62,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 2,
+   "refused": 0
+  },
+  "render_passes": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 46,
+   "refused": 0
+  },
+  "rig_bind": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_switch": {
+   "ok": 2,
+   "refused": 0
+  },
+  "rigid_body": {
+   "ok": 2,
+   "refused": 0
+  },
+  "rigify_rig": {
+   "ok": 1,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 6,
+   "refused": 0
+  },
+  "scatter": {
+   "ok": 2,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 3,
+   "refused": 0
+  },
+  "sculpt_prepare": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sculpt_stroke": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 47,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 70,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 93,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 45,
+   "refused": 0
+  },
+  "shade": {
+   "ok": 30,
+   "refused": 0
+  },
+  "shape_key": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sim_to_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "solve_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sound_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "storyboard": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strike": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 7,
+   "refused": 0
+  },
+  "strip_edit": {
+   "ok": 7,
+   "refused": 0
+  },
+  "strip_split": {
+   "ok": 1,
+   "refused": 0
+  },
+  "style_apply": {
+   "ok": 7,
+   "refused": 0
+  },
+  "style_recipe": {
+   "ok": 4,
+   "refused": 0
+  },
+  "surface_bake": {
+   "ok": 1,
+   "refused": 0
+  },
+  "surface_material": {
+   "ok": 6,
+   "refused": 0
+  },
+  "terrain_new": {
+   "ok": 4,
+   "refused": 0
+  },
+  "track_features": {
+   "ok": 1,
+   "refused": 0
+  },
+  "track_to_empty": {
+   "ok": 1,
+   "refused": 0
+  },
+  "traffic_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transition": {
+   "ok": 1,
+   "refused": 0
+  },
+  "uv_checker": {
+   "ok": 3,
+   "refused": 0
+  },
+  "uv_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "uv_unwrap": {
+   "ok": 5,
+   "refused": 0
+  },
+  "vdb_import": {
+   "ok": 1,
+   "refused": 0
+  },
+  "vehicle_drive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "vehicle_rig": {
+   "ok": 1,
+   "refused": 0
+  },
+  "view_layers": {
+   "ok": 1,
+   "refused": 0
+  },
+  "vse_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "walk_path": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_sky": {
+   "ok": 44,
+   "refused": 0
+  }
+ }
+}
