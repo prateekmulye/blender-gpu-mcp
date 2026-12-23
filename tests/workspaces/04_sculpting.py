@@ -310,4 +310,4 @@ def _():
     near(after[m.index(0)][:3], [0, 0, 1], 0.02)
 
 
-gap(W, "Let the whole sculpt fall or swell like cloth in one go", "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.", "SCULPT cloth_filter")
+gap(W, "Let the whole sculpt fall or swell like cloth in one go", "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.", "SCULPT cloth_filter", partly=["sculpt_stroke", "cloth"])

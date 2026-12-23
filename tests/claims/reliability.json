@@ -11,5 +11,12 @@
  {"claim": "A restore says which files it could not take back", "test": "tests/faults.py", "line": "assert \"out/prop.glb\" in text and \"out/prop.png\" in text and \"still on disk\" in text, text"},
  {"claim": "A solved camera follows the true path within 3 percent of the distance travelled", "test": "tests/camera_solve.py", "line": "self.assertLess(worst, 0.03)"},
  {"claim": "Footage whose camera only turned, zoomed or stood still is refused, not solved wrongly", "test": "tests/camera_solve.py", "line": "self.assertIn(words, str(e.exception))"},
- {"claim": "Two people who review the same saved scene see the same pixels", "test": "tests/blind_trials.py", "line": "\"two reviews of one file saw different pictures\""}
+ {"claim": "Two people who review the same saved scene see the same pixels", "test": "tests/blind_trials.py", "line": "\"two reviews of one file saw different pictures\""},
+ {"claim": "One call puts an object at a height you give, even inside a turned and stretched parent", "test": "tests/faults_blender.py", "line": "self.assertAlmostEqual(self.lowest(), 5, places=3)"},
+ {"claim": "Moving an object by an amount moves it that far in the world, whatever its parent does", "test": "tests/faults_blender.py", "line": "self.assertLess((self.world() - was - mathutils.Vector((1, 0, -2))).length, 1e-4)"},
+ {"claim": "When something else decides where an object is, the reply names it", "test": "tests/faults_blender.py", "line": "self.assertIn(\"Glue\", ops.op_transform({\"name\": \"Lamp\", \"move_by\": [0, 0, 1]})[\"held\"])"},
+ {"claim": "Slowing a finished motion to half speed passes the same places", "test": "tests/keys_pictures.py", "line": "self.assertLess(max(abs(a - b) for a, b in zip(was, now)), 1e-3)"},
+ {"claim": "Moving keys of one object leaves objects that share its motion where they were", "test": "tests/keys_pictures.py", "line": "self.assertEqual((frames(a), frames(b)), ([11, 21, 31], [1, 11, 21]))"},
+ {"claim": "Moved keys never land on other keys unless you say so", "test": "tests/keys_pictures.py", "line": "with self.assertRaisesRegex(ops.OpError, \"already at frame 11\"):"},
+ {"claim": "Numbered pictures on a surface show the right picture at every frame", "test": "tests/keys_pictures.py", "line": "self.assertEqual([self.shown(f) for f in range(10, 14)], COLORS)"}
 ]

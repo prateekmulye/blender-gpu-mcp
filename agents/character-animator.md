@@ -29,6 +29,8 @@ tools:
   - mcp__blender-gpu-mcp__save_blend
   - mcp__plugin_bgmcp_blender-gpu-mcp__keyframe
   - mcp__blender-gpu-mcp__keyframe
+  - mcp__plugin_bgmcp_blender-gpu-mcp__edit_keys
+  - mcp__blender-gpu-mcp__edit_keys
   - mcp__plugin_bgmcp_blender-gpu-mcp__animate
   - mcp__blender-gpu-mcp__animate
   - mcp__plugin_bgmcp_blender-gpu-mcp__sound_keys

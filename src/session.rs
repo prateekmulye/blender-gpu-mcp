@@ -70,6 +70,7 @@ const FILES_ONLY: &[&str] = &[
 const NAMES_OWN_FILES: &[&str] = &[
     "bake_normals",
     "bake_physics",
+    "cutout_load",
     "gas_sim",
     "liquid_sim",
     "plate_ingest",
@@ -265,16 +266,12 @@ impl Durable {
         }
     }
 
-    /// Note the call that is about to run. A step of a batch is noted inside its batch.
-    fn started(&self, tool: &str, args: &Value, step: Option<(&str, &Value)>) {
-        let label = |tool: &str, args: &Value| json!({"tool": tool, "what": subject(args), "files": outputs(tool, args)});
-        let mut v = label(tool, args);
+    /// Note the call that is about to run.
+    fn started(&self, tool: &str, args: &Value) {
+        let mut v = json!({"tool": tool, "what": subject(args), "files": outputs(tool, args)});
         v["t"] = json!(now());
         v["seq"] = json!(self.seq);
         v["atomic"] = json!(tool == "batch" && args["atomic"] == true);
-        if let Some((tool, args)) = step {
-            v["step"] = label(tool, args);
-        }
         let _ = write_atomic(&self.dir.join("inflight.json"), v.to_string().as_bytes());
     }
 
@@ -282,10 +279,25 @@ impl Durable {
         let _ = fs::remove_file(self.dir.join("inflight.json"));
     }
 
+    /// Note the step a batch has reached: one more line in the same file, because
+    /// replacing a file makes the disk wait for it, once for every step.
+    fn reached(&self, tool: &str, args: &Value) {
+        let line = json!({"tool": tool, "what": subject(args), "files": outputs(tool, args)});
+        let file = OpenOptions::new()
+            .append(true)
+            .open(self.dir.join("inflight.json"));
+        let _ = file.and_then(|mut f| f.write_all(format!("\n{line}").as_bytes()));
+    }
+
     fn unfinished(&self) -> Option<Value> {
-        fs::read(self.dir.join("inflight.json"))
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok())
+        let text = fs::read_to_string(self.dir.join("inflight.json")).ok()?;
+        let mut lines = text.lines();
+        let mut call: Value = serde_json::from_str(lines.next()?).ok()?;
+        // The last line may be cut short by the stop. The one before it still stands.
+        if let Some(step) = lines.rev().find_map(|l| serde_json::from_str(l).ok()) {
+            call["step"] = step;
+        }
+        Some(call)
     }
 
     /// Files that successful calls after step `after` wrote and that still exist.
@@ -496,11 +508,20 @@ fn needs_blender(tool: &str, args: &Value) -> bool {
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
     let by_name = tool == "run_tool";
     let (tool, args, notes) = tools::prepare(sess, tool, args)?;
+    let proof = std::env::var_os("BGMCP_PROOF");
+    let asked = proof.as_ref().map(|_| args.clone());
     let res = run_checked(sess, &tool, args);
-    if by_name {
-        prove("run_tool", res.is_ok());
+    if let (Some(path), Some(asked)) = (proof, asked) {
+        if by_name {
+            prove(
+                &path,
+                "run_tool",
+                &json!({"tool": tool, "args": asked}),
+                &res,
+            );
+        }
+        prove(&path, &tool, &asked, &res);
     }
-    prove(&tool, res.is_ok());
     let mut out = res?;
     if !notes.is_empty() {
         out.text
@@ -510,13 +531,20 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
 }
 
 /// With BGMCP_PROOF set (the test suite does), record each finished call, so
-/// scripts/proof.py can show which tools really ran in Blender.
-fn prove(tool: &str, ok: bool) {
-    let Some(path) = std::env::var_os("BGMCP_PROOF") else {
-        return;
-    };
+/// scripts/proof.py can show which tools really ran in Blender. The arguments and
+/// the names of what came back give each tool's card a real example.
+fn prove(path: &std::ffi::OsStr, tool: &str, args: &Value, res: &Result<Outcome, String>) {
+    let gives: Vec<&String> = res
+        .as_ref()
+        .ok()
+        .and_then(|o| o.structured.as_object())
+        .map_or(Vec::new(), |o| o.keys().collect());
     if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(path) {
-        let _ = writeln!(f, "{}", json!({"tool": tool, "ok": ok}));
+        let _ = writeln!(
+            f,
+            "{}",
+            json!({"tool": tool, "ok": res.is_ok(), "args": args, "gives": gives})
+        );
     }
 }
 
@@ -549,11 +577,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if watched {
         if let Some(d) = sess.durable.as_ref() {
             if top {
-                d.started(tool, &args, None);
-            } else if let Some(mut outer) = d.unfinished() {
-                outer["step"] =
-                    json!({"tool": tool, "what": subject(&args), "files": outputs(tool, &args)});
-                let _ = write_atomic(&d.dir.join("inflight.json"), outer.to_string().as_bytes());
+                d.started(tool, &args);
+            } else {
+                d.reached(tool, &args);
             }
         }
     }
@@ -579,7 +605,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
         if ensure(sess).is_ok() {
             if let Some(d) = sess.durable.as_ref().filter(|_| watched) {
-                d.started(tool, &args, None);
+                d.started(tool, &args);
             }
             res = tools::call_raw(sess, tool, args.clone());
         }
@@ -1307,7 +1333,21 @@ pub fn feed(ws: &Path, tool: &str, state: &str, message: &str, events: u64) {
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0);
     let v = json!({"tool": tool, "state": state, "message": message, "events": events, "t_ms": ms});
-    let _ = write_atomic(&dir.join("status.json"), v.to_string().as_bytes());
+    // Written over in one go and padded, never cut short or replaced: a reader sees
+    // the old line or the new one, and no call waits for the disk.
+    let line = format!("{v:<1023}\n", v = v.to_string());
+    let path = dir.join("status.json");
+    let fits = |n: u64| n <= line.len() as u64;
+    if !path.metadata().map_or(true, |m| fits(m.len())) {
+        let _ = write_atomic(&path, line.as_bytes());
+        return;
+    }
+    let file = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&path);
+    let _ = file.and_then(|mut f| f.write_all(line.as_bytes()));
 }
 
 // ------------------------------------------------------------ tools

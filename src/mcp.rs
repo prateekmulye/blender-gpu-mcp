@@ -18,7 +18,7 @@ Each export writes <name>.asset.json with checksums, stats and a budget check; a
 The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
 and keep it current. The server autosaves after changes and brings the scene back by itself after a crash; \
 use checkpoint before risky changes and batch with atomic for all-or-nothing edits. \
-find_tools turns a plain sentence into the right tool and its arguments; guide has the know-how for each kind of job (film, camera, light, characters, effects, games).";
+find_tools turns a plain sentence into the right tool and its arguments; guide has the know-how for each kind of job (film, camera, light, characters, effects, games) and, by a tool's name, when to pick it and an example.";
 
 const COMPACT_INSTRUCTIONS: &str = "Makes 3D scenes, animation and renders in a local Blender. \
 Work one step at a time: 1) find_tools with a plain sentence, 2) run_tool with the name and args it shows, 3) read the reply, then the next step. \
@@ -67,6 +67,11 @@ pub fn handle(
                 capabilities["prompts"] = json!({});
                 capabilities["resources"] = json!({});
             }
+            let instructions = if sess.reach_all {
+                format!("{instructions} Every tool can be called, listed or not: run the ones you don't see with run_tool.")
+            } else {
+                instructions.to_string()
+            };
             Ok(json!({
                 "protocolVersion": version,
                 "capabilities": capabilities,

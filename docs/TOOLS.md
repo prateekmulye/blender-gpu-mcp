@@ -18,7 +18,7 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#bru
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
 | `add_light`, `set_camera`, `set_world` | Lighting and framing |
-| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip |
+| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip. `set_timeline` also goes to a frame, and keeps what you do not give |
 | `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
 | `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
 | `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
@@ -117,6 +117,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `armature_new` | A skeleton from a bone list in one call (heads, tails, parents, roll, deform) |
 | `rig_bind` | Skins meshes with automatic (heat), envelope or empty weights and reports weighted vertices per bone and any left unweighted |
 | `pose_keys` | Up to 512 bone poses per call, with interpolation, easing and looping |
+| `edit_keys` | Moves, stretches, copies or deletes keys that already exist, on objects, bones or any setting; refuses to land on other keys |
 | `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
 | `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
 | `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
@@ -376,6 +377,7 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
 | `surface_tile` | A photo or generated swatch to a seamless texture set |
 | `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `show_picture` | A still, numbered pictures or a movie on a new screen or on an object, playing at the right frame |
 | `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
 | `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
 
@@ -502,7 +504,7 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 - **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
 - **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
-- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. Replies give the object's size, bottom and top.
+- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. `bottom` puts an object at a height, and `move_by` moves it by meters in the world, whatever its parent does. Replies give the object's size, bottom and top, and name anything else that decides where it is.
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 

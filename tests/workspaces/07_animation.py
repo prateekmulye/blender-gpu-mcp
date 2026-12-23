@@ -271,6 +271,33 @@ def _():
     assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))
 
 
+
+@task(W, "Make a finished motion slower or faster, and move it in time")
+def _():
+    slide()
+    was = [x_at(f) for f in (1, 6, 11, 16, 21)]
+    T("edit_keys", targets=["Cube"], do="stretch", factor=2)
+    near([x_at(f) for f in (1, 11, 21, 31, 41)], was, 0.001)
+    T("edit_keys", targets=["Cube"], do="move", by=9)
+    near([x_at(f) for f in (10, 20, 30, 40, 50)], was, 0.001)
+
+
+@task(W, "Delete or copy some keys of a motion and keep the rest")
+def _():
+    slide()
+    T("keyframe", name="Cube", frame=11, location=[0, 0, 3])
+    T("edit_keys", targets=["Cube"], do="delete", **{"from": 11, "to": 11})
+    near([x_at(1), x_at(21), val("objects/Cube", "location")[2]], [0, 10, 0], 0.001)
+    T("edit_keys", targets=["Cube"], do="copy", by=40)
+    near([x_at(21), x_at(61)], [10, 10], 0.001)
+
+
+@task(W, "Go to one frame and leave the range as it is")
+def _():
+    T("set_timeline", frame_start=5, frame_end=90, fps=25)
+    T("set_timeline", frame=40)
+    near([val("scene", p) for p in ("frame_current", "frame_start", "frame_end")], [40, 5, 90])
+
 seen(W, "Move keys with sound", "tests/effects_blender.py", 'self.assertLess(float(size[(t < 1.8) | (t > 4.4)].max()), 1.1)', ["sound_keys"])
 seen(W, "Animate crowds, herds and flocks", "tests/crowd_blender.py", 'self.assertEqual(hits, 0)', ["crowd_cast", "crowd_new"])
 seen(W, "Bring motion capture onto a character", "tests/motion.py", 'assert got["arm_direction_error_deg"] < 1', ["motion_import"])

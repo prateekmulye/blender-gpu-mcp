@@ -37,6 +37,8 @@ tools:
   - mcp__blender-gpu-mcp__set_camera
   - mcp__plugin_bgmcp_blender-gpu-mcp__keyframe
   - mcp__blender-gpu-mcp__keyframe
+  - mcp__plugin_bgmcp_blender-gpu-mcp__edit_keys
+  - mcp__blender-gpu-mcp__edit_keys
   - mcp__plugin_bgmcp_blender-gpu-mcp__animate
   - mcp__blender-gpu-mcp__animate
   - mcp__plugin_bgmcp_blender-gpu-mcp__anim_info

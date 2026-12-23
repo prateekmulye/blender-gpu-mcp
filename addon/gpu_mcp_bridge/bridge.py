@@ -53,8 +53,10 @@ def handle(req, conn=None):
         if fn is None:
             raise ops.OpError(f"unknown operation {op!r}")
         # Blender updates world positions lazily: without this, an operation right
-        # after a move reads (and builds on) where the object was before.
-        if bpy.context.view_layer is not None:
+        # after a move reads (and builds on) where the object was before. Calls that
+        # read nothing of the kind leave it to the next one that does: in a scene of
+        # a thousand objects each refresh takes 2 ms.
+        if bpy.context.view_layer is not None and ops.reads_scene(op, args):
             bpy.context.view_layer.update()
         return {"id": rid, "ok": True, "result": fn(args)}
     except ops.OpError as e:

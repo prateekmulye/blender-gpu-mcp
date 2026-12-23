@@ -362,6 +362,9 @@ def op_list_objects(args):
     offset = _int(args, "offset", 0, 0, 2_147_483_647)
     limit = _int(args, "limit", 100, 1, 500)
     objects = _scene().objects
+    wanted = _name(args, "name", None)
+    if wanted:
+        objects = [o for o in objects if wanted.lower() in o.name.lower()]
     out = []
     for o in islice(objects, offset, offset + limit):
         out.append({
@@ -373,6 +376,11 @@ def op_list_objects(args):
             "materials": [s.material.name for s in getattr(o, "material_slots", []) if s.material],
             "modifiers": [m.type for m in getattr(o, "modifiers", [])],
         })
+        if o.parent:  # then location and scale are the parent's measure, not the world's
+            out[-1].update(parent=o.parent.name, world_location=list(o.matrix_world.translation))
+            if o.type in SOLID:
+                box = np.array([o.matrix_world @ mathutils.Vector(c) for c in o.bound_box])
+                out[-1]["world_size"] = [float(v) for v in np.ptp(box, axis=0)]
     page = {"objects": out}
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
@@ -457,10 +465,42 @@ def _surface_below(target, x, y, top):
     return (ev.matrix_world @ where).z if hit else None
 
 
+def _stands_alone(o):
+    """Nothing else decides where this mesh is or what it looks like, so its own numbers are the finished ones."""
+    me = o.data
+    return (o.type == "MESH" and not (o.parent or o.constraints or o.modifiers or o.animation_data or o.rigid_body)
+            and not (me.shape_keys or me.animation_data or me.is_editmode)
+            and not any(o.delta_location) and not any(o.delta_rotation_euler) and tuple(o.delta_scale) == (1, 1, 1)
+            and tuple(o.delta_rotation_quaternion) == (1, 0, 0, 0))
+
+
+def _own_verts(o):
+    """_world_verts of a mesh that stands alone, without making Blender refresh the whole scene."""
+    me = o.data
+    if not me.vertices:
+        return None
+    co = np.empty(len(me.vertices) * 3, "f")
+    me.vertices.foreach_get("co", co)
+    m = np.array(o.matrix_basis)
+    return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+
+
+def _shift(o, move):
+    """Move it by meters in the world, whatever its parent's turn and scale."""
+    way = mathutils.Vector(move)
+    if o.parent or o.parent_type == "BONE":
+        to_world = (o.matrix_world @ o.matrix_basis.inverted_safe()).to_3x3()
+        way = to_world.inverted_safe() @ way
+    o.location = o.location + way
+
+
 def _placed(o, args, new=False):
-    """Set the object down if `on` asks for it, and say where it ended up."""
-    bpy.context.view_layer.update()
-    pts = _world_verts(o)
+    """Set the object down if `on`, `bottom` or `move_by` asks for it, and say where it ended up."""
+    alone = "on" not in args and _stands_alone(o)
+    if not alone:
+        bpy.context.view_layer.update()
+    pts = _own_verts(o) if alone else _world_verts(o)  # a refresh costs 2 ms in a scene of a thousand
+    start = None if alone else o.matrix_world.translation.copy()
     out = {"name": o.name}
     if "on" in args:
         if pts is None:
@@ -484,12 +524,30 @@ def _placed(o, args, new=False):
                 if floor is None:
                     raise OpError(f"{target.name} has no surface at its middle. Give a location above it")
         move[2] = floor - lo[2]
-        world = o.matrix_world.copy()
-        world.translation += mathutils.Vector(move)
-        o.matrix_world = world
-        pts = pts + move
         out["on"] = args["on"]
+    elif "bottom" in args:
+        if pts is None:
+            raise OpError(f"{o.name} has no surface, so it has no bottom. Use move_by")
+        move = np.array([0, 0, _num(args, "bottom", 0, -10000, 10000) - pts[:, 2].min()])
+    else:
+        move = np.array(_vec(args, "move_by", [0, 0, 0]), float)
+    if move.any():
+        _shift(o, move)
+        if pts is not None:
+            pts = pts + move
+        if not alone:
+            bpy.context.view_layer.update()
+            went = o.matrix_world.translation - start
+            if (went - mathutils.Vector(move)).length > 1e-3 + 1e-4 * mathutils.Vector(move).length:
+                holds = [c.name for c in o.constraints if c.enabled] or ["a driver, a key or its parent"]
+                out["held"] = f"{o.name} moved {[round(v, 4) for v in went]} and not {[round(float(v), 4) for v in move]}: {', '.join(holds)} decides where it is"
+                pts = _world_verts(o)
     out["location"] = list(o.location)
+    if o.parent:
+        out["parent"] = o.parent.name
+        out["world_location"] = list(o.matrix_world.translation)
+        out["note"] = (f"location is measured from {o.parent.name}; world_location, size, bottom and top are in the world. "
+                       "move_by and bottom work in the world")
     if pts is not None:
         lo, hi = pts.min(axis=0), pts.max(axis=0)
         out["size"] = [float(v) for v in hi - lo]
@@ -497,20 +555,37 @@ def _placed(o, args, new=False):
     return out
 
 
+def reads_scene(op, args):
+    """False when this call neither reads nor builds on anything Blender works out later."""
+    if op != "transform" or args.get("on") or args.get("apply"):
+        return True
+    o = bpy.data.objects.get(args["name"]) if isinstance(args.get("name"), str) else None
+    return o is None or not _stands_alone(o)
+
+
 def op_transform(args):
     o = _obj(_name(args))
+    if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
+        raise OpError("give one of on, bottom and move_by")
+    if "move_by" in args and "location" in args:
+        raise OpError("give location (where it ends up) or move_by (how far it goes), not both")
     was = o.location.copy(), o.rotation_euler.copy(), o.scale.copy()
-    _apply_transform_args(o, args)
-    if "on" in args:  # may refuse, so before anything is baked into the mesh
-        try:
-            _placed(o, args)
-        except OpError:
-            o.location, o.rotation_euler, o.scale = was
-            raise
+    try:
+        _apply_transform_args(o, args)
+        out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
+    except OpError:
+        o.location, o.rotation_euler, o.scale = was
+        raise
     if args.get("apply"):
+        baked = max(map(abs, o.rotation_euler)) > 1e-6 or max(abs(v - 1) for v in o.scale) > 1e-6
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    return _placed(o, args)
+        if baked:
+            out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1"
+    from .ops_anim import _fcurves
+    if any(k in args for k in ("location", "move_by", "bottom", "on")) and any(f.data_path == "location" for f in _fcurves(o)):
+        out["keyed"] = f"{o.name}'s place is animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
+    return out
 
 
 def _select_only(objs):
@@ -1326,12 +1401,18 @@ def _fcurves(ad):
 
 def op_set_timeline(args):
     scene = _scene()
-    start = _int(args, "frame_start", 1, 0, 100000)
-    end = _int(args, "frame_end", 24, start, start + 10000)
+    if not args:
+        raise OpError("give at least one of frame_start, frame_end, fps, frame")
+    # What is not mentioned stays as it is; a new range goes to its first frame.
+    start = _int(args, "frame_start", scene.frame_start, 0, 100000)
+    end = _int(args, "frame_end", scene.frame_end, start, start + 10000)
+    fps = _int(args, "fps", scene.render.fps, 1, 240)
+    frame = _int(args, "frame", start if "frame_start" in args or "frame_end" in args else scene.frame_current, -1048574, 1048574)
     scene.frame_start, scene.frame_end = start, end
-    scene.render.fps = _int(args, "fps", 24, 1, 240)
-    scene.frame_set(start)
-    return {"frame_start": start, "frame_end": end, "fps": scene.render.fps}
+    if "fps" in args:
+        scene.render.fps, scene.render.fps_base = fps, 1.0
+    scene.frame_set(frame)
+    return {"frame_start": start, "frame_end": end, "fps": round(fps / scene.render.fps_base, 3), "frame": scene.frame_current}
 
 
 def op_save_blend(args):
@@ -1422,9 +1503,9 @@ from . import ops_vehicle  # noqa: E402
 
 OPS.update(ops_vehicle.OPS)
 
-from . import ops_garment, ops_marks, ops_signal  # noqa: E402
+from . import ops_garment, ops_keys, ops_marks, ops_picture, ops_signal  # noqa: E402
 
-for _m in (ops_garment, ops_marks, ops_signal):
+for _m in (ops_garment, ops_keys, ops_marks, ops_picture, ops_signal):
     OPS.update(_m.OPS)
 OPS.update(ops_drive.OPS)
 OPS.update(ops_rig.OPS)

@@ -22,6 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "COVERAGE.md"
 STATES = ("proven", "in a pull request", "missing")
+# The tools that reach any part of Blender. A task that needs them is put together step by step.
+GENERAL = {"run_op", "set_props", "node_graph"}
+STANDINGS = ("existing", "composable", "partial", "untested", "missing")
 MEASURES = re.compile(r"\bassert\b|\bnear\(|\bchanges\(")
 
 
@@ -68,6 +71,18 @@ def count(values):
     return [sum(v == s for v in values) for s in STATES] + [len(values)]
 
 
+def standing(row):
+    """Can an AI do this today? One of STANDINGS, or None while it waits in a pull request."""
+    if row["state"] == "proven":
+        return "composable" if GENERAL & set(row["tools"]) else "existing"
+    if row["state"] == "missing":
+        return "partial" if row.get("partly") else "untested" if row.get("untested") else "missing"
+
+
+def tool_names():
+    return {l.split("|")[0].strip() for l in (ROOT / "src/notes.txt").read_text(encoding="utf-8").splitlines() if "|" in l and not l.startswith("#")}
+
+
 def gather():
     has, tasks, parts, ops = load("blender"), load("tasks"), load("parts"), load("operators")
     rows, bad = tasks["tasks"], []
@@ -77,7 +92,9 @@ def gather():
     ledger = set()
     for f in (ROOT / "tests" / "proof").glob("*.json"):
         ledger |= {t for t, n in json.loads(f.read_text())["tools"].items() if n["ok"]}
+    known = tool_names()
     for r in rows:
+        bad += [f"\"{r['task']}\" names {t}, which is not a tool" for t in (*r.get("partly", ()), *r.get("untested", ())) if t not in known]
         if r["state"] not in STATES:
             bad.append(f"\"{r['task']}\" is {r['state']}")
         if r["state"] == "proven":
@@ -104,6 +121,8 @@ def document(has, rows, parts, ops, state):
     usable = sum(p["usable"] for p in parts.values())
     built = sum(p["of"] for p in parts.values())
     ran = ops["counts"]
+    stand = [standing(r) for r in rows]
+    n = {s: stand.count(s) for s in STANDINGS}
     out = [f"""# What the tool covers in Blender {has['blender']}
 
 This page is written by `scripts/coverage.py` from runs in real Blender. Do not edit it by hand:
@@ -124,6 +143,18 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
   windows. Tried once each on a small test scene, {ran.get('works', 0):,} worked, {ran.get('idle', 0):,} had nothing to do there, {ran.get('error', 0):,} gave an error,
   and {ran.get('refused', 0):,} did not fit the scene or are refused because they crash Blender when nothing is on screen.
 
+## What an AI can do today
+
+Every professional task is in one of five groups. Only the first two count as proven above.
+
+| Group | Tasks | Meaning |
+|---|---|---|
+| Existing | {n['existing']} | Tools made for this job do it, and a test measured the result. |
+| Composable | {n['composable']} | It works and was measured, but it is put together from Blender's own operators, settings or nodes (`run_op`, `set_props`, `node_graph`). An AI needs more steps and knows less about what can go wrong. |
+| Partial | {n['partial']} | Some of the job can be done, or done another way. The tools are named below. |
+| Untested | {n['untested']} | A tool exists, but this test computer cannot run it. |
+| Missing | {n['missing']} | Not possible, with the reason. Most are off on purpose. |
+
 ## By workspace
 
 | Workspace | Proven | In a pull request | Missing | Proven share |
@@ -135,9 +166,11 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
         out.append(f"\n### {area}\n")
         for r in sorted(rs, key=lambda r: STATES.index(r["state"])):
             if r["state"] == "proven":
-                out.append(f"- [x] {r['task']} ({', '.join(f'`{t}`' for t in r['tools'])}; {r['test']})")
+                put_together = "; put together" if standing(r) == "composable" else ""
+                out.append(f"- [x] {r['task']} ({', '.join(f'`{t}`' for t in r['tools'])}; {r['test']}{put_together})")
             elif r["state"] == "missing":
-                out.append(f"- [ ] **Missing:** {r['task']}. {r['why']}")
+                some = r.get("partly") or r.get("untested") or ()
+                out.append(f"- [ ] **{standing(r).capitalize()}:** {r['task']}. {r['why']}" + (f" ({', '.join(f'`{t}`' for t in some)})" if some else ""))
             else:
                 out.append(f"- [ ] In pull request #{r['pr']}: {r['task']} (`{r['tools'][0]}`)")
     lost = [n.removeprefix("brush ") for n in state if state[n] == "missing"]

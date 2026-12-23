@@ -66,14 +66,14 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Layout and staging | layout-artist | animation, render, video, studio, advanced | cameras per shot, layout animatic |
 | Camera and light plan | cinematographer | animation, render, micro, impossible, video, advanced | lenses, moves, light, review frames |
 | 2D boards | storyboard-artist | grease_pencil, render, video, advanced | drawn boards, board animatic |
-| Animation | character-animator | animation, rigging, motion, crowds, grease_pencil, render, studio, advanced | keyed shots from acting sheets |
+| Animation | character-animator | animation, rigging, motion, crowds, grease_pencil, render, studio, vehicles, vfx, advanced | keyed shots from acting sheets |
 | Look from words or references | style-director | style, render, advanced | style recipe, measured closeness, sheet |
 | Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
 | Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |
-| Natural motion of things | physics-artist | matter, fluids, modeling, animation, render, advanced | baked motion, warnings, fingerprint |
-| VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, advanced | baked sims |
+| Natural motion of things | physics-artist | matter, fluids, vfx, modeling, animation, render, advanced | baked motion, warnings, fingerprint |
+| VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, vehicles, interchange, advanced | baked sims |
 | Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, followed objects, cut-outs, plate |
-| Comp and grade | compositor-colorist | render, tracking, interchange, advanced | comp tree, graded frames |
+| Comp and grade | compositor-colorist | render, tracking, interchange, video, advanced | comp tree, graded frames |
 | AI video | ai-video-supervisor | animation, render, impossible, handoff, studio, advanced | handoff packs, prompts, continuity checks |
 | Edit | editor | render, video, editorial, advanced | cut, `vse_info` report |
 | Games | level-designer, technical-artist | modeling, uv, sculpt, surface, animation, render, vfx, worlds, studio, interchange, advanced | GLB, sprites, budgets |

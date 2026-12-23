@@ -22,7 +22,7 @@ render: picture photo still image snapshot look see show me preview what does it
 render_sprites: 2d game pixel sheet character directions isometric top down eight sides phaser atlas
 export_model: game engine website web three.js unity unreal godot bevy glb gltf send deliver ship
 keyframe: animate move over time slide from to seconds motion bounce travel fly position
-set_timeline: frame rate length duration how long seconds fps 24 frames per second start end
+set_timeline: frame rate length duration how long seconds fps 24 frames per second start end go to jump current frame playhead scrub
 save_blend: save keep copy my work disk file backup
 list_workspace: files folder what have I made outputs saved where are my renders
 batch: many steps at once several together in one go all at once twenty
@@ -62,6 +62,7 @@ armature_new: skeleton bones joints spine legs arms rig character creature dog b
 rig_bind: attach mesh to bones skin weights follow skeleton deform bind character
 pose_keys: bend elbow knee wave arm head turn walk run jump pose gesture acting character animation kick punch sit nod
 animate: change over time fade light flicker colour setting pulse any property dimming animate value blink
+edit_keys: retime slower faster speed up slow down longer shorter later earlier delay hold shift slide delete remove clear keyframe key timing last key existing animation motion dope sheet
 shape_key: smile sad happy expression face mouth blink eyelids morph facial emotion talk lips phoneme squash
 nla_strip: repeat walk cycle loop blend between actions clips layer animations run then combine animation times
 bake_anim: freeze constraints ik into keys for the game engine
@@ -163,6 +164,7 @@ scatter: plant a forest, spread grass, rocks or trees over a surface, line a roa
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
 surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
+show_picture: picture photo image poster painting billboard sign on wall plane surface tv television screen monitor phone cinema projector play video movie numbered png frames image sequence
 surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
 surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo
 surface_views: render depth, normal and edge pictures from all sides for an image model, get control images for texturing

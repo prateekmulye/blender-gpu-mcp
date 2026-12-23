@@ -3,6 +3,7 @@
 //! No network beyond 127.0.0.1, no telemetry, no raw Python.
 
 mod bridge;
+mod card;
 mod config;
 mod find;
 mod guide;
@@ -193,6 +194,10 @@ fn run() -> Result<(), String> {
             "{}",
             serde_json::to_string(&session::effects()).unwrap_or_default()
         ),
+        "catalog" => println!(
+            "{}",
+            serde_json::to_string(&card::all()).unwrap_or_default()
+        ),
         "bridge-path" => {
             let p = bridge::install_bridge()?;
             println!("{}", p.parent().unwrap().display());
@@ -263,15 +268,19 @@ fn run() -> Result<(), String> {
             let live = o.live;
             let durable = session::Durable::open(&ws, o.resume);
             let mut toolsets = o.toolsets.clone();
-            if o.http.is_some() && toolsets.is_empty() {
-                // Over HTTP the client may not hear tools/list_changed.
-                toolsets.push("all".into());
+            // Over HTTP the client may not hear tools/list_changed. Listing all of them
+            // would cost it about 100,000 tokens, so it gets the default list plus run_tool,
+            // and may call every other tool by name.
+            let reach_all = o.http.is_some() && toolsets.is_empty() && !o.compact;
+            if reach_all {
+                toolsets.push("compact".into());
             }
             toolsets.extend(durable.toolsets().iter().cloned());
             let mut br = bridge::Bridge::new(mode, ws);
             br.resumes = !live;
             let mut sess = tools::Session::new(br, &toolsets, o.tools);
             sess.compact = o.compact;
+            sess.reach_all = reach_all && sess.fixed_tools.is_none();
             sess.durable = Some(durable);
             match o.http {
                 Some(port) => {

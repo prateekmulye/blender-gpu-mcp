@@ -34,6 +34,89 @@ def handles(f):
              tuple(k.handle_left), tuple(k.handle_right)) for k in f.keyframe_points]
 
 
+class Places(unittest.TestCase):
+    """An agent asked for a height 15 times and never got it: the object had a scaled, turned parent."""
+
+    def setUp(self):
+        ops.op_reset_scene({})
+        ops.op_add_primitive({"kind": "cube", "name": "Boat", "location": [3, 1, 2]})
+        ops.op_add_primitive({"kind": "cube", "name": "Lamp", "size": 0.4})
+        self.boat, self.lamp = bpy.data.objects["Boat"], bpy.data.objects["Lamp"]
+        self.boat.rotation_euler, self.boat.scale = (0.3, -0.2, 1.1), (0.5, 2, 3)
+        self.lamp.parent = self.boat
+        self.lamp.location, self.lamp.rotation_euler = (0.2, -0.1, 0.9), (0.1, 0.4, 0)
+        self.lamp.scale = (1, 0.5, 2)
+
+    def lowest(self, name="Lamp"):
+        bpy.context.view_layer.update()
+        ev = bpy.data.objects[name].evaluated_get(bpy.context.evaluated_depsgraph_get())
+        return min((ev.matrix_world @ v.co).z for v in ev.data.vertices)
+
+    def world(self):
+        bpy.context.view_layer.update()
+        return self.lamp.matrix_world.translation.copy()
+
+    def test_one_call_puts_it_at_the_height_asked_for(self):
+        was, shape = self.world(), (tuple(self.lamp.rotation_euler), tuple(self.lamp.scale))
+        r = ops.op_transform({"name": "Lamp", "bottom": 5})
+        self.assertAlmostEqual(self.lowest(), 5, places=3)
+        self.assertAlmostEqual(r["bottom"], 5, places=3)
+        self.assertLess((self.world() - was).xy.length, 1e-4)
+        self.assertEqual((tuple(self.lamp.rotation_euler), tuple(self.lamp.scale)), shape)
+        self.assertEqual(r["parent"], "Boat")
+        self.assertLess((mathutils.Vector(r["world_location"]) - self.world()).length, 1e-5)
+
+    def test_move_by_is_in_the_world(self):
+        was = self.world()
+        ops.op_transform({"name": "Lamp", "move_by": [1, 0, -2]})
+        self.assertLess((self.world() - was - mathutils.Vector((1, 0, -2))).length, 1e-4)
+        ops.op_transform({"name": "Boat", "move_by": [0, 0, 1]})
+        self.assertLess((self.world() - was - mathutils.Vector((1, 0, -1))).length, 1e-4)
+
+    def test_a_held_object_says_what_holds_it(self):
+        self.lamp.parent = None
+        c = self.lamp.constraints.new("COPY_LOCATION")
+        c.name, c.target = "Glue", self.boat
+        self.assertIn("Glue", ops.op_transform({"name": "Lamp", "move_by": [0, 0, 1]})["held"])
+        self.assertNotIn("held", ops.op_transform({"name": "Boat", "move_by": [0, 0, 1]}))
+
+    def test_the_reply_warns_about_the_mesh_and_the_keys(self):
+        self.assertIn("rewritten", ops.op_transform({"name": "Boat", "apply": True})["applied"])
+        self.assertNotIn("applied", ops.op_transform({"name": "Boat", "apply": True}))
+        ops.OPS["keyframe"]({"name": "Boat", "frame": 1, "location": [0, 0, 0]})
+        self.assertIn("edit_keys", ops.op_transform({"name": "Boat", "move_by": [1, 0, 0]})["keyed"])
+
+    def test_unclear_moves_are_refused(self):
+        was = tuple(self.lamp.location)
+        for bad in ({"bottom": 1, "on": "ground"}, {"location": [0, 0, 0], "move_by": [0, 0, 1]}):
+            with self.assertRaises(ops.OpError):
+                ops.op_transform({"name": "Lamp", **bad})
+        ops.OPS["add_light"]({"name": "Sun", "kind": "sun"})
+        with self.assertRaisesRegex(ops.OpError, "no bottom"):
+            ops.op_transform({"name": "Sun", "bottom": 0, "location": [9, 9, 9]})
+        self.assertNotEqual(tuple(bpy.data.objects["Sun"].location), (9, 9, 9))
+        self.assertEqual(tuple(self.lamp.location), was)
+
+    def test_the_list_gives_world_numbers_and_finds_names(self):
+        rows = ops.op_list_objects({"name": "lam"})["objects"]
+        self.assertEqual([o["name"] for o in rows], ["Lamp"])
+        bpy.context.view_layer.update()
+        ev = self.lamp.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        pts = np.array([ev.matrix_world @ v.co for v in ev.data.vertices])
+        row = ops.op_list_objects({"name": "lam"})["objects"][0]
+        self.assertLess(np.abs(np.ptp(pts, axis=0) - row["world_size"]).max(), 1e-4)
+        self.assertLess((mathutils.Vector(row["world_location"]) - self.world()).length, 1e-5)
+        self.assertEqual(row["parent"], "Boat")
+
+    def test_moves_without_a_refresh_end_up_the_same(self):
+        """The quick way for lone meshes gives the numbers Blender itself gives after a full refresh."""
+        r = ops.op_transform({"name": "Boat", "location": [1, 2, 3], "rotation_deg": [20, 30, 40], "scale": [1, 2, 0.5]})
+        self.assertAlmostEqual(r["bottom"], self.lowest("Boat"), places=5)
+        ops.op_add_primitive({"kind": "cube", "name": "Lid", "size": 0.2, "on": "Boat"})
+        bpy.context.view_layer.update()
+        self.assertGreater(self.lowest("Lid"), self.lowest("Boat"))
+
+
 class Faults(unittest.TestCase):
     def setUp(self):
         ops.op_reset_scene({})

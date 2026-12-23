@@ -217,8 +217,8 @@ fn core_tools() -> Vec<Tool> {
         t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To inspect only, use describe from the advanced toolset with target scene/cycles and props [\"device\"].",
           obj(json!({"prefer":{"type":"string","enum":["auto","gpu","cpu"]}}), &[]), false),
         t("reset_scene", "Start an empty scene (metric units, empty world).", obj(json!({}), &[]), false),
-        t("list_objects", "List objects with transforms, materials and modifiers. Pass next_offset as offset for the next page when present.",
-          obj(json!({"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
+        t("list_objects", "List objects with transforms, materials and modifiers. An object with a parent also gets its world_location and world_size. Pass next_offset as offset for the next page when present.",
+          obj(json!({"name":name("Only objects with this in their name."),"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
                      "limit":{"type":"integer","minimum":1,"maximum":500,"default":100}}), &[]), true),
         t("add_primitive", "Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.",
           obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey"]},
@@ -226,8 +226,10 @@ fn core_tools() -> Vec<Tool> {
                      "segments":{"type":"integer","minimum":3,"maximum":256},
                      "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Euler rotation in degrees."),"scale":vec3("Scale factors."),
                      "on":name("Stand it on this: ground, or an object's name. Sets the height; leave location out for the middle.")}), &["kind","name"]), false),
-        t("transform", "Move, rotate or scale an object, or stand it on another. location is the object's middle unless its origin was moved. apply bakes rotation and scale into the mesh.",
-          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
+        t("transform", "Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply bakes rotation and scale into the mesh.",
+          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"move_by":vec3("Meters along the world's x, y, z. Use [0,0,1] to raise it by 1."),
+                     "bottom":{"type":"number","minimum":-10000,"maximum":10000,"description":"Put its lowest point at this world height."},
+                     "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
         t("delete_object", "Delete an object.", obj(json!({"name":name("Object name.")}), &["name"]), false),
         t("join_objects", "Join mesh objects into one (fewer draw calls in game engines).",
@@ -285,8 +287,9 @@ fn core_tools() -> Vec<Tool> {
         t("keyframe", "Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.",
           obj(json!({"name":name("Object name."),"frame":{"type":"integer","minimum":0,"maximum":100000},"location":vec3("Meters."),
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"interpolation":{"type":"string","enum":["LINEAR","BEZIER","CONSTANT"]}}), &["name","frame"]), false),
-        t("set_timeline", "Set the frame range and frames per second.",
-          obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240}}), &[]), false),
+        t("set_timeline", "Set the frame range, frames per second, or the current frame. What you leave out stays.",
+          obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240},
+                     "frame":{"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Go to this frame. A new range goes to its start."}}), &[]), false),
         t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false)
             .paths(&[PathArg { key: "output", exts: &[".blend"], output: true }]).timeout(300),
         t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":rel("Subfolder.")}), &[]), true),
@@ -666,6 +669,9 @@ pub struct Session {
     pub fixed_tools: Option<BTreeSet<String>>,
     /// Every tool can be called, but only COMPACT_TOOLS are listed.
     pub compact: bool,
+    /// Every tool can be called, listed or not. For clients that may never hear
+    /// that the list changed.
+    pub reach_all: bool,
     /// Journal, autosave and project notes in the workspace (None: off).
     pub durable: Option<crate::session::Durable>,
     /// Nesting of calls (a batch step is depth 1).
@@ -704,6 +710,7 @@ impl Session {
             enabled,
             fixed_tools,
             compact: false,
+            reach_all: false,
             durable: None,
             depth: 0,
             precise: None,
@@ -713,14 +720,22 @@ impl Session {
     pub fn allows(&self, tool: &Tool) -> bool {
         match &self.fixed_tools {
             Some(names) => names.contains(tool.name),
-            None => self.compact || self.enabled.contains(tool.toolset),
+            None => self.compact || self.reach_all || self.enabled.contains(tool.toolset),
+        }
+    }
+
+    fn shows(&self, tool: &Tool) -> bool {
+        if self.compact {
+            COMPACT_TOOLS.contains(&tool.name)
+        } else {
+            self.fixed_tools.is_some() || self.enabled.contains(tool.toolset)
         }
     }
 
     pub fn listed(&self) -> Vec<Tool> {
         all_tools()
             .into_iter()
-            .filter(|t| self.allows(t) && (!self.compact || COMPACT_TOOLS.contains(&t.name)))
+            .filter(|t| self.allows(t) && self.shows(t))
             .collect()
     }
 }
