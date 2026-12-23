@@ -1712,7 +1712,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
             cut("bridge", d > b["width"] / 2 + 0.15 + wide)
         for name, kit in M.KITS.items():
             if spec[name]:
-                cut(name, kit.keep_off(spec, x, y, wide))
+                cut(name, kit.keep_off(spec, x, y, wide, layer["kind"], grow * (layer["size"] or M.SIZES.get(layer["kind"], 0))))
         for h in spec["hold"]:
             k = np.flatnonzero(ok)
             near = np.zeros(len(ok), bool)

@@ -236,6 +236,12 @@ class Temple(Fresh):
         a = part("temple.base")
         b = co(a, False)
         self.assertFalse(((np.abs(u) < b[:, 0].max()) & (v > b[:, 1].min()) & (v < b[:, 1].max())).any())
+        swap({"layers": [{"id": "trees", "kind": "broadleaf", "density": 0.03, "spacing": 4, "size": 8}]})
+        t = co(part("trees"))
+        u, v = (t[:, 0] - 4) * c - (t[:, 1] - 6) * s, (t[:, 0] - 4) * s + (t[:, 1] - 6) * c
+        off = np.hypot(np.maximum(np.abs(u) - b[:, 0].max(), 0), np.maximum(np.maximum(b[:, 1].min() - v, v - b[:, 1].max()), 0))
+        self.assertGreater(len(t), 60)
+        self.assertGreater(off.min(), 2.6)  # the crown of the smallest tree, not only its trunk, stays out of the walls
         plan = call("world_plan", world="World", change={"ponds": [{"id": "pond", "at": [4, 6], "radius": 9}]})
         kinds = {c["kind"] for c in plan["conflicts"]}
         self.assertIn("water", " ".join(c["id"] + " " + c["kind"] for c in plan["conflicts"]), kinds)

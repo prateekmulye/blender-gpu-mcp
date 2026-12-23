@@ -153,8 +153,8 @@ class _Kit:
     def stamp(self, spec):
         return [[i, np.round(c, 4).tolist()] for i, c in T.footprints(spec)[0]] if self.speaks(spec) else None
 
-    def keep_off(self, spec, x, y, wide):
-        return T.keep_off(spec, x, y, np.broadcast_to(wide, x.shape)) if self.speaks(spec) else np.ones(len(x), bool)
+    def keep_off(self, spec, x, y, wide, kind=None, tall=0.0):
+        return T.keep_off(spec, x, y, np.broadcast_to(wide, x.shape), np.broadcast_to(CROWN.get(kind, 0.0) * tall, x.shape)) if self.speaks(spec) else np.ones(len(x), bool)
 
     def parts(self, spec):
         return _parts(spec) if self.speaks(spec) else []
@@ -165,6 +165,9 @@ class _Kit:
     def look(self, p, old, held, clash):
         if self is next(k for k in (BUILDINGS, TOWNS) if p.spec[k.name] or old and old[k.name]):
             _look(p, old, held, clash)
+
+
+CROWN = {"broadleaf": 0.42, "blossom": 0.45, "pine": 0.22, "bush": 0.5}  # half width of a plant for each metre of its height
 
 
 class _Buildings(_Kit):

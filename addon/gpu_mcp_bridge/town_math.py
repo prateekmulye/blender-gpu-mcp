@@ -537,16 +537,17 @@ def footprints(spec):
     return lots, [(st["line"], st["s"], st["width"] / 2) for r in s.towns for st in r["streets"]]
 
 
-def keep_off(spec, x, y, wide):
-    """True where a plant of a given half width may stand."""
+def keep_off(spec, x, y, wide, crown=0.0):
+    """True where a plant may stand. wide is its half width on the ground, crown its half width overhead: a tree may lean over a street, not into a house."""
     ok = np.ones(len(x), bool)
     lots, streets = footprints(spec)
-    for _i, c in lots:
+    houses = {q["id"] for q in site(spec).lots}
+    for i, c in lots:
         a, b = c[1] - c[0], c[3] - c[0]
         n, m = np.hypot(*a), np.hypot(*b)
         u, v = (x - c[0, 0]) * a[0] / n + (y - c[0, 1]) * a[1] / n, (x - c[0, 0]) * b[0] / m + (y - c[0, 1]) * b[1] / m
         d = np.hypot(np.maximum(np.maximum(-u, u - n), 0), np.maximum(np.maximum(-v, v - m), 0))
-        ok &= d > PLOT + wide
+        ok &= d > PLOT + np.maximum(wide, crown if i in houses else 0)
     for line, s, half in streets:
         d, _ = M.to_line(x, y, line, s, half + 1 + float(np.max(wide, initial=0)))
         ok &= d > half + wide
