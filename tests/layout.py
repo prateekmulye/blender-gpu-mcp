@@ -224,7 +224,7 @@ class Tree(Fresh):
         first, second = state(sc.view_layers[0]), state(other)
         group({"action": "isolate", "objects": ["Hero thing"]})
         self.assertEqual([x[1] for x in state(sc.view_layers[0])], [False, True, True])
-        self.assertEqual(state(other), second)
+        self.assertEqual(state(other), second, "the other layer changed")
         group({"action": "show_all"})
         self.assertEqual(state(sc.view_layers[0]), first)
         self.assertEqual(state(other), second)

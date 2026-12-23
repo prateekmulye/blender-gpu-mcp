@@ -173,7 +173,7 @@ scene_group: attach the lamp to the gate, parent without moving it, unparent, pu
 arrange: put the house on the slope, drop it to the floor, stick it to the wall, line these up, space them out evenly, snap to the surface, move the pivot to the bottom
 layout_check: is anything floating, do any parts overlap or clip, is the staircase blocked, can someone walk through, is there enough room, find collisions
 frame_check: is the gate in the shot, what is blocking the view, does every camera see the bridge, did my composition change, is it out of frame or hidden
-review_sheet: contact sheet, clay render and wireframe side by side, before and after comparison, find flipped normals, missing textures, does the animation loop cleanly
+review_sheet: contact sheet, clay render and wireframe side by side, before and after comparison, find flipped normals, missing textures, does the loop jump at the end
 surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
 surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
 surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo

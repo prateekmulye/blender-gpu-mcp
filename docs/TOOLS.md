@@ -2,9 +2,9 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 262 tools (403 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 268 tools (418 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
-Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
+Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
 ## Tools
 
@@ -382,6 +382,21 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
 
 `tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, and leaves of broadleaf trees are plain cards.
+
+### layout
+
+**`layout` toolset**: how a scene is put together, where things stand and what the camera sees (enable with `toolsets {"enable":["layout"]}`):
+
+| Tool | What it does |
+|---|---|
+| `scene_tree` | Parents, collections, view layers, shared data, real sizes, and why something is not seen. Finds objects inside collection instances, however deep. |
+| `scene_group` | Gives objects a new parent or collection without moving them or their keys, and shows only some of them in one view layer. |
+| `arrange` | Sets things on a surface, upright or leaning, lines them up, spaces them evenly, or moves an origin. |
+| `layout_check` | Names what floats, cuts into something, is too close or blocks a path, with the distance. |
+| `frame_check` | Says for every camera and landmark: clear, out of the frame, hidden and by what, cut off, clipped or not rendered. Compares with a layout kept earlier. |
+| `review_sheet` | One sheet from fixed cameras: finished, clay, wire, normals, UVs, crops beside an earlier review, and a strip of an animation. Names inside-out faces, missing pictures and loops that jump. |
+
+The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a scene of 151 meshes and 924,000 triangles a full `layout_check` took 20 seconds and one of a few named objects 7, on a Linux computer with 4 cores and no GPU. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
 
 ### surface
 
