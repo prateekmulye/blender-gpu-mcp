@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 199 | 20 | 33 | 252 | 79% |
+| Professional tasks, by workspace (below) | 204 | 20 | 31 | 255 | 80% |
 | Blender's own toolbar buttons | 153 | 0 | 78 | 231 | 66% |
 | Blender's own brush types | 14 | 0 | 66 | 80 | 18% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -35,8 +35,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Scripting | 5 | 0 | 2 | 71% |
 | Grease Pencil | 12 | 0 | 5 | 71% |
 | Video Editing | 11 | 0 | 2 | 85% |
-| Motion Tracking | 10 | 1 | 1 | 83% |
-| Masking | 6 | 0 | 1 | 86% |
+| Motion Tracking | 12 | 1 | 0 | 92% |
+| Masking | 9 | 0 | 0 | 100% |
 | Physics and hair | 10 | 2 | 2 | 71% |
 
 ### Layout
@@ -309,18 +309,21 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py)
+- [x] Follow a moving object's position and turning in footage (`track_features`, `solve_object`; tests/footage.py)
+- [x] Follow a moving object while the camera moves too (`track_features`, `solve_camera`, `solve_object`; tests/footage.py)
 - [ ] In pull request #84: Turn filmed people into motion (`motion_import`)
-- [ ] **Missing:** Follow a moving object's position and turning in footage. Object solve needs its own tracks list, and solve_camera only solves the camera.
 
 ### Masking
 
 - [x] Draw circles, boxes and free shapes, add and subtract (`mask`; tests/e2e.py)
-- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/e2e.py)
+- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/footage.py)
 - [x] Move, turn and scale mask points (`mask`, `run_op`; tests/workspaces.py)
 - [x] Soften edges and set how curves bend (`mask`, `set_props`, `run_op`; tests/workspaces.py)
 - [x] Animate a mask's shape over time (`mask`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Order, blend and hide mask layers (`mask`, `set_props`; tests/workspaces.py)
-- [ ] **Missing:** Cut a subject out of footage by itself (AI roto). Not built. It needs a segmentation model on the computer; the mask tool can take its outlines.
+- [x] Cut a subject out of footage by itself (AI roto) (`cutout`, `cutout_load`; bench/cutouts.py)
+- [x] Turn a cut-out into an outline that can be edited by hand (`cutout_load`, `compositor`; tests/footage.py)
+- [x] Put CG behind a filmed subject (`cutout_load`, `compositor`; tests/footage.py)
 
 ### Physics and hair
 

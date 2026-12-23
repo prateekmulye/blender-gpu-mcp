@@ -85,6 +85,9 @@ track_features: follow points stabilise moving footage motion tracking match mov
 clean_tracks: bad tracks jitter noisy points remove tracking errors
 track_info: tracking error check points quality
 track_to_empty: stick attach cg object to moving footage follow label sign
+solve_object: follow a moving thing car box phone hand held object in footage stick cg onto it turning position rotation object tracking
+cutout: cut person subject out of video remove background by itself automatic roto rotoscope segment ai matte isolate actor
+cutout_load: bring in finished cut out mattes check roto result edit outline from ai
 solve_camera: work out real camera moved footage match move reconstruct 3d camera matchmove
 mask: cut around matte rotoscope roto hide blot out cover microphone actor garbage hand drawn isolate
 scene_use: another scene switch new scene separate second

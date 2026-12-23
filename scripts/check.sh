@@ -48,6 +48,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/handoff.py target/debug/blender-gpu-mcp "$ws/handoff-e2e"   # pack out, plate in, continuity check
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py   # the object solver alone, in Blender for its numpy
+  python3 tests/footage.py target/debug/blender-gpu-mcp   # cut-outs and tracking against filmed truth
   python3 tests/measured.py target/debug/blender-gpu-mcp
   python3 tests/workspaces.py target/debug/blender-gpu-mcp   # what professionals do in every workspace
   python3 tests/blender_parts.py target/debug/blender-gpu-mcp   # every node, modifier, constraint and strip

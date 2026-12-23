@@ -100,7 +100,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
     ("render", "Rendering and compositing: animation to MP4/WebM/ProRes or image sequences, render passes to multilayer EXR, camera lens and depth of field, light rigs, sky/HDRI worlds, render settings, compositor effects."),
     ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, soft bodies, collisions, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
-    ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
+    ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, moving objects followed in 3D, automatic cut-outs of a subject (a free model on your own machine), masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),

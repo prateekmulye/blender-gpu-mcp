@@ -67,6 +67,11 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_vfx.py",
         include_str!("../addon/gpu_mcp_bridge/ops_vfx.py"),
     ),
+    ("rigid.py", include_str!("../addon/gpu_mcp_bridge/rigid.py")),
+    (
+        "ops_cutout.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_cutout.py"),
+    ),
     (
         "ops_track.py",
         include_str!("../addon/gpu_mcp_bridge/ops_track.py"),
@@ -142,8 +147,10 @@ pub fn install_bridge() -> Result<PathBuf, String> {
             .map(|b| sha256_hex(&b) == sha256_hex(body.as_bytes()))
             .unwrap_or(false);
         if !ok {
-            let _ = fs::remove_file(&p);
-            fs::write(&p, body).map_err(|e| format!("cannot write {}: {e}", p.display()))?;
+            // Written beside it and moved into place: another server may be starting from the same cache.
+            let part = pkg.join(format!("{name}.{}.part", std::process::id()));
+            fs::write(&part, body).map_err(|e| format!("cannot write {}: {e}", part.display()))?;
+            fs::rename(&part, &p).map_err(|e| format!("cannot write {}: {e}", p.display()))?;
             let back = fs::read(&p).map_err(|e| e.to_string())?;
             if sha256_hex(&back) != sha256_hex(body.as_bytes()) {
                 return Err(format!("bridge file {} failed verification", p.display()));

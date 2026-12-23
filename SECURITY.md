@@ -10,6 +10,8 @@ blender-gpu-mcp lets an AI model drive Blender on your computer. Blender's Pytho
 - **Cannot:** read or write outside the workspace folder. Paths must be relative; `..`, absolute paths, drive letters, backslashes and symlinked folders that leave the workspace are refused in Rust, and the bridge re-checks with `realpath`.
 - **Cannot:** reach the network. blender-gpu-mcp has no HTTP client in its dependency tree, the bridge binds `127.0.0.1` only, and neither sends telemetry.
 
+- **Helper scripts are separate.** `scripts/localcut.py` runs a segmentation model for the `cutout` tool. You start it yourself; the server cannot. It reads jobs only from the workspace, refuses frame paths that leave it, loads weights only as safetensors, and downloads nothing unless you pass `--download`. `cutout_load` checks every matte against its hash before using it.
+
 ## Connections
 
 - Headless mode: a fresh 256-bit token per Blender start, passed through an environment variable (not the command line) and removed from the environment by the bridge once read. Blender starts with `--factory-startup --disable-autoexec`.

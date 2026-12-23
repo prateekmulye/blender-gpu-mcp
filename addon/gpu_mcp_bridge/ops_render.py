@@ -503,6 +503,7 @@ EFFECT_KEYS = {
     "vignette": {"strength", "size", "softness"}, "lens": {"distortion", "dispersion"},
     "blur": {"size"}, "sharpen": {"amount"}, "denoise": set(), "tint": {"color", "amount"},
     "mask": {"mask", "invert"}, "keying": {"color"}, "over_clip": {"clip"},
+    "cutout": {"cutout", "invert"}, "in_front": {"cutout"},
 }
 
 
@@ -521,6 +522,18 @@ def _set_compositor(sc, group):
     sc.compositing_node_group = group
     if old and old.get("bgmcp_compositor") and not old.users:
         bpy.data.node_groups.remove(old, do_unlink=False)
+
+
+def _cutout_clips(e, i):
+    """The matte clip of a loaded cutout and the footage it was cut from."""
+    n = _name(e, "cutout")
+    m = bpy.data.movieclips.get(f"{n} matte")
+    if m is None or "bgmcp_matte" not in m:
+        raise OpError(f"effects[{i}]: no cutout {n!r} is loaded (cutout, then cutout_load)")
+    src = bpy.data.movieclips.get(m["bgmcp_matte"]["clip"])
+    if src is None:
+        raise OpError(f"effects[{i}]: the footage of cutout {n!r} is gone from this scene")
+    return m, src
 
 
 def op_compositor(args):
@@ -542,6 +555,8 @@ def op_compositor(args):
             raise OpError(f"effects[{i}]: no mask named {e['mask']!r}")
         if e["effect"] == "over_clip" and bpy.data.movieclips.get(_name(e, "clip")) is None:
             raise OpError(f"effects[{i}]: no movie clip named {e['clip']!r}")
+        if e["effect"] in ("cutout", "in_front"):
+            _cutout_clips(e, i)
         if e["effect"] == "keying" and "color" in e:
             _vec(e, "color", None, 0, 1)
         plan.append(e)
@@ -655,6 +670,37 @@ def op_compositor(args):
             elif k == "keying":
                 n = add("CompositorNodeKeying")
                 _set_in(n, "Key Color", (*_vec(e, "color", [0, 1, 0], 0, 1), 1))
+            elif k in ("cutout", "in_front"):
+                matte, footage = _cutout_clips(e, i)
+                mt = add("CompositorNodeMovieClip")
+                mt.clip = matte
+                split = add("CompositorNodeSeparateColor")
+                g.links.new(mt.outputs["Image"], split.inputs["Image"])
+                alpha = split.outputs[0]
+                if e.get("invert"):
+                    inv = add("ShaderNodeMath")
+                    inv.operation = "SUBTRACT"
+                    inv.inputs[0].default_value = 1.0
+                    g.links.new(alpha, inv.inputs[1])
+                    alpha = inv.outputs[0]
+                top = cur
+                if k == "in_front":
+                    fg = add("CompositorNodeMovieClip")
+                    fg.clip = footage
+                    top = fg.outputs["Image"]
+                n = add("CompositorNodeSetAlpha")
+                _set_in(n, "Type", "Apply Mask")
+                g.links.new(top, n.inputs["Image"])
+                g.links.new(alpha, n.inputs["Alpha"])
+                if k == "cutout":
+                    g["bgmcp_alpha_out"] = True
+                else:
+                    over = add("CompositorNodeAlphaOver")
+                    g.links.new(cur, over.inputs["Background"])
+                    g.links.new(n.outputs["Image"], over.inputs["Foreground"])
+                    n = over
+                cur = n.outputs["Image"]
+                continue
             elif k == "over_clip":
                 mc = add("CompositorNodeMovieClip")
                 mc.clip = bpy.data.movieclips[e["clip"]]
