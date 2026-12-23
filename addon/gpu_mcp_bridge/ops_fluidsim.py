@@ -853,4 +853,4 @@ def op_gas(args):
     return out
 
 
-OPS = {"liquid_sim": op_liquid, "gas_sim": op_gas}
+OPS = {"liquid_sim": ops_fluids.rebuilt(op_liquid, "Liquid"), "gas_sim": ops_fluids.rebuilt(op_gas, "Gas", ("at", "sources"))}

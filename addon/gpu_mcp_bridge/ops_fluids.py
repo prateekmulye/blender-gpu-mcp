@@ -418,6 +418,34 @@ def _scene_wind():
         return [0, 0, 0]
 
 
+def rebuilt(op, default, either=()):
+    """Making something again under its name keeps what this call does not mention, and where it was moved to.
+    An empty list takes the listed things out. either: settings that replace each other."""
+    def run(args):
+        name = _name(args, required=False) or default
+        old = bpy.data.objects.get(name)
+        if args.get("remove"):
+            return op(args)
+        given = {k: v for k, v in args.items() if k != "name"}
+        made = json.loads(old.get("bgmcp_made_with", "{}")) if old else {}
+        kept = made.get("args", {})
+        if made:
+            moved = [a - b for a, b in zip(old.location, made["at"])]
+            if max(map(abs, moved)) > 1e-5:
+                kept["location"] = [a + b for a, b in zip(kept.get("location", [0, 0, 0]), moved)]
+        if any(k in given for k in either):
+            kept = {k: v for k, v in kept.items() if k not in either}
+        full = {k: v for k, v in {**kept, **given}.items() if v != []}
+        out = op({"name": name, **full})
+        o = bpy.data.objects[name]
+        o["bgmcp_made_with"] = json.dumps({"args": full, "at": list(o.location)})
+        same = sorted(set(kept) - set(given))
+        if same:
+            out["kept"] = same
+        return out
+    return run
+
+
 def _fog_as_made(o):
     """The settings a fog was made with, so that a change to one leaves the others alone."""
     was = json.loads(o["bgmcp_fog"])
@@ -425,7 +453,8 @@ def _fog_as_made(o):
     older = {"visibility_m": was.get("visibility_m"), "size": was.get("size"), "patchy": was.get("patchy"),
              "ground_layer_m": was.get("ground_layer_m"), "wind": was.get("wind_m_s")}
     made = dict(was.get("made_with") or {k: v for k, v in older.items() if v is not None})
-    made["location"] = [round(v, 6) for v in o.location]  # it may have been moved by hand since
+    if any(abs(a - b) > 1e-5 for a, b in zip(o.location, made.get("location", [0, 0, 0]))):  # moved by hand since
+        made["location"] = [round(v, 6) for v in o.location]
     return made
 
 
@@ -953,7 +982,7 @@ def op_fluids_info(args):
             sims.append({"name": o.name, "kind": i.get("liquid") or i.get("gas"), "frames": i["frames"], "cell_m": i["cell_m"], "measured": i.get("measured", []),
                          "cache_missing": not os.path.isdir(os.path.join(_cache_root(), os.path.basename(i["cache"])))})
     return {"waters": waters, "sims": sims,
-            "fogs": [{"fog": o.name, **json.loads(o["bgmcp_fog"])} for o in objs if o.get("bgmcp_fog")],
+            "fogs": [{"fog": o.name, **{k: v for k, v in json.loads(o["bgmcp_fog"]).items() if k != "made_with"}} for o in objs if o.get("bgmcp_fog")],
             "wet": [o.name for o in shaded if any(m and m.get("bgmcp_dry") for m in o.data.materials)],
             "substances": {o.name: m["bgmcp_optic"] for o in shaded for m in o.data.materials if m and m.get("bgmcp_optic")},
             "caustics": {"through": [o.name for o in objs if o.cycles.is_caustics_caster],
@@ -966,6 +995,6 @@ OPS = {
     "wet_surface": op_wet_surface,
     "caustics": op_caustics,
     "fog": op_fog,
-    "water_surface": op_water_surface,
+    "water_surface": rebuilt(op_water_surface, "Water"),
     "fluids_info": op_fluids_info,
 }

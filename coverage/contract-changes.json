@@ -16,5 +16,8 @@
  "set_world": "description: what is not given stays; the reply lists what changed",
  "fog": "visibility_m is only needed for new fog; fog that exists keeps what is not given; ground_layer_m 0 is even fog",
  "crumble": "description: called again before the bake, it keeps what is not given",
- "soft_body": "description: a soft body that exists keeps what is not given"
+ "soft_body": "description: a soft body that exists keeps what is not given",
+ "water_surface": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
+ "liquid_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
+ "gas_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed"
 }
