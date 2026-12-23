@@ -41,6 +41,11 @@ def _points(o_eval, count=SAMPLES):
         me.loop_triangles.foreach_get("vertices", tris)
     finally:
         o_eval.to_mesh_clear()
+    return _spread(verts, tris, count)
+
+
+def _spread(verts, tris, count):
+    """All points of a surface, and count more spread evenly over it by area."""
     if not len(tris):
         return verts, verts[:: max(1, len(verts) // count)]
     a, b, c = (verts[tris.reshape(-1, 3)[:, i]] for i in range(3))

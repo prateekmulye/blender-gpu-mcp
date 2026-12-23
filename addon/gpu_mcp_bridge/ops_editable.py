@@ -28,18 +28,22 @@ from . import editable_math as M
 from . import editable_parts as P
 from . import ops
 from . import ops_worlds as W
+from . import shapes as S
 from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
-from .ops_check import _points
+from .ops_check import SAMPLES, _points, _spread
 
 TAG = "bgmcp_part"  # "<world id>/<part id>" on everything a world made
 BOOK = "bgmcp_world"
 HISTORY = 20
 TOUCH = 0.05  # metres between a thing and the ground that still counts as standing on it
+HANG = 0.3  # a corner this close above the ground is held with the feet, or new ground could swallow it
+COMPOSED = 1000  # a layer of up to this many plants is one an artist frames a shot around, so none is pushed out by a new one
 SETTLE = 0.02  # ground may move this much under a thing before we ask
 AIR = 0.3  # clear height wanted between water and what crosses it
 MAX_ARTIST = 400
 MAX_HELD = 4000
 MAX_PLANTS = 2_000_000
+SHOT_FRAMES = 25  # how many frames of a moving camera are looked at
 KEPT_PLANTS = 200_000  # a larger layer is made again on undo instead of being kept in the file
 
 # key -> (low, high) for numbers, or a kind of value
@@ -396,6 +400,9 @@ LAYER_ATTRS = (("id", "value", 1, np.int32), ("variant", "value", 1, np.int32), 
 
 def _outline(o):
     """A fingerprint of an artist's object as it stands, to notice when it moves or changes shape."""
+    if S.shows(o):
+        co, tri = S.tris(o)
+        return M.digest(co.astype(np.float32), tri)
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
     try:
         me = ev.to_mesh()
@@ -465,13 +472,32 @@ def _land_now(o, spec):
     return Land(spec, z.reshape(n, n) + o.matrix_world.translation.z, *(_values(me, k, "value", 1).astype(np.float64).reshape(n, n) for k in ("shore", "path")))
 
 
-def _contacts(o, land):
-    """Places where an object stands in or on the ground: its low vertices, thinned to one per hand's breadth."""
-    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+def _surface_points(o, count=SAMPLES):
+    """An object's points in world space, and some spread over its surface. None if it has no surface."""
+    if S.shows(o):
+        co, tri = S.tris(o)
+        return _spread(co, tri, count) if len(co) else None
     try:
-        got = _points(ev)
+        return _points(o.evaluated_get(bpy.context.evaluated_depsgraph_get()), count)
     except RuntimeError:
-        got = None
+        return None
+
+
+def _footprint(o):
+    if not S.shows(o):
+        return W._footprint_tree(o)
+    co, tri = S.tris(o)
+    if not len(tri):
+        raise OpError(f"{o.name} has no shape to measure distance to")
+    flat = np.column_stack([co[:, :2], np.zeros(len(co))])
+    return BVHTree.FromPolygons(flat.tolist(), tri.tolist()), co[:, :2].min(0), co[:, :2].max(0)
+
+
+def _contacts(o, land, hang=TOUCH):
+    """Places where an object stands in or on the ground: its low vertices, thinned to one per hand's breadth.
+
+    With hang, also those that hang up to that far over the ground, if anything of it stands there."""
+    got = _surface_points(o)
     if got is None:
         return None
     v = np.vstack(got)
@@ -482,9 +508,9 @@ def _contacts(o, land):
     gap = v[:, 2] - ground
     if gap.max() <= 0:
         return None
-    on = v[(gap <= TOUCH) & (gap >= -1.0)]
-    if not len(on):
+    if not ((gap <= TOUCH) & (gap >= -1.0)).any():
         return None
+    on = v[(gap <= hang) & (gap >= -1.0)]
     _, first = np.unique(np.round(on[:, :2] / 0.1).astype(np.int64), axis=0, return_index=True)
     return on[np.sort(first)]
 
@@ -542,7 +568,7 @@ class Plan:
 def _artists(root, wid, held):
     """Visible things with a surface that the world did not make."""
     sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/") for o in c.objects}
-    out = [o for o in _scene().objects if o.type in ("MESH", "CURVE", "FONT", "SURFACE", "META") and TAG not in o and o not in held and o not in sets
+    out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and TAG not in o and o not in held and o not in sets
            and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o]
     return out
 
@@ -600,11 +626,7 @@ def _wet_feet(spec, feet, over):
 
 
 def _solid(o):
-    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    try:
-        got = _points(ev, 400)
-    except RuntimeError:
-        got = None
+    got = _surface_points(o, 400)
     return np.vstack(got) if got is not None else np.zeros((0, 3))
 
 
@@ -623,7 +645,6 @@ def _work(args, force=()):
     """Everything a change would do, worked out without touching the scene."""
     p = Plan()
     p.world = _name(args, "world")
-    p.asked_for = set(args["change"]) if isinstance(args.get("change"), dict) else set()
     if len(p.world) > 40:
         raise OpError("world must be at most 40 characters")
     ways = [k for k in ("spec", "change", "undo", "redo", "back_to") if args.get(k) not in (None, False)]
@@ -648,6 +669,7 @@ def _work(args, force=()):
     resolve = args.get("resolve") or {}
     if not isinstance(resolve, dict) or len(resolve) > 200:
         raise OpError("resolve maps a conflict's id to one of its choices")
+    p.asked_for = {x["id"] for x in ask.get("layers") or [] if isinstance(x, dict) and isinstance(x.get("id"), str)} if isinstance(ask, dict) and isinstance(ask.get("layers") or [], list) else set()
     p.kept, p.step = {}, None
     if "redo" in ways:
         if not book["redo"]:
@@ -672,7 +694,7 @@ def _work(args, force=()):
     for k, v in resolve.items():
         if v == "hold" and k.startswith("on:"):
             spec = _changed(spec, {"hold": [{"object": k[3:]}]})
-    p.conflicts, p.notes, p.used = [], [], set()
+    p.conflicts, p.notes, p.used, p.views = [], [], set(), []
     p.refs = {}
 
     def clash(ident, kind, say, choices, about=(), **more):
@@ -704,7 +726,7 @@ def _work(args, force=()):
         if h["frozen"] is None or seen != h["seen"]:
             if land_old is None:
                 raise OpError("make the ground first, then hold what stands on it")
-            feet = _contacts(o, land_old)
+            feet = _contacts(o, land_old, HANG)
             if feet is None:
                 if h["frozen"] is None:
                     raise OpError(f"{o.name} does not touch the ground, so there is nothing to hold; set it down first")
@@ -982,7 +1004,7 @@ def _work(args, force=()):
     p.update = {x.id: list(x.write) for x, o in p.actions if x.write and "new" not in x.write}
     p.rekey = {x.id: x.key for x, _o in p.actions if not x.write}
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
-    shot = _place_of(_scene().camera) if any(k.startswith("view:") for k in p.used) else ""
+    shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
                         p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "")
     _reasons(p, old)
@@ -1179,7 +1201,7 @@ def _ask_about_what_stands(p, root, held, was, new, clash):
     things = _artists(root, p.wid, set(held.values()))
     if len(things) > MAX_ARTIST:
         p.notes.append(f"checked the {MAX_ARTIST} largest of {len(things)} other objects for ground that moves under them")
-        things = sorted(things, key=lambda o: (-max(o.dimensions), o.name))[:MAX_ARTIST]
+        things = sorted(things, key=lambda o: (-(np.ptp(S.tris(o)[0], axis=0).max(initial=0) if S.shows(o) else max(o.dimensions)), o.name))[:MAX_ARTIST]
     if moved is not None and not moved.any() and not ((new.shore < 0) & (was.shore >= 0)).any():
         return
     for o in things:
@@ -1410,18 +1432,72 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
 HIDES = 0.1  # a single new plant over more of the picture than this is worth a question
 
 
-def _in_shot(cam, at, wide, tall):
+def _pose_at(o, frame):
+    """Where an object's own keys and those of its parents put it on a frame, without moving the scene there: going to
+    another frame would lose what was posed and not keyed. None if something else moves it."""
+    if any(not c.mute and c.influence > 0 for c in o.constraints) or o.parent and o.parent_type != "OBJECT" or o.rotation_mode == "AXIS_ANGLE":
+        return None
+    a = o.animation_data
+    if a and (len(a.drivers) or any(not t.mute for t in a.nla_tracks)):
+        return None
+    now = {"location": list(o.location), "scale": list(o.scale), "rotation_euler": list(o.rotation_euler), "rotation_quaternion": list(o.rotation_quaternion)}
+    for f in _curves(a.action) if a and a.action else ():
+        if f.data_path in now and not f.mute:
+            now[f.data_path][f.array_index] = f.evaluate(frame)
+        elif f.data_path.startswith("delta_"):
+            return None
+    turn = mathutils.Quaternion(now["rotation_quaternion"]).normalized() if o.rotation_mode == "QUATERNION" else mathutils.Euler(now["rotation_euler"], o.rotation_mode)
+    m = mathutils.Matrix.LocRotScale(mathutils.Vector(now["location"]) + o.delta_location, turn, now["scale"])
+    if o.parent is None:
+        return m
+    up = _pose_at(o.parent, frame)
+    return None if up is None else up @ o.matrix_parent_inverse @ m
+
+
+def _views(p):
+    """The shot as it was framed: (camera, frame, where it is, how much longer its lens is than now). A cut to another
+    camera by a marker counts too."""
+    sc = _scene()
+    if sc.camera is None:
+        return []
+    cuts = sorted(((m.frame, m.camera) for m in sc.timeline_markers if m.camera), key=lambda x: x[0])
+    spans = [(max(f, sc.frame_start), min(cuts[i + 1][0] - 1 if i + 1 < len(cuts) else sc.frame_end, sc.frame_end), c) for i, (f, c) in enumerate(cuts)]
+    spans = [q for q in spans if q[0] <= q[1]] or [(sc.frame_start, sc.frame_end, sc.camera)]
+    out = [(sc.camera, sc.frame_current, sc.camera.matrix_world.copy(), 1.0)] if sc.camera.type == "CAMERA" else []
+    for a, b, cam in spans:
+        if cam.type != "CAMERA":
+            continue
+        moves, q = False, cam
+        while q is not None:
+            moves |= bool(q.animation_data and (q.animation_data.action or len(q.animation_data.nla_tracks) or len(q.animation_data.drivers)) or len(q.constraints))
+            q = q.parent
+        lens = cam.data.animation_data.action if cam.data.animation_data else None
+        lens = next((f for f in _curves(lens) if f.data_path == "lens"), None) if lens else None
+        if not moves and lens is None:
+            out.append((cam, a, cam.matrix_world.copy(), 1.0))
+            continue
+        for frame in sorted({int(round(v)) for v in np.linspace(a, b, min(b - a + 1, SHOT_FRAMES))}):
+            at = _pose_at(cam, frame)
+            if at is None:
+                say = f"{cam.name} is moved by a constraint, a driver or a strip, so only the picture on frame {sc.frame_current} was checked for new plants"
+                if say not in p.notes:
+                    p.notes.append(say)
+                break
+            out.append((cam, frame, at, lens.evaluate(frame) / cam.data.lens if lens else 1.0))
+    return out
+
+
+def _in_shot(cam, where, longer, at, wide, tall):
     """The share of the camera's picture each plant could cover: the box around it, cut at the edges of the frame."""
     sc = _scene()
-    r = sc.render
-    inv = np.array(cam.matrix_world.normalized().inverted())
+    inv = np.array(where.normalized().inverted())
     corner = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (0, 1)], float)
     q = at[:, None, :] + corner[None] * np.stack([wide, wide, tall], -1)[:, None, :]
     q = q @ inv[:3, :3].T + inv[:3, 3]
     frame = np.array([list(v) for v in cam.data.view_frame(scene=sc)])  # the picture's corners in front of the camera
     lo, hi = frame[:, :2].min(0), frame[:, :2].max(0)
     if cam.data.type != "ORTHO":
-        lo, hi = lo / -frame[0, 2], hi / -frame[0, 2]
+        lo, hi = lo / -frame[0, 2] / longer, hi / -frame[0, 2] / longer
         deep = -q[..., 2]
         ahead = deep > cam.data.clip_start
         xy = q[..., :2] / np.maximum(deep, 1e-3)[..., None]
@@ -1437,27 +1513,34 @@ def _clear_view(p, layer, sources, made, there, clash):
     if p.way == "redo":
         ids = np.setdiff1d(np.array(p.step.get("cleared", {}).get(layer["id"], []), np.int32), there)
         return _left_out(made, ids) if len(ids) else made
-    cam = _scene().camera
-    if p.book is None or p.way != "change" or cam is None or cam.type != "CAMERA" or not len(made["id"]):
+    fresh = ~np.isin(made["id"], there)
+    if p.book is None or p.way != "change" or not fresh.any():
+        return made
+    views = p.views = _views(p)
+    if not views:
         return made
     if sources:
-        box = np.array([[max(abs(c[0]) for c in o.bound_box), max(abs(c[1]) for c in o.bound_box), max(c[2] for c in o.bound_box)] for o in sources]) * np.array([list(o.matrix_world.to_scale()) for o in sources])
+        flat = [S.tris(o)[0] - np.array(o.matrix_world.translation) for o in sources]
+        box = np.array([[*np.abs(c[:, :2]).max(0), c[:, 2].max()] if len(c) else [0, 0, 0] for c in flat])
         half, tall = box[:, :2].max(1)[made["variant"]] * made["grow"], np.maximum(box[:, 2], 0.01)[made["variant"]] * made["grow"]
     else:
         size = layer["size"] or M.SIZES[layer["kind"]]
         half, tall = {"pine": 0.18, "flower": 0.35, "reed": 0.3}.get(layer["kind"], 0.52) * size * made["grow"], size * made["grow"]
-    eye = np.array(cam.matrix_world.translation)
-    near = np.hypot(*(made["co"][:, :2] - eye[:2]).T) < 60 * np.maximum(half, tall)
-    k = np.flatnonzero(near & ~np.isin(made["id"], there))
+    share, seen = np.zeros(len(fresh)), np.zeros(len(fresh), int)
+    for n, (cam, _frame, where, longer) in enumerate(views):
+        k = np.flatnonzero(fresh & (np.hypot(*(made["co"][:, :2] - np.array(where.translation)[:2]).T) < 60 * longer * np.maximum(half, tall)))
+        if len(k):
+            got = _in_shot(cam, where, longer, made["co"][k].astype(float), half[k], tall[k])
+            better = got > share[k]
+            share[k[better]], seen[k[better]] = got[better], n
+    k = np.flatnonzero(share > HIDES)
     if not len(k):
         return made
-    share = _in_shot(cam, made["co"][k].astype(float), half[k], tall[k])
-    k, share = k[share > HIDES], share[share > HIDES]
-    if not len(k):
-        return made
+    cam, frame, *_ = views[seen[k[share[k].argmax()]]]
+    share = share[k]
     ids = made["id"][k[np.argsort(-share)]].tolist()
-    got = clash(f"view:{layer['id']}", "hides_your_shot", f"{len(k)} new {layer['id']} would stand in the picture of {cam.name}; the largest covers up to {share.max():.0%} of it. clear leaves those out; leave plants them", ["clear", "leave"], [layer["id"], cam.name],
-                plants=ids[:50], covers=round(float(share.max()), 3))
+    got = clash(f"view:{layer['id']}", "hides_your_shot", f"{len(k)} new {layer['id']} would stand in the picture of {cam.name}{f' on frame {frame}' if len(views) > 1 else ''}; the largest covers up to {share.max():.0%} of it. clear leaves those out; leave plants them", ["clear", "leave"], [layer["id"], cam.name],
+                plants=ids[:50], covers=round(float(share.max()), 3), frame=frame)
     return _left_out(made, ids) if got == "clear" else made
 
 
@@ -1473,7 +1556,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     if layer["objects"]:
         for name in layer["objects"]:
             o = _need(root, name)
-            if o.type not in ("MESH", "CURVE", "FONT", "SURFACE", "META"):
+            if o.type not in S.SURFACES and not S.shows(o):
                 raise OpError(f"{o.name} has no surface to copy")
             p.refs[name] = o
             sources.append(o)
@@ -1513,18 +1596,17 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     if rec and rec["key"] == key and ident not in force and o is not None:
         return
     hand = _by_hand(o) if ident not in force and (ident, "shape") not in force else None
-    # An exact number keeps the plants that are there: new places only fill what is missing.
-    undoing = p.book is not None and p.first != p.book["first"]
-    if layer["count"] is not None and o is not None and not undoing:
-        ids = _values(o.data, "id", "value", 1, np.int32)
-        if ids is not None:
+    # What stands keeps its place, and new places only fill what is free: always for an exact number, and for a layer
+    # small enough that every plant counts. Grass by the thousand is only a texture and follows the rules alone.
+    if p.way not in ("undo", "redo", "back_to"):
+        ids = _values(o.data, "id", "value", 1, np.int32) if o is not None else None
+        if ids is not None and (layer["count"] is not None or len(ids) <= COMPOSED):
             blob = sorted(set(ids.tolist()) | (set(hand["gone"].tolist()) if hand else set()))
             p.first[ident] = M.digest(blob)
             p.blobs[p.first[ident]] = blob
-            part.key = M.digest(deps, p.first[ident])
-    elif layer["count"] is None:
-        p.first.pop(ident, None)
-        part.key = M.digest(deps, None)
+        elif layer["count"] is None:
+            p.first.pop(ident, None)
+    part.key = M.digest(deps, p.first.get(ident))
     progress(f"planting {ident}")
     said = len(p.conflicts)
     first = p.blobs.get(p.first.get(ident))
@@ -1545,7 +1627,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
 def _outline_local(o):
     """An object's own shape and turn, without where it stands: a source parked elsewhere is the same source."""
     m = np.array(o.matrix_world.to_3x3(), dtype=np.float32)
-    return M.digest(o.data.name, m)
+    return M.digest(o.instance_collection.name if S.shows(o) else o.data.name, m)
 
 
 def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
@@ -1616,12 +1698,12 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
         for h in spec["hold"]:
             k = np.flatnonzero(ok)
             near = np.zeros(len(ok), bool)
-            near[k] = W._within(*W._footprint_tree(p.refs[h["object"]]), x[k], y[k], 0.12)
+            near[k] = W._within(*_footprint(p.refs[h["object"]]), x[k], y[k], 0.12)
             cut("held", ~near)
     for a in layer["avoid"]:
         k = np.flatnonzero(ok)
         near = np.zeros(len(ok), bool)
-        near[k] = W._within(*W._footprint_tree(p.refs[a["object"]]), x[k], y[k], a["distance"])
+        near[k] = W._within(*_footprint(p.refs[a["object"]]), x[k], y[k], a["distance"])
         cut("avoid", ~near)
     if gone:
         cut("taken_out", ~np.isin(c["id"], [q["id"] for q in gone]))
@@ -1664,9 +1746,7 @@ def _above(cover):
 
 
 def _surface(o):
-    co, tri = W._tri_mesh(o)
-    m = np.array(o.matrix_world)
-    co = np.asarray(co, float) @ m[:3, :3].T + m[:3, 3]
+    co, tri = S.tris(o)
     if not len(tri):
         raise OpError(f"{o.name} has no faces to plant on")
     return {"bvh": BVHTree.FromPolygons(co.tolist(), np.asarray(tri).tolist()), "top": float(co[:, 2].max()) + 1}, co[:, :2].min(0), co[:, :2].max(0)
@@ -1855,15 +1935,21 @@ def _put(p, part, o):
         return _put_layer(p, part, o)
     if part.kind == "copy":
         s = part.source
-        co, _t = W._tri_mesh(s)
+        co = S.tris(s)[0]
         m = s.matrix_world.to_3x3().to_4x4()
-        low = float((np.asarray(co, float) @ np.array(m)[:3, :3].T)[:, 2].min()) if part.id.rpartition(".")[0] in {x["id"] for x in p.spec["layers"] if x["ground"]} and len(co) else 0.0
+        low = float(co[:, 2].min() - s.matrix_world.translation.z) if part.id.rpartition(".")[0] in {x["id"] for x in p.spec["layers"] if x["ground"]} and len(co) else 0.0
         if o is None:
             o = _new_object(p, part, s.data, _home(p, part))
         else:
-            was, data = o.matrix_basis.copy(), o.data
-            back(lambda: (setattr(o, "matrix_basis", was), setattr(o, "data", data)))
-            o.data = s.data
+            was, data, kind, shown = o.matrix_basis.copy(), o.data, o.instance_type, o.instance_collection
+            if (data is None) != (s.data is None):
+                raise OpError(f"{s.name} is no longer the kind of thing {part.id} was made from; give the layer another id")
+            back(lambda: (setattr(o, "matrix_basis", was), setattr(o, "instance_collection", shown), setattr(o, "instance_type", kind)))
+            if data is not None:
+                back(lambda: setattr(o, "data", data))
+                o.data = s.data
+        if S.shows(s):
+            o.instance_type, o.instance_collection = "COLLECTION", s.instance_collection
         o.matrix_basis = mathutils.Matrix.Translation((0, 0, -low)) @ m
         return o
     if part.kind == "lamp":
@@ -2231,7 +2317,7 @@ def _brief(p):
                 a, b = np.isin(was, same), np.isin(will, same)
                 still = np.abs(_co(o.data).reshape(-1, 3)[one[a]] - part.made["co"][two[b]]).max(1) < 1e-6 if len(same) else np.zeros(0, bool)
                 row.update(added=int(len(will) - len(same)), removed=int(len(was) - len(same)), resettled=int((~still).sum()), untouched=int(still.sum()))
-                if row["removed"] and "layers" not in p.asked_for and part.layer["shore"]:
+                if row["removed"] and part.id not in p.asked_for and part.layer["shore"]:
                     p.notes.append(f"{part.id} grow by the water, so they follow it: {row['untouched'] + row['resettled']} of {len(was)} stay where they are, {row['removed']} go and {row['added']} new ones come. To keep every one as it is, add {part.id} to leave")
             plants[part.id] = row
     if plants:
@@ -2256,10 +2342,12 @@ def _weight(p):
     for i, got in there.items():
         if got[0].type == "MESH":
             now[i] = tris(_faces(got[0].data)[1])
+        elif S.shows(got[0]):
+            now[i] = S.count(got[0])
     for part in p.parts:
         m = part.made
         if part.kind == "copy":
-            then[part.id] = now.get(part.id) or sum(len(q.vertices) - 2 for q in part.source.data.polygons) if part.source.type == "MESH" else 0
+            then[part.id] = S.count(part.source)
         elif part.kind == "ground":
             then[part.id] = (p.spec["resolution"] - 1) ** 2 * 2
         elif m is not None and "sizes" in m:
@@ -2286,7 +2374,7 @@ def op_world_options(args):
     if len(set(names)) != len(names) or "now" in names:
         raise OpError("each option needs a name of its own, and now is taken by the scene as it is")
     if _root(world) is None:
-        raise OpError(f"there is no editable world named {world!r}")
+        raise OpError(f"there is no editable world named {world!r}; to compare pictures of any other scene, make each change and call render")
     sc = _scene()
     cam = _obj(_name(args, "camera")) if args.get("camera") else sc.camera
     if cam is None or cam.type != "CAMERA":
@@ -2416,8 +2504,8 @@ def op_world_state(args):
                 row["carries"] = [c.name for c in o.children][:20]
             if rec["kind"] == "layer":
                 kids = [i for i in book["parts"] if i.rpartition(".")[0] == ident]
-                shared = {there[i][0].data.name for i in kids if there.get(i)}
-                tris = {i: sum(max(q.loop_total - 2, 0) for q in there[i][0].data.polygons) for i in kids if there.get(i)}
+                shared = {(there[i][0].data or there[i][0].instance_collection).name for i in kids if there.get(i)}
+                tris = {i: S.count(there[i][0]) for i in kids if there.get(i)}
                 variant = _values(o.data, "variant", "value", 1, np.int32)
                 per = np.bincount(variant, minlength=len(kids))
                 hand = _by_hand(o)
@@ -2492,7 +2580,8 @@ def op_world_own(args):
     k = int(k[0])
     src = entity(world, f"{ident}.{variant[k]}")
     c = src.copy()
-    c.data = src.data.copy()
+    if src.data is not None:  # a linked asset is shown again, not copied
+        c.data = src.data.copy()
     del c[TAG]
     c.name = f"{world} {ident} {number}"[:63]
     c.matrix_basis = mathutils.Matrix.LocRotScale(pos[k], mathutils.Quaternion(turn[k]), [float(grow[k])] * 3) @ src.matrix_basis
@@ -2513,7 +2602,8 @@ def op_world_own(args):
         me = c.data
         del root[f"own {ident}/{number}"]
         bpy.data.objects.remove(c)
-        bpy.data.meshes.remove(me)
+        if me is not None:
+            bpy.data.meshes.remove(me)
         raise
     return {"object": c.name, "instance": number, "left_in_layer": len(entity(world, ident).data.vertices), "revision": n["revision"]}
 

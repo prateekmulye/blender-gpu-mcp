@@ -15,86 +15,17 @@ Writes proof.json with every number it checked. Uses only the standard library.
 import json
 import os
 import shutil
-import subprocess
 import sys
-import time
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
 only = [a for a in sys.argv[3:] if not a.startswith("--")]
 pictures = "--pictures" in sys.argv
 os.makedirs(ws, exist_ok=True)
-here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "editable")
-blender = os.environ["BLENDER_PATH"]
-n, sent, asked, server = 0, [], [], None
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "editable"))
+import drive
+from drive import alone, answers, asked, change, read, sent, start, stop, tool
 
-
-def start():
-    global server
-    server = subprocess.Popen([exe, "serve", "--workspace", ws, "--toolsets", "editable"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "proof", "version": "1"}})
-
-
-def rpc(method, params):
-    global n
-    n += 1
-    line = json.dumps({"jsonrpc": "2.0", "id": n, "method": method, "params": params}) + "\n"
-    t = time.perf_counter()
-    server.stdin.write(line)
-    server.stdin.flush()
-    while True:
-        m = json.loads(server.stdout.readline())
-        if m.get("id") == n:
-            sent.append((params.get("name"), len(line), time.perf_counter() - t))
-            return m
-
-
-def tool(tool_name, ok=True, **args):
-    r = rpc("tools/call", {"name": tool_name, "arguments": args})["result"]
-    text = r["content"][0]["text"]
-    if bool(r.get("isError")) == ok:
-        raise SystemExit(f"{tool_name}: expected {'success' if ok else 'a refusal'}, got: {text[:1500]}")
-    print(f"{'ok ' if ok else 'err'} {tool_name} {sent[-1][2]:.1f} s: {text.splitlines()[0][:150]}", flush=True)
-    return json.loads(text[text.index("{"):]) if ok else text
-
-
-def stop():
-    server.stdin.close()
-    server.wait(60)
-
-
-def alone(script, *args):
-    """Blender by itself: factory settings, no add-on, no server."""
-    r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", os.path.join(here, script), "--", *args], capture_output=True, text=True, timeout=600)
-    if r.returncode:
-        raise SystemExit(f"{script} {args}: {(r.stdout + r.stderr)[-2500:]}")
-
-
-def read(blend):
-    out = os.path.join(ws, os.path.basename(blend) + ".json")
-    alone("readback.py", os.path.join(ws, blend), out)
-    with open(out) as f:
-        return json.load(f)
-
-
-def answers(conflicts):
-    """This artist wants the ground kept under what they placed, and their picture kept clear. Nothing else may be asked."""
-    say = {"ground_moves_under": "hold", "hides_your_shot": "clear"}
-    assert all(say.get(c["kind"]) in c["choices"] for c in conflicts), conflicts
-    asked.extend(c["say"] for c in conflicts)
-    assert not any("Koi" in c["say"] for c in conflicts), "a fish does not stand"
-    return {c["id"]: say[c["kind"]] for c in conflicts}
-
-
-def change(world, **ask):
-    """What a client does: look at the plan, pass on its question, then make exactly that."""
-    plan = tool("world_plan", world=world, **ask)
-    if plan["conflicts"]:
-        tool("world_apply", ok=False, world=world, plan=plan["plan"], **ask)  # nothing is written before the answer
-        ask["resolve"] = answers(plan["conflicts"])
-        plan = tool("world_plan", world=world, **ask)
-    assert not plan["conflicts"], plan["conflicts"]
-    plan["resolve"] = ask.get("resolve", {})
-    return plan, tool("world_apply", world=world, plan=plan["plan"], **ask)
+drive.exe, drive.ws = exe, ws
 
 
 def same(before, after, names, keys):

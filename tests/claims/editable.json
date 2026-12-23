@@ -73,5 +73,50 @@
   "claim": "Hand work done after a change stays when that change is undone",
   "test": "tests/editable.py",
   "line": "self.assertEqual(tuple(np.float32(got[who])), where)"
+ },
+ {
+  "claim": "In a film shot, a world is changed around linked shrines, an animated crane with a library override and a moving camera: links, overrides, keys, places and frame range read the same afterwards",
+  "test": "tests/film_e2e.py",
+  "line": "assert a[k] == b[k], (k, a[k], b[k])"
+ },
+ {
+  "claim": "Changing a shot never writes to the asset files it links to",
+  "test": "tests/film_e2e.py",
+  "line": "assert files() == owned, \"an asset file was written\""
+ },
+ {
+  "claim": "The ground under two linked shrines stays exactly where it was when the stream beside them moves",
+  "test": "tests/film_e2e.py",
+  "line": "assert after[\"stands\"] == shot[\"stands\"] and after[\"world\"] != shot[\"world\"], (shot[\"stands\"], after[\"stands\"])"
+ },
+ {
+  "claim": "A linked shrine stays in view on every checked frame of a moving camera after trees are added",
+  "test": "tests/film_e2e.py",
+  "line": "assert all(b > .8 * a for a, b in fact[\"shrine_share_of_picture\"].values()), fact[\"shrine_share_of_picture\"]"
+ },
+ {
+  "claim": "The tree a shot is framed around is still there after the layer is made denser",
+  "test": "tests/film_e2e.py",
+  "line": "assert after[\"plants\"][\"Glen cherry\"].get(key[0]) == key[1], \"the tree the shot is framed around is gone\""
+ },
+ {
+  "claim": "A tool asked to move a linked object refuses, names the file it comes from and says how to override it",
+  "test": "tests/film_e2e.py",
+  "line": "assert \"shrine.blend\" in said and \"library override\" in said, said"
+ },
+ {
+  "claim": "When the asset department publishes a new version, the plan says which object changed",
+  "test": "tests/film_e2e.py",
+  "line": "assert any(\"Shrine Main was moved or changed\" in q for q in plan[\"notes\"]), plan[\"notes\"]"
+ },
+ {
+  "claim": "A standing tree is never pushed out by a new one",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual([i for i in was if i not in now], [])"
+ },
+ {
+  "claim": "Holding the ground covers a corner that hangs over a slope",
+  "test": "tests/editable.py",
+  "line": "self.assertLess(np.abs(gap() - before)[before < .25].max(), 0.002)"
  }
 ]

@@ -16,7 +16,7 @@ import traceback
 
 import bpy
 
-from . import ops
+from . import linked, ops
 
 PROTOCOL = 1
 MAX_LINE = 1 << 20  # 1 MiB
@@ -56,7 +56,12 @@ def handle(req, conn=None):
         # after a move reads (and builds on) where the object was before.
         if bpy.context.view_layer is not None:
             bpy.context.view_layer.update()
-        return {"id": rid, "ok": True, "result": fn(args)}
+        before = linked.look()
+        result = fn(args)
+        lost = linked.changed(before)
+        if lost:
+            raise ops.OpError(linked.refusal(lost))
+        return {"id": rid, "ok": True, "result": result}
     except ops.OpError as e:
         return {"id": rid, "ok": False, "error": str(e)}
     except Exception as e:  # noqa: BLE001 - report, keep serving
