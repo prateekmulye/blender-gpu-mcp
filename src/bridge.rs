@@ -181,6 +181,30 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_editable.py"),
     ),
     (
+        "building_math.py",
+        include_str!("../addon/gpu_mcp_bridge/building_math.py"),
+    ),
+    (
+        "building_looks.py",
+        include_str!("../addon/gpu_mcp_bridge/building_looks.py"),
+    ),
+    (
+        "building_parts.py",
+        include_str!("../addon/gpu_mcp_bridge/building_parts.py"),
+    ),
+    (
+        "town_math.py",
+        include_str!("../addon/gpu_mcp_bridge/town_math.py"),
+    ),
+    (
+        "town_parts.py",
+        include_str!("../addon/gpu_mcp_bridge/town_parts.py"),
+    ),
+    (
+        "ops_building.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_building.py"),
+    ),
+    (
         "layout_geo.py",
         include_str!("../addon/gpu_mcp_bridge/layout_geo.py"),
     ),

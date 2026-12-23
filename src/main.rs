@@ -2,6 +2,8 @@
 //!
 //! No network beyond 127.0.0.1, no telemetry, no raw Python.
 
+#![recursion_limit = "256"]
+
 mod bridge;
 mod config;
 mod find;
@@ -14,6 +16,7 @@ mod session;
 mod tools;
 mod tools_anim;
 mod tools_brush;
+mod tools_building;
 mod tools_crowd;
 mod tools_destruct;
 mod tools_editable;

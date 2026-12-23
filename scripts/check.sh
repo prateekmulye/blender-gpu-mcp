@@ -93,6 +93,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/editable.py   # worlds that keep hand edits
   python3 tests/editable_e2e.py target/debug/blender-gpu-mcp "$ws/editable"   # an artist and an AI take turns on two scenes
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/buildings.py   # a temple from three to five bays, towns walked door to door
+  python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp "$ws/buildings"   # the same through the server, saved, reopened and rendered
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
   python3 tests/film_e2e.py target/debug/blender-gpu-mcp "$ws/film"   # a shot from four departments
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/layout.py   # parents, placing, what cameras see, review sheets

@@ -1,0 +1,172 @@
+"""Buildings and small towns through the server: a temple goes from three to five bays after an artist worked on it, and a farm keeps a moved chair.
+
+    BLENDER_PATH=... python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp OUT_DIR
+
+The hand edits and the reading of the saved files happen in Blender alone (tests/building_hands/hands.py).
+Writes buildings.json with what it measured. Uses only the standard library.
+"""
+# proof: {exe} {ws}
+import json
+import os
+import subprocess
+import sys
+import time
+
+exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
+os.makedirs(ws, exist_ok=True)
+script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "building_hands", "hands.py")
+n, server, longest = 0, None, 0
+
+
+def rpc(method, params):
+    global n
+    n += 1
+    server.stdin.write(json.dumps({"jsonrpc": "2.0", "id": n, "method": method, "params": params}) + "\n")
+    server.stdin.flush()
+    while True:
+        m = json.loads(server.stdout.readline())
+        if m.get("id") == n:
+            return m
+
+
+def start():
+    global server
+    server = subprocess.Popen([exe, "serve", "--workspace", ws, "--toolsets", "buildings,editable"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "buildings", "version": "1"}})
+
+
+def stop():
+    server.stdin.close()
+    server.wait(60)
+
+
+def tool(tool_name, ok=True, **args):
+    t = time.perf_counter()
+    r = rpc("tools/call", {"name": tool_name, "arguments": args})["result"]
+    text = r["content"][0]["text"]
+    if bool(r.get("isError")) == ok:
+        raise SystemExit(f"{tool_name}: expected {'success' if ok else 'a refusal'}, got: {text[:1500]}")
+    print(f"{'ok ' if ok else 'err'} {tool_name} {time.perf_counter() - t:.1f} s: {text.splitlines()[0][:150]}", flush=True)
+    return json.loads(text[text.index("{"):]) if ok else text
+
+
+def make(tool_name, **args):
+    """A request as a small model sends it. The longest one is kept."""
+    global longest
+    longest = max(longest, len(json.dumps(args)))
+    return tool(tool_name, **args)
+
+
+def alone(what, src, dst):
+    r = subprocess.run([os.environ["BLENDER_PATH"], "-b", "--factory-startup", "--python-exit-code", "1", "-P", script, "--", what, os.path.join(ws, src), os.path.join(ws, dst)], capture_output=True, text=True, timeout=600)
+    if r.returncode:
+        raise SystemExit(f"{what} {src}: {(r.stdout + r.stderr)[-2500:]}")
+
+
+def read(blend):
+    alone("read", blend, blend + ".json")
+    with open(os.path.join(ws, blend + ".json")) as f:
+        return json.load(f)
+
+
+fact = {}
+start()
+tool("reset_scene")
+
+# 1. A temple of three bays and a farm, each from one short line.
+temple = make("building_make", id="temple", style="temple", at=[0, 0], bays=3)
+farm = make("town_make", id="farm", layout="courtyard", look="farm", at=[60, 0])
+tool("save_blend", output="0-made.blend")
+stop()
+
+# 2. The artist hangs a lantern, paints a post and moves a chair, in their own Blender.
+alone("hands", "0-made.blend", "1-artist.blend")
+before = read("1-artist.blend")
+
+# 3. Two more bays.
+start()
+opened = tool("open_blend", path="1-artist.blend")
+assert opened["worlds_you_can_edit"] == ["World"], opened
+seen = make("building_make", id="temple", bays=5, preview=True)
+assert not seen["changed"] and not seen["conflicts"], seen
+grown = make("building_make", id="temple", bays=5)
+assert grown["changed"] and grown["bays"][0] == 5, grown
+check = tool("building_check", id="temple")
+assert check["ok"], check["problems"]
+tool("save_blend", output="2-five-bays.blend")
+after = read("2-five-bays.blend")
+kept = [q for q in before["objects"] if after["objects"].get(q) == before["objects"][q]]
+fact["kept_objects"] = [len(kept), len(before["objects"])]
+for mine in ("My lantern", "World temple post 1 0 -1", "World farm chair1"):
+    assert mine in kept, f"{mine} changed"
+assert before["front_posts"] == 4 and after["front_posts"] == 6, after["front_posts"]
+assert after["uneven_m"] < 0.001, after["bay_gaps_m"]
+for bay, names in after["met"].items():
+    assert all(q and q.split()[-1].rstrip("12") in ("window", "door", "leaf") for q in names), (bay, names)
+assert after["eave_rise_m"] > 0.3, "the eaves are not curved"
+low, high = after["tiles_over_frame_m"]
+assert high - low < 0.12, f"the tiles leave the eave: {low} to {high} m"
+fact.update({k: after[k] for k in ("bay_gaps_m", "uneven_m", "eave_rise_m", "tiles_over_frame_m")})
+
+# 4. Undo and redo are exact.
+tool("world_apply", world="World", undo=True, plan=tool("world_plan", world="World", undo=True)["plan"])
+tool("save_blend", output="3-undone.blend")
+assert read("3-undone.blend")["objects"] == before["objects"], "undo left something behind"
+tool("world_apply", world="World", redo=True, plan=tool("world_plan", world="World", redo=True)["plan"])
+tool("save_blend", output="4-redone.blend")
+assert read("4-redone.blend")["objects"] == after["objects"], "redo differs"
+
+# 5. A workshop from the same rules, its barn doors swung, then a crate in their way.
+shop = make("building_make", id="workshop", style="workshop", at=[0, 34], bays=4)
+check = tool("building_check", id="workshop")
+assert check["ok"] and check["doors"] == "all 2 leaves open to 90 degrees", check
+x, y, z = check["sockets"]["door"]
+tool("add_primitive", kind="cube", name="Crate", size=0.8, location=[x + 1.0, y - 0.9, z + 0.4])
+check = tool("building_check", id="workshop")
+assert not check["ok"] and any("Crate" in json.dumps(p) for p in check["problems"]), check
+fact["door_stopped_at_deg"] = min(check["doors"].values())
+tool("delete_object", name="Crate")
+
+# 6. The three layouts the plan asks for: apartments, a market and the farm. Every door is reached on foot.
+make("town_make", id="flats", layout="apartments", at=[-90, 0])
+make("town_make", id="market", layout="market", look="old_town", at=[0, 130], houses=8)
+walked = {}
+for town in ("farm", "flats", "market"):
+    check = tool("building_check", id=town)
+    assert check["ok"] and not check["walk"]["not_reached"], check
+    walked[town] = check["walk"]["reached"]
+tool("add_primitive", kind="cube", name="Lost barrel", size=0.6, location=[0, 122, 4])
+check = tool("building_check", id="market")
+assert [p["about"] for p in check["problems"] if p["kind"] == "unsupported"] == ["Lost barrel"], check["problems"]
+tool("delete_object", name="Lost barrel")
+fact["metres_walked"] = walked
+
+# 7. One lot becomes a shop. The chair the artist moved stays.
+one = make("town_make", id="farm", lots={"3": {"style": "shop"}})
+assert one["lots"]["3"] == "shop", one
+tool("save_blend", output="5-all.blend")
+last = read("5-all.blend")
+assert last["objects"]["World farm chair1"] == before["objects"]["World farm chair1"], "the chair moved"
+assert last["objects"]["My lantern"] == before["objects"]["My lantern"], "the lantern moved"
+
+# 8. What is refused, and that a refusal changes nothing.
+assert "temple" in tool("building_check", ok=False, id="castle")
+tool("building_make", ok=False, id="temple", bays=99)
+tool("building_make", ok=False, id="temple", style="castle")
+tool("town_make", ok=False, id="town", layout="spiral")
+asked = tool("building_make", id="hut", style="shed", at=[0, 0])
+assert not asked["changed"] and asked["conflicts"], asked
+tool("save_blend", output="6-after-refusals.blend")
+assert read("6-after-refusals.blend")["objects"] == last["objects"], "a refused request changed the scene"
+
+# 9. A picture.
+tool("set_camera", location=[-15, -23, 6.5], target=[0, 0, 3.6], lens_mm=35)
+tool("add_light", kind="sun", name="Sun", energy=3, rotation_deg=[50, 0, -35])
+tool("render", output="temple.png", width=640, height=400, samples=8, engine="cycles")
+stop()
+fact["longest_request_characters"] = longest
+assert longest < 120, longest
+with open(os.path.join(ws, "buildings.json"), "w") as f:
+    json.dump(fact, f, indent=1)
+print(json.dumps(fact))
+print("buildings: ok")

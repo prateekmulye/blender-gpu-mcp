@@ -283,6 +283,7 @@ mod tests {
             "world_state",
             "scene_tree",
             "layout_check",
+            "building_check",
         ];
         for name in reads
             .into_iter()

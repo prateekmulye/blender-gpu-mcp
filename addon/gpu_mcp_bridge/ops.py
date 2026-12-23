@@ -1363,6 +1363,10 @@ from . import ops_editable  # noqa: E402
 
 OPS.update(ops_editable.OPS)
 
+from . import ops_building  # noqa: E402
+
+OPS.update(ops_building.OPS)
+
 from . import ops_framing, ops_layout, ops_review, ops_tree  # noqa: E402
 
 for _m in (ops_tree, ops_layout, ops_framing, ops_review):
