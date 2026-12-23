@@ -91,6 +91,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py   # needs numpy, which Blender ships
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/editable.py   # worlds that keep hand edits
+  python3 tests/editable_e2e.py target/debug/blender-gpu-mcp "$ws/editable"   # an artist and an AI take turns on two scenes
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP
   python3 tests/interchange.py target/debug/blender-gpu-mcp "$ws/interchange"   # USD, Alembic, layers, color, read by a second program
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"

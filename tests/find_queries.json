@@ -128,7 +128,10 @@
   ["duplicate a fence post twenty times in a row", ["add_modifier", "modifier"]],
   ["make the edges of this box softer", ["add_modifier", "mesh_edit"]],
   ["what settings does this modifier have", ["describe"]],
-  ["scatter rocks all over the hill", ["scatter", "particles", "node_graph"]]
+  ["scatter rocks all over the hill", ["scatter", "particles", "node_graph"]],
+  ["show me two versions of the bridge so I can pick", ["world_options"]],
+  ["widen the bridge but keep what I painted", ["world_apply", "world_plan"]],
+  ["open the blend file my colleague saved", ["open_blend"]]
  ],
  "held_out": [
   ["Tell me what version of Blender I'm using and what tools are available", ["blender_status"]],

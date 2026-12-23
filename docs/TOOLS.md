@@ -2,9 +2,9 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 256 tools (382 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 262 tools (403 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
-Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
+Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
 ## Tools
 
@@ -365,6 +365,23 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 | `world_report` | Instances and triangles for the current camera, layer by layer |
 
 In the test suite a million trees take under a million stored triangles. Eroded valleys match the slope law of real rivers, roads keep their grade, and buildings never overlap. A simpler level of detail strays less than a pixel at its default switch distance. Each claim names the line that checks it in [`tests/claims/worlds.json`](../tests/claims/worlds.json). All of this ran on Linux with a CPU only, not yet on a Mac or a GPU. Limits: cities stand on level ground, roads have no bridges or tunnels, and windows and surface patterns are shaders, so a GLB carries plain colours.
+
+### editable
+
+**`editable` toolset**: places that can be changed again and again without losing an artist's work (enable with `toolsets {"enable":["editable"]}`):
+
+| Tool | What it does |
+|---|---|
+| `world_plan` | Says what a change would touch, why, what it costs in triangles, and asks about anything of yours in its way. Changes nothing. |
+| `world_options` | Renders up to six versions of a change from one camera, beside the scene as it is, and takes each back. |
+| `world_apply` | Makes a change: land, streams, bridges, paths, plants, sun and sky from one description. Only what depends on the change is made again. Also undo and redo of the last change, or part of a proposal without the rest. |
+| `world_state` | Lists every part, what you changed by hand, what is protected, and the history. |
+| `world_own` | Protects a part, hands it over to you for good, makes it again, or turns one plant of thousands into an object of its own. |
+| `open_blend` | Opens a .blend an artist saved, in place of the open scene. |
+
+Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
+
+`tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, and leaves of broadleaf trees are plain cards.
 
 ### surface
 

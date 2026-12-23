@@ -6,7 +6,7 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::{name, obj, Tool};
+use crate::tools::{name, obj, rel, PathArg, Tool};
 
 /// `null` clears an optional value.
 fn opt(mut v: Value) -> Value {
@@ -33,7 +33,10 @@ fn list(what: &str, mut props: Value) -> Value {
     let p = props
         .as_object_mut()
         .expect("list takes an object of properties");
-    p.insert("id".into(), json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"}));
+    p.insert(
+        "id".into(),
+        json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"}),
+    );
     p.insert("shift".into(), json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000}}));
     p.insert("times".into(), json!({"type":"object","maxProperties":12,"additionalProperties":{"type":"number","exclusiveMinimum":0,"maximum":1000}}));
     p.insert("remove".into(), json!({"type":"boolean"}));
@@ -100,7 +103,8 @@ pub fn tools() -> Vec<Tool> {
     let mut apply = request.clone();
     let mut request = request;
     // The full schema is long, so it is given once. Blender checks every value of both.
-    request["change"] = json!({"type":"object","maxProperties":16,"description":"The same as for world_apply."});
+    request["change"] =
+        json!({"type":"object","maxProperties":16,"description":"The same as for world_apply."});
     apply["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from world_plan for this same request. Needed for undo, redo, back_to, shift and times."});
     vec![
         t("world_plan", "Look at what a change to an editable world would do, without touching the scene: parts made, updated and removed, plants added, removed and left alone, and conflicts with anything changed by hand. A conflict says what is wrong, where, which answers there are and, where it can, a smaller change that fits (instead). Example of a change: {\"streams\":[{\"id\":\"brook\",\"shift\":[-2,0]}],\"layers\":[{\"id\":\"cherry\",\"times\":{\"bloom\":2}}],\"bridges\":[{\"id\":\"bridge\",\"times\":{\"width\":1.2}}]}. Then call world_apply with the same request and the plan value.",
@@ -127,5 +131,8 @@ pub fn tools() -> Vec<Tool> {
                      "part":{"type":"string","enum":["shape","place","paint"],"description":"Only this side of it."},
                      "object":name("The copy to detach."),"instance":{"type":"integer","minimum":0},"near":xy("The plant nearest to this place.")}), &["world","action"]))
             .timeout(900),
+        t("open_blend", "Open a .blend from the workspace, such as one an artist worked on in Blender, in place of the scene that is open. Everything in it stays as it is; scripts inside it are not run. The file itself changes only if you save over it. In an open Blender window with unsaved work it refuses unless discard is true.",
+          obj(json!({"path":rel(".blend file."),"discard":{"type":"boolean","description":"Drop unsaved work in the open Blender window."}}), &["path"]))
+            .paths(&[PathArg { key: "path", exts: &[".blend"], output: false }]).timeout(300),
     ]
 }

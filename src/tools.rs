@@ -288,9 +288,6 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240}}), &[]), false),
         t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false)
             .paths(&[PathArg { key: "output", exts: &[".blend"], output: true }]).timeout(300),
-        t("open_blend", "Open a .blend from the workspace, such as one an artist worked on in Blender, in place of the scene that is open. Everything in it stays as it is; scripts inside it are not run. The file itself changes only if you save over it. In an open Blender window with unsaved work it refuses unless discard is true.",
-          obj(json!({"path":rel(".blend file."),"discard":{"type":"boolean","description":"Drop unsaved work in the open Blender window."}}), &["path"]), false)
-            .paths(&[PathArg { key: "path", exts: &[".blend"], output: false }]).timeout(300),
         t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":rel("Subfolder.")}), &[]), true),
     ]
 }

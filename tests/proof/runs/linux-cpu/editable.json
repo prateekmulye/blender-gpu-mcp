@@ -1,0 +1,65 @@
+{
+ "suite": "tests/editable.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
+ "date": "2026-12-23 21:19 UTC",
+ "seconds": 22,
+ "commit": "6345ad5157b9",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "93117a6d90cbd2c5",
+ "product": "d5731ebdee88f5db",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The same request makes no edit the second time",
+   "line": "self.assertEqual((p[\"create\"], p[\"update\"], p[\"remove\"], p[\"conflicts\"]), ([], {}, [], []))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A plant moved by hand keeps its place when its layer is made again",
+   "line": "self.assertEqual(tuple(np.float32(got[self.moved])), self.at)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "tuple(np.float32(got[self.moved]))",
+     "measured": [
+      7.9998,
+      10.3332,
+      -0.0728619
+     ],
+     "is": "==",
+     "limit": [
+      7.9998,
+      10.3332,
+      -0.0728619
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A plant deleted by hand stays deleted when its layer is made again",
+   "line": "self.assertNotIn(self.gone, got)",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A swimming fish is not taken for something that stands on the stream bed",
+   "line": "self.assertEqual({q[\"id\"] for q in p[\"conflicts\"] if q[\"id\"][:3] == \"on:\"}, {\"on:Post\"})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Asking for fewer plants keeps the ones that stay exactly where they were",
+   "line": "self.assertTrue(all(np.array_equal(many[k], v) for k, v in few.items()))",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

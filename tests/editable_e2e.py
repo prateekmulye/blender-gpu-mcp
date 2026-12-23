@@ -170,7 +170,7 @@ def proof(case):
     rows = [{"name": k, "change": v} for k, v in options.items()]
     for row in rows:
         row["resolve"] = answers(tool("world_plan", world=w, change=row["change"])["conflicts"])
-    shown = tool("world_options", world=w, folder=low, width=960 if pictures else 480, engine="cycles", samples=48 if pictures else 6, options=rows)
+    shown = tool("world_options", world=w, folder=low, width=960 if pictures else 480, engine="cycles", samples=16 if pictures else 6, options=rows)
     assert shown["camera"] == "Shot Camera" and not any(o.get("conflicts") for o in shown["options"])
     looks = [open(os.path.join(ws, o["image"]), "rb").read() for o in shown["options"]]
     assert len(set(looks)) == 3
@@ -265,6 +265,13 @@ def proof(case):
     tool("open_blend", path=f"{low}/handed-over/scene-2.blend")
     plan = tool("world_plan", world=w, change={})
     assert not plan["update"] and not plan["create"] and not plan["conflicts"], "the second artist's work would be written over"
+    state = tool("world_state", world=w)
+    assert next(q for q in state["parts"] if q["id"] == f"{bridge}.rail_left")["edited"], state["parts"]
+    tool("world_own", world=w, action="protect", id=f"{bridge}.rail_right")
+    plan = tool("world_plan", world=w, change={"bridges": [{"id": bridge, "times": {"width": 1.1}}]})
+    assert f"{bridge}.rail_right:shape" in {q["id"] for q in plan["conflicts"]}, plan["conflicts"]
+    tool("world_own", ok=False, world=w, action="protect", id="nothing")
+    tool("open_blend", ok=False, path=f"{low}/not-there.blend")
     stop()
     fact.update(questions=sorted(set(asked)), objects_kept=[*own, left], plants={k: v["drawn"] for k, v in second["plants"].items()}, options=[o.get("image") for o in shown["options"]])
     return fact

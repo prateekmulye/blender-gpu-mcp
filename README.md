@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 256 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
+**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 262 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
 - **Typed tools only.** The model picks from a fixed list of operations with checked, bounded inputs. There is no "run this script" tool.
 - **Your files stay yours.** Every path is held inside one workspace folder. Blender listens on this computer only, behind a 256-bit token. No telemetry.
@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-474 of 474 claims have a recorded run.
+486 of 486 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -107,11 +107,11 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Build | `core`, `modeling`, `precision` (exact CAD-style parts), `sculpt`, `brushes` (Blender's own brushes), `uv`, `surface` (materials, baking, painting with image models) |
 | Move | `animation`, `motion` (walks built from measured people, motion capture, lip sync), `rigging` (control rigs), `crowds`, `grease_pencil` |
 | Simulate | `vfx`, `matter` (natural physics for 48 materials), `destruct`, `fluids` |
-| Worlds | `worlds` (terrain, roads, cities), `micro` (cells, crystals, DNA), `impossible` |
+| Worlds | `editable` (places you can keep changing), `worlds` (terrain, roads, cities), `micro` (cells, crystals, DNA), `impossible` |
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 256 tools (382 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 262 tools (403 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 
