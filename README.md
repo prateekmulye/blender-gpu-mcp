@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 262 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
+**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 268 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
 - **Typed tools only.** The model picks from a fixed list of operations with checked, bounded inputs. There is no "run this script" tool.
 - **Your files stay yours.** Every path is held inside one workspace folder. Blender listens on this computer only, behind a 256-bit token. No telemetry.
@@ -13,11 +13,11 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-498 of 498 claims have a recorded run.
+518 of 518 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
-| [No tool reads or writes outside the workspace folder](docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 270 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
+| [No tool reads or writes outside the workspace folder](docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 294 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
 | [The server and Blender hold no connection to anything but this computer](docs/PROOF.md#safety-the-server-and-blender-hold-no-connection-to-anything) | holds | `python3 scripts/proof.py run safety` |
 | [After Blender crashes, the next call brings the scene back](docs/PROOF.md#core-after-blender-crashes-the-next-call-brings-the-scene) | holds | `python3 scripts/proof.py run session_check` |
 | [Five exports load in three.js, with their skins, clips and morph targets](docs/PROOF.md#engines-five-exports-load-in-three-js-with-their-skins) | 5 of 5 | `python3 scripts/proof.py run engines` |
@@ -111,7 +111,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 262 tools (403 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 268 tools (418 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 

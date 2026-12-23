@@ -131,7 +131,11 @@
   ["scatter rocks all over the hill", ["scatter", "particles", "node_graph"]],
   ["show me two versions of the bridge so I can pick", ["world_options"]],
   ["widen the bridge but keep what I painted", ["world_apply", "world_plan"]],
-  ["open the blend file my colleague saved", ["open_blend"]]
+  ["open the blend file my colleague saved", ["open_blend"]],
+  ["is anything floating above the ground", ["layout_check"]],
+  ["can the camera still see the waterfall or is something in front of it", ["frame_check"]],
+  ["put the lantern under another parent without it moving", ["scene_group"]],
+  ["set the house on the hillside but keep it upright", ["arrange"]]
  ],
  "held_out": [
   ["Tell me what version of Blender I'm using and what tools are available", ["blender_status"]],
