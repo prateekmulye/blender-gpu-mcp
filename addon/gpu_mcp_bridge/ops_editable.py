@@ -26,8 +26,11 @@ from mathutils.bvhtree import BVHTree
 
 from . import editable_math as M
 from . import editable_parts as P
+from . import editable_plants as F
 from . import ops
 from . import ops_worlds as W
+from . import plant_build as B
+from . import plant_math as G
 from . import shapes as S
 from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
 from .ops_check import SAMPLES, _points, _spread
@@ -57,10 +60,10 @@ NUM = {
     "bridges": {"from": "xy", "to": "xy", "width": (0.4, 60), "rise": (0, 100), "rails": "bool"},
     "layers": {"kind": "kind", "objects": "names", "weights": "weights", "surface": "name", "density": (1e-6, 1000), "count": (1, MAX_PLANTS), "spacing": (0.03, 1000),
                "shore": "range", "slope": "range", "height": "range", "avoid": "avoid", "clear": "clear", "clump": (0.05, 1), "scale": "scale", "align": (0, 1),
-               "size": (0.02, 200), "bloom": (0, 4), "ground": "bool", "off_path": "bool"},
+               "size": (0.02, 200), "bloom": (0, 4), "look": (0, G.VERSION), "age": (0, 1), "trunk": (0, 0.8), "wild": (0, 1), "under": "layer", "ground": "bool", "off_path": "bool"},
 }
 LIGHT = {"elevation": (28.0, -5, 90), "direction": (140.0, -360, 360), "strength": (3.5, 0, 100), "warmth": (0.35, 0, 1), "haze": (1.0, 0, 10), "sky": (True,)}  # default, low, high
-NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size"}
+NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size", "age", "trunk", "under"}
 
 
 # ---------------------------------------------------------------- reading a description
@@ -78,7 +81,7 @@ def _check(key, k, v, label):
         return float(x)
     if isinstance(want, tuple):
         v = num(v, *want)
-        return int(v) if k == "count" else v
+        return int(v) if k in ("count", "look") else v
     if want == "bool":
         if not isinstance(v, bool):
             raise OpError(f"{label}.{k} must be true or false")
@@ -89,6 +92,8 @@ def _check(key, k, v, label):
         return v
     if want == "name":
         return _name({k: v}, k)
+    if want == "layer":
+        return _ident(v, f"{label}.{k}")
     if not isinstance(v, list):
         raise OpError(f"{label}.{k} must be a list")
     if want in ("xy", "range", "levels", "scale"):
@@ -195,6 +200,9 @@ def _changed(old, ask, full=False):
                 if other or ident == "ground":
                     raise OpError(f"the id {ident!r} is already used in {other or 'every world'}")
                 s[key].append({**copy.deepcopy(M.DEFAULTS[key]), "id": ident})
+                was = next((x for x in old[key] if x["id"] == ident), None) if old and key == "layers" else None
+                if was is not None:  # the same layer described again keeps the plants it has
+                    s[key][-1]["look"] = was.get("look", 0)
                 at = len(s[key]) - 1
             item = s[key][at]
             for k, v in row.items():
@@ -244,6 +252,10 @@ def _whole(key, item, label, s):
             raise OpError(f"{label} needs kind (something ready made) or objects (your own), not both")
         if item["weights"] is not None and (item["objects"] is None or len(item["weights"]) != len(item["objects"]) or sum(item["weights"]) <= 0):
             raise OpError(f"{label}.weights needs one number per object, not all zero")
+        if any(item.get(k) is not None for k in ("age", "trunk")) and not F.is_tree(item):
+            raise OpError(f"{label}: age and trunk are for trees ({', '.join(G.TREES)})" + ("" if item["kind"] not in G.TREES else "; this layer still has the plants of an older version, look 1 grows new ones"))
+        if item["kind"] in M.NEW_KINDS and not item.get("look"):
+            raise OpError(f"{label}: {item['kind']} needs look 1")
         if item["density"] is None and item["count"] is None:
             raise OpError(f"{label} needs density (per square metre) or count")
         if item["surface"] is None and not s["size"]:
@@ -901,8 +913,14 @@ def _work(args, force=()):
             p.moved_by_hand = mine != was
 
     # --- layers
+    p.canopy = []
     for layer in spec["layers"]:
+        host = next((x for x in spec["layers"] if x["id"] == layer.get("under")), None)
+        if layer.get("under") and (host is None or host["kind"] not in G.TREES or host is layer):
+            raise OpError(f"layers[{layer['id']}].under must be the id of a layer of trees in this world; it has: {', '.join(x['id'] for x in spec['layers'] if x['kind'] in G.TREES and x is not layer) or 'none'}")
+    for layer in F.in_order(spec["layers"]):
         _layer_parts(p, layer, land, there, known, clash, resolve, force)
+        F.stand(p, layer, there)
 
     # --- everything that is a plain mesh or a layer: three-way comparison
     passed = set(p.step.get("passed", [])) if p.way in ("undo", "redo") else set()  # what the change itself did not write
@@ -928,6 +946,8 @@ def _work(args, force=()):
             part.write = ["new"] if o is None else ["source"]
             p.actions.append((part, o))
             continue
+        if o is not None and rec and part.id not in force and (part.id, "shape") not in force:
+            _with_cuts(p, part, o, rec, old)
         new = _base(part)
         if part.id in leave and o is not None:
             if any(new[k] != rec["base"][k] for k in new):
@@ -946,12 +966,14 @@ def _work(args, force=()):
                 continue
             edited = part.current[side] != rec["base"][side]
             mine = side in rec.get("protect", [])
+            back = p.kept.get(part.id, {}).get(side) if p.way == "undo" else None
             if edited and side == "shape" and getattr(part, "merged", False):
                 edited = False  # what was done by hand is already in it
                 if part.made.get("still"):
                     continue
+                if part.kind == "mesh" and part.current[side] != rec.get("wrote"):
+                    back = None  # pruned again since: undo makes the tree again around all of it
             fixed = o.hide_select or side == "place" and any((*o.lock_location, *o.lock_rotation, *o.lock_scale))
-            back = p.kept.get(part.id, {}).get(side) if p.way == "undo" else None
             if forced and (part.id in force or (part.id, side) in force):
                 if part.current[side] != new[side]:
                     part.write.append(side)
@@ -967,7 +989,9 @@ def _work(args, force=()):
                     part.write.append(side if got == "take" else "carry")
             else:
                 part.write.append(side)
-        if "shape" in part.write and part.kind == "mesh" and _same_faces(o.data, part.made) and o.data.shape_keys:
+        if "fresh" in (part.made or {}):
+            pass  # new leaves on the mesh as it is: nothing on it is lost
+        elif "shape" in part.write and part.kind == "mesh" and _same_faces(o.data, part.made) and o.data.shape_keys:
             p.notes.append(f"{o.name}: your shape keys ({', '.join(b.name for b in o.data.shape_keys.key_blocks[:6])}) are kept, moved along with the new shape")
         elif "shape" in part.write and (part.kind == "layer" or part.kind == "mesh" and not _same_faces(o.data, part.made)):
             extra = _artist_data(o.data)
@@ -976,6 +1000,10 @@ def _work(args, force=()):
                 if got == "keep":
                     part.write.remove("shape")
         p.actions.append((part, o))
+
+    for layer in spec["layers"]:
+        if old and p.way == "change" and F.is_tree(layer) and layer["id"] not in force:
+            _still_clear(p, layer, ask, there, clash)
 
     # --- parts that are no longer wanted
     p.remove, p.worth = [], set()
@@ -1010,6 +1038,20 @@ def _work(args, force=()):
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
+
+
+def _with_cuts(p, part, o, rec, old):
+    """Leave what was pruned pruned: if only the leaves of a tree change, put the new ones on the wood as it is now."""
+    layer = next((x for x in old["layers"] if x["id"] == getattr(part, "grown", None)), None) if old else None
+    if layer is None or not F.is_tree(layer) or "leaf" not in part.made or part.current.get("shape") == rec["base"].get("shape"):
+        return
+    how = F.recipe(old, layer, int(part.id.rpartition(".")[2]))
+    if F.key(layer, how) != rec["key"]:
+        return
+    got = F.with_cuts(o.data, _once(rec["key"] + part.id, lambda: F.grow(how)), part.made)
+    if got is not None:
+        part.made, part.merged = got, True
+        p.notes.append(f"{o.name} keeps what you cut or moved")
 
 
 def _without(ask, names):
@@ -1072,6 +1114,7 @@ def _reasons(p, old):
             why = {own}
         else:
             why = {"ground"} if "ground" in p.update and own != "light" else set()
+            why |= changed & {x["id"] for x in p.spec["layers"] if x["kind"] in G.TREES} if any(x["id"] == own and F.wild(x) for x in p.spec["layers"]) else set()
             why |= changed & {"seed", "season"} | {b["id"] for b in p.spec["bridges"] if b["id"] in changed}
         p.because[i] = sorted(why - ({"ground"} if i == "ground" and "ground" not in changed else set()))
 
@@ -1165,7 +1208,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", "depth", "run", ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", "depth", "run", *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -1525,7 +1568,8 @@ def _clear_view(p, layer, sources, made, there, clash):
         half, tall = box[:, :2].max(1)[made["variant"]] * made["grow"], np.maximum(box[:, 2], 0.01)[made["variant"]] * made["grow"]
     else:
         size = layer["size"] or M.SIZES[layer["kind"]]
-        half, tall = {"pine": 0.18, "flower": 0.35, "reed": 0.3}.get(layer["kind"], 0.52) * size * made["grow"], size * made["grow"]
+        wide = {k: v["wide"] for k, v in G.SPECIES.items()} if F.new(layer) else {"pine": 0.18}
+        half, tall = {"flower": 0.35, "reed": 0.3, **wide}.get(layer["kind"], 0.52) * size * made["grow"], size * made["grow"]
     share, seen = np.zeros(len(fresh)), np.zeros(len(fresh), int)
     for n, (cam, _frame, where, longer) in enumerate(views):
         k = np.flatnonzero(fresh & (np.hypot(*(made["co"][:, :2] - np.array(where.translation)[:2]).T) < 60 * longer * np.maximum(half, tall)))
@@ -1549,6 +1593,50 @@ def _left_out(made, ids):
     return {**{q: v[keep] if q in ("co", "id", "variant", "grow", "turn", "made") else v for q, v in made.items()}, "cleared": np.union1d(made.get("cleared", np.zeros(0, np.int32)), ids).astype(np.int32), "still": False}
 
 
+def _still_clear(p, layer, ask, there, clash):
+    """Ask before trees that already stand grow over more of the shot than they did."""
+    ident = layer["id"]
+    at = _stand(there.get(ident, [None])[0])
+    if at is None or not len(at["co"]) or any(c["id"] == f"view:{ident}" for c in p.conflicts):
+        return
+    views = p.views = p.views or _views(p)
+    if not views:
+        return
+    eyes = np.array([where.translation[:2] for _cam, _frame, where, _longer in views])
+    longer = max(q[3] for q in views)
+
+    def cover(k, crown):  # a row for each picture of the shot
+        half, foot, top = crown
+        return np.array([_in_shot(cam, where, more, at["co"][k] + np.array([0, 0, 1.0]) * (foot * at["grow"][k])[:, None], half * at["grow"][k], (top - foot) * at["grow"][k]) for cam, _frame, where, more in views])
+    trees = []
+    for part, o in p.actions:
+        if getattr(part, "grown", None) != ident or o is None or o.type != "MESH" or "shape" not in part.write:
+            continue
+        k = np.flatnonzero(at["variant"] == int(part.id.rpartition(".")[2]))
+        was, now = F.crown_of_mesh(o), F.crown_of(part.made)
+        k = k[np.linalg.norm(at["co"][k, None, :2] - eyes[None], axis=2).min(1) < 60 * longer * max(now[0], now[2])]
+        if len(k):
+            before, after = cover(k, was), cover(k, now)
+            i = np.unravel_index((after - before).argmax(), after.shape)
+            trees.append((float(after[i] - before[i]), float(after[i]), k, before, was[1] - now[1], int(part.id.rpartition(".")[2]), views[i[0]]))
+    over = [t for t in trees if t[0] > HIDES]
+    if not over:
+        return
+    more, worst = {}, max(over, key=lambda t: t[0])
+    cam, frame = worst[6][:2]
+    if layer["kind"] != "pine":  # would a higher trunk do?
+        lift = G.species(layer["kind"], layer.get("age"), layer.get("trunk"))["clear"] + max(0.0, *(t[4] for t in over)) / (layer["size"] or M.SIZES[layer["kind"]])
+        for t in (round(lift + d, 2) for d in (0.03, 0.09, 0.15, 0.21)):
+            if t > 0.7:
+                break
+            if all((cover(k, F.crown_of(F.grow({**F.recipe(p.spec, layer, i), "trunk": t}))) - before).max() <= HIDES for _m, _s, k, before, _d, i, _v in over):
+                rows = [{**x, "trunk": t} if isinstance(x, dict) and x.get("id") == ident else x for x in ask.get("layers", [])]
+                more = {"instead": {**ask, "layers": rows if rows != ask.get("layers", []) else rows + [{"id": ident, "trunk": t}]}}
+                break
+    say = f"{ident} would cover up to {max(t[1] for t in over):.0%} of the picture of {cam.name}{f' on frame {frame}' if len(views) > 1 else ''} with one tree, {worst[0]:.0%} more than now"
+    clash(f"view:{ident}", "hides_your_shot", say + (". A higher trunk keeps the view" if more else ""), ["leave"], [ident, cam.name], covers=round(max(t[1] for t in over), 3), **more)
+
+
 def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     spec, root = p.spec, p.root
     ident = layer["id"]
@@ -1567,7 +1655,17 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         kind, size = layer["kind"], layer["size"] or M.SIZES[layer["kind"]]
         many = {"blossom": 3, "flower": 4}.get(kind, 3)
         weights = [1.0] * many
-        for i in range(many):
+        grown = F.new(layer)
+        for i in range(many) if grown else ():
+            how = F.recipe(spec, layer, i)
+            p.parts.append(Part(f"{ident}.{i}", "mesh", F.key(layer, how), lambda h=how: F.grow(h), f"{ident} {i}"))
+            p.parts[-1].grown = ident
+        if F.is_tree(layer):
+            season = spec["season"]
+            for name, level, n in F.shape_ids(layer, season):
+                p.parts.append(Part(name, "mesh", M.digest("leaf", layer["look"], kind, name.rpartition(".")[2]), lambda a=level, b=n: G.shapes(kind, season)[a][b], f"{ident} leaves {name.rpartition('.')[2]}"))
+                p.parts[-1].leaves = ident
+        for i in () if grown else range(many):
             seed = M.stream_key(spec["seed"], ident, i) % 1_000_000 // 4 * 4 + i
             key = M.digest(M.VERSION, kind, size, seed, spec["season"] if kind in ("flower", "reed", "blossom", "grass", "broadleaf", "bush", "rock") else "", layer["bloom"] if kind == "blossom" else 1)
             p.parts.append(Part(f"{ident}.{i}", "mesh", key, lambda k=kind, s=size, q=seed: _plant(k, s, q, spec["season"], layer["bloom"]), f"{ident} {i}"))
@@ -1579,7 +1677,9 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     gone = p.promoted.get(ident, [])
     live = [(q["id"], root.get(f"own {ident}/{q['id']}") if root is not None else None) for q in gone]
     live = [(i, o) for i, o in live if isinstance(o, bpy.types.Object) and o.users_scene]
-    look = {k: v for k, v in layer.items() if k not in ("bloom", "size", "ground")}
+    look = {k: v for k, v in layer.items() if k not in ("bloom", "size", "ground", "look", "age", "trunk") and not (k in ("wild", "under") and not v)}
+    if layer.get("wild") and F.is_tree(layer):
+        look["crown"] = F.crown_width(layer)
     deps = [M.VERSION, spec["seed"], look, sorted(q["id"] for q in gone), [[i, np.array(o.matrix_world.translation).round(5).tolist()] for i, o in live],
             [[_outline(p.refs[a["object"]]), a["distance"]] for a in layer["avoid"]], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
             [h["seen"] for h in spec["hold"]]]
@@ -1587,6 +1687,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         deps += [_outline(surface), spec["size"]]
     else:
         deps += [M.digest(land.z, land.shore, land.path)]
+    deps += F.canopy_key(p, layer)
     rec = known.get(ident)
     o = there.get(ident, [None])[0]
     key = M.digest(deps, p.first.get(ident))
@@ -1688,6 +1789,14 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     if layer["clump"] is not None and layer["clump"] < 1:
         patch = M.fbm(x / (gap * 9), y / (gap * 9), c["key"] + 9, 2)
         cut("clump", patch > _above(layer["clump"]))
+    if F.wild(layer):
+        good, dark, trunk = F.fit(p, land if surface is None else None, layer, x, y, z, nor)
+        if layer["under"]:
+            cut("canopy", dark > F.SHADED)
+        if layer["wild"]:
+            cut("habitat", M.rand(c["key"], c["i"], c["j"], c["k"], 6) < 1 - layer["wild"] * (1 - good))
+        if layer["kind"] is not None:
+            cut("trunks", trunk > 1.0)
     for q in layer["clear"]:
         cut("clear", np.hypot(x - q["at"][0], y - q["at"][1]) >= q["radius"])
     if surface is None:
@@ -1714,6 +1823,8 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     late = ~np.isin(c["id"][k], first) if first is not None else np.zeros(len(k), bool)
     order = np.lexsort((c["id"][k], r[k], late))
     keep = k[M.apart(x[k], y[k], gap, order)] if len(k) else k
+    if layer.get("wild") and layer["kind"] in G.TREES and len(keep):
+        keep = keep[F.room(p, layer, x[keep], y[keep], grow[keep], np.arange(len(keep)))]
     dropped["spacing"] = len(k) - len(keep)
     want = max(layer["count"] - len(gone), 0) if layer["count"] is not None else None
     if want is not None and len(keep) < want:
@@ -1883,7 +1994,7 @@ def _stone_look(m):
 
 
 MATERIALS = {"ground": _ground_look, "water": _water_look, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _stone_look,
-             "bark": _tinted(0.9, 9.0, 0.5, 1.5, 0.02), "leaf": _tinted(0.6, 3.0, 0.75, 1.25, 0, None, 0.3), "petal": _tinted(0.6, 3.0, 0.9, 1.08, 0, None, 0.4)}
+             **B.LOOKS, "bark": _tinted(0.9, 9.0, 0.5, 1.5, 0.02), "leaf": _tinted(0.6, 3.0, 0.75, 1.25, 0, None, 0.3), "petal": _tinted(0.6, 3.0, 0.9, 1.08, 0, None, 0.4)}
 
 
 def _mesh(p, part):
@@ -1893,11 +2004,17 @@ def _mesh(p, part):
     if len(m["mats"]) > 1:
         me.polygons.foreach_set("material_index", m["slot"])
     _paint_mesh(me, m)
+    if "uv" in m:
+        B.write(me, m)
     return me
 
 
 def _paint_mesh(me, m):
-    if "tint" in m and "depth" not in m:
+    if m.get("by") == "vertex":
+        W._attr(me, "tint", "BYTE_COLOR", "CORNER", B.corners(m), "color")
+        me.color_attributes.active_color_name = "tint"
+        me.color_attributes.render_color_index = me.color_attributes.find("tint")
+    elif "tint" in m and "depth" not in m:
         W._tint(me, m["tint"])
     for k, (kind, field) in EXTRA.items():
         if k in m:
@@ -1914,16 +2031,21 @@ def _new_object(p, part, data, home):
 
 def _home(p, part):
     """Which collection a part lives in: the world's own, or a layer's set of things to copy."""
+    if hasattr(part, "leaves"):
+        return _set_of(p, f"{p.wid}/leaves.{part.leaves}", f"{p.world} {part.leaves} leaves")
     if part.kind == "copy" or (part.id.rpartition(".")[0] in {x["id"] for x in p.spec["layers"]}):
         layer = part.id.rpartition(".")[0]
-        tag = f"{p.wid}/set.{layer}"
-        c = next((c for c in bpy.data.collections if c.get(TAG) == tag), None)
-        if c is None:
-            c = bpy.data.collections.new(f"{p.world} {layer} set"[:63])
-            p.born.append(("collections", c))
-            c[TAG] = tag
-        return c
+        return _set_of(p, f"{p.wid}/set.{layer}", f"{p.world} {layer} set")
     return p.root
+
+
+def _set_of(p, tag, name):
+    c = next((c for c in bpy.data.collections if c.get(TAG) == tag), None)
+    if c is None:
+        c = bpy.data.collections.new(name[:63])
+        p.born.append(("collections", c))
+        c[TAG] = tag
+    return c
 
 
 def _put(p, part, o):
@@ -1993,28 +2115,39 @@ def _put(p, part, o):
         o.matrix_basis = mathutils.Matrix([p.kept[part.id]["place"][i:i + 4] for i in range(0, 16, 4)])
     if "shape" in part.write:
         me = o.data
-        if _same_faces(me, part.made):  # same build, other sizes: paint, groups and UVs stay
-            tints = {k: _values(me, k, *a) for k, a in (("tint", ("color", 4)), ("cover", ("color", 4)), ("depth", ("value", 1)), ("run", ("value", 1))) if me.attributes.get(k)}
+        if "fresh" in part.made:  # pruned by hand
+            new = F.regrow(me, part.made, me.name)
+            p.born.append(("meshes", new))
+            back(lambda: setattr(o, "data", me))
+            o.data = new
+            p.drop.append(("meshes", me))
+        elif _same_faces(me, part.made):  # same build, other sizes: paint, groups and UVs stay
+            fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {})}
+            tints = {k: _values(me, k, *a, np.int32 if G.POINT.get(k, "F")[0] == "INT" else np.float32) for k, a in fields.items() if me.attributes.get(k)}
 
             shape_back = _reshape(me, part.made["co"].ravel())
 
             def undo():
                 shape_back()
                 for k, v in tints.items():
-                    me.attributes[k].data.foreach_set("color" if k in ("tint", "cover") else "value", v)
+                    me.attributes[k].data.foreach_set(fields[k][0], v)
                 me.update()
             back(undo)
             if "depth" in part.made:
                 _paint_mesh(me, part.made)
             elif _tint_is_ours(p, part, tints):
                 _paint_mesh(me, part.made)
+            if "leaf" in part.made:
+                B.write(me, {k: v for k, v in part.made.items() if k != "uv"})
             me.update()
         else:
             new = _mesh(p, part)
-            for m in me.materials:
-                new.materials.append(m)
-            for i in range(len(me.materials), len(part.made["mats"])):
-                new.materials.append(_material(p, part.made["mats"][i]))
+            for i in range(max(len(me.materials), len(part.made["mats"]))):
+                m = me.materials[i] if i < len(me.materials) else None  # a material of yours stays; one of this world's gives way to the one this plant needs now
+                ours = i < len(part.made["mats"]) and (i >= len(me.materials) or m is not None and str(m.get(TAG, "")).startswith(f"{p.wid}/mat."))
+                if i >= len(part.made["mats"]) and m is not None and str(m.get(TAG, "")).startswith(f"{p.wid}/mat."):
+                    continue
+                new.materials.append(_material(p, part.made["mats"][i]) if ours else m)
             back(lambda: setattr(o, "data", me))
             o.data = new
             p.drop.append(("meshes", me))
@@ -2181,6 +2314,8 @@ def _commit(p, summary, show=None):
             rec["key"] = part.key
             if part.kind != "copy":
                 rec["base"] = {"look": _sky_look(_scene().world)} if part.kind == "sky" else _base(part)
+                if getattr(part, "merged", False) and part.kind == "mesh" and part.write:
+                    rec["wrote"] = _now(o, "mesh")["shape"]
                 if part.kind == "mesh":
                     rec["at"] = part.made["at"]
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and ("new" in part.write or "shape" in part.write):
@@ -2188,8 +2323,14 @@ def _commit(p, summary, show=None):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
             else:
                 rec["base"] = {}
+        lent = F.borrowed(p) if p.remove else set()
+        for c in lent:
+            p.back.append(lambda c=c, tag=c[TAG]: c.__setitem__(TAG, tag))
+            del c[TAG]
         for ident, o, choice in p.remove:
             rec = book["parts"].pop(ident, None)
+            if o is not None and lent.intersection(o.users_collection):
+                choice = "keep"
             if o is not None and choice == "keep":
                 tag = o[TAG]
                 p.back.append(lambda o=o, tag=tag: o.__setitem__(TAG, tag))
@@ -2207,6 +2348,7 @@ def _commit(p, summary, show=None):
                     p.back.append(lambda: setattr(sc, "world", old))
                     sc.world = p.root.get("sky before")
                     p.drop.append(("worlds", old))
+        F.finish(p, book, _find(p.wid))
         if p.book is not None:
             here = {"spec": p.book["spec"], "first": p.book["first"]}
             if p.way == "undo":
@@ -2263,7 +2405,7 @@ def _commit(p, summary, show=None):
         if store == "objects":
             data = x.data
             tree = x.modifiers["World Scatter"].node_group if x.modifiers.get("World Scatter") else None
-            sets |= {c for c in x.users_collection if str(c.get(TAG, "")).startswith(p.wid + "/set.")}
+            sets |= {c for c in x.users_collection if str(c.get(TAG, "")).startswith((p.wid + "/set.", p.wid + "/leaves."))}
             bpy.data.objects.remove(x)
             if tree is not None and tree.users == 0:
                 bpy.data.node_groups.remove(tree)
@@ -2296,15 +2438,20 @@ def _set_aside(p, ident, o):
 def _same_tint(me, made):
     now = _values(me, "tint", "color", 4)
     sizes = made["sizes"]
-    want = np.repeat(np.column_stack([made["tint"], np.ones(len(sizes))]), sizes, axis=0).ravel()
+    want = B.corners(made).ravel() if made.get("by") == "vertex" else np.repeat(np.column_stack([made["tint"], np.ones(len(sizes))]), sizes, axis=0).ravel()
     return now is not None and len(now) == len(want) and np.abs(now - want).max() < 0.02
 
 
 # ---------------------------------------------------------------- operations
 
+def _short(idents):
+    """Part ids, with the many leaf shapes of a layer said once."""
+    return list(dict.fromkeys(i.rpartition(".")[0] if ".leaves." in i else i for i in idents))
+
+
 def _brief(p):
-    res = {"world": p.world, "revision": p.book["revision"] if p.book else 0, "plan": p.digest, "create": p.create, "update": p.update,
-           "remove": [i for i, _o, _c in p.remove], "conflicts": p.conflicts, "notes": p.notes}
+    res = {"world": p.world, "revision": p.book["revision"] if p.book else 0, "plan": p.digest, "create": _short(p.create), "update": {_short([k])[0]: v for k, v in p.update.items()},
+           "remove": _short(i for i, _o, _c in p.remove), "conflicts": p.conflicts, "notes": p.notes}
     plants = {}
     for part in p.parts:
         if part.kind == "layer" and part.made is not None:
@@ -2323,7 +2470,7 @@ def _brief(p):
     if plants:
         res["plants"] = plants
     if p.because:
-        res["because"] = p.because
+        res["because"] = {_short([k])[0]: v for k, v in p.because.items()}
     before, after = _weight(p)
     res["cost"] = {"triangles_before": before, "triangles_after": after}
     if p.conflicts:
@@ -2332,37 +2479,54 @@ def _brief(p):
     return res
 
 
+def _stand(o):
+    """Where the plants of a layer are, as far as counting them goes."""
+    if o is None or o.type != "MESH" or any(o.data.attributes.get(k) is None for k in ("variant", "grow")):
+        return None
+    return {"co": _co(o.data).reshape(-1, 3), "variant": _values(o.data, "variant", "value", 1, np.int32), "grow": _values(o.data, "grow", "value", 1)}
+
+
+def _copies(at, tris, span):
+    """Triangles drawn for all plants of a layer, each at the detail it has from the scene's camera. tris: for each variant one number, or one for near, midway and far."""
+    if at is None or not tris:
+        return 0
+    cam = _scene().camera
+    level = F.shown(at["co"], at["grow"], span, cam.matrix_world.translation if cam else (0, 0, 0)) if span else np.zeros(len(at["co"]), int)
+    table = np.array([list(t) if isinstance(t, (list, tuple)) else [t] * F.LEVELS for t in tris], np.int64)
+    return int(table[at["variant"].clip(0, len(table) - 1), level].sum())
+
+
+def _tris(o):
+    if "bgmcp_drawn" in o and F.leaves_of(o):
+        return [int(v) for v in o["bgmcp_drawn"]]
+    return int(np.maximum(_faces(o.data)[1] - 2, 0).sum()) if o.type == "MESH" else S.count(o)
+
+
 def _weight(p):
     """Triangles drawn now and after the change, copies counted each time they are drawn."""
     there = _find(p.wid) if p.book else {}
-
-    def tris(sizes):
-        return int(np.maximum(sizes - 2, 0).sum())
-    now, then, copies = {}, {}, {}
-    for i, got in there.items():
-        if got[0].type == "MESH":
-            now[i] = tris(_faces(got[0].data)[1])
-        elif S.shows(got[0]):
-            now[i] = S.count(got[0])
+    now, then, span = {i: _tris(got[0]) for i, got in there.items()}, {}, {}
+    was = {i.rpartition(".")[0]: got[0]["bgmcp_leaf"][0] for i, got in there.items() if "bgmcp_leaf" in got[0]}
     for part in p.parts:
         m = part.made
         if part.kind == "copy":
             then[part.id] = S.count(part.source)
         elif part.kind == "ground":
             then[part.id] = (p.spec["resolution"] - 1) ** 2 * 2
-        elif m is not None and "sizes" in m:
-            then[part.id] = tris(m["sizes"]) if part.write else now.get(part.id, 0)
+        elif m is not None and part.write and "drawn" in m:
+            then[part.id], span[part.id.rpartition(".")[0]] = m["drawn"].tolist(), float(m["span"])
+        elif m is not None and part.write and "sizes" in m:
+            then[part.id] = int(np.maximum(m["sizes"] - 2, 0).sum())
         else:
             then[part.id] = now.get(part.id, 0)
-        if part.kind == "layer":
-            o = there.get(part.id, [None])[0]
-            was = _values(o.data, "variant", "value", 1, np.int32) if o is not None and o.type == "MESH" and o.data.attributes.get("variant") else None
-            copies[part.id] = (was, m["variant"] if m is not None and part.write else was)
 
-    def total(t, k):
-        held = {f"{i}.{n}" for i, v in copies.items() for n in range(64)}
-        return sum(v for i, v in t.items() if i not in held) + sum(int(c) * t.get(f"{i}.{n}", 0) for i, v in copies.items() if v[k] is not None for n, c in enumerate(np.bincount(v[k])))
-    return total(now, 0), total(then, 1)
+    def total(t, layers, leaf):
+        held = {i for i in t if ".leaves." in i or i.rpartition(".")[0] in layers}
+        return sum(v if isinstance(v, int) else v[0] for i, v in t.items() if i not in held) + sum(
+            _copies(at, [t[k] for k in sorted((k for k in t if k.rpartition(".")[0] == i), key=lambda k: int(k.rpartition(".")[2]))], leaf.get(i)) for i, at in layers.items())
+    old = {i: _stand(there[i][0]) for i in (x["id"] for x in p.book["spec"]["layers"]) if there.get(i)} if p.book else {}
+    new = {x.id: x.made if x.made is not None and x.write else _stand(there.get(x.id, [None])[0]) for x in p.parts if x.kind == "layer"}
+    return total(now, old, was), total(then, new, {**was, **span})
 
 
 def _same_camera(args, allowed, make):
@@ -2479,9 +2643,14 @@ def op_world_state(args):
         raise OpError(f"there is no editable world named {args['world']!r}; there is: {', '.join(have) or 'none'}")
     book = _book(root)
     there = _find(book["id"])
+    ground = there.get("ground", [None])[0]
+    ground = _land_now(ground, book["spec"]) if ground is not None and ground.type == "MESH" and book["spec"]["size"] else None
+    canopy = F.canopy_now(book["spec"], there)
     rows = []
     for ident, rec in book["parts"].items():
         got = there.get(ident, [])
+        if ".leaves." in ident and len(got) == 1 and not rec["protect"] and all(v == rec["base"][k] for k, v in _now(got[0], "mesh").items()):
+            continue  # the many shapes of leaves are only worth a line once somebody works on them
         row = {"id": ident, "objects": [o.name for o in got], "made_by": "world"}
         if rec["kind"] == "sky":
             sky = next((w for w in bpy.data.worlds if w.get(TAG) == f"{book['id']}/{ident}" and any(sc.world == w for sc in bpy.data.scenes)), None)
@@ -2518,9 +2687,11 @@ def op_world_state(args):
             if rec["kind"] == "layer":
                 kids = [i for i in book["parts"] if i.rpartition(".")[0] == ident]
                 shared = {(there[i][0].data or there[i][0].instance_collection).name for i in kids if there.get(i)}
-                tris = {i: S.count(there[i][0]) for i in kids if there.get(i)}
-                variant = _values(o.data, "variant", "value", 1, np.int32)
-                per = np.bincount(variant, minlength=len(kids))
+                leaves = [there[i][0] for i in book["parts"] if i.startswith(ident + ".leaves.") and there.get(i)]
+                stored = sum(S.count(x) for x in [there[i][0] for i in kids if there.get(i)] + leaves)
+                span = next((there[i][0]["bgmcp_leaf"][0] for i in kids if there.get(i) and "bgmcp_leaf" in there[i][0]), None)
+                if leaves:
+                    row["leaf_shapes"] = len(leaves)
                 hand = _by_hand(o)
                 if hand is not None:
                     row.pop("edited", None)
@@ -2531,8 +2702,12 @@ def op_world_state(args):
                         row["left_out_of_the_shot"] = len(hand["cleared"])
                     if len(hand["id"]) or len(dead):
                         row["by_hand"] = {"moved": int((~hand["added"]).sum()), "deleted": len(dead), "added": int(hand["added"].sum())}
-                row.update(instances=len(o.data.vertices), prototypes=len(shared), stored_triangles=sum(tris.values()),
-                           drawn_triangles=int(sum(int(per[n]) * tris.get(f"{ident}.{n}", 0) for n in range(len(kids)))), taken_out=[q["id"] for q in book["promoted"].get(ident, [])])
+                row.update(instances=len(o.data.vertices), prototypes=len(shared), stored_triangles=stored,
+                           drawn_triangles=_copies(_stand(o), [_tris(there[f"{ident}.{n}"][0]) if there.get(f"{ident}.{n}") else 0 for n in range(len(kids))], span), taken_out=[q["id"] for q in book["promoted"].get(ident, [])])
+                if ground is not None and any(x["id"] == ident and x["surface"] is None for x in book["spec"]["layers"]):
+                    at = _stand(o)["co"].astype(float) if "variant" in o.data.attributes and "grow" in o.data.attributes else np.zeros((0, 3))
+                    many = np.bincount(F.habitat(ground, [c for c in canopy if c["id"] != ident], *at.T), minlength=len(F.HABITATS)) if len(at) else []
+                    row["grows_in"] = {name: int(v) for name, v in zip(F.HABITATS, many) if v}
         rows.append(row)
     return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": {k: v for k, v in book["spec"].items() if v not in (None, [])}, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
@@ -2554,6 +2729,7 @@ def op_world_own(args):
             raise OpError(f"{o.name} is not part of {world}")
         ident = o[TAG].split("/", 1)[1]
         del o[TAG]
+        F.own_shapes(o)
         left = _find(book["id"]).get(ident, [])
         return {"detached": o.name, "from": ident, "part_is_now": left[0].name if len(left) == 1 else None}
     ident = args.get("id")
@@ -2570,6 +2746,7 @@ def op_world_own(args):
         if o is None:
             raise OpError(f"{ident} is not in the scene")
         del o[TAG]
+        F.own_shapes(o)
         return {"detached": o.name, "from": ident}
     if action == "reset":
         p = _work({"world": world, "change": {}}, force=((ident, side),) if side else (ident,))
@@ -2599,6 +2776,7 @@ def op_world_own(args):
     c.name = f"{world} {ident} {number}"[:63]
     c.matrix_basis = mathutils.Matrix.LocRotScale(pos[k], mathutils.Quaternion(turn[k]), [float(grow[k])] * 3) @ src.matrix_basis
     _scene().collection.objects.link(c)
+    leaves = F.own_shapes(c)
     root[f"own {ident}/{number}"] = c
     book["promoted"].setdefault(ident, []).append({"id": number})
     keep = root[BOOK]
@@ -2617,6 +2795,7 @@ def op_world_own(args):
         bpy.data.objects.remove(c)
         if me is not None:
             bpy.data.meshes.remove(me)
+        F.drop_shapes(leaves)
         raise
     return {"object": c.name, "instance": number, "left_in_layer": len(entity(world, ident).data.vertices), "revision": n["revision"]}
 

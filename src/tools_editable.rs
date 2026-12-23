@@ -43,6 +43,36 @@ fn list(what: &str, mut props: Value) -> Value {
     json!({"type":"array","maxItems":64,"description":what,"items":{"type":"object","properties":props,"required":["id"],"additionalProperties":false}})
 }
 
+fn layers() -> Value {
+    let mut props = json!({
+            "kind":{"type":["string","null"],"enum":["pine","broadleaf","bush","grass","rock","flower","reed","blossom","oak","maple","birch","fern","litter","moss","deadwood",null],"description":"Ready made. blossom is a cherry tree, litter is fallen leaves or petals. Give this or objects."},
+            "objects":{"type":["array","null"],"minItems":1,"maxItems":32,"items":name("Object to copy.")},
+            "weights":{"type":["array","null"],"minItems":1,"maxItems":32,"items":{"type":"number","minimum":0,"maximum":1000000},"description":"How common each object is."},
+            "surface":{"type":["string","null"],"minLength":1,"maxLength":63,"description":"Your own object to plant on (default the ground)."},
+            "density":opt(num(0.000001,1000.0,"How many per square metre.")),"count":{"type":["integer","null"],"minimum":1,"maximum":2000000,"description":"An exact number, instead of density."},
+            "spacing":num(0.03,1000.0,"Least distance between two."),
+            "shore":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] metres from the water's edge; negative is in the water."},
+            "slope":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] degrees."},
+            "height":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] height."},
+            "avoid":{"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{"object":name("Object."),"distance":num(0.0,1000.0,"Metres (default 0.5).")},"required":["object"]}},
+            "clear":{"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{"at":xy("Middle."),"radius":num(0.0,20000.0,"Metres.")},"required":["at","radius"]},"description":"Circles to keep empty."},
+            "clump":opt(num(0.05,1.0,"Grow in patches that cover this share of the land.")),
+            "scale":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.001,"maximum":1000}},
+            "align":opt(num(0.0,1.0,"0 upright, 1 square to the slope.")),"size":opt(num(0.02,200.0,"Height of a ready-made kind in metres.")),
+            "bloom":num(0.0,4.0,"How many blossoms, 1 is full bloom. More only adds."),"ground":{"type":"boolean","description":"Set the foot of an object on the ground, wherever its origin is."},
+            "off_path":{"type":"boolean"}});
+    let growth = json!({
+            "wild":num(0.0,1.0,"How far the land decides where a kind grows: how wet, warm, steep and shaded it is there. Trees then also leave each other's crowns room. 1 for a natural wood; density is then what the best places carry."),
+            "under":{"type":["string","null"],"pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Id of a layer of trees: grow only beneath their crowns. litter is then what those trees drop."},
+            "age":opt(num(0.0,1.0,"Trees: 0 slender and young, 1 broad and old.")),"trunk":opt(num(0.0,0.8,"Trees: share of the height without branches, to walk or look under.")),
+            "look":{"type":"integer","minimum":0,"maximum":1,"description":"Which version of the plants. A world keeps the one it was made with; 1 gives an older world the newer, finer plants."}
+    });
+    if let (Some(p), Value::Object(g)) = (props.as_object_mut(), growth) {
+        p.extend(g);
+    }
+    list("Plants and stones, each a set of light copies.", props)
+}
+
 fn description(what: &str) -> Value {
     let level = json!({"type":["number","null"],"minimum":-5000,"maximum":5000,"description":"Height (default from the land)."});
     json!({"type":"object","additionalProperties":false,"description":what,"properties":{
@@ -64,23 +94,7 @@ fn description(what: &str) -> Value {
         "streams":list("Streams and rivers, from source to mouth.", json!({"points":line("Places it flows through, source first."),"width":num(0.2,2000.0,"Metres."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of each bank."),
             "level":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-5000,"maximum":5000},"description":"[at the source, at the mouth] (default follows the land down)."},"ragged":num(0.0,0.6,"How uneven the edges are.")})),
         "bridges":list("Timber footbridges.", json!({"from":xy("One end, on dry ground."),"to":xy("Other end."),"width":num(0.4,60.0,"Metres."),"rise":opt(num(0.0,100.0,"Height of the arch (default from the length).")),"rails":{"type":"boolean"}})),
-        "layers":list("Plants and stones, each a set of light copies.", json!({
-            "kind":{"type":["string","null"],"enum":["pine","broadleaf","bush","grass","rock","flower","reed","blossom",null],"description":"Ready made. blossom is a cherry tree. Give this or objects."},
-            "objects":{"type":["array","null"],"minItems":1,"maxItems":32,"items":name("Object to copy.")},
-            "weights":{"type":["array","null"],"minItems":1,"maxItems":32,"items":{"type":"number","minimum":0,"maximum":1000000},"description":"How common each object is."},
-            "surface":{"type":["string","null"],"minLength":1,"maxLength":63,"description":"Your own object to plant on (default the ground)."},
-            "density":opt(num(0.000001,1000.0,"How many per square metre.")),"count":{"type":["integer","null"],"minimum":1,"maximum":2000000,"description":"An exact number, instead of density."},
-            "spacing":num(0.03,1000.0,"Least distance between two."),
-            "shore":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] metres from the water's edge; negative is in the water."},
-            "slope":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] degrees."},
-            "height":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] height."},
-            "avoid":{"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{"object":name("Object."),"distance":num(0.0,1000.0,"Metres (default 0.5).")},"required":["object"]}},
-            "clear":{"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{"at":xy("Middle."),"radius":num(0.0,20000.0,"Metres.")},"required":["at","radius"]},"description":"Circles to keep empty."},
-            "clump":opt(num(0.05,1.0,"Grow in patches that cover this share of the land.")),
-            "scale":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.001,"maximum":1000}},
-            "align":opt(num(0.0,1.0,"0 upright, 1 square to the slope.")),"size":opt(num(0.02,200.0,"Height of a ready-made kind in metres.")),
-            "bloom":num(0.0,4.0,"How many blossoms, 1 is full bloom. More only adds."),"ground":{"type":"boolean","description":"Set the foot of an object on the ground, wherever its origin is."},
-            "off_path":{"type":"boolean"}})),
+        "layers":layers(),
         "hold":{"type":"array","maxItems":64,"description":"Your own objects whose ground must not move, such as a bridge you modelled.","items":{"type":"object","additionalProperties":false,
             "properties":{"object":name("Object."),"margin":num(0.05,200.0,"Metres over which the ground eases back (default 1.5)."),"remove":{"type":"boolean"}},"required":["object"]}}
     }})
@@ -129,7 +143,7 @@ pub fn tools() -> Vec<Tool> {
         t("world_plan", "Look at what a change to an editable world would do, without touching the scene: parts made, updated and removed, plants added, removed and left alone, and conflicts with anything changed by hand. A conflict says what is wrong, where, which answers there are and, where it can, a smaller change that fits (instead). Example of a change: {\"streams\":[{\"id\":\"brook\",\"shift\":[-2,0]}],\"layers\":[{\"id\":\"cherry\",\"times\":{\"bloom\":2}}],\"bridges\":[{\"id\":\"bridge\",\"times\":{\"width\":1.2}}]}. Then call world_apply with the same request and the plan value.",
           obj(request, &["world"]))
             .read_only().timeout(900),
-        t("world_apply", "Make a natural world you can keep editing (ground, hills, streams, ponds, paths, bridges, trees, flowers, grass, rocks), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {\"world\":\"Vale\",\"change\":{\"seed\":4,\"size\":80,\"streams\":[{\"id\":\"brook\",\"points\":[[5,40],[0,0],[-6,-40]]}],\"bridges\":[{\"id\":\"bridge\",\"from\":[-6,2],\"to\":[7,2]}],\"layers\":[{\"id\":\"cherry\",\"kind\":\"blossom\",\"density\":0.015,\"spacing\":5,\"shore\":[3,60]},{\"id\":\"grass\",\"kind\":\"grass\",\"density\":10,\"spacing\":0.2}]}}.",
+        t("world_apply", "Make a natural world you can keep editing (ground, hills, streams, ponds, paths, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {\"world\":\"Vale\",\"change\":{\"seed\":4,\"size\":80,\"streams\":[{\"id\":\"brook\",\"points\":[[5,40],[0,0],[-6,-40]]}],\"bridges\":[{\"id\":\"bridge\",\"from\":[-6,2],\"to\":[7,2]}],\"layers\":[{\"id\":\"cherry\",\"kind\":\"blossom\",\"density\":0.015,\"spacing\":5,\"shore\":[3,60]},{\"id\":\"grass\",\"kind\":\"grass\",\"density\":10,\"spacing\":0.2}]}}.",
           obj(apply, &["world"]))
             .timeout(900),
         t("world_options", "Show up to six versions of a change side by side before choosing: each is made, rendered from the same camera with the same settings as the scene as it is now, and taken back, so the scene does not change. Each comes with its plan value, conflicts and triangle count. To accept one, call world_apply with its change and plan; to accept part of it, add without and plan again. Example: {\"world\":\"Vale\",\"options\":[{\"name\":\"slim\",\"change\":{\"bridges\":[{\"id\":\"bridge\",\"width\":1.4}]}},{\"name\":\"wide\",\"change\":{\"bridges\":[{\"id\":\"bridge\",\"width\":2.4}]}}]}.",

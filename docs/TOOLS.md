@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 268 tools (418 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 268 tools (420 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -381,7 +381,9 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 
 Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
 
-`tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, and leaves of broadleaf trees are plain cards.
+Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`, `pine` and `bush`, with `age` and `trunk` to shape them. Every leaf is a point on a twig, so branches can be cut in edit mode and stay cut, and the shared leaf or blossom can be edited once for all. `grass`, `flower`, `reed`, `fern`, `moss`, `litter` and `deadwood` cover the ground. `wild` lets the land decide where each kind grows, and `under` keeps a layer beneath the trees of another. `world_state` counts each layer by the kind of place it stands in. A tree in full blossom has about 3 million faces near the camera and about 45,000 far away. Nearness is measured from the scene's camera. A game file gets the far version.
+
+`tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, plants do not move in the wind yet, and where plants grow follows rules of thumb, not a measured ecology.
 
 ### layout
 
