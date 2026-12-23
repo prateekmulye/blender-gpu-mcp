@@ -154,6 +154,8 @@ assert "temple" in tool("building_check", ok=False, id="castle")
 tool("building_make", ok=False, id="temple", bays=99)
 tool("building_make", ok=False, id="temple", style="castle")
 tool("town_make", ok=False, id="town", layout="spiral")
+tool("building_make", ok=False, id="annex", style="shed", join="castle.right")
+tool("town_make", ok=False, id="farm", lots={"1": {"style": "castle"}})
 asked = tool("building_make", id="hut", style="shed", at=[0, 0])
 assert not asked["changed"] and asked["conflicts"], asked
 tool("save_blend", output="6-after-refusals.blend")

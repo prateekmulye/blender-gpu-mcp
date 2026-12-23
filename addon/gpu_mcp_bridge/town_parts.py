@@ -9,10 +9,6 @@ import numpy as np
 from .building_parts import UP, Kit, _shade
 
 WOOD, DARK, STONE, IRON = np.array([0.15, 0.092, 0.054]), np.array([0.085, 0.052, 0.032]), np.array([0.29, 0.27, 0.235]), np.array([0.018, 0.018, 0.02])
-# Half width, depth in front and behind, and height: what the thing fills, for checks and for keeping ways clear.
-ROOM = {"well": (1.0, 1.0, 1.0, 2.7), "lamp": (0.2, 0.55, 0.2, 3.3), "bench": (0.8, 0.28, 0.28, 0.85), "chair": (0.24, 0.24, 0.26, 0.95), "table": (0.85, 0.42, 0.42, 0.76), "trough": (0.85, 0.3, 0.3, 0.55),
-        "woodpile": (1.05, 0.3, 0.3, 1.1), "cart": (0.75, 2.3, 1.2, 1.2), "crates": (0.75, 0.4, 0.4, 1.0), "barrels": (0.75, 0.4, 0.4, 0.9), "planter": (1.4, 0.6, 0.6, 1.3), "gate": (0, 0.1, 0.1, 2.6)}
-NOT_BLOCKING = ("gate", "paving")
 
 
 def well(seed):

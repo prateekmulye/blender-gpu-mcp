@@ -31,6 +31,7 @@ Everything follows from numbers and seeds, so you can work without seeing pictur
 
 - `city_new` with `{"name":"Town","terrain":"Land","style":"oldtown","layout":"organic","center":[0,0],"size":[700,600],"seed":3}`. Styles: downtown, megacity, oldtown, suburb, industrial. Layouts: grid, organic, radial. Put it on a flat spot: the whole city stands on one level, so `biggest_height_change` in the reply should be small.
 - For night use `"lit_windows":0.4`.
+- One building or a small town that someone will look at closely, or keep changing: turn on `buildings`. `building_make` with `{"id":"temple","style":"temple","at":[0,0],"bays":3}`, later `{"id":"temple","bays":5}`. `town_make` with `{"id":"town","layout":"market","look":"old_town","houses":12}`. Then `building_check` with `{"id":"town"}`. Do not stack boxes for walls and roofs.
 - `road_new` with `{"name":"Pass","terrain":"Land","points":[[350,0],[1500,900]],"route":true,"max_grade":8}`. Start at one of the city's `gates`. `route` finds a way around steep ground. The reply gives the steepest climb and the soil cut and filled. If it can't hold the grade, add points, allow a longer way or raise `max_grade`.
 - Highways 3-6 percent, mountain roads 8-12.
 
