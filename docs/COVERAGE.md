@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 199 | 20 | 33 | 252 | 79% |
+| Professional tasks, by workspace (below) | 199 | 22 | 33 | 254 | 78% |
 | Blender's own toolbar buttons | 153 | 0 | 78 | 231 | 66% |
 | Blender's own brush types | 14 | 0 | 66 | 80 | 18% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -28,7 +28,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Sculpting | 19 | 0 | 3 | 86% |
 | Texture Paint | 5 | 3 | 2 | 50% |
 | Shading | 10 | 1 | 1 | 83% |
-| Animation | 20 | 4 | 5 | 69% |
+| Animation | 20 | 6 | 5 | 65% |
 | Rendering | 11 | 2 | 1 | 79% |
 | Compositing | 6 | 1 | 1 | 75% |
 | Geometry Nodes | 7 | 0 | 1 | 88% |
@@ -206,6 +206,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [ ] In pull request #84: Walk and run cycles with planted feet (`gait_cycle`)
 - [ ] In pull request #84: Lip sync and facial expressions (`lip_sync`)
 - [ ] In pull request #87: Animate crowds, herds and flocks (`crowd_new`)
+- [ ] In pull request #84: Walk a character along a path without sliding feet (`walk_path`)
+- [ ] In pull request #84: Make a character look at something with eyes, head and body (`look_at`)
 - [ ] **Missing:** Drive one setting with a formula of others (drivers). Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely.
 - [ ] **Missing:** Paint bone weights with a brush. No brush tool yet. Blender's weight strokes do run with nothing on screen.
 - [ ] **Missing:** Keep and apply a library of poses. Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project.

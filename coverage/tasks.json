@@ -1,5 +1,5 @@
 {
- "source": "48be0406d67b2a35256f14bb2fe325180531fb7eb12146972e934a8d6a9597e5",
+ "source": "b4e2ea2a4205b84e1ba11705bcdb9a2e3cf86288f2921a3e179e6bc5b0edc9ee",
  "tasks": [
   {
    "workspace": "Layout",
@@ -1975,6 +1975,26 @@
    "pr": 87,
    "tools": [
     "crowd_new"
+   ]
+  },
+  {
+   "workspace": "Animation",
+   "task": "Walk a character along a path without sliding feet",
+   "covers": [],
+   "state": "in a pull request",
+   "pr": 84,
+   "tools": [
+    "walk_path"
+   ]
+  },
+  {
+   "workspace": "Animation",
+   "task": "Make a character look at something with eyes, head and body",
+   "covers": [],
+   "state": "in a pull request",
+   "pr": 84,
+   "tools": [
+    "look_at"
    ]
   },
   {
