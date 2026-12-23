@@ -56,10 +56,10 @@ NUM = {
     "bridges": {"from": "xy", "to": "xy", "width": (0.4, 60), "rise": (0, 100), "rails": "bool"},
     "layers": {"kind": "kind", "objects": "names", "weights": "weights", "surface": "name", "density": (1e-6, 1000), "count": (1, MAX_PLANTS), "spacing": (0.03, 1000),
                "shore": "range", "slope": "range", "height": "range", "avoid": "avoid", "clear": "clear", "clump": (0.05, 1), "scale": "scale", "align": (0, 1),
-               "size": (0.02, 200), "bloom": (0, 4), "look": (0, G.VERSION), "age": (0, 1), "trunk": (0, 0.8), "ground": "bool", "off_path": "bool"},
+               "size": (0.02, 200), "bloom": (0, 4), "look": (0, G.VERSION), "age": (0, 1), "trunk": (0, 0.8), "wild": (0, 1), "under": "layer", "ground": "bool", "off_path": "bool"},
 }
 LIGHT = {"elevation": (28.0, -5, 90), "direction": (140.0, -360, 360), "strength": (3.5, 0, 100), "warmth": (0.35, 0, 1), "haze": (1.0, 0, 10), "sky": (True,)}  # default, low, high
-NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size", "age", "trunk"}
+NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size", "age", "trunk", "under"}
 
 
 # ---------------------------------------------------------------- reading a description
@@ -88,6 +88,8 @@ def _check(key, k, v, label):
         return v
     if want == "name":
         return _name({k: v}, k)
+    if want == "layer":
+        return _ident(v, f"{label}.{k}")
     if not isinstance(v, list):
         raise OpError(f"{label}.{k} must be a list")
     if want in ("xy", "range", "levels", "scale"):
@@ -889,8 +891,14 @@ def _work(args, force=()):
             p.moved_by_hand = mine != was
 
     # --- layers
+    p.canopy = []
     for layer in spec["layers"]:
+        host = next((x for x in spec["layers"] if x["id"] == layer.get("under")), None)
+        if layer.get("under") and (host is None or host["kind"] not in G.TREES or host is layer):
+            raise OpError(f"layers[{layer['id']}].under must be the id of a layer of trees in this world; it has: {', '.join(x['id'] for x in spec['layers'] if x['kind'] in G.TREES and x is not layer) or 'none'}")
+    for layer in F.in_order(spec["layers"]):
         _layer_parts(p, layer, land, there, known, clash, resolve, force)
+        F.stand(p, layer, there)
 
     # --- everything that is a plain mesh or a layer: three-way comparison
     passed = set(p.step.get("passed", [])) if p.way in ("undo", "redo") else set()  # what the change itself did not write
@@ -1084,6 +1092,7 @@ def _reasons(p, old):
             why = {own}
         else:
             why = {"ground"} if "ground" in p.update and own != "light" else set()
+            why |= changed & {x["id"] for x in p.spec["layers"] if x["kind"] in G.TREES} if any(x["id"] == own and F.wild(x) for x in p.spec["layers"]) else set()
             why |= changed & {"seed", "season"} | {b["id"] for b in p.spec["bridges"] if b["id"] in changed}
         p.because[i] = sorted(why - ({"ground"} if i == "ground" and "ground" not in changed else set()))
 
@@ -1580,7 +1589,9 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     gone = p.promoted.get(ident, [])
     live = [(q["id"], root.get(f"own {ident}/{q['id']}") if root is not None else None) for q in gone]
     live = [(i, o) for i, o in live if isinstance(o, bpy.types.Object) and o.users_scene]
-    look = {k: v for k, v in layer.items() if k not in ("bloom", "size", "ground", "look", "age", "trunk")}
+    look = {k: v for k, v in layer.items() if k not in ("bloom", "size", "ground", "look", "age", "trunk") and not (k in ("wild", "under") and not v)}
+    if layer.get("wild") and F.is_tree(layer):
+        look["crown"] = F.crown_width(layer)
     deps = [M.VERSION, spec["seed"], look, sorted(q["id"] for q in gone), [[i, np.array(o.matrix_world.translation).round(5).tolist()] for i, o in live],
             [[_outline(p.refs[a["object"]]), a["distance"]] for a in layer["avoid"]], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
             [h["seen"] for h in spec["hold"]]]
@@ -1588,6 +1599,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         deps += [_outline(surface), spec["size"]]
     else:
         deps += [M.digest(land.z, land.shore, land.path)]
+    deps += F.canopy_key(p, layer)
     rec = known.get(ident)
     o = there.get(ident, [None])[0]
     key = M.digest(deps, p.first.get(ident))
@@ -1690,6 +1702,14 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     if layer["clump"] is not None and layer["clump"] < 1:
         patch = M.fbm(x / (gap * 9), y / (gap * 9), c["key"] + 9, 2)
         cut("clump", patch > _above(layer["clump"]))
+    if F.wild(layer):
+        good, dark, trunk = F.fit(p, land if surface is None else None, layer, x, y, z, nor)
+        if layer["under"]:
+            cut("canopy", dark > 0.15)
+        if layer["wild"]:
+            cut("habitat", M.rand(c["key"], c["i"], c["j"], c["k"], 6) < 1 - layer["wild"] * (1 - good))
+        if layer["kind"] is not None:
+            cut("trunks", trunk > 1.0)
     for q in layer["clear"]:
         cut("clear", np.hypot(x - q["at"][0], y - q["at"][1]) >= q["radius"])
     if surface is None:
@@ -1716,6 +1736,8 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     late = ~np.isin(c["id"][k], first) if first is not None else np.zeros(len(k), bool)
     order = np.lexsort((c["id"][k], r[k], late))
     keep = k[M.apart(x[k], y[k], gap, order)] if len(k) else k
+    if layer.get("wild") and layer["kind"] in G.TREES and len(keep):
+        keep = keep[F.room(p, layer, x[keep], y[keep], grow[keep], np.arange(len(keep)))]
     dropped["spacing"] = len(k) - len(keep)
     want = max(layer["count"] - len(gone), 0) if layer["count"] is not None else None
     if want is not None and len(keep) < want:
@@ -2517,6 +2539,9 @@ def op_world_state(args):
         raise OpError(f"there is no editable world named {args['world']!r}; there is: {', '.join(have) or 'none'}")
     book = _book(root)
     there = _find(book["id"])
+    ground = there.get("ground", [None])[0]
+    ground = _land_now(ground, book["spec"]) if ground is not None and ground.type == "MESH" and book["spec"]["size"] else None
+    canopy = F.canopy_now(book["spec"], there)
     rows = []
     for ident, rec in book["parts"].items():
         got = there.get(ident, [])
@@ -2575,6 +2600,10 @@ def op_world_state(args):
                         row["by_hand"] = {"moved": int((~hand["added"]).sum()), "deleted": len(dead), "added": int(hand["added"].sum())}
                 row.update(instances=len(o.data.vertices), prototypes=len(shared), stored_triangles=stored,
                            drawn_triangles=_copies(_stand(o), [_tris(there[f"{ident}.{n}"][0]) if there.get(f"{ident}.{n}") else 0 for n in range(len(kids))], span), taken_out=[q["id"] for q in book["promoted"].get(ident, [])])
+                if ground is not None and any(x["id"] == ident and x["surface"] is None for x in book["spec"]["layers"]):
+                    at = _stand(o)["co"].astype(float) if "variant" in o.data.attributes and "grow" in o.data.attributes else np.zeros((0, 3))
+                    many = np.bincount(F.habitat(ground, canopy, *at.T), minlength=len(F.HABITATS)) if len(at) else []
+                    row["grows_in"] = {name: int(v) for name, v in zip(F.HABITATS, many) if v}
         rows.append(row)
     return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": {k: v for k, v in book["spec"].items() if v not in (None, [])}, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}

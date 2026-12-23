@@ -161,7 +161,7 @@ class Growth(unittest.TestCase):
             n, co = m["wood"], m["co"]
             skin = BVHTree.FromPolygons(co[:n].tolist(), m["loops"].reshape(-1, 4).tolist())
             near = np.array([skin.find_nearest(c)[3] for c in co[n:][::max(1, (len(co) - n) // 6000)].tolist()])
-            off = near > max(0.02 * size, 0.8 * m["span"])  # in proportion to the tree, 10 cm on one of 5 m, or to a leaf with its stalk
+            off = near > 0.01 * size  # in proportion to the tree: 5 cm on one of 5 m
             print(f"  {kind}: farthest leaf {near.max() / size:.4f} of the height from wood")
             self.assertEqual(int(off.sum()), 0, kind)
 
@@ -369,6 +369,100 @@ class Together(unittest.TestCase):
                 apply(change={"season": season, **layer(kind=kind, size=None)})
                 self.assertGreater(len(tree().data.polygons), 0, (kind, season))
                 self.assertTrue(all(m is not None for m in tree().data.materials))
+
+
+WOOD = [{"id": "alders", "kind": "birch", "density": 0.02, "spacing": 2, "size": 8, "wild": 1}, {"id": "oaks", "kind": "oak", "density": 0.012, "spacing": 3, "size": 9, "wild": 1},
+        {"id": "shrubs", "kind": "bush", "density": 0.05, "spacing": 1.5, "wild": 1}, {"id": "reeds", "kind": "reed", "density": 3, "spacing": 0.3, "shore": [-0.6, 60], "wild": 1},
+        {"id": "ferns", "kind": "fern", "density": 0.5, "spacing": 0.6, "wild": 1}, {"id": "grass", "kind": "grass", "density": 1, "spacing": 0.4, "wild": 1},
+        {"id": "moss", "kind": "moss", "density": 0.5, "spacing": 0.5, "wild": 1}, {"id": "leaves", "kind": "litter", "density": 1, "spacing": 0.5, "under": "oaks"}]
+VALLEY = {"seed": 11, "size": 120, "resolution": 257, "ground": {"relief": 3.0, "feature_size": 40}, "ponds": [{"id": "lake", "at": [0, 0], "radius": 16, "depth": 1.2, "bank": 14, "level": 0.0}], "layers": WOOD}
+
+
+class Community(unittest.TestCase):
+    """Plants that choose their own places. One valley for all, and the same valley with its water higher."""
+
+    @classmethod
+    def setUpClass(cls):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        E.op_world_apply({"world": "Vale", "change": VALLEY})
+        cls.before, cls.said = cls.look(), E.op_world_state({"world": "Vale"})
+        apply(change={"ponds": [{"id": "lake", "radius": 22, "level": 0.35}]})
+        cls.after = cls.look()
+
+    @staticmethod
+    def look():
+        out = {}
+        for q in WOOD:
+            o = E.entity("Vale", q["id"])
+            out[q["id"]] = {"id": attr(o, "id"), "co": coords(o), "grow": attr(o, "grow", kind=np.float32)}
+        g = E.entity("Vale", "ground")
+        out["shore"] = attr(g, "shore", kind=np.float32).reshape(257, 257)
+        return out
+
+    @staticmethod
+    def shore(look, co):
+        u, v = (np.clip((co[:, k] + 60) / 120 * 256, 0, 255.999) for k in (0, 1))
+        i, j = u.astype(int), v.astype(int)
+        s, fu, fv = look["shore"], u - i, v - j
+        return (s[j, i] * (1 - fu) + s[j, i + 1] * fu) * (1 - fv) + (s[j + 1, i] * (1 - fu) + s[j + 1, i + 1] * fu) * fv
+
+    def test_the_wet_margin_moves_with_the_water(self):
+        for look in (self.before, self.after):
+            d = self.shore(look, look["reeds"]["co"])
+            print(f"  {len(d)} reeds, 9 in 10 within {np.percentile(d, 90):.1f} m of the edge")
+            self.assertGreater(len(d), 100)
+            self.assertLess(np.percentile(d, 90), 5)
+        away = [np.median(np.hypot(*look["reeds"]["co"][:, :2].T)) for look in (self.before, self.after)]
+        self.assertGreater(away[1], away[0] + 3)
+
+    def test_higher_water_leaves_less_dry_grass(self):
+        a, b = (len(look["grass"]["id"]) for look in (self.before, self.after))
+        print(f"  grass {a} before, {b} after")
+        self.assertLess(b, 0.97 * a)
+
+    def test_the_far_wood_does_not_notice(self):
+        for name in ("alders", "oaks", "shrubs"):
+            kept = [{i: c.tobytes() for i, c, d in zip(look[name]["id"].tolist(), look[name]["co"], self.shore(self.after, look[name]["co"])) if d > 32} for look in (self.before, self.after)]
+            same = sum(kept[0].get(i) == c for i, c in kept[1].items())
+            print(f"  {name}: {same} of {len(kept[0])} far ones the same")
+            self.assertGreater(len(kept[0]), 10)
+            self.assertGreaterEqual(same, 0.97 * max(len(kept[0]), len(kept[1])))
+
+    def test_grown_crowns_leave_each_other_room(self):
+        for look in (self.before, self.after):
+            rows = [(look[q["id"]]["co"][:, :2], F.crown_width({**E.M.DEFAULTS["layers"], **q}) * look[q["id"]]["grow"], G.LIKES[q["kind"]]["crowns"]) for q in WOOD[:2]]
+            for a, (ca, ra, sa) in enumerate(rows):
+                for cb, rb, sb in rows[a:]:
+                    d = np.linalg.norm(ca[:, None] - cb[None], axis=2)
+                    if ca is cb:
+                        np.fill_diagonal(d, np.inf)
+                    self.assertGreaterEqual(float((d - (1 - (sa + sb) / 2) * (ra[:, None] + rb[None])).min()), -1e-4)
+
+    def test_what_grows_in_the_shade_grows_in_the_shade(self):
+        state = {q["id"]: q.get("grows_in") for q in self.said["parts"]}
+        share = {k: state[k].get("shade", 0) / sum(state[k].values()) for k in ("ferns", "grass", "leaves", "moss")}
+        print("  in the shade: " + ", ".join(f"{k} {v:.0%}" for k, v in share.items()))
+        self.assertGreater(share["ferns"], 2 * share["grass"])
+        look = self.before
+        oaks = look["oaks"]
+        d = np.linalg.norm(look["leaves"]["co"][:, None, :2] - oaks["co"][None, :, :2], axis=2) / (F.crown_width({**E.M.DEFAULTS["layers"], **WOOD[1]}) * oaks["grow"])
+        self.assertLess(d.min(1).max(), 1.25)
+
+    def test_a_tree_moved_by_hand_takes_its_shade_along(self):
+        o = E.entity("Vale", "oaks")
+        me = o.data
+        k = int(np.argmax(np.hypot(*coords(o)[:, :2].T)))
+        was = coords(o)[k].copy()
+        me.vertices[k].co.x += 6 if was[0] < 0 else -6
+        apply(change={"layers": [{"id": "ferns", "spacing": 0.61}, {"id": "leaves", "spacing": 0.51}]})
+        now = coords(E.entity("Vale", "oaks"))[k]
+        self.assertGreater(np.hypot(*(now - was)[:2]), 5)
+        litter = coords(E.entity("Vale", "leaves"))[:, :2]
+        self.assertGreater((np.hypot(*(litter - now[:2]).T) < 3).sum(), 0)
+
+    def test_a_layer_that_grows_under_nothing_is_refused(self):
+        with self.assertRaisesRegex(Exception, "layer of trees"):
+            E.op_world_plan({"world": "Vale", "change": {"layers": [{"id": "leaves", "under": "reeds"}]}})
 
 
 if __name__ == "__main__":

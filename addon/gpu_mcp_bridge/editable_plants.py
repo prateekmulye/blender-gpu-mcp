@@ -42,7 +42,7 @@ def recipe(spec, layer, i):
 
 def litter_of(spec, layer):
     """What lies on the ground came from the trees it lies under."""
-    host = next((x for x in spec["layers"] if x["id"] == layer.get("under")), None)
+    host = next((x for x in spec["layers"] if x["id"] == layer.get("under")), None) or next((x for x in spec["layers"] if x["kind"] in G.TREES and x["kind"] not in ("bush", "pine")), None)
     return host["kind"] if host is not None and host["kind"] in G.TREES else "broadleaf"
 
 
@@ -108,6 +108,166 @@ def drawn(made, shapes):
             n += int(each[leaf[(leaf > 0) & (rank < B.SHARES[level])]].sum())
         out.append(n)
     return np.array(out, np.int64)
+
+
+# ---------------------------------------------------------------- where plants grow
+
+BANK = 7.0  # metres over which the wet of the water's edge fades into ordinary ground
+FAR_BANK = 30.0  # beyond this water makes no difference at all, so a far wood stays as it is when a stream rises
+
+
+def wild(layer):
+    return bool(layer.get("wild") or layer.get("under"))
+
+
+def in_order(layers):
+    """Trees first, then what grows under them. Worlds that do not use this keep the order they have."""
+    if not any(wild(x) for x in layers):
+        return layers
+    return sorted(layers, key=lambda x: (0 if x["kind"] in G.TREES and x["kind"] != "bush" else 1 if x["kind"] == "bush" else 2))
+
+
+def stand(p, layer, there):
+    """Note where the trees of a layer will stand. Those of earlier layers shade the later ones."""
+    if layer["kind"] in G.TREES and any(wild(x) for x in p.spec["layers"]):
+        p.canopy += _crowns(layer, next((x.made for x in p.parts if x.id == layer["id"]), None) or _standing(there.get(layer["id"], [None])[0]))
+
+
+def canopy_now(spec, there):
+    return [c for x in spec["layers"] if x["kind"] in G.TREES for c in _crowns(x, _standing(there.get(x["id"], [None])[0]))]
+
+
+def _standing(o):
+    if o is None or o.type != "MESH" or o.data.attributes.get("grow") is None:
+        return None
+    n = len(o.data.vertices)
+    co, grown = np.empty(n * 3, np.float32), np.empty(n, np.float32)
+    o.data.vertices.foreach_get("co", co)
+    o.data.attributes["grow"].data.foreach_get("value", grown)
+    return {"co": co.reshape(-1, 3), "grow": grown}
+
+
+def _crowns(layer, made):
+    if made is None:
+        return []
+    grown = np.asarray(made["grow"], float)
+    return [{"id": layer["id"], "kind": layer["kind"], "co": np.asarray(made["co"], float), "wide": crown_width(layer) * grown, "trunk": 0.03 * (layer["size"] or M.SIZES[layer["kind"]]) * grown}]
+
+
+def crown_width(layer):
+    """Half the width of a full-size crown."""
+    return G.species(layer["kind"], layer.get("age"))["wide"] * (layer["size"] or M.SIZES[layer["kind"]])
+
+
+def canopy_key(p, layer):
+    """What a layer that grows by itself depends on besides the land: every tree that stands before it."""
+    return [[c["id"], M.digest(c["co"].astype(np.float32), c["wide"].astype(np.float32))] for c in p.canopy] if wild(layer) else []
+
+
+def close(x, y, tx, ty, reach):
+    """Every pair of a place and a tree that are within reach of each other, and how far apart they are."""
+    if not len(x) or not len(tx):
+        return np.zeros(0, int), np.zeros(0, int), np.zeros(0)
+    x0, y0 = min(x.min(), tx.min()), min(y.min(), ty.min())
+    cx, cy = ((v - o) // reach for v, o in ((x, x0), (y, y0)))
+    ux, uy = ((v - o) // reach for v, o in ((tx, x0), (ty, y0)))
+    wide = max(cy.max(), uy.max()) + 3
+    home = (ux + 1) * wide + uy + 1
+    by = np.argsort(home, kind="stable")
+    home = home[by]
+    first, second, far = [], [], []
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            cell = (cx + 1 + a) * wide + cy + 1 + b
+            lo, hi = np.searchsorted(home, cell, "left"), np.searchsorted(home, cell, "right")
+            many = hi - lo
+            i = np.repeat(np.arange(len(x)), many)
+            j = by[np.arange(len(i)) - np.repeat(np.cumsum(many) - many, many) + np.repeat(lo, many)]
+            d = np.hypot(x[i] - tx[j], y[i] - ty[j])
+            ok = d < reach
+            first.append(i[ok])
+            second.append(j[ok])
+            far.append(d[ok])
+    return np.concatenate(first), np.concatenate(second), np.concatenate(far)
+
+
+def shade(canopy, x, y):
+    """The share of the sky that crowns take away, 0 to 1, and how close the nearest trunk is, in its own widths."""
+    left, trunk = np.ones(len(x)), np.full(len(x), np.inf)
+    for c in canopy:
+        if not len(c["co"]):
+            continue
+        for part in range(0, len(x), 200_000):
+            at = slice(part, part + 200_000)
+            i, j, d = close(x[at], y[at], c["co"][:, 0], c["co"][:, 1], float(c["wide"].max()) * 1.25)
+            t = np.clip(1.25 - d / c["wide"][j], 0, 1) / 0.6
+            np.multiply.at(left[at], i, 1 - 0.8 * np.minimum(t, 1))
+            np.minimum.at(trunk[at], i, d / c["trunk"][j])
+    return 1 - left, trunk
+
+
+def land_at(land, layer, x, y, z, nor):
+    """What the land offers: wet, warm and deep, each 0 to 1."""
+    if land is None:
+        flat = nor[:, 2] if nor is not None else np.ones(len(x))
+        return {"wet": np.full(len(x), 0.4), "warm": np.full(len(x), 0.6), "deep": np.clip(1.6 * flat - 0.6, 0, 1)}
+    shore, slope = land.at(land.shore, x, y), land.at(land.slope, x, y)
+    n = land.normal(x, y)
+    from_water = np.where(shore < FAR_BANK, np.exp(-np.maximum(shore, 0) / BANK), 0.0)
+    south = -n[:, 1]  # up to about 0.7 on a steep slope that faces the sun of the north
+    wet = 0.33 + 0.67 * from_water - 0.0035 * slope - 0.18 * south
+    return {"wet": np.clip(wet, 0, 1), "warm": np.clip(0.6 - 0.0065 * z / 10 + 0.35 * south, 0, 1), "deep": np.clip(1 - slope / 45, 0, 1), "shore": shore}
+
+
+def fit(p, land, layer, x, y, z, nor):
+    """For each place: how well this kind does there, and whether something already stands in the way."""
+    over = [c for c in p.canopy if not layer.get("under") or c["id"] == layer["under"]]
+    dark, trunk = shade(over, x, y)
+    tree = layer["kind"] in G.TREES and layer["kind"] != "bush"
+    q = land_at(land, layer, x, y, z, nor)
+    if layer["kind"] in G.LIKES:
+        good = G.suits(layer["kind"], q["wet"], q["warm"], q["deep"], np.ones(len(x)) if tree else 1 - dark)
+    else:
+        good = np.ones(len(x))
+    return good, dark, trunk
+
+
+def room(p, layer, x, y, grown, order):
+    """Trees keep their crowns apart, of whatever layer the other is, and the ones that come first win. Indexes that stay."""
+    wide = crown_width(layer) * grown
+    mine = G.LIKES[layer["kind"]]["crowns"]
+    ok = np.ones(len(x), bool)
+    for c in p.canopy:
+        if c["kind"] == "bush" or not len(c["co"]):
+            continue
+        i, j, d = close(x, y, c["co"][:, 0], c["co"][:, 1], float(wide.max(initial=0) + c["wide"].max()))
+        share = 1 - (mine + G.LIKES[c["kind"]]["crowns"]) / 2
+        ok[i[d < share * (wide[i] + c["wide"][j])]] = False
+    order = order[ok[order]]
+    reach = 2 * float(wide.max(initial=0)) or 1.0
+    i, j, d = close(x, y, x, y, reach)
+    hit = (i != j) & (d < (1 - mine) * (wide[i] + wide[j]))
+    i, j = i[hit], j[hit]
+    by = np.argsort(i, kind="stable")
+    i, j = i[by], j[by]
+    lo, hi = np.searchsorted(i, np.arange(len(x)), "left"), np.searchsorted(i, np.arange(len(x)), "right")
+    free, keep = np.ones(len(x), bool), []
+    for k in order.tolist():
+        if free[k]:
+            keep.append(k)
+            free[j[lo[k]:hi[k]]] = False
+    return np.array(keep, int)
+
+
+HABITATS = ("water's edge", "damp bank", "shade", "slope", "open ground")
+
+
+def habitat(land, canopy, x, y, z):
+    """The name of the place each plant stands in."""
+    q = land_at(land, None, x, y, z, None)
+    dark, _t = shade(canopy, x, y)
+    steep = land.at(land.slope, x, y)
+    return np.select([q["shore"] < 1.0, q["shore"] < 6.0, dark > 0.45, steep > 18], [0, 1, 2, 3], 4)
 
 
 # ---------------------------------------------------------------- work done by hand

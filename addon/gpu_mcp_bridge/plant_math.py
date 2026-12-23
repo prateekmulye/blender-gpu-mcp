@@ -40,7 +40,7 @@ SPECIES = {
     "pine": dict(wide=0.29, clear=0.06, foot=0.06, lead=0.9, leaf="needles", length=0.13, count=0, thick=0.016, bark="scaly"),
 }
 TREES = tuple(SPECIES)
-GROUND = ("grass", "flower", "reed", "fern", "litter")
+GROUND = ("grass", "flower", "reed", "fern", "litter", "moss", "deadwood")
 
 # Colours a leaf can have, from the first to turn to the last. Each leaf takes a place between them.
 LEAF = {
@@ -727,6 +727,40 @@ def tree(kind, size, seed, season, bloom=1.0, age=None, trunk=None):
     return out
 
 
+# ---------------------------------------------------------------- where each kind likes to grow
+
+# Each number runs from 0 to 1. wet: 1 is the water's edge, 0.35 ordinary ground. warm: 0.6 is a mild lowland. deep: soil,
+# thin on slopes. light: 1 is open sky, 0 under a closed crown. A pair is the best value and how far from it a kind still does well;
+# with three, how far below and how far above. crowns: how much of its own crown and a neighbour's may share the same air.
+LIKES = {
+    "blossom": dict(wet=(0.50, 0.22, 0.30), warm=(0.62, 0.22), deep=0.7, light=(1.0, 0.55), crowns=0.22),
+    "maple": dict(wet=(0.48, 0.20, 0.30), warm=(0.55, 0.25), deep=0.7, light=(0.8, 0.8), crowns=0.30),
+    "oak": dict(wet=(0.32, 0.25, 0.22), warm=(0.65, 0.25), deep=0.8, light=(1.0, 0.6), crowns=0.18),
+    "birch": dict(wet=(0.50, 0.30, 0.38), warm=(0.45, 0.30), deep=0.3, light=(1.0, 0.45), crowns=0.25),
+    "broadleaf": dict(wet=(0.45, 0.22, 0.28), warm=(0.60, 0.25), deep=0.7, light=(0.9, 0.7), crowns=0.28),
+    "pine": dict(wet=(0.28, 0.30, 0.28), warm=(0.38, 0.35), deep=0.2, light=(1.0, 0.6), crowns=0.28),
+    "bush": dict(wet=(0.45, 0.25, 0.32), warm=(0.60, 0.30), deep=0.4, light=(0.7, 0.42), crowns=0.35),
+    "grass": dict(wet=(0.36, 0.30, 0.17), warm=(0.60, 0.35), deep=0.2, light=(1.0, 0.45), crowns=1.0),
+    "flower": dict(wet=(0.45, 0.20, 0.22), warm=(0.65, 0.25), deep=0.4, light=(1.0, 0.45), crowns=1.0),
+    "reed": dict(wet=(1.0, 0.13, 0.30), warm=(0.60, 0.40), deep=0.2, light=(1.0, 0.75), crowns=1.0),
+    "fern": dict(wet=(0.62, 0.24, 0.24), warm=(0.52, 0.25), deep=0.4, light=(0.25, 0.42), crowns=1.0),
+    "moss": dict(wet=(0.72, 0.28, 0.20), warm=(0.48, 0.30), deep=0.0, light=(0.15, 0.50), crowns=1.0),
+    "litter": dict(wet=(0.35, 1.0, 0.45), warm=(0.6, 1.0), deep=0.0, light=(0.0, 0.62), crowns=1.0),
+    "deadwood": dict(wet=(0.4, 1.0, 0.45), warm=(0.6, 1.0), deep=0.0, light=(0.1, 0.60), crowns=1.0),
+}
+
+
+def suits(kind, wet, warm, deep, light):
+    """How well a kind does at each place, 0 to 1: as well as the worst of what it needs allows."""
+    q = LIKES[kind]
+
+    def near(v, best, below, above=None):
+        d = np.asarray(v, float) - best
+        return np.exp(-(d / np.where(d < 0, below, above or below)) ** 2)
+    soil = 1 - q["deep"] * (1 - np.clip(np.asarray(deep, float), 0, 1))
+    return near(wet, *q["wet"]) * near(warm, *q["warm"]) * near(light, *q["light"]) * soil
+
+
 # ---------------------------------------------------------------- plants near the ground
 
 class Tuft:
@@ -927,8 +961,88 @@ def litter(size, seed, season, of="broadleaf"):
     return s.done()
 
 
+MOSS = {"spring": [(0.030, 0.060, 0.010), (0.115, 0.185, 0.022)], "summer": [(0.026, 0.050, 0.010), (0.095, 0.150, 0.020)], "autumn": [(0.034, 0.048, 0.011), (0.120, 0.130, 0.024)], "winter": [(0.028, 0.044, 0.012), (0.075, 0.105, 0.024)]}
+
+
+def moss(size, seed, season):
+    """A cushion of moss: low domes that run into each other, set all over with short shoots."""
+    key = M.stream_key("moss", seed)
+    s = Tuft(["blade"])
+    g = M.rand(key, np.arange(9)[:, None], np.arange(4)[None])
+    a = g[:, 0] * math.tau
+    mid = np.stack([np.cos(a), np.sin(a)], 1) * (size * 0.72 * np.sqrt(np.arange(9) / 9))[:, None]
+    wide = size * (0.24 + 0.22 * g[:, 1])
+    tall = wide * (0.22 + 0.16 * g[:, 2])
+
+    def top(p):
+        d = np.linalg.norm(p[:, None] - mid[None], axis=2) / wide[None]
+        return (np.maximum(1 - d ** 2, 0) ** 0.5 * tall[None]).max(1)
+    low, high = np.array(MOSS[season])
+    rings, sides = 7, 26
+    w = np.arange(sides) * math.tau / sides
+    for k in range(9):  # the ground of each dome, dark between the shoots
+        t = np.linspace(0, 1, rings)[1:]
+        p = np.concatenate([mid[k][None], (mid[k][None, None] + np.stack([np.cos(w), np.sin(w)], 1)[None] * (t * wide[k])[:, None, None]).reshape(-1, 2)])
+        q = np.arange(sides)
+        s.add(np.column_stack([p, np.maximum(1 - (np.r_[0, np.repeat(t, sides)]) ** 2, 0) ** 0.5 * tall[k] - 0.004 * size]), np.stack([q * 0, 1 + q, 1 + (q + 1) % sides], 1), low * 0.9)
+        i, j = (v.ravel() for v in np.meshgrid(np.arange(rings - 2), q, indexing="ij"))
+        s.loops.append(np.stack([1 + i * sides + j, 1 + (i + 1) * sides + j, 1 + (i + 1) * sides + (j + 1) % sides, 1 + i * sides + (j + 1) % sides], 1).ravel() + s.n - len(p))
+        s.sizes.append(np.full(len(i), 4))
+        s.slot.append(np.zeros(len(i), int))
+    n = 1500
+    q = M.rand(key + 1, np.arange(n)[:, None], np.arange(9)[None])
+    of = np.searchsorted(np.cumsum(wide ** 2) / (wide ** 2).sum(), q[:, 0]).clip(0, 8)
+    a = q[:, 1] * math.tau
+    p = mid[of] + np.stack([np.cos(a), np.sin(a)], 1) * (wide[of] * np.sqrt(q[:, 2]) * 1.03)[:, None]
+    root = np.column_stack([p, top(p) - 0.006 * size])
+    out = unit(np.column_stack([(p - mid[of]) / wide[of][:, None], np.full(n, 0.9)]) + (q[:, 3:6] - 0.5) * 0.9)
+    long = size * (0.045 + 0.05 * q[:, 6])
+    t = np.linspace(0, 1, 3)[None, :, None]
+    line = root[:, None] + out[:, None] * (long[:, None, None] * t)
+    side = unit(np.cross(out, q[:, 3:6] - 0.5 + 1e-3))[:, None] * (size * 0.0075) * np.array([0.8, 1.0, 0.12])[None, :, None]
+    tone = (low + (high - low) * (t ** 0.8)) * (0.7 + 0.6 * q[:, 7])[:, None, None]
+    s.ribbons(line, side, tone)
+    return s.done()
+
+
+def deadwood(size, seed, season):
+    """A fallen limb with the stubs of its branches, moss on its upper side."""
+    key = M.stream_key("deadwood", seed)
+    g = M.rand(key, np.arange(12))
+    wood = Wood()
+    t = np.r_[-0.5, -0.4985, np.linspace(-0.47, 0.5, 22)]
+    thick = size * (0.032 + 0.028 * g[0])
+    line = np.stack([t * size, 0.05 * size * np.sin(t * 5 + g[1] * 6), thick * 0.72 + 0.012 * size * np.sin(t * 9 + g[2] * 6)], 1)
+    rad = thick * np.interp(t, [-0.5, -0.4985, -0.47, 0.42, 0.5], [0.02, 0.9, 1.0, 0.62, 0.05]) * (1 + 0.07 * np.sin(t * 40 + g[3] * 6))
+    sides = 14
+    w = np.arange(sides) * math.tau / sides
+    knobs = 1 + 0.06 * np.sin(w * 3 + t[:, None] * 8)[None] + 0.04 * np.sin(w * 5 - t[:, None] * 17)[None]
+    wood.tubes(line[None], rad[None], sides, [0], knobs)
+    for i in range(5):
+        q = M.rand(key + 1 + i, np.arange(6))
+        k = int(4 + q[0] * 15)
+        a = q[1] * math.pi
+        way = unit(np.array([0.7, math.cos(a), 0.15 + math.sin(a)]))
+        long = size * (0.05 + 0.24 * q[2] ** 2)
+        s5 = np.linspace(0, 1, 5)
+        wood.tubes((line[k] + way * (s5 * long)[:, None] + UP * (-(s5 ** 2) * long * 0.25)[:, None])[None], (rad[k] * (0.5 - 0.2 * q[3]) * (1 - 0.7 * s5))[None], 6, [i + 1])
+    d = wood.done()
+    out = {"co": d["co"].astype(np.float32), "loops": d["faces"].ravel().astype(np.int32), "sizes": np.full(len(d["faces"]), 4, np.int32), "uv": d["uv"].astype(np.float32), "slot": np.zeros(len(d["faces"]), np.int32),
+           "mats": ["furrowed bark"], "smooth": True, "at": [0.0, 0.0, 0.0], "by": "vertex", "bark": d["bark"].astype(np.float32), "thick": d["thick"].astype(np.float32)}
+    up = np.zeros((len(out["co"]), 3))
+    f = d["faces"]
+    normal = np.cross(out["co"][f[:, 2]] - out["co"][f[:, 0]], out["co"][f[:, 3]] - out["co"][f[:, 1]])
+    for k in range(4):
+        np.add.at(up, f[:, k], normal)
+    up = unit(up)[:, 2]
+    x = out["co"] / size
+    grown = np.clip((up * 0.9 + M.noise(x[:, 0] * 9 + 40.2, x[:, 1] * 9 + x[:, 2] * 7 + 3.1, key) * 1.1 - 0.55) * 3, 0, 1)[:, None]
+    out["tint"] = (np.array([0.105, 0.082, 0.064]) * (1 - grown) + np.array(MOSS[season][1]) * 0.9 * grown).astype(np.float32)
+    return out
+
+
 def plant(kind, size, seed, season, bloom=1.0, **more):
     """Anything that grows."""
     if kind in SPECIES:
         return tree(kind, size, seed, season, bloom, **more)
-    return {"grass": grass, "flower": flower, "reed": reed, "fern": fern, "litter": litter}[kind](size, seed, season, **more)
+    return {"grass": grass, "flower": flower, "reed": reed, "fern": fern, "litter": litter, "moss": moss, "deadwood": deadwood}[kind](size, seed, season, **more)
