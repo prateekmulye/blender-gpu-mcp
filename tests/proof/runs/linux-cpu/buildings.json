@@ -1,9 +1,9 @@
 {
  "suite": "tests/buildings.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/buildings.py",
- "date": "2026-12-23 23:10 UTC",
- "seconds": 31,
- "commit": "03409bb85813",
+ "date": "2026-12-23 23:52 UTC",
+ "seconds": 41,
+ "commit": "de88287ae518",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "39480ed063f8117e",
- "product": "0f8dcf37e94c40a0",
+ "tests": "28ccfe58bbb92dff",
+ "product": "71cb311e7161d2da",
  "calls": 0,
  "refused": 0,
  "claims": [

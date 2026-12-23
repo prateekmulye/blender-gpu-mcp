@@ -15,7 +15,7 @@
   },
   "building_make": {
    "ok": 5,
-   "refused": 0
+   "refused": 1
   },
   "delete_object": {
    "ok": 2,
@@ -43,7 +43,7 @@
   },
   "town_make": {
    "ok": 4,
-   "refused": 0
+   "refused": 1
   },
   "world_apply": {
    "ok": 2,
