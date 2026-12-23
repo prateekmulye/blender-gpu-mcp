@@ -98,7 +98,7 @@ def kids(p):
 
 
 def chat(M, T):
-    b = dict(model='local', messages=M, tools=T, temperature=0, seed=1, max_tokens=3000)
+    b = dict(model='local', messages=M, tools=T, temperature=float(os.environ.get('TRIAL_TEMP', 1)), seed=int(sys.argv[3]), max_tokens=3000)
     r = urllib.request.Request(URL + '/chat/completions', json.dumps(b).encode(), {'Content-Type': 'application/json'})
     with urllib.request.urlopen(r, timeout=1500) as f:
         return json.load(f)
@@ -276,6 +276,7 @@ def main():
         calls=calls,
         seconds=round(time.time() - t0, 1),
         tokens=tok,
+        temperature=float(os.environ.get('TRIAL_TEMP', 1)),
         answer=final,
         killed=killed,
     )

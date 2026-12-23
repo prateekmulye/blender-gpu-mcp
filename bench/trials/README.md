@@ -21,3 +21,5 @@ The same agent wrote the private cases and reviews the answers, so this is separ
     BLENDER_PATH=/path/to/blender KIT=/path/to/Blender_Artist_Checks python3 operate.py kit lift 733 /path/to/blender-gpu-mcp default /new/folder
 
 `--skip-chat-parsing` matters. With it off, llama.cpp makes the model write a tool's arguments in one fixed order, so a model that skipped one can't go back for it. We saw it call the same tool five times, each time meaning to add a color. Those runs were thrown out because the fault was in our test and not in the tool.
+
+The model runs at temperature 1, as its maker recommends (`TRIAL_TEMP` changes it). At temperature 0 it once repeated the same few sentences until it ran out of room, which says nothing about the tool.
