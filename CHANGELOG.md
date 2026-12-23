@@ -25,6 +25,9 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - `cell_new` can leave out the nucleus.
 - `render`, `render_animation` and `render_passes` take `isolated` to put every setting back afterwards. `solve_camera` takes `tripod` for shots that only turn, and `overlay` for a picture of the tracks. `set_material` takes `shared`.
 - `bench/blind.py`: sealed trials that another person can open again from scratch, with scripted, agent and human work counted apart and failures kept. `blender-gpu-mcp effects` lists what every tool changes, and `tests/trace_effects.py` checks that list against real runs.
+- A long image sequence that is stopped, by a crash or a lost connection, continues when the same `render_animation` call is made again: finished pictures are checked and kept, only the missing ones are rendered, and pictures of an earlier render stay until all new ones are ready.
+- Files that belong together (a glTF with its textures, a hand-off pack, baked maps) are finished out of sight first and then moved in. If the computer stops in between, the next start completes the set and says so. `tests/whole_files.py` watches the disk while tools run and fails if any of them writes a file where you would look for it.
+- Fixed: physics that was never played or baked stood still at its first frame in rendered videos, image sequences, Alembic and USD files, and after going to a later frame. It is now played first, and `export_model` says which objects glTF cannot move.
 - Fixed: `keyframe` and `pose_keys` changed the interpolation of keys that were not named, so a walk drifted when its tail was looped.
 - Fixed: a render that failed late, such as on a full disk, left its settings and a camera behind. Pictures and videos now replace the earlier file only once they are complete.
 - Fixed: `export_model` gave wrong bounds and no vertices for copies of a mesh. The numbers are now read from the exported file.

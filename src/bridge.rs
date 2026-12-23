@@ -230,6 +230,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/gltf_measure.py"),
     ),
     (
+        "outputs.py",
+        include_str!("../addon/gpu_mcp_bridge/outputs.py"),
+    ),
+    (
+        "playback.py",
+        include_str!("../addon/gpu_mcp_bridge/playback.py"),
+    ),
+    (
+        "frame_jobs.py",
+        include_str!("../addon/gpu_mcp_bridge/frame_jobs.py"),
+    ),
+    (
         "render_scope.py",
         include_str!("../addon/gpu_mcp_bridge/render_scope.py"),
     ),

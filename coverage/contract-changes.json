@@ -1,6 +1,6 @@
 {
  "render": "new optional isolated: put every render setting back afterwards. Settings you do not give are used for the picture and then put back on the scene; what you give stays, as before",
- "render_animation": "new optional isolated. Settings you do not give are put back on the scene afterwards",
+ "render_animation": "new optional isolated. Settings you do not give are put back on the scene afterwards. An interrupted sequence continues when the same call is made again",
  "render_passes": "new optional isolated. Settings you do not give are put back on the scene afterwards",
  "export_model": "description: vertices, copies and bounds are now read from the exported file",
  "ocean": "description: speed 1 is real time at any frame rate; an ocean that exists keeps what is not given",

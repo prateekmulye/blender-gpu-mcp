@@ -19,6 +19,7 @@ import numpy as np
 
 from . import rigid, track_quality
 from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene, _vec
+from .outputs import save_image
 
 CLIP_EXT = (".png", ".jpg", ".jpeg", ".exr", ".webp", ".tif", ".tiff", ".mp4", ".mov", ".mkv", ".webm", ".avi")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".exr", ".webp", ".tif", ".tiff")
@@ -578,8 +579,7 @@ def _overlay(c, obs, seen, first, frame, errors, out):
     img = bpy.data.images.new("track overlay", w, h)
     try:
         img.pixels.foreach_set(px.ravel())
-        img.file_format = "PNG"
-        img.save(filepath=out)
+        save_image(img, out)
     finally:
         bpy.data.images.remove(img)
 

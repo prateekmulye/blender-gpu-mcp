@@ -11,6 +11,7 @@ No network access other than the loopback socket. No telemetry.
 
 import hmac
 import json
+import select
 import socket
 import traceback
 
@@ -42,6 +43,7 @@ def handle(req, conn=None):
     rid = req.get("id") if isinstance(req, dict) else None
     if conn is not None:
         ops.PROGRESS = lambda msg: send(conn, {"id": rid, "progress": msg})
+        ops.ASKER_GONE = lambda: _closed(conn)
     try:
         if not isinstance(req, dict):
             raise ops.OpError("request must be an object")
@@ -65,7 +67,15 @@ def handle(req, conn=None):
         return {"id": rid, "ok": False, "error": f"{type(e).__name__}: {e}",
                 "trace": traceback.format_exc(limit=4)}
     finally:
-        ops.PROGRESS = None
+        ops.PROGRESS = ops.ASKER_GONE = None
+
+
+def _closed(conn):
+    """True when the other end has hung up. Reads nothing."""
+    try:
+        return bool(select.select([conn], [], [], 0)[0]) and conn.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
 
 
 def listen(port):

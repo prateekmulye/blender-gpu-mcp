@@ -25,6 +25,7 @@ from . import liquid_math, ops_fluids
 from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec, progress
 from .ops_fluids import Graph, _closed, _drop_material, _linear, _tree
 from .ops_vfx import _cache_root, _check_keys, _ctx, _frames, _names
+from .outputs import staged
 
 LIQUIDS = {  # look, kg/m3, Pa s at room temperature
     "water": ("water", 998, 0.001), "sea_water": ("sea_water", 1025, 0.0011), "alcohol": ("alcohol", 789, 0.0012),
@@ -458,7 +459,7 @@ def _particle_object(name, path, frames, total, a, b, base, loc, gone):
     # Particles wait where they will first be seen, so blur between frames has nothing to smear.
     for f, (ids, x) in zip(range(b, a - 1, -1), reversed(frames)):
         place[ids], first[ids] = x - base, f
-    with open(path, "wb") as out:
+    with staged(path) as part, open(part, "wb") as out:
         out.write(struct.pack("<12siiffi", b"POINTCACHE2\0", 1, total, float(a), 1.0, len(frames)))
         for ids, x in frames:
             place[ids] = x - base

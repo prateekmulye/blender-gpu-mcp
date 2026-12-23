@@ -130,6 +130,8 @@ pub struct Durable {
     /// Text for the next reply (resume and heartbeat notes).
     notice: Vec<String>,
     force_autosave: bool,
+    /// A call failed since the last save: the scene may hold a part of it that no journal line tells.
+    unsure: bool,
 }
 
 impl Durable {
@@ -158,8 +160,9 @@ impl Durable {
                 .flatten()
                 .filter_map(|v| v.as_str().map(str::to_string))
                 .collect(),
-            notice: vec![],
+            notice: crate::moving::finish(ws),
             force_autosave: false,
+            unsure: false,
             dir,
         };
         if let Some(seq) = state["next_seq"].as_u64() {
@@ -182,6 +185,7 @@ impl Durable {
             .max(d.autosave_seq);
         if !resume {
             let _ = fs::remove_file(d.autosave_path());
+            let _ = fs::remove_dir_all(d.dir.join("frames"));
             d.finished();
             d.autosave_seq = d.seq;
             d.toolsets.clear();
@@ -272,11 +276,24 @@ impl Durable {
         v["t"] = json!(now());
         v["seq"] = json!(self.seq);
         v["atomic"] = json!(tool == "batch" && args["atomic"] == true);
+        v["continues"] = json!(continues(tool, args));
         let _ = write_atomic(&self.dir.join("inflight.json"), v.to_string().as_bytes());
     }
 
     fn finished(&self) {
         let _ = fs::remove_file(self.dir.join("inflight.json"));
+    }
+
+    /// The step whose scene a picture sequence shows. The same render repeated
+    /// leaves the same settings behind, so repeats count as one.
+    fn render_step(&self, tool: &str, args: &Value) -> u64 {
+        self.journal(self.seq.saturating_sub(20))
+            .iter()
+            .rev()
+            .take_while(|e| e["tool"] == tool && e["args"] == *args)
+            .last()
+            .and_then(|e| e["seq"].as_u64())
+            .map_or(self.seq, |s| s - 1)
     }
 
     /// Note the step a batch has reached: one more line in the same file, because
@@ -389,6 +406,11 @@ fn files_note(files: &[String]) -> String {
     )
 }
 
+/// Picture sequences keep their finished frames: see frame_jobs.py.
+fn continues(tool: &str, args: &Value) -> bool {
+    tool == "render_animation" && args["frames"].is_string()
+}
+
 /// What became of the call that was running when everything stopped.
 fn unfinished_note(ws: &Path, v: &Value) -> String {
     let name = |v: &Value| {
@@ -401,6 +423,12 @@ fn unfinished_note(ws: &Path, v: &Value) -> String {
         .to_string()
     };
     let mut text = format!("This call did not finish: {}", name(v));
+    if v["continues"] == true {
+        text.push_str(
+            ". The frames it finished are kept. Make the same call again: only the missing frames are rendered.",
+        );
+        return text;
+    }
     let mut files: Vec<&str> = v["files"]
         .as_array()
         .into_iter()
@@ -583,6 +611,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
             }
         }
     }
+    if top && continues(tool, &args) {
+        ticket(sess, tool, &args)?;
+    }
     sess.depth += 1;
     let mut res = tools::call_raw(sess, tool, args.clone());
     // Headless Blender died under us (crash, killed, socket gone) right away:
@@ -607,6 +638,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
             if let Some(d) = sess.durable.as_ref().filter(|_| watched) {
                 d.started(tool, &args);
             }
+            if continues(tool, &args) {
+                ticket(sess, tool, &args)?;
+            }
             res = tools::call_raw(sess, tool, args.clone());
         }
     }
@@ -620,6 +654,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     let Some(d) = sess.durable.as_mut() else {
         return res;
     };
+    if res.is_err() && is_mutating(tool) {
+        d.unsure = true;
+    }
     if tool == "batch" && res.is_ok() {
         d.finished(); // every step is journaled by now: from here on it is replayed, not undone
     }
@@ -671,6 +708,35 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     }
 }
 
+/// Before a picture sequence: save the scene it will show and tell the add-on
+/// which step that is. After a crash the same scene comes back, so the frames
+/// that are done still fit and only the others are rendered.
+fn ticket(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
+    if !sess.bridge.resumes {
+        return Ok(()); // an open Blender: the artist can change the scene at any time
+    }
+    let Some(d) = sess.durable.as_mut() else {
+        return Ok(());
+    };
+    let step = d.render_step(tool, args);
+    if d.unsure || d.seq != d.autosave_seq {
+        d.force_autosave = true;
+        autosave(sess);
+    }
+    let saved = sess
+        .durable
+        .as_ref()
+        .is_some_and(|d| !d.unsure && d.seq == d.autosave_seq);
+    let step = if saved { json!(step) } else { Value::Null };
+    sess.bridge
+        .call(
+            "render_ticket",
+            json!({ "step": step }),
+            Duration::from_secs(60),
+        )
+        .map(|_| ())
+}
+
 /// An idle connection may have died (Blender closed, laptop slept). Check it
 /// before trusting it, so a call is never sent into a dead socket.
 fn heartbeat(sess: &mut Session) {
@@ -713,6 +779,10 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
         }
         return Ok(());
     }
+    // Blender may have stopped between two files of a set.
+    let moved = crate::moving::finish(sess.bridge.workspace());
+    sess.durable.as_mut().unwrap().notice.extend(moved);
+    let d = sess.durable.as_ref().unwrap();
     for name in ["journal.1.jsonl", "journal.jsonl"] {
         match fs::read_to_string(d.dir.join(name)) {
             Ok(text)
@@ -927,6 +997,7 @@ fn autosave(sess: &mut Session) {
             d.last_save = Some(Instant::now());
             d.last_save_ms = r["ms"].as_u64().unwrap_or(0);
             d.force_autosave = false;
+            d.unsure = false;
         }
         Err(e) => d.notice.push(format!(
             "Autosave failed ({e}); the journal still has every step."

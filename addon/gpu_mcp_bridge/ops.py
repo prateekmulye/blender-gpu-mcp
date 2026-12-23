@@ -18,10 +18,13 @@ import mathutils
 import numpy as np
 
 from . import gltf_measure
-from .render_scope import Scope, staged
+from .outputs import save_image, staged
+from .playback import Playback
+from .render_scope import Scope
 
 WORKSPACE = None  # set by bridge.configure()
 PROGRESS = None  # set by the bridge while a request runs: sends a progress line
+ASKER_GONE = None  # set by the bridge while a request runs: true once whoever asked has disconnected
 
 
 def progress(message):
@@ -1272,9 +1275,7 @@ def _write_preview(src, dst, size):
         nw, nh = max(1, round(w * k)), max(1, round(h * k))
         if (nw, nh) != (w, h):
             img.scale(nw, nh)
-        img.filepath_raw = dst
-        img.file_format = "PNG"
-        img.save()
+        save_image(img, dst)
     finally:
         bpy.data.images.remove(img)
     return dst
@@ -1357,6 +1358,7 @@ def op_render_sprites(args):
         r.use_motion_blur = False  # the sprite camera tracks poses at the sampled frames only
         for o in hidden:
             o.hide_render = True
+        Playback(scene).to(max(frames))
         centers, extent = _sprite_framing(scene, objs, frames, excluded)
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = extent * margin
@@ -1421,9 +1423,7 @@ def _render_sheet(scene, cam, out, tmpdir, frames, ndir, size, elevation, anim,
     img = bpy.data.images.new("bgmcp_atlas", W, H, alpha=True, float_buffer=False)
     try:
         img.pixels.foreach_set(atlas.ravel())
-        img.filepath_raw = out
-        img.file_format = "PNG"
-        img.save()
+        save_image(img, out)
     finally:
         bpy.data.images.remove(img)
     return {
@@ -1581,6 +1581,12 @@ def op_export_gltf(args):
         finally:
             ev.to_mesh_clear()
     out_doc = {"output": out, "stats": stats, "collider": collider}
+    if args.get("animations", True):
+        loose = [o.name for o in objs if o.rigid_body and o.rigid_body.type == "ACTIVE" and not o.rigid_body.kinematic
+                 or any(m.type in {"CLOTH", "SOFT_BODY"} for m in o.modifiers)]
+        if loose:
+            warnings.append(f"{', '.join(loose[:10])}: moved by physics, which glTF cannot hold, so it stands still in this file. "
+                            "Turn it into keys with sim_to_keys, then export again")
     if warnings:
         out_doc["warnings"] = warnings
     return out_doc
@@ -1650,9 +1656,12 @@ def op_set_timeline(args):
     if "fps" in args:
         scene.render.fps, scene.render.fps_base = fps, 1.0
     scene.frame_set(frame)
+    played = Playback(scene).to(frame) if frame != was else None
     out = {"frame_start": start, "frame_end": end, "fps": round(fps / scene.render.fps_base, 3), "frame": scene.frame_current}
     if "frame" not in args and was != frame:
         out["note"] = f"frame {was} is outside the new range, so the scene went to frame {frame}"
+    if played is not None:
+        out["physics"] = f"played from frame {played} to {frame}, so it is where it should be"
     return out
 
 

@@ -73,6 +73,11 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
   python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
+  python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
+  if [[ "$(uname)" == Linux ]]; then
+    python3 tests/whole_files.py run target/debug/blender-gpu-mcp "$ws/whole-files"   # no half-written file where you would look (about 20 minutes)
+  fi
   python3 tests/blind_trials.py target/debug/blender-gpu-mcp "$ws/blind"   # sealed trials and independent reviews
   python3 tests/video_features.py target/debug/blender-gpu-mcp "$ws/video-features"   # every kind of work in one overview video
   python3 tests/dam_break.py --picture docs/images/dam-break.svg   # the liquid against a laboratory dam break, 5 minutes

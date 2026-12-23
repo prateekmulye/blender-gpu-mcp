@@ -7,22 +7,13 @@ render tools promise, and the ones a render only filled in with a default go
 back: asking for a wider picture must not cost the artist their sample count.
 An isolated render puts everything back.
 
-`staged` renders into a hidden folder beside the target and moves the result
-into place only when it is complete, so a failed render never leaves a half
-file where a good one was.
+The picture itself is written with `outputs.staged`, so a failed render never
+leaves a half file where a good one was.
 """
 
-import os
-import shutil
-import tempfile
-import time
 import warnings
-from contextlib import contextmanager
 
 import bpy
-
-STAGE = ".bgmcp-render-"
-STALE_SECONDS = 86400
 
 
 # What a render fills in when it is not told: (arguments, group of settings, setting).
@@ -159,19 +150,3 @@ class Scope:
                 before = used.get((d.type, d.id))
                 if before is not None and d.use != before:
                     d.use = before
-
-
-@contextmanager
-def staged(out):
-    """Give a path to write instead of `out`. Every finished file (stereo makes two) then moves beside `out`."""
-    folder, name = os.path.split(out)
-    for old in os.scandir(folder):  # left by a Blender that was killed while rendering
-        if old.name.startswith(STAGE) and old.is_dir(follow_symlinks=False) and time.time() - old.stat().st_mtime > STALE_SECONDS:
-            shutil.rmtree(old.path, ignore_errors=True)
-    stage = tempfile.mkdtemp(dir=folder, prefix=STAGE)
-    try:
-        yield os.path.join(stage, name)
-        for f in sorted(os.listdir(stage)) if os.path.isdir(stage) else ():
-            os.replace(os.path.join(stage, f), os.path.join(folder, f))
-    finally:
-        shutil.rmtree(stage, ignore_errors=True)

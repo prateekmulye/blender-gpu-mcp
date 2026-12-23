@@ -9,6 +9,7 @@ mod find;
 mod guide;
 mod http;
 mod mcp;
+mod moving;
 mod repair;
 mod schema;
 mod session;

@@ -545,31 +545,19 @@ impl ExportStage {
         Ok(paths)
     }
 
-    // Roll back completed renames in reverse order if any move fails. Publish the manifest last.
-    fn publish(&mut self, destinations: &[PathBuf]) -> Result<(), String> {
-        let mut moves = Vec::new();
-        for (i, dst) in destinations.iter().enumerate() {
-            if Self::exists(dst)? {
-                moves.push((dst.clone(), self.dir.join(format!(".bgmcp-old-{i}"))));
+    /// Publish the manifest last. A failure or a stop in between is undone or completed: see moving.rs.
+    fn publish(&mut self, ws: &Path, destinations: &[PathBuf]) -> Result<(), String> {
+        let moves: Vec<(PathBuf, PathBuf)> = destinations
+            .iter()
+            .map(|dst| Self::exists(dst).map(|_| (self.path(dst), dst.clone())))
+            .collect::<Result<_, _>>()?;
+        crate::moving::commit(ws, &moves, &self.dir).map_err(|e| {
+            if e.contains("could not put") {
+                self.keep = true;
+                return format!("{e}, retained {}", self.dir.display());
             }
-            moves.push((self.path(dst), dst.clone()));
-        }
-        for (i, (from, to)) in moves.iter().enumerate() {
-            if let Err(e) = fs::rename(from, to) {
-                let mut msg = format!("cannot publish export: {e}");
-                for (src, dst) in moves[..i].iter().rev() {
-                    if let Err(err) = fs::rename(dst, src) {
-                        self.keep = true;
-                        msg.push_str(&format!(
-                            "; restore failed: {err}, retained {}",
-                            self.dir.display()
-                        ));
-                    }
-                }
-                return Err(msg);
-            }
-        }
-        Ok(())
+            e
+        })
     }
 }
 
@@ -1080,7 +1068,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
             if previous_asset(&ws, &p, "sprite_atlas")? != previous {
                 return Err("asset changed during rendering".into());
             }
-            stage.publish(&[p, json_path, mpath.clone()])?;
+            stage.publish(&ws, &[p, json_path, mpath.clone()])?;
             Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
         }
         "export_model" => {
@@ -1161,7 +1149,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
                 destinations.push(f.clone());
             }
             destinations.extend([p, mpath.clone()]);
-            stage.publish(&destinations)?;
+            stage.publish(&ws, &destinations)?;
             Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
         }
         _ => {
@@ -1436,7 +1424,9 @@ mod tests {
         let mut stage = ExportStage::new(&old).unwrap();
         fs::write(stage.path(&old), "new").unwrap();
         // Missing staged manifest forces a failure after the model has moved.
-        assert!(stage.publish(&[old.clone(), manifest.clone()]).is_err());
+        assert!(stage
+            .publish(&dir, &[old.clone(), manifest.clone()])
+            .is_err());
         assert_eq!(fs::read(&old).unwrap(), b"old");
         assert_eq!(fs::read(&manifest).unwrap(), b"metadata");
         drop(stage);
@@ -1457,7 +1447,7 @@ mod tests {
         for path in &files[..2] {
             fs::write(stage.path(path), "new").unwrap();
         }
-        assert!(stage.publish(&files).is_err());
+        assert!(stage.publish(&dir, &files).is_err());
         for path in &files {
             assert_eq!(
                 fs::read(path).unwrap(),
@@ -1465,12 +1455,12 @@ mod tests {
             );
         }
         fs::write(stage.path(&files[2]), "new manifest").unwrap();
-        stage.publish(&files).unwrap();
+        stage.publish(&dir, &files).unwrap();
         assert_eq!(fs::read(&files[0]).unwrap(), b"new");
         assert_eq!(fs::read(&files[1]).unwrap(), b"new");
         assert_eq!(fs::read(&files[2]).unwrap(), b"new manifest");
         drop(stage);
-        assert_eq!(fs::read_dir(&dir).unwrap().count(), 3);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 4); // and .bgmcp
         fs::remove_dir_all(dir).unwrap();
     }
 

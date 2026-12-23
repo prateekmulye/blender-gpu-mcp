@@ -18,6 +18,7 @@ import mathutils
 from . import ops
 from .ops_anim import _channelbag
 from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec
+from .playback import Playback
 
 MAX_OBJECTS = 256
 MAX_BAKE_FRAMES = 2000
@@ -678,6 +679,7 @@ def op_sim_to_keys(args):
     total = 0
     original_frame, subframe = sc.frame_current, sc.frame_subframe
     try:
+        Playback(sc).to(a)
         for f in frames:
             sc.frame_set(f)
             dg = bpy.context.evaluated_depsgraph_get()
