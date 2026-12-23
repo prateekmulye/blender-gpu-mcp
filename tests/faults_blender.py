@@ -5,6 +5,7 @@ Run with blender -b --factory-startup --python-exit-code 1 -P tests/faults_blend
 # proof: in-blender
 import json
 import math
+import os
 import shutil
 import struct
 import sys
@@ -32,6 +33,197 @@ def key(f, frame):
 def handles(f):
     return [(tuple(k.co), k.interpolation, k.easing, k.handle_left_type, k.handle_right_type,
              tuple(k.handle_left), tuple(k.handle_right)) for k in f.keyframe_points]
+
+
+class Kept(unittest.TestCase):
+    """One change asked for, one change made. The artist's other choices stay, and the reply says from what to what."""
+
+    def setUp(self):
+        ops.op_reset_scene({})
+        for n in ("Bell", "Pot"):
+            ops.op_add_primitive({"kind": "cube", "name": n})
+        ops.op_set_material({"name": "Bell", "material": "Bronze", "base_color": [0.6, 0.3, 0.1, 1], "metallic": 1, "roughness": 0.2})
+        ops.op_set_camera({"location": [3, -9, 2], "target": [0, 1, 1], "lens_mm": 35})
+        ops.op_set_world({"color": [0.9, 0.2, 0.1], "strength": 0.4})
+        ops.op_set_timeline({"frame_start": 10, "frame_end": 90, "frame": 33})
+        self.cam = bpy.context.scene.camera
+
+    def seen(self):
+        c, w = self.cam, bpy.context.scene.world.node_tree.nodes["Background"].inputs
+        return {"place": tuple(c.location), "turn": tuple(c.rotation_euler), "lens": c.data.lens, "type": c.data.type, "ortho": c.data.ortho_scale,
+                "clip": c.data.clip_end, "sky": tuple(w["Color"].default_value), "light": w["Strength"].default_value,
+                "time": (bpy.context.scene.frame_start, bpy.context.scene.frame_end, bpy.context.scene.frame_current)}
+
+    def only(self, op, args, *changed):
+        was = self.seen()
+        out = getattr(ops, op)(args)
+        now = self.seen()
+        self.assertEqual({k for k in was if was[k] != now[k]}, set(changed), (op, args))
+        return out
+
+    def look(self, name):
+        m = bpy.data.objects[name].material_slots[0].material
+        i = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
+        return m.name, [round(v, 3) for v in i["Base Color"].default_value], i["Metallic"].default_value, round(i["Roughness"].default_value, 3)
+
+    def test_a_longer_lens_keeps_the_shot(self):
+        r = self.only("op_set_camera", {"lens_mm": 65}, "lens")
+        self.assertEqual(r["changed"], {"lens_mm": [35, 65]})
+        r = self.only("op_set_camera", {"location": [0, -9, 2]}, "place")
+        self.assertIn("still points", r["note"])
+        self.only("op_set_camera", {"target": [0, 0, 5]}, "turn")
+        self.only("op_set_camera", {"ortho_scale": 7}, "ortho")
+        self.only("op_set_camera", {"projection": "orthographic"}, "type")
+        with self.assertRaises(ops.OpError):
+            ops.op_set_camera({})
+
+    def test_a_camera_on_a_dolly_goes_where_it_is_told(self):
+        dolly = bpy.data.objects.new("Dolly", None)
+        bpy.context.scene.collection.objects.link(dolly)
+        dolly.location, dolly.rotation_euler, dolly.scale = (1, 2, 3), (0, 0.2, 1), (2, 2, 2)
+        self.cam.parent = dolly
+        r = ops.op_set_camera({"location": [4, -4, 2], "target": [0, 0, 0]})
+        bpy.context.view_layer.update()
+        self.assertLess((self.cam.matrix_world.translation - mathutils.Vector((4, -4, 2))).length, 1e-4)
+        self.assertLess((self.cam.matrix_world.to_3x3() @ mathutils.Vector((0, 0, -1))).angle(mathutils.Vector((-4, 4, -2))), 1e-3)
+        self.assertNotIn("held", r)
+
+    def test_sky_color_and_strength_are_separate(self):
+        self.assertEqual(self.only("op_set_world", {"strength": 2}, "light")["changed"], {"strength": [0.4, 2]})
+        self.only("op_set_world", {"color": [0, 0, 1]}, "sky")
+
+    def test_the_playhead_stays_while_it_can(self):
+        self.only("op_set_timeline", {"frame_end": 60}, "time")
+        self.assertEqual(self.seen()["time"], (10, 60, 33))
+        r = ops.op_set_timeline({"frame_start": 40})
+        self.assertEqual(self.seen()["time"], (40, 60, 40))
+        self.assertIn("33", r["note"])
+
+    def test_a_bit_rougher_is_still_bronze(self):
+        r = ops.op_set_material({"name": "Bell", "roughness": 0.5})
+        self.assertEqual(self.look("Bell"), ("Bronze", [0.6, 0.3, 0.1, 1], 1, 0.5))
+        self.assertEqual((r["applied"], r["changed"]), (["roughness"], {"roughness": [0.2, 0.5]}))
+
+    def test_a_material_used_elsewhere_is_copied_first(self):
+        ops.op_set_material({"name": "Pot", "material": "Bronze"})
+        r = ops.op_set_material({"name": "Bell", "roughness": 0.7})
+        self.assertEqual(self.look("Pot"), ("Bronze", [0.6, 0.3, 0.1, 1], 1, 0.2))
+        self.assertEqual(self.look("Bell")[1:], ([0.6, 0.3, 0.1, 1], 1, 0.7))
+        self.assertEqual(r["copied_from"], "Bronze")
+
+    def test_a_glow_keeps_its_strength(self):
+        ops.op_set_material({"name": "Bell", "emission_color": [1, 0, 0, 1], "emission_strength": 6})
+        ops.op_set_material({"name": "Bell", "emission_color": [0, 1, 0, 1]})
+        i = bpy.data.materials["Bronze"].node_tree.nodes["Principled BSDF"].inputs
+        self.assertEqual(i["Emission Strength"].default_value, 6)
+
+    def test_a_setting_that_does_not_show_is_said(self):
+        tree = bpy.data.materials["Bronze"].node_tree
+        noise = tree.nodes.new("ShaderNodeTexNoise")
+        tree.links.new(noise.outputs[0], tree.nodes["Principled BSDF"].inputs["Roughness"])
+        self.assertIn("Noise", ops.op_set_material({"name": "Bell", "roughness": 0.9})["held"])
+        tree.nodes.remove(tree.nodes["Principled BSDF"])
+        with self.assertRaisesRegex(ops.OpError, "without a Principled"):
+            ops.op_set_material({"name": "Bell", "roughness": 0.9})
+
+    def test_a_render_gives_back_the_settings_it_filled_in(self):
+        sc = bpy.context.scene
+        sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1998, 1080, 50
+        sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", 777, False
+        sc.render.film_transparent = True
+        read = lambda: (sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage, sc.cycles.samples,
+                        sc.cycles.use_denoising, sc.render.film_transparent, sc.render.engine)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ops, "WORKSPACE", d):
+            out = os.path.join(d, "a.png")
+            ops.op_render({"output": out, "width": 32, "engine": "workbench"})
+            self.assertEqual(read(), (32, 1080, 100, 777, False, True, "BLENDER_WORKBENCH"))  # what was given stays, as before
+            sc.render.engine = "CYCLES"
+            ops.op_render({"output": out, "width": 32, "height": 16, "samples": 1})
+            self.assertEqual(read(), (32, 16, 100, 1, False, True, "CYCLES"))
+
+    def test_fog_keeps_its_box_and_where_the_artist_moved_it(self):
+        ops.OPS["fog"]({"visibility_m": 80, "size": [9, 8, 3], "location": [1, 2, 0], "patchy": 0.6, "ground_layer_m": 2, "color": [0.5, 0.6, 0.7]})
+        o = bpy.data.objects["Fog"]
+        o.location.x = 5  # by hand
+        out = ops.OPS["fog"]({"visibility_m": 30})
+        made = json.loads(o["bgmcp_fog"])
+        self.assertEqual(out["changed"], {"visibility_m": [80, 30]})
+        self.assertEqual([round(v, 3) for v in o.location], [5, 2, 0])
+        self.assertEqual([round(v, 2) for v in o.dimensions[:2]], [9, 8])
+        self.assertEqual((made["patchy"], made["ground_layer_m"], made["made_with"]["color"]), (0.6, 2, [0.5, 0.6, 0.7]))
+        with self.assertRaisesRegex(ops.OpError, "visibility_m"):
+            ops.OPS["fog"]({"name": "Mist", "size": [1, 1, 1]})
+
+    def test_a_soft_body_and_a_drawing_layer_keep_the_rest(self):
+        ops.OPS["soft_body"]({"object": "Pot", "mass": 3, "stiffness": 0.8, "bend": 2, "goal": 0.4, "self_collision": True})
+        ops.OPS["soft_body"]({"object": "Pot", "friction": 5})
+        sb = bpy.data.objects["Pot"].soft_body
+        self.assertEqual((sb.mass, round(sb.pull, 3), sb.bend, sb.use_goal, round(sb.goal_default, 3), sb.use_self_collision, sb.friction), (3, 0.8, 2, True, 0.4, True, 5))
+        ops.OPS["soft_body"]({"object": "Pot", "goal": False})
+        self.assertEqual((sb.use_goal, sb.mass), (False, 3))
+        ops.OPS["gp_new"]({"name": "Ink"})
+        ops.OPS["gp_layer"]({"object": "Ink", "layer": "Wash", "tint_color": [1, 0, 0], "tint_factor": 0.25, "opacity": 0.5})
+        ops.OPS["gp_layer"]({"object": "Ink", "layer": "Wash", "tint_color": [0, 0, 1]})
+        layer = bpy.data.objects["Ink"].data.layers["Wash"]
+        self.assertEqual((tuple(layer.tint_color), layer.tint_factor, layer.opacity), ((0, 0, 1), 0.25, 0.5))
+        ops.OPS["gp_layer"]({"object": "Ink", "layer": "Wash", "tint_factor": 0.75})
+        self.assertEqual(layer.tint_factor, 0.75)
+
+    def test_an_ocean_keeps_its_waves_and_its_timing(self):
+        ops.OPS["ocean"]({"object": "Sea", "size": 60, "wind": 12, "choppiness": 0.3, "wave_scale": 2, "seed": 5, "resolution": 4, "frames": [20, 68], "speed": 0.5})
+        m = bpy.data.objects["Sea"].modifiers["Ocean"]
+        curve = lambda: [tuple(round(v, 4) for v in k.co) for k in ops._fcurves(m.id_data.animation_data)[0].keyframe_points]
+        was = curve()
+        ops.OPS["ocean"]({"object": "Sea", "foam": 0.2})
+        self.assertEqual((m.spatial_size, m.wind_velocity, round(m.choppiness, 3), m.wave_scale, m.random_seed, m.resolution), (60, 12, 0.3, 2, 5, 4))
+        self.assertEqual(curve(), was)
+        ops.OPS["ocean"]({"object": "Sea", "speed": 1})
+        self.assertEqual(curve(), [was[0], (68, round(was[1][1] * 2, 4))])
+
+
+class Locked(unittest.TestCase):
+    """An agent moved an object the artist had locked, and said it had not. Now nothing moves it until it is unlocked."""
+
+    def setUp(self):
+        ops.op_reset_scene({})
+        ops.op_add_primitive({"kind": "cube", "name": "Statue", "location": [1, 2, 3]})
+        self.o = bpy.data.objects["Statue"]
+        self.o.lock_location = (True, True, False)
+
+    def refused(self, op, args):
+        o = self.o
+        was = tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)
+        with self.assertRaisesRegex(ops.OpError, "locked in Blender"):
+            ops.OPS[op](args)
+        self.assertEqual((tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)), was)
+
+    def test_a_locked_object_stays_until_it_is_unlocked(self):
+        self.refused("transform", {"name": "Statue", "location": [5, 2, 3]})
+        self.refused("transform", {"name": "Statue", "move_by": [0, 1, 0], "rotation_deg": [0, 0, 20]})
+        self.refused("keyframe", {"name": "Statue", "frame": 5, "location": [5, 2, 3]})
+        self.refused("set_props", {"target": "objects/Statue", "props": {"location": [5, 2, 3]}})
+        self.assertIsNone(self.o.animation_data)
+        ops.OPS["transform"]({"name": "Statue", "location": [1, 2, 7], "scale": [2, 2, 2]})  # height and size are free
+        self.assertEqual(tuple(self.o.location), (1, 2, 7))
+        ops.OPS["set_props"]({"target": "objects/Statue", "props": {"lock_location": [False, False, False]}})
+        ops.OPS["transform"]({"name": "Statue", "location": [5, 2, 3]})
+        self.assertEqual(tuple(self.o.location), (5, 2, 3))
+
+    def test_the_list_says_what_is_locked(self):
+        self.o.lock_scale = (True, True, True)
+        ops.op_add_primitive({"kind": "cube", "name": "Free"})
+        rows = {r["name"]: r.get("locked") for r in ops.op_list_objects({})["objects"]}
+        self.assertEqual(rows, {"Statue": ["location x", "location y", "scale"], "Free": None})
+
+    def test_a_locked_camera_can_still_change_its_lens(self):
+        ops.op_set_camera({"location": [3, -9, 2]})
+        cam = bpy.context.scene.camera
+        cam.lock_location = cam.lock_rotation = (True, True, True)
+        with self.assertRaisesRegex(ops.OpError, "locked in Blender"):
+            ops.op_set_camera({"location": [0, -9, 2], "lens_mm": 85})
+        self.assertEqual((tuple(cam.location), cam.data.lens), ((3, -9, 2), 50))
+        ops.op_set_camera({"lens_mm": 85})
+        self.assertEqual((tuple(cam.location), cam.data.lens), ((3, -9, 2), 85))
 
 
 class Places(unittest.TestCase):

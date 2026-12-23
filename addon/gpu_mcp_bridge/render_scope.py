@@ -2,8 +2,10 @@
 
 A render has to change the engine, size, samples, device, output path, format,
 passes and sometimes the camera. `Scope` remembers all of them first. If the
-render fails they all go back. If it works they stay, as the render tools
-promise, unless the caller asked for an isolated render.
+render fails they all go back. If it works, the settings the caller gave stay, as the
+render tools promise, and the ones a render only filled in with a default go
+back: asking for a wider picture must not cost the artist their sample count.
+An isolated render puts everything back.
 
 `staged` renders into a hidden folder beside the target and moves the result
 into place only when it is complete, so a failed render never leaves a half
@@ -21,6 +23,25 @@ import bpy
 
 STAGE = ".bgmcp-render-"
 STALE_SECONDS = 86400
+
+
+# What a render fills in when it is not told: (arguments, group of settings, setting).
+# None of the arguments given means the scene keeps its own value.
+FILLED_IN = (
+    (("width",), "render", "resolution_x"),
+    (("height",), "render", "resolution_y"),
+    (("width", "height"), "render", "resolution_percentage"),
+    (("engine",), "render", "engine"),
+    (("transparent",), "render", "film_transparent"),
+    (("transparent",), "image", "color_mode"),
+    (("samples",), "eevee", "taa_render_samples"),
+    (("samples",), "cycles", "samples"),
+    ((), "cycles", "use_adaptive_sampling"),
+    (("denoise",), "cycles", "use_denoising"),
+    (("denoise",), "cycles", "denoiser"),
+    (("denoise",), "cycles", "denoising_use_gpu"),
+    (("device",), "cycles", "device"),
+)
 
 
 def _plain(value):
@@ -66,8 +87,9 @@ def _read(owner, only):
 class Scope:
     """`with Scope(scene, isolated) as s:` around everything from the first setting to the finished file."""
 
-    def __init__(self, scene, isolated=False):
+    def __init__(self, scene, isolated=False, given=()):
         self.scene, self.isolated, self.changed = scene, isolated, False
+        self.filled_in = {(group, key) for names, group, key in FILLED_IN if not any(n in given for n in names)}
         self.layer = bpy.context.view_layer
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
@@ -87,29 +109,23 @@ class Scope:
         if kind is not None or self.isolated:
             self.restore()
         else:
+            self._put_back([(name, owner, only, {k: v for k, v in old.items() if (name, k) in self.filled_in})
+                            for name, owner, only, old in self.saved])
             self.changed = self.scene.camera != self.camera or any(
                 # Where the last picture went says nothing about the scene.
                 key != "filepath" and now.get(key) != value
                 for _, owner, only, old in self.saved for now in (_read(owner, only),) for key, value in old.items())
         return False
 
-    def restore(self):
-        scene = self.scene
-        if scene.camera != self.camera:
-            made = scene.camera
-            scene.camera = self.camera
-            if self.camera is None and made is not None:  # the only camera a render adds is the missing one
-                data = made.data
-                bpy.data.objects.remove(made, do_unlink=True)
-                if data is not None and data.users == 0:
-                    bpy.data.cameras.remove(data)
+    @staticmethod
+    def _put_back(saved):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             # Some values only fit once another is back (bit depth after file format), and
             # setting a container resets its codec, so go round until nothing differs.
             for _ in range(5):
                 wrong = 0
-                for _name, owner, only, old in self.saved:
+                for _name, owner, only, old in saved:
                     now = _read(owner, only)
                     for key, value in old.items():
                         if now.get(key) == value:
@@ -121,6 +137,18 @@ class Scope:
                             pass
                 if not wrong:
                     break
+
+    def restore(self):
+        scene = self.scene
+        if scene.camera != self.camera:
+            made = scene.camera
+            scene.camera = self.camera
+            if self.camera is None and made is not None:  # the only camera a render adds is the missing one
+                data = made.data
+                bpy.data.objects.remove(made, do_unlink=True)
+                if data is not None and data.users == 0:
+                    bpy.data.cameras.remove(data)
+        self._put_back(self.saved)
         if (scene.frame_current, scene.frame_subframe) != self.frame:
             scene.frame_set(self.frame[0], subframe=self.frame[1])
         if self.devices is not None:

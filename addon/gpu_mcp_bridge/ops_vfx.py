@@ -390,7 +390,13 @@ def op_soft_body(args):
         plan.update(use_goal=True, goal_default=_num(args, "goal", 0.7, 0, 1), goal_spring=_num(args, "goal_spring", 0.5, 0, 0.999))
     else:
         plan["use_goal"] = False
-    m = _mod_of(o, "SOFT_BODY") or o.modifiers.new("Softbody", "SOFT_BODY")
+    if _mod_of(o, "SOFT_BODY"):  # a soft body that is there keeps what was not mentioned
+        argument = {"pull": "stiffness", "push": "stiffness", "use_self_collision": "self_collision", "use_goal": "goal", "goal_default": "goal"}
+        if "goal_spring" in args:
+            plan["goal_spring"] = _num(args, "goal_spring", 0.5, 0, 0.999)
+        plan = {k: v for k, v in plan.items() if argument.get(k, k) in args}
+    else:
+        o.modifiers.new("Softbody", "SOFT_BODY")
     sb = o.soft_body
     sb.use_edges = True
     for k, v in plan.items():
@@ -508,12 +514,15 @@ def op_fluid(args):
 def op_ocean(args):
     name = _name(args, "object")
     o = bpy.data.objects.get(name)
-    size = _num(args, "size", 20, 0.1, 10000)
-    plan = {"resolution": _int(args, "resolution", 10, 1, 64), "spatial_size": int(size),
+    old = _mod_of(o, "OCEAN") if o is not None else None
+    plan = {"resolution": _int(args, "resolution", 10, 1, 64), "spatial_size": int(_num(args, "size", 20, 0.1, 10000)),
             "wave_scale": _num(args, "wave_scale", 1, 0, 100), "choppiness": _num(args, "choppiness", 1, 0, 10),
             "wind_velocity": _num(args, "wind", 30, 0, 200), "random_seed": _int(args, "seed", 0, 0, 2**31 - 1),
             "spectrum": {"phillips": "PHILLIPS", "pierson_moskowitz": "PIERSON_MOSKOWITZ", "jonswap": "JONSWAP",
                          "texel_marsen_arsloe": "TEXEL_MARSEN_ARSLOE"}[_choice(args, "spectrum", "phillips", ("phillips", "pierson_moskowitz", "jonswap", "texel_marsen_arsloe"))]}
+    if old:  # an ocean that is there keeps what was not mentioned
+        argument = {"spatial_size": "size", "wind_velocity": "wind", "random_seed": "seed"}
+        plan = {k: v for k, v in plan.items() if argument.get(k, k) in args}
     foam = _num(args, "foam", 0, 0, 1) if "foam" in args else None
     a, b = _frames(args)
     speed = _num(args, "speed", 1, 0, 100)
@@ -536,11 +545,23 @@ def op_ocean(args):
     path = m.path_from_id("time")
     # The sea starts at time 0 on the first frame, wherever the shot begins, and then runs in real seconds.
     r = _scene().render
-    seconds = (b - a) * r.fps_base / r.fps
-    m.time = 0.0
-    o.keyframe_insert(path, frame=a)
-    m.time = seconds * speed
-    o.keyframe_insert(path, frame=b)
+    second = r.fps / r.fps_base
+    ad = o.animation_data
+    clock = next((fc for fc in ops._fcurves(ad) if fc.data_path == path and len(fc.keyframe_points) > 1), None) if ad and ad.action else None
+    if old and clock:
+        (fa, ta), (fb, tb) = clock.keyframe_points[0].co, clock.keyframe_points[-1].co
+        if "frames" not in args:
+            a, b = int(round(fa)), int(round(fb))
+        if "speed" not in args and fb > fa:
+            speed = round((tb - ta) * second / (fb - fa), 6)
+    seconds = (b - a) / second
+    if not (old and clock) or "frames" in args or "speed" in args:
+        if clock:
+            clock.keyframe_points.clear()
+        m.time = 0.0
+        o.keyframe_insert(path, frame=a)
+        m.time = seconds * speed
+        o.keyframe_insert(path, frame=b)
     ad = o.animation_data
     for fc in ops._fcurves(ad):
         if fc.data_path == path:

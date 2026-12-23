@@ -6,9 +6,9 @@
 blender_status | gpu_info: which graphics card renders; list_objects: what is in the scene | - | - | If this fails, nothing else will work: fix BLENDER_PATH.
 gpu_info | blender_status: version and features | - | - | It also selects the device. To only look, use describe on scene/cycles.
 reset_scene | checkpoint: go back to an earlier state; delete_object: remove one thing; scene_use: start another scene beside this one | - | list_objects | Removes everything. Save a checkpoint first.
-list_objects | describe: every setting of one thing; scene_check: what the camera sees; mesh_info: one mesh's geometry | - | - | Long scenes come in pages.
+list_objects | describe: every setting of one thing; scene_check: what the camera sees; mesh_info: one mesh's geometry | - | - | Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
 add_primitive | mesh_from_data: exact own shape; precise_model: machined parts; curve_new: pipes and rails; prop_new: plants, rocks, lamps | - | scene_check, list_objects | The name must be free.
-transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys.
+transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked.
 delete_object | set_props: only hide it (hide_render); edit_keys: remove its motion | object | list_objects | Save a checkpoint first; only a restore brings it back.
 join_objects | set_props: group them with a parent and keep them apart; boolean: one solid without inner walls | mesh objects | mesh_info | Parts can't be edited one by one afterwards. Keep them apart while the design may change.
 shade | modifier: rounder shape, not only shading; sculpt_prepare: a denser mesh | mesh object | render | Changes how light falls, not the shape.

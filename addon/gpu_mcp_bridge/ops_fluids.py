@@ -418,21 +418,37 @@ def _scene_wind():
         return [0, 0, 0]
 
 
+def _fog_as_made(o):
+    """The settings a fog was made with, so that a change to one leaves the others alone."""
+    was = json.loads(o["bgmcp_fog"])
+    # Fog from before made_with was recorded lists only these.
+    older = {"visibility_m": was.get("visibility_m"), "size": was.get("size"), "patchy": was.get("patchy"),
+             "ground_layer_m": was.get("ground_layer_m"), "wind": was.get("wind_m_s")}
+    made = dict(was.get("made_with") or {k: v for k, v in older.items() if v is not None})
+    made["location"] = [round(v, 6) for v in o.location]  # it may have been moved by hand since
+    return made
+
+
 def op_fog(args):
     name = _name(args, required=False) or "Fog"
+    old = bpy.data.objects.get(name)
+    if old and not old.get("bgmcp_fog"):
+        raise OpError(f"{name} exists and is not fog")
+    given = {k: v for k, v in args.items() if k != "name"}
+    kept = _fog_as_made(old) if old else {}
+    args = {**kept, **given}
+    if "visibility_m" not in args:
+        raise OpError("new fog needs visibility_m, the distance you can see in it")
     vis = _num(args, "visibility_m", None, 0.05, 1e5)
     size = _vec(args, "size", [40, 40, 6], 0.001, 10000)
     loc = _vec(args, "location", [0, 0, 0])
-    layer = _num(args, "ground_layer_m", 0, 0.001, 1e4) if "ground_layer_m" in args else None
+    layer = _num(args, "ground_layer_m", 0, 0, 1e4) or None
     patchy = _num(args, "patchy", 0, 0, 1)
     patch = _num(args, "patch_size", 4, 0.001, 1e4)
     wind = _vec(args, "wind", _scene_wind(), -1000, 1000)
     color = _vec(args, "color", [1, 1, 1], 0, 1)
     forward = _num(args, "forward", 0.8, -0.95, 0.95)
     seed = _int(args, "seed", 0, 0, 100_000)
-    old = bpy.data.objects.get(name)
-    if old and not old.get("bgmcp_fog"):
-        raise OpError(f"{name} exists and is not fog")
     sc = _scene()
     unit = sc.unit_settings.scale_length
     sigma = CONTRAST / vis * unit
@@ -490,14 +506,19 @@ def op_fog(args):
         o = bpy.data.objects.new(name, me)
         sc.collection.objects.link(o)
     me.name = mat.name = name
-    o.location = loc
+    if not old or "location" in given:
+        o.location = loc
     o.display_type = "WIRE"
-    o["bgmcp_fog"] = json.dumps({"visibility_m": vis, "size": size, "patchy": patchy, "ground_layer_m": layer, "wind_m_s": wind})
+    o["bgmcp_fog"] = json.dumps({"made_with": args, "visibility_m": vis, "size": size, "patchy": patchy, "ground_layer_m": layer, "wind_m_s": wind})
     # Fog scatters light many times over; with none, thick fog renders dark.
     sc.cycles.volume_bounces = max(sc.cycles.volume_bounces, 4)
     sc.cycles.max_bounces = max(sc.cycles.max_bounces, 8)
     across = math.exp(-CONTRAST / vis * size[1] * unit)
-    return {"fog": o.name, "visibility_m": vis, "per_meter": f"{CONTRAST / vis:.4g}", "light_left_across_depth": round(across, 4)}
+    out = {"fog": o.name, "visibility_m": vis, "per_meter": f"{CONTRAST / vis:.4g}", "light_left_across_depth": round(across, 4)}
+    if old:
+        out["changed"] = {k: [kept.get(k), v] for k, v in given.items() if kept.get(k) != v}
+        out["kept"] = sorted(set(kept) - set(given))
+    return out
 
 
 # ------------------------------------------------------------- water

@@ -174,7 +174,7 @@ def compare(trace, exe):
     return bad
 
 
-if "bpy" in sys.modules or "--python" in sys.argv:
+if __name__ == "__main__" and ("bpy" in sys.modules or "--python" in sys.argv):
     install()
 elif __name__ == "__main__":
     sys.exit(1 if compare(*sys.argv[1:3]) else 0)

@@ -5,7 +5,7 @@
 blender_status: version installed working connected health alive running ready which blender
 gpu_info: graphics card metal nvidia cuda amd hardware speed faster device acceleration
 reset_scene: blank empty new file start over fresh begin again wipe clear everything clean slate
-list_objects: what is in my scene how many objects where are they inventory contents positions names see what exists
+list_objects: which picture image file texture does this use is it locked what is in my scene how many objects where are they inventory contents positions names see what exists
 add_primitive: put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object
 transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower stand onto on top of rest sit
 delete_object: remove get rid throw away erase trash discard take out clear
@@ -164,7 +164,7 @@ scatter: plant a forest, spread grass, rocks or trees over a surface, line a roa
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
 surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
-show_picture: picture photo image poster painting billboard sign on wall plane surface tv television screen monitor phone cinema projector play video movie numbered png frames image sequence
+show_picture: change swap replace the texture image file of a material picture photo image poster painting billboard sign on wall plane surface tv television screen monitor phone cinema projector play video movie numbered png frames image sequence
 surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
 surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo
 surface_views: render depth, normal and edge pictures from all sides for an image model, get control images for texturing

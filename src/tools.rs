@@ -32,7 +32,7 @@ fn look() -> Value {
     json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
 }
 pub(crate) fn isolated() -> Value {
-    json!({"type":"boolean","description":"Put every render setting and the camera back afterwards. Without it they stay on the scene."})
+    json!({"type":"boolean","description":"Put every render setting and the camera back afterwards. Without it, what you gave stays on the scene."})
 }
 pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
@@ -236,7 +236,7 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
         t("shade", "Flat, smooth or auto-smooth shading.",
           obj(json!({"name":name("Object name."),"mode":{"type":"string","enum":["smooth","flat","auto"]},"angle_deg":{"type":"number","minimum":0,"maximum":180}}), &["name","mode"]), false),
-        t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Naming a material that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.",
+        t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.",
           obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("Linear RGBA 0..1."),
                      "metallic":unit("0..1"),"roughness":unit("0..1"),"alpha":unit("0..1"),"transmission":unit("0..1"),
                      "emission_color":rgba("Linear RGBA."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
@@ -254,10 +254,10 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"kind":{"type":"string","enum":["sun","point","area","spot"]},"name":name("Light name."),
                      "energy":{"type":"number","minimum":0,"maximum":1000000},"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},
                      "location":vec3("Meters."),"rotation_deg":vec3("Degrees.")}), &["kind","name"]), false),
-        t("set_camera", "Place the scene camera and aim it at a target.",
+        t("set_camera", "Place the scene camera and aim it at a target. What you leave out stays.",
           obj(json!({"projection":{"type":"string","enum":["perspective","orthographic"]},"location":vec3("Meters."),"target":vec3("Point to look at."),
                      "lens_mm":{"type":"number","minimum":1,"maximum":5000},"ortho_scale":{"type":"number","minimum":0.01,"maximum":10000}}), &[]), false),
-        t("set_world", "Set the background color and light strength.",
+        t("set_world", "Set the background color and light strength. What you leave out stays.",
           obj(json!({"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},"strength":{"type":"number","minimum":0,"maximum":100}}), &[]), false),
         t("import_model", "Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, or .ply with as_splat, uses Blender 5.3's Gaussian splat importer.",
           obj(json!({"path":rel("Model file."),"as_splat":{"type":"boolean"}}), &["path"]), false),
@@ -289,7 +289,7 @@ fn core_tools() -> Vec<Tool> {
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"interpolation":{"type":"string","enum":["LINEAR","BEZIER","CONSTANT"]}}), &["name","frame"]), false),
         t("set_timeline", "Set the frame range, frames per second, or the current frame. What you leave out stays.",
           obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240},
-                     "frame":{"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Go to this frame. A new range goes to its start."}}), &[]), false),
+                     "frame":{"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Go to this frame."}}), &[]), false),
         t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false)
             .paths(&[PathArg { key: "output", exts: &[".blend"], output: true }]).timeout(300),
         t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":rel("Subfolder.")}), &[]), true),

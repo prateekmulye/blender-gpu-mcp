@@ -70,7 +70,7 @@ s("caustics", ok=False, through=["Water"], onto=["Ground"])  # no light yet
 s("add_light", name="Lamp", kind="spot", energy=5000, location=[0, 0, 20])
 s("caustics", through=["Water"], onto=["Ground"])
 s("fog", visibility_m=30, size=[20, 20, 5], location=[0, 0, -1], patchy=0.5, ground_layer_m=2)
-s("fog", ok=False)
+s("fog", ok=False, name="No distance given")
 s("fog", ok=False, visibility_m=0)
 info = s("fluids_info")
 assert info["waters"][0]["water"] == "Water" and not info["waters"][0]["cache_missing"], info

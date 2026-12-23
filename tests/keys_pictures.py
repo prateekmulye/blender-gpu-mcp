@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import bpy
 import numpy as np
@@ -201,6 +202,34 @@ class Pictures(Base):
         tv.data.uv_layers.remove(tv.data.uv_layers[0])
         with self.assertRaisesRegex(ops.OpError, "no UV map"):
             DO["show_picture"]({"path": str(self.ws / "shot_0001.png"), "object": "Tv"})
+
+    def test_a_picture_in_a_material_is_named_and_swapped(self):
+        self.numbered(range(2))
+        for n in ("Sign", "Copy"):
+            DO["add_primitive"]({"kind": "plane", "name": n})
+        DO["show_picture"]({"path": str(self.ws / "shot_0000.png"), "object": "Sign"})
+        sign, copy = bpy.data.objects["Sign"], bpy.data.objects["Copy"]
+        paper = sign.material_slots[0].material
+        copy.data.materials.append(paper)
+        tree = paper.node_tree
+        node = next(n for n in tree.nodes if n.type == "TEX_IMAGE")
+        mapping = tree.nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = (3, 3, 3)
+        tree.links.new(mapping.outputs[0], node.inputs[0])
+        old, was = node.image.name, node.image
+        was.colorspace_settings.name = "Non-Color"
+        with mock.patch.object(ops, "WORKSPACE", str(self.ws)):
+            seen = lambda: {r["name"]: r.get("pictures") for r in DO["list_objects"]({})["objects"]}
+            self.assertEqual(seen()["Sign"], {old: "shot_0000.png"})
+            self.assertEqual(DO["set_material"]({"name": "Sign", "material": paper.name, "roughness": 0.4})["pictures"], {old: "shot_0000.png"})
+            with self.assertRaisesRegex(ops.OpError, "It has: " + old):
+                DO["show_picture"]({"path": str(self.ws / "shot_0001.png"), "object": "Sign", "replaces": "wood.png"})
+            r = DO["show_picture"]({"path": str(self.ws / "shot_0001.png"), "object": "Sign", "replaces": old})
+            self.assertEqual(seen(), {"Sign": {r["picture"]: "shot_0001.png"}, "Copy": {old: "shot_0000.png"}})
+        mine = sign.material_slots[0].material.node_tree.nodes
+        new = next(n for n in mine if n.type == "TEX_IMAGE")
+        self.assertEqual((new.image.colorspace_settings.name, tuple(new.inputs[0].links[0].from_node.inputs["Scale"].default_value)), ("Non-Color", (3, 3, 3)))
+        self.assertEqual(r["copied_from"], paper.name)
 
     def test_movie_plays_and_tells_its_speed(self):
         self.numbered(range(4, 8), (64, 64))

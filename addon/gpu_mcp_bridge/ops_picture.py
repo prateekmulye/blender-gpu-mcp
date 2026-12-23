@@ -39,7 +39,76 @@ def _run(path):
     return first, count
 
 
+def _swap(args):
+    """Another file in the place of one picture of an object's material. Mapping, color space and the rest stay."""
+    for k in args:
+        if k not in ("path", "object", "slot", "replaces"):
+            raise OpError(f"{k} does not go with replaces, which only swaps the file and keeps the rest")
+    if "object" not in args:
+        raise OpError("replaces needs object, the thing whose material has the picture")
+    path = _path(args, "path", STILLS, must_exist=True)
+    o, old = _obj(_name(args, "object")), _name(args, "replaces")
+    slots = list(getattr(o, "material_slots", []))
+    if "slot" in args:
+        n = _int(args, "slot", 0, 0, 255)
+        if n >= len(slots):
+            raise OpError(f"{o.name} has {len(slots)} material slots; slots count from 0")
+        slots = [slots[n]]
+    has = {name for s in slots if s.material for name in _ops._pictures(s.material)}
+    if old not in has:
+        raise OpError(f"{o.name} has no picture named {old}. " + (f"It has: {', '.join(sorted(has))}" if has else "Its material uses no pictures; leave out replaces to put this one on it"))
+    known = set(bpy.data.images)
+    img = bpy.data.images.load(path, check_existing=False)
+    if not all(img.size):
+        for i in set(bpy.data.images) - known:
+            bpy.data.images.remove(i)
+        raise OpError("Blender cannot read that file as a picture")
+    was = bpy.data.images[old]
+    img.colorspace_settings.name = was.colorspace_settings.name  # a roughness picture stays numbers, a color stays color
+    img.alpha_mode = was.alpha_mode
+    out = {"object": o.name, "replaced": old, "picture": img.name, "size": list(img.size), "material": []}
+    if tuple(was.size) != tuple(img.size) and was.size[1] and abs(was.size[0] / was.size[1] - img.size[0] / img.size[1]) > 0.01:
+        out["note"] = f"the new picture has another shape ({img.size[0]}x{img.size[1]}, it was {was.size[0]}x{was.size[1]}), so it looks stretched where the old one did not"
+    done = {}
+    for s in slots:
+        mat = s.material
+        if not mat or old not in _ops._pictures(mat):
+            continue
+        if mat.name not in done:
+            others = _ops._users(lambda x: x != o and any(m.material == mat for m in x.material_slots))
+            mine = mat
+            if others or mat.library:  # the others keep their picture
+                mine = mat.copy()
+                mine.name = f"{o.name}_mat"
+                out["copied_from"] = mat.name
+                if s.link == "DATA" and any(x != o and x.data == o.data for x in bpy.data.objects):
+                    s.link = "OBJECT"
+            for tree in _own_groups(mine.node_tree):
+                for n in tree.nodes:
+                    if n.type == "TEX_IMAGE" and n.image == was:
+                        n.image = img
+            done[mat.name] = mine
+        elif s.link == "DATA" and done[mat.name] != mat and any(x != o and x.data == o.data for x in bpy.data.objects):
+            s.link = "OBJECT"
+        s.material = done[mat.name]
+        if s.material.name not in out["material"]:
+            out["material"].append(s.material.name)
+    return out
+
+
+def _own_groups(tree):
+    """The tree and its groups. A group that is used elsewhere too is copied first, so only this material changes."""
+    yield tree
+    for n in tree.nodes:
+        if n.type == "GROUP" and n.node_tree and any(m.type == "TEX_IMAGE" or m.type == "GROUP" for m in n.node_tree.nodes):
+            if n.node_tree.users > 1:
+                n.node_tree = n.node_tree.copy()
+            yield from _own_groups(n.node_tree)
+
+
 def op_show_picture(args):
+    if "replaces" in args:
+        return _swap(args)
     path = _path(args, "path", STILLS + MOVIES, must_exist=True)
     movie = path.lower().endswith(MOVIES)
     play = bool(args.get("play", movie))
