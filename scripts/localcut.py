@@ -161,7 +161,7 @@ def cut(models, ws, name, say=print):
     for p in prompts:
         at = p["frame"] - first
         kw = {}
-        dots = [(px(q), 1) for q in p.get("points", [])] + [(px(q), 0) for q in p.get("avoid", [])]
+        dots = [(px(q), 1) for q in p.get("points", []) + p.get("keep", [])] + [(px(q), 0) for q in p.get("avoid", [])]
         if dots:
             kw = {"input_points": [[[d for d, _ in dots]]], "input_labels": [[[k for _, k in dots]]]}
         box = p.get("pixels")

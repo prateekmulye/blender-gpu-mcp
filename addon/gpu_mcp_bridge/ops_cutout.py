@@ -81,6 +81,40 @@ def matte(name, frame, shape):
     return a
 
 
+def _keep(name, frame, size, hint):
+    """What is already right on a frame being repaired: a box around it and a point deep inside.
+
+    The model starts a hinted frame from nothing, so a click on what to leave
+    out means little unless it also hears what to keep. None when the clicks are
+    somewhere else entirely: then the subject was lost, and only they count.
+    """
+    w, h = size
+    try:
+        on = matte(name, frame, (h, w)) > 0.5
+    except OpError:
+        return None
+    if on.sum() < 16:
+        return None
+    ys, xs = np.nonzero(on)
+    box = [xs.min() / w, ys.min() / h, (xs.max() + 1) / w, (ys.max() + 1) / h]
+    slack = [0.25 * (box[2] - box[0]), 0.25 * (box[3] - box[1])]
+    points = hint.get("points", [])
+    if any(not (box[0] - slack[0] <= x <= box[2] + slack[0] and box[1] - slack[1] <= y <= box[3] + slack[1]) for x, y in points):
+        return None
+    box = [min([box[0], *(x for x, _y in points)]), min([box[1], *(y for _x, y in points)]), max([box[2], *(x for x, _y in points)]), max([box[3], *(y for _x, y in points)])]
+    up, across = np.mgrid[:h, :w]
+    room = on.copy()
+    for x, y in hint.get("avoid", []):
+        room &= np.hypot(across - x * w, up - y * h) > 0.25 * math.sqrt(on.sum())
+    while room.any():  # peel it until only the middle is left
+        deep, room = room, ~grow(~room, 1)
+    if not (on & deep).any():
+        return None
+    ys, xs = np.nonzero(deep)
+    i = len(ys) // 2
+    return {"box": [round(float(v), 5) for v in box], "keep": [[round((xs[i] + 0.5) / w, 5), round((ys[i] + 0.5) / h, 5)]]}
+
+
 def _helper():
     """What the watching helper last said, or None when none is running."""
     h = _read(os.path.join(_root(), "cutouts", "helper.json"))
@@ -145,6 +179,12 @@ def op_cutout(args):
             if same.get(key) or hint.get(key):
                 hint[key] = [*same.get(key, []), *hint.get(key, [])]
         hint = {**same, **hint}
+    if fix and "words" not in hint and "box" not in args:
+        kept = _keep(name, hint["frame"], c.size, hint)
+        if kept:
+            hint.update(kept)
+        elif not {"points", "box"} & set(hint):
+            raise OpError("avoid only says what to leave out: cutout_load the finished cutout first, so what is right on that frame is kept, or give a point on the subject too")
     prompts = sorted([*prompts, hint], key=lambda p: p["frame"])
     if len(prompts) > 64:
         raise OpError("a cutout takes hints on at most 64 frames")

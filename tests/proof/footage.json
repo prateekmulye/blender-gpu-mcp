@@ -22,8 +22,8 @@
    "refused": 1
   },
   "cutout": {
-   "ok": 4,
-   "refused": 7
+   "ok": 6,
+   "refused": 8
   },
   "cutout_load": {
    "ok": 5,

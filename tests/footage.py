@@ -131,7 +131,8 @@ def locked():
     stand_in(T, "subject", "locked")
     write_gray(T.ws / "cutouts/subject/matte_0005.png", W, H, [bytes(W)] * H)
     T.refused("cutout_load", "changed after", name="subject")
-    fixed = T("cutout", name="subject", fix=True, frame=5, avoid=[[0.9, 0.9]])
+    T.refused("cutout", "avoid only says", name="subject", fix=True, frame=5, avoid=[[0.9, 0.9]])
+    fixed = T("cutout", name="subject", fix=True, frame=5, points=[[0.4, 0.5]], avoid=[[0.9, 0.9]])
     assert fixed["hints_on_frames"] == [1, 5], fixed
     T.refused("cutout_load", "no helper is running", name="subject")
     # A frame that lost the subject is named.
@@ -142,6 +143,19 @@ def locked():
     got = T("cutout_load", name="subject", outline="Roto", key_every=4)
     assert got["look_at"] == [] and (T.ws / "cutouts/subject/check.png").exists(), got
     assert got["outline"]["layers"] == 1 and got["outline"]["keyed_frames"] == 7, got
+    # A click on what to leave out also tells the model what was right, and a click elsewhere starts that frame over.
+    keep = T.ws / "cutouts" / "subject" / "job.json"
+    before, real = keep.read_text(), truth(T, "locked", 12)
+    T("cutout", name="subject", fix=True, frame=12, avoid=[[0.9, 0.1]])
+    hint = next(p for p in json.loads(keep.read_text())["prompts"] if p["frame"] == 12)
+    rows, cols = [y for y in range(H) if max(real[y]) > 0.5], [x for x in range(W) if any(r[x] > 0.5 for r in real)]
+    want = [cols[0] / W, 1 - (rows[-1] + 1) / H, (cols[-1] + 1) / W, 1 - rows[0] / H]
+    assert all(abs(a - b) < 0.006 for a, b in zip(hint["box"], want)), (hint, want)
+    [[u, v]] = hint["keep"]
+    assert abs(u - (want[0] + want[2]) / 2) < 0.03 and abs(v - (want[1] + want[3]) / 2) < 0.05, (hint, want)
+    T("cutout", name="subject", fix=True, frame=20, points=[[0.05, 0.05]])
+    assert "keep" not in next(p for p in json.loads(keep.read_text())["prompts"] if p["frame"] == 20)
+    keep.write_text(before)
     # The matte comes out of the compositor as it went in: soft edges keep their softness.
     comp(T, "c/cut_", [{"effect": "cutout", "cutout": "subject"}], {"clip": "Shot"}, 3, 21, 9)
     errs = [miss(alpha(T, "c/cut_", f), truth(T, "locked", f)) for f in (3, 12, 21)]
