@@ -1,0 +1,113 @@
+{
+ "suite": "tests/level_e2e.py",
+ "command": "python3 tests/level_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 22:43 UTC",
+ "seconds": 15,
+ "commit": "91cd3dc4ef79",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "c26f0fab123431ff",
+ "product": "5e7e43241021a126",
+ "calls": 19,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "Exporting a level for a game puts every tree and stone of the world in the file, each as a node named by its own number",
+   "line": "assert stats[\"plants\"] == {f\"{W} oaks\": len(plants(one, \"oaks\")), f\"{W} stones\": len(plants(one, \"stones\"))} and len(plants(one, \"oaks\")) > 30, stats",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(plants(one, 'oaks'))",
+     "measured": 49,
+     "is": ">",
+     "limit": 30
+    }
+   ]
+  },
+  {
+   "claim": "After the AI moves a creek and adds trees, a level exported again has the same crates, spawns, trigger, gate, custom properties and animation as before, byte for byte in shape",
+   "line": "assert by_hand(two) == by_hand(one) and two[\"clips\"] == one[\"clips\"], \"the gameplay is not the same\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After undo, the exported game file is byte for byte the first one",
+   "line": "assert back[\"sha\"] == one[\"sha\"], \"after undo the export is another file\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Trees that stay keep their name and place in the game file from one export to the next",
+   "line": "assert not moved, moved",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Plants too dense for a game file are named in the answer instead of missing without a word",
+   "line": "assert list(r[\"asset\"][\"stats\"][\"left_out\"]) == [f\"{W} grass\"] and \"grass is not in the file\" in drive.said, drive.said",
+   "times": 1,
+   "checks": [
+    {
+     "what": "list(r['asset']['stats']['left_out'])",
+     "measured": [
+      "Outpost grass"
+     ],
+     "is": "==",
+     "limit": [
+      "Outpost grass"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "An export says which materials would come out white in a game",
+   "line": "assert \"Marble comes out white\" in drive.said and drive.said.count(\"comes out white\") == 1, drive.said",
+   "times": 1,
+   "checks": [
+    {
+     "what": "drive.said.count('comes out white')",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "In three.js the ground under every gameplay object is where it was before the creek moved",
+   "line": "assert max(gap.values()) < .01, gap",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(gap.values())",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "Both versions of the level pass the Khronos validator without errors",
+   "line": "assert first[\"errors\"] == second[\"errors\"] == 0, (first[\"messages\"], second[\"messages\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "first['errors']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    },
+    {
+     "what": "second['errors']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  }
+ ]
+}

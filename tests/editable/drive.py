@@ -6,7 +6,7 @@ import time
 
 here = os.path.dirname(os.path.abspath(__file__))
 exe = ws = server = None
-n, sent, asked = 0, [], []
+n, sent, asked, said = 0, [], [], ""  # said: the last answer in full
 SAY = {"ground_moves_under": "hold", "hides_your_shot": "clear"}  # this artist wants the ground kept under what they placed, and their picture kept clear
 
 
@@ -31,8 +31,9 @@ def rpc(method, params):
 
 
 def tool(tool_name, ok=True, **args):
+    global said
     r = rpc("tools/call", {"name": tool_name, "arguments": args})["result"]
-    text = r["content"][0]["text"]
+    text = said = r["content"][0]["text"]
     if bool(r.get("isError")) == ok:
         raise SystemExit(f"{tool_name}: expected {'success' if ok else 'a refusal'}, got: {text[:1500]}")
     print(f"{'ok ' if ok else 'err'} {tool_name} {sent[-1][2]:.1f} s: {text.splitlines()[0][:150]}", flush=True)

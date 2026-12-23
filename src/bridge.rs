@@ -181,6 +181,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/linked.py"),
     ),
     (
+        "standing.py",
+        include_str!("../addon/gpu_mcp_bridge/standing.py"),
+    ),
+    (
         "shapes.py",
         include_str!("../addon/gpu_mcp_bridge/shapes.py"),
     ),
