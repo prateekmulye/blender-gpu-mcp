@@ -927,7 +927,8 @@ def _work(args, force=()):
     p.update = {x.id: list(x.write) for x, o in p.actions if x.write and "new" not in x.write}
     p.rekey = {x.id: x.key for x, _o in p.actions if not x.write}
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else ""] for o in got] for i, got in there.items() if "#" not in i}
-    p.digest = M.digest(M.VERSION, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
+    shot = _place_of(_scene().camera) if any(k.startswith("view:") for k in p.used) else ""
+    p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
                         p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "")
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
@@ -1187,6 +1188,7 @@ def _by_hand(o):
         taken.add(i)
         out["id"][k] = i
     out["gone"] = np.setdiff1d(made, m["id"])
+    out["cleared"] = np.array(me.get("cleared", []), np.int32)
     order = np.lexsort(m["co"].T)
     out["there"], out["at"], out["sorts"] = m["id"], m["co"], m["variant"][order]
     return out
@@ -1219,7 +1221,61 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
     out = {k: v[order] for k, v in out.items()}
     # Nothing to write if the hand's own changes are all that set the scene apart from what would be made.
     out["still"] = np.array_equal(out["variant"][np.lexsort(out["co"].T)], hand["sorts"]) and np.array_equal(out["co"][np.lexsort(out["co"].T)], hand["at"][np.lexsort(hand["at"].T)])
-    return {**out, "dropped": made["dropped"], "all": np.union1d(made["id"], hand["gone"])}
+    return {**out, "dropped": made["dropped"], "cleared": hand["cleared"], "all": np.union1d(made["id"], hand["gone"])}
+
+
+HIDES = 0.1  # a single new plant over more of the picture than this is worth a question
+
+
+def _in_shot(cam, at, wide, tall):
+    """The share of the camera's picture each plant could cover: the box around it, cut at the edges of the frame."""
+    sc = _scene()
+    r = sc.render
+    inv = np.array(cam.matrix_world.normalized().inverted())
+    corner = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (0, 1)], float)
+    q = at[:, None, :] + corner[None] * np.stack([wide, wide, tall], -1)[:, None, :]
+    q = q @ inv[:3, :3].T + inv[:3, 3]
+    frame = np.array([list(v) for v in cam.data.view_frame(scene=sc)])  # the picture's corners in front of the camera
+    lo, hi = frame[:, :2].min(0), frame[:, :2].max(0)
+    if cam.data.type != "ORTHO":
+        lo, hi = lo / -frame[0, 2], hi / -frame[0, 2]
+        deep = -q[..., 2]
+        ahead = deep > cam.data.clip_start
+        xy = q[..., :2] / np.maximum(deep, 1e-3)[..., None]
+        xy = np.where(ahead[..., None], xy, np.where(q[..., :2] > 0, 1e3, -1e3))  # beside or behind the lens: off to that side
+    else:
+        ahead, xy = -q[..., 2] > cam.data.clip_start, q[..., :2]
+    size = np.maximum(np.minimum(xy.max(1), hi) - np.maximum(xy.min(1), lo), 0)
+    return np.where(ahead.any(1), size.prod(1) / (hi - lo).prod(), 0.0)
+
+
+def _clear_view(p, layer, sources, made, there, clash):
+    """Ask before a new plant stands in the shot the artist has framed. What was there before is part of that shot."""
+    cam = _scene().camera
+    if p.book is None or p.way != "change" or cam is None or cam.type != "CAMERA" or not len(made["id"]):
+        return made
+    if sources:
+        box = np.array([[max(abs(c[0]) for c in o.bound_box), max(abs(c[1]) for c in o.bound_box), max(c[2] for c in o.bound_box)] for o in sources]) * np.array([list(o.matrix_world.to_scale()) for o in sources])
+        half, tall = box[:, :2].max(1)[made["variant"]] * made["grow"], np.maximum(box[:, 2], 0.01)[made["variant"]] * made["grow"]
+    else:
+        size = layer["size"] or M.SIZES[layer["kind"]]
+        half, tall = {"pine": 0.18, "flower": 0.35, "reed": 0.3}.get(layer["kind"], 0.52) * size * made["grow"], size * made["grow"]
+    eye = np.array(cam.matrix_world.translation)
+    near = np.hypot(*(made["co"][:, :2] - eye[:2]).T) < 60 * np.maximum(half, tall)
+    k = np.flatnonzero(near & ~np.isin(made["id"], there))
+    if not len(k):
+        return made
+    share = _in_shot(cam, made["co"][k].astype(float), half[k], tall[k])
+    k, share = k[share > HIDES], share[share > HIDES]
+    if not len(k):
+        return made
+    ids = made["id"][k[np.argsort(-share)]].tolist()
+    got = clash(f"view:{layer['id']}", "hides_your_shot", f"{len(k)} new {layer['id']} would stand in the picture of {cam.name}; the largest covers up to {share.max():.0%} of it. clear leaves those out; leave plants them", ["clear", "leave"], [layer["id"], cam.name],
+                plants=ids[:50], covers=round(float(share.max()), 3))
+    if got != "clear":
+        return made
+    keep = ~np.isin(made["id"], ids)
+    return {**{q: v[keep] if q in ("co", "id", "variant", "grow", "turn", "made") else v for q, v in made.items()}, "cleared": np.union1d(made.get("cleared", np.zeros(0, np.int32)), ids).astype(np.int32), "still": False}
 
 
 def _layer_parts(p, layer, land, there, known, clash, resolve, force):
@@ -1289,6 +1345,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     part.made = _with_yours(p, ident, raw, hand, p.land_was if surface is None else None, land, layer["spacing"], clash)
     part.made["variant"] = part.made["variant"].clip(0, len(weights) - 1)
     part.merged = hand is not None
+    part.made = _clear_view(p, layer, sources, part.made, _values(o.data, "id", "value", 1, np.int32) if o is not None and o.type == "MESH" and o.data.attributes.get("id") else np.zeros(0, np.int32), clash)
 
 
 def _outline_local(o):
@@ -1778,6 +1835,8 @@ def _put_layer(p, part, o):
         W._attr(me, k, kind, "POINT", m[k])
     W._attr(me, "made", "INT", "POINT", m["made"] if "made" in m else _stamp(m))
     me["made"] = m["all"].tolist()
+    if len(m.get("cleared", ())):
+        me["cleared"] = m["cleared"].tolist()
     me.update()
     if o is None:
         o = _new_object(p, part, me, p.root)
@@ -2132,8 +2191,11 @@ def op_world_state(args):
                     row.pop("edited", None)
                     if edited and edited != ["shape"]:
                         row["edited"] = [k for k in edited if k != "shape"]
-                    if len(hand["id"]) or len(hand["gone"]):
-                        row["by_hand"] = {"moved": int((~hand["added"]).sum()), "deleted": len(hand["gone"]), "added": int(hand["added"].sum())}
+                    dead = np.setdiff1d(hand["gone"], hand["cleared"])
+                    if len(hand["cleared"]):
+                        row["left_out_of_the_shot"] = len(hand["cleared"])
+                    if len(hand["id"]) or len(dead):
+                        row["by_hand"] = {"moved": int((~hand["added"]).sum()), "deleted": len(dead), "added": int(hand["added"].sum())}
                 row.update(instances=len(o.data.vertices), prototypes=len(shared), stored_triangles=sum(tris.values()),
                            drawn_triangles=int(sum(int(per[n]) * tris.get(f"{ident}.{n}", 0) for n in range(len(kids)))), taken_out=[q["id"] for q in book["promoted"].get(ident, [])])
         rows.append(row)

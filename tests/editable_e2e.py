@@ -77,11 +77,12 @@ def read(blend):
 
 
 def answers(conflicts):
-    """The only questions this artist expects are about ground moving under things they placed. They want it kept."""
-    assert all(c["kind"] == "ground_moves_under" and "hold" in c["choices"] for c in conflicts), conflicts
+    """This artist wants the ground kept under what they placed, and their picture kept clear. Nothing else may be asked."""
+    say = {"ground_moves_under": "hold", "hides_your_shot": "clear"}
+    assert all(say.get(c["kind"]) in c["choices"] for c in conflicts), conflicts
     asked.extend(c["say"] for c in conflicts)
     assert not any("Koi" in c["say"] for c in conflicts), "a fish does not stand"
-    return {c["id"]: "hold" for c in conflicts}
+    return {c["id"]: say[c["kind"]] for c in conflicts}
 
 
 def change(world, **ask):
@@ -115,7 +116,7 @@ VALLEY = {
                           {"id": "rocks", "kind": "rock", "density": 1.7, "spacing": 0.5, "shore": [-0.5, 0.6], "scale": [0.35, 1.5]},
                           {"id": "reeds", "kind": "reed", "density": 1.8, "spacing": 0.42, "shore": [-0.25, 0.9], "clump": 0.4},
                           {"id": "grass", "kind": "grass", "density": 9, "spacing": 0.2, "shore": [0.3, 20], "scale": [0.35, 0.85]}]},
-    "lantern": ("-7.2,-5.4", "-7.6,-1.2", "8.4,-5.6"), "camera": "-9,-19,4.2,1,0,1.0",
+    "lantern": ("-7.2,-5.4", "-7.6,-1.2", "8.4,-5.6"), "camera": "-9,-21,3.4,1,4,1.5",
     "widths": {"slim": 1.5, "wide": 2.6}, "more": {"id": "cherry", "bloom": 2, "density": 0.018},
 }
 MOOR = {
@@ -129,7 +130,7 @@ MOOR = {
                "layers": [{"id": "birches", "kind": "broadleaf", "density": 0.03, "spacing": 3, "shore": [2.5, 40], "size": 5},
                           {"id": "stones", "kind": "rock", "density": 0.5, "spacing": 0.8, "shore": [-0.4, 6], "scale": [0.4, 1.8]},
                           {"id": "tussocks", "kind": "grass", "density": 6, "spacing": 0.25, "shore": [0.3, 25], "scale": [0.5, 1.1]}]},
-    "lantern": ("-5.6,-5.0", "-0.9,-5.4", "1.8,8.6"), "camera": "-14,-9,4.6,-2,2,0.8",
+    "lantern": ("-5.6,-5.0", "-0.9,-5.4", "1.8,8.6"), "camera": "-14,-9,4.0,-2,2,0.8",
     "widths": {"narrow": 1.1, "broad": 2.0}, "more": {"id": "birches", "density": 0.06},
 }
 
@@ -214,6 +215,12 @@ def proof(case):
     tool("world_apply", ok=False, world=w, plan="0" * 16, change={"seed": 5})  # a plan that is not this one
     again = tool("world_apply", world=w, plan=plan["plan"], change=move, resolve=plan["resolve"])  # the same call twice
     assert again.get("already_applied"), again
+
+    # The camera is where it was, but is its picture still the artist's? Rays from it say how much of the bridge shows.
+    spans = [q for q in names if f" {bridge} " in q]
+    view = [round(sum(r["seen"].get(q, 0) for q in spans), 4) for r in (artist, railing, moved)]
+    fact["bridge_share_of_picture"] = view
+    assert view[0] > 0.01 and view[2] > 0.8 * view[1], view
 
     # 6. Undo only that, then make it again.
     change(w, undo=True)

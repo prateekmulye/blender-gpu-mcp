@@ -343,6 +343,45 @@ class Director(Base):
         self.assertTrue(any("Koi" in q and "no longer over water" in q for q in p["notes"]), p["notes"])
         self.assertEqual([q for q in plan(change={"streams": [{"id": "brook", "shift": [.1, 0]}]})["notes"] if "Koi" in q], [])
 
+    def test_a_new_tree_in_front_of_the_camera_is_asked_about(self):
+        trees = {"id": "trees", "kind": "broadleaf", "density": 0.02, "spacing": 3, "shore": [2, 40], "size": 5}
+        apply(change={"layers": [trees]})
+        had = spots("Vale", "trees")
+        more = {"layers": [{"id": "trees", "density": 0.05}]}
+        apply(change=more)
+        got = spots("Vale", "trees")
+        new = min(set(got) - set(had), key=lambda k: math.hypot(*got[k][:2]))
+        apply(undo=True)
+        cam = bpy.data.objects.new("Shot", bpy.data.cameras.new("Shot"))
+        bpy.context.scene.collection.objects.link(cam)
+        bpy.context.scene.camera = cam
+        cam.location = mathutils.Vector(got[new]) + mathutils.Vector((-6, 0, 2.5))
+        cam.rotation_euler = (math.radians(90), 0, math.radians(-90))
+        bpy.context.view_layer.update()
+        c, = plan(change=more)["conflicts"]
+        self.assertEqual((c["id"], c["kind"], c["choices"]), ("view:trees", "hides_your_shot", ["clear", "leave"]))
+        self.assertIn(new, c["plants"])
+        self.assertGreater(c["covers"], .3)
+        apply(change=more, resolve={"view:trees": "clear"})
+        now = spots("Vale", "trees")
+        self.assertEqual(set(now), set(got) - set(c["plants"]))
+        apply(change={"streams": [{"id": "brook", "shift": [.2, 0]}]})  # not planted again by a later change
+        self.assertNotIn(new, spots("Vale", "trees"))
+        self.assertNotIn("by_hand", next(r for r in E.op_world_state({"world": "Vale"})["parts"] if r["id"] == "trees"))
+        apply(undo=True)
+        apply(undo=True)
+        apply(change={"layers": [{"id": "trees", "density": 0.005}]})  # a tree taken away by a change comes back with undo, in the picture or not
+        gone = np.array([had[k] for k in set(had) - set(spots("Vale", "trees"))])[0]
+        cam.location = mathutils.Vector(gone) + mathutils.Vector((-6, 0, 2.5))
+        bpy.context.view_layer.update()
+        self.assertEqual(plan(undo=True)["conflicts"], [])
+        apply(undo=True)
+        self.assertEqual(set(spots("Vale", "trees")), set(had))
+        cam.location = mathutils.Vector(got[new]) + mathutils.Vector((-6, 0, 2.5))
+        cam.rotation_euler.z = math.radians(90)
+        bpy.context.view_layer.update()
+        self.assertFalse([q for q in plan(change=more)["conflicts"] if new in q["plants"]])
+
     def test_the_plan_says_why_and_what_it_costs(self):
         p = plan(change={"streams": [{"id": "brook", "shift": [-0.6, 0]}]})
         self.assertEqual(p["because"]["ground"], ["brook"])

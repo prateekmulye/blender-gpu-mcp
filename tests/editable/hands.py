@@ -77,10 +77,11 @@ for step in steps:
                 k.keyframe_insert("rotation_euler", frame=f)
         cx, cy, cz, tx, ty, tz = map(float, a[1].split(","))
         c = D.objects.new("Shot Camera", D.cameras.new("Shot Camera"))
-        c.data.lens = 32
-        c.location = (cx, cy, cz)
-        c.rotation_euler = (mathutils.Vector((tx, ty, tz)) - c.location).to_track_quat("-Z", "Y").to_euler()
         sc.collection.objects.link(c)
+        c.data.lens = 28
+        drop(c, cx, cy)
+        c.location.z += cz
+        c.rotation_euler = (mathutils.Vector((tx, ty, tz)) - c.location).to_track_quat("-Z", "Y").to_euler()
         sc.camera = c
         sc.frame_end = 97
     elif kind == "paint":  # red lacquer brushed on the deck and rails, worn away by hand along the middle

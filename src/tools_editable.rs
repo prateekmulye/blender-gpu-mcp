@@ -95,7 +95,7 @@ pub fn tools() -> Vec<Tool> {
         "undo":{"type":"boolean","description":"Take back the last change. Hand edits made since stay."},
         "redo":{"type":"boolean","description":"Make the last undone change again."},
         "back_to":{"type":"integer","minimum":0,"description":"Go back to this revision."},
-        "resolve":{"type":"object","maxProperties":200,"additionalProperties":{"type":"string","enum":["keep","take","carry","hold","leave","allow","fewer"]},"description":"Answers to conflicts, by their id. keep is the artist's version, take is the new one."}
+        "resolve":{"type":"object","maxProperties":200,"additionalProperties":{"type":"string","enum":["keep","take","carry","hold","leave","allow","fewer","follow","clear"]},"description":"Answers to conflicts, by their id. keep is the artist's version, take is the new one."}
     });
     let mut apply = request.clone();
     let mut request = request;

@@ -49,6 +49,37 @@ def nodes(m):
     return sha(vals, sorted((k.from_node.name, k.from_socket.identifier, k.to_node.name, k.to_socket.identifier) for k in m.node_tree.links))
 
 
+def seen(sc, wide=320, tall=180):
+    """What the camera sees: the share of its picture in which each object of the scene is the nearest thing.
+    Every object is painted with its own number, plants with none, and one hard-edged picture is taken."""
+    paint = bpy.data.materials.new("number")
+    nt = paint.node_tree
+    nt.nodes.clear()
+    info, glow, end = (nt.nodes.new(k) for k in ("ShaderNodeObjectInfo", "ShaderNodeEmission", "ShaderNodeOutputMaterial"))
+    nt.links.new(info.outputs["Object Index"], glow.inputs["Strength"])
+    nt.links.new(glow.outputs[0], end.inputs[0])
+    glow.inputs["Color"].default_value = (1, 1, 1, 1)
+    for o in bpy.data.objects:
+        o.pass_index = 0
+    names = [o.name for o in sc.objects if o.type == "MESH"]
+    for i, q in enumerate(names):
+        sc.objects[q].pass_index = i + 1
+    for v in sc.view_layers:
+        v.material_override = paint
+    sc.world = None
+    r = sc.render
+    r.engine, sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.pixel_filter_type = "CYCLES", "CPU", 1, False, "BOX"
+    sc.cycles.max_bounces, r.filter_size, r.resolution_x, r.resolution_y, r.resolution_percentage = 0, 0.01, wide, tall, 100
+    r.image_settings.file_format, r.image_settings.color_depth, r.filepath = "OPEN_EXR", "32", out + ".exr"
+    bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(r.filepath)
+    im.colorspace_settings.name = "Non-Color"
+    px = np.empty(wide * tall * 4, np.float32)
+    im.pixels.foreach_get(px)
+    n = np.bincount(px[::4].round().astype(int).clip(0), minlength=len(names) + 1)
+    return {q: round(float(n[i + 1]) / wide / tall, 5) for i, q in enumerate(names) if n[i + 1]}
+
+
 sc, objects, plants = bpy.context.scene, {}, {}
 dg = bpy.context.evaluated_depsgraph_get()
 drawn = {}
@@ -75,7 +106,11 @@ for o in sc.objects:
     objects[o.name] = row
 tags = [o["bgmcp_part"] for o in bpy.data.objects if "bgmcp_part" in o]
 sizes = {f.name: None for f in bpy.data.libraries}
-json.dump({"objects": objects, "plants": plants, "camera": sc.camera and sc.camera.name, "ids_repeated": len(tags) - len(set(tags)), "sky": sc.world and sc.world.name, "libraries": sizes,
-           "stored": {o.name: len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH" and o.name not in objects},
-           "counts": {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "worlds")}}, open(out, "w"))
+counts = {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "worlds")}
+stored = {o.name: len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH" and o.name not in objects}
+sky, view = sc.world and sc.world.name, seen(sc) if sc.camera else {}  # last: it repaints the open copy
+json.dump({"objects": objects, "plants": plants, "camera": sc.camera and sc.camera.name, "ids_repeated": len(tags) - len(set(tags)), "sky": sky, "libraries": sizes,
+           "stored": stored,
+           "seen": view,
+           "counts": counts}, open(out, "w"))
 print("READ OK", len(objects))
