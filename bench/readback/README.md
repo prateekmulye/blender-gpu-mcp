@@ -13,4 +13,10 @@ Build 2151eae (draft PR 106), 2026-12-23, Linux, Blender 5.3.0:
 - Undo was not exact near a sculpted bump: 288 ground points changed color, 2 trees moved up to 0.16 m and 311 grass clumps up to 1.05 m. The sculpting itself stayed.
 - In the valley, about 267 of 649 rocks kept their place when the bank moved. In the moor, 615 of 624 did.
 
+Build b4c43f4 (same draft PR), same day, moor scene only, same hand edits:
+
+- The bridge frame's shape key now follows the wider deck, and the plan says so.
+- Undo brings back everything `read_scene.py` compares, except the ground's hidden `mine_z` attribute (408 points, up to 1.10 m). The visible ground is identical. Redo is exact.
+- The plan for the change does not say that stones and tussocks follow the stream. The undo and redo plans do.
+
 The hand edits are a script standing in for a person. No artist has tried this.

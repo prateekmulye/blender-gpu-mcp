@@ -4,7 +4,7 @@ An AI that has never seen the project gets one artist's request and the tools we
 
 - `operate.py` runs one trial. The acting model sees only the server's own instructions, its tool list and the brief. It has no file, shell or network access.
 - `snap.py` writes down everything in a saved .blend that an artist would care about: places, paint, keys, cameras, lights, mesh shape, what is hidden. It runs in plain Blender with none of our code.
-- `one_argument.py` changes one thing with one argument on a scene an artist already set up, then lists everything else that changed. On builds c341b40 and 994c7bb, `set_material`, `set_world` and `set_timeline` also reset things nobody asked about.
+- `one_argument.py` changes one thing with one argument on a scene an artist already set up, then lists everything else that changed. On builds c341b40 and 994c7bb, `set_material`, `set_world` and `set_timeline` also reset things nobody asked about. On c742b64 each changes only what was named.
 - A result needs three things: the saved file is right, nothing outside the request changed, and the answer tells the artist the truth. The first two are marked by program (`problems`). The answer is read by a person or a reviewer against `must_say`.
 - Every trial keeps its full trace, including failures. Runs are never overwritten.
 
