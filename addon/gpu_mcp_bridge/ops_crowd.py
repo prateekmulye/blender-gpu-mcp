@@ -850,7 +850,7 @@ def op_crowd_new(args):
     # room for the widest step an agent can take at the pace it may reach
     r = np.empty(N)
     for i, m in enumerate(member):
-        most = (top[i] if scare or leader else 1.45 * speed[i]) / math.sqrt(size[i])
+        most = (top[i] if scare or leader else 1.25 * speed[i]) / math.sqrt(size[i])
         r[i] = members[m]["reach"] if not flat else max((c["radius"] for c in members[m]["clips"] if c["speed"] <= most), default=members[m]["radius"])
     r = r * size * spacing
     base_z = float(np.mean([a[0][2] for a in areas]))

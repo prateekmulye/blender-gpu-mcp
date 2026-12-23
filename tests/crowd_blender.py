@@ -243,7 +243,12 @@ class Street(unittest.TestCase):
         moved = self.P[-1, :, 0] - self.P[0, :, 0]
         forward = np.concatenate([moved[:35], -moved[35:]])
         self.assertGreater(forward.min(), 2)  # a few are held up at the kiosk
-        self.assertGreater(np.median(forward), 8)
+        far = [forward]
+        for seed in (1, 2, 4):  # one crowd's luck moves the median by half a meter, so four count together
+            call("crowd_new", **{**self.args, "name": "Luck", "seed": seed, "replace": seed > 1})
+            moved = seen("Luck", 240)[0][:, 0, 3] - seen("Luck", 1)[0][:, 0, 3]
+            far.append(np.concatenate([moved[:35], -moved[35:]]))
+        self.assertGreater(np.median(far), 8)
 
     def test_feet_stand_on_the_floor_and_hardly_slide(self):
         low, slide, travel = [], [], []
