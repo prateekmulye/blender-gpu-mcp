@@ -34,8 +34,13 @@ skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
 commands = sum(bool(re.search(r"^(argument-hint|disable-model-invocation):", p.read_text(encoding="utf-8").split("\n---")[0], re.M)) for p in skills)
 agents = len(list((ROOT / "agents").glob("*.md")))
 unproven = len(list((ROOT / "tests/proof/unproven").glob("*")))
+# The table at the top of the coverage page, which scripts/coverage.py writes: (proven, total) of each row.
+cover = [(m[1], m[2]) for m in re.finditer(r"^\| (?:Professional|Blender's|Nodes)[^|]*\| (\d+) \| \d+ \| \d+ \| (\d+) \|", (ROOT / "docs/COVERAGE.md").read_text(encoding="utf-8"), re.M)]
+tasks, buttons, brushes, kinds = (f"{a} of {b}" for a, b in cover)
 
 RULES = [
+    (r"Today \d+ of \d+ tasks are proven", f"Today {tasks} tasks are proven"),
+    (r"\d+ of \d+( toolbar buttons, )\d+ of \d+( brush types, and )\d+ of \d+( nodes, modifiers)", rf"{buttons}\g<1>{brushes}\g<2>{kinds}\g<3>"),
     (r"(?<!beside )\b\d+( typed (?:Blender )?tools)", rf"{tools}\1"),
     (r"( typed (?:Blender )?tools in )\d+( toolsets)", rf"\g<1>{len(sets)}\2"),
     (r"By default the server lists \d+ tools(?: \(\d+ KB\))?", f"By default the server lists {core} tools ({core_kb} KB)"),

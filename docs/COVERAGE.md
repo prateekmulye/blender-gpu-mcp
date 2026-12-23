@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 284 | 0 | 16 | 300 | 95% |
+| Professional tasks, by workspace (below) | 289 | 0 | 14 | 303 | 95% |
 | Blender's own toolbar buttons | 215 | 0 | 16 | 231 | 93% |
 | Blender's own brush types | 80 | 0 | 0 | 80 | 100% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -35,7 +35,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Scripting | 6 | 0 | 1 | 86% |
 | Grease Pencil | 25 | 0 | 1 | 96% |
 | Video Editing | 15 | 0 | 1 | 94% |
-| Motion Tracking | 11 | 0 | 0 | 92% |
+| Motion Tracking | 13 | 0 | 0 | 100% |
 | Masking | 9 | 0 | 0 | 100% |
 | Physics and hair | 16 | 0 | 2 | 89% |
 
@@ -353,9 +353,9 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py)
-- [x] Bring in the motion of and turning from a capture file (BVH or FBX) (`track_features`, `; tests/motion_blender.pysolve_object`; tests/footage.py)
+- [x] Follow a moving object's position and turning in footage (`track_features`, `solve_object`; tests/footage.py)
 - [x] Follow a moving object while the camera moves too (`track_features`, `solve_camera`, `solve_object`; tests/footage.py)
-- [ ] In pull request #84: Turn filmed people into motion (`motion_import`)
+- [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py)
 
 ### Masking
 
