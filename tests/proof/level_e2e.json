@@ -1,0 +1,33 @@
+{
+ "suite": "tests/level_e2e.py",
+ "tools": {
+  "export_model": {
+   "ok": 5,
+   "refused": 1
+  },
+  "list_objects": {
+   "ok": 2,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 4,
+   "refused": 1
+  },
+  "world_plan": {
+   "ok": 5,
+   "refused": 0
+  }
+ }
+}

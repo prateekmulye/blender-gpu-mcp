@@ -1148,7 +1148,11 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
             }
             destinations.extend([p, mpath.clone()]);
             stage.publish(&destinations)?;
-            Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
+            let mut out = json!({"manifest": rel_of(&ws, &mpath), "asset": m});
+            if let Some(w) = r.get("warnings") {
+                out["warnings"] = w.clone();
+            }
+            Ok(simple(out))
         }
         _ => {
             for p in def.paths {

@@ -118,5 +118,45 @@
   "claim": "Holding the ground covers a corner that hangs over a slope",
   "test": "tests/editable.py",
   "line": "self.assertLess(np.abs(gap() - before)[before < .25].max(), 0.002)"
+ },
+ {
+  "claim": "Exporting a level for a game puts every tree and stone of the world in the file, each as a node named by its own number",
+  "test": "tests/level_e2e.py",
+  "line": "assert stats[\"plants\"] == {f\"{W} oaks\": len(plants(one, \"oaks\")), f\"{W} stones\": len(plants(one, \"stones\"))} and len(plants(one, \"oaks\")) > 30, stats"
+ },
+ {
+  "claim": "After the AI moves a creek and adds trees, a level exported again has the same crates, spawns, trigger, gate, custom properties and animation as before, byte for byte in shape",
+  "test": "tests/level_e2e.py",
+  "line": "assert by_hand(two) == by_hand(one) and two[\"clips\"] == one[\"clips\"], \"the gameplay is not the same\""
+ },
+ {
+  "claim": "After undo, the exported game file is byte for byte the first one",
+  "test": "tests/level_e2e.py",
+  "line": "assert back[\"sha\"] == one[\"sha\"], \"after undo the export is another file\""
+ },
+ {
+  "claim": "Trees that stay keep their name and place in the game file from one export to the next",
+  "test": "tests/level_e2e.py",
+  "line": "assert not moved, moved"
+ },
+ {
+  "claim": "Plants too dense for a game file are named in the answer instead of missing without a word",
+  "test": "tests/level_e2e.py",
+  "line": "assert list(r[\"asset\"][\"stats\"][\"left_out\"]) == [f\"{W} grass\"] and \"grass is not in the file\" in drive.said, drive.said"
+ },
+ {
+  "claim": "An export says which materials would come out white in a game",
+  "test": "tests/level_e2e.py",
+  "line": "assert \"Marble comes out white\" in drive.said and drive.said.count(\"comes out white\") == 1, drive.said"
+ },
+ {
+  "claim": "In three.js the ground under every gameplay object is where it was before the creek moved",
+  "test": "tests/level_e2e.py",
+  "line": "assert max(gap.values()) < .01, gap"
+ },
+ {
+  "claim": "Both versions of the level pass the Khronos validator without errors",
+  "test": "tests/level_e2e.py",
+  "line": "assert first[\"errors\"] == second[\"errors\"] == 0, (first[\"messages\"], second[\"messages\"])"
  }
 ]
