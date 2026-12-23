@@ -73,6 +73,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
   python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
+  python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
   python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
   if [[ "$(uname)" == Linux ]]; then

@@ -30,5 +30,8 @@
  {"claim": "Pictures of an earlier render stay untouched until every new one is ready", "test": "tests/continues.py", "line": "assert digests(os.path.join(s.ws, \"out\")) == old"},
  {"claim": "A set of files stopped between any two of its moves is completed at the next start", "test": "tests/continues.py", "line": "assert now == {f: \"new \" + f for f in names}, (stop, now)"},
  {"claim": "Physics nobody has played yet still moves in a rendered sequence", "test": "tests/playback_blender.py", "line": "self.assertGreater(first - last, 8)  # pixel rows the red box fell"},
- {"claim": "Rendering only the end of a shot gives the same physics as rendering all of it", "test": "tests/playback_blender.py", "line": "self.assertLess(np.abs(a - b).max(), 1 / 255 + 1e-6)"}
+ {"claim": "Rendering only the end of a shot gives the same physics as rendering all of it", "test": "tests/playback_blender.py", "line": "self.assertLess(np.abs(a - b).max(), 1 / 255 + 1e-6)"},
+ {"claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it", "test": "tests/undo.py", "line": "assert wrong == []"},
+ {"claim": "Undo that is killed half way leaves the scene whole, either before or after", "test": "tests/undo.py", "line": "assert at in ([run + 1, 9, 0], [run + 1, 0, 0]), (run, at)"},
+ {"claim": "Restoring a save that already holds the change says that nothing changed", "test": "tests/undo.py", "line": "assert \"NOTHING CHANGED\" in said and '\"undo\"' in said, said"}
 ]

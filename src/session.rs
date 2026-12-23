@@ -34,6 +34,9 @@ const JOURNAL_MAX: u64 = 8 << 20;
 const SAVE_EVERY: u64 = 50;
 const IDLE_PING_SECS: u64 = 20;
 const MAX_CHECKPOINTS: usize = 30;
+/// Earlier saves kept for undo: at most this many, and at most this many bytes.
+const MAX_HISTORY: usize = 100;
+const HISTORY_BYTES: u64 = 512 << 20;
 const MAX_ITEMS: usize = 200;
 const PROJECT_MAX: usize = 256 << 10;
 /// Tools that write files and leave the scene alone: never repeated after a crash.
@@ -132,6 +135,8 @@ pub struct Durable {
     force_autosave: bool,
     /// A call failed since the last save: the scene may hold a part of it that no journal line tells.
     unsure: bool,
+    /// The step the scene was at when the running call began.
+    call: u64,
 }
 
 impl Durable {
@@ -163,6 +168,7 @@ impl Durable {
             notice: crate::moving::finish(ws),
             force_autosave: false,
             unsure: false,
+            call: 0,
             dir,
         };
         if let Some(seq) = state["next_seq"].as_u64() {
@@ -186,6 +192,7 @@ impl Durable {
         if !resume {
             let _ = fs::remove_file(d.autosave_path());
             let _ = fs::remove_dir_all(d.dir.join("frames"));
+            let _ = fs::remove_dir_all(d.dir.join("history"));
             d.finished();
             d.autosave_seq = d.seq;
             d.toolsets.clear();
@@ -223,7 +230,13 @@ impl Durable {
 
     /// Put a finished save in place. The order matters: stopped at any point,
     /// the next session knows exactly which step the save holds.
-    fn commit_save(&mut self) -> std::io::Result<()> {
+    fn commit_save(&mut self, live: bool) -> std::io::Result<()> {
+        if live {
+            // Work done by hand between two saves would be lost by going back to one.
+            let _ = fs::remove_dir_all(self.dir.join("history"));
+        } else {
+            self.remember();
+        }
         self.next_seq = Some(self.seq);
         let done = self
             .save_state()
@@ -234,6 +247,47 @@ impl Durable {
         self.autosave_t = now();
         self.unsaved_bytes = 0;
         self.save_state()
+    }
+
+    /// Keep the save that is about to be replaced, so undo can go back to it.
+    /// A link costs no time and no space until the save itself is replaced.
+    fn remember(&self) {
+        let dir = self.dir.join("history");
+        let kept = dir.join(format!("{}.blend", self.autosave_seq));
+        if !self.autosave_path().exists() || kept.exists() || fs::create_dir_all(&dir).is_err() {
+            return;
+        }
+        let part = dir.join("part");
+        if fs::hard_link(self.autosave_path(), &kept).is_err()
+            && fs::copy(self.autosave_path(), &part)
+                .and_then(|_| fs::rename(&part, &kept))
+                .is_err()
+        {
+            let _ = fs::remove_file(&part);
+        }
+        let mut bytes = 0;
+        for (i, (_, path)) in self.history().into_iter().rev().enumerate() {
+            bytes += fs::metadata(&path).map_or(0, |m| m.len());
+            // The newest one always stays, however large the scene is.
+            if i > 0 && (i >= MAX_HISTORY || bytes > HISTORY_BYTES) {
+                let _ = fs::remove_file(path);
+            }
+        }
+    }
+
+    /// Earlier saves and the step each one holds, oldest first.
+    fn history(&self) -> Vec<(u64, PathBuf)> {
+        let mut out: Vec<(u64, PathBuf)> = fs::read_dir(self.dir.join("history"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let seq = e.path().file_stem()?.to_str()?.parse().ok()?;
+                Some((seq, e.path()))
+            })
+            .collect();
+        out.sort();
+        out
     }
 
     fn record(&mut self, tool: &str, args: &Value) {
@@ -249,7 +303,7 @@ impl Durable {
         // One write, so a stop never leaves half a line.
         let line = format!(
             "{}\n",
-            json!({"seq": self.seq, "t": now(), "tool": tool, "args": args})
+            json!({"seq": self.seq, "t": now(), "tool": tool, "args": args, "of": self.call.min(self.seq - 1)})
         );
         self.unsaved_bytes += line.len() as u64;
         let wrote = OpenOptions::new()
@@ -599,6 +653,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
     }
     let before_seq = sess.durable.as_ref().map(|d| d.seq);
+    if let Some(d) = sess.durable.as_mut().filter(|_| top) {
+        d.call = d.seq;
+    }
     let watched = needs_blender(tool, &args) && def(tool).is_some_and(|t| !t.read_only)
         || tool == "batch"
         || (tool == "checkpoint" && args["action"] != "list");
@@ -613,6 +670,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     }
     if top && continues(tool, &args) {
         ticket(sess, tool, &args)?;
+    }
+    if top && watched && tool != "checkpoint" {
+        first_save(sess);
     }
     sess.depth += 1;
     let mut res = tools::call_raw(sess, tool, args.clone());
@@ -675,6 +735,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if res.is_ok()
         && (tool == "precise_place" || (tool == "precise_model" && args["place"] == true))
     {
+        d.record(PLACED, &args);
         d.force_autosave = true;
     }
     if tool == "toolsets" {
@@ -706,6 +767,24 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
         Err(e) => Err(format!("{pre}\n{e}")),
     }
+}
+
+/// Before the first change of a session: keep the scene it starts from, for undo.
+fn first_save(sess: &mut Session) {
+    let Some(d) = sess.durable.as_ref() else {
+        return;
+    };
+    let path = d.dir.join("history").join(format!("{}.blend", d.seq));
+    if d.autosave_path().exists() || path.exists() || sess.bridge.is_live() {
+        return;
+    }
+    let _ = fs::create_dir_all(d.dir.join("history"));
+    // Without it only this one undo is missing, and undo says so.
+    let _ = sess.bridge.call(
+        "session_save",
+        json!({"path": path}),
+        Duration::from_secs(600),
+    );
 }
 
 /// Before a picture sequence: save the scene it will show and tell the add-on
@@ -864,30 +943,7 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
         ));
     }
     if !pending.is_empty() {
-        let enabled = sess.enabled.clone();
-        sess.enabled = tools::TOOLSETS.iter().map(|(n, _)| n.to_string()).collect();
-        let mut done = Vec::new();
-        let mut failed = None;
-        for (i, e) in pending.iter().enumerate() {
-            let tool = e["tool"].as_str().unwrap_or("");
-            sess.bridge.report(&format!(
-                "bringing back step {}/{} {tool}",
-                i + 1,
-                pending.len()
-            ));
-            let mut args = e["args"].clone();
-            if def(tool).is_some_and(|t| t.schema["properties"]["overwrite"].is_object()) {
-                args["overwrite"] = json!(true); // the file in the way is this step's own
-            }
-            match tools::call_raw(sess, tool, args) {
-                Ok(_) => done.push(format!("{} {tool}", e["seq"])),
-                Err(err) => {
-                    failed = Some(format!("{} {tool}: {err}", e["seq"]));
-                    break;
-                }
-            }
-        }
-        sess.enabled = enabled;
+        let (done, failed) = replay(sess, &pending);
         let shown = done.len().min(20);
         lines.push(format!(
             "Replayed {} later step(s): {}{}.",
@@ -938,8 +994,40 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
     Ok(())
 }
 
+/// Repeat journaled steps. Returns the ones done and, if one failed, which and why.
+fn replay(sess: &mut Session, steps: &[Value]) -> (Vec<String>, Option<String>) {
+    let enabled = sess.enabled.clone();
+    sess.enabled = tools::TOOLSETS.iter().map(|(n, _)| n.to_string()).collect();
+    let mut done = Vec::new();
+    let mut failed = None;
+    for (i, e) in steps.iter().enumerate() {
+        let tool = e["tool"].as_str().unwrap_or("");
+        sess.bridge.report(&format!(
+            "bringing back step {}/{} {tool}",
+            i + 1,
+            steps.len()
+        ));
+        let mut args = e["args"].clone();
+        if def(tool).is_some_and(|t| t.schema["properties"]["overwrite"].is_object()) {
+            args["overwrite"] = json!(true); // the file in the way is this step's own
+        }
+        match tools::call_raw(sess, tool, args) {
+            Ok(_) => done.push(format!("{} {tool}", e["seq"])),
+            Err(err) => {
+                failed = Some(format!("{} {tool}: {err}", e["seq"]));
+                break;
+            }
+        }
+    }
+    sess.enabled = enabled;
+    (done, failed)
+}
+
 /// Not a tool: a journal line saying that every step after `to` was undone.
 const ROLLBACK: &str = "rollback";
+/// Not a tool: a journal line saying that precise parts were put in the scene. It
+/// cannot be repeated, because the parts live in the server; the save after it holds them.
+const PLACED: &str = "placed";
 
 /// Which saved scene to start from and which steps to repeat, after taking out
 /// what a rollback undid and what came before a restored checkpoint.
@@ -952,6 +1040,7 @@ fn plan_replay(
     for e in journal {
         match e["tool"].as_str() {
             Some(ROLLBACK) => pending.retain(|p| p["seq"].as_u64() <= e["args"]["to"].as_u64()),
+            Some(PLACED) => {}
             Some("checkpoint") => {
                 pending.clear();
                 let name = e["args"]["name"].as_str().unwrap_or("");
@@ -987,9 +1076,10 @@ fn autosave(sess: &mut Session) {
         json!({"path": path}),
         Duration::from_secs(600),
     );
+    let live = sess.bridge.is_live();
     let d = sess.durable.as_mut().unwrap();
     let res = res.and_then(|r| {
-        d.commit_save().map_err(|e| e.to_string())?;
+        d.commit_save(live).map_err(|e| e.to_string())?;
         Ok(r)
     });
     match res {
@@ -1072,7 +1162,9 @@ fn point_path(sess: &Session, name: &str) -> PathBuf {
 fn check_checkpoint_args(a: &Value) -> Result<(), String> {
     let action = a["action"].as_str().unwrap_or("list");
     let name = a["name"].as_str().unwrap_or("");
-    if action != "list" && !(valid_name(name) || (action == "restore" && name == "autosave")) {
+    if !matches!(action, "list" | "undo" | "redo")
+        && !(valid_name(name) || (action == "restore" && name == "autosave"))
+    {
         return Err("name: 1 to 40 of a-z, 0-9, _ and -, starting with a letter or digit".into());
     }
     Ok(())
@@ -1124,6 +1216,7 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
                 save_point(sess, "_before_restore")?;
             }
             let r = restore_point(sess, name)?;
+            let live = sess.bridge.is_live();
             let ws = sess.bridge.workspace().to_path_buf();
             let d = sess.durable.as_mut().unwrap();
             let since = if name == "autosave" {
@@ -1135,10 +1228,33 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
                     .and_then(|c| c["seq"].as_u64())
             };
             let files = d.files_since(&ws, since.unwrap_or(d.seq));
+            let same = since == Some(d.seq) && !d.unsure && !live;
+            let (changes, _) = changes(&d.journal(0));
+            let gone: Vec<&str> = changes
+                .iter()
+                .filter(|c| Some(c.before) >= since)
+                .map(|c| c.what.as_str())
+                .collect();
             d.record("checkpoint", &json!({"action": "restore", "name": name}));
             format!(
-                "restored {name} ({} objects){}{}",
+                "restored {name} ({} objects){}{}{}",
                 r["objects"],
+                if same {
+                    format!(". NOTHING CHANGED: {name} already held the scene as it was, with every step up to now. To take back the last change use {{\"action\":\"undo\"}}")
+                } else if gone.is_empty() {
+                    String::new()
+                } else {
+                    let more = gone.len().saturating_sub(8);
+                    format!(
+                        ". Taken back: {}{}",
+                        gone[more..].join("; "),
+                        if more > 0 {
+                            format!(" and {more} earlier")
+                        } else {
+                            String::new()
+                        }
+                    )
+                },
                 files_note(&files),
                 if sess.bridge.is_live() {
                     "; the scene before it is saved as _before_restore"
@@ -1147,6 +1263,7 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
                 }
             )
         }
+        "undo" | "redo" => step_back(sess, action == "undo")?,
         "delete" => {
             let d = sess.durable.as_mut().unwrap();
             let before = d.checkpoints.len();
@@ -1167,12 +1284,199 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
     })
 }
 
+/// One change the user can take back: a call, or a whole batch.
+struct Change {
+    /// The step the scene was at before it. For a change that was undone: the
+    /// step at which it was still there.
+    before: u64,
+    after: u64,
+    what: String,
+}
+
+/// The changes that count now, oldest first, and the ones undo took back.
+fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
+    let (mut did, mut undid) = (Vec::<Change>::new(), Vec::<Change>::new());
+    for e in journal {
+        let (Some(seq), Some(tool)) = (e["seq"].as_u64(), e["tool"].as_str()) else {
+            continue;
+        };
+        let was = seq - 1;
+        match (tool, e["args"]["action"].as_str()) {
+            (ROLLBACK, _) => did.retain(|c| Some(c.after) <= e["args"]["to"].as_u64()),
+            ("checkpoint", Some("undo")) => {
+                if let Some(c) = did.pop() {
+                    undid.push(Change { before: was, ..c });
+                }
+            }
+            ("checkpoint", Some("redo")) => {
+                if let Some(c) = undid.pop() {
+                    did.push(Change {
+                        before: was,
+                        after: seq,
+                        what: c.what,
+                    });
+                }
+            }
+            // A picture that left its settings behind is not what anyone means by "undo that".
+            _ if FILES_ONLY.contains(&tool) => {}
+            _ => {
+                undid.clear();
+                let of = e["of"].as_u64().unwrap_or(was);
+                let what = format!("{} {}", step_label(e), clip(&e["args"].to_string(), 160));
+                match did.last_mut().filter(|c| of < was && c.before == of) {
+                    Some(c) => {
+                        c.after = seq;
+                        c.what = clip(&format!("{}, {}", c.what, step_label(e)), 400);
+                    }
+                    None => did.push(Change {
+                        before: of,
+                        after: seq,
+                        what,
+                    }),
+                }
+            }
+        }
+    }
+    (did, undid)
+}
+
+/// Take back the last change, or bring back the one undo took. The way back
+/// goes through a saved scene, so it is exact, and it is a step of its own.
+fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
+    let word = if undo { "undo" } else { "redo" };
+    if sess.depth > 1 {
+        return Err(format!("{word} cannot run inside a batch"));
+    }
+    let d = sess.durable.as_mut().unwrap();
+    let journal = d.journal(0);
+    let (did, undid) = changes(&journal);
+    let list = if undo { &did } else { &undid };
+    let Some(last) = list.last() else {
+        return Err(format!("nothing to {word}: no change in this session"));
+    };
+    let (to, what) = (last.before, last.what.clone());
+    if sess.bridge.is_live() {
+        return Err(format!(
+            "{word} is off while Blender is open in a window, because going back to a saved scene would also drop what was done by hand since. The last change was {what}. Set it back with the tool that made it, or restore a named checkpoint"
+        ));
+    }
+    // The scene as it is now must be safe first: redo comes back to it.
+    if d.unsure || d.seq != d.autosave_seq {
+        d.force_autosave = true;
+        autosave(sess);
+        let d = sess.durable.as_ref().unwrap();
+        if d.unsure || d.seq != d.autosave_seq {
+            return Err(format!(
+                "{word} was not done: the scene as it is now could not be saved first"
+            ));
+        }
+    }
+    let d = sess.durable.as_ref().unwrap();
+    let now_at = d.seq;
+    let kept = d.history().into_iter().rev().find(|(s, _)| *s <= to);
+    let from = kept.as_ref().map_or(0, |(s, _)| *s);
+    let steps: Vec<Value> = journal
+        .iter()
+        .filter(|e| e["seq"].as_u64().is_some_and(|s| from < s && s <= to))
+        .cloned()
+        .collect();
+    let repeatable = steps.len() as u64 == to - from
+        && !steps.iter().any(|e| {
+            let t = e["tool"].as_str().unwrap_or("");
+            matches!(t, "checkpoint" | PLACED)
+                || !FILES_ONLY.contains(&t) && def(t).is_some_and(writes_files)
+        });
+    let Some((_, base)) = kept.filter(|_| repeatable) else {
+        return Err(format!(
+            "cannot {word} {what}: the scene before it is no longer kept. Nothing was changed"
+        ));
+    };
+    let (_, mut steps) = plan_replay(steps, Path::new(""), |_| PathBuf::new());
+    steps.retain(|e| !FILES_ONLY.contains(&e["tool"].as_str().unwrap_or("")));
+    let point = d.checkpoint_path("_undo");
+    let here = d.autosave_path();
+    let back = |sess: &mut Session, why: String| {
+        let again = sess.bridge.call(
+            "session_load",
+            json!({"path": here}),
+            Duration::from_secs(600),
+        );
+        if again.is_err() {
+            sess.bridge.close(); // the next call brings the scene back from the same save
+        }
+        format!("{word} was not done, and the scene is as it was: {why}")
+    };
+    let loaded = sess.bridge.call(
+        "session_load",
+        json!({"path": base}),
+        Duration::from_secs(600),
+    );
+    if let Err(e) = loaded {
+        return Err(back(sess, e));
+    }
+    if let (_, Some(e)) = replay(sess, &steps) {
+        return Err(back(sess, e));
+    }
+    let saved = sess.bridge.call(
+        "session_save",
+        json!({"path": point}),
+        Duration::from_secs(600),
+    );
+    let objects = match saved {
+        Ok(r) => r["objects"].clone(),
+        Err(e) => return Err(back(sess, e)),
+    };
+    let ws = sess.bridge.workspace().to_path_buf();
+    let d = sess.durable.as_mut().unwrap();
+    let files = d.files_since(&ws, to);
+    // What else happened after that change and goes with it: settings a render left behind.
+    let also: Vec<String> = journal
+        .iter()
+        .filter(|e| undo && e["seq"].as_u64() > Some(last.after))
+        .filter(|e| FILES_ONLY.contains(&e["tool"].as_str().unwrap_or("")))
+        .map(step_label)
+        .collect();
+    // From here on a crash comes back to this scene: see plan_replay.
+    d.record("checkpoint", &json!({"action": word, "name": "_undo"}));
+    d.force_autosave = true;
+    let left = if undo { did.len() - 1 } else { undid.len() - 1 };
+    Ok(format!(
+        "{} {what}. The scene is back at {}{}{}. {}{}",
+        if undo { "Took back" } else { "Brought back" },
+        if undo {
+            "how it was before that change".to_string()
+        } else {
+            "how it was with that change".to_string()
+        },
+        if objects.is_u64() {
+            format!(" ({objects} objects)")
+        } else {
+            String::new()
+        },
+        if also.is_empty() {
+            String::new()
+        } else {
+            format!(", and render settings left by {} went with it", also.join(", "))
+        },
+        match (undo, left) {
+            (true, 0) => "Nothing earlier to undo; redo brings it back".into(),
+            (true, n) => format!("undo again for the one before ({n} left); redo brings this one back (it was step {now_at})"),
+            (false, 0) => "Nothing more to redo".into(),
+            (false, n) => format!("{n} more to redo"),
+        },
+        files_note(&files)
+    ))
+}
+
 fn checkpoint_lines(d: &Durable) -> Vec<String> {
     let mut out = vec![if d.autosave_path().exists() {
         format!("autosave: step {} ({})", d.autosave_seq, ago(d.autosave_t))
     } else {
         "autosave: none yet".into()
     }];
+    if let Some(c) = changes(&d.journal(0)).0.last() {
+        out.push(format!("undo would take back: {}", c.what));
+    }
     for c in &d.checkpoints {
         out.push(format!(
             "{}: step {} ({}, {} KB){}",
@@ -1455,9 +1759,9 @@ pub fn tools() -> Vec<Tool> {
                 "id": {"type":"string","minLength":1,"maxLength":40},
                 "full": {"type":"boolean","description":"Untrimmed descriptions."},
             }), &["action"])).op(""),
-        Tool::new("core", "checkpoint", "Named restore points for the scene (saved in the workspace's private session folder). save before a risky change, restore to go back (restore autosave for the latest automatic save), list, delete. The server also autosaves after changes and brings the scene back by itself if Blender crashes or the client restarts.",
+        Tool::new("core", "checkpoint", "Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. save a named restore point before a risky change, restore it later, list, delete. The server also saves after changes and brings the scene back by itself if Blender crashes or the client restarts.",
             obj(json!({
-                "action": {"type":"string","enum":["save","restore","list","delete"]},
+                "action": {"type":"string","enum":["undo","redo","save","restore","list","delete"]},
                 "name": {"type":"string","minLength":1,"maxLength":40},
                 "note": short("Why this point matters.", 200),
             }), &["action"])).op(""),

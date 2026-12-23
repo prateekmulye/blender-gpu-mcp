@@ -28,7 +28,7 @@ list_workspace: files folder what have I made outputs saved where are my renders
 batch: many steps at once several together in one go all at once twenty
 toolsets: turn on enable which features available capabilities unlock categories
 project: remember notes brief characters story decisions to-do status next time memory plan
-checkpoint: undo go back restore point before I broke it revert safe snapshot roll back
+checkpoint: undo redo the last change take it back go back restore point before I broke it revert safe snapshot roll back
 gp_new: 2d drawing canvas cartoon flat hand drawn comic anime sketch page
 gp_draw: sketch doodle line stick figure cartoon circle shape hand drawn ink pen brush draw
 gp_material: ink colour fill line colour paint cartoon palette
@@ -226,7 +226,7 @@ portal_send: walk through the portal character steps in one door and comes out t
 # precision, sculpt micro-edits, linked rigs
 precise_model: mechanical part bracket flange gear plate enclosure bolt nut shaft exact dimensions millimeter engineering cad holes chamfer fillet housing machine
 precise_inspect: measure the part volume hole sizes is the bracket solid overlaps between parts engineering facts
-precise_tx: undo the last cad change go back to the earlier version of the part start the mechanical design over
+precise_tx: undo a cad edit go back to the earlier version of the part start the mechanical design over
 precise_export: step file for the machine shop stl for 3d printing 3mf technical drawing blueprint manufacture
 precise_place: bring the machined part into the blender scene show the bracket put cad parts in the scene
 sculpt_probe: which point on the face is nearest find the exact spot on the skin vertex anchor before a tiny edit

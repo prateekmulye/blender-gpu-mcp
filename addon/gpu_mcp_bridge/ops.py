@@ -695,7 +695,9 @@ def _select_only(objs):
 
 def op_delete(args):
     o = _obj(_name(args))
-    name = o.name
+    name, kind = o.name, o.type
+    loose = [c.name for c in o.children]
+    stem = name.rstrip("0123456789._- ").lower()
     if o.rigid_body or o.rigid_body_constraint:
         # Removing the data directly leaves the played physics world pointing at freed
         # memory: broken positions, then a crash. The operator detaches it first,
@@ -707,7 +709,15 @@ def op_delete(args):
         bpy.data.objects.remove(o, do_unlink=True)
     # Drop the stale view-layer entry now, or the next selection change sees None.
     bpy.context.view_layer.update()
-    return {"deleted": True}
+    # Two objects may fit what was asked. Say which one went, and what is left that sounds like it.
+    out = {"deleted": True, "name": name, "type": kind, "undo": 'checkpoint {"action":"undo"} brings it back'}
+    similar = [x.name for x in _scene().objects if stem and stem in x.name.lower()]
+    if similar:
+        out["similar_names_left"] = similar[:12]
+    if loose:
+        out["children_left"] = loose[:12]
+        out["note"] = "its children stayed, and without their parent they may have moved: check them"
+    return out
 
 
 def op_join(args):
@@ -840,6 +850,10 @@ def op_set_material(args):
                 except TypeError:
                     continue
     out = {"material": mat.name, "applied": [a for a in applied if a not in ("alpha", "emission_strength")]}
+    if "base_color" in args:
+        # The numbers are linear, and people judge colors as screens show them: 0.4 is not dark.
+        srgb = mathutils.Color(args["base_color"][:3]).from_scene_linear_to_srgb()
+        out["base_color_on_screen"] = "#" + "".join(f"{round(min(max(c, 0), 1) * 255):02x}" for c in srgb)
     if existed:
         out["changed"] = _changes(before, after)
     if held:

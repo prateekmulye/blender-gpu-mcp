@@ -66,6 +66,17 @@ class Kept(unittest.TestCase):
         i = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
         return m.name, [round(v, 3) for v in i["Base Color"].default_value], i["Metallic"].default_value, round(i["Roughness"].default_value, 3)
 
+    def test_delete_says_what_went_and_what_sounds_like_it(self):
+        ops.op_add_primitive({"kind": "cube", "name": "Bell.small"})
+        bpy.data.objects["Pot"].parent = bpy.data.objects["Bell"]
+        r = ops.op_delete({"name": "Bell"})
+        self.assertEqual((r["name"], r["similar_names_left"], r["children_left"]), ("Bell", ["Bell.small"], ["Pot"]))
+        self.assertIn("undo", r["undo"])
+
+    def test_a_color_is_told_as_the_screen_shows_it(self):
+        r = ops.op_set_material({"name": "Pot", "material": "Green", "base_color": [0, 0.4, 0, 1]})
+        self.assertEqual(r["base_color_on_screen"], "#00aa00")
+
     def test_a_longer_lens_keeps_the_shot(self):
         r = self.only("op_set_camera", {"lens_mm": 65}, "lens")
         self.assertEqual(r["changed"], {"lens_mm": [35, 65]})
