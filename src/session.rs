@@ -1207,7 +1207,9 @@ fn point_path(sess: &Session, name: &str) -> PathBuf {
 fn check_checkpoint_args(a: &Value) -> Result<(), String> {
     let action = a["action"].as_str().unwrap_or("list");
     let name = a["name"].as_str().unwrap_or("");
+    let unnamed = action == "save" && a.get("name").is_none(); // it gets a name of its own
     if !matches!(action, "list" | "undo" | "redo")
+        && !unnamed
         && !(valid_name(name) || (action == "restore" && name == "autosave"))
     {
         return Err("name: 1 to 40 of a-z, 0-9, _ and -, starting with a letter or digit".into());
@@ -1222,6 +1224,18 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
         return Err("checkpoints need the session folder".into());
     }
     check_checkpoint_args(a)?;
+    let own;
+    let name = if action == "save" && name.is_empty() {
+        let d = sess.durable.as_ref().unwrap();
+        let taken = |n: &str| d.checkpoints.iter().any(|c| c["name"] == n);
+        own = std::iter::once(format!("step-{}", d.seq))
+            .chain((2..).map(|i| format!("step-{}-{i}", d.seq)))
+            .find(|n| !taken(n))
+            .unwrap();
+        own.as_str()
+    } else {
+        name
+    };
     let text = match action {
         "save" => {
             let d = sess.durable.as_ref().unwrap();

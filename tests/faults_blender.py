@@ -380,6 +380,21 @@ class Faults(unittest.TestCase):
         root = curves(rig)[('pose.bones["root"].location', 1)]
         self.assertEqual([key(root, f).interpolation for f in (1, 49, 60)], ["LINEAR", "LINEAR", "CONSTANT"])
 
+    def test_a_key_without_values_holds_the_pose(self):
+        bpy.ops.mesh.primitive_cube_add(location=(1, 2, 3))
+        o = bpy.context.object
+        got = ops.op_keyframe({"name": o.name, "frame": 5})
+        self.assertEqual(got["keyed"], ["location", "rotation_deg", "scale"])
+        self.assertIn("pose it has now", got["pose"])
+        bpy.ops.mesh.primitive_cube_add()
+        o = bpy.context.object
+        ops.op_keyframe({"name": o.name, "frame": 1, "location": [4, 0, 0]})
+        bpy.context.scene.frame_set(1)
+        got = ops.op_keyframe({"name": o.name, "frame": 9})  # only what moves already
+        self.assertEqual((got["keyed"], got["other_keys"]), (["location"], [1.0]))
+        bpy.context.scene.frame_set(9)
+        self.assertEqual(tuple(o.location), (4, 0, 0))
+
     def test_keying_a_size_leaves_the_path_alone(self):
         ops.op_add_primitive({"kind": "cube", "name": "Box"})
         ops.op_keyframe({"name": "Box", "frame": 1, "location": [0, 0, 0], "interpolation": "BEZIER"})

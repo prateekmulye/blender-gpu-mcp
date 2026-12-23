@@ -1251,7 +1251,11 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         match call(sess, tool, step.get("args").cloned().unwrap_or(Value::Null)) {
             Ok(out) => {
                 let mut line = format!("{i} ok {tool}");
-                let short = short_summary(&out.structured);
+                let short = if tool == "checkpoint" {
+                    out.text.lines().next().unwrap_or("").to_string() // names what was saved or restored
+                } else {
+                    short_summary(&out.structured)
+                };
                 if !short.is_empty() {
                     line.push(' ');
                     line.push_str(&short);

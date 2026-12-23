@@ -8,6 +8,7 @@ after every call), stopped (everything killed at random moments of an undo). Lin
 # proof: {exe} {ws}
 import json
 import os
+import re
 import random
 import shutil
 import subprocess
@@ -157,6 +158,15 @@ def says():
     said = s.tool("checkpoint", action="undo")
     assert "Roof" in s.names(), said
     assert "inside a batch" in s.tool("batch", ok=False, steps=[{"tool": "checkpoint", "args": {"action": "undo"}}])
+    # As a test agent sent it: other words for tool and args, and a save without a name.
+    said = s.tool("batch", atomic=True, steps=[{"type": "checkpoint", "params": {"action": "save", "note": "Before raising"}},
+                                               {"type": "transform", "params": {"name": "Crate", "move_by": [0, 0, 1]}}])
+    print(f"says: a batch as an agent wrote it: {said}")
+    own = re.search(r"saved checkpoint (step-\d+)", said)[1]
+    s.tool("checkpoint", action="restore", name=own)
+    assert next(o for o in s.data("list_objects", limit=9)["objects"] if o["name"] == "Crate")["location"][2] == 0
+    s.tool("checkpoint", action="undo")
+    s.tool("checkpoint", action="undo")
     # The next session can still undo what this one did.
     s.tool("transform", name="Crate", scale=[3, 3, 3])
     s.close()

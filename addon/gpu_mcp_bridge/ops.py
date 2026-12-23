@@ -446,7 +446,7 @@ def op_list_objects(args):
                 out[-1]["world_size"] = [float(v) for v in np.ptp(box, axis=0)]
     page = {"objects": out}
     if moving:
-        page["animated_note"] = "anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys (find_tools shows it)"
+        page["animated_note"] = "anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}"
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
     return page
@@ -1621,8 +1621,15 @@ def op_keyframe(args):
             o.keyframe_insert(data_path=path, frame=frame)
             keyed.append(key)
             paths.add(path)
-    if not keyed:
-        raise OpError("give at least one of location, rotation_deg, scale")
+    held = not keyed
+    if held:
+        # As pressing I in Blender: the pose it has now, on what already moves or else on everything.
+        moving = {f.data_path for f in _fcurves(o.animation_data)} if o.animation_data and o.animation_data.action else set()
+        every = (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale"))
+        for key, path in [k for k in every if k[1] in moving] or every:
+            o.keyframe_insert(data_path=path, frame=frame)
+            keyed.append(key)
+            paths.add(path)
     interp = _choice(args, "interpolation", "LINEAR", ("LINEAR", "BEZIER", "CONSTANT"))
     ad = o.animation_data
     if ad and ad.action:
@@ -1633,10 +1640,12 @@ def op_keyframe(args):
                 if abs(kp.co[0] - frame) < 1e-4:
                     kp.interpolation = interp
     out = {"name": o.name, "frame": frame, "keyed": keyed}
+    if held:
+        out["pose"] = f"no place, turn or size was given, so this keys the pose it has now, at scene frame {_scene().frame_current}"
     others = sorted({round(k.co[0], 3) for f in _fcurves(o.animation_data) if f.data_path in paths for k in f.keyframe_points} - {float(frame)})
     if others:
         out["other_keys"] = others[:40]
-        out["note"] = "this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, use edit_keys"
+        out["note"] = "this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}"
     return out
 
 
