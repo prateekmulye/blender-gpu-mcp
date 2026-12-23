@@ -124,7 +124,7 @@ ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
 ok  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":0.854}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":0.618}
 ok  reset_scene: {"ok":true}
 ok  set_world: {"world":"World"}
 ok  add_primitive: {"bottom":-0.3,"location":[20.3,-2.5,0.2],"name":"Far","size":[1,1,1],"top":0.7}
@@ -132,7 +132,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"F
 ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1.2,1.2,1.2],"top":1.1}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":0.473}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":0.278}
 portal and direct view differ in 0.00% of pixels
 ok  portal_pair: {"name":"Room","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Walker","size":[0.5,0.5,0.5],"top":0.25}
