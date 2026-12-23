@@ -110,7 +110,7 @@ AGENT_TOOLS = {
     "compositor-colorist": {"builtin": WRITE, "mcp": BASE + [
         "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
         "clip_load",
-        "view_layers", "layers_render", "color_manage", "color_info", "image_convert", "lut_export", "color_config"]},
+        "cutout", "cutout_load", "view_layers", "layers_render", "color_manage", "color_info", "image_convert", "lut_export", "color_config"]},
     "physics-artist": {"builtin": WRITE, "mcp": BASE + [
         "matter", "forces", "matter_bake", "gyroscope", "matter_info", "mesh_info", "transform", "set_props", "set_timeline",
         "anim_info", "render_animation", "water_surface", "fluids_info"]},
@@ -122,7 +122,7 @@ AGENT_TOOLS = {
         "water_surface", "liquid_sim", "gas_sim", "fog", "wet_surface", "caustics", "optic_material", "fluids_info"]},
     "matchmove-artist": {"builtin": WRITE, "mcp": BASE + [
         "clip_load", "track_features", "track_info", "clean_tracks", "solve_camera", "track_to_empty", "mask",
-        "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props"]},
+        "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props", "solve_object", "cutout", "cutout_load"]},
     "editor": {"builtin": WRITE, "mcp": BASE + [
         "scene_use", "strip_add", "strip_edit", "strip_split", "transition", "markers", "vse_info", "storyboard",
         "render_animation", "set_timeline", "set_props",

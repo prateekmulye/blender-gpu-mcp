@@ -72,7 +72,7 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |
 | Natural motion of things | physics-artist | matter, fluids, render, advanced | baked motion, warnings, fingerprint |
 | VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, advanced | baked sims |
-| Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, plate |
+| Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, followed objects, cut-outs, plate |
 | Comp and grade | compositor-colorist | render, tracking, interchange, advanced | comp tree, graded frames |
 | AI video | ai-video-supervisor | animation, render, impossible, handoff, studio, advanced | handoff packs, prompts, continuity checks |
 | Edit | editor | render, video, editorial, advanced | cut, `vse_info` report |
