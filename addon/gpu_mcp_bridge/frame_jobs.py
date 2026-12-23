@@ -171,8 +171,9 @@ def render(sc, args, paths, prefix):
     try:
         played = Playback(sc)
         for i, f in enumerate(todo):
-            if ops.ASKER_GONE is not None and ops.ASKER_GONE():
-                raise ops.OpError("whoever asked for this render has disconnected. The finished frames are kept")
+            why = ops.ASKER_GONE and ops.ASKER_GONE()
+            if why:
+                raise ops.OpError(f"{why}, with {len(kept) + i} of {len(frames)} frames finished. They are kept: the same call renders the others")
             played.to(f)
             ops.progress(f"frame {f} ({len(kept) + i + 1} of {len(frames)})")
             sc.frame_start = sc.frame_end = f

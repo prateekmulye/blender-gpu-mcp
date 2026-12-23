@@ -17,7 +17,7 @@
  {"claim": "When something else decides where an object is, the reply names it", "test": "tests/faults_blender.py", "line": "self.assertIn(\"Glue\", ops.op_transform({\"name\": \"Lamp\", \"move_by\": [0, 0, 1]})[\"held\"])"},
  {"claim": "Slowing a finished motion to half speed passes the same places", "test": "tests/keys_pictures.py", "line": "self.assertLess(max(abs(a - b) for a, b in zip(was, now)), 1e-3)"},
  {"claim": "Moving keys of one object leaves objects that share its motion where they were", "test": "tests/keys_pictures.py", "line": "self.assertEqual((frames(a), frames(b)), ([11, 21, 31], [1, 11, 21]))"},
- {"claim": "Moved keys never land on other keys unless you say so", "test": "tests/keys_pictures.py", "line": "with self.assertRaisesRegex(ops.OpError, \"already at frame 11\"):"},
+ {"claim": "Moved keys never land on other keys unless you say so", "test": "tests/keys_pictures.py", "line": "self.assertEqual(frames(o), [1, 11, 21])  # refused, and nothing moved"},
  {"claim": "Numbered pictures on a surface show the right picture at every frame", "test": "tests/keys_pictures.py", "line": "self.assertEqual([self.shown(f) for f in range(10, 14)], COLORS)"},
  {"claim": "Changing one camera setting leaves the others as the artist set them", "test": "tests/faults_blender.py", "line": "self.assertEqual({k for k in was if was[k] != now[k]}, set(changed), (op, args))"},
  {"claim": "Asked for one setting, no setting tool changes another, except the ones listed with a reason", "test": "tests/keeps.py", "line": "assert lost == [], f\"these change what they were not asked to change: {lost}\""},
@@ -33,5 +33,10 @@
  {"claim": "Rendering only the end of a shot gives the same physics as rendering all of it", "test": "tests/playback_blender.py", "line": "self.assertLess(np.abs(a - b).max(), 1 / 255 + 1e-6)"},
  {"claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it", "test": "tests/undo.py", "line": "assert wrong == []"},
  {"claim": "Undo that is killed half way leaves the scene whole, either before or after", "test": "tests/undo.py", "line": "assert at in ([run + 1, 9, 0], [run + 1, 0, 0]), (run, at)"},
- {"claim": "Restoring a save that already holds the change says that nothing changed", "test": "tests/undo.py", "line": "assert \"NOTHING CHANGED\" in said and '\"undo\"' in said, said"}
+ {"claim": "Restoring a save that already holds the change says that nothing changed", "test": "tests/undo.py", "line": "assert \"NOTHING CHANGED\" in said and '\"undo\"' in said, said"},
+ {"claim": "A long render answers how far it is, stops when asked, and continues with only the missing pictures", "test": "tests/jobs.py", "line": "assert (r[\"kept\"], r[\"written\"]) == (kept, LAST - kept) and len(pictures(s)) == LAST, done"},
+ {"claim": "A bake killed half way is found again by its id and ends exactly like one that was never stopped", "test": "tests/jobs.py", "line": "assert done[\"state\"] == \"done\" and a == b, (a, b)"},
+ {"claim": "A render goes on after the client has left, and hands over when the next one comes", "test": "tests/jobs.py", "line": "assert found[\"state\"] == \"stopped\" and n + 4 <= kept < LAST, found"},
+ {"claim": "Stopping a job at once leaves the scene as it was before the job", "test": "tests/jobs.py", "line": "assert gone[\"state\"] == \"stopped\" and after == before, (gone, before, after)"},
+ {"claim": "Two apps on one folder cannot overwrite each other's scene", "test": "tests/jobs.py", "line": "assert c.names() == [\"FromA\", \"FromA2\", \"FromB\"]"}
 ]

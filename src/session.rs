@@ -89,10 +89,11 @@ const NO_BLENDER: &[&str] = &[
     "list_workspace",
     "guide",
     "find_tools",
+    "job",
 ];
 const KINDS: &[&str] = &["character", "location", "shot", "asset"];
 
-fn now() -> u64 {
+pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
@@ -110,7 +111,7 @@ fn ago(t: u64) -> String {
 }
 
 /// Write a file so readers never see half of it.
-fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let tmp = path.with_extension("tmp");
     fs::write(&tmp, bytes)?;
     fs::rename(&tmp, path)
@@ -461,7 +462,7 @@ fn files_note(files: &[String]) -> String {
 }
 
 /// Picture sequences keep their finished frames: see frame_jobs.py.
-fn continues(tool: &str, args: &Value) -> bool {
+pub fn continues(tool: &str, args: &Value) -> bool {
     tool == "render_animation" && args["frames"].is_string()
 }
 
@@ -570,8 +571,10 @@ fn writes_files(t: &Tool) -> bool {
 fn is_mutating(tool: &str) -> bool {
     // Precision tools rebuild from the in-server scene, which a replay cannot see:
     // placing them is covered by an autosave instead of the journal.
-    !matches!(tool, "batch" | "toolsets" | "project" | "checkpoint")
-        && !tool.starts_with("precise_")
+    !matches!(
+        tool,
+        "batch" | "toolsets" | "project" | "checkpoint" | "job"
+    ) && !tool.starts_with("precise_")
         && def(tool).is_some_and(|t| !t.read_only)
 }
 
@@ -585,11 +588,36 @@ fn needs_blender(tool: &str, args: &Value) -> bool {
     !(tool == "checkpoint" && args["action"] == "list")
 }
 
+/// Another server had this folder when we started. Take it as soon as it is free;
+/// until then nothing runs, because two scenes in one folder overwrite each other.
+pub fn claim(sess: &mut Session) -> Result<(), String> {
+    let Some(resume) = sess.wants_folder else {
+        return Ok(());
+    };
+    let ws = sess.bridge.workspace().to_path_buf();
+    let lock = crate::lock::take(&ws, Duration::from_secs(3)).map_err(|who| {
+        format!(
+            "Nothing was done: another session is already working in this folder ({who}), and two at once would overwrite each other's scene. Close that app or its Blender connection and call again, or give this one a folder of its own with --workspace"
+        )
+    })?;
+    sess.lock = Some(lock);
+    sess.wants_folder = None;
+    let durable = Durable::open(&ws, resume);
+    if sess.fixed_tools.is_none() {
+        sess.enabled.extend(durable.toolsets().iter().cloned());
+    }
+    sess.durable = Some(durable);
+    Ok(())
+}
+
 /// Every tool call goes through here (batch steps too): heartbeat, resume
 /// after a lost Blender, journal, autosave, and notes for the reply.
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
     let by_name = tool == "run_tool";
     let (tool, args, notes) = tools::prepare(sess, tool, args)?;
+    if !matches!(tool.as_str(), "guide" | "find_tools") {
+        claim(sess)?;
+    }
     let proof = std::env::var_os("BGMCP_PROOF");
     let asked = proof.as_ref().map(|_| args.clone());
     let res = run_checked(sess, &tool, args);
@@ -615,6 +643,22 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
 /// With BGMCP_PROOF set (the test suite does), record each finished call, so
 /// scripts/proof.py can show which tools really ran in Blender. The arguments and
 /// the names of what came back give each tool's card a real example.
+pub fn proof(tool: &str, args: &Value, res: &Result<Outcome, String>) {
+    if let Some(path) = std::env::var_os("BGMCP_PROOF") {
+        prove(&path, tool, args, res);
+    }
+}
+
+/// Work that can take minutes: everything that changes the scene or writes files.
+pub fn works_long(t: &Tool) -> bool {
+    t.name == "batch" || needs_blender(t.name, &Value::Null) && (!t.read_only || writes_files(t))
+}
+
+/// Tools that look for a stop between two pictures.
+pub fn stops_between_steps(tool: &str, args: &Value) -> bool {
+    continues(tool, args) || tool == "render_sprites"
+}
+
 fn prove(path: &std::ffi::OsStr, tool: &str, args: &Value, res: &Result<Outcome, String>) {
     let gives: Vec<&String> = res
         .as_ref()
@@ -685,6 +729,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         && sess.durable.is_some()
         && sess.bridge.resumes
         && !sess.bridge.is_connected()
+        && !sess.bridge.halt.asked()
         && sess
             .bridge
             .lost_after

@@ -197,7 +197,7 @@ fn session_tools() -> Vec<Tool> {
             obj(json!({"atomic":{"type":"boolean","description":"All or nothing: roll the scene back if a step fails."},"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
                 "stop_on_error":{"type":"boolean"}}), &["steps"])).op(""),
-        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one before using its tools.",
+        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one, or a single tool by its name, before using it.",
             obj(json!({"enable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}},
                        "disable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}}}), &[])).op(""),
     ]
@@ -292,7 +292,7 @@ fn core_tools() -> Vec<Tool> {
                      "frame":{"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Go to this frame."}}), &[]), false),
         t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false)
             .paths(&[PathArg { key: "output", exts: &[".blend"], output: true }]).timeout(300),
-        t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":rel("Subfolder.")}), &[]), true),
+        t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":{"type":"string","maxLength":240,"description":"Subfolder. Relative to the workspace folder."}}), &[]), true),
     ]
 }
 
@@ -662,6 +662,10 @@ pub struct Session {
     pub reach_all: bool,
     /// Journal, autosave and project notes in the workspace (None: off).
     pub durable: Option<crate::session::Durable>,
+    /// Keeps other servers out of the workspace.
+    pub lock: Option<crate::lock::Lock>,
+    /// Set while another server has the workspace: whether to resume once it is free.
+    pub wants_folder: Option<bool>,
     /// Nesting of calls (a batch step is depth 1).
     pub depth: u32,
     /// Precision modeling scene (created on first use, lives in the server).
@@ -700,6 +704,8 @@ impl Session {
             compact: false,
             reach_all: false,
             durable: None,
+            lock: None,
+            wants_folder: None,
             depth: 0,
             precise: None,
         }
@@ -708,7 +714,7 @@ impl Session {
     pub fn allows(&self, tool: &Tool) -> bool {
         match &self.fixed_tools {
             Some(names) => names.contains(tool.name),
-            None => self.compact || self.reach_all || self.enabled.contains(tool.toolset),
+            None => self.compact || self.reach_all || self.is_on(tool),
         }
     }
 
@@ -716,8 +722,25 @@ impl Session {
         if self.compact {
             COMPACT_TOOLS.contains(&tool.name)
         } else {
-            self.fixed_tools.is_some() || self.enabled.contains(tool.toolset)
+            self.fixed_tools.is_some() || self.is_on(tool)
         }
+    }
+
+    /// Switched on with its toolset, or by its own name.
+    fn is_on(&self, tool: &Tool) -> bool {
+        let named = || !TOOLSETS.iter().any(|(n, _)| *n == tool.name);
+        self.enabled.contains(tool.toolset) || (self.enabled.contains(tool.name) && named())
+    }
+
+    /// A session that lists the same tools but has no scene.
+    pub fn front(&self) -> Session {
+        let bridge = Bridge::new(self.bridge.mode(), self.bridge.workspace().to_path_buf());
+        let mut s = Session::new(bridge, &[], None);
+        s.enabled = self.enabled.clone();
+        s.fixed_tools = self.fixed_tools.clone();
+        s.compact = self.compact;
+        s.reach_all = self.reach_all;
+        s
     }
 
     pub fn listed(&self) -> Vec<Tool> {
@@ -771,7 +794,7 @@ fn relativize(ws: &Path, v: Value) -> Value {
     walk(&root, v)
 }
 
-fn simple(r: Value) -> Outcome {
+pub fn simple(r: Value) -> Outcome {
     json_outcome(compact(r))
 }
 
@@ -864,8 +887,8 @@ fn validate_access(sess: &Session, tool: &str) -> Result<&'static Tool, String> 
             ));
         }
         return Err(format!(
-            "{tool} is in the {} toolset. Enable it first: toolsets {{\"enable\":[\"{}\"]}}",
-            def.toolset, def.toolset
+            "{tool} is off. Turn it on first: toolsets {{\"enable\":[\"{tool}\"]}}, or everything in its toolset: {{\"enable\":[\"{}\"]}}",
+            def.toolset
         ));
     }
     Ok(def)
@@ -889,6 +912,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "toolsets" => return toolsets(sess, &args),
         "guide" => return crate::guide::run(&args),
         "find_tools" => return crate::find::run(sess, &args),
+        "job" => return Err("job cannot run inside another call".into()),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
         t if t.starts_with("precise_") => return crate::tools_precise::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
@@ -908,9 +932,11 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
 
     match tool {
         "list_workspace" => {
-            let dir = match a.get("path").and_then(Value::as_str) {
-                Some(r) => resolve(&ws, r, &[], false)?,
-                None => ws.canonicalize().map_err(|e| e.to_string())?,
+            // ".", "./" and "./textures" mean what they mean in a terminal.
+            let path = a.get("path").and_then(Value::as_str).unwrap_or("");
+            let dir = match path.strip_prefix("./").unwrap_or(path) {
+                "" | "." => ws.canonicalize().map_err(|e| e.to_string())?,
+                r => resolve(&ws, r, &[], false)?,
             };
             let mut out = Vec::new();
             let mut stack = vec![dir];
@@ -1307,7 +1333,9 @@ fn toolsets(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     let unknown: Vec<&String> = enable
         .iter()
         .chain(&disable)
-        .filter(|t| !TOOLSETS.iter().any(|(n, _)| n == t))
+        .filter(|t| {
+            !TOOLSETS.iter().any(|(n, _)| n == t) && !tool_defs().iter().any(|d| d.name == **t)
+        })
         .collect();
     if !unknown.is_empty() {
         let known: Vec<&str> = TOOLSETS.iter().map(|(n, _)| *n).collect();
@@ -1316,11 +1344,34 @@ fn toolsets(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
             known.join(", ")
         ));
     }
-    sess.enabled.extend(enable);
-    for t in disable.iter().filter(|t| *t != "core") {
-        sess.enabled.remove(t);
-    }
     let all = all_tools();
+    if !enable.is_empty() || !disable.is_empty() {
+        let before: Vec<&str> = all
+            .iter()
+            .filter(|t| sess.is_on(t))
+            .map(|t| t.name)
+            .collect();
+        sess.enabled.extend(enable);
+        for t in disable.iter().filter(|t| *t != "core") {
+            sess.enabled.remove(t);
+        }
+        // Only what changed: every line here is read again with every later call.
+        let now: Vec<&str> = all
+            .iter()
+            .filter(|t| sess.is_on(t))
+            .map(|t| t.name)
+            .collect();
+        let but = |a: &[&str], b: &[&str]| -> Vec<String> {
+            a.iter()
+                .filter(|t| !b.contains(t))
+                .map(|t| t.to_string())
+                .collect()
+        };
+        return Ok(simple(json!({
+            "turned_on": but(&now, &before), "turned_off": but(&before, &now),
+            "on": sess.enabled, "note": "toolsets without arguments lists them all"
+        })));
+    }
     let list: Vec<Value> = TOOLSETS
         .iter()
         .map(|(n, d)| json!({"name": n, "enabled": sess.enabled.contains(*n), "tools": all.iter().filter(|t| t.toolset == *n).count(), "about": d}))
@@ -1350,6 +1401,52 @@ mod tests {
             assert!(error.contains("cannot contain another batch"), "{error}");
             assert_eq!(sess.enabled, BTreeSet::from(["core".into()]), "stop={stop}");
         }
+    }
+
+    #[test]
+    fn a_single_tool_can_be_turned_on() {
+        let mode = crate::bridge::Mode::Live { port: 0 };
+        let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[], None);
+        let mut ask = |args: Value| {
+            let said = call(&mut sess, "toolsets", args).ok().unwrap().structured;
+            let mut on: Vec<&str> = sess.listed().iter().map(|t| t.name).collect();
+            on.retain(|n| {
+                tool_defs()
+                    .iter()
+                    .any(|t| t.name == *n && t.toolset != "core")
+            });
+            (said, on)
+        };
+        let (said, on) = ask(json!({"enable":["show_picture"]}));
+        assert_eq!(on, ["show_picture"]);
+        assert_eq!(said["turned_on"], json!(["show_picture"]));
+        let (said, on) = ask(json!({"enable":["surface"],"disable":["show_picture"]}));
+        assert!(on.len() > 3 && said["turned_on"].as_array().unwrap().len() == on.len() - 1);
+        assert_eq!(ask(json!({"disable":["surface"]})).1, Vec::<&str>::new());
+        // "render" is a core tool and a toolset: the toolset is meant.
+        assert!(ask(json!({"enable":["render"]})).1.contains(&"camera_lens"));
+    }
+
+    #[test]
+    fn a_dot_is_the_workspace() {
+        let ws = std::env::temp_dir().join(format!("bgmcp-dot-{}", std::process::id()));
+        fs::create_dir_all(ws.join("textures")).unwrap();
+        fs::write(ws.join("textures/a.png"), "x").unwrap();
+        let mode = crate::bridge::Mode::Live { port: 0 };
+        let mut sess = Session::new(Bridge::new(mode, ws.clone()), &[], None);
+        for path in ["", ".", "./", "textures", "./textures", "textures/"] {
+            let r = call(&mut sess, "list_workspace", json!({ "path": path }));
+            assert_eq!(
+                r.ok().unwrap().structured["files"][0]["path"],
+                "textures/a.png",
+                "{path}"
+            );
+        }
+        for path in ["..", "./..", "/", "./.bgmcp"] {
+            assert!(call(&mut sess, "list_workspace", json!({ "path": path })).is_err());
+        }
+        assert!(resolve(&ws, ".", &[], true).is_err());
+        let _ = fs::remove_dir_all(ws);
     }
 
     #[test]

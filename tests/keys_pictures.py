@@ -98,7 +98,7 @@ class Keys(Base):
         o = self.cube()
         with self.assertRaisesRegex(ops.OpError, "already at frame 11"):
             DO["edit_keys"]({"targets": ["Cube"], "do": "move", "pick": "first", "by": 10})
-        self.assertEqual(frames(o), [1, 11, 21])
+        self.assertEqual(frames(o), [1, 11, 21])  # refused, and nothing moved
         DO["edit_keys"]({"targets": ["Cube"], "do": "move", "pick": "first", "by": 10, "replace": True})
         self.assertEqual(frames(o), [11, 21])
         self.assertAlmostEqual(x_at(o, 11), 0, places=4)

@@ -11,6 +11,7 @@ No network access other than the loopback socket. No telemetry.
 
 import hmac
 import json
+import os
 import select
 import socket
 import traceback
@@ -43,7 +44,7 @@ def handle(req, conn=None):
     rid = req.get("id") if isinstance(req, dict) else None
     if conn is not None:
         ops.PROGRESS = lambda msg: send(conn, {"id": rid, "progress": msg})
-        ops.ASKER_GONE = lambda: _closed(conn)
+        ops.ASKER_GONE = lambda: _halted(conn)
     try:
         if not isinstance(req, dict):
             raise ops.OpError("request must be an object")
@@ -68,6 +69,13 @@ def handle(req, conn=None):
                 "trace": traceback.format_exc(limit=4)}
     finally:
         ops.PROGRESS = ops.ASKER_GONE = None
+
+
+def _halted(conn):
+    """Why the work should end at the next safe point, or None."""
+    if os.path.exists(os.path.join(ops.WORKSPACE, ".bgmcp", "stop")):
+        return "stopped as asked"
+    return "whoever asked for this has disconnected" if _closed(conn) else None
 
 
 def _closed(conn):

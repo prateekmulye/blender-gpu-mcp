@@ -5,9 +5,11 @@
 mod bridge;
 mod card;
 mod config;
+mod desk;
 mod find;
 mod guide;
 mod http;
+mod lock;
 mod mcp;
 mod moving;
 mod repair;
@@ -267,7 +269,10 @@ fn run() -> Result<(), String> {
                 ws.display()
             );
             let live = o.live;
-            let durable = session::Durable::open(&ws, o.resume);
+            let lock = lock::take(&ws, std::time::Duration::from_secs(3)).ok();
+            let durable = lock
+                .is_some()
+                .then(|| session::Durable::open(&ws, o.resume));
             let mut toolsets = o.toolsets.clone();
             // Over HTTP the client may not hear tools/list_changed. Listing all of them
             // would cost it about 100,000 tokens, so it gets the default list plus run_tool,
@@ -276,13 +281,15 @@ fn run() -> Result<(), String> {
             if reach_all {
                 toolsets.push("compact".into());
             }
-            toolsets.extend(durable.toolsets().iter().cloned());
+            toolsets.extend(durable.iter().flat_map(|d| d.toolsets().iter().cloned()));
             let mut br = bridge::Bridge::new(mode, ws);
             br.resumes = !live;
             let mut sess = tools::Session::new(br, &toolsets, o.tools);
             sess.compact = o.compact;
             sess.reach_all = reach_all && sess.fixed_tools.is_none();
-            sess.durable = Some(durable);
+            sess.wants_folder = lock.is_none().then_some(o.resume);
+            sess.lock = lock;
+            sess.durable = durable;
             match o.http {
                 Some(port) => {
                     let token = config::read_token()?;

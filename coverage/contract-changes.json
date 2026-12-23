@@ -21,5 +21,7 @@
  "liquid_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
  "gas_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
  "anim_info": "description: also gives the frames of every key",
- "checkpoint": "new actions undo and redo"
+ "checkpoint": "new actions undo and redo",
+ "list_workspace": "path may be empty or a dot for the workspace itself",
+ "toolsets": "description: a single tool can be turned on by its name"
 }

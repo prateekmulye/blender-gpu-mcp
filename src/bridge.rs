@@ -11,6 +11,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -360,6 +361,45 @@ pub fn install_bridge() -> Result<PathBuf, String> {
     Ok(pkg.join("headless.py"))
 }
 
+/// Stops the running call from another thread.
+#[derive(Clone, Default)]
+pub struct Halt {
+    asked: Arc<AtomicBool>,
+    line: Arc<Mutex<Option<TcpStream>>>,
+}
+
+impl Halt {
+    fn file(ws: &Path) -> PathBuf {
+        ws.join(".bgmcp").join("stop")
+    }
+
+    /// At the next safe point: the add-on looks for this file between pictures.
+    pub fn soon(&self, ws: &Path) {
+        self.asked.store(true, Ordering::SeqCst);
+        let _ = fs::write(Self::file(ws), "");
+    }
+
+    /// Right away: hang up, which ends a Blender that we started.
+    pub fn now(&self) -> Result<(), String> {
+        let line = self.line.lock().unwrap_or_else(|e| e.into_inner());
+        let line = line
+            .as_ref()
+            .ok_or("this Blender is open in a window: stop the work there (Esc)")?;
+        self.asked.store(true, Ordering::SeqCst);
+        line.shutdown(Shutdown::Both).map_err(|e| e.to_string())
+    }
+
+    pub fn asked(&self) -> bool {
+        self.asked.load(Ordering::SeqCst)
+    }
+
+    pub fn clear(&self, ws: &Path) {
+        self.asked.store(false, Ordering::SeqCst);
+        let _ = fs::remove_file(Self::file(ws));
+    }
+}
+
+#[derive(Clone)]
 pub enum Mode {
     Headless { blender: PathBuf },
     Live { port: u16 },
@@ -392,6 +432,7 @@ pub struct Bridge {
     pub resumes: bool,
     /// Set when the last call lost the connection: how long after sending.
     pub lost_after: Option<Duration>,
+    pub halt: Halt,
 }
 
 fn drain<R: Read + Send + 'static>(
@@ -431,7 +472,12 @@ impl Bridge {
             connects: 0,
             resumes: false,
             lost_after: None,
+            halt: Halt::default(),
         }
+    }
+
+    pub fn mode(&self) -> Mode {
+        self.mode.clone()
     }
 
     pub fn is_live(&self) -> bool {
@@ -560,6 +606,10 @@ impl Bridge {
             return Err("the Blender bridge refused the token".into());
         }
         conn.blender_version = hello["hello"]["blender"].as_str().unwrap_or("").to_string();
+        *self.halt.line.lock().unwrap_or_else(|e| e.into_inner()) = conn
+            .child
+            .as_ref()
+            .and_then(|_| conn.stream.try_clone().ok());
         self.conn = Some(conn);
         self.connects += 1;
         Ok(())

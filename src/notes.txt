@@ -98,7 +98,8 @@ precise_inspect | mesh_info: Blender meshes | precise_model | - | -
 precise_tx | checkpoint: the whole scene | precise_model | precise_inspect | Only CAD parts, not the rest of the scene.
 precise_export | export_model: game engines | precise_model | precise_inspect | -
 precise_place | precise_model: place true does it in one call | precise_model | mesh_info | Replaces objects with the same names.
-render_animation | render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first.
+job | batch: several quick calls in one; render_animation: a short sequence you can wait for | - | - | A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
+render_animation | job: a render longer than a minute; render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first.
 render_passes | layers_render: many layers and frames; handoff_pack: for AI video | camera | - | -
 camera_lens | set_camera: place and aim | camera | scene_check, render | -
 light_rig | add_light: one light; world_sky: outdoors | subject | render, picture_scopes | A new rig replaces the last.

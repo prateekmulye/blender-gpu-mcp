@@ -319,10 +319,7 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
             text.push_str(&if sess.fixed_tools.is_some() {
                 "  (not in this session's fixed tool list)\n".to_string()
             } else {
-                format!(
-                    "  (off: toolsets {{\"enable\":[\"{}\"]}} first)\n",
-                    t.toolset
-                )
+                format!("  (off: toolsets {{\"enable\":[\"{}\"]}} first)\n", t.name)
             });
         }
         list.push(json!({"tool": t.name, "toolset": t.toolset, "enabled": on, "args": args}));

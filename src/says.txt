@@ -261,3 +261,4 @@ traffic_new: traffic in the city, cars on the street, busy highway, rush hour
 matter_bake: simulate how everything moves for real, let it fall, drape, swing, sway, spill and settle, bake the natural motion
 gyroscope: how many g does it feel, does this jump look real or floaty, keep the camera level, tilt the drink the way it should
 matter_info: which materials are there, how stiff and heavy is wood, what is set up in this scene
+job: background long running progress how far percent wait stop abort cancel resume continue rejoin time limit overnight

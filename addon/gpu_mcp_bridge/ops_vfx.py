@@ -7,6 +7,7 @@ Same rules as ops.py: bounded arguments, everything checked before the scene
 changes, workspace-only paths, no eval/exec.
 """
 
+import contextlib
 import math
 import os
 import time
@@ -574,6 +575,19 @@ def op_ocean(args):
 
 # ------------------------------------------------------------- baking
 
+@contextlib.contextmanager
+def _told_per_frame(what, last):
+    """Blender plays the frames by itself here, so listen in to say how far it is."""
+    def tell(sc, *_):
+        ops.progress(f"{what} frame {sc.frame_current} of {last}")
+
+    bpy.app.handlers.frame_change_post.append(tell)
+    try:
+        yield
+    finally:
+        bpy.app.handlers.frame_change_post.remove(tell)
+
+
 def op_bake_physics(args):
     a, b = _frames(args)
     if args.get("free"):
@@ -597,7 +611,8 @@ def op_bake_physics(args):
     if caches:
         with bpy.context.temp_override(scene=sc):
             bpy.ops.ptcache.free_bake_all()
-            r = bpy.ops.ptcache.bake_all(bake=True)
+            with _told_per_frame("baking", b):
+                r = bpy.ops.ptcache.bake_all(bake=True)
         if "FINISHED" not in r:
             raise OpError("baking the simulation caches failed")
     fluids = []
