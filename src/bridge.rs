@@ -165,6 +165,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/editable_math.py"),
     ),
     (
+        "plant_math.py",
+        include_str!("../addon/gpu_mcp_bridge/plant_math.py"),
+    ),
+    (
+        "plant_build.py",
+        include_str!("../addon/gpu_mcp_bridge/plant_build.py"),
+    ),
+    (
+        "editable_plants.py",
+        include_str!("../addon/gpu_mcp_bridge/editable_plants.py"),
+    ),
+    (
         "editable_parts.py",
         include_str!("../addon/gpu_mcp_bridge/editable_parts.py"),
     ),

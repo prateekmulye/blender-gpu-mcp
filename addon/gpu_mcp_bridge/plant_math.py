@@ -25,15 +25,15 @@ UP = np.array([0.0, 0.0, 1.0])
 # crown: half width and height range as shares of the height, and how the width runs from its foot (0) to its top (1).
 # leaf: length in metres, how many, which shape. sag: how far long branches hang. lead: how far the trunk runs up into the crown.
 SPECIES = {
-    "broadleaf": dict(wide=0.44, foot=0.24, clear=0.26, lead=0.55, shape=(0.55, 1.0, 1.12, 1.05, 0.82, 0.35), lobes=0.24, up=0.10, sag=0.05, thick=0.0215, pipe=2.25,
+    "broadleaf": dict(wide=0.44, masses=26, foot=0.27, clear=0.27, lead=0.55, shape=(0.55, 1.0, 1.12, 1.05, 0.82, 0.35), lobes=0.24, up=0.10, sag=0.05, thick=0.0215, pipe=2.25,
                       leaf="ovate", length=0.085, count=30000, twig=0.075, droop=0.35, bark="furrowed"),
-    "oak": dict(wide=0.52, foot=0.22, clear=0.22, lead=0.35, shape=(0.7, 1.05, 1.15, 1.02, 0.78, 0.35), lobes=0.34, up=0.05, sag=0.03, thick=0.030, pipe=2.15,
+    "oak": dict(wide=0.52, masses=24, foot=0.24, clear=0.22, lead=0.35, shape=(0.7, 1.05, 1.15, 1.02, 0.78, 0.35), lobes=0.34, up=0.05, sag=0.03, thick=0.030, pipe=2.15,
                 leaf="oak", length=0.10, count=28000, twig=0.065, droop=0.25, bark="furrowed"),
-    "maple": dict(wide=0.46, foot=0.20, clear=0.20, lead=0.5, shape=(0.62, 1.02, 1.12, 1.0, 0.76, 0.3), lobes=0.26, up=0.12, sag=0.05, thick=0.0215, pipe=2.25,
+    "maple": dict(wide=0.46, masses=26, foot=0.24, clear=0.23, lead=0.5, shape=(0.62, 1.02, 1.12, 1.0, 0.76, 0.3), lobes=0.26, up=0.12, sag=0.05, thick=0.0215, pipe=2.25,
                   leaf="maple", length=0.078, count=24000, twig=0.07, droop=0.55, bark="furrowed"),
-    "birch": dict(wide=0.27, foot=0.20, clear=0.22, lead=0.9, shape=(0.6, 1.0, 1.05, 0.9, 0.62, 0.2), lobes=0.2, up=0.22, sag=0.16, thick=0.0135, pipe=2.35,
+    "birch": dict(wide=0.27, masses=30, foot=0.20, clear=0.22, lead=0.9, shape=(0.6, 1.0, 1.05, 0.9, 0.62, 0.2), lobes=0.2, up=0.22, sag=0.16, thick=0.0135, pipe=2.35,
                   leaf="birch", length=0.055, count=30000, twig=0.085, droop=0.8, bark="birch"),
-    "blossom": dict(wide=0.56, foot=0.26, clear=0.20, lead=0.25, shape=(0.7, 1.06, 1.12, 0.98, 0.72, 0.3), lobes=0.26, up=0.03, sag=0.08, thick=0.027, pipe=2.2,
+    "blossom": dict(wide=0.56, masses=24, foot=0.32, clear=0.25, lead=0.25, shape=(0.7, 1.06, 1.12, 0.98, 0.72, 0.3), lobes=0.26, up=0.03, sag=0.08, thick=0.027, pipe=2.2,
                     leaf="cherry", length=0.09, count=22000, twig=0.08, droop=0.6, bark="cherry"),
     "bush": dict(wide=0.62, foot=0.02, clear=0.0, lead=0.0, shape=(0.8, 1.0, 1.0, 0.9, 0.7, 0.3), lobes=0.2, up=0.12, sag=0.05, thick=0.014, pipe=2.3,
                  leaf="ovate", length=0.045, count=11000, twig=0.16, droop=0.2, bark="furrowed"),
@@ -256,7 +256,9 @@ def species(kind, age=None, trunk=None):
 
 
 def crown(kind, sp, size, seed, count):
-    """Points that branches grow toward: a crown of the kind's outline, lumpy, thicker toward the outside."""
+    """Points that branches grow toward: a crown of the kind's outline, thicker toward the outside, in a few dozen
+    masses with gaps between them where the sky shows."""
+    want, count = count, count if kind == "bush" else count * 4
     key = M.stream_key("crown", kind, seed)
     u = M.rand(key, np.arange(count)[:, None], np.arange(4)[None])
     g = M.rand(key + 1, np.arange(12))
@@ -267,7 +269,20 @@ def crown(kind, sp, size, seed, count):
     r = u[:, 2] ** 0.42 * prof * lobes * sp["wide"]
     lean = (g[3:5] - 0.5) * 0.16
     z = sp["foot"] + h * (0.985 - sp["foot"])
-    return np.stack([np.cos(a) * r + lean[0] * z, np.sin(a) * r + lean[1] * z, z], 1) * size
+    out = np.stack([np.cos(a) * r + lean[0] * z, np.sin(a) * r + lean[1] * z, z], 1)
+    if kind != "bush":
+        n = sp["masses"]
+        q = M.rand(key + 2, np.arange(n)[:, None], np.arange(4)[None])
+        i = np.arange(n)
+        mh = 0.06 + 0.86 * ((i + 0.5) / n) ** 1.05
+        ma = i * 2.39996 + (q[:, 0] - 0.5) * 1.3
+        mr = np.interp(mh, np.linspace(0, 1, len(sp["shape"])), sp["shape"]) * sp["wide"] * (0.52 + 0.34 * q[:, 1])
+        mz = sp["foot"] + mh * (0.985 - sp["foot"])
+        middle = np.stack([np.cos(ma) * mr + lean[0] * mz, np.sin(ma) * mr + lean[1] * mz, mz], 1)
+        wide = sp["wide"] * (0.31 + 0.23 * q[:, 2])
+        off = (out[:, None] - middle[None]) * np.array([1, 1, 1.45])  # flatter than wide, as branches spread
+        out = out[(np.linalg.norm(off, axis=2) < wide[None]).any(1)][:want]
+    return out * size
 
 
 def skeleton(kind, sp, size, seed):
@@ -426,11 +441,17 @@ def branches(P, parent, r):
     return out
 
 
-def _curve(pts, r, step):
-    """A run of nodes as a smooth line, with a ring every so often: close where it is thin, never fewer than three."""
+def _curve(pts, r, step, forks=()):
+    """A run of nodes as a smooth line, with a ring every so often: close where it is thin, never fewer than three.
+    There is always a ring at a fork, so that the branch that starts there starts inside this one."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
     n = max(3, int(round(s[-1] / step)) + 1)
     t = np.linspace(0, s[-1], n)
+    if len(forks):
+        at = s[forks]
+        apart = np.abs(t[:, None] - at[None]).min(1) > 0.4 * s[-1] / (n - 1)
+        apart[[0, -1]] = True
+        t = np.unique(np.r_[t[apart], at])
     i = np.clip(np.searchsorted(s, t, "right") - 1, 0, len(s) - 2)
     u = (t - s[i]) / np.maximum(s[i + 1] - s[i], 1e-12)
     before, after = pts[np.maximum(i - 1, 0)], pts[np.minimum(i + 2, len(pts) - 1)]
@@ -448,7 +469,7 @@ def tree_wood(kind, sp, size, seed):
     runs = branches(P, parent, r)
     key = M.stream_key("wood", kind, seed)
     g = M.rand(key, np.arange(24))
-    hosts = []
+    hosts, forks = [], {came for came, _run in runs}
     for b, (came, run) in enumerate(runs):
         line = ([came] if came is not None else []) + run
         if len(line) < 2:
@@ -460,7 +481,7 @@ def tree_wood(kind, sp, size, seed):
         fat = rad.max() / size
         trunk = came is None and kind != "bush"
         sides = 24 if trunk else 12 if fat > 0.008 else 8 if fat > 0.004 else 5
-        c, w = _curve(pts, rad, max(size * 0.010, min(rad.max() * 1.6, size * 0.03)))
+        c, w = _curve(pts, rad, max(size * 0.010, min(rad.max() * 1.6, size * 0.03)), [j for j in range(1, len(line) - 1) if line[j] in forks])
         knobs = None
         if trunk:
             c = np.vstack([c[0] - [0, 0, size * 0.035], c])
@@ -485,11 +506,13 @@ def tree_wood(kind, sp, size, seed):
                 order.append(seq)
                 of.append(b)
                 seq += 1
-    on, order, along, of = np.array(on), np.array(order), unit(np.array(along)), np.array(of)
+    on, order, along, of = np.array(on), np.array(order), np.array(along), np.array(of)
+    back = np.linalg.norm(along, axis=1)  # to the node before
+    along = unit(along)
     most = 3200
     if len(on) > most:
         pick = np.sort(np.argsort(M.rand(key + 5, on))[:most])
-        on, order, along, of = on[pick], order[pick], along[pick], of[pick]
+        on, order, along, of, back = on[pick], order[pick], along[pick], of[pick], back[pick]
     rep = max(1, min(3, round(2600 / max(len(on), 1))))
     idx = np.repeat(np.arange(len(on)), rep)
     which = np.tile(np.arange(rep), len(on))
@@ -506,7 +529,7 @@ def tree_wood(kind, sp, size, seed):
     t = np.linspace(0, 1, S)[None, :, None]
     wob = (q[:, 3:6] - 0.5)[:, None] * 0.22 * np.sin(t * math.pi * 1.3)
     fall = -UP * (t ** 2) * (sp["droop"] * 0.55) + UP * (t ** 2) * 0.12
-    first = P[on[idx]] - along[idx] * (q[:, 6:7] * size * 0.018)
+    first = P[on[idx]] - along[idx] * (q[:, 6:7] * np.minimum(size * 0.018, back[idx] * 0.9)[:, None])
     pts = first[:, None] + (way[:, None] * t + wob + fall) * long[:, None, None]
     start = np.minimum(r[on[idx]] * 0.8, size * 0.0014 + 0.0004 * long)
     rad = start[:, None] * (1 - 0.72 * t[..., 0])

@@ -1,0 +1,383 @@
+"""Blender-side proof for the plants of editable worlds: how they are built, and that a tree pruned by hand stays
+pruned. Measured from the meshes themselves, never from the tool's reply.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/plants.py -- [TestClass ...]
+"""
+# proof: in-blender
+import hashlib
+import json
+import math
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import bmesh
+import bpy
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import editable_plants as F
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_editable as E
+from gpu_mcp_bridge import plant_math as G
+
+TMP = tempfile.TemporaryDirectory()
+ops.WORKSPACE = str(Path(TMP.name).resolve())
+TREES = {"blossom": 5.0, "maple": 8.0, "oak": 10.0, "birch": 10.0, "broadleaf": 7.0, "bush": 1.1, "pine": 9.0}
+
+
+def nums(prop, key, n, kind=np.float32):
+    a = np.empty(n, dtype=kind)
+    prop.foreach_get(key, a)
+    return a
+
+
+def coords(o):
+    return nums(o.data.vertices, "co", len(o.data.vertices) * 3).reshape(-1, 3)
+
+
+def attr(o, name, field="value", size=1, kind=np.int32):
+    return nums(o.data.attributes[name].data, field, len(o.data.vertices) * size, kind)
+
+
+def tree_state(o):
+    """Everything stored on a tree, in the order of its vertices."""
+    me, h = o.data, hashlib.sha256()
+    for a in sorted(me.attributes, key=lambda a: a.name):
+        if a.name.startswith(".") and a.name not in (".edge_verts", ".corner_vert"):
+            continue
+        field, size, kind = {"FLOAT": ("value", 1, np.float32), "INT": ("value", 1, np.int32), "FLOAT_VECTOR": ("vector", 3, np.float32), "QUATERNION": ("value", 4, np.float32), "FLOAT2": ("vector", 2, np.float32),
+                             "BYTE_COLOR": ("color", 4, np.float32), "FLOAT_COLOR": ("color", 4, np.float32), "BOOLEAN": ("value", 1, bool), "INT32_2D": ("value", 2, np.int32)}[a.data_type]
+        h.update(a.name.encode() + nums(a.data, field, len(a.data) * size, kind).tobytes())
+    return h.hexdigest(), [m.name for m in me.materials], [m.name for m in o.modifiers]
+
+
+def shells(made):
+    """The separate tubes of the wood: a number for each vertex."""
+    n = made["wood"]
+    lead = np.arange(n)
+    f = made["loops"].reshape(-1, 4)
+    while True:
+        low = np.minimum.reduce([lead[f[:, k]] for k in range(4)])
+        new = lead.copy()
+        for k in range(4):
+            np.minimum.at(new, f[:, k], low)
+        new = new[new]
+        if np.array_equal(new, lead):
+            return lead
+        lead = new
+
+
+def world(**layer):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    E.MADE.clear()
+    change = {"seed": 5, "size": 40, "resolution": 129, "ground": {"relief": 1.0}, "layers": [{"id": "trees", "kind": "blossom", "count": 6, "spacing": 5, "size": 5, **layer}]}
+    E.op_world_apply({"world": "Vale", "change": change})
+
+
+def apply(resolve=None, **kw):
+    ask = {"world": "Vale", **({"resolve": resolve} if resolve else {}), **kw}
+    plan = E.op_world_plan(ask)
+    if plan["conflicts"]:
+        raise AssertionError(plan["conflicts"])
+    return E.op_world_apply({**ask, "plan": plan["plan"]})
+
+
+def layer(**kw):
+    return {"layers": [{"id": "trees", **kw}]}
+
+
+def tree(i=0):
+    return E.entity("Vale", f"trees.{i}")
+
+
+def prune(o, number_of_branches=1):
+    """Cut the heaviest side branches in edit mode's own way, with every twig and blossom further out along them."""
+    c, b, leaf = coords(o), attr(o, "branch"), attr(o, "leaf")
+    big = np.argsort(-np.bincount(b[(b > 0) & (leaf == 0)]))[:number_of_branches]
+    cut = np.zeros(len(c), bool)
+    for k in big:
+        mid = c[(b == k) & (leaf == 0)].mean(0)
+        cut |= np.linalg.norm(c - mid, axis=1) < 0.9
+    cut &= (b != 0) & (c[:, 2] > 1.2)
+    gone = {"wood": set(attr(o, "number")[cut & (leaf == 0)].tolist()), "leaves": set(attr(o, "number")[cut & (leaf > 0)].tolist())}
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.flatnonzero(cut)], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
+    return gone
+
+
+class Growth(unittest.TestCase):
+    """The plants themselves."""
+
+    def test_a_leafless_tree_is_one_connected_thing(self):
+        for kind, size, seed in [(k, v, 12) for k, v in TREES.items()] + [("blossom", 6.5, 77), ("oak", 14.0, 78)]:
+            m = G.plant(kind, size, seed, "winter")
+            s = shells(m)
+            co, branch, thick = m["co"][:m["wood"]], m["branch"][:m["wood"]], m["thick"][:m["wood"]]
+            names, along = np.unique(s), m["bark"][:m["wood"], 2]
+            from mathutils.bvhtree import BVHTree
+            faces = m["loops"].reshape(-1, 4)
+            skin = BVHTree.FromPolygons(co.tolist(), faces.tolist())
+            # A tube is joined to another if the middle of its foot lies within that one: no farther from its skin than it is thick there.
+            join = {}
+            order = np.argsort(s, kind="stable")
+            for k, own in zip(names.tolist(), np.split(order, np.searchsorted(s[order], names)[1:])):
+                foot = co[own[along[own] <= along[own].min() + 1e-6]].mean(0)
+                hits = [(faces[f][0], d) for _c, _n, f, d in skin.find_nearest_range(foot.tolist(), 0.05 * size)]
+                join[k] = {int(s[v]) for v, d in hits if s[v] != k and d <= 1.25 * thick[v] + 1e-4}
+            ground = {int(k) for k in names if co[s == k][:, 2].min() < 0.02 * size}
+            joined, todo = set(ground), True
+            while todo:
+                more = {k for k, to in join.items() if k not in joined and to & joined}
+                joined |= more
+                todo = bool(more)
+            loose = [k for k in names.tolist() if k not in joined]
+            print(f"  {kind}: {len(names)} tubes, {len(loose)} not joined to the ground")
+            self.assertEqual(loose, [], kind)
+
+    def test_more_blossom_changes_no_branch_and_no_blossom_that_was_there(self):
+        a, b = (G.plant("blossom", 6.5, 40, "spring", bloom=k) for k in (0.5, 2.0))
+        n = a["wood"]
+        self.assertEqual(n, b["wood"])
+        for k in ("co", "branch", "number", "thick", "bark"):
+            np.testing.assert_array_equal(a[k][:n], b[k][:n])
+        np.testing.assert_array_equal(a["loops"], b["loops"])
+        where = {i: k for k, i in enumerate(b["number"].tolist())}
+        at = np.array([where[i] for i in a["number"].tolist()])
+        np.testing.assert_array_equal(a["co"], b["co"][at])
+        np.testing.assert_array_equal(a["branch"], b["branch"][at])
+        self.assertGreater((b["leaf"] > 0).sum(), 2 * (a["leaf"] > 0).sum())
+
+    def test_every_leaf_and_blossom_grows_from_a_twig(self):
+        from mathutils.kdtree import KDTree
+        for kind, size in TREES.items():
+            m = G.plant(kind, size, 7, "spring")
+            n, co = m["wood"], m["co"]
+            t = KDTree(n)
+            for i, c in enumerate(co[:n].tolist()):
+                t.insert(c, i)
+            t.balance()
+            pick = np.arange(n, len(co), max(1, (len(co) - n) // 4000))
+            near = np.array([t.find(co[i].tolist())[2] for i in pick])
+            off = near > max(0.02 * size, 0.8 * m["span"])  # in proportion to the tree, 10 cm on one of 5 m, or to a leaf with its stalk
+            print(f"  {kind}: farthest leaf {near.max() / size:.4f} of the height from wood")
+            self.assertEqual(int(off.sum()), 0, kind)
+
+    def test_seeds_give_different_trees_and_the_same_seed_the_same_one(self):
+        for kind, size in TREES.items():
+            a, b, c = (G.plant(kind, size, s, "summer") for s in (3, 3, 4))
+            self.assertTrue(all(np.array_equal(a[k], b[k]) for k in ("co", "loops", *G.POINT)), kind)
+            self.assertFalse(a["co"].shape == c["co"].shape and np.allclose(a["co"], c["co"]), kind)
+
+    def test_the_same_plant_in_another_session_of_blender(self):
+        code = ("import sys,hashlib,json;sys.path.insert(0,%r);from gpu_mcp_bridge import plant_math as G;"
+                "print('PLANT',json.dumps({k:hashlib.sha256(b''.join(G.plant(k,v,9,'autumn')[a].tobytes() for a in ('co','loops','tint'))).hexdigest() for k,v in %r.items()}))") % (
+                    str(Path(__file__).resolve().parents[1] / "addon"), {**TREES, "grass": 0.4, "flower": 0.3, "reed": 1.2, "fern": 0.6, "litter": 0.5})
+        runs = [subprocess.Popen([bpy.app.binary_path, "-b", "--factory-startup", "--python-expr", code], stdout=subprocess.PIPE, text=True) for _ in range(2)]
+        got = [json.loads(next(q for q in r.communicate()[0].splitlines() if q.startswith("PLANT"))[6:]) for r in runs]
+        self.assertEqual(got[0], got[1])
+        self.assertEqual(len(got[0]), 12)
+
+    def test_age_and_a_bare_trunk(self):
+        young, old = (G.plant("oak", 10, 3, "winter", age=a) for a in (0.1, 1.0))
+        reach = [np.hypot(*m["co"][:, :2].T).max() for m in (young, old)]
+        foot = [np.hypot(*m["co"][(m["branch"] == 0) & (np.abs(m["co"][:, 2] - 1.0) < 0.3)][:, :2].T).max() for m in (young, old)]
+        self.assertGreater(reach[1], 1.15 * reach[0])
+        self.assertGreater(foot[1], 1.3 * foot[0])
+        low, high = (G.plant("oak", 10, 3, "summer", trunk=t) for t in (0.1, 0.5))
+        lowest = [np.percentile(m["co"][m["leaf"] > 0][:, 2], 1) for m in (low, high)]
+        self.assertGreater(lowest[1], lowest[0] + 2)
+
+
+class Pruned(unittest.TestCase):
+    """What is cut from a tree by hand stays cut."""
+
+    def setUp(self):
+        world(bloom=0.5)
+
+    def test_a_pruned_tree_stays_pruned_when_it_blossoms_more(self):
+        o = tree()
+        paint = o.data.color_attributes["tint"]
+        gone = prune(o)
+        self.assertGreater(len(gone["wood"]), 100)
+        self.assertGreater(len(gone["leaves"]), 100)
+        o.vertex_groups.new(name="mine").add([5, 6, 7], 0.5, "REPLACE")
+        paint = o.data.color_attributes["tint"]
+        paint.data[11].color = (1, 0, 0, 1)
+        o.data.vertices[40].co.x += 0.03
+        wood = coords(o)[attr(o, "leaf") == 0]
+        blossoms = int((attr(o, "leaf") > 0).sum())
+        apply(change=layer(bloom=1.5))
+        o = tree()
+        self.assertEqual(set(attr(o, "number").tolist()) & (gone["wood"] | gone["leaves"]), set())
+        np.testing.assert_array_equal(coords(o)[attr(o, "leaf") == 0], wood)
+        self.assertGreater((attr(o, "leaf") > 0).sum(), 2 * blossoms)
+        self.assertEqual([g.name for g in o.vertex_groups], ["mine"])
+        self.assertAlmostEqual(o.data.color_attributes["tint"].data[11].color[0], 1, places=3)
+        # No blossom hangs where the branch was cut away.
+        c, leaf = coords(o), attr(o, "leaf")
+        from mathutils.kdtree import KDTree
+        t = KDTree(int((leaf == 0).sum()))
+        for i, q in enumerate(c[leaf == 0].tolist()):
+            t.insert(q, i)
+        t.balance()
+        self.assertLess(max(t.find(q)[2] for q in c[leaf > 0][::20].tolist()), 0.1)
+
+    def test_through_the_seasons_and_back(self):
+        gone = prune(tree())
+        for season in ("summer", "winter", "spring"):
+            apply(change={"season": season})
+            self.assertEqual(set(attr(tree(), "number").tolist()) & gone["wood"], set(), season)
+        self.assertEqual(set(attr(tree(), "number").tolist()) & gone["leaves"], set())
+
+    def test_undo_brings_back_exactly_the_tree_you_pruned(self):
+        prune(tree())
+        was = [tree_state(tree(i)) for i in range(3)]
+        apply(change=layer(bloom=1.5))
+        self.assertNotEqual(tree_state(tree())[0], was[0][0])
+        apply(undo=True)
+        self.assertEqual([tree_state(tree(i))[0] for i in range(3)], [w[0] for w in was])
+
+    def test_a_cut_made_after_the_change_survives_its_undo(self):
+        apply(change=layer(bloom=1.5))
+        gone = prune(tree())
+        apply(undo=True)
+        self.assertEqual(set(attr(tree(), "number").tolist()) & (gone["wood"] | gone["leaves"]), set())
+
+    def test_another_shape_of_wood_asks_first(self):
+        prune(tree())
+        got = E.op_world_plan({"world": "Vale", "change": layer(age=0.2)})["conflicts"]
+        self.assertEqual([c["id"] for c in got], ["trees.0:shape"])
+
+    def test_a_branch_moved_by_hand_takes_its_blossoms_along(self):
+        o = tree()
+        b, leaf, number = attr(o, "branch"), attr(o, "leaf"), attr(o, "number")
+        twig = int(np.bincount(b[leaf > 0]).argmax())
+        c = coords(o)
+        on = (b == twig)
+        c[on] += (0.0, 0.0, 0.4)
+        o.data.vertices.foreach_set("co", c.ravel())
+        apply(change=layer(bloom=1.5))
+        o = tree()
+        b, leaf, c2 = attr(o, "branch"), attr(o, "leaf"), coords(o)
+        plain = G.plant(**{**F.recipe(E._book(E._root("Vale"))["spec"], E._book(E._root("Vale"))["spec"]["layers"][0], 0)})
+        want = plain["co"][(plain["branch"] == twig) & (plain["leaf"] > 0)]
+        self.assertGreater(len(want), int((on & (number > 0)).sum()))
+        self.assertAlmostEqual(float(c2[(b == twig) & (leaf > 0)][:, 2].mean() - want[:, 2].mean()), 0.4, places=2)
+
+
+class Together(unittest.TestCase):
+    """Trees in a world: old files, leaves, stand-ins far away, taking one out."""
+
+    def test_a_world_from_before_keeps_its_trees_until_asked(self):
+        world(look=0)
+        root = E._root("Vale")
+        book = E._book(root)
+        for x in book["spec"]["layers"]:
+            for k in ("look", "age", "trunk"):
+                x.pop(k)
+        root[E.BOOK] = json.dumps(book)
+        self.assertIsNone(F.leaves_of(tree()))
+        was = [tree_state(tree(i))[0] for i in range(3)]
+        apply(change={"light": {"elevation": 30}, "layers": [{"id": "trees", "spacing": 5.5}]})
+        self.assertEqual([tree_state(tree(i))[0] for i in range(3)], was)
+        apply(change=layer(look=1))
+        self.assertIsNotNone(F.leaves_of(tree()))
+        self.assertEqual([m.name for m in tree().data.materials], ["Vale cherry bark"])
+        apply(undo=True)
+        self.assertEqual([tree_state(tree(i))[0] for i in range(3)], was)
+
+    def test_an_edited_blossom_changes_every_blossom_and_stays(self):
+        world()
+        petal = E.entity("Vale", "trees.leaves.00")
+        petal.data.vertices[0].co.z += 0.2
+        mine = coords(petal)
+        apply(change=layer(bloom=2))
+        np.testing.assert_array_equal(coords(E.entity("Vale", "trees.leaves.00")), mine)
+        got = E.op_world_plan({"world": "Vale", "change": {"season": "summer"}})["conflicts"]
+        self.assertEqual([c["id"] for c in got], ["trees.leaves.00:remove"])
+        self.assertEqual([r["id"] for r in E.op_world_state({"world": "Vale"})["parts"] if ".leaves." in r["id"]], ["trees.leaves.00"])
+
+    def shown(self, x):
+        """Which tree, and how near a version of it, is drawn at each plant when the camera stands at x."""
+        cam = bpy.context.scene.camera
+        cam.location = (x, 0, 2)
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        return sorted(i.object.original.get(F.FAR, "0/0/0")[-1] for i in dg.object_instances if i.is_instance and i.object.original.name.startswith("Vale trees") and i.parent.original.name == "Vale trees")
+
+    def test_trees_far_away_are_drawn_lighter(self):
+        world()
+        cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+        bpy.context.scene.collection.objects.link(cam)
+        bpy.context.scene.camera = cam
+        self.assertEqual(self.shown(3000), ["2"] * 6)
+        self.assertIn("0", self.shown(coords(E.entity("Vale", "trees"))[0][0]) + self.shown(0))
+        far = next(o for o in bpy.data.objects if str(o.get(F.FAR, "")).endswith("trees.0/2"))
+        dg = bpy.context.evaluated_depsgraph_get()
+
+        def drawn(o):
+            return sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).data.polygons)
+        full = drawn(tree())
+        print(f"  near {full} triangles, far {drawn(far)}")
+        self.assertLess(drawn(far), 0.12 * full)
+        self.assertAlmostEqual(full / tree()["bgmcp_drawn"][0], 1, delta=0.01)
+        self.assertAlmostEqual(drawn(far) / tree()["bgmcp_drawn"][2], 1, delta=0.05)
+
+    def test_the_stand_ins_follow_the_tree_and_its_settings(self):
+        world()
+        apply(change=layer(bloom=0.3))
+        far = [o for o in bpy.data.objects if F.FAR in o]
+        self.assertEqual(len(far), 6)
+        self.assertTrue(all(any(o.data == tree(i).data for i in range(3)) for o in far))
+        apply(change={"layers": [{"id": "trees", "remove": True}]})
+        self.assertEqual([o.name for o in bpy.data.objects if F.FAR in o or ".leaves." in str(o.get(E.TAG, ""))], [])
+        self.assertEqual([c.name for c in bpy.data.collections if "leaves" in c.name], [])
+
+    def test_a_tree_taken_out_keeps_its_leaves_when_the_layer_goes(self):
+        world()
+        name = E.op_world_own({"world": "Vale", "action": "promote", "id": "trees", "near": [0, 0]})["object"]
+        apply(change={"season": "autumn"})
+        apply(change={"layers": [{"id": "trees", "remove": True}]})
+        o = bpy.data.objects[name]
+        dg = bpy.context.evaluated_depsgraph_get()
+        self.assertGreater(len(o.evaluated_get(dg).data.polygons), 20 * len(o.data.polygons))
+
+    def test_a_failed_change_leaves_nothing_behind(self):
+        world()
+        before = {k: sorted(x.name for x in getattr(bpy.data, k)) for k in ("objects", "meshes", "collections", "node_groups", "materials")}, [tree_state(tree(i)) for i in range(3)]
+        real = F.finish
+
+        def broken(*a):
+            real(*a)
+            raise RuntimeError("stop")
+        F.finish = broken
+        try:
+            for change in (layer(bloom=2), layer(kind="oak"), {"season": "winter"}, layer(look=0)):
+                with self.assertRaises(RuntimeError):
+                    apply(change=change)
+                self.assertEqual(({k: sorted(x.name for x in getattr(bpy.data, k)) for k in before[0]}, [tree_state(tree(i)) for i in range(3)]), before)
+        finally:
+            F.finish = real
+
+    def test_every_kind_grows_in_a_world_in_every_season(self):
+        world(kind="maple", count=2)
+        for kind in E.M.KINDS:
+            for season in ("autumn", "winter"):
+                apply(change={"season": season, **layer(kind=kind, size=None)})
+                self.assertGreater(len(tree().data.polygons), 0, (kind, season))
+                self.assertTrue(all(m is not None for m in tree().data.materials))
+
+
+if __name__ == "__main__":
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    load = unittest.defaultTestLoader
+    suite = load.loadTestsFromNames(names, sys.modules[__name__]) if names else load.loadTestsFromModule(sys.modules[__name__])
+    if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
+        sys.exit(1)

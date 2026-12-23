@@ -17,6 +17,7 @@ THIN = (0.0, 0.0, 0.0022)  # wood thinner than this share of the tree's height i
 
 def write(me, made):
     """The extra data of a plant on its mesh: what each vertex carries, and a place on the picture for each corner."""
+    me["bgmcp_plant"] = G.VERSION
     for k, (kind, field, _n) in G.POINT.items():
         if k in made:
             W._attr(me, k, kind, "POINT", made[k], field)

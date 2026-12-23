@@ -21,8 +21,9 @@ import numpy as np
 
 VERSION = 1  # raise when the same description would give another world
 SEASONS = ("spring", "summer", "autumn", "winter")
-KINDS = ("pine", "broadleaf", "bush", "grass", "rock", "flower", "reed", "blossom")
-SIZES = {"pine": 9.0, "broadleaf": 7.0, "bush": 1.1, "grass": 0.35, "rock": 0.5, "flower": 0.32, "reed": 1.1, "blossom": 5.0}
+NEW_KINDS = ("oak", "maple", "birch", "fern", "litter")  # only the newer plants have these
+KINDS = ("pine", "broadleaf", "bush", "grass", "rock", "flower", "reed", "blossom", *NEW_KINDS)
+SIZES = {"pine": 9.0, "broadleaf": 7.0, "bush": 1.1, "grass": 0.35, "rock": 0.5, "flower": 0.32, "reed": 1.1, "blossom": 5.0, "oak": 10.0, "maple": 8.0, "birch": 10.0, "fern": 0.6, "litter": 0.5}
 LISTS = ("hills", "pads", "paths", "ponds", "streams", "bridges", "layers")
 MAX_SPOTS = 40_000_000
 PER_CELL = 4  # candidate spots in each lattice cell of one spacing by one spacing
@@ -37,7 +38,7 @@ DEFAULTS = {
     "bridges": {"width": 1.8, "rise": None, "rails": True},
     "layers": {"kind": None, "objects": None, "weights": None, "surface": None, "density": None, "count": None, "spacing": 1.0,
                "shore": None, "slope": None, "height": None, "avoid": [], "clear": [], "clump": None, "scale": [0.8, 1.2], "align": None,
-               "size": None, "bloom": 1.0, "ground": True, "off_path": True},
+               "size": None, "bloom": 1.0, "look": 1, "age": None, "trunk": None, "ground": True, "off_path": True},
 }
 
 
