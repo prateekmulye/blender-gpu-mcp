@@ -39,7 +39,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 63 tests, 69 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 63 tests, 68 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
@@ -446,7 +446,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="effects-the-vectorscope-puts-the-six-bar-colors-within-1"></a>The vectorscope puts the six bar colors within 1 degree of their broadcast angles | linux-cpu: 0 (limit: under 1) | [`effects_blender`](../tests/effects_blender.py#L356) |
 | <a id="effects-smoke-and-fire-files-from-other-programs-show-up"></a>Smoke and fire files from other programs show up where the file puts them, within 12 cm | linux-cpu: 0.0123 (limit: under 0.12) | [`effects_blender`](../tests/effects_blender.py#L399) |
 | <a id="effects-the-compositor-joins-several-render-layers-by-depth-and"></a>The compositor joins several render layers by depth and matches one render of the whole scene | linux-cpu: 0.00055 (limit: under 0.01) | [`effects_blender`](../tests/effects_blender.py#L441) |
-| <a id="effects-45-scenes-one-for-each-kind-of-work-in"></a>45 scenes, one for each kind of work in the video "Everything Blender can do in one video", are built and measured through the server | linux-cpu: 45 | [`video_features`](../tests/video_features.py#L959) |
+| <a id="effects-45-scenes-one-for-each-kind-of-work-in"></a>45 scenes, one for each kind of work in the video "Everything Blender can do in one video", are built and measured through the server | linux-cpu: 45 | [`video_features`](../tests/video_features.py#L960) |
 
 <a id="footage"></a>
 
@@ -756,7 +756,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:31 UTC, 68 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/together.log) |
 | `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-23 07:22 UTC, 14 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
-| `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 07:27 UTC, 249 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
+| `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 09:21 UTC, 237 s, commit `bdf9f1f6`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 07:31 UTC, 207 s, commit `50c0c824`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
 | `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-23 04:23 UTC, 218 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
 | `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

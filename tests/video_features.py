@@ -465,6 +465,7 @@ def _():
     assert len(first) >= 10, first
     path = str(first[-6].relative_to(ws))
     copy = ws / "in/plume_0001.vdb"
+    copy.parent.mkdir(exist_ok=True)
     copy.write_bytes(first[-3].read_bytes())
     put("objects/Plume", hide_render=True)
     got = T("vdb_import", path="in/plume_0001.vdb", name="Cloud", look="fire", location=[0, 0, 0])
