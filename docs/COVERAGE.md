@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 203 | 17 | 32 | 255 | 80% |
+| Professional tasks, by workspace (below) | 284 | 0 | 16 | 300 | 95% |
 | Blender's own toolbar buttons | 215 | 0 | 16 | 231 | 93% |
 | Blender's own brush types | 80 | 0 | 0 | 80 | 100% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -22,22 +22,22 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | Workspace | Proven | In a pull request | Missing | Proven share |
 |---|---|---|---|---|
-| Layout | 22 | 4 | 3 | 76% |
-| Modeling | 36 | 1 | 0 | 97% |
-| UV Editing | 12 | 1 | 0 | 92% |
+| Layout | 26 | 0 | 3 | 90% |
+| Modeling | 37 | 0 | 0 | 100% |
+| UV Editing | 13 | 0 | 0 | 100% |
 | Sculpting | 46 | 0 | 1 | 98% |
-| Texture Paint | 12 | 3 | 0 | 80% |
-| Shading | 10 | 1 | 1 | 83% |
-| Animation | 28 | 1 | 2 | 90% |
-| Rendering | 11 | 2 | 1 | 79% |
-| Compositing | 6 | 1 | 1 | 75% |
+| Texture Paint | 15 | 0 | 0 | 100% |
+| Shading | 11 | 0 | 1 | 92% |
+| Animation | 30 | 0 | 1 | 97% |
+| Rendering | 13 | 0 | 1 | 93% |
+| Compositing | 7 | 0 | 1 | 88% |
 | Geometry Nodes | 7 | 0 | 1 | 88% |
 | Scripting | 6 | 0 | 1 | 86% |
 | Grease Pencil | 25 | 0 | 1 | 96% |
 | Video Editing | 15 | 0 | 1 | 94% |
-| Motion Tracking | 10 | 1 | 1 | 83% |
+| Motion Tracking | 11 | 0 | 1 | 92% |
 | Masking | 6 | 0 | 1 | 86% |
-| Physics and hair | 14 | 2 | 2 | 78% |
+| Physics and hair | 16 | 0 | 2 | 89% |
 
 ### Layout
 
@@ -63,10 +63,10 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Measure sizes and distances (`add_primitive`, `mesh_info`; tests/workspaces.py)
 - [x] Pick things to work on by rule or name instead of pointing (`add_primitive`, `mesh_edit`, `mesh_info`; tests/workspaces.py)
 - [x] Publish an asset and reuse it by version (`add_primitive`, `run_op`, `save_blend`, `asset_publish`, `asset_link`; tests/workspaces.py)
-- [ ] In pull request #86: Scatter thousands of objects by rule, with no overlaps (`scatter`)
-- [ ] In pull request #86: Build cities, roads and terrain (`terrain_new`)
-- [ ] In pull request #89: Keep one shot's layers apart with view layers (`view_layers`)
-- [ ] In pull request #89: Bring in and write USD and Alembic scenes (`usd_import`)
+- [x] Scatter thousands of objects by rule, with no overlaps (`scatter`; tests/worlds.py)
+- [x] Build cities, roads and terrain (`terrain_new`, `city_new`, `road_new`; tests/worlds.py)
+- [x] Keep one shot's layers apart with view layers (`view_layers`, `layers_render`; tests/interchange.py)
+- [x] Bring in and write USD and Alembic scenes (`usd_export`, `usd_import`, `alembic_export`, `alembic_import`; tests/interchange.py)
 - [ ] **Missing:** Draw notes over the view. Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead.
 - [ ] **Missing:** Browse and drag assets from Blender's asset library. Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets.
 - [ ] **Missing:** Arrange windows, panels and viewport shading. The tool has no screen. scene_check and render show the scene instead.
@@ -109,7 +109,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Write and shape 3D text (`text_new`, `convert`, `mesh_info`; tests/workspaces.py)
 - [x] Remesh and retopologize to clean quads (`add_primitive`, `sculpt_prepare`, `mesh_info`; tests/workspaces.py)
 - [x] Make low-poly versions at a triangle budget (`add_primitive`, `sculpt_lowpoly`, `mesh_info`; tests/workspaces.py)
-- [ ] In pull request #79: Hard-surface CAD parts with exact edges (`precision toolset`)
+- [x] Hard-surface CAD parts with exact edges (`precise_model`, `precise_inspect`, `precise_place`; tests/precise_check.py)
 
 ### UV Editing
 
@@ -125,7 +125,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Tear UV islands apart (`run_op`, `uv_brush`; tests/workspaces.py)
 - [x] Push, pinch and relax UVs with a brush (`run_op`, `uv_brush`; tests/workspaces.py)
 - [x] Spread islands over several tiles (UDIM) (`add_primitive`, `uv_unwrap`, `udim_layout`; tests/workspaces.py)
-- [ ] In pull request #88: Tile pictures without visible seams (`surface_tile`)
+- [x] Tile pictures without visible seams (`surface_tile`; tests/surface.py)
 
 ### Sculpting
 
@@ -191,9 +191,9 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Paint with a texture and a shaped brush (`run_op`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
 - [x] Paint one stroke across several UDIM tiles (`add_primitive`, `uv_unwrap`, `udim_layout`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
 - [x] Paint and smear vertex colour with a brush (`run_op`, `brush_stroke`; tests/workspaces.py)
-- [ ] In pull request #88: Paint a model by projecting pictures from an image model (`surface_project`)
-- [ ] In pull request #88: Add wear, dirt and growth in layers (`surface_material`)
-- [ ] In pull request #88: Bake every map a game engine needs (`surface_bake`)
+- [x] Paint a model by projecting pictures from an image model (`surface_views`, `surface_project`; tests/surface.py)
+- [x] Add wear, dirt and growth in layers (`surface_material`; tests/surface.py)
+- [x] Bake every map a game engine needs (`surface_bake`; tests/surface.py)
 
 ### Shading
 
@@ -207,7 +207,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Displace and bump surfaces (`add_primitive`, `node_graph`, `set_props`; tests/workspaces.py)
 - [x] Fill a space with fog or smoke shading (`add_primitive`, `node_graph`, `run_op`, `set_props`, `set_camera`, `set_world`, `render`; tests/workspaces.py)
 - [x] Animate a material (`add_primitive`, `set_material`, `animate`, `set_props`; tests/workspaces.py)
-- [ ] In pull request #88: Ready-made layered materials: rust, moss, snow, dust (`surface_material`)
+- [x] Ready-made layered materials: rust, moss, snow, dust (`surface_material`; tests/surface.py)
 - [ ] **Missing:** Write shaders in code (OSL). Off on purpose: script nodes run code.
 
 ### Animation
@@ -233,16 +233,15 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Mark beats and switch cameras on the timeline (`run_op`, `markers`, `vse_info`; tests/workspaces.py)
 - [x] Show motion paths (`add_primitive`, `keyframe`, `run_op`; tests/workspaces.py)
 - [x] Drive one setting with others (drivers), with no formula (`add_primitive`, `driver`, `transform`, `bake_anim`; tests/workspaces.py)
-- [x] Keep and apply ax] Paint, smear and fade bone weights with a brush (`run_op`, `brush_stroke`, `brush_shape`; tests/workspaces.py)
-- [ library of poses (`armature_new`, `set_props`, `pose_library`; tests/workspaces.py)
+- [x] Keep and apply a library of poses (`armature_new`, `set_props`, `pose_library`; tests/workspaces.py)
 - [x] Build a full control rig in one step (`biped_new`, `control_rig`, `control_keys`, `rig_info`, `rig_switch`; tests/workspaces.py)
 - [x] Build an animal rig with Rigify (`rigify_rig`; tests/workspaces.py)
 - [x] Edit a recorded or made clip by hand on the controls (`biped_new`, `control_rig`, `gait_cycle`, `rig_transfer`, `control_keys`; tests/workspaces.py)
+- [x] Paint, smear and fade bone weights with a brush (`run_op`, `brush_stroke`, `brush_shape`; tests/workspaces.py)
+- [x] Animate crowds, herds and flocks (`crowd_cast`, `crowd_new`; tests/crowd_blender.py)
 - [x] Bring motion capture onto a character (`motion_import`; tests/motion.py)
 - [x] Walk and run cycles with planted feet (`gait_cycle`; tests/motion.py)
 - [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py)
-- [ ] In pull request #87: Animate crowds, herds and flocks (`crowd_new`)
-- [ ] **Missing:** Paint bone weights with a brush. No brush tool yet. Blender's weight strokes do run with nothing on screen.
 - [ ] **Missing:** Move keys with sound. Baking sound to a curve reads a file through the graph editor, which is off.
 
 ### Rendering
@@ -258,8 +257,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Hide things from the camera, shadows or reflections (`add_primitive`, `set_camera`, `light_rig`, `set_props`; tests/workspaces.py)
 - [x] Turntable of a model (`add_primitive`, `set_camera`, `light_rig`, `turntable`, `set_props`; tests/workspaces.py)
 - [x] Two-eye (stereo) rendering (`add_primitive`, `set_camera`, `light_rig`, `set_props`, `render`; tests/workspaces.py)
-- [ ] In pull request #89: Render view layers for compositing in one call (`layers_render`)
-- [ ] In pull request #89: Studio colour: ACES, OCIO and lookup tables (`color_manage`)
+- [x] Render view layers for compositing in one call (`layers_render`; tests/interchange.py)
+- [x] Studio colour: ACES, OCIO and lookup tables (`color_manage`, `lut_export`; tests/interchange.py)
 - [ ] **Missing:** Send a render to a farm or another computer. The tool has no network code on purpose.
 
 ### Compositing
@@ -270,7 +269,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Key a green screen (`compositor`; tests/e2e.py)
 - [x] Put a render over filmed footage (`compositor`, `clip_load`; tests/e2e.py)
 - [x] Cut out with a mask (`compositor`, `mask`; tests/e2e.py)
-- [ ] In pull request #89: Put together separate render layers and passes (`layers_render`)
+- [x] Put together separate render layers and passes (`layers_render`; tests/interchange.py)
 - [ ] **Missing:** Write files from inside a compositing graph. Off on purpose: the render tools write the files, and only inside the project folder.
 
 ### Geometry Nodes
@@ -354,7 +353,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py)
-- [ ] In pull request #84: Turn filmed people into motion (`motion_import`)
+- [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py)
 - [ ] **Missing:** Follow a moving object's position and turning in footage. Object solve needs its own tracks list, and solve_camera only solves the camera.
 
 ### Masking
@@ -383,8 +382,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Comb, puff, pinch, smooth, pull and slide hair with a brush (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
 - [x] Cut hair and let it grow with a brush (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
 - [x] Brush only the hair you picked (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
-- [ ] In pull request #92: Water, fog, wet looks and light through water (`fluid_presets`)
-- [ ] In pull request #90: Break things apart (`fracture`)
+- [x] Water, fog, wet looks and light through water (`water_surface`, `fog`, `wet_surface`, `caustics`, `optic_material`; tests/fluids_blender.py)
+- [x] Break things apart (`fracture`, `fracture_bond`, `destruct_bake`; tests/destruct_blender.py)
 - [ ] **Missing:** Groom the old particle hair with a brush, and draw or pen curves freehand. Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse.
 - [ ] **Missing:** Smoke, fire and liquids inside this proof run. The fluid tool exists, but the Blender used here cannot simulate fluids. It is checked in the full app only.
 

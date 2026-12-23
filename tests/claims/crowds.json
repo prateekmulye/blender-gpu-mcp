@@ -17,7 +17,7 @@
   {
     "claim": "Thinned copies stay within 1 cm of the full body",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in points(thin).tolist()), 0.01)"
+    "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in V.tolist()), 0.01)"
   },
   {
     "claim": "crowd_cast leaves the originals and the scene as they were",
