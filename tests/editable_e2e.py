@@ -135,6 +135,9 @@ MOOR = {
 }
 
 
+FAULTS = ("railing", "paint", "key", "lantern", "camera", "twin", "view")
+
+
 def proof(case):
     w, bridge, stream, plants = case["world"], case["change"]["bridges"][0]["id"], case["change"]["streams"][0]["id"], case["plants"]
     low = w.lower()
@@ -204,8 +207,27 @@ def proof(case):
     fact["trees"], fact["notes"] = stats, plan["notes"]
     tool("save_blend", output=f"{low}/5-moved.blend")
     moved = read(f"{low}/5-moved.blend")
-    same(railing, moved, [*own, left], everything)
-    assert moved["objects"][deck]["materials"] == railing["objects"][deck]["materials"]
+
+    def kept(after):
+        """All of it the artist's: nothing of theirs differs, no id twice, and the bridge shows as much as before."""
+        same(railing, after, [*own, left], everything)
+        assert after["objects"][deck]["materials"] == railing["objects"][deck]["materials"], "paint changed"
+        assert after["ids_repeated"] == 0, "an id is there twice"
+        view = [round(sum(r["seen"].get(q, 0) for q in spans), 4) for r in (artist, railing, after)]
+        assert view[0] > 0.01 and view[2] > 0.8 * view[1], f"the bridge is hidden {view}"
+        return view
+
+    spans = [q for q in names if f" {bridge} " in q]
+    fact["bridge_share_of_picture"] = kept(moved)  # the camera may be where it was, and yet not show what it did
+    fact["faults_caught"] = {}
+    for fault in FAULTS if case is VALLEY else ():
+        by_hand("5-moved.blend", f"fault-{fault}.blend", f"fault:{fault}")
+        try:
+            kept(read(f"{low}/fault-{fault}.blend"))
+        except AssertionError as e:
+            fact["faults_caught"][fault] = str(e)
+        else:
+            raise SystemExit(f"the checks did not notice the fault {fault}")
     ground = next(q for q in names if q.endswith("ground"))
     assert moved["objects"][ground]["shape"] != railing["objects"][ground]["shape"], "the bank did not move"
     assert stats["added"] > 0, stats
@@ -215,12 +237,6 @@ def proof(case):
     tool("world_apply", ok=False, world=w, plan="0" * 16, change={"seed": 5})  # a plan that is not this one
     again = tool("world_apply", world=w, plan=plan["plan"], change=move, resolve=plan["resolve"])  # the same call twice
     assert again.get("already_applied"), again
-
-    # The camera is where it was, but is its picture still the artist's? Rays from it say how much of the bridge shows.
-    spans = [q for q in names if f" {bridge} " in q]
-    view = [round(sum(r["seen"].get(q, 0) for q in spans), 4) for r in (artist, railing, moved)]
-    fact["bridge_share_of_picture"] = view
-    assert view[0] > 0.01 and view[2] > 0.8 * view[1], view
 
     # 6. Undo only that, then make it again.
     change(w, undo=True)

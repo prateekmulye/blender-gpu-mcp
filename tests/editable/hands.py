@@ -129,6 +129,28 @@ for step in steps:
         D.materials["Red Lacquer"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .5
         for v in part(" frame").data.vertices:
             v.co.z -= .01
+    elif kind == "fault":  # damage done on purpose to a copy, one kind at a time, to show that the checks can fail
+        if a[0] == "railing":
+            part("rail left").data.vertices[0].co.z += .001
+        elif a[0] == "paint":
+            part("deck").data.materials[0] = D.materials.new("Plain")
+        elif a[0] == "key":
+            act = part("Koi 3").animation_data.action
+            act.layers[0].strips[0].channelbags[0].fcurves[0].keyframe_points[2].co.y += .01
+        elif a[0] == "lantern":
+            part("Stone Lantern").rotation_euler.z += .001
+        elif a[0] == "camera":
+            sc.camera.data.lens += 1
+        elif a[0] == "twin":
+            c = part("deck").copy()
+            sc.collection.objects.link(c)
+        elif a[0] == "view":
+            c = D.objects.new("Wall", D.meshes.new("Wall"))
+            c.data.from_pydata([(-3, -3, -2), (3, -3, -2), (3, 3, -2), (-3, 3, -2)], [], [(0, 1, 2, 3)])
+            c.parent, c.location = sc.camera, (0, 0, 0)
+            sc.collection.objects.link(c)
+        else:
+            raise SystemExit(f"unknown fault {a[0]}")
     else:
         raise SystemExit(f"unknown step {kind}")
 bpy.context.view_layer.update()
