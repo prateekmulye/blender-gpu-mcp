@@ -120,6 +120,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
 | `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
 | `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
+| `sound_keys` | Any setting moves with a sound: its loudness or its beats, of the whole recording or one band, plus a marker on every beat |
 | `bake_anim` | Bakes constraints, IK and NLA into plain keys that game engines can play |
 | `turntable` | A seamless 360 degree camera orbit around an object |
 | `anim_info` | Actions, channels, NLA tracks, bones, shape keys and constraints |
@@ -138,7 +139,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
 | `world_sky` | Physical sky, two-colour gradient, HDRI from the workspace or a flat colour, with strength and rotation |
 | `render_settings` | fps, frame range, motion blur, exposure, gamma, AgX/Filmic contrast looks, simplify, bounces, caustics, persistent data |
-| `compositor` | An effect chain on every render: glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion, blur, sharpen, denoise, tint, mask cut-outs, green-screen keying, render over footage; starts from the render or a movie clip |
+| `compositor` | An effect chain on every render: glare/bloom, exposure, contrast, hue/saturation, colour balance, vignette, lens distortion, blur, sharpen, denoise, tint, mask cut-outs, green-screen keying, render over footage; joins render layers by depth, can run live in the 3D view; starts from the render or a movie clip |
 
 ### vfx
 
@@ -155,6 +156,8 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `collision` | Lets meshes block cloth, soft bodies and particles |
 | `fluid` | Mantaflow smoke, fire or liquid: domain, flows, obstacles, resolution; the cache stays in the workspace |
 | `ocean` | An animated ocean surface with spectrum, choppiness, wind and foam |
+| `garment_new` | Shirt, trousers, skirt, dress or cape cut to a character's own body, skinned to its skeleton; skirts and capes can swing as cloth |
+| `contact_marks` | Footprints, tyre tracks, wet or painted trails exactly where things touch the ground, with a raised rim; marks can dry or fade |
 | `bake_physics` | Bakes every simulation over a frame range and reports where things ended up |
 | `sim_to_keys` | Rigid bodies become location/rotation keys, and cloth, soft body and ocean become per-frame shape keys (glTF morph targets), so engines can play them |
 | `particles_to_objects` | Freezes instanced particles into linked copies for export (scattered rocks, debris) |
@@ -248,7 +251,7 @@ Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond
 | `wet_surface` | Makes existing materials wet: a mirror film, the darker wet color, puddles, drying out |
 | `caustics` | Light focused through water and glass, or off mirrors |
 | `fog` | Fog and mist by visibility in meters: ground layers, patches, wind |
-| `liquid_sim` | Pouring, splashing and filling: water to honey, around cups, objects and characters, with every liter accounted for |
+| `liquid_sim` | Pouring, splashing and filling: water to honey, around cups, objects and characters, with every liter accounted for; `foam` adds spray, foam and bubbles where the water breaks |
 | `gas_sim` | Smoke, steam, fire and explosions that rise, drift and flow around things (needs the Blender app) |
 | `fluids_info` | What is in the scene |
 
@@ -275,6 +278,18 @@ A dam break measured in a laboratory, SPHERIC benchmark test 2, against `liquid_
 | `pose_library` | Poses saved as Blender pose assets: applied by amount, mirrored, on rigs of other sizes, carried between files |
 
 Checked in Blender's evaluated scene: building the rig moves the rest pose by less than 0.01 mm, a run copied onto the controls stays within 0.1 mm of the clip with IK or FK, IK and FK switches move the body by less than 0.1 mm, and a mirrored pose is a mirror image within 0.01 mm. Two skeletons were used: our own, and the same body with Mixamo names, centimeters, Y up and random bone rolls. Rigs from real Mixamo or studio files have not been tried. Joint limits start from published ranges ([CDC](https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html), GARP table 3.5.1); fingers, toes and collar bones are estimates, and shoulders have none. ([proof](PROOF.md#rigging))
+
+### vehicles
+
+**`vehicles` toolset** (enable with `toolsets {"enable":["vehicles"]}`):
+
+| Tool | What it does |
+|---|---|
+| `vehicle_rig` | A ready car, van or truck, or your own model, with wheels that steer and roll and a body on springs |
+| `vehicle_drive` | Drives it along points, a road or a curve, over any ground: it speeds up, slows for bends, brakes, leans and dips |
+| `traffic_new` | Cars that keep their side and their distance, around the blocks of a city or along your own road |
+
+[Checked](PROOF.md#vehicles) in real Blender: tyres stand still where they touch the road, stay on rough ground, and 60 city cars never touch each other, a building or a kerb.
 
 ### tracking
 
@@ -307,10 +322,11 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 |---|---|
 | `scene_use` | Switches to another scene, or creates one, to cut an edit or animatic in its own scene |
 | `strip_add` | Movie (with its audio), image or image sequence, sound, another scene through a chosen camera, colour, text, adjustment layer, movie clip or mask |
-| `strip_edit` | Move, trim, mute, opacity, blend mode, volume, pan, reverse, saturation, transform, fades, colour modifiers, remove |
+| `strip_edit` | Move, trim, mute, opacity, blend mode, volume, pan, reverse, saturation, transform, fades, colour balance, white balance, curves and hue curves with their settings and an optional mask, remove |
 | `strip_split` | Cuts a strip at a frame (soft or hard) |
 | `transition` | Cross dissolve, gamma cross or wipe, making the overlap for you |
 | `vse_info` | The edit at a glance: strips by time and markers |
+| `picture_scopes` | Luma waveform, RGB parade, vectorscope and histogram of a picture or frame, with the numbers and the faults in words |
 | `markers` | Timeline markers; a marker with a camera cuts to it |
 | `storyboard` | A camera per shot bound to markers, plus an animatic scene with each shot as a strip, captions and crossfades |
 
@@ -386,6 +402,7 @@ The pictures can come from any image model that follows a depth, normal or edge 
 | `image_convert`, `lut_export` | Camera logs, ACES and display spaces, CDLs and client LUTs for images and sequences; the scene's look as a `.cube` |
 | `color_config` | A color folder for a show: a client's LUTs and grades as views and looks in Blender and other OpenColorIO programs |
 | `delivery_pack`, `delivery_check` | Versioned delivery folders with every linked file, checksums and a README for the receiver |
+| `vdb_import` | Smoke, clouds or fire saved as OpenVDB by Houdini, EmberGen or a library, one file or a sequence, with a lit material |
 
 How it is checked: [`tests/interchange.py`](../tests/interchange.py) reads each file in a second process with OpenUSD, OpenImageIO, OpenColorIO or a small Alembic reader of its own, never with this project's code. USD and Alembic poses match the scene within 0.1 mm, ACES conversions match matrices worked out from the published primaries within 0.2%, and light groups add up to the picture. A 65-point LUT of an AgX look is on average 0.14 of an 8-bit step from Blender's picture, and up to 6 steps off in very strong colors. Not tested: opening the files in Maya, Houdini, Nuke, Resolve or Unreal, HDR displays, and rendering these layers on a GPU. ([proof](PROOF.md#interchange))
 
@@ -396,7 +413,7 @@ How it is checked: [`tests/interchange.py`](../tests/interchange.py) reads each 
 | Tool | What it does |
 |---|---|
 | `micro_stage` | True scale from ångströms to centimeters, camera, focus depth and scale bar, in five imaging looks: cinematic, electron microscope, fluorescence, brightfield, darkfield |
-| `cell_new`, `tissue_new`, `cell_divide` | Cells with packed organelles, up to 3,000 cells sharing walls, an embryo dividing to 64 cells |
+| `cell_new`, `tissue_new`, `cell_divide` | Cells with packed organelles (with or without a nucleus), up to 3,000 cells sharing walls, an embryo dividing to 64 cells |
 | `virus_new`, `dna_new` | Icosahedral, corona and phage particles; a double helix that spells your sequence and unzips |
 | `crystal_new`, `crystal_lattice` | 14 minerals or any cell, symmetry and faces, as single crystals, clusters or geodes; the atoms of 11 structures |
 | `snowflake_new`, `fibre_new`, `branch_new` | Snow grown from vapour; weaves, knits, yarn, mats and hair; neurons, vessels, mycelium and coral |

@@ -197,11 +197,11 @@ def _nearest_weights(fit, pts, keep):
     return out
 
 
-def _outside(tree, pts, out, gap, reach):
-    """Points moved outwards until they lie the gap above the outermost surface within reach."""
+def _outside(tree, pts, out, gap, reach, which):
+    """The points in which, moved outwards until they lie the gap above the outermost surface within reach."""
     q = pts.copy()
-    for i, (p, n) in enumerate(zip(pts, out)):
-        n = mathutils.Vector(n)
+    for i in np.nonzero(which)[0]:
+        p, n = pts[i], mathutils.Vector(out[i])
         top = mathutils.Vector(p) + n * reach
         at, left = top, reach + gap
         while left > 0:
@@ -325,10 +325,13 @@ def op_garment_new(args):
             q = np.where(rim[:, None], q, q * 0.5 + m * 0.5)
         # Bodies are often built from parts that run into each other, so look for the outermost surface
         # near each point, of the body and of what it already wears, and stay outside that.
-        layers = [(body_tree, ease)] + [(tree, ease * 0.6) for tree in _worn(body, rig, fit.space)]
+        # Arms and trunk do not push each other: a sleeve let out over the chest would spike as soon as the arm comes down.
+        arm, arm_tri = np.abs(fit.limb[a]) == 2, (np.abs(fit.limb[fit.tri]) == 2).sum(1) > 1
+        parts = [(BVHTree.FromPolygons(fit.co.tolist(), fit.tri[f].tolist()), ease, w) for f, w in ((arm_tri, arm), (~arm_tri, ~arm)) if f.any() and w.any()]
+        layers = parts + [(tree, ease * 0.6, np.ones(len(q), bool)) for tree in _worn(body, rig, fit.space)]
         for last in (False, True):
-            for tree, gap in layers:
-                q = _outside(tree, q, out, gap, 0.05 * k)
+            for tree, gap, which in layers:
+                q = _outside(tree, q, out, gap, 0.05 * k, which)
             if not last:
                 m = np.array([q[n].mean(0) if n else q[i] for i, n in enumerate(near)])
                 q = np.where(rim[:, None], q, q * 0.4 + m * 0.6)

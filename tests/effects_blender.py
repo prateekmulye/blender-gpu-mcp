@@ -64,6 +64,15 @@ class Garments(unittest.TestCase):
         free = {v.index for v in o.data.vertices if sum(g.weight for g in v.groups if g.group in arm) > 0.5}
         return BVHTree.FromPolygons(co.tolist(), [p for p in polys if not free & set(p)])
 
+    def torso_and_arms(self):
+        masks = [m for m in bpy.data.objects["PBody"].modifiers if m.type == "MASK"]
+        for m in masks:
+            m.show_viewport = False
+        got = self.tree("PBody")
+        for m in masks:
+            m.show_viewport = True
+        return got
+
     def seen(self, outer, inner, low, high):
         """Look at the body from all round: the share of looks where the outer surface is met before the inner one."""
         mid = bpy.data.objects["P"].matrix_world @ bpy.data.objects["P"].pose.bones["spine"].head
@@ -121,6 +130,21 @@ class Garments(unittest.TestCase):
         shirt, (co, _, _) = self.tree("P Shirt"), shown("P Cape")
         fell = sum(shirt.ray_cast(mathutils.Vector(p), mathutils.Vector((0, 0, 1)))[0] is not None for p in co)
         self.assertLess(fell / len(co), 0.02)
+
+    def test_shoulders_stay_smooth_when_the_arms_come_down(self):
+        call("garment_new", body="PBody", kind="shirt")
+        rig = bpy.data.objects["P"]
+        for side, turn in (("L", 1), ("R", -1)):
+            b = rig.pose.bones[f"upper_arm.{side}"]
+            down = mathutils.Matrix.Rotation(turn * math.radians(75), 4, "Y")
+            at = mathutils.Matrix.Translation(b.head)
+            b.matrix = at @ down @ at.inverted() @ b.matrix
+            bpy.context.view_layer.update()
+            self.assertLess(b.tail.z, b.head.z - 0.15)
+        near = self.torso_and_arms()
+        co, _, _ = shown("P Shirt")
+        out = [near.find_nearest(p)[3] for p in co.tolist()]
+        self.assertLess(max(out), 0.03)  # meters from the fabric to the skin, everywhere
 
     def test_a_shirt_hem_hangs_level(self):
         call("garment_new", body="PBody", kind="shirt", length=0.08)

@@ -6,6 +6,11 @@
     "short": "Clothes stay over the skin while walking"
   },
   {
+    "claim": "With the arms down, a shirt stays within 3 cm of the skin everywhere, shoulders included",
+    "test": "tests/effects_blender.py",
+    "line": "self.assertLess(max(out), 0.03)"
+  },
+  {
     "claim": "A hem ends where asked, within 2 cm all round",
     "test": "tests/effects_blender.py",
     "line": "self.assertLess(float(np.abs(z[z < 0.8] - knee).max()), 0.02)"
