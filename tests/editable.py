@@ -472,6 +472,17 @@ class Bank(Base):
         apply(change={"streams": [{"id": "brook", "shift": [-0.4, 0]}]}, resolve={c[0]["id"]: "hold"})
         self.assertLess(abs(float(ground_under("Vale", x, y)) - (lamp.location.z - .3)), 0.02)
 
+    def test_hold_covers_a_corner_that_hangs_over_a_slope(self):
+        q = np.array([[x, y] for x in (-5.0, -3.4) for y in (4.0, 5.6)])
+        z = ground_under("Vale", q[:, 0], q[:, 1])
+        slab = box("Slab", (1.6, 1.6, .4), (-4.2, 4.8, float(z.max()) + .19))
+        gap = lambda: slab.location.z - .2 - ground_under("Vale", q[:, 0], q[:, 1])
+        before = gap()
+        self.assertTrue(((before > .08) & (before < .25)).any(), before)
+        apply(change={"hold": [{"object": "Slab"}]})
+        apply(change={"streams": [{"id": "brook", "shift": [-0.8, 0]}]})
+        self.assertLess(np.abs(gap() - before)[before < .25].max(), 0.002)
+
     def test_ground_follows_a_bridge_the_artist_moves(self):
         self.bridge.location.y += 1.5
         self.bridge.location.z += 0.02
@@ -719,6 +730,25 @@ class Plants(Base):
         self.assertNotIn(gone, got)
 
 
+    def test_a_tree_that_may_stay_is_not_pushed_out_by_a_new_one(self):
+        apply(change={"layers": [{"id": "elm", "kind": "broadleaf", "density": 0.03, "spacing": 4, "clear": [{"at": [x, y], "radius": 5} for x in (-13, 13) for y in (-13, 0, 13)]}]})
+        elms = lambda: {i: v.tolist() for i, v in spots("Vale", "elm").items()}
+        was = elms()
+        self.assertGreater(len(was), 30)
+        apply(change={"layers": [{"id": "elm", "clear": []}]})
+        now = elms()
+        self.assertGreater(len(now), len(was) + 4)
+        self.assertEqual([i for i in was if i not in now], [])
+        q = np.array(list(now.values()))[:, :2]
+        d = np.hypot(*(q[:, None] - q[None]).T) + np.eye(len(q)) * 99
+        self.assertGreater(d.min(), 3.99)
+        self.assertEqual(plan(change={})["update"], {})
+        apply(undo=True)
+        self.assertEqual(elms(), was)
+        apply(redo=True)
+        self.assertEqual(elms(), now)
+
+
 class Back(Base):
     """Undo after hand work: what the change did goes back exactly, and nothing else is asked or lost."""
 
@@ -752,6 +782,20 @@ class Back(Base):
         self.assertEqual(after["conflicts"], [])
         apply(undo=True)
         self.assertEqual({k for k, v in prints().items() if before.get(k) != v}, set())
+
+    def test_a_change_after_an_undo_is_the_change_it_would_have_been(self):
+        self.bump(5, 4)
+        self.push("flowers", 8, 10)
+        other = {"streams": [{"id": "brook", "shift": [0.5, 0]}]}
+        path = str(Path(TMP.name) / "before.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        apply(change=other)
+        want = prints()
+        bpy.ops.wm.open_mainfile(filepath=path)
+        apply(change=self.BANK)
+        apply(undo=True)
+        apply(change=other)
+        self.assertEqual({k for k, v in prints().items() if want.get(k) != v}, set())
 
     def test_exact_after_a_thing_the_plants_avoid_was_moved(self):
         crate = box("Crate", (1, 1, 1), (8, 10, 2))
@@ -894,7 +938,7 @@ class Telling(Base):
 
     def test_the_plan_says_how_many_stones_follow_the_bank(self):
         at = spots("Vale", "stones")
-        ch = {"streams": [{"id": "brook", "shift": [-0.8, 0]}]}
+        ch = {"streams": [{"id": "brook", "shift": [-0.8, 0]}], "layers": [{"id": "flowers", "times": {"density": 1.2}}]}
         note = next(n for n in plan(change=ch)["notes"] if n.startswith("stones"))
         apply(change=ch)
         now = spots("Vale", "stones")

@@ -163,11 +163,17 @@ lod_make: make low detail copies of a model for far away, LOD
 scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
-world_apply: make a valley, garden, meadow, forest, river landscape or park with a stream, bridge, cherry trees and grass that I can still change later; move the river, more flowers, make it autumn; realistic cherry, oak, maple or birch tree, natural wood with ferns, moss and fallen leaves
-world_plan: what would change if I move the river, preview before changing, will it break my own work, check for clashes with my edits
+world_apply: make a valley, garden, meadow, forest, river landscape or park with a stream, bridge, cherry trees and grass that I can still change later; move the river, more flowers, make it autumn; realistic cherry, oak, maple or birch tree, natural wood with ferns, moss and fallen leaves; undo or redo the last change
+world_plan: what would change if I move the river, preview before changing, will it break my own work, clash with my edits
 world_options: show me two versions of the bridge so I can choose, compare options side by side, try a wider and a narrower one, alternatives before deciding
 world_state: what did I change by hand, which parts are mine, history of the landscape, list the parts of my valley
-world_own: do not touch this again, protect my edit, keep my version, throw away my changes and start this part over, take one tree out to edit it alone
+world_own: keep my version, do not touch this again, protect my edit, throw away my changes and start this part over, take one tree out to edit it alone
+scene_tree: what is parented to what, show the hierarchy, which collection is it in, why can I not see it, find a hidden object inside an instance, which objects share a mesh, how big is it really
+scene_group: attach the lamp to the gate, parent without moving it, unparent, put these in a collection, show only this in one view layer, isolate
+arrange: put the house on the slope, drop it to the floor, stick it to the wall, line these up, space them out evenly, snap to the surface, move the pivot to the bottom
+layout_check: is anything floating, do any parts overlap or clip, is the staircase blocked, can someone walk through, is there enough room, find collisions
+frame_check: is the gate in the shot, what is blocking the view, does every camera see the bridge, did my composition change, is it out of frame or hidden
+review_sheet: contact sheet, clay render and wireframe side by side, before and after comparison, find flipped normals, missing textures, does the loop jump at the end
 surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
 surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
 surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo

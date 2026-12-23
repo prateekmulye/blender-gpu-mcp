@@ -177,12 +177,40 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/editable_plants.py"),
     ),
     (
+        "linked.py",
+        include_str!("../addon/gpu_mcp_bridge/linked.py"),
+    ),
+    (
+        "shapes.py",
+        include_str!("../addon/gpu_mcp_bridge/shapes.py"),
+    ),
+    (
         "editable_parts.py",
         include_str!("../addon/gpu_mcp_bridge/editable_parts.py"),
     ),
     (
         "ops_editable.py",
         include_str!("../addon/gpu_mcp_bridge/ops_editable.py"),
+    ),
+    (
+        "layout_geo.py",
+        include_str!("../addon/gpu_mcp_bridge/layout_geo.py"),
+    ),
+    (
+        "ops_tree.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_tree.py"),
+    ),
+    (
+        "ops_layout.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_layout.py"),
+    ),
+    (
+        "ops_framing.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_framing.py"),
+    ),
+    (
+        "ops_review.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_review.py"),
     ),
     (
         "ops_interchange.py",

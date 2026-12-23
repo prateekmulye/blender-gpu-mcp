@@ -1,0 +1,92 @@
+{
+ "suite": "tests/film_e2e.py",
+ "command": "python3 tests/film_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 22:33 UTC",
+ "seconds": 82,
+ "commit": "f222a12cf9c7",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "04e2dc40b2869d1e",
+ "product": "345c7139860ad4fe",
+ "calls": 25,
+ "refused": 3,
+ "claims": [
+  {
+   "claim": "In a film shot, a world is changed around linked shrines, an animated crane with a library override and a moving camera: links, overrides, keys, places and frame range read the same afterwards",
+   "line": "assert a[k] == b[k], (k, a[k], b[k])",
+   "times": 18,
+   "checks": [
+    {
+     "what": "a[k]",
+     "measured": [
+      1,
+      97,
+      1
+     ],
+     "is": "==",
+     "limit": [
+      1,
+      97,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Changing a shot never writes to the asset files it links to",
+   "line": "assert files() == owned, \"an asset file was written\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The ground under two linked shrines stays exactly where it was when the stream beside them moves",
+   "line": "assert after[\"stands\"] == shot[\"stands\"] and after[\"world\"] != shot[\"world\"], (shot[\"stands\"], after[\"stands\"])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A linked shrine stays in view on every checked frame of a moving camera after trees are added",
+   "line": "assert all(b > .8 * a for a, b in fact[\"shrine_share_of_picture\"].values()), fact[\"shrine_share_of_picture\"]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The tree a shot is framed around is still there after the layer is made denser",
+   "line": "assert after[\"plants\"][\"Glen cherry\"].get(key[0]) == key[1], \"the tree the shot is framed around is gone\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "after['plants']['Glen cherry'].get(key[0])",
+     "measured": [
+      -6.7509,
+      -8.5818,
+      -0.2148
+     ],
+     "is": "==",
+     "limit": [
+      -6.7509,
+      -8.5818,
+      -0.2148
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A tool asked to move a linked object refuses, names the file it comes from and says how to override it",
+   "line": "assert \"shrine.blend\" in said and \"library override\" in said, said",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "When the asset department publishes a new version, the plan says which object changed",
+   "line": "assert any(\"Shrine Main was moved or changed\" in q for q in plan[\"notes\"]), plan[\"notes\"]",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}
