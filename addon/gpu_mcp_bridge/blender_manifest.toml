@@ -2,8 +2,8 @@ schema_version = "1.0.0"
 
 id = "gpu_mcp_bridge"
 version = "0.1.0"
-name = "GPU MCP Bridge"
-tagline = "Local token-protected bridge for blender-gpu-mcp"
+name = "Bevel Bridge"
+tagline = "Local token-protected bridge for Bevel"
 maintainer = "Zibbleworks and contributors"
 type = "add-on"
 blender_version_min = "4.2.0"
@@ -11,5 +11,5 @@ license = ["SPDX:GPL-3.0-or-later"]
 tags = ["Import-Export", "Pipeline"]
 
 [permissions]
-network = "Listens only on 127.0.0.1 for the local blender-gpu-mcp server"
+network = "Listens only on 127.0.0.1 for the local Bevel server"
 files = "Reads and writes files inside the workspace folder you choose"

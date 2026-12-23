@@ -2,7 +2,7 @@
 //!
 //! Headless mode starts Blender in the background with our bridge script
 //! (embedded in this binary, written to the cache dir and re-verified by
-//! SHA-256 before every start). Live mode connects to the GPU MCP Bridge
+//! SHA-256 before every start). Live mode connects to the Bevel Bridge
 //! add-on running inside an open Blender.
 
 use std::collections::VecDeque;

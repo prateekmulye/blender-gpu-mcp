@@ -5,7 +5,7 @@ argument-hint: "[path to shotlist.json, default shotlist.json]"
 disable-model-invocation: true
 ---
 
-# /bgmcp:previs
+# /bevel:previs
 
 Shot list: $ARGUMENTS (default `shotlist.json` in the workspace)
 

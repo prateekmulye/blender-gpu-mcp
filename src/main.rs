@@ -1,4 +1,4 @@
-//! blender-gpu-mcp: a local, sandboxed MCP server for Blender, made for game assets.
+//! Bevel: a local, sandboxed MCP server for Blender, made for game assets.
 //!
 //! No network beyond 127.0.0.1, no telemetry, no raw Python.
 
@@ -42,12 +42,12 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-const USAGE: &str = "blender-gpu-mcp: local Blender MCP server for game assets
+const USAGE: &str = "Bevel: local Blender MCP server for game assets
 
 USAGE:
-  blender-gpu-mcp serve [--workspace DIR] [--blender PATH] [--live [--port N]] [--http [--http-port N]]
+  bevel serve [--workspace DIR] [--blender PATH] [--live [--port N]] [--http [--http-port N]]
       Speak MCP on stdin/stdout. Headless by default: starts Blender in the
-      background on the first tool call. --live connects to the GPU MCP Bridge
+      background on the first tool call. --live connects to the Bevel Bridge
       add-on in an open Blender instead (default port 9876).
       --toolsets a,b  start with these toolsets on (or all); default core only,
                       the model enables more with the toolsets tool.
@@ -66,13 +66,13 @@ USAGE:
       --no-resume     start from an empty scene instead of the last autosave.
                       The session (journal, autosave, checkpoints, project
                       notes) lives in <workspace>/.bgmcp/.
-  blender-gpu-mcp token        Create the live-mode token file (mode 600).
-  blender-gpu-mcp doctor [--blender PATH]
+  bevel token        Create the live-mode token file (mode 600).
+  bevel doctor [--blender PATH]
                      Check Blender, version and GPU without starting MCP.
-  blender-gpu-mcp bridge-path  Write the bridge add-on to the cache and print its folder.
-  blender-gpu-mcp --version
+  bevel bridge-path  Write the bridge add-on to the cache and print its folder.
+  bevel --version
 
-ENV: BLENDER_PATH, BGMCP_WORKSPACE";
+ENV: BLENDER_PATH, BEVEL_WORKSPACE";
 
 struct Opts {
     toolsets: Vec<String>,
@@ -171,7 +171,7 @@ fn workspace(o: &Opts) -> Result<PathBuf, String> {
     let ws = o
         .workspace
         .clone()
-        .or_else(|| std::env::var_os("BGMCP_WORKSPACE").map(PathBuf::from))
+        .or_else(config::workspace_env)
         .unwrap_or_else(config::default_workspace);
     std::fs::create_dir_all(&ws)
         .map_err(|e| format!("cannot create workspace {}: {e}", ws.display()))?;
@@ -183,7 +183,7 @@ fn run() -> Result<(), String> {
     let cmd = argv.first().map(String::as_str).unwrap_or("");
     let rest = if argv.is_empty() { &[][..] } else { &argv[1..] };
     match cmd {
-        "--version" | "-V" => println!("blender-gpu-mcp {}", tools::VERSION),
+        "--version" | "-V" => println!("bevel {}", tools::VERSION),
         "token" => {
             let p = config::write_token().map_err(|e| e.to_string())?;
             println!("Token written to {}", p.display());
@@ -201,10 +201,10 @@ fn run() -> Result<(), String> {
                 return Err("Blender 4.2 or newer is required (5.3 recommended)".into());
             }
             // A check should not make a folder in someone's home, so it borrows a temporary one.
-            let named = o.workspace.is_some() || std::env::var_os("BGMCP_WORKSPACE").is_some();
+            let named = o.workspace.is_some() || config::workspace_env().is_some();
             let default = config::default_workspace();
             let borrowed = (!named && !default.exists()).then(|| {
-                std::env::temp_dir().join(format!("bgmcp-doctor-{}", config::random_token()))
+                std::env::temp_dir().join(format!("bevel-doctor-{}", config::random_token()))
             });
             let ws = match &borrowed {
                 Some(tmp) => {
@@ -250,11 +250,7 @@ fn run() -> Result<(), String> {
                 }
                 bridge::Mode::Headless { blender: b }
             };
-            eprintln!(
-                "blender-gpu-mcp {}: workspace {}",
-                tools::VERSION,
-                ws.display()
-            );
+            eprintln!("bevel {}: workspace {}", tools::VERSION, ws.display());
             let live = o.live;
             let durable = session::Durable::open(&ws, o.resume);
             let mut toolsets = o.toolsets.clone();
@@ -289,7 +285,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("blender-gpu-mcp: {e}");
+            eprintln!("bevel: {e}");
             ExitCode::FAILURE
         }
     }

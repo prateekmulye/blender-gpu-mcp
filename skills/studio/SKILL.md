@@ -1,11 +1,11 @@
 ---
 name: studio
-description: The single entry point for any film, animation, VFX, AI-video or game-cinematic job with blender-gpu-mcp. Asks a few guided questions (what you are making, tradition and style, where you are starting, what you want out), or reads a custom prompt directly, writes the production brief, then runs the work through the specialist agents (director, writer, performance and action directors, layout, cinematographer, boards, art departments per Blender workspace, animation, lighting, compositing, VFX, matchmove, editor, AI-video supervisor, critic) with approval stops. Use when the user wants to start making something and has not named a single step.
+description: The single entry point for any film, animation, VFX, AI-video or game-cinematic job with Bevel. Asks a few guided questions (what you are making, tradition and style, where you are starting, what you want out), or reads a custom prompt directly, writes the production brief, then runs the work through the specialist agents (director, writer, performance and action directors, layout, cinematographer, boards, art departments per Blender workspace, animation, lighting, compositing, VFX, matchmove, editor, AI-video supervisor, critic) with approval stops. Use when the user wants to start making something and has not named a single step.
 argument-hint: "[optional: what you want to make, in your own words]"
 when_to_use: Start, new project, make a film, make a short, make an animation, help me make, studio, where do I begin, guide me, Bollywood film, Hollywood trailer, anime short, VFX shot, AI movie, music video, game cinematic.
 ---
 
-# /bgmcp:studio
+# /bevel:studio
 
 Request: $ARGUMENTS
 
@@ -94,5 +94,5 @@ Stop and show results after: the brief, the shot list, the previs animatic, hero
 ## Rules for everyone
 
 - Methods, never people: agents learn from published techniques; no likeness, voice or name of a real person in renders or prompts.
-- No raw Python; only blender-gpu-mcp tools.
+- No raw Python; only Bevel tools.
 - Never spend money (video credits, paid APIs) without the user's yes in this conversation.

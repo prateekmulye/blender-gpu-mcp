@@ -1,6 +1,6 @@
-"""Prove the bgmcp plugin's film and game recipes with real tool calls over MCP stdio.
+"""Prove the Bevel plugin's film and game recipes with real tool calls over MCP stdio.
 
-    BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp WORKSPACE
+    BLENDER_PATH=... python3 tests/studio_showcase.py target/release/bevel WORKSPACE
 
 Runs the same steps the skills teach (film-pipeline, cinematography, lighting-and-color,
 environment-and-sets, characters-and-consistency, ai-video-handoff, game-level-design) and

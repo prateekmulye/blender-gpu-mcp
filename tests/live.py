@@ -1,6 +1,6 @@
 """Run the live bridge in a disposable Blender profile, ticking its real timers manually.
 
-    BLENDER_PATH=... python3 tests/live.py target/debug/blender-gpu-mcp
+    BLENDER_PATH=... python3 tests/live.py target/debug/bevel
 """
 # proof: {exe}
 from itertools import count

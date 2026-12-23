@@ -6,7 +6,7 @@ Before writing this we reviewed the existing servers. One had no Apple Silicon b
 
 Checked 13 December 2026. Star counts and features change, so follow the sources. The other tools do things this one deliberately doesn't (run any Python, fetch assets, call AI generators), so pick by what you need.
 
-| | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
+| | **Bevel** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
 | Runs model-written Python | **Never.** 248 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
@@ -22,7 +22,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 **AI generation inside Blender, compared.** These tools generate media from Blender; this server instead hands exact Blender data to whatever generator you use and checks the result.
 
-| | **blender-gpu-mcp `handoff`** | [Higgsfield Blender add-on](https://higgsfield.ai/blog/higgsfield-blender-plugin) | [Reshoot](https://superhivemarket.com/products/reshoot) | [ComfyUI-BlenderAI-node](https://github.com/AIGODLIKE/ComfyUI-BlenderAI-node) |
+| | **Bevel `handoff`** | [Higgsfield Blender add-on](https://higgsfield.ai/blog/higgsfield-blender-plugin) | [Reshoot](https://superhivemarket.com/products/reshoot) | [ComfyUI-BlenderAI-node](https://github.com/AIGODLIKE/ComfyUI-BlenderAI-node) |
 |---|---|---|---|---|
 | What leaves Blender | Start/end frames, clay, inverse depth, normals, structure edges, OpenPose skeleton, per-frame camera intrinsics and extrinsics, control videos, SHA-256 manifest | Scene as the starting point for cloud generation; phone-driven camera | Beauty, mist depth, world normals, albedo, selection mask to your local ComfyUI | Whatever your ComfyUI graph reads |
 | What comes back | The clip as frames and a movie clip, plus a measured continuity report (structure kept, framing shift, colour, format) and a camera recommendation | Meshes, rigs, images and flat videos into the scene | Images, and short Wan 2.2 videos, in the Image Editor | Images |

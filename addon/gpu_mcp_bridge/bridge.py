@@ -1,4 +1,4 @@
-"""Loopback-only, token-authenticated request handling for the GPU MCP bridge.
+"""Loopback-only, token-authenticated request handling for the Bevel bridge.
 
 Wire format: one JSON object per line (UTF-8, at most MAX_LINE bytes including LF).
 The first line from the client must be {"auth": "<token>"}. After that each

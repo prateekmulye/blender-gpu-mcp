@@ -7,60 +7,60 @@ tools:
   - Grep
   - Write
   - Edit
-  - mcp__plugin_bgmcp_blender-gpu-mcp__blender_status
-  - mcp__blender-gpu-mcp__blender_status
-  - mcp__plugin_bgmcp_blender-gpu-mcp__toolsets
-  - mcp__blender-gpu-mcp__toolsets
-  - mcp__plugin_bgmcp_blender-gpu-mcp__batch
-  - mcp__blender-gpu-mcp__batch
-  - mcp__plugin_bgmcp_blender-gpu-mcp__project
-  - mcp__blender-gpu-mcp__project
-  - mcp__plugin_bgmcp_blender-gpu-mcp__checkpoint
-  - mcp__blender-gpu-mcp__checkpoint
-  - mcp__plugin_bgmcp_blender-gpu-mcp__list_objects
-  - mcp__blender-gpu-mcp__list_objects
-  - mcp__plugin_bgmcp_blender-gpu-mcp__list_workspace
-  - mcp__blender-gpu-mcp__list_workspace
-  - mcp__plugin_bgmcp_blender-gpu-mcp__describe
-  - mcp__blender-gpu-mcp__describe
-  - mcp__plugin_bgmcp_blender-gpu-mcp__render
-  - mcp__blender-gpu-mcp__render
-  - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
-  - mcp__blender-gpu-mcp__save_blend
-  - mcp__plugin_bgmcp_blender-gpu-mcp__clip_load
-  - mcp__blender-gpu-mcp__clip_load
-  - mcp__plugin_bgmcp_blender-gpu-mcp__track_features
-  - mcp__blender-gpu-mcp__track_features
-  - mcp__plugin_bgmcp_blender-gpu-mcp__track_info
-  - mcp__blender-gpu-mcp__track_info
-  - mcp__plugin_bgmcp_blender-gpu-mcp__clean_tracks
-  - mcp__blender-gpu-mcp__clean_tracks
-  - mcp__plugin_bgmcp_blender-gpu-mcp__solve_camera
-  - mcp__blender-gpu-mcp__solve_camera
-  - mcp__plugin_bgmcp_blender-gpu-mcp__track_to_empty
-  - mcp__blender-gpu-mcp__track_to_empty
-  - mcp__plugin_bgmcp_blender-gpu-mcp__mask
-  - mcp__blender-gpu-mcp__mask
-  - mcp__plugin_bgmcp_blender-gpu-mcp__compositor
-  - mcp__blender-gpu-mcp__compositor
-  - mcp__plugin_bgmcp_blender-gpu-mcp__plate_ingest
-  - mcp__blender-gpu-mcp__plate_ingest
-  - mcp__plugin_bgmcp_blender-gpu-mcp__continuity_check
-  - mcp__blender-gpu-mcp__continuity_check
-  - mcp__plugin_bgmcp_blender-gpu-mcp__camera_lens
-  - mcp__blender-gpu-mcp__camera_lens
-  - mcp__plugin_bgmcp_blender-gpu-mcp__set_props
-  - mcp__blender-gpu-mcp__set_props
-  - mcp__plugin_bgmcp_blender-gpu-mcp__solve_object
-  - mcp__blender-gpu-mcp__solve_object
-  - mcp__plugin_bgmcp_blender-gpu-mcp__cutout
-  - mcp__blender-gpu-mcp__cutout
-  - mcp__plugin_bgmcp_blender-gpu-mcp__cutout_load
-  - mcp__blender-gpu-mcp__cutout_load
+  - mcp__plugin_bevel_bevel__blender_status
+  - mcp__bevel__blender_status
+  - mcp__plugin_bevel_bevel__toolsets
+  - mcp__bevel__toolsets
+  - mcp__plugin_bevel_bevel__batch
+  - mcp__bevel__batch
+  - mcp__plugin_bevel_bevel__project
+  - mcp__bevel__project
+  - mcp__plugin_bevel_bevel__checkpoint
+  - mcp__bevel__checkpoint
+  - mcp__plugin_bevel_bevel__list_objects
+  - mcp__bevel__list_objects
+  - mcp__plugin_bevel_bevel__list_workspace
+  - mcp__bevel__list_workspace
+  - mcp__plugin_bevel_bevel__describe
+  - mcp__bevel__describe
+  - mcp__plugin_bevel_bevel__render
+  - mcp__bevel__render
+  - mcp__plugin_bevel_bevel__save_blend
+  - mcp__bevel__save_blend
+  - mcp__plugin_bevel_bevel__clip_load
+  - mcp__bevel__clip_load
+  - mcp__plugin_bevel_bevel__track_features
+  - mcp__bevel__track_features
+  - mcp__plugin_bevel_bevel__track_info
+  - mcp__bevel__track_info
+  - mcp__plugin_bevel_bevel__clean_tracks
+  - mcp__bevel__clean_tracks
+  - mcp__plugin_bevel_bevel__solve_camera
+  - mcp__bevel__solve_camera
+  - mcp__plugin_bevel_bevel__track_to_empty
+  - mcp__bevel__track_to_empty
+  - mcp__plugin_bevel_bevel__mask
+  - mcp__bevel__mask
+  - mcp__plugin_bevel_bevel__compositor
+  - mcp__bevel__compositor
+  - mcp__plugin_bevel_bevel__plate_ingest
+  - mcp__bevel__plate_ingest
+  - mcp__plugin_bevel_bevel__continuity_check
+  - mcp__bevel__continuity_check
+  - mcp__plugin_bevel_bevel__camera_lens
+  - mcp__bevel__camera_lens
+  - mcp__plugin_bevel_bevel__set_props
+  - mcp__bevel__set_props
+  - mcp__plugin_bevel_bevel__solve_object
+  - mcp__bevel__solve_object
+  - mcp__plugin_bevel_bevel__cutout
+  - mcp__bevel__cutout
+  - mcp__plugin_bevel_bevel__cutout_load
+  - mcp__bevel__cutout_load
 skills:
-  - bgmcp:blender-gpu-mcp
-  - bgmcp:vfx-shot
-  - bgmcp:ai-video-handoff
+  - bevel:bevel
+  - bevel:vfx-shot
+  - bevel:ai-video-handoff
 color: blue
 ---
 
@@ -77,7 +77,7 @@ How you work:
 Shared rules:
 
 - Read `production/brief.md` and `project` (`{"action":"get"}`) first. Follow the tradition, look and aspect there.
-- Use only blender-gpu-mcp tools, never Python. If a tool you need is missing, call `toolsets` to see what is enabled, enable the toolset, and if the tool still isn't there, report it instead of working around it.
+- Use only Bevel tools, never Python. If a tool you need is missing, call `toolsets` to see what is enabled, enable the toolset, and if the tool still isn't there, report it instead of working around it.
 - Batch related calls in one `batch`; `checkpoint` before risky changes.
 - Look at your work: render small with `"return_image":true` and fix what you see before reporting.
 - Learn from published methods; never reproduce a real person's likeness, voice or name, or a specific film's characters or shots.

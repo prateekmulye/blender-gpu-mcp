@@ -9,12 +9,12 @@ Requirements: an Apple Silicon Mac (Intel Macs work, but Blender's Metal backend
 The [Quick start](../README.md#quick-start) builds from source with `cargo install`. Once a release is published, you can install a prebuilt universal binary from its folder (archive plus `SHA256SUMS`) instead:
 
 ```bash
-scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0          # checks SHA-256, installs ~/.local/bin/blender-gpu-mcp
-scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0 --addon  # also installs the live-mode add-on and a token
-blender-gpu-mcp doctor                                        # expect: device GPU, backend METAL, your Apple GPU
+scripts/install.sh ~/Downloads/bevel-0.1.0          # checks SHA-256, installs ~/.local/bin/bevel
+scripts/install.sh ~/Downloads/bevel-0.1.0 --addon  # also installs the live-mode add-on and a token
+bevel doctor                                        # expect: device GPU, backend METAL, your Apple GPU
 ```
 
-**The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes. Run `blender-gpu-mcp doctor` and one small render once after installing so an MCP client does not time out on its first real render.
+**The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes. Run `bevel doctor` and one small render once after installing so an MCP client does not time out on its first real render.
 
 From source (Rust 1.82+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
@@ -23,26 +23,26 @@ For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` f
 Add it to Claude Code:
 
 ```bash
-claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
+claude mcp add bevel -- ~/.local/bin/bevel serve --workspace ~/BlenderAssets
 ```
 
-Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
+Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BEVEL_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
 
 ## How it works
 
 ```
 MCP client (Claude Code, Claude Desktop, Cursor, ...)
    │ stdio (default) or Streamable HTTP on 127.0.0.1, JSON-RPC
-blender-gpu-mcp (Rust): schema checks, workspace sandbox, budgets, manifests,
+Bevel (Rust): schema checks, workspace sandbox, budgets, manifests,
    │                     journal + autosave + resume, project notes (.bgmcp/)
    │ 127.0.0.1 socket + 256-bit token
-Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
+Blender 5.3 (headless, or your open Blender with the Bevel Bridge add-on)
    └─ fixed list of named operations (no eval, no exec)
 ```
 
 **Headless mode** (default) starts Blender in the background on the first tool call, with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
 
-**Live mode** (`--live`) talks to the GPU MCP Bridge add-on inside an open Blender, so you can watch the scene being built.
+**Live mode** (`--live`) talks to the Bevel Bridge add-on inside an open Blender, so you can watch the scene being built.
 
 ### Sessions that survive crashes and restarts
 
@@ -55,10 +55,10 @@ The workspace is the session, so long work does not start over ([design](../desi
 - **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. All toolsets are on in HTTP mode.
 
 ```bash
-blender-gpu-mcp token     # once
-blender-gpu-mcp serve --http --workspace ~/BlenderAssets &
-claude mcp add --transport http blender-gpu-mcp http://127.0.0.1:9877/mcp \
-  --header "Authorization: Bearer $(cat ~/Library/Application\ Support/blender-gpu-mcp/token)"
+bevel token     # once
+bevel serve --http --workspace ~/BlenderAssets &
+claude mcp add --transport http bevel http://127.0.0.1:9877/mcp \
+  --header "Authorization: Bearer $(cat ~/Library/Application\ Support/bevel/token)"
 ```
 
 ## Testing
@@ -70,8 +70,8 @@ Everything runs locally; no CI minutes are needed:
 ```bash
 scripts/check.sh                       # fmt, clippy, unit tests, policy checks
 BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
-BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
-python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
+BLENDER_PATH=... python3 tests/studio_showcase.py target/release/bevel ./ws   # film and level recipes
+python3 tests/live_check.py target/debug/bevel /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
 **How much of Blender is covered.** [`docs/COVERAGE.md`](COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, or missing, with the reason. A task counts as proven when a test does it and measures the result. The totals for tasks, toolbar buttons, brushes and nodes are at the top of that page, and the gaps are named with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
@@ -85,3 +85,14 @@ python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.a
 For the versioned studio publish workflow, see [rendering and recovery with Flamenco](flamenco-studio-pilot.md).
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
+
+## Moving from blender-gpu-mcp
+
+This project was called blender-gpu-mcp, its plugin `bgmcp` and its add-on GPU MCP Bridge. Old projects open as they are. To move a setup over:
+
+- **The program.** Install it again; the command is now `bevel`. `scripts/install.sh` turns an old `~/.local/bin/blender-gpu-mcp` into a link to it, so existing client settings keep working. If you installed with Cargo, run `cargo uninstall blender-gpu-mcp` and change the command in your client from `blender-gpu-mcp` to `bevel`.
+- **The Claude Code plugin.** Update the marketplace with `/plugin marketplace update prateekmulye`. Claude Code moves the plugin and its settings to the new name, and the commands become `/bevel:studio` and so on. If they are missing, run `/plugin install bevel@prateekmulye`. If you set the server path yourself, check that it still points at the program.
+- **A server you added by hand.** `claude mcp remove blender-gpu-mcp`, then add it again as shown above. Permission rules that name `mcp__blender-gpu-mcp__` tools need `mcp__bevel__` instead.
+- **Live mode.** Install the new add-on over the old one. It keeps your port and workspace.
+
+These need nothing from you: a token file in the old `blender-gpu-mcp` settings folder is still used, `BGMCP_WORKSPACE` still works when `BEVEL_WORKSPACE` is not set, and the hidden `.bgmcp` folders, the marks inside saved `.blend` files and the format names in exported JSON (such as `bgmcp.asset/1`) keep their old spelling so that nothing made earlier stops loading.

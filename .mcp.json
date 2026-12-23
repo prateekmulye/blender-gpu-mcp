@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "blender-gpu-mcp": {
+    "bevel": {
       "command": "${user_config.server}",
       "args": ["serve", "--workspace", "${user_config.workspace}"]
     }

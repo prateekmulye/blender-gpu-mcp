@@ -129,7 +129,7 @@ def command(name, path, args):
         return shlex.join(words), words
     if args == ["in-blender"]:
         return shlex.join(["$BLENDER_PATH", *IN_BLENDER, rel]).replace("'$BLENDER_PATH'", '"$BLENDER_PATH"'), None
-    shown = [a.format(exe="target/release/blender-gpu-mcp", ws='"$(mktemp -d)"') for a in args]
+    shown = [a.format(exe="target/release/bevel", ws='"$(mktemp -d)"') for a in args]
     return " ".join(["python3", rel, *shown]), None
 
 
@@ -407,7 +407,7 @@ def website(all_, books, limits, order, held):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proof: every blender-gpu-mcp claim, measured and repeatable</title>
+<title>Proof: every Bevel claim, measured and repeatable</title>
 <meta name="description" content="Each claim with the value it measured in real Blender, the line of code that decides, and the command to repeat it.">
 <link rel="canonical" href="https://prateekmulye.github.io/blender-gpu-mcp/proof.html">
 {style}
@@ -425,7 +425,7 @@ p code{{overflow-wrap:anywhere}}
 </head>
 <body>
 <header>
-<p><a href="./">blender-gpu-mcp</a></p>
+<p><a href="./">Bevel</a></p>
 <h1>Proof</h1>
 <p class="lead">{held} of {len(all_)} claims have a recorded run in real Blender. Open a claim to see the line of code that decides it and the command that repeats it.</p>
 </header>
@@ -540,7 +540,7 @@ ap.add_argument("--exe", help="a server you built; left out, `run` builds the re
 ap.add_argument("--jobs", type=int, default=2, help="suites at once")
 opt = ap.parse_args()
 if not opt.exe:
-    opt.exe = str(ROOT / "target/release/blender-gpu-mcp") + (".exe" if os.name == "nt" else "")
+    opt.exe = str(ROOT / "target/release/bevel") + (".exe" if os.name == "nt" else "")
     if opt.what in ("run", "check") and subprocess.run(["cargo", "build", "--release", "--locked", "--quiet"], cwd=ROOT).returncode:
         sys.exit("the server did not build; Rust is at https://rustup.rs")
 if opt.what == "run":

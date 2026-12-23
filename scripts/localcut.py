@@ -247,7 +247,7 @@ def watch(models, ws, every=1.0):
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("name", nargs="?", help="the job to do")
-    a.add_argument("--workspace", default=os.environ.get("BGMCP_WORKSPACE", "~/BlenderAssets"))
+    a.add_argument("--workspace", default=os.environ.get("BEVEL_WORKSPACE") or os.environ.get("BGMCP_WORKSPACE", "~/BlenderAssets"))
     a.add_argument("--watch", action="store_true", help="keep running and do every job the cutout tool writes")
     a.add_argument("--model", default=SAM, help="SAM 2.1 folder or name")
     a.add_argument("--words-model", default=DINO)

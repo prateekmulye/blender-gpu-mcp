@@ -447,7 +447,7 @@ impl Scene {
         if self.fs_import_root.is_none() && extra_roots.is_empty() {
             return Ok(target.to_owned());
         }
-        // blender-gpu-mcp: relative paths are relative to the primary root (the workspace),
+        // Bevel: relative paths are relative to the primary root (the workspace),
         // and hidden files or folders (tokens, journals) are never readable.
         if target
             .components()

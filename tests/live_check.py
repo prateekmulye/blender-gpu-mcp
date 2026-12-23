@@ -1,7 +1,7 @@
 """Live mode with a real Blender window: progress, checkpoints (file loads from
 the add-on's timer), the heartbeat, and reconnecting after Blender restarts.
 
-    python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender OUT_DIR
+    python3 tests/live_check.py target/debug/bevel /Applications/Blender.app/Contents/MacOS/Blender OUT_DIR
 
 Opens Blender windows (factory settings, a throwaway HOME, so your own token,
 preferences and add-ons are untouched). Standard library only.

@@ -19,7 +19,7 @@ fn server(flags: &[&str]) -> Command {
     ));
     std::fs::create_dir(&workspace).unwrap();
     std::fs::write(workspace.join("main.rs"), "fixture").unwrap();
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_blender-gpu-mcp"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_bevel"));
     cmd.args(["serve", "--live", "--workspace"])
         .arg(workspace)
         .args(flags);
@@ -253,11 +253,11 @@ fn any_client_can_read_the_skills_and_roles() {
             ("resources/list", json!({})),
             (
                 "resources/read",
-                json!({"uri":"bgmcp://guide/cinematography"}),
+                json!({"uri":"bevel://guide/cinematography"}),
             ),
             ("resources/read", json!({"uri":"file:///etc/passwd"})),
             call("guide", json!({})),
-            call("guide", json!({"topic":"/bgmcp:shot-critic"})),
+            call("guide", json!({"topic":"/bevel:shot-critic"})),
         ],
     );
     let caps = &replies[0]["result"]["capabilities"];

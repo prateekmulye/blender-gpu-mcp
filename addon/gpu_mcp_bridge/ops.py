@@ -1,4 +1,4 @@
-"""Fixed, validated Blender operations for the GPU MCP bridge.
+"""Fixed, validated Blender operations for the Bevel bridge.
 
 Every operation here is a named function with bounded arguments. There is no
 eval, exec or arbitrary Python, and every file path must sit inside the

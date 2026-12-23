@@ -5,7 +5,7 @@
  },
  {
   "what": "Other computers and graphics chips.",
-  "why": "Most records are from Linux on a processor. On a Mac with an Apple M5 Pro only four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. NVIDIA, AMD and Intel graphics chips have not been tried. Windows builds from the same code and has never been tried."
+  "why": "Most records are from Linux on a processor. On a Mac with an Apple M5 Pro only three tests are recorded: rendering on Metal, safety, and the long end to end run. NVIDIA, AMD and Intel graphics chips have not been tried. Windows builds from the same code and has never been tried."
  },
  {
   "what": "Other professional programs.",

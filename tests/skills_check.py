@@ -162,13 +162,13 @@ for f in skills:
     if re.search(r"\bexec(ute)?_?python|bpy\.ops\.", text):
         bad.append(f"{f}: mentions raw Python")
 
-core = (root / "skills/blender-gpu-mcp/SKILL.md").read_text()
+core = (root / "skills/bevel/SKILL.md").read_text()
 table = core[core.index("## Which skill to load"):]
 agents = {p.stem for p in (root / "agents").glob("*.md")}
 for cell in re.findall(r"\| ([^|\n]+) \|\n", table):
     for ref in re.split(r",\s*", cell):
         ref = ref.strip()
-        if m := re.match(r"`/bgmcp:([a-z-]+)`", ref):
+        if m := re.match(r"`/bevel:([a-z-]+)`", ref):
             if m.group(1) not in names:
                 bad.append(f"routing table: no command skill {m.group(1)!r}")
         for a in re.findall(r"agent ([a-z-]+)", ref):
@@ -182,7 +182,7 @@ for f in sorted((root / "agents").glob("*.md")):
         bad.append(f"{f}: missing name/description frontmatter")
         continue
     for s in fm.get("skills", []):
-        if s.removeprefix("bgmcp:") not in names:
+        if s.removeprefix("bevel:") not in names:
             bad.append(f"{f}: preloads unknown skill {s!r}")
 for j in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".mcp.json"):
     try:

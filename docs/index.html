@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>blender-gpu-mcp: safe, GPU-accelerated Blender MCP server for Claude (Apple Silicon first)</title>
+<title>Bevel: safe, GPU-accelerated Blender MCP server for Claude (Apple Silicon first)</title>
 <meta name="description" content="Free, open-source Blender MCP server in Rust. Lets Claude and any MCP client model, sculpt, animate, simulate and render in Blender 5.3 on the Metal GPU, and export game-ready GLB and sprite atlases. No raw Python, no telemetry.">
 <link rel="canonical" href="https://prateekmulye.github.io/blender-gpu-mcp/">
 <meta name="google-site-verification" content="dUsWE2zN8xhFUu--8R4fnWfWp5zDhqb5S8yr_cS8h80">
@@ -12,12 +12,12 @@
 <meta name="theme-color" content="#16161a">
 <link rel="alternate" type="text/plain" title="LLM summary" href="https://prateekmulye.github.io/blender-gpu-mcp/llms.txt">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="blender-gpu-mcp">
-<meta property="og:title" content="blender-gpu-mcp: a safe, GPU-accelerated Blender MCP server">
+<meta property="og:site_name" content="Bevel">
+<meta property="og:title" content="Bevel: a safe, GPU-accelerated Blender MCP server">
 <meta property="og:description" content="Claude drives Blender 5.3 through 248 typed tools: Cycles on Metal, game-ready GLB, sprite atlases. No raw Python, no telemetry. Free and open source.">
 <meta property="og:url" content="https://prateekmulye.github.io/blender-gpu-mcp/">
 <meta property="og:image" content="https://prateekmulye.github.io/blender-gpu-mcp/images/product.jpg">
-<meta property="og:image:alt" content="A product render made by Claude through blender-gpu-mcp">
+<meta property="og:image:alt" content="A product render made by Claude through Bevel">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -26,8 +26,8 @@
     {
       "@type": "SoftwareApplication",
       "@id": "https://prateekmulye.github.io/blender-gpu-mcp/#app",
-      "name": "blender-gpu-mcp",
-      "alternateName": ["Blender GPU MCP", "Blender MCP server for Apple Silicon"],
+      "name": "Bevel",
+      "alternateName": ["blender-gpu-mcp", "Blender MCP server for Apple Silicon"],
       "description": "Open-source Model Context Protocol (MCP) server for Blender 5.3, written in Rust. Lets Claude and other MCP clients model, sculpt, animate, simulate, track, edit video and render with Cycles on the Metal GPU, and export game-ready GLB files and sprite atlases for three.js, Phaser and Bevy. Runs no model-written Python.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "3D graphics automation, MCP server",
@@ -61,10 +61,10 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {"@type": "Question", "name": "What is blender-gpu-mcp?",
+        {"@type": "Question", "name": "What is Bevel?",
          "acceptedAnswer": {"@type": "Answer", "text": "A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 248 typed tools. It is a single Rust binary, built Apple Silicon first, that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases."}},
         {"@type": "Question", "name": "How do I connect Blender to Claude Code?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Install Blender 5.3, install the server with: cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked, then run: claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets. Claude Desktop, Cursor and other MCP clients use the same command."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Install Blender 5.3, install the server with: cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked, then run: claude mcp add bevel -- bevel serve --workspace ~/BlenderAssets. Claude Desktop, Cursor and other MCP clients use the same command."}},
         {"@type": "Question", "name": "Does it run Python that the AI writes?",
          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no raw Python tool. The model can only call named operations with checked, bounded inputs. Blender starts with --factory-startup --disable-autoexec, talks to the server over 127.0.0.1 with a 256-bit token, and every file path is confined to one workspace folder."}},
         {"@type": "Question", "name": "Does it use the GPU on an M1, M2, M3, M4 or M5 Mac?",
@@ -112,7 +112,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 </head>
 <body>
 <header>
-<h1>blender-gpu-mcp</h1>
+<h1>Bevel</h1>
 <p class="lead">A safe <strong>Blender MCP server</strong>, built Apple Silicon first. One Rust binary lets Claude, Claude Code, Cursor or any Model Context Protocol client model, sculpt, animate, simulate and render in <strong>Blender 5.3</strong>, with Cycles on your Mac's <strong>Metal GPU</strong>, and export game-ready assets.</p>
 <div class="cta">
 <a class="primary" href="https://github.com/prateekmulye/blender-gpu-mcp">View on GitHub</a>
@@ -184,13 +184,13 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <h2 id="install">Install</h2>
 <p>You need <a href="https://www.blender.org/download/">Blender 5.3</a> (tested on 5.3; older versions are not tested) and Rust 1.82 or later.</p>
 <pre><code>cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
-blender-gpu-mcp doctor      # on a Mac, expect: device GPU, backend METAL
-claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code></pre>
+bevel doctor                # on a Mac, expect: device GPU, backend METAL
+claude mcp add bevel -- bevel serve --workspace ~/BlenderAssets</code></pre>
 <p>Run one small render once after installing: the first Metal render compiles shaders and can take a few minutes. Options and live mode are in <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md">Running the server</a>, and every tool is in the <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md">tool list</a>.</p>
 
 <h2>How it compares</h2>
 <table>
-<thead><tr><th></th><th>blender-gpu-mcp</th><th>Typical Python-based Blender MCP servers</th></tr></thead>
+<thead><tr><th></th><th>Bevel</th><th>Typical Python-based Blender MCP servers</th></tr></thead>
 <tbody>
 <tr><td>Runs model-written Python</td><td>Never. Typed tools with bounded inputs</td><td>Usually yes, through an execute-code tool</td></tr>
 <tr><td>Socket</td><td>Loopback only, 256-bit token</td><td>Often unauthenticated</td></tr>
@@ -202,10 +202,10 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 <p>There is a <a href="https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COMPARE.md">sourced, dated comparison</a> with named projects, including where this server is behind.</p>
 
 <h2 id="faq">FAQ</h2>
-<h3>What is blender-gpu-mcp?</h3>
+<h3>What is Bevel?</h3>
 <p>A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 248 typed tools. It is a single Rust binary that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases.</p>
 <h3>How do I connect Blender to Claude Code?</h3>
-<p>Install Blender 5.3 and the server (see <a href="#install">Install</a>), then run <code>claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code>. Claude Desktop, Cursor and other MCP clients use the same command.</p>
+<p>Install Blender 5.3 and the server (see <a href="#install">Install</a>), then run <code>claude mcp add bevel -- bevel serve --workspace ~/BlenderAssets</code>. Claude Desktop, Cursor and other MCP clients use the same command.</p>
 <h3>Does it run Python that the AI writes?</h3>
 <p>No. The model can only call named operations with checked inputs. Blender starts with <code>--factory-startup --disable-autoexec</code>, and every file path stays inside one workspace folder.</p>
 <h3>Does it use the GPU on an M1 to M5 Mac?</h3>
@@ -213,7 +213,7 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 <h3>Which game engines can use the exports?</h3>
 <p>GLB files load in three.js and Bevy (both tested; Godot not yet tested), with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout.</p>
 <h3>Can I watch Claude work in Blender?</h3>
-<p>Yes. Live mode (<code>--live</code>) drives an open Blender through the GPU MCP Bridge add-on, so you see the scene being built.</p>
+<p>Yes. Live mode (<code>--live</code>) drives an open Blender through the Bevel Bridge add-on, so you see the scene being built.</p>
 <h3>Does it collect telemetry? Is it free?</h3>
 <p>No telemetry: the server has no network client. It is free under GPL-3.0-or-later, and the assets you make are yours.</p>
 </main>

@@ -2880,7 +2880,7 @@ pub fn export_mesh_bytes_with_unit(
     }
 }
 /// `.blend` output is disabled in this fork: the engine never starts processes.
-/// blender-gpu-mcp places precise parts in its own Blender session instead (precise_model place=true).
+/// Bevel places precise parts in its own Blender session instead (precise_model place=true).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn write_blend_from_glb_bytes(_glb_bytes: &[u8], _out: &Path) -> Result<(), String> {
     Err("`.blend` export is disabled here: place the part in Blender with precise_model, then save_blend".to_string())

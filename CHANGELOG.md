@@ -1,8 +1,12 @@
 # Changelog
 
-All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to Bevel, called blender-gpu-mcp until December 2026. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]: 0.1.0, the first public release
+
+### Changed
+
+- The project is now called **Bevel**. The program is `bevel`, the plugin's commands start with `/bevel:`, the Blender add-on is Bevel Bridge and the environment variable is `BEVEL_WORKSPACE`. Setups under the old name keep working or move over: see [Moving from blender-gpu-mcp](docs/SERVER.md#moving-from-blender-gpu-mcp).
 
 ### Added
 
@@ -13,7 +17,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - Works with small models: `serve --compact` lists six tools that reach all the others (`find_tools` searches in plain words, `run_tool` runs by name); argument slips with one possible meaning are fixed and reported; `on` stands an object on the ground or on another object; `scene_check` measures framing, overlaps and light for models without vision; every skill and role is served as MCP prompts, resources and the `guide` tool.
 - `bench/models.py`: 20 jobs, each graded by measuring the Blender scene, for any model behind an OpenAI-compatible API.
 - A proof page ([docs/PROOF.md](docs/PROOF.md), also on the website): every claim with the value it measured, the line of code that decides it, the machine, the full output and the command that repeats it. `scripts/proof.py` records the runs and writes the page, and `scripts/check.sh` fails when a page and its records disagree. New tests cover workspace escapes, network connections, game engine loading and the graphics chip.
-- The README is now a short front page. The details moved to `docs/TOOLS.md`, `docs/SERVER.md`, `docs/STUDIO.md` and `docs/COMPARE.md`. Numbers without a recorded run were removed. Four tests are recorded on a Mac (Apple M5 Pro, Metal).
+- The README is now a short front page. The details moved to `docs/TOOLS.md`, `docs/SERVER.md`, `docs/STUDIO.md` and `docs/COMPARE.md`. Numbers without a recorded run were removed. Three tests are recorded on a Mac (Apple M5 Pro, Metal).
 - One scene built with sixteen toolsets at once (`tests/together.py`): a town, a crowd, a breaking wall, an impossible triangle, a machined part and a portal into a cell. Every measuring tool runs with all of it in place, and again after a restart.
 - A coverage map of every Blender workspace ([`docs/COVERAGE.md`](docs/COVERAGE.md)), counted from Blender's own lists and from tests that measure each task.
 - Moving objects followed in footage (`solve_object`), and subjects cut out of footage by a segmentation model on your own machine (`cutout`, `cutout_load`, `scripts/localcut.py`), measured against footage whose true motion and edges are known (`tests/footage.py`, `bench/cutouts.py`).

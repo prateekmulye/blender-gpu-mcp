@@ -1,5 +1,5 @@
 [package]
-name = "blender-gpu-mcp"
+name = "bevel3d" # "bevel" is taken on crates.io; the program is called bevel
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
@@ -14,7 +14,7 @@ categories = ["command-line-utilities", "graphics", "rendering", "game-developme
 include = ["/build.rs", "/src/**", "/addon/**", "/skills/**", "/agents/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/SECURITY.md", "/CHANGELOG.md", "/server.json", "/crates/**"]
 
 [[bin]]
-name = "blender-gpu-mcp"
+name = "bevel"
 path = "src/main.rs"
 
 # Kept deliberately small: no async runtime, no HTTP client, no telemetry.
@@ -24,8 +24,8 @@ sha2 = "0.10"
 getrandom = "0.2"
 base64 = "0.22"
 # Precision modeling kernel: in-tree fork of Sculta (GPL-3.0-or-later), see crates/NOTICE.md.
-sculta-core = { path = "crates/solid-core", package = "bgmcp-solid" }
-sculta-lang = { path = "crates/solid-lang", package = "bgmcp-solid-lang" }
+sculta-core = { path = "crates/solid-core", package = "bevel-solid" }
+sculta-lang = { path = "crates/solid-lang", package = "bevel-solid-lang" }
 
 [workspace]
 members = [".", "crates/solid-core", "crates/solid-lang"]

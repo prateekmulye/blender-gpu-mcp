@@ -9,52 +9,52 @@ tools:
   - Edit
   - WebSearch
   - WebFetch
-  - mcp__plugin_bgmcp_blender-gpu-mcp__blender_status
-  - mcp__blender-gpu-mcp__blender_status
-  - mcp__plugin_bgmcp_blender-gpu-mcp__toolsets
-  - mcp__blender-gpu-mcp__toolsets
-  - mcp__plugin_bgmcp_blender-gpu-mcp__batch
-  - mcp__blender-gpu-mcp__batch
-  - mcp__plugin_bgmcp_blender-gpu-mcp__project
-  - mcp__blender-gpu-mcp__project
-  - mcp__plugin_bgmcp_blender-gpu-mcp__checkpoint
-  - mcp__blender-gpu-mcp__checkpoint
-  - mcp__plugin_bgmcp_blender-gpu-mcp__list_objects
-  - mcp__blender-gpu-mcp__list_objects
-  - mcp__plugin_bgmcp_blender-gpu-mcp__list_workspace
-  - mcp__blender-gpu-mcp__list_workspace
-  - mcp__plugin_bgmcp_blender-gpu-mcp__describe
-  - mcp__blender-gpu-mcp__describe
-  - mcp__plugin_bgmcp_blender-gpu-mcp__render
-  - mcp__blender-gpu-mcp__render
-  - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
-  - mcp__blender-gpu-mcp__save_blend
-  - mcp__plugin_bgmcp_blender-gpu-mcp__handoff_pack
-  - mcp__blender-gpu-mcp__handoff_pack
-  - mcp__plugin_bgmcp_blender-gpu-mcp__plate_ingest
-  - mcp__blender-gpu-mcp__plate_ingest
-  - mcp__plugin_bgmcp_blender-gpu-mcp__continuity_check
-  - mcp__blender-gpu-mcp__continuity_check
-  - mcp__plugin_bgmcp_blender-gpu-mcp__render_passes
-  - mcp__blender-gpu-mcp__render_passes
-  - mcp__plugin_bgmcp_blender-gpu-mcp__camera_lens
-  - mcp__blender-gpu-mcp__camera_lens
-  - mcp__plugin_bgmcp_blender-gpu-mcp__anim_info
-  - mcp__blender-gpu-mcp__anim_info
-  - mcp__plugin_bgmcp_blender-gpu-mcp__shot_publish
-  - mcp__blender-gpu-mcp__shot_publish
-  - mcp__plugin_bgmcp_blender-gpu-mcp__asset_link
-  - mcp__blender-gpu-mcp__asset_link
-  - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_check
-  - mcp__blender-gpu-mcp__impossible_check
-  - mcp__plugin_bgmcp_blender-gpu-mcp__scene_check
-  - mcp__blender-gpu-mcp__scene_check
+  - mcp__plugin_bevel_bevel__blender_status
+  - mcp__bevel__blender_status
+  - mcp__plugin_bevel_bevel__toolsets
+  - mcp__bevel__toolsets
+  - mcp__plugin_bevel_bevel__batch
+  - mcp__bevel__batch
+  - mcp__plugin_bevel_bevel__project
+  - mcp__bevel__project
+  - mcp__plugin_bevel_bevel__checkpoint
+  - mcp__bevel__checkpoint
+  - mcp__plugin_bevel_bevel__list_objects
+  - mcp__bevel__list_objects
+  - mcp__plugin_bevel_bevel__list_workspace
+  - mcp__bevel__list_workspace
+  - mcp__plugin_bevel_bevel__describe
+  - mcp__bevel__describe
+  - mcp__plugin_bevel_bevel__render
+  - mcp__bevel__render
+  - mcp__plugin_bevel_bevel__save_blend
+  - mcp__bevel__save_blend
+  - mcp__plugin_bevel_bevel__handoff_pack
+  - mcp__bevel__handoff_pack
+  - mcp__plugin_bevel_bevel__plate_ingest
+  - mcp__bevel__plate_ingest
+  - mcp__plugin_bevel_bevel__continuity_check
+  - mcp__bevel__continuity_check
+  - mcp__plugin_bevel_bevel__render_passes
+  - mcp__bevel__render_passes
+  - mcp__plugin_bevel_bevel__camera_lens
+  - mcp__bevel__camera_lens
+  - mcp__plugin_bevel_bevel__anim_info
+  - mcp__bevel__anim_info
+  - mcp__plugin_bevel_bevel__shot_publish
+  - mcp__bevel__shot_publish
+  - mcp__plugin_bevel_bevel__asset_link
+  - mcp__bevel__asset_link
+  - mcp__plugin_bevel_bevel__impossible_check
+  - mcp__bevel__impossible_check
+  - mcp__plugin_bevel_bevel__scene_check
+  - mcp__bevel__scene_check
 skills:
-  - bgmcp:blender-gpu-mcp
-  - bgmcp:ai-video-handoff
-  - bgmcp:cinematography
-  - bgmcp:characters-and-consistency
-  - bgmcp:impossible-geometry
+  - bevel:bevel
+  - bevel:ai-video-handoff
+  - bevel:cinematography
+  - bevel:characters-and-consistency
+  - bevel:impossible-geometry
 color: cyan
 ---
 
@@ -74,7 +74,7 @@ Newer tools: For an impossible object, send beauty and normals only: depth and e
 Shared rules:
 
 - Read `production/brief.md` and `project` (`{"action":"get"}`) first. Follow the tradition, look and aspect there.
-- Use only blender-gpu-mcp tools, never Python. If a tool you need is missing, call `toolsets` to see what is enabled, enable the toolset, and if the tool still isn't there, report it instead of working around it.
+- Use only Bevel tools, never Python. If a tool you need is missing, call `toolsets` to see what is enabled, enable the toolset, and if the tool still isn't there, report it instead of working around it.
 - Batch related calls in one `batch`; `checkpoint` before risky changes.
 - Look at your work: render small with `"return_image":true` and fix what you see before reporting.
 - Learn from published methods; never reproduce a real person's likeness, voice or name, or a specific film's characters or shots.

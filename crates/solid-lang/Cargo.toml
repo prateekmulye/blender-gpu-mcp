@@ -1,19 +1,19 @@
 # Forked from Sculta (https://github.com/wrong-nebula/sculta) sculta-lang at
 # commit bdf85539a2b458ba50e2acd92ec8a15d3bbc048b, GPL-3.0-or-later. See crates/NOTICE.md.
 [package]
-name = "bgmcp-solid-lang"
+name = "bevel-solid-lang"
 version = "0.4.8"
 edition = "2021"
 rust-version = "1.82"
 license = "GPL-3.0-or-later"
-description = "Script language for the blender-gpu-mcp precision kernel (fork of sculta-lang)"
+description = "Script language for the Bevel precision kernel (fork of sculta-lang)"
 publish = false
 
 [lib]
 name = "sculta_lang"
 
 [dependencies]
-sculta-core = { path = "../solid-core", package = "bgmcp-solid" }
+sculta-core = { path = "../solid-core", package = "bevel-solid" }
 
 [dev-dependencies]
 serde_json = "1.0"

@@ -1072,7 +1072,7 @@ def op_delivery_pack(args):
     os.makedirs(home, exist_ok=True)
     cs = getattr(bpy.data, "colorspace", None)
     vs = sc.view_settings
-    record = {"schema": DELIVERY, "name": name, "notes": notes, "made_with": f"Blender {bpy.app.version_string}, blender-gpu-mcp",
+    record = {"schema": DELIVERY, "name": name, "notes": notes, "made_with": f"Blender {bpy.app.version_string}, Bevel",
               "scene": {"fps": _tidy(round(_fps(sc), 4)), "frames": [sc.frame_start, sc.frame_end], "size": [sc.render.resolution_x, sc.render.resolution_y],
                         "working_space": cs.working_space if cs else None, "display": sc.display_settings.display_device,
                         "view": vs.view_transform, "look": vs.look, "exposure": round(vs.exposure, 4), "gamma": round(vs.gamma, 4)}, "files": []}

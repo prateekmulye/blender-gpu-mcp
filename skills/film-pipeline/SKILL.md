@@ -22,18 +22,18 @@ A film wins on story first, then on craft. The pipeline below keeps every stage 
 
 | # | Stage | Output | How |
 |---|---|---|---|
-| 1 | Story | logline, beat sheet, 3-5 min runtime plan | `/bgmcp:shotlist` or the **story-director** agent |
+| 1 | Story | logline, beat sheet, 3-5 min runtime plan | `/bevel:shotlist` or the **story-director** agent |
 | 2 | Shot list | `shotlist.json` in the workspace (format below) | same |
 | 3 | Designs | character turnarounds, set and prop sheets | characters-and-consistency, environment-and-sets |
-| 4 | Previs | sets, shot cameras with real lenses, moves, animatic MP4 | `/bgmcp:previs`, cinematography |
+| 4 | Previs | sets, shot cameras with real lenses, moves, animatic MP4 | `/bevel:previs`, cinematography |
 | 5 | Look | lighting, haze, grade on hero shots | lighting-and-color |
-| 6 | Hero frames | start and end frame per shot, clay frame, depth and normal passes | `/bgmcp:hero-frames`, ai-video-handoff |
+| 6 | Hero frames | start and end frame per shot, clay frame, depth and normal passes | `/bevel:hero-frames`, ai-video-handoff |
 | 7a | Final pixels, AI route | image-to-video from the hero frames in the user's video tool | ai-video-handoff (ask before spending credits) |
-| 7b | Final pixels, CG route | full render of each shot in Blender | `/bgmcp:shot`, animation-acting, film-vfx |
+| 7b | Final pixels, CG route | full render of each shot in Blender | `/bevel:shot`, animation-acting, film-vfx |
 | 8 | Edit | cut, titles, sound, colour, delivery file | edit-and-animatic, editorial-exchange |
-| 9 | Check | runtime, aspect, codec, rule checklist | `/bgmcp:festival-check` |
+| 9 | Check | runtime, aspect, codec, rule checklist | `/bevel:festival-check` |
 
-`/bgmcp:film` runs the whole thing with a check-in after stages 2, 4 and 6.
+`/bevel:film` runs the whole thing with a check-in after stages 2, 4 and 6.
 
 ## Rules that keep a film good
 
@@ -49,7 +49,7 @@ A film wins on story first, then on craft. The pipeline below keeps every stage 
 
 Keep the working draft as editable UTF-8 Fountain. Use blank lines before and after scene headings and append a stable [Fountain scene number](https://fountain.io/syntax/#scene-headings), such as `EXT. COURTYARD - NIGHT #COURT-1#`. Keep its ID when rewriting or reordering the scene. This scene index handles headings and IDs and skips comments and notes. It does not parse dialogue or timing.
 
-From the Blender GPU MCP source checkout or extracted release archive, save each reviewed working draft to a new, explicit revision. The workspace must already exist.
+From the Bevel source checkout or extracted release archive, save each reviewed working draft to a new, explicit revision. The workspace must already exist.
 
 ```bash
 python3 scripts/screenplay.py --workspace /path/to/project save 1 /path/to/project/working.fountain

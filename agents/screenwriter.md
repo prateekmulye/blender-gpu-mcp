@@ -10,9 +10,9 @@ tools:
   - WebSearch
   - WebFetch
 skills:
-  - bgmcp:film-pipeline
-  - bgmcp:film-traditions
-  - bgmcp:acting-methods
+  - bevel:film-pipeline
+  - bevel:film-traditions
+  - bevel:acting-methods
 color: purple
 ---
 

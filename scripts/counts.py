@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Keep the numbers in the docs true: tools, toolsets, skills, agents and listing sizes.
 
-    BLENDER_PATH=... python3 scripts/counts.py --exe target/debug/blender-gpu-mcp           # rewrite them
-    BLENDER_PATH=... python3 scripts/counts.py --exe target/debug/blender-gpu-mcp --check   # fail if one is wrong
+    BLENDER_PATH=... python3 scripts/counts.py --exe target/debug/bevel           # rewrite them
+    BLENDER_PATH=... python3 scripts/counts.py --exe target/debug/bevel --check   # fail if one is wrong
 
 Counts what the server lists and what is in skills/ and agents/. The server has to
 find Blender to start, but no scene is opened. Standard library only.
@@ -23,7 +23,7 @@ def listed(exe, *flags):
 
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--exe", default=str(ROOT / "target/debug/blender-gpu-mcp"))
+ap.add_argument("--exe", default=str(ROOT / "target/debug/bevel"))
 ap.add_argument("--check", action="store_true")
 opt = ap.parse_args()
 exe = os.path.abspath(opt.exe)
@@ -49,7 +49,7 @@ RULES = [
     (r"(`serve --compact` lists )\d+ tools \(\d+ KB\)", rf"\g<1>{small} tools ({small_kb} KB)"),
     (r"\b\d+ skills \(\d+ of them slash commands\) and \d+( specialist)? agents", f"{len(skills)} skills ({commands} of them slash commands) and {agents} specialist agents"),
     (r"(\[Studio agents\]\([^)]*\): )\d+( Claude Code agents)", rf"\g<1>{agents}\2"),
-    (r"(\(/bgmcp:studio\), )\d+( specialist agents)", rf"\g<1>{agents}\2"),
+    (r"(\(/bevel:studio\), )\d+( specialist agents)", rf"\g<1>{agents}\2"),
     (r"Today \d+ of \d+ tools are proven", f"Today {tools - unproven} of {tools} tools are proven"),
     (r"(Toolsets: core \()\d+( tools by default\), ).*", rf"\g<1>{core}\2" + ", ".join(n for n in sets if n != "core") + "."),
 ]

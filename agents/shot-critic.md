@@ -6,11 +6,11 @@ tools:
   - Glob
   - Grep
 skills:
-  - bgmcp:cinematography
-  - bgmcp:lighting-and-color
-  - bgmcp:animation-styles
-  - bgmcp:film-traditions
-  - bgmcp:edit-and-animatic
+  - bevel:cinematography
+  - bevel:lighting-and-color
+  - bevel:animation-styles
+  - bevel:film-traditions
+  - bevel:edit-and-animatic
 color: red
 ---
 
