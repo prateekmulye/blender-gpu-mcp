@@ -30,6 +30,13 @@ def grab(data, key, n, kind=np.float32):
     return a
 
 
+def across(c):
+    """How wide a long thing is, seen from above: its extent at right angles to its longest direction."""
+    flat = c[:, :2].astype(np.float64) - c[:, :2].mean(0)
+    way = np.linalg.eigh(flat.T @ flat)[1][:, 0]
+    return round(float(np.ptp(flat @ way)), 4)
+
+
 def curves(o):
     act = o.animation_data and o.animation_data.action
     return act and [(f.data_path, f.array_index, [tuple(k.co) for k in f.keyframe_points]) for la in act.layers for s in la.strips for b in s.channelbags for f in b.fcurves]
@@ -55,7 +62,7 @@ for o in sc.objects:
     if o.type == "MESH":
         n = len(o.data.vertices)
         co = grab(o.data.vertices, "co", n * 3)
-        row.update(vertices=n, shape=sha(co), size=[round(float(v), 4) for v in np.ptp(co.reshape(-1, 3), 0)] if n else [0, 0, 0],
+        row.update(vertices=n, shape=sha(co), across=across(co.reshape(-1, 3)) if n > 2 else 0,
                    paint={a.name: sha(grab(a.data, "color", len(a.data) * 4)) for a in o.data.attributes if a.data_type in ("FLOAT_COLOR", "BYTE_COLOR")})
         if "id" in o.data.attributes:
             ids = grab(o.data.attributes["id"].data, "value", n, np.int32)
@@ -69,5 +76,6 @@ for o in sc.objects:
 tags = [o["bgmcp_part"] for o in bpy.data.objects if "bgmcp_part" in o]
 sizes = {f.name: None for f in bpy.data.libraries}
 json.dump({"objects": objects, "plants": plants, "camera": sc.camera and sc.camera.name, "ids_repeated": len(tags) - len(set(tags)), "sky": sc.world and sc.world.name, "libraries": sizes,
+           "stored": {o.name: len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH" and o.name not in objects},
            "counts": {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "worlds")}}, open(out, "w"))
 print("READ OK", len(objects))

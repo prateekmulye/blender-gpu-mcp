@@ -90,8 +90,9 @@ for step in steps:
             o.data.materials[0] = red
         deck = part("deck").data
         worn = deck.color_attributes.new("Worn By Hand", "FLOAT_COLOR", "POINT")
+        far = max(deck.vertices, key=lambda v: v.co.xy.length).co.xy.normalized()
         for i, v in enumerate(deck.vertices):
-            worn.data[i].color = (.2, .12, .07, 1) if abs(v.co.y) < .45 else (.42, .03, .02, 1)
+            worn.data[i].color = (.2, .12, .07, 1) if abs(v.co.xy.cross(far)) < .45 else (.42, .03, .02, 1)
         nt = red.node_tree
         n = nt.nodes.new("ShaderNodeAttribute")
         n.attribute_name = "Worn By Hand"
@@ -125,7 +126,7 @@ for step in steps:
         k.location.z -= .05
         k.keyframe_insert("location", frame=110)
         D.materials["Red Lacquer"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .5
-        for v in part("bridge frame").data.vertices:
+        for v in part(" frame").data.vertices:
             v.co.z -= .01
     else:
         raise SystemExit(f"unknown step {kind}")

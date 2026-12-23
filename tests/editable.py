@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import bmesh
 import bpy
 import mathutils
 import numpy as np
@@ -297,6 +298,15 @@ class Director(Base):
         self.assertTrue(np.array_equal(had, coords(b)))
         self.refused("ground", plan, change={"streams": [{"id": "brook", "shift": [1, 0]}]}, leave=["ground"])
 
+    def test_a_new_file_s_plain_grey_is_nobody_s_sky(self):
+        bpy.ops.wm.read_homefile(use_empty=True)
+        w = bpy.data.worlds.new("World")
+        bpy.context.scene.world = w
+        ask = {"world": "New", "change": {"size": 20, "resolution": 129, "light": {"elevation": 30}}}
+        self.assertEqual(E.op_world_plan(ask)["conflicts"], [])
+        next(n for n in w.node_tree.nodes if n.type == "BACKGROUND").inputs["Color"].default_value = (.2, .1, .3, 1)
+        self.assertEqual([c["kind"] for c in E.op_world_plan(ask)["conflicts"]], ["your_sky"])
+
     def test_options_are_shown_and_leave_no_trace(self):
         box("Lantern", (.3, .3, .6), (5, 5, 3))
         cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
@@ -317,6 +327,21 @@ class Director(Base):
         self.assertGreater(min(np.abs(pics[i] - pics[j]).max() for i, j in ((0, 1), (1, 2), (0, 2))), 0.1)
         ch = {"bridges": [{"id": "bridge", "times": {"width": 1.6}}]}
         self.assertTrue(E.op_world_apply({"world": "Vale", "change": ch, "plan": r["options"][2]["plan"]})["changed"])
+
+    def test_a_swimming_fish_does_not_stand_on_the_bed(self):
+        c = (0.0, 8.0)  # on the stream's line
+        bed = float(ground_under("Vale", c[0], c[1]))
+        fish = box("Koi", (.5, .15, .15), (c[0], c[1], bed + .06))
+        post = box("Post", (.1, .1, 1.2), (c[0], c[1] + 3, float(ground_under("Vale", c[0], c[1] + 3)) + .5))
+        ch = {"streams": [{"id": "brook", "shift": [-4, 0]}]}
+        self.assertEqual({q["id"] for q in plan(change=ch)["conflicts"] if q["id"][:3] == "on:"}, {"on:Koi", "on:Post"})
+        for f, y in ((1, 0), (40, .8)):
+            fish.location.y = c[1] + y
+            fish.keyframe_insert("location", frame=f)
+        p = plan(change=ch)
+        self.assertEqual({q["id"] for q in p["conflicts"] if q["id"][:3] == "on:"}, {"on:Post"})
+        self.assertTrue(any("Koi" in q and "no longer over water" in q for q in p["notes"]), p["notes"])
+        self.assertEqual([q for q in plan(change={"streams": [{"id": "brook", "shift": [.1, 0]}]})["notes"] if "Koi" in q], [])
 
     def test_the_plan_says_why_and_what_it_costs(self):
         p = plan(change={"streams": [{"id": "brook", "shift": [-0.6, 0]}]})
@@ -554,6 +579,10 @@ def slope(name="Slope"):
     return o
 
 
+def values(o, name, kind=np.int32):
+    return nums(o.data.attributes[name].data, "value", len(o.data.vertices), kind)
+
+
 def spots(world, layer):
     """id -> world position, as Blender evaluates the instances."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -563,6 +592,83 @@ def spots(world, layer):
     ids = nums(o.data.attributes["id"].data, "value", len(o.data.vertices), np.int32)
     assert len(at) == len(ids), (len(at), len(ids))
     return dict(zip(ids.tolist(), at))
+
+
+class Plants(Base):
+    """One plant moved, one deleted and one added by hand, then the layer is made again."""
+
+    def setUp(self):
+        super().setUp()
+        self.o = E.entity("Vale", "flowers")
+        ids, at = values(self.o, "id"), coords(self.o)
+        mid = np.argsort(np.hypot(at[:, 0] - 8, at[:, 1] - 10))  # dry ground, away from the bridge
+        self.moved, self.gone, self.twin = (int(ids[k]) for k in mid[:3])
+        bm = bmesh.new()
+        bm.from_mesh(self.o.data)
+        bm.verts.ensure_lookup_table()
+        v, dead, src = (bm.verts[int(k)] for k in mid[:3])
+        v.co.x += .3
+        self.at = tuple(np.float32(v.co))
+        new = bm.verts.new(src.co + mathutils.Vector((0, .4, 0)), src)
+        self.extra = tuple(np.float32(new.co))
+        bm.verts.remove(dead)
+        bm.to_mesh(self.o.data)
+        bm.free()
+
+    def check(self):
+        got = spots("Vale", "flowers")
+        ids = values(self.o, "id")
+        self.assertEqual(len(set(ids.tolist())), len(ids))
+        self.assertEqual(tuple(np.float32(got[self.moved])), self.at)
+        self.assertNotIn(self.gone, got)
+        self.assertIn(self.twin, got)
+        self.assertEqual(sum(tuple(np.float32(v)) == self.extra for v in got.values()), 1)
+        return got
+
+    def test_all_three_survive_and_the_rest_follows(self):
+        self.assertEqual(E.op_world_state({"world": "Vale"})["parts"][[r["id"] for r in E.op_world_state({"world": "Vale"})["parts"]].index("flowers")]["by_hand"], {"moved": 1, "deleted": 1, "added": 1})
+        self.assertEqual(plan(change={})["update"], {})
+        was = coords(self.o).tolist()
+        apply(change={"streams": [{"id": "brook", "shift": [-.5, 0]}], "layers": [{"id": "flowers", "times": {"density": 1.5}}]})
+        got = self.check()
+        self.assertGreater(len(got), 1.2 * len(was))
+        apply(change={"streams": [{"id": "brook", "shift": [-.4, 0]}]})  # and again: what was done by hand is not forgotten
+        self.check()
+        apply(undo=True)
+        apply(undo=True)
+        self.check()
+        self.assertEqual(sorted(was), sorted(coords(self.o).tolist()))
+
+    def test_ground_that_moves_under_it_is_asked_about(self):
+        self.above = self.at[2] - ground_under("Vale", *self.at[:2])
+        ch = {"hills": [{"id": "new", "at": list(map(float, self.at[:2])), "radius": 8, "height": 2}]}
+        p = plan(change=ch)
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["flowers:yours"])
+        self.assertIn("follow", p["conflicts"][0]["choices"])
+        apply(change=ch, resolve={"flowers:yours": "follow"})
+        z = spots("Vale", "flowers")[self.moved]
+        self.assertLess(abs(z[2] - ground_under("Vale", z[0], z[1]) - self.above), 2e-3)
+        self.assertGreater(z[2], self.at[2] + 1)
+
+    def test_reset_makes_them_all_again(self):
+        E.op_world_own({"world": "Vale", "action": "reset", "id": "flowers"})
+        self.assertIn(self.gone, spots("Vale", "flowers"))
+
+    def test_an_exact_number_does_not_replace_what_was_deleted(self):
+        E.op_world_own({"world": "Vale", "action": "reset", "id": "flowers"})
+        apply(change={"layers": [{"id": "flowers", "count": 60}]})
+        o = E.entity("Vale", "flowers")
+        gone = int(values(o, "id")[7])
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.verts.ensure_lookup_table()
+        bm.verts.remove(bm.verts[7])
+        bm.to_mesh(o.data)
+        bm.free()
+        apply(change={"streams": [{"id": "brook", "shift": [-.3, 0]}]})
+        got = spots("Vale", "flowers")
+        self.assertEqual(len(got), 59)
+        self.assertNotIn(gone, got)
 
 
 class Placement(Base):
