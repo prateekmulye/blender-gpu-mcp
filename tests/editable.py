@@ -88,6 +88,8 @@ def prints():
         if o.type == "MESH":
             row.append(coords(o))
             for a in o.data.attributes:
+                if a.name in ("mine_z", "mine_lo"):  # the tool's own note of how far a point was sculpted, not something to see
+                    continue
                 key = {"FLOAT_VECTOR": "vector", "FLOAT_COLOR": "color", "BYTE_COLOR": "color", "FLOAT2": "vector"}.get(a.data_type, "value")
                 size = {"vector": 3 if a.data_type == "FLOAT_VECTOR" else 2, "color": 4}.get(key, 4 if a.data_type == "QUATERNION" else 1)
                 if a.data_type in ("FLOAT", "INT", "FLOAT_VECTOR", "FLOAT_COLOR", "BYTE_COLOR", "FLOAT2", "QUATERNION"):
@@ -99,7 +101,11 @@ def prints():
 
 
 def counts():
-    return {k: sum(x.name != "Render Result" for x in getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "collections", "curves", "actions", "worlds", "lights", "images")}
+    """How much is in the file, less the meshes a world holds on to so that undo can give them back."""
+    shown = {o.data for o in bpy.data.objects}
+    kept = sum(m.users > 0 and m not in shown for m in bpy.data.meshes)
+    n = {k: sum(x.name != "Render Result" for x in getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "collections", "curves", "actions", "worlds", "lights", "images")}
+    return {**n, "meshes": n["meshes"] - kept}
 
 
 def ground_under(world, x, y):
@@ -369,6 +375,10 @@ class Director(Base):
         self.assertNotIn(new, spots("Vale", "trees"))
         self.assertNotIn("by_hand", next(r for r in E.op_world_state({"world": "Vale"})["parts"] if r["id"] == "trees"))
         apply(undo=True)
+        apply(undo=True)
+        self.assertEqual(set(spots("Vale", "trees")), set(had))
+        apply(redo=True)  # and the answer about the picture is not forgotten
+        self.assertEqual(spots("Vale", "trees").keys(), now.keys())
         apply(undo=True)
         apply(change={"layers": [{"id": "trees", "density": 0.005}]})  # a tree taken away by a change comes back with undo, in the picture or not
         gone = np.array([had[k] for k in set(had) - set(spots("Vale", "trees"))])[0]
@@ -674,8 +684,7 @@ class Plants(Base):
         apply(change={"streams": [{"id": "brook", "shift": [-.4, 0]}]})  # and again: what was done by hand is not forgotten
         self.check()
         apply(undo=True)
-        apply(undo=True)
-        self.check()
+        apply(undo=True)  # every point as it was left by hand
         self.assertEqual(sorted(was), sorted(coords(self.o).tolist()))
 
     def test_ground_that_moves_under_it_is_asked_about(self):
@@ -708,6 +717,190 @@ class Plants(Base):
         got = spots("Vale", "flowers")
         self.assertEqual(len(got), 59)
         self.assertNotIn(gone, got)
+
+
+class Back(Base):
+    """Undo after hand work: what the change did goes back exactly, and nothing else is asked or lost."""
+
+    BANK = {"streams": [{"id": "brook", "shift": [-0.6, 0]}]}
+
+    def bump(self, x, y, high=0.8, wide=2.0):
+        g = E.entity("Vale", "ground")
+        at = coords(g)
+        for i in np.flatnonzero(np.hypot(at[:, 0] - x, at[:, 1] - y) < wide).tolist():
+            g.data.vertices[i].co.z += high
+
+    def push(self, layer, x, y, by=.3):
+        o = E.entity("Vale", layer)
+        at = coords(o)
+        i = int(np.hypot(at[:, 0] - x, at[:, 1] - y).argmin())
+        o.data.vertices[i].co.x += by
+        return int(values(o, "id")[i]), tuple(np.float32(o.data.vertices[i].co))
+
+    def test_exact_after_sculpting_and_moving_a_plant(self):
+        self.bump(5, 4)
+        self.push("flowers", 8, 10)
+        before = prints()
+        apply(change=self.BANK)
+        self.assertNotEqual(before, prints())
+        path = str(Path(TMP.name) / "between.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        bpy.ops.wm.open_mainfile(filepath=path)
+        apply(undo=True)
+        self.assertEqual({k for k, v in prints().items() if before.get(k) != v}, set())
+        after = apply(redo=True)
+        self.assertEqual(after["conflicts"], [])
+        apply(undo=True)
+        self.assertEqual({k for k, v in prints().items() if before.get(k) != v}, set())
+
+    def test_exact_after_a_thing_the_plants_avoid_was_moved(self):
+        crate = box("Crate", (1, 1, 1), (8, 10, 2))
+        apply(change={"layers": [{"id": "flowers", "avoid": [{"object": "Crate", "distance": 1}]}]})
+        crate.location.x = 6
+        before = prints()
+        apply(change=self.BANK)
+        apply(undo=True)
+        self.assertEqual({k for k, v in prints().items() if before.get(k) != v}, set())
+
+    def test_hand_work_done_after_the_change_stays(self):
+        self.bump(5, 4)
+        old = spots("Vale", "flowers")
+        apply(change=self.BANK)
+        self.bump(9, -9)
+        who, where = self.push("flowers", 12, 12)
+        g = coords(E.entity("Vale", "ground"))
+        apply(undo=True)
+        now = coords(E.entity("Vale", "ground"))
+        made = nums(E.entity("Vale", "ground").data.attributes["made_z"].data, "value", len(now))
+        for x, y in ((5, 4), (9, -9)):
+            in_it = np.hypot(g[:, 0] - x, g[:, 1] - y) < 1.9
+            self.assertLess(np.abs(now[in_it, 2] - made[in_it] - .8).max(), 1e-5)
+        got = spots("Vale", "flowers")
+        self.assertEqual(tuple(np.float32(got[who])), where)
+        far = {i for i, v in old.items() if math.hypot(v[0] - 9, v[1] + 9) > 3 and i != who}
+        self.assertGreater(len(far), 100)
+        self.assertEqual({i for i in far if tuple(got.get(i, ())) != tuple(old[i])}, set())
+
+    def test_exact_after_a_layer_was_removed(self):
+        self.bump(5, 4)
+        self.push("flowers", 8, 10)
+        before = prints()
+        p = plan(change={"layers": [{"id": "flowers", "remove": True}]})
+        apply(change={"layers": [{"id": "flowers", "remove": True}]}, resolve={c["id"]: "take" for c in p["conflicts"]})
+        self.assertIsNone(E.entity("Vale", "flowers"))
+        apply(undo=True)
+        self.assertEqual({k for k, v in prints().items() if before.get(k) != v}, set())
+
+    def test_sculpting_let_go_for_a_new_grid_comes_back(self):
+        self.bump(5, 4)
+        before = coords(E.entity("Vale", "ground")).copy()
+        apply(change={"resolution": 257}, resolve={"ground:shape": "take"})
+        apply(undo=True)
+        self.assertTrue(np.array_equal(before, coords(E.entity("Vale", "ground"))))
+
+    def test_a_part_you_kept_is_not_asked_about_again(self):
+        rail = E.entity("Vale", "bridge.rail_left")
+        for v in rail.data.vertices[:4]:
+            v.co.z += .2
+        mine, wide = coords(rail).copy(), {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        apply(change=wide, resolve={"bridge.rail_left:shape": "keep", "bridge.rail_left:place": "keep"} if any(c["id"].endswith("place") for c in plan(change=wide)["conflicts"]) else {"bridge.rail_left:shape": "keep"})
+        for way in ("undo", "redo", "undo"):
+            self.assertEqual(plan(**{way: True})["conflicts"], [], way)
+            apply(**{way: True})
+            self.assertTrue(np.array_equal(mine, coords(rail)), way)
+
+    def test_a_part_left_alone_stays_so_through_undo_and_redo(self):
+        rail = E.entity("Vale", "bridge.rail_left")
+        mine = coords(rail).copy()
+        apply(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}, leave=["bridge.rail_left"])
+        for way in ("undo", "redo", "undo"):
+            self.assertEqual(plan(**{way: True})["conflicts"], [], way)
+            apply(**{way: True})
+            self.assertTrue(np.array_equal(mine, coords(rail)), way)
+
+
+class ShapeKeys(Base):
+    """Shape keys an artist adds to a generated part."""
+
+    WIDE = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+
+    def seen(self, o):
+        bpy.context.view_layer.update()
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        out = nums(me.vertices, "co", len(me.vertices) * 3).reshape(-1, 3).copy()
+        ev.to_mesh_clear()
+        return out
+
+    def test_the_part_you_see_gets_the_new_width_and_keeps_the_key(self):
+        o = E.entity("Vale", "bridge.frame")
+        o.shape_key_add(name="Basis")
+        sag = o.shape_key_add(name="Sag", from_mix=False)
+        for i in range(0, len(o.data.vertices), 3):
+            sag.data[i].co.z -= .25
+        sag.value = 1
+        sag.keyframe_insert("value", frame=1)
+        row = next(r for r in E.op_world_state({"world": "Vale"})["parts"] if r["id"] == "bridge.frame")
+        self.assertEqual(row["added_by_hand"], ["shape keys"])
+        was = self.seen(o)
+        p = plan(change=self.WIDE)
+        self.assertEqual(p["conflicts"], [])
+        self.assertTrue(any("shape key" in n and o.name in n for n in p["notes"]), p["notes"])
+        apply(change=self.WIDE)
+        now = self.seen(o)
+        flat = coords(o)
+        self.assertGreater(float(np.ptp(now[:, 1])), 1.1 * float(np.ptp(was[:, 1])))
+        self.assertLess(np.abs((now - flat)[::3, 2] + .25).max(), 1e-5)
+        self.assertLess(np.abs(np.delete(now - flat, np.s_[::3], 0)).max(), 1e-6)
+        self.assertEqual(sag.value, 1)
+        self.assertTrue(o.data.shape_keys.animation_data.action)
+        apply(undo=True)
+        self.assertLess(np.abs(self.seen(o) - was).max(), 1e-6)
+
+    def test_a_key_changed_after_planning_makes_the_plan_stale(self):
+        o = E.entity("Vale", "bridge.frame")
+        o.shape_key_add(name="Basis")
+        sag = o.shape_key_add(name="Sag", from_mix=False)
+        p = plan(change=self.WIDE)
+        sag.data[0].co.z -= 1
+        with self.assertRaises(ops.OpError):
+            E.op_world_apply({"world": "Vale", "plan": p["plan"], "change": self.WIDE})
+
+    def test_a_changed_basis_is_asked_about(self):
+        o = E.entity("Vale", "bridge.frame")
+        basis = o.shape_key_add(name="Basis")
+        basis.data[0].co.z -= 1
+        self.assertIn("bridge.frame:shape", [c["id"] for c in plan(change=self.WIDE)["conflicts"]])
+
+    def test_something_added_to_the_points_of_a_layer_is_asked_about(self):
+        o = E.entity("Vale", "flowers")
+        o.data.attributes.new("mood", "FLOAT", "POINT")
+        self.assertIn("flowers:data", [c["id"] for c in plan(change={"streams": [{"id": "brook", "shift": [-0.6, 0]}]})["conflicts"]])
+
+
+class Telling(Base):
+    """What the tool says about the scene is what is in it."""
+
+    def test_the_sky_is_there_until_somebody_takes_it_out(self):
+        apply(change={"light": {"elevation": 30, "sky": True}})
+
+        def row():
+            return next(r for r in E.op_world_state({"world": "Vale"})["parts"] if r["id"] == "light.sky")
+        self.assertNotIn("deleted_by_hand", row())
+        self.assertNotIn("edited", row())
+        self.assertEqual(row()["objects"], [bpy.context.scene.world.name])
+        bpy.context.scene.world = None
+        self.assertTrue(row()["deleted_by_hand"])
+
+    def test_the_plan_says_how_many_stones_follow_the_bank(self):
+        at = spots("Vale", "stones")
+        ch = {"streams": [{"id": "brook", "shift": [-0.8, 0]}]}
+        note = next(n for n in plan(change=ch)["notes"] if n.startswith("stones"))
+        apply(change=ch)
+        now = spots("Vale", "stones")
+        stay = sum(i in now and np.abs(np.array(now[i])[:2] - np.array(v)[:2]).max() < 1e-6 for i, v in at.items())
+        self.assertLess(stay, len(at))
+        self.assertIn(f"{stay} of {len(at)}", note)
 
 
 class Placement(Base):

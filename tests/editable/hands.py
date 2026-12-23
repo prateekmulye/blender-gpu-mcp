@@ -118,6 +118,10 @@ for step in steps:
         for v in o.data.vertices:
             if v.co.z > top - .12:
                 v.co.z += .09
+    elif kind == "sculpt":  # a mound beside the path, raised by hand after the ground was coloured and planted
+        x, y = map(float, a[0].split(","))
+        for v in part("ground").data.vertices:
+            v.co.z += .5 * max(0, 1 - (v.co.xy - mathutils.Vector((x, y))).length / 2.5) ** .5
     elif kind == "after":  # someone else carries on: a second lantern, wider petals on the paint, one more key
         o = part("Stone Lantern").copy()
         o.name = "Second Lantern"
