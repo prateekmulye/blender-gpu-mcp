@@ -25,6 +25,7 @@ from . import ops as _ops
 from . import surface_math as sm
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
 from .ops_handoff import _edges, _intrinsics, _load_pixels, _render_controls, _Saved, _save_pixels, _sha256, _ssim, CV_FLIP
+from .outputs import save_image
 
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".exr", ".tif", ".tiff")
 SCHEMA = "bgmcp.surface/1"
@@ -827,9 +828,7 @@ def _texture(path, rgb, srgb, alpha=None):
             img.colorspace_settings.name = "Non-Color"
             img.alpha_mode = "CHANNEL_PACKED"
             img.pixels.foreach_set(np.concatenate([a, np.clip(alpha, 0, 1)[..., None]], -1).astype(np.float32).ravel())
-            img.filepath_raw = path
-            img.file_format = "PNG"
-            img.save()
+            save_image(img, path)
         finally:
             bpy.data.images.remove(img)
     out = bpy.data.images.load(path, check_existing=True)

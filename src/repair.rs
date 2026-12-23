@@ -49,6 +49,7 @@ const ALIASES: &[(&str, &str)] = &[
     ("tool_name", "tool"),
     ("translation", "location"),
     ("type", "kind"),
+    ("type", "tool"),
 ];
 
 /// The same choice by an everyday name.
@@ -350,6 +351,11 @@ pub fn repair(tool: &str, schema: &Value, args: Value) -> Result<(Value, Vec<Str
         "\n{tool} takes: {}",
         crate::find::signature(schema)
     ));
+    if tool == "batch" {
+        text.push_str(
+            "\nfor example: {\"steps\":[{\"tool\":\"transform\",\"args\":{\"name\":\"Cube\",\"move_by\":[0,0,1]}}]}",
+        );
+    }
     Err(text)
 }
 
@@ -418,6 +424,13 @@ mod tests {
             ),
             json!({"steps":[{"tool":"list_objects","args":{}}]})
         );
+        let agent = json!({"steps":[{"type":"keyframe","params":{"name":"A","frame":5}}]});
+        assert_eq!(
+            good("batch", agent),
+            json!({"steps":[{"tool":"keyframe","args":{"name":"A","frame":5}}]})
+        );
+        let said = bad("batch", json!({"steps":[{"name":"A","move_by":[0,0,0.1]}]}));
+        assert!(said.contains("{\"tool\":\"transform\",\"args\""), "{said}");
         let whole = repair("set_timeline", &schema("set_timeline"), json!({"fps":24.0})).unwrap();
         assert_eq!(whole.0, json!({"fps":24}));
     }

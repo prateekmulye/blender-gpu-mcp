@@ -693,7 +693,7 @@ def _work(args, force=()):
         past = {h["revision"]: h for h in book["history"]}
         n = args["back_to"] if "back_to" in ways else max(past, default=None)
         if n is None:
-            raise OpError("nothing to undo")
+            raise OpError("nothing to undo: this is the world as it was first made. checkpoint with action undo takes back the last step in the scene, whatever it was")
         if n not in past:
             raise OpError(f"no revision {n} to go back to; there is: {', '.join(map(str, sorted(past)))}")
         p.step = past[n]

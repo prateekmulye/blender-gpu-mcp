@@ -379,6 +379,19 @@ class Water(Base):
             self.assertAlmostEqual(mean * 6 / ball, 1, delta=0.01)
         self.assertAlmostEqual(r["level_change"], ball / 6, delta=0.0002)
 
+    def test_rebuilt_water_keeps_what_was_not_mentioned(self):
+        self.ball()
+        box("Crate", (0.3, 0.3, 0.3), (1, 0, 0.1))
+        do("water_surface", size=[3, 2], depth=0.8, frames=[1, 5], resolution=32, bodies=["Ball"], floats=[{"object": "Crate", "density": 500}])
+        bpy.data.objects["Water"].location.x = 0.25  # by hand
+        r = do("water_surface", calm=1)
+        self.assertEqual(r["kept"], ["bodies", "depth", "floats", "frames", "location", "resolution", "size"])
+        self.assertIn("Crate", r["floats"])
+        self.assertEqual(tuple(bpy.data.objects["Water"].location), (0.25, 0, 0))
+        r = do("water_surface", floats=[])
+        self.assertFalse(r.get("floats"))
+        self.assertIsNone(bpy.data.objects["Crate"].animation_data)
+
     def test_waves_travel_at_the_right_speed(self):
         # Free waves after a splash: every pattern of the tank must swing at
         # w^2 = (g k + s k^3 / rho) tanh(k h), and at the Moon's pull on the Moon.

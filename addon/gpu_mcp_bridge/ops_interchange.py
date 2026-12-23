@@ -28,6 +28,7 @@ from mathutils.bvhtree import BVHTree
 from . import ops as _ops
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
 from .ops_handoff import _Saved, _fps, _sha256
+from .playback import Playback
 
 USD_EXT = (".usd", ".usda", ".usdc", ".usdz")
 UNITS = {"meters": 1.0, "centimeters": 0.01, "millimeters": 0.001}
@@ -347,6 +348,7 @@ def op_usd_export(args):
             if animated:
                 sv.set(sc, "frame_start", fr[0])
                 sv.set(sc, "frame_end", fr[1])
+                Playback(sc).to(fr[1])
             with _Selection(objs):
                 bpy.ops.wm.usd_export(
                     filepath=stage.path, check_existing=False, selected_objects_only="objects" in args,
@@ -757,6 +759,7 @@ def op_alembic_export(args):
     solid = any(o.type == "SURFACE" or o.type == "CURVE" and (o.data.bevel_depth or o.data.extrude or o.data.bevel_object) for o in objs)
     with _Stage(out) as stage:
         try:
+            Playback(sc).to(fr[1])
             with _Selection(objs):
                 bpy.ops.wm.alembic_export(
                     filepath=stage.path, check_existing=False, as_background_job=False, init_scene_frame_range=False,

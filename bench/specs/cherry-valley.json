@@ -1,0 +1,102 @@
+{
+ "id": "cherry-blossom-valley-1",
+ "prompt": "Cherry blossom valley at dawn, as built by the handoff's own scripts (makevalley.py, dawn.py).",
+ "inputs": {},
+ "builder_scripts": {
+  "bridgeart.py": "6a455c62752e9420f076ed3729c784095a6c75d45e476558872d45097cbe11db",
+  "craft.py": "0f758190c02ad73afca99f63fa9d81a66f1b627095f7710360158b1934d02aee",
+  "dawn.py": "73c0794418ec362ade199c143beb8c6baabb173acc905ecd165b9afb5bc9e92d",
+  "landscape.py": "2248bd00fbcee4394ec737ef2ebc5f1d7e507b5bfaac62884d67280e719905fc",
+  "lightvalley.py": "bd282a54f5fa297b3cf156a1abacba33f61a9d3794810e5500e9f1002b46bb23",
+  "makevalley.py": "3a4016844dc77da7969463e5dc56177ebc327e4ddeaa3a6b14e6b4d599717ea1",
+  "sakura.py": "53f0c2e6388da18dd44bbc395d1fae3d0e3be65c80e25f002f82820f191507fb",
+  "temple.py": "b44b9cc975756698399c584baa1b2231a24624b584a5d9a6343972e23ebe3265",
+  "waters.py": "47caa9ddaf1f40c95f03d6725c2163fe878939b6f031d7405dcfe6b32308a3ca"
+ },
+ "seed": 0,
+ "light": "as delivered",
+ "cameras": [
+  {
+   "name": "hero",
+   "location": [
+    0,
+    -18,
+    3.9
+   ],
+   "target": [
+    0,
+    5,
+    3.9
+   ],
+   "lens_mm": 34
+  },
+  {
+   "name": "pond",
+   "location": [
+    -0.62,
+    -9.9,
+    4.42
+   ],
+   "target": [
+    -1.2,
+    -4.36,
+    -0.03
+   ],
+   "lens_mm": 40
+  },
+  {
+   "name": "temple",
+   "location": [
+    0.7,
+    -2.35,
+    6.45
+   ],
+   "target": [
+    4.78,
+    11.28,
+    6.84
+   ],
+   "lens_mm": 35
+  },
+  {
+   "name": "side",
+   "location": [
+    16,
+    -6,
+    9
+   ],
+   "target": [
+    0,
+    4,
+    2
+   ],
+   "lens_mm": 35
+  }
+ ],
+ "render": {
+  "engine": "CYCLES",
+  "samples": 12,
+  "size": [
+   480,
+   270
+  ],
+  "view": "AgX"
+ },
+ "budget": {
+  "seconds": 600,
+  "calls": 200,
+  "review_seconds": 300
+ },
+ "delivery": "valley.blend",
+ "tolerance": {
+  "units": 0.001,
+  "image_rms": 0.002
+ },
+ "expect": {
+  "objects": {},
+  "least": {
+   "objects": 20,
+   "materials": 10
+  }
+ }
+}

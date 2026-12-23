@@ -1,5 +1,5 @@
 {
- "source": "888ea2606a2da5df78295de1458780dff4aa7c2e224b7e8cfa87cb45983e5ffa",
+ "source": "fc6f317612ac9ba7d54d7024d5758aec910a1a33397a4838acee022f5fdd7c0f",
  "tasks": [
   {
    "workspace": "Layout",
@@ -296,14 +296,22 @@
    "task": "Browse and drag assets from Blender's asset library",
    "covers": [],
    "state": "missing",
-   "why": "Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets."
+   "why": "Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets.",
+   "partly": [
+    "asset_publish",
+    "asset_link"
+   ]
   },
   {
    "workspace": "Layout",
    "task": "Arrange windows, panels and viewport shading",
    "covers": [],
    "state": "missing",
-   "why": "The tool has no screen. scene_check and render show the scene instead."
+   "why": "The tool has no screen. scene_check and render show the scene instead.",
+   "partly": [
+    "scene_check",
+    "render"
+   ]
   },
   {
    "workspace": "Layout",
@@ -1689,7 +1697,11 @@
     "SCULPT cloth_filter"
    ],
    "state": "missing",
-   "why": "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work."
+   "why": "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.",
+   "partly": [
+    "sculpt_stroke",
+    "cloth"
+   ]
   },
   {
    "workspace": "Texture Paint",
@@ -2033,6 +2045,19 @@
     "set_material",
     "animate",
     "set_props"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Shading",
+   "task": "Show a picture or numbered pictures on a surface",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "show_picture",
+    "set_camera",
+    "set_props",
+    "render"
    ],
    "test": "tests/workspaces.py"
   },
@@ -2416,6 +2441,42 @@
     "run_op",
     "brush_stroke",
     "brush_shape"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Make a finished motion slower or faster, and move it in time",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "keyframe",
+    "set_props",
+    "edit_keys"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Delete or copy some keys of a motion and keep the rest",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "keyframe",
+    "edit_keys",
+    "set_props"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Go to one frame and leave the range as it is",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "set_timeline"
    ],
    "test": "tests/workspaces.py"
   },
@@ -3531,7 +3592,11 @@
    "task": "Swap the edit with other editing programs as AAF",
    "covers": [],
    "state": "missing",
-   "why": "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files."
+   "why": "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files.",
+   "partly": [
+    "edit_export",
+    "edit_import"
+   ]
   },
   {
    "workspace": "Motion Tracking",
@@ -4007,14 +4072,20 @@
     "EDIT_CURVES pen"
    ],
    "state": "missing",
-   "why": "Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse."
+   "why": "Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse.",
+   "partly": [
+    "curve_new"
+   ]
   },
   {
    "workspace": "Physics and hair",
    "task": "Smoke, fire and liquids inside this proof run",
    "covers": [],
    "state": "missing",
-   "why": "The fluid tool exists, but the Blender used here cannot simulate fluids. It is checked in the full app only."
+   "why": "The fluid tool exists, but the Blender used here cannot simulate fluids. It is checked in the full app only.",
+   "untested": [
+    "gas_sim"
+   ]
   },
   {
    "workspace": "Physics and hair",

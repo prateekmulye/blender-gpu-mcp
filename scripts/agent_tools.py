@@ -40,7 +40,7 @@ AGENT_TOOLS = {
     "screenwriter": {"builtin": WRITE + WEB, "mcp": []},
     "performance-director": {"builtin": WRITE + WEB, "mcp": BASE + ["anim_info"]},
     "action-director": {"builtin": WRITE + WEB, "mcp": BASE + [
-        "add_primitive", "transform", "set_camera", "keyframe", "animate", "anim_info", "pose_keys", "armature_new",
+        "add_primitive", "transform", "set_camera", "keyframe", "edit_keys", "animate", "anim_info", "pose_keys", "armature_new",
         "rig_bind", "constraint", "set_props", "storyboard", "scene_use", "render_animation", "camera_lens",
         "strike", "fracture", "destruct_info", "gait_cycle", "clip_use", "motion_info"]},
     # Layout, camera, boards.
@@ -81,7 +81,7 @@ AGENT_TOOLS = {
         "render_settings", "turntable", "shade",
         "surface_material", "surface_bake", "surface_check", "color_manage", "color_info"]},
     "texture-artist": {"builtin": WRITE, "mcp": BASE + [
-        "surface_material", "surface_bake", "surface_tile", "surface_views", "surface_project", "surface_check",
+        "surface_material", "surface_bake", "surface_tile", "surface_views", "surface_project", "show_picture", "surface_check",
         "set_material", "node_graph", "set_props", "mesh_info", "uv_unwrap", "uv_info", "uv_checker", "shade",
         "turntable", "export_model",
         "brush_stroke", "brush_shape", "sculpt_filter", "paint_canvas", "udim_layout", "uv_brush", "brush_info"]},
@@ -90,7 +90,7 @@ AGENT_TOOLS = {
         "biped_new", "rig_map", "face_setup", "creature_new", "motion_info",
         "control_rig", "control_keys", "rig_switch", "rig_info", "rigify_rig", "driver", "custom_props", "pose_library"]},
     "character-animator": {"builtin": WRITE, "mcp": BASE + [
-        "keyframe", "animate", "sound_keys", "garment_new", "vehicle_rig", "vehicle_drive", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
+        "keyframe", "edit_keys", "animate", "sound_keys", "garment_new", "vehicle_rig", "vehicle_drive", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
         "set_timeline", "set_props", "constraint", "render_animation", "render_settings", "gp_new", "gp_draw",
         "gp_frames", "gp_info",
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",

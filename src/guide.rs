@@ -118,8 +118,8 @@ fn find(topic: &str) -> Option<Page> {
 }
 
 pub fn tool() -> Tool {
-    Tool::new("core", "guide", "Know-how for artists' jobs: film, camera, light, characters, animation, effects, games, AI video. No topic lists every page; topic reads one. Read the page for a job before starting it.",
-        obj(json!({"topic":{"type":"string","minLength":1,"maxLength":120,"description":"Page name from the list, for example cinematography."},
+    Tool::new("core", "guide", "Know-how for artists' jobs: film, camera, light, characters, animation, effects, games, AI video. No topic lists every page; topic reads one. Read the page for a job before starting it. A tool's name gives its card: when to pick it, what it needs, an example, limits.",
+        obj(json!({"topic":{"type":"string","minLength":1,"maxLength":120,"description":"Page name from the list, or a tool's name."},
                    "offset":{"type":"integer","minimum":0,"maximum":1000000,"description":"Continue a long page from next_offset."}}), &[]))
         .op("")
         .read_only()
@@ -155,7 +155,17 @@ pub fn run(args: &Value) -> Result<Outcome, String> {
             image_png: None,
         });
     };
-    let page = find(topic).ok_or_else(|| {
+    let page = find(topic);
+    if page.is_none() {
+        if let Some(c) = crate::card::card(topic) {
+            return Ok(Outcome {
+                text: crate::card::text(&c),
+                structured: c,
+                image_png: None,
+            });
+        }
+    }
+    let page = page.ok_or_else(|| {
         let near: Vec<String> = crate::find::pages(topic, 4)
             .into_iter()
             .map(|p| p.name)

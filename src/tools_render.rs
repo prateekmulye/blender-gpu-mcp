@@ -4,12 +4,12 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::{name, obj, rel, PathArg, Tool};
+use crate::tools::{isolated, name, obj, rel, PathArg, Tool};
 
 fn engine() -> Value {
     json!({"engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
            "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},
-           "height":{"type":"integer","minimum":16,"maximum":4096}})
+           "height":{"type":"integer","minimum":16,"maximum":4096},"isolated":isolated()})
 }
 
 fn with_engine(mut props: Value) -> Value {
@@ -31,7 +31,8 @@ fn effect() -> Value {
 pub fn tools() -> Vec<Tool> {
     let r = |n, d, s| Tool::new("render", n, d, s);
     vec![
-        r("render_animation", "Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to an image sequence (frames = path prefix, format png/jpeg/exr/webp). Video requires step=1. Larger steps sample image sequences only. For sequences, written counts images saved by this call, including separate views, and files lists the first 20 paths. Start, end, step and nominal integer fps override the scene for this render only. Video reports fps and the scene divisor fps_base. The configured rate is fps / fps_base. Engine also applies to the shot scenes of an animatic. GPU when available.",
+        crate::desk::definition(),
+        r("render_animation", "Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to an image sequence (frames = path prefix, format png/jpeg/exr/webp). Video requires step=1. Larger steps sample image sequences only. For sequences, written counts images saved by this call, including separate views, and files lists the first 20 paths. A sequence that was interrupted continues when the same call is made again: kept counts the images that were already finished. Start, end, step and nominal integer fps override the scene for this render only. Video reports fps and the scene divisor fps_base. The configured rate is fps / fps_base. Engine also applies to the shot scenes of an animatic. GPU when available.",
           obj(with_engine(json!({"video":rel("Video path (.mp4, .mkv, .webm, .mov)."),"frames":rel("Image sequence path prefix, e.g. renders/walk_ (frame numbers are added)."),
                      "format":{"type":"string","enum":["png","jpeg","exr","webp"]},"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0},
                      "step":{"type":"integer","minimum":1,"maximum":100},"fps":{"type":"integer","minimum":1,"maximum":240},

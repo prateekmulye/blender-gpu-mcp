@@ -19,6 +19,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 from .ops import OpError, _choice, _cycles_preferences, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
+from .outputs import save_image
 
 BRUSHES = ("draw", "clay", "inflate", "smooth", "flatten", "pinch", "crease", "grab")
 FALLOFFS = ("smooth", "sphere", "sharp", "linear", "constant")
@@ -491,9 +492,7 @@ def op_bake_normals(args):
         raise OpError(f"bake failed: {str(e).splitlines()[0]}")
     finally:
         scene.render.engine = prev_engine
-    img.filepath_raw = out
-    img.file_format = "PNG"
-    img.save()
+    save_image(img, out)
     nm = nt.nodes.new("ShaderNodeNormalMap")
     nt.links.new(tex.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])

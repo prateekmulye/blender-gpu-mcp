@@ -12,7 +12,7 @@ import bpy
 import mathutils
 from bpy_extras import anim_utils
 
-from .ops import OpError, _name, _num, _obj, _scene, _vec
+from .ops import LOCKS, OpError, _locked, _name, _num, _obj, _scene, _vec
 from .ops_rna import _BEYOND_SOFT, _convert, _resolve
 
 MAX_BONES = 256
@@ -51,9 +51,14 @@ def _fcurves(idb, data_path=None):
 
 
 def _style(fcs, frames, interp, easing, cycle):
+    """Style the keys at these frames. `frames` is a set for every curve given, or
+    {data path: set} to touch only the curves that got new keys, each at its own frames."""
     for f in fcs:
+        at = frames.get(f.data_path) if isinstance(frames, dict) else frames
+        if isinstance(frames, dict) and at is None:
+            continue  # motion this call did not key: its handles and loops are someone's work
         for k in f.keyframe_points:
-            if frames is None or any(abs(k.co.x - fr) < 1e-4 for fr in frames):
+            if at is None or any(abs(k.co.x - fr) < 1e-4 for fr in at):
                 if interp:
                     k.interpolation = interp
                 if easing:
@@ -237,9 +242,12 @@ def op_pose_keys(args):
                     ad.action_slot = slot
             bpy.data.actions.remove(local)
             raise OpError("could not assign a local copy of the active action") from exc
-    frames = set()
+    frames, keyed = set(), {}
     for fr, bn, rot, loc, scl in plan:
         pb = rig.pose.bones[bn]
+        for prop, given in (("rotation_euler", rot), ("location", loc), ("scale", scl)):
+            if given is not None:
+                keyed.setdefault(pb.path_from_id(prop), set()).add(fr)
         if rot is not None:
             pb.rotation_mode = "XYZ"
             pb.rotation_euler = [math.radians(a) for a in rot]
@@ -251,7 +259,7 @@ def op_pose_keys(args):
             pb.scale = scl
             pb.keyframe_insert("scale", frame=fr)
         frames.add(fr)
-    _style(_fcurves(rig), frames, interp, easing, cycle)
+    _style(_fcurves(rig), keyed, interp, easing, cycle)
     if action_name:
         rig.animation_data.action.name = action_name
     act = rig.animation_data.action
@@ -301,6 +309,11 @@ def op_animate(args):
         raise OpError("that setting cannot hold keyframes")
     old = getattr(owner, prop)
     old = list(old) if n else old
+    lock = dict(LOCKS).get(prop) if isinstance(owner, bpy.types.Object) else None
+    if lock and any(on and (index is None or index == i) and abs((v if index is not None else v[i]) - old[i]) > 1e-5
+                    for _, v in plan for i, on in enumerate(getattr(owner, lock))):
+        raise OpError(f"{owner.name} has {', '.join(_locked(owner))} locked in Blender, usually so that nobody moves it by accident. Nothing was changed. "
+                      "Ask before unlocking it with set_props")
     for fr, v in plan:
         if index is not None and n:
             cur = list(getattr(owner, prop))
@@ -533,6 +546,14 @@ def op_anim_info(args):
              "channels": len(_fcurves(o)),
              "nla": [{"track": t.name, "strips": [[s.name, s.frame_start, s.frame_end] for s in t.strips]}
                      for t in (ad.nla_tracks if ad else [])]}
+        keys = {}
+        for owner, idb in (("", o), ("data.", o.data), ("shape keys: ", getattr(o.data, "shape_keys", None))):
+            for f in _fcurves(idb) if idb else ():
+                keys.setdefault(owner + f.data_path, set()).update(round(k.co[0], 3) for k in f.keyframe_points)
+        if keys:
+            d["keys"] = {path: sorted(at)[:60] for path, at in sorted(keys.items())[:60]}
+            if len(keys) > 60:
+                d["more_keyed_settings"] = len(keys) - 60
         if o.type == "ARMATURE":
             d["bones"] = [{"name": b.name, "parent": b.parent.name if b.parent else None} for b in o.data.bones][:MAX_BONES]
         if o.type == "MESH" and o.data.shape_keys:

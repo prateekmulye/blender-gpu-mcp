@@ -1,0 +1,279 @@
+# When to pick each tool, for its card (`guide` with a tool's name, docs/CATALOG.md).
+# name | other tool: when that one fits better; ... | what must be there first | tools that check the result | limit or way out
+# Everything else on a card comes from the tool itself, src/says.txt, the effects
+# list, the coverage map and the recorded runs. "-" means nothing to say. A unit test
+# keeps this complete: one line per tool, and every tool it names exists.
+blender_status | gpu_info: which graphics card renders; list_objects: what is in the scene | - | - | If this fails, nothing else will work: fix BLENDER_PATH.
+gpu_info | blender_status: version and features | - | - | It also selects the device. To only look, use describe on scene/cycles.
+reset_scene | checkpoint: go back to an earlier state; delete_object: remove one thing; scene_use: start another scene beside this one | - | list_objects | Removes everything. Save a checkpoint first.
+list_objects | describe: every setting of one thing; scene_check: what the camera sees; mesh_info: one mesh's geometry | - | - | Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
+add_primitive | mesh_from_data: exact own shape; precise_model: machined parts; curve_new: pipes and rails; prop_new: plants, rocks, lamps | - | scene_check, list_objects | The name must be free.
+transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked.
+delete_object | set_props: only hide it (hide_render); edit_keys: remove its motion | object | list_objects | Save a checkpoint first; only a restore brings it back.
+join_objects | set_props: group them with a parent and keep them apart; boolean: one solid without inner walls | mesh objects | mesh_info | Parts can't be edited one by one afterwards. Keep them apart while the design may change.
+shade | modifier: rounder shape, not only shading; sculpt_prepare: a denser mesh | mesh object | render | Changes how light falls, not the shape.
+set_material | surface_material: rust, wood, layers, wear; optic_material: glass and liquids by real numbers; show_picture: a picture or screen; node_graph: own shader | object | render, list_objects | A material name that exists changes everything that uses it; also_changed lists what.
+add_modifier | modifier: any other modifier or setting; mesh_edit: only some edges or faces; boolean: cut with another object | mesh object | mesh_info, describe | Stays editable unless apply is true.
+add_light | light_rig: light a subject in one step; world_sky: daylight or HDRI; set_world: even background light | - | scene_check, render | Power is in watts, and a sun's is watts per square meter.
+set_camera | camera_lens: zoom, blur, focus; turntable: orbit; keyframe: moving camera | - | scene_check, render | Aims once; it does not follow. For that use constraint TRACK_TO.
+set_world | world_sky: sky, sunset or HDRI; fog: haze in the air | - | render | One flat color.
+import_model | usd_import: USD; alembic_import: baked animation; vdb_import: smoke; motion_import: motion capture; asset_link: a published studio asset | file in the workspace | list_objects, mesh_info | Check the size: units differ between programs.
+render | render_animation: movie; render_passes: depth and masks; render_sprites: game sprites; scene_check: check framing without a picture | camera, light | picture_scopes, scene_check | Black picture: no light. Slow: fewer samples or the eevee engine.
+scene_check | render: see it; world_report: cost of a big world; mesh_info: one mesh | camera | - | Measures boxes and samples, so a thin gap can be missed.
+render_sprites | render: one picture; export_model: the 3D model itself | objects | - | Never overwrites unless told to.
+export_model | usd_export: film tools; alembic_export: baked geometry; precise_export: CAD and 3D printing | objects | - | Procedural looks don't travel: run surface_bake first. Simulations: sim_to_keys first.
+keyframe | edit_keys: retime motion that exists; animate: any other setting; pose_keys: bones; walk_path: walking | object | anim_info | Only location, rotation and scale.
+set_timeline | edit_keys: make the motion itself longer; scene_use: another shot | - | anim_info | A longer range does not slow anything down.
+save_blend | checkpoint: a place to go back to; shot_publish: a version that can't be overwritten | - | list_workspace | Saves a copy; the session goes on in its own file.
+list_workspace | list_objects: what is in the scene | - | - | -
+gp_new | text_new: lettering; curve_new: 3D lines; paint_canvas: painting on a surface | - | gp_info | -
+gp_material | set_material: 3D objects | gp_new | gp_info | -
+gp_layer | view_layers: layers of a render; paint_canvas: paint layers | gp_new | gp_info | -
+gp_draw | brush_stroke: draw with a brush's texture and pressure | gp_new | gp_info, render | At most 256 strokes a call.
+gp_frames | edit_keys: motion of 3D objects; gp_draw: a new drawing | gp_new | gp_info | -
+gp_modifier | modifier: 3D meshes | gp_new | gp_info, render | -
+gp_info | anim_info: 3D motion; describe: any setting | gp_new | - | -
+sculpt_prepare | modifier: smoother without rebuilding the mesh; sculpt_lowpoly: fewer triangles | mesh object | mesh_info | Rebuilds the mesh, so UV maps and shape keys go.
+sculpt_stroke | brush_stroke: any of Blender's own brushes; mesh_edit: exact edits; sculpt_detail: even texture all over | a dense mesh (sculpt_prepare) | mesh_info, render | Nothing happens on a coarse mesh.
+sculpt_probe | mesh_info: whole-mesh numbers | mesh object | - | -
+sculpt_micro_edit | sculpt_stroke: visible strokes; mesh_edit: exact faces | sculpt_probe | sculpt_probe | Refused if the mesh is shared or has modifiers or shape keys. Try dry_run first.
+sculpt_detail | surface_material: relief without more geometry; sculpt_stroke: detail in one place | a dense mesh (sculpt_prepare) | render | -
+sculpt_lowpoly | lod_make: several distances at once; add_modifier: decimate that stays editable | mesh object | mesh_info | Follow with bake_normals to keep the detail.
+bake_normals | surface_bake: colors, roughness and more | high and low mesh in one place | render | -
+brush_stroke | sculpt_stroke: simple strokes with symmetry; gp_draw: clean lines; surface_material: paint by rule | object; a canvas for painting (paint_canvas) | brush_info, render | Says how much changed: 0 means the path missed.
+brush_shape | mesh_edit: pick by rule; boolean: cut with a solid | object | mesh_info | Acts straight through, also on the far side.
+sculpt_filter | surface_material: color by rule; brush_stroke: by hand | mesh with vertex colors | render | -
+paint_canvas | surface_material: no painting needed; show_picture: a finished picture | mesh with a UV map | brush_info | Paint lives in the .blend until save.
+udim_layout | uv_unwrap: one tile is enough | meshes with UV maps | uv_info | Engines often don't read several tiles.
+uv_brush | uv_unwrap: unwrap again | UV map | uv_info | -
+brush_info | describe: other settings | - | - | -
+describe | list_objects: overview; anim_info: motion; mesh_info: geometry | - | - | Names the settings and ranges set_props takes.
+set_props | set_material: materials; transform: placing; animate: over time | target address from describe | describe | All or nothing. File paths and scripts are refused.
+modifier | add_modifier: the eight common ones; cloth: fabric with presets; boolean: cut at once | object | describe, mesh_info | Order matters: new ones go last.
+constraint | driver: any setting that follows another; set_props: a plain parent | object and target | describe, scene_check | -
+node_graph | surface_material: ready materials; compositor: ready picture effects; set_material: plain color | node names from describe | describe, render | Built on a copy, so a failed graph changes nothing.
+run_op | - | object, mode | describe, mesh_info | Reports what the operator said, not that it did what you meant. Check it, and prefer a tool of its own when find_tools names one.
+armature_new | biped_new: a finished person; rigify_rig: a full rig; creature_new: an animal | - | anim_info | -
+rig_bind | garment_new: clothes; constraint: stiff parts on a bone | armature and mesh in one place | anim_info, render | Unweighted vertices stay behind when it moves: check the count.
+pose_keys | control_keys: a rig with controls; keyframe: whole objects; pose_library: a saved pose | armature | anim_info, render | A linked action needs copy_linked_action.
+animate | keyframe: place, turn, size; edit_keys: retime what exists; driver: follow something; sound_keys: follow a sound | target address from describe | anim_info | Adds or replaces keys at the frames given and leaves others.
+edit_keys | animate: new values; clip_edit: a character's clip; nla_strip: repeat a whole action; strip_edit: speed of a video strip | keys (anim_info) | anim_info | Motion that plays from strips is timed with nla_strip. Repeating a move moves it again.
+sound_keys | lip_sync: speech on a face; strip_add: only hear it | sound file | anim_info | -
+shape_key | face_setup: a whole face; sculpt_stroke: change the shape for good | mesh object | anim_info | -
+nla_strip | edit_keys: change the keys themselves; clip_use: clips on a character | an action (anim_info) | anim_info | -
+bake_anim | sim_to_keys: simulations; rig_transfer: a control rig to a clip | motion from constraints or drivers | anim_info | -
+turntable | micro_zoom: zoom in; keyframe: any camera move | object | scene_check | Changes the frame range.
+anim_info | motion_info: walking clips and foot slide; gp_info: drawings; gyroscope: speed and force | - | - | -
+mesh_edit | precise_model: exact parts from a script; sculpt_stroke: soft shapes; add_modifier: stays editable | mesh object | mesh_info | One failed step undoes the whole call.
+mesh_from_data | add_primitive: simple shapes; curve_new: tubes; text_new: letters | - | mesh_info | About 1 MiB a call.
+curve_new | precise_model: exact sweeps; road_new: roads | - | render | -
+text_new | strip_add: text over a video; gp_draw: hand-drawn letters | - | render | One built-in font. Convert before exporting.
+convert | modifier: keep it editable | object | mesh_info | The curve or text can't be edited as such afterwards.
+boolean | precise_model: many exact cuts; modifier: a cut that stays editable; fracture: break apart | two closed meshes | mesh_info | An open mesh gives a bad cut: check watertight first.
+mesh_info | precise_inspect: CAD parts; uv_info: UV maps; scene_check: how it sits in the scene | mesh object | - | -
+uv_unwrap | udim_layout: several tiles; surface_material: needs no UV map | mesh object | uv_info, uv_checker | Replaces the active UV map, so pictures on it shift.
+uv_info | uv_checker: see it; mesh_info: geometry | mesh with a UV map | - | -
+uv_checker | uv_info: numbers | mesh with a UV map | render | Turn it off again before a final render.
+biped_new | creature_new: animals; armature_new: only bones; import_model: your own character | - | motion_info, render | A stand-in, not a finished hero character.
+rig_map | rig_info: a control rig | armature | motion_info | Correct a wrong guess with map.
+motion_import | gait_cycle: make a walk; clip_retarget: move a clip to another rig | .bvh or .fbx file | motion_info | -
+clip_retarget | clip_use: same skeleton; rig_transfer: onto controls | two mapped rigs (rig_map) | motion_info | Look at arm error and foot slide in the reply.
+gait_cycle | walk_path: turns, starts, stops; motion_import: real capture; clip_use: a clip that exists | mapped rig (rig_map) | motion_info | Makes a clip; clip_use plays it.
+walk_path | gait_cycle: walk straight on a loop; crowd_new: many people | mapped rig (rig_map) | motion_info | Makes a clip; play it with clip_use at the same place.
+look_at | constraint: a machine that points; control_keys: by hand | mapped rig; body motion first | gyroscope, render | -
+foot_lock | walk_path: walks without sliding from the start | a clip | motion_info | -
+clip_edit | edit_keys: one object or a few keys; nla_strip: repeat only | a clip (motion_info) | motion_info | Makes a new clip and keeps the old.
+clip_use | nla_strip: non-character actions | a clip and a rig | motion_info | -
+motion_info | anim_info: any other motion | - | - | -
+face_setup | shape_key: one shape | face mesh | face_keys | Lips open only if the mesh has a mouth opening.
+face_keys | lip_sync: speech; look_at: eyes on a target | face_setup | render | -
+lip_sync | face_keys: moods; sound_keys: other things that follow sound | face_setup or jaw bone; sound file | render | Hears sounds, not words: give cues for exact timing.
+creature_new | biped_new: people; rigify_rig: rig your own animal | - | motion_info | A stand-in for groups, not for close-ups.
+crowd_cast | crowd_new: a cast exists already | characters with clips | crowd_info | -
+crowd_new | scatter: things that stand still; micro_swarm: tiny copies; traffic_new: cars | crowd_cast | crowd_info | -
+crowd_info | world_report: cost of the scene | crowd | - | -
+crowd_promote | biped_new: a new character | crowd | crowd_info | -
+precise_model | mesh_edit: change a mesh in the scene; add_primitive: rough shapes | - | precise_inspect | Its own language: precise_inspect explains topics.
+precise_inspect | mesh_info: Blender meshes | precise_model | - | -
+precise_tx | checkpoint: the whole scene | precise_model | precise_inspect | Only CAD parts, not the rest of the scene.
+precise_export | export_model: game engines | precise_model | precise_inspect | -
+precise_place | precise_model: place true does it in one call | precise_model | mesh_info | Replaces objects with the same names.
+job | batch: several quick calls in one; render_animation: a short sequence you can wait for | - | - | A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
+render_animation | job: a render longer than a minute; render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first.
+render_passes | layers_render: many layers and frames; handoff_pack: for AI video | camera | - | -
+camera_lens | set_camera: place and aim | camera | scene_check, render | -
+light_rig | add_light: one light; world_sky: outdoors | subject | render, picture_scopes | A new rig replaces the last.
+world_sky | set_world: flat color; light_rig: lamps | - | render, picture_scopes | -
+render_settings | color_manage: color pipeline; style_apply: a whole look | - | describe | Stays on the scene for later renders.
+compositor | node_graph: own graph; strip_edit: color on a video strip | camera or clip | render, picture_scopes | Replaces the chain that was there.
+control_rig | rigify_rig: Blender's own rig, also for animals; pose_keys: no controls needed | mapped biped (rig_map) | rig_info | -
+control_keys | pose_keys: plain bones; pose_library: saved poses | control_rig | rig_info, render | Reports what is out of reach.
+rig_switch | rig_transfer: move whole clips | control_rig | rig_info | -
+rig_transfer | clip_retarget: another skeleton; bake_anim: other constraints | control_rig and a clip | rig_info, motion_info | -
+rig_info | rig_map: which bone is what; anim_info: plain armatures | control_rig | - | -
+rigify_rig | control_rig: clips must play on it; armature_new: own bones | - | anim_info | -
+driver | constraint: follow another object's place; animate: over time | target address from describe | describe | Set from numbers, never from a typed formula.
+custom_props | set_props: Blender's own settings | target address | describe | -
+pose_library | pose_keys: one-off pose | armature | anim_info | -
+rigid_body | matter: real substances together; strike: a single hit; fracture: breaking | mesh objects | physics_info, bake_physics | Not on objects that share a cloth or matter simulation.
+rigid_connect | fracture_bond: pieces of a broken thing; constraint: no physics | two rigid bodies | physics_info | -
+particles | scatter: things that lie still; gas_sim: smoke; liquid_sim: water; impact_debris: chips from a hit | mesh object | physics_info | Follow with bake_physics.
+force_field | forces: gravity and wind for everything | - | physics_info | -
+cloth | garment_new: clothes for a character; matter: fabric among other materials | mesh with enough vertices | physics_info, bake_physics | Falls right through anything without collision.
+garment_new | cloth: a flag or curtain; rig_bind: clothes you already have | body on an armature | render | Inner layers first.
+contact_marks | impact_debris: chips; wet_surface: wet all over | objects that already move | render | Run again after changing the motion.
+soft_body | matter: flesh and jelly with real numbers; cloth: thin things | mesh object | physics_info, bake_physics | -
+collision | rigid_body: solid things that hit each other | mesh objects | physics_info | -
+fluid | liquid_sim: liquids in one call; gas_sim: smoke in one call | domain mesh | physics_info, bake_physics | Needs the full Blender app.
+ocean | water_surface: a pool that reacts; liquid_sim: pouring | - | render | Things don't float in it by themselves.
+bake_physics | matter_bake: objects with matter; destruct_bake: fracture groups | a simulation | physics_info | Free the bake before changing the setup.
+sim_to_keys | bake_anim: constraints; matter_bake: matter | a simulation | anim_info | Removes the simulation. Save a checkpoint first.
+particles_to_objects | scatter_to_objects: scatter layers | particles | list_objects | -
+physics_info | matter_info: matter; destruct_info: fracture; fluids_info: water and smoke | - | - | -
+surface_material | set_material: one plain color; optic_material: glass and liquids; show_picture: one picture, not repeated | mesh objects | render | A name that exists is replaced everywhere. Bake before exporting.
+show_picture | strip_add: a picture or movie in the video edit; surface_material: a repeating picture as a texture; paint_canvas: paint on it | picture, movie or numbered frames | render, set_timeline | Engines get only a still. A gap in the numbers is refused.
+surface_bake | bake_normals: only relief | material that ends in one Principled BSDF; UV map | render, uv_info | -
+surface_tile | surface_material: patterns without a photo | picture | render | -
+surface_views | handoff_pack: a whole shot for AI video | mesh object | surface_check | -
+surface_project | show_picture: one flat picture | surface_views and finished pictures | surface_check | -
+surface_check | continuity_check: a whole clip | surface_project | - | -
+fracture | crumble: how it falls; boolean: one clean cut; mesh_edit: cut by hand | closed mesh | destruct_info | Then destruct_bake. The original is hidden, not deleted.
+fracture_bond | rigid_connect: joints between whole objects | fracture | destruct_info | -
+crumble | strike: at once | fracture | destruct_info | -
+strike | force_field: steady push | fracture or rigid bodies | destruct_info | -
+destruct_bake | bake_physics: other physics; matter_bake: matter | fracture | destruct_info | Removes the physics. keys false only tries it.
+impact_debris | particles: your own spray | destruct_bake | destruct_info | -
+destruct_info | physics_info: other physics | - | - | -
+optic_material | set_material: simple glass; wet_surface: a film of water | closed mesh for clear things | render | Cycles shows it best.
+wet_surface | optic_material: the water itself; contact_marks: only where touched | material | render, fluids_info | -
+caustics | light_rig: ordinary light | clear object, receiver, Cycles | render, fluids_info | fast does not work with sun lights or mirrors.
+fog | gas_sim: smoke that moves; vdb_import: a cloud from a file | - | render, fluids_info | Slows Cycles renders.
+water_surface | liquid_sim: pouring and splashes; ocean: open sea | animated objects first | fluids_info | No drops or breaking waves.
+liquid_sim | water_surface: calm water, far quicker; matter: sand; particles: a light spray | - | fluids_info | Start coarse: time rises steeply with detail.
+gas_sim | fog: still haze; particles: sparks | full Blender app | fluids_info | -
+fluids_info | physics_info: other physics | - | - | -
+style_recipe | render_settings: plain settings | - | style_info | -
+style_apply | compositor: one effect; set_material: one object | style_recipe | style_measure, render | clear brings the scene back.
+style_measure | picture_scopes: one picture's levels; continuity_check: a clip against its shot | pictures | - | A number for closeness, not for taste.
+style_match | style_apply: a recipe that is right already | style_recipe with references | style_measure | -
+style_replay | style_match: search again | style_match | - | -
+style_brief | handoff_pack: control pictures of a shot | style_recipe | - | Nothing is sent anywhere.
+style_info | color_info: color settings | - | - | -
+forces | force_field: push in one place; rigid_body: only gravity | - | matter_info | -
+matter | rigid_body: simple hard things; cloth: only fabric; surface_material: only the look | mesh objects | matter_info, matter_bake | Set it on everything that moves or is touched.
+matter_bake | bake_physics: Blender's own simulations | matter | matter_info, gyroscope | Try keys false on a short range first.
+gyroscope | anim_info: which keys; motion_info: foot slide | moving object | - | -
+matter_info | physics_info: Blender's own physics | - | - | -
+vehicle_rig | constraint: one wheel; control_rig: people | body and wheel meshes | describe | -
+vehicle_drive | traffic_new: many cars; keyframe: slide without wheels | vehicle_rig | gyroscope, render | Replaces its earlier keys.
+traffic_new | crowd_new: people; vehicle_drive: one hero car | road_new or city_new, or points | render | -
+clip_load | strip_add: only in the edit; show_picture: on a surface in the scene | footage in the workspace | track_info | Changes frame range and resolution.
+track_features | cutout: the outline of a thing | clip_load with numbered pictures | track_info | Movies must be turned into pictures first.
+clean_tracks | - | track_features | track_info | -
+track_info | solve_camera: 3D from tracks | clip_load | - | -
+track_to_empty | solve_object: place and turn in 3D | track_features | render | -
+solve_camera | track_to_empty: one point is enough | track_features on a moving camera | track_info, render | Refuses a camera that only turns: use tripod.
+solve_object | track_to_empty: one point | track_features on the object | render | -
+cutout | mask: simple shapes by hand; compositor: a green screen | clip_load; SAM 2.1 on this machine | cutout_load | Runs outside, through scripts/localcut.py.
+cutout_load | cutout: no result yet | cutout | render | -
+mask | cutout: people and complex outlines | clip_load | render | -
+scene_use | view_layers: parts of one shot; reset_scene: throw this one away | - | list_objects | -
+picture_scopes | style_measure: against a reference; scene_check: what is where | picture | - | -
+strip_add | show_picture: inside the 3D scene; render_animation: the 3D scene itself | file, scene or strip | vse_info | -
+strip_edit | edit_keys: 3D motion; compositor: 3D render effects | strip_add | vse_info | -
+strip_split | strip_edit: trim one end | strip_add | vse_info | -
+transition | strip_edit: fade in or out | two strips | vse_info | Moves the second strip to overlap.
+vse_info | edit_info: a timeline file | - | - | -
+markers | storyboard: many shots at once | - | vse_info | -
+storyboard | strip_add: finished clips | - | vse_info | -
+edit_export | render_animation: a finished video | strips | edit_check | Effects other programs don't know are listed.
+edit_import | clip_load: footage only | .otio or .edl file | vse_info, edit_check | -
+edit_info | vse_info: this scene's edit | .otio or .edl file | - | -
+edit_check | vse_info: only list it | file and edit | - | -
+subtitles_import | strip_add: one title | .srt or .vtt file | vse_info | -
+subtitles_export | edit_export: the whole edit | text strips | - | -
+handoff_pack | style_brief: only the look; surface_views: paint one mesh | camera | - | Nothing is sent anywhere.
+plate_ingest | clip_load: footage to track; strip_add: only in the edit | video | continuity_check | -
+continuity_check | style_measure: look only | handoff_pack and plate_ingest | - | -
+impossible_object | hyper_object: four dimensions; ambiguous_object: two shapes in one | camera | impossible_check | Works from one camera only.
+impossible_travel | keyframe: ordinary paths | impossible_object | impossible_check | -
+impossible_check | scene_check: ordinary scenes | impossible_object | - | -
+ambiguous_object | impossible_object: can't be built | - | impossible_check | -
+hyper_object | surface_morph: 3D surfaces | - | render | -
+hyper_slice | hyper_object: its shadow instead of its slice | - | render | -
+time_solid | sim_to_keys: keys per frame | animated mesh | mesh_info | -
+surface_morph | shape_key: your own shapes | - | render | -
+portal_pair | impossible_object: odd objects | - | render | -
+portal_send | keyframe: ordinary paths | portal_pair | render | -
+terrain_new | import_model: a scanned place; add_primitive: flat ground | - | terrain_query | -
+terrain_erode | terrain_shape: put a hill or river in | terrain_new | terrain_query | -
+terrain_shape | terrain_new: start again; sculpt_stroke: by hand | terrain_new | terrain_query | Things placed on the ground don't move with it.
+terrain_query | mesh_info: other meshes | terrain_new | - | -
+terrain_heightmap | export_model: the mesh | terrain_new | - | -
+terrain_tiles | lod_make: single objects | terrain_new | world_report | -
+road_new | curve_new: any strip | terrain_new | terrain_query | -
+city_new | scatter: your own buildings | - | world_report | On a terrain it levels the land around it.
+prop_new | import_model: your own; add_primitive: simple shapes | - | world_report | -
+lod_make | sculpt_lowpoly: one low-poly copy | mesh object | world_report | -
+scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit.
+scatter_to_objects | particles_to_objects: particles | scatter | list_objects | -
+world_report | scene_check: framing; mesh_info: one mesh | camera | - | -
+usd_export | export_model: game engines; alembic_export: only baked shapes | objects | exchange_check | -
+usd_import | import_model: glTF, FBX, OBJ | USD file | exchange_check | -
+usd_info | usd_import: bring it in | USD file | - | -
+usd_compose | usd_export: write the scene | USD files | usd_info | -
+alembic_export | usd_export: materials and layers too | objects | exchange_check | -
+alembic_import | usd_import: USD | .abc file | exchange_check | -
+vdb_import | gas_sim: make smoke here; fog: even haze | .vdb file | fluids_info, render | -
+exchange_check | delivery_check: a delivery folder | USD or Alembic file | - | -
+view_layers | scene_use: a separate shot; compositor: put them together | - | describe | -
+layers_render | render_passes: one frame, one layer | view_layers | - | -
+color_manage | render_settings: only exposure and contrast | - | color_info | -
+color_info | picture_scopes: a finished picture | - | - | -
+image_convert | surface_tile: make a texture | pictures | picture_scopes | -
+lut_export | style_brief: the look in words | color_manage | color_info | -
+color_config | color_manage: use it | - | color_info | -
+delivery_pack | shot_publish: a version of the .blend | finished files | delivery_check | -
+delivery_check | exchange_check: the content of a file | delivery_pack | - | -
+micro_stage | light_rig: ordinary sizes | - | micro_info | Do this first: sizes follow its scale.
+cell_new | tissue_new: many cells | micro_stage | micro_info | -
+tissue_new | cell_new: one in detail | micro_stage | micro_info | -
+cell_divide | micro_grow: simple growth | micro_stage | micro_info | -
+virus_new | cell_new: cells | micro_stage | micro_info | -
+dna_new | crystal_lattice: crystals | micro_stage | micro_info | -
+crystal_new | snowflake_new: snow; crystal_lattice: its atoms | micro_stage | micro_info | -
+crystal_lattice | crystal_new: the outside | micro_stage | micro_info | -
+snowflake_new | crystal_new: minerals | micro_stage | micro_info | -
+fibre_new | branch_new: branching; curve_new: one cable | micro_stage | micro_info | -
+branch_new | prop_new: trees; fibre_new: threads | micro_stage | micro_info | -
+pattern_grow | surface_material: ready patterns | mesh object | micro_info | -
+micro_grow | cell_divide: division; shape_key: your own change | a micro object | micro_info | -
+micro_swarm | crowd_new: people and animals; scatter: still copies | an object | micro_info | -
+micro_zoom | camera_lens: a small zoom | micro_stage | micro_info | -
+micro_info | world_report: big worlds | - | - | -
+asset_publish | save_blend: an ordinary copy; shot_publish: a whole shot | a scene with only the asset | asset_link | A version can never be overwritten.
+asset_link | import_model: other file types | asset_publish | list_objects | Read-only until asset_override.
+asset_override | asset_link: only show it | asset_link | list_objects | -
+shot_publish | save_blend: an ordinary copy | shot | - | A version can never be overwritten.
+guide | find_tools: which tool; describe: Blender's own settings | - | - | A tool's name gives its card, a topic gives a page.
+find_tools | guide: how to do a whole job | - | - | One action per search, in everyday words.
+run_tool | - | a tool's name from find_tools | - | Only listed with serve --compact.
+batch | - | - | - | atomic true puts everything back if one call fails.
+toolsets | find_tools: search all, on or off | - | - | A fixed tool list can't be widened.
+project | checkpoint: the scene itself | - | - | Notes only; it changes nothing in the scene.
+checkpoint | save_blend: a file to keep; precise_tx: only CAD parts | - | list_objects | undo is off while Blender is open in a window; saves take longer for big scenes.
+world_plan | world_state: what is there now, without a change; scatter: one layer on any ground | - | - | Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed.
+world_apply | terrain_new: ground that is made once; scatter: one layer on any ground; checkpoint: undo everything, not only the world | plan from world_plan | world_state, layout_check, render | undo takes back only its own last change and keeps work done by hand. Bridges are straight.
+world_options | world_plan: words and numbers without pictures; storyboard: several shots | world, camera | - | Pictures only; choose one and pass its plan to world_apply.
+world_state | world_plan: what a change would do; list_objects: everything in the scene | world | - | Looks only.
+world_own | world_apply: change the part instead | world | world_state | Parts given to the artist are never changed again until they are given back.
+look_plan | describe: every value of one node; look_options: see it first | hand-made material | - | Looks only. Colors and numbers, not normals or animated inputs.
+look_apply | set_material: a new or simple material; node_graph: build nodes; surface_material: a ready-made surface | plan from look_plan | look_plan, render | undo takes back only its own last change. Game files need surface_bake first.
+look_options | render: the scene as it is; style_apply: the look of a whole picture | hand-made material, camera | - | Pictures only; made on a copy.
+open_blend | import_model: bring a model into this scene; asset_link: use a published asset; scene_use: another scene of this file | .blend in the workspace | list_objects, world_state | Replaces the open scene. Save a checkpoint first.
+scene_tree | list_objects: sizes and places as numbers; describe: every setting of one object | - | - | Looks only.
+scene_group | arrange: places; join_objects: one mesh | objects | scene_tree | Nothing moves when a parent changes.
+arrange | transform: one object by numbers; scatter: many copies | objects | layout_check | Locked objects and linked data are refused.
+layout_check | scene_check: what the camera sees; mesh_info: faults inside one mesh | objects | - | Looks only.
+frame_check | scene_check: one camera in words; solve_camera: match a photo | camera | - | Looks only.
+review_sheet | render: one picture; world_options: versions of a change | objects | - | Pictures only.
