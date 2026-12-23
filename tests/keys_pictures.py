@@ -46,6 +46,22 @@ class Keys(Base):
             DO["keyframe"]({"name": name, "frame": f, "location": [x, 0, 0], "interpolation": interpolation})
         return bpy.data.objects[name]
 
+    def test_motion_that_exists_is_seen_before_it_is_changed(self):
+        self.cube(keys=((1, 0), (25, 5)))
+        DO["add_light"]({"kind": "point", "name": "Lamp"})
+        DO["animate"]({"target": "objects/Lamp/data", "prop": "energy", "keys": [[4, 10], [8, 500]]})
+        DO["add_primitive"]({"kind": "cube", "name": "Still"})
+        page = DO["list_objects"]({})
+        rows = {r["name"]: r.get("animated") for r in page["objects"]}
+        self.assertEqual(rows["Cube"], {"frames": [1, 25], "keys": 2, "of": ["location"]})
+        self.assertEqual((rows["Lamp"]["frames"], rows["Still"]), ([4, 8], None))
+        self.assertIn("edit_keys", page["animated_note"])
+        self.assertEqual(DO["anim_info"]({"object": "Cube"})["object"]["keys"], {"location": [1, 25]})
+        r = DO["keyframe"]({"name": "Cube", "frame": 40, "location": [9, 0, 0]})
+        self.assertEqual(r["other_keys"], [1, 25])
+        self.assertIn("edit_keys", r["note"])
+        self.assertNotIn("other_keys", DO["keyframe"]({"name": "Still", "frame": 1, "location": [0, 0, 0]}))
+
     def test_move_keeps_the_motion_and_only_shifts_it(self):
         o = self.cube()
         was = [x_at(o, f) for f in range(1, 22)]

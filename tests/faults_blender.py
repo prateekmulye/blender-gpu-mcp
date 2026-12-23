@@ -202,7 +202,11 @@ class Locked(unittest.TestCase):
         self.refused("transform", {"name": "Statue", "move_by": [0, 1, 0], "rotation_deg": [0, 0, 20]})
         self.refused("keyframe", {"name": "Statue", "frame": 5, "location": [5, 2, 3]})
         self.refused("set_props", {"target": "objects/Statue", "props": {"location": [5, 2, 3]}})
+        self.refused("animate", {"target": "objects/Statue", "prop": "location", "keys": [[1, [1, 2, 3]], [9, [4, 2, 3]]]})
+        self.refused("animate", {"target": "objects/Statue", "prop": "location", "index": 0, "keys": [[1, 1], [9, 4]]})
         self.assertIsNone(self.o.animation_data)
+        ops.OPS["animate"]({"target": "objects/Statue", "prop": "location", "index": 2, "keys": [[1, 3], [9, 4]]})
+        self.o.animation_data_clear()
         ops.OPS["transform"]({"name": "Statue", "location": [1, 2, 7], "scale": [2, 2, 2]})  # height and size are free
         self.assertEqual(tuple(self.o.location), (1, 2, 7))
         ops.OPS["set_props"]({"target": "objects/Statue", "props": {"lock_location": [False, False, False]}})

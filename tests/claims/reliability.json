@@ -24,5 +24,6 @@
  {"claim": "A render gives back the sample count and picture size it filled in", "test": "tests/faults_blender.py", "line": "self.assertEqual(read(), (32, 1080, 100, 777, False, True, \"BLENDER_WORKBENCH\"))  # what was given stays, as before"},
  {"claim": "Changing a material that other objects use changes only the object you name", "test": "tests/faults_blender.py", "line": "self.assertEqual(self.look(\"Pot\"), (\"Bronze\", [0.6, 0.3, 0.1, 1], 1, 0.2))"},
  {"claim": "An object the artist locked in Blender is not moved", "test": "tests/faults_blender.py", "line": "self.assertEqual((tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)), was)"},
- {"claim": "A picture in a material can be swapped, and other objects keep theirs", "test": "tests/keys_pictures.py", "line": "self.assertEqual(seen(), {\"Sign\": {r[\"picture\"]: \"shot_0001.png\"}, \"Copy\": {old: \"shot_0000.png\"}})"}
+ {"claim": "A picture in a material can be swapped, and other objects keep theirs", "test": "tests/keys_pictures.py", "line": "self.assertEqual(seen(), {\"Sign\": {r[\"picture\"]: \"shot_0001.png\"}, \"Copy\": {old: \"shot_0000.png\"}})"},
+ {"claim": "An animated object is shown as animated, with the frames of its keys", "test": "tests/keys_pictures.py", "line": "self.assertEqual(rows[\"Cube\"], {\"frames\": [1, 25], \"keys\": 2, \"of\": [\"location\"]})"}
 ]

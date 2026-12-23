@@ -11,7 +11,7 @@
  "edit_keys": "new tool",
  "show_picture": "new tool; optional replaces swaps one picture of a material",
  "transform": "new optional move_by and bottom, both in the world; the reply names the parent, the world position, and what holds or animates the object; refuses to move what the artist locked",
- "list_objects": "new optional name filter; objects with a parent also get world_location and world_size; locked names what the artist locked, pictures the files its materials use",
+ "list_objects": "new optional name filter; objects with a parent also get world_location and world_size; locked names what the artist locked, pictures the files its materials use; animated gives the frames its keys span",
  "set_camera": "description: what is not given stays. It used to go back to defaults; the reply lists what changed",
  "set_world": "description: what is not given stays; the reply lists what changed",
  "fog": "visibility_m is only needed for new fog; fog that exists keeps what is not given; ground_layer_m 0 is even fog",
@@ -19,5 +19,6 @@
  "soft_body": "description: a soft body that exists keeps what is not given",
  "water_surface": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
  "liquid_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
- "gas_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed"
+ "gas_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
+ "anim_info": "description: also gives the frames of every key"
 }

@@ -22,7 +22,7 @@ render | render_animation: movie; render_passes: depth and masks; render_sprites
 scene_check | render: see it; world_report: cost of a big world; mesh_info: one mesh | camera | - | Measures boxes and samples, so a thin gap can be missed.
 render_sprites | render: one picture; export_model: the 3D model itself | objects | - | Never overwrites unless told to.
 export_model | usd_export: film tools; alembic_export: baked geometry; precise_export: CAD and 3D printing | objects | - | Procedural looks don't travel: run surface_bake first. Simulations: sim_to_keys first.
-keyframe | animate: any other setting; pose_keys: bones; edit_keys: change keys that exist; walk_path: walking | object | anim_info | Only location, rotation and scale.
+keyframe | edit_keys: retime motion that exists; animate: any other setting; pose_keys: bones; walk_path: walking | object | anim_info | Only location, rotation and scale.
 set_timeline | edit_keys: make the motion itself longer; scene_use: another shot | - | anim_info | A longer range does not slow anything down.
 save_blend | checkpoint: a place to go back to; shot_publish: a version that can't be overwritten | - | list_workspace | Saves a copy; the session goes on in its own file.
 list_workspace | list_objects: what is in the scene | - | - | -

@@ -384,6 +384,31 @@ def _pictures(mat):
     return out
 
 
+def _motion(o):
+    """Where the keys of an object are, in short: {"frames": [first, last], "keys": how many frames have one, "of": [...]}, or None."""
+    from .ops_anim import _fcurves
+    data = o.data
+    frames, of = set(), []
+    strips = False
+    for idb in (o, data, getattr(data, "shape_keys", None)):
+        ad = getattr(idb, "animation_data", None)
+        if not ad:
+            continue
+        for f in _fcurves(idb):
+            co = np.empty(len(f.keyframe_points) * 2, "f")
+            f.keyframe_points.foreach_get("co", co)
+            frames.update(np.round(co[::2], 3).tolist())
+            if f.data_path not in of:
+                of.append(f.data_path)
+        strips = strips or any(t.strips for t in ad.nla_tracks)
+    if not frames and not strips:
+        return None
+    out = {"frames": [min(frames), max(frames)], "keys": len(frames), "of": of[:6]} if frames else {}
+    if strips:
+        out["strips"] = True
+    return out
+
+
 def op_list_objects(args):
     offset = _int(args, "offset", 0, 0, 2_147_483_647)
     limit = _int(args, "limit", 100, 1, 500)
@@ -391,7 +416,7 @@ def op_list_objects(args):
     wanted = _name(args, "name", None)
     if wanted:
         objects = [o for o in objects if wanted.lower() in o.name.lower()]
-    out, pictures = [], {}
+    out, pictures, moving = [], {}, False
     for o in islice(objects, offset, offset + limit):
         out.append({
             "name": o.name,
@@ -405,6 +430,9 @@ def op_list_objects(args):
         locked = _locked(o)
         if locked:
             out[-1]["locked"] = locked
+        motion = _motion(o)
+        if motion:
+            out[-1]["animated"], moving = motion, True
         shown = {n: f for s in getattr(o, "material_slots", []) if s.material for n, f in pictures.setdefault(s.material.name, _pictures(s.material)).items()}
         if shown:
             out[-1]["pictures"] = shown
@@ -414,6 +442,8 @@ def op_list_objects(args):
                 box = np.array([o.matrix_world @ mathutils.Vector(c) for c in o.bound_box])
                 out[-1]["world_size"] = [float(v) for v in np.ptp(box, axis=0)]
     page = {"objects": out}
+    if moving:
+        page["animated_note"] = "anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys (find_tools shows it)"
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
     return page
@@ -1582,7 +1612,12 @@ def op_keyframe(args):
             for kp in fc.keyframe_points:
                 if abs(kp.co[0] - frame) < 1e-4:
                     kp.interpolation = interp
-    return {"name": o.name, "frame": frame, "keyed": keyed}
+    out = {"name": o.name, "frame": frame, "keyed": keyed}
+    others = sorted({round(k.co[0], 3) for f in _fcurves(o.animation_data) if f.data_path in paths for k in f.keyframe_points} - {float(frame)})
+    if others:
+        out["other_keys"] = others[:40]
+        out["note"] = "this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, use edit_keys"
+    return out
 
 
 def _fcurves(ad):

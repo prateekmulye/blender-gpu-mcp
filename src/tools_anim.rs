@@ -112,7 +112,7 @@ pub fn tools() -> Vec<Tool> {
           obj(json!({"target":name("Object to orbit."),"camera":name("Camera (default: scene camera)."),"start":frame("First frame."),
                      "frames":{"type":"integer","minimum":2,"maximum":20000},"turns":{"type":"number","minimum":-100,"maximum":100},
                      "loop":{"type":"boolean"}}), &["target"])),
-        t("anim_info", "Actions and frame ranges; for an object, its action, channel count, NLA tracks, bones, shape keys and constraints.",
+        t("anim_info", "Actions and frame ranges; for an object, its action, the frames of every key, channel count, NLA tracks, bones, shape keys and constraints.",
           obj(json!({"object":name("Object.")}), &[])).read_only(),
     ]
 }

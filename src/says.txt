@@ -67,7 +67,7 @@ shape_key: smile sad happy expression face mouth blink eyelids morph facial emot
 nla_strip: repeat walk cycle loop blend between actions clips layer animations run then combine animation times
 bake_anim: freeze constraints ik into keys for the game engine
 turntable: spin around orbit circle product showcase 360 rotate rotating fly around statue
-anim_info: which animations actions bones exist check animation
+anim_info: keyframes keys on an object animated already when does it move which animations actions bones exist check animation
 render_animation: video movie mp4 film clip whole sequence export prores webm gif watch play all frames
 render_passes: depth normal layers nuke after effects compositing exr separate mist cryptomatte ambient occlusion
 camera_lens: blurry background bokeh depth of field focus zoom wide angle telephoto fisheye tilted aperture focal
