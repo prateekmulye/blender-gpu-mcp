@@ -13,11 +13,11 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-486 of 486 claims have a recorded run.
+506 of 506 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
-| [No tool reads or writes outside the workspace folder](docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 270 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
+| [No tool reads or writes outside the workspace folder](docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 294 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
 | [The server and Blender hold no connection to anything but this computer](docs/PROOF.md#safety-the-server-and-blender-hold-no-connection-to-anything) | holds | `python3 scripts/proof.py run safety` |
 | [After Blender crashes, the next call brings the scene back](docs/PROOF.md#core-after-blender-crashes-the-next-call-brings-the-scene) | holds | `python3 scripts/proof.py run session_check` |
 | [Five exports load in three.js, with their skins, clips and morph targets](docs/PROOF.md#engines-five-exports-load-in-three-js-with-their-skins) | 5 of 5 | `python3 scripts/proof.py run engines` |

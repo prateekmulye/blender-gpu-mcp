@@ -396,7 +396,7 @@ Each part keeps an id inside the file. Before anything is written, three states 
 | `frame_check` | Says for every camera and landmark: clear, out of the frame, hidden and by what, cut off, clipped or not rendered. Compares with a layout kept earlier. |
 | `review_sheet` | One sheet from fixed cameras: finished, clay, wire, normals, UVs, crops beside an earlier review, and a strip of an animation. Names inside-out faces, missing pictures and loops that jump. |
 
-The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a scene of 151 meshes and 924,000 triangles a full `layout_check` took 20 seconds and one of a few named objects 7, on a Linux computer with 4 cores and no GPU. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
+The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a large scene name the objects you care about: a check of a few is several times faster than a check of everything. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
 
 ### surface
 
