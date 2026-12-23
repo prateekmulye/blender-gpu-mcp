@@ -1,18 +1,18 @@
 {
  "suite": "tests/editable.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
- "date": "2026-12-23 22:23 UTC",
- "seconds": 44,
- "commit": "b4c43f467ee8",
+ "date": "2026-12-23 22:46 UTC",
+ "seconds": 22,
+ "commit": "0818941574ec",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5116c37994dbcbb0",
- "product": "81202c3b2bfc7ca7",
+ "tests": "326ba29c037e0014",
+ "product": "de47e4b778d36236",
  "calls": 0,
  "refused": 0,
  "claims": [
