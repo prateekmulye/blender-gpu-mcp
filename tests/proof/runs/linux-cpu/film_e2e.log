@@ -1,0 +1,94 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene 0.5 s: {"ok":true}
+ok  world_plan 1.7 s: {"conflicts":[],"cost":{"triangles_after":43068298,"triangles_before":0},"create":["ground","burn.water","light.sun","light.sky","cherry.0","cherry.1"
+ok  world_apply 0.9 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":43068298,"triangles_before":0},"create":["ground","burn.water","light.sun","light.sky","cherr
+ok  save_blend 0.1 s: {"output":"0-world.blend"}
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  open_blend 1.4 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (37 s ago, 42 objects).
+ok  world_plan 0.5 s: {"ask":"Shrine Main stands on ground that would rise 0.12 m. hold keeps the ground under it; leave lets the ground go and does not move your object. C
+ok  world_plan 0.5 s: {"ask":"Shrine Main stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object. C
+ok  world_options 17.2 s: {"camera":"Shot Camera","engine":"cycles","options":[{"image":"options/options/now.png","name":"now"},{"because":{"burn.water":["burn"],"cherry":["gro
+ok  world_plan 0.3 s: {"ask":"Shrine Main stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object. C
+err world_apply 0.2 s: nothing was written; first answer: on:Shrine Main (Shrine Main stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the
+ok  world_plan 0.2 s: {"because":{"burn.water":["burn"],"cherry":["cherry"],"grass":["ground"],"ground":["burn","hold"],"stones":["ground"]},"conflicts":[],"cost":{"triangl
+ok  world_apply 0.7 s: {"because":{"burn.water":["burn"],"cherry":["cherry"],"grass":["ground"],"ground":["burn","hold"],"stones":["ground"]},"changed":true,"conflicts":[],"
+ok  save_blend 0.1 s: {"output":"2-closer.blend"}
+ok  world_plan 0.4 s: {"because":{"burn.water":["burn"],"cherry":["cherry"],"grass":["ground"],"ground":["burn","hold"],"stones":["ground"]},"conflicts":[],"cost":{"triangl
+ok  world_apply 0.6 s: {"because":{"burn.water":["burn"],"cherry":["cherry"],"grass":["ground"],"ground":["burn","hold"],"stones":["ground"]},"changed":true,"conflicts":[],"
+ok  save_blend 0.0 s: {"output":"3-undone.blend"}
+ok  world_plan 0.2 s: {"because":{"burn.water":["burn"],"cherry":["cherry"],"grass":["ground"],"ground":["burn","hold"],"stones":["ground"]},"conflicts":[],"cost":{"triangl
+ok  world_apply 0.7 s: {"because":{"burn.water":["burn"],"cherry":["cherry"],"grass":["ground"],"ground":["burn","hold"],"stones":["ground"]},"changed":true,"conflicts":[],"
+err transform 0.4 s: Roof from shrine.blend: linked from another file, so Blender would drop this change when the shot is opened again. The linked data was put back. Chang
+ok  save_blend 0.0 s: {"output":"4-redone.blend"}
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  open_blend 1.6 s: Continuing the previous session. Resumed the scene from the autosave of step 10 (38 s ago, 55 objects).
+ok  world_plan 0.6 s: {"because":{"grass":["ground"],"ground":["hold"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":60299782,"triangles_before":60303142},"
+ok  world_apply 0.8 s: {"because":{"grass":["ground"],"ground":["hold"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_after":60299782,"triangles_befo
+ok  world_plan 0.5 s: {"ask":"1 new cherry would stand in the picture of Shot Camera on frame 97; the largest covers up to 66% of it. clear leaves those out; leave plants t
+err world_apply 0.2 s: nothing was written; first answer: view:cherry (1 new cherry would stand in the picture of Shot Camera on frame 97; the largest covers up to 66% of it
+ok  world_plan 0.2 s: {"because":{"burn.water":["burn"],"cherry":["ground"],"grass":["ground"],"ground":["burn"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_afte
+ok  world_apply 0.7 s: {"because":{"burn.water":["burn"],"cherry":["ground"],"grass":["ground"],"ground":["burn"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{
+ok  save_blend 0.1 s: {"output":"5-new-shrine.blend"}
+{
+ "made_by": "scripts standing in for four departments",
+ "questions": [
+  "6 new cherry would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it. clear leaves those out; leave plants them",
+  "Shrine Main stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object"
+ ],
+ "trees": {
+  "added": 67,
+  "instances": 130,
+  "removed": 2,
+  "resettled": 0,
+  "untouched": 63
+ },
+ "notes": [
+  "stones grow by the water, so they follow it: 34 of 243 stay where they are, 209 go and 215 new ones come. To keep every one as it is, add stones to leave",
+  "grass grow by the water, so they follow it: 14448 of 15774 stay where they are, 1326 go and 1237 new ones come. To keep every one as it is, add grass to leave"
+ ],
+ "shrine_share_of_picture": {
+  "1": [
+   0.01707,
+   0.02142
+  ],
+  "33": [
+   0.02559,
+   0.0347
+  ],
+  "65": [
+   0.05432,
+   0.08231
+  ],
+  "97": [
+   0.06438,
+   0.11601
+  ]
+ },
+ "crane_share_of_picture": {
+  "1": [
+   0.00016,
+   0.00016
+  ],
+  "33": [
+   0.0,
+   0.0
+  ],
+  "65": [
+   0.00104,
+   0.00104
+  ],
+  "97": [
+   0.00127,
+   0.00127
+  ]
+ },
+ "new_asset_notes": [
+  "Shrine Main was moved or changed; the ground is now held where it stands",
+  "grass grow by the water, so they follow it: 15681 of 15685 stay where they are, 4 go and 0 new ones come. To keep every one as it is, add grass to leave"
+ ],
+ "ground_moved_under_shrines_m": {
+  "Shrine Main": 0.0,
+  "Shrine Small": 0.0
+ }
+}
+ALL OK
