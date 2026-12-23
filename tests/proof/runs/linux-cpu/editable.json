@@ -1,9 +1,9 @@
 {
  "suite": "tests/editable.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
- "date": "2026-12-23 22:16 UTC",
+ "date": "2026-12-23 22:19 UTC",
  "seconds": 17,
- "commit": "1232cae180f5",
+ "commit": "18942d634fae",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "93117a6d90cbd2c5",
- "product": "f6b0b4b2600e4711",
+ "tests": "70b1fc1f8342821e",
+ "product": "fa1d96311492a7ef",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -25,7 +25,7 @@
   {
    "claim": "A plant moved by hand keeps its place when its layer is made again",
    "line": "self.assertEqual(tuple(np.float32(got[self.moved])), self.at)",
-   "times": 3,
+   "times": 2,
    "checks": [
     {
      "what": "tuple(np.float32(got[self.moved]))",
@@ -46,7 +46,7 @@
   {
    "claim": "A plant deleted by hand stays deleted when its layer is made again",
    "line": "self.assertNotIn(self.gone, got)",
-   "times": 3,
+   "times": 2,
    "checks": []
   },
   {
@@ -60,6 +60,53 @@
    "line": "self.assertTrue(all(np.array_equal(many[k], v) for k, v in few.items()))",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "A part with shape keys added by hand gets its new width on screen, and the keys keep their effect",
+   "line": "self.assertGreater(float(np.ptp(now[:, 1])), 1.1 * float(np.ptp(was[:, 1])))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.ptp(now[:, 1]))",
+     "measured": 1.7744,
+     "is": ">",
+     "limit": 1.6632
+    }
+   ]
+  },
+  {
+   "claim": "Undo never asks again about a part the artist chose to keep",
+   "line": "self.assertEqual(plan(**{way: True})[\"conflicts\"], [], way)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "plan(**{way: True})['conflicts']",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Hand work done after a change stays when that change is undone",
+   "line": "self.assertEqual(tuple(np.float32(got[who])), where)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tuple(np.float32(got[who]))",
+     "measured": [
+      9.87982,
+      11.9804,
+      -0.254422
+     ],
+     "is": "==",
+     "limit": [
+      9.87982,
+      11.9804,
+      -0.254422
+     ]
+    }
+   ]
   }
  ]
 }

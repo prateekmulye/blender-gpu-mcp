@@ -194,8 +194,8 @@ def proof(case):
     assert accepted["objects"][deck]["materials"] == artist["objects"][deck]["materials"], "the paint was lost"
     stop()
 
-    # 4. The artist adjusts one railing.
-    by_hand("3-accepted.blend", "4-railing.blend", "railing")
+    # 4. The artist adjusts one railing, and raises a mound.
+    by_hand("3-accepted.blend", "4-railing.blend", "railing", f"sculpt:{case['lantern'][2]}")
     railing = read(f"{low}/4-railing.blend")
     start()
     tool("open_blend", path=f"{low}/4-railing.blend")
@@ -239,7 +239,8 @@ def proof(case):
     assert again.get("already_applied"), again
 
     # 6. Undo only that, then make it again.
-    change(w, undo=True)
+    plan, _ = change(w, undo=True)
+    assert not plan["resolve"], "undo asked about something"
     tool("save_blend", output=f"{low}/6-undone.blend")
     undone = read(f"{low}/6-undone.blend")
     differ = [q for q in railing["objects"] if undone["objects"].get(q) != railing["objects"][q]]
