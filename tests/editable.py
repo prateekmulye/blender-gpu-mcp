@@ -1,0 +1,546 @@
+"""Blender-side proof for the editable toolset: a world is rebuilt around what an
+artist did to it. Everything is measured from the scene itself with this file's
+own fingerprint, never from the tool's reply.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/editable.py -- [TestClass ...]
+"""
+# proof: in-blender
+import copy
+import hashlib
+import itertools
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import bpy
+import mathutils
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_editable as E
+from gpu_mcp_bridge import editable_math as M
+
+TMP = tempfile.TemporaryDirectory()
+ops.WORKSPACE = str(Path(TMP.name).resolve())
+
+SPEC = {
+    "seed": 7, "size": 48, "resolution": 129,
+    "ground": {"relief": 3.0, "feature_size": 30},
+    "streams": [{"id": "brook", "points": [[2, 24], [0, 8], [1, -6], [-2, -24]], "width": 3.0, "depth": 0.7, "bank": 2.5}],
+    "bridges": [{"id": "bridge", "from": [-4.5, 13], "to": [6.0, 13], "width": 1.6}],
+    "layers": [{"id": "flowers", "kind": "flower", "density": 0.5, "spacing": 0.5, "shore": [0.3, 9]},
+               {"id": "stones", "kind": "rock", "density": 0.12, "spacing": 0.9, "shore": [-0.5, 1.5]}],
+}
+
+
+# ------------------------------------------------ this file's own measurements
+
+def nums(prop, key, n, kind=np.float32):
+    a = np.empty(n, dtype=kind)
+    prop.foreach_get(key, a)
+    return a
+
+
+def coords(o):
+    return nums(o.data.vertices, "co", len(o.data.vertices) * 3).reshape(-1, 3)
+
+
+def sha(*parts):
+    h = hashlib.sha256()
+    for p in parts:
+        h.update(p.tobytes() if isinstance(p, np.ndarray) else repr(p).encode())
+    return h.hexdigest()
+
+
+def shader(mat):
+    if mat is None or mat.node_tree is None:
+        return None
+    rows = []
+    for n in mat.node_tree.nodes:
+        rows.append((n.name, n.bl_idname, [tuple(s.default_value) if hasattr(s.default_value, "__len__") and not isinstance(s.default_value, str)
+                                           else str(s.default_value) for s in n.inputs if hasattr(s, "default_value")]))
+    return rows, sorted((k.from_node.name, k.from_socket.identifier, k.to_node.name, k.to_socket.identifier) for k in mat.node_tree.links)
+
+
+def curves(o):
+    a = o.animation_data and o.animation_data.action
+    if not a:
+        return None
+    out = []
+    for layer in a.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for f in bag.fcurves:
+                    out.append((f.data_path, f.array_index, [(tuple(k.co), k.interpolation) for k in f.keyframe_points]))
+    return out
+
+
+def prints():
+    """name -> fingerprint of everything an artist could care about."""
+    bpy.context.view_layer.update()
+    out = {}
+    for o in bpy.data.objects:
+        row = [np.array(o.matrix_world, dtype=np.float32), o.parent and o.parent.name, curves(o), [s.material and s.material.name for s in o.material_slots]]
+        if o.type == "MESH":
+            row.append(coords(o))
+            for a in o.data.attributes:
+                key = {"FLOAT_VECTOR": "vector", "FLOAT_COLOR": "color", "BYTE_COLOR": "color", "FLOAT2": "vector"}.get(a.data_type, "value")
+                size = {"vector": 3 if a.data_type == "FLOAT_VECTOR" else 2, "color": 4}.get(key, 4 if a.data_type == "QUATERNION" else 1)
+                if a.data_type in ("FLOAT", "INT", "FLOAT_VECTOR", "FLOAT_COLOR", "BYTE_COLOR", "FLOAT2", "QUATERNION"):
+                    row += [a.name, nums(a.data, key, len(a.data) * size, np.int32 if a.data_type == "INT" else np.float32)]
+        out["object " + o.name] = sha(*row)
+    for m in bpy.data.materials:
+        out["material " + m.name] = sha(shader(m))
+    return out
+
+
+def counts():
+    return {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "collections", "curves", "actions")}
+
+
+def ground_under(world, x, y):
+    o = E.entity(world, "ground")
+    n = int(o["bgmcp_terrain"]["resolution"])
+    z = coords(o)[:, 2].reshape(n, n)
+    size = float(o["bgmcp_terrain"]["size"])
+    u = (np.asarray(x, float) - o.location.x + size / 2) / size * (n - 1)
+    v = (np.asarray(y, float) - o.location.y + size / 2) / size * (n - 1)
+    i, j = np.clip(u.astype(int), 0, n - 2), np.clip(v.astype(int), 0, n - 2)
+    fu, fv = u - i, v - j
+    return (z[j, i] * (1 - fu) + z[j, i + 1] * fu) * (1 - fv) + (z[j + 1, i] * (1 - fu) + z[j + 1, i + 1] * fu) * fv
+
+
+def box(name, size, at):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=at)
+    o = bpy.context.object
+    o.name = name
+    o.scale = size
+    bpy.context.view_layer.update()
+    return o
+
+
+def artist_bridge(world="Vale", y=-6.0, half=3.6):
+    """What an artist might model by hand: one mesh, two footings on the banks and a deck between."""
+    za, zb = (float(ground_under(world, x, y)) for x in (1 - half, 1 + half))
+    deck = max(za, zb) + 1.0
+    v, f = [], []
+    for (x0, x1, z0, z1) in ((1 - half - .3, 1 - half + .3, za - .05, deck), (1 + half - .3, 1 + half + .3, zb - .05, deck), (1 - half - .6, 1 + half + .6, deck, deck + .15)):
+        k = len(v)
+        v += [(x, yy, z) for z in (z0, z1) for x, yy in ((x0, y - .6), (x1, y - .6), (x1, y + .6), (x0, y + .6))]
+        f += [(k + 3, k + 2, k + 1, k), (k + 4, k + 5, k + 6, k + 7)] + [(k + i, k + (i + 1) % 4, k + 4 + (i + 1) % 4, k + 4 + i) for i in range(4)]
+    me = bpy.data.meshes.new("Old Bridge")
+    me.from_pydata(v, [], f)
+    o = bpy.data.objects.new("Old Bridge", me)
+    m = bpy.data.materials.new("Painted Beam")
+    o.data.materials.append(m)
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    return o
+
+
+def plan(**a):
+    return E.op_world_plan({"world": "Vale", **a})
+
+
+def apply(**a):
+    """Plan, then apply exactly that plan."""
+    p = plan(**a)
+    return E.op_world_apply({"world": "Vale", "plan": p["plan"], **a})
+
+
+class Base(unittest.TestCase):
+    spec = SPEC
+
+    def setUp(self):
+        bpy.ops.wm.read_homefile(use_empty=True)
+        if self.spec:
+            apply(spec=copy.deepcopy(self.spec))
+
+    def refused(self, text, fn, **a):
+        before, n = prints(), counts()
+        with self.assertRaises(ops.OpError) as e:
+            fn(**a)
+        self.assertIn(text, str(e.exception))
+        self.assertEqual((before, n), (prints(), counts()), "a refusal changed the scene")
+        return str(e.exception)
+
+
+class Repeat(Base):
+    def test_same_world_is_no_edit(self):
+        before, n = prints(), counts()
+        p = plan(spec=copy.deepcopy(SPEC))
+        self.assertEqual((p["create"], p["update"], p["remove"], p["conflicts"]), ([], {}, [], []))
+        apply(spec=copy.deepcopy(SPEC))
+        self.assertEqual((before, n), (prints(), counts()))
+
+    def test_planning_changes_nothing(self):
+        before, n = prints(), counts()
+        p = plan(change={"streams": [{"id": "brook", "shift": [-1, 0]}]})
+        self.assertIn("ground", p["update"])
+        self.assertEqual((before, n), (prints(), counts()))
+
+    def test_same_seed_same_world(self):
+        a = prints()
+        bpy.ops.wm.read_homefile(use_empty=True)
+        apply(spec=copy.deepcopy(SPEC))
+        self.assertEqual(a, prints())
+
+    def test_retry_does_not_repeat_the_change(self):
+        ch = {"streams": [{"id": "brook", "shift": [-1, 0]}]}
+        p = plan(change=ch)
+        a = E.op_world_apply({"world": "Vale", "plan": p["plan"], "change": ch})
+        once = prints()
+        b = E.op_world_apply({"world": "Vale", "plan": p["plan"], "change": ch})
+        self.assertTrue(b["already_applied"])
+        self.assertEqual((a["revision"], once), (b["revision"], prints()))
+
+
+class Bank(Base):
+    """The first milestone: the bank is regenerated around an artist's bridge."""
+
+    def setUp(self):
+        super().setUp()
+        self.bridge = artist_bridge()
+        apply(change={"hold": [{"object": "Old Bridge"}]})
+        self.lamp = box("Lantern", (.3, .3, .8), (12, -12, float(ground_under("Vale", 12, -12)) + .4))
+        self.koi = box("Koi", (.5, .15, .15), (0, 0, 5))
+        self.koi.location.x = 0
+        self.koi.keyframe_insert("location", frame=1)
+        self.koi.location.x = 3
+        self.koi.keyframe_insert("location", frame=49)
+        self.mine = ("object Old Bridge", "object Lantern", "object Koi", "material Painted Beam")
+
+    def gaps(self):
+        c = np.array([self.bridge.matrix_world @ v.co for v in self.bridge.data.vertices])
+        feet = c[[0, 1, 2, 3, 8, 9, 10, 11]]
+        return feet[:, 2] - ground_under("Vale", feet[:, 0], feet[:, 1])
+
+    def test_bank_moves_and_the_bridge_does_not(self):
+        g = E.entity("Vale", "ground")
+        before, land, gaps = prints(), coords(g).copy(), self.gaps()
+        water = coords(E.entity("Vale", "brook.water")).copy()
+        n = counts()
+        apply(change={"streams": [{"id": "brook", "shift": [-0.8, 0]}]})
+        after = prints()
+        for k in self.mine:
+            self.assertEqual(before[k], after[k], k)
+        self.assertEqual(n, counts())
+        self.assertLess(np.abs(self.gaps() - gaps).max(), 0.001)
+        now = coords(g)
+        far = np.abs(land[:, 0]) > 16
+        self.assertGreater(far.sum(), 3000)
+        self.assertTrue(np.array_equal(land[far], now[far]))
+        self.assertGreater(np.abs(land[:, 2] - now[:, 2]).max(), 0.3)
+        moved = coords(E.entity("Vale", "brook.water")) - water
+        self.assertAlmostEqual(float(np.median(moved[:, 0])), -0.8, places=2)
+
+    def test_undo_gives_every_byte_back(self):
+        before = prints()
+        apply(change={"streams": [{"id": "brook", "shift": [-0.8, 0]}]})
+        self.assertNotEqual(before, prints())
+        apply(undo=True)
+        self.assertEqual(before, prints())
+
+    def test_a_stream_into_the_footing_is_refused_with_a_way_out(self):
+        ch = {"streams": [{"id": "brook", "shift": [-3, 0]}]}
+        p = plan(change=ch)
+        c = next(c for c in p["conflicts"] if "Old Bridge" in c["about"])
+        self.assertEqual(c["kind"], "footing_in_water")
+        self.assertLess(math.dist(c["at"][:2], (1 - 3.6, -6)), 1.2)
+        self.assertGreater(c["short_by_m"], 0.1)
+        self.refused("Old Bridge", lambda **a: E.op_world_apply({"world": "Vale", "plan": p["plan"], **a}), change=ch)
+        self.assertTrue(-3 < c["instead"]["streams"][0]["shift"][0] < -0.3)
+        q = plan(change=c["instead"])
+        self.assertEqual(q["conflicts"], [])
+
+    def test_work_resting_on_ground_that_would_move_is_asked_about(self):
+        x, y = -2.6, 2.0
+        lamp = box("Moon Lamp", (.3, .3, .6), (x, y, float(ground_under("Vale", x, y)) + .3))
+        ch = {"streams": [{"id": "brook", "shift": [-0.8, 0]}]}
+        p = plan(change=ch)
+        c = [c for c in p["conflicts"] if "Moon Lamp" in c["about"]]
+        self.assertEqual(len(c), 1)
+        self.assertIn("hold", c[0]["choices"])
+        apply(change=ch, resolve={c[0]["id"]: "leave"})
+        self.assertGreater(abs(float(ground_under("Vale", x, y)) - (lamp.location.z - .3)), 0.02)
+        apply(undo=True)
+        apply(change={"streams": [{"id": "brook", "shift": [-0.4, 0]}]}, resolve={c[0]["id"]: "hold"})
+        self.assertLess(abs(float(ground_under("Vale", x, y)) - (lamp.location.z - .3)), 0.02)
+
+    def test_ground_follows_a_bridge_the_artist_moves(self):
+        self.bridge.location.y += 1.5
+        self.bridge.location.z += 0.02
+        bpy.context.view_layer.update()
+        p = plan(change={})
+        self.assertTrue(any("Old Bridge" in s for s in p["notes"]), p)
+
+
+class Hands(Base):
+    """Edits made by hand to generated things."""
+
+    def test_an_edit_after_planning_makes_the_plan_stale(self):
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        p = plan(change=ch)
+        E.entity("Vale", "ground").data.vertices[5].co.z += 0.5
+        self.refused("changed since", lambda **a: E.op_world_apply({"world": "Vale", "plan": p["plan"], **a}), change=ch)
+
+    def test_wider_bridge_keeps_paint_material_and_keys(self):
+        deck = E.entity("Vale", "bridge.deck")
+        w = coords(deck)[:, :2]
+        paint = deck.data.attributes.new("moss", "FLOAT", "POINT")
+        paint.data.foreach_set("value", np.linspace(0, 1, len(deck.data.vertices), dtype=np.float32))
+        moss = nums(paint.data, "value", len(paint.data)).copy()
+        mat = deck.material_slots[0].material
+        b = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        b.inputs["Roughness"].default_value = 0.123
+        deck.keyframe_insert("hide_render", frame=1)
+        keys, look = curves(deck), shader(mat)
+        apply(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}]})
+        now = coords(deck)
+        self.assertAlmostEqual(np.ptp(now[:, 1]) / np.ptp(w[:, 1]), 1.2, places=3)
+        self.assertAlmostEqual(float(np.ptp(now[:, 0])), float(np.ptp(w[:, 0])), places=3)
+        self.assertEqual((keys, look), (curves(deck), shader(deck.material_slots[0].material)))
+        self.assertTrue(np.array_equal(moss, nums(deck.data.attributes["moss"].data, "value", len(moss))))
+
+    def test_reshaped_deck_asks_before_it_is_rebuilt(self):
+        deck = E.entity("Vale", "bridge.deck")
+        wide = float(np.ptp(coords(deck)[:, 1]))
+        deck.data.vertices[0].co.z += 0.4
+        mine = coords(deck).copy()
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        p = plan(change=ch)
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["bridge.deck:shape"])
+        self.refused("bridge.deck:shape", lambda **a: E.op_world_apply({"world": "Vale", "plan": p["plan"], **a}), change=ch)
+        apply(change=ch, resolve={"bridge.deck:shape": "keep"})
+        self.assertTrue(np.array_equal(mine, coords(deck)))
+        self.assertEqual(plan(change={})["conflicts"], [])
+        E.op_world_own({"world": "Vale", "action": "reset", "id": "bridge.deck", "part": "shape"})
+        self.assertAlmostEqual(float(np.ptp(coords(E.entity("Vale", "bridge.deck"))[:, 1])), wide * 1.2, places=3)
+
+    def test_sculpted_ground_and_paint_survive(self):
+        g = E.entity("Vale", "ground")
+        z = coords(g)
+        hump = np.flatnonzero(np.hypot(z[:, 0] - 5, z[:, 1] - 2) < 1.5)
+        for i in hump.tolist():
+            g.data.vertices[i].co.z += 0.8
+            g.data.attributes["ground"].data[i].color = (1, 0, 0, 1)
+        before = coords(g).copy()
+        whole = prints()
+        apply(change={"streams": [{"id": "brook", "shift": [0.5, 0]}]})
+        now = coords(g)
+        apply_free = now[hump, 2] - before[hump, 2]
+        self.assertLess(np.abs(apply_free).max(), 0.6)
+        made = nums(g.data.attributes["made_z"].data, "value", len(now))
+        self.assertLess(np.abs(now[hump, 2] - made[hump] - 0.8).max(), 1e-5)
+        red = nums(g.data.attributes["ground"].data, "color", len(now) * 4).reshape(-1, 4)[hump]
+        self.assertTrue((red == [1, 0, 0, 1]).all())
+        apply(undo=True)
+        self.assertTrue(np.array_equal(before, coords(g)))
+        self.assertEqual({k: v for k, v in whole.items() if "Vale " not in k}, {k: v for k, v in prints().items() if "Vale " not in k})
+
+    def test_a_part_the_artist_deleted_stays_deleted(self):
+        bpy.data.objects.remove(E.entity("Vale", "bridge.rail_left"))
+        apply(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}]})
+        self.assertIsNone(E.entity("Vale", "bridge.rail_left"))
+        E.op_world_own({"world": "Vale", "action": "reset", "id": "bridge.rail_left"})
+        self.assertIsNotNone(E.entity("Vale", "bridge.rail_left"))
+
+    def test_protected_part_is_not_touched_without_a_yes(self):
+        E.op_world_own({"world": "Vale", "action": "protect", "id": "bridge.deck"})
+        p = plan(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}]})
+        self.assertEqual([c["kind"] for c in p["conflicts"]], ["protected"])
+
+    def test_removing_a_bridge_with_a_lantern_on_it_asks(self):
+        lamp = box("Lantern", (.2, .2, .4), (0, 13, 9))
+        lamp.parent = E.entity("Vale", "bridge.deck")
+        p = plan(change={"bridges": [{"id": "bridge", "remove": True}]})
+        c = next(c for c in p["conflicts"] if c["id"] == "bridge.deck:remove")
+        self.assertIn("Lantern", c["say"])
+        apply(change={"bridges": [{"id": "bridge", "remove": True}]}, resolve={c["id"]: "keep"})
+        self.assertEqual(lamp.parent.name, "Vale bridge deck")
+        self.assertIsNone(E.entity("Vale", "bridge.deck"))
+        self.assertIsNone(E.entity("Vale", "bridge.rail_left"))
+
+
+class Identity(Base):
+    def test_rename_save_reopen(self):
+        E.entity("Vale", "bridge.deck").name = "Granddad's crossing"
+        lamp = box("Lantern", (.2, .2, .4), (20, 20, 9))
+        path = str(Path(TMP.name) / "moved" / "world.blend")
+        Path(path).parent.mkdir(exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        before = prints()
+        bpy.ops.wm.read_homefile(use_empty=True)
+        bpy.ops.wm.open_mainfile(filepath=path)
+        self.assertEqual(before, prints())
+        self.assertEqual(E.entity("Vale", "bridge.deck").name, "Granddad's crossing")
+        self.assertEqual(plan(change={})["update"], {})
+        apply(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}]})
+        self.assertEqual(E.entity("Vale", "bridge.deck").name, "Granddad's crossing")
+        self.assertNotIn("Lantern", str(E.op_world_state({"world": "Vale"})["parts"]))
+
+    def test_a_copy_is_reported_not_guessed(self):
+        deck = E.entity("Vale", "bridge.deck")
+        twin = deck.copy()
+        twin.data = deck.data.copy()
+        bpy.context.scene.collection.objects.link(twin)
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        p = plan(change=ch)
+        self.assertEqual(p["conflicts"][0]["kind"], "copies")
+        self.refused("bridge.deck", lambda **a: E.op_world_apply({"world": "Vale", "plan": p["plan"], **a}), change=ch)
+        E.op_world_own({"world": "Vale", "action": "detach", "object": twin.name})
+        mine = coords(twin).copy()
+        apply(change=ch)
+        self.assertTrue(np.array_equal(mine, coords(twin)))
+
+    def test_a_failure_halfway_leaves_the_scene_as_it_was(self):
+        real, n = E._put, [0]
+
+        def breaks(*a):
+            n[0] += 1
+            if n[0] == 3:
+                raise RuntimeError("disk full")
+            return real(*a)
+        ch = {"streams": [{"id": "brook", "shift": [-0.8, 0]}], "bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        before, had = prints(), counts()
+        E._put = breaks
+        try:
+            with self.assertRaises(RuntimeError):
+                apply(change=ch)
+        finally:
+            E._put = real
+        self.assertEqual(n[0], 3)
+        self.assertEqual((before, had), (prints(), counts()))
+        apply(change=ch)
+
+
+def slope(name="Slope"):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(-40, -40, -3.2), (40, -40, 4.8), (40, 40, 4.8), (-40, 40, -3.2)], [], [(0, 1, 2, 3)])
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    return o
+
+
+def spots(world, layer):
+    """id -> world position, as Blender evaluates the instances."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    o = E.entity(world, layer)
+    at = np.array([list(i.matrix_world.translation) for i in dg.object_instances if i.is_instance and i.parent and i.parent.original == o])
+    ids = nums(o.data.attributes["id"].data, "value", len(o.data.vertices), np.int32)
+    assert len(at) == len(ids), (len(at), len(ids))
+    return dict(zip(ids.tolist(), at))
+
+
+class Placement(Base):
+    spec = None
+
+    def setUp(self):
+        super().setUp()
+        slope()
+        bpy.ops.mesh.primitive_ico_sphere_add(radius=.3, location=(0, 0, -30))
+        bpy.context.object.name = "Stone"
+        self.layer = {"id": "stones", "objects": ["Stone"], "surface": "Slope", "count": 100, "spacing": 1.0, "height": [0.2, 1000],
+                      "clear": [{"at": [0, 0], "radius": 5}], "scale": [1, 1], "ground": False}
+
+    def world(self, seed=4215, **a):
+        apply(spec={"seed": seed, "layers": [{**self.layer, **a}]})
+        return spots("Vale", "stones")
+
+    def test_hundred_stones_on_the_handoff_slope(self):
+        got = self.world()
+        p = np.array(list(got.values()))
+        self.assertEqual(len(p), 100)
+        self.assertLess(np.abs(p[:, 2] - (p[:, 0] * .1 + .8)).max(), 2e-4)
+        self.assertGreaterEqual(p[:, 2].min(), 0.2 - 2e-4)
+        self.assertGreaterEqual(np.hypot(p[:, 0], p[:, 1]).min(), 5 - 2e-4)
+        near = min(math.dist(a[:2], b[:2]) for a, b in itertools.combinations(p.tolist(), 2))
+        self.assertGreaterEqual(near, 1 - 2e-4)
+        bpy.ops.wm.read_homefile(use_empty=True)
+        self.setUp()
+        again = self.world()
+        self.assertEqual({k: v.tolist() for k, v in got.items()}, {k: v.tolist() for k, v in again.items()})
+
+    def test_another_seed_moves_them(self):
+        a = self.world()
+        b = self.world(seed=4216)
+        self.assertNotEqual(sorted(map(tuple, a.values())), sorted(map(tuple, b.values())))
+
+    def test_fewer_keeps_the_ones_that_stay(self):
+        many = self.world()
+        few = self.world(count=40)
+        self.assertEqual(len(few), 40)
+        self.assertTrue(all(np.array_equal(many[k], v) for k, v in few.items()))
+
+    def test_a_turned_and_raised_slope(self):
+        o = bpy.data.objects["Slope"]
+        o.matrix_world = mathutils.Matrix.Translation((30, -12, 6)) @ mathutils.Matrix.Rotation(math.radians(40), 4, "Z")
+        bpy.context.view_layer.update()
+        got = self.world(clear=[])
+        inv = o.matrix_world.inverted()
+        local = np.array([inv @ mathutils.Vector(p) for p in got.values()])
+        self.assertEqual(len(local), 100)
+        self.assertLess(np.abs(local[:, 2] - (local[:, 0] * .1 + .8)).max(), 3e-4)
+
+    def test_too_many_says_how_many_fit(self):
+        p = plan(spec={"seed": 1, "layers": [{**self.layer, "count": 5000, "spacing": 3.0}]})
+        c = p["conflicts"][0]
+        self.assertEqual(c["kind"], "does_not_fit")
+        self.assertIn("spacing", c["say"])
+        self.assertTrue(100 < c["fits"] < 700)
+
+    def test_missing_source_and_surface(self):
+        self.refused("no object named", plan, spec={"seed": 1, "layers": [{**self.layer, "surface": "Nowhere"}]})
+        self.refused("no object named", plan, spec={"seed": 1, "layers": [{**self.layer, "objects": ["Nothing"]}]})
+
+    def test_one_of_a_thousand_becomes_an_object(self):
+        got = self.world(count=1000, height=[-100, 100], clear=[])
+        pick = sorted(got)[500]
+        r = E.op_world_own({"world": "Vale", "action": "promote", "id": "stones", "instance": pick})
+        o = bpy.data.objects[r["object"]]
+        self.assertLess((o.matrix_world.translation - mathutils.Vector(got[pick])).length, 1e-4)
+        rest = spots("Vale", "stones")
+        self.assertEqual(set(rest), set(got) - {pick})
+        self.assertTrue(all(np.array_equal(got[k], v) for k, v in rest.items()))
+        o.data.vertices[0].co.z += 1
+        self.assertNotEqual(o.data, bpy.data.objects["Stone"].data)
+        o.location.x += 0.1
+        bpy.context.view_layer.update()
+        mine = sha(np.array(o.matrix_world, dtype=np.float32), coords(o))
+        less = self.world(count=600, height=[-100, 100], clear=[])
+        self.assertNotIn(pick, less)
+        self.assertEqual(mine, sha(np.array(o.matrix_world, dtype=np.float32), coords(o)))
+        s = E.op_world_state({"world": "Vale"})
+        row = next(x for x in s["parts"] if x["id"] == "stones")
+        self.assertEqual((row["instances"], row["prototypes"]), (len(less), 1))
+
+
+class Fields(unittest.TestCase):
+    """The land without Blender's help."""
+
+    def test_two_tiles_meet(self):
+        spec = M.clean({**SPEC, "streams": [{"id": "brook", "points": [[-40, 6], [0, 0], [40, -5]], "width": 3}]})
+        ax = np.linspace(-24, 24, 193)
+        a = M.land(spec, *np.meshgrid(ax - 24, ax))
+        b = M.land(spec, *np.meshgrid(ax + 24, ax))
+        self.assertLess(np.abs(a["z"][:, -1] - b["z"][:, 0]).max(), 0.001)
+        self.assertLess(np.abs(a["shore"][:, -1] - b["shore"][:, 0]).max(), 0.001)
+
+    def test_shore_is_metres_from_the_water(self):
+        spec = M.clean({"seed": 1, "size": 40, "ground": {"relief": 0}, "ponds": [{"id": "p", "at": [0, 0], "radius": 6, "depth": 1, "ragged": 0}]})
+        x = np.array([[0.0, 6, 9, 15]])
+        self.assertLess(np.abs(M.land(spec, x, x * 0)["shore"] - [[-6, 0, 3, 9]]).max(), 0.01)
+
+    def test_water_runs_down(self):
+        spec = M.clean(SPEC)
+        for w in M.waters(spec):
+            self.assertLessEqual(float(np.diff(w["level"]).max()), 0)
+
+
+if __name__ == "__main__":
+    unittest.main(argv=["editable"] + (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []), verbosity=1)
