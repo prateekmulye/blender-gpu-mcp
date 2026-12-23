@@ -2,14 +2,18 @@
  "suite": "tests/together.py",
  "tools": {
   "add_primitive": {
-   "ok": 6,
+   "ok": 8,
    "refused": 0
   },
   "biped_new": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "boolean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "brush_stroke": {
    "ok": 1,
    "refused": 0
   },
@@ -22,6 +26,14 @@
    "refused": 0
   },
   "clip_use": {
+   "ok": 2,
+   "refused": 0
+  },
+  "control_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "control_rig": {
    "ok": 1,
    "refused": 0
   },
@@ -30,7 +42,7 @@
    "refused": 0
   },
   "crowd_info": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "crowd_new": {
@@ -42,7 +54,15 @@
    "refused": 0
   },
   "destruct_info": {
-   "ok": 2,
+   "ok": 3,
+   "refused": 0
+  },
+  "edit_check": {
+   "ok": 1,
+   "refused": 0
+  },
+  "edit_export": {
+   "ok": 1,
    "refused": 0
   },
   "exchange_check": {
@@ -50,7 +70,7 @@
    "refused": 0
   },
   "fluids_info": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "fracture": {
@@ -62,7 +82,7 @@
    "refused": 0
   },
   "gait_cycle": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "handoff_pack": {
@@ -70,7 +90,7 @@
    "refused": 0
   },
   "impossible_check": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "impossible_object": {
@@ -82,15 +102,27 @@
    "refused": 0
   },
   "list_objects": {
+   "ok": 3,
+   "refused": 0
+  },
+  "matter": {
    "ok": 2,
    "refused": 0
   },
-  "mesh_info": {
+  "matter_bake": {
+   "ok": 1,
+   "refused": 0
+  },
+  "matter_info": {
    "ok": 3,
    "refused": 0
   },
+  "mesh_info": {
+   "ok": 9,
+   "refused": 0
+  },
   "micro_info": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "micro_stage": {
@@ -98,7 +130,7 @@
    "refused": 0
   },
   "motion_info": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "portal_pair": {
@@ -125,6 +157,14 @@
    "ok": 1,
    "refused": 0
   },
+  "rig_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "rig_transfer": {
+   "ok": 1,
+   "refused": 0
+  },
   "rigid_body": {
    "ok": 1,
    "refused": 0
@@ -141,6 +181,10 @@
    "ok": 1,
    "refused": 0
   },
+  "scene_use": {
+   "ok": 2,
+   "refused": 0
+  },
   "set_camera": {
    "ok": 1,
    "refused": 0
@@ -154,6 +198,18 @@
    "refused": 0
   },
   "strike": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 1,
+   "refused": 0
+  },
+  "style_apply": {
+   "ok": 2,
+   "refused": 0
+  },
+  "style_recipe": {
    "ok": 1,
    "refused": 0
   },
@@ -190,7 +246,7 @@
    "refused": 0
   },
   "world_report": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "world_sky": {

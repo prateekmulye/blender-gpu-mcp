@@ -39,6 +39,13 @@ gp_info: drawings strokes how many layers check drawing
 sculpt_prepare: ready for sculpting clay even mesh remesh dense retopology topology resolution
 sculpt_stroke: carve shape clay push pull nose cheeks face muscles smooth inflate pinch crease mould organic
 sculpt_detail: pores wrinkles bumps scales bark rock rough surface skin detail cracks texture relief
+brush_stroke: clay strips snake hook pose cloth comb hair cut grow trim haircut paint texture picture vertex colour weights skin erase drawing airbrush smear blur clone stamp mask brush
+brush_shape: cut off slice lasso box select region mask hide part trim chop straight line gradient weights
+sculpt_filter: change colour of whole sculpt tint hue contrast mask by colour
+paint_canvas: new texture blank image paint layer opacity stencil texture painting save painted picture
+udim_layout: udim tiles several textures high resolution film asset split uv 1001 1002
+uv_brush: move uvs by hand drag nudge tear seam open pinch relax uv
+brush_info: which brushes are there list brush settings options
 sculpt_lowpoly: reduce polygons lighter optimise game ready decimate fewer triangles phone lod
 bake_normals: keep high detail on low resolution model normal map bake fake detail
 mesh_edit: extrude pull out faces edges vertices inset window loop cut bevel hole panel hard surface pull up walls model by hand
@@ -109,6 +116,15 @@ plate_ingest: generated video ai clip came back import result bring back
 continuity_check: does ai video still match drift compare consistent same scene
 biped_new: make a person, stand-in character, mannequin, human figure, dummy with a rig and face
 rig_map: which bone is which, bone names, skeleton not recognised, fix bone mapping
+control_rig: build a full rig with controls, IK legs and arms, animator controls, make this skeleton easy to pose
+control_keys: put the hand on the door handle, pose the character by hand, crouch, step, point, keyframe the rig controls
+rig_switch: change arm from FK to IK without popping, hand follows the head or chest, turn the control rig off
+rig_transfer: edit mocap by hand, put the walk on the controls, bake the rig back to a clip
+rig_info: which controls does this rig have, list handles and sliders
+rigify_rig: Rigify, rig a horse, dog, cat, wolf, bird or shark, generate an animal rig
+driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key
+custom_props: add my own data to an object, health, item id, slider on a rig, metadata for the game engine, glTF extras
+pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets
 motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
 clip_retarget: put this animation on another character, transfer motion between skeletons
 gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle
@@ -221,3 +237,14 @@ style_match: match this reference image, make my render look like this picture, 
 style_replay: run the match again and check it comes out the same, prove the result is repeatable
 style_brief: write a prompt for an image or video model in this style, get a start frame in my style
 style_info: which styles are there, show my saved looks, which settings can I change
+edit_export: send my cut to premiere resolve avid davinci otio edl timeline export sequence conform turnover editor
+edit_import: open premiere resolve avid timeline bring in the edit cut from editor otio edl load sequence relink media
+edit_info: what is in this edl otio timeline file which clips missing media reels before importing
+edit_check: does the timeline file match my edit compare cut changed frame accurate verify edl otio
+subtitles_import: load srt vtt captions subtitle file closed captions translation onto video
+subtitles_export: save captions subtitles srt vtt file youtube closed captions from text reading speed
+forces: change gravity, moon or mars gravity, weightless in space, make it windy with gusts, spinning space station, how high is the water so things float
+matter: make it behave like steel, wood, rubber, jelly, flesh, cloth, hair, grass or sand, what is it made of, give it real weight and friction
+matter_bake: simulate how everything moves for real, let it fall, drape, swing, sway, spill and settle, bake the natural motion
+gyroscope: how many g does it feel, does this jump look real or floaty, keep the camera level, tilt the drink the way it should
+matter_info: which materials are there, how stiff and heavy is wood, what is set up in this scene

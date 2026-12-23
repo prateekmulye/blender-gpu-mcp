@@ -5,9 +5,9 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 199 | 20 | 33 | 252 | 79% |
-| Blender's own toolbar buttons | 153 | 0 | 78 | 231 | 66% |
-| Blender's own brush types | 14 | 0 | 66 | 80 | 18% |
+| Professional tasks, by workspace (below) | 284 | 0 | 16 | 300 | 95% |
+| Blender's own toolbar buttons | 215 | 0 | 16 | 231 | 93% |
+| Blender's own brush types | 80 | 0 | 0 | 80 | 100% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
 
 - The list of buttons, brushes, nodes and operators was read from Blender, not typed by hand. The list of professional
@@ -22,22 +22,22 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | Workspace | Proven | In a pull request | Missing | Proven share |
 |---|---|---|---|---|
-| Layout | 22 | 4 | 3 | 76% |
-| Modeling | 36 | 1 | 0 | 97% |
-| UV Editing | 9 | 1 | 3 | 69% |
-| Sculpting | 19 | 0 | 3 | 86% |
-| Texture Paint | 5 | 3 | 2 | 50% |
-| Shading | 10 | 1 | 1 | 83% |
-| Animation | 20 | 4 | 5 | 69% |
-| Rendering | 11 | 2 | 1 | 79% |
-| Compositing | 6 | 1 | 1 | 75% |
+| Layout | 26 | 0 | 3 | 90% |
+| Modeling | 37 | 0 | 0 | 100% |
+| UV Editing | 13 | 0 | 0 | 100% |
+| Sculpting | 46 | 0 | 1 | 98% |
+| Texture Paint | 15 | 0 | 0 | 100% |
+| Shading | 11 | 0 | 1 | 92% |
+| Animation | 30 | 0 | 1 | 97% |
+| Rendering | 13 | 0 | 1 | 93% |
+| Compositing | 7 | 0 | 1 | 88% |
 | Geometry Nodes | 7 | 0 | 1 | 88% |
-| Scripting | 5 | 0 | 2 | 71% |
-| Grease Pencil | 12 | 0 | 5 | 71% |
-| Video Editing | 11 | 0 | 2 | 85% |
-| Motion Tracking | 10 | 1 | 1 | 83% |
+| Scripting | 6 | 0 | 1 | 86% |
+| Grease Pencil | 25 | 0 | 1 | 96% |
+| Video Editing | 15 | 0 | 1 | 94% |
+| Motion Tracking | 11 | 0 | 1 | 92% |
 | Masking | 6 | 0 | 1 | 86% |
-| Physics and hair | 10 | 2 | 2 | 71% |
+| Physics and hair | 16 | 0 | 2 | 89% |
 
 ### Layout
 
@@ -63,10 +63,10 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Measure sizes and distances (`add_primitive`, `mesh_info`; tests/workspaces.py)
 - [x] Pick things to work on by rule or name instead of pointing (`add_primitive`, `mesh_edit`, `mesh_info`; tests/workspaces.py)
 - [x] Publish an asset and reuse it by version (`add_primitive`, `run_op`, `save_blend`, `asset_publish`, `asset_link`; tests/workspaces.py)
-- [ ] In pull request #86: Scatter thousands of objects by rule, with no overlaps (`scatter`)
-- [ ] In pull request #86: Build cities, roads and terrain (`terrain_new`)
-- [ ] In pull request #89: Keep one shot's layers apart with view layers (`view_layers`)
-- [ ] In pull request #89: Bring in and write USD and Alembic scenes (`usd_import`)
+- [x] Scatter thousands of objects by rule, with no overlaps (`scatter`; tests/worlds.py)
+- [x] Build cities, roads and terrain (`terrain_new`, `city_new`, `road_new`; tests/worlds.py)
+- [x] Keep one shot's layers apart with view layers (`view_layers`, `layers_render`; tests/interchange.py)
+- [x] Bring in and write USD and Alembic scenes (`usd_export`, `usd_import`, `alembic_export`, `alembic_import`; tests/interchange.py)
 - [ ] **Missing:** Draw notes over the view. Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead.
 - [ ] **Missing:** Browse and drag assets from Blender's asset library. Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets.
 - [ ] **Missing:** Arrange windows, panels and viewport shading. The tool has no screen. scene_check and render show the scene instead.
@@ -109,7 +109,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Write and shape 3D text (`text_new`, `convert`, `mesh_info`; tests/workspaces.py)
 - [x] Remesh and retopologize to clean quads (`add_primitive`, `sculpt_prepare`, `mesh_info`; tests/workspaces.py)
 - [x] Make low-poly versions at a triangle budget (`add_primitive`, `sculpt_lowpoly`, `mesh_info`; tests/workspaces.py)
-- [ ] In pull request #79: Hard-surface CAD parts with exact edges (`precision toolset`)
+- [x] Hard-surface CAD parts with exact edges (`precise_model`, `precise_inspect`, `precise_place`; tests/precise_check.py)
 
 ### UV Editing
 
@@ -122,10 +122,10 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Make every island the same texel density (`add_primitive`, `uv_unwrap`, `uv_info`; tests/workspaces.py)
 - [x] Check stretching with a checker picture (`add_primitive`, `uv_unwrap`, `uv_checker`, `set_camera`, `set_world`, `render`; tests/workspaces.py)
 - [x] Keep several UV maps on one mesh (`add_primitive`, `uv_unwrap`; tests/workspaces.py)
-- [ ] In pull request #88: Tile pictures without visible seams (`surface_tile`)
-- [ ] **Missing:** Tear UV islands apart. Blender's rip works from the mouse position.
-- [ ] **Missing:** Push and pinch UVs with a brush. Needs a brush stroke in the UV editor.
-- [ ] **Missing:** Spread islands over several tiles (UDIM). No tool makes or paints UDIM pictures.
+- [x] Tear UV islands apart (`run_op`, `uv_brush`; tests/workspaces.py)
+- [x] Push, pinch and relax UVs with a brush (`run_op`, `uv_brush`; tests/workspaces.py)
+- [x] Spread islands over several tiles (UDIM) (`add_primitive`, `uv_unwrap`, `udim_layout`; tests/workspaces.py)
+- [x] Tile pictures without visible seams (`surface_tile`; tests/surface.py)
 
 ### Sculpting
 
@@ -148,9 +148,34 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Add procedural skin, rock or fabric detail (`add_primitive`, `sculpt_prepare`, `sculpt_detail`; tests/workspaces.py)
 - [x] Add base shapes to a sculpt (`add_primitive`, `sculpt_prepare`, `join_objects`, `mesh_info`; tests/workspaces.py)
 - [x] Bake sculpted detail into a normal map (`add_primitive`, `sculpt_prepare`, `sculpt_lowpoly`, `bake_normals`; tests/workspaces.py)
-- [ ] **Missing:** Use Blender's other sculpt brushes: clay strips, snake hook, pose, cloth, layer, scrape, elastic and 17 more. The tool has its own eight brushes. Blender's own strokes do run with nothing on screen once an undo step exists, so a brush tool can be built.
-- [ ] **Missing:** Mask, hide, trim or group with a box, lasso or line. Needs a shape drawn over the view.
-- [ ] **Missing:** Filter cloth or colour over the whole sculpt. Not tried with a result we could measure yet.
+- [x] Build up clay in strips (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Push clay like a thumb (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Swell a rounded ridge (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Raise an even layer (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Cut a sharp groove (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Scrape two flat sides with an edge between (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Pull out a horn or tentacle (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Smudge the surface with a thumb (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Nudge the surface sideways (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Pull as if it were rubber (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Bend a limb around a joint (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Twist a part around (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Drag a surface like cloth, with folds (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Slide points along the surface and keep the shape (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Bend the open edge of a sheet (`run_op`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint a mask that protects parts, and erase it (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint groups of faces (face sets) (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint, blur and smear colour while sculpting (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Add and remove detail only where you brush (`add_primitive`, `mesh_info`, `brush_stroke`; tests/workspaces.py)
+- [x] Press a sculpt onto another object (`add_primitive`, `brush_stroke`; tests/workspaces.py)
+- [x] Smear and wipe off fine detail in a multires sculpt (`add_primitive`, `modifier`, `run_op`, `mesh_info`, `brush_stroke`; tests/workspaces.py)
+- [x] Mask, group, hide and cut away with a box (`add_primitive`, `brush_shape`, `mesh_info`; tests/workspaces.py)
+- [x] Mask, group, hide and cut away with a lasso (`add_primitive`, `brush_shape`, `mesh_info`; tests/workspaces.py)
+- [x] Mask, group, hide and cut away with a polygon (`add_primitive`, `brush_shape`, `mesh_info`; tests/workspaces.py)
+- [x] Mask, group, hide and cut away with a line (`add_primitive`, `brush_shape`, `mesh_info`; tests/workspaces.py)
+- [x] Flatten everything beyond a line (`add_primitive`, `brush_shape`, `mesh_info`; tests/workspaces.py)
+- [x] Change the colours of the whole sculpt, and mask one colour (`add_primitive`, `brush_stroke`, `sculpt_filter`; tests/workspaces.py)
+- [ ] **Missing:** Let the whole sculpt fall or swell like cloth in one go. Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.
 
 ### Texture Paint
 
@@ -159,11 +184,16 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Smooth, invert and correct vertex colour (`add_primitive`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Bake a material's look into a picture on the model (`add_primitive`, `bake_normals`; tests/workspaces.py)
 - [x] Use a picture as a texture on a model (`add_primitive`, `set_camera`, `render`, `uv_unwrap`, `uv_checker`; tests/workspaces.py)
-- [ ] In pull request #88: Paint a model by projecting pictures from an image model (`surface_project`)
-- [ ] In pull request #88: Add wear, dirt and growth in layers (`surface_material`)
-- [ ] In pull request #88: Bake every map a game engine needs (`surface_bake`)
-- [ ] **Missing:** Paint on the model with a brush: draw, soften, smear, clone, fill, mask. No brush tool yet. Blender's vertex and weight strokes run with nothing on screen, so one can be built; strokes on a picture still need a test.
-- [ ] **Missing:** Paint with layers, stencils and textures. Needs the brush tool first.
+- [x] Paint, fill and erase on the model (`run_op`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
+- [x] Soften, smear and clone paint on the model (`run_op`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint through a stencil, and paint the stencil itself (`run_op`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint in layers with opacity and blending (`run_op`, `paint_canvas`, `brush_stroke`, `set_props`, `set_camera`, `set_world`, `render`; tests/workspaces.py)
+- [x] Paint with a texture and a shaped brush (`run_op`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint one stroke across several UDIM tiles (`add_primitive`, `uv_unwrap`, `udim_layout`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint and smear vertex colour with a brush (`run_op`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint a model by projecting pictures from an image model (`surface_views`, `surface_project`; tests/surface.py)
+- [x] Add wear, dirt and growth in layers (`surface_material`; tests/surface.py)
+- [x] Bake every map a game engine needs (`surface_bake`; tests/surface.py)
 
 ### Shading
 
@@ -177,7 +207,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Displace and bump surfaces (`add_primitive`, `node_graph`, `set_props`; tests/workspaces.py)
 - [x] Fill a space with fog or smoke shading (`add_primitive`, `node_graph`, `run_op`, `set_props`, `set_camera`, `set_world`, `render`; tests/workspaces.py)
 - [x] Animate a material (`add_primitive`, `set_material`, `animate`, `set_props`; tests/workspaces.py)
-- [ ] In pull request #88: Ready-made layered materials: rust, moss, snow, dust (`surface_material`)
+- [x] Ready-made layered materials: rust, moss, snow, dust (`surface_material`; tests/surface.py)
 - [ ] **Missing:** Write shaders in code (OSL). Off on purpose: script nodes run code.
 
 ### Animation
@@ -202,14 +232,16 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Bake constraints and physics into plain keys (`add_primitive`, `keyframe`, `constraint`, `bake_anim`, `set_props`; tests/workspaces.py)
 - [x] Mark beats and switch cameras on the timeline (`run_op`, `markers`, `vse_info`; tests/workspaces.py)
 - [x] Show motion paths (`add_primitive`, `keyframe`, `run_op`; tests/workspaces.py)
-- [ ] In pull request #84: Bring motion capture onto a character (`motion_import`)
-- [ ] In pull request #84: Walk and run cycles with planted feet (`gait_cycle`)
-- [ ] In pull request #84: Lip sync and facial expressions (`lip_sync`)
-- [ ] In pull request #87: Animate crowds, herds and flocks (`crowd_new`)
-- [ ] **Missing:** Drive one setting with a formula of others (drivers). Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely.
-- [ ] **Missing:** Paint bone weights with a brush. No brush tool yet. Blender's weight strokes do run with nothing on screen.
-- [ ] **Missing:** Keep and apply a library of poses. Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project.
-- [ ] **Missing:** Build a full control rig in one step (Rigify). The add-on is not driven by any tool.
+- [x] Drive one setting with others (drivers), with no formula (`add_primitive`, `driver`, `transform`, `bake_anim`; tests/workspaces.py)
+- [x] Keep and apply a library of poses (`armature_new`, `set_props`, `pose_library`; tests/workspaces.py)
+- [x] Build a full control rig in one step (`biped_new`, `control_rig`, `control_keys`, `rig_info`, `rig_switch`; tests/workspaces.py)
+- [x] Build an animal rig with Rigify (`rigify_rig`; tests/workspaces.py)
+- [x] Edit a recorded or made clip by hand on the controls (`biped_new`, `control_rig`, `gait_cycle`, `rig_transfer`, `control_keys`; tests/workspaces.py)
+- [x] Paint, smear and fade bone weights with a brush (`run_op`, `brush_stroke`, `brush_shape`; tests/workspaces.py)
+- [x] Animate crowds, herds and flocks (`crowd_cast`, `crowd_new`; tests/crowd_blender.py)
+- [x] Bring motion capture onto a character (`motion_import`; tests/motion.py)
+- [x] Walk and run cycles with planted feet (`gait_cycle`; tests/motion.py)
+- [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py)
 - [ ] **Missing:** Move keys with sound. Baking sound to a curve reads a file through the graph editor, which is off.
 
 ### Rendering
@@ -225,8 +257,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Hide things from the camera, shadows or reflections (`add_primitive`, `set_camera`, `light_rig`, `set_props`; tests/workspaces.py)
 - [x] Turntable of a model (`add_primitive`, `set_camera`, `light_rig`, `turntable`, `set_props`; tests/workspaces.py)
 - [x] Two-eye (stereo) rendering (`add_primitive`, `set_camera`, `light_rig`, `set_props`, `render`; tests/workspaces.py)
-- [ ] In pull request #89: Render view layers for compositing in one call (`layers_render`)
-- [ ] In pull request #89: Studio colour: ACES, OCIO and lookup tables (`color_manage`)
+- [x] Render view layers for compositing in one call (`layers_render`; tests/interchange.py)
+- [x] Studio colour: ACES, OCIO and lookup tables (`color_manage`, `lut_export`; tests/interchange.py)
 - [ ] **Missing:** Send a render to a farm or another computer. The tool has no network code on purpose.
 
 ### Compositing
@@ -237,7 +269,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Key a green screen (`compositor`; tests/e2e.py)
 - [x] Put a render over filmed footage (`compositor`, `clip_load`; tests/e2e.py)
 - [x] Cut out with a mask (`compositor`, `mask`; tests/e2e.py)
-- [ ] In pull request #89: Put together separate render layers and passes (`layers_render`)
+- [x] Put together separate render layers and passes (`layers_render`; tests/interchange.py)
 - [ ] **Missing:** Write files from inside a compositing graph. Off on purpose: the render tools write the files, and only inside the project folder.
 
 ### Geometry Nodes
@@ -258,8 +290,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Run many steps as one, all or nothing (`batch`; tests/workspaces.py)
 - [x] Build a mesh from numbers (`mesh_from_data`, `mesh_info`; tests/workspaces.py)
 - [x] Go back to an earlier state of the file (`add_primitive`, `checkpoint`, `delete_object`; tests/workspaces.py)
+- [x] Keep your own data on objects (custom properties) (`add_primitive`, `custom_props`, `animate`, `set_props`; tests/workspaces.py)
 - [ ] **Missing:** Write and run Python. Off on purpose: no tool runs code a model wrote. Settings, operators and nodes are open instead.
-- [ ] **Missing:** Keep your own data on objects (custom properties). Not built. Needed for game export and rig controls, and safe to add.
 
 ### Grease Pencil
 
@@ -275,11 +307,20 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Turn a picture or a model into a drawing, and a drawing into curves or mesh (`add_primitive`, `run_op`; tests/workspaces.py)
 - [x] Recolour whole strokes (`gp_new`, `gp_draw`, `set_props`, `run_op`; tests/workspaces.py)
 - [x] Bind a drawing to a skeleton with weights (`gp_new`, `gp_draw`, `armature_new`, `run_op`; tests/workspaces.py)
-- [ ] **Missing:** Push, grab, pinch, twist and smooth strokes with a brush. No brush tool yet for drawings; whole selections can be edited.
-- [ ] **Missing:** Paint colour and weight on strokes with a brush. No brush tool yet for drawings.
-- [ ] **Missing:** Rub out part of a line. Whole strokes can be deleted, but there is no eraser yet.
-- [ ] **Missing:** Bend drawings, place a texture on them, and edit curve handles with the pen. These need a mouse drag; no tool stands in for one yet.
-- [ ] **Missing:** Trim or carve lines where they cross. Blender's trim works on a lasso drawn on screen, and no tool draws one yet.
+- [x] Grab part of a line and pull it (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Push lines along the stroke (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Pinch lines together (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Twist lines around a point (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Shake lines at random (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Smooth a shaky line with a brush (`gp_new`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Thicken lines and strengthen their ink with a brush (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Stamp copies of a drawing with a brush (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint, replace, blur, average and smear colour along lines (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Paint, blur, average and smear weights along lines (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`; tests/workspaces.py)
+- [x] Rub out part of a line (`gp_new`, `gp_material`, `gp_draw`, `brush_stroke`, `brush_shape`; tests/workspaces.py)
+- [x] Trim or carve lines where they cross (`gp_new`, `gp_draw`, `brush_shape`; tests/workspaces.py)
+- [x] Turn and place a fill's texture along a line (`gp_new`, `gp_material`, `gp_draw`, `brush_shape`; tests/workspaces.py)
+- [ ] **Missing:** Bend drawings, and edit curve handles with the pen. These need a mouse drag; no tool stands in for one yet.
 
 ### Video Editing
 
@@ -294,8 +335,11 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Nest clips in a group and cut 3D scenes together (`strip_add`, `run_op`, `vse_info`, `scene_use`; tests/workspaces.py)
 - [x] Export the edit as a film with sound (`strip_add`, `render_animation`; tests/workspaces.py)
 - [x] Board a story and time it as an animatic (`storyboard`; tests/e2e.py)
-- [ ] **Missing:** Swap the edit with other editing programs (EDL, OTIO, AAF). Not built. Premiere, Resolve and Avid users need it to move a cut in or out.
-- [ ] **Missing:** Write captions and subtitle files. Titles work, but subtitle files are not read or written.
+- [x] Move a cut to and from other editing programs as OpenTimelineIO (`strip_add`, `strip_edit`, `transition`, `markers`, `edit_export`, `render_animation`, `edit_import`, `vse_info`; tests/workspaces.py)
+- [x] Move a cut to and from other editing programs as an EDL (`set_props`, `strip_add`, `strip_edit`, `transition`, `markers`, `edit_export`, `render_animation`, `edit_import`, `vse_info`; tests/workspaces.py)
+- [x] Find out what changed between the edit and a timeline file (`strip_add`, `strip_edit`, `transition`, `markers`, `edit_export`, `edit_check`, `edit_info`; tests/workspaces.py)
+- [x] Write captions and subtitle files (`subtitles_import`, `vse_info`, `subtitles_export`; tests/workspaces.py)
+- [ ] **Missing:** Swap the edit with other editing programs as AAF. Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files.
 
 ### Motion Tracking
 
@@ -309,7 +353,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py)
-- [ ] In pull request #84: Turn filmed people into motion (`motion_import`)
+- [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py)
 - [ ] **Missing:** Follow a moving object's position and turning in footage. Object solve needs its own tracks list, and solve_camera only solves the camera.
 
 ### Masking
@@ -334,11 +378,15 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Wet paint, waves and trails (dynamic paint) (`add_primitive`, `modifier`, `run_op`; tests/workspaces.py)
 - [x] Grow hair or grass on a model (`add_primitive`, `particles`, `run_op`; tests/workspaces.py)
 - [x] Edit hair curves as points: move, turn, scale, thickness (`run_op`; tests/workspaces.py)
-- [ ] In pull request #92: Water, fog, wet looks and light through water (`fluid_presets`)
-- [ ] In pull request #90: Break things apart (`fracture`)
-- [ ] **Missing:** Comb, cut, grow, puff and place hair with a brush. No brush tool yet for hair.
+- [x] Plant hair with a brush, thin it out and delete it (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
+- [x] Comb, puff, pinch, smooth, pull and slide hair with a brush (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
+- [x] Cut hair and let it grow with a brush (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
+- [x] Brush only the hair you picked (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py)
+- [x] Water, fog, wet looks and light through water (`water_surface`, `fog`, `wet_surface`, `caustics`, `optic_material`; tests/fluids_blender.py)
+- [x] Break things apart (`fracture`, `fracture_bond`, `destruct_bake`; tests/destruct_blender.py)
+- [ ] **Missing:** Groom the old particle hair with a brush, and draw or pen curves freehand. Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse.
 - [ ] **Missing:** Smoke, fire and liquids inside this proof run. The fluid tool exists, but the Blender used here cannot simulate fluids. It is checked in the full app only.
 
-## Every button and brush that is missing (144)
+## Every button and brush that is missing (16)
 
-CURVES_SCULPT ADD, CURVES_SCULPT COMB, CURVES_SCULPT CUT, CURVES_SCULPT DELETE, CURVES_SCULPT DENSITY, CURVES_SCULPT GROW_SHRINK, CURVES_SCULPT PINCH, CURVES_SCULPT PUFF, CURVES_SCULPT SELECTION_PAINT, CURVES_SCULPT SLIDE, CURVES_SCULPT SMOOTH, CURVES_SCULPT SNAKE_HOOK, EDIT_CURVES draw, EDIT_CURVES pen, EDIT_GREASE_PENCIL bend, EDIT_GREASE_PENCIL pen, EDIT_GREASE_PENCIL texture_gradient, GPENCIL ERASE, GPENCIL TINT, GPENCIL_SCULPT CLONE, GPENCIL_SCULPT GRAB, GPENCIL_SCULPT PINCH, GPENCIL_SCULPT PUSH, GPENCIL_SCULPT RANDOMIZE, GPENCIL_SCULPT SMOOTH, GPENCIL_SCULPT STRENGTH, GPENCIL_SCULPT THICKNESS, GPENCIL_SCULPT TWIST, GPENCIL_VERTEX AVERAGE, GPENCIL_VERTEX BLUR, GPENCIL_VERTEX DRAW, GPENCIL_VERTEX REPLACE, GPENCIL_VERTEX SMEAR, GPENCIL_WEIGHT AVERAGE, GPENCIL_WEIGHT BLUR, GPENCIL_WEIGHT SMEAR, GPENCIL_WEIGHT WEIGHT, IMAGE CLONE, IMAGE DRAW, IMAGE FILL, IMAGE MASK, IMAGE PAINT brush, IMAGE PAINT clone, IMAGE PAINT fill, IMAGE PAINT mask, IMAGE PAINT smear, IMAGE PAINT soften, IMAGE SMEAR, IMAGE SOFTEN, IMAGE UV rip_region, IMAGE UV uv_sculpt_grab, IMAGE UV uv_sculpt_pinch, PAINT_GREASE_PENCIL Erase, PAINT_GREASE_PENCIL carver, PAINT_GREASE_PENCIL trim, PAINT_TEXTURE brush, PAINT_TEXTURE clone, PAINT_TEXTURE fill, PAINT_TEXTURE mask, PAINT_TEXTURE smear, PAINT_TEXTURE soften, PAINT_VERTEX brush, PAINT_VERTEX smear, PAINT_WEIGHT brush, PAINT_WEIGHT smear, PARTICLE Add, PARTICLE Comb, PARTICLE Cut, PARTICLE Length, PARTICLE Puff, PARTICLE Smooth, PARTICLE Weight, SCULPT BLOB, SCULPT BLUR, SCULPT BOUNDARY, SCULPT CLAY_STRIPS, SCULPT CLAY_THUMB, SCULPT CLOTH, SCULPT DISPLACEMENT_ERASER, SCULPT DISPLACEMENT_SMEAR, SCULPT DRAW_FACE_SETS, SCULPT DRAW_SHARP, SCULPT ELASTIC_DEFORM, SCULPT LAYER, SCULPT MASK, SCULPT MULTIPLANE_SCRAPE, SCULPT NUDGE, SCULPT PAINT, SCULPT POSE, SCULPT ROTATE, SCULPT SCENE_PROJECT, SCULPT SIMPLIFY, SCULPT SMEAR, SCULPT SNAKE_HOOK, SCULPT THUMB, SCULPT TOPOLOGY, SCULPT box_face_set, SCULPT box_hide, SCULPT box_mask, SCULPT box_trim, SCULPT cloth_filter, SCULPT color_filter, SCULPT displacement_eraser, SCULPT displacement_smear, SCULPT draw_face_sets, SCULPT lasso_face_set, SCULPT lasso_hide, SCULPT lasso_mask, SCULPT lasso_trim, SCULPT line_face_set, SCULPT line_hide, SCULPT line_mask, SCULPT line_project, SCULPT line_trim, SCULPT mask, SCULPT mask_by_color, SCULPT paint, SCULPT polyline_face_set, SCULPT polyline_hide, SCULPT polyline_mask, SCULPT polyline_trim, SCULPT_CURVES add, SCULPT_CURVES brush, SCULPT_CURVES delete, SCULPT_CURVES density, SCULPT_GREASE_PENCIL brush, SCULPT_GREASE_PENCIL clone, SHARED annotate, SHARED annotate_eraser, SHARED annotate_line, SHARED annotate_polygon, VERTEX DRAW, VERTEX SMEAR, VERTEX_GREASE_PENCIL average, VERTEX_GREASE_PENCIL blur, VERTEX_GREASE_PENCIL brush, VERTEX_GREASE_PENCIL replace, VERTEX_GREASE_PENCIL smear, WEIGHT DRAW, WEIGHT SMEAR, WEIGHT_GREASE_PENCIL average, WEIGHT_GREASE_PENCIL blur, WEIGHT_GREASE_PENCIL brush, WEIGHT_GREASE_PENCIL smear
+EDIT_CURVES draw, EDIT_CURVES pen, EDIT_GREASE_PENCIL bend, EDIT_GREASE_PENCIL pen, PARTICLE Add, PARTICLE Comb, PARTICLE Cut, PARTICLE Length, PARTICLE Puff, PARTICLE Smooth, PARTICLE Weight, SCULPT cloth_filter, SHARED annotate, SHARED annotate_eraser, SHARED annotate_line, SHARED annotate_polygon

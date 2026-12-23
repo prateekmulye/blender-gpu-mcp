@@ -185,7 +185,9 @@ def op_strip_add(args):
     elif kind == "meta":
         s = st.new_meta(name=name, channel=ch, frame_start=min(i.left_handle for i in inputs))
         for i in inputs:
-            i.move_to_meta(s)
+            if i.name not in s.strips:  # Blender brings strips joined by a transition along together
+                i.move_to_meta(s)
+        s.right_handle = max(i.right_handle for i in s.strips)  # a new group is one frame long until told otherwise
     elif kind in EFFECTS:
         s = st.new_effect(name=name, type=EFFECT_TYPES.get(kind, kind.upper()), channel=ch, frame_start=start, length=length or 48,
                           **{f"input{n + 1}": i for n, i in enumerate(inputs)})

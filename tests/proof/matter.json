@@ -1,0 +1,57 @@
+{
+ "suite": "tests/matter.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 5,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "forces": {
+   "ok": 1,
+   "refused": 1
+  },
+  "gyroscope": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "matter": {
+   "ok": 5,
+   "refused": 1
+  },
+  "matter_bake": {
+   "ok": 4,
+   "refused": 1
+  },
+  "matter_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

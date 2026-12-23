@@ -54,6 +54,11 @@ def val(target, prop):
     return T("describe", target=target, props=[prop])["props"][prop]["value"]
 
 
+def column(target, prop):
+    """One setting of every item in a list."""
+    return T("describe", target=target, props=[prop])["values"][prop]
+
+
 def put(target, **props):
     return T("set_props", target=target, props=props)
 

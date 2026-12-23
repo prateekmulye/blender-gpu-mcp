@@ -74,7 +74,7 @@ BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
-**How much of Blender is covered.** [`docs/COVERAGE.md`](COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, or missing, with the reason. Today 199 of 252 tasks are proven by a test that does the task and measures the result. By Blender's own lists, that reaches 153 of 231 toolbar buttons, 14 of 80 brush types, and 719 of 728 nodes, modifiers, constraints, strips and object types. The largest gap is painting and sculpting with Blender's own brushes. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
+**How much of Blender is covered.** [`docs/COVERAGE.md`](COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, or missing, with the reason. A task counts as proven when a test does it and measures the result. The totals for tasks, toolbar buttons, brushes and nodes are at the top of that page, and the gaps are named with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
 
 `--e2e` runs `tests/impossible.py`, which builds every impossible object in real Blender, renders pairs with different joins and compares the pixels.
 

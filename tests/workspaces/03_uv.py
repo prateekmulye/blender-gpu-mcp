@@ -90,7 +90,49 @@ def _():
     assert "Light" in T("describe", target="meshes/Cube/uv_layers")["items"]
 
 
-gap(W, "Tear UV islands apart", "Blender's rip works from the mouse position.", "IMAGE UV rip_region")
-gap(W, "Push and pinch UVs with a brush", "Needs a brush stroke in the UV editor.", "IMAGE UV uv_sculpt_grab", "IMAGE UV uv_sculpt_pinch")
-gap(W, "Spread islands over several tiles (UDIM)", "No tool makes or paints UDIM pictures.")
-later(W, "Tile pictures without visible seams", 88, "surface_tile")
+def flat_grid():
+    op("mesh.primitive_grid_add", x_subdivisions=16, y_subdivisions=16, size=2)
+    return column("meshes/Grid/uv_layers/UVMap/uv", "vector")
+
+
+@task(W, "Tear UV islands apart", "IMAGE UV rip_region")
+def _():
+    before = flat_grid()
+    r = T("uv_brush", object="Grid", brush="rip", path=[[0.5, -0.1], [0.5, 1.1]], radius=0.05, gap=0.02)
+    assert (r["islands_before"], r["islands"]) == (1, 2), r
+    after = column("meshes/Grid/uv_layers/UVMap/uv", "vector")
+    assert all(abs(q[0] - p[0]) < 0.011 and abs(q[1] - p[1]) < 1e-3 for p, q in zip(before, after))
+
+
+@task(W, "Push, pinch and relax UVs with a brush", "IMAGE UV uv_sculpt_grab", "IMAGE UV uv_sculpt_pinch")
+def _():
+    before = flat_grid()
+    near_middle = [i for i, v in enumerate(before) if math.dist(v, (0.5, 0.5)) < 0.2]
+    reach = lambda uv, c: sum(math.dist(uv[i], c) for i in near_middle)
+    T("uv_brush", object="Grid", brush="grab", path=[[0.5, 0.5], [0.6, 0.5]], radius=0.2)
+    grabbed = column("meshes/Grid/uv_layers/UVMap/uv", "vector")
+    near(max(q[0] - p[0] for p, q in zip(before, grabbed)), 0.1, 0.002)
+    assert all(p == q for i, (p, q) in enumerate(zip(before, grabbed)) if i not in near_middle)
+    for _ in range(3):
+        T("uv_brush", object="Grid", brush="relax", path=[[0.4, 0.5], [0.6, 0.5]], radius=0.4, strength=1)
+    relaxed = column("meshes/Grid/uv_layers/UVMap/uv", "vector")
+    off = lambda uv: max(math.dist(p, q) for p, q in zip(before, uv))
+    assert off(relaxed) < 0.5 * off(grabbed), (off(relaxed), off(grabbed))
+    T("uv_brush", object="Grid", brush="pinch", path=[[0.5, 0.5]] * 3, radius=0.2, strength=1)
+    assert reach(column("meshes/Grid/uv_layers/UVMap/uv", "vector"), (0.5, 0.5)) < reach(relaxed, (0.5, 0.5))
+
+
+@task(W, "Spread islands over several tiles (UDIM)")
+def _():
+    cube()
+    T("uv_unwrap", objects=["Cube"], method="smart")
+    T("udim_layout", objects=["Cube"], tiles=3)
+    uv = column("meshes/Cube/uv_layers/UVMap/uv", "vector")
+    faces = [uv[i:i + 4] for i in range(0, 24, 4)]
+    tiles = [{int(v[0]) for v in f} for f in faces]
+    assert all(len(t) == 1 for t in tiles), tiles
+    assert sorted(t.pop() for t in tiles) == [0, 0, 1, 1, 2, 2]
+    assert all(0 <= v[1] <= 1 for v in uv)
+
+
+seen(W, "Tile pictures without visible seams", "tests/surface.py", 'assert t["seam_before"] > 1.5 and t["seamless"], t', ["surface_tile"])

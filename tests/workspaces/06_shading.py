@@ -102,4 +102,4 @@ def _():
 
 
 gap(W, "Write shaders in code (OSL)", "Off on purpose: script nodes run code.")
-later(W, "Ready-made layered materials: rust, moss, snow, dust", 88, "surface_material")
+seen(W, "Ready-made layered materials: rust, moss, snow, dust", "tests/surface.py", 'assert is_red(a[0]["current"][128][128]) and not any(is_red(c) for r in a[1]["current"] for c in r)', ["surface_material"])

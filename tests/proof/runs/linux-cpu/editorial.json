@@ -1,0 +1,396 @@
+{
+ "suite": "tests/editorial.py",
+ "command": "python3 tests/editorial.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 00:32 UTC",
+ "seconds": 54,
+ "commit": "702f0ea67751",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "9b6761aba919da1f",
+ "product": "b8f4bae2add35224",
+ "calls": 312,
+ "refused": 13,
+ "claims": [
+  {
+   "claim": "An edit written to OpenTimelineIO and read back shows the same picture on every frame, titles, dissolves, fades and scaling included",
+   "line": "same_film(before, film(\"after\", 1, 200))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The numbers burned into the footage agree with the media frames in the OTIO file, read by a separate reader",
+   "line": "assert got == (\"abc\".index(path.rsplit(\"/\", 1)[1][0]) + 1, k), (f, path, k, got)",
+   "times": 89,
+   "checks": [
+    {
+     "what": "got",
+     "measured": [
+      1,
+      16
+     ],
+     "is": "==",
+     "limit": [
+      1,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The official OpenTimelineIO library reads the same cut from our OTIO file",
+   "line": "assert lib[:4] == want, lib[:4]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "lib[:4]",
+     "measured": [
+      [
+       "Video",
+       "SMPTE_Dissolve",
+       0.0,
+       6.0
+      ],
+      [
+       "Video",
+       "A",
+       0,
+       35.0,
+       10.0,
+       []
+      ],
+      [
+       "Video",
+       "SMPTE_Dissolve",
+       5.0,
+       5.0
+      ],
+      [
+       "Video",
+       "B",
+       35.0,
+       35.0,
+       864035.0,
+       []
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "Video",
+       "SMPTE_Dissolve",
+       0,
+       6
+      ],
+      [
+       "Video",
+       "A",
+       0,
+       35,
+       10,
+       []
+      ],
+      [
+       "Video",
+       "SMPTE_Dissolve",
+       5,
+       5
+      ],
+      [
+       "Video",
+       "B",
+       35,
+       35,
+       864035,
+       []
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The official CMX 3600 reader reads the same cut from our EDL",
+   "line": "assert [x[1:5] for x in clips[:3]] == ",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[x[1:5] for x in clips[:3]]",
+     "measured": [
+      [
+       "a.mov",
+       0,
+       30.0,
+       10.0
+      ],
+      [
+       "b.mov",
+       30.0,
+       40.0,
+       864030.0
+      ],
+      [
+       "c_[1001-1100].png",
+       84.0,
+       25.0,
+       5.0
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "a.mov",
+       0,
+       30,
+       10
+      ],
+      [
+       "b.mov",
+       30,
+       40,
+       864030
+      ],
+      [
+       "c_[1001-1100].png",
+       84,
+       25,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Timecode stored inside the media is used",
+   "line": "assert clips[\"B\"][\"source_range\"][\"start_time\"][\"value\"] == 864000 + 30 + 5",
+   "times": 1,
+   "checks": [
+    {
+     "what": "clips['B']['source_range']['start_time']['value']",
+     "measured": 864035.0,
+     "is": "==",
+     "limit": 864035
+    }
+   ]
+  },
+  {
+   "claim": "At whole speeds, reverse and freezes Blender shows the exact frame the file asks for, and at fractional speeds that frame or its neighbor",
+   "line": "assert all(not w[2] and s and s[0] == w[0] and abs(s[1] - w[1]) == 1 for _f, w, s in off)",
+   "times": 6,
+   "checks": []
+  },
+  {
+   "claim": "Several picture tracks become several EDL files and come back together",
+   "line": "assert both[\"files\"] == [\"out/two.edl\", \"out/two_V2.edl\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "both['files']",
+     "measured": [
+      "out/two.edl",
+      "out/two_V2.edl"
+     ],
+     "is": "==",
+     "limit": [
+      "out/two.edl",
+      "out/two_V2.edl"
+     ]
+    },
+    {
+     "what": "[x['strip'] for x in both['left_out']]",
+     "measured": [
+      "Title"
+     ],
+     "is": "==",
+     "limit": [
+      "Title"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Drop-frame timecode at 29.97 skips the right numbers",
+   "line": "assert rows[0][-1] == \"01:01:02;02\", rows",
+   "times": 1,
+   "checks": [
+    {
+     "what": "rows[0][-1]",
+     "measured": "01:01:02;02",
+     "is": "==",
+     "limit": "01:01:02;02"
+    }
+   ]
+  },
+  {
+   "claim": "29.97 media in a 24 fps edit keeps its frames",
+   "line": "same_film(before, film(\"mixed_back\", 1, 120))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "3D scenes in the edit are rendered with handles, and every frame lands where the live scene had it",
+   "line": "assert [min(range(20), key=lambda i: far(live[i], b)) for b in back] == list(range(20))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(map(far, live, back))",
+     "measured": 0.746419,
+     "is": "<",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "A one-frame slip is found, and where",
+   "line": "assert r[\"verdict\"] == \"fail\" and r[\"different_at\"] == [[84, 84]]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['verdict']",
+     "measured": "fail",
+     "is": "==",
+     "limit": "fail"
+    },
+    {
+     "what": "r['different_at']",
+     "measured": [
+      [
+       84,
+       84
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       84,
+       84
+      ]
+     ]
+    },
+    {
+     "what": "r['frames_different']",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "Media outside the workspace is never opened, whether by path, link or address",
+   "line": "assert [m[\"why\"] for m in r[\"missing\"]] == [\"not found in the workspace\"], (name, r)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "[m['why'] for m in r['missing']]",
+     "measured": [
+      "not found in the workspace"
+     ],
+     "is": "==",
+     "limit": [
+      "not found in the workspace"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Two files of the same name are reported, not guessed between",
+   "line": "assert \"2 files have this name\" in r[\"missing\"][0][\"why\"], r  # it does not guess",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "What cannot go into the file is named",
+   "line": "assert {x[\"strip\"] for x in r[\"left_out\"]} == {\"Grade\", \"Glow\"}, r",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A missing clip keeps its place and goes back out with its original timecode",
+   "line": "assert gone[\"t\"] == [345600, 345612, 86400 + 84, 86400 + 96], gone",
+   "times": 1,
+   "checks": [
+    {
+     "what": "gone['t']",
+     "measured": [
+      345600,
+      345612,
+      86484,
+      86496
+     ],
+     "is": "==",
+     "limit": [
+      345600,
+      345612,
+      86484,
+      86496
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Nested sequences, zoom, position and opacity written the way Resolve does are read",
+   "line": "assert abs(got[\"scale_x\"][\"value\"] - 0.5) < 1e-6 and abs(got[\"offset_x\"][\"value\"] - 0.25 * W) < 1e-4, got",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(got['scale_x']['value'] - 0.5)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    },
+    {
+     "what": "abs(got['offset_x']['value'] - 0.25 * W)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "A thousand subtitles at 23.976, 25, 29.97 and 60 fps come back out byte for byte",
+   "line": "assert open(at(\"many_out.srt\")).read() == open(at(\"many.srt\")).read(), fps",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "Subtitles appear in the picture on the right frame and in the right place",
+   "line": "assert lit(24, \"bottom\") < 20 and lit(25, \"bottom\") > 200 and lit(96, \"top\") < 20",
+   "times": 1,
+   "checks": [
+    {
+     "what": "lit(24, 'bottom')",
+     "measured": 0,
+     "is": "<",
+     "limit": 20
+    },
+    {
+     "what": "lit(25, 'bottom')",
+     "measured": 255,
+     "is": ">",
+     "limit": 200
+    },
+    {
+     "what": "lit(96, 'top')",
+     "measured": 0,
+     "is": "<",
+     "limit": 20
+    },
+    {
+     "what": "lit(97, 'top')",
+     "measured": 255,
+     "is": ">",
+     "limit": 200
+    },
+    {
+     "what": "lit(121, 'bottom')",
+     "measured": 0,
+     "is": "<",
+     "limit": 20
+    }
+   ]
+  }
+ ]
+}

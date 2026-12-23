@@ -1,0 +1,26 @@
+{
+ "suite": "scripts/counts.py",
+ "command": "python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check",
+ "date": "2026-12-23 00:29 UTC",
+ "seconds": 1,
+ "commit": "702f0ea67751",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "2e07d26b9da783ae",
+ "product": "b8f4bae2add35224",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The tool counts and list sizes on these pages are the server's own",
+   "line": "sys.exit(f\"COUNTS FAIL",
+   "times": 0,
+   "checks": []
+  }
+ ]
+}

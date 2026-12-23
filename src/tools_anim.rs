@@ -62,7 +62,7 @@ pub fn tools() -> Vec<Tool> {
                      "copy_linked_action":{"type":"boolean","description":"Copy an active linked action to this armature, keeping its assigned slot. Defaults to false."}})), &["armature","keys"])),
         t("animate", "Keyframe any animatable setting (object location, light energy, material inputs, shape key values, camera focal length, modifier settings...): [[frame, value], ...] on an addressed target, values checked like set_props.",
           obj(with_style(json!({"target":{"type":"string","minLength":1,"maxLength":1024,"description":"Address as in describe, e.g. objects/Cube, lights/Key, shape_keys/Key/key_blocks/Smile, materials/M/node_tree/nodes/Emission/inputs/Strength."},
-                     "prop":{"type":"string","minLength":1,"maxLength":96,"description":"Setting, e.g. location, energy, value, default_value."},
+                     "prop":{"type":"string","minLength":1,"maxLength":96,"description":"Setting, e.g. location, energy, value, default_value, or a custom property."},
                      "keys":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"array","minItems":2,"maxItems":2}},
                      "index":{"type":"integer","minimum":0,"maximum":63,"description":"Animate one component of a vector (0 = x)."},
                      "beyond_soft":{"type":"boolean"}})), &["target","prop","keys"])),

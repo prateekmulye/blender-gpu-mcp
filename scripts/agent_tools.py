@@ -74,7 +74,8 @@ AGENT_TOOLS = {
     "sculptor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "shade", "set_material", "sculpt_prepare", "sculpt_stroke", "sculpt_detail",
         "sculpt_lowpoly", "bake_normals", "mesh_info", "uv_unwrap", "uv_info", "export_model",
-        "sculpt_probe", "sculpt_micro_edit"]},
+        "sculpt_probe", "sculpt_micro_edit",
+        "brush_stroke", "brush_shape", "sculpt_filter", "brush_info"]},
     "lookdev-artist": {"builtin": WRITE, "mcp": BASE + [
         "set_material", "node_graph", "set_props", "uv_checker", "uv_info", "set_world", "world_sky", "light_rig",
         "render_settings", "turntable", "shade",
@@ -82,17 +83,20 @@ AGENT_TOOLS = {
     "texture-artist": {"builtin": WRITE, "mcp": BASE + [
         "surface_material", "surface_bake", "surface_tile", "surface_views", "surface_project", "surface_check",
         "set_material", "node_graph", "set_props", "mesh_info", "uv_unwrap", "uv_info", "uv_checker", "shade",
-        "turntable", "export_model"]},
+        "turntable", "export_model",
+        "brush_stroke", "brush_shape", "sculpt_filter", "paint_canvas", "udim_layout", "uv_brush", "brush_info"]},
     "rigger": {"builtin": WRITE, "mcp": BASE + [
         "armature_new", "rig_bind", "shape_key", "constraint", "set_props", "pose_keys", "anim_info", "mesh_info",
-        "biped_new", "rig_map", "face_setup", "creature_new", "motion_info"]},
+        "biped_new", "rig_map", "face_setup", "creature_new", "motion_info",
+        "control_rig", "control_keys", "rig_switch", "rig_info", "rigify_rig", "driver", "custom_props", "pose_library"]},
     "character-animator": {"builtin": WRITE, "mcp": BASE + [
         "keyframe", "animate", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
         "set_timeline", "set_props", "constraint", "render_animation", "render_settings", "gp_new", "gp_draw",
         "gp_frames", "gp_info",
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
         "motion_info", "face_setup", "face_keys", "lip_sync", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
-        "crowd_promote", "asset_override", "walk_path", "look_at"]},
+        "crowd_promote", "asset_override", "walk_path", "look_at", "control_keys", "rig_switch", "rig_transfer", "rig_info",
+        "pose_library"]},
     "style-director": {"builtin": WRITE, "mcp": BASE + [
         "style_recipe", "style_apply", "style_measure", "style_match", "style_replay", "style_brief", "style_info",
         "render_settings", "render_passes"]},
@@ -107,6 +111,9 @@ AGENT_TOOLS = {
         "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
         "clip_load",
         "view_layers", "layers_render", "color_manage", "color_info", "image_convert", "lut_export", "color_config"]},
+    "physics-artist": {"builtin": WRITE, "mcp": BASE + [
+        "matter", "forces", "matter_bake", "gyroscope", "matter_info", "mesh_info", "transform", "set_props", "set_timeline",
+        "anim_info", "render_animation", "water_surface", "fluids_info"]},
     "vfx-supervisor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "set_material", "rigid_body", "rigid_connect", "particles",
         "particles_to_objects", "force_field", "cloth", "soft_body", "collision", "fluid", "ocean", "bake_physics",
@@ -118,7 +125,8 @@ AGENT_TOOLS = {
         "compositor", "plate_ingest", "continuity_check", "camera_lens", "set_props"]},
     "editor": {"builtin": WRITE, "mcp": BASE + [
         "scene_use", "strip_add", "strip_edit", "strip_split", "transition", "markers", "vse_info", "storyboard",
-        "render_animation", "set_timeline", "set_props"]},
+        "render_animation", "set_timeline", "set_props",
+        "edit_export", "edit_import", "edit_info", "edit_check", "subtitles_import", "subtitles_export"]},
     "ai-video-supervisor": {"builtin": WRITE + WEB, "mcp": BASE + [
         "handoff_pack", "plate_ingest", "continuity_check", "render_passes", "camera_lens", "anim_info",
         "shot_publish", "asset_link",

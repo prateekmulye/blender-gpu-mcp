@@ -242,8 +242,8 @@ def listed(exe):
 
 REPO = "https://github.com/prateekmulye/blender-gpu-mcp/blob/main/"
 AREAS = {"core": "Everyday work", "safety": "Safety", "engines": "Game engines", "gpu": "Graphics chip", "any-model": "Works with small models", "precision": "Precision modeling",
-         "handoff": "AI video handoff", "together": "Everything in one scene", "impossible": "Impossible geometry", "motion": "Character motion", "crowds": "Crowds", "fluids": "Water, smoke and light",
-         "destruct": "Destruction", "surface": "Materials and textures", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange"}
+         "handoff": "AI video handoff", "together": "Everything in one scene", "impossible": "Impossible geometry", "motion": "Character motion", "rigging": "Character rigs", "crowds": "Crowds", "fluids": "Water, smoke and light",
+         "destruct": "Destruction", "matter": "Natural physics", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
 WORDS = {"<": "limit: under", "<=": "limit: at most", ">": "limit: over", ">=": "limit: at least", "==": "must be", "!=": "must not be", "in": "must be one of", "is": "must be"}
 
 

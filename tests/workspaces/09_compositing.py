@@ -35,5 +35,5 @@ def _():
 seen(W, "Key a green screen", "tests/e2e.py", 'effects=[{"effect": "keying", "color": [0, 1, 0]}]', ["compositor"])
 seen(W, "Put a render over filmed footage", "tests/e2e.py", '{"effect": "over_clip", "clip": "Shot"}', ["compositor", "clip_load"])
 seen(W, "Cut out with a mask", "tests/e2e.py", '"mask alpha wrong"', ["compositor", "mask"])
-later(W, "Put together separate render layers and passes", 89, "layers_render")
+seen(W, "Put together separate render layers and passes", "tests/interchange.py", 'assert o["mean"] < 0.01 and 0.02 < o["front_covers"] < 0.5, o', ["layers_render"])
 gap(W, "Write files from inside a compositing graph", "Off on purpose: the render tools write the files, and only inside the project folder.")

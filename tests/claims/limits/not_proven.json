@@ -9,7 +9,15 @@
  },
  {
   "what": "Other professional programs.",
-  "why": "USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, not opened in Maya, Houdini, Nuke, Resolve or Unreal. Godot has not been tried."
+  "why": "USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried."
+ },
+ {
+  "what": "The walk set beside 57 recorded people.",
+  "why": "The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py."
+ },
+ {
+  "what": "The nine style matches pictured in TOOLS.md.",
+  "why": "Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests."
  },
  {
   "what": "Paid AI video models.",

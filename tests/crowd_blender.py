@@ -195,9 +195,14 @@ class Casts(unittest.TestCase):
         full = call("crowd_cast", name="Full", members=[{"object": "Ann"}], poses=8, max_vertices=100000)
         self.assertLess(got["members"][0]["vertices"], 1700)
         self.assertGreater(full["members"][0]["vertices"], 2 * got["members"][0]["vertices"])
-        thin, fine = (sorted(bpy.data.collections[n].objects, key=lambda o: o.name)[20].data for n in ("Thin", "Full"))
-        tree = BVHTree.FromPolygons(points(fine).tolist(), [tuple(p.vertices) for p in fine.polygons])
-        self.assertLess(max(tree.find_nearest(v)[3] for v in points(thin).tolist()), 0.01)
+        thin, full = (sorted(bpy.data.collections[n].objects, key=lambda o: o.name) for n in ("Thin", "Full"))
+        for k in range(0, len(thin), 5):
+            fine = full[k].data
+            tree = BVHTree.FromPolygons(points(fine).tolist(), [tuple(p.vertices) for p in fine.polygons])
+            V = points(thin[k].data)
+            self.assertLess(max(tree.find_nearest(v)[3] for v in V.tolist()), 0.01)
+            # the faces too: a face from the thigh to the hand would be a flap between them
+            self.assertLess(max(tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons), 0.02, k)
 
 
 class Street(unittest.TestCase):
@@ -239,7 +244,12 @@ class Street(unittest.TestCase):
         moved = self.P[-1, :, 0] - self.P[0, :, 0]
         forward = np.concatenate([moved[:35], -moved[35:]])
         self.assertGreater(forward.min(), 2)  # a few are held up at the kiosk
-        self.assertGreater(np.median(forward), 8)
+        far = [forward]
+        for seed in (1, 2, 4):  # one crowd's luck moves the median by half a meter, so four count together
+            call("crowd_new", **{**self.args, "name": "Luck", "seed": seed, "replace": seed > 1})
+            moved = seen("Luck", 240)[0][:, 0, 3] - seen("Luck", 1)[0][:, 0, 3]
+            far.append(np.concatenate([moved[:35], -moved[35:]]))
+        self.assertGreater(np.median(far), 8)
 
     def test_feet_stand_on_the_floor_and_hardly_slide(self):
         low, slide, travel = [], [], []
@@ -332,7 +342,7 @@ class Street(unittest.TestCase):
             for f in range(30, 230):
                 a, b = (np.concatenate([body(n, g) for n in meshes]) for g in (f, f + 1))
                 slip.append(planted_step(a, b))
-            self.assertLess(np.median(slip), 0.002, i)
+            self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put
 
     def test_refusals_change_nothing(self):
         call("gait_cycle", armature="Ann", style="walk", in_place=False, name="Going")

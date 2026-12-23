@@ -1,0 +1,47 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  biped_new: {"armature":"Ann","bones":53,"face":"AnnHead","height_m":1.7,"mesh":"AnnBody"}
+ok  control_rig: {"armature":"Ann","bones_added":230,"controls":["root","body","hips","bend","spine1","spine2","neck","head","shoulder.L","hand.L","elbow.L","fingers.L","thumb1.L","thumb2
+err control_rig: Ann already has a control rig; pass remove true first to build it again
+err control_rig: no object named 'Nobody'. The scene has: Ann, AnnBody, AnnHead
+ok  control_keys: {"action":"AnnControls","armature":"Ann","changed":["arm.R now follows its hand (IK)"],"frames":[1,20],"keys":6,"out_of_reach":[{"frame":1,"limb":"arm.R","short_by_cm":1}
+ok  rig_info: {"action":"AnnControls","armature":"Ann","beyond_joint_limits":[],"controls":[{"at":[0,0,0],"bone":"c_root","control":"root","does":["move","turn"]},{"at":[0,0,0.901],"bo
+err control_keys: no control named 'tail'. There are: root, body, hips, bend, spine1, spine2, neck, head, shoulder.L, hand.L, elbow.L, fingers.L, thumb1.L, thumb2.L, thumb3.L, index1.L, in
+err control_keys: arguments.keys[0].controls.hand.L.fly is not a known argument
+err control_keys: arguments.keys needs at least 1 items
+ok  rig_switch: {"armature":"Ann","body_moved_mm":0.001,"body_turned_deg":0,"frame":20,"keyed":true,"limbs":{"arm.R":"fk"}}
+ok  rig_switch: {"armature":"Ann","body_moved_mm":0,"body_turned_deg":0,"frame":25,"hand.R":"chest","keyed":true}
+err rig_switch: limbs and to go together
+ok  pose_library: {"bones":71,"description":"","pose":"Punch"}
+ok  pose_library: {"output":"poses/punch.json","poses":["Punch"]}
+err pose_library: path "../outside.json" is not allowed
+err pose_library: paths must be relative, with forward slashes
+err pose_library: these names are taken: Punch
+ok  pose_library: {"deleted":"Punch","left":0}
+ok  pose_library: {"poses":["Punch"]}
+ok  pose_library: {"amount":1,"armature":"Ann","bones":71,"keyed_at":40,"pose":"Punch"}
+ok  pose_library: {"poses":[{"bones":71,"description":"","name":"Punch"}],"total":1}
+ok  gait_cycle: {"armature":"Ann","clip":"Walk","cycle_frames":26,"frames":[1,27],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","planted_share":0.613,"seconds":1.
+ok  rig_transfer: {"action":"WalkControls","armature":"Ann","arms":"fk","frames":[1,27],"keys":5354,"largest_difference":{"deg":0,"mm":0.03},"legs":"ik"}
+ok  control_keys: {"action":"WalkControls","armature":"Ann","frames":[1,1],"keys":1}
+ok  rig_transfer: {"armature":"Ann","clip":"WalkLookingLeft","controls":"off: the skeleton now plays the clip","controls_action":"WalkControls","frames":[1,27],"in_place":true,"loop":true,
+err rig_transfer: no clip named 'Missing'
+ok  clip_use: {"armature":"Ann","clip":"WalkLookingLeft","ends_at":[0,-2.787,0],"frames":[1,53],"phase":0,"repeats":2,"track":"Motion","travel_m":2.787}
+ok  add_primitive: {"bottom":0,"location":[3,0,0.5],"name":"Door","size":[1,1,1],"top":1}
+ok  add_primitive: {"bottom":0,"location":[3,-6,0.25],"name":"Guest","size":[0.5,0.5,0.5],"top":0.5}
+ok  custom_props: {"properties":[{"name":"locked","value":false},{"max":100,"min":0,"name":"health","value":80}],"target":"objects/Door"}
+err custom_props: set[0]: value is outside min and max
+err custom_props: location is one of Blender's own settings; use set_props or pick another name
+ok  driver: {"gives":"degrees","index":2,"now":0,"prop":"rotation_euler","reads_in":"meters","target":"objects/Door"}
+err driver: rotation_euler already has a driver; pass replace true to swap it
+err driver: that would make a circle: the object would be moved by its own movement
+err driver: arguments.formula is not a known argument
+ok  transform: {"bottom":0.25,"location":[3,-1,0.5],"name":"Guest","size":[0.5,0.5,0.5],"top":0.75}
+ok  driver: {"gives":"degrees","index":2,"now":90,"prop":"rotation_euler","reads_in":"meters","target":"objects/Door"}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1797985609,"engi
+ok  control_rig: {"armature":"Ann","removed_bones":230}
+err rig_info: Ann has no control rig; build one with control_rig
+ok  rigify_rig: {"armature":"Wolf","bones":823,"collections":["Face","Face (Primary)","Face (Secondary)","Spine","Spine (Tweak)","Paws","Paws (Tweak)","Arm.L (IK)","Arm.L (FK)","Arm.L (T
+err rigify_rig: an object named Wolf already exists
+err rigify_rig: arguments.kind must be one of "human", "basic_human", "basic_quadruped", "horse", "cat", "wolf", "bird", "shark"
+RIGGING OK

@@ -13,7 +13,7 @@ import json, os, subprocess, sys, time
 
 exe, ws = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff"
+SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff,style,video,editorial,rigging,matter,brushes"
 LAST = 72
 
 
@@ -102,6 +102,31 @@ s("portal_pair", name="Door", a_location=[5.2, 0, 1.75], a_facing=[0, -1, 0], b_
 crossed = [s("portal_send", object=part, portal="Door A", frames=[1, LAST])["crosses_at_frame"] for part in ("HeroBody", "HeroHead")]
 assert max(crossed) - min(crossed) <= 6, crossed
 
+# A guard who stands breathing with full rig controls, and turns the head on top of that motion.
+s("biped_new", name="Guard", height=1.85, location=[10, -6, 0.05], heading_deg=230)
+s("gait_cycle", armature="Guard", name="Breathe", style="idle")
+s("control_rig", armature="Guard")
+s("clip_use", armature="Guard", clip="Breathe", start=1, until=LAST)
+copied = s("rig_transfer", armature="Guard", to="controls", start=1, end=LAST)
+assert copied["largest_difference"]["mm"] < 0.1, copied
+s("control_keys", armature="Guard", on_top=True, keys=[
+    {"frame": 20, "controls": {"head": {"turn_deg": [0, 0, 0]}}}, {"frame": 40, "controls": {"head": {"turn_deg": [0, 30, 0]}}}])
+
+# A steel ball let go from 2 m under the scene's own gravity, among people and bricks that it must leave alone.
+s("add_primitive", kind="uv_sphere", name="Steel ball", size=0.3, location=[6, -9, 0.05 + 0.15 + 2])
+s("matter", objects=["Steel ball"], material="steel")
+s("matter", objects=["Square"], material="concrete", behaves="still")
+dropped = s("matter_bake", frames=[1, LAST])
+fell = next(o for o in dropped["objects"] if o["object"] == "Steel ball")["first_hit"]  # 0.639 s and 6.26 m/s from 2 m
+assert fell[0] == 17 and abs(fell[1] - 6.26) < 0.05, dropped
+
+# A boulder shaped by one of Blender's own brushes.
+s("add_primitive", kind="uv_sphere", name="Boulder", size=1.6, segments=96, location=[-14, -8, 0.7])
+smooth = s("mesh_info", object="Boulder")["bounds_max"][2]
+s("brush_stroke", object="Boulder", mode="sculpt", brush="Clay Strips", radius=0.5, strength=1, strokes=[{"path": [[-14.4, -8, 1.5], [-13.6, -8, 1.5]]}])
+boulder = s("mesh_info", object="Boulder")
+assert boulder["bounds_max"][2] > smooth + 0.01, (smooth, boulder)
+
 # A basin with a floating cork, and a square still wet from rain.
 s("add_primitive", kind="cube", name="Basin", size=1, scale=[4.4, 3.4, 0.7], location=[-8.8, -4, 0.4])
 s("add_primitive", kind="cube", name="Hollow", size=1, scale=[4, 3, 0.7], location=[-8.8, -4, 0.55])
@@ -136,6 +161,7 @@ def measure(s):
     assert c["measured"]["fits"] and c["measured"]["lowest_foot_cm"] >= -0.1, c
     c = s("mesh_info", object="Ring")
     assert c["watertight"] and c["faces"] == ring["faces"] and c["materials"] == ["Old bronze"], c
+    assert s("mesh_info", object="Boulder") == boulder
     # The whole reply: sizes in micrometres, the scale, the field. A town must not change a cell.
     assert s("micro_info") == micro
     c = s("fluids_info")
@@ -144,6 +170,8 @@ def measure(s):
     c = s("world_report")
     out["trees"] = next(x["instances"] for x in c["layers"] if x["layer"] == "Forest")
     assert out["trees"] == forest["instances"], c
+    out["guard"] = s("rig_info", armature="Guard")
+    out["matter"] = s("matter_info")
     out["first objects"] = s("list_objects")["objects"]
     return out
 
@@ -159,6 +187,19 @@ sent = s("exchange_check", path="out/hero.usdc", tolerance_mm=0.5)
 assert sent["verdict"] in ("match", "matches", "pass", "ok"), sent
 pack = s("handoff_pack", shot="Square", tier="draft", engine="cycles", samples=1, width=192, height=108, frames=[1, LAST], controls=["beauty", "depth"])
 assert "Triangle" in pack["warning"], pack
+# The shot goes into an edit, and the edit out to another editor.
+s("scene_use", name="Cut", create=True)
+s("strip_add", kind="image", path="handoff/Square/beauty_start.png", name="Square shot", start=1, length=LAST, channel=1)
+s("edit_export", output="out/cut.otio", scene="Cut")
+assert s("edit_check", path="out/cut.otio", scene="Cut")["verdict"] == "pass"
+s("scene_use", name="Scene")
+
+# A drawn look goes over everything and comes off again without a trace.
+s("style_recipe", name="ink-town", look="comic")
+s("style_apply", recipe="ink-town")
+s("style_apply", clear=True)
+assert measure(s) == first, "a style left something behind"
+
 s("render", output="together.png", engine="cycles", device="cpu", samples=4, width=320, height=180)
 s("save_blend", output="together.blend")
 s.stop()

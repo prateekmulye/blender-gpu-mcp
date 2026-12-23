@@ -1,5 +1,5 @@
 {
- "source": "48be0406d67b2a35256f14bb2fe325180531fb7eb12146972e934a8d6a9597e5",
+ "source": "35095175189cc4d359ee31108a91e7cd62b4787bf7ec191ff2cc7c14ffec4d28",
  "tasks": [
   {
    "workspace": "Layout",
@@ -309,41 +309,51 @@
    "workspace": "Layout",
    "task": "Scatter thousands of objects by rule, with no overlaps",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 86,
+   "state": "proven",
    "tools": [
     "scatter"
-   ]
+   ],
+   "test": "tests/worlds.py",
+   "line": "self.assertGreater(per, 0.57)"
   },
   {
    "workspace": "Layout",
    "task": "Build cities, roads and terrain",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 86,
+   "state": "proven",
    "tools": [
-    "terrain_new"
-   ]
+    "terrain_new",
+    "city_new",
+    "road_new"
+   ],
+   "test": "tests/worlds.py",
+   "line": "self.assertGreater(self.apart(p, polys[j]), -1e-3, \"two buildings overlap\")"
   },
   {
    "workspace": "Layout",
    "task": "Keep one shot's layers apart with view layers",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
-    "view_layers"
-   ]
+    "view_layers",
+    "layers_render"
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert o[\"mean\"] < 0.01 and 0.02 < o[\"front_covers\"] < 0.5, o"
   },
   {
    "workspace": "Layout",
    "task": "Bring in and write USD and Alembic scenes",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
-    "usd_import"
-   ]
+    "usd_export",
+    "usd_import",
+    "alembic_export",
+    "alembic_import"
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert gap(mesh(seen, obj)[\"points\"][f], truth[obj][f]) < 1e-4, (name, obj, f)"
   },
   {
    "workspace": "Modeling",
@@ -861,11 +871,14 @@
    "workspace": "Modeling",
    "task": "Hard-surface CAD parts with exact edges",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 79,
+   "state": "proven",
    "tools": [
-    "precision toolset"
-   ]
+    "precise_model",
+    "precise_inspect",
+    "precise_place"
+   ],
+   "test": "tests/precise_check.py",
+   "line": "check(text.count(\"bore axis\") == 5 and \"vol=2.576\" in text, text)"
   },
   {
    "workspace": "UV Editing",
@@ -989,35 +1002,49 @@
    "covers": [
     "IMAGE UV rip_region"
    ],
-   "state": "missing",
-   "why": "Blender's rip works from the mouse position."
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "uv_brush"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "UV Editing",
-   "task": "Push and pinch UVs with a brush",
+   "task": "Push, pinch and relax UVs with a brush",
    "covers": [
     "IMAGE UV uv_sculpt_grab",
     "IMAGE UV uv_sculpt_pinch"
    ],
-   "state": "missing",
-   "why": "Needs a brush stroke in the UV editor."
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "uv_brush"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "UV Editing",
    "task": "Spread islands over several tiles (UDIM)",
    "covers": [],
-   "state": "missing",
-   "why": "No tool makes or paints UDIM pictures."
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "uv_unwrap",
+    "udim_layout"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "UV Editing",
    "task": "Tile pictures without visible seams",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_tile"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert t[\"seam_before\"] > 1.5 and t[\"seamless\"], t"
   },
   {
    "workspace": "Sculpting",
@@ -1290,62 +1317,379 @@
   },
   {
    "workspace": "Sculpting",
-   "task": "Use Blender's other sculpt brushes: clay strips, snake hook, pose, cloth, layer, scrape, elastic and 17 more",
+   "task": "Build up clay in strips",
    "covers": [
-    "brush SCULPT BLOB",
-    "brush SCULPT BLUR",
-    "brush SCULPT BOUNDARY",
-    "brush SCULPT CLAY_STRIPS",
-    "brush SCULPT CLAY_THUMB",
-    "brush SCULPT CLOTH",
-    "brush SCULPT DISPLACEMENT_ERASER",
-    "brush SCULPT DISPLACEMENT_SMEAR",
-    "brush SCULPT DRAW_FACE_SETS",
-    "brush SCULPT DRAW_SHARP",
-    "brush SCULPT ELASTIC_DEFORM",
-    "brush SCULPT LAYER",
-    "brush SCULPT MASK",
-    "brush SCULPT MULTIPLANE_SCRAPE",
-    "brush SCULPT NUDGE",
-    "brush SCULPT PAINT",
-    "brush SCULPT POSE",
-    "brush SCULPT ROTATE",
-    "brush SCULPT SCENE_PROJECT",
-    "brush SCULPT SIMPLIFY",
-    "brush SCULPT SMEAR",
-    "brush SCULPT SNAKE_HOOK",
-    "brush SCULPT THUMB",
-    "brush SCULPT TOPOLOGY",
-    "SCULPT paint",
-    "SCULPT mask",
-    "SCULPT draw_face_sets",
-    "SCULPT displacement_*"
+    "brush SCULPT CLAY_STRIPS"
    ],
-   "state": "missing",
-   "why": "The tool has its own eight brushes. Blender's own strokes do run with nothing on screen once an undo step exists, so a brush tool can be built."
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Sculpting",
-   "task": "Mask, hide, trim or group with a box, lasso or line",
+   "task": "Push clay like a thumb",
    "covers": [
-    "SCULPT box_*",
-    "SCULPT lasso_*",
-    "SCULPT line_*",
+    "brush SCULPT CLAY_THUMB"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Swell a rounded ridge",
+   "covers": [
+    "brush SCULPT BLOB"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Raise an even layer",
+   "covers": [
+    "brush SCULPT LAYER"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Cut a sharp groove",
+   "covers": [
+    "brush SCULPT DRAW_SHARP"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Scrape two flat sides with an edge between",
+   "covers": [
+    "brush SCULPT MULTIPLANE_SCRAPE"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Pull out a horn or tentacle",
+   "covers": [
+    "brush SCULPT SNAKE_HOOK"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Smudge the surface with a thumb",
+   "covers": [
+    "brush SCULPT THUMB"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Nudge the surface sideways",
+   "covers": [
+    "brush SCULPT NUDGE"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Pull as if it were rubber",
+   "covers": [
+    "brush SCULPT ELASTIC_DEFORM"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Bend a limb around a joint",
+   "covers": [
+    "brush SCULPT POSE"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Twist a part around",
+   "covers": [
+    "brush SCULPT ROTATE"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Drag a surface like cloth, with folds",
+   "covers": [
+    "brush SCULPT CLOTH"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Slide points along the surface and keep the shape",
+   "covers": [
+    "brush SCULPT TOPOLOGY"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Bend the open edge of a sheet",
+   "covers": [
+    "brush SCULPT BOUNDARY"
+   ],
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Paint a mask that protects parts, and erase it",
+   "covers": [
+    "SCULPT mask",
+    "brush SCULPT MASK"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Paint groups of faces (face sets)",
+   "covers": [
+    "SCULPT draw_face_sets",
+    "brush SCULPT DRAW_FACE_SETS"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Paint, blur and smear colour while sculpting",
+   "covers": [
+    "SCULPT paint",
+    "brush SCULPT PAINT",
+    "brush SCULPT BLUR",
+    "brush SCULPT SMEAR"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Add and remove detail only where you brush",
+   "covers": [
+    "brush SCULPT SIMPLIFY"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "mesh_info",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Press a sculpt onto another object",
+   "covers": [
+    "brush SCULPT SCENE_PROJECT"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Smear and wipe off fine detail in a multires sculpt",
+   "covers": [
+    "SCULPT displacement_*",
+    "brush SCULPT DISPLACEMENT_ERASER",
+    "brush SCULPT DISPLACEMENT_SMEAR"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "modifier",
+    "run_op",
+    "mesh_info",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Mask, group, hide and cut away with a box",
+   "covers": [
+    "SCULPT box_*"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_shape",
+    "mesh_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Mask, group, hide and cut away with a lasso",
+   "covers": [
+    "SCULPT lasso_*"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_shape",
+    "mesh_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Mask, group, hide and cut away with a polygon",
+   "covers": [
     "SCULPT polyline_*"
    ],
-   "state": "missing",
-   "why": "Needs a shape drawn over the view."
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_shape",
+    "mesh_info"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Sculpting",
-   "task": "Filter cloth or colour over the whole sculpt",
+   "task": "Mask, group, hide and cut away with a line",
    "covers": [
-    "SCULPT cloth_filter",
+    "SCULPT line_*"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_shape",
+    "mesh_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Flatten everything beyond a line",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_shape",
+    "mesh_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Change the colours of the whole sculpt, and mask one colour",
+   "covers": [
     "SCULPT color_filter",
     "SCULPT mask_by_color"
    ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "brush_stroke",
+    "sculpt_filter"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Sculpting",
+   "task": "Let the whole sculpt fall or swell like cloth in one go",
+   "covers": [
+    "SCULPT cloth_filter"
+   ],
    "state": "missing",
-   "why": "Not tried with a result we could measure yet."
+   "why": "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work."
   },
   {
    "workspace": "Texture Paint",
@@ -1414,55 +1758,152 @@
   },
   {
    "workspace": "Texture Paint",
-   "task": "Paint on the model with a brush: draw, soften, smear, clone, fill, mask",
+   "task": "Paint, fill and erase on the model",
    "covers": [
-    "PAINT_TEXTURE *",
-    "IMAGE PAINT *",
-    "PAINT_VERTEX brush",
-    "PAINT_VERTEX smear",
-    "brush IMAGE *",
-    "brush VERTEX DRAW",
-    "brush VERTEX SMEAR"
+    "PAINT_TEXTURE brush",
+    "PAINT_TEXTURE fill",
+    "IMAGE PAINT brush",
+    "IMAGE PAINT fill",
+    "brush IMAGE DRAW",
+    "brush IMAGE FILL"
    ],
-   "state": "missing",
-   "why": "No brush tool yet. Blender's vertex and weight strokes run with nothing on screen, so one can be built; strokes on a picture still need a test."
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "paint_canvas",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Texture Paint",
-   "task": "Paint with layers, stencils and textures",
+   "task": "Soften, smear and clone paint on the model",
+   "covers": [
+    "PAINT_TEXTURE soften",
+    "PAINT_TEXTURE smear",
+    "PAINT_TEXTURE clone",
+    "IMAGE PAINT soften",
+    "IMAGE PAINT smear",
+    "IMAGE PAINT clone",
+    "brush IMAGE SOFTEN",
+    "brush IMAGE SMEAR",
+    "brush IMAGE CLONE"
+   ],
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "paint_canvas",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Texture Paint",
+   "task": "Paint through a stencil, and paint the stencil itself",
+   "covers": [
+    "PAINT_TEXTURE mask",
+    "IMAGE PAINT mask",
+    "brush IMAGE MASK"
+   ],
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "paint_canvas",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Texture Paint",
+   "task": "Paint in layers with opacity and blending",
    "covers": [],
-   "state": "missing",
-   "why": "Needs the brush tool first."
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "paint_canvas",
+    "brush_stroke",
+    "set_props",
+    "set_camera",
+    "set_world",
+    "render"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Texture Paint",
+   "task": "Paint with a texture and a shaped brush",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "paint_canvas",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Texture Paint",
+   "task": "Paint one stroke across several UDIM tiles",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "uv_unwrap",
+    "udim_layout",
+    "paint_canvas",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Texture Paint",
+   "task": "Paint and smear vertex colour with a brush",
+   "covers": [
+    "PAINT_VERTEX brush",
+    "PAINT_VERTEX smear",
+    "brush VERTEX DRAW",
+    "brush VERTEX SMEAR"
+   ],
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Texture Paint",
    "task": "Paint a model by projecting pictures from an image model",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
+    "surface_views",
     "surface_project"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert min(held) > 26, held"
   },
   {
    "workspace": "Texture Paint",
    "task": "Add wear, dirt and growth in layers",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_material"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert grown[0] < 0.1 and grown[0] < grown[1] < grown[2] and grown[2] > 0.3, grown"
   },
   {
    "workspace": "Texture Paint",
    "task": "Bake every map a game engine needs",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_bake"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert {\"baseColorTexture\", \"metallicRoughnessTexture\"} <= set(pbr) and {\"normalTexture\", \"occlusionTexture\", \"emissiveTexture\"} <= set(m), m"
   },
   {
    "workspace": "Shading",
@@ -1606,11 +2047,12 @@
    "workspace": "Shading",
    "task": "Ready-made layered materials: rust, moss, snow, dust",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_material"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert is_red(a[0][\"current\"][128][128]) and not any(is_red(c) for r in a[1][\"current\"] for c in r)"
   },
   {
    "workspace": "Animation",
@@ -1899,36 +2341,83 @@
   },
   {
    "workspace": "Animation",
-   "task": "Drive one setting with a formula of others (drivers)",
+   "task": "Drive one setting with others (drivers), with no formula",
    "covers": [],
-   "state": "missing",
-   "why": "Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely."
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "driver",
+    "transform",
+    "bake_anim"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Animation",
-   "task": "Paint bone weights with a brush",
+   "task": "Keep and apply a library of poses",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "armature_new",
+    "set_props",
+    "pose_library"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Build a full control rig in one step",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "biped_new",
+    "control_rig",
+    "control_keys",
+    "rig_info",
+    "rig_switch"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Build an animal rig with Rigify",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "rigify_rig"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Edit a recorded or made clip by hand on the controls",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "biped_new",
+    "control_rig",
+    "gait_cycle",
+    "rig_transfer",
+    "control_keys"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Animation",
+   "task": "Paint, smear and fade bone weights with a brush",
    "covers": [
     "PAINT_WEIGHT brush",
     "PAINT_WEIGHT smear",
     "brush WEIGHT DRAW",
     "brush WEIGHT SMEAR"
    ],
-   "state": "missing",
-   "why": "No brush tool yet. Blender's weight strokes do run with nothing on screen."
-  },
-  {
-   "workspace": "Animation",
-   "task": "Keep and apply a library of poses",
-   "covers": [],
-   "state": "missing",
-   "why": "Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project."
-  },
-  {
-   "workspace": "Animation",
-   "task": "Build a full control rig in one step (Rigify)",
-   "covers": [],
-   "state": "missing",
-   "why": "The add-on is not driven by any tool."
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "brush_stroke",
+    "brush_shape"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Animation",
@@ -1939,43 +2428,49 @@
   },
   {
    "workspace": "Animation",
+   "task": "Animate crowds, herds and flocks",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "crowd_cast",
+    "crowd_new"
+   ],
+   "test": "tests/crowd_blender.py",
+   "line": "self.assertEqual(hits, 0)"
+  },
+  {
+   "workspace": "Animation",
    "task": "Bring motion capture onto a character",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
     "motion_import"
-   ]
+   ],
+   "test": "tests/motion.py",
+   "line": "assert got[\"arm_direction_error_deg\"] < 1"
   },
   {
    "workspace": "Animation",
    "task": "Walk and run cycles with planted feet",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
     "gait_cycle"
-   ]
+   ],
+   "test": "tests/motion.py",
+   "line": "assert walk[\"loop\"] and walk[\"slide_cm\"] < 0.1, walk"
   },
   {
    "workspace": "Animation",
    "task": "Lip sync and facial expressions",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
-    "lip_sync"
-   ]
-  },
-  {
-   "workspace": "Animation",
-   "task": "Animate crowds, herds and flocks",
-   "covers": [],
-   "state": "in a pull request",
-   "pr": 87,
-   "tools": [
-    "crowd_new"
-   ]
+    "lip_sync",
+    "face_keys"
+   ],
+   "test": "tests/motion.py",
+   "line": "assert \"jaw_open\" in spoken[\"moved\"] and spoken[\"sound\"], spoken"
   },
   {
    "workspace": "Rendering",
@@ -2139,21 +2634,24 @@
    "workspace": "Rendering",
    "task": "Render view layers for compositing in one call",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
     "layers_render"
-   ]
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert s[\"mean\"] < 0.001 and min(s[\"each\"].values()) > 0.01, s"
   },
   {
    "workspace": "Rendering",
    "task": "Studio colour: ACES, OCIO and lookup tables",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
-    "color_manage"
-   ]
+    "color_manage",
+    "lut_export"
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert witness(\"aces\", path=at(\"ramp.exr\"), to=[at(f\"conv/{space}.exr\"), space])[\"relative\"] < 0.002"
   },
   {
    "workspace": "Compositing",
@@ -2233,11 +2731,12 @@
    "workspace": "Compositing",
    "task": "Put together separate render layers and passes",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
     "layers_render"
-   ]
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert o[\"mean\"] < 0.01 and 0.02 < o[\"front_covers\"] < 0.5, o"
   },
   {
    "workspace": "Compositing",
@@ -2395,17 +2894,23 @@
   },
   {
    "workspace": "Scripting",
+   "task": "Keep your own data on objects (custom properties)",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "custom_props",
+    "animate",
+    "set_props"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Scripting",
    "task": "Write and run Python",
    "covers": [],
    "state": "missing",
    "why": "Off on purpose: no tool runs code a model wrote. Settings, operators and nodes are open instead."
-  },
-  {
-   "workspace": "Scripting",
-   "task": "Keep your own data on objects (custom properties)",
-   "covers": [],
-   "state": "missing",
-   "why": "Not built. Needed for game export and rig controls, and safe to add."
   },
   {
    "workspace": "Grease Pencil",
@@ -2580,26 +3085,158 @@
   },
   {
    "workspace": "Grease Pencil",
-   "task": "Push, grab, pinch, twist and smooth strokes with a brush",
+   "task": "Grab part of a line and pull it",
    "covers": [
-    "SCULPT_GREASE_PENCIL *",
-    "brush GPENCIL_SCULPT *"
+    "brush GPENCIL_SCULPT GRAB",
+    "SCULPT_GREASE_PENCIL brush"
    ],
-   "state": "missing",
-   "why": "No brush tool yet for drawings; whole selections can be edited."
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Grease Pencil",
-   "task": "Paint colour and weight on strokes with a brush",
+   "task": "Push lines along the stroke",
+   "covers": [
+    "brush GPENCIL_SCULPT PUSH"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Pinch lines together",
+   "covers": [
+    "brush GPENCIL_SCULPT PINCH"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Twist lines around a point",
+   "covers": [
+    "brush GPENCIL_SCULPT TWIST"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Shake lines at random",
+   "covers": [
+    "brush GPENCIL_SCULPT RANDOMIZE"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Smooth a shaky line with a brush",
+   "covers": [
+    "brush GPENCIL_SCULPT SMOOTH"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Thicken lines and strengthen their ink with a brush",
+   "covers": [
+    "brush GPENCIL_SCULPT THICKNESS",
+    "brush GPENCIL_SCULPT STRENGTH"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Stamp copies of a drawing with a brush",
+   "covers": [
+    "SCULPT_GREASE_PENCIL clone",
+    "brush GPENCIL_SCULPT CLONE"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Paint, replace, blur, average and smear colour along lines",
    "covers": [
     "VERTEX_GREASE_PENCIL *",
     "brush GPENCIL_VERTEX *",
-    "WEIGHT_GREASE_PENCIL *",
-    "brush GPENCIL_WEIGHT *",
     "brush GPENCIL TINT"
    ],
-   "state": "missing",
-   "why": "No brush tool yet for drawings."
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Paint, blur, average and smear weights along lines",
+   "covers": [
+    "WEIGHT_GREASE_PENCIL *",
+    "brush GPENCIL_WEIGHT *"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Grease Pencil",
@@ -2608,19 +3245,15 @@
     "PAINT_GREASE_PENCIL Erase",
     "brush GPENCIL ERASE"
    ],
-   "state": "missing",
-   "why": "Whole strokes can be deleted, but there is no eraser yet."
-  },
-  {
-   "workspace": "Grease Pencil",
-   "task": "Bend drawings, place a texture on them, and edit curve handles with the pen",
-   "covers": [
-    "EDIT_GREASE_PENCIL bend",
-    "EDIT_GREASE_PENCIL texture_gradient",
-    "EDIT_GREASE_PENCIL pen"
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_stroke",
+    "brush_shape"
    ],
-   "state": "missing",
-   "why": "These need a mouse drag; no tool stands in for one yet."
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Grease Pencil",
@@ -2629,8 +3262,38 @@
     "PAINT_GREASE_PENCIL trim",
     "PAINT_GREASE_PENCIL carver"
    ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_draw",
+    "brush_shape"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Turn and place a fill's texture along a line",
+   "covers": [
+    "EDIT_GREASE_PENCIL texture_gradient"
+   ],
+   "state": "proven",
+   "tools": [
+    "gp_new",
+    "gp_material",
+    "gp_draw",
+    "brush_shape"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Grease Pencil",
+   "task": "Bend drawings, and edit curve handles with the pen",
+   "covers": [
+    "EDIT_GREASE_PENCIL bend",
+    "EDIT_GREASE_PENCIL pen"
+   ],
    "state": "missing",
-   "why": "Blender's trim works on a lasso drawn on screen, and no tool draws one yet."
+   "why": "These need a mouse drag; no tool stands in for one yet."
   },
   {
    "workspace": "Video Editing",
@@ -2776,17 +3439,73 @@
   },
   {
    "workspace": "Video Editing",
-   "task": "Swap the edit with other editing programs (EDL, OTIO, AAF)",
+   "task": "Move a cut to and from other editing programs as OpenTimelineIO",
    "covers": [],
-   "state": "missing",
-   "why": "Not built. Premiere, Resolve and Avid users need it to move a cut in or out."
+   "state": "proven",
+   "tools": [
+    "strip_add",
+    "strip_edit",
+    "transition",
+    "markers",
+    "edit_export",
+    "render_animation",
+    "edit_import",
+    "vse_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Video Editing",
+   "task": "Move a cut to and from other editing programs as an EDL",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "set_props",
+    "strip_add",
+    "strip_edit",
+    "transition",
+    "markers",
+    "edit_export",
+    "render_animation",
+    "edit_import",
+    "vse_info"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Video Editing",
+   "task": "Find out what changed between the edit and a timeline file",
+   "covers": [],
+   "state": "proven",
+   "tools": [
+    "strip_add",
+    "strip_edit",
+    "transition",
+    "markers",
+    "edit_export",
+    "edit_check",
+    "edit_info"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Video Editing",
    "task": "Write captions and subtitle files",
    "covers": [],
+   "state": "proven",
+   "tools": [
+    "subtitles_import",
+    "vse_info",
+    "subtitles_export"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Video Editing",
+   "task": "Swap the edit with other editing programs as AAF",
+   "covers": [],
    "state": "missing",
-   "why": "Titles work, but subtitle files are not read or written."
+   "why": "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files."
   },
   {
    "workspace": "Motion Tracking",
@@ -2923,13 +3642,14 @@
   },
   {
    "workspace": "Motion Tracking",
-   "task": "Turn filmed people into motion",
+   "task": "Bring in the motion of filmed people from a capture file (BVH or FBX)",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
     "motion_import"
-   ]
+   ],
+   "test": "tests/motion_blender.py",
+   "line": "self.assertLess(np.abs(seen - truth[::5]).max(), 2e-3)  # every fifth of 120 per second"
   },
   {
    "workspace": "Masking",
@@ -3135,16 +3855,86 @@
   },
   {
    "workspace": "Physics and hair",
-   "task": "Comb, cut, grow, puff and place hair with a brush",
+   "task": "Plant hair with a brush, thin it out and delete it",
    "covers": [
-    "SCULPT_CURVES *",
-    "brush CURVES_SCULPT *",
+    "SCULPT_CURVES add",
+    "SCULPT_CURVES delete",
+    "SCULPT_CURVES density",
+    "brush CURVES_SCULPT ADD",
+    "brush CURVES_SCULPT DELETE",
+    "brush CURVES_SCULPT DENSITY"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "uv_unwrap",
+    "run_op",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Physics and hair",
+   "task": "Comb, puff, pinch, smooth, pull and slide hair with a brush",
+   "covers": [
+    "SCULPT_CURVES brush",
+    "brush CURVES_SCULPT COMB",
+    "brush CURVES_SCULPT PUFF",
+    "brush CURVES_SCULPT PINCH",
+    "brush CURVES_SCULPT SMOOTH",
+    "brush CURVES_SCULPT SNAKE_HOOK",
+    "brush CURVES_SCULPT SLIDE"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "uv_unwrap",
+    "run_op",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Physics and hair",
+   "task": "Cut hair and let it grow with a brush",
+   "covers": [
+    "brush CURVES_SCULPT CUT",
+    "brush CURVES_SCULPT GROW_SHRINK"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "uv_unwrap",
+    "run_op",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Physics and hair",
+   "task": "Brush only the hair you picked",
+   "covers": [
+    "brush CURVES_SCULPT SELECTION_PAINT"
+   ],
+   "state": "proven",
+   "tools": [
+    "add_primitive",
+    "uv_unwrap",
+    "run_op",
+    "brush_stroke"
+   ],
+   "test": "tests/workspaces.py"
+  },
+  {
+   "workspace": "Physics and hair",
+   "task": "Groom the old particle hair with a brush, and draw or pen curves freehand",
+   "covers": [
     "PARTICLE *",
     "EDIT_CURVES draw",
     "EDIT_CURVES pen"
    ],
    "state": "missing",
-   "why": "No brush tool yet for hair."
+   "why": "Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse."
   },
   {
    "workspace": "Physics and hair",
@@ -3157,21 +3947,29 @@
    "workspace": "Physics and hair",
    "task": "Water, fog, wet looks and light through water",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 92,
+   "state": "proven",
    "tools": [
-    "fluid_presets"
-   ]
+    "water_surface",
+    "fog",
+    "wet_surface",
+    "caustics",
+    "optic_material"
+   ],
+   "test": "tests/fluids_blender.py",
+   "line": "self.assertAlmostEqual(bent, want, delta=0.2)"
   },
   {
    "workspace": "Physics and hair",
    "task": "Break things apart",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 90,
+   "state": "proven",
    "tools": [
-    "fracture"
-   ]
+    "fracture",
+    "fracture_bond",
+    "destruct_bake"
+   ],
+   "test": "tests/destruct_blender.py",
+   "line": "self.assertLess(abs(got - total) / total, 1e-3)"
   }
  ]
 }

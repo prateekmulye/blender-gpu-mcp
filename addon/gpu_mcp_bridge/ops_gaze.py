@@ -25,7 +25,7 @@ from . import motion_math as mm
 from .ops import OpError, _int, _name, _num, _obj, _scene, _vec
 from .ops_anim import _armature
 from .ops_face import _face, _find, _put
-from .ops_motion import CLIP_KEY, _curve, _free, _new_action, _note, _roles, _turns
+from .ops_motion import CLIP_KEY, SETTINGS, _curve, _free, _new_action, _note, _roles, _turns
 
 TRACK = "Look"
 REACH = 105.0  # how far round people look without turning the body, in degrees
@@ -148,6 +148,10 @@ def op_look_at(args):
     rate = _num(args, "blinks_per_minute", 17.0, 0, 60)
     rng = np.random.default_rng(_int(args, "seed", 1, 0, 1_000_000))
     fps = scene.render.fps / scene.render.fps_base
+
+    knobs = rig.pose.bones.get(SETTINGS)
+    if knobs is not None and knobs.get("controls"):
+        raise OpError(f"{rig.name} is moved by its control rig, which would hide this. Key its look control with control_keys, or turn the controls into a clip with rig_transfer first.")
 
     # the body as it moves without this layer
     ad = rig.animation_data or rig.animation_data_create()

@@ -138,5 +138,15 @@
     "claim": "No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps",
     "test": "tests/human_motion.py",
     "line": "self.assertGreater(min(low), -0.012)"
+  },
+  {
+    "claim": "A route is followed in world meters on turned, moved, scaled and Y-up rigs",
+    "test": "tests/human_motion.py",
+    "line": "np.testing.assert_allclose(legs[-1, :2], [x + 1.5, y - 2], atol=0.06)"
+  },
+  {
+    "claim": "Ankles stay in the range of a loaded ankle in every gait",
+    "test": "tests/human_motion.py",
+    "line": "self.assertLess(max(m[f\"ankle.{s}\"].max() for s in \"LR\"), 36)"
   }
 ]

@@ -1,0 +1,343 @@
+{
+ "suite": "tests/matter_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py",
+ "date": "2026-12-23 00:29 UTC",
+ "seconds": 166,
+ "commit": "702f0ea67751",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "ffb0e45a38e1a6a6",
+ "product": "b8f4bae2add35224",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "weight comes from the mesh's volume and the material's density",
+   "line": "self.near(a, 7850 * 4 / 3 * math.pi * 0.1 ** 3, 0.01, \"10 cm steel ball\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "a, off from 7850 * 4 / 3 * math.pi * 0.1 ** 3",
+     "measured": 0.0620031,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "things fall at the right rate in a vacuum and on the Moon",
+   "line": "self.near(50 + 3 - g / 2, z[2], 0.0005, place)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "50 + 3 - g / 2, off from z[2]",
+     "measured": 0.0102149,
+     "is": "<=",
+     "limit": 0.0005
+    }
+   ]
+  },
+  {
+   "claim": "a bounce keeps the material's share of the speed",
+   "line": "self.near(max(z[14:]), 0.49, 0.02, \"height after one bounce is bounce squared\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(z[14:]), off from 0.49",
+     "measured": 0.000798503,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "things slide down a slope at the rate friction allows, and hold when it is shallow enough",
+   "line": "self.near(moved, G * (math.sin(t) - 0.5 * math.cos(t)) / 2, 0.02, \"slide in one second\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "moved, off from G * (math.sin(t) - 0.5 * math.cos(t)) / 2",
+     "measured": 0.000796834,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "a ball rolls at 5/7 of the slope's pull",
+   "line": "self.near(s[\"Ball\"], 5 / 7 * G * math.sin(t) / 2, 0.02, \"solid ball: 5/7 g sin\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "s['Ball'], off from 5 / 7 * G * math.sin(t) / 2",
+     "measured": 0.00144113,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "a pendulum keeps time within half a percent",
+   "line": "self.near((t0[-1] - t0[0]) / (len(t0) - 1) * 2, want, 0.005, \"swinging rod period\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(t0[-1] - t0[0]) / (len(t0) - 1) * 2, off from want",
+     "measured": 8.98415e-05,
+     "is": "<=",
+     "limit": 0.005
+    }
+   ]
+  },
+  {
+   "claim": "a chain with a weight eight times its links does not stretch or gain height",
+   "line": "self.assertLess(high.max() - high[0], 0.01 * m.sum() * 0.96, \"it never swings above where it started\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "high.max() - high[0]",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.554794
+    }
+   ]
+  },
+  {
+   "claim": "a spinning wheel leans round at the gyroscope formula's rate",
+   "line": "self.near(turn[-1] / 2, G * 0.2 / (0.15 ** 2 / 2 * 300), 0.03, \"precession, rad/s\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "turn[-1] / 2, off from G * 0.2 / (0.15 ** 2 / 2 * 300)",
+     "measured": 0.000731509,
+     "is": "<=",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "a stack stands and comes to rest",
+   "line": "self.assertTrue(row(r, f\"B{k}\")[\"at_rest\"])",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "a falling light ball reaches its terminal speed within 15 percent",
+   "line": "self.near((z[108] - z[120]) * 2, want, 0.15, \"terminal speed\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(z[108] - z[120]) * 2, off from want",
+     "measured": 1.08395,
+     "is": "<=",
+     "limit": 0.15
+    }
+   ]
+  },
+  {
+   "claim": "ice floats as deep as Archimedes says",
+   "line": "self.assertAlmostEqual(path(\"Ice\", 120, 144)[:, 2, 3].mean(), 0.1 - 0.2 * rho / 998, delta=0.006)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "path('Ice', 120, 144)[:, 2, 3].mean(), off from 0.1 - 0.2 * rho / 998",
+     "measured": 0.00390615,
+     "is": "<=",
+     "limit": 0.006
+    }
+   ]
+  },
+  {
+   "claim": "in a spinning station a thrown thing curves as it should",
+   "line": "self.assertLess(np.linalg.norm(got - want), 0.02, f\"{got} {want}\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.linalg.norm(got - want)",
+     "measured": 0.00486283,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "Blender's own gravity is set to the same value",
+   "line": "self.assertAlmostEqual(sc.gravity[2], -3.72, 3)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "cloth stretches under 4 percent when draped",
+   "line": "self.assertLess(row(r, \"Cloth\")[\"stretched\"], 0.04)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "row(r, 'Cloth')['stretched']",
+     "measured": 0.007,
+     "is": "<",
+     "limit": 0.04
+    }
+   ]
+  },
+  {
+   "claim": "a silk flag in a gusty breeze stretches under 6 percent at its worst moment",
+   "line": "self.assertLess(max(np.percentile(q / long[0], 99) for q in long) - 1, 0.06, \"silk hardly stretches while it flaps\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((np.percentile(q / long[0], 99) for q in long)) - 1",
+     "measured": 0.0424418,
+     "is": "<",
+     "limit": 0.06
+    }
+   ]
+  },
+  {
+   "claim": "sheets droop within 10 percent of the bending formula",
+   "line": "self.near(-p[:, 2].min(), want, 0.1, f\"{mat} droop\")",
+   "times": 2,
+   "checks": [
+    {
+     "what": "-p[:, 2].min(), off from want",
+     "measured": 0.000212289,
+     "is": "<=",
+     "limit": 0.1
+    }
+   ]
+  },
+  {
+   "claim": "a soft block squashes within 20 percent of the formula",
+   "line": "self.near(0.2 - top, want, 0.2, \"squash\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "0.2 - top, off from want",
+     "measured": 0.00177443,
+     "is": "<=",
+     "limit": 0.2
+    }
+   ]
+  },
+  {
+   "claim": "a soft block keeps its volume within 3 percent",
+   "line": "self.near(abs(bm.calc_volume()), 0.008, 0.03, \"volume\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(bm.calc_volume()), off from 0.008",
+     "measured": 8.09874e-05,
+     "is": "<=",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "hair does not stretch",
+   "line": "self.assertLess(abs(le / 0.1492 - 1).max(), 0.02, \"hair does not stretch\")",
+   "times": 2,
+   "checks": [
+    {
+     "what": "abs(le / 0.1492 - 1).max()",
+     "measured": 0.00111413,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "plants lean down wind and their feet stay in the ground",
+   "line": "self.assertLess(np.linalg.norm((z - a)[foot], axis=1).max(), 1e-4, \"feet stay in the ground\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.linalg.norm((z - a)[foot], axis=1).max()",
+     "measured": 9.34429e-12,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "a dry sand heap rests at a natural slope",
+   "line": "self.assertTrue(22 < slope < 38, f\"dry sand rests at about 30 to 35 degrees; this heap at {slope:.1f}\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "slope",
+     "measured": 27.3073,
+     "is": ">",
+     "limit": 22
+    },
+    {
+     "what": "slope",
+     "measured": 27.3073,
+     "is": "<",
+     "limit": 38
+    }
+   ]
+  },
+  {
+   "claim": "the same scene gives the same motion, also in a newly started Blender",
+   "line": "self.assertEqual(prints[0], prints[1])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "prints[0]",
+     "measured": "d61a715b4108556c",
+     "is": "==",
+     "limit": "d61a715b4108556c"
+    }
+   ]
+  },
+  {
+   "claim": "clearing a bake puts things back exactly",
+   "line": "self.assertTrue(np.array_equal(path(\"Box\", 1, 1)[0], start))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "all 48 materials can be used and bring a look",
+   "line": "self.assertEqual(do(\"matter\", objects=[n], material=n)[\"looks_like\"], f\"matter {n}\")",
+   "times": 48,
+   "checks": [
+    {
+     "what": "do('matter', objects=[n], material=n)['looks_like']",
+     "measured": "matter steel",
+     "is": "==",
+     "limit": "matter steel"
+    }
+   ]
+  },
+  {
+   "claim": "the gyroscope reads felt weight within 1 percent",
+   "line": "self.near(r[\"felt_g\"][\"average\"], math.hypot(1, 9.8 / G), 0.01, \"felt weight\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['felt_g']['average'], off from math.hypot(1, 9.8 / G)",
+     "measured": 0.00373415,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "the gyroscope tells a real jump from a floaty one",
+   "line": "self.assertIn(verdict, r[\"verdict\"])",
+   "times": 2,
+   "checks": [
+    {
+     "what": "verdict",
+     "measured": "like a real thing",
+     "is": "in",
+     "limit": "falls like a real thing"
+    }
+   ]
+  }
+ ]
+}

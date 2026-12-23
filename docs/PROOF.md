@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**292 of 326 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**392 of 417 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -29,47 +29,40 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 - **Blender's own window and live mode.** All runs used Blender without a window. Live mode has a test for the connection, not for a long working session.
 - **Macs and graphics chips.** Every record so far is from Linux on a processor. Windows builds from the same code and has never been tried.
-- **Other professional programs.** USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, not opened in Maya, Houdini, Nuke, Resolve or Unreal. Godot has not been tried.
+- **Other professional programs.** USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried.
+- **The walk set beside 57 recorded people.** The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py.
+- **The nine style matches pictured in TOOLS.md.** Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests.
 - **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. No clip from a paid model has been through it.
 - **Taste.** A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good.
+- **Blender's own brushes run along a path with nothing on screen.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
+- **Masked parts of a sculpt stay put.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
+- **Box, lasso and polygon act on exactly what they cover.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
+- **One stroke paints across several UDIM tiles.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
+- **Combing hair keeps its roots in place.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
+- **Trim lines cuts a drawn line at the crossing.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
+- **A weight gradient is even from one end to the other.** No recorded run yet: `python3 scripts/proof.py run workspaces`.
 - **A camera solved from tracked footage has under 3 pixels of error.** No recorded run yet: `python3 scripts/proof.py run e2e`.
 - **Picture and sound of an exported edit line up on the exact frame.** No recorded run yet: `python3 scripts/proof.py run e2e`.
 - **A sculpted head becomes a low-poly copy within its triangle budget.** No recorded run yet: `python3 scripts/proof.py run e2e`.
 - **A baked normal map travels in the GLB.** No recorded run yet: `python3 scripts/proof.py run e2e`.
 - **A failed mesh edit leaves the mesh as it was.** No recorded run yet: `python3 scripts/proof.py run e2e`.
 - **Texel density is even across objects after unwrapping.** No recorded run yet: `python3 scripts/proof.py run e2e`.
-- **The tool counts and list sizes on these pages are the server's own.** No recorded run yet: `python3 scripts/proof.py run counts`.
+- **Thinned copies stay within 1 cm of the full body.** No recorded run yet: `python3 scripts/proof.py run crowd_blender`.
+- **Two opposite streams get past each other.** No recorded run yet: `python3 scripts/proof.py run crowd_blender`.
+- **Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included.** No recorded run yet: `python3 scripts/proof.py run crowd_blender`.
+- **The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh.** No recorded run yet: `python3 scripts/proof.py run crowd_blender`.
 - **Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
 - **A 1280x720 Cycles picture with 128 samples takes under a minute on the graphics chip.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
 - **The graphics chip and the processor render the same picture, within 3 of 255 on average.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
-- **The same seed and arguments give exactly the same terrain, for every preset.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Eroded land drains: water has a way down from every point of the terrain.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Rain erosion accounts for all the soil it moves.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **A river's water surface never runs uphill.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **A saved heightmap comes back within one step of 16 bits.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **A road never climbs faster than max_grade (within 0.1 percentage points).** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **The ground never pokes through a road.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **route moves less than half the soil of a straight road over the same mountains.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **City buildings never overlap.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Every city street can be reached from every other.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Scattered instances stand on the surface and obey the distance rules.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random).** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **count places exactly the number asked for.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **Level of detail follows the live camera, and world_report matches what Blender draws.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **At its switch distance a simpler level strays from the full shape by no more than one pixel.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **camera_cull never drops an instance whose origin is in view.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **One layer holds a million instances with under a million stored triangles.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **With a million trees, level of detail cuts the triangles to draw to under a tenth.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **A refused call leaves the scene as it was.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **One layer can hold 5 million instances.** No recorded run yet: `python3 scripts/proof.py run worlds`.
-- **One city can hold more than 50,000 buildings.** No recorded run yet: `python3 scripts/proof.py run worlds`.
+- **A route is followed in world meters on turned, moved, scaled and Y-up rigs.** No recorded run yet: `python3 scripts/proof.py run human_motion`.
+- **Ankles stay in the range of a loaded ankle in every gait.** No recorded run yet: `python3 scripts/proof.py run human_motion`.
+- **A steel ball dropped 2 m in the full scene lands on the right frame at 6.26 m/s.** No recorded run yet: `python3 scripts/proof.py run together`.
+- **A timeline file written from the full scene matches the edit on every frame.** No recorded run yet: `python3 scripts/proof.py run together`.
+- **A drawn style put on the full scene comes off again without changing any measurement.** No recorded run yet: `python3 scripts/proof.py run together`.
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 44 tests, 69 minutes in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 53 tests, 79 minutes in total.
 
 <a id="core"></a>
 
@@ -83,7 +76,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="core-a-baked-normal-map-travels-in-the-glb"></a>A baked normal map travels in the GLB | **no record yet** | [`e2e`](../tests/e2e.py#L360) |
 | <a id="core-a-failed-mesh-edit-leaves-the-mesh-as-it"></a>A failed mesh edit leaves the mesh as it was | **no record yet** | [`e2e`](../tests/e2e.py#L637) |
 | <a id="core-texel-density-is-even-across-objects-after-unwrapping"></a>Texel density is even across objects after unwrapping | **no record yet** | [`e2e`](../tests/e2e.py#L656) |
-| <a id="core-the-tool-counts-and-list-sizes-on-these-pages"></a>The tool counts and list sizes on these pages are the server's own | **no record yet** | [`counts`](../scripts/counts.py#L62) |
+| <a id="core-the-tool-counts-and-list-sizes-on-these-pages"></a>The tool counts and list sizes on these pages are the server's own | holds | [`counts`](../scripts/counts.py#L62) |
 | <a id="core-after-blender-crashes-the-next-call-brings-the-scene"></a>After Blender crashes, the next call brings the scene back | holds | [`session_check`](../tests/session_check.py#L91) |
 
 <a id="safety"></a>
@@ -132,7 +125,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | Claim | Measured | Test |
 |---|---|---|
 | <a id="any-model-a-small-model-can-start-with-six-tools-and"></a>A small model can start with six tools and still reach all the others | holds | [`cargo`](../tests/catalog.rs#L179) |
-| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | tune requests, right tool in the first five: 0.961, limit 0.9 held_out requests, right tool in the first five: 0.760, limit 0.75 | [`cargo`](../src/find.rs#L366) |
+| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | tune requests, right tool in the first five: 0.961, limit 0.9 held_out requests, right tool in the first five: 0.760, limit 0.75 | [`cargo`](../src/find.rs#L369) |
 | <a id="any-model-slips-in-arguments-are-fixed-only-when-nothing-is"></a>Slips in arguments are fixed only when nothing is guessed, and the reply says so | holds | [`cargo`](../src/repair.rs#L446) |
 | <a id="any-model-valid-arguments-are-never-changed"></a>Valid arguments are never changed | holds | [`cargo`](../src/repair.rs#L377) |
 | <a id="any-model-any-mcp-client-can-read-the-skills-and-roles"></a>Any MCP client can read the skills and roles, not only Claude Code | holds | [`cargo`](../tests/catalog.rs#L243) |
@@ -182,11 +175,14 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="together-an-impossible-triangle-still-holds-in-a-full-scene"></a>An impossible triangle still holds in a full scene, on every frame of a camera move | 72; 0.0001 (limit: under 0.05) | [`together`](../tests/together.py#L129) |
-| <a id="together-48-people-pass-a-wall-and-a-ring-with"></a>48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene | 48; 0 | [`together`](../tests/together.py#L131) |
+| <a id="together-an-impossible-triangle-still-holds-in-a-full-scene"></a>An impossible triangle still holds in a full scene, on every frame of a camera move | 72; 0.0001 (limit: under 0.05) | [`together`](../tests/together.py#L154) |
+| <a id="together-48-people-pass-a-wall-and-a-ring-with"></a>48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene | 48; 0 | [`together`](../tests/together.py#L156) |
 | <a id="together-a-material-set-on-a-wall-before-it-breaks"></a>A material set on a wall before it breaks does not stop it breaking, and its bonds tear at the strike | 285 (limit: over 20); 24 (limit: at least 23) | [`together`](../tests/together.py#L88) |
-| <a id="together-a-town-in-the-same-scene-does-not-change"></a>A town in the same scene does not change what the micro tools measure | holds | [`together`](../tests/together.py#L140) |
-| <a id="together-the-same-scene-gives-the-same-measurements-after-the"></a>The same scene gives the same measurements after the server and Blender restart | holds | [`together`](../tests/together.py#L169) |
+| <a id="together-a-town-in-the-same-scene-does-not-change"></a>A town in the same scene does not change what the micro tools measure | holds | [`together`](../tests/together.py#L166) |
+| <a id="together-the-same-scene-gives-the-same-measurements-after-the"></a>The same scene gives the same measurements after the server and Blender restart | holds | [`together`](../tests/together.py#L210) |
+| <a id="together-a-steel-ball-dropped-2-m-in-the-full"></a>A steel ball dropped 2 m in the full scene lands on the right frame at 6.26 m/s | **no record yet** | [`together`](../tests/together.py#L121) |
+| <a id="together-a-timeline-file-written-from-the-full-scene-matches"></a>A timeline file written from the full scene matches the edit on every frame | **no record yet** | [`together`](../tests/together.py#L194) |
+| <a id="together-a-drawn-style-put-on-the-full-scene-comes"></a>A drawn style put on the full scene comes off again without changing any measurement | **no record yet** | [`together`](../tests/together.py#L201) |
 
 <a id="impossible"></a>
 
@@ -230,18 +226,56 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="motion-existing-arkit-style-shape-keys-are-found-others-can"></a>Existing ARKit-style shape keys are found, others can be mapped | holds | [`motion_blender`](../tests/motion_blender.py#L601) |
 | <a id="motion-a-walking-talking-character-exports-to-glb-with-its"></a>A walking, talking character exports to GLB with its skin, face shapes and clips | holds | [`motion`](../tests/motion.py#L158) |
 | <a id="motion-knees-only-bend-forward-in-every-generated-gait"></a>Knees only bend forward, in every generated gait | -0.0211 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L430) |
-| <a id="motion-hip-knee-and-ankle-follow-published-curves-of-walking"></a>Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms | 7.72 degrees (limit: under 9) | [`human_motion`](../tests/human_motion.py#L60) |
-| <a id="motion-the-ground-pushes-a-generated-walk-between-half-and"></a>The ground pushes a generated walk between half and 1.6 times body weight, as under people | 1.21 (limit: over 1.05); 1.33 (limit: under 1.6) | [`human_motion`](../tests/human_motion.py#L67) |
-| <a id="motion-a-generated-run-leaves-the-ground-and-the-ground"></a>A generated run leaves the ground, and the ground never pulls it down | 0.311 (limit: over 0.1) | [`human_motion`](../tests/human_motion.py#L72) |
-| <a id="motion-chest-turns-against-the-hips-by-a-measured-human"></a>Chest turns against the hips by a measured human amount | 14.7 (limit: over 8); 14.7 (limit: under 20) | [`human_motion`](../tests/human_motion.py#L113) |
-| <a id="motion-arms-swing-against-the-legs"></a>Arms swing against the legs | -0.931 (limit: under -0.8) | [`human_motion`](../tests/human_motion.py#L108) |
-| <a id="motion-a-load-on-the-back-leans-the-body-forward"></a>A load on the back leans the body forward | 20.1 (limit: over 5.68) | [`human_motion`](../tests/human_motion.py#L142) |
-| <a id="motion-a-walk-along-a-path-shifts-the-weight-before"></a>A walk along a path shifts the weight before the first foot lifts | 0.0262 (limit: over 0.02); 0.0262 (limit: under 0.15) | [`human_motion`](../tests/human_motion.py#L156) |
-| <a id="motion-the-head-turns-into-a-corner-before-the-body"></a>The head turns into a corner before the body | 23 (limit: at least 4); 23 (limit: at most 40) | [`human_motion`](../tests/human_motion.py#L168) |
-| <a id="motion-eyes-hold-a-target-within-one-degree"></a>Eyes hold a target within one degree | 0.854 (limit: under 1) | [`human_motion`](../tests/human_motion.py#L217) |
-| <a id="motion-eyes-arrive-before-the-head"></a>Eyes arrive before the head | 11 (limit: over 8) | [`human_motion`](../tests/human_motion.py#L223) |
-| <a id="motion-blinks-come-at-a-human-rate-and-last-0"></a>Blinks come at a human rate and last 0.1 to 0.3 seconds | holds | [`human_motion`](../tests/human_motion.py#L251) |
-| <a id="motion-no-part-of-the-skin-goes-more-than-about"></a>No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps | -0.00000019 (limit: over -0.012) | [`human_motion`](../tests/human_motion.py#L89) |
+| <a id="motion-hip-knee-and-ankle-follow-published-curves-of-walking"></a>Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms | 7.72 degrees (limit: under 9) | [`human_motion`](../tests/human_motion.py#L61) |
+| <a id="motion-the-ground-pushes-a-generated-walk-between-half-and"></a>The ground pushes a generated walk between half and 1.6 times body weight, as under people | 1.21 (limit: over 1.05); 1.33 (limit: under 1.6) | [`human_motion`](../tests/human_motion.py#L68) |
+| <a id="motion-a-generated-run-leaves-the-ground-and-the-ground"></a>A generated run leaves the ground, and the ground never pulls it down | 0.311 (limit: over 0.1) | [`human_motion`](../tests/human_motion.py#L73) |
+| <a id="motion-chest-turns-against-the-hips-by-a-measured-human"></a>Chest turns against the hips by a measured human amount | 14.7 (limit: over 8); 14.7 (limit: under 20) | [`human_motion`](../tests/human_motion.py#L114) |
+| <a id="motion-arms-swing-against-the-legs"></a>Arms swing against the legs | -0.931 (limit: under -0.8) | [`human_motion`](../tests/human_motion.py#L109) |
+| <a id="motion-a-load-on-the-back-leans-the-body-forward"></a>A load on the back leans the body forward | 20.1 (limit: over 5.68) | [`human_motion`](../tests/human_motion.py#L143) |
+| <a id="motion-a-walk-along-a-path-shifts-the-weight-before"></a>A walk along a path shifts the weight before the first foot lifts | 0.0262 (limit: over 0.02); 0.0262 (limit: under 0.15) | [`human_motion`](../tests/human_motion.py#L157) |
+| <a id="motion-the-head-turns-into-a-corner-before-the-body"></a>The head turns into a corner before the body | 23 (limit: at least 4); 23 (limit: at most 40) | [`human_motion`](../tests/human_motion.py#L169) |
+| <a id="motion-eyes-hold-a-target-within-one-degree"></a>Eyes hold a target within one degree | 0.854 (limit: under 1) | [`human_motion`](../tests/human_motion.py#L246) |
+| <a id="motion-eyes-arrive-before-the-head"></a>Eyes arrive before the head | 11 (limit: over 8) | [`human_motion`](../tests/human_motion.py#L252) |
+| <a id="motion-blinks-come-at-a-human-rate-and-last-0"></a>Blinks come at a human rate and last 0.1 to 0.3 seconds | holds | [`human_motion`](../tests/human_motion.py#L280) |
+| <a id="motion-no-part-of-the-skin-goes-more-than-about"></a>No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps | -0.00000019 (limit: over -0.012) | [`human_motion`](../tests/human_motion.py#L90) |
+| <a id="motion-a-route-is-followed-in-world-meters-on-turned"></a>A route is followed in world meters on turned, moved, scaled and Y-up rigs | **no record yet** | [`human_motion`](../tests/human_motion.py#L209) |
+| <a id="motion-ankles-stay-in-the-range-of-a-loaded-ankle"></a>Ankles stay in the range of a loaded ankle in every gait | **no record yet** | [`human_motion`](../tests/human_motion.py#L219) |
+
+<a id="rigging"></a>
+
+## Character rigs
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="rigging-building-a-control-rig-moves-the-rest-pose-by"></a>Building a control rig moves the rest pose by less than 0.05 mm | 0.00246 mm (limit: under 0.05) | [`rig_blender`](../tests/rig_blender.py#L138) |
+| <a id="rigging-removing-a-control-rig-leaves-the-skeleton-its-bone"></a>Removing a control rig leaves the skeleton, its bone groups, drivers and constraints as they were | holds | [`rig_blender`](../tests/rig_blender.py#L144) |
+| <a id="rigging-hands-and-feet-arrive-within-half-a-millimeter-of"></a>Hands and feet arrive within half a millimeter of the place asked for | 0.0507 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L176) |
+| <a id="rigging-knees-bend-forward-when-a-foot-is-placed"></a>Knees bend forward when a foot is placed | 0.235 (limit: over 0.084) | [`rig_blender`](../tests/rig_blender.py#L162) |
+| <a id="rigging-a-hand-told-only-where-to-go-gets-an"></a>A hand told only where to go gets an elbow that points down or back | 0.0448 (limit: over 0) | [`rig_blender`](../tests/rig_blender.py#L172) |
+| <a id="rigging-feet-stay-planted-while-the-body-crouches"></a>Feet stay planted while the body crouches | 0.073 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L191) |
+| <a id="rigging-foot-roll-lifts-the-heel-with-the-ball-of"></a>Foot roll lifts the heel with the ball of the foot on the ground | 0.0000027 (limit: under 0.0005) | [`rig_blender`](../tests/rig_blender.py#L200) |
+| <a id="rigging-the-fist-slider-closes-the-fingers-towards-the-palm"></a>The fist slider closes the fingers towards the palm on both hands | -0.215 (limit: under 0) | [`rig_blender`](../tests/rig_blender.py#L222) |
+| <a id="rigging-knees-and-elbows-stop-at-their-human-limits"></a>Knees and elbows stop at their human limits | 6 (limit: under 7) | [`rig_blender`](../tests/rig_blender.py#L238) |
+| <a id="rigging-a-placed-hand-cannot-turn-further-than-a-wrist"></a>A placed hand cannot turn further than a wrist goes | 61.1 (limit: under 90) | [`rig_blender`](../tests/rig_blender.py#L248) |
+| <a id="rigging-both-eyes-aim-at-the-look-target-within-a"></a>Both eyes aim at the look target within a degree | 0.54 degrees (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L257) |
+| <a id="rigging-a-refused-rigging-call-changes-nothing"></a>A refused rigging call changes nothing | holds | [`rig_blender`](../tests/rig_blender.py#L277) |
+| <a id="rigging-clips-copied-onto-the-controls-stay-within-1-mm"></a>Clips copied onto the controls stay within 1 mm and half a degree, with IK or FK | 0.0742 mm (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L310) |
+| <a id="rigging-a-clip-baked-back-from-the-controls-stays-within"></a>A clip baked back from the controls stays within 1 mm of the original | 0.0548 mm (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L316) |
+| <a id="rigging-controls-baked-to-a-clip-play-on-a-rig"></a>Controls baked to a clip play on a rig of another size | 0 (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L329) |
+| <a id="rigging-a-change-laid-over-a-walk-leaves-the-legs"></a>A change laid over a walk leaves the legs walking | 0 (limit: under 0.001) | [`rig_blender`](../tests/rig_blender.py#L348) |
+| <a id="rigging-switching-between-ik-and-fk-moves-the-body-by"></a>Switching between IK and FK moves the body by less than half a millimeter | 0.0668 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L368) |
+| <a id="rigging-a-hand-set-to-follow-the-chest-rides-along"></a>A hand set to follow the chest rides along with it | 0.00000081 (limit: under 0.0005) | [`rig_blender`](../tests/rig_blender.py#L384) |
+| <a id="rigging-plain-clips-play-on-a-rigged-character-exactly-as"></a>Plain clips play on a rigged character exactly as on a bare one | 0.00012 (limit: under 0.01) | [`rig_blender`](../tests/rig_blender.py#L398) |
+| <a id="rigging-control-bones-are-left-out-of-the-exported-glb"></a>Control bones are left out of the exported GLB | holds | [`rig_blender`](../tests/rig_blender.py#L413) |
+| <a id="rigging-custom-properties-arrive-in-the-glb-as-extras"></a>Custom properties arrive in the GLB as extras | holds | [`rig_blender`](../tests/rig_blender.py#L414) |
+| <a id="rigging-a-driver-follows-a-distance-through-its-points"></a>A driver follows a distance through its points | holds | [`rig_blender`](../tests/rig_blender.py#L439) |
+| <a id="rigging-drivers-never-hold-a-formula"></a>Drivers never hold a formula | holds | [`rig_blender`](../tests/rig_blender.py#L449) |
+| <a id="rigging-drivers-that-would-drive-themselves-are-refused"></a>Drivers that would drive themselves are refused | "location already has a driver; pass replace true to swap it" | [`rig_blender`](../tests/rig_blender.py#L463) |
+| <a id="rigging-custom-properties-are-kept-in-the-blend-file-with"></a>Custom properties are kept in the .blend file with their limits | holds | [`rig_blender`](../tests/rig_blender.py#L477) |
+| <a id="rigging-a-mirrored-pose-is-a-true-mirror-image-within"></a>A mirrored pose is a true mirror image within half a millimeter | 0.00078 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L512) |
+| <a id="rigging-poses-move-by-the-size-of-the-character"></a>Poses move by the size of the character | holds | [`rig_blender`](../tests/rig_blender.py#L538) |
+| <a id="rigging-a-rigify-hand-follows-its-control"></a>A Rigify hand follows its control | 0.1 (limit: over 0.05) | [`rig_blender`](../tests/rig_blender.py#L564) |
+| <a id="rigging-rigging-files-stay-inside-the-project-folder"></a>Rigging files stay inside the project folder | holds | [`rigging`](../tests/rigging.py#L74) |
 
 <a id="crowds"></a>
 
@@ -252,38 +286,38 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="crowds-hooves-hold-the-ground-within-0-1-mm-in"></a>Hooves hold the ground within 0.1 mm in walk, trot and gallop | 0.00000036 (limit: under 0.0001) | [`crowd_blender`](../tests/crowd_blender.py#L146) |
 | <a id="crowds-wings-beat-up-and-down-fish-tails-side-to"></a>Wings beat up and down, fish tails side to side, and the clips loop | 2 | [`crowd_blender`](../tests/crowd_blender.py#L161) |
 | <a id="crowds-pose-copies-are-the-character-exactly-as-blender-shows"></a>Pose copies are the character exactly as Blender shows it | 0.0000005 (limit: under 0.00001) | [`crowd_blender`](../tests/crowd_blender.py#L188) |
-| <a id="crowds-thinned-copies-stay-within-1-cm-of-the-full"></a>Thinned copies stay within 1 cm of the full body | 0.00021 (limit: under 0.01) | [`crowd_blender`](../tests/crowd_blender.py#L200) |
+| <a id="crowds-thinned-copies-stay-within-1-cm-of-the-full"></a>Thinned copies stay within 1 cm of the full body | **no record yet** | [`crowd_blender`](../tests/crowd_blender.py#L203) |
 | <a id="crowds-crowd-cast-leaves-the-originals-and-the-scene-as"></a>crowd_cast leaves the originals and the scene as they were | holds | [`crowd_blender`](../tests/crowd_blender.py#L174) |
-| <a id="crowds-in-a-street-of-70-people-a-fleeing-herd"></a>In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other | 0 contacts | [`crowd_blender`](../tests/crowd_blender.py#L229) |
-| <a id="crowds-nobody-walks-through-an-obstacle"></a>Nobody walks through an obstacle | holds | [`crowd_blender`](../tests/crowd_blender.py#L236) |
-| <a id="crowds-two-opposite-streams-get-past-each-other"></a>Two opposite streams get past each other | 8.12 (limit: over 8) | [`crowd_blender`](../tests/crowd_blender.py#L242) |
-| <a id="crowds-planted-feet-of-crowd-copies-move-about-a-centimeter"></a>Planted feet of crowd copies move about a centimeter a frame at most in the median | 0.00973 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L257) |
-| <a id="crowds-nobody-jumps-or-snaps-when-changing-gait"></a>Nobody jumps or snaps when changing gait | 0.365 (limit: under 0.4) | [`crowd_blender`](../tests/crowd_blender.py#L281) |
-| <a id="crowds-people-do-not-walk-in-step"></a>People do not walk in step | 48 (limit: over 45) | [`crowd_blender`](../tests/crowd_blender.py#L295) |
-| <a id="crowds-any-frame-renders-alone-with-the-same-result"></a>Any frame renders alone with the same result | holds | [`crowd_blender`](../tests/crowd_blender.py#L299) |
-| <a id="crowds-the-same-seed-gives-the-same-crowd-another-seed"></a>The same seed gives the same crowd, another seed another one | holds | [`crowd_blender`](../tests/crowd_blender.py#L310) |
-| <a id="crowds-a-group-goes-after-a-leader"></a>A group goes after a leader | 21.1 (limit: over 15) | [`crowd_blender`](../tests/crowd_blender.py#L423) |
-| <a id="crowds-a-herd-runs-from-a-threat"></a>A herd runs from a threat | 4.48 (limit: over 3) | [`crowd_blender`](../tests/crowd_blender.py#L391) |
-| <a id="crowds-hooves-follow-the-terrain"></a>Hooves follow the terrain | 0.00802 (limit: under 0.04) | [`crowd_blender`](../tests/crowd_blender.py#L408) |
-| <a id="crowds-nobody-climbs-ground-that-is-too-steep-even-when"></a>Nobody climbs ground that is too steep, even when fleeing | 12.6 (limit: under 14.6) | [`crowd_blender`](../tests/crowd_blender.py#L411) |
-| <a id="crowds-birds-fly-around-a-tower"></a>Birds fly around a tower | holds | [`crowd_blender`](../tests/crowd_blender.py#L444) |
-| <a id="crowds-birds-point-where-they-fly"></a>Birds point where they fly | 1 (limit: over 0.978) | [`crowd_blender`](../tests/crowd_blender.py#L457) |
-| <a id="crowds-birds-lean-into-turns"></a>Birds lean into turns | 0.998 (limit: over 0.95) | [`crowd_blender`](../tests/crowd_blender.py#L462) |
-| <a id="crowds-bounds-hold-a-flock"></a>Bounds hold a flock | -2.47 (limit: under 1.5) | [`crowd_blender`](../tests/crowd_blender.py#L467) |
-| <a id="crowds-5000-people-keep-apart"></a>5000 people keep apart | 1.12 (limit: over 0.8) | [`crowd_blender`](../tests/crowd_blender.py#L501) |
-| <a id="crowds-colors-vary-per-agent-and-stay-when-a-close"></a>Colors vary per agent and stay when a close-up character takes over, in a real render | holds | [`crowd_blender`](../tests/crowd_blender.py#L539) |
-| <a id="crowds-a-close-up-character-follows-its-agent-within-6"></a>A close-up character follows its agent within 6 cm | 0.034 (limit: under 0.06) | [`crowd_blender`](../tests/crowd_blender.py#L329) |
-| <a id="crowds-planted-feet-of-a-close-up-character-stay-within"></a>Planted feet of a close-up character stay within 2 mm a frame in the median | 0.00164 (limit: under 0.002) | [`crowd_blender`](../tests/crowd_blender.py#L335) |
-| <a id="crowds-refused-calls-change-nothing"></a>Refused calls change nothing | holds | [`crowd_blender`](../tests/crowd_blender.py#L357) |
-| <a id="crowds-forty-people-swap-places-across-a-circle-without-touching"></a>Forty people swap places across a circle without touching | 0.0195 (limit: over 0) | [`crowd_math`](../tests/crowd_math.py#L83) |
+| <a id="crowds-in-a-street-of-70-people-a-fleeing-herd"></a>In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other | 0 contacts | [`crowd_blender`](../tests/crowd_blender.py#L234) |
+| <a id="crowds-nobody-walks-through-an-obstacle"></a>Nobody walks through an obstacle | holds | [`crowd_blender`](../tests/crowd_blender.py#L241) |
+| <a id="crowds-two-opposite-streams-get-past-each-other"></a>Two opposite streams get past each other | **no record yet** | [`crowd_blender`](../tests/crowd_blender.py#L252) |
+| <a id="crowds-planted-feet-of-crowd-copies-move-about-a-centimeter"></a>Planted feet of crowd copies move about a centimeter a frame at most in the median | 0.00973 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L267) |
+| <a id="crowds-nobody-jumps-or-snaps-when-changing-gait"></a>Nobody jumps or snaps when changing gait | 0.365 (limit: under 0.4) | [`crowd_blender`](../tests/crowd_blender.py#L291) |
+| <a id="crowds-people-do-not-walk-in-step"></a>People do not walk in step | 48 (limit: over 45) | [`crowd_blender`](../tests/crowd_blender.py#L305) |
+| <a id="crowds-any-frame-renders-alone-with-the-same-result"></a>Any frame renders alone with the same result | holds | [`crowd_blender`](../tests/crowd_blender.py#L309) |
+| <a id="crowds-the-same-seed-gives-the-same-crowd-another-seed"></a>The same seed gives the same crowd, another seed another one | holds | [`crowd_blender`](../tests/crowd_blender.py#L320) |
+| <a id="crowds-a-group-goes-after-a-leader"></a>A group goes after a leader | 21.1 (limit: over 15) | [`crowd_blender`](../tests/crowd_blender.py#L433) |
+| <a id="crowds-a-herd-runs-from-a-threat"></a>A herd runs from a threat | 4.48 (limit: over 3) | [`crowd_blender`](../tests/crowd_blender.py#L401) |
+| <a id="crowds-hooves-follow-the-terrain"></a>Hooves follow the terrain | 0.00802 (limit: under 0.04) | [`crowd_blender`](../tests/crowd_blender.py#L418) |
+| <a id="crowds-nobody-climbs-ground-that-is-too-steep-even-when"></a>Nobody climbs ground that is too steep, even when fleeing | 12.6 (limit: under 14.6) | [`crowd_blender`](../tests/crowd_blender.py#L421) |
+| <a id="crowds-birds-fly-around-a-tower"></a>Birds fly around a tower | holds | [`crowd_blender`](../tests/crowd_blender.py#L454) |
+| <a id="crowds-birds-point-where-they-fly"></a>Birds point where they fly | 1 (limit: over 0.978) | [`crowd_blender`](../tests/crowd_blender.py#L467) |
+| <a id="crowds-birds-lean-into-turns"></a>Birds lean into turns | 0.998 (limit: over 0.95) | [`crowd_blender`](../tests/crowd_blender.py#L472) |
+| <a id="crowds-bounds-hold-a-flock"></a>Bounds hold a flock | -2.47 (limit: under 1.5) | [`crowd_blender`](../tests/crowd_blender.py#L477) |
+| <a id="crowds-5000-people-keep-apart"></a>5000 people keep apart | 1.12 (limit: over 0.8) | [`crowd_blender`](../tests/crowd_blender.py#L511) |
+| <a id="crowds-colors-vary-per-agent-and-stay-when-a-close"></a>Colors vary per agent and stay when a close-up character takes over, in a real render | holds | [`crowd_blender`](../tests/crowd_blender.py#L549) |
+| <a id="crowds-a-close-up-character-follows-its-agent-within-6"></a>A close-up character follows its agent within 6 cm | 0.034 (limit: under 0.06) | [`crowd_blender`](../tests/crowd_blender.py#L339) |
+| <a id="crowds-planted-feet-of-a-close-up-character-move-less"></a>Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included | **no record yet** | [`crowd_blender`](../tests/crowd_blender.py#L345) |
+| <a id="crowds-refused-calls-change-nothing"></a>Refused calls change nothing | holds | [`crowd_blender`](../tests/crowd_blender.py#L367) |
 | <a id="crowds-each-agent-takes-the-allowed-velocity-closest-to-the"></a>Each agent takes the allowed velocity closest to the one it wants | 2 (limit: under 2) | [`crowd_math`](../tests/crowd_math.py#L77) |
 | <a id="crowds-the-way-around-a-wall-is-the-shortest-within"></a>The way around a wall is the shortest within 8 percent | 0.0699 (limit: at most 0.08) | [`crowd_math`](../tests/crowd_math.py#L150) |
 | <a id="crowds-steps-cover-exactly-the-ground-walked"></a>Steps cover exactly the ground walked | holds | [`crowd_math`](../tests/crowd_math.py#L217) |
 | <a id="crowds-a-close-up-character-exports-to-glb-with-its"></a>A close-up character exports to GLB with its skin and its own path, and no other clip | 153 (limit: over 20) | [`crowds`](../tests/crowds.py#L116) |
 | <a id="crowds-people-pick-up-speed-no-faster-than-about-1"></a>People pick up speed no faster than about 1 m/s each second, and frightened animals no faster than about 6 | 1 (limit: under 1.05) | [`crowd_math`](../tests/crowd_math.py#L103) |
 | <a id="crowds-forty-people-who-all-cross-the-same-middle-get"></a>Forty people who all cross the same middle get through, with five different seeds | 0.602 (limit: under 1) | [`crowd_math`](../tests/crowd_math.py#L95) |
-| <a id="crowds-a-walking-crowd-with-a-route-is-already-on"></a>A walking crowd with a route is already on its way on the first frame | 1.33 (limit: over 1) | [`crowd_blender`](../tests/crowd_blender.py#L262) |
-| <a id="crowds-soles-stay-within-about-a-centimeter-of-the-floor"></a>Soles stay within about a centimeter of the floor while people change between standing and walking speeds | 0.00845 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L274) |
+| <a id="crowds-a-walking-crowd-with-a-route-is-already-on"></a>A walking crowd with a route is already on its way on the first frame | 1.33 (limit: over 1) | [`crowd_blender`](../tests/crowd_blender.py#L272) |
+| <a id="crowds-soles-stay-within-about-a-centimeter-of-the-floor"></a>Soles stay within about a centimeter of the floor while people change between standing and walking speeds | 0.00845 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L284) |
+| <a id="crowds-the-lighter-copies-keep-the-character-s-surface-within"></a>The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh | **no record yet** | [`crowd_blender`](../tests/crowd_blender.py#L205) |
 
 <a id="fluids"></a>
 
@@ -299,14 +333,14 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="fluids-wet-matte-surfaces-darken-as-the-thin-film-model"></a>Wet matte surfaces darken as the thin-film model of Lekner and Dorf predicts, within 0.03 | 0.00035 (limit: at most 0.03) | [`fluids_blender`](../tests/fluids_blender.py#L220) |
 | <a id="fluids-puddles-cover-the-share-of-the-ground-that-was"></a>Puddles cover the share of the ground that was asked for, within 2 points | 0.00344 (limit: at most 0.02) | [`fluids_blender`](../tests/fluids_blender.py#L229) |
 | <a id="fluids-fast-caustics-behind-a-glass-ball-carry-the-light"></a>Fast caustics behind a glass ball carry the light the ball lets through, within 6 points | 0.0453 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L288) |
-| <a id="fluids-at-the-stated-visibility-a-fog-leaves-2-of"></a>At the stated visibility a fog leaves 2% of the light | 0.0000021 (limit: at most 0.012) | [`fluids_blender`](../tests/fluids_blender.py#L321) |
-| <a id="fluids-patchy-fog-keeps-its-average-density-within-6"></a>Patchy fog keeps its average density, within 6% | 0.00521 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L332) |
-| <a id="fluids-fog-drifts-at-the-wind-speed"></a>Fog drifts at the wind speed | 0.996 (limit: over 0.9) | [`fluids_blender`](../tests/fluids_blender.py#L346) |
-| <a id="fluids-water-rises-by-the-volume-of-what-goes-in"></a>Water rises by the volume of what goes in, within 1% | 0.00793 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L377) |
-| <a id="fluids-waves-swing-at-the-gravity-capillary-speed-for-their"></a>Waves swing at the gravity-capillary speed for their length and depth, within 1%, on Earth and on the Moon | 0.0000024 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L403) |
-| <a id="fluids-the-same-settings-give-the-same-water-byte-for"></a>The same settings give the same water, byte for byte, on the same machine | holds | [`fluids_blender`](../tests/fluids_blender.py#L423) |
-| <a id="fluids-floating-things-settle-at-the-depth-their-density-gives"></a>Floating things settle at the depth their density gives, within 4 mm on a 40 cm crate | 0.00081 (limit: at most 0.004) | [`fluids_blender`](../tests/fluids_blender.py#L440) |
-| <a id="fluids-waves-too-steep-to-stand-break-without-losing-water"></a>Waves too steep to stand break without losing water | 0.00046 (limit: under 0.00065) | [`fluids_blender`](../tests/fluids_blender.py#L413) |
+| <a id="fluids-at-the-stated-visibility-a-fog-leaves-2-of"></a>At the stated visibility a fog leaves 2% of the light | 0.0000021 (limit: at most 0.012) | [`fluids_blender`](../tests/fluids_blender.py#L323) |
+| <a id="fluids-patchy-fog-keeps-its-average-density-within-6"></a>Patchy fog keeps its average density, within 6% | 0.00521 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L334) |
+| <a id="fluids-fog-drifts-at-the-wind-speed"></a>Fog drifts at the wind speed | 0.996 (limit: over 0.9) | [`fluids_blender`](../tests/fluids_blender.py#L348) |
+| <a id="fluids-water-rises-by-the-volume-of-what-goes-in"></a>Water rises by the volume of what goes in, within 1% | 0.00793 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L379) |
+| <a id="fluids-waves-swing-at-the-gravity-capillary-speed-for-their"></a>Waves swing at the gravity-capillary speed for their length and depth, within 1%, on Earth and on the Moon | 0.0000024 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L405) |
+| <a id="fluids-the-same-settings-give-the-same-water-byte-for"></a>The same settings give the same water, byte for byte, on the same machine | holds | [`fluids_blender`](../tests/fluids_blender.py#L425) |
+| <a id="fluids-floating-things-settle-at-the-depth-their-density-gives"></a>Floating things settle at the depth their density gives, within 4 mm on a 40 cm crate | 0.00081 (limit: at most 0.004) | [`fluids_blender`](../tests/fluids_blender.py#L442) |
+| <a id="fluids-waves-too-steep-to-stand-break-without-losing-water"></a>Waves too steep to stand break without losing water | 0.00046 (limit: under 0.00065) | [`fluids_blender`](../tests/fluids_blender.py#L415) |
 | <a id="fluids-poured-liquid-is-neither-made-nor-lost-liters-in"></a>Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters | 0.001 (limit: at most 0.005) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L149) |
 | <a id="fluids-liquid-falls-by-g-t-squared-over-2-within"></a>Liquid falls by g t squared over 2, within 2 mm | 0.000036 (limit: at most 0.002) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L92) |
 | <a id="fluids-water-in-a-tank-sloshes-at-the-period-wave"></a>Water in a tank sloshes at the period wave theory gives, within 3% | 0.0051 (limit: at most 0.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L116) |
@@ -351,6 +385,39 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="destruct-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | holds | [`destruct_blender`](../tests/destruct_blender.py#L90) |
 | <a id="destruct-pieces-keep-their-motion-in-an-exported-glb"></a>Pieces keep their motion in an exported GLB | 55 | [`destruct`](../tests/destruct.py#L122) |
 
+<a id="matter"></a>
+
+## Natural physics
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="matter-weight-comes-from-the-mesh-s-volume-and-the"></a>weight comes from the mesh's volume and the material's density | 0.062 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L101) |
+| <a id="matter-things-fall-at-the-right-rate-in-a-vacuum"></a>things fall at the right rate in a vacuum and on the Moon | 0.0102 (limit: at most 0.0005) | [`matter_blender`](../tests/matter_blender.py#L113) |
+| <a id="matter-a-bounce-keeps-the-material-s-share-of-the"></a>a bounce keeps the material's share of the speed | 0.0008 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L123) |
+| <a id="matter-things-slide-down-a-slope-at-the-rate-friction"></a>things slide down a slope at the rate friction allows, and hold when it is shallow enough | 0.0008 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L141) |
+| <a id="matter-a-ball-rolls-at-5-7-of-the-slope"></a>a ball rolls at 5/7 of the slope's pull | 0.00144 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L156) |
+| <a id="matter-a-pendulum-keeps-time-within-half-a-percent"></a>a pendulum keeps time within half a percent | 0.00898% (limit: at most 0.5) | [`matter_blender`](../tests/matter_blender.py#L167) |
+| <a id="matter-a-chain-with-a-weight-eight-times-its-links"></a>a chain with a weight eight times its links does not stretch or gain height | 0 (limit: under 0.555) | [`matter_blender`](../tests/matter_blender.py#L185) |
+| <a id="matter-a-spinning-wheel-leans-round-at-the-gyroscope-formula"></a>a spinning wheel leans round at the gyroscope formula's rate | 0.00073 (limit: at most 0.03) | [`matter_blender`](../tests/matter_blender.py#L200) |
+| <a id="matter-a-stack-stands-and-comes-to-rest"></a>a stack stands and comes to rest | holds | [`matter_blender`](../tests/matter_blender.py#L224) |
+| <a id="matter-a-falling-light-ball-reaches-its-terminal-speed-within"></a>a falling light ball reaches its terminal speed within 15 percent | 1.08 (limit: at most 0.15) | [`matter_blender`](../tests/matter_blender.py#L289) |
+| <a id="matter-ice-floats-as-deep-as-archimedes-says"></a>ice floats as deep as Archimedes says | 0.00391 (limit: at most 0.006) | [`matter_blender`](../tests/matter_blender.py#L299) |
+| <a id="matter-in-a-spinning-station-a-thrown-thing-curves-as"></a>in a spinning station a thrown thing curves as it should | 0.00486 (limit: under 0.02) | [`matter_blender`](../tests/matter_blender.py#L317) |
+| <a id="matter-blender-s-own-gravity-is-set-to-the-same"></a>Blender's own gravity is set to the same value | holds | [`matter_blender`](../tests/matter_blender.py#L331) |
+| <a id="matter-cloth-stretches-under-4-percent-when-draped"></a>cloth stretches under 4 percent when draped | 0.007 (limit: under 0.04) | [`matter_blender`](../tests/matter_blender.py#L353) |
+| <a id="matter-a-silk-flag-in-a-gusty-breeze-stretches-under"></a>a silk flag in a gusty breeze stretches under 6 percent at its worst moment | 0.0424 (limit: under 0.06) | [`matter_blender`](../tests/matter_blender.py#L367) |
+| <a id="matter-sheets-droop-within-10-percent-of-the-bending-formula"></a>sheets droop within 10 percent of the bending formula | 0.00021 (limit: at most 0.1) | [`matter_blender`](../tests/matter_blender.py#L386) |
+| <a id="matter-a-soft-block-squashes-within-20-percent-of-the"></a>a soft block squashes within 20 percent of the formula | 0.00177 (limit: at most 0.2) | [`matter_blender`](../tests/matter_blender.py#L402) |
+| <a id="matter-a-soft-block-keeps-its-volume-within-3-percent"></a>a soft block keeps its volume within 3 percent | 0.000081 (limit: at most 0.03) | [`matter_blender`](../tests/matter_blender.py#L408) |
+| <a id="matter-hair-does-not-stretch"></a>hair does not stretch | 0.00111 (limit: under 0.02) | [`matter_blender`](../tests/matter_blender.py#L445) |
+| <a id="matter-plants-lean-down-wind-and-their-feet-stay-in"></a>plants lean down wind and their feet stay in the ground | 0 (limit: under 0.0001) | [`matter_blender`](../tests/matter_blender.py#L469) |
+| <a id="matter-a-dry-sand-heap-rests-at-a-natural-slope"></a>a dry sand heap rests at a natural slope | 27.3 (limit: over 22); 27.3 (limit: under 38) | [`matter_blender`](../tests/matter_blender.py#L492) |
+| <a id="matter-the-same-scene-gives-the-same-motion-also-in"></a>the same scene gives the same motion, also in a newly started Blender | holds | [`matter_blender`](../tests/matter_blender.py#L522) |
+| <a id="matter-clearing-a-bake-puts-things-back-exactly"></a>clearing a bake puts things back exactly | holds | [`matter_blender`](../tests/matter_blender.py#L524) |
+| <a id="matter-all-48-materials-can-be-used-and-bring-a"></a>all 48 materials can be used and bring a look | holds | [`matter_blender`](../tests/matter_blender.py#L571) |
+| <a id="matter-the-gyroscope-reads-felt-weight-within-1-percent"></a>the gyroscope reads felt weight within 1 percent | 0.00373 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L586) |
+| <a id="matter-the-gyroscope-tells-a-real-jump-from-a-floaty"></a>the gyroscope tells a real jump from a floaty one | "falls like a real thing" | [`matter_blender`](../tests/matter_blender.py#L606) |
+
 <a id="surface"></a>
 
 ## Materials and textures
@@ -383,6 +450,26 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="surface-localpaint-only-talks-to-this-machine-unless-told-otherwise"></a>localpaint only talks to this machine unless told otherwise | 2; 5 | [`localpaint_check`](../tests/localpaint_check.py#L173) |
 | <a id="surface-localpaint-sends-the-pack-s-own-control-picture-and"></a>localpaint sends the pack's own control picture and returns the surface_project call | holds | [`localpaint_check`](../tests/localpaint_check.py#L141) |
 
+<a id="brushes"></a>
+
+## Brushes
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="brushes-blender-s-own-brushes-run-along-a-path-with"></a>Blender's own brushes run along a path with nothing on screen | **no record yet** | [`workspaces`](../tests/workspaces/04_sculpting.py#L150) |
+| <a id="brushes-50-brushes-are-compared-with-strokes-recorded-from-a"></a>50 brushes are compared with strokes recorded from a mouse in Blender's window | 50 brushes (limit: at least 48) | [`brushes`](../tests/brushes.py#L164) |
+| <a id="brushes-40-of-the-50-change-the-surface-by-within"></a>40 of the 50 change the surface by within 10% of what the mouse did | 40 of 50 brushes | [`brushes`](../tests/brushes.py#L166) |
+| <a id="brushes-a-repeated-stroke-lands-within-0-5-mm-on"></a>A repeated stroke lands within 0.5 mm on a 2 m object | 0.1 mm (limit: under 0.5) | [`brushes`](../tests/brushes.py#L77) |
+| <a id="brushes-brushes-that-vary-from-run-to-run-say-so"></a>Brushes that vary from run to run say so in the reply | holds | [`brushes`](../tests/brushes.py#L82) |
+| <a id="brushes-a-refused-stroke-changes-nothing-even-when-earlier-strokes"></a>A refused stroke changes nothing, even when earlier strokes in the call were fine | holds | [`brushes`](../tests/brushes.py#L113) |
+| <a id="brushes-masked-parts-of-a-sculpt-stay-put"></a>Masked parts of a sculpt stay put | **no record yet** | [`workspaces`](../tests/workspaces/04_sculpting.py#L208) |
+| <a id="brushes-box-lasso-and-polygon-act-on-exactly-what-they"></a>Box, lasso and polygon act on exactly what they cover | **no record yet** | [`workspaces`](../tests/workspaces/04_sculpting.py#L277) |
+| <a id="brushes-one-stroke-paints-across-several-udim-tiles"></a>One stroke paints across several UDIM tiles | **no record yet** | [`workspaces`](../tests/workspaces/05_texture_paint.py#L163) |
+| <a id="brushes-paint-survives-a-restore-point"></a>Paint survives a restore point | holds | [`brushes`](../tests/brushes.py#L156) |
+| <a id="brushes-combing-hair-keeps-its-roots-in-place"></a>Combing hair keeps its roots in place | **no record yet** | [`workspaces`](../tests/workspaces/16_physics_hair.py#L117) |
+| <a id="brushes-trim-lines-cuts-a-drawn-line-at-the-crossing"></a>Trim lines cuts a drawn line at the crossing | **no record yet** | [`workspaces`](../tests/workspaces/12_grease_pencil.py#L258) |
+| <a id="brushes-a-weight-gradient-is-even-from-one-end-to"></a>A weight gradient is even from one end to the other | **no record yet** | [`workspaces`](../tests/workspaces/07_animation.py#L271) |
+
 <a id="style"></a>
 
 ## Styles
@@ -414,32 +501,32 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="worlds-the-same-seed-and-arguments-give-exactly-the-same"></a>The same seed and arguments give exactly the same terrain, for every preset | **no record yet** | [`worlds`](../tests/worlds.py#L106) |
-| <a id="worlds-eroded-land-drains-water-has-a-way-down-from"></a>Eroded land drains: water has a way down from every point of the terrain | **no record yet** | [`worlds`](../tests/worlds.py#L133) |
-| <a id="worlds-eroded-valleys-follow-flint-s-law-as-real-rivers"></a>Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65 | **no record yet** | [`worlds`](../tests/worlds.py#L142) |
-| <a id="worlds-rain-erosion-accounts-for-all-the-soil-it-moves"></a>Rain erosion accounts for all the soil it moves | **no record yet** | [`worlds`](../tests/worlds.py#L152) |
-| <a id="worlds-rockslides-keep-the-soil-and-leave-under-0-5"></a>Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg | **no record yet** | [`worlds`](../tests/worlds.py#L161) |
-| <a id="worlds-a-river-s-water-surface-never-runs-uphill"></a>A river's water surface never runs uphill | **no record yet** | [`worlds`](../tests/worlds.py#L189) |
-| <a id="worlds-a-saved-heightmap-comes-back-within-one-step-of"></a>A saved heightmap comes back within one step of 16 bits | **no record yet** | [`worlds`](../tests/worlds.py#L218) |
-| <a id="worlds-terrain-tiles-meet-without-cracks-at-the-same-level"></a>Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels | **no record yet** | [`worlds`](../tests/worlds.py#L250) |
-| <a id="worlds-a-road-never-climbs-faster-than-max-grade-within"></a>A road never climbs faster than max_grade (within 0.1 percentage points) | **no record yet** | [`worlds`](../tests/worlds.py#L292) |
-| <a id="worlds-the-ground-never-pokes-through-a-road"></a>The ground never pokes through a road | **no record yet** | [`worlds`](../tests/worlds.py#L299) |
-| <a id="worlds-route-moves-less-than-half-the-soil-of-a"></a>route moves less than half the soil of a straight road over the same mountains | **no record yet** | [`worlds`](../tests/worlds.py#L321) |
-| <a id="worlds-city-buildings-never-overlap"></a>City buildings never overlap | **no record yet** | [`worlds`](../tests/worlds.py#L373) |
-| <a id="worlds-every-city-street-can-be-reached-from-every-other"></a>Every city street can be reached from every other | **no record yet** | [`worlds`](../tests/worlds.py#L376) |
-| <a id="worlds-scattered-instances-stand-on-the-surface-and-obey-the"></a>Scattered instances stand on the surface and obey the distance rules | **no record yet** | [`worlds`](../tests/worlds.py#L484) |
-| <a id="worlds-min-distance-holds-for-every-pair-and-packs-to"></a>min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random) | **no record yet** | [`worlds`](../tests/worlds.py#L506) |
-| <a id="worlds-count-places-exactly-the-number-asked-for"></a>count places exactly the number asked for | **no record yet** | [`worlds`](../tests/worlds.py#L513) |
-| <a id="worlds-level-of-detail-follows-the-live-camera-and-world"></a>Level of detail follows the live camera, and world_report matches what Blender draws | **no record yet** | [`worlds`](../tests/worlds.py#L562) |
-| <a id="worlds-at-its-switch-distance-a-simpler-level-strays-from"></a>At its switch distance a simpler level strays from the full shape by no more than one pixel | **no record yet** | [`worlds`](../tests/worlds.py#L666) |
-| <a id="worlds-camera-cull-never-drops-an-instance-whose-origin-is"></a>camera_cull never drops an instance whose origin is in view | **no record yet** | [`worlds`](../tests/worlds.py#L588) |
-| <a id="worlds-one-layer-holds-a-million-instances-with-under-a"></a>One layer holds a million instances with under a million stored triangles | **no record yet** | [`worlds`](../tests/worlds.py#L700) |
-| <a id="worlds-with-a-million-trees-level-of-detail-cuts-the"></a>With a million trees, level of detail cuts the triangles to draw to under a tenth | **no record yet** | [`worlds`](../tests/worlds.py#L701) |
-| <a id="worlds-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | **no record yet** | [`worlds`](../tests/worlds.py#L92) |
+| <a id="worlds-the-same-seed-and-arguments-give-exactly-the-same"></a>The same seed and arguments give exactly the same terrain, for every preset | holds | [`worlds`](../tests/worlds.py#L106) |
+| <a id="worlds-eroded-land-drains-water-has-a-way-down-from"></a>Eroded land drains: water has a way down from every point of the terrain | 0 (limit: under 0.00012) | [`worlds`](../tests/worlds.py#L133) |
+| <a id="worlds-eroded-valleys-follow-flint-s-law-as-real-rivers"></a>Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65 | -0.622 (limit: over -0.65); -0.622 (limit: under -0.35) | [`worlds`](../tests/worlds.py#L142) |
+| <a id="worlds-rain-erosion-accounts-for-all-the-soil-it-moves"></a>Rain erosion accounts for all the soil it moves | 0 (limit: under 0.000000001) | [`worlds`](../tests/worlds.py#L152) |
+| <a id="worlds-rockslides-keep-the-soil-and-leave-under-0-5"></a>Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg | 0.00307 (limit: under 0.005) | [`worlds`](../tests/worlds.py#L161) |
+| <a id="worlds-a-river-s-water-surface-never-runs-uphill"></a>A river's water surface never runs uphill | -0.00017 (limit: at most 0) | [`worlds`](../tests/worlds.py#L189) |
+| <a id="worlds-a-saved-heightmap-comes-back-within-one-step-of"></a>A saved heightmap comes back within one step of 16 bits | 0.00169 (limit: under 0.00369) | [`worlds`](../tests/worlds.py#L218) |
+| <a id="worlds-terrain-tiles-meet-without-cracks-at-the-same-level"></a>Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels | 5.44 (limit: under 26.6) | [`worlds`](../tests/worlds.py#L250) |
+| <a id="worlds-a-road-never-climbs-faster-than-max-grade-within"></a>A road never climbs faster than max_grade (within 0.1 percentage points) | 12 (limit: under 12.1) | [`worlds`](../tests/worlds.py#L292) |
+| <a id="worlds-the-ground-never-pokes-through-a-road"></a>The ground never pokes through a road | 0.467 (limit: over 0) | [`worlds`](../tests/worlds.py#L299) |
+| <a id="worlds-route-moves-less-than-half-the-soil-of-a"></a>route moves less than half the soil of a straight road over the same mountains | 1,043,880 (limit: under 4,526,960) | [`worlds`](../tests/worlds.py#L321) |
+| <a id="worlds-city-buildings-never-overlap"></a>City buildings never overlap | 0.04 (limit: over -0.001) | [`worlds`](../tests/worlds.py#L373) |
+| <a id="worlds-every-city-street-can-be-reached-from-every-other"></a>Every city street can be reached from every other | 1 | [`worlds`](../tests/worlds.py#L376) |
+| <a id="worlds-scattered-instances-stand-on-the-surface-and-obey-the"></a>Scattered instances stand on the surface and obey the distance rules | 0.000063 (limit: under 0.01) | [`worlds`](../tests/worlds.py#L484) |
+| <a id="worlds-min-distance-holds-for-every-pair-and-packs-to"></a>min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random) | 0.598 (limit: over 0.57) | [`worlds`](../tests/worlds.py#L506) |
+| <a id="worlds-count-places-exactly-the-number-asked-for"></a>count places exactly the number asked for | 1,234 | [`worlds`](../tests/worlds.py#L513) |
+| <a id="worlds-level-of-detail-follows-the-live-camera-and-world"></a>Level of detail follows the live camera, and world_report matches what Blender draws | holds | [`worlds`](../tests/worlds.py#L562) |
+| <a id="worlds-at-its-switch-distance-a-simpler-level-strays-from"></a>At its switch distance a simpler level strays from the full shape by no more than one pixel | 0 | [`worlds`](../tests/worlds.py#L666) |
+| <a id="worlds-camera-cull-never-drops-an-instance-whose-origin-is"></a>camera_cull never drops an instance whose origin is in view | holds | [`worlds`](../tests/worlds.py#L588) |
+| <a id="worlds-one-layer-holds-a-million-instances-with-under-a"></a>One layer holds a million instances with under a million stored triangles | 544,500 (limit: under 1,000,000) | [`worlds`](../tests/worlds.py#L700) |
+| <a id="worlds-with-a-million-trees-level-of-detail-cuts-the"></a>With a million trees, level of detail cuts the triangles to draw to under a tenth | 515,062,332 (limit: under 1,607,050,000) | [`worlds`](../tests/worlds.py#L701) |
+| <a id="worlds-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | holds | [`worlds`](../tests/worlds.py#L92) |
 | <a id="worlds-exported-trees-share-their-meshes-200-trees-2-meshes"></a>Exported trees share their meshes: 200 trees, 2 meshes | 200; 2 | [`worlds_e2e`](../tests/worlds_e2e.py#L195) |
 | <a id="worlds-plain-colours-of-terrain-roads-buildings-and-trees-reach"></a>Plain colours of terrain, roads, buildings and trees reach the GLB | 0.151 (limit: under 0.9); 0.394 (limit: under 0.9) | [`worlds_e2e`](../tests/worlds_e2e.py#L201) |
-| <a id="worlds-one-layer-can-hold-5-million-instances"></a>One layer can hold 5 million instances | **no record yet** | [`worlds`](../tests/worlds.py#L709) |
-| <a id="worlds-one-city-can-hold-more-than-50-000-buildings"></a>One city can hold more than 50,000 buildings | **no record yet** | [`worlds`](../tests/worlds.py#L712) |
+| <a id="worlds-one-layer-can-hold-5-million-instances"></a>One layer can hold 5 million instances | 5,000,000 | [`worlds`](../tests/worlds.py#L709) |
+| <a id="worlds-one-city-can-hold-more-than-50-000-buildings"></a>One city can hold more than 50,000 buildings | 54,300 (limit: over 50,000) | [`worlds`](../tests/worlds.py#L712) |
 
 <a id="micro"></a>
 
@@ -523,6 +610,31 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="interchange-a-delivery-opens-on-its-own-after-it-is"></a>A delivery opens on its own after it is copied elsewhere. | 2 | [`interchange`](../tests/interchange.py#L572) |
 | <a id="interchange-delivery-check-finds-changed-missing-and-extra-files"></a>delivery_check finds changed, missing and extra files. | holds | [`interchange`](../tests/interchange.py#L582) |
 
+<a id="editorial"></a>
+
+## Editing programs
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="editorial-an-edit-written-to-opentimelineio-and-read-back-shows"></a>An edit written to OpenTimelineIO and read back shows the same picture on every frame, titles, dissolves, fades and scaling included | holds | [`editorial`](../tests/editorial.py#L308) |
+| <a id="editorial-the-numbers-burned-into-the-footage-agree-with-the"></a>The numbers burned into the footage agree with the media frames in the OTIO file, read by a separate reader | holds | [`editorial`](../tests/editorial.py#L291) |
+| <a id="editorial-the-official-opentimelineio-library-reads-the-same-cut-from"></a>The official OpenTimelineIO library reads the same cut from our OTIO file | holds | [`editorial`](../tests/editorial.py#L304) |
+| <a id="editorial-the-official-cmx-3600-reader-reads-the-same-cut"></a>The official CMX 3600 reader reads the same cut from our EDL | holds | [`editorial`](../tests/editorial.py#L397) |
+| <a id="editorial-timecode-stored-inside-the-media-is-used"></a>Timecode stored inside the media is used | holds | [`editorial`](../tests/editorial.py#L298) |
+| <a id="editorial-at-whole-speeds-reverse-and-freezes-blender-shows-the"></a>At whole speeds, reverse and freezes Blender shows the exact frame the file asks for, and at fractional speeds that frame or its neighbor | holds | [`editorial`](../tests/editorial.py#L363) |
+| <a id="editorial-several-picture-tracks-become-several-edl-files-and-come"></a>Several picture tracks become several EDL files and come back together | holds | [`editorial`](../tests/editorial.py#L404) |
+| <a id="editorial-drop-frame-timecode-at-29-97-skips-the-right"></a>Drop-frame timecode at 29.97 skips the right numbers | holds | [`editorial`](../tests/editorial.py#L545) |
+| <a id="editorial-29-97-media-in-a-24-fps-edit-keeps"></a>29.97 media in a 24 fps edit keeps its frames | holds | [`editorial`](../tests/editorial.py#L566) |
+| <a id="editorial-3d-scenes-in-the-edit-are-rendered-with-handles"></a>3D scenes in the edit are rendered with handles, and every frame lands where the live scene had it | 0.746 (limit: under 2) | [`editorial`](../tests/editorial.py#L596) |
+| <a id="editorial-a-one-frame-slip-is-found-and-where"></a>A one-frame slip is found, and where | 1 | [`editorial`](../tests/editorial.py#L320) |
+| <a id="editorial-media-outside-the-workspace-is-never-opened-whether-by"></a>Media outside the workspace is never opened, whether by path, link or address | holds | [`editorial`](../tests/editorial.py#L613) |
+| <a id="editorial-two-files-of-the-same-name-are-reported-not"></a>Two files of the same name are reported, not guessed between | holds | [`editorial`](../tests/editorial.py#L624) |
+| <a id="editorial-what-cannot-go-into-the-file-is-named"></a>What cannot go into the file is named | holds | [`editorial`](../tests/editorial.py#L631) |
+| <a id="editorial-a-missing-clip-keeps-its-place-and-goes-back"></a>A missing clip keeps its place and goes back out with its original timecode | holds | [`editorial`](../tests/editorial.py#L499) |
+| <a id="editorial-nested-sequences-zoom-position-and-opacity-written-the-way"></a>Nested sequences, zoom, position and opacity written the way Resolve does are read | 0 (limit: under 0.000001); 0 (limit: under 0.0001) | [`editorial`](../tests/editorial.py#L526) |
+| <a id="editorial-a-thousand-subtitles-at-23-976-25-29-97"></a>A thousand subtitles at 23.976, 25, 29.97 and 60 fps come back out byte for byte | holds | [`editorial`](../tests/editorial.py#L689) |
+| <a id="editorial-subtitles-appear-in-the-picture-on-the-right-frame"></a>Subtitles appear in the picture on the right frame and in the right place | 0 (limit: under 20); 255 (limit: over 200) | [`editorial`](../tests/editorial.py#L661) |
+
 ## The tests
 
 What `run` does for each test, if you prefer to type it yourself.
@@ -530,15 +642,17 @@ What `run` does for each test, if you prefer to type it yourself.
 | Test | Command | Last recorded run |
 |---|---|---|
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-22 23:29 UTC, 5 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
+| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-23 00:27 UTC, 11 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
 | `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-22 23:29 UTC, 39 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | none |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-22 23:29 UTC, 0 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-23 00:29 UTC, 1 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 00:29 UTC, 0 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-22 23:58 UTC, 282 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-23 00:00 UTC, 18 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:30 UTC, 26 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:30 UTC, 16 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-22 23:34 UTC, 215 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:36 UTC, 373 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
+| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 00:32 UTC, 54 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
 | `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 00:03 UTC, 181 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/engines.log) |
 | `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:33 UTC, 8 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
 | `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-22 23:36 UTC, 178 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
@@ -552,14 +666,18 @@ What `run` does for each test, if you prefer to type it yourself.
 | `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-22 23:38 UTC, 3 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/live.log) |
 | `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-22 23:38 UTC, 12 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-22 23:38 UTC, 1 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
+| `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 00:27 UTC, 49 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/matter.log) |
+| `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-23 00:29 UTC, 166 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
 | `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-22 23:38 UTC, 9 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/measured.log) |
 | `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-22 23:44 UTC, 360 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/micro.log) |
 | `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 00:00 UTC, 10 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
 | `models` | `python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest` | 2026-12-22 23:30 UTC, 54 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/models.log) |
 | `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:59 UTC, 7 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/motion.log) |
 | `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-22 23:53 UTC, 29 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
-| `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | none |
+| `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-23 00:26 UTC, 2 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
 | `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:53 UTC, 2 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
+| `rig_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py` | 2026-12-23 00:26 UTC, 27 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/rig_blender.log) |
+| `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 00:26 UTC, 12 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
 | `safety` | `python3 tests/safety.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:53 UTC, 11 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/safety.log) |
 | `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-22 23:41 UTC, 7 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
 | `scene_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py` | 2026-12-22 23:41 UTC, 4 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/scene_state.log) |
@@ -574,5 +692,5 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-22 23:49 UTC, 2 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:51 UTC, 93 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/together.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 00:03 UTC, 237 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
-| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | none |
+| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-23 00:31 UTC, 311 s, commit `702f0ea6`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
 | `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-22 23:51 UTC, 20 s, commit `ce936b6d`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

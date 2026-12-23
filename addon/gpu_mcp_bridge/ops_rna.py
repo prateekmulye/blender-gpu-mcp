@@ -46,6 +46,7 @@ MAX_SEGMENTS = 16
 MAX_STRING = 4096
 MAX_ARRAY = 4096
 MAX_LIST = 300
+MAX_ROWS = 5000  # items of a list whose settings are read at once
 
 TREE_BASES = {
     "ShaderNodeTree": "ShaderNode",
@@ -341,7 +342,7 @@ def _convert(p, v, label):
             return set(v)
         if not isinstance(v, str):
             raise OpError(f"{label} must be a name")
-        if items and v not in items:
+        if len(items) > 1 and v not in items:  # a list Blender makes while running shows one name here; setting it checks it
             raise OpError(f"{label} must be one of: {', '.join(sorted(items)[:60])}")
         return v
     if t == "STRING":
@@ -465,6 +466,26 @@ def _type_list(kind, filt):
     return items
 
 
+def _columns(label, items, want):
+    """The same settings of every item in a list, such as the position of each vertex."""
+    if not isinstance(want, list) or len(want) > 16:
+        raise OpError("props of a whole list takes up to 16 setting names")
+    rows = list(items[:MAX_ROWS])
+    out = {"target": label, "n": len(items), "values": {}}
+    for name in want:
+        col = []
+        for x in rows:
+            p = next((p for p in _props(x) if p.identifier == name), None) if not col or type(x) is not kind else p
+            kind = type(x)
+            if p is None:
+                raise OpError(f"no setting named {name!r} on {x.bl_rna.identifier}")
+            col.append(_value(x, p))
+        out["values"][name] = col
+    if len(items) > MAX_ROWS:
+        out["note"] = f"first {MAX_ROWS} of {len(items)}"
+    return out
+
+
 def op_describe(args):
     if "types" in args:
         kind = args["types"]
@@ -498,6 +519,9 @@ def op_describe(args):
             bpy.data.node_groups.remove(tree)
     target = _resolve(args.get("target", ""))
     if isinstance(target, bpy.types.bpy_prop_collection):
+        want = args.get("props")
+        if want:
+            return _columns(args["target"], target, want)
         items = [getattr(i, "name", None) or str(n) for n, i in enumerate(target)]
         return {"target": args["target"], "n": len(items), "items": items[:MAX_LIST]}
     if not hasattr(target, "bl_rna"):

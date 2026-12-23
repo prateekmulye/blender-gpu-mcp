@@ -1,0 +1,26 @@
+{
+ "suite": "tests/rigging.py",
+ "command": "python3 tests/rigging.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 00:26 UTC",
+ "seconds": 12,
+ "commit": "702f0ea67751",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "1570f09a409cf09d",
+ "product": "b8f4bae2add35224",
+ "calls": 27,
+ "refused": 14,
+ "claims": [
+  {
+   "claim": "Rigging files stay inside the project folder",
+   "line": "s(\"pose_library\", ok=False, action=\"import\", import_from=\"/etc/passwd\")",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

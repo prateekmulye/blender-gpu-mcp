@@ -17,7 +17,7 @@
   {
     "claim": "Thinned copies stay within 1 cm of the full body",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in points(thin).tolist()), 0.01)"
+    "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in V.tolist()), 0.01)"
   },
   {
     "claim": "crowd_cast leaves the originals and the scene as they were",
@@ -27,8 +27,7 @@
   {
     "claim": "In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertEqual(hits, 0)", "short": "Bodies in a street, a fleeing herd and a flock never cut into each other", "headline": 9, "unit": "contacts"
-  },
+    "line": "self.assertEqual(hits, 0)", "headline": 9, "unit": "contacts", "short": "Bodies in a street, a fleeing herd and a flock never cut into each other"},
   {
     "claim": "Nobody walks through an obstacle",
     "test": "tests/crowd_blender.py",
@@ -37,7 +36,7 @@
   {
     "claim": "Two opposite streams get past each other",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertGreater(np.median(forward), 8)"
+    "line": "self.assertGreater(np.median(far), 8)"
   },
   {
     "claim": "Planted feet of crowd copies move about a centimeter a frame at most in the median",
@@ -120,19 +119,14 @@
     "line": "self.assertLess(max(off), 0.06, i)"
   },
   {
-    "claim": "Planted feet of a close-up character stay within 2 mm a frame in the median",
+    "claim": "Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertLess(np.median(slip), 0.002, i)"
+    "line": "self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put"
   },
   {
     "claim": "Refused calls change nothing",
     "test": "tests/crowd_blender.py",
     "line": "self.assertEqual(state(), before, (tool, args))"
-  },
-  {
-    "claim": "Forty people swap places across a circle without touching",
-    "test": "tests/crowd_math.py",
-    "line": "self.assertGreater(min(gaps(p, r).min() for p in out), 0)"
   },
   {
     "claim": "Each agent takes the allowed velocity closest to the one it wants",
@@ -173,5 +167,10 @@
     "claim": "Soles stay within about a centimeter of the floor while people change between standing and walking speeds",
     "test": "tests/crowd_blender.py",
     "line": "self.assertLess(np.abs(low[n + k * steps:n + (k + 1) * steps]).max(), 0.012, (a, b))"
+  },
+  {
+    "claim": "The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(max(tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons), 0.02, k)"
   }
 ]

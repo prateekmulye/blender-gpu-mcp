@@ -286,4 +286,4 @@ def _():
     assert info("Low")["triangles"] <= 300
 
 
-later(W, "Hard-surface CAD parts with exact edges", 79, "precision toolset")
+seen(W, "Hard-surface CAD parts with exact edges", "tests/precise_check.py", 'check(text.count("bore axis") == 5 and "vol=2.576" in text, text)', ["precise_model", "precise_inspect", "precise_place"])

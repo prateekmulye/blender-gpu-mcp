@@ -55,7 +55,7 @@ pub fn tools() -> Vec<Tool> {
           obj(json!({"images":pictures("Pictures to measure (default: render the scene)."),
                      "sequence":rel("Folder of frames in name order, 2 to 480."),
                      "references":pictures("Pictures to compare with."),"recipe":recipe("Compare with this recipe's references.")}), &[])).timeout(1800),
-        s("style_match", "Move a recipe toward reference pictures by itself: renders the scene small, measures, adjusts, and stops at the target, at max_renders, or when no setting helps. No randomness: same scene, references and settings give the same steps. Tries every look first unless you name one. Saves the recipe, leaves it on the scene, logs every step under styles/<recipe>/match/ and says where it falls short. About 1 s per render on a 4-core CPU.",
+        s("style_match", "Move a recipe toward reference pictures by itself: renders the scene small, measures, adjusts, and stops at the target, at max_renders, or when no setting helps. No randomness: same scene, references and settings give the same steps. Tries every look first unless you name one. Saves the recipe, leaves it on the scene, logs every step under styles/<recipe>/match/ and says where it falls short. About 2 s per render on a 4-core CPU.",
           obj(json!({"recipe":recipe("Recipe to make or improve."),"references":pictures("Pictures of the look (default the recipe's own)."),
                      "look":look("Start from this look only."),
                      "adjust":{"type":"array","minItems":1,"maxItems":8,"uniqueItems":true,"items":{"type":"string","enum":["light","background","material","shading","line","brush","color","lens"]},"description":"What may change (default everything)."},

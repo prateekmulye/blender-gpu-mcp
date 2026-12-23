@@ -199,12 +199,80 @@ def _():
     assert T("describe", target="objects/Cube/motion_path")
 
 
-gap(W, "Drive one setting with a formula of others (drivers)", "Driver formulas are Python, so they are off. Drivers without a formula (average, sum, copy) could be added safely.")
-gap(W, "Paint bone weights with a brush", "No brush tool yet. Blender's weight strokes do run with nothing on screen.", "PAINT_WEIGHT brush", "PAINT_WEIGHT smear", "brush WEIGHT DRAW", "brush WEIGHT SMEAR")
-gap(W, "Keep and apply a library of poses", "Blender stores poses as assets, and asset operators are off. A pose tool could keep them in the project.")
-gap(W, "Build a full control rig in one step (Rigify)", "The add-on is not driven by any tool.")
+@task(W, "Drive one setting with others (drivers), with no formula")
+def _():
+    cube("Door"), cube("Guest", location=[0, 9, 0])
+    T("driver", target="objects/Door", prop="rotation_euler", index=2, **{"from": [{"distance": ["Door", "Guest"]}], "map": [[1, 90], [5, 0]]})
+    T("transform", name="Guest", location=[0, 3, 0])
+    T("bake_anim", object="Door", start=1, end=2)  # what the driver gives, as keys
+    near(val("objects/Door", "rotation_euler")[2], 0.7854, 0.01)
+
+
+@task(W, "Keep and apply a library of poses")
+def _():
+    rig()
+    put("objects/Rig/pose/bones/Lower", rotation_mode="XYZ")
+    put("objects/Rig/pose/bones/Lower", rotation_euler=[0.6, 0, 0])
+    T("pose_library", action="save", armature="Rig", name="Bent")
+    put("objects/Rig/pose/bones/Lower", rotation_euler=[0, 0, 0])
+    T("pose_library", action="apply", armature="Rig", name="Bent", amount=0.5)
+    near(val("objects/Rig/pose/bones/Lower", "rotation_euler")[0], 0.3, 0.001)
+
+
+@task(W, "Build a full control rig in one step")
+def _():
+    T("biped_new", name="Ann", face=False)
+    assert T("control_rig", armature="Ann")["rest_moved_mm"] < 0.05
+    T("control_keys", armature="Ann", keys=[{"frame": 1, "controls": {"hand.L": {"at": [0.3, -0.4, 1.2]}, "foot.R": {"move": [0, -0.2, 0.2]}}}])
+    at = {c["control"]: c for c in T("rig_info", armature="Ann")["controls"]}
+    near(at["hand.L"]["at"], [0.3, -0.4, 1.2])
+    assert T("rig_switch", armature="Ann", limbs=["arm.L", "leg.R"], to="fk")["body_moved_mm"] < 0.5
+
+
+@task(W, "Build an animal rig with Rigify")
+def _():
+    r = T("rigify_rig", name="Horse", kind="horse", height=1.6)
+    assert "torso" in r["controls"] and r["moves_the_mesh"] > 40
+
+
+@task(W, "Edit a recorded or made clip by hand on the controls")
+def _():
+    T("biped_new", name="Ann", face=False)
+    T("control_rig", armature="Ann")
+    T("gait_cycle", armature="Ann", name="Walk", style="walk")
+    assert T("rig_transfer", armature="Ann", to="controls", clip="Walk", name="Mine")["largest_difference"]["mm"] < 1
+    T("control_keys", armature="Ann", on_top=True, keys=[{"frame": 1, "controls": {"head": {"turn_deg": [0, 30, 0]}}}])
+    r = T("rig_transfer", armature="Ann", to="clip", name="Looking")
+    assert r["loop"] and r["slide_cm"] < 0.1
+
+
+@task(W, "Paint, smear and fade bone weights with a brush", "PAINT_WEIGHT brush", "PAINT_WEIGHT smear", "brush WEIGHT DRAW", "brush WEIGHT SMEAR")
+def _():
+    op("mesh.primitive_grid_add", x_subdivisions=10, y_subdivisions=10, size=2)
+    at = column("meshes/Grid/vertices", "co")
+
+    def paint(b, path, **kw):
+        assert "warning" not in T("brush_stroke", object="Grid", mode="weight", group="Upper", brush=b, radius=0.4, strength=1, strokes=[{"path": path}], **kw)
+
+    def weight():
+        out = []
+        for i in range(len(at)):
+            v = f"meshes/Grid/vertices/{i}/groups"
+            out.append(val(f"{v}/0", "weight") if T("describe", target=v)["n"] else 0)
+        return out
+
+    paint("Set Weight", [[-0.5, 0, 0]], weight=0.8)
+    w = weight()
+    near(max(w), 0.8, 0.01)
+    assert all(p[0] < 0 for p, x in zip(at, w) if x > 0.01)
+    paint("Smear", [[-0.5, 0, 0], [0.4, 0, 0]])
+    assert max(x for p, x in zip(at, weight()) if p[0] > 0.05) > 0.1
+    T("brush_shape", object="Grid", action="weight_gradient", group="Upper", points=[[-1, 0, 0], [1, 0, 0]], view="top", from_weight=1, to_weight=0)
+    assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))
+
+
 gap(W, "Move keys with sound", "Baking sound to a curve reads a file through the graph editor, which is off.")
-later(W, "Bring motion capture onto a character", 84, "motion_import")
-later(W, "Walk and run cycles with planted feet", 84, "gait_cycle")
-later(W, "Lip sync and facial expressions", 84, "lip_sync")
-later(W, "Animate crowds, herds and flocks", 87, "crowd_new")
+seen(W, "Animate crowds, herds and flocks", "tests/crowd_blender.py", 'self.assertEqual(hits, 0)', ["crowd_cast", "crowd_new"])
+seen(W, "Bring motion capture onto a character", "tests/motion.py", 'assert got["arm_direction_error_deg"] < 1', ["motion_import"])
+seen(W, "Walk and run cycles with planted feet", "tests/motion.py", 'assert walk["loop"] and walk["slide_cm"] < 0.1, walk', ["gait_cycle"])
+seen(W, "Lip sync and facial expressions", "tests/motion.py", 'assert "jaw_open" in spoken["moved"] and spoken["sound"], spoken', ["lip_sync", "face_keys"])

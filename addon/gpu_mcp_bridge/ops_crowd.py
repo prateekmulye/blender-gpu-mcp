@@ -212,10 +212,42 @@ def _shell(name, parts):
     return me
 
 
+def _pieces(me):
+    """Which connected piece of a mesh every vertex belongs to."""
+    e = np.empty(2 * len(me.edges), np.int32)
+    me.edges.foreach_get("vertices", e)
+    a, b = e.reshape(-1, 2).T
+    own = np.arange(len(me.vertices))
+    while True:
+        low = np.minimum(own[a], own[b])
+        new = own.copy()
+        np.minimum.at(new, own[a], low)
+        np.minimum.at(new, own[b], low)
+        new = new[new]
+        if np.array_equal(new, own):
+            return own
+        own = new
+
+
+def _faces(me):
+    """Material and one vertex of every face."""
+    mat, first, loops = np.empty(len(me.polygons), np.int32), np.empty(len(me.polygons), np.int32), np.empty(len(me.loops), np.int32)
+    me.polygons.foreach_get("material_index", mat)
+    me.polygons.foreach_get("loop_start", first)
+    me.loops.foreach_get("vertex_index", loops)
+    return mat, loops[first]
+
+
 def _thin(me, co, most):
     """Collapse a shell to about `most` vertices. Every vertex that is left keeps
-    following one original vertex, so all poses share the lighter shape."""
+    following one original vertex of the same piece, so all poses share the lighter shape."""
     me.vertices.foreach_set("co", co.astype(np.float32).ravel())
+    piece = _pieces(me)
+    mat, at = _faces(me)
+    kinds, tag = np.unique(np.stack([piece[at], mat], -1), axis=0, return_inverse=True)
+    tagged = len(kinds) < 32767  # the thinning carries material numbers along: let them name the piece for a moment
+    if tagged:
+        me.polygons.foreach_set("material_index", tag.ravel().astype(np.int32))
     o = bpy.data.objects.new(me.name, me)
     _scene().collection.objects.link(o)
     try:
@@ -226,11 +258,24 @@ def _thin(me, co, most):
     finally:
         bpy.data.objects.remove(o)
         bpy.data.meshes.remove(me)
-    tree = mathutils.kdtree.KDTree(len(co))
-    for i, p in enumerate(co.tolist()):
-        tree.insert(p, i)
-    tree.balance()
-    return new, np.array([tree.find(v.co)[1] for v in new.vertices])
+    where, own = np.zeros(len(new.vertices), int), _pieces(new)
+    if tagged:
+        tag, at = _faces(new)
+        new.polygons.foreach_set("material_index", kinds[tag, 1].astype(np.int32))
+        where[own[at]] = kinds[tag, 0]
+        where = where[own]
+    else:
+        piece = np.zeros(len(co), int)
+    keep = np.zeros(len(new.vertices), int)
+    for p in np.unique(where):
+        rows = np.nonzero(piece == p)[0]
+        tree = mathutils.kdtree.KDTree(len(rows))
+        for i, v in zip(rows.tolist(), co[rows].tolist()):
+            tree.insert(v, i)
+        tree.balance()
+        for i in np.nonzero(where == p)[0].tolist():
+            keep[i] = tree.find(new.vertices[i].co)[1]
+    return new, keep
 
 
 def _planted(note, foot, frame):
@@ -302,13 +347,20 @@ def _bake(member, K, index, coll, name, most):
             return []
         ev = rig.evaluated_get(bpy.context.evaluated_depsgraph_get())
         return [(np.array(base @ getattr(ev.pose.bones[b], end)) - at) @ spin.T - [0, 0, floor] for b, end in feet.values()]
-    shell = _shell(f"{name}Shell", parts)
+    shell, apart = _shell(f"{name}Shell", parts), None
     try:
         if not member["clips"]:
             if rig.type == "MESH":
                 low = _snap(parts, rig, turn, 0)[0][:, 2].min()
                 floor = float(low) if member.get("ground") else 0.0
             shoot()
+        elif len(shell.vertices) > most:
+            # thin it in its rest pose: with arms hanging down, a hand and the thigh beside it would get mixed up
+            rig.animation_data_create().action = None
+            for bone in rig.pose.bones:
+                bone.matrix_basis.identity()
+            bpy.context.view_layer.update()
+            apart = _snap(parts, rig, turn, floor)[0]
         held = {}
         for c, n in enumerate(member["clips"]):
             act = bpy.data.actions[n]
@@ -346,7 +398,7 @@ def _bake(member, K, index, coll, name, most):
         raise
     P = np.array(poses)
     if P.shape[1] > most:
-        shell, keep = _thin(shell, P[0], most)
+        shell, keep = _thin(shell, P[0] if apart is None else apart, most)
         P = P[:, keep]
     mid = (P[..., :2].min((0, 1)) + P[..., :2].max((0, 1))) / 2 if clips else (P[0, :, :2].min(0) + P[0, :, :2].max(0)) / 2
     P[..., :2] -= mid
@@ -798,7 +850,7 @@ def op_crowd_new(args):
     # room for the widest step an agent can take at the pace it may reach
     r = np.empty(N)
     for i, m in enumerate(member):
-        most = (top[i] if scare or leader else 1.45 * speed[i]) / math.sqrt(size[i])
+        most = (top[i] if scare or leader else 1.25 * speed[i]) / math.sqrt(size[i])
         r[i] = members[m]["reach"] if not flat else max((c["radius"] for c in members[m]["clips"] if c["speed"] <= most), default=members[m]["radius"])
     r = r * size * spacing
     base_z = float(np.mean([a[0][2] for a in areas]))
@@ -1123,13 +1175,14 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
     height, and which way the joint bends. Returns bone goals, how far the hips drop, and the
     frames each foot is held."""
     F = len(P)
-    goals, held, need, size = {}, {}, np.zeros(F), min(np.linalg.norm(sk.P0[leg[1]] - sk.P0[leg[0]]) + np.linalg.norm(sk.P0[leg[2]] - sk.P0[leg[1]]) for leg in legs.values())
+    yaw = np.unwrap(np.arctan2(forward[:, 1], forward[:, 0]))
+    goals, held, feet, need, size = {}, {}, {}, np.zeros(F), min(np.linalg.norm(sk.P0[leg[1]] - sk.P0[leg[0]]) + np.linalg.norm(sk.P0[leg[2]] - sk.P0[leg[1]]) for leg in legs.values())
     for k, (up, low, foot, tip, rest, _) in legs.items():
         ball = P[:, foot] + R[:, foot] @ tip
         spans = []
         for a, b in mm.runs(down[k]):
-            while a < b:  # when the body leaves a standing foot behind, take a small step
-                far = np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.12 * size
+            while a < b:  # when the body leaves a standing foot behind or turns away from it, take a small step
+                far = (np.linalg.norm(ball[a:b + 1, :2] - ball[a, :2], axis=-1) > 0.12 * size) | (np.abs(yaw[a:b + 1] - yaw[a]) > 0.4)
                 cut = a + int(np.argmax(far)) - 1 if far.any() else b
                 spans.append((a, max(cut, a)))
                 if not far.any():
@@ -1147,7 +1200,10 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
             gap = np.abs(t[:, None] - t[on][None]).min(1)
             w = 1 - mm.smooth(gap / (blend + 1))
             off[:, 2] = np.where(on, lift, np.maximum(np.interp(t, t[on], lift[on]) * w, lift + 0.0))
-        goals[k] = P[:, foot] + off
+        # the body turns over a standing foot; the foot itself does not swivel
+        still = mm.lock_offsets(np.stack([yaw, 0 * yaw, 0 * yaw], -1), spans, blend)[:, 0] if spans else np.zeros(F)
+        feet[k] = mm.axis_angle(mm.UP, np.clip(still, -0.6, 0.6)) @ R[:, foot]
+        goals[k] = ball + off - feet[k] @ tip
         flat = np.linalg.norm((goals[k] - P[:, up])[:, :2], axis=-1)
         need = np.maximum(need, np.where(on, P[:, up, 2] - goals[k][:, 2] - np.sqrt(np.maximum((0.998 * size) ** 2 - flat ** 2, 0)), 0))
     need = np.clip(need, 0, 0.3 * size)
@@ -1160,7 +1216,7 @@ def _plant(sk, legs, R, P, down, height, blend, forward):
         knee, ankle, _ = mm.two_bone(a, j, goals[k], la, lb, forward * sign)
         want[up] = mm.align(j - a, knee - a) @ R[:, up]
         want[low] = mm.align(t - j, ankle - knee) @ R[:, low]
-        want[foot] = R[:, foot]
+        want[foot] = feet[k]
     return want, drop, held
 
 

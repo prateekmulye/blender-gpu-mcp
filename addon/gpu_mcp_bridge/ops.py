@@ -1174,6 +1174,8 @@ def op_export_gltf(args):
         tagged.append((o, o.get("collider")))
         if collider != "none":
             o["collider"] = collider
+    # Game engines get the skeleton, not an animator's control bones beside it.
+    controls = any(o.type == "ARMATURE" and any("bgmcp_control" in b for b in o.data.bones) for o in objs)
     # Blender can't select a hidden object, so a named one (a level of detail, say) would be left out without a word.
     hidden = [(o, o.hide_viewport, o.hide_get()) for o in objs if names and (o.hide_viewport or o.hide_get())]
     for o, _, _ in hidden:
@@ -1192,6 +1194,7 @@ def op_export_gltf(args):
             export_animations=anims,
             export_anim_single_armature=not any("bgmcp_agent" in o for o in objs),  # a crowd character brings only its own path
             export_extras=True,
+            export_def_bones=controls,
             **images,
             export_keep_originals=False,
             export_texture_dir="",
@@ -1320,8 +1323,11 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_check, ops_color, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
 
+OPS.update(ops_brush.OPS)
+OPS.update(ops_brush_canvas.OPS)
+OPS.update(ops_brush_shape.OPS)
 OPS.update(ops_check.OPS)
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
@@ -1333,6 +1339,8 @@ OPS.update(ops_render.OPS)
 OPS.update(ops_vfx.OPS)
 OPS.update(ops_track.OPS)
 OPS.update(ops_video.OPS)
+OPS.update(ops_editorial.OPS)
+OPS.update(ops_subtitles.OPS)
 OPS.update(ops_handoff.OPS)
 OPS.update(ops_impossible.OPS)
 OPS.update(ops_interchange.OPS)
@@ -1340,7 +1348,7 @@ OPS.update(ops_color.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
 
-from . import ops_face, ops_gaze, ops_human, ops_motion  # noqa: E402
+from . import ops_drive, ops_face, ops_gaze, ops_human, ops_motion, ops_rig  # noqa: E402
 
 OPS.update(ops_motion.OPS)
 OPS.update(ops_face.OPS)
@@ -1363,3 +1371,9 @@ from . import ops_fluids, ops_fluidsim  # noqa: E402
 OPS.update(ops_fluids.OPS)
 OPS.update(ops_fluidsim.OPS)
 OPS.update(ops_style.OPS)
+
+from . import ops_matter  # noqa: E402
+
+OPS.update(ops_matter.OPS)
+OPS.update(ops_drive.OPS)
+OPS.update(ops_rig.OPS)

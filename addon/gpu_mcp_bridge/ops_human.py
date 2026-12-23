@@ -77,6 +77,11 @@ class Weights:
         return sum(m * (P[:, b] + R[:, b] @ p) for b, m, p in self.rows)
 
 
+# Both set on the recorded walks (see motion_human)
+PAD = 0.006  # how far heel and shoe give on landing, as a share of leg length
+RISE = 1.2  # smoothing takes some of a walker's rise and fall away; this puts it back
+
+
 def _curves(v, run, st, L):
     """Joint curves for one speed and style over a cycle, on a grid of 200."""
     c = mh.leg_angles(v, run)
@@ -91,9 +96,9 @@ def _curves(v, run, st, L):
     c = {j: np.interp(warp, np.arange(201) / 200, np.append(x, x[0])) for j, x in c.items()}
     foot = c["hip"] - c["knee"] + c["ankle"] - (0 if run else mh.SOLE)
     foot = np.where(foot > 0, foot * st["strike"], foot * st["push"])
-    flat = 0.16 * d
+    flat = 0.21 * d
     down = p < d
-    foot = np.where(down, np.where(p < 0.4 * d, foot * (1 - mm.smooth(p / flat)), np.minimum(foot, 0) * mm.smooth((p - 0.42 * d) / (0.25 * d))), foot)
+    foot = np.where(down, np.where(p < 0.4 * d, foot * (1 - mm.smooth(p / flat)), np.minimum(foot, 0) * mm.smooth((p - 0.55 * d) / (0.3 * d))), foot)
     return {**c, "foot": foot, "duty": d}
 
 
@@ -157,7 +162,7 @@ def _steps(body, side, plan, table):
     t, n = np.arange(len(plan["path"])) * plan["dt"], len(plan["path"])
     ankle, ball = sk.P0[body.at[f"foot.{side}"]], body.ball0[side]
     reach = max(float((ball - ankle) @ f), 0.05 * L)
-    size = (float(ankle[2]) - body.floor, reach, float(ball[2]) - body.floor, 0.35 * reach)
+    size = (float(ankle[2]) - body.floor, reach, float(ball[2]) - body.floor, (0.42 if plan["run"].max() == 0 else 0.35) * reach)
     phase, load, on_foot, rest = np.full(n, 0.5), np.zeros(n), np.full(n, -1), np.zeros(n)
     spot, way, along, share = np.zeros((n, 3)), np.zeros(n), np.zeros(n), np.zeros(n)
     rows = plan["feet"][side]
@@ -189,9 +194,14 @@ def _steps(body, side, plan, table):
     knee = table("knee", phase)
     shin = hip - np.radians(knee)
     toe = np.where(pitch > 0, pitch, np.where(down, 0, pitch * mm.smooth((phase - share) / 0.12)))
+    # heel pad and shoe give way on landing: recorded ankles keep sinking for the first tenth of the stance
+    give = PAD * L * np.clip(1 - along / 0.12, 0, 1) ** 2 * (1 - plan["run"]) * (1 - rest) * down
+    # the point of pressure rolls from heel to toe; a runner is on the forefoot sooner
+    at = [0, 0.12, 0.45, 0.8, 1]
+    under = np.interp(along, at, [-0.3, 0.1, 0.5, 1.0, 1.3]) * (1 - plan["run"]) + np.interp(along, at, [-0.25, 0.35, 0.8, 1.2, 1.35]) * plan["run"]
     return dict(rows=rows, size=size, phase=phase, load=load, down=down, pitch=pitch, toe=toe, way=way, knee=knee,
-                ankle=spot + front * ox[:, None] + (oz + body.floor)[:, None] * mm.UP,
-                press=spot + front * ((np.interp(along, [0, 0.12, 0.45, 0.8, 1], [-0.25, 0.35, 0.8, 1.2, 1.35]) * (1 - rest) + 0.35 * rest) * reach)[:, None],
+                ankle=spot + front * ox[:, None] + (oz + give + body.floor)[:, None] * mm.UP,
+                press=spot + front * ((under * (1 - rest) + 0.35 * rest) * reach)[:, None],
                 out=body.thigh * np.sin(hip) + body.shin * np.sin(shin), below=body.thigh * np.cos(hip) + body.shin * np.cos(shin))
 
 
@@ -214,9 +224,9 @@ def _swing(body, ft, plan, st, hip, fwd):
         v0 = step(ft["ankle"] - path, i0 - 1, i0) - (g[1] - g[0])
         v1 = step(ft["ankle"] - path, i1, i1 + 1) - (g[-1] - g[-2])
         # meet both footprints, then return to the measured path: place over 40% of the swing, speed over 12%
-        soon = max(0.12 * span, 1)
+        soon, late = max(0.12 * span, 1), max(0.25 * span, 1)
         way_out = (g + _fade(off0, 0 * v0, u / 0.4) + _fade(0 * off0, v0 * soon, u * span / soon)
-                   + _fade(off1, 0 * v1, (1 - u) / 0.4) + _fade(0 * off1, -v1 * soon, (1 - u) * span / soon))
+                   + _fade(off1, 0 * v1, (1 - u) / 0.4) + _fade(0 * off1, -v1 * late, (1 - u) * span / late))
         hump = np.sin(np.pi * u) ** 2
         way_out[:, 2] += st["lift"] * L * hump
         c, s = np.cos(np.radians(ft["pitch"][w])), np.sin(np.radians(ft["pitch"][w]))
@@ -263,7 +273,7 @@ def _arms(body, want, st, plan, chest, turn, phase):
         size = st["arm"] * (0.15 if hug else 0.4 if held else 1)
         swing = lambda lag: np.cos(2 * np.pi * (phase - at - lag))
         flex = (12 if hug else 0 if held else st["arm_mean"] * live) + size * live * swing(0.02)
-        bend = (80 if hug else 6 if held else 12 + (st["elbow"] - 12) * live) + (0 if held else st["elbow_half"]) * live * swing(0.06)
+        bend = (80 if hug else 6 if held else 16 + (st["elbow"] - 16) * live) + (0 if held else st["elbow_half"]) * live * swing(0.06)
         flex, bend = flex + plan["breath"] * 0.8, np.maximum(bend + plan["breath"] * 0.5, 3)
         spread = 8 + plan["breath"] * 0.5
         if collar is not None:
@@ -335,21 +345,25 @@ def _act(body, plan, st):
     # pelvis and chest: the hip of the leg that reaches forward leads, the chest answers
     beat = lambda at, k=1: live * np.cos(2 * np.pi * k * (PL - at))
     more = plan["rock"]
-    pel_yaw, chest_yaw = -st["pelvis_yaw"] * beat(0.03) + more["yaw"], st["chest_yaw"] * beat(0.97) + plan["ahead_chest"]
-    pel_roll, chest_roll = st["pelvis_roll"] * beat(0.12) + more["roll"], -st["chest_roll"] * beat(0.12) + more["chest_roll"]
-    nod = st["nod"] * beat(0.08, 2) + more["nod"]
+    # timing of the overtones from the recorded walks (see motion_human); runs keep the plain swing
+    walk = 1 - run
+    pel_yaw = -st["pelvis_yaw"] * (beat(0.03) + walk * (0.23 * beat(-0.05, 3))) + more["yaw"]
+    chest_yaw = st["chest_yaw"] * (beat(0.96) + walk * 0.18 * beat(0.12, 3)) + plan["ahead_chest"]
+    pel_roll, chest_roll = st["pelvis_roll"] * (run * beat(0.12) + walk * (0.8 * beat(0.2) + 0.5 * beat(0.168, 3))) + more["roll"], -st["chest_roll"] * beat(0.12) + more["chest_roll"]
+    nod = st["nod"] * (run * beat(0.08, 2) + walk * beat(0.45, 2)) + more["nod"]
     lean = st["lean"] * (0.25 + 0.75 * live if st["upright"] else 1) + plan["surge"]
     joints = {s: sk.P0[body.at[f"upper_leg.{s}"]] - sk.P0[hips] for s in "LR"}
     middle = (sk.P0[body.at["upper_leg.L"]] + sk.P0[body.at["upper_leg.R"]]) / 2
     pos = path + (sk.P0[hips] - middle) * [1, 1, 0] + sk.P0[hips] * [0, 0, 1]
-    back = 0.03 + (0.065 - 0.03) * float(run.max())
+    back = -0.01 + (0.065 + 0.01) * float(run.max())
     masses, bare = Weights(body, plan.get("load"), back), Weights(body, None, back)
     drift = 0 if loop else mh.soften(mh.second(path, dt, False), 0.05 / dt, False)[:, :2]
     pull = np.zeros(2) if plan.get("pull") is None else plan["pull"]
     hop, thrust = plan["hop"]
     trim = np.zeros(2)  # how far the trunk leans away from a load, forward and left
     height = np.full(n, float(middle[2]))
-    for lap in range(8):
+    first, last = (2, 9) if plan.get("load") else (0, 0)  # laps that settle the lean, once the legs are in place
+    for lap in range(8 + first):
         pelvis = turn @ _rot(u0, pel_yaw) @ _rot(l0, 0.3 * (lean + trim[0])) @ _rot(f0, pel_roll + 0.5 * plan["bank"] - 0.3 * trim[1])
         chest = turn @ _rot(u0, chest_yaw) @ _rot(l0, lean + nod + trim[0]) @ _rot(f0, chest_roll + 0.7 * plan["bank"] - trim[1])
         want = {hips: pelvis @ sk.R0[hips]}
@@ -358,8 +372,11 @@ def _act(body, plan, st):
         top = chest if body.spine else pelvis
         # the eyes stay on something ahead: the head tips down as the body rises
         level = height - (height.mean() if loop else mh.soften(height, 0.5 / dt, False))
+        level = level * run + _late(level, 0.1 * plan["cycle_s"], dt, loop) * walk
         look = np.degrees(np.arctan2(level, 1.1 * L)) + st["look"] + 0.12 * lean + more["look"]
-        calm = turn @ _rot(u0, plan["ahead_head"]) @ _rot(l0, look) @ _rot(f0, 0.25 * plan["bank"])
+        # and it still turns and tilts a little with the chest, by as much as in the recorded walks
+        calm = (turn @ _rot(u0, plan["ahead_head"] + 1.35 * walk * beat(0.96)) @ _rot(l0, look)
+                @ _rot(f0, 0.25 * plan["bank"] - walk * (1.6 * beat(0.14) - 0.5 * beat(0.08, 3))))
         for r, k in (("neck", 0.5), ("head", 1.0)):
             if r in body.at:
                 want[body.at[r]] = mm.slerp(top, calm, np.full(n, k)) @ sk.R0[body.at[r]]
@@ -382,16 +399,18 @@ def _act(body, plan, st):
             bend = np.radians(np.maximum(ft["knee"], 1))
             stand = lambda sq: goal[s][:, 2] - hip[s][:, 2] + np.sqrt(np.maximum(sq - flat, (0.3 * L) ** 2))
             rise += share[s] * stand(body.thigh ** 2 + body.shin ** 2 + 2 * body.thigh * body.shin * np.cos(bend))
-            most = np.where(ft["down"], np.minimum(most, stand((0.9985 * L) ** 2)), most)
+            most = np.where(ft["down"], np.minimum(most, stand(((0.9975 if run.max() == 0 else 0.9985) * L) ** 2)), most)
         rise = _fill(np.minimum(rise, most) if run.max() == 0 else rise, down, loop)
         if loop and live.min() > 0:
+            if run.max() == 0:  # recorded bodies answer the legs a moment later than stiff ones would
+                rise = np.roll(rise, int(round(0.045 * n)))
             walked, room = mh.low_pass(rise, 2), np.where(np.isfinite(most), most, 1e9)
             for _ in range(40):  # the smoothest rise and fall that no planted leg has to stretch for
                 rise = rise - np.maximum(walked - room, 0)
                 walked = mh.low_pass(rise, 2)
             # but no livelier than the push that people give the ground at this speed
             jolt = np.abs(mh.second(walked, dt, True)).max() / mm.GRAVITY
-            walked = walked.mean() + (walked - walked.mean()) * min(1, mh.push(plan["speed"][0]) / max(jolt, 1e-6))
+            walked = walked.mean() + (walked - walked.mean()) * min(RISE, mh.push(plan["speed"][0]) / max(jolt, 1e-6))
         else:
             walked, room = mh.soften(rise, 0.075 / dt, loop), np.where(np.isfinite(most), most, 1e9)
             for _ in range(40):
@@ -426,14 +445,15 @@ def _act(body, plan, st):
             side = np.sum(aim * left[:, :2], -1)
             aim = aim + ((side - side.mean()) * (st["sway"] * L / max(np.ptp(side) / 2, 1e-6) - 1))[:, None] * left[:, :2]
         miss = (aim + path[:, :2] - com[:, :2]) @ np.eye(2, 3)
-        if plan.get("load") and lap < 6:  # lean until the hips are back over the feet, or most of the way
+        if first <= lap < last:  # lean until the hips are back over the feet, or most of the way
             aside = lambda c: np.array([np.mean(np.sum((c - pos) * d, -1)) for d in (fwd, left)])
-            if lap == 0:
+            if lap == first:
                 own = aside(bare.center(R, P))
-                spare = 0.2 * (aside(com) - own)
+                # the hips give way for part of it; a load on the head stays over an upright body
+                spare = {"head": 1.0, "back": 0.25}.get(plan["load"]["where"], 0.42) * (aside(com) - own)
             trim = np.clip(trim - 0.8 * np.degrees((aside(com) - own - spare) / (0.5 * L)), -35, 45)
         pos = pos + miss
-        if lap > 2 and np.abs(miss).max() < 2e-4 * L and not (plan.get("load") and lap < 6):
+        if lap > 2 and np.abs(miss).max() < 2e-4 * L and lap >= last:
             break
     for s in "LR":
         want.update(_leg(body, s, pos, pelvis, goal[s]))
@@ -455,7 +475,7 @@ def _style(style, v, args):
     changes, then the caller's."""
     run = style == "run"
     change = mh.STYLES.get(style, {})
-    st = {**mh.upper_body(v, run), "duty": None, "crouch": 0.0, "lift": 0.0, "width": 0.05 if run else 0.11, "strike": 1.0, "push": 1.0,
+    st = {**mh.upper_body(v, run), "duty": None, "crouch": 0.0, "lift": 0.0, "width": 0.05 if run else 0.11, "strike": 1.0, "push": 1.0 if run else 0.93,
           "look": 0.0, "bounce": None, "sway": None, "stride": 1.0, "upright": style in ("walk", "run")}
     for k, x in change.items():
         if k == "arms":
@@ -578,7 +598,7 @@ def op_gait_cycle(args):
     wave, force = mh.bounce(min(2 * duty, 0.98), T / 2, max(n // 2, 8)) if run else (np.zeros(2), np.ones(2))
     beat = lambda x: np.interp((k / n * 2) % 1.0, np.arange(len(x) + 1) / len(x), np.append(x, x[0]))
     plan = dict(dt=dt, loop=True, path=np.outer(k * dt, velocity), heading=np.zeros(n), speed=np.full(n, v), run=np.full(n, float(run)),
-                live=np.ones(n), feet=feet, stance_s=duty * T, ease_s=max(duty - 0.5, 0.05) * T if not run else 0.2 * duty * T,
+                live=np.ones(n), feet=feet, stance_s=duty * T, cycle_s=T, ease_s=max(duty - 0.5, 0.05) * T if not run else 0.2 * duty * T,
                 rock=_still(n), ahead_chest=np.zeros(n), ahead_head=np.zeros(n), surge=np.zeros(n), bank=np.zeros(n), breath=np.zeros(n),
                 hop=(beat(wave), beat(force)), load=load, pull=pull)
     want, pos, tracks, _ = _act(body, plan, st)
@@ -617,7 +637,7 @@ def _idle(args, rig, body, name, fps, st, load, pull):
     for s, sign in (("L", 1), ("R", -1)):
         p = body.skel.P0[body.at[f"foot.{s}"]]
         feet[s] = [(-FAR, FAR, (p * [1, 1, 0]) - _home(body), 0.0, 0.62)]
-    plan = dict(dt=dt, loop=True, path=np.zeros((n, 3)), heading=zero, speed=np.full(n, 0.8), run=zero, live=zero, feet=feet, stance_s=1.0, ease_s=0.2,
+    plan = dict(dt=dt, loop=True, path=np.zeros((n, 3)), heading=zero, speed=np.full(n, 0.8), run=zero, live=zero, feet=feet, stance_s=1.0, cycle_s=0.0, ease_s=0.2,
                 rock=rock, ahead_chest=0.35 * glance, ahead_head=glance, surge=zero, bank=zero, breath=breath, hop=(zero, np.ones(n)),
                 rest_on=0.5 + 0.22 * shift, load=load, pull=pull)
     want, pos, _, _ = _act(body, plan, {**st, "lean": st["lean"] * 0.3})
@@ -632,22 +652,21 @@ def _idle(args, rig, body, name, fps, st, load, pull):
 # ------------------------------------------------------------- walking somewhere
 
 def _route(rig, body, points):
-    """The way to go, in the rig's own space, with corners rounded as people round them."""
+    """The way to go, in world meters from where the rig stands, with corners rounded as people round them."""
     if not isinstance(points, list) or not 1 <= len(points) <= 200:
         raise OpError("points must be 1 to 200 places, each [x, y] in world meters")
-    back = np.linalg.inv(np.array(rig.matrix_world))
-    size = float(np.cbrt(abs(np.linalg.det(np.array(rig.matrix_world)[:3, :3]))))
+    start = np.array(rig.matrix_world.translation[:2])  # Body already has the rig's turn and scale in it
     rows = [_home(body)[:2]]
     for i, p in enumerate(points):
         if not isinstance(p, (list, tuple)) or len(p) not in (2, 3) or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not abs(x) < 1e5 for x in p):
             raise OpError(f"points[{i}] must be [x, y] in world meters")
-        rows.append((back @ [p[0], p[1], rig.matrix_world.translation.z, 1])[:2])
+        rows.append(np.array(p[:2], float) - start)
     rows = np.array(rows)
     far = np.linalg.norm(np.diff(rows, axis=0), axis=1)
     if (far < 0.05 * body.leg).any():
         raise OpError(f"points[{int(np.argmax(far < 0.05 * body.leg))}] is where the walk already is; leave it out")
     if far.sum() < 0.5 * body.leg:
-        raise OpError(f"that is only {far.sum() * size:.2f} m; a walk needs half a leg length at least")
+        raise OpError(f"that is only {far.sum():.2f} m; a walk needs half a leg length at least")
     at = np.concatenate([[0], np.cumsum(far)])
     ds = 0.01 * body.leg
     n = max(int(at[-1] / ds), 8)
@@ -666,7 +685,7 @@ def _route(rig, body, points):
     off = max(float(np.linalg.norm(line - r, axis=1).min()) for r in rows)
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
     way = np.degrees(np.unwrap(np.arctan2(*(np.gradient(line, axis=0) @ np.stack([body.left[:2], body.forward[:2]], -1)).T)))
-    return line, s, way, off * size
+    return line, s, way, off
 
 
 def _pace(s, way, top, start, stop, run, L):
@@ -694,12 +713,11 @@ def op_walk_path(args):
     style = _choice(args, "style", "auto", ("auto",) + tuple(mh.STYLES))
     L = body.leg
     hip = float(np.mean([body.skel.P0[body.at[f"upper_leg.{s}"]][2] for s in "LR"])) - body.floor
-    size = float(np.cbrt(abs(np.linalg.det(np.array(rig.matrix_world)[:3, :3]))))
-    top = _num(args, "speed", {"run": 3.0, "sneak": 0.7, "tired": 0.8}.get(style, 1.35) * math.sqrt(L * size / 0.9), 0.05, 15) / size
+    top = _num(args, "speed", {"run": 3.0, "sneak": 0.7, "tired": 0.8}.get(style, 1.35) * math.sqrt(L / 0.9), 0.05, 15)
     if style == "auto":
         style = "run" if mh.is_run(top, hip) else "walk"
     if style != "run" and top ** 2 > mm.GRAVITY * hip:
-        raise OpError(f"nobody of this size walks faster than {math.sqrt(mm.GRAVITY * hip) * size:.1f} m/s; use style run")
+        raise OpError(f"nobody of this size walks faster than {math.sqrt(mm.GRAVITY * hip):.1f} m/s; use style run")
     name = _clip_name(args, f"{rig.name}Path")
     before, after = _num(args, "stand_before", 0.6, 0.3, 20), _num(args, "stand_after", 1.0, 0.5, 20)
     line, s_at, way, off = _route(rig, body, args.get("points"))
@@ -729,7 +747,7 @@ def op_walk_path(args):
 
     # steps: cadence follows speed, but no step is slower than an easy one
     rate = np.array([mh.rate(x, hip) for x in v])
-    run = mm.smooth((rate - 1.9) / 0.5) if style == "run" else np.zeros(n)
+    run = mh.soften(mm.smooth((rate - 1.9) / 0.5), 0.1 / dt, False) if style == "run" else np.zeros(n)
     st = _style(style, float(rate.max()), args)
     easy = 0.6 * float(rate.max()) if style != "run" else 1.3
     pace = np.maximum(rate, min(easy, 1.0))
@@ -765,7 +783,9 @@ def op_walk_path(args):
         prior[1] = when(k / 2 - 1 + float(duty[min(int(when(max(k / 2 - 1, 0)) / dt), n - 1)])) if prior[1] is None else prior[1]
         final = k >= count
         mid = n - 1 if final else min(int((lands + leaves) / 2 / dt), n - 1)
-        feet[side].append([lands, FAR if final else leaves, stand(side, mid), float(heading[mid]), d])
+        # a runner who speeds up or slows down covers unequal halves: the foot goes halfway between where the hips arrive and leave
+        ends = 0 if final else run[mid] * ((path[i] + path[min(int(leaves / dt), n - 1)]) / 2 - path[mid])
+        feet[side].append([lands, FAR if final else leaves, stand(side, mid) + ends, float(heading[mid]), d])
     feet = {s: [tuple(r) for r in rows] for s, rows in feet.items()}
     last = max(rows[-1][0] for rows in feet.values())
 
@@ -783,7 +803,7 @@ def op_walk_path(args):
     else:
         hop = (np.zeros(n), np.ones(n))
     plan = dict(dt=dt, loop=False, path=path, heading=heading, speed=np.maximum(rate, 0.5), run=run, live=live, feet=feet,
-                stance_s=float(np.median(duty)) / float(np.median(turn[going])), ease_s=0.1 * float(np.median(1 / turn[going])),
+                cycle_s=float(np.median(1 / turn[going])), stance_s=float(np.median(duty)) / float(np.median(turn[going])), ease_s=0.1 * float(np.median(1 / turn[going])),
                 rock=_still(n), ahead_chest=np.clip(0.6 * ahead(0.15), -25, 25), ahead_head=np.clip(ahead(0.35), -55, 55),
                 surge=np.clip(np.degrees(np.arctan(speed_up / mm.GRAVITY)) * 0.8, -8, 12), bank=-np.degrees(np.arctan(curl / mm.GRAVITY)),
                 breath=breath, hop=hop, load=_load(args, body), pull=None)
@@ -794,7 +814,7 @@ def op_walk_path(args):
             "contacts": {s: [[a + 1, b + 1] for a, b in rows if b >= a] for s, rows in down.items()}}
     act, R, P = _save(rig, body, name, want, pos, sub, note, False)
     F = len(R)
-    return _summary(act, _note(act), armature=rig.name, style=style, steps=count + 1, route_m=round(float(s_at[-1]) * size, 2), top_speed_mps=round(float(v.max()) * size, 2),
+    return _summary(act, _note(act), armature=rig.name, style=style, steps=count + 1, route_m=round(float(s_at[-1]), 2), top_speed_mps=round(float(v.max()), 2),
                     corners_cut_m=round(off, 2), slide_cm=_slide_cm(body, R, P, np.zeros((F, 3)), {s: [r for r in rows if r[1] > r[0]] for s, rows in down.items()}),
                     note="the character walks from where it stands; play it with clip_use")
 

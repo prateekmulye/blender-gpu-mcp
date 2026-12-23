@@ -19,9 +19,11 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | precision | Hard-surface and CAD parts built in the server in milliseconds (exact booleans, bevels, shells, hole patterns, revolve, lint, previews, STEP/3MF/STL), then placed in Blender |
 | modeling, uv | Edit-mesh steps by rule, curves, text, booleans, mesh health; unwrap, pack, texel density, checker |
 | sculpt | Remesh, brush strokes, low-poly copy, normal-map bake |
+| brushes | Blender's own brushes along a path: sculpt, picture, vertex and weight paint, hair, Grease Pencil; masks, trims, UDIM tiles |
 | animation | Armatures, auto weights, pose keys, keys on any setting, shape keys, NLA, bake, turntable |
 | motion | Walk and run cycles, motion capture, retargeting, foot lock, faces, lip sync |
 | crowds | Animals, and crowds, herds and flocks whose members avoid each other |
+| rigging | Control rigs, IK/FK, posing by control name, editing clips by hand, Rigify, drivers, custom properties, saved poses |
 | grease_pencil | 2D drawing and frame-by-frame animation |
 | render | Video and sequence output, EXR passes, lens, light rigs, sky/HDRI, settings, compositor |
 | vfx | Rigid bodies, joints, particles, fields, cloth, soft body, fluids, ocean, bake, sims to keys |
@@ -37,6 +39,7 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 | advanced | Any setting, modifier, constraint, node graph or allowlisted operator, type-checked |
 | surface | Layered procedural materials with wear and dirt, texture baking, seamless tiles, painting a mesh from image-model pictures |
 | style | A saved, repeatable look on any scene, matched to reference pictures with a measured score |
+| matter | 48 materials that move as in nature (solids, cloth, flesh, hair, plants, sand) under shared gravity, wind, spin and water; a gyroscope that checks motion |
 
 ## Habits that save tokens and mistakes
 
@@ -85,6 +88,7 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | Timing, easing, acting, cycles | animation-acting (agent character-animator) |
 | Comic-book, painterly, anime or stop-motion look | animation-styles (agent stylization-artist) |
 | Walks, runs, motion capture, talking faces | character-motion |
+| Rigs, hand posing, drivers, saved poses | character-rigging |
 | Crowds, herds, flocks, extras | crowd-animation |
 | Fire, smoke, rain, magic | film-vfx (agent vfx-supervisor) |
 | Escher worlds, paradoxes, portals, 4D, optical illusions | impossible-geometry |
@@ -100,13 +104,16 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | A prop or building block for a game | game-prop (agent modeler) |
 | A sculpted character that animates in an engine | sculpt-to-game-character (agent sculptor, agent technical-artist) |
 | Materials, wear, baked textures, texturing with a diffusion model | surface-and-texture (agent texture-artist) |
+| Shape, paint or groom by hand with brushes | sculpt-and-paint |
 | 2D animated sprites for Phaser or Bevy | sprite-animation-2d |
 | A product shot or turntable video | product-turntable |
 | CG in live footage | vfx-shot (agent matchmove-artist) |
 | A cartoon, painted, clay, noir or reference look, the same in every shot | style-matching (agent style-director) |
 | Edit, storyboard or animatic | edit-and-animatic (agent editor) |
+| A cut to or from Premiere, Resolve or Avid; subtitle files | editorial-exchange |
 | Procedural terrain, scatter, kitbash | procedural-environment |
 | Physics baked into game-ready animation | physics-for-games |
+| Natural motion for any material, wind, other gravity, checking jumps | natural-motion (agent physics-artist) |
 
 ## Done means verified
 

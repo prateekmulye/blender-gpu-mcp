@@ -44,6 +44,26 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_sculpt.py"),
     ),
     (
+        "brush_math.py",
+        include_str!("../addon/gpu_mcp_bridge/brush_math.py"),
+    ),
+    (
+        "ops_brush.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush.py"),
+    ),
+    (
+        "ops_brush_own.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_own.py"),
+    ),
+    (
+        "ops_brush_shape.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_shape.py"),
+    ),
+    (
+        "ops_brush_canvas.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_canvas.py"),
+    ),
+    (
         "ops_rna.py",
         include_str!("../addon/gpu_mcp_bridge/ops_rna.py"),
     ),
@@ -74,6 +94,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_video.py",
         include_str!("../addon/gpu_mcp_bridge/ops_video.py"),
+    ),
+    (
+        "ops_editorial.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_editorial.py"),
+    ),
+    (
+        "ops_subtitles.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_subtitles.py"),
     ),
     (
         "ops_handoff.py",
@@ -163,6 +191,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_fluidsim.py",
         include_str!("../addon/gpu_mcp_bridge/ops_fluidsim.py"),
     ),
+    (
+        "ops_drive.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_drive.py"),
+    ),
+    (
+        "ops_rig.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_rig.py"),
+    ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "ops_studio.py",
@@ -187,6 +223,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_style.py",
         include_str!("../addon/gpu_mcp_bridge/ops_style.py"),
+    ),
+    (
+        "matter_math.py",
+        include_str!("../addon/gpu_mcp_bridge/matter_math.py"),
+    ),
+    (
+        "matter_table.py",
+        include_str!("../addon/gpu_mcp_bridge/matter_table.py"),
+    ),
+    (
+        "ops_matter.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_matter.py"),
     ),
     (
         "ops_session.py",

@@ -95,6 +95,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
     ("compact", "One generic caller, for models with little context: find a tool with find_tools, then run it by name. On by itself with serve --compact."),
     ("sculpt", "Sculpting: voxel/quad remesh, brush strokes with symmetry, procedural detail, game low-poly copies and normal-map baking."),
+    ("brushes", "Blender's own brushes along a path: sculpt, texture, vertex and weight paint, hair and Grease Pencil; box, lasso and line masks and trims; paint layers, UDIM tiles, UV brushes."),
     ("advanced", "All of Blender, type-checked: inspect and set any setting, any modifier or constraint, any node graph (shader, geometry, compositor), allowlisted operators."),
     ("precision", "Precision hard-surface/CAD modeling in the server (milliseconds, no Blender start): exact booleans, bevels, shells, hole patterns, revolve, sweeps, lint, instant previews, STEP/3MF/STL export, then place in Blender."),
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
@@ -105,13 +106,16 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("destruct", "Destruction: fracture solids into real pieces, bonds that carry a load and snap above it, crumbling, impacts and blasts, simulate to keys, debris and dust where things hit or tear."),
     ("fluids", "Liquids, gases and light: water that reacts to bodies, pouring and splashing, smoke and fire, fog, wet surfaces and puddles, caustics, and substances with measured reflection and refraction."),
     ("style", "Styles: a look as a saved recipe that repeats exactly (photoreal, cel, comic, painterly, watercolor, clay, technical, ink, noir or your own), measured closeness to reference pictures, and a loop that matches them step by step."),
+    ("matter", "Natural motion: say what things are made of (metal, stone, flesh, cloth, hair, plants, sand...) and simulate all of it together under shared gravity, wind, spin and water, with real physical values; a gyroscope that measures g-force and checks jumps."),
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
+    ("editorial", "Edits to and from Premiere, DaVinci Resolve, Avid and others: timeline files (OTIO, EDL) out and in, checked frame by frame, and subtitle files (SRT, WebVTT)."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
     ("impossible", "Impossible geometry: Penrose loops and endless stairs that survive a moving camera, objects that change shape in a mirror, 4D polytopes, sphere eversion, portals, and a check that measures each illusion."),
     ("motion", "Character motion and faces: BVH/FBX motion capture, retargeting, walk/run cycles, foot locking, clip edits and reuse, facial controls, lip sync from audio, a ready character."),
     ("crowds", "Crowds, herds and flocks: people and animals that avoid each other, walls and threats and vary their clips, ready animals, close-up characters taken from a crowd."),
     ("micro", "Microscopic worlds: cells, tissue, dividing embryos, viruses, DNA, crystals and atoms, snowflakes, fibres and cloth, neurons and vessels, reaction-diffusion patterns, swarms, microscope looks, endless zooms."),
+    ("rigging", "Character rigging: a full control rig in one step, posing by control name, IK/FK switching, clips onto controls and back, Rigify, drivers without formulas, custom properties, a pose library."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
@@ -130,6 +134,7 @@ pub fn all_tools() -> Vec<Tool> {
     let mut v = core_tools();
     v.extend(crate::tools_gp::tools());
     v.extend(crate::tools_sculpt::tools());
+    v.extend(crate::tools_brush::tools());
     v.extend(crate::tools_rna::tools());
     v.extend(crate::tools_anim::tools());
     v.extend(crate::tools_model::tools());
@@ -137,13 +142,16 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_crowd::tools());
     v.extend(crate::tools_precise::tools());
     v.extend(crate::tools_render::tools());
+    v.extend(crate::tools_rig::tools());
     v.extend(crate::tools_vfx::tools());
     v.extend(crate::tools_surface::tools());
     v.extend(crate::tools_destruct::tools());
     v.extend(crate::tools_fluids::tools());
     v.extend(crate::tools_style::tools());
+    v.extend(crate::tools_matter::tools());
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
+    v.extend(crate::tools_editorial::tools());
     v.extend(crate::tools_handoff::tools());
     v.extend(crate::tools_impossible::tools());
     v.extend(crate::tools_worlds::tools());

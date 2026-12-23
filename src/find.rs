@@ -182,12 +182,15 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
             d.add(t.name, 4.0);
             d.add(first_sentence(t.description), 2.0);
             d.add(t.description, 1.0);
-            d.add(says(t.name), 2.5);
+            d.add(says(t.name), 4.0);
             add_schema(&mut d, &t.schema);
             d
         })
         .collect();
-    let order = rank(&docs, &query(text));
+    let mut order = rank(&docs, &query(text));
+    // A tool asked for by its own name comes first, whatever else mentions it.
+    let asked = text.trim().to_lowercase().replace([' ', '-'], "_");
+    order.sort_by_key(|(i, _)| all[*i].name != asked);
     let mut slots: Vec<Option<Tool>> = all.into_iter().map(Some).collect();
     order
         .into_iter()

@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 218 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
+**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 245 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
 - **Typed tools only.** The model picks from a fixed list of operations with checked, bounded inputs. There is no "run this script" tool.
 - **Your files stay yours.** Every path is held inside one workspace folder. Blender listens on this computer only, behind a 256-bit token. No telemetry.
@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-292 of 326 claims have a recorded run.
+392 of 417 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -25,12 +25,16 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [An impossible object closes in the picture to a hundredth of a pixel](docs/PROOF.md#impossible-an-impossible-object-holds-to-a-hundredth-of-a) | 0.0001 px (limit: under 0.01) | `python3 scripts/proof.py run impossible` |
 | [Generated walks and runs follow the joint curves of measured people](docs/PROOF.md#motion-hip-knee-and-ankle-follow-published-curves-of-walking) | 7.72 degrees (limit: under 9) | `python3 scripts/proof.py run human_motion` |
 | [Planted feet stay within 1 mm over a full cycle in five styles on two rigs](docs/PROOF.md#motion-planted-feet-stay-within-1-mm-over-a-full) | 0.238 mm (limit: under 1) | `python3 scripts/proof.py run motion_blender` |
+| [On a control rig, hands and feet reach the place asked for](docs/PROOF.md#rigging-hands-and-feet-arrive-within-half-a-millimeter-of) | 0.0507 mm (limit: under 0.5) | `python3 scripts/proof.py run rig_blender` |
 | [Bodies in a street, a fleeing herd and a flock never cut into each other](docs/PROOF.md#crowds-in-a-street-of-70-people-a-fleeing-herd) | 0 contacts | `python3 scripts/proof.py run crowd_blender` |
 | [Water, glass and diamond reflect light as Fresnel's equations say](docs/PROOF.md#fluids-water-glass-and-diamond-mirror-the-share-of-light) | 0.0134% (limit: at most 0.6) | `python3 scripts/proof.py run fluids_blender` |
+| [A pendulum swings at the rate physics gives](docs/PROOF.md#matter-a-pendulum-keeps-time-within-half-a-percent) | 0.00898% (limit: at most 0.5) | `python3 scripts/proof.py run matter_blender` |
 | [Broken pieces add up to the solid's volume](docs/PROOF.md#destruct-pieces-of-every-pattern-are-closed-and-add-up) | 0.00076% (limit: under 0.1) | `python3 scripts/proof.py run destruct_blender` |
-| [One layer holds a million instances with under a million stored triangles](docs/PROOF.md#worlds-one-layer-holds-a-million-instances-with-under-a) | **no record yet** | `python3 scripts/proof.py run worlds` |
+| [One layer holds a million instances with under a million stored triangles](docs/PROOF.md#worlds-one-layer-holds-a-million-instances-with-under-a) | 544,500 (limit: under 1,000,000) | `python3 scripts/proof.py run worlds` |
 | [A red blood cell has the published volume (94 µm3)](docs/PROOF.md#micro-a-red-blood-cell-has-the-published-volume-94) | 0.126 µm³ away (limit: at most 2) | `python3 scripts/proof.py run micro` |
+| [Most brushes change a surface within 10% of what a real mouse does](docs/PROOF.md#brushes-40-of-the-50-change-the-surface-by-within) | 40 of 50 brushes | `python3 scripts/proof.py run brushes` |
 | [USD exports match the Blender scene, read with the OpenUSD library](docs/PROOF.md#interchange-usd-exports-y-up-in-meters-or-z-up) | 0.00141 mm (limit: under 0.1) | `python3 scripts/proof.py run interchange` |
+| [An edit sent out as OpenTimelineIO and read back shows the same picture on every frame](docs/PROOF.md#editorial-an-edit-written-to-opentimelineio-and-read-back-shows) | holds | `python3 scripts/proof.py run editorial` |
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
 | [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | tune requests, right tool in the first five: 0.961, limit 0.9 held_out requests, right tool in the first five: 0.760, limit 0.75 | `python3 scripts/proof.py run cargo` |
 <!-- proof:end -->
@@ -39,7 +43,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 
 ### Repeat it
 
-You need [Blender 5.3](https://www.blender.org/download/), [Rust](https://rustup.rs) 1.82 or newer and Python 3.9 or newer.
+You need [Blender 5.3](https://www.blender.org/download/), [Rust](https://rustup.rs) 1.82 or newer and Python 3.9 or newer. A few checks need more: `espeak-ng` for lip sync, Node.js for three.js, a C compiler for Bevy, and `pip install opentimelineio otio-cmx3600-adapter` for edit files. If one is missing, the run says which claims it could not check.
 
 ```bash
 git clone https://github.com/prateekmulye/blender-gpu-mcp && cd blender-gpu-mcp
@@ -54,7 +58,7 @@ python3 scripts/proof.py page                       # write the proof page again
 - **Macs and graphics chips.** The recorded runs are from Linux on a processor. The Mac is what this is built for, and it has been used on an Apple M5 Pro, but no run there has been recorded yet. So this page gives no Mac speeds.
 - **Blender's own window.** Live mode has a connection test, not a long working session.
 - **Windows and Godot.** Not tried.
-- **Maya, Houdini, Nuke, Resolve, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.
+- **Maya, Houdini, Nuke, Resolve, Premiere, Avid, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.
 
 The [full list](docs/PROOF.md#what-is-not-proven) is kept next to the claims.
 
@@ -70,7 +74,7 @@ Then ask for something like *"make a low-poly wooden crate, render it and export
 
 The first render on a graphics chip is slow, because Blender compiles its shaders once. Run one small render after installing so your client does not time out on the first real one.
 
-Prefer guided film and game work? The same repository is a Claude Code plugin with 41 skills (8 of them slash commands) and 25 specialist agents:
+Prefer guided film and game work? The same repository is a Claude Code plugin with 45 skills (8 of them slash commands) and 26 specialist agents:
 
 ```text
 /plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
@@ -94,14 +98,14 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 
 | Area | Toolsets |
 |---|---|
-| Build | `core`, `modeling`, `precision` (exact CAD-style parts), `sculpt`, `uv`, `surface` (materials, baking, painting with image models) |
-| Move | `animation`, `motion` (walks built from measured people, motion capture, lip sync), `crowds`, `grease_pencil` |
-| Simulate | `vfx`, `destruct`, `fluids` |
+| Build | `core`, `modeling`, `precision` (exact CAD-style parts), `sculpt`, `brushes` (Blender's own brushes), `uv`, `surface` (materials, baking, painting with image models) |
+| Move | `animation`, `motion` (walks built from measured people, motion capture, lip sync), `rigging` (control rigs), `crowds`, `grease_pencil` |
+| Simulate | `vfx`, `matter` (natural physics for 48 materials), `destruct`, `fluids` |
 | Worlds | `worlds` (terrain, roads, cities), `micro` (cells, crystals, DNA), `impossible` |
-| Finish | `render`, `style`, `tracking`, `video`, `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
+| Finish | `render`, `style`, `tracking`, `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 218 tools (310 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 245 tools (358 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 

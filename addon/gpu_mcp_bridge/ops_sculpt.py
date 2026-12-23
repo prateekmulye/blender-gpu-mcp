@@ -197,6 +197,10 @@ def op_sculpt_prepare(args):
             bpy.ops.object.modifier_apply(modifier=m.name)
         if len(o.data.vertices) > MAX_SCULPT_VERTS:
             raise OpError(f"result has {len(o.data.vertices):,} vertices; the limit is {MAX_SCULPT_VERTS:,}")
+        old_uv = method != "subdivide" and len(o.data.uv_layers) > 0
+        if old_uv:  # stretched over the new faces: islands overlap along the old seams, so paint lands in two places
+            while o.data.uv_layers:
+                o.data.uv_layers.remove(o.data.uv_layers[0])
     except Exception:
         dense = o.data
         o.data = backup  # put the original mesh back
@@ -205,7 +209,7 @@ def op_sculpt_prepare(args):
         raise
     bpy.data.meshes.remove(backup)
     return {"name": o.name, "method": method, "vertices_before": before, "vertices": len(o.data.vertices),
-            "faces": len(o.data.polygons)}
+            "faces": len(o.data.polygons), **({"note": "the old UV map no longer fits the new mesh and was removed; unwrap it again before texturing"} if old_uv else {})}
 
 
 def op_sculpt_stroke(args):

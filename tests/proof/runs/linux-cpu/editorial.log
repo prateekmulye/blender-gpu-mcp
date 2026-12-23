@@ -1,0 +1,359 @@
+== otio
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/otio
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.05,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/b.mov"}
+ok  strip_edit: {"removed":"b"}
+ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.04,"video":"media/c.mov"}
+ok  strip_edit: {"removed":"c"}
+ok  scene_use: {"frames":[1,100],"scene":"Cut","scenes":["Cut","make","Scene"],"size":[64,48]}
+ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[11,51],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":2,"frames":[10,130],"name":"B","source":"media/b.mov","type":"movie"}
+ok  strip_edit: {"channel":2,"frames":[40,80],"name":"B","source":"media/b.mov","type":"movie"}
+ok  transition: {"frames":[31,41],"kind":"cross","to_start":31,"transition":"X"}
+ok  strip_add: {"channel":1,"frames":[80,180],"name":"C","type":"image"}
+ok  strip_edit: {"channel":1,"frames":[85,110],"name":"C","type":"image"}
+ok  strip_add: {"channel":1,"frames":[101,221],"name":"Rev","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[110,140],"name":"Rev","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":1,"frames":[150,170],"name":"Still","type":"image"}
+ok  strip_add: {"channel":5,"frames":[1,121],"name":"Tone","source":"media/tone.wav","type":"sound"}
+ok  strip_edit: {"channel":5,"frames":[13,101],"name":"Tone","source":"media/tone.wav","type":"sound"}
+ok  strip_split: {"left":{"channel":5,"frames":[13,60],"name":"Tone","source":"media/tone.wav","type":"sound"},"right":{"channel":5,"frames":[60,101],"name":"Tone.001","source":"media/tone.wav","type":"sound"}}
+ok  markers: {"markers":[{"frame":60,"name":"Beat"},{"frame":150,"name":"End"}]}
+ok  strip_add: {"channel":3,"frames":[150,270],"name":"Top","source":"media/b.mov","type":"movie"}
+ok  strip_edit: {"channel":3,"frames":[160,201],"name":"Top","source":"media/b.mov","type":"movie"}
+ok  strip_add: {"channel":4,"frames":[120,140],"name":"Title","text":"Hello","type":"text"}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["before/f_0001.png","before/f_0002.png","before/f_0003.png","before/f_0004.png","before/f_0005.png","before/f_0006.png","before/f_0007.png","before/f_0008.png","before/f_0009.pn
+ok  edit_export: {"files":["out/cut.otio"],"fps":24,"frames":200,"read_back":{"frames_compared":200,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","name":"Channel 1","transitions":1},{"clips":1,"
+ok  edit_import: {"built":{"frames_compared":200,"frames_different":0},"files":["out/cut.otio"],"fps":24,"frames":[1,200],"markers":2,"scene":"Back","start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","name":"Channel 1","t
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["after/f_0001.png","after/f_0002.png","after/f_0003.png","after/f_0004.png","after/f_0005.png","after/f_0006.png","after/f_0007.png","after/f_0008.png","after/f_0009.png","after
+    200 pictures the same
+ok  vse_info: {"fps":24,"frames":[1,200],"markers":[{"frame":60,"name":"Beat"},{"frame":150,"name":"End"}],"scene":"Back","strips":[{"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"},{"channel":6,"frames":[
+ok  vse_info: {"fps":24,"frames":[1,200],"markers":[{"frame":60,"name":"Beat"},{"frame":150,"name":"End"}],"scene":"Back","strips":[{"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"},{"channel":6,"frames":[
+ok  describe: {"props":{"volume":{"desc":"Playback volume of the sound","max":100,"min":0,"type":"float","value":0.5}},"target":"scene/sequence_editor/strips/Tone","type":"SoundStrip"}
+ok  edit_check: {"different_at":[],"files":["out/cut.otio"],"frames_compared":200,"frames_different":0,"missing":[],"not_compared":[],"scene":"Cut","tracks":[{"clips":5,"frames_different":0,"name":"Channel 1","track":"video 1"},{"clips"
+ok  scene_use: {"frames":[1,200],"scene":"Cut","scenes":["Back","Cut","make","Scene"],"size":[64,48]}
+ok  run_op: {"op":"sequencer.select_all","result":"FINISHED"}
+ok  strip_edit: {"channel":1,"frames":[86,110],"name":"C","type":"image"}
+ok  edit_check: {"different_at":[[84,84]],"files":["out/cut.otio"],"frames_compared":200,"frames_different":1,"missing":[],"not_compared":[],"scene":"Cut","tracks":[{"clips":5,"first":{"file":"c_####.png 5","frame":84,"timeline":"nothin
+== speeds
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/speeds
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/b.mov"}
+ok  strip_edit: {"removed":"b"}
+ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["movie.otio"],"fps":24,"frames":[1,289],"markers":0,"scene":"movie","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["movie_1/f_0001.png","movie_1/f_0002.png","movie_1/f_0003.png","movie_1/f_0004.png","movie_1/f_0005.png","movie_1/f_0006.png","movie_1/f_0007.png","movie_1/f_0008.png","movie_1/
+    206 of 289 frames at 10 speeds show the exact frame the file asks for, 83 its neighbor
+ok  edit_export: {"files":["out/movie.otio"],"fps":24,"frames":289,"read_back":{"frames_compared":289,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["out/movie.otio"],"fps":24,"frames":[1,289],"markers":0,"scene":"movie otio","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["movie_otio/f_0001.png","movie_otio/f_0002.png","movie_otio/f_0003.png","movie_otio/f_0004.png","movie_otio/f_0005.png","movie_otio/f_0006.png","movie_otio/f_0007.png","movie_ot
+    206 of 289 frames at 10 speeds show the exact frame the file asks for, 83 its neighbor
+ok  edit_export: {"files":["out/movie.edl"],"fps":24,"frames":289,"read_back":{"frames_compared":289,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["out/movie.edl"],"fps":24,"frames":[1,289],"markers":0,"scene":"movie edl","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["movie_edl/f_0001.png","movie_edl/f_0002.png","movie_edl/f_0003.png","movie_edl/f_0004.png","movie_edl/f_0005.png","movie_edl/f_0006.png","movie_edl/f_0007.png","movie_edl/f_000
+    206 of 289 frames at 10 speeds show the exact frame the file asks for, 83 its neighbor
+ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["pictures.otio"],"fps":24,"frames":[1,289],"markers":0,"scene":"pictures","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["pictures_1/f_0001.png","pictures_1/f_0002.png","pictures_1/f_0003.png","pictures_1/f_0004.png","pictures_1/f_0005.png","pictures_1/f_0006.png","pictures_1/f_0007.png","pictures
+    206 of 289 frames at 10 speeds show the exact frame the file asks for, 83 its neighbor
+ok  edit_export: {"files":["out/pictures.otio"],"fps":24,"frames":289,"read_back":{"frames_compared":289,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["out/pictures.otio"],"fps":24,"frames":[1,289],"markers":0,"scene":"pictures otio","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name"
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["pictures_otio/f_0001.png","pictures_otio/f_0002.png","pictures_otio/f_0003.png","pictures_otio/f_0004.png","pictures_otio/f_0005.png","pictures_otio/f_0006.png","pictures_otio/
+    206 of 289 frames at 10 speeds show the exact frame the file asks for, 83 its neighbor
+ok  edit_export: {"files":["out/pictures.edl"],"fps":24,"frames":289,"read_back":{"frames_compared":289,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
+ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["out/pictures.edl"],"fps":24,"frames":[1,289],"markers":0,"scene":"pictures edl","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["pictures_edl/f_0001.png","pictures_edl/f_0002.png","pictures_edl/f_0003.png","pictures_edl/f_0004.png","pictures_edl/f_0005.png","pictures_edl/f_0006.png","pictures_edl/f_0007.
+    206 of 289 frames at 10 speeds show the exact frame the file asks for, 83 its neighbor
+== edl
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/edl
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/b.mov"}
+ok  strip_edit: {"removed":"b"}
+ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.03,"video":"media/c.mov"}
+ok  strip_edit: {"removed":"c"}
+ok  scene_use: {"frames":[1,100],"scene":"Cut","scenes":["Cut","make","Scene"],"size":[64,48]}
+ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[11,51],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":2,"frames":[10,130],"name":"B","source":"media/b.mov","type":"movie"}
+ok  strip_edit: {"channel":2,"frames":[40,80],"name":"B","source":"media/b.mov","type":"movie"}
+ok  transition: {"frames":[31,41],"kind":"cross","to_start":31,"transition":"X"}
+ok  strip_add: {"channel":1,"frames":[80,180],"name":"C","type":"image"}
+ok  strip_edit: {"channel":1,"frames":[85,110],"name":"C","type":"image"}
+ok  strip_add: {"channel":1,"frames":[101,221],"name":"Rev","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[110,140],"name":"Rev","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":1,"frames":[150,170],"name":"Still","type":"image"}
+ok  strip_add: {"channel":5,"frames":[1,121],"name":"Tone","source":"media/tone.wav","type":"sound"}
+ok  strip_edit: {"channel":5,"frames":[13,101],"name":"Tone","source":"media/tone.wav","type":"sound"}
+ok  strip_split: {"left":{"channel":5,"frames":[13,60],"name":"Tone","source":"media/tone.wav","type":"sound"},"right":{"channel":5,"frames":[60,101],"name":"Tone.001","source":"media/tone.wav","type":"sound"}}
+ok  markers: {"markers":[{"frame":60,"name":"Beat"},{"frame":150,"name":"End"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["before/f_0001.png","before/f_0002.png","before/f_0003.png","before/f_0004.png","before/f_0005.png","before/f_0006.png","before/f_0007.png","before/f_0008.png","before/f_0009.pn
+ok  edit_export: {"files":["out/cut.edl"],"fps":24,"frames":169,"read_back":{"frames_compared":169,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","name":"Channel 1","transitions":1},{"clips":2,"k
+ok  edit_import: {"built":{"frames_compared":169,"frames_different":0},"files":["out/cut.edl"],"fps":24,"frames":[1,169],"markers":2,"scene":"Back","start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","name":"V1","transitio
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["after/f_0001.png","after/f_0002.png","after/f_0003.png","after/f_0004.png","after/f_0005.png","after/f_0006.png","after/f_0007.png","after/f_0008.png","after/f_0009.png","after
+    163 pictures the same
+    6 pictures the same
+ok  scene_use: {"frames":[1,169],"scene":"Plain","scenes":["Back","Cut","make","Plain","Scene"],"size":[64,48]}
+ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[11,51],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":2,"frames":[10,130],"name":"B","source":"media/b.mov","type":"movie"}
+ok  strip_edit: {"channel":2,"frames":[40,80],"name":"B","source":"media/b.mov","type":"movie"}
+ok  transition: {"frames":[31,41],"kind":"cross","to_start":31,"transition":"X"}
+ok  strip_add: {"channel":1,"frames":[80,180],"name":"C","type":"image"}
+ok  strip_edit: {"channel":1,"frames":[85,110],"name":"C","type":"image"}
+ok  strip_add: {"channel":1,"frames":[101,221],"name":"Rev","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[110,140],"name":"Rev","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":1,"frames":[150,170],"name":"Still","type":"image"}
+ok  strip_add: {"channel":5,"frames":[1,121],"name":"Tone","source":"media/tone.wav","type":"sound"}
+ok  strip_edit: {"channel":5,"frames":[13,101],"name":"Tone","source":"media/tone.wav","type":"sound"}
+ok  strip_split: {"left":{"channel":5,"frames":[13,60],"name":"Tone","source":"media/tone.wav","type":"sound"},"right":{"channel":5,"frames":[60,101],"name":"Tone.001","source":"media/tone.wav","type":"sound"}}
+ok  markers: {"markers":[{"frame":60,"name":"Beat"},{"frame":150,"name":"End"}]}
+ok  edit_export: {"files":["out/plain.edl"],"fps":24,"frames":169,"read_back":{"frames_compared":169,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","name":"Channel 1","transitions":1},{"clips":2,
+ok  scene_use: {"frames":[1,169],"scene":"Cut","scenes":["Back","Cut","make","Plain","Scene"],"size":[64,48]}
+ok  strip_add: {"channel":3,"frames":[30,150],"name":"Top","source":"media/b.mov","type":"movie"}
+ok  strip_edit: {"channel":3,"frames":[60,75],"name":"Top","source":"media/b.mov","type":"movie"}
+ok  strip_add: {"channel":4,"frames":[120,140],"name":"Title","text":"Hello","type":"text"}
+ok  edit_export: {"files":["out/two.edl","out/two_V2.edl"],"fps":24,"frames":169,"left_out":[{"strip":"Title","why":"titles do not fit in an EDL; send them with subtitles_export"}],"read_back":{"frames_compared":169,"frames_different":0}
+ok  strip_edit: {"channel":4,"frames":[120,140],"mute":true,"name":"Title","text":"Hello","type":"text"}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["two/f_0001.png","two/f_0002.png","two/f_0003.png","two/f_0004.png","two/f_0005.png","two/f_0006.png","two/f_0007.png","two/f_0008.png","two/f_0009.png","two/f_0010.png","two/f_
+ok  edit_import: {"built":{"frames_compared":169,"frames_different":0},"files":["out/two.edl","out/two_V2.edl"],"fps":24,"frames":[1,169],"markers":2,"scene":"Two","start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","name"
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["two_back/f_0001.png","two_back/f_0002.png","two_back/f_0003.png","two_back/f_0004.png","two_back/f_0005.png","two_back/f_0006.png","two_back/f_0007.png","two_back/f_0008.png","
+    163 pictures the same
+    6 pictures the same
+ok  scene_use: {"frames":[1,169],"scene":"Cut","scenes":["Back","Cut","make","Plain","Scene","Two"],"size":[64,48]}
+ok  strip_edit: {"removed":"Top"}
+ok  edit_export: {"files":["out/two.edl"],"fps":24,"frames":169,"left_out":[{"strip":"Title","why":"muted"}],"read_back":{"frames_compared":169,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":5,"kind":"video","nam
+== animatic
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/animatic
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.05,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.06,"video":"media/b.mov"}
+ok  strip_edit: {"removed":"b"}
+ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.03,"video":"media/c.mov"}
+ok  strip_edit: {"removed":"c"}
+ok  scene_use: {"frames":[1,100],"scene":"Grouped","scenes":["Grouped","make","Scene"],"size":[64,48]}
+ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_edit: {"channel":1,"frames":[21,61],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":2,"frames":[31,151],"name":"B","source":"media/b.mov","type":"movie"}
+ok  strip_edit: {"channel":2,"frames":[49,91],"name":"B","source":"media/b.mov","type":"movie"}
+ok  transition: {"frames":[49,61],"kind":"wipe","to_start":49,"transition":"Wipe"}
+ok  strip_add: {"channel":1,"frames":[21,91],"name":"Group","type":"meta"}
+ok  strip_edit: {"channel":1,"frames":[26,81],"name":"Group","type":"meta"}
+ok  strip_add: {"channel":4,"frames":[26,146],"name":"Left","source":"media/tone.wav","type":"sound"}
+ok  strip_edit: {"channel":4,"frames":[26,70],"name":"Left","source":"media/tone.wav","type":"sound"}
+ok  strip_add: {"channel":6,"frames":[26,126],"name":"Off","source":"media/c.mov","type":"movie"}
+ok  strip_edit: {"channel":6,"frames":[26,126],"mute":true,"name":"Off","source":"media/c.mov","type":"movie"}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["before/f_0026.png","before/f_0027.png","before/f_0028.png","before/f_0029.png","before/f_0030.png","before/f_0031.png","before/f_0032.png","before/f_0033.png","before/f_0034.pn
+ok  set_timeline: {"fps":24,"frame_end":80,"frame_start":26}
+ok  edit_export: {"files":["group.otio"],"fps":24,"frames":55,"left_out":[{"strip":"Off","why":"muted"}],"read_back":{"frames_compared":55,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"C
+ok  edit_import: {"built":{"frames_compared":55,"frames_different":0},"files":["group.otio"],"fps":24,"frames":[26,80],"markers":0,"scene":"Back","start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"Channel 1","tran
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["after/f_0026.png","after/f_0027.png","after/f_0028.png","after/f_0029.png","after/f_0030.png","after/f_0031.png","after/f_0032.png","after/f_0033.png","after/f_0034.png","after
+    55 pictures the same
+ok  vse_info: {"fps":24,"frames":[26,80],"markers":[],"scene":"Back","strips":[{"channel":1,"frames":[26,61],"name":"A","source":"media/a.mov","type":"movie"},{"channel":4,"frames":[26,70],"name":"Left","source":"media/tone.wav","type
+ok  describe: {"props":{"pan":{"desc":"Playback panning of the sound (only for Mono sources)","max":3.4028234663852894e+38,"min":-3.4028234663852894e+38,"soft":[-2,2],"type":"float","value":-0.5},"volume":{"desc":"Playback volume of t
+ok  scene_use: {"frames":[1,250],"scene":"Scene","scenes":["Back","Grouped","make","Scene"],"size":[1920,1080]}
+ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Box","size":[2,2,2],"top":1}
+ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["samples"],"target":"scene/cycles"}
+ok  storyboard: {"animatic":"Animatic","animatic_frames":[1,60],"frames":[1,60],"scene":"Scene","shots":[{"camera":"One cam","frames":[1,20],"shot":"One"},{"camera":"Two cam","frames":[21,40],"shot":"Two"},{"camera":"Three cam","frames"
+ok  scene_use: {"frames":[1,60],"scene":"Animatic","scenes":["Animatic","Back","Grouped","make","Scene"],"size":[64,48]}
+ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  edit_export: {"files":["boards.otio"],"fps":24,"frames":60,"read_back":{"frames_compared":60,"frames_different":0},"rendered":["boards_media/One.mov","boards_media/Two.mov","boards_media/Three.mov"],"start_timecode":"01:00:00:00","tr
+ok  edit_import: {"built":{"frames_compared":60,"frames_different":0},"files":["boards.otio"],"fps":24,"frames":[1,60],"markers":0,"scene":"Boards","start_timecode":"01:00:00:00","tracks":[{"clips":3,"kind":"video","name":"Channel 1","tr
+== foreign
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/foreign
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.03,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.05,"video":"media/b.mov"}
+ok  strip_edit: {"removed":"b"}
+ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.04,"video":"media/c.mov"}
+ok  strip_edit: {"removed":"c"}
+ok  edit_info: {"clips":[{"frames":[0,23],"kind":"movie","media":"media/a.mov","media_frame":12,"name":"a.mov","timecode":"01:00:00:00","track":1},{"frames":[24,59],"kind":"movie","media":"media/b.mov","media_frame":24,"name":"b.mov","
+err edit_import: missing media: gone_01.mxf (not found in the workspace)
+ok  edit_import: {"built":{"frames_compared":96,"frames_different":0},"files":["client.edl"],"fps":24,"frames":[1,96],"markers":1,"missing":[{"media":"gone_01.mxf","why":"not found in the workspace"}],"notes":["b.mov: the file asks for f
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["client/f_0001.png","client/f_0002.png","client/f_0003.png","client/f_0004.png","client/f_0005.png","client/f_0006.png","client/f_0007.png","client/f_0008.png","client/f_0009.pn
+ok  edit_export: {"files":["again.edl"],"fps":24,"frames":96,"read_back":{"frames_compared":96,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":4,"kind":"video","name":"V1","transitions":1},{"clips":1,"kind":"audio
+ok  edit_import: {"built":{"frames_compared":64,"frames_different":0},"files":["resolve.otio"],"fps":24,"frames":[1,64],"markers":0,"scene":"Resolve cut","start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"Video 1"
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["resolve/f_0001.png","resolve/f_0002.png","resolve/f_0003.png","resolve/f_0004.png","resolve/f_0005.png","resolve/f_0006.png","resolve/f_0007.png","resolve/f_0008.png","resolve/
+ok  describe: {"props":{"blend_alpha":{"desc":"Percentage of how much the strip's colors affect other strips","max":1,"min":0,"subtype":"factor","type":"float","value":0.4}},"target":"scene/sequence_editor/strips/a.mov","type":"MovieS
+ok  describe: {"props":{"offset_x":{"desc":"Move along X axis","max":3.4028234663852894e+38,"min":-3.4028234663852894e+38,"subtype":"pixel","type":"float","value":16},"scale_x":{"desc":"Scale along X axis","max":3.4028234663852894e+38
+== ntsc
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/ntsc
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":30,"fps_base":1.0010000467300415,"frames":120,"seconds":0.06,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  strip_add: {"channel":1,"frames":[1,101],"name":"b","type":"image"}
+ok  render_animation: {"bytes":43825,"codec":"PRORES","device":"CPU","engine":"cycles","fps":30,"fps_base":1.0010000467300415,"frames":100,"seconds":0.04,"video":"media/b.mov"}
+ok  strip_edit: {"removed":"b"}
+ok  scene_use: {"frames":[1,100],"scene":"Cut","scenes":["Cut","make","Scene"],"size":[64,48]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
+ok  strip_add: {"channel":1,"frames":[121,221],"name":"B","source":"media/b.mov","type":"movie"}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["before/f_0001.png","before/f_0002.png","before/f_0003.png","before/f_0004.png","before/f_0005.png","before/f_0006.png","before/f_0007.png","before/f_0008.png","before/f_0009.pn
+ok  edit_export: {"files":["cut.edl"],"fps":29.97,"frames":220,"read_back":{"frames_compared":220,"frames_different":0},"start_timecode":"00:59:58;00","tracks":[{"clips":2,"kind":"video","name":"Channel 1"}]}
+ok  edit_export: {"files":["minute.edl"],"fps":29.97,"frames":220,"read_back":{"frames_compared":220,"frames_different":0},"start_timecode":"01:00:58;00","tracks":[{"clips":2,"kind":"video","name":"Channel 1"}]}
+err edit_info: this list uses drop-frame timecode: pass fps 29.97 or 59.94
+ok  edit_import: {"built":{"frames_compared":220,"frames_different":0},"files":["minute.edl"],"fps":29.97,"frames":[1,220],"markers":0,"scene":"Back","start_timecode":"01:00:58;00","tracks":[{"clips":2,"kind":"video","name":"V1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["after/f_0001.png","after/f_0002.png","after/f_0003.png","after/f_0004.png","after/f_0005.png","after/f_0006.png","after/f_0007.png","after/f_0008.png","after/f_0009.png","after
+    220 pictures the same
+ok  edit_export: {"files":["cut.otio"],"fps":29.97,"frames":220,"read_back":{"frames_compared":220,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"Channel 1"}]}
+ok  edit_import: {"built":{"frames_compared":220,"frames_different":0},"files":["cut.otio"],"fps":29.97,"frames":[1,220],"markers":0,"scene":"Back2","start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"Channel 1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["after2/f_0001.png","after2/f_0002.png","after2/f_0003.png","after2/f_0004.png","after2/f_0005.png","after2/f_0006.png","after2/f_0007.png","after2/f_0008.png","after2/f_0009.pn
+    220 pictures the same
+ok  scene_use: {"frames":[1,220],"scene":"Mixed","scenes":["Back","Back2","Cut","make","Mixed","Scene"],"size":[64,48]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,121],"name":"M","source":"media/a.mov","type":"movie"}
+ok  edit_export: {"files":["mixed.otio"],"fps":24,"frames":120,"read_back":{"frames_compared":120,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"Channel 1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["mixed/f_0001.png","mixed/f_0002.png","mixed/f_0003.png","mixed/f_0004.png","mixed/f_0005.png","mixed/f_0006.png","mixed/f_0007.png","mixed/f_0008.png","mixed/f_0009.png","mixed
+ok  edit_import: {"built":{"frames_compared":120,"frames_different":0},"files":["mixed.otio"],"fps":24,"frames":[1,120],"markers":0,"scene":"Mixed back","start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"Channel 1
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["mixed_back/f_0001.png","mixed_back/f_0002.png","mixed_back/f_0003.png","mixed_back/f_0004.png","mixed_back/f_0005.png","mixed_back/f_0006.png","mixed_back/f_0007.png","mixed_ba
+    120 pictures the same
+== scenes
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/scenes
+ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Cube.001","note":"Cube already existed, so this is a second object called Cube.001. Use transform to change Cube","size":[2,2,2],"top":1}
+ok  keyframe: {"frame":1,"keyed":["location"],"name":"Cube"}
+ok  keyframe: {"frame":60,"keyed":["location"],"name":"Cube"}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  set_timeline: {"fps":24,"frame_end":60,"frame_start":1}
+ok  set_props: {"set":["engine","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["samples"],"target":"scene/cycles"}
+ok  scene_use: {"frames":[1,60],"scene":"Cut","scenes":["Cut","Scene"],"size":[64,48]}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,61],"name":"CG shot","scene":"Scene","type":"scene"}
+ok  strip_edit: {"channel":1,"frames":[21,41],"name":"CG shot","scene":"Scene","type":"scene"}
+ok  strip_edit: {"channel":1,"frames":[1,21],"name":"CG shot","scene":"Scene","type":"scene"}
+ok  edit_export: {"files":["cut.otio"],"fps":24,"frames":20,"notes":["CG shot: shows scene 'Scene', which only Blender can open; it is an empty clip in the file. Pass render_scenes to render it"],"read_back":{"frames_compared":20,"frames
+ok  edit_export: {"files":["cut.otio"],"fps":24,"frames":20,"read_back":{"frames_compared":20,"frames_different":0},"rendered":["cut_media/CG_shot.mov"],"start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"Channel 1
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["live/f_0001.png","live/f_0002.png","live/f_0003.png","live/f_0004.png","live/f_0005.png","live/f_0006.png","live/f_0007.png","live/f_0008.png","live/f_0009.png","live/f_0010.pn
+ok  edit_import: {"built":{"frames_compared":20,"frames_different":0},"files":["cut.otio"],"fps":24,"frames":[1,20],"markers":0,"scene":"Back","start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"Channel 1"}]}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["back/f_0001.png","back/f_0002.png","back/f_0003.png","back/f_0004.png","back/f_0005.png","back/f_0006.png","back/f_0007.png","back/f_0008.png","back/f_0009.png","back/f_0010.pn
+ok  edit_export: {"files":["cut.edl"],"fps":24,"frames":20,"read_back":{"frames_compared":20,"frames_different":0},"reused_renders":["cut_media/CG_shot.mov"],"start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"Chan
+== refuse
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/refuse
+ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,61],"name":"a","type":"image"}
+ok  render_animation: {"bytes":26320,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":60,"seconds":0.03,"video":"media/a.mov"}
+ok  strip_edit: {"removed":"a"}
+ok  edit_import: {"built":{"frames_compared":10,"frames_different":0},"files":["abs.otio"],"fps":24,"frames":[1,10],"markers":0,"missing":[{"media":"WORKSPACE/outside/secret.mov","why":"not found in the workspace"}],"s
+ok  vse_info: {"fps":24,"frames":[1,10],"markers":[],"scene":"abs","strips":[{"channel":1,"frames":[1,11],"name":"x","type":"color"}]}
+ok  edit_import: {"built":{"frames_compared":10,"frames_different":0},"files":["up.otio"],"fps":24,"frames":[1,10],"markers":0,"missing":[{"media":"../outside/secret.mov","why":"not found in the workspace"}],"scene":"up","start_timecode"
+ok  vse_info: {"fps":24,"frames":[1,10],"markers":[],"scene":"up","strips":[{"channel":1,"frames":[1,11],"name":"x","type":"color"}]}
+ok  edit_import: {"built":{"frames_compared":10,"frames_different":0},"files":["link.otio"],"fps":24,"frames":[1,10],"markers":0,"missing":[{"media":"media/link.mov","why":"not found in the workspace"}],"scene":"link","start_timecode":"0
+ok  vse_info: {"fps":24,"frames":[1,10],"markers":[],"scene":"link","strips":[{"channel":1,"frames":[1,11],"name":"x","type":"color"}]}
+ok  edit_import: {"built":{"frames_compared":10,"frames_different":0},"files":["url.otio"],"fps":24,"frames":[1,10],"markers":0,"missing":[{"media":"file://WORKSPACE/outside/secret.mov","why":"not found in the workspac
+ok  vse_info: {"fps":24,"frames":[1,10],"markers":[],"scene":"url","strips":[{"channel":1,"frames":[1,11],"name":"x","type":"color"}]}
+ok  edit_import: {"built":{"frames_compared":10,"frames_different":0},"files":["web.otio"],"fps":24,"frames":[1,10],"markers":0,"missing":[{"media":"https://example.com/secret.mov","why":"not found in the workspace"}],"scene":"web","star
+ok  vse_info: {"fps":24,"frames":[1,10],"markers":[],"scene":"web","strips":[{"channel":1,"frames":[1,11],"name":"x","type":"color"}]}
+err edit_info: this is not a readable OTIO file: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+err edit_info: this OTIO file does not hold a timeline
+err edit_info: this OTIO file is damaged: KeyError 'tracks'
+err edit_info: the file has a time that is not a number
+err edit_import: no events found: is this a CMX 3600 edit list?
+ok  edit_import: {"built":{"frames_compared":24,"frames_different":0},"files":["twice.edl"],"fps":24,"frames":[1,24],"markers":0,"missing":[{"media":"a.mov","why":"2 files have this name (copy/a.mov, media/a.mov); name one folder in medi
+ok  edit_import: {"built":{"frames_compared":24,"frames_different":0},"files":["twice.edl"],"fps":24,"frames":[1,24],"markers":0,"scene":"T2","start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"V1"}]}
+err edit_import: a scene named 'T2' exists; give the new one another name in scene
+ok  strip_add: {"channel":3,"frames":[1,21],"name":"Grade","type":"adjustment"}
+ok  vse_info: {"fps":24,"frames":[1,24],"markers":[],"scene":"T2","strips":[{"channel":1,"frames":[1,25],"name":"a.mov","source":"copy/a.mov","type":"movie"},{"channel":3,"frames":[1,21],"name":"Grade","type":"adjustment"}]}
+ok  strip_add: {"channel":4,"frames":[1,25],"name":"Glow","type":"glow"}
+ok  edit_export: {"files":["odd.otio"],"fps":24,"frames":24,"left_out":[{"strip":"Grade","why":"adjustment layer"},{"strip":"Glow","why":"glow effect"}],"read_back":{"frames_compared":24,"frames_different":0},"start_timecode":"01:00:00:0
+ok  edit_export: {"files":["d.otio"],"fps":24,"frames":24,"left_out":[{"strip":"Grade","why":"adjustment layer"},{"strip":"Glow","why":"glow effect"}],"read_back":{"frames_compared":24,"frames_different":0},"start_timecode":"01:00:00:00"
+ok  edit_export: {"files":["rel/e.otio"],"fps":24,"frames":24,"left_out":[{"strip":"Grade","why":"adjustment layer"},{"strip":"Glow","why":"glow effect"}],"read_back":{"frames_compared":24,"frames_different":0},"start_timecode":"01:00:00
+err edit_export: 01:00:00:30 is not a timecode at 24 frames per second
+err edit_export: drop-frame timecode only exists at 29.97 and 59.94 frames per second
+ok  scene_use: {"frames":[1,24],"scene":"Empty","scenes":["abs","Empty","link","make","Scene","T1","T2","up","url","web"],"size":[64,48]}
+err edit_export: scene 'Empty' has no strips in its sequencer
+== subtitles
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/subtitles
+ok  scene_use: {"frames":[1,250],"scene":"Subs","scenes":["Scene","Subs"],"size":[1920,1080]}
+ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  strip_add: {"channel":1,"frames":[1,2001],"name":"Black","type":"color"}
+ok  subtitles_import: {"channels":[2,3],"frames":[25,144],"not_read":["line 15: the times are not in order"],"notes":["dropped: styling of part of a subtitle"],"scene":"Subs","subtitles":3}
+ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"Subs","strips":[{"channel":1,"frames":[1,2001],"name":"Black","type":"color"},{"channel":2,"frames":[25,85],"name":"in 0001","text":"Good morning, 東京.\nÇa va?","type":"te
+ok  describe: {"props":{"location":{"desc":"Location of the text","len":2,"max":3.4028234663852894e+38,"min":-3.4028234663852894e+38,"soft":[-10,10],"subtype":"xyz","type":"float","value":[0.5,0.82]},"use_italic":{"desc":"Display text
+ok  describe: {"props":{"use_italic":{"desc":"Display text as italic","type":"boolean","value":true}},"target":"scene/sequence_editor/strips/in 0002","type":"TextStrip"}
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["look/f_0024.png","look/f_0025.png","look/f_0026.png","look/f_0027.png","look/f_0028.png","look/f_0029.png","look/f_0030.png","look/f_0031.png","look/f_0032.png","look/f_0033.pn
+ok  subtitles_export: {"frames":[25,144],"output":"out.srt","subtitles":3,"to_review":0}
+ok  subtitles_export: {"frames":[25,144],"output":"out.vtt","subtitles":3,"to_review":0}
+ok  scene_use: {"frames":[1,2000],"scene":"out.srt","scenes":["out.srt","Scene","Subs"],"size":[320,180]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  subtitles_import: {"channels":[1,2],"frames":[25,144],"scene":"out.srt","subtitles":3}
+ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"out.srt","strips":[{"channel":1,"frames":[25,85],"name":"out 0001","text":"Good morning, 東京.\nÇa va?","type":"text"},{"channel":1,"frames":[85,121],"name":"out 0002","tex
+ok  scene_use: {"frames":[1,2000],"scene":"out.vtt","scenes":["out.srt","out.vtt","Scene","Subs"],"size":[320,180]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  subtitles_import: {"channels":[1,2],"frames":[25,144],"scene":"out.vtt","subtitles":3}
+ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"out.vtt","strips":[{"channel":1,"frames":[25,85],"name":"out 0001","text":"Good morning, 東京.\nÇa va?","type":"text"},{"channel":1,"frames":[85,121],"name":"out 0002","tex
+ok  scene_use: {"frames":[1,2000],"scene":"r241.001","scenes":["out.srt","out.vtt","r241.001","Scene","Subs"],"size":[320,180]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r241.001","subtitles":250}
+ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"144 characters per second (limit 20); on screen for 0.04 s (at least 0.83)"},{"strip":"many 0006","subtitle":6,"why":"24 char
+ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"r241.001","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"
+ok  scene_use: {"frames":[1,2000],"scene":"r251.0","scenes":["out.srt","out.vtt","r241.001","r251.0","Scene","Subs"],"size":[320,180]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r251.0","subtitles":250}
+ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"150 characters per second (limit 20); on screen for 0.04 s (at least 0.83)"},{"strip":"many 0006","subtitle":6,"why":"25 char
+ok  vse_info: {"fps":25,"frames":[1,2000],"markers":[],"scene":"r251.0","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"te
+ok  scene_use: {"frames":[1,2000],"scene":"r301.001","scenes":["out.srt","out.vtt","r241.001","r251.0","r301.001","Scene","Subs"],"size":[320,180]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r301.001","subtitles":250}
+ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"180 characters per second (limit 20); on screen for 0.03 s (at least 0.83)"},{"strip":"many 0004","subtitle":4,"why":"on scre
+ok  vse_info: {"fps":30,"frames":[1,2000],"markers":[],"scene":"r301.001","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"
+ok  scene_use: {"frames":[1,2000],"scene":"r601.0","scenes":["out.srt","out.vtt","r241.001","r251.0","r301.001","r601.0","Scene","Subs"],"size":[320,180]}
+ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r601.0","subtitles":250}
+ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"360 characters per second (limit 20); on screen for 0.02 s (at least 0.83)"},{"strip":"many 0002","subtitle":2,"why":"on scre
+ok  vse_info: {"fps":60,"frames":[1,2000],"markers":[],"scene":"r601.0","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"te
+ok  scene_use: {"frames":[1,2000],"scene":"Review","scenes":["out.srt","out.vtt","r241.001","r251.0","r301.001","r601.0","Review","Scene","Subs"],"size":[320,180]}
+ok  strip_add: {"channel":1,"frames":[1,13],"name":"Long","text":"This single line of dialogue is far too long to read","type":"text"}
+ok  subtitles_export: {"frames":[1,12],"output":"r.srt","review":[{"strip":"Long","subtitle":1,"why":"a line of 52 characters (limit 42); 260 characters per second (limit 20); on screen for 0.20 s (at least 0.83)"}],"subtitles":1,"to_review":
+err subtitles_import: a WebVTT file must start with WEBVTT
+err subtitles_import: path "../in.srt" is not allowed
+EDITORIAL PASS

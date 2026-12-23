@@ -42,7 +42,7 @@ fn link() -> Value {
 pub fn tools() -> Vec<Tool> {
     let t = |n, d, s| Tool::new("advanced", n, d, s);
     vec![
-        t("describe", "Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).",
+        t("describe", "Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).",
           obj(json!({"target":target(ADDR),"props":{"type":"array","maxItems":128,"items":{"type":"string","maxLength":96}},
                      "detail":{"type":"boolean","description":"Include type, range, enum options and description for every setting."},
                      "types":{"type":"string","maxLength":64},"filter":{"type":"string","maxLength":64,"description":"Substring filter for types."},

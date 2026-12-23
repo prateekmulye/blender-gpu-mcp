@@ -53,8 +53,25 @@ tools:
   - mcp__blender-gpu-mcp__creature_new
   - mcp__plugin_bgmcp_blender-gpu-mcp__motion_info
   - mcp__blender-gpu-mcp__motion_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__control_rig
+  - mcp__blender-gpu-mcp__control_rig
+  - mcp__plugin_bgmcp_blender-gpu-mcp__control_keys
+  - mcp__blender-gpu-mcp__control_keys
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_switch
+  - mcp__blender-gpu-mcp__rig_switch
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rig_info
+  - mcp__blender-gpu-mcp__rig_info
+  - mcp__plugin_bgmcp_blender-gpu-mcp__rigify_rig
+  - mcp__blender-gpu-mcp__rigify_rig
+  - mcp__plugin_bgmcp_blender-gpu-mcp__driver
+  - mcp__blender-gpu-mcp__driver
+  - mcp__plugin_bgmcp_blender-gpu-mcp__custom_props
+  - mcp__blender-gpu-mcp__custom_props
+  - mcp__plugin_bgmcp_blender-gpu-mcp__pose_library
+  - mcp__blender-gpu-mcp__pose_library
 skills:
   - bgmcp:blender-gpu-mcp
+  - bgmcp:character-rigging
   - bgmcp:animation-acting
   - bgmcp:sculpt-to-game-character
   - bgmcp:character-motion

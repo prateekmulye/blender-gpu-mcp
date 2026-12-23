@@ -193,4 +193,4 @@ class Speech(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(argv=["motion_math"])  # Blender leaves its own arguments in sys.argv

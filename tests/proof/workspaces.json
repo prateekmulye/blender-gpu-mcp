@@ -6,7 +6,7 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 165,
+   "ok": 205,
    "refused": 0
   },
   "anim_info": {
@@ -14,11 +14,11 @@
    "refused": 0
   },
   "animate": {
-   "ok": 4,
+   "ok": 5,
    "refused": 0
   },
   "armature_new": {
-   "ok": 8,
+   "ok": 9,
    "refused": 0
   },
   "asset_link": {
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "bake_anim": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "bake_normals": {
@@ -41,8 +41,20 @@
    "ok": 1,
    "refused": 0
   },
+  "biped_new": {
+   "ok": 2,
+   "refused": 0
+  },
   "boolean": {
    "ok": 1,
+   "refused": 0
+  },
+  "brush_shape": {
+   "ok": 22,
+   "refused": 0
+  },
+  "brush_stroke": {
+   "ok": 110,
    "refused": 0
   },
   "camera_lens": {
@@ -69,6 +81,14 @@
    "ok": 4,
    "refused": 0
   },
+  "control_keys": {
+   "ok": 2,
+   "refused": 0
+  },
+  "control_rig": {
+   "ok": 2,
+   "refused": 0
+  },
   "convert": {
    "ok": 5,
    "refused": 0
@@ -77,20 +97,48 @@
    "ok": 4,
    "refused": 0
   },
+  "custom_props": {
+   "ok": 2,
+   "refused": 0
+  },
   "delete_object": {
    "ok": 2,
    "refused": 0
   },
   "describe": {
-   "ok": 538,
+   "ok": 1238,
+   "refused": 0
+  },
+  "driver": {
+   "ok": 1,
+   "refused": 0
+  },
+  "edit_check": {
+   "ok": 2,
+   "refused": 0
+  },
+  "edit_export": {
+   "ok": 3,
+   "refused": 0
+  },
+  "edit_import": {
+   "ok": 2,
+   "refused": 0
+  },
+  "edit_info": {
+   "ok": 1,
    "refused": 0
   },
   "force_field": {
    "ok": 7,
    "refused": 0
   },
+  "gait_cycle": {
+   "ok": 1,
+   "refused": 0
+  },
   "gp_draw": {
-   "ok": 13,
+   "ok": 27,
    "refused": 0
   },
   "gp_frames": {
@@ -106,7 +154,7 @@
    "refused": 0
   },
   "gp_material": {
-   "ok": 1,
+   "ok": 12,
    "refused": 0
   },
   "gp_modifier": {
@@ -114,7 +162,7 @@
    "refused": 0
   },
   "gp_new": {
-   "ok": 12,
+   "ok": 26,
    "refused": 0
   },
   "join_objects": {
@@ -130,11 +178,11 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 13,
+   "ok": 17,
    "refused": 0
   },
   "markers": {
-   "ok": 1,
+   "ok": 4,
    "refused": 0
   },
   "mask": {
@@ -150,11 +198,11 @@
    "refused": 0
   },
   "mesh_info": {
-   "ok": 78,
+   "ok": 88,
    "refused": 0
   },
   "modifier": {
-   "ok": 17,
+   "ok": 18,
    "refused": 0
   },
   "nla_strip": {
@@ -163,6 +211,10 @@
   },
   "node_graph": {
    "ok": 10,
+   "refused": 0
+  },
+  "paint_canvas": {
+   "ok": 21,
    "refused": 0
   },
   "particles": {
@@ -177,12 +229,16 @@
    "ok": 3,
    "refused": 0
   },
+  "pose_library": {
+   "ok": 2,
+   "refused": 0
+  },
   "render": {
-   "ok": 14,
+   "ok": 15,
    "refused": 0
   },
   "render_animation": {
-   "ok": 6,
+   "ok": 10,
    "refused": 0
   },
   "render_passes": {
@@ -194,15 +250,31 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 191,
+   "ok": 262,
    "refused": 0
   },
   "rig_bind": {
    "ok": 1,
    "refused": 0
   },
+  "rig_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_switch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_transfer": {
+   "ok": 2,
+   "refused": 0
+  },
+  "rigify_rig": {
+   "ok": 1,
+   "refused": 0
+  },
   "run_op": {
-   "ok": 172,
+   "ok": 188,
    "refused": 0
   },
   "save_blend": {
@@ -221,6 +293,10 @@
    "ok": 1,
    "refused": 0
   },
+  "sculpt_filter": {
+   "ok": 2,
+   "refused": 0
+  },
   "sculpt_lowpoly": {
    "ok": 2,
    "refused": 0
@@ -234,7 +310,7 @@
    "refused": 0
   },
   "set_camera": {
-   "ok": 19,
+   "ok": 20,
    "refused": 0
   },
   "set_material": {
@@ -242,11 +318,11 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 61,
+   "ok": 67,
    "refused": 0
   },
   "set_world": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "shape_key": {
@@ -262,14 +338,22 @@
    "refused": 0
   },
   "strip_add": {
-   "ok": 20,
+   "ok": 26,
    "refused": 0
   },
   "strip_edit": {
-   "ok": 6,
+   "ok": 10,
    "refused": 0
   },
   "strip_split": {
+   "ok": 1,
+   "refused": 0
+  },
+  "subtitles_export": {
+   "ok": 2,
+   "refused": 0
+  },
+  "subtitles_import": {
    "ok": 1,
    "refused": 0
   },
@@ -282,15 +366,23 @@
    "refused": 0
   },
   "transform": {
-   "ok": 9,
+   "ok": 10,
    "refused": 0
   },
   "transition": {
-   "ok": 1,
+   "ok": 4,
    "refused": 0
   },
   "turntable": {
    "ok": 1,
+   "refused": 0
+  },
+  "udim_layout": {
+   "ok": 2,
+   "refused": 0
+  },
+  "uv_brush": {
+   "ok": 6,
    "refused": 0
   },
   "uv_checker": {
@@ -302,11 +394,11 @@
    "refused": 0
   },
   "uv_unwrap": {
-   "ok": 15,
+   "ok": 21,
    "refused": 0
   },
   "vse_info": {
-   "ok": 5,
+   "ok": 10,
    "refused": 0
   },
   "world_sky": {

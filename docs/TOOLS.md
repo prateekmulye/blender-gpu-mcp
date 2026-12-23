@@ -2,9 +2,9 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 218 tools (310 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 245 tools (358 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
-Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [advanced](#advanced)
+Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
 ## Tools
 
@@ -54,7 +54,23 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [precision](#p
 | `sculpt_lowpoly` | A low-poly copy at a triangle budget for games |
 | `bake_normals` | Bakes the sculpt into a normal map for the low-poly copy and wires it into its material; the GLB carries the map and tangents |
 
-Blender's own sculpt brushes need an interactive viewport, so they cannot run headless. These brushes are a small vertex engine that behaves the same headless and live.
+These brushes are a small vertex engine. For Blender's own brushes, use the next toolset.
+
+### brushes
+
+**`brushes` toolset** (enable with `toolsets {"enable":["brushes"]}`):
+
+| Tool | What it does |
+|---|---|
+| `brush_stroke` | Strokes Blender's own brushes along world points, with nothing on screen: sculpt, paint pictures (UDIM tiles, stencils and textures included), vertex colours and weights, groom hair, and draw, erase, sculpt and tint Grease Pencil |
+| `brush_shape` | Box, lasso, polygon and line: mask, hide, face sets, trim, add, flatten, weight gradients, erase and cut drawn lines |
+| `sculpt_filter` | Changes the vertex colours of the whole mesh, or masks everything of one colour |
+| `paint_canvas` | Makes a picture to paint on, see-through layers over it, and saves it, one file per UDIM tile |
+| `udim_layout` | Spreads UV islands over several UDIM tiles |
+| `uv_brush` | Grab, pinch, relax and rip UVs |
+| `brush_info` | Lists the brushes, and any brush's settings with their ranges |
+
+Blender runs most of these strokes itself. Its hair brushes, and its sculpt, colour and weight brushes for Grease Pencil, only answer to a moving mouse, so those are rewritten here (and so is the side rule of Grab Silhouette) and fitted to recorded mouse strokes. [`tests/brush_truth`](../tests/brush_truth) compares 50 brushes with strokes recorded in Blender's window: 40 change the surface by an amount within 10% of the real one. The ones that differ most are listed in `check.py` there, Grab Planar Cloth first: it moves a third more. Strokes repeat to within 0.5 mm on a 2 m object, except cloth, Snake Hook and Density brushes, which Blender itself works out slightly differently each time. ([proof](PROOF.md#brushes))
 
 ### precision
 
@@ -169,7 +185,25 @@ The test suite drops crates, drapes a pinned banner, bakes both to keys and morp
 
 Every number is checked in Blender's own evaluated scene, not in the tool's: planted feet stay within 1 mm over a full cycle in five styles on two rigs, and limb directions survive a T-pose to A-pose retarget within 0.3 degrees. ([proof](PROOF.md#motion))
 
-Generated walks and runs are built from published measurements of people and checked against them: joint curves of 54 walking adults ([Moissenet 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6606631/)) and 28 runners ([Fukuchi 2017](https://doi.org/10.7717/peerj.3298)), with ground forces worked out from the moving mass. Hip, knee and ankle stay within 9 degrees rms from 1.0 to 4.5 m/s. What still differs from people: the body rises and falls less in a walk (about 2 cm, people about 4), a heavy backpack leans the body a little too far, and there are no slopes, stairs, stumbles or shoves. Upper body timing in runs is an estimate. ([proof](PROOF.md#motion))
+Generated walks and runs are built from published measurements of people and checked against them: joint curves of 54 walking adults ([Moissenet 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6606631/)) and 28 runners ([Fukuchi 2017](https://doi.org/10.7717/peerj.3298)), with ground forces worked out from the moving mass. Hip, knee and ankle stay within 9 degrees rms from 1.0 to 4.5 m/s. ([proof](PROOF.md#motion))
+
+The plain walk was also compared with motion capture of 57 adults walking at their own pace ([public dataset, CC BY 4.0](https://data.mendeley.com/datasets/svx74xcrjr/3)): each person against a walk made for the same leg length and speed. A score of 1 means the walk is as close to a person as another person is; lower is closer. It was tuned on 29 people. These are the results for the other 28 ([all numbers](../tests/recorded_walk.json)):
+
+| | hip | knee | ankle | shoulder | elbow | pelvis turn | chest turn | head turn | body rise |
+|---|---|---|---|---|---|---|---|---|---|
+| Score | 0.88 | 1.22 | 1.22 | 0.72 | 0.96 | 0.80 | 0.72 | 0.69 | 1.15 |
+
+This comparison is one earlier run. It is [not among the recorded runs](PROOF.md#what-is-not-proven), because the recordings can only be downloaded by hand in a browser. The 28 were never tuned on, but they were looked at three times during the work, so they are not a perfectly blind test.
+
+What still differs from people: the ankle rises 18 cm over a stride (people 14), the knee is about 7 degrees more bent at touch-down, the hip swings about 6 degrees further, and the body rises and falls 3.3 cm (people 3.9). Both sides move alike, which no person does exactly. Runs, turns and eye movements follow published numbers but were not compared with recordings, walks faster than 1.7 m/s are outside what was recorded, and the timing of a runner's upper body is an estimate. There are no slopes, stairs, stumbles or shoves. ([proof](PROOF.md#motion))
+
+To check these claims yourself, from the repository folder:
+
+| Claim | Command |
+|---|---|
+| Planted feet, retargeting, capture files, lip sync (needs `espeak-ng`) | `blender -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` |
+| Published joint curves, ground force, balance, routes, gaze and blinks | `blender -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` |
+| Comparison with recorded people | Download the dataset (717 MB) and unpack it, then `blender -b --factory-startup --python-exit-code 1 -P tests/recorded_walk.py -- FOLDER` |
 
 Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not tuned on, 54 got the right main shape. The motion capture files in the tests are written by the tests; takes from a capture studio have not been tried.
 
@@ -219,6 +253,24 @@ Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond
 | `fluids_info` | What is in the scene |
 
 [Checked](PROOF.md#fluids) in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. `water_surface` is one unbroken surface. `liquid_sim` pours and splashes with our own solver, because the liquid Mantaflow poured did not keep its volume in our trials; its sloshing period is within 3% of theory. `gas_sim` uses Mantaflow, so it needs the Blender app.
+
+### rigging
+
+**`rigging` toolset** (enable with `toolsets {"enable":["rigging"]}`):
+
+| Tool | What it does |
+|---|---|
+| `control_rig` | A full control rig on a biped skeleton in one step: IK and FK arms and legs, foot roll, spine, neck, head, finger sliders, eyes, jaw, human joint limits. The skeleton and its clips stay as they are, and it comes off again |
+| `control_keys` | Poses and keys controls by name, in world meters; natural elbows and wrists; reports what is out of reach or beyond a joint; `on_top` changes a whole walk with one key |
+| `rig_switch` | Between IK and FK, between spaces (a hand that follows the chest), limits and the whole rig on or off, with the pose matched |
+| `rig_transfer` | Puts a clip (motion capture, walk) on the controls, and control animation back into a clip |
+| `rig_info` | Controls, sliders, spaces and joints asked to go too far |
+| `rigify_rig` | A complete Rigify rig for a human, horse, cat, wolf, bird or shark, with automatic skin weights |
+| `driver` | One setting follows others: settings, movement, distances and angles through [in, out] points. No formulas, so no code |
+| `custom_props` | Your own data on objects, bones, materials and more, with limits and choices; exported as glTF extras |
+| `pose_library` | Poses saved as Blender pose assets: applied by amount, mirrored, on rigs of other sizes, carried between files |
+
+Checked in Blender's evaluated scene: building the rig moves the rest pose by less than 0.01 mm, a run copied onto the controls stays within 0.1 mm of the clip with IK or FK, IK and FK switches move the body by less than 0.1 mm, and a mirrored pose is a mirror image within 0.01 mm. Two skeletons were used: our own, and the same body with Mixamo names, centimeters, Y up and random bone rolls. Rigs from real Mixamo or studio files have not been tried. Joint limits start from published ranges ([CDC](https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html), GARP table 3.5.1); fingers, toes and collar bones are estimates, and shoulders have none. ([proof](PROOF.md#rigging))
 
 ### tracking
 
@@ -356,6 +408,41 @@ The test suite measures the finished shapes against published values: the size, 
 | `style_replay` | Render logged steps again and compare every pixel |
 | `style_brief` | Prompt, palette, seed and styled start frame for an image or video model |
 | `style_info` | Looks, words, settings, saved recipes |
+
+![Reference and matched scene, side by side, for nine looks](images/style-matching.jpg)
+
+Each pair is a reference and one Blender scene matched to it, with the measured closeness of the look before and after (50% is as different as two unrelated looks, 100% is the same). The first five references are recipes hidden from the tool and rendered in another scene; they came out at 80 to 87%. The last four are pictures from an open image model; they came out at 73 to 82%. These nine closeness numbers are from one earlier run and are [not among the recorded runs](PROOF.md#what-is-not-proven). The number is not the whole truth: the night street scored 81% with pale outlines the photo does not have. Naming the look (`"look":"noir"`) limits the search to that look. ([proof](PROOF.md#style))
+
+### editorial
+
+**`editorial` toolset**: edits to and from other editing programs, and subtitles (enable with `toolsets {"enable":["editorial"]}`):
+
+| Tool | What it does |
+|---|---|
+| `edit_export` | The sequencer's edit as OpenTimelineIO (`.otio`) or CMX 3600 EDL: cuts, dissolves and fades, constant speeds and reverse, markers, sound, and the timecode stored inside the media. Can render the 3D scenes in the edit to ProRes with handles. Names whatever does not fit |
+| `edit_import` | An `.otio` or `.edl` file as a new scene with an editable cut. Finds media by path or name inside the workspace; missing clips keep their place |
+| `edit_info` | What is in a timeline file, and which media is missing, before importing it |
+| `edit_check` | Compares a timeline file with the edit on every frame of every track, and says where they part |
+| `subtitles_import` | SubRip (`.srt`) or WebVTT (`.vtt`) into text strips, timed to the frame |
+| `subtitles_export` | Text strips to `.srt` or `.vtt`, with a list of lines that are too long, too fast or too short to read |
+
+`tests/editorial.py` cuts footage whose frames carry their own number, sends the edit out and back, renders both and compares every picture. The files are also read by separate readers written for the test and by the official OpenTimelineIO library. **They have not been opened in Premiere Pro, DaVinci Resolve or Avid Media Composer**, so do one test import before you depend on it. Constant speeds are exact in the file; at fractional speeds Blender itself may draw a neighboring frame. Speed ramps, grades and effects stay in Blender, and AAF and Final Cut XML are not supported.
+
+### matter
+
+**`matter` toolset**: natural motion for 48 organic and inorganic materials (enable with `toolsets {"enable":["matter"]}`):
+
+| Tool | What it does |
+|---|---|
+| `matter` | Says what an object is made of: real density, stiffness, friction, bounce, damping and a look. Decides how it moves: solid, soft, sheet, strand, plant, grains or still |
+| `forces` | One set of forces for everything: gravity (eight places or your own, also changing over time), air, gusty wind, a spinning room or station, still water |
+| `matter_bake` | Simulates all of it together and writes plain keys and shape keys, with a report of masses, hits, speeds and warnings. The same scene gives the same motion |
+| `gyroscope` | Measures g-force, spin and felt down of anything animated, checks a jump or fall against gravity, and can add an empty that stays level |
+| `matter_info` | The materials with their numbers, and what is set in this scene |
+
+![Balls of six materials, cloth, soft bodies, grains, wind, and a gyroscope with a chain, all from the matter toolset](images/matter.jpg)
+
+`tests/matter_blender.py` checks the motion against textbook formulas: free fall, bounce, friction on a slope, rolling, pendulum and gyroscope periods, terminal speed, floating depth, cloth droop, squash, and the slope of a sand heap. Approximate: material values are typical ones, air drag is an estimate, plants do not collide, sheets and soft bodies do not float, and grains are not exported to GLB. Tested in Blender 5.3 as a Python module on Linux, without a GPU; not yet on a Mac.
 
 ### advanced
 
