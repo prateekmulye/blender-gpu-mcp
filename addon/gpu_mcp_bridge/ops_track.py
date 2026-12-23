@@ -508,6 +508,29 @@ def _long_tracks(group, least=10):
     return [t for t in group.tracks if not t.hide and sum(1 for m in t.markers if not m.mute) >= least]
 
 
+def _drop_misses(group, limit):
+    """Switch off the tracks that miss by more than limit pixels, worst first, a quarter at most per round.
+    Every frame keeps at least 10 tracks, so a solve can't look good by looking at nothing."""
+    live = [t for t in group.tracks if not t.hide]
+    seen = {t.name: {m.frame for m in t.markers if not m.mute} for t in live}
+    count = {}
+    for frames in seen.values():
+        for f in frames:
+            count[f] = count.get(f, 0) + 1
+    bad = sorted((t for t in live if t.has_bundle and t.average_error > limit), key=lambda t: -t.average_error)
+    dropped = 0
+    for t in bad[: max(1, len(live) // 4)]:
+        if any(count[f] <= 10 for f in seen[t.name]):
+            continue
+        for f in seen[t.name]:
+            count[f] -= 1
+        for m in t.markers:
+            m.mute = True
+        t.hide = True
+        dropped += 1
+    return dropped
+
+
 def _keys(args):
     return _vec(args, "keyframes", None, 1, 1048574, n=2) if "keyframes" in args else None
 
@@ -526,10 +549,28 @@ def op_solve_camera(args):
         cam.sensor_width = sensor
     if focal:
         cam.focal_length = focal
-    _solve(c, group, keys, args.get("setup_scene", True))
+    limit = _num(args, "max_track_error_px", 0, 0.1, 100) if "max_track_error_px" in args else None
+    _solve(c, group, keys, limit is None and args.get("setup_scene", True))
+    first, dropped = group.reconstruction.average_error, 0
+    if limit is not None:
+        for _ in range(8):
+            more = _drop_misses(group, limit)
+            if not more:
+                break
+            dropped += more
+            _solve(c, group, keys)
+        if args.get("setup_scene", True):
+            _solve(c, group, keys, True)
     rec = group.reconstruction
-    return {"clip": c.name, "solve_error_px": round(rec.average_error, 3), "cameras": len(rec.cameras),
-            "focal_mm": round(cam.focal_length, 2)}
+    out = {"clip": c.name, "solve_error_px": round(rec.average_error, 3), "cameras": len(rec.cameras),
+           "focal_mm": round(cam.focal_length, 2)}
+    if limit is not None:
+        out.update(first_error_px=round(first, 3), dropped_tracks=dropped, kept_tracks=len(_long_tracks(group)))
+    if rec.average_error > 1:
+        out["warning"] = ("the solve misses by more than 1 pixel, so CG will slide. " +
+                          ("Pass max_track_error_px 2 to leave out bad tracks. " if limit is None else "Leaving out bad tracks was not enough. ") +
+                          "Track more features (count 150, refill true), or use a shot with more detail and more camera travel")
+    return out
 
 
 def op_solve_object(args):

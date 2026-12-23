@@ -16,5 +16,8 @@
  {"claim": "A Follow Path constraint moves the object as soon as it is added", "test": "tests/workspaces/07_animation.py", "line": "near([row[3] for row in m[:3]], [10, 0, 0], 0.05)"},
  {"claim": "A mask can be edited without any footage loaded", "test": "tests/workspaces/15_masking.py", "line": "assert val(at, \"co\") != before, step"},
  {"claim": "Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing", "test": "scripts/coverage.py", "line": "bad.append(f\"{name} is on no task\")", "only_runs_on_failure": true},
- {"claim": "Picking edges by area picks edges", "test": "tests/workspaces/02_modeling.py", "line": "\"boundary_edges\"] == before + 8"}
+ {"claim": "Picking edges by area picks edges", "test": "tests/workspaces/02_modeling.py", "line": "\"boundary_edges\"] == before + 8"},
+ {"claim": "In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce", "test": "tests/mcp_conformance.py", "line": "assert code == 0", "short": "The official MCP conformance suite finds no failure outside a published list of reasons", "headline": 16.5},
+ {"claim": "Every message the server sent in the MCP conformance suite follows the official schema", "test": "tests/mcp_conformance.py", "line": "assert len(schema) >= 25 and wrong == []", "unit": "scenarios"},
+ {"claim": "Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite", "test": "tests/mcp_conformance.py", "line": "assert name in clean"}
 ]

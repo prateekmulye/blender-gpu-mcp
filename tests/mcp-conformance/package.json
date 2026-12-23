@@ -1,0 +1,8 @@
+{
+  "name": "blender-gpu-mcp-conformance",
+  "private": true,
+  "description": "Runs the official MCP conformance suite on blender-gpu-mcp.",
+  "dependencies": {
+    "@modelcontextprotocol/conformance": "0.2.0"
+  }
+}

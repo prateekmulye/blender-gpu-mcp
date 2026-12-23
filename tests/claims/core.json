@@ -1,5 +1,5 @@
 [
- {"claim": "A camera solved from tracked footage has under 3 pixels of error", "test": "tests/e2e.py", "line": "assert sol[\"solve_error_px\"] < 3"},
+ {"claim": "A camera solved from tracked footage the test rendered has under 1 pixel of error", "test": "tests/e2e.py", "line": "assert sol[\"solve_error_px\"] < 1"},
  {"claim": "Picture and sound of an exported edit line up on the exact frame", "test": "tests/e2e.py", "line": "assert len(video) == 48 and flashes == beeps"},
  {"claim": "A sculpted head becomes a low-poly copy within its triangle budget", "test": "tests/e2e.py", "line": "assert 600 <= low[\"triangles\"] <= 900"},
  {"claim": "A baked normal map travels in the GLB", "test": "tests/e2e.py", "line": "\"normal map missing from the GLB\""},

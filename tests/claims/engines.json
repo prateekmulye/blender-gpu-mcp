@@ -4,5 +4,9 @@
  {"claim": "Five exports load in three.js, with their skins, clips and morph targets", "test": "tests/engines.py", "line": "assert passed[\"three.js\"] == len(MODELS)", "headline": 4, "unit": "of 5"},
  {"claim": "Sprite atlases load in Phaser", "test": "tests/engines.py", "line": "assert passed[\"Phaser\"] == len(MODELS)"},
  {"claim": "The same five exports load in Bevy", "test": "tests/engines.py", "line": "assert passed[\"Bevy\"] == len(MODELS)", "headline": 5, "unit": "of 5"},
- {"claim": "The engine check notices a model that does not load", "test": "tests/engines.py", "line": "assert \"BEVY FAIL: model did not load\" in out"}
+ {"claim": "The engine check notices a model that does not load", "test": "tests/engines.py", "line": "assert \"BEVY FAIL: model did not load\" in out"},
+ {"claim": "Three products pass 22 of the 23 checks of the Khronos glTF Asset Auditor that ran, with its recommended limits plus beveled and closed edges. The other one, pixels per meter, compares pixels per square meter with its limit (explained in the test)", "test": "tests/asset_auditor.py", "line": "assert failed == {\"Maximum Pixels per Meter\"}", "short": "Product models pass the Khronos Asset Auditor, except a pixel density check that mixes up its units", "headline": 5.3},
+ {"claim": "A product built to a size in millimeters has that size in the exported file, as the Khronos auditor measures it", "test": "tests/asset_auditor.py", "line": "assert off <= 0.1", "unit": "mm", "headline": 5.2},
+ {"claim": "The Khronos auditor's product check, 3% tolerance, accepts all three exports", "test": "tests/asset_auditor.py", "line": "assert ran[\"Dimensions Match Product\"][0]"},
+ {"claim": "The auditor turns down the same file when the product is 5% taller", "test": "tests/asset_auditor.py", "line": "assert not wrong[\"Dimensions Match Product\"][0]"}
 ]
