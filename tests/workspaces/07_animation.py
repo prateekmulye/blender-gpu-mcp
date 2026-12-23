@@ -276,5 +276,5 @@ seen(W, "Animate crowds, herds and flocks", "tests/crowd_blender.py", 'self.asse
 seen(W, "Bring motion capture onto a character", "tests/motion.py", 'assert got["arm_direction_error_deg"] < 1', ["motion_import"])
 seen(W, "Walk and run cycles with planted feet", "tests/motion.py", 'assert walk["loop"] and walk["slide_cm"] < 0.1, walk', ["gait_cycle"])
 seen(W, "Lip sync and facial expressions", "tests/motion.py", 'assert "jaw_open" in spoken["moved"] and spoken["sound"], spoken', ["lip_sync", "face_keys"])
-later(W, "Walk a character along a path without sliding feet", 84, "walk_path")
-later(W, "Make a character look at something with eyes, head and body", 84, "look_at")
+seen(W, "Walk a character along a path without sliding feet", "tests/motion.py", 'assert route["slide_cm"] < 0.1, route', ["walk_path"])
+seen(W, "Make a character look at something with eyes, head and body", "tests/motion.py", 'assert look["eyes"] == "bones" and look["off_target_deg"] < 2, look', ["look_at"])

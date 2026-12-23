@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 289 | 0 | 14 | 303 | 95% |
+| Professional tasks, by workspace (below) | 291 | 0 | 14 | 305 | 95% |
 | Blender's own toolbar buttons | 215 | 0 | 16 | 231 | 93% |
 | Blender's own brush types | 80 | 0 | 0 | 80 | 100% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -28,7 +28,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Sculpting | 46 | 0 | 1 | 98% |
 | Texture Paint | 15 | 0 | 0 | 100% |
 | Shading | 11 | 0 | 1 | 92% |
-| Animation | 30 | 0 | 1 | 97% |
+| Animation | 32 | 0 | 1 | 97% |
 | Rendering | 13 | 0 | 1 | 93% |
 | Compositing | 7 | 0 | 1 | 88% |
 | Geometry Nodes | 7 | 0 | 1 | 88% |
@@ -242,6 +242,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Bring motion capture onto a character (`motion_import`; tests/motion.py)
 - [x] Walk and run cycles with planted feet (`gait_cycle`; tests/motion.py)
 - [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py)
+- [x] Walk a character along a path without sliding feet (`walk_path`; tests/motion.py)
+- [x] Make a character look at something with eyes, head and body (`look_at`; tests/motion.py)
 - [ ] **Missing:** Move keys with sound. Baking sound to a curve reads a file through the graph editor, which is off.
 
 ### Rendering

@@ -1,5 +1,5 @@
 {
- "source": "b999767775ac48dffc3de4a14aa810fdbbfe5b7a5bc7f15d7270912520d3d818",
+ "source": "41ed45f9f057156a7b3f96ff89fd6c75422650b457510b6bde0925db061c07e5",
  "tasks": [
   {
    "workspace": "Layout",
@@ -2476,21 +2476,23 @@
    "workspace": "Animation",
    "task": "Walk a character along a path without sliding feet",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
     "walk_path"
-   ]
+   ],
+   "test": "tests/motion.py",
+   "line": "assert route[\"slide_cm\"] < 0.1, route"
   },
   {
    "workspace": "Animation",
    "task": "Make a character look at something with eyes, head and body",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
     "look_at"
-   ]
+   ],
+   "test": "tests/motion.py",
+   "line": "assert look[\"eyes\"] == \"bones\" and look[\"off_target_deg\"] < 2, look"
   },
   {
    "workspace": "Rendering",

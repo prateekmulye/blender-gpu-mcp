@@ -2,7 +2,7 @@
  "suite": "tests/impossible.py",
  "tools": {
   "add_primitive": {
-   "ok": 12,
+   "ok": 13,
    "refused": 0
   },
   "ambiguous_object": {
@@ -18,7 +18,7 @@
    "refused": 0
   },
   "armature_new": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "camera_lens": {
@@ -74,8 +74,12 @@
    "refused": 0
   },
   "portal_send": {
-   "ok": 2,
+   "ok": 3,
    "refused": 2
+  },
+  "pose_keys": {
+   "ok": 1,
+   "refused": 0
   },
   "render": {
    "ok": 2,
@@ -94,7 +98,7 @@
    "refused": 0
   },
   "rig_bind": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "set_camera": {
