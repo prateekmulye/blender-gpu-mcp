@@ -1,18 +1,18 @@
 {
  "suite": "tests/micro.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/micro.py",
- "date": "2026-12-22 23:44 UTC",
- "seconds": 360,
- "commit": "ce936b6daadc",
+ "date": "2026-12-23 01:26 UTC",
+ "seconds": 95,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "59fb6508ad1ea1fd",
- "product": "776b0c39fecc1cd5",
+ "product": "e0e303db4569ce59",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -325,7 +325,7 @@
    "checks": [
     {
      "what": "np.abs(np.linalg.norm(tips.mean(1), axis=1) - 5).max()",
-     "measured": 0.0116035,
+     "measured": 0.0119674,
      "is": "<",
      "limit": 0.05
     }

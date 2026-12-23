@@ -1,19 +1,19 @@
 {
  "suite": "tests/workspaces.py",
- "command": "python3 tests/workspaces.py target/debug/blender-gpu-mcp",
- "date": "2026-12-23 00:03 UTC",
- "seconds": 237,
- "commit": "ce936b6daadc",
+ "command": "python3 tests/workspaces.py target/release/blender-gpu-mcp",
+ "date": "2026-12-23 01:26 UTC",
+ "seconds": 176,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "13cb01447b05b326",
- "product": "776b0c39fecc1cd5",
- "calls": 1606,
+ "tests": "52f3313dd014aee1",
+ "product": "e0e303db4569ce59",
+ "calls": 2722,
  "refused": 0,
  "claims": [
   {
@@ -51,12 +51,12 @@
      "what": "val(at, 'co')",
      "measured": [
       0.3,
-      0.2
+      0.3313
      ],
      "is": "!=",
      "limit": [
       0.2,
-      0.2
+      0.3313
      ]
     }
    ]
@@ -73,6 +73,76 @@
      "limit": 24
     }
    ]
+  },
+  {
+   "claim": "Blender's own brushes run along a path with nothing on screen",
+   "line": "assert \"warning\" not in r, (brush, r)",
+   "times": 34,
+   "checks": []
+  },
+  {
+   "claim": "Masked parts of a sculpt stay put",
+   "line": "\"masked points moved\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((far[i] for i in full))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 7.10634e-05
+    }
+   ]
+  },
+  {
+   "claim": "Box, lasso and polygon act on exactly what they cover",
+   "line": "assert all(m[i] == 1 for i, v in enumerate(p) if inside(v)) and all(m[i] == 0 for i, v in enumerate(p) if outside(v))",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "One stroke paints across several UDIM tiles",
+   "line": "assert red > 100, (f, red)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "red",
+     "measured": 447,
+     "is": ">",
+     "limit": 100
+    }
+   ]
+  },
+  {
+   "claim": "Combing hair keeps its roots in place",
+   "line": "\"roots stay\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((math.dist(x[0], y[0]) for x, y in zip(c, s)))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Trim lines cuts a drawn line at the crossing",
+   "line": "the piece beyond the crossing should go",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(flat)",
+     "measured": 0.4,
+     "is": "<",
+     "limit": 0.46
+    }
+   ]
+  },
+  {
+   "claim": "A weight gradient is even from one end to the other",
+   "line": "assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))",
+   "times": 1,
+   "checks": []
   }
  ]
 }

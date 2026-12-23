@@ -2,7 +2,7 @@
  "suite": "tests/brushes.py",
  "tools": {
   "add_primitive": {
-   "ok": 11,
+   "ok": 19,
    "refused": 0
   },
   "brush_info": {
@@ -14,7 +14,7 @@
    "refused": 2
   },
   "brush_stroke": {
-   "ok": 19,
+   "ok": 51,
    "refused": 5
   },
   "checkpoint": {
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "describe": {
-   "ok": 25,
+   "ok": 33,
    "refused": 0
   },
   "paint_canvas": {
@@ -30,7 +30,7 @@
    "refused": 3
   },
   "reset_scene": {
-   "ok": 12,
+   "ok": 20,
    "refused": 0
   },
   "sculpt_filter": {

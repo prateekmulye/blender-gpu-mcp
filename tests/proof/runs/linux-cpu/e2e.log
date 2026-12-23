@@ -107,7 +107,7 @@ err batch: 0 ERR transform: no object named 'Nope'. The scene has: Crate, Gem, S
 err batch: a batch cannot contain another batch
 ok  list_objects: {"objects":[{"location":[0,0,0.5],"materials":["Crate_mat"],"modifiers":["BEVEL"],"name":"Crate","rotation_deg":[0,0,0],
 ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-err toolsets: unknown toolset(s) ["no_such_set"]; known: core, compact, sculpt, advanced, precision, modeling, uv, render, vfx, surfac
+err toolsets: unknown toolset(s) ["no_such_set"]; known: core, compact, sculpt, brushes, advanced, precision, modeling, uv, render, vf
 ok  set_timeline: {"fps":12,"frame_end":24,"frame_start":1}
 ok  keyframe: {"frame":1,"keyed":["location","rotation_deg"],"name":"Gem"}
 ok  keyframe: {"frame":13,"keyed":["location","rotation_deg"],"name":"Gem"}
@@ -186,7 +186,7 @@ ok  delete_object: {"deleted":true}
 ok  set_camera: {"camera":"Camera","projection":"orthographic"}
 ok  set_world: {"world":"World"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","out
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/doodle_eevee.png","seconds":2.
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/doodle_eevee.png","seconds":0.
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
 ok  gp_new: {"layer":"Ink","material":"Outline_ink","name":"Outline","plane":"front"}
 ok  add_primitive: {"bottom":-0.4922,"location":[0,2,0],"name":"Suz","size":[1.3672,0.8516,0.9844],"top":0.4922}
@@ -199,7 +199,7 @@ ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Block","size":[1,1,
 err sculpt_stroke: Block has only 8 vertices; run sculpt_prepare first
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Head","size":[1,1,1],"top":0.5}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
-ok  sculpt_prepare: {"faces":5310,"method":"voxel","name":"Head","vertices":5312,"vertices_before":482}
+ok  sculpt_prepare: {"faces":5310,"method":"voxel","name":"Head","note":"the old UV map no longer fits the new mesh and was removed; unwrap 
 ok  sculpt_stroke: {"dabs":50,"name":"Head","strokes":5,"vertex_moves":6534}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
 ok  sculpt_detail: {"applied":true,"name":"Head","texture":"voronoi"}
@@ -247,7 +247,7 @@ ok  describe: {"items":["em","out"],"n":2,"target":"materials/Glow/node_tree/nod
 err describe: node_groups/Reader: nothing named 'Reader'
 ok  set_camera: {"camera":"Camera","projection":"orthographic"}
 ok  set_world: {"world":"World"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","seconds":3.35}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","seconds":0.852}
 ok  modifier: {"applied":false,"modifier":"Bevel","object":"Card","set":["limit_method","segments","width"],"type":"BEVEL"}
 err modifier: Bevel.001.segments must be between 1 and 100 (Blender's normal range; pass beyond_soft true to go further)
 err modifier: type must be a Blender modifier type such as BEVEL, NODES, BOOLEAN; describe {"types":"modifier"} lists all 83
@@ -377,7 +377,7 @@ ok  render_animation: {"device":"GPU","engine":"eevee","files":["footage/shot_00
 ok  clip_load: {"clip":"Shot","frames":24,"size":[480,270],"source":"sequence","start_frame":1}
 err clip_load: footage/missing_0001.png does not exist
 err clip_load: path "../outside.png" is not allowed
-ok  track_features: {"clip":"Shot","details":[{"correlation":0.92,"frames":[1,24],"moved_px":[-115.6,-24.9],"track":"Track.000"},{"correlati
+ok  track_features: {"clip":"Shot","details":[{"correlation":0.963,"frames":[1,24],"moved_px":[-118.3,-22.1],"track":"Track.000"},{"correlat
 err track_features: frames must be [start, end] clip frames, end after start, at most 2000
 err track_features: no movie clip named 'Nope' (clip_load first)
 ok  clean_tracks: {"clip":"Shot","disabled":2,"kept":31,"names":["Track.001","Track.032"]}
@@ -389,14 +389,14 @@ err mask: arguments.shapes[0].points needs at least 3 items
 err mask: Shot has no track 'Ghost'
 ok  mask: {"layers":1,"mask":"Follow","points":4}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["mask"],"nodes":4,"source":"render"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","seconds":4.038}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","seconds":1.851}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["over_clip","vignette"],"nodes":8,"source":"render"}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["keying"],"nodes":3,"source":"Shot"}
 err compositor: effects[0]: no mask named 'Nope'
 err compositor: no movie clip named 'Nope'
 ok  compositor: {"compositor":"off"}
-ok  solve_camera: {"cameras":24,"clip":"Shot","focal_mm":35,"solve_error_px":1.743}
-ok  track_info: {"clip":"Shot","details":[{"end":[0.3916,0.3986],"error":5.241,"frames":[1,24],"markers":24,"start":[0.6323,0.4907],"tra
+ok  solve_camera: {"cameras":24,"clip":"Shot","focal_mm":35,"solve_error_px":1.533}
+ok  track_info: {"clip":"Shot","details":[{"end":[0.3859,0.4088],"error":4.359,"frames":[1,24],"markers":24,"start":[0.6323,0.4907],"tra
 ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
 ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
 ok  storyboard: {"animatic":"Animatic","animatic_frames":[1,24],"frames":[1,24],"scene":"Scene","shots":[{"camera":"Wide cam","frames":[
@@ -423,7 +423,7 @@ ok  strip_add: {"channel":10,"frames":[11,21],"name":"Blue","type":"color"}
 ok  transition: {"frames":[7,11],"kind":"wipe","to_start":7,"transition":"Wipe Red>Blue"}
 ok  strip_edit: {"removed":"Red"}
 ok  markers: {"markers":[{"frame":6,"name":"beat"}]}
-ok  render_animation: {"bytes":59238,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"seconds":7.25,"vi
+ok  render_animation: {"bytes":59337,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"seconds":3.29,"vi
 ok  scene_use: {"frames":[1,24],"scene":"Turn","scenes":["Animatic","Scene","Turn"],"size":[160,90]}
 ok  set_timeline: {"fps":24,"frame_end":48,"frame_start":1}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Spinner","size":[1,1,1],"top":0.5}
@@ -432,7 +432,7 @@ ok  keyframe: {"frame":48,"keyed":["rotation_deg"],"name":"Spinner"}
 ok  set_camera: {"camera":"Camera.002","projection":"perspective"}
 ok  add_light: {"name":"Rim"}
 ok  gpu_info: {"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"anim/spinner.png","seconds":0.025}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"anim/spinner.png","seconds":0.015}
 ok  scene_use: {"frames":[1,48],"scene":"Sync","scenes":["Animatic","Scene","Sync","Turn"],"size":[64,64]}
 ok  strip_add: {"channel":1,"frames":[1,49],"name":"Turntable","scene":"Turn","type":"scene"}
 ok  strip_add: {"channel":2,"frames":[13,16],"name":"Flash13","type":"color"}
@@ -440,7 +440,7 @@ ok  strip_add: {"channel":3,"frames":[13,16],"name":"Beep13","source":"audio/cue
 ok  strip_add: {"channel":2,"frames":[37,40],"name":"Flash37","type":"color"}
 ok  strip_add: {"channel":3,"frames":[37,40],"name":"Beep37","source":"audio/cue.wav","type":"sound"}
 err render_animation: Video requires step=1 to preserve timing. Use frames for stepped image sequences.
-ok  render_animation: {"bytes":17277,"codec":"H264","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"seconds":0.87,"video
+ok  render_animation: {"bytes":17277,"codec":"H264","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"seconds":0.38,"video
 ok  scene_use: {"frames":[1,24],"scene":"Scene","scenes":["Animatic","Scene","Sync","Turn"],"size":[480,270]}
 ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
 err export_model: path "../escape.glb" is not allowed
@@ -619,7 +619,7 @@ wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene: Continuing the previous session. Resumed the scene from the autosave of step 334 (4 s ago, 92 objects).
+ok  reset_scene: Continuing the previous session. Resumed the scene from the autosave of step 335 (1 s ago, 92 objects).
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
 ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type

@@ -47,5 +47,5 @@ Enable: `toolsets {"enable":["brushes","sculpt"]}`. A stroke is a list of world 
 ## 5. Check every pass
 - Each reply says how much changed. A `warning` means the stroke missed: check the path against the bounds.
 - `render` with `return_image` after each pass, from two sides.
-- `checkpoint` before a risky pass. Cloth, Snake Hook and Density strokes come out slightly differently each time, so save the one you like.
+- `checkpoint` before a risky pass. Cloth, Snake Hook and Density strokes come out slightly differently each time, so save the one you like. Other brushes repeat, unless the path runs exactly along a line of edges on a perfectly even mesh (the middle of a new sphere): there Blender now and then takes the other side. Slant the path a little if you need the same result again.
 - Not possible here: the whole-mesh cloth filter, freehand pen and bend tools for drawings and hair, and old particle hair.

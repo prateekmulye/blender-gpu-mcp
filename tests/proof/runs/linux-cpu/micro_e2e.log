@@ -21,13 +21,13 @@ ok  micro_info: {"field":"100 µm","look":"cinematic","objects":[],"scale":"1 sc
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
 ok  cell_new: {"body_volume_um3":3952.37,"faces":77350,"kind":"animal","name":"Cell","parts":{"golgi":1,"mitochondria":22,"nucleolus":1,"nucleus":1,"reticulum_sheets":3,"vesi
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"cinematic","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cinematic.png","seconds":1.905}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cinematic.png","seconds":0.976}
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"sem","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"sem.png","seconds":1.335}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"sem.png","seconds":0.666}
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"fluorescence","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"fluorescence.png","seconds":0.931}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"fluorescence.png","seconds":0.433}
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"brightfield","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"brightfield.png","seconds":0.472}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"brightfield.png","seconds":0.184}
 ok  reset_scene: {"ok":true}
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"60 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 6 µm","scale_bar":"10 µm"}
 ok  tissue_new: {"cells":20,"faces":32000,"growable":true,"mean_cell_volume_um3":3159.26,"name":"Thing","scale":"1 scene unit = 6 µm","size_um":[50.4942,50.4911,50.47],"vertice

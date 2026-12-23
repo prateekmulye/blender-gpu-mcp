@@ -82,7 +82,7 @@
   {
     "claim": "Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms",
     "test": "tests/human_motion.py",
-    "line": "self.assertLess(rms(m[f\"{j}.L\"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))), tol)", "short": "Generated walks and runs follow the joint curves of measured people", "headline": 7, "unit": "degrees"
+    "line": "self.assertLess(max(far), 9)", "short": "Generated walks and runs follow the joint curves of measured people", "headline": 7, "unit": "degrees"
   },
   {
     "claim": "The ground pushes a generated walk between half and 1.6 times body weight, as under people",

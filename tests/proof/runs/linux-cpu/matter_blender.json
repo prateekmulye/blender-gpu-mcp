@@ -1,18 +1,18 @@
 {
  "suite": "tests/matter_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py",
- "date": "2026-12-23 00:29 UTC",
- "seconds": 166,
- "commit": "702f0ea67751",
+ "date": "2026-12-23 01:20 UTC",
+ "seconds": 124,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "ffb0e45a38e1a6a6",
- "product": "b8f4bae2add35224",
+ "product": "e0e303db4569ce59",
  "calls": 0,
  "refused": 0,
  "claims": [

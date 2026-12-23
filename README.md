@@ -13,18 +13,18 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-392 of 417 claims have a recorded run.
+429 of 432 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
-| [No tool reads or writes outside the workspace folder](docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 228 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
+| [No tool reads or writes outside the workspace folder](docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 270 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
 | [The server and Blender hold no connection to anything but this computer](docs/PROOF.md#safety-the-server-and-blender-hold-no-connection-to-anything) | holds | `python3 scripts/proof.py run safety` |
 | [After Blender crashes, the next call brings the scene back](docs/PROOF.md#core-after-blender-crashes-the-next-call-brings-the-scene) | holds | `python3 scripts/proof.py run session_check` |
 | [Five exports load in three.js, with their skins, clips and morph targets](docs/PROOF.md#engines-five-exports-load-in-three-js-with-their-skins) | 5 of 5 | `python3 scripts/proof.py run engines` |
 | [The same five exports load in Bevy](docs/PROOF.md#engines-the-same-five-exports-load-in-bevy) | 5 of 5 | `python3 scripts/proof.py run engines` |
 | [An impossible object closes in the picture to a hundredth of a pixel](docs/PROOF.md#impossible-an-impossible-object-holds-to-a-hundredth-of-a) | 0.0001 px (limit: under 0.01) | `python3 scripts/proof.py run impossible` |
-| [Generated walks and runs follow the joint curves of measured people](docs/PROOF.md#motion-hip-knee-and-ankle-follow-published-curves-of-walking) | 7.72 degrees (limit: under 9) | `python3 scripts/proof.py run human_motion` |
-| [Planted feet stay within 1 mm over a full cycle in five styles on two rigs](docs/PROOF.md#motion-planted-feet-stay-within-1-mm-over-a-full) | 0.238 mm (limit: under 1) | `python3 scripts/proof.py run motion_blender` |
+| [Generated walks and runs follow the joint curves of measured people](docs/PROOF.md#motion-hip-knee-and-ankle-follow-published-curves-of-walking) | 7.57 degrees (limit: under 9) | `python3 scripts/proof.py run human_motion` |
+| [Planted feet stay within 1 mm over a full cycle in five styles on two rigs](docs/PROOF.md#motion-planted-feet-stay-within-1-mm-over-a-full) | 0.257 mm (limit: under 1) | `python3 scripts/proof.py run motion_blender` |
 | [On a control rig, hands and feet reach the place asked for](docs/PROOF.md#rigging-hands-and-feet-arrive-within-half-a-millimeter-of) | 0.0507 mm (limit: under 0.5) | `python3 scripts/proof.py run rig_blender` |
 | [Bodies in a street, a fleeing herd and a flock never cut into each other](docs/PROOF.md#crowds-in-a-street-of-70-people-a-fleeing-herd) | 0 contacts | `python3 scripts/proof.py run crowd_blender` |
 | [Water, glass and diamond reflect light as Fresnel's equations say](docs/PROOF.md#fluids-water-glass-and-diamond-mirror-the-share-of-light) | 0.0134% (limit: at most 0.6) | `python3 scripts/proof.py run fluids_blender` |
@@ -35,8 +35,9 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [Most brushes change a surface within 10% of what a real mouse does](docs/PROOF.md#brushes-40-of-the-50-change-the-surface-by-within) | 40 of 50 brushes | `python3 scripts/proof.py run brushes` |
 | [USD exports match the Blender scene, read with the OpenUSD library](docs/PROOF.md#interchange-usd-exports-y-up-in-meters-or-z-up) | 0.00141 mm (limit: under 0.1) | `python3 scripts/proof.py run interchange` |
 | [An edit sent out as OpenTimelineIO and read back shows the same picture on every frame](docs/PROOF.md#editorial-an-edit-written-to-opentimelineio-and-read-back-shows) | holds | `python3 scripts/proof.py run editorial` |
+| [One click cuts a subject out of the test footage, worst frame against the true shape](docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98.1% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
-| [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | tune requests, right tool in the first five: 0.961, limit 0.9 held_out requests, right tool in the first five: 0.760, limit 0.75 | `python3 scripts/proof.py run cargo` |
+| [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 <!-- proof:end -->
 
 **All claims, with the line of code that decides each one, the date, the machine and the full output: [docs/PROOF.md](docs/PROOF.md).**

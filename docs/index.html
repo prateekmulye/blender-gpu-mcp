@@ -147,18 +147,18 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <h2 id="proof">Every claim is measured</h2>
 <p>The numbers come from recorded runs in real Blender. <a href="proof.html">The proof page</a> has every claim, the line of code that decides it and the command that repeats it, and says what is not proven.</p>
 <!-- proof:start (written by scripts/proof.py page) -->
-<p>392 of 417 claims have a recorded run.</p>
+<p>429 of 432 claims have a recorded run.</p>
 <table>
 <thead><tr><th>We say</th><th>Measured</th></tr></thead>
 <tbody>
-<tr><td><a href="proof.html#safety-no-tool-reads-or-writes-outside-the-workspace-folder">No tool reads or writes outside the workspace folder</a></td><td>228 escape attempts refused (limit: at least 100)</td></tr>
+<tr><td><a href="proof.html#safety-no-tool-reads-or-writes-outside-the-workspace-folder">No tool reads or writes outside the workspace folder</a></td><td>270 escape attempts refused (limit: at least 100)</td></tr>
 <tr><td><a href="proof.html#safety-the-server-and-blender-hold-no-connection-to-anything">The server and Blender hold no connection to anything but this computer</a></td><td>holds</td></tr>
 <tr><td><a href="proof.html#core-after-blender-crashes-the-next-call-brings-the-scene">After Blender crashes, the next call brings the scene back</a></td><td>holds</td></tr>
 <tr><td><a href="proof.html#engines-five-exports-load-in-three-js-with-their-skins">Five exports load in three.js, with their skins, clips and morph targets</a></td><td>5 of 5</td></tr>
 <tr><td><a href="proof.html#engines-the-same-five-exports-load-in-bevy">The same five exports load in Bevy</a></td><td>5 of 5</td></tr>
 <tr><td><a href="proof.html#impossible-an-impossible-object-holds-to-a-hundredth-of-a">An impossible object closes in the picture to a hundredth of a pixel</a></td><td>0.0001 px (limit: under 0.01)</td></tr>
-<tr><td><a href="proof.html#motion-hip-knee-and-ankle-follow-published-curves-of-walking">Generated walks and runs follow the joint curves of measured people</a></td><td>7.72 degrees (limit: under 9)</td></tr>
-<tr><td><a href="proof.html#motion-planted-feet-stay-within-1-mm-over-a-full">Planted feet stay within 1 mm over a full cycle in five styles on two rigs</a></td><td>0.238 mm (limit: under 1)</td></tr>
+<tr><td><a href="proof.html#motion-hip-knee-and-ankle-follow-published-curves-of-walking">Generated walks and runs follow the joint curves of measured people</a></td><td>7.57 degrees (limit: under 9)</td></tr>
+<tr><td><a href="proof.html#motion-planted-feet-stay-within-1-mm-over-a-full">Planted feet stay within 1 mm over a full cycle in five styles on two rigs</a></td><td>0.257 mm (limit: under 1)</td></tr>
 <tr><td><a href="proof.html#rigging-hands-and-feet-arrive-within-half-a-millimeter-of">On a control rig, hands and feet reach the place asked for</a></td><td>0.0507 mm (limit: under 0.5)</td></tr>
 <tr><td><a href="proof.html#crowds-in-a-street-of-70-people-a-fleeing-herd">Bodies in a street, a fleeing herd and a flock never cut into each other</a></td><td>0 contacts</td></tr>
 <tr><td><a href="proof.html#fluids-water-glass-and-diamond-mirror-the-share-of-light">Water, glass and diamond reflect light as Fresnel&#x27;s equations say</a></td><td>0.0134% (limit: at most 0.6)</td></tr>
@@ -169,8 +169,9 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <tr><td><a href="proof.html#brushes-40-of-the-50-change-the-surface-by-within">Most brushes change a surface within 10% of what a real mouse does</a></td><td>40 of 50 brushes</td></tr>
 <tr><td><a href="proof.html#interchange-usd-exports-y-up-in-meters-or-z-up">USD exports match the Blender scene, read with the OpenUSD library</a></td><td>0.00141 mm (limit: under 0.1)</td></tr>
 <tr><td><a href="proof.html#editorial-an-edit-written-to-opentimelineio-and-read-back-shows">An edit sent out as OpenTimelineIO and read back shows the same picture on every frame</a></td><td>holds</td></tr>
+<tr><td><a href="proof.html#footage-clicked-once-sam-2-1-on-this-machine-overlaps">One click cuts a subject out of the test footage, worst frame against the true shape</a></td><td>98.1% (limit: at least 90)</td></tr>
 <tr><td><a href="proof.html#handoff-the-same-set-filmed-from-another-camera-is-caught">The same set filmed from another camera is caught</a></td><td>26.9% of the structure kept (limit: under 50)</td></tr>
-<tr><td><a href="proof.html#any-model-find-tools-finds-the-right-tool-from-plain-words">find_tools has the right tool in its first five for plain requests</a></td><td>tune requests, right tool in the first five: 0.961, limit 0.9 held_out requests, right tool in the first five: 0.760, limit 0.75</td></tr>
+<tr><td><a href="proof.html#any-model-find-tools-finds-the-right-tool-from-plain-words">find_tools has the right tool in its first five for plain requests</a></td><td>96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%)</td></tr>
 </tbody>
 </table>
 <!-- proof:end -->

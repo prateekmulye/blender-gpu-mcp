@@ -124,7 +124,7 @@ ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
 ok  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":2.915}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":0.854}
 ok  reset_scene: {"ok":true}
 ok  set_world: {"world":"World"}
 ok  add_primitive: {"bottom":-0.3,"location":[20.3,-2.5,0.2],"name":"Far","size":[1,1,1],"top":0.7}
@@ -132,7 +132,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"F
 ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1.2,1.2,1.2],"top":1.1}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":2.292}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":0.473}
 portal and direct view differ in 0.00% of pixels
 ok  portal_pair: {"name":"Room","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Walker","size":[0.5,0.5,0.5],"top":0.25}
@@ -145,6 +145,11 @@ ok  rig_bind: {"armature":"Bones","meshes":{"Hero":{"unweighted_vertices":8,"wei
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Bones"}
 ok  keyframe: {"frame":20,"keyed":["location"],"name":"Bones"}
 ok  portal_send: {"arrives_as":"Hero through Room A","crosses_at_frame":11,"frames":[1,20],"note":"the half behind each portal is hidden only when a wall or the portal
+ok  add_primitive: {"bottom":0.25,"location":[0,0,0.5],"name":"Strider","size":[0.5,0.5,0.5],"top":0.75}
+ok  armature_new: {"bones":["hips"],"name":"Legs"}
+ok  rig_bind: {"armature":"Legs","meshes":{"Strider":{"unweighted_vertices":0,"weighted":{"hips":8}}},"weights":"auto"}
+ok  pose_keys: {"action":"LegsAction","armature":"Legs","channels":3,"frames":[1,20],"keys":2}
+ok  portal_send: {"arrives_as":"Strider through Room A","crosses_at_frame":11,"frames":[1,20],"note":"the half behind each portal is hidden only when a wall or the por
 err portal_send: Far never crosses the front of Room A in frames 1-20; animate it first
 err portal_send: Far is not a portal side made by portal_pair
 IMPOSSIBLE OK

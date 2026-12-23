@@ -48,13 +48,13 @@ pack: 19 files, depth [4.463, 14.574] m, move: steady push in (2.52 m)
 ok  plate_ingest: {"clip":"S01_good","conformed_scene":true,"duration_s":1,"fps":24,"frames":24,"sequence":"plates/S01_good/S01_good_0001.png","size":[960,540],"vs_pack":{"aspect
 ok  continuity_check: {"format":{"aspect":[1.7778,1.7778],"aspect_ok":true,"duration_ok":true,"duration_s":[1,1],"fps":[24,24],"fps_ok":true,"ok":true},"frames":{"end":{"color_shift"
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render_animation: {"bytes":39266,"codec":"H264","device":"CPU","engine":"workbench","fps":24,"fps_base":1.0,"frames":24,"seconds":12.63,"video":"gen/S01_bad.mp4"}
+ok  render_animation: {"bytes":39266,"codec":"H264","device":"CPU","engine":"workbench","fps":24,"fps_base":1.0,"frames":24,"seconds":7.15,"video":"gen/S01_bad.mp4"}
 ok  plate_ingest: {"clip":"S01_bad","duration_s":1,"fps":24,"frames":24,"sequence":"plates/S01_bad/S01_bad_0001.png","size":[960,540],"vs_pack":{"aspect":[1.7778,1.7778],"aspect_
 ok  continuity_check: {"format":{"aspect":[1.7778,1.7778],"aspect_ok":true,"duration_ok":true,"duration_s":[1,1],"fps":[24,24],"fps_ok":true,"ok":true},"frames":{"end":{"color_shift"
 structure kept: good 0.9445 bad 0.2693
 ok  clip_load: {"clip":"fps_check","frames":24,"size":[960,540],"source":"sequence","start_frame":1}
 ok  describe: {"nested":["image_settings","ffmpeg","motion_blur_shutter_curve","views[2]","stereo_views[2]","bake"],"target":"scene/render","type":"RenderSettings","values":{
-ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[2.843,13.549],"files":6,"frames":[1,2],"lens":"24 mm","manifest":"handoff/S03/handoff.json","seconds":2.6
+ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[2.843,13.549],"files":6,"frames":[1,2],"lens":"24 mm","manifest":"handoff/S03/handoff.json","seconds":0.8
 ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[2.792,13.549],"files":16,"frames":[1,3],"lens":"24 mm","manifest":"handoff/Fractional/handoff.json","pose
 Fractional beauty {'avg_frame_rate': '24000/1001', 'nb_read_frames': '3'}

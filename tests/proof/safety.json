@@ -37,6 +37,22 @@
    "ok": 0,
    "refused": 6
   },
+  "edit_check": {
+   "ok": 0,
+   "refused": 6
+  },
+  "edit_export": {
+   "ok": 0,
+   "refused": 6
+  },
+  "edit_import": {
+   "ok": 0,
+   "refused": 6
+  },
+  "edit_info": {
+   "ok": 0,
+   "refused": 6
+  },
   "exchange_check": {
    "ok": 0,
    "refused": 6
@@ -77,6 +93,10 @@
    "ok": 0,
    "refused": 6
   },
+  "paint_canvas": {
+   "ok": 0,
+   "refused": 12
+  },
   "plate_ingest": {
    "ok": 0,
    "refused": 6
@@ -114,6 +134,14 @@
    "refused": 4
   },
   "strip_add": {
+   "ok": 0,
+   "refused": 6
+  },
+  "subtitles_export": {
+   "ok": 0,
+   "refused": 6
+  },
+  "subtitles_import": {
    "ok": 0,
    "refused": 6
   },

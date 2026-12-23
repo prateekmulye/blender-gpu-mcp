@@ -1,18 +1,18 @@
 {
  "suite": "tests/crowd_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py",
- "date": "2026-12-22 23:58 UTC",
- "seconds": 282,
- "commit": "ce936b6daadc",
+ "date": "2026-12-23 01:27 UTC",
+ "seconds": 215,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "17a10833e89f8d4f",
- "product": "776b0c39fecc1cd5",
+ "tests": "e41b685d0964c759",
+ "product": "e0e303db4569ce59",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -49,7 +49,7 @@
    "checks": [
     {
      "what": "np.abs(V + shift[-1] - C).max()",
-     "measured": 4.96834e-07,
+     "measured": 6.96122e-07,
      "is": "<",
      "limit": 1e-05
     }
@@ -57,12 +57,12 @@
   },
   {
    "claim": "Thinned copies stay within 1 cm of the full body",
-   "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in points(thin).tolist()), 0.01)",
-   "times": 1,
+   "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in V.tolist()), 0.01)",
+   "times": 229,
    "checks": [
     {
-     "what": "max((tree.find_nearest(v)[3] for v in points(thin).tolist()))",
-     "measured": 0.000213757,
+     "what": "max((tree.find_nearest(v)[3] for v in V.tolist()))",
+     "measured": 0.000427075,
      "is": "<",
      "limit": 0.01
     }
@@ -95,12 +95,12 @@
   },
   {
    "claim": "Two opposite streams get past each other",
-   "line": "self.assertGreater(np.median(forward), 8)",
+   "line": "self.assertGreater(np.median(far), 8)",
    "times": 1,
    "checks": [
     {
-     "what": "np.median(forward)",
-     "measured": 8.12203,
+     "what": "np.median(far)",
+     "measured": 8.16056,
      "is": ">",
      "limit": 8
     }
@@ -113,7 +113,7 @@
    "checks": [
     {
      "what": "np.median(slide)",
-     "measured": 0.00972913,
+     "measured": 0.00887849,
      "is": "<",
      "limit": 0.012
     }
@@ -126,7 +126,7 @@
    "checks": [
     {
      "what": "worst",
-     "measured": 0.364851,
+     "measured": 0.349979,
      "is": "<",
      "limit": 0.4
     }
@@ -139,7 +139,7 @@
    "checks": [
     {
      "what": "min(poses)",
-     "measured": 48,
+     "measured": 46,
      "is": ">",
      "limit": 45
     }
@@ -268,7 +268,7 @@
    "checks": [
     {
      "what": "min((tree.find_n(p, 2)[1][2] for p in P))",
-     "measured": 1.11842,
+     "measured": 1.20768,
      "is": ">",
      "limit": 0.8
     }
@@ -287,22 +287,22 @@
    "checks": [
     {
      "what": "max(off)",
-     "measured": 0.0339766,
+     "measured": 0.0256948,
      "is": "<",
      "limit": 0.06
     }
    ]
   },
   {
-   "claim": "Planted feet of a close-up character stay within 2 mm a frame in the median",
-   "line": "self.assertLess(np.median(slip), 0.002, i)",
+   "claim": "Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included",
+   "line": "self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put",
    "times": 3,
    "checks": [
     {
      "what": "np.median(slip)",
-     "measured": 0.00163832,
+     "measured": 1.14092e-05,
      "is": "<",
-     "limit": 0.002
+     "limit": 0.0002
     }
    ]
   },
@@ -319,7 +319,7 @@
    "checks": [
     {
      "what": "np.median(speed[0])",
-     "measured": 1.33024,
+     "measured": 1.32146,
      "is": ">",
      "limit": 1.0
     }
@@ -332,9 +332,22 @@
    "checks": [
     {
      "what": "np.abs(low[n + k * steps:n + (k + 1) * steps]).max()",
-     "measured": 0.0084463,
+     "measured": 0.00586944,
      "is": "<",
      "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh",
+   "line": "self.assertLess(max(tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons), 0.02, k)",
+   "times": 229,
+   "checks": [
+    {
+     "what": "max((tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons))",
+     "measured": 0.00859171,
+     "is": "<",
+     "limit": 0.02
     }
    ]
   }

@@ -1,25 +1,25 @@
 {
  "suite": "tests/together.py",
- "command": "python3 tests/together.py target/debug/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-22 23:51 UTC",
- "seconds": 93,
- "commit": "ce936b6daadc",
+ "command": "python3 tests/together.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 01:24 UTC",
+ "seconds": 57,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "9aa0b9c9b413df25",
- "product": "776b0c39fecc1cd5",
- "calls": 73,
+ "tests": "0b6cccd7ebdfe385",
+ "product": "e0e303db4569ce59",
+ "calls": 113,
  "refused": 0,
  "claims": [
   {
    "claim": "An impossible triangle still holds in a full scene, on every frame of a camera move",
    "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == LAST and c[\"worst_error_px\"] < 0.05, c",
-   "times": 2,
+   "times": 3,
    "checks": [
     {
      "what": "c['verdict']",
@@ -44,7 +44,7 @@
   {
    "claim": "48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene",
    "line": "assert c[\"agents\"] == 48 and c[\"frames_with_contact\"] == 0, c",
-   "times": 2,
+   "times": 3,
    "checks": [
     {
      "what": "c['agents']",
@@ -88,12 +88,50 @@
   {
    "claim": "A town in the same scene does not change what the micro tools measure",
    "line": "assert s(\"micro_info\") == micro",
-   "times": 2,
+   "times": 3,
    "checks": []
   },
   {
    "claim": "The same scene gives the same measurements after the server and Blender restart",
    "line": "assert again == first, (first, again)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A steel ball dropped 2 m in the full scene lands on the right frame at 6.26 m/s",
+   "line": "assert fell[0] == 17 and abs(fell[1] - 6.26) < 0.05, dropped",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fell[0]",
+     "measured": 17,
+     "is": "==",
+     "limit": 17
+    },
+    {
+     "what": "abs(fell[1] - 6.26)",
+     "measured": 0.01,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "A timeline file written from the full scene matches the edit on every frame",
+   "line": "assert s(\"edit_check\", path=\"out/cut.otio\", scene=\"Cut\")[\"verdict\"] == \"pass\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "s('edit_check', path='out/cut.otio', scene='Cut')['verdict']",
+     "measured": "pass",
+     "is": "==",
+     "limit": "pass"
+    }
+   ]
+  },
+  {
+   "claim": "A drawn style put on the full scene comes off again without changing any measurement",
+   "line": "assert measure(s) == first, \"a style left something behind\"",
    "times": 1,
    "checks": []
   }

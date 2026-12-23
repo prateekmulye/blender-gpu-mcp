@@ -1,18 +1,18 @@
 {
  "suite": "tests/motion_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py",
- "date": "2026-12-22 23:53 UTC",
- "seconds": 29,
- "commit": "ce936b6daadc",
+ "date": "2026-12-23 01:24 UTC",
+ "seconds": 8,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "10d4009dcb3dda51",
- "product": "776b0c39fecc1cd5",
+ "product": "e0e303db4569ce59",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -98,7 +98,7 @@
    "checks": [
     {
      "what": "np.abs(seen - truth).max()",
-     "measured": 1.37091e-06,
+     "measured": 1.66893e-06,
      "is": "<",
      "limit": 0.001
     }
@@ -157,7 +157,7 @@
    "checks": [
     {
      "what": "slide(o, toes, spans, carry=step)",
-     "measured": 0.000237938,
+     "measured": 0.000256661,
      "is": "<",
      "limit": 0.001
     }
@@ -170,7 +170,7 @@
    "checks": [
     {
      "what": "slide(ann, toes, spans)",
-     "measured": 1.8128e-07,
+     "measured": 2.98396e-07,
      "is": "<",
      "limit": 0.001
     }
@@ -196,7 +196,7 @@
    "checks": [
     {
      "what": "np.linalg.norm((p - p[0])[:, :2], axis=-1).max()",
-     "measured": 5.3312e-07,
+     "measured": 3.81656e-07,
      "is": "<",
      "limit": 0.001
     }
@@ -237,11 +237,11 @@
   {
    "claim": "Knees only bend forward, in every generated gait",
    "line": "self.assertLess((knee - hip - t * (ankle - hip))[1], 1e-3, (style, f, side))  # it faces -Y",
-   "times": 436,
+   "times": 450,
    "checks": [
     {
      "what": "(knee - hip - t * (ankle - hip))[1]",
-     "measured": -0.0210865,
+     "measured": -0.0222545,
      "is": "<",
      "limit": 0.001
     }

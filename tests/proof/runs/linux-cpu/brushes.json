@@ -1,19 +1,19 @@
 {
  "suite": "tests/brushes.py",
  "command": "python3 tests/brushes.py target/release/blender-gpu-mcp",
- "date": "2026-12-23 00:27 UTC",
- "seconds": 11,
- "commit": "702f0ea67751",
+ "date": "2026-12-23 01:50 UTC",
+ "seconds": 8,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "c566702066616489",
- "product": "b8f4bae2add35224",
- "calls": 79,
+ "tests": "ec0d4ade4aa8f79c",
+ "product": "e0e303db4569ce59",
+ "calls": 135,
  "refused": 13,
  "claims": [
   {
@@ -43,13 +43,13 @@
    ]
   },
   {
-   "claim": "A repeated stroke lands within 0.5 mm on a 2 m object",
+   "claim": "Draw, Clay Strips, Crease Sharp and Pose strokes, done ten times, land within 0.5 mm on a 2 m ball",
    "line": "assert apart < 0.0005",
    "times": 1,
    "checks": [
     {
      "what": "apart",
-     "measured": 0.0001,
+     "measured": 0.000282843,
      "is": "<",
      "limit": 0.0005
     }

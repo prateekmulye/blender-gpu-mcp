@@ -62,22 +62,25 @@ def ball():
 
 
 # The same strokes give the same mesh: within half a millimeter on a ball two meters wide.
+# The path is slanted on purpose. Along a line of edges on a perfectly even mesh, Blender now and then takes
+# the face on the other side, and points then move by millimeters, or by centimeters with a wide grab.
+SLANT = [[-0.3, -1, 0], [0.3, -1, 0.05]]
 # Blender's cloth, Snake Hook and Density brushes are the exception. They vary even with one thread, so the tool says so.
-def twice(*brushes):
+def again(*brushes, times=2):
     seen = []
-    for _ in range(2):
+    for _ in range(times):
         ball()
         for brush in brushes:
-            r = T("brush_stroke", object="Ball", mode="sculpt", brush=brush, radius=0.3, strokes=[{"path": SWEEP}])
+            r = T("brush_stroke", object="Ball", mode="sculpt", brush=brush, radius=0.3, strokes=[{"path": SLANT}])
         seen.append(column("meshes/Ball/vertices", "co"))
-    return max(math.dist(a, b) for a, b in zip(*seen)), r
+    return max(math.dist(a, b) for other in seen[1:] for a, b in zip(seen[0], other)), r
 
 
-apart, r = twice("Clay Strips", "Draw", "Crease Sharp", "Pose")
+apart, r = again("Draw", "Clay Strips", "Crease Sharp", "Pose", times=10)
 assert apart < 0.0005, f"a repeated stroke gave another result: {apart}"
 assert "note" not in r, r
 for brush in ("Drag Cloth", "Snake Hook"):
-    apart, r = twice(brush)
+    apart, r = again(brush)
     assert apart < 0.01, f"a repeated {brush} stroke came out {apart} m apart"
     assert "slightly differently each time" in r["note"], r
 

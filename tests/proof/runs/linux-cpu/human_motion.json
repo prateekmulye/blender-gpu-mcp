@@ -1,29 +1,29 @@
 {
  "suite": "tests/human_motion.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py",
- "date": "2026-12-22 23:37 UTC",
- "seconds": 41,
- "commit": "ce936b6daadc",
+ "date": "2026-12-23 01:53 UTC",
+ "seconds": 17,
+ "commit": "cad16b00d283",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "346cde2e44ddcda6",
- "product": "776b0c39fecc1cd5",
+ "tests": "2dc3cad4218bb6db",
+ "product": "e0e303db4569ce59",
  "calls": 0,
  "refused": 0,
  "claims": [
   {
    "claim": "Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms",
-   "line": "self.assertLess(rms(m[f\"{j}.L\"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))), tol)",
-   "times": 18,
+   "line": "self.assertLess(max(far), 9)",
+   "times": 1,
    "checks": [
     {
-     "what": "rms(m[f'{j}.L'], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0])))",
-     "measured": 7.71517,
+     "what": "max(far)",
+     "measured": 7.57168,
      "is": "<",
      "limit": 9
     }
@@ -36,13 +36,13 @@
    "checks": [
     {
      "what": "m['force'][:, 2].max()",
-     "measured": 1.21361,
+     "measured": 1.16492,
      "is": ">",
      "limit": 1.05
     },
     {
      "what": "m['force'][:, 2].max()",
-     "measured": 1.32674,
+     "measured": 1.23502,
      "is": "<",
      "limit": 1.6
     }
@@ -68,13 +68,13 @@
    "checks": [
     {
      "what": "np.ptp(chest - pelvis)",
-     "measured": 14.698,
+     "measured": 19.1376,
      "is": ">",
      "limit": 8
     },
     {
      "what": "np.ptp(chest - pelvis)",
-     "measured": 14.698,
+     "measured": 19.1376,
      "is": "<",
      "limit": 20
     }
@@ -87,7 +87,7 @@
    "checks": [
     {
      "what": "np.corrcoef(m[f'shoulder.{s}'], m[f'hip.{s}'])[0, 1]",
-     "measured": -0.931361,
+     "measured": -0.956697,
      "is": "<",
      "limit": -0.8
     }
@@ -100,9 +100,9 @@
    "checks": [
     {
      "what": "lean(carry={'kg': 20, 'where': 'back'})[0]",
-     "measured": 20.1294,
+     "measured": 15.9254,
      "is": ">",
-     "limit": 5.67546
+     "limit": 7.97202
     }
    ]
   },
@@ -113,13 +113,13 @@
    "checks": [
     {
      "what": "com[0, 1] - com[lift, 1]",
-     "measured": 0.0262483,
+     "measured": 0.0270206,
      "is": ">",
      "limit": 0.02
     },
     {
      "what": "com[0, 1] - com[lift, 1]",
-     "measured": 0.0262483,
+     "measured": 0.0270206,
      "is": "<",
      "limit": 0.15
     }
@@ -132,13 +132,13 @@
    "checks": [
     {
      "what": "np.argmax(yaw > half) - np.argmax(head > half)",
-     "measured": 23,
+     "measured": 19,
      "is": ">=",
      "limit": 4
     },
     {
      "what": "np.argmax(yaw > half) - np.argmax(head > half)",
-     "measured": 23,
+     "measured": 19,
      "is": "<=",
      "limit": 40
     }
@@ -151,7 +151,7 @@
    "checks": [
     {
      "what": "off(line[f + 25:f + 75], aim / np.linalg.norm(aim, axis=1)[:, None]).max()",
-     "measured": 0.854478,
+     "measured": 0.84656,
      "is": "<",
      "limit": 1.0
     }
@@ -183,9 +183,28 @@
    "checks": [
     {
      "what": "min(low)",
-     "measured": -1.87717e-07,
+     "measured": -2.03138e-07,
      "is": ">",
      "limit": -0.012
+    }
+   ]
+  },
+  {
+   "claim": "A route is followed in world meters on turned, moved, scaled and Y-up rigs",
+   "line": "np.testing.assert_allclose(legs[-1, :2], [x + 1.5, y - 2], atol=0.06)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "Ankles stay in the range of a loaded ankle in every gait",
+   "line": "self.assertLess(max(m[f\"ankle.{s}\"].max() for s in \"LR\"), 36)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "max((m[f'ankle.{s}'].max() for s in 'LR'))",
+     "measured": 34.6339,
+     "is": "<",
+     "limit": 36
     }
    ]
   }

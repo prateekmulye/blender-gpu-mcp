@@ -290,8 +290,11 @@ def measured(row, limit=2):
         if isinstance(c["measured"], str) and isinstance(c["limit"], str) and c["is"] == "in":
             out.append(f'"{c["limit"]}"')
             continue
-        got = number(scaled(c["measured"])) + unit
-        out.append(got if same else f"{got} ({WORDS.get(c['is'], c['is'])} {number(scaled(c['limit']))})")
+        got, most = number(scaled(c["measured"])), number(scaled(c["limit"]))
+        if got == most and not same:  # so close that rounding hides it
+            got, most = (f"{scaled(v):.6g}" if isinstance(v, (int, float)) else number(v) for v in (c["measured"], c["limit"]))
+        got += unit
+        out.append(got if same else f"{got} ({WORDS.get(c['is'], c['is'])} {most})")
     return "; ".join(out) or "holds"
 
 
