@@ -312,6 +312,14 @@ def check_portals():
     tool("keyframe", name="Bones", frame=20, location=[0, 8, 0])
     s = tool("portal_send", object="Hero", portal="Room A", frames=[1, 20])
     assert 8 <= s["crosses_at_frame"] <= 13, s
+    # The same when bones carry the body and the object itself never moves, as a walk clip does.
+    tool("add_primitive", kind="cube", name="Strider", size=0.5, location=[0, 0, 0.5])
+    tool("armature_new", name="Legs", bones=[{"name": "hips", "head": [0, 0, 0], "tail": [0, 0, 1]}])
+    tool("rig_bind", armature="Legs", meshes=["Strider"])
+    tool("pose_keys", armature="Legs", interpolation="LINEAR", keys=[
+        {"frame": 1, "bones": {"hips": {"location": [0, 0, -4]}}}, {"frame": 20, "bones": {"hips": {"location": [0, 0, -8]}}}])
+    s = tool("portal_send", object="Strider", portal="Room A", frames=[1, 20])
+    assert 8 <= s["crosses_at_frame"] <= 13, s
     refused("never crosses", "portal_send", object="Far", portal="Room A", frames=[1, 20])
     refused("not a portal", "portal_send", object="Walker", portal="Far", frames=[1, 20])
 
