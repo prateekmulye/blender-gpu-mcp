@@ -1,18 +1,18 @@
 {
  "suite": "tests/surface.py",
  "command": "python3 tests/surface.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 04:30 UTC",
- "seconds": 96,
- "commit": "87d6b4c8fa25",
+ "date": "2026-12-23 23:15 UTC",
+ "seconds": 109,
+ "commit": "84eb17547799",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "4380f9c27d937e0e",
- "product": "408efc6dcf44d7ee",
+ "product": "0275a7b1da8c97a6",
  "calls": 115,
  "refused": 15,
  "claims": [
@@ -81,11 +81,11 @@
      "what": "grown[0]",
      "measured": 0.0,
      "is": "<",
-     "limit": 0.0995941
+     "limit": 0.0996094
     },
     {
      "what": "grown[1]",
-     "measured": 0.0995941,
+     "measured": 0.0996094,
      "is": "<",
      "limit": 0.353989
     },
@@ -136,7 +136,7 @@
    "checks": [
     {
      "what": "same",
-     "measured": 48.8863,
+     "measured": 48.8866,
      "is": ">",
      "limit": 28
     }
