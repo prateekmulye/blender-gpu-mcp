@@ -375,7 +375,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
         f"| [{md(c.get('short', c['claim']))}](docs/PROOF.md#{c['id']}) | {md(measured(next(iter(got.values())), 1)) if got else '**no record yet**'} | `python3 scripts/proof.py run {c['suite']}` |" for c, got in heads)
     summary = f"{len(held)} of {len(all_)} claims have a recorded run."
     web = "<table>\n<thead><tr><th>We say</th><th>Measured</th></tr></thead>\n<tbody>\n" + "\n".join(
-        f"<tr><td><a href=\"proof.html#{c['id']}\">{html.escape(c.get('short', c['claim']))}</a></td><td>{html.escape(measured(next(iter(got.values())), 1)) if got else 'no record yet'}</td></tr>" for c, got in heads) + "\n</tbody>\n</table>"
+        f"<tr><td><a href=\"proof.html#{c['id']}\">{html.escape(c.get('short', c['claim']).replace('`', ''))}</a></td><td>{html.escape(measured(next(iter(got.values())), 1)) if got else 'no record yet'}</td></tr>" for c, got in heads) + "\n</tbody>\n</table>"
     for f, body in (("README.md", summary + "\n\n" + table), ("docs/index.html", f"<p>{summary}</p>\n{web}")):
         text = (ROOT / f).read_text(encoding="utf-8")
         a, b = "<!-- proof:start (written by scripts/proof.py page) -->", "<!-- proof:end -->"
@@ -415,6 +415,7 @@ summary::-webkit-details-marker{{display:none}}
 summary b{{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}}
 details[open] summary span{{font-weight:600}}
 details li{{margin:4px 0;overflow-wrap:anywhere}}
+p code{{overflow-wrap:anywhere}}
 #find{{width:100%;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}}
 @media (max-width:640px){{summary{{grid-template-columns:1fr}}}}
 </style>
