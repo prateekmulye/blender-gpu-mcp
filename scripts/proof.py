@@ -152,7 +152,7 @@ def run_one(name, path, args, exe, who):
         text = r.stdout
         for real, short in ((str(ws), "WORKSPACE"), (str(Path(ws).resolve()), "WORKSPACE"), (tmp, "TMP"), (str(ROOT), "."), (os.environ.get("BLENDER_PATH") or "\0", "BLENDER"), (str(Path.home()), "~")):
             text = text.replace(real, short)
-        text = re.sub(r"(/private)?(/var/folders/[^\s\"']*?/T|/tmp)/", "TMP/", text)
+        text = re.sub(r"(?<![\w.~-])(/private)?(/var/folders/[^\s\"']*?/T|(/Users/|/home/)[^\s\"']*?/tmp|/tmp)/", "TMP/", text)
         saw = {(w["test"], w["line"]): w for part in sorted(Path(tmp).glob("witness.json.*")) for w in json.loads(part.read_text())}
         rows, lost = [], []
         for c in mine:
@@ -359,7 +359,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
     open_ = [c for c, got in all_ if not got]
     out += [f"- **{c['claim']}.** " + ("Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`." if c.get("machine") == "gpu" else f"No recorded run yet: `python3 scripts/proof.py run {c['suite']}`.") for c in open_]
     out.append("\n## Where the runs were made\n")
-    out += [f"- **{m}**: {title(m, book)}. {len(book)} tests, {sum(r['seconds'] for r in book.values()) // 60} minutes in total." for m, book in books.items()]
+    out += [f"- **{m}**: {title(m, book)}. {len(book)} tests, {sum(r['seconds'] for r in book.values()) // 60} min in total." for m, book in books.items()]
     for area in order:
         rows = [x for x in all_ if x[0]["area"] == area]
         if not rows:

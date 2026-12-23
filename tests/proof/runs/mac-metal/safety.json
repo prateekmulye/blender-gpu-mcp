@@ -1,0 +1,97 @@
+{
+ "suite": "tests/safety.py",
+ "command": "python3 tests/safety.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:00 UTC",
+ "seconds": 4,
+ "commit": "5cd669f04b08",
+ "machine": {
+  "system": "macOS 27.2.1",
+  "arch": "arm64",
+  "cpu": "Apple M5 Pro, 15 cores",
+  "cycles": "METAL",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "a714d319df675e0b",
+ "product": "49168bdbee527847",
+ "calls": 3,
+ "refused": 293,
+ "claims": [
+  {
+   "claim": "No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused",
+   "line": "assert tried >= 100 and escaped == [], escaped",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tried",
+     "measured": 271,
+     "is": ">=",
+     "limit": 100
+    },
+    {
+     "what": "escaped",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "After all those attempts, the files outside the workspace are unchanged",
+   "line": "\"a file outside the workspace changed\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "open(secret).read()",
+     "measured": "private",
+     "is": "==",
+     "limit": "private"
+    }
+   ]
+  },
+  {
+   "claim": "The server and Blender hold no connection to anything but this computer",
+   "line": "assert held and away == [], away",
+   "times": 1,
+   "checks": [
+    {
+     "what": "away",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Blender's port answers nobody without the token, and the session survives the attempt",
+   "line": "for a in answers), answers",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "No tool runs a script",
+   "line": "assert named == [], named",
+   "times": 1,
+   "checks": [
+    {
+     "what": "named",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Operators that run scripts, open files, change preferences or open web pages are refused",
+   "line": "assert got_through == [], got_through",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got_through",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  }
+ ]
+}

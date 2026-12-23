@@ -1,0 +1,84 @@
+{
+ "suite": "tests/gpu.py",
+ "command": "python3 tests/gpu.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 03:59 UTC",
+ "seconds": 19,
+ "commit": "5cd669f04b08",
+ "machine": {
+  "system": "macOS 27.2.1",
+  "arch": "arm64",
+  "cpu": "Apple M5 Pro, 15 cores",
+  "cycles": "METAL",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "2c1d0d2a70b27f8f",
+ "product": "49168bdbee527847",
+ "calls": 13,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Cycles renders on the device that gpu_info names",
+   "line": "assert used[\"backend\"] == info[\"backend\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "used['backend']",
+     "measured": "METAL",
+     "is": "==",
+     "limit": "METAL"
+    },
+    {
+     "what": "used['device']",
+     "measured": "GPU",
+     "is": "==",
+     "limit": "GPU"
+    }
+   ]
+  },
+  {
+   "claim": "Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere",
+   "line": "assert backend in (\"METAL\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "backend",
+     "measured": "METAL",
+     "is": "in",
+     "limit": [
+      "METAL",
+      "OPTIX",
+      "CUDA",
+      "HIP",
+      "ONEAPI"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A 1280x720 Cycles picture with 128 samples takes under a minute on the graphics chip",
+   "line": "assert second < 60, seconds",
+   "times": 1,
+   "checks": [
+    {
+     "what": "second",
+     "measured": 2.7,
+     "is": "<",
+     "limit": 60
+    }
+   ]
+  },
+  {
+   "claim": "The graphics chip and the processor render the same picture, within 3 of 255 on average",
+   "line": "assert difference < 3",
+   "times": 1,
+   "checks": [
+    {
+     "what": "difference",
+     "measured": 0.0300926,
+     "is": "<",
+     "limit": 3
+    }
+   ]
+  }
+ ]
+}

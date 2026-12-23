@@ -200,8 +200,24 @@ fn run() -> Result<(), String> {
             if (ma, mi) < (4, 2) {
                 return Err("Blender 4.2 or newer is required (5.3 recommended)".into());
             }
-            let ws = workspace(&o)?;
-            println!("Workspace: {}", ws.display());
+            // A check should not make a folder in someone's home, so it borrows a temporary one.
+            let named = o.workspace.is_some() || std::env::var_os("BGMCP_WORKSPACE").is_some();
+            let default = config::default_workspace();
+            let borrowed = (!named && !default.exists()).then(|| {
+                std::env::temp_dir().join(format!("bgmcp-doctor-{}", config::random_token()))
+            });
+            let ws = match &borrowed {
+                Some(tmp) => {
+                    std::fs::create_dir(tmp).map_err(|e| e.to_string())?;
+                    println!("Workspace: {} (made on first use)", default.display());
+                    tmp.canonicalize().map_err(|e| e.to_string())?
+                }
+                None => {
+                    let ws = workspace(&o)?;
+                    println!("Workspace: {}", ws.display());
+                    ws
+                }
+            };
             let mut br = bridge::Bridge::new(bridge::Mode::Headless { blender: b }, ws);
             let st = br.call(
                 "status",
@@ -216,6 +232,9 @@ fn run() -> Result<(), String> {
             )?;
             println!("Render device: {gpu}");
             br.close();
+            if let Some(tmp) = borrowed {
+                let _ = std::fs::remove_dir_all(tmp);
+            }
             println!("OK");
         }
         "serve" => {

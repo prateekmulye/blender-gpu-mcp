@@ -498,7 +498,11 @@ A list of a hundred tools is more than a small model can hold. This server also 
 | gpt-oss 20B | 9 | 14 | 4, then 10 | 5, then 4 |
 | Together | 17 of 60 | 28 of 60 | 8, then 18 of 36 | 9, then 10 of 24 |
 
-**Read the last column first.** On the 8 jobs we had not looked at while building, the gain is one job, which could be luck. The sure gain is that the model reads about half as much text: 2,800 tokens in the last request on average, against 5,900. The smallest models still fail most jobs, so check their work. Every run is in [`bench/results`](../bench/results). To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
+**Read the last column first.** On the 8 jobs we had not looked at while building, the gain is one job, which could be luck. The sure gain is that the model reads about half as much text: 2,800 tokens in the last request on average, against 5,900. The smallest models still fail most jobs, so check their work. Every run is in [`bench/results`](../bench/results).
+
+**One repeat on a Mac.** gpt-oss 20B did the same jobs with `--compact` again, once, on an Apple M5 Pro through Ollama, and passed 15 of 20. It won two jobs it had lost (spin, sprites) and lost one it had won (falls). One job more on one try is chance, not progress. It still failed fence, falls, hole, drape and light-mesh. This is [`gpt-oss-20b-compact-mac.json`](../bench/results/gpt-oss-20b-compact-mac.json).
+
+To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
 
 **Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model).
 
