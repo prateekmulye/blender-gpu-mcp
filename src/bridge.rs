@@ -185,6 +185,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_editable.py"),
     ),
     (
+        "ops_look.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_look.py"),
+    ),
+    (
         "layout_geo.py",
         include_str!("../addon/gpu_mcp_bridge/layout_geo.py"),
     ),

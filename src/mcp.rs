@@ -280,6 +280,7 @@ mod tests {
             "edit_check",
             "matter_info",
             "world_plan",
+            "look_plan",
             "world_state",
             "scene_tree",
             "layout_check",

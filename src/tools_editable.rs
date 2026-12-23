@@ -106,6 +106,25 @@ pub fn tools() -> Vec<Tool> {
     request["change"] =
         json!({"type":"object","maxProperties":16,"description":"The same as for world_apply."});
     apply["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from world_plan for this same request. Needed for undo, redo, back_to, shift and times."});
+    let ids = |what: &str| json!({"type":"array","maxItems":16,"items":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"},"description":what});
+    let look_request = json!({
+        "object":name("Object that wears the material."),
+        "material":name("Which material, if it has several."),
+        "adjust":{"type":"array","maxItems":16,"description":"Changes, each to one input. For a change that is there give its id and only what is different.","items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{
+            "id":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Your name for it; the artist sees it on the node."},
+            "input":{"type":"string","minLength":1,"maxLength":64,"description":"Input to change, such as Base Color, Roughness, Metallic or Emission Strength."},
+            "node":{"type":"string","minLength":1,"maxLength":63,"description":"Name or label of the node, if several have that input."},
+            "tint":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1},"description":"Color to multiply by."},
+            "brightness":num(0.0,10.0,"Times as bright (a color)."),"saturation":num(0.0,2.0,"0 grey, 1 as it is (a color)."),
+            "times":num(-100.0,100.0,"Multiply (a number)."),"add":num(-1000.0,1000.0,"Then add (a number)."),"amount":num(0.0,1.0,"How much of the change, 1 is all."),
+            "where":{"type":["object","null"],"additionalProperties":false,"description":"Only there. Give on or attribute.","properties":{"on":{"type":"string","enum":["crevices","edges","up"]},"size":num(0.0001,100.0,"Reach of crevices and edges in metres."),"attribute":{"type":"string","minLength":1,"maxLength":63,"description":"A mask painted on the mesh."},"invert":{"type":"boolean"}}}}}},
+        "remove":ids("Changes to take out."),
+        "without":ids("Parts of this change to turn down."),
+        "only_selected":{"type":"boolean","description":"Refuse unless the object is selected in Blender."},
+        "undo":{"type":"boolean","description":"Take back the last change. What was done by hand since stays."},
+        "redo":{"type":"boolean","description":"Make the last undone change again."},
+        "resolve":{"type":"object","maxProperties":100,"additionalProperties":{"type":"string","enum":["keep","take","all","own"]},"description":"Answers to conflicts, by their id. keep is the artist's, take is the new one; own gives this object a copy of a shared material."}
+    });
     vec![
         t("world_plan", "Look at what a change to an editable world would do, without touching the scene: parts made, updated and removed, plants added, removed and left alone, and conflicts with anything changed by hand. A conflict says what is wrong, where, which answers there are and, where it can, a smaller change that fits (instead). Example of a change: {\"streams\":[{\"id\":\"brook\",\"shift\":[-2,0]}],\"layers\":[{\"id\":\"cherry\",\"times\":{\"bloom\":2}}],\"bridges\":[{\"id\":\"bridge\",\"times\":{\"width\":1.2}}]}. Then call world_apply with the same request and the plan value.",
           obj(request, &["world"]))
@@ -131,6 +150,19 @@ pub fn tools() -> Vec<Tool> {
                      "part":{"type":"string","enum":["shape","place","paint"],"description":"Only this side of it."},
                      "object":name("The copy to detach."),"instance":{"type":"integer","minimum":0},"near":xy("The plant nearest to this place.")}), &["world","action"]))
             .timeout(900),
+        t("look_plan", "See what look_apply would do to a hand-made material, without touching it: which input, what feeds it, which other objects wear it, and conflicts with sliders moved by hand. With only object it lists the inputs, what feeds them, and the changes already there. Then call look_apply with the same request and the plan value. Example: {\"object\":\"Lantern\",\"adjust\":[{\"id\":\"warmer\",\"input\":\"Base Color\",\"tint\":[1,0.7,0.4],\"amount\":0.5}]}.",
+          obj({ let mut v = look_request.clone(); v["adjust"] = json!({"type":"array","maxItems":16,"items":{"type":"object"},"description":"The same as for look_apply."}); v }, &["object"]))
+            .read_only(),
+        t("look_apply", "Adjust a hand-made material without rewriting it: warmer, darker, rougher, worn in the crevices. Each change is one labelled node in front of one input, with sliders the artist can move, and none of the artist's own nodes is written. The same id changes the same node later; remove takes it out and joins the wire again. Undo gives back the node setup as it was and keeps what was done by hand since.",
+          obj({ let mut v = look_request; v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from look_plan for this same request."}); v }, &["object","plan"])),
+        t("look_options", "Render up to six finishes of a hand-made material next to the scene as it is, before choosing. Each is made on a copy and thrown away, and comes with its plan value for look_apply. Example: {\"object\":\"Lantern\",\"options\":[{\"name\":\"warm\",\"adjust\":[{\"id\":\"tone\",\"input\":\"Base Color\",\"tint\":[1,0.7,0.4]}]},{\"name\":\"dull\",\"adjust\":[{\"id\":\"tone\",\"input\":\"Roughness\",\"times\":1.5}]}]}.",
+          obj(json!({"object":name("Object that wears the material."),"material":name("Which material, if it has several."),
+                     "options":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name"],"properties":{
+                        "name":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"},"adjust":{"type":"array","maxItems":16,"items":{"type":"object"},"description":"The same as for look_apply."},
+                        "remove":ids("Changes to take out."),"without":ids("Changes to turn down."),"resolve":{"type":"object","maxProperties":100,"additionalProperties":{"type":"string","maxLength":16}}}}},
+                     "camera":name("Camera (default the scene's)."),"folder":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Pictures go to options/<folder>/ (default last)."},
+                     "engine":{"type":"string","enum":["eevee","cycles","workbench"]},"width":{"type":"integer","minimum":64,"maximum":2048},"samples":{"type":"integer","minimum":1,"maximum":1024}}), &["object","options"]))
+            .timeout(3600),
         t("open_blend", "Open a .blend from the workspace, such as one an artist worked on in Blender, in place of the scene that is open. Everything in it stays as it is; scripts inside it are not run. The file itself changes only if you save over it. In an open Blender window with unsaved work it refuses unless discard is true.",
           obj(json!({"path":rel(".blend file."),"discard":{"type":"boolean","description":"Drop unsaved work in the open Blender window."}}), &["path"]))
             .paths(&[PathArg { key: "path", exts: &[".blend"], output: false }]).timeout(300),

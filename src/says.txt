@@ -167,6 +167,9 @@ world_apply: make a valley, garden, meadow, forest, river landscape or park with
 world_plan: what would change if I move the river, preview before changing, will it break my own work, clash with my edits
 world_options: show me two versions of the bridge so I can choose, compare options side by side, try a wider and a narrower one, alternatives before deciding
 world_state: what did I change by hand, which parts are mine, history of the landscape, list the parts of my valley
+look_apply: tweak my own shader nodes, warmer brass, adjustment on top of a hand-made shader, take that adjustment off
+look_plan: what drives this shader input, who else shares my shader
+look_options: two finishes of my shader next to each other
 world_own: keep my version, do not touch this again, protect my edit, throw away my changes and start this part over, take one tree out to edit it alone
 scene_tree: what is parented to what, show the hierarchy, which collection is it in, why can I not see it, find a hidden object inside an instance, which objects share a mesh, how big is it really
 scene_group: attach the lamp to the gate, parent without moving it, unparent, put these in a collection, show only this in one view layer, isolate

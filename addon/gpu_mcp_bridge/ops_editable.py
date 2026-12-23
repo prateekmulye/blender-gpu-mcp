@@ -2365,16 +2365,15 @@ def _weight(p):
     return total(now, 0), total(then, 1)
 
 
-def op_world_options(args):
-    """Render each option from the same camera with the same settings, and leave the scene as it was."""
-    world, rows = _name(args, "world"), args.get("options")
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 6 or any(not isinstance(r, dict) or set(r) - {"name", "change", "without", "resolve", "leave"} for r in rows):
-        raise OpError("options must list 1 to 6 of {name, change}, each with without, resolve and leave if you need them")
-    names = [_ident(r.get("name"), "each option") for r in rows]
+def _same_camera(args, allowed, make):
+    """Render the scene as it is and then each option from the same camera with the same settings. make(row, shoot) builds
+    one option, calls shoot while it stands, takes it back and returns what to say about it, with image if it was shot."""
+    rows = args.get("options")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 6 or any(not isinstance(q, dict) or set(q) - {"name", *allowed} for q in rows):
+        raise OpError(f"options must list 1 to 6 of {{name, {', '.join(sorted(allowed))}}}")
+    names = [_ident(q.get("name"), "each option") for q in rows]
     if len(set(names)) != len(names) or "now" in names:
         raise OpError("each option needs a name of its own, and now is taken by the scene as it is")
-    if _root(world) is None:
-        raise OpError(f"there is no editable world named {world!r}; to compare pictures of any other scene, make each change and call render")
     sc = _scene()
     cam = _obj(_name(args, "camera")) if args.get("camera") else sc.camera
     if cam is None or cam.type != "CAMERA":
@@ -2409,16 +2408,30 @@ def op_world_options(args):
         out.append({"name": "now", "image": f"{folder}/now.png"})
         for n, row in zip(names, rows):
             progress(f"rendering {n}")
-            p = _work({"world": world, **{k: v for k, v in row.items() if k != "name"}})
-            res = {"name": n, **{k: v for k, v in _brief(p).items() if k in ("plan", "update", "create", "remove", "conflicts", "cost", "ask", "because")}}
-            if not p.conflicts:
-                _commit(p, "option", lambda n=n: shoot(n))
+            res = {"name": n, **make({k: v for k, v in row.items() if k != "name"}, lambda n=n: shoot(n))}
+            if res.get("image"):
                 res["image"] = f"{folder}/{n}.png"
             out.append(res)
     finally:
         for q, k, v in reversed(was):
             setattr(q, k, v)
-    return {"world": world, "camera": cam.name, "engine": engine, "options": out, "scene_changed": False}
+    return {"camera": cam.name, "engine": engine, "options": out}
+
+
+def op_world_options(args):
+    """Render each option from the same camera with the same settings, and leave the scene as it was."""
+    world = _name(args, "world")
+    if _root(world) is None:
+        raise OpError(f"there is no editable world named {world!r}; to compare looks of a material use look_options, and for pictures of any other scene make each change and call render")
+
+    def make(row, shoot):
+        p = _work({"world": world, **row})
+        res = {k: v for k, v in _brief(p).items() if k in ("plan", "update", "create", "remove", "conflicts", "cost", "ask", "because")}
+        if not p.conflicts:
+            _commit(p, "option", shoot)
+            res["image"] = True
+        return res
+    return {"world": world, **_same_camera(args, {"change", "without", "resolve", "leave"}, make), "scene_changed": False}
 
 
 def op_world_plan(args):

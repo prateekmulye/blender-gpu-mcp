@@ -169,6 +169,18 @@ fn add_schema(doc: &mut Doc, schema: &Value) {
     }
 }
 
+/// Steps of one job: look first, then do it, or compare versions. In a list of
+/// five they would take three places, so the best one stands for all of them and
+/// names the others.
+const JOBS: &[&[&str]] = &[
+    &["world_apply", "world_plan", "world_options"],
+    &["look_apply", "look_plan", "look_options"],
+];
+
+fn job(tool: &str) -> Option<&'static [&'static str]> {
+    JOBS.iter().find(|j| j.contains(&tool)).copied()
+}
+
 /// Tools for a request, best first. Never lists the finder itself.
 pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     let all: Vec<Tool> = all_tools()
@@ -181,7 +193,7 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
             let mut d = Doc::default();
             d.add(t.name, 4.0);
             d.add(first_sentence(t.description), 2.0);
-            d.add(t.description, 1.0);
+            d.add(t.description, 0.25);
             d.add(says(t.name), 4.0);
             add_schema(&mut d, &t.schema);
             d
@@ -192,6 +204,15 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     let asked = text.trim().to_lowercase().replace([' ', '-'], "_");
     order.sort_by_key(|(i, _)| all[*i].name != asked);
     let mut slots: Vec<Option<Tool>> = all.into_iter().map(Some).collect();
+    let mut done: Vec<&[&str]> = Vec::new();
+    order.retain(|(i, _)| {
+        let Some(j) = slots[*i].as_ref().and_then(|t| job(t.name)) else {
+            return true;
+        };
+        let new = !done.contains(&j);
+        done.push(j);
+        new
+    });
     order
         .into_iter()
         .take(limit)
@@ -309,6 +330,15 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
             t.description,
             if args.is_empty() { "none" } else { &args }
         ));
+        let with: Vec<&str> = job(t.name)
+            .into_iter()
+            .flatten()
+            .filter(|n| **n != t.name)
+            .copied()
+            .collect();
+        if !with.is_empty() {
+            text.push_str(&format!("  goes with: {}\n", with.join(", ")));
+        }
         if !on {
             text.push_str(&if sess.fixed_tools.is_some() {
                 "  (not in this session's fixed tool list)\n".to_string()
@@ -319,7 +349,7 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
                 )
             });
         }
-        list.push(json!({"tool": t.name, "toolset": t.toolset, "enabled": on, "args": args}));
+        list.push(json!({"tool": t.name, "toolset": t.toolset, "enabled": on, "args": args, "goes_with": with}));
     }
     let guides: Vec<String> = pages(task, 2).into_iter().map(|p| p.name).collect();
     if !guides.is_empty() {
@@ -383,6 +413,26 @@ mod tests {
             );
             assert!(share >= least, "{set}: {share:.2}\n{}", missed.join("\n"));
         }
+    }
+
+    #[test]
+    fn steps_of_one_job_take_one_place() {
+        for ask in [
+            "show me two versions of the bridge before I choose",
+            "two finishes of my shader",
+        ] {
+            let got = tools(ask, 12);
+            for j in JOBS {
+                assert!(
+                    got.iter().filter(|t| j.contains(&t.name)).count() <= 1,
+                    "{ask}"
+                );
+            }
+        }
+        assert!(JOBS
+            .iter()
+            .flat_map(|j| *j)
+            .all(|n| all_tools().iter().any(|t| t.name == *n)));
     }
 
     #[test]
