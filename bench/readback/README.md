@@ -19,4 +19,10 @@ Build b4c43f4 (same draft PR), same day, moor scene only, same hand edits:
 - Undo brings back everything `read_scene.py` compares, except the ground's hidden `mine_z` attribute (408 points, up to 1.10 m). The visible ground is identical. Redo is exact.
 - The plan for the change does not say that stones and tussocks follow the stream. The undo and redo plans do.
 
+Build 8be400a (same draft PR), same day:
+
+- Moor, same hand edits: the plan now says how many stones and tussocks follow the stream. `mine_z` still differs after undo but does no harm: the same change made again gives the same scene.
+- `game_file.py`: the moor's .glb matches the scene in every mesh's place, size, triangles and area. The losses it found (tussocks left out, one roughness, one color) were all in the tool's own warnings.
+- `make_material.py` and `read_material.py`: a tint and a roughness change on one of two objects left the original material alone, and undo gave a pixel-identical render. The tool refused to cover a driven or keyed input. The new copy shares its animation action with the original.
+
 The hand edits are a script standing in for a person. No artist has tried this.
