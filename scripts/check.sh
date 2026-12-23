@@ -93,6 +93,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py   # the object solver alone, in Blender for its numpy
   python3 tests/footage.py target/debug/blender-gpu-mcp   # cut-outs and tracking against filmed truth
+  python3 tests/real_footage.py target/debug/blender-gpu-mcp   # camera solves on real handheld shots, a 450 MB download the first time
+  python3 tests/asset_auditor.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # exported products in the Khronos glTF Asset Auditor
+  python3 tests/mcp_conformance.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # the official MCP conformance suite
   python3 tests/measured.py target/debug/blender-gpu-mcp
   python3 tests/editorial.py target/debug/blender-gpu-mcp "$ws/editorial"   # edits out to OTIO and EDL and back, frame by frame
   python3 tests/brushes.py target/debug/blender-gpu-mcp   # repeatable strokes, refusals, and a match with recorded mouse strokes

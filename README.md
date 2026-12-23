@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-429 of 432 claims have a recorded run.
+439 of 442 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -22,6 +22,8 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [After Blender crashes, the next call brings the scene back](docs/PROOF.md#core-after-blender-crashes-the-next-call-brings-the-scene) | holds | `python3 scripts/proof.py run session_check` |
 | [Five exports load in three.js, with their skins, clips and morph targets](docs/PROOF.md#engines-five-exports-load-in-three-js-with-their-skins) | 5 of 5 | `python3 scripts/proof.py run engines` |
 | [The same five exports load in Bevy](docs/PROOF.md#engines-the-same-five-exports-load-in-bevy) | 5 of 5 | `python3 scripts/proof.py run engines` |
+| [A product built to a size in millimeters has that size in the exported file, as the Khronos auditor measures it](docs/PROOF.md#engines-a-product-built-to-a-size-in-millimeters-has) | 0 mm (limit: at most 0.1) | `python3 scripts/proof.py run asset_auditor` |
+| [Product models pass the Khronos Asset Auditor, except a pixel density check that mixes up its units](docs/PROOF.md#engines-three-products-pass-22-of-the-23-checks-of) | holds | `python3 scripts/proof.py run asset_auditor` |
 | [An impossible object closes in the picture to a hundredth of a pixel](docs/PROOF.md#impossible-an-impossible-object-holds-to-a-hundredth-of-a) | 0.0001 px (limit: under 0.01) | `python3 scripts/proof.py run impossible` |
 | [Generated walks and runs follow the joint curves of measured people](docs/PROOF.md#motion-hip-knee-and-ankle-follow-published-curves-of-walking) | 7.57 degrees (limit: under 9) | `python3 scripts/proof.py run human_motion` |
 | [Planted feet stay within 1 mm over a full cycle in five styles on two rigs](docs/PROOF.md#motion-planted-feet-stay-within-1-mm-over-a-full) | 0.257 mm (limit: under 1) | `python3 scripts/proof.py run motion_blender` |
@@ -35,16 +37,18 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [Most brushes change a surface within 10% of what a real mouse does](docs/PROOF.md#brushes-40-of-the-50-change-the-surface-by-within) | 40 of 50 brushes | `python3 scripts/proof.py run brushes` |
 | [USD exports match the Blender scene, read with the OpenUSD library](docs/PROOF.md#interchange-usd-exports-y-up-in-meters-or-z-up) | 0.00141 mm (limit: under 0.1) | `python3 scripts/proof.py run interchange` |
 | [An edit sent out as OpenTimelineIO and read back shows the same picture on every frame](docs/PROOF.md#editorial-an-edit-written-to-opentimelineio-and-read-back-shows) | holds | `python3 scripts/proof.py run editorial` |
+| [The camera solves to under a pixel on three of four real handheld shots](docs/PROOF.md#footage-on-three-of-four-real-handheld-shots-the-camera) | 0.951 px (limit: under 1) | `python3 scripts/proof.py run real_footage` |
 | [One click cuts a subject out of the test footage, worst frame against the true shape](docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98.1% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
 | [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
+| [The official MCP conformance suite finds no failure outside a published list of reasons](docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
 <!-- proof:end -->
 
 **All claims, with the line of code that decides each one, the date, the machine and the full output: [docs/PROOF.md](docs/PROOF.md).**
 
 ### Repeat it
 
-You need [Blender 5.3](https://www.blender.org/download/), [Rust](https://rustup.rs) 1.82 or newer and Python 3.9 or newer. A few checks need more: `espeak-ng` for lip sync, Node.js for three.js, a C compiler for Bevy, and `pip install opentimelineio otio-cmx3600-adapter` for edit files, and SAM 2.1 for cut-outs (setup at the top of [`scripts/localcut.py`](scripts/localcut.py)). If one is missing, the run says which claims it could not check.
+You need [Blender 5.3](https://www.blender.org/download/), [Rust](https://rustup.rs) 1.82 or newer and Python 3.9 or newer. A few checks need more: `espeak-ng` for lip sync, Node.js for three.js, the Khronos asset auditor and the MCP conformance suite, a C compiler for Bevy, `pip install opentimelineio otio-cmx3600-adapter` for edit files, `pip install numpy mcap` and `ffmpeg` for the real camera shots (a 450 MB download), and SAM 2.1 for cut-outs (setup at the top of [`scripts/localcut.py`](scripts/localcut.py)). If one is missing, the run says which claims it could not check.
 
 ```bash
 git clone https://github.com/prateekmulye/blender-gpu-mcp && cd blender-gpu-mcp

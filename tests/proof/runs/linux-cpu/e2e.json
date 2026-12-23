@@ -1,9 +1,9 @@
 {
  "suite": "tests/e2e.py",
  "command": "python3 tests/e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 01:20 UTC",
- "seconds": 124,
- "commit": "cad16b00d283",
+ "date": "2026-12-23 02:52 UTC",
+ "seconds": 119,
+ "commit": "2aa69afdaa2d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,21 +11,21 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "8d29aabb69a2fa82",
- "product": "e0e303db4569ce59",
+ "tests": "854a94e0f873e469",
+ "product": "49168bdbee527847",
  "calls": 508,
  "refused": 148,
  "claims": [
   {
-   "claim": "A camera solved from tracked footage has under 3 pixels of error",
-   "line": "assert sol[\"solve_error_px\"] < 3",
+   "claim": "A camera solved from tracked footage the test rendered has under 1 pixel of error",
+   "line": "assert sol[\"solve_error_px\"] < 1",
    "times": 1,
    "checks": [
     {
      "what": "sol['solve_error_px']",
-     "measured": 1.533,
+     "measured": 0.606,
      "is": "<",
-     "limit": 3
+     "limit": 1
     },
     {
      "what": "sol['cameras']",

@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.69s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.12s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 41 tests
@@ -15,7 +15,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 128
 measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 75% of 104
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["surface_views", "precise_place", "scene_check", "layers_render", "uv_checker"]
-  missed "Make a cube 1 meter tall and point up." wants ["add_primitive"], got ["uv_unwrap", "lut_export", "sculpt_probe", "scatter", "tissue_new"]
+  missed "Make a cube 1 meter tall and point up." wants ["add_primitive"], got ["uv_unwrap", "lut_export", "sculpt_probe", "scatter", "describe"]
   missed "Make the surface look smooth and even" wants ["shade"], got ["surface_tile", "surface_project", "sculpt_stroke", "sculpt_prepare", "mesh_edit"]
   missed "Put camera on that object and point it there" wants ["set_camera"], got ["control_keys", "color_info", "style_apply", "time_solid", "style_info"]
   missed "Show me all the files in this folder" wants ["list_workspace"], got ["surface_views", "color_config", "lut_export", "edit_check", "edit_info"]
@@ -80,7 +80,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.40s
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.30s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -93,5 +93,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
 

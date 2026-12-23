@@ -1,0 +1,138 @@
+=== SUMMARY ===
+✓ server-initialize: 2 passed, 0 failed
+✗ logging-set-level: 1 passed, 1 failed
+✓ ping: 2 passed, 0 failed
+✗ completion-complete: 1 passed, 1 failed
+✓ tools-list: 3 passed, 0 failed
+✗ tools-call-simple-text: 1 passed, 1 failed
+✗ tools-call-image: 1 passed, 1 failed
+✗ tools-call-audio: 1 passed, 1 failed
+✗ tools-call-embedded-resource: 1 passed, 1 failed
+✗ tools-call-mixed-content: 1 passed, 1 failed
+✗ tools-call-with-logging: 1 passed, 1 failed
+✗ tools-call-error: 1 passed, 1 failed
+✗ tools-call-with-progress: 1 passed, 1 failed
+✗ tools-call-sampling: 1 passed, 1 failed
+✗ tools-call-elicitation: 1 passed, 1 failed
+✗ elicitation-sep1034-defaults: 1 passed, 1 failed
+✓ server-sse-multiple-streams: 0 passed, 0 failed
+✗ elicitation-sep1330-enums: 1 passed, 1 failed
+✓ resources-list: 2 passed, 0 failed
+✗ resources-read-text: 1 passed, 1 failed
+✗ resources-read-binary: 1 passed, 1 failed
+✗ resources-templates-read: 1 passed, 1 failed
+✗ resources-subscribe: 1 passed, 1 failed
+✗ resources-unsubscribe: 1 passed, 1 failed
+✓ prompts-list: 2 passed, 0 failed
+✗ prompts-get-simple: 1 passed, 1 failed
+✗ prompts-get-with-args: 1 passed, 1 failed
+✗ prompts-get-embedded-resource: 1 passed, 1 failed
+✗ prompts-get-with-image: 1 passed, 1 failed
+✓ dns-rebinding-protection: 2 passed, 0 failed
+✓ server-session-lifecycle: 0 passed, 0 failed
+✗ json-schema-2020-12: 1 passed, 1 failed
+✓ server-sse-polling: 0 passed, 0 failed
+
+Total: 37 passed, 24 failed
+
+Expected failures (in baseline):
+  ~ logging-set-level
+  ~ completion-complete
+  ~ tools-call-simple-text
+  ~ tools-call-image
+  ~ tools-call-audio
+  ~ tools-call-embedded-resource
+  ~ tools-call-mixed-content
+  ~ tools-call-with-logging
+  ~ tools-call-error
+  ~ tools-call-with-progress
+  ~ tools-call-sampling
+  ~ tools-call-elicitation
+  ~ elicitation-sep1034-defaults
+  ~ server-sse-multiple-streams
+  ~ elicitation-sep1330-enums
+  ~ resources-read-text
+  ~ resources-read-binary
+  ~ resources-templates-read
+  ~ resources-subscribe
+  ~ resources-unsubscribe
+  ~ prompts-get-simple
+  ~ prompts-get-with-args
+  ~ prompts-get-embedded-resource
+  ~ prompts-get-with-image
+
+Baseline check passed: all failures are expected.
+
+no failure in: dns-rebinding-protection, ping, prompts-list, resources-list, server-initialize, server-session-lifecycle, server-sse-multiple-streams, server-sse-polling, tools-list
+29 scenarios had their messages checked against the schema of 2025-11-25, 0 with a mistake
+=== SUMMARY ===
+✗ server-stateless: 5 passed, 26 failed
+✗ completion-complete: 0 passed, 2 failed
+✗ tools-list: 0 passed, 2 failed
+✗ tools-call-simple-text: 0 passed, 2 failed
+✗ tools-call-image: 0 passed, 2 failed
+✗ tools-call-audio: 0 passed, 2 failed
+✗ tools-call-embedded-resource: 0 passed, 2 failed
+✗ tools-call-mixed-content: 0 passed, 2 failed
+✗ tools-call-error: 0 passed, 2 failed
+✗ tools-call-with-progress: 0 passed, 2 failed
+✗ server-sse-multiple-streams: 0 passed, 1 failed
+✗ resources-list: 0 passed, 2 failed
+✗ resources-read-text: 0 passed, 2 failed
+✗ resources-read-binary: 0 passed, 2 failed
+✗ resources-templates-read: 0 passed, 2 failed
+✗ sep-2164-resource-not-found: 1 passed, 1 failed
+✗ prompts-list: 0 passed, 2 failed
+✗ prompts-get-simple: 0 passed, 2 failed
+✗ prompts-get-with-args: 0 passed, 2 failed
+✗ prompts-get-embedded-resource: 0 passed, 2 failed
+✗ prompts-get-with-image: 0 passed, 2 failed
+✗ dns-rebinding-protection: 1 passed, 1 failed
+✗ caching: 0 passed, 7 failed
+✗ input-required-result-basic-elicitation: 0 passed, 2 failed
+✗ input-required-result-basic-sampling: 0 passed, 2 failed
+✗ input-required-result-basic-list-roots: 0 passed, 2 failed
+✗ input-required-result-request-state: 0 passed, 2 failed
+✗ input-required-result-multiple-input-requests: 0 passed, 2 failed
+✗ input-required-result-multi-round: 0 passed, 2 failed
+✗ input-required-result-missing-input-response: 0 passed, 1 failed
+✗ input-required-result-non-tool-request: 0 passed, 2 failed
+✗ input-required-result-result-type: 0 passed, 2 failed
+✗ input-required-result-unsupported-methods: 1 passed, 1 failed
+✗ input-required-result-tampered-state: 0 passed, 2 failed
+✗ input-required-result-capability-check: 0 passed, 2 failed
+✗ input-required-result-ignore-extra-params: 0 passed, 1 failed
+✓ input-required-result-validate-input: 3 passed, 0 failed
+✗ tasks-lifecycle: 0 passed, 9 failed
+✗ tasks-capability-negotiation: 0 passed, 1 failed
+✗ tasks-wire-fields: 0 passed, 4 failed
+✗ tasks-request-state-removal: 0 passed, 2 failed
+✗ tasks-mrtr-input: 0 passed, 4 failed
+✗ tasks-request-headers: 0 passed, 5 failed
+✗ tasks-dispatch-and-envelope: 0 passed, 9 failed
+✓ tasks-status-notifications: 0 passed, 0 failed
+✗ tasks-required-task-error: 0 passed, 2 failed
+✗ tasks-mrtr-composition: 0 passed, 2 failed
+✗ json-schema-2020-12: 0 passed, 2 failed
+✗ http-header-validation: 0 passed, 5 failed
+✗ http-custom-header-server-validation: 0 passed, 6 failed
+
+Total: 11 passed, 146 failed
+
+Not scored for 2026-07-28: 13 scenario(s) run, 12 failing. These do not affect conformance.
+  ✗ tasks-lifecycle (extension)
+  ✗ tasks-capability-negotiation (extension)
+  ✗ tasks-wire-fields (extension)
+  ✗ tasks-request-state-removal (extension)
+  ✗ tasks-mrtr-input (extension)
+  ✗ tasks-request-headers (extension)
+  ✗ tasks-dispatch-and-envelope (extension)
+  ✓ tasks-status-notifications (extension)
+  ✗ tasks-required-task-error (extension)
+  ✗ tasks-mrtr-composition (extension)
+  ✗ json-schema-2020-12 (pending)
+  ✗ http-header-validation (pending)
+  ✗ http-custom-header-server-validation (pending)
+
+2026-07-28, not supported: 2 of 49 scenarios without a failure
+CONFORMANCE PASS

@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**429 of 432 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**439 of 442 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -32,7 +32,8 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 - **Other professional programs.** USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried.
 - **The walk set beside 57 recorded people.** The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py.
 - **The nine style matches pictured in TOOLS.md.** Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests.
-- **Tracking and cut-outs on real filmed footage.** The shots are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder.
+- **Object tracking and cut-outs on real filmed footage.** Only the camera solve has been tried on real shots: four, of which three pass. The shots for object tracking and cut-outs are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder.
+- **The MCP revision of 2026-07-28.** The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing.
 - **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. No clip from a paid model has been through it.
 - **Taste.** A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good.
 - **Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
@@ -41,7 +42,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 56 tests, 50 minutes in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 59 tests, 54 minutes in total.
 
 <a id="core"></a>
 
@@ -49,7 +50,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="core-a-camera-solved-from-tracked-footage-has-under-3"></a>A camera solved from tracked footage has under 3 pixels of error | 1.53 (limit: under 3); 24 (limit: at least 20) | [`e2e`](../tests/e2e.py#L892) |
+| <a id="core-a-camera-solved-from-tracked-footage-the-test-rendered"></a>A camera solved from tracked footage the test rendered has under 1 pixel of error | 0.606 (limit: under 1); 24 (limit: at least 20) | [`e2e`](../tests/e2e.py#L892) |
 | <a id="core-picture-and-sound-of-an-exported-edit-line-up"></a>Picture and sound of an exported edit line up on the exact frame | 48 | [`e2e`](../tests/e2e.py#L978) |
 | <a id="core-a-sculpted-head-becomes-a-low-poly-copy-within"></a>A sculpted head becomes a low-poly copy within its triangle budget | 800 (limit: at least 600); 800 (limit: at most 900) | [`e2e`](../tests/e2e.py#L350) |
 | <a id="core-a-baked-normal-map-travels-in-the-glb"></a>A baked normal map travels in the GLB | holds | [`e2e`](../tests/e2e.py#L360) |
@@ -84,6 +85,10 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="engines-sprite-atlases-load-in-phaser"></a>Sprite atlases load in Phaser | 5 | [`engines`](../tests/engines.py#L41) |
 | <a id="engines-the-same-five-exports-load-in-bevy"></a>The same five exports load in Bevy | 5 of 5 | [`engines`](../tests/engines.py#L42) |
 | <a id="engines-the-engine-check-notices-a-model-that-does-not"></a>The engine check notices a model that does not load | holds | [`engines`](../tests/engines.py#L46) |
+| <a id="engines-three-products-pass-22-of-the-23-checks-of"></a>Three products pass 22 of the 23 checks of the Khronos glTF Asset Auditor that ran, with its recommended limits plus beveled and closed edges. The other one, pixels per meter, compares pixels per square meter with its limit (explained in the test) | holds | [`asset_auditor`](../tests/asset_auditor.py#L117) |
+| <a id="engines-a-product-built-to-a-size-in-millimeters-has"></a>A product built to a size in millimeters has that size in the exported file, as the Khronos auditor measures it | 0 mm (limit: at most 0.1) | [`asset_auditor`](../tests/asset_auditor.py#L124) |
+| <a id="engines-the-khronos-auditor-s-product-check-3-tolerance-accepts"></a>The Khronos auditor's product check, 3% tolerance, accepts all three exports | holds | [`asset_auditor`](../tests/asset_auditor.py#L118) |
+| <a id="engines-the-auditor-turns-down-the-same-file-when-the"></a>The auditor turns down the same file when the product is 5% taller | holds | [`asset_auditor`](../tests/asset_auditor.py#L127) |
 
 <a id="gpu"></a>
 
@@ -121,6 +126,9 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="any-model-a-mask-can-be-edited-without-any-footage-loaded"></a>A mask can be edited without any footage loaded | [0.3, 0.331] (must not be [0.2, 0.331]) | [`workspaces`](../tests/workspaces/15_masking.py#L19) |
 | <a id="any-model-every-toolbar-button-and-brush-type-of-blender-5"></a>Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing | holds | [`coverage`](../scripts/coverage.py#L60) |
 | <a id="any-model-picking-edges-by-area-picks-edges"></a>Picking edges by area picks edges | 24 | [`workspaces`](../tests/workspaces/02_modeling.py#L123) |
+| <a id="any-model-in-the-official-mcp-conformance-suite-revision-2025-11"></a>In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce | 0 | [`mcp_conformance`](../tests/mcp_conformance.py#L94) |
+| <a id="any-model-every-message-the-server-sent-in-the-mcp-conformance"></a>Every message the server sent in the MCP conformance suite follows the official schema | 29 scenarios (limit: at least 25) | [`mcp_conformance`](../tests/mcp_conformance.py#L102) |
+| <a id="any-model-starting-up-ping-the-lists-of-tools-resources-and"></a>Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite | holds | [`mcp_conformance`](../tests/mcp_conformance.py#L98) |
 
 <a id="precision"></a>
 
@@ -418,6 +426,9 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="footage-matrices-are-set-the-way-describe-shows-them"></a>Matrices are set the way describe shows them | 0.000013 (limit: under 0.001) | [`footage`](../tests/footage.py#L254) |
 | <a id="footage-a-click-on-what-to-leave-out-keeps-what"></a>A click on what to leave out keeps what was already right on that frame | holds | [`footage`](../tests/footage.py#L153) |
 | <a id="footage-one-click-repairs-a-cut-out-that-took-a"></a>One click repairs a cut-out that took a shadow along | 98.2% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L124) |
+| <a id="footage-on-three-of-four-real-handheld-shots-the-camera"></a>On three of four real handheld shots the camera solve misses by less than 1 pixel. The fourth, a bare floor with a shiny cabinet, fails | 0.951 px (limit: under 1) | [`real_footage`](../tests/real_footage.py#L136) |
+| <a id="footage-on-those-three-shots-the-solved-camera-path-stays"></a>On those three shots the solved camera path stays within 5 cm of motion capture | 45.6 mm (limit: under 50) | [`real_footage`](../tests/real_footage.py#L137) |
+| <a id="footage-when-the-solve-misses-by-more-than-a-pixel"></a>When the solve misses by more than a pixel, the answer warns | 42.8 (limit: over 1) | [`real_footage`](../tests/real_footage.py#L139) |
 
 <a id="surface"></a>
 
@@ -642,9 +653,10 @@ What `run` does for each test, if you prefer to type it yourself.
 
 | Test | Command | Last recorded run |
 |---|---|---|
+| `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:50 UTC, 38 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-23 01:31 UTC, 3 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-23 01:50 UTC, 8 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 01:32 UTC, 39 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 02:55 UTC, 37 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-23 01:31 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/counts.log) |
 | `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 01:31 UTC, 0 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-23 01:27 UTC, 215 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
@@ -653,13 +665,13 @@ What `run` does for each test, if you prefer to type it yourself.
 | `cutouts` | `python3 bench/cutouts.py --exe target/release/blender-gpu-mcp` | 2026-12-23 01:44 UTC, 558 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/cutouts.log) |
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 7 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-23 01:28 UTC, 98 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
-| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:20 UTC, 124 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
+| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:52 UTC, 119 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
 | `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 44 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
-| `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:52 UTC, 98 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/engines.log) |
+| `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:54 UTC, 107 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/engines.log) |
 | `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:26 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
 | `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-23 01:28 UTC, 68 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
 | `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-23 01:52 UTC, 115 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
-| `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-23 01:21 UTC, 225 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/footage.log) |
+| `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-23 02:53 UTC, 227 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/footage.log) |
 | `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:35 UTC, 22 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/gpu.log) |
 | `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 33 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
 | `human_motion` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` | 2026-12-23 01:53 UTC, 17 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/human_motion.log) |
@@ -671,6 +683,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
 | `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:22 UTC, 27 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/matter.log) |
 | `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-23 01:20 UTC, 124 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
+| `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:49 UTC, 4 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
 | `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-23 01:32 UTC, 4 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/measured.log) |
 | `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-23 01:26 UTC, 95 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/micro.log) |
 | `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 6 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
@@ -679,6 +692,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-23 01:24 UTC, 8 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
 | `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-23 01:21 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
 | `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
+| `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-23 02:53 UTC, 197 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
 | `rig_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py` | 2026-12-23 01:21 UTC, 22 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/rig_blender.log) |
 | `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:21 UTC, 9 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
 | `rigid_check` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py` | 2026-12-23 01:18 UTC, 48 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/rigid_check.log) |

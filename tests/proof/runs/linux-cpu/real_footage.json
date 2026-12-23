@@ -1,0 +1,59 @@
+{
+ "suite": "tests/real_footage.py",
+ "command": "python3 tests/real_footage.py target/release/blender-gpu-mcp",
+ "date": "2026-12-23 02:53 UTC",
+ "seconds": 197,
+ "commit": "2aa69afdaa2d",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d1dea6bee28356db",
+ "product": "49168bdbee527847",
+ "calls": 736,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "On three of four real handheld shots the camera solve misses by less than 1 pixel. The fourth, a bare floor with a shiny cabinet, fails",
+   "line": "assert got[\"solve_error_px\"] < 1",
+   "times": 3,
+   "checks": [
+    {
+     "what": "got['solve_error_px']",
+     "measured": 0.951,
+     "is": "<",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "On those three shots the solved camera path stays within 5 cm of motion capture",
+   "line": "assert got[\"worst_mm\"] < 50",
+   "times": 3,
+   "checks": [
+    {
+     "what": "got['worst_mm']",
+     "measured": 45.6146,
+     "is": "<",
+     "limit": 50
+    }
+   ]
+  },
+  {
+   "claim": "When the solve misses by more than a pixel, the answer warns",
+   "line": "assert missed[\"solve_error_px\"] > 1 and \"warning\" in missed",
+   "times": 1,
+   "checks": [
+    {
+     "what": "missed['solve_error_px']",
+     "measured": 42.794,
+     "is": ">",
+     "limit": 1
+    }
+   ]
+  }
+ ]
+}

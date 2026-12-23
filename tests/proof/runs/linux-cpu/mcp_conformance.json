@@ -1,0 +1,58 @@
+{
+ "suite": "tests/mcp_conformance.py",
+ "command": "python3 tests/mcp_conformance.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 02:49 UTC",
+ "seconds": 4,
+ "commit": "2aa69afdaa2d",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "796cbcb9df3fc863",
+ "product": "49168bdbee527847",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce",
+   "line": "assert code == 0",
+   "times": 1,
+   "checks": [
+    {
+     "what": "code",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Every message the server sent in the MCP conformance suite follows the official schema",
+   "line": "assert len(schema) >= 25 and wrong == []",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(schema)",
+     "measured": 29,
+     "is": ">=",
+     "limit": 25
+    },
+    {
+     "what": "wrong",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite",
+   "line": "assert name in clean",
+   "times": 6,
+   "checks": []
+  }
+ ]
+}

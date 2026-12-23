@@ -20,8 +20,12 @@
   "why": "Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests."
  },
  {
-  "what": "Tracking and cut-outs on real filmed footage.",
-  "why": "The shots are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder."
+  "what": "Object tracking and cut-outs on real filmed footage.",
+  "why": "Only the camera solve has been tried on real shots: four, of which three pass. The shots for object tracking and cut-outs are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder."
+ },
+ {
+  "what": "The MCP revision of 2026-07-28.",
+  "why": "The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing."
  },
  {
   "what": "Paid AI video models.",
