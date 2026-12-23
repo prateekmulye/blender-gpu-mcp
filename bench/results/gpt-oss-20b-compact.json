@@ -1,7 +1,7 @@
 {
  "model": "gpt-oss-20b",
  "mode": "compact",
- "passed": 13,
+ "passed": 14,
  "of": 20,
  "tasks": [
   {
@@ -102,15 +102,15 @@
   },
   {
    "task": "lettering",
-   "pass": false,
+   "pass": true,
    "calls": 4,
    "errors": 0,
    "end": "answered",
    "why": "",
    "first_prompt_tokens": 817,
-   "last_prompt_tokens": 2053,
-   "output_tokens": 829,
-   "seconds": 151.8
+   "last_prompt_tokens": 2022,
+   "output_tokens": 627,
+   "seconds": 156.8
   },
   {
    "task": "hole",

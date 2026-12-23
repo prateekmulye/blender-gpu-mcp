@@ -184,6 +184,17 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 **Measured, not promised.** [`bench/models.py`](bench/models.py) gives a model 20 small jobs, such as "Move the Vase so it stands on the Table", and measures the Blender scene afterwards. It works with any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one).
 
+Three free models, run on four CPU cores, one try per job. "Before" is this server without the features above:
+
+| Model | All 20 jobs: before | with `--compact` | 12 jobs we tuned on | 8 jobs we did not |
+|---|---|---|---|---|
+| Granite 4 Tiny | 4 | 8 | 2, then 5 | 2, then 3 |
+| Qwen3-4B | 4 | 6 | 2, then 3 | 2, then 3 |
+| gpt-oss 20B | 9 | 14 | 4, then 10 | 5, then 4 |
+| Together | 17 of 60 | 28 of 60 | 8, then 18 of 36 | 9, then 10 of 24 |
+
+Read the last column first. We improved the tools while looking at the first 12 jobs, and on the 8 we had not looked at the gain is one job, which one try per job can't tell from luck. What is certain is that the model reads about half as much text (2,800 tokens in the final request on average, against 5,900). The smallest models still fail most jobs. Each reply was cut at 2,000 tokens in both versions, and the model server's own errors count as failures unless the scene was already right. Every run is in [`bench/results/`](bench/results).
+
 `find_tools` had the right tool among its five answers for 80% of 104 requests that were not used to build it. Another model (Qwen3-4B) wrote them from the tool descriptions, one per tool, and the vague ones were kept.
 
 ## Precision modeling in milliseconds
