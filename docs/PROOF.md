@@ -658,7 +658,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-23 01:50 UTC, 8 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
 | `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 02:55 UTC, 37 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-23 01:31 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 01:31 UTC, 0 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 02:59 UTC, 0 s, commit `5e410377`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-23 01:27 UTC, 215 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-23 01:31 UTC, 13 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:31 UTC, 10 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
@@ -709,6 +709,6 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:29 UTC, 87 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:24 UTC, 57 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 01:26 UTC, 176 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
+| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 02:59 UTC, 155 s, commit `5e410377`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
 | `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-23 01:23 UTC, 213 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
 | `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:33 UTC, 14 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

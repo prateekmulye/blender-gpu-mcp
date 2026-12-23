@@ -4,7 +4,7 @@ E2E = "tests/e2e.py"
 seen(W, "Load filmed footage", E2E, 'cl = data(tool("clip_load", path="footage/shot_0001.png", name="Shot"))', ["clip_load"])
 seen(W, "Find and follow points in footage", E2E, 'tf["tracks"] >= 12 and tf["tracked_to_end"] >= 8', ["track_features", "track_info"])
 seen(W, "Throw out bad tracks", E2E, 'data(tool("clean_tracks", clip="Shot", min_frames=10))', ["clean_tracks"])
-seen(W, "Work out how the real camera moved", E2E, 'sol["solve_error_px"] < 3 and sol["cameras"] >= 20', ["solve_camera"])
+seen(W, "Work out how the real camera moved", E2E, 'sol["solve_error_px"] < 1 and sol["cameras"] >= 20', ["solve_camera"])
 seen(W, "Pin an object to a tracked point", E2E, 'assert emp["keys"] == 24, emp', ["track_to_empty"])
 
 
