@@ -19,7 +19,7 @@ from . import plant_math as G
 TAG = "bgmcp_part"
 FAR = "bgmcp_far"  # on the copies that stand in for a tree further away: "<world id>/<part id>/<level>"
 LEVELS = 3
-REACH = (135.0, 520.0)  # a leaf this many times its own length away is about 12, and about 3, points wide in an HD picture
+REACH = (90.0, 520.0)  # a leaf this many times its own length away is about 18, and about 3, points wide in an HD picture
 
 
 def new(layer):

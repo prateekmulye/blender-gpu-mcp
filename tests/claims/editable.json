@@ -73,5 +73,55 @@
   "claim": "Hand work done after a change stays when that change is undone",
   "test": "tests/editable.py",
   "line": "self.assertEqual(tuple(np.float32(got[who])), where)"
+ },
+ {
+  "claim": "Without its leaves every new tree is one connected thing: no twig floats",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(loose, [], kind)"
+ },
+ {
+  "claim": "Every leaf and blossom sits on a twig, within a hundredth of the tree's height",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(int(off.sum()), 0, kind)"
+ },
+ {
+  "claim": "More blossom changes no branch and moves no blossom that was there",
+  "test": "tests/plants.py",
+  "line": "np.testing.assert_array_equal(a[\"branch\"], b[\"branch\"][at])"
+ },
+ {
+  "claim": "The same seed gives the same plant, to the last bit, in another session of Blender",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(got[0], got[1])"
+ },
+ {
+  "claim": "A branch cut by hand stays cut when the tree blossoms more",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(set(attr(o, \"number\").tolist()) & (gone[\"wood\"] | gone[\"leaves\"]), set())"
+ },
+ {
+  "claim": "A tree that would hide the shot is asked about first, and the way out it offers works",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(E.op_world_plan({\"world\": \"Vale\", \"change\": instead})[\"conflicts\"], [])"
+ },
+ {
+  "claim": "When the water rises, the reeds move out with its edge",
+  "test": "tests/plants.py",
+  "line": "self.assertGreater(away[1], away[0] + 3)"
+ },
+ {
+  "claim": "When the water rises, there is less dry grass",
+  "test": "tests/plants.py",
+  "line": "self.assertLess(b, 0.97 * a)"
+ },
+ {
+  "claim": "When the water rises, the trees far from it stay where they were",
+  "test": "tests/plants.py",
+  "line": "self.assertGreaterEqual(same, 0.97 * max(len(kept[0]), len(kept[1])))"
+ },
+ {
+  "claim": "Grown crowns leave each other room, across kinds of tree",
+  "test": "tests/plants.py",
+  "line": "self.assertGreaterEqual(float((d - (1 - (sa + sb) / 2) * (ra[:, None] + rb[None])).min()), -1e-4)"
  }
 ]

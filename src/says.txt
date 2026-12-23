@@ -163,7 +163,7 @@ lod_make: make low detail copies of a model for far away, LOD
 scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
-world_apply: make a valley, garden, meadow, forest, river landscape or park with a stream, bridge, cherry trees and grass that I can still change later; move the river, more flowers, make it autumn
+world_apply: make a valley, garden, meadow, forest, river landscape or park with a stream, bridge, cherry trees and grass that I can still change later; move the river, more flowers, make it autumn; realistic cherry, oak, maple or birch tree, natural wood with ferns, moss and fallen leaves
 world_plan: what would change if I move the river, preview before changing, will it break my own work, check for clashes with my edits
 world_options: show me two versions of the bridge so I can choose, compare options side by side, try a wider and a narrower one, alternatives before deciding
 world_state: what did I change by hand, which parts are mine, history of the landscape, list the parts of my valley

@@ -174,11 +174,11 @@ class Growth(unittest.TestCase):
     def test_the_same_plant_in_another_session_of_blender(self):
         code = ("import sys,hashlib,json;sys.path.insert(0,%r);from gpu_mcp_bridge import plant_math as G;"
                 "print('PLANT',json.dumps({k:hashlib.sha256(b''.join(G.plant(k,v,9,'autumn')[a].tobytes() for a in ('co','loops','tint'))).hexdigest() for k,v in %r.items()}))") % (
-                    str(Path(__file__).resolve().parents[1] / "addon"), {**TREES, "grass": 0.4, "flower": 0.3, "reed": 1.2, "fern": 0.6, "litter": 0.5})
+                    str(Path(__file__).resolve().parents[1] / "addon"), {**TREES, "grass": 0.4, "flower": 0.3, "reed": 1.2, "fern": 0.6, "litter": 0.5, "moss": 0.35, "deadwood": 1.6})
         runs = [subprocess.Popen([bpy.app.binary_path, "-b", "--factory-startup", "--python-expr", code], stdout=subprocess.PIPE, text=True) for _ in range(2)]
         got = [json.loads(next(q for q in r.communicate()[0].splitlines() if q.startswith("PLANT"))[6:]) for r in runs]
         self.assertEqual(got[0], got[1])
-        self.assertEqual(len(got[0]), 12)
+        self.assertEqual(len(got[0]), 14)
 
     def test_age_and_a_bare_trunk(self):
         young, old = (G.plant("oak", 10, 3, "winter", age=a) for a in (0.1, 1.0))
@@ -288,6 +288,24 @@ class Together(unittest.TestCase):
         self.assertEqual([m.name for m in tree().data.materials], ["Vale cherry bark"])
         apply(undo=True)
         self.assertEqual([tree_state(tree(i))[0] for i in range(3)], was)
+
+    def test_a_tree_that_would_hide_the_shot_asks_and_its_answer_works(self):
+        world(look=0, size=6)
+        root = E._root("Vale")
+        o = E.entity("Vale", "trees")
+        x, y, z = coords(o)[0].tolist()
+        cam = bpy.data.objects.new("Shot", bpy.data.cameras.new("Shot"))
+        bpy.context.scene.collection.objects.link(cam)
+        cam.location, cam.rotation_euler = (x + 0.3, y - 4.6, z + 1.6), (np.pi / 2, 0, 0)
+        bpy.context.scene.camera = cam
+        bpy.context.view_layer.update()
+        before = root[E.BOOK]
+        plan = E.op_world_plan({"world": "Vale", "change": layer(look=1)})
+        self.assertEqual([c["id"] for c in plan["conflicts"]], ["view:trees"])
+        self.assertEqual(root[E.BOOK], before)
+        instead = plan["conflicts"][0]["instead"]
+        self.assertGreater(instead["layers"][0]["trunk"], G.species("blossom")["clear"])
+        self.assertEqual(E.op_world_plan({"world": "Vale", "change": instead})["conflicts"], [])
 
     def test_an_edited_blossom_changes_every_blossom_and_stays(self):
         world()

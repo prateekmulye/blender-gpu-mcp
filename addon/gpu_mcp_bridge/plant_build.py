@@ -73,12 +73,17 @@ def group():
     grow = math("MULTIPLY", math("MULTIPLY", _attribute(nt, "grow"), gin.outputs["Leaf Size"]), math("INVERSE_SQRT", share))
     inst = node("GeometryNodeInstanceOnPoints", {"Points": parts.outputs[0], "Selection": keep, "Instance": src.outputs[0], "Pick Instance": True, "Instance Index": pick,
                                                  "Rotation": _attribute(nt, "turn", "QUATERNION"), "Scale": grow})
-    real = node("GeometryNodeRealizeInstances", {"Geometry": inst.outputs[0]})
+
+    def without(what, *names):  # a tree in blossom has millions of points: what no material reads would cost half of its memory
+        for name in names:
+            what = node("GeometryNodeRemoveAttribute", {"Geometry": what, "Name": name}).outputs[0]
+        return what
+    real = node("GeometryNodeRealizeInstances", {"Geometry": without(inst.outputs[0], "leaf", "turn", "rank", "number", "branch", "grow", "bark", "thick")})
     tint = node("ShaderNodeVectorMath", {0: _attribute(nt, "tint", "FLOAT_COLOR"), 1: _attribute(nt, "shade", "FLOAT_COLOR")}, operation="MULTIPLY")
     done = node("GeometryNodeStoreNamedAttribute", {"Geometry": real.outputs[0], "Name": "tint", "Value": tint.outputs[0]}, data_type="BYTE_COLOR", domain="CORNER")
     join = nt.nodes.new("GeometryNodeJoinGeometry")
-    link(done.outputs[0], join.inputs[0])
-    link(wood.outputs[0], join.inputs[0])
+    link(without(done.outputs[0], "shade"), join.inputs[0])
+    link(without(wood.outputs[0], "leaf", "turn", "rank", "number", "branch", "grow", "shade"), join.inputs[0])
     link(join.outputs[0], gout.inputs[0])
     return nt
 

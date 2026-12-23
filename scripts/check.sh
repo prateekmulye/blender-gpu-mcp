@@ -92,6 +92,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/editable.py   # worlds that keep hand edits
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/plants.py   # trees that hold up close, and plants that choose their places
   python3 tests/editable_e2e.py target/debug/blender-gpu-mcp "$ws/editable"   # an artist and an AI take turns on two scenes
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP
   python3 tests/interchange.py target/debug/blender-gpu-mcp "$ws/interchange"   # USD, Alembic, layers, color, read by a second program

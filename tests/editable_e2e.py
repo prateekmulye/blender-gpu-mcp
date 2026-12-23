@@ -233,7 +233,8 @@ def proof(case):
     assert stats["added"] > 0, stats
     fact["tree_vertices"] = [sum(v for q, v in r["stored"].items() if f" {plants} " in q) for r in (railing, moved)]
     if "bloom" in case["more"]:
-        assert fact["tree_vertices"][1] > 1.5 * fact["tree_vertices"][0], fact["tree_vertices"]
+        fact["blossoms_and_leaves"] = [sum(v for q, v in r["leaves"].items() if f" {plants} " in q) for r in (railing, moved)]
+        assert fact["blossoms_and_leaves"][1] > 1.5 * fact["blossoms_and_leaves"][0], fact["blossoms_and_leaves"]
     tool("world_apply", ok=False, world=w, plan="0" * 16, change={"seed": 5})  # a plan that is not this one
     again = tool("world_apply", world=w, plan=plan["plan"], change=move, resolve=plan["resolve"])  # the same call twice
     assert again.get("already_applied"), again
