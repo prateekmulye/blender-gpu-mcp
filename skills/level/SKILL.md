@@ -5,7 +5,7 @@ argument-hint: "[level brief, e.g. '2-team arena, 32 m square, one raised platfo
 disable-model-invocation: true
 ---
 
-# /bgmcp:level
+# /bevel:level
 
 Brief: $ARGUMENTS
 

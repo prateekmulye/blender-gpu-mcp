@@ -9,7 +9,7 @@ use crate::tools::{obj, Outcome, Tool};
 include!(concat!(env!("OUT_DIR"), "/pages.rs"));
 
 const PAGE_CHARS: usize = 12_000;
-const NOTE: &str = "(Any AI model can follow this page. Where it says to load a skill, run a /bgmcp: command or start an agent, call guide with that name instead and do that part yourself.)";
+const NOTE: &str = "(Any AI model can follow this page. Where it says to load a skill, run a /bevel: command or start an agent, call guide with that name instead and do that part yourself.)";
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
@@ -101,19 +101,25 @@ pub fn pages() -> Vec<Page> {
         .collect()
 }
 
-/// Accepts the names used inside the pages too: `bgmcp:film`, `/bgmcp:film`,
+/// Accepts the names used inside the pages too: `bevel:film`, `/bevel:film`,
 /// `reference.md` paths.
 fn find(topic: &str) -> Option<Page> {
     let want = topic
         .trim()
         .trim_start_matches('/')
-        .trim_start_matches("bgmcp:")
+        .trim_start_matches("bevel:")
+        .trim_start_matches("bgmcp:") // the plugin's name before it was called Bevel
         .trim_start_matches("skills/")
         .trim_start_matches("agents/")
         .trim_end_matches(".md")
         .trim_end_matches("/SKILL")
         .to_ascii_lowercase()
         .replace([' ', '_'], "-");
+    let want = if want == "blender-gpu-mcp" {
+        "bevel"
+    } else {
+        &want
+    };
     pages().into_iter().find(|p| p.name == want)
 }
 
@@ -232,7 +238,7 @@ pub fn prompt(params: &Value) -> Result<Value, (i64, String)> {
 // ----------------------------------------------------------- MCP resources
 
 fn uri(p: &Page) -> String {
-    format!("bgmcp://guide/{}", p.name)
+    format!("bevel://guide/{}", p.name)
 }
 
 pub fn resources() -> Value {
@@ -296,8 +302,10 @@ mod tests {
     #[test]
     fn names_used_inside_the_pages_resolve() {
         for name in [
+            "/bevel:film",
             "/bgmcp:film",
-            "bgmcp:cinematography",
+            "blender-gpu-mcp",
+            "bevel:cinematography",
             "Film Pipeline",
             "film-pipeline/reference.md",
         ] {
@@ -315,6 +323,6 @@ mod tests {
         let text = p["messages"][0]["content"]["text"].as_str().unwrap();
         assert!(text.contains("a lost kite") && !text.contains("$ARGUMENTS"));
         assert!(prompt(&json!({"name":"cinematography"})).is_err());
-        assert!(resource(&json!({"uri":"bgmcp://guide/../../etc/passwd"})).is_err());
+        assert!(resource(&json!({"uri":"bevel://guide/../../etc/passwd"})).is_err());
     }
 }

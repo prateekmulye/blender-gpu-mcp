@@ -31,8 +31,8 @@ Modes:
 This is a helper script, separate from the MCP server: the server and the
 Blender add-on still have no network or process code. Standard library only.
 
-  python3 scripts/localgen.py plan S01 --workspace ~/bgmcp -p "the keeper ties a knot"
-  python3 scripts/localgen.py run  S01 --workspace ~/bgmcp -p "..." --model ~/models/ltx-2.5
+  python3 scripts/localgen.py plan S01 --workspace ~/bevel -p "the keeper ties a knot"
+  python3 scripts/localgen.py run  S01 --workspace ~/bevel -p "..." --model ~/models/ltx-2.5
 """
 
 import argparse
@@ -495,7 +495,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("action", choices=("plan", "run"))
     ap.add_argument("shot")
-    ap.add_argument("--workspace", default=os.environ.get("BGMCP_WORKSPACE", "."))
+    ap.add_argument("--workspace", default=os.environ.get("BEVEL_WORKSPACE") or os.environ.get("BGMCP_WORKSPACE", "."))
     ap.add_argument("-p", "--prompt", required=True, help="subject + action + light + mood; camera facts are added")
     ap.add_argument("--runner", choices=("ltx-mlx", "comfyui", "space"), default="ltx-mlx",
                     help="space = a free Hugging Face Space (default Lightricks/LTX-2.5) over its Gradio API")

@@ -1,4 +1,4 @@
-"""Live (GUI) mode for the GPU MCP Bridge add-on."""
+"""Live (GUI) mode for the Bevel Bridge add-on."""
 
 from functools import partial
 import json
@@ -16,14 +16,16 @@ _state = {"server": None}
 
 
 def token_path():
-    """Must match blender-gpu-mcp's token path (src/config.rs)."""
+    """Must match Bevel's token path (src/config.rs)."""
     if sys.platform == "darwin":
         base = os.path.expanduser("~/Library/Application Support")
     elif sys.platform == "win32":
         base = os.environ.get("APPDATA") or os.path.expanduser("~\\AppData\\Roaming")
     else:
         base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return os.path.join(base, "blender-gpu-mcp", "token")
+    new, old = (os.path.join(base, app, "token") for app in ("bevel", "blender-gpu-mcp"))
+    # A token made before the rename stays where it is, so both sides keep finding the same one.
+    return old if os.path.isfile(old) and not os.path.isfile(new) else new
 
 
 def read_token():
@@ -103,7 +105,7 @@ def start(port, workspace):
         raise RuntimeError("The bridge is already running.")
     token = read_token()
     if not token:
-        raise RuntimeError("No valid token. Run `blender-gpu-mcp token` in a terminal first.")
+        raise RuntimeError("No valid token. Run `bevel token` in a terminal first.")
     if not workspace or not os.path.isdir(workspace):
         raise RuntimeError("Pick an existing workspace folder first.")
     bridge.configure(os.path.realpath(workspace))
@@ -145,7 +147,7 @@ def stop():
         pass
 
 
-class BgmcpPrefs(bpy.types.AddonPreferences):
+class BevelPrefs(bpy.types.AddonPreferences):
     bl_idname = __package__
 
     port: bpy.props.IntProperty(name="Port", default=9876, min=1024, max=65535)
@@ -162,8 +164,8 @@ def _prefs(context):
     return context.preferences.addons[__package__].preferences
 
 
-class BGMCP_OT_start(bpy.types.Operator):
-    bl_idname = "bgmcp.bridge_start"
+class BEVEL_OT_start(bpy.types.Operator):
+    bl_idname = "bevel.bridge_start"
     bl_label = "Start bridge"
 
     def execute(self, context):
@@ -173,12 +175,12 @@ class BGMCP_OT_start(bpy.types.Operator):
         except (RuntimeError, OSError) as e:
             self.report({"ERROR"}, str(e))
             return {"CANCELLED"}
-        self.report({"INFO"}, f"GPU MCP bridge on 127.0.0.1:{p.port}")
+        self.report({"INFO"}, f"Bevel bridge on 127.0.0.1:{p.port}")
         return {"FINISHED"}
 
 
-class BGMCP_OT_stop(bpy.types.Operator):
-    bl_idname = "bgmcp.bridge_stop"
+class BEVEL_OT_stop(bpy.types.Operator):
+    bl_idname = "bevel.bridge_stop"
     bl_label = "Stop bridge"
 
     def execute(self, context):
@@ -186,11 +188,11 @@ class BGMCP_OT_stop(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class BGMCP_PT_panel(bpy.types.Panel):
-    bl_label = "GPU MCP Bridge"
+class BEVEL_PT_panel(bpy.types.Panel):
+    bl_label = "Bevel Bridge"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "GPU MCP"
+    bl_category = "Bevel"
 
     def draw(self, context):
         p = _prefs(context)
@@ -199,12 +201,12 @@ class BGMCP_PT_panel(bpy.types.Panel):
         col.prop(p, "port")
         if _state["server"]:
             col.label(text="Running (127.0.0.1 only)", icon="CHECKMARK")
-            col.operator("bgmcp.bridge_stop")
+            col.operator("bevel.bridge_stop")
         else:
-            col.operator("bgmcp.bridge_start")
+            col.operator("bevel.bridge_start")
 
 
-CLASSES = (BgmcpPrefs, BGMCP_OT_start, BGMCP_OT_stop, BGMCP_PT_panel)
+CLASSES = (BevelPrefs, BEVEL_OT_start, BEVEL_OT_stop, BEVEL_PT_panel)
 
 
 def register():

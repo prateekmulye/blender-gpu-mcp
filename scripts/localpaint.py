@@ -28,7 +28,7 @@ This is a helper script, separate from the MCP server: the server and the Blende
 add-on still have no network or process code. Standard library only, except that
 the diffusers runner needs torch, diffusers and Pillow.
 
-  python3 scripts/localpaint.py crate --workspace ~/bgmcp -p "weathered oak crate, iron bands" \\
+  python3 scripts/localpaint.py crate --workspace ~/bevel -p "weathered oak crate, iron bands" \\
       --runner comfyui --workflow depth_controlnet_api.json
 """
 
@@ -319,7 +319,7 @@ def diffusers_runner(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("pack")
-    ap.add_argument("--workspace", default=os.environ.get("BGMCP_WORKSPACE", "."))
+    ap.add_argument("--workspace", default=os.environ.get("BEVEL_WORKSPACE") or os.environ.get("BGMCP_WORKSPACE", "."))
     ap.add_argument("-p", "--prompt", required=True, help="what the object is made of; the view words are added")
     ap.add_argument("--negative", default=NEGATIVE)
     ap.add_argument("--mode", choices=("sheet", "views", "fill"), default="sheet")

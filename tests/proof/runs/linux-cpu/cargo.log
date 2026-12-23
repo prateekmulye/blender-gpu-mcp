@@ -1,10 +1,11 @@
-   Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.18s
-     Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
+   Compiling bevel3d v0.1.0 (.)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.99s
+     Running unittests src/main.rs (target/debug/deps/bevel-95d6dac1fab9f2b3)
 
-running 41 tests
+running 42 tests
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
+test config::tests::a_token_from_the_old_name_stays_in_use ... ok
 test find::tests::every_tool_is_found_by_its_own_name ... ok
 test find::tests::plain_requests_find_their_tool ... tune: 96% of 128
   missed "put the lamp on top of the box" wants ["transform"], got ["add_primitive", "strip_add", "prop_new", "add_light", "brush_shape"]
@@ -80,9 +81,9 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.37s
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.42s
 
-     Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
+     Running tests/catalog.rs (target/debug/deps/catalog-5d72d96575a995a7)
 
 running 7 tests
 test any_client_can_read_the_skills_and_roles ... ok
@@ -93,5 +94,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
 

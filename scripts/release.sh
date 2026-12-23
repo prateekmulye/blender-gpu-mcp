@@ -37,18 +37,18 @@ case "$(uname -s)" in
     cargo build --release --locked --target aarch64-apple-darwin
     cargo build --release --locked --target x86_64-apple-darwin
     mkdir -p target/universal
-    lipo -create -output target/universal/blender-gpu-mcp \
-      target/aarch64-apple-darwin/release/blender-gpu-mcp target/x86_64-apple-darwin/release/blender-gpu-mcp
-    lipo -info target/universal/blender-gpu-mcp
-    package "blender-gpu-mcp-$VERSION-macos-universal" target/universal/blender-gpu-mcp
+    lipo -create -output target/universal/bevel \
+      target/aarch64-apple-darwin/release/bevel target/x86_64-apple-darwin/release/bevel
+    lipo -info target/universal/bevel
+    package "bevel-$VERSION-macos-universal" target/universal/bevel
     ;;
   Linux)
     cargo build --release --locked
-    package "blender-gpu-mcp-$VERSION-linux-$(uname -m)" target/release/blender-gpu-mcp
+    package "bevel-$VERSION-linux-$(uname -m)" target/release/bevel
     ;;
   MINGW*|MSYS*|CYGWIN*)
     cargo build --release --locked
-    package "blender-gpu-mcp-$VERSION-windows-x86_64" target/release/blender-gpu-mcp.exe
+    package "bevel-$VERSION-windows-x86_64" target/release/bevel.exe
     ;;
 esac
 

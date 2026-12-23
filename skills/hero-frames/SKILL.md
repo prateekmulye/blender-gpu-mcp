@@ -5,7 +5,7 @@ argument-hint: "[shot names to render, default all] [tier: draft|standard|hero|c
 disable-model-invocation: true
 ---
 
-# /bgmcp:hero-frames
+# /bevel:hero-frames
 
 Shots: $ARGUMENTS (default: every shot in `shotlist.json`)
 

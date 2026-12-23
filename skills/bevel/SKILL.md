@@ -1,11 +1,11 @@
 ---
-name: blender-gpu-mcp
-description: Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task.
+name: bevel
+description: Use first whenever you drive Blender through the Bevel server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bevel command to load for a film, game or asset task.
 ---
 
-# Working with blender-gpu-mcp
+# Working with Bevel
 
-blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, by design. Everything you make lands in the workspace and is meant to reach a game engine: three.js (GLB), Phaser (sprite atlas JSON) or Bevy (GLB plus an atlas grid).
+Bevel gives you typed, sandboxed Blender tools. It has no raw Python, by design. Everything you make lands in the workspace and is meant to reach a game engine: three.js (GLB), Phaser (sprite atlas JSON) or Bevy (GLB plus an atlas grid).
 
 ## Before you start
 
@@ -65,19 +65,19 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 
 ## Which skill to load
 
-Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio). It asks four questions, writes the brief and routes the work to the agents below.
+Not sure where to start, or the user wants to be guided: `/bevel:studio` (studio). It asks four questions, writes the brief and routes the work to the agents below.
 
 | Task | Skill or command |
 |---|---|
-| Start any film, animation, VFX or AI-video project, guided | studio, `/bgmcp:studio` |
-| A film, short, trailer or contest entry, end to end | film-pipeline, `/bgmcp:film` |
-| Story and shot list from an idea | `/bgmcp:shotlist` (agent story-director) |
+| Start any film, animation, VFX or AI-video project, guided | studio, `/bevel:studio` |
+| A film, short, trailer or contest entry, end to end | film-pipeline, `/bevel:film` |
+| Story and shot list from an idea | `/bevel:shotlist` (agent story-director) |
 | Screenplay pages and rewrites | film-pipeline (agent screenwriter) |
 | Hollywood, Indian popular cinema, anime or art-house grammar | film-traditions |
 | Acting sheets, objectives, gestures | acting-methods (agent performance-director) |
 | Fights, chases, stunts, stuntvis | action-design (agent action-director) |
 | Layout: cameras and staging per shot | cinematography (agent layout-artist) |
-| Previs, animatic, shot cameras, DP methods | cinematography, `/bgmcp:previs` (agent cinematographer) |
+| Previs, animatic, shot cameras, DP methods | cinematography, `/bevel:previs` (agent cinematographer) |
 | Drawn boards and 2D animatics | edit-and-animatic (agent storyboard-artist) |
 | Mood, light, haze, grade | lighting-and-color (agent lighting-artist, agent compositor-colorist) |
 | Locations, sets, set dressing | environment-and-sets (agent production-designer) |
@@ -95,11 +95,11 @@ Not sure where to start, or the user wants to be guided: `/bgmcp:studio` (studio
 | Files to or from another studio, USD, EXR layers, ACES, LUTs | studio-interchange |
 | Anything solid that breaks, crumbles or shatters | destruction |
 | Water, pouring, smoke, fire, puddles, fog, glass, reflections | water-fog-and-reflections |
-| Frames and prompts for an AI video tool | ai-video-handoff, `/bgmcp:hero-frames` (agent ai-video-supervisor) |
-| One finished CG shot | `/bgmcp:shot` |
+| Frames and prompts for an AI video tool | ai-video-handoff, `/bevel:hero-frames` (agent ai-video-supervisor) |
+| One finished CG shot | `/bevel:shot` |
 | Review frames like a DP | agent shot-critic |
-| Check a film against contest rules | `/bgmcp:festival-check` |
-| A playable level, gray-box to GLB | game-level-design, `/bgmcp:level` (agent level-designer) |
+| Check a film against contest rules | `/bevel:festival-check` |
+| A playable level, gray-box to GLB | game-level-design, `/bevel:level` (agent level-designer) |
 | A precise mechanical or hard-surface part (brackets, flanges, enclosures, nuts, shafts, furniture) | hard-surface-precision |
 | A prop or building block for a game | game-prop (agent modeler) |
 | A sculpted character that animates in an engine | sculpt-to-game-character (agent sculptor, agent technical-artist) |

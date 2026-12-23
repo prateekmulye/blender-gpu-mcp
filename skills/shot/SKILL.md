@@ -5,7 +5,7 @@ argument-hint: "[shot description, e.g. 'low-angle crane up on a lighthouse in a
 disable-model-invocation: true
 ---
 
-# /bgmcp:shot
+# /bevel:shot
 
 Shot: $ARGUMENTS
 

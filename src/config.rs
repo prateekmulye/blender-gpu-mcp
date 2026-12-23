@@ -6,7 +6,9 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const APP: &str = "blender-gpu-mcp";
+pub const APP: &str = "bevel";
+/// What this was called before. Its token file and environment variable still count.
+const OLD_APP: &str = "blender-gpu-mcp";
 
 fn home() -> PathBuf {
     env::var_os("HOME")
@@ -15,21 +17,39 @@ fn home() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// Config dir. Must match `token_path()` in addon/gpu_mcp_bridge/live.py.
+/// Config dir. Must match `token_path()` in addon/gpu_mcp_bridge/live.py. A token
+/// made under the old name stays in use, so an add-on or client that knows the
+/// old folder and one that knows the new folder agree.
 pub fn config_dir() -> PathBuf {
-    if cfg!(target_os = "macos") {
-        home().join("Library/Application Support").join(APP)
+    let base = if cfg!(target_os = "macos") {
+        home().join("Library/Application Support")
     } else if cfg!(windows) {
         env::var_os("APPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(|| home().join("AppData/Roaming"))
-            .join(APP)
     } else {
         env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|| home().join(".config"))
-            .join(APP)
+    };
+    app_dir(&base)
+}
+
+fn app_dir(base: &Path) -> PathBuf {
+    let (new, old) = (base.join(APP), base.join(OLD_APP));
+    if old.join("token").is_file() && !new.join("token").is_file() {
+        old
+    } else {
+        new
     }
+}
+
+/// BEVEL_WORKSPACE, or BGMCP_WORKSPACE from a setup made under the old name.
+pub fn workspace_env() -> Option<PathBuf> {
+    ["BEVEL_WORKSPACE", "BGMCP_WORKSPACE"]
+        .into_iter()
+        .find_map(env::var_os)
+        .map(PathBuf::from)
 }
 
 pub fn cache_dir() -> PathBuf {
@@ -93,7 +113,7 @@ pub fn read_token() -> Result<String, String> {
     let path = token_path();
     let meta = fs::metadata(&path).map_err(|_| {
         format!(
-            "no token file at {}. Run `blender-gpu-mcp token` first.",
+            "no token file at {}. Run `bevel token` first.",
             path.display()
         )
     })?;
@@ -102,7 +122,7 @@ pub fn read_token() -> Result<String, String> {
         use std::os::unix::fs::PermissionsExt;
         if meta.permissions().mode() & 0o077 != 0 {
             return Err(format!(
-                "{} is readable by other users. Run `blender-gpu-mcp token` to recreate it.",
+                "{} is readable by other users. Run `bevel token` to recreate it.",
                 path.display()
             ));
         }
@@ -112,7 +132,7 @@ pub fn read_token() -> Result<String, String> {
     let t = fs::read_to_string(&path).map_err(|e| e.to_string())?;
     let t = t.trim().to_string();
     if t.len() < 32 {
-        return Err("token file is too short. Run `blender-gpu-mcp token`.".into());
+        return Err("token file is too short. Run `bevel token`.".into());
     }
     Ok(t)
 }
@@ -184,4 +204,28 @@ pub fn blender_version(blender: &Path) -> Result<(u32, u32, u32), String> {
         parts.next().unwrap_or(0),
         parts.next().unwrap_or(0),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_token_from_the_old_name_stays_in_use() {
+        let base = env::temp_dir().join(format!("bevel-config-{}", random_token()));
+        let (new, old) = (base.join("bevel"), base.join("blender-gpu-mcp"));
+        assert_eq!(app_dir(&base), new, "a new install uses the new folder");
+        fs::create_dir_all(&old).unwrap();
+        assert_eq!(
+            app_dir(&base),
+            new,
+            "an old folder without a token is ignored"
+        );
+        fs::write(old.join("token"), "t").unwrap();
+        assert_eq!(app_dir(&base), old, "an old token is found");
+        fs::create_dir_all(&new).unwrap();
+        fs::write(new.join("token"), "t").unwrap();
+        assert_eq!(app_dir(&base), new, "a new token wins");
+        fs::remove_dir_all(&base).unwrap();
+    }
 }

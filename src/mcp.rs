@@ -70,7 +70,7 @@ pub fn handle(
             Ok(json!({
                 "protocolVersion": version,
                 "capabilities": capabilities,
-                "serverInfo": {"name": "blender-gpu-mcp", "title": "Blender GPU MCP", "version": tools::VERSION},
+                "serverInfo": {"name": "bevel", "title": "Bevel", "version": tools::VERSION},
                 "instructions": instructions,
             }))
         }

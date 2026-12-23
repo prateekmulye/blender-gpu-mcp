@@ -1,12 +1,12 @@
 # Forked from Sculta (https://github.com/wrong-nebula/sculta) sculta-core at
 # commit bdf85539a2b458ba50e2acd92ec8a15d3bbc048b, GPL-3.0-or-later. See crates/NOTICE.md.
 [package]
-name = "bgmcp-solid"
+name = "bevel-solid"
 version = "0.4.8"
 edition = "2021"
 rust-version = "1.82"
 license = "GPL-3.0-or-later"
-description = "Precision polyhedral modeling kernel for blender-gpu-mcp (fork of sculta-core)"
+description = "Precision polyhedral modeling kernel for Bevel (fork of sculta-core)"
 publish = false
 
 [lib]

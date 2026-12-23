@@ -7,7 +7,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/bgmcp.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 export CARGO_HOME=${CARGO_HOME:-$HOME/.cargo} RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}
 export SOURCE_DATE_EPOCH=$(date +%s)
-cp -R addon scripts src Cargo.toml Cargo.lock README.md LICENSE SECURITY.md "$work/"
+cp -R addon scripts src crates skills agents build.rs Cargo.toml Cargo.lock README.md LICENSE SECURITY.md "$work/"
 cd "$work"
 
 profile() {
@@ -18,9 +18,9 @@ profile() {
   export BLENDER_USER_DATAFILES="$HOME/datafiles"
   mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$BLENDER_USER_RESOURCES" "$BLENDER_USER_CONFIG" \
     "$BLENDER_USER_EXTENSIONS" "$BLENDER_USER_SCRIPTS" "$BLENDER_USER_DATAFILES"
-  cli="$HOME/.local/bin/blender-gpu-mcp"
-  token="$XDG_CONFIG_HOME/blender-gpu-mcp/token"
-  if [[ $(uname -s) == Darwin ]]; then token="$HOME/Library/Application Support/blender-gpu-mcp/token"; fi
+  cli="$HOME/.local/bin/bevel"
+  token="$XDG_CONFIG_HOME/bevel/token"
+  if [[ $(uname -s) == Darwin ]]; then token="$HOME/Library/Application Support/bevel/token"; fi
 }
 
 reject() {
@@ -56,6 +56,13 @@ reject "$zip missing" scripts/install.sh partial --addon
 profile
 scripts/install.sh partial
 [[ -x "$cli" && ! -e "$token" ]]
+
+# Clients set up before the rename start the old command: it must run the new program.
+[[ ! -e "$HOME/.local/bin/blender-gpu-mcp" ]] || { echo "a new install made the old command" >&2; exit 1; }
+printf '#!/bin/sh\necho old\n' > "$HOME/.local/bin/blender-gpu-mcp"
+chmod +x "$HOME/.local/bin/blender-gpu-mcp"
+scripts/install.sh partial
+[[ "$("$HOME/.local/bin/blender-gpu-mcp" --version)" == "$("$cli" --version)" ]] || { echo "the old command does not start bevel" >&2; exit 1; }
 
 profile
 cp "$dist/$zip" partial/
@@ -106,7 +113,7 @@ reject 'Expected one' scripts/install.sh mismatch
 profile
 # Blender can return success even when it cannot replace its preferences file.
 mkdir "$BLENDER_USER_CONFIG/userpref.blend"
-reject 'RuntimeError: GPU MCP Bridge not enabled' scripts/install.sh "$dist" --addon
+reject 'RuntimeError: Bevel Bridge not enabled' scripts/install.sh "$dist" --addon
 
 profile
 scripts/install.sh "$dist" --addon

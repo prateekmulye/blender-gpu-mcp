@@ -1,4 +1,4 @@
-"""Headless entry point, started by the blender-gpu-mcp server:
+"""Headless entry point, started by the Bevel server:
 
     blender --background --factory-startup --python-exit-code 1 \
         --python headless.py -- --workspace DIR

@@ -1,10 +1,10 @@
 ---
 name: cinematography
-description: Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those).
+description: Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact Bevel calls. Not for sprite or turntable cameras (render_sprites and turntable handle those).
 when_to_use: Shot, camera, angle, lens, framing, composition, close-up, wide shot, dolly, crane, orbit, push in, depth of field, coverage, cinematic.
 ---
 
-# Cinematography with blender-gpu-mcp
+# Cinematography with Bevel
 
 Enable: `toolsets {"enable":["video","render","animation","advanced"]}`.
 

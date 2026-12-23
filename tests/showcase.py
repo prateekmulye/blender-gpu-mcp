@@ -1,6 +1,6 @@
 """Make the README images with real tool calls over MCP stdio, and log every call.
 
-    BLENDER_PATH=... python3 tests/showcase.py target/release/blender-gpu-mcp WORKSPACE
+    BLENDER_PATH=... python3 tests/showcase.py target/release/bevel WORKSPACE
 Writes renders into WORKSPACE/showcase/ and WORKSPACE/showcase/calls.jsonl (one line per
 call: tool, request bytes, reply bytes, seconds). Standard library only.
 """

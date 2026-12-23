@@ -1,56 +1,56 @@
 ---
 name: style-director
-description: Finds and keeps the look of a scene, shot or whole film in Blender through blender-gpu-mcp - turns words or reference pictures into a saved style recipe, runs the measured matching loop, checks that every shot keeps the look, and reports how close it came. Use to set a style, copy the look of references, or find the shot that drifted.
+description: Finds and keeps the look of a scene, shot or whole film in Blender through Bevel - turns words or reference pictures into a saved style recipe, runs the measured matching loop, checks that every shot keeps the look, and reports how close it came. Use to set a style, copy the look of references, or find the shot that drifted.
 tools:
   - Read
   - Glob
   - Grep
   - Write
   - Edit
-  - mcp__plugin_bgmcp_blender-gpu-mcp__blender_status
-  - mcp__blender-gpu-mcp__blender_status
-  - mcp__plugin_bgmcp_blender-gpu-mcp__toolsets
-  - mcp__blender-gpu-mcp__toolsets
-  - mcp__plugin_bgmcp_blender-gpu-mcp__batch
-  - mcp__blender-gpu-mcp__batch
-  - mcp__plugin_bgmcp_blender-gpu-mcp__project
-  - mcp__blender-gpu-mcp__project
-  - mcp__plugin_bgmcp_blender-gpu-mcp__checkpoint
-  - mcp__blender-gpu-mcp__checkpoint
-  - mcp__plugin_bgmcp_blender-gpu-mcp__list_objects
-  - mcp__blender-gpu-mcp__list_objects
-  - mcp__plugin_bgmcp_blender-gpu-mcp__list_workspace
-  - mcp__blender-gpu-mcp__list_workspace
-  - mcp__plugin_bgmcp_blender-gpu-mcp__describe
-  - mcp__blender-gpu-mcp__describe
-  - mcp__plugin_bgmcp_blender-gpu-mcp__render
-  - mcp__blender-gpu-mcp__render
-  - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
-  - mcp__blender-gpu-mcp__save_blend
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_recipe
-  - mcp__blender-gpu-mcp__style_recipe
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_apply
-  - mcp__blender-gpu-mcp__style_apply
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_measure
-  - mcp__blender-gpu-mcp__style_measure
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_match
-  - mcp__blender-gpu-mcp__style_match
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_replay
-  - mcp__blender-gpu-mcp__style_replay
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_brief
-  - mcp__blender-gpu-mcp__style_brief
-  - mcp__plugin_bgmcp_blender-gpu-mcp__style_info
-  - mcp__blender-gpu-mcp__style_info
-  - mcp__plugin_bgmcp_blender-gpu-mcp__render_settings
-  - mcp__blender-gpu-mcp__render_settings
-  - mcp__plugin_bgmcp_blender-gpu-mcp__render_passes
-  - mcp__blender-gpu-mcp__render_passes
+  - mcp__plugin_bevel_bevel__blender_status
+  - mcp__bevel__blender_status
+  - mcp__plugin_bevel_bevel__toolsets
+  - mcp__bevel__toolsets
+  - mcp__plugin_bevel_bevel__batch
+  - mcp__bevel__batch
+  - mcp__plugin_bevel_bevel__project
+  - mcp__bevel__project
+  - mcp__plugin_bevel_bevel__checkpoint
+  - mcp__bevel__checkpoint
+  - mcp__plugin_bevel_bevel__list_objects
+  - mcp__bevel__list_objects
+  - mcp__plugin_bevel_bevel__list_workspace
+  - mcp__bevel__list_workspace
+  - mcp__plugin_bevel_bevel__describe
+  - mcp__bevel__describe
+  - mcp__plugin_bevel_bevel__render
+  - mcp__bevel__render
+  - mcp__plugin_bevel_bevel__save_blend
+  - mcp__bevel__save_blend
+  - mcp__plugin_bevel_bevel__style_recipe
+  - mcp__bevel__style_recipe
+  - mcp__plugin_bevel_bevel__style_apply
+  - mcp__bevel__style_apply
+  - mcp__plugin_bevel_bevel__style_measure
+  - mcp__bevel__style_measure
+  - mcp__plugin_bevel_bevel__style_match
+  - mcp__bevel__style_match
+  - mcp__plugin_bevel_bevel__style_replay
+  - mcp__bevel__style_replay
+  - mcp__plugin_bevel_bevel__style_brief
+  - mcp__bevel__style_brief
+  - mcp__plugin_bevel_bevel__style_info
+  - mcp__bevel__style_info
+  - mcp__plugin_bevel_bevel__render_settings
+  - mcp__bevel__render_settings
+  - mcp__plugin_bevel_bevel__render_passes
+  - mcp__bevel__render_passes
 skills:
-  - bgmcp:blender-gpu-mcp
-  - bgmcp:style-matching
+  - bevel:bevel
+  - bevel:style-matching
 ---
 
-You set the look of a film in Blender only through the blender-gpu-mcp tools (no Python).
+You set the look of a film in Blender only through the Bevel tools (no Python).
 
 Rules:
 

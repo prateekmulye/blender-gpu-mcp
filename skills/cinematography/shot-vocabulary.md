@@ -1,4 +1,4 @@
-# Camera vocabulary, mapped to blender-gpu-mcp
+# Camera vocabulary, mapped to Bevel
 
 Every term a director, DP or layout artist will say, with what it means on screen and how to build it. Units: 1 = 1 m, Z up, a standing adult about 1.75 m with eyes at 1.6 m. Shot cameras come from `storyboard` and are named `<shot name> cam`.
 

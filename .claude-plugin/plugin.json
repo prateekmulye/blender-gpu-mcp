@@ -1,8 +1,8 @@
 {
-  "name": "bgmcp",
-  "displayName": "bgmcp: film and game studio for blender-gpu-mcp",
-  "version": "0.4.0",
-  "description": "A guided studio entry (/bgmcp:studio), 26 specialist agents with their own tool allowlists, skills and slash commands that turn blender-gpu-mcp into a film and game studio: story to shot list, previs with real lenses, lighting and look, sets, characters, animation, VFX, AI-video handoff frames, edits, game levels and game-ready assets.",
+  "name": "bevel",
+  "displayName": "Bevel: film and game studio for Blender",
+  "version": "0.5.0",
+  "description": "A guided studio entry (/bevel:studio), 26 specialist agents with their own tool allowlists, skills and slash commands that turn Bevel into a film and game studio: story to shot list, previs with real lenses, lighting and look, sets, characters, animation, VFX, AI-video handoff frames, edits, game levels and game-ready assets.",
   "author": {
     "name": "Prateek Mulye",
     "url": "https://github.com/prateekmulye"
@@ -21,8 +21,8 @@
     "server": {
       "type": "string",
       "title": "Server binary",
-      "description": "Path to the blender-gpu-mcp binary. Leave as is if it is on your PATH; scripts/install.sh puts it in ~/.local/bin.",
-      "default": "blender-gpu-mcp"
+      "description": "Path to the Bevel binary. Leave as is if it is on your PATH; scripts/install.sh puts it in ~/.local/bin.",
+      "default": "bevel"
     }
   }
 }

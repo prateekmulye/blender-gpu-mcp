@@ -1,5 +1,5 @@
 <!-- Generated from README.md and docs/ by scripts/build-site.sh. Source: https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md -->
-# blender-gpu-mcp
+# Bevel
 
 **Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 248 typed tools, and [a recorded test run behind each claim](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
@@ -62,7 +62,7 @@ python3 scripts/proof.py page                       # write the proof page again
 
 ### Not proven yet
 
-- **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
+- **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro three tests are recorded: rendering on Metal, safety, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
 - **Blender's own window.** Live mode has a connection test, not a long working session.
 - **Windows and Godot.** Not tried.
 - **Maya, Houdini, Nuke, Resolve, Premiere, Avid, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.
@@ -73,19 +73,19 @@ The [full list](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/P
 
 ```bash
 cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
-blender-gpu-mcp doctor        # finds Blender and says what Cycles will render on
-claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets
+bevel doctor                  # finds Blender and says what Cycles will render on
+claude mcp add bevel -- bevel serve --workspace ~/BlenderAssets
 ```
 
-Then ask for something like *"make a low-poly wooden crate, render it and export a GLB for three.js"*. Everything lands in `~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients run the same `blender-gpu-mcp serve` command. No binary release is published yet, so this builds from source.
+Then ask for something like *"make a low-poly wooden crate, render it and export a GLB for three.js"*. Everything lands in `~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients run the same `bevel serve` command. No binary release is published yet, so this builds from source. If you used this under its old name, blender-gpu-mcp, see [Moving from blender-gpu-mcp](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md#moving-from-blender-gpu-mcp).
 
 The first render on a graphics chip is slow, because Blender compiles its shaders once. Run one small render after installing so your client does not time out on the first real one.
 
 Prefer guided film and game work? The same repository is a Claude Code plugin with 45 skills (8 of them slash commands) and 26 specialist agents:
 
 ```text
-/plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
-/bgmcp:studio
+/plugin install bevel --marketplace prateekmulye/blender-gpu-mcp
+/bevel:studio
 ```
 
 ## See it work
@@ -134,7 +134,7 @@ By default the server lists 29 tools (24 KB). Turning on all optional toolsets l
 - **It never generates media or downloads assets.** You run generators yourself and bring the result back; `handoff` prepares and checks it.
 - **Only Blender 5.3 is tested.** The server starts on 4.2 or newer, but most toolsets use 5.x features.
 
-mcp-name: io.github.prateekmulye/blender-gpu-mcp
+mcp-name: io.github.prateekmulye/bevel
 
 ## License
 
@@ -719,12 +719,12 @@ Requirements: an Apple Silicon Mac (Intel Macs work, but Blender's Metal backend
 The [Quick start](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md#quick-start) builds from source with `cargo install`. Once a release is published, you can install a prebuilt universal binary from its folder (archive plus `SHA256SUMS`) instead:
 
 ```bash
-scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0          # checks SHA-256, installs ~/.local/bin/blender-gpu-mcp
-scripts/install.sh ~/Downloads/blender-gpu-mcp-0.1.0 --addon  # also installs the live-mode add-on and a token
-blender-gpu-mcp doctor                                        # expect: device GPU, backend METAL, your Apple GPU
+scripts/install.sh ~/Downloads/bevel-0.1.0          # checks SHA-256, installs ~/.local/bin/bevel
+scripts/install.sh ~/Downloads/bevel-0.1.0 --addon  # also installs the live-mode add-on and a token
+bevel doctor                                        # expect: device GPU, backend METAL, your Apple GPU
 ```
 
-**The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes. Run `blender-gpu-mcp doctor` and one small render once after installing so an MCP client does not time out on its first real render.
+**The first GPU render is slow.** On a first run Blender compiles its Metal shaders, which can take a few minutes. Run `bevel doctor` and one small render once after installing so an MCP client does not time out on its first real render.
 
 From source (Rust 1.82+): `scripts/release.sh` builds the universal binary and checksums into `dist/`, or `cargo build --release --locked` for your own machine only.
 
@@ -733,26 +733,26 @@ For versioned Fountain screenplays, run `python3 scripts/screenplay.py --help` f
 Add it to Claude Code:
 
 ```bash
-claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
+claude mcp add bevel -- ~/.local/bin/bevel serve --workspace ~/BlenderAssets
 ```
 
-Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
+Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BEVEL_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
 
 ## How it works
 
 ```
 MCP client (Claude Code, Claude Desktop, Cursor, ...)
    │ stdio (default) or Streamable HTTP on 127.0.0.1, JSON-RPC
-blender-gpu-mcp (Rust): schema checks, workspace sandbox, budgets, manifests,
+Bevel (Rust): schema checks, workspace sandbox, budgets, manifests,
    │                     journal + autosave + resume, project notes (.bgmcp/)
    │ 127.0.0.1 socket + 256-bit token
-Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
+Blender 5.3 (headless, or your open Blender with the Bevel Bridge add-on)
    └─ fixed list of named operations (no eval, no exec)
 ```
 
 **Headless mode** (default) starts Blender in the background on the first tool call, with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
 
-**Live mode** (`--live`) talks to the GPU MCP Bridge add-on inside an open Blender, so you can watch the scene being built.
+**Live mode** (`--live`) talks to the Bevel Bridge add-on inside an open Blender, so you can watch the scene being built.
 
 ### Sessions that survive crashes and restarts
 
@@ -765,10 +765,10 @@ The workspace is the session, so long work does not start over ([design](https:/
 - **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. All toolsets are on in HTTP mode.
 
 ```bash
-blender-gpu-mcp token     # once
-blender-gpu-mcp serve --http --workspace ~/BlenderAssets &
-claude mcp add --transport http blender-gpu-mcp http://127.0.0.1:9877/mcp \
-  --header "Authorization: Bearer $(cat ~/Library/Application\ Support/blender-gpu-mcp/token)"
+bevel token     # once
+bevel serve --http --workspace ~/BlenderAssets &
+claude mcp add --transport http bevel http://127.0.0.1:9877/mcp \
+  --header "Authorization: Bearer $(cat ~/Library/Application\ Support/bevel/token)"
 ```
 
 ## Testing
@@ -780,8 +780,8 @@ Everything runs locally; no CI minutes are needed:
 ```bash
 scripts/check.sh                       # fmt, clippy, unit tests, policy checks
 BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
-BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
-python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
+BLENDER_PATH=... python3 tests/studio_showcase.py target/release/bevel ./ws   # film and level recipes
+python3 tests/live_check.py target/debug/bevel /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
 ```
 
 **How much of Blender is covered.** [`docs/COVERAGE.md`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, or missing, with the reason. A task counts as proven when a test does it and measures the result. The totals for tasks, toolbar buttons, brushes and nodes are at the top of that page, and the gaps are named with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.
@@ -796,46 +796,57 @@ For the versioned studio publish workflow, see [rendering and recovery with Flam
 
 Without a Blender install (for example on a Linux box), `tests/fake-blender.sh` runs the same bridge on the official `bpy` wheel (`pip install bpy==5.3.0`).
 
-# The bgmcp plugin: a film and game studio
+## Moving from blender-gpu-mcp
+
+This project was called blender-gpu-mcp, its plugin `bgmcp` and its add-on GPU MCP Bridge. Old projects open as they are. To move a setup over:
+
+- **The program.** Install it again; the command is now `bevel`. `scripts/install.sh` turns an old `~/.local/bin/blender-gpu-mcp` into a link to it, so existing client settings keep working. If you installed with Cargo, run `cargo uninstall blender-gpu-mcp` and change the command in your client from `blender-gpu-mcp` to `bevel`.
+- **The Claude Code plugin.** Update the marketplace with `/plugin marketplace update prateekmulye`. Claude Code moves the plugin and its settings to the new name, and the commands become `/bevel:studio` and so on. If they are missing, run `/plugin install bevel@prateekmulye`. If you set the server path yourself, check that it still points at the program.
+- **A server you added by hand.** `claude mcp remove blender-gpu-mcp`, then add it again as shown above. Permission rules that name `mcp__blender-gpu-mcp__` tools need `mcp__bevel__` instead.
+- **Live mode.** Install the new add-on over the old one. It keeps your port and workspace.
+
+These need nothing from you: a token file in the old `blender-gpu-mcp` settings folder is still used, `BGMCP_WORKSPACE` still works when `BEVEL_WORKSPACE` is not set, and the hidden `.bgmcp` folders, the marks inside saved `.blend` files and the format names in exported JSON (such as `bgmcp.asset/1`) keep their old spelling so that nothing made earlier stops loading.
+
+# The Bevel plugin: a film and game studio
 
 [Back to the README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md) · [Every tool](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md) · [Proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md)
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 45 skills (8 of them slash commands) and 26 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bgmcp:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
+This repository is also a Claude Code plugin, **bevel**, and its own marketplace. It bundles the server config, 45 skills (8 of them slash commands) and 26 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bevel:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
 
 ```text
-/plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
+/plugin install bevel --marketplace prateekmulye/blender-gpu-mcp
 ```
 
-On Claude Code older than 2.1.275, run `/plugin marketplace add prateekmulye/blender-gpu-mcp` and then `/plugin install bgmcp@prateekmulye`.
+On Claude Code older than 2.1.275, run `/plugin marketplace add prateekmulye/blender-gpu-mcp` and then `/plugin install bevel@prateekmulye`.
 
-It also installs a hook that asks you before any paid generation call (video, image, audio, 3D, upscale or GPU rental) from a connected provider such as Higgsfield, so credits are never spent without your yes. It asks for your Blender workspace folder and the server binary (default `blender-gpu-mcp` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/) into `~/.claude/skills/`.
+It also installs a hook that asks you before any paid generation call (video, image, audio, 3D, upscale or GPU rental) from a connected provider such as Higgsfield, so credits are never spent without your yes. It asks for your Blender workspace folder and the server binary (default `bevel` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/) into `~/.claude/skills/`.
 
-![Previs frames from /bgmcp:previs](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/studio-previs.jpg)
+![Previs frames from /bevel:previs](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/studio-previs.jpg)
 
 **From an idea to hero frames, by tool calls only.** [`tests/studio_showcase.py`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/tests/studio_showcase.py) runs the same steps the skills teach: a shot list, a hill set with scattered rocks, a blocked-out character with a turnaround sheet, golden-hour light with a fog box and a grade, four shot cameras with real lenses, moves, Track To aims and lens shift for thirds, then start and end frames, clay frames, depth and normal passes and an animatic MP4. It also gray-boxes a game arena and exports it with colliders. These are previs blockouts (cylinder body, sphere head) at draft size, proof that the pipeline runs end to end, not final art.3, Metal).
 
 | ![Turnaround](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/studio-turnaround.jpg) | ![Level gray-box](https://raw.githubusercontent.com/prateekmulye/blender-gpu-mcp/main/docs/images/studio-level.jpg) |
 |---|---|
-| **Turnaround sheet** for consistent characters across shots and AI generations | **`/bgmcp:level`** gray-box with player metrics, landmark and cover, exported as GLB with trimesh colliders |
+| **Turnaround sheet** for consistent characters across shots and AI generations | **`/bevel:level`** gray-box with player metrics, landmark and cover, exported as GLB with trimesh colliders |
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/bgmcp:studio [what you want]` | The guided entry point: four questions (or your own prompt), a production brief, then the right agents in the right order |
-| `/bgmcp:film [idea]` | The whole film pipeline, pausing for your approval after the shot list, the previs and the hero frames |
-| `/bgmcp:shotlist [idea] [runtime]` | Logline, beat sheet and a `shotlist.json` with sizes, lenses, camera positions, moves, light, sound and prompts |
-| `/bgmcp:previs [shotlist.json]` | Sets, characters, one camera per shot, moves, composition, an animatic MP4 and a critic's review |
-| `/bgmcp:hero-frames [shots] [tier]` | A `handoff_pack` per shot (start and end frames, clay, depth, normals, edges, pose, exact camera) and `prompts.md` built from each pack's camera facts |
-| `/bgmcp:shot [description]` | One finished CG shot: set, light, camera move, effects, look frame, final render |
-| `/bgmcp:level [brief] [budget]` | A playable gray-box level with metrics, review renders and a GLB with colliders |
-| `/bgmcp:festival-check [file] [contest]` | Runtime, resolution, aspect, codec and audio checks, plus the rules a file can't prove |
+| `/bevel:studio [what you want]` | The guided entry point: four questions (or your own prompt), a production brief, then the right agents in the right order |
+| `/bevel:film [idea]` | The whole film pipeline, pausing for your approval after the shot list, the previs and the hero frames |
+| `/bevel:shotlist [idea] [runtime]` | Logline, beat sheet and a `shotlist.json` with sizes, lenses, camera positions, moves, light, sound and prompts |
+| `/bevel:previs [shotlist.json]` | Sets, characters, one camera per shot, moves, composition, an animatic MP4 and a critic's review |
+| `/bevel:hero-frames [shots] [tier]` | A `handoff_pack` per shot (start and end frames, clay, depth, normals, edges, pose, exact camera) and `prompts.md` built from each pack's camera facts |
+| `/bevel:shot [description]` | One finished CG shot: set, light, camera move, effects, look frame, final render |
+| `/bevel:level [brief] [budget]` | A playable gray-box level with metrics, review renders and a GLB with colliders |
+| `/bevel:festival-check [file] [contest]` | Runtime, resolution, aspect, codec and audio checks, plus the rules a file can't prove |
 
 ## Agents
 
 Each agent preloads the skills of its craft and sees only the tools of its craft (`scripts/agent_tools.py` writes and checks every allowlist). They learn from published methods of working filmmakers, actors and animators, with sources in each skill's `reference.md`, and never imitate a real person's likeness, voice or name.
 
-Start agents through `/bgmcp:studio`, which switches on each agent's toolsets before starting it. If you start an agent yourself, first enable the toolsets in its row of [`skills/studio/SKILL.md`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/studio/SKILL.md): an agent only sees tools that were on when it started.
+Start agents through `/bevel:studio`, which switches on each agent's toolsets before starting it. If you start an agent yourself, first enable the toolsets in its row of [`skills/studio/SKILL.md`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/studio/SKILL.md): an agent only sees tools that were on when it started.
 
 | Agent | Role |
 |---|---|
@@ -894,13 +905,13 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`action-design`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/action-design/SKILL.md) | Use when designing a fight, chase, stunt or any action sequence for film, animation or a game cinematic. Geography first, a top-view choreography map, stuntvis blocking with simple rigs in Blender, then camera coverage that keeps the action readable. Built on published principles (Jackie Chan's action comedy as analysed by Tony Zhou, Chad Stahelski's interviews on John Wick). Not for physics destruction (film-vfx) or acting beats in a dialogue scene (acting-methods). |
 | [`ai-video-handoff`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/ai-video-handoff/SKILL.md) | Use when Blender previs must feed an AI image or video model (Higgsfield, Seedance, Veo, Kling, Runway, Luma, LTX, Wan VACE, Cosmos Transfer and similar) or when a generated clip comes back into Blender - handoff_pack renders the conditioning pack (start/end frames, depth, normals, edges, pose, exact camera, control videos) at a quality tier, plate_ingest brings the clip in, continuity_check measures drift and says whether to reuse the Blender camera. Also covers spending rules. Not for fully rendered CG shots (cinematography plus film-vfx). |
 | [`animation-acting`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/animation-acting/SKILL.md) | Use when animating anything that should feel alive - characters, creatures, props, vehicles or cameras - for film or games. Timing and spacing, easing, anticipation and overshoot, arcs, holds, cycles and layered actions, mapped to animate, pose_keys, shape_key, nla_strip and bake_anim settings. Not for physics simulations (film-vfx, physics-for-games) or camera framing (cinematography). |
-| [`animation-styles`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/animation-styles/SKILL.md) | Use when a film or game should not look like default CG - a comic-book graphic look, a painterly look, anime-style limited animation or a stop-motion feel. Gives the published thinking behind each family (the 12 principles, Spider-Verse's twos and ink lines, Arcane's painted textures and 2D effects) and verified blender-gpu-mcp recipes - stepped keys on twos, Grease Pencil line art over 3D, no motion blur, colour misregistration in the compositor. Not for timing basics (animation-acting) or colour grading (lighting-and-color). |
-| [`blender-gpu-mcp`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
+| [`animation-styles`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/animation-styles/SKILL.md) | Use when a film or game should not look like default CG - a comic-book graphic look, a painterly look, anime-style limited animation or a stop-motion feel. Gives the published thinking behind each family (the 12 principles, Spider-Verse's twos and ink lines, Arcane's painted textures and 2D effects) and verified Bevel recipes - stepped keys on twos, Grease Pencil line art over 3D, no motion blur, colour misregistration in the compositor. Not for timing basics (animation-acting) or colour grading (lighting-and-color). |
+| [`bevel`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/bevel/SKILL.md) | Use first whenever you drive Blender through the bevel server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bevel command to load for a film, game or asset task. |
 | [`character-motion`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/character-motion/SKILL.md) | Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency). |
 | [`crowd-animation`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/crowd-animation/SKILL.md) | Use when a shot needs many moving people or animals - a busy street, an audience, an army, a herd, a stampede, a flock of birds or a school of fish that avoid each other, walls and threats and do not move in step. Not for one or two characters (character-motion) or for scattering still props (procedural-environment). |
 | [`character-rigging`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/character-rigging/SKILL.md) | Use when a character needs controls to be posed by hand - a full control rig, IK and FK, hands that hold something, editing motion capture by hand, saved poses, animal rigs, drivers and custom properties |
 | [`characters-and-consistency`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
-| [`cinematography`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
+| [`cinematography`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact Bevel calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
 | [`destruction`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/destruction/SKILL.md) | Use when something solid has to break in Blender - walls smashed, glass shattered, bricks knocked out, wood splintered, columns crumbling, blasts - with pieces that hold until they are hit, and debris and dust where the impacts are. Not for fire, smoke or explosions as fluids (film-vfx) or cloth tearing. |
 | [`edit-and-animatic`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |
 | [`editorial-exchange`](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/skills/editorial-exchange/SKILL.md) | Move an edit between Blender's video editor and Premiere Pro, DaVinci Resolve, Avid Media Composer or another editor as OpenTimelineIO (.otio) or EDL, check a timeline file frame by frame, relink media, and read or write subtitle files (.srt, .vtt). |
@@ -949,7 +960,7 @@ In desktop Blender, save the edited image in the Image Editor before packing it.
 Run the desktop check in a graphics-enabled Blender 5.3.0 session. `NEW_FOLDER` must not exist.
 
 ```bash
-BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/blender-gpu-mcp NEW_FOLDER
+BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/bevel NEW_FOLDER
 ```
 
 The check paints a UV-mapped material with Blender's stock brush, rejects the unpacked image, then publishes the packed asset and a shot pinned to it. Only `studio/` is copied to the new location. A fresh desktop profile reopens the shot and measures decoded pixels, packed file bytes, shader binding, UVs, color space, and publish hashes. Brush strokes and packing are artist steps in this workflow.
@@ -962,7 +973,7 @@ Before writing this we reviewed the existing servers. One had no Apple Silicon b
 
 Checked 13 December 2026. Star counts and features change, so follow the sources. The other tools do things this one deliberately doesn't (run any Python, fetch assets, call AI generators), so pick by what you need.
 
-| | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
+| | **Bevel** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
 | Runs model-written Python | **Never.** 248 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
@@ -978,7 +989,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 **AI generation inside Blender, compared.** These tools generate media from Blender; this server instead hands exact Blender data to whatever generator you use and checks the result.
 
-| | **blender-gpu-mcp `handoff`** | [Higgsfield Blender add-on](https://higgsfield.ai/blog/higgsfield-blender-plugin) | [Reshoot](https://superhivemarket.com/products/reshoot) | [ComfyUI-BlenderAI-node](https://github.com/AIGODLIKE/ComfyUI-BlenderAI-node) |
+| | **Bevel `handoff`** | [Higgsfield Blender add-on](https://higgsfield.ai/blog/higgsfield-blender-plugin) | [Reshoot](https://superhivemarket.com/products/reshoot) | [ComfyUI-BlenderAI-node](https://github.com/AIGODLIKE/ComfyUI-BlenderAI-node) |
 |---|---|---|---|---|
 | What leaves Blender | Start/end frames, clay, inverse depth, normals, structure edges, OpenPose skeleton, per-frame camera intrinsics and extrinsics, control videos, SHA-256 manifest | Scene as the starting point for cloud generation; phone-driven camera | Beauty, mist depth, world normals, albedo, selection mask to your local ComfyUI | Whatever your ComfyUI graph reads |
 | What comes back | The clip as frames and a movie clip, plus a measured continuity report (structure kept, framing shift, colour, format) and a camera recommendation | Meshes, rigs, images and flat videos into the scene | Images, and short Wan 2.2 videos, in the Image Editor | Images |

@@ -1,4 +1,4 @@
-# blender-gpu-mcp
+# Bevel
 
 **Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 248 typed tools, and [a recorded test run behind each claim](docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
@@ -61,7 +61,7 @@ python3 scripts/proof.py page                       # write the proof page again
 
 ### Not proven yet
 
-- **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
+- **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro three tests are recorded: rendering on Metal, safety, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
 - **Blender's own window.** Live mode has a connection test, not a long working session.
 - **Windows and Godot.** Not tried.
 - **Maya, Houdini, Nuke, Resolve, Premiere, Avid, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.
@@ -72,19 +72,19 @@ The [full list](docs/PROOF.md#what-is-not-proven) is kept next to the claims.
 
 ```bash
 cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked
-blender-gpu-mcp doctor        # finds Blender and says what Cycles will render on
-claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets
+bevel doctor                  # finds Blender and says what Cycles will render on
+claude mcp add bevel -- bevel serve --workspace ~/BlenderAssets
 ```
 
-Then ask for something like *"make a low-poly wooden crate, render it and export a GLB for three.js"*. Everything lands in `~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients run the same `blender-gpu-mcp serve` command. No binary release is published yet, so this builds from source.
+Then ask for something like *"make a low-poly wooden crate, render it and export a GLB for three.js"*. Everything lands in `~/BlenderAssets`. Claude Desktop, Cursor and other MCP clients run the same `bevel serve` command. No binary release is published yet, so this builds from source. If you used this under its old name, blender-gpu-mcp, see [Moving from blender-gpu-mcp](docs/SERVER.md#moving-from-blender-gpu-mcp).
 
 The first render on a graphics chip is slow, because Blender compiles its shaders once. Run one small render after installing so your client does not time out on the first real one.
 
 Prefer guided film and game work? The same repository is a Claude Code plugin with 45 skills (8 of them slash commands) and 26 specialist agents:
 
 ```text
-/plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
-/bgmcp:studio
+/plugin install bevel --marketplace prateekmulye/blender-gpu-mcp
+/bevel:studio
 ```
 
 ## See it work
@@ -133,7 +133,7 @@ By default the server lists 29 tools (24 KB). Turning on all optional toolsets l
 - **It never generates media or downloads assets.** You run generators yourself and bring the result back; `handoff` prepares and checks it.
 - **Only Blender 5.3 is tested.** The server starts on 4.2 or newer, but most toolsets use 5.x features.
 
-mcp-name: io.github.prateekmulye/blender-gpu-mcp
+mcp-name: io.github.prateekmulye/bevel
 
 ## License
 

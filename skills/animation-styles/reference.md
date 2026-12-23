@@ -22,4 +22,4 @@ Wikipedia, "Limited animation", https://en.wikipedia.org/wiki/Limited_animation
 
 ## Our own tests (not from these sources)
 
-The Blender recipes (CONSTANT keys, Line Art radius 0.03, the Misregister group, Freestyle showing no lines headless) were verified by us in Blender 5.3 through blender-gpu-mcp. Stop-motion and anime notes are common practice, not quotes.
+The Blender recipes (CONSTANT keys, Line Art radius 0.03, the Misregister group, Freestyle showing no lines headless) were verified by us in Blender 5.3 through Bevel. Stop-motion and anime notes are common practice, not quotes.

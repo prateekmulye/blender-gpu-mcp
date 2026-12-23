@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Write (or check) the `tools:` allowlist in every agents/*.md from one table.
 
-Each agent gets the built-in tools it needs plus the blender-gpu-mcp tools of its
+Each agent gets the built-in tools it needs plus the Bevel tools of its
 craft, under both names Claude Code can give them: the plugin name
 (mcp__plugin_bgmcp_blender-gpu-mcp__<tool>) and the name of a server added by hand
-(mcp__blender-gpu-mcp__<tool>). An entry that matches no tool is ignored, so one
+(mcp__bevel__<tool>). An entry that matches no tool is ignored, so one
 file works both ways.
 
 The allowlist narrows what each agent sees and reaches for. It is not the security
@@ -25,7 +25,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENTS = os.path.join(ROOT, "agents")
-PLUGIN, SERVER = "bgmcp", "blender-gpu-mcp"
+PLUGIN, SERVER = "bevel", "bevel"
 
 READ = ["Read", "Glob", "Grep"]
 WRITE = READ + ["Write", "Edit"]
@@ -207,7 +207,7 @@ def main(argv):
         for name, spec in AGENT_TOOLS.items():
             for t in spec["mcp"]:
                 if t not in known:
-                    problems.append(f"{name}: unknown blender-gpu-mcp tool {t}")
+                    problems.append(f"{name}: unknown Bevel tool {t}")
         side = schemas[:-5] + ".toolsets.json" if schemas.endswith(".json") else schemas + ".toolsets.json"
         if os.path.exists(side):
             owner = json.load(open(side))

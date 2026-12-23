@@ -2,7 +2,7 @@
 and after a client restart, journal replay, checkpoints, atomic batches,
 progress notifications and the live status file.
 
-    BLENDER_PATH=... python3 tests/session_check.py target/debug/blender-gpu-mcp OUT_DIR
+    BLENDER_PATH=... python3 tests/session_check.py target/debug/bevel OUT_DIR
 (In containers BLENDER_PATH can be tests/fake-blender.sh with BPY_PYTHON set.)
 Standard library only. Linux and macOS (uses pgrep to find Blender).
 """
@@ -203,8 +203,8 @@ import http.client, socket, tempfile
 home = tempfile.mkdtemp()
 env = dict(os.environ, HOME=home, XDG_CONFIG_HOME=os.path.join(home, ".config"))
 subprocess.run([exe, "token"], env=env, check=True, capture_output=True)
-cfg = os.path.join(home, "Library/Application Support/blender-gpu-mcp/token") if sys.platform == "darwin" \
-    else os.path.join(home, ".config/blender-gpu-mcp/token")
+cfg = os.path.join(home, "Library/Application Support/bevel/token") if sys.platform == "darwin" \
+    else os.path.join(home, ".config/bevel/token")
 tok = open(cfg).read().strip()
 with socket.socket() as so:
     so.bind(("127.0.0.1", 0)); hport = so.getsockname()[1]

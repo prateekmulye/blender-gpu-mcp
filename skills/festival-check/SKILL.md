@@ -5,7 +5,7 @@ argument-hint: "[video path in the workspace] [contest name, default Higgsfield]
 disable-model-invocation: true
 ---
 
-# /bgmcp:festival-check
+# /bevel:festival-check
 
 File and contest: $ARGUMENTS
 

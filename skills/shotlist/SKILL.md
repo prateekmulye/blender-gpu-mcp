@@ -1,11 +1,11 @@
 ---
 name: shotlist
-description: Turn an idea or logline into a story (logline, beat sheet, runtime plan) and a shotlist.json with shot sizes, lenses, camera positions, moves, light, sound and AI prompts, ready for /bgmcp:previs.
+description: Turn an idea or logline into a story (logline, beat sheet, runtime plan) and a shotlist.json with shot sizes, lenses, camera positions, moves, light, sound and AI prompts, ready for /bevel:previs.
 argument-hint: "[idea or logline] [target runtime, e.g. 3:30]"
 disable-model-invocation: true
 ---
 
-# /bgmcp:shotlist
+# /bevel:shotlist
 
 Idea: $ARGUMENTS
 

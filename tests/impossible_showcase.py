@@ -1,6 +1,6 @@
 """Render the impossible geometry clips in the README with real tool calls.
 
-    BLENDER_PATH=... python3 tests/impossible_showcase.py target/release/blender-gpu-mcp WORKSPACE [CLIP ...]
+    BLENDER_PATH=... python3 tests/impossible_showcase.py target/release/bevel WORKSPACE [CLIP ...]
 Clips: orbit stairs mirror hyper eversion portal. SHOWCASE_DRAFT=1 renders small stills instead.
 """
 import json

@@ -1,7 +1,7 @@
 """Write every tool's input schema (all toolsets on) to a JSON file, for skills_check.py --schemas,
 and each tool's toolset to OUT with .toolsets.json in place of .json, for agent_tools.py --check.
 
-    BLENDER_PATH=... python3 tests/dump_schemas.py target/debug/blender-gpu-mcp OUT.json
+    BLENDER_PATH=... python3 tests/dump_schemas.py target/debug/bevel OUT.json
 """
 import json
 import subprocess

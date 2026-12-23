@@ -616,7 +616,7 @@ fn manifest(kind: &str, id: &str, files: Value, blender: &str, extra: Map<String
         "kind": kind,
         "files": files,
         "coordinates": {"up": "+Y", "forward": "+Z", "units": "meters"},
-        "generator": {"tool": "blender-gpu-mcp", "version": VERSION, "blender": blender},
+        "generator": {"tool": "bevel", "version": VERSION, "blender": blender},
         "review": "pending",
         "created_unix": now(),
     });
@@ -638,7 +638,7 @@ fn phaser_atlas(image_name: &str, w: u64, h: u64, anims: &Value) -> Value {
             );
         }
     }
-    json!({"frames": frames, "meta": {"app": "blender-gpu-mcp", "version": VERSION, "image": image_name,
+    json!({"frames": frames, "meta": {"app": "bevel", "version": VERSION, "image": image_name,
             "format": "RGBA8888", "size": {"w": w, "h": h}, "scale": "1"}})
 }
 
@@ -926,7 +926,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         }
         "blender_status" => {
             let mut r = bridge.call("status", json!({}), secs(60))?;
-            r["server"] = json!({"name": "blender-gpu-mcp", "version": VERSION, "network": "loopback only", "telemetry": false, "raw_python": false});
+            r["server"] = json!({"name": "bevel", "version": VERSION, "network": "loopback only", "telemetry": false, "raw_python": false});
             Ok(simple(r))
         }
         "delete_object" => Ok(simple(bridge.call("delete", Value::Object(a), secs(60))?)),

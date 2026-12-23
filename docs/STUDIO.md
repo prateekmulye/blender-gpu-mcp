@@ -1,43 +1,43 @@
-# The bgmcp plugin: a film and game studio
+# The Bevel plugin: a film and game studio
 
 [Back to the README](../README.md) · [Every tool](TOOLS.md) · [Proof](PROOF.md)
 
-This repository is also a Claude Code plugin, **bgmcp**, and its own marketplace. It bundles the server config, 45 skills (8 of them slash commands) and 26 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bgmcp:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
+This repository is also a Claude Code plugin, **bevel**, and its own marketplace. It bundles the server config, 45 skills (8 of them slash commands) and 26 specialist agents, one per film or game craft and one or more per Blender workspace, each with its own tool allowlist. Start with **`/bevel:studio`**: it asks what you are making, the tradition and look, where you are starting and what you want out (or reads your own prompt), writes the brief, and runs the work through the agents with approval stops.
 
 ```text
-/plugin install bgmcp --marketplace prateekmulye/blender-gpu-mcp
+/plugin install bevel --marketplace prateekmulye/blender-gpu-mcp
 ```
 
-On Claude Code older than 2.1.275, run `/plugin marketplace add prateekmulye/blender-gpu-mcp` and then `/plugin install bgmcp@prateekmulye`.
+On Claude Code older than 2.1.275, run `/plugin marketplace add prateekmulye/blender-gpu-mcp` and then `/plugin install bevel@prateekmulye`.
 
-It also installs a hook that asks you before any paid generation call (video, image, audio, 3D, upscale or GPU rental) from a connected provider such as Higgsfield, so credits are never spent without your yes. It asks for your Blender workspace folder and the server binary (default `blender-gpu-mcp` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](../skills/) into `~/.claude/skills/`.
+It also installs a hook that asks you before any paid generation call (video, image, audio, 3D, upscale or GPU rental) from a connected provider such as Higgsfield, so credits are never spent without your yes. It asks for your Blender workspace folder and the server binary (default `bevel` on your PATH). If you added the server by hand with `claude mcp add`, remove that entry so the tools are not listed twice. The skills also work without the plugin: copy a folder from [`skills/`](../skills/) into `~/.claude/skills/`.
 
-![Previs frames from /bgmcp:previs](images/studio-previs.jpg)
+![Previs frames from /bevel:previs](images/studio-previs.jpg)
 
 **From an idea to hero frames, by tool calls only.** [`tests/studio_showcase.py`](../tests/studio_showcase.py) runs the same steps the skills teach: a shot list, a hill set with scattered rocks, a blocked-out character with a turnaround sheet, golden-hour light with a fog box and a grade, four shot cameras with real lenses, moves, Track To aims and lens shift for thirds, then start and end frames, clay frames, depth and normal passes and an animatic MP4. It also gray-boxes a game arena and exports it with colliders. These are previs blockouts (cylinder body, sphere head) at draft size, proof that the pipeline runs end to end, not final art.3, Metal).
 
 | ![Turnaround](images/studio-turnaround.jpg) | ![Level gray-box](images/studio-level.jpg) |
 |---|---|
-| **Turnaround sheet** for consistent characters across shots and AI generations | **`/bgmcp:level`** gray-box with player metrics, landmark and cover, exported as GLB with trimesh colliders |
+| **Turnaround sheet** for consistent characters across shots and AI generations | **`/bevel:level`** gray-box with player metrics, landmark and cover, exported as GLB with trimesh colliders |
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/bgmcp:studio [what you want]` | The guided entry point: four questions (or your own prompt), a production brief, then the right agents in the right order |
-| `/bgmcp:film [idea]` | The whole film pipeline, pausing for your approval after the shot list, the previs and the hero frames |
-| `/bgmcp:shotlist [idea] [runtime]` | Logline, beat sheet and a `shotlist.json` with sizes, lenses, camera positions, moves, light, sound and prompts |
-| `/bgmcp:previs [shotlist.json]` | Sets, characters, one camera per shot, moves, composition, an animatic MP4 and a critic's review |
-| `/bgmcp:hero-frames [shots] [tier]` | A `handoff_pack` per shot (start and end frames, clay, depth, normals, edges, pose, exact camera) and `prompts.md` built from each pack's camera facts |
-| `/bgmcp:shot [description]` | One finished CG shot: set, light, camera move, effects, look frame, final render |
-| `/bgmcp:level [brief] [budget]` | A playable gray-box level with metrics, review renders and a GLB with colliders |
-| `/bgmcp:festival-check [file] [contest]` | Runtime, resolution, aspect, codec and audio checks, plus the rules a file can't prove |
+| `/bevel:studio [what you want]` | The guided entry point: four questions (or your own prompt), a production brief, then the right agents in the right order |
+| `/bevel:film [idea]` | The whole film pipeline, pausing for your approval after the shot list, the previs and the hero frames |
+| `/bevel:shotlist [idea] [runtime]` | Logline, beat sheet and a `shotlist.json` with sizes, lenses, camera positions, moves, light, sound and prompts |
+| `/bevel:previs [shotlist.json]` | Sets, characters, one camera per shot, moves, composition, an animatic MP4 and a critic's review |
+| `/bevel:hero-frames [shots] [tier]` | A `handoff_pack` per shot (start and end frames, clay, depth, normals, edges, pose, exact camera) and `prompts.md` built from each pack's camera facts |
+| `/bevel:shot [description]` | One finished CG shot: set, light, camera move, effects, look frame, final render |
+| `/bevel:level [brief] [budget]` | A playable gray-box level with metrics, review renders and a GLB with colliders |
+| `/bevel:festival-check [file] [contest]` | Runtime, resolution, aspect, codec and audio checks, plus the rules a file can't prove |
 
 ## Agents
 
 Each agent preloads the skills of its craft and sees only the tools of its craft (`scripts/agent_tools.py` writes and checks every allowlist). They learn from published methods of working filmmakers, actors and animators, with sources in each skill's `reference.md`, and never imitate a real person's likeness, voice or name.
 
-Start agents through `/bgmcp:studio`, which switches on each agent's toolsets before starting it. If you start an agent yourself, first enable the toolsets in its row of [`skills/studio/SKILL.md`](../skills/studio/SKILL.md): an agent only sees tools that were on when it started.
+Start agents through `/bevel:studio`, which switches on each agent's toolsets before starting it. If you start an agent yourself, first enable the toolsets in its row of [`skills/studio/SKILL.md`](../skills/studio/SKILL.md): an agent only sees tools that were on when it started.
 
 | Agent | Role |
 |---|---|
@@ -96,13 +96,13 @@ The film skills follow what the winners of the 2026 Higgsfield Global Film Festi
 | [`action-design`](../skills/action-design/SKILL.md) | Use when designing a fight, chase, stunt or any action sequence for film, animation or a game cinematic. Geography first, a top-view choreography map, stuntvis blocking with simple rigs in Blender, then camera coverage that keeps the action readable. Built on published principles (Jackie Chan's action comedy as analysed by Tony Zhou, Chad Stahelski's interviews on John Wick). Not for physics destruction (film-vfx) or acting beats in a dialogue scene (acting-methods). |
 | [`ai-video-handoff`](../skills/ai-video-handoff/SKILL.md) | Use when Blender previs must feed an AI image or video model (Higgsfield, Seedance, Veo, Kling, Runway, Luma, LTX, Wan VACE, Cosmos Transfer and similar) or when a generated clip comes back into Blender - handoff_pack renders the conditioning pack (start/end frames, depth, normals, edges, pose, exact camera, control videos) at a quality tier, plate_ingest brings the clip in, continuity_check measures drift and says whether to reuse the Blender camera. Also covers spending rules. Not for fully rendered CG shots (cinematography plus film-vfx). |
 | [`animation-acting`](../skills/animation-acting/SKILL.md) | Use when animating anything that should feel alive - characters, creatures, props, vehicles or cameras - for film or games. Timing and spacing, easing, anticipation and overshoot, arcs, holds, cycles and layered actions, mapped to animate, pose_keys, shape_key, nla_strip and bake_anim settings. Not for physics simulations (film-vfx, physics-for-games) or camera framing (cinematography). |
-| [`animation-styles`](../skills/animation-styles/SKILL.md) | Use when a film or game should not look like default CG - a comic-book graphic look, a painterly look, anime-style limited animation or a stop-motion feel. Gives the published thinking behind each family (the 12 principles, Spider-Verse's twos and ink lines, Arcane's painted textures and 2D effects) and verified blender-gpu-mcp recipes - stepped keys on twos, Grease Pencil line art over 3D, no motion blur, colour misregistration in the compositor. Not for timing basics (animation-acting) or colour grading (lighting-and-color). |
-| [`blender-gpu-mcp`](../skills/blender-gpu-mcp/SKILL.md) | Use first whenever you drive Blender through the blender-gpu-mcp server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bgmcp command to load for a film, game or asset task. |
+| [`animation-styles`](../skills/animation-styles/SKILL.md) | Use when a film or game should not look like default CG - a comic-book graphic look, a painterly look, anime-style limited animation or a stop-motion feel. Gives the published thinking behind each family (the 12 principles, Spider-Verse's twos and ink lines, Arcane's painted textures and 2D effects) and verified Bevel recipes - stepped keys on twos, Grease Pencil line art over 3D, no motion blur, colour misregistration in the compositor. Not for timing basics (animation-acting) or colour grading (lighting-and-color). |
+| [`bevel`](../skills/bevel/SKILL.md) | Use first whenever you drive Blender through the bevel server. Covers toolsets, token-saving habits, the workspace sandbox, budgets, common pitfalls and which skill or /bevel command to load for a film, game or asset task. |
 | [`character-motion`](../skills/character-motion/SKILL.md) | Use when a character has to walk, run, move from motion capture, or talk - BVH or FBX import, moving animation between rigs, walk and run cycles, sliding feet, looping clips, facial expressions, blinks and lip sync to a voice recording. Not for hand-keyed acting (animation-acting) or building a character's look (characters-and-consistency). |
 | [`crowd-animation`](../skills/crowd-animation/SKILL.md) | Use when a shot needs many moving people or animals - a busy street, an audience, an army, a herd, a stampede, a flock of birds or a school of fish that avoid each other, walls and threats and do not move in step. Not for one or two characters (character-motion) or for scattering still props (procedural-environment). |
 | [`character-rigging`](../skills/character-rigging/SKILL.md) | Use when a character needs controls to be posed by hand - a full control rig, IK and FK, hands that hold something, editing motion capture by hand, saved poses, animal rigs, drivers and custom properties |
 | [`characters-and-consistency`](../skills/characters-and-consistency/SKILL.md) | Use when designing, blocking out, sculpting, rigging or posing a character for a film or game, and when making character turnaround and expression sheets that keep a character identical across every shot and every AI video generation. Covers proportions, silhouette, naming, turnarounds, shape-key expressions and rigs. For a game-ready sculpt to engine pipeline load sculpt-to-game-character as well. |
-| [`cinematography`](../skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact blender-gpu-mcp calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
+| [`cinematography`](../skills/cinematography/SKILL.md) | Use whenever you place, aim, move or frame a camera for a film shot, previs, trailer or cinematic game scene. Shot sizes, lens choice by feel, composition (thirds, headroom, lead room), the 180-degree rule, camera moves (push, crane, orbit, dolly zoom, handheld) and depth of field, each mapped to exact Bevel calls. Not for sprite or turntable cameras (render_sprites and turntable handle those). |
 | [`destruction`](../skills/destruction/SKILL.md) | Use when something solid has to break in Blender - walls smashed, glass shattered, bricks knocked out, wood splintered, columns crumbling, blasts - with pieces that hold until they are hit, and debris and dust where the impacts are. Not for fire, smoke or explosions as fluids (film-vfx) or cloth tearing. |
 | [`edit-and-animatic`](../skills/edit-and-animatic/SKILL.md) | Storyboard a sequence with a camera per shot, build an animatic with captions and crossfades, and cut a video edit with footage, music, titles, fades and transitions. Exports an MP4 with sound. |
 | [`editorial-exchange`](../skills/editorial-exchange/SKILL.md) | Move an edit between Blender's video editor and Premiere Pro, DaVinci Resolve, Avid Media Composer or another editor as OpenTimelineIO (.otio) or EDL, check a timeline file frame by frame, relink media, and read or write subtitle files (.srt, .vtt). |
@@ -151,7 +151,7 @@ In desktop Blender, save the edited image in the Image Editor before packing it.
 Run the desktop check in a graphics-enabled Blender 5.3.0 session. `NEW_FOLDER` must not exist.
 
 ```bash
-BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/blender-gpu-mcp NEW_FOLDER
+BLENDER_PATH=/path/to/Blender python3 tests/texture_paint_relocation.py target/debug/bevel NEW_FOLDER
 ```
 
 The check paints a UV-mapped material with Blender's stock brush, rejects the unpacked image, then publishes the packed asset and a shot pinned to it. Only `studio/` is copied to the new location. A fresh desktop profile reopens the shot and measures decoded pixels, packed file bytes, shader binding, UVs, color space, and publish hashes. Brush strokes and packing are artist steps in this workflow.
