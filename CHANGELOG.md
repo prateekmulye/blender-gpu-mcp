@@ -11,6 +11,15 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - The `brushes` toolset: `brush_stroke` runs every Blender brush type along world points with nothing on screen, `brush_shape` does box, lasso, polygon and line masks, trims and cuts, and `paint_canvas`, `udim_layout`, `uv_brush`, `sculpt_filter` and `brush_info` cover pictures, layers, UDIM tiles and UVs. 50 brushes are compared with strokes recorded from a mouse.
 - Everything shown in the overview video "Everything Blender can do in one video", one measured scene per kind of work (`tests/video_features.py`, 45 scenes). New for it: the `vehicles` toolset (`vehicle_rig`, `vehicle_drive`, `traffic_new`), `garment_new`, `contact_marks`, `sound_keys`, `picture_scopes`, `vdb_import`, a live compositor, spray, foam and bubbles in `liquid_sim`, and settings and masks for the color modifiers of `strip_edit`.
 - `cell_new` can leave out the nucleus.
+- `render`, `render_animation` and `render_passes` take `isolated` to put every setting back afterwards. `solve_camera` takes `tripod` for shots that only turn, and `overlay` for a picture of the tracks. `set_material` takes `shared`.
+- `bench/blind.py`: sealed trials that another person can open again from scratch, with scripted, agent and human work counted apart and failures kept. `blender-gpu-mcp effects` lists what every tool changes, and `tests/trace_effects.py` checks that list against real runs.
+- Fixed: `keyframe` and `pose_keys` changed the interpolation of keys that were not named, so a walk drifted when its tail was looped.
+- Fixed: a render that failed late, such as on a full disk, left its settings and a camera behind. Pictures and videos now replace the earlier file only once they are complete.
+- Fixed: `export_model` gave wrong bounds and no vertices for copies of a mesh. The numbers are now read from the exported file.
+- Fixed: the terrain guide led to flat ground; both of its ways are now runnable examples. `ocean` ran at the wrong speed at any rate but 24.
+- Fixed: a session with more than 100 unsaved steps could not be opened again, and turntables, storyboards and baked maps vanished after a crash.
+- Fixed: `solve_camera` accepted shots that hold no depth, with a perfect score. It now refuses them and says why.
+- Fixed: `set_material` repainted every object that shared a mesh, and reset what a reused material already had. It now paints only the named object and lists every other object it changes.
 - Fixed: the compositor gave a black picture when the scene had render layers, and `render_passes` silently left out the shadow pass in Cycles (it now says to use EEVEE).
 - `describe` returns chosen settings for every item of a list at once.
 - Works with small models: `serve --compact` lists six tools that reach all the others (`find_tools` searches in plain words, `run_tool` runs by name); argument slips with one possible meaning are fixed and reported; `on` stands an object on the ground or on another object; `scene_check` measures framing, overlaps and light for models without vision; every skill and role is served as MCP prompts, resources and the `guide` tool.

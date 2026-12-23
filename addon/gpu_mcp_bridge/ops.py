@@ -17,6 +17,9 @@ import bpy
 import mathutils
 import numpy as np
 
+from . import gltf_measure
+from .render_scope import Scope, staged
+
 WORKSPACE = None  # set by bridge.configure()
 PROGRESS = None  # set by the bridge while a request runs: sends a progress line
 
@@ -259,26 +262,6 @@ def _read_export(out):
                     path.write_bytes(blob)
                     sizes.append(list(imbuf.load(str(path)).size))
         return doc, sizes
-
-
-def _triangle_count(doc, mesh_nodes):
-    """Count each emitted instance, even when nodes share mesh data."""
-    total = 0
-    for node in mesh_nodes:
-        copies = 1
-        instancing = node.get("extensions", {}).get("EXT_mesh_gpu_instancing")
-        if instancing:
-            attribute = next(iter(instancing["attributes"].values()))
-            copies = doc["accessors"][attribute]["count"]
-        for primitive in doc["meshes"][node["mesh"]]["primitives"]:
-            mode = primitive.get("mode", 4)
-            if mode not in (4, 5, 6):  # Points and lines have no triangles.
-                continue
-            accessor = primitive.get("indices", primitive["attributes"]["POSITION"])
-            count = doc["accessors"][accessor]["count"]
-            # TRIANGLES uses triples. Strips and fans add one triangle per element after the first two.
-            total += copies * (count // 3 if mode == 4 else count - 2)
-    return total
 
 
 def _mesh_objects(names=None):
@@ -587,12 +570,50 @@ def op_shade(args):
     return {"name": o.name, "mode": mode}
 
 
+def _users(match):
+    """Names of the objects in any scene for which match holds."""
+    return sorted(o.name for o in bpy.data.objects if o.users_scene and match(o))
+
+
 def op_set_material(args):
     o = _obj(_name(args))
     if o.type not in ("MESH", "CURVE", "SURFACE", "META", "FONT"):
         raise OpError("object cannot hold materials")
     mname = _name(args, "material", required=False) or f"{o.name}_mat"
-    mat = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
+    mat = bpy.data.materials.get(mname)
+    # Read everything first: a refused call changes nothing. A material that
+    # exists keeps what this call does not mention.
+    new = {} if mat else {"base_color": [0.8, 0.8, 0.8, 1.0], "metallic": 0.0, "roughness": 0.5, "alpha": 1.0}
+    want = []
+    for key, sockets, lo, hi in (
+        ("base_color", ("Base Color",), 0, 1),
+        ("metallic", ("Metallic",), 0, 1),
+        ("roughness", ("Roughness",), 0, 1),
+        ("emission_color", ("Emission Color", "Emission"), 0, 1),
+        ("emission_strength", ("Emission Strength",), 0, 1000),
+        ("alpha", ("Alpha",), 0, 1),
+        ("transmission", ("Transmission Weight", "Transmission"), 0, 1),
+        # Newer Principled BSDF inputs (Blender 5.x), set only where this build has them.
+        ("dispersion", ("Transmission Dispersion Scale", "Dispersion"), 0, 1),
+        ("thin_wall", ("Thin Wall",), 0, 1),
+        ("diffuse_roughness", ("Diffuse Roughness",), 0, 1),
+        ("thin_film_thickness", ("Thin Film Thickness",), 0, 100000),
+        ("coat", ("Coat Weight",), 0, 1),
+        ("sheen", ("Sheen Weight",), 0, 1),
+    ):
+        if key in args or key in new:
+            read = _vec(args, key, new.get(key), lo, hi, n=4) if key.endswith("color") else _num(args, key, new.get(key), lo, hi)
+            want.append((key, sockets, read))
+        elif key == "emission_strength" and "emission_color" in args:
+            want.append((key, sockets, 1.0))
+    mesh_users = _users(lambda x: x.data == o.data and x != o)
+    shared = args.get("shared", False)
+    slot = o.material_slots[0] if o.material_slots else None
+    if shared and slot and slot.link == "OBJECT":
+        raise OpError(f"{o.name} has paint of its own, which hides the paint of the shared mesh: leave out shared")
+    looks_like = _users(lambda x: x != o and any(m.material == mat for m in x.material_slots)) if mat and want else []
+    if mat is None:
+        mat = bpy.data.materials.new(mname)
     try:
         if not mat.use_nodes:
             mat.use_nodes = True
@@ -601,21 +622,15 @@ def op_set_material(args):
     bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
     if bsdf is None:
         bsdf = mat.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
-    inp = bsdf.inputs
-    color = _vec(args, "base_color", [0.8, 0.8, 0.8, 1.0], 0, 1, n=4)
-    inp["Base Color"].default_value = color
-    inp["Metallic"].default_value = _num(args, "metallic", 0.0, 0, 1)
-    inp["Roughness"].default_value = _num(args, "roughness", 0.5, 0, 1)
-    applied = ["base_color", "metallic", "roughness"]
-    if "emission_color" in args:
-        key = "Emission Color" if "Emission Color" in inp else "Emission"
-        inp[key].default_value = _vec(args, "emission_color", None, 0, 1, n=4)
-        if "Emission Strength" in inp:
-            inp["Emission Strength"].default_value = _num(args, "emission_strength", 1.0, 0, 1000)
-        applied.append("emission")
-    alpha = _num(args, "alpha", 1.0, 0, 1)
-    inp["Alpha"].default_value = alpha
-    if alpha < 1.0:
+    applied = []
+    for key, sockets, value in want:
+        sock = next((bsdf.inputs[n] for n in sockets if n in bsdf.inputs), None)
+        if sock is None:
+            continue
+        sock.default_value = bool(value) if isinstance(sock.default_value, bool) else value
+        if key in ("base_color", "metallic", "roughness") or key in args:
+            applied.append("emission" if key == "emission_color" else key)
+    if args.get("alpha", 1.0) < 1.0:
         for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
             if hasattr(mat, attr):
                 try:
@@ -623,32 +638,21 @@ def op_set_material(args):
                     break
                 except TypeError:
                     continue
-    # Newer Principled BSDF inputs (Blender 5.x), set only where this build has them.
-    for key, sockets, lo, hi in (
-        ("dispersion", ("Transmission Dispersion Scale", "Dispersion"), 0, 1),
-        ("thin_wall", ("Thin Wall",), 0, 1),
-        ("diffuse_roughness", ("Diffuse Roughness",), 0, 1),
-        ("thin_film_thickness", ("Thin Film Thickness",), 0, 100000),
-        ("coat", ("Coat Weight",), 0, 1),
-        ("sheen", ("Sheen Weight",), 0, 1),
-    ):
-        if key not in args:
-            continue
-        sock = next((inp[n] for n in sockets if n in inp), None)
-        if sock is None:
-            continue
-        val = _num(args, key, 0.0, lo, hi)
-        sock.default_value = bool(val) if isinstance(sock.default_value, bool) else val
-        applied.append(key)
-    if "transmission" in args:
-        key = "Transmission Weight" if "Transmission Weight" in inp else "Transmission"
-        inp[key].default_value = _num(args, "transmission", 0.0, 0, 1)
-        applied.append("transmission")
-    if o.data.materials:
-        o.data.materials[0] = mat
-    else:
-        o.data.materials.append(mat)
-    return {"material": mat.name, "applied": applied}
+    out = {"material": mat.name, "applied": [a for a in applied if a not in ("alpha", "emission_strength")]}
+    if slot is None:
+        o.data.materials.append(None if mesh_users and not shared else mat)
+        slot = o.material_slots[0]
+    if mesh_users and not shared:
+        # Objects that share this mesh keep their paint: this one gets its own.
+        slot.link = "OBJECT"
+        out["own_paint"] = "this object shares its mesh, so only it was painted; shared true paints them all"
+    slot.material = mat
+    also = sorted(set(looks_like) | set(mesh_users if shared else []))
+    if also:
+        out["also_changed"] = also[:100]
+        if len(also) > 100:
+            out["also_changed_more"] = len(also) - 100
+    return out
 
 
 def op_add_modifier(args):
@@ -933,15 +937,27 @@ LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "K
 
 def op_render(args):
     out = _path(args, "output", (".png",))
-    engine, device = _configure_render(args)
     scene = _scene()
-    scene.render.filepath = out
-    t0 = time.monotonic()
-    bpy.ops.render.render(write_still=True)
-    result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
-    if args.get("preview"):
-        result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
+    with Scope(scene, bool(args.get("isolated"))) as scope:
+        engine, device = _configure_render(args)
+        t0 = time.monotonic()
+        with staged(out) as part:
+            scene.render.filepath = part
+            bpy.ops.render.render(write_still=True)
+            _wrote(part)
+        scene.render.filepath = out
+        result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+        if args.get("preview"):
+            result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
+    if scope.changed:
+        result["scene_changed"] = True
     return result
+
+
+def _wrote(part, what="picture"):
+    folder = os.path.dirname(part)
+    if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
+        raise OpError(f"no {what} was written. Any earlier file is unchanged")
 
 
 def _write_preview(src, dst, size):
@@ -1153,6 +1169,34 @@ def _gltf_images(tex):
     return options
 
 
+def _posed_skins(objs):
+    """Corners of every skinned mesh as it stands now, copies included, in glTF axes.
+
+    The file keeps the rest pose and the bones' motion apart, so its own numbers miss the bend."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    wanted, out = set(objs), []
+    for inst in deps.object_instances:
+        o = inst.object.original
+        if o.type != "MESH" or not any(m.type == "ARMATURE" and m.object for m in o.modifiers):
+            continue
+        if o not in wanted and not (inst.is_instance and inst.parent and inst.parent.original in wanted):
+            continue
+        me = inst.object.to_mesh()
+        try:
+            co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+            me.vertices.foreach_get("co", co)
+        finally:
+            inst.object.to_mesh_clear()
+        if not len(co):
+            continue
+        m = np.array(inst.matrix_world)
+        p = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        lo, hi = p.min(0), p.max(0)
+        # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
+        out.append(([lo[0], lo[2], -hi[1]], [hi[0], hi[2], -lo[1]]))
+    return {"boxes": out, "frame": _scene().frame_current}
+
+
 def op_export_gltf(args):
     out = _path(args, "output", (".glb", ".gltf"))
     names = args.get("objects") or None
@@ -1212,27 +1256,21 @@ def op_export_gltf(args):
             else:
                 o["collider"] = old
     doc, textures = _read_export(out)
-    mesh_nodes = [node for node in doc.get("nodes", []) if "mesh" in node]
-    emitted = {node.get("name") for node in mesh_nodes}
-    # Bounds and vertex counts describe Blender's evaluated pose. Rest-pose accessors miss skin deformation.
-    mesh_types = ("MESH", "CURVE", "SURFACE", "FONT")
-    geometry = [o for o in objs if o.name in emitted and o.type in mesh_types]
-    stats = _mesh_stats(geometry, mesh_types)
-    lo, hi = stats["bounds_min"], stats["bounds_max"]
-    # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
-    stats["bounds_min"] = [lo[0], lo[2], -hi[1]]
-    stats["bounds_max"] = [hi[0], hi[2], -lo[1]]
+    emitted = {node.get("name") for node in doc.get("nodes", []) if "mesh" in node}
+    names_in = {node.get("name") for node in doc.get("nodes", [])}
+    stats = gltf_measure.measure(out, doc, _posed_skins(objs) if doc.get("skins") else None)
     keep = {"ARMATURE"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
-    stats["objects"] = [o.name for o in objs if o.name in emitted or o.type in keep]
+    stats["objects"] = [o.name for o in objs if o.name in emitted or o.type in keep
+                        or (o.instance_type == "COLLECTION" and o.instance_collection and o.name in names_in)]
     stats["textures"] = textures
     stats["materials"] = len(doc.get("materials", []))
-    stats["triangles"] = _triangle_count(doc, mesh_nodes)
+    # The parts of a placed collection are checked too, once each, however many copies there are.
+    parts = [p for o in objs if o.instance_type == "COLLECTION" and o.instance_collection for p in o.instance_collection.all_objects]
+    geometry = [o for o in dict.fromkeys([*objs, *parts]) if o.name in emitted and o.type == "MESH"]
     # Check what was written: evaluated meshes (modifiers applied), as triangles.
     warnings = []
     deps = bpy.context.evaluated_depsgraph_get()
     for o in geometry:
-        if o.type != "MESH":
-            continue
         ev = o.evaluated_get(deps)
         me = ev.to_mesh()
         try:
@@ -1249,20 +1287,23 @@ def op_keyframe(args):
     """Key an object's transform at a frame (for glTF animation clips and sprite frames)."""
     o = _obj(_name(args))
     frame = _int(args, "frame", 1, 0, 100000)
-    keyed = []
+    keyed, paths = [], set()
     for key, path in (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale")):
         if key in args:
             _apply_transform_args(o, {key: args[key]})
             o.keyframe_insert(data_path=path, frame=frame)
             keyed.append(key)
+            paths.add(path)
     if not keyed:
         raise OpError("give at least one of location, rotation_deg, scale")
     interp = _choice(args, "interpolation", "LINEAR", ("LINEAR", "BEZIER", "CONSTANT"))
     ad = o.animation_data
     if ad and ad.action:
         for fc in _fcurves(ad):
+            if fc.data_path not in paths:
+                continue  # other motion at this frame keeps its own style
             for kp in fc.keyframe_points:
-                if int(round(kp.co[0])) == frame:
+                if abs(kp.co[0] - frame) < 1e-4:
                     kp.interpolation = interp
     return {"name": o.name, "frame": frame, "keyed": keyed}
 

@@ -1,0 +1,9 @@
+{
+ "render": "new optional isolated: put every render setting back afterwards; description says so",
+ "render_animation": "new optional isolated",
+ "render_passes": "new optional isolated",
+ "export_model": "description: vertices, copies and bounds are now read from the exported file",
+ "ocean": "description: speed 1 is real time at any frame rate",
+ "solve_camera": "new optional tripod and overlay; description: refuses shots without parallax",
+ "set_material": "new optional shared; description: paints only the named object, and an existing material keeps what is not mentioned"
+}

@@ -51,9 +51,14 @@ def _fcurves(idb, data_path=None):
 
 
 def _style(fcs, frames, interp, easing, cycle):
+    """Style the keys at these frames. `frames` is a set for every curve given, or
+    {data path: set} to touch only the curves that got new keys, each at its own frames."""
     for f in fcs:
+        at = frames.get(f.data_path) if isinstance(frames, dict) else frames
+        if isinstance(frames, dict) and at is None:
+            continue  # motion this call did not key: its handles and loops are someone's work
         for k in f.keyframe_points:
-            if frames is None or any(abs(k.co.x - fr) < 1e-4 for fr in frames):
+            if at is None or any(abs(k.co.x - fr) < 1e-4 for fr in at):
                 if interp:
                     k.interpolation = interp
                 if easing:
@@ -237,9 +242,12 @@ def op_pose_keys(args):
                     ad.action_slot = slot
             bpy.data.actions.remove(local)
             raise OpError("could not assign a local copy of the active action") from exc
-    frames = set()
+    frames, keyed = set(), {}
     for fr, bn, rot, loc, scl in plan:
         pb = rig.pose.bones[bn]
+        for prop, given in (("rotation_euler", rot), ("location", loc), ("scale", scl)):
+            if given is not None:
+                keyed.setdefault(pb.path_from_id(prop), set()).add(fr)
         if rot is not None:
             pb.rotation_mode = "XYZ"
             pb.rotation_euler = [math.radians(a) for a in rot]
@@ -251,7 +259,7 @@ def op_pose_keys(args):
             pb.scale = scl
             pb.keyframe_insert("scale", frame=fr)
         frames.add(fr)
-    _style(_fcurves(rig), frames, interp, easing, cycle)
+    _style(_fcurves(rig), keyed, interp, easing, cycle)
     if action_name:
         rig.animation_data.action.name = action_name
     act = rig.animation_data.action

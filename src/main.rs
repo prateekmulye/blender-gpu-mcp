@@ -189,6 +189,10 @@ fn run() -> Result<(), String> {
             let p = config::write_token().map_err(|e| e.to_string())?;
             println!("Token written to {}", p.display());
         }
+        "effects" => println!(
+            "{}",
+            serde_json::to_string(&session::effects()).unwrap_or_default()
+        ),
         "bridge-path" => {
             let p = bridge::install_bridge()?;
             println!("{}", p.parent().unwrap().display());

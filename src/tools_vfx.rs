@@ -100,7 +100,7 @@ pub fn tools() -> Vec<Tool> {
                      "resolution":{"type":"integer","minimum":8,"maximum":256},"frames":frames(),
                      "flows":{"type":"array","maxItems":32,"items":flow()},"effectors":names("Obstacle mesh."),
                      "noise":{"type":"boolean","description":"High-resolution smoke detail."},"dissolve":{"type":"number","minimum":0,"maximum":1000}}), &["domain"])),
-        v("ocean", "An animated ocean surface (creates the object if missing): resolution, size, wave scale, choppiness, wind, spectrum, foam, seed, and wave speed over a frame range.",
+        v("ocean", "An animated ocean surface (creates the object if missing): resolution, size, wave scale, choppiness, wind, spectrum, foam, seed, and wave speed over a frame range. The sea starts at time 0 on the first frame and runs in real seconds: speed 1 is real time at any frame rate.",
           obj(json!({"object":name("Object name."),"resolution":{"type":"integer","minimum":1,"maximum":64},"size":{"type":"number","minimum":0.1,"maximum":10000},
                      "wave_scale":{"type":"number","minimum":0,"maximum":100},"choppiness":{"type":"number","minimum":0,"maximum":10},
                      "wind":{"type":"number","minimum":0,"maximum":200},"spectrum":{"type":"string","enum":["phillips","pierson_moskowitz","jonswap","texel_marsen_arsloe"]},

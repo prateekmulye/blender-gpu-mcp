@@ -14,7 +14,8 @@ import unicodedata
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _sequencer_strips, _vec
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _sequencer_strips, _vec, _wrote
+from .render_scope import Scope, staged
 
 VIDEO_EXT = {".mp4": ("MPEG4", "H264"), ".mkv": ("MKV", "H264"), ".webm": ("WEBM", "WEBM"), ".mov": ("QUICKTIME", "PRORES")}
 SEQ_FORMATS = {"png": "PNG", "jpeg": "JPEG", "exr": "OPEN_EXR", "webp": "WEBP"}
@@ -99,6 +100,14 @@ def _write_frames(sc, paths):
 
 
 def op_render_animation(args):
+    with Scope(_scene(), bool(args.get("isolated"))) as scope:
+        out = _render_animation(args)
+    if scope.changed:
+        out["scene_changed"] = True
+    return out
+
+
+def _render_animation(args):
     video = args.get("video")
     frames = args.get("frames")
     if bool(video) == bool(frames):
@@ -155,7 +164,18 @@ def op_render_animation(args):
     try:
         sc.frame_start, sc.frame_end, sc.frame_step, r.fps = start, end, step, fps
         if video:
-            bpy.ops.render.render(animation=True)
+            with staged(out) as part:
+                r.filepath = part
+                bpy.ops.render.render(animation=True)
+                _wrote(part, "video")
+        elif r.use_overwrite and any(os.path.lexists(p) for _, p in paths):
+            # These frames replace earlier ones: all of them or none.
+            with staged(prefix) as part:
+                r.filepath = part
+                stage = os.path.dirname(part)
+                files = _write_frames(sc, [(f, os.path.join(stage, os.path.basename(p))) for f, p in paths])
+                _wrote(part, "frame")
+            files = [os.path.join(os.path.dirname(prefix), os.path.basename(p)) for p in files]
         else:
             files = _write_frames(sc, paths)
     except RuntimeError as e:
@@ -179,6 +199,14 @@ def op_render_animation(args):
 # ------------------------------------------------------------- passes
 
 def op_render_passes(args):
+    with Scope(_scene(), bool(args.get("isolated"))) as scope:
+        out = _render_passes(args)
+    if scope.changed:
+        out["scene_changed"] = True
+    return out
+
+
+def _render_passes(args):
     out = _path(args, "output", (".exr",))
     wanted = args.get("passes")
     if not isinstance(wanted, list) or not 1 <= len(wanted) <= len(PASSES):
@@ -200,15 +228,18 @@ def op_render_passes(args):
     depth = fmt.color_depth
     _render_format(fmt, "OPEN_EXR_MULTILAYER", "MULTI_LAYER_IMAGE")
     fmt.color_depth = "32" if args.get("full_float") else "16"
-    sc.render.filepath = out
     try:
-        bpy.ops.render.render(write_still=True)
+        with staged(out) as part:
+            sc.render.filepath = part
+            bpy.ops.render.render(write_still=True)
+            _wrote(part)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
         for p, v in old.items():
             setattr(vl, PASSES[p], v)
         _render_format(fmt, "PNG")
+        sc.render.filepath = out
         fmt.color_depth = depth if depth in ("8", "16") else "8"  # or every later PNG has 16 bits
     with open(out, "rb") as f:
         head = f.read(65536)

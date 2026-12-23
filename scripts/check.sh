@@ -66,6 +66,10 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py   # tyres, traffic
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py   # clothes, tracks, sound, scopes, VDB files
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py   # keys, render settings, export numbers, paint
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
+  python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
+  python3 tests/blind_trials.py target/debug/blender-gpu-mcp "$ws/blind"   # sealed trials and independent reviews
   python3 tests/video_features.py target/debug/blender-gpu-mcp "$ws/video-features"   # every kind of work in one overview video
   python3 tests/dam_break.py --picture docs/images/dam-break.svg   # the liquid against a laboratory dam break, 5 minutes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy

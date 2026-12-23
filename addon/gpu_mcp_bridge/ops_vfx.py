@@ -534,16 +534,20 @@ def op_ocean(args):
         m.foam_coverage = foam
         m.foam_layer_name = "foam"
     path = m.path_from_id("time")
-    m.time = a / 24.0
+    # The sea starts at time 0 on the first frame, wherever the shot begins, and then runs in real seconds.
+    r = _scene().render
+    seconds = (b - a) * r.fps_base / r.fps
+    m.time = 0.0
     o.keyframe_insert(path, frame=a)
-    m.time = a / 24.0 + (b - a) / 24.0 * speed
+    m.time = seconds * speed
     o.keyframe_insert(path, frame=b)
     ad = o.animation_data
     for fc in ops._fcurves(ad):
         if fc.data_path == path:
             for kp in fc.keyframe_points:
                 kp.interpolation = "LINEAR"
-    return {"object": o.name, "frames": [a, b], "resolution": m.resolution, "size_m": m.spatial_size}
+    return {"object": o.name, "frames": [a, b], "resolution": m.resolution, "size_m": m.spatial_size,
+            "sea_seconds": round(seconds * speed, 4)}
 
 
 # ------------------------------------------------------------- baking

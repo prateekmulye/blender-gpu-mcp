@@ -1,0 +1,398 @@
+"""Faults that damaged work: keys, render settings, export numbers and ocean time.
+
+Each test repeats one reported fault inside Blender and checks the result a user would see.
+Run with blender -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py."""
+# proof: in-blender
+import json
+import math
+import shutil
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import bpy
+import mathutils
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import ops, ops_anim as anim, ops_render as render, ops_vfx as vfx
+
+
+def curves(o):
+    return {(f.data_path, f.array_index): f for f in anim._fcurves(o)}
+
+
+def key(f, frame):
+    return next(k for k in f.keyframe_points if abs(k.co.x - frame) < 1e-4)
+
+
+def handles(f):
+    return [(tuple(k.co), k.interpolation, k.easing, k.handle_left_type, k.handle_right_type,
+             tuple(k.handle_left), tuple(k.handle_right)) for k in f.keyframe_points]
+
+
+class Faults(unittest.TestCase):
+    def setUp(self):
+        ops.op_reset_scene({})
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        ops.WORKSPACE = str(Path(folder.name).resolve())
+        self.ws = Path(ops.WORKSPACE)
+
+    # ------------------------------------------------- R02: keys stay where they were put
+
+    def walker(self):
+        anim.op_armature_new({"name": "Dog", "bones": [
+            {"name": "root", "head": [0, 0, 0], "tail": [0, 1, 0]},
+            {"name": "tail", "head": [0, 1, 0], "tail": [0, 2, 0], "parent": "root"}]})
+        anim.op_pose_keys({"armature": "Dog", "interpolation": "LINEAR", "keys": [
+            {"frame": 1, "bones": {"root": {"location": [0, 0, 0]}}},
+            {"frame": 49, "bones": {"root": {"location": [0, 4, 0]}}}]})
+        return bpy.data.objects["Dog"]
+
+    def at(self, rig, bone, frame):
+        bpy.context.scene.frame_set(frame)
+        return rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones[bone]
+
+    def test_looping_the_tail_leaves_the_walk_alone(self):
+        rig = self.walker()
+        root = 'pose.bones["root"].location'
+        before = handles(curves(rig)[(root, 1)])
+        wag = {"armature": "Dog", "interpolation": "SINE", "easing": "EASE_IN_OUT", "cycle": True, "keys": [
+            {"frame": 1, "bones": {"tail": {"rotation_deg": [0, 0, -20]}}},
+            {"frame": 7, "bones": {"tail": {"rotation_deg": [0, 0, 20]}}},
+            {"frame": 13, "bones": {"tail": {"rotation_deg": [0, 0, -20]}}}]}
+        anim.op_pose_keys(wag)
+        anim.op_pose_keys(wag)  # asking twice must not loop twice
+        path = str(self.ws / "dog.blend")
+        for reopened in (False, True):
+            if reopened:
+                bpy.ops.wm.save_as_mainfile(filepath=path)
+                bpy.ops.wm.open_mainfile(filepath=path)
+                rig = bpy.data.objects["Dog"]
+            self.assertAlmostEqual(self.at(rig, "root", 61).location.y, 4.0, places=5)
+            self.assertAlmostEqual(self.at(rig, "root", 25).location.y, 2.0, places=5)
+            fcs = curves(rig)
+            self.assertEqual(handles(fcs[(root, 1)]), before)
+            self.assertEqual([m.type for m in fcs[(root, 1)].modifiers], [])
+            wagging = fcs[('pose.bones["tail"].rotation_euler', 2)]
+            self.assertEqual([m.type for m in wagging.modifiers], ["CYCLES"])
+            self.assertAlmostEqual(math.degrees(self.at(rig, "tail", 19).rotation_euler.z), 20, places=3)
+
+    def test_each_curve_is_styled_only_at_its_own_keys(self):
+        rig = self.walker()
+        anim.op_pose_keys({"armature": "Dog", "interpolation": "CONSTANT", "keys": [
+            {"frame": 49, "bones": {"tail": {"rotation_deg": [0, 0, 5]}}},
+            {"frame": 60, "bones": {"root": {"location": [0, 5, 0]}}}]})
+        root = curves(rig)[('pose.bones["root"].location', 1)]
+        self.assertEqual([key(root, f).interpolation for f in (1, 49, 60)], ["LINEAR", "LINEAR", "CONSTANT"])
+
+    def test_keying_a_size_leaves_the_path_alone(self):
+        ops.op_add_primitive({"kind": "cube", "name": "Box"})
+        ops.op_keyframe({"name": "Box", "frame": 1, "location": [0, 0, 0], "interpolation": "BEZIER"})
+        ops.op_keyframe({"name": "Box", "frame": 20, "location": [4, 0, 0], "interpolation": "BEZIER"})
+        o = bpy.data.objects["Box"]
+        before = handles(curves(o)[("location", 0)])
+        ops.op_keyframe({"name": "Box", "frame": 1, "scale": [2, 2, 2], "interpolation": "CONSTANT"})
+        self.assertEqual(handles(curves(o)[("location", 0)]), before)
+        self.assertEqual(key(curves(o)[("scale", 0)], 1).interpolation, "CONSTANT")
+
+    # ------------------------------------------------- R03: a render never damages the scene
+
+    def shot(self, camera=True):
+        ops.op_add_primitive({"kind": "cube", "name": "Box"})
+        sc = bpy.context.scene
+        if camera:
+            ops.op_set_camera({})
+        r = sc.render
+        r.engine = ops._eevee_id()
+        r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1080, 50
+        r.fps, r.fps_base, sc.frame_start, sc.frame_end = 30, 1.001, 5, 90
+        r.filepath = "//mine/"
+        ops._render_format(r.image_settings, "OPEN_EXR")
+        r.image_settings.color_mode, r.image_settings.color_depth = "RGBA", "32"
+        r.film_transparent = True
+        sc.view_settings.view_transform = "Standard"
+        sc.eevee.taa_render_samples = 17
+        sc.cycles.samples, sc.cycles.use_denoising = 33, False
+        bpy.context.view_layer.use_pass_z = False
+        sc.world.mist_settings.depth = 12
+        sc.frame_set(8)
+        return self.state()
+
+    def state(self):
+        sc = bpy.context.scene
+        r, c, vl = sc.render, sc.cycles, bpy.context.view_layer
+        return {"engine": r.engine, "size": (r.resolution_x, r.resolution_y, r.resolution_percentage),
+                "fps": (r.fps, round(r.fps_base, 6)), "frames": (sc.frame_start, sc.frame_end, sc.frame_step, sc.frame_current),
+                "path": r.filepath, "ext": r.use_file_extension,
+                "format": (r.image_settings.media_type, r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth),
+                "film": r.film_transparent, "view": sc.view_settings.view_transform, "eevee": sc.eevee.taa_render_samples,
+                "cycles": (c.device, c.samples, c.use_adaptive_sampling, c.use_denoising),
+                "video": (r.ffmpeg.format, r.ffmpeg.codec, r.ffmpeg.audio_codec, r.ffmpeg.constant_rate_factor),
+                "passes": (vl.use_pass_z, vl.use_pass_mist), "mist": sc.world.mist_settings.depth,
+                "camera": sc.camera.name if sc.camera else None, "objects": sorted(o.name for o in bpy.data.objects),
+                "cameras": sorted(x.name for x in bpy.data.cameras)}
+
+    def calls(self, **more):
+        base = {"engine": "cycles", "device": "cpu", "samples": 1, "width": 32, "height": 18, "denoise": False, **more}
+        return {
+            "still.png": (ops.op_render, {**base, "output": str(self.ws / "still.png"), "look": "filmic"}),
+            "clip.mp4": (render.op_render_animation, {**base, "video": str(self.ws / "clip.mp4"), "start": 1, "end": 2, "fps": 24}),
+            "seq_0001.png": (render.op_render_animation, {**base, "frames": str(self.ws / "seq_"), "start": 1, "end": 2}),
+            "p.exr": (render.op_render_passes, {**base, "output": str(self.ws / "p.exr"), "passes": ["z", "mist"], "mist_depth": 40}),
+        }
+
+    def test_a_missing_gpu_changes_nothing(self):
+        before = self.shot()
+        for name, (op, args) in self.calls(device="gpu").items():
+            (self.ws / name).write_bytes(b"mine")
+            with self.subTest(name), mock.patch.object(ops, "setup_device", side_effect=ops.OpError("no supported GPU found")):
+                with self.assertRaisesRegex(ops.OpError, "no supported GPU"):
+                    op(args)
+                self.assertEqual(self.state(), before)
+                self.assertEqual((self.ws / name).read_bytes(), b"mine")
+
+    def test_a_render_that_fails_half_way_puts_everything_back(self):
+        for camera in (True, False):
+            before = self.shot(camera)
+
+            def lose_the_disk(*_):
+                # By now every setting has changed. Take the folder away, so Blender itself fails to write.
+                for d in self.ws.glob(".bgmcp-render-*"):
+                    if d.is_dir():
+                        shutil.rmtree(d)
+                        d.write_bytes(b"")
+
+            bpy.app.handlers.render_pre.append(lose_the_disk)
+            for name, (op, args) in self.calls().items():
+                (self.ws / name).write_bytes(b"mine")
+                with self.subTest(name, camera=camera):
+                    with self.assertRaises((ops.OpError, RuntimeError)):
+                        op(args)
+                    self.assertEqual(self.state(), before)
+                    self.assertEqual((self.ws / name).read_bytes(), b"mine")
+            bpy.app.handlers.render_pre.remove(lose_the_disk)
+            self.assertEqual(sorted(p.name for p in self.ws.iterdir() if p.is_file() and not p.name.startswith(".")), ["clip.mp4", "p.exr", "seq_0001.png", "still.png"])
+            path = str(self.ws / "keep" / "scene.blend")
+            Path(path).parent.mkdir(exist_ok=True)
+            bpy.ops.wm.save_as_mainfile(filepath=path)
+            bpy.ops.wm.open_mainfile(filepath=path)
+            self.assertEqual(self.state(), before)
+            ops.op_reset_scene({})
+
+    def test_an_isolated_render_writes_the_file_and_changes_nothing(self):
+        before = self.shot(camera=False)
+        for name, (op, args) in self.calls(isolated=True).items():
+            with self.subTest(name):
+                op(args)
+                self.assertGreater((self.ws / name).stat().st_size, 50)
+                self.assertEqual(self.state(), before)
+
+    def test_a_normal_render_keeps_its_settings(self):
+        self.shot(camera=False)
+        out = ops.op_render(self.calls()["still.png"][1])
+        sc = bpy.context.scene
+        self.assertEqual((sc.render.engine, sc.render.resolution_x, sc.cycles.samples, sc.camera.name), ("CYCLES", 32, 1, "Camera"))
+        self.assertEqual(sc.render.filepath, str(self.ws / "still.png"))
+        self.assertTrue(out["scene_changed"])
+        self.assertNotIn("scene_changed", ops.op_render(self.calls()["still.png"][1]))
+
+    # ------------------------------------------------- R04: export numbers describe the file
+
+    def measured(self, path):
+        """An independent GLB reader: every corner of every drawn triangle, in world space."""
+        raw = Path(path).read_bytes()
+        n = struct.unpack_from("<I", raw, 12)[0]
+        doc, blob = json.loads(raw[20:20 + n]), raw[28 + n:]
+        points, triangles, drawn = [], 0, 0
+
+        def read(i):
+            a, kinds = doc["accessors"][i], {5126: "f4", 5125: "u4", 5123: "u2", 5121: "u1"}
+            v = doc["bufferViews"][a["bufferView"]]
+            width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+            start = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+            return np.frombuffer(blob, "<" + kinds[a["componentType"]], a["count"] * width, start).reshape(-1, width)
+
+        def walk(i, parent):
+            nonlocal triangles, drawn
+            node = doc["nodes"][i]
+            q = node.get("rotation", [0, 0, 0, 1])
+            local = mathutils.Matrix.LocRotScale(node.get("translation", [0, 0, 0]), mathutils.Quaternion((q[3], *q[:3])), node.get("scale", [1, 1, 1]))
+            world = parent @ local
+            if "mesh" in node:
+                drawn += 1
+                for p in doc["meshes"][node["mesh"]]["primitives"]:
+                    used = read(p["indices"]).ravel()
+                    triangles += len(used) // 3
+                    points.extend(tuple(world @ mathutils.Vector(map(float, v))) for v in read(p["attributes"]["POSITION"])[used])
+            for c in node.get("children", []):
+                walk(c, world)
+
+        for i in doc["scenes"][doc.get("scene", 0)]["nodes"]:
+            walk(i, mathutils.Matrix())
+        return {"min": [min(p[i] for p in points) for i in range(3)], "max": [max(p[i] for p in points) for i in range(3)],
+                "triangles": triangles, "occurrences": drawn}
+
+    def agree(self, stats, truth):
+        for a, b in zip(stats["bounds_min"] + stats["bounds_max"], truth["min"] + truth["max"]):
+            self.assertAlmostEqual(a, b, places=4)
+        self.assertEqual((stats["triangles"], stats["occurrences"]), (truth["triangles"], truth["occurrences"]))
+
+    def kit(self):
+        ops.op_add_primitive({"kind": "cube", "name": "Box", "size": 2})
+        box = bpy.data.objects["Box"]
+        kit = bpy.data.collections.new("Kit")
+        for c in list(box.users_collection):
+            c.objects.unlink(box)
+        kit.objects.link(box)
+        box.location = (0, 0, 0)
+        return kit
+
+    def place(self, kit, name, **at):
+        e = bpy.data.objects.new(name, None)
+        e.instance_type, e.instance_collection = "COLLECTION", kit
+        for k, v in at.items():
+            setattr(e, k, v)
+        bpy.context.scene.collection.objects.link(e)
+        return e
+
+    def test_three_copies_are_counted_and_measured(self):
+        kit = self.kit()
+        for i in range(3):
+            self.place(kit, f"Copy{i}", location=(10 * i, 0, 0))
+        bpy.context.view_layer.update()
+        out = str(self.ws / "three.glb")
+        stats = ops.op_export_gltf({"output": out})["stats"]
+        self.agree(stats, self.measured(out))
+        self.assertEqual([stats["bounds_min"][0], stats["bounds_max"][0]], [-1, 21])
+        self.assertEqual((stats["occurrences"], stats["triangles"], stats["meshes"]), (3, 36, 1))
+        self.assertEqual(stats["vertices"], 3 * stats["unique_vertices"])
+        self.assertGreater(stats["vertices"], 0)
+        self.assertEqual(stats["objects"], ["Copy0", "Copy1", "Copy2"])
+        one = ops.op_export_gltf({"output": out, "objects": ["Copy1"]})["stats"]
+        self.agree(one, self.measured(out))
+        self.assertEqual([one["bounds_min"][0], one["bounds_max"][0]], [9, 11])
+
+    def test_nested_and_mirrored_copies_are_measured(self):
+        kit = self.kit()
+        bpy.data.objects["Box"].location = (1.5, 0, 0)
+        inner = bpy.data.collections.new("Inner")
+        e = self.place(kit, "In", location=(0, 3, 0), rotation_euler=(0.3, 0.2, 0.7), scale=(1, 2, 0.5))
+        bpy.context.scene.collection.objects.unlink(e)
+        inner.objects.link(e)
+        parent = self.place(inner, "Out", location=(5, 0, 1), scale=(-2, 1, 1), rotation_euler=(0, 0.4, 0))
+        self.place(kit, "Child", location=(0, 0, 4), scale=(1, -1, 1)).parent = parent
+        bpy.context.view_layer.update()
+        out = str(self.ws / "nested.glb")
+        stats = ops.op_export_gltf({"output": out})["stats"]
+        self.agree(stats, self.measured(out))
+        self.assertEqual(stats["occurrences"], 2)
+
+    def test_a_posed_character_is_measured_as_posed(self):
+        anim.op_armature_new({"name": "Rig", "bones": [
+            {"name": "low", "head": [0, 0, 0], "tail": [0, 0, 1]},
+            {"name": "high", "head": [0, 0, 1], "tail": [0, 0, 2], "parent": "low"}]})
+        ops.op_add_primitive({"kind": "cube", "name": "Skin", "scale": [0.2, 0.2, 2]})
+        o = bpy.data.objects["Skin"]
+        o.location = (0, 0, 1)
+        bpy.context.view_layer.update()
+        o.data.transform(o.matrix_world)
+        o.matrix_world = mathutils.Matrix()
+        o.vertex_groups.new(name="low").add([v.index for v in o.data.vertices if v.co.z < 1], 1, "REPLACE")
+        o.vertex_groups.new(name="high").add([v.index for v in o.data.vertices if v.co.z >= 1], 1, "REPLACE")
+        o.modifiers.new("Rig", "ARMATURE").object = bpy.data.objects["Rig"]
+        o.parent = bpy.data.objects["Rig"]
+        pb = bpy.data.objects["Rig"].pose.bones["high"]
+        pb.rotation_mode, pb.rotation_euler = "XYZ", (0, 0, math.radians(90))
+        ops.op_add_primitive({"kind": "cube", "name": "Stone", "location": [-5, 0, 0]})
+        bpy.context.view_layer.update()
+        out = str(self.ws / "posed.glb")
+        stats = ops.op_export_gltf({"output": out, "animations": False})["stats"]
+        # The bone turns the top of the box about its head at (0, 0, 1): +Z goes to one side.
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        pts = [ev.matrix_world @ v.co for v in ev.data.vertices]
+        self.assertLess(max(p.z for p in pts), 1.2)
+        self.assertAlmostEqual(stats["bounds_max"][1], max(p.z for p in pts), places=4)
+        self.assertAlmostEqual(stats["bounds_max"][0], max(p.x for p in pts), places=4)
+        self.assertAlmostEqual(stats["bounds_min"][0], -5.5, places=4)
+        self.assertEqual(stats["skinned"], {"occurrences": 1, "bounds": "pose at frame 1"})
+        self.assertEqual((stats["occurrences"], stats["triangles"]), (2, 24))
+
+    # ------------------------------------------------- R06: the sea keeps real time
+
+    def test_the_sea_moves_in_seconds_at_every_frame_rate(self):
+        sc = bpy.context.scene
+        for fps, base, start in ((24, 1.0, 1), (30, 1.0, 1), (30000 / 1001, None, 1), (25, 1.0, 1001)):
+            ops.op_reset_scene({})
+            sc = bpy.context.scene
+            sc.render.fps, sc.render.fps_base = (30, 1.001) if base is None else (int(fps), base)
+            sc.frame_start, sc.frame_end = start, start + 100
+            vfx.op_ocean({"object": "Sea", "resolution": 4, "speed": 1.0})
+            m = next(x for x in bpy.data.objects["Sea"].modifiers if x.type == "OCEAN")
+
+            def t(frame):
+                sc.frame_set(frame)
+                return bpy.data.objects["Sea"].evaluated_get(bpy.context.evaluated_depsgraph_get()).modifiers[m.name].time
+
+            with self.subTest(fps=fps, start=start):
+                self.assertAlmostEqual(t(start), 0.0, places=5)
+                self.assertAlmostEqual(t(start + 30) - t(start), 30 / fps, places=4)
+
+
+class Paint(unittest.TestCase):
+    """Painting one thing must not repaint another without saying so."""
+
+    def setUp(self):
+        ops.op_reset_scene({})
+        for n in ("A", "Alone"):
+            ops.op_add_primitive({"kind": "cube", "name": n})
+        a = bpy.data.objects["A"]
+        for n in ("B", "C"):
+            bpy.context.scene.collection.objects.link(bpy.data.objects.new(n, a.data))
+        ops.op_set_material({"name": "A", "material": "Old", "base_color": [0, 0, 1, 1], "metallic": 1, "shared": True})
+
+    def paint(self):
+        return {n: bpy.data.objects[n].material_slots[0].material.name for n in "ABC"}
+
+    def test_objects_that_share_a_mesh_keep_their_paint(self):
+        self.assertEqual(self.paint(), {"A": "Old", "B": "Old", "C": "Old"})
+        got = ops.op_set_material({"name": "B", "material": "Red", "base_color": [1, 0, 0, 1]})
+        self.assertEqual(self.paint(), {"A": "Old", "B": "Red", "C": "Old"})
+        self.assertNotIn("also_changed", got)
+        self.assertEqual(bpy.data.objects["A"].data, bpy.data.objects["B"].data)
+        ops.op_set_material({"name": "B", "material": "Green"})  # its own slot is used again
+        self.assertEqual(self.paint(), {"A": "Old", "B": "Green", "C": "Old"})
+
+    def test_painting_a_shared_mesh_on_purpose_names_everything(self):
+        got = ops.op_set_material({"name": "A", "material": "All", "shared": True})
+        self.assertEqual(self.paint(), {"A": "All", "B": "All", "C": "All"})
+        self.assertEqual(got["also_changed"], ["B", "C"])
+
+    def test_a_shared_mesh_without_any_paint(self):
+        bpy.data.objects["A"].data.materials.clear()
+        ops.op_set_material({"name": "B", "material": "Red"})
+        self.assertIsNone(bpy.data.objects["A"].material_slots[0].material)
+        self.assertEqual(bpy.data.objects["B"].material_slots[0].material.name, "Red")
+
+    def test_reusing_a_material_keeps_its_look(self):
+        got = ops.op_set_material({"name": "Alone", "material": "Old"})
+        inputs = bpy.data.materials["Old"].node_tree.nodes["Principled BSDF"].inputs
+        self.assertEqual(tuple(inputs["Base Color"].default_value), (0, 0, 1, 1))
+        self.assertEqual(inputs["Metallic"].default_value, 1)
+        self.assertNotIn("also_changed", got)
+        got = ops.op_set_material({"name": "Alone", "material": "Old", "roughness": 0.1})
+        self.assertEqual(got["also_changed"], ["A", "B", "C"])
+        self.assertEqual(tuple(inputs["Base Color"].default_value), (0, 0, 1, 1))
+
+    def test_a_refused_call_changes_nothing(self):
+        with self.assertRaises(ops.OpError):
+            ops.op_set_material({"name": "Alone", "material": "New", "base_color": [1, 0, 0, 1], "sheen": 9})
+        self.assertIsNone(bpy.data.materials.get("New"))
+
+
+if __name__ == "__main__":
+    unittest.main(argv=["faults"], verbosity=2)

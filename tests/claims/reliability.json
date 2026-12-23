@@ -1,0 +1,15 @@
+[
+ {"claim": "Animating one bone leaves every key you did not name as it was", "test": "tests/faults_blender.py", "line": "self.assertEqual(handles(fcs[(root, 1)]), before)"},
+ {"claim": "A render that fails leaves your render settings, camera and earlier picture as they were", "test": "tests/faults_blender.py", "line": "self.assertEqual(self.state(), before)"},
+ {"claim": "Export sizes are measured in the exported file, copies and negative scales included", "test": "tests/faults_blender.py", "line": "self.assertEqual((stats[\"triangles\"], stats[\"occurrences\"]), (truth[\"triangles\"], truth[\"occurrences\"]))"},
+ {"claim": "The sea moves at true speed at any frame rate", "test": "tests/faults_blender.py", "line": "self.assertAlmostEqual(t(start + 30) - t(start), 30 / fps, places=4)"},
+ {"claim": "Painting one object leaves the objects that share its mesh alone", "test": "tests/faults_blender.py", "line": "self.assertEqual(self.paint(), {\"A\": \"Old\", \"B\": \"Red\", \"C\": \"Old\"})"},
+ {"claim": "Stopped at random moments, a session comes back with no finished edit lost", "test": "tests/faults.py", "line": "assert set(told) <= set(have), (k, sorted(set(told) - set(have)))"},
+ {"claim": "Stopped at random moments, a session comes back with no edit made twice", "test": "tests/faults.py", "line": "assert len(extra) <= 1 and not any(\".\" in n for n in have), (k, extra)"},
+ {"claim": "Stopping inside any step of saving loses nothing", "test": "tests/faults.py", "line": "assert s.names() == [\"One\", \"Two\"], (label, s.names())"},
+ {"claim": "At most 50 edits ever wait for a save", "test": "tests/faults.py", "line": "assert most <= 50, most"},
+ {"claim": "A restore says which files it could not take back", "test": "tests/faults.py", "line": "assert \"out/prop.glb\" in text and \"out/prop.png\" in text and \"still on disk\" in text, text"},
+ {"claim": "A solved camera follows the true path within 3 percent of the distance travelled", "test": "tests/camera_solve.py", "line": "self.assertLess(worst, 0.03)"},
+ {"claim": "Footage whose camera only turned, zoomed or stood still is refused, not solved wrongly", "test": "tests/camera_solve.py", "line": "self.assertIn(words, str(e.exception))"},
+ {"claim": "Two people who review the same saved scene see the same pixels", "test": "tests/blind_trials.py", "line": "\"two reviews of one file saw different pictures\""}
+]

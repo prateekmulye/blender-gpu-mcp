@@ -31,6 +31,9 @@ pub(crate) fn unit(desc: &str) -> Value {
 fn look() -> Value {
     json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
 }
+pub(crate) fn isolated() -> Value {
+    json!({"type":"boolean","description":"Put every render setting and the camera back afterwards. Without it they stay on the scene."})
+}
 pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
 }
@@ -231,8 +234,8 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
         t("shade", "Flat, smooth or auto-smooth shading.",
           obj(json!({"name":name("Object name."),"mode":{"type":"string","enum":["smooth","flat","auto"]},"angle_deg":{"type":"number","minimum":0,"maximum":180}}), &["name","mode"]), false),
-        t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them.",
-          obj(json!({"name":name("Object name."),"material":name("Material name."),"base_color":rgba("Linear RGBA 0..1."),
+        t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Naming a material that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.",
+          obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("Linear RGBA 0..1."),
                      "metallic":unit("0..1"),"roughness":unit("0..1"),"alpha":unit("0..1"),"transmission":unit("0..1"),
                      "emission_color":rgba("Linear RGBA."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
                      "dispersion":unit("Transmission dispersion scale."),"thin_wall":unit("0 or 1."),"diffuse_roughness":unit("0..1"),
@@ -256,10 +259,10 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},"strength":{"type":"number","minimum":0,"maximum":100}}), &[]), false),
         t("import_model", "Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, or .ply with as_splat, uses Blender 5.3's Gaussian splat importer.",
           obj(json!({"path":rel("Model file."),"as_splat":{"type":"boolean"}}), &["path"]), false),
-        t("render", "Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.",
+        t("render", "Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you. A failed render puts every setting back and keeps the earlier picture.",
           obj(json!({"output":rel("PNG path."),"engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
-                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),
+                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),"isolated":isolated(),
                      "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
         t("scene_check", "What a render would show, in words and numbers, for models that cannot see pictures: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.",
           obj(json!({"subject":name("The object the shot is about. Checked for being cut off, hidden or tiny."),
@@ -273,7 +276,7 @@ fn core_tools() -> Vec<Tool> {
                      "animation":name("Animation name, for example walk."),"margin":{"type":"number","minimum":1,"maximum":3},
                      "engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
                      "samples":{"type":"integer","minimum":1,"maximum":1024},"look":look(),"budget":{"type":"string","enum":["phone","web","desktop"]}}), &["output"]), false),
-        t("export_model", "Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats and a budget check. collider adds a collider hint in glTF node extras.",
+        t("export_model", "Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.",
           obj(json!({"output":rel(".glb or .gltf path."),"objects":{"type":"array","maxItems":256,"items":name("Object name.")},
                      "animations":{"type":"boolean"},"cameras":{"type":"boolean"},"lights":{"type":"boolean"},
                      "texture_format":{"type":"string","enum":["AUTO","JPEG","WEBP","NONE"],"description":"WEBP adds optional WebP alongside a PNG or JPEG fallback. Both count toward the byte budget."},
@@ -1199,6 +1202,7 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     {
         return Err("publish tools cannot run in a scene-rollback batch".into());
     }
+    let began = crate::session::step(sess);
     if atomic {
         crate::session::save_point(sess, "_batch")
             .map_err(|e| format!("could not save a restore point, nothing ran: {e}"))?;
@@ -1243,8 +1247,10 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
             );
             return Err(lines.join("\n"));
         }
-        match crate::session::restore_point(sess, "_batch") {
-            Ok(_) => lines.push("rolled back: the scene is as it was before the batch".into()),
+        match crate::session::roll_back(sess, "_batch", began) {
+            Ok(files) => lines.push(format!(
+                "rolled back: the scene is as it was before the batch{files}"
+            )),
             Err(e) => lines.push(format!("ROLLBACK FAILED ({e}): inspect the scene")),
         }
         return Err(lines.join("\n"));

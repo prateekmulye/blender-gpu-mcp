@@ -4,12 +4,12 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::{name, obj, rel, PathArg, Tool};
+use crate::tools::{isolated, name, obj, rel, PathArg, Tool};
 
 fn engine() -> Value {
     json!({"engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
            "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},
-           "height":{"type":"integer","minimum":16,"maximum":4096}})
+           "height":{"type":"integer","minimum":16,"maximum":4096},"isolated":isolated()})
 }
 
 fn with_engine(mut props: Value) -> Value {

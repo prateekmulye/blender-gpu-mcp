@@ -222,6 +222,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/style_data.py"),
     ),
     (
+        "track_quality.py",
+        include_str!("../addon/gpu_mcp_bridge/track_quality.py"),
+    ),
+    (
+        "gltf_measure.py",
+        include_str!("../addon/gpu_mcp_bridge/gltf_measure.py"),
+    ),
+    (
+        "render_scope.py",
+        include_str!("../addon/gpu_mcp_bridge/render_scope.py"),
+    ),
+    (
         "style_math.py",
         include_str!("../addon/gpu_mcp_bridge/style_math.py"),
     ),

@@ -17,7 +17,7 @@ import bpy
 import mathutils
 import numpy as np
 
-from . import rigid
+from . import rigid, track_quality
 from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene, _vec
 
 CLIP_EXT = (".png", ".jpg", ".jpeg", ".exr", ".webp", ".tif", ".tiff", ".mp4", ".mov", ".mkv", ".webm", ".avi")
@@ -473,15 +473,12 @@ def op_track_to_empty(args):
     return {"empty": e.name, "keys": len(live), "frames": [live[0].frame + c.frame_start - 1, live[-1].frame + c.frame_start - 1]}
 
 
-def _solve(c, group, keys, setup_scene=False):
-    """Run libmv on the camera's tracks or on one object's."""
+def _clip_ops(c, group, work):
+    """Call work() where Blender's clip operators find this clip and these tracks."""
     wm = bpy.context.window_manager
     win = wm.windows[0] if wm and len(wm.windows) else None
     if win is None:
         raise OpError("solving runs Blender's libmv solver, which needs a Blender window manager")
-    c.tracking.settings.use_keyframe_selection = not keys
-    if keys:
-        group.keyframe_a, group.keyframe_b = int(keys[0]), int(keys[1])
     area = max(win.screen.areas, key=lambda ar: ar.width * ar.height)
     old = area.type
     try:
@@ -491,15 +488,22 @@ def _solve(c, group, keys, setup_scene=False):
         space.clip, space.mode = c, "TRACKING"
         region = next(r for r in area.regions if r.type == "WINDOW")
         with bpy.context.temp_override(window=win, area=area, region=region, space_data=space, edit_movieclip=c):
-            try:
-                r = bpy.ops.clip.solve_camera()
-            except RuntimeError as e:
-                raise OpError(f"the solve failed: {str(e).replace('Error: ', '')[:200]}; track more features over more frames, with parallax")
-            if "FINISHED" in r and setup_scene:
-                bpy.ops.clip.setup_tracking_scene()
+            return work()
     finally:
         area.type = old
         c.tracking.objects.active = _group(c, None)
+
+
+def _solve(c, group, keys, tripod=False):
+    """Run libmv on the camera's tracks."""
+    c.tracking.settings.use_keyframe_selection = not keys and not tripod
+    c.tracking.settings.use_tripod_solver = tripod
+    if keys:
+        group.keyframe_a, group.keyframe_b = int(keys[0]), int(keys[1])
+    try:
+        _clip_ops(c, group, bpy.ops.clip.solve_camera)
+    except RuntimeError as e:
+        raise OpError(f"the solve failed: {str(e).replace('Error: ', '')[:200]}; track more features over more frames, with parallax")
     if not group.reconstruction.is_valid:
         raise OpError("the solve failed: track more features, over more frames, with parallax")
 
@@ -531,8 +535,53 @@ def _drop_misses(group, limit):
     return dropped
 
 
+def _observed(c, tracks):
+    """Marker places in pixels from the middle of the picture: frames x tracks x 2, and the first frame."""
+    w, h = c.size
+    live = [[m for m in t.markers if not m.mute] for t in tracks]
+    first = min(m.frame for ms in live for m in ms)
+    total = max(m.frame for ms in live for m in ms) - first + 1
+    if total > MAX_TRACK_FRAMES:
+        raise OpError(f"solving takes up to {MAX_TRACK_FRAMES} frames")
+    obs, seen = np.zeros((total, len(tracks), 2)), np.zeros((total, len(tracks)), dtype=bool)
+    for i, ms in enumerate(live):
+        for m in ms:
+            obs[m.frame - first, i] = ((m.co[0] - 0.5) * w, (m.co[1] - 0.5) * h)
+            seen[m.frame - first, i] = True
+    return obs, seen, first
+
+
 def _keys(args):
     return _vec(args, "keyframes", None, 1, 1048574, n=2) if "keyframes" in args else None
+
+
+def _overlay(c, obs, seen, first, frame, errors, out):
+    """The tracks drawn over one frame: each path so far, green where the solve fits and red where it misses."""
+    files = _sequence_files(c)
+    grey = _gray(files[min(max(frame - 1, 0), len(files) - 1)])
+    h, w = grey.shape
+    px = np.empty((h, w, 4), dtype=np.float32)
+    px[..., :3], px[..., 3] = grey[..., None] * 0.7, 1.0
+    mid = np.array([c.size[0] / 2, c.size[1] / 2])
+    at = frame - first
+    for i, err in enumerate(errors):
+        color = (0.1, 0.9, 0.2) if err is not None and err <= 2 else (1.0, 0.15, 0.1) if err is not None else (1.0, 0.8, 0.1)
+        path = obs[:, i][seen[:, i]] + mid
+        for a, b in zip(path[:-1], path[1:]):
+            n = int(max(abs(b - a).max(), 1)) + 1
+            line = np.linspace(a, b, min(n, 4000)).round().astype(int)
+            ok = (line[:, 0] >= 0) & (line[:, 0] < w) & (line[:, 1] >= 0) & (line[:, 1] < h)
+            px[line[ok, 1], line[ok, 0], :3] = color
+        if seen[at, i]:
+            x, y = (obs[at, i] + mid).round().astype(int)
+            px[max(y - 2, 0):max(y + 3, 0), max(x - 2, 0):max(x + 3, 0), :3] = color
+    img = bpy.data.images.new("track overlay", w, h)
+    try:
+        img.pixels.foreach_set(px.ravel())
+        img.file_format = "PNG"
+        img.save(filepath=out)
+    finally:
+        bpy.data.images.remove(img)
 
 
 def op_solve_camera(args):
@@ -540,17 +589,38 @@ def op_solve_camera(args):
     focal = _num(args, "focal_mm", 0, 1, 5000) if "focal_mm" in args else None
     sensor = _num(args, "sensor_mm", 36, 1, 100) if "sensor_mm" in args else None
     keys = _keys(args)
+    tripod = bool(args.get("tripod", False))
+    if tripod and keys:
+        raise OpError("tripod takes no keyframes: a camera that only turns has no pair with parallax")
+    overlay = _path(args, "overlay", (".png",)) if "overlay" in args else None
+    if overlay:
+        _sequence_files(c)
     group = _group(c, None)
     usable = _long_tracks(group)
     if len(usable) < 8:
         raise OpError(f"solving needs at least 8 tracks over 10+ frames; {len(usable)} found (track_features first)")
     cam = c.tracking.camera
+    # Judge the footage before touching the clip: a solve of a shot without parallax fits perfectly and means nothing.
+    obs, seen, first_frame = _observed(c, usable)
+    f_px = (focal or cam.focal_length) / (sensor or cam.sensor_width) * c.size[0]
+    seen_as = track_quality.measure(obs, seen, f_px, tuple(c.size), focal is not None)
+    pair = [n + first_frame for n in seen_as["pair"]] if seen_as["pair"] else None
+    facts = {"parallax_px": round(seen_as["parallax_px"], 2), "parallax_frames": pair, "points_shared": seen_as["shared"], "track_noise_px": round(seen_as["noise_px"], 2),
+             "tracks": len(usable), "median_track_frames": seen_as["median_track_frames"],
+             "fewest_points_in_a_frame": seen_as["fewest_points"], "picture_covered": round(seen_as["spread"], 2)}
+    if overlay:
+        _overlay(c, obs, seen, first_frame, (pair or [first_frame])[-1], [None] * len(usable), overlay)
+    if not tripod and seen_as["parallax_px"] < seen_as["least_px"]:
+        if pair is None:
+            raise OpError("no two frames share 8 tracks, so nothing ties the shot together: track_features with refill true and a higher count")
+        raise OpError(f"too little parallax to solve: apart from turning or zooming, points move only {facts['parallax_px']} px against each other (at best, between frames {pair[0]} and {pair[1]}), and {seen_as['least_px']:.1f} is the least that tells near from far with tracks this steady. "
+                      "Any distance would fit, so a low error would mean nothing. If the camera stood still and only turned, pass tripod true. Otherwise use a longer stretch in which the camera travels, or check focal_mm")
     if sensor:
         cam.sensor_width = sensor
     if focal:
         cam.focal_length = focal
     limit = _num(args, "max_track_error_px", 0, 0.1, 100) if "max_track_error_px" in args else None
-    _solve(c, group, keys, limit is None and args.get("setup_scene", True))
+    _solve(c, group, keys, tripod)
     first, dropped = group.reconstruction.average_error, 0
     if limit is not None:
         for _ in range(8):
@@ -558,18 +628,33 @@ def op_solve_camera(args):
             if not more:
                 break
             dropped += more
-            _solve(c, group, keys)
-        if args.get("setup_scene", True):
-            _solve(c, group, keys, True)
+            _solve(c, group, keys, tripod)
     rec = group.reconstruction
-    out = {"clip": c.name, "solve_error_px": round(rec.average_error, 3), "cameras": len(rec.cameras),
-           "focal_mm": round(cam.focal_length, 2)}
+    cameras, wanted = len(rec.cameras), seen_as["frames"]
+    if cameras < max(3, wanted / 2):
+        error = rec.average_error
+        _clip_ops(c, group, bpy.ops.clip.clear_solution)
+        raise OpError(f"only {cameras} of {wanted} tracked frames could be solved, so the {error:.2f} px error says nothing about the shot. "
+                      f"The fewest points in a frame is {facts['fewest_points_in_a_frame']} and half the tracks last {facts['median_track_frames']} frames or less: track_features with refill true and a higher count, or leave out keyframes")
+    if overlay:
+        _overlay(c, obs, seen, first_frame, (pair or [first_frame])[-1], [t.average_error if t.has_bundle else None for t in usable], overlay)
+    if args.get("setup_scene", True):
+        _clip_ops(c, group, bpy.ops.clip.setup_tracking_scene)
+    out = {"clip": c.name, "solve_error_px": round(rec.average_error, 3), "cameras": cameras,
+           "frames_tracked": wanted, "focal_mm": round(cam.focal_length, 2), "footage": facts}
+    if overlay:
+        out["overlay"] = os.path.basename(overlay)
     if limit is not None:
         out.update(first_error_px=round(first, 3), dropped_tracks=dropped, kept_tracks=len(_long_tracks(group)))
+    notes = []
     if rec.average_error > 1:
-        out["warning"] = ("the solve misses by more than 1 pixel, so CG will slide. " +
-                          ("Pass max_track_error_px 2 to leave out bad tracks. " if limit is None else "Leaving out bad tracks was not enough. ") +
-                          "Track more features (count 150, refill true), or use a shot with more detail and more camera travel")
+        notes.append("the solve misses by more than 1 pixel, so CG will slide. " +
+                     ("Pass max_track_error_px 2 to leave out bad tracks. " if limit is None else "Leaving out bad tracks was not enough. ") +
+                     "Track more features (count 150, refill true), or use a shot with more detail and more camera travel")
+    if cameras < wanted:
+        notes.append(f"{wanted - cameras} of {wanted} tracked frames have no camera")
+    if notes:
+        out["warning"] = "; ".join(notes)
     return out
 
 
