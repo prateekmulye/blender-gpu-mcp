@@ -55,6 +55,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- `continuity_check` measured `framing_shift` wrongly on small products over plain backgrounds: it could report 49% of the frame when nothing had moved, and fail a good clip. It now matches edges by position and direction, and is tested against known shifts.
 - `sculpt_prepare` left the old UV map stretched over the rebuilt mesh, so paint could land in two places. It now removes the map and says so.
 - Object bounds and positions read right after a move are current. Before, `mesh_info` and tools that place things could use where the object had been.
 - `loop_cut` cuts the whole ring from one edge. Before, it said it worked and changed nothing.

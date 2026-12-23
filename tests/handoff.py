@@ -206,6 +206,62 @@ assert (rate["fps"], rate["fps_base"]) == (30, 1.0), rate
 fmt = tool("continuity_check", shot="S01", clip="KeepRate")["format"]
 assert fmt["fps"] == [24, 23.976] and not fmt["fps_ok"], fmt
 
+# A small product with repeated ports and printed marks on a plain desk. Lens shift moves the picture by
+# a known amount, so the measured shift has a right answer. The old measurement said 49% for no shift.
+tool("reset_scene")
+tool("add_primitive", kind="plane", name="Desk", size=14)
+tool("set_material", name="Desk", base_color=[0.4, 0.25, 0.12, 1], roughness=0.6)
+tool("add_primitive", kind="cube", name="Bar", size=1, location=[0, 0, 0.15], scale=[0.8, 2.1, 0.3])
+tool("add_modifier", name="Bar", kind="bevel", width=0.06, segments=4)
+tool("set_material", name="Bar", base_color=[0.02, 0.02, 0.02, 1], roughness=0.2)
+for i in range(7):
+    y = -0.75 + 0.24 * i
+    for part, size, x, z, color in (("Shell", [0.34, 0.13, 0.05], 0.15, 0.31, [0.02, 0.02, 0.02, 1]),
+                                    ("Port", [0.26, 0.05, 0.07], 0.15, 0.315, [0.1, 0.3, 0.8, 1])):
+        tool("add_primitive", kind="cube", name=f"{part}{i}", size=1, location=[x, y, z], scale=size)
+        tool("set_material", name=f"{part}{i}", base_color=color, roughness=0.3)
+tool("add_light", kind="sun", name="Sun", energy=3, rotation_deg=[35, 20, 0])
+tool("set_world", color=[0.7, 0.8, 0.9], strength=0.5)
+tool("set_camera", location=[1.95, -6.6, 6.0], target=[0, 0, 0.1], lens_mm=45)
+tool("handoff_pack", shot="Ports", frames=[1, 2], tier="draft", engine="workbench", width=1360, height=768,
+     controls=["beauty", "depth", "normal", "edges"])
+# What a video model adds: print around and beside the ports that the geometry controls never showed.
+for i in range(7):
+    y = -0.75 + 0.24 * i
+    for part, size, x in (("Rim", [0.42, 0.18, 0.004], 0.15), ("Print", [0.05, 0.1, 0.004], -0.2),
+                          ("Line", [0.12, 0.015, 0.004], -0.1)):
+        tool("add_primitive", kind="cube", name=f"{part}{i}", size=1, location=[x, y, 0.3], scale=size)
+        tool("set_material", name=f"{part}{i}", base_color=[0.9, 0.9, 0.9, 1], roughness=0.4)
+
+
+def shifted(name, sx, sy):
+    """Check a render moved by (sx, sy) of the frame, right and up. Returns the report and the worst error."""
+    tool("camera_lens", camera="Camera", shift=[-sx, -sy * 768 / 1360])
+    tool("render", output=f"gen/{name}.png", width=1360, height=768, engine="cycles", samples=8)
+    r = tool("continuity_check", shot="Ports", image=f"gen/{name}.png", against="start")
+    got = r["frames"]["start"]["framing_shift"]
+    print(f"{name}: true shift {[sx, sy]}, measured {got}, {r['verdict']}")
+    return r, max(abs(got[0] - sx), abs(got[1] - sy))
+
+
+still, still_error = shifted("ports_still", 0, 0)
+moved = [shifted(f"ports_moved{i}", sx, sy) for i, (sx, sy) in enumerate([(0.08, 0), (0, -0.1), (-0.12, 0.08)])]
+# The same product on a desk whose grain has stronger edges than the product.
+tool("node_graph", tree="materials/Wood", create=True, clear=True,
+     nodes=[{"name": "Grain", "type": "ShaderNodeTexWave", "inputs": {"Scale": 20, "Distortion": 3, "Detail": 4}},
+            {"name": "Wood", "type": "ShaderNodeMixRGB",
+             "inputs": {"Color1": [0.5, 0.3, 0.14, 1], "Color2": [0.12, 0.06, 0.03, 1]}},
+            {"name": "Surface", "type": "ShaderNodeBsdfPrincipled"},
+            {"name": "Out", "type": "ShaderNodeOutputMaterial"}],
+     links=[{"from": ["Grain", "Fac"], "to": ["Wood", "Fac"]}, {"from": ["Wood", "Color"], "to": ["Surface", "Base Color"]},
+            {"from": ["Surface", "BSDF"], "to": ["Out", "Surface"]}])
+tool("set_props", target="objects/Desk", props={"active_material": {"ref": "materials/Wood"}})
+grain = [shifted("grain_still", 0, 0), shifted("grain_moved", 0.08, -0.04)]
+worst_shift_error = max([still_error] + [e for _, e in moved + grain])
+assert worst_shift_error <= 0.02, worst_shift_error  # the checker warns at 0.03; one step of its grid is 0.007
+assert still["verdict"] == "pass", json.dumps(still, indent=1)
+assert all(r["verdict"] == "fail" for r, _ in moved), json.dumps([r for r, _ in moved], indent=1)
+
 # Refusals.
 tool("handoff_pack", ok=False, shot="../x")
 tool("handoff_pack", ok=False, shot="S02", controls=["python"])
