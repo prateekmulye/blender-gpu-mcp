@@ -98,7 +98,7 @@ def prints():
 
 
 def counts():
-    return {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "collections", "curves", "actions")}
+    return {k: sum(x.name != "Render Result" for x in getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "collections", "curves", "actions", "worlds", "lights", "images")}
 
 
 def ground_under(world, x, y):
@@ -196,6 +196,134 @@ class Repeat(Base):
         b = E.op_world_apply({"world": "Vale", "plan": p["plan"], "change": ch})
         self.assertTrue(b["already_applied"])
         self.assertEqual((a["revision"], once), (b["revision"], prints()))
+
+
+class Direct(Base):
+    """world_apply on its own, for what can safely be sent twice."""
+
+    def test_a_setting_can_be_sent_without_a_plan_and_twice(self):
+        ch = {"bridges": [{"id": "bridge", "width": 2.0}]}
+        r = E.op_world_apply({"world": "Vale", "change": ch})
+        self.assertTrue(r["changed"])
+        before = prints()
+        again = E.op_world_apply({"world": "Vale", "change": ch})
+        self.assertFalse(again["changed"])
+        self.assertEqual((before, r["revision"]), (prints(), again["revision"]))
+
+    def test_a_relative_edit_or_undo_needs_a_plan(self):
+        for a in ({"change": {"streams": [{"id": "brook", "shift": [0.5, 0]}]}}, {"change": {"bridges": [{"id": "bridge", "times": {"width": 1.1}}]}}, {"undo": True}):
+            self.refused("needs a plan", lambda **k: E.op_world_apply({"world": "Vale", **k}), **a)
+
+
+LIGHT = {"elevation": 20, "direction": 130, "strength": 3.0, "warmth": 0.4}
+
+
+class Director(Base):
+    """The artist decides: part of a proposal, one step back, nothing lost."""
+
+    def test_accept_the_bridge_and_reject_its_light(self):
+        apply(change={"light": LIGHT})
+        sun = E.entity("Vale", "light.sun")
+        look = (sun.data.energy, tuple(sun.data.color), np.array(sun.matrix_world, dtype=np.float32).tobytes())
+        deck = np.ptp(coords(E.entity("Vale", "bridge.deck"))[:, 1])
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.4}}], "light": {"elevation": 5, "warmth": 1.0}}
+        self.assertEqual(plan(change=ch)["update"]["light.sun"], ["place", "look"])
+        apply(change=ch, without=["light"])
+        self.assertEqual(look, (sun.data.energy, tuple(sun.data.color), np.array(sun.matrix_world, dtype=np.float32).tobytes()))
+        self.assertAlmostEqual(np.ptp(coords(E.entity("Vale", "bridge.deck"))[:, 1]) / deck, 1.4, places=3)
+        self.refused("not in this change", plan, change=ch, without=["moon"])
+
+    def test_hand_set_sun_is_asked_about(self):
+        apply(change={"light": LIGHT})
+        E.entity("Vale", "light.sun").data.energy = 9
+        self.assertEqual(plan(change={"streams": [{"id": "brook", "shift": [0.3, 0]}]})["conflicts"], [])
+        self.assertEqual([c["id"] for c in plan(change={"light": {"strength": 4}})["conflicts"]], ["light.sun:look"])
+
+    def test_the_scene_sky_you_made_is_asked_about(self):
+        mine = bpy.data.worlds.new("My Sky")
+        bpy.context.scene.world = mine
+        p = plan(change={"light": LIGHT})
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["light.sky:look"])
+        apply(change={"light": LIGHT}, resolve={"light.sky:look": "keep"})
+        self.assertEqual(bpy.context.scene.world, mine)
+
+    def test_undo_and_redo_touch_only_the_last_change(self):
+        rail = E.entity("Vale", "bridge.rail_left")
+        apply(change={"bridges": [{"id": "bridge", "times": {"width": 1.2}}]})
+        rail.location.z += 0.12
+        first = prints()
+        apply(change={"streams": [{"id": "brook", "shift": [-0.6, 0]}], "layers": [{"id": "flowers", "times": {"density": 1.5}}]})
+        second = prints()
+        self.assertNotEqual(first, second)
+        apply(undo=True)
+        self.assertEqual(first, prints())
+        apply(redo=True)
+        self.assertEqual(second, prints())
+        apply(undo=True)
+        apply(undo=True)
+        self.assertAlmostEqual(np.ptp(coords(E.entity("Vale", "bridge.deck"))[:, 1]), 1.6, delta=0.06)
+        self.assertEqual(first["object Vale bridge rail left"] == prints()["object Vale bridge rail left"], False)
+        self.assertAlmostEqual(rail.location.z, 0.12 + next(x for x in E.op_world_state({"world": "Vale"})["parts"] if x["id"] == "bridge.rail_left")["made_at"][2], places=5)
+        self.refused("nothing to undo", plan, undo=True)
+        apply(redo=True)
+        apply(change={"season": "autumn"})
+        self.refused("nothing to redo", plan, redo=True)
+
+    def test_undo_gives_back_work_you_let_go(self):
+        deck = E.entity("Vale", "bridge.deck")
+        deck.data.vertices[3].co.z += 0.5
+        deck.location.y += 0.2
+        before = prints()
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}, "shift": [0, 0.5]}]}
+        apply(change=ch, resolve={"bridge.deck:shape": "take", "bridge.deck:place": "take"})
+        self.assertNotEqual(before["object Vale bridge deck"], prints()["object Vale bridge deck"])
+        apply(undo=True)
+        self.assertEqual(before["object Vale bridge deck"], prints()["object Vale bridge deck"])
+        ch = {"bridges": [{"id": "bridge", "remove": True}]}
+        apply(change=ch, resolve={"bridge.deck:remove": "take"})
+        self.assertNotIn("Vale bridge deck", bpy.context.scene.objects)
+        apply(undo=True)
+        self.assertEqual(before, prints())
+
+    def test_locked_and_excluded_parts_stay(self):
+        a, b = E.entity("Vale", "bridge.rail_left"), E.entity("Vale", "bridge.rail_right")
+        a.hide_select = True
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        self.assertEqual([(c["id"], c["kind"]) for c in plan(change=ch)["conflicts"]], [("bridge.rail_left:shape", "locked")])
+        a.hide_select = False
+        had = coords(b)
+        r = apply(change=ch, leave=["bridge.rail_right"])
+        self.assertNotIn("bridge.rail_right", r["update"])
+        self.assertTrue(np.array_equal(had, coords(b)))
+        self.refused("ground", plan, change={"streams": [{"id": "brook", "shift": [1, 0]}]}, leave=["ground"])
+
+    def test_options_are_shown_and_leave_no_trace(self):
+        box("Lantern", (.3, .3, .6), (5, 5, 3))
+        cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+        bpy.context.scene.collection.objects.link(cam)
+        cam.location = (0, -4, 14)
+        cam.rotation_euler = (math.radians(50), 0, 0)
+        bpy.context.scene.camera = cam
+        before, had, view = prints(), counts(), (bpy.context.scene.render.engine, bpy.context.scene.render.resolution_x, bpy.context.scene.render.filepath)
+        r = E.op_world_options({"world": "Vale", "options": [{"name": "narrow", "change": {"bridges": [{"id": "bridge", "times": {"width": 0.7}}]}},
+                                                            {"name": "wide", "change": {"bridges": [{"id": "bridge", "times": {"width": 1.6}}]}}], "width": 160, "engine": "workbench"})
+        self.assertEqual((before, had, view), (prints(), counts(), (bpy.context.scene.render.engine, bpy.context.scene.render.resolution_x, bpy.context.scene.render.filepath)))
+        self.assertEqual([o["name"] for o in r["options"]], ["now", "narrow", "wide"])
+        pics = []
+        for o in r["options"]:
+            im = bpy.data.images.load(str(Path(ops.WORKSPACE) / o["image"]))
+            pics.append(np.array(im.pixels[:]))
+            bpy.data.images.remove(im)
+        self.assertGreater(min(np.abs(pics[i] - pics[j]).max() for i, j in ((0, 1), (1, 2), (0, 2))), 0.1)
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.6}}]}
+        self.assertTrue(E.op_world_apply({"world": "Vale", "change": ch, "plan": r["options"][2]["plan"]})["changed"])
+
+    def test_the_plan_says_why_and_what_it_costs(self):
+        p = plan(change={"streams": [{"id": "brook", "shift": [-0.6, 0]}]})
+        self.assertEqual(p["because"]["ground"], ["brook"])
+        self.assertEqual(p["because"]["flowers"], ["ground"])
+        self.assertGreater(p["cost"]["triangles_after"], 1000)
+        self.assertGreater(p["cost"]["triangles_before"], 1000)
 
 
 class Bank(Base):

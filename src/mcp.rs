@@ -279,6 +279,8 @@ mod tests {
             "style_info",
             "edit_check",
             "matter_info",
+            "world_plan",
+            "world_state",
         ];
         for name in reads
             .into_iter()

@@ -16,6 +16,7 @@ point at them keep working. No eval, no exec, no network.
 import copy
 import json
 import math
+import os
 
 import bpy
 import mathutils
@@ -24,8 +25,9 @@ from mathutils.bvhtree import BVHTree
 
 from . import editable_math as M
 from . import editable_parts as P
+from . import ops
 from . import ops_worlds as W
-from .ops import OpError, _choice, _name, _obj, _scene, progress
+from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
 from .ops_check import _points
 
 TAG = "bgmcp_part"  # "<world id>/<part id>" on everything a world made
@@ -51,6 +53,7 @@ NUM = {
                "shore": "range", "slope": "range", "height": "range", "avoid": "avoid", "clear": "clear", "clump": (0.05, 1), "scale": "scale", "align": (0, 1),
                "size": (0.02, 200), "bloom": (0, 4), "ground": "bool", "off_path": "bool"},
 }
+LIGHT = {"elevation": (28.0, -5, 90), "direction": (140.0, -360, 360), "strength": (3.5, 0, 100), "warmth": (0.35, 0, 1), "haze": (1.0, 0, 10), "sky": (True,)}  # default, low, high
 NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size"}
 
 
@@ -132,7 +135,7 @@ def _changed(old, ask, full=False):
     if not isinstance(ask, dict):
         raise OpError("the description must be an object")
     s = copy.deepcopy(old) if old and not full else M.clean({"hold": old["hold"]} if old else {})
-    allowed = {"seed", "season", "size", "resolution", "center", "ground", "hold", *M.LISTS}
+    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", *M.LISTS}
     if set(ask) - allowed:
         raise OpError(f"unknown: {', '.join(sorted(set(ask) - allowed))}. A world takes {', '.join(sorted(allowed))}")
     if "seed" in ask:
@@ -150,6 +153,20 @@ def _changed(old, ask, full=False):
         s["resolution"] = None
     if "center" in ask:
         s["center"] = W._pair(ask["center"], "center", -20000, 20000)
+    if "light" in ask:
+        if ask["light"] is None:
+            s["light"] = None
+        elif not isinstance(ask["light"], dict) or set(ask["light"]) - set(LIGHT):
+            raise OpError(f"light takes {', '.join(LIGHT)}")
+        else:
+            s["light"] = {**{k: v[0] for k, v in LIGHT.items()}, **(s["light"] or {})}
+            for k, v in ask["light"].items():
+                if k == "sky":
+                    if not isinstance(v, bool):
+                        raise OpError("light.sky must be true or false")
+                    s["light"][k] = v
+                else:
+                    s["light"][k] = W._num(ask["light"], k, 0, *LIGHT[k][1:])
     for k, v in (ask.get("ground") or {}).items():
         s["ground"][k] = _check("ground", k, v, "ground")
     for key in M.LISTS:
@@ -290,8 +307,29 @@ def _place_of(o):
     return M.digest(np.array(o.matrix_basis, dtype=np.float32), o.parent.name if o.parent else "")
 
 
+def _lamp_look(o):
+    d = o.data
+    return M.digest(np.array([d.energy, *d.color, getattr(d, "angle", 0)], np.float32)) if o.type == "LIGHT" else "not a light"
+
+
+def _sky_look(w):
+    """A fingerprint of a world's nodes and their settings."""
+    if w is None:
+        return "none"
+    nt = w.node_tree
+    if nt is None:
+        return M.digest(w.name, np.array(w.color, np.float32))
+    rows = []
+    for n in nt.nodes:
+        vals = [np.array(s.default_value, np.float32).round(6).tolist() for s in n.inputs if hasattr(s, "default_value") and s.type in ("VALUE", "RGBA", "VECTOR", "INT")]
+        rows.append([n.name, n.bl_idname, vals] + ([round(getattr(n, k), 6) for k in ("sun_elevation", "sun_rotation", "aerosol_density")] if n.bl_idname == "ShaderNodeTexSky" else []))
+    return M.digest(w.name, rows, sorted([k.from_node.name, k.from_socket.name, k.to_node.name, k.to_socket.name] for k in nt.links))
+
+
 def _now(o, kind):
     """What each side of a part looks like in the scene right now."""
+    if kind == "lamp":
+        return {"place": M.digest(np.array([*o.location, *o.rotation_euler, *o.scale], np.float32), o.parent.name if o.parent else "", o.rotation_mode), "look": _lamp_look(o)}
     if o.type != "MESH":
         return {"shape": "not a mesh", "place": _place_of(o)}
     me = o.data
@@ -309,6 +347,8 @@ def _ground_paint(me):
     return "as made" if a is not None and b is not None and np.array_equal(a, b) else M.digest(a) if a is not None else "gone"
 
 
+EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color")}
+MOSS = {"spring": (0.055, 0.1, 0.018), "summer": (0.045, 0.085, 0.016), "autumn": (0.13, 0.085, 0.02), "winter": (0.72, 0.77, 0.84)}  # what lies on top of stones
 LAYER_ATTRS = (("id", "value", 1, np.int32), ("variant", "value", 1, np.int32), ("grow", "value", 1), ("turn", "value", 4))
 
 
@@ -426,6 +466,24 @@ def _freeze(o, spec, land_made, contact):
 
 # ---------------------------------------------------------------- the plan
 
+# What was made for a plan, kept for the apply that follows it. Every entry is filed under a digest of all it was
+# made from, so an old one can never be handed out for something else.
+MADE = {}
+MADE_BYTES = 600_000_000
+
+
+def _once(key, make):
+    if key in MADE:
+        MADE[key] = MADE.pop(key)  # the newest goes last
+        return MADE[key]
+    made = make()
+    MADE[key] = made
+    while len(MADE) > 1 and sum(v.nbytes for m in MADE.values() for v in m.values() if isinstance(v, np.ndarray)) > MADE_BYTES:
+        MADE.pop(next(iter(MADE)))
+    return made
+
+
+
 class Part:
     """One thing the world makes: what it is made from (key), how, and what became of it."""
 
@@ -525,33 +583,49 @@ def _work(args, force=()):
     p.world = _name(args, "world")
     if len(p.world) > 40:
         raise OpError("world must be at most 40 characters")
-    ways = [k for k in ("spec", "change", "undo", "back_to") if args.get(k) not in (None, False)]
+    ways = [k for k in ("spec", "change", "undo", "redo", "back_to") if args.get(k) not in (None, False)]
     if len(ways) > 1:
-        raise OpError("give one of spec, change, undo or back_to")
+        raise OpError("give one of change, undo, redo or back_to")
     p.root = root = _root(p.world)
+    if args.get("change") is not None and (root is None or args.get("start_over")):
+        args = {**args, "spec": args["change"], "change": None}
+        ways = ["spec"]
     if root is None:
         if bpy.data.collections.get(p.world):
             raise OpError(f"a collection named {p.world!r} already exists and is not an editable world; pick another name")
         if "spec" not in ways:
-            raise OpError(f"there is no editable world named {p.world!r}; make one with spec")
+            raise OpError(f"there is no editable world named {p.world!r}; make one with change")
     p.book = book = _book(root) if root is not None else None
     old = book["spec"] if book else None
     p.first = copy.deepcopy(book["first"]) if book else {}
     p.blobs = dict(book["blobs"]) if book else {}
     p.promoted = copy.deepcopy(book["promoted"]) if book else {}
     p.wid = book["id"] if book else M.digest("world", p.world, args["spec"])[:12]
-    ask = args.get("change") or args.get("spec") or {}
-    if "undo" in ways or "back_to" in ways:
-        past = {h["revision"]: h for h in book["history"]}
-        n = args["back_to"] if "back_to" in ways else max(past, default=None)
-        if n not in past:
-            raise OpError(f"no revision {n} to go back to; there is: {', '.join(map(str, sorted(past))) or 'none'}")
-        spec, p.first = copy.deepcopy(past[n]["spec"]), copy.deepcopy(past[n]["first"])
-    else:
-        spec = _changed(old, ask, full="spec" in ways)
+    ask = _without(args.get("change") or args.get("spec") or {}, args.get("without"))
     resolve = args.get("resolve") or {}
     if not isinstance(resolve, dict) or len(resolve) > 200:
         raise OpError("resolve maps a conflict's id to one of its choices")
+    p.kept, p.step = {}, None
+    if "redo" in ways:
+        if not book["redo"]:
+            raise OpError("nothing to redo; a new change after an undo clears what was undone")
+        p.step = book["redo"][-1]
+        resolve = {**p.step["resolve"], **resolve}
+        spec, p.first = copy.deepcopy(p.step["spec"]), copy.deepcopy(p.step["first"])
+    elif "undo" in ways or "back_to" in ways:
+        past = {h["revision"]: h for h in book["history"]}
+        n = args["back_to"] if "back_to" in ways else max(past, default=None)
+        if n is None:
+            raise OpError("nothing to undo")
+        if n not in past:
+            raise OpError(f"no revision {n} to go back to; there is: {', '.join(map(str, sorted(past)))}")
+        p.step = past[n]
+        p.kept = p.step["kept"]
+        spec, p.first = copy.deepcopy(p.step["spec"]), copy.deepcopy(p.step["first"])
+    else:
+        spec = _changed(old, ask, full="spec" in ways)
+    p.way, p.resolve = ways[0] if ways else "change", dict(resolve)
+    asked = set(resolve) - set(p.step["resolve"] if p.way == "redo" else {})
     for k, v in resolve.items():
         if v == "hold" and k.startswith("on:"):
             spec = _changed(spec, {"hold": [{"object": k[3:]}]})
@@ -662,6 +736,11 @@ def _work(args, force=()):
                 return memo[name]
             for name in ("deck", "frame", *(("rail_left", "rail_right") if b["rails"] else ())):
                 parts.append(Part(f"{b['id']}.{name}", "mesh", M.digest(M.VERSION, spec["seed"], b, zs), lambda n=name, f=timber: f(n), f"{b['id']} {name.replace('_', ' ')}"))
+    if spec["light"]:
+        parts.append(Part("light.sun", "lamp", M.digest(M.VERSION, spec["light"], spec["center"], spec["size"]), lambda: _sun(spec), "sun"))
+        if spec["light"]["sky"]:
+            parts.append(Part("light.sky", "sky", M.digest(M.VERSION, spec["light"]), lambda: {"at": [0, 0, 0]}, "sky"))
+    leave = _left_alone(args, there, known, parts, spec)
     p.parts = parts
     p.actions = []
 
@@ -685,7 +764,7 @@ def _work(args, force=()):
         else:
             progress("shaping the ground")
             x, y = _axes(spec)
-            m = M.land(spec, x, y)
+            m = _once(M.digest("land", M.VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season")}), lambda: M.land(spec, x, y))
             z = m["z"].ravel()
             for h in spec["hold"]:
                 z = M.hold(z, x.ravel(), y.ravel(), p.blobs[h["frozen"]], h["margin"])
@@ -717,7 +796,9 @@ def _work(args, force=()):
             total = (made + mine).astype(np.float32).reshape(m["z"].shape)
             land = Land(spec, total.astype(np.float64), m["shore"], m["path"])
             col = np.ones((n, 4), np.float32)
-            col[:, :3] = M.ground_colour(spec, x, y, land.z, m["shore"], m["path"], land.slope).reshape(-1, 3)
+            look = _once(M.digest("colour", M.VERSION, spec["seed"], spec["season"], spec["center"], land.z, land.shore, land.path),
+                         lambda: {"c": M.ground_colour(spec, x, y, land.z, land.shore, land.path, land.slope)})
+            col[:, :3] = look["c"].reshape(-1, 3)
             shown = col.copy()
             if own_paint:
                 shown[own_paint[0]] = own_paint[1]
@@ -744,6 +825,9 @@ def _work(args, force=()):
         if part.kind == "ground":
             continue
         rec = known.get(part.id)
+        if part.kind == "sky":
+            _plan_sky(p, part, rec, clash, part.id in force)
+            continue
         o = _one(p, part.id, there, clash)
         part.current = _now(o, part.kind) if o is not None and part.kind != "copy" else None
         forced = part.id in force or any(isinstance(f, tuple) and f[0] == part.id for f in force)
@@ -754,30 +838,39 @@ def _work(args, force=()):
         if o is not None and rec["key"] == part.key and not forced:
             continue
         if part.made is None and part.kind != "copy":
-            part.made = part.make()
+            part.made = _once(part.key + part.id, part.make)
         if part.kind == "copy":
             part.write = ["new"] if o is None else ["source"]
             p.actions.append((part, o))
             continue
         new = _base(part)
+        if part.id in leave and o is not None:
+            if any(new[k] != rec["base"][k] for k in new):
+                p.notes.append(f"{part.id} is left as it is, as you asked")
+            p.actions.append((part, o))
+            continue
         if o is None:
             part.write = ["new"]
             p.actions.append((part, None))
             continue
-        for side in ("shape", "place"):
+        for side in ("place", "look") if part.kind == "lamp" else ("shape", "place"):
             if new[side] == rec["base"][side] and not forced:
                 continue
             edited = part.current[side] != rec["base"][side]
             mine = side in rec.get("protect", [])
+            fixed = o.hide_select or side == "place" and any((*o.lock_location, *o.lock_rotation, *o.lock_scale))
+            back = p.kept.get(part.id, {}).get(side) if p.way == "undo" else None
             if forced and (part.id in force or (part.id, side) in force):
                 if part.current[side] != new[side]:
                     part.write.append(side)
             elif new[side] == rec["base"][side]:
                 continue
-            elif edited or mine:
+            elif back and not edited:
+                part.write.append("give back " + side)
+            elif edited or mine or fixed:
                 choices = ["keep", "take"] + (["carry"] if side == "place" and edited and o.parent is None else [])
-                got = clash(f"{part.id}:{side}", "edited" if edited else "protected",
-                            f"{o.name}: its {side} was {'changed by hand' if edited else 'protected'}, and this change would make it again", choices, [part.id])
+                got = clash(f"{part.id}:{side}", "edited" if edited else "protected" if mine else "locked",
+                            f"{o.name}: its {side} was {'changed by hand' if edited else 'protected' if mine else 'locked in Blender'}, and this change would make it again", choices, [part.id])
                 if got in ("take", "carry"):
                     part.write.append(side if got == "take" else "carry")
             else:
@@ -791,7 +884,7 @@ def _work(args, force=()):
         p.actions.append((part, o))
 
     # --- parts that are no longer wanted
-    p.remove = []
+    p.remove, p.worth = [], set()
     want = {x.id for x in p.parts}
     for ident, rec in known.items():
         if ident in want:
@@ -801,11 +894,14 @@ def _work(args, force=()):
             why = _worth_keeping(o, rec)
             choice = "take"
             if why:
+                p.worth.add(ident)
                 choice = clash(f"{ident}:remove", "removing_your_work", f"{o.name} would be removed, but {why}", ["keep", "take"], [ident])
             p.remove.append((ident, o, choice))
         if not got:
             p.remove.append((ident, None, "take"))
-    unused = set(resolve) - p.used - {k for k, v in resolve.items() if v == "hold"}
+    if "ground" in leave and any(x.id == "ground" and x.write for x, _o in p.actions):
+        raise OpError("this change needs to move the ground, which you asked to leave alone")
+    unused = asked - p.used - {k for k, v in resolve.items() if v == "hold"}
     if unused:
         p.notes.append(f"resolve named {', '.join(sorted(unused))}, which is not a conflict here")
 
@@ -815,9 +911,134 @@ def _work(args, force=()):
     p.rekey = {x.id: x.key for x, _o in p.actions if not x.write}
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else ""] for o in got] for i, got in there.items() if "#" not in i}
     p.digest = M.digest(M.VERSION, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
-                        p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())})
+                        p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "")
+    _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
+
+
+def _without(ask, names):
+    """A request less the parts of it the artist turned down."""
+    if not names:
+        return ask
+    if not isinstance(names, list) or not isinstance(ask, dict):
+        raise OpError("without must list ids or settings from the change")
+    out = {k: list(v) if k in M.LISTS and isinstance(v, list) else v for k, v in ask.items()}
+    for n in names:
+        found = out.pop(n, None) is not None if n not in M.LISTS else False
+        for k in M.LISTS:
+            if k in out:
+                rows = [x for x in out[k] if not isinstance(x, dict) or x.get("id") != n]
+                found |= len(rows) != len(out[k])
+                out[k] = rows
+        if not found:
+            raise OpError(f"{n!r} is not in this change")
+    return out
+
+
+def _left_alone(args, there, known, parts, spec):
+    """Ids of the parts a request must not write."""
+    names = args.get("leave") or []
+    if not isinstance(names, list) or any(not isinstance(n, str) for n in names):
+        raise OpError("leave must list parts or objects")
+    every = set(known) | {x.id for x in parts} | {x["id"] for x in spec["layers"]}
+    out = set()
+    for n in names:
+        o = bpy.data.objects.get(n)
+        own = {i for i, got in there.items() if o in got} if o is not None else set()
+        hit = {i for i in every if i == n or i.startswith(n + ".")} | own
+        if not hit:
+            raise OpError(f"{n!r} is not a part of this world; it has: {', '.join(sorted(every))}")
+        out |= hit
+    if args.get("only_selected"):
+        out |= {i for i, got in there.items() if i in known and not any(o.name in bpy.context.view_layer.objects and o.select_get() for o in got)}
+    return out
+
+
+def _reasons(p, old):
+    """Why each part changes: the things in the request it follows from."""
+    p.because = {}
+    changed = set()
+    if old:
+        for k in ("seed", "season", "light", "ground", "hold"):
+            if p.spec[k] != old[k]:
+                changed.add(k)
+        for k in M.LISTS:
+            a, b = ({x["id"]: x for x in s[k]} for s in (old, p.spec))
+            changed |= {i for i in a.keys() | b.keys() if a.get(i) != b.get(i)}
+    else:
+        return
+    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges") for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold"}
+    for i in p.create + list(p.update):
+        own = i.split(".")[0]
+        if i == "ground":
+            why = changed & land
+        elif own in changed:
+            why = {own}
+        else:
+            why = {"ground"} if "ground" in p.update and own != "light" else set()
+            why |= changed & {"seed", "season"} | {b["id"] for b in p.spec["bridges"] if b["id"] in changed}
+        p.because[i] = sorted(why - ({"ground"} if i == "ground" and "ground" not in changed else set()))
+
+
+# ---------------------------------------------------------------- light
+
+def _sun(spec):
+    q = spec["light"]
+    e, a, w = math.radians(q["elevation"]), math.radians(q["direction"]), q["warmth"]
+    to = mathutils.Vector((math.cos(e) * math.sin(a), math.cos(e) * math.cos(a), math.sin(e)))
+    at = mathutils.Vector((*spec["center"], 0)) + to * max(20.0, (spec["size"] or 40) * 0.6)
+    return {"set": np.array([*at, *to.to_track_quat("Z", "Y").to_euler(), 1, 1, 1], np.float32), "at": list(at), "look": np.array([q["strength"], 1.0, 0.97 - 0.33 * w, 0.93 - 0.62 * w, math.radians(0.9)], np.float32)}
+
+
+def _plan_sky(p, part, rec, clash, forced):
+    now = _scene().world
+    part.current = {"look": _sky_look(now)}
+    if rec and rec["key"] == part.key and not forced:
+        return
+    ours = now is not None and now.get(TAG) == f"{p.wid}/light.sky"
+    if not forced and now is not None and (not ours or part.current["look"] != rec["base"].get("look")):
+        got = clash("light.sky:look", "edited" if ours else "your_sky", f"the scene has the sky {now.name}, " + ("which was changed by hand" if ours else "which this world did not make"), ["keep", "take"], ["light.sky"])
+    else:
+        got = "take"
+    if got == "take":
+        part.write = ["look"] if rec else ["new"]
+    p.actions.append((part, None))
+
+
+def _put_sky(p, part):
+    """A new sky each time; the scene's old one is put back if anything fails."""
+    q, sc = p.spec["light"], _scene()
+    old = sc.world
+    w = bpy.data.worlds.new(f"{p.world} sky")
+    p.born.append(("worlds", w))
+    w[TAG] = f"{p.wid}/light.sky"
+    nt = w.node_tree
+    if nt is None:
+        w.use_nodes = True
+        nt = w.node_tree
+    nt.nodes.clear()
+    out, bg, sky = (nt.nodes.new(k) for k in ("ShaderNodeOutputWorld", "ShaderNodeBackground", "ShaderNodeTexSky"))
+    kinds = [i.identifier for i in sky.bl_rna.properties["sky_type"].enum_items]
+    sky.sky_type = "MULTIPLE_SCATTERING" if "MULTIPLE_SCATTERING" in kinds else kinds[0]
+    sky.sun_disc = False  # the lamp is the sun
+    sky.sun_elevation, sky.sun_rotation = math.radians(max(q["elevation"], 0.5)), math.radians(q["direction"])
+    sky.aerosol_density = q["haze"]
+    # The sky model is black below the horizon. Its colour at the horizon goes on down instead.
+    at = W._node(nt, "ShaderNodeSeparateXYZ", {"Vector": W._node(nt, "ShaderNodeTexCoord").outputs["Generated"]})
+    up = W._node(nt, "ShaderNodeCombineXYZ", {"X": at.outputs["X"], "Y": at.outputs["Y"], "Z": W._math(nt, "MAXIMUM", at.outputs["Z"], 0.015)})
+    nt.links.new(up.outputs[0], sky.inputs["Vector"])
+    bg.inputs["Strength"].default_value = 0.05 * q["strength"]
+    nt.links.new(sky.outputs[0], bg.inputs[0])
+    nt.links.new(bg.outputs[0], out.inputs[0])
+    p.back.append(lambda: setattr(sc, "world", old))
+    sc.world = w
+    if old is not None and old.get(TAG) == w[TAG]:
+        p.drop.append(("worlds", old))
+    elif old is not None and "sky before" not in p.root:
+        p.root["sky before"] = old
+        p.back.append(lambda: p.root.pop("sky before", None))
+    return w
 
 
 def _one(p, ident, there, clash):
@@ -847,7 +1068,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", "material_index", "sharp_face", "tint", "depth", "run", ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", "material_index", "sharp_face", "tint", "cover", "depth", "run", ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -896,7 +1117,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         weights = [1.0] * many
         for i in range(many):
             seed = M.stream_key(spec["seed"], ident, i) % 1_000_000 // 4 * 4 + i
-            key = M.digest(M.VERSION, kind, size, seed, spec["season"] if kind in ("flower", "reed", "blossom", "grass", "broadleaf", "bush") else "", layer["bloom"] if kind == "blossom" else 1)
+            key = M.digest(M.VERSION, kind, size, seed, spec["season"] if kind in ("flower", "reed", "blossom", "grass", "broadleaf", "bush", "rock") else "", layer["bloom"] if kind == "blossom" else 1)
             p.parts.append(Part(f"{ident}.{i}", "mesh", key, lambda k=kind, s=size, q=seed: _plant(k, s, q, spec["season"], layer["bloom"]), f"{ident} {i}"))
     for a in layer["avoid"]:
         p.refs[a["object"]] = _need(root, a["object"])
@@ -935,7 +1156,10 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         p.first.pop(ident, None)
         part.key = M.digest(deps, None)
     progress(f"planting {ident}")
-    part.made = _plant_out(p, layer, land, surface, weights, gone, live, p.blobs.get(p.first.get(ident)), clash)
+    said = len(p.conflicts)
+    part.made = MADE.get(part.key + ident) or _plant_out(p, layer, land, surface, weights, gone, live, p.blobs.get(p.first.get(ident)), clash)
+    if len(p.conflicts) == said and not resolve.get(ident + ":fit"):  # one that did not fit has to say so again
+        _once(part.key + ident, lambda: part.made)
 
 
 def _outline_local(o):
@@ -951,11 +1175,19 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
         tree, lo, hi = _surface(surface)
     else:
         lo, hi = (land.x0, land.y0), (land.x0 + land.size, land.y0 + land.size)
+    share = M.share_for(layer["density"], gap) if layer["count"] is None else 1.0
+    may = None
+    if surface is None and layer["shore"]:
+        def may(x0, y0, x1, y1):
+            i0, i1 = (int(np.clip((v - land.x0) / land.cell, 0, land.n - 1)) for v in (x0, x1))
+            j0, j1 = (int(np.clip((v - land.y0) / land.cell, 0, land.n - 1)) for v in (y0, y1))
+            part = land.shore[j0:j1 + 2, i0:i1 + 2]
+            return part.min() <= layer["shore"][1] and part.max() >= layer["shore"][0]
     try:
-        c = M.spots(spec, layer, lo, hi)
+        c = M.spots(spec, layer, lo, hi, share, may)
     except ValueError as e:
         raise OpError(str(e)) from None
-    r = M.rank(c)
+    r = c["rank"]
     ok = np.ones(len(r), bool)
     dropped = {}
 
@@ -964,11 +1196,10 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
         n = int(ok.sum())
         ok &= keep
         dropped[label] = n - int(ok.sum())
-    share = 1.0
-    if layer["count"] is None:
-        share = M.share_for(layer["density"], gap)
-        ok &= r < share
     x, y = c["x"], c["y"]
+    lo_s, hi_s = layer["scale"]
+    grow = lo_s + (hi_s - lo_s) * M.rand(c["key"], c["i"], c["j"], c["k"], 3)
+    wide = grow * (layer["size"] or M.SIZES["rock"]) * 0.7 if layer["kind"] == "rock" else np.zeros(len(r))  # a stone needs room, not only a place for its middle
     if surface is not None:
         z, nor = np.full(len(x), np.nan), np.zeros((len(x), 3))
         k = np.flatnonzero(ok)
@@ -986,7 +1217,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
         else:
             cut("water", shore >= 0.05)
         if layer["off_path"]:
-            cut("path", land.at(land.path, x, y) < 0.35)
+            cut("path", np.max([land.at(land.path, x + a * wide, y + b * wide) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))], 0) < 0.35)
     if layer["height"]:
         cut("height", (z >= layer["height"][0]) & (z <= layer["height"][1]))
     if layer["slope"]:
@@ -1000,8 +1231,8 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     if surface is None:
         for b in spec["bridges"]:
             line = np.array([b["from"], b["to"]], float)
-            d, _ = M.to_line(x, y, line, np.array([0, math.dist(*line)]), b["width"] / 2 + 0.6)
-            cut("bridge", d > b["width"] / 2 + 0.15)
+            d, _ = M.to_line(x, y, line, np.array([0, math.dist(*line)]), b["width"] / 2 + 0.6 + wide.max(initial=0))
+            cut("bridge", d > b["width"] / 2 + 0.15 + wide)
         for h in spec["hold"]:
             k = np.flatnonzero(ok)
             near = np.zeros(len(ok), bool)
@@ -1033,9 +1264,8 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
         raise OpError(f"{layer['id']}: {len(keep)} plants, at most {MAX_PLANTS}")
     keep = keep[np.argsort(c["id"][keep])]
     i, j, q = c["i"][keep], c["j"][keep], c["k"][keep]
-    u = [M.rand(c["key"], i, j, q, n) for n in range(3, 8)]
-    lo_s, hi_s = layer["scale"]
-    grow = lo_s + (hi_s - lo_s) * u[0]
+    grow = grow[keep]
+    u = [None] + [M.rand(c["key"], i, j, q, n) for n in (4, 5)]
     nor = nor[keep] if nor is not None else land.normal(x[keep], y[keep])
     align = layer["align"] if layer["align"] is not None else 0.8 if layer["kind"] == "rock" else 0.0
     turn = W._quats(nor, u[1] * math.tau, align, 0, None)
@@ -1076,7 +1306,8 @@ def _plant(kind, size, seed, season, bloom):
         colours[-1] = {"spring": (0.10, 0.185, 0.035), "autumn": (0.36, 0.16, 0.03), "winter": (0.30, 0.25, 0.17)}[season]
     slots = ["stone"] if kind == "rock" else ["leaf"] if kind == "grass" else ["bark", "leaf"]
     return {"co": np.asarray(co, np.float32), "loops": np.concatenate([np.array(f) for f in faces]).astype(np.int32), "sizes": np.array([len(f) for f in faces], np.int32),
-            "slot": np.array(mats, np.int32), "tint": np.array(colours, np.float32)[np.array(mats)], "mats": slots, "smooth": kind == "rock", "at": [0, 0, 0]}
+            "slot": np.array(mats, np.int32), "tint": np.array(colours, np.float32)[np.array(mats)], "mats": slots, "smooth": kind == "rock", "at": [0, 0, 0],
+            **({"cover": np.tile(np.array([*MOSS[season], 1], np.float32), (len(co), 1))} if kind == "rock" else {})}
 
 
 # ---------------------------------------------------------------- writing
@@ -1088,6 +1319,8 @@ def _base(part):
         return {"shape": M.digest(m["co"].ravel(), m["id"], m["variant"], m["grow"], m["turn"].ravel()), "place": _place_at((0, 0, 0))}
     if part.kind == "ground":
         return {"shape": "as made", "paint": "as made", "place": _place_at(part.at)}
+    if part.kind == "lamp":
+        return {"place": M.digest(part.made["set"], "", "XYZ"), "look": M.digest(part.made["look"])}
     return {"shape": M.digest(part.made["co"].ravel(), part.made["loops"], part.made["sizes"]), "place": _place_at(part.made["at"])}
 
 
@@ -1133,13 +1366,13 @@ def _water_look(m):
     pos = W._node(nt, "ShaderNodeNewGeometry").outputs["Position"]
     big = W._node(nt, "ShaderNodeTexNoise", {"Vector": pos, "Scale": 2.2, "Detail": 3.0, "Distortion": 0.6})
     bump = W._node(nt, "ShaderNodeBump", {"Height": big.outputs[0], "Strength": 0.35, "Distance": 0.05})
-    bsdf.inputs["Base Color"].default_value = (0.02, 0.09, 0.085, 1)
+    bsdf.inputs["Base Color"].default_value = (0.018, 0.05, 0.04, 1)
     bsdf.inputs["Roughness"].default_value = 0.04
     bsdf.inputs["IOR"].default_value = 1.333
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
     clear = W._node(nt, "ShaderNodeBsdfTransparent", {"Color": (0.72, 0.9, 0.86, 1)})
     deep = W._node(nt, "ShaderNodeAttribute", attribute_name="depth").outputs["Fac"]
-    body = W._node(nt, "ShaderNodeMapRange", {"Value": deep, "From Min": 0.0, "From Max": 1.0, "To Min": 0.05, "To Max": 0.62}).outputs[0]
+    body = W._node(nt, "ShaderNodeMapRange", {"Value": deep, "From Min": 0.0, "From Max": 1.0, "To Min": 0.04, "To Max": 0.5}).outputs[0]
     fres = W._node(nt, "ShaderNodeFresnel", {"IOR": 1.333, "Normal": bump.outputs[0]}).outputs[0]
     mix = W._node(nt, "ShaderNodeMixShader", {0: W._math(nt, "MAXIMUM", body, fres), 1: clear.outputs[0], 2: bsdf.outputs[0]})
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
@@ -1167,7 +1400,29 @@ def _tinted(rough, scale, lo, hi, bump=0.0, stretch=None, through=0.0):
     return make
 
 
-MATERIALS = {"ground": _ground_look, "water": _water_look, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _tinted(0.85, 5.0, 0.5, 1.5, 0.03),
+def _stone_look(m):
+    """Bare stone with moss, or snow, on whatever faces up."""
+    nt, bsdf = W._nodes(m)
+    geo = W._node(nt, "ShaderNodeNewGeometry")
+    at = W._node(nt, "ShaderNodeTexCoord").outputs["Object"]
+    n = W._node(nt, "ShaderNodeTexNoise", {"Vector": at, "Scale": 6.0, "Detail": 9.0, "Roughness": 0.68})
+    big = W._node(nt, "ShaderNodeTexNoise", {"Vector": geo.outputs["Position"], "Scale": 1.7, "Detail": 5.0, "Roughness": 0.6}).outputs[0]
+    fleck = W._node(nt, "ShaderNodeMapRange", {"Value": n.outputs[0], "From Min": 0.3, "From Max": 0.7, "To Min": 0.45, "To Max": 1.5}).outputs[0]
+    up = W._node(nt, "ShaderNodeSeparateXYZ", {"Vector": geo.outputs["Normal"]}).outputs["Z"]
+    grown = W._node(nt, "ShaderNodeMapRange", {"Value": W._math(nt, "ADD", up, W._math(nt, "MULTIPLY", big, 1.5)), "From Min": 1.28, "From Max": 1.55}).outputs[0]
+    bare = W._node(nt, "ShaderNodeVectorMath", {0: W._node(nt, "ShaderNodeAttribute", attribute_name="tint").outputs["Color"], "Scale": fleck}, operation="SCALE").outputs[0]
+    moss = W._node(nt, "ShaderNodeVectorMath", {0: W._node(nt, "ShaderNodeAttribute", attribute_name="cover").outputs["Color"], "Scale": fleck}, operation="SCALE").outputs[0]
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    for a, b in ((grown, mix.inputs[0]), (bare, mix.inputs[6]), (moss, mix.inputs[7])):
+        nt.links.new(a, b)
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    bump = W._node(nt, "ShaderNodeBump", {"Height": n.outputs[0], "Strength": 0.6, "Distance": 0.03})
+    nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
+
+
+MATERIALS = {"ground": _ground_look, "water": _water_look, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _stone_look,
              "bark": _tinted(0.9, 9.0, 0.5, 1.5, 0.02), "leaf": _tinted(0.6, 3.0, 0.75, 1.25, 0, None, 0.3), "petal": _tinted(0.6, 3.0, 0.9, 1.08, 0, None, 0.4)}
 
 
@@ -1184,9 +1439,9 @@ def _mesh(p, part):
 def _paint_mesh(me, m):
     if "tint" in m and "depth" not in m:
         W._tint(me, m["tint"])
-    for k in ("depth", "run"):
+    for k, (kind, field) in EXTRA.items():
         if k in m:
-            W._attr(me, k, "FLOAT", "POINT", m[k])
+            W._attr(me, k, kind, "POINT", m[k], field)
 
 
 def _new_object(p, part, data, home):
@@ -1231,23 +1486,55 @@ def _put(p, part, o):
             o.data = s.data
         o.matrix_basis = mathutils.Matrix.Translation((0, 0, -low)) @ m
         return o
+    if part.kind == "lamp":
+        if o is None:
+            d = bpy.data.lights.new(f"{p.world} sun", "SUN")
+            p.born.append(("lights", d))
+            o = _new_object(p, part, d, p.root)
+        d, was, look = o.data, (o.rotation_mode, o.location.copy(), o.rotation_euler.copy(), o.scale.copy()), (o.data.energy, tuple(o.data.color), o.data.angle)
+        parent = o.parent
+        back(lambda: (setattr(d, "energy", look[0]), setattr(d, "color", look[1]), setattr(d, "angle", look[2]), setattr(o, "parent", parent), *(setattr(o, k, v) for k, v in zip(("rotation_mode", "location", "rotation_euler", "scale"), was))))
+        if {"new", "place"} & set(part.write):
+            o.parent = None
+            q = part.made["set"].tolist()
+            o.rotation_mode, o.location, o.rotation_euler, o.scale = "XYZ", q[:3], q[3:6], q[6:]
+        if {"new", "look"} & set(part.write):
+            d.energy, d.color, d.angle = float(part.made["look"][0]), part.made["look"][1:4].tolist(), float(part.made["look"][4])
+        return o
     if o is None:
+        was = p.root.get(f"kept {p.step['revision']}/{part.id}/object") if p.way == "undo" else None
+        if isinstance(was, bpy.types.Object):  # removed by the change that is being undone, with your work on it
+            _home(p, part).objects.link(was)
+            was[TAG] = f"{p.wid}/{part.id}"
+            back(lambda: (_home(p, part).objects.unlink(was), was.pop(TAG)))
+            return was
         me = _mesh(p, part)
         for role in part.made["mats"]:
             me.materials.append(_material(p, role))
         o = _new_object(p, part, me, _home(p, part))
         o.location = part.made["at"]
         return o
+    _keep_work(p, part, o)
+    if "give back shape" in part.write:
+        me, mine = o.data, p.root[f"kept {p.step['revision']}/{part.id}/shape"]
+        back(lambda: setattr(o, "data", me))
+        o.data = mine
+        p.drop.append(("meshes", me))
+    if "give back place" in part.write:
+        was, parent = o.matrix_basis.copy(), o.parent
+        back(lambda: (setattr(o, "parent", parent), setattr(o, "matrix_basis", was)))
+        o.parent = p.root.get(f"kept {p.step['revision']}/{part.id}/parent")
+        o.matrix_basis = mathutils.Matrix([p.kept[part.id]["place"][i:i + 4] for i in range(0, 16, 4)])
     if "shape" in part.write:
         me = o.data
         if _same_faces(me, part.made):  # same build, other sizes: paint, groups and UVs stay
             was = _co(me)
-            tints = {k: _values(me, k, *a) for k, a in (("tint", ("color", 4)), ("depth", ("value", 1)), ("run", ("value", 1))) if me.attributes.get(k)}
+            tints = {k: _values(me, k, *a) for k, a in (("tint", ("color", 4)), ("cover", ("color", 4)), ("depth", ("value", 1)), ("run", ("value", 1))) if me.attributes.get(k)}
 
             def undo():
                 me.vertices.foreach_set("co", was)
                 for k, v in tints.items():
-                    me.attributes[k].data.foreach_set("color" if k == "tint" else "value", v)
+                    me.attributes[k].data.foreach_set("color" if k in ("tint", "cover") else "value", v)
                 me.update()
             back(undo)
             me.vertices.foreach_set("co", part.made["co"].ravel())
@@ -1275,6 +1562,31 @@ def _put(p, part, o):
             o.parent = None
             o.matrix_basis = mathutils.Matrix.Translation(at)
     return o
+
+
+def _keep_work(p, part, o):
+    """Before hand work is replaced, with a yes, put it where undo finds it."""
+    rec = p.book["parts"].get(part.id)
+    if not rec or p.way == "undo" or not part.current:
+        return
+    note = {}
+    at = f"kept {p.book['revision']}/{part.id}/"
+    if "shape" in part.write and part.current["shape"] != rec["base"]["shape"]:
+        me = o.data.copy()
+        p.born.append(("meshes", me))
+        _pin(p, at + "shape", me)
+        note["shape"] = True
+    if {"place", "carry"} & set(part.write) and part.current["place"] != rec["base"]["place"]:
+        note["place"] = [float(v) for row in o.matrix_basis for v in row]
+        if o.parent:
+            _pin(p, at + "parent", o.parent)
+    if note:
+        p.keep[part.id] = note
+
+
+def _pin(p, key, what):
+    p.root[key] = what
+    p.back.append(lambda: p.root.pop(key, None))
 
 
 def _tint_is_ours(p, part, now):
@@ -1355,11 +1667,15 @@ def _put_layer(p, part, o):
     return o
 
 
-def _commit(p, summary):
-    """Write a plan. Either all of it happens or none of it."""
-    p.back, p.born, p.drop = [], [], []
+class _ShowOnly(Exception):
+    """Raised to take a preview back."""
+
+
+def _commit(p, summary, show=None):
+    """Write a plan. Either all of it happens or none of it. With show, call that while it stands, then take it all back."""
+    p.back, p.born, p.drop, p.keep = [], [], [], {}
     fresh = p.root is None
-    book = p.book or {"format": 1, "id": p.wid, "revision": 0, "parts": {}, "history": [], "done": []}
+    book = p.book or {"format": 1, "id": p.wid, "revision": 0, "parts": {}, "history": [], "redo": [], "done": []}
     before = json.dumps(book)
     try:
         if fresh:
@@ -1369,11 +1685,11 @@ def _commit(p, summary):
         for part, o in p.actions:
             part.at = (p.spec["center"][0], p.spec["center"][1], 0.0) if part.kind == "ground" else None
             if part.write:
-                o = _put(p, part, o)
+                o = _put_sky(p, part) if part.kind == "sky" else _put(p, part, o)
             rec = book["parts"].setdefault(part.id, {"kind": part.kind, "protect": []})
             rec["key"] = part.key
             if part.kind != "copy":
-                rec["base"] = _base(part)
+                rec["base"] = {"look": _sky_look(_scene().world)} if part.kind == "sky" else _base(part)
                 if part.kind == "mesh":
                     rec["at"] = part.made["at"]
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and ("new" in part.write or "shape" in part.write):
@@ -1387,14 +1703,31 @@ def _commit(p, summary):
                 tag = o[TAG]
                 p.back.append(lambda o=o, tag=tag: o.__setitem__(TAG, tag))
                 del o[TAG]
+            elif o is not None and ident in p.worth and p.way != "undo":
+                _set_aside(p, ident, o)
             elif o is not None:
                 p.drop.append(("objects", o))
+            elif ident == "light.sky":
+                sc, old = _scene(), _scene().world
+                if old is not None and old.get(TAG) == f"{p.wid}/light.sky":
+                    p.back.append(lambda: setattr(sc, "world", old))
+                    sc.world = p.root.get("sky before")
+                    p.drop.append(("worlds", old))
         if p.book is not None:
-            book["history"] = (book["history"] + [{"revision": book["revision"], "spec": p.book["spec"], "first": p.book["first"], "why": summary}])[-HISTORY:]
+            here = {"spec": p.book["spec"], "first": p.book["first"]}
+            if p.way == "undo":
+                gone = book["history"].pop()
+                book["redo"].append({**here, "why": gone["why"], "resolve": gone["resolve"]})
+            else:
+                why = book["redo"].pop()["why"] if p.way == "redo" else summary
+                if p.way != "redo":
+                    book["redo"] = []
+                book["history"] = (book["history"] + [{"revision": book["revision"], **here, "why": why, "resolve": p.resolve, "kept": p.keep}])[-HISTORY:]
         book["revision"] += 1
         book["done"] = (book["done"] + [[p.digest, book["revision"]]])[-HISTORY:]
         book["spec"], book["first"], book["promoted"] = p.spec, p.first, p.promoted
-        used = {h["frozen"] for s in [p.spec, *(x["spec"] for x in book["history"])] for h in s["hold"]} | {v for f in [p.first, *(x["first"] for x in book["history"])] for v in f.values()}
+        steps = book["history"] + book["redo"]
+        used = {h["frozen"] for s in [p.spec, *(x["spec"] for x in steps)] for h in s["hold"]} | {v for f in [p.first, *(x["first"] for x in steps)] for v in f.values()}
         book["blobs"] = {k: v for k, v in p.blobs.items() if k in used}
         had = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}
 
@@ -1407,14 +1740,30 @@ def _commit(p, summary):
         for name, o in p.refs.items():
             p.root["ref " + name] = o
         p.root[BOOK] = json.dumps(book)
-    except BaseException:
+        if show is not None:
+            for store, x in p.drop:
+                if store == "objects":
+                    p.back.append(lambda x=x, h=x.hide_render: setattr(x, "hide_render", h))
+                    x.hide_render = True
+            bpy.context.view_layer.update()
+            show()
+            raise _ShowOnly
+    except BaseException as e:
         for f in reversed(p.back):
             f()
         for store, x in reversed(p.born):
             getattr(bpy.data, store).remove(x)
         bpy.context.view_layer.update()
+        if isinstance(e, _ShowOnly):
+            return None
         raise
     # From here on only things nothing points at any more are cleared away.
+    alive = {str(h["revision"]) for h in book["history"]}
+    for k in [k for k in p.root.keys() if k.startswith("kept ") and k[5:].split("/")[0] not in alive]:
+        x = p.root[k]
+        del p.root[k]
+        if x is not None and x.users == 0:
+            p.drop.append(("objects" if isinstance(x, bpy.types.Object) else "meshes", x))
     sets = set()
     for store, x in p.drop:
         if store == "objects":
@@ -1433,6 +1782,21 @@ def _commit(p, summary):
             bpy.data.collections.remove(c)
     bpy.context.view_layer.update()
     return book
+
+
+def _set_aside(p, ident, o):
+    """Take an object with hand work on it out of the scene, and keep it for undo."""
+    homes, tag = list(o.users_collection), o[TAG]
+
+    def back():
+        for c in homes:
+            c.objects.link(o)
+        o[TAG] = tag
+    p.back.append(back)
+    _pin(p, f"kept {p.book['revision']}/{ident}/object", o)
+    for c in homes:
+        c.objects.unlink(o)
+    del o[TAG]
 
 
 def _same_tint(me, made):
@@ -1461,7 +1825,101 @@ def _brief(p):
             plants[part.id] = row
     if plants:
         res["plants"] = plants
+    if p.because:
+        res["because"] = p.because
+    before, after = _weight(p)
+    res["cost"] = {"triangles_before": before, "triangles_after": after}
+    if p.conflicts:
+        c = p.conflicts[0]
+        res["ask"] = c["say"] + (f". Choose for {c['id']}: {', '.join(c['choices'])}" if c["choices"] else "") + (f", or a smaller change that fits: {json.dumps(c['instead'])}" if c.get("instead") else "")
     return res
+
+
+def _weight(p):
+    """Triangles drawn now and after the change, copies counted each time they are drawn."""
+    there = _find(p.wid) if p.book else {}
+
+    def tris(sizes):
+        return int(np.maximum(sizes - 2, 0).sum())
+    now, then, copies = {}, {}, {}
+    for i, got in there.items():
+        if got[0].type == "MESH":
+            now[i] = tris(_faces(got[0].data)[1])
+    for part in p.parts:
+        m = part.made
+        if part.kind == "copy":
+            then[part.id] = now.get(part.id) or sum(len(q.vertices) - 2 for q in part.source.data.polygons) if part.source.type == "MESH" else 0
+        elif part.kind == "ground":
+            then[part.id] = (p.spec["resolution"] - 1) ** 2 * 2
+        elif m is not None and "sizes" in m:
+            then[part.id] = tris(m["sizes"]) if part.write else now.get(part.id, 0)
+        else:
+            then[part.id] = now.get(part.id, 0)
+        if part.kind == "layer":
+            o = there.get(part.id, [None])[0]
+            was = _values(o.data, "variant", "value", 1, np.int32) if o is not None and o.type == "MESH" and o.data.attributes.get("variant") else None
+            copies[part.id] = (was, m["variant"] if m is not None and part.write else was)
+
+    def total(t, k):
+        held = {f"{i}.{n}" for i, v in copies.items() for n in range(64)}
+        return sum(v for i, v in t.items() if i not in held) + sum(int(c) * t.get(f"{i}.{n}", 0) for i, v in copies.items() if v[k] is not None for n, c in enumerate(np.bincount(v[k])))
+    return total(now, 0), total(then, 1)
+
+
+def op_world_options(args):
+    """Render each option from the same camera with the same settings, and leave the scene as it was."""
+    world, rows = _name(args, "world"), args.get("options")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 6 or any(not isinstance(r, dict) or set(r) - {"name", "change", "without", "resolve", "leave"} for r in rows):
+        raise OpError("options must list 1 to 6 of {name, change}, each with without, resolve and leave if you need them")
+    names = [_ident(r.get("name"), "each option") for r in rows]
+    if len(set(names)) != len(names) or "now" in names:
+        raise OpError("each option needs a name of its own, and now is taken by the scene as it is")
+    if _root(world) is None:
+        raise OpError(f"there is no editable world named {world!r}")
+    sc = _scene()
+    cam = _obj(_name(args, "camera")) if args.get("camera") else sc.camera
+    if cam is None or cam.type != "CAMERA":
+        raise OpError("give a camera, or set one for the scene first")
+    folder = "options/" + _ident(args.get("folder", "last"), "folder")
+    width = W._int(args, "width", 640, 64, 2048)
+    engine = _choice(args, "engine", "eevee", ("eevee", "cycles", "workbench"))
+    samples = W._int(args, "samples", 24, 1, 1024)
+    r, view = sc.render, sc.view_settings
+    engines = [e.identifier for e in r.bl_rna.properties["engine"].enum_items] if engine == "eevee" else []
+    ident = {"cycles": "CYCLES", "workbench": "BLENDER_WORKBENCH"}.get(engine) or ("BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE")
+    paths = {n: _path({"output": os.path.join(ops.WORKSPACE, folder, n + ".png")}, "output", (".png",)) for n in ["now", *names]}
+    was = [(q, k, getattr(q, k)) for q, keys in ((r, ("engine", "resolution_x", "resolution_y", "resolution_percentage", "filepath", "use_border")), (r.image_settings, ("file_format", "color_mode", "color_depth")), (sc, ("camera",)))
+           for k in keys]
+    was += [(sc.cycles, k, getattr(sc.cycles, k)) for k in ("samples", "use_denoising")] if engine == "cycles" else [(sc.eevee, "taa_render_samples", sc.eevee.taa_render_samples)] if engine == "eevee" else []
+    tall = max(16, round(width * r.resolution_y * r.pixel_aspect_y / (r.resolution_x * r.pixel_aspect_x)))
+    out = []
+
+    def shoot(n):
+        r.filepath = paths[n]
+        bpy.ops.render.render(write_still=True)
+    try:
+        r.engine = ident
+        r.resolution_x, r.resolution_y, r.resolution_percentage, r.use_border, sc.camera = width, tall, 100, False, cam
+        r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth = "PNG", "RGB", "8"
+        if engine == "cycles":
+            sc.cycles.samples, sc.cycles.use_denoising = samples, True
+        elif engine == "eevee":
+            sc.eevee.taa_render_samples = samples
+        progress("rendering the scene as it is")
+        shoot("now")
+        out.append({"name": "now", "image": f"{folder}/now.png"})
+        for n, row in zip(names, rows):
+            progress(f"rendering {n}")
+            p = _work({"world": world, **{k: v for k, v in row.items() if k != "name"}})
+            res = {"name": n, **{k: v for k, v in _brief(p).items() if k in ("plan", "update", "create", "remove", "conflicts", "cost", "ask", "because")}}
+            if not p.conflicts:
+                _commit(p, "option", lambda n=n: shoot(n))
+                res["image"] = f"{folder}/{n}.png"
+            out.append(res)
+    finally:
+        for q, k, v in reversed(was):
+            setattr(q, k, v)
+    return {"world": world, "camera": cam.name, "engine": engine, "options": out, "scene_changed": False}
 
 
 def op_world_plan(args):
@@ -1470,16 +1928,21 @@ def op_world_plan(args):
 
 def op_world_apply(args):
     want = args.get("plan")
-    if not isinstance(want, str) or not want:
-        raise OpError("plan is required: the plan value world_plan returned for this same request")
+    if want is None:
+        ask = args.get("change") or args.get("spec") or {}
+        rows = [x for k in M.LISTS for x in (ask.get(k) or []) if isinstance(x, dict)] if isinstance(ask, dict) else []
+        if args.get("undo") or args.get("redo") or args.get("back_to") is not None or any("shift" in x or "times" in x for x in rows):
+            raise OpError("undo, redo, back_to, shift and times would happen twice if this call were repeated, so each needs a plan: call world_plan with the same request and pass its plan value")
+    elif not isinstance(want, str) or not want:
+        raise OpError("plan is the text world_plan returned for this same request")
     root = _root(_name(args, "world"))
-    if root is not None:
+    if root is not None and want is not None:
         book = _book(root)
         for digest, rev in book["done"]:
             if digest == want:
                 return {"world": args["world"], "revision": book["revision"], "already_applied": True, "applied_as": rev}
     p = _work(args)
-    if p.digest != want:
+    if want is not None and p.digest != want:
         raise OpError("the scene or the request has changed since this plan was made, so nothing was written. Call world_plan again and look at what is different")
     if p.conflicts:
         raise OpError("nothing was written; first answer: " + "; ".join(f"{c['id']} ({c['say']}) choices: {', '.join(c['choices']) or 'none'}" for c in p.conflicts[:6]))
@@ -1491,7 +1954,7 @@ def op_world_apply(args):
 
 
 def _summary(args):
-    for k in ("undo", "back_to"):
+    for k in ("undo", "redo", "back_to"):
         if args.get(k) not in (None, False):
             return k
     return M.canon(args.get("change") or "new description")[:200]
@@ -1519,6 +1982,8 @@ def op_world_state(args):
                 edited = [k for k in now if now[k] != rec["base"][k]]
                 if edited:
                     row["edited"] = edited
+            if "at" in rec:
+                row["made_at"] = rec["at"]
             if rec["protect"]:
                 row["protected"] = rec["protect"]
             if o.animation_data and o.animation_data.action:
@@ -1619,4 +2084,4 @@ def op_world_own(args):
     return {"object": c.name, "instance": number, "left_in_layer": len(entity(world, ident).data.vertices), "revision": n["revision"]}
 
 
-OPS = {"world_plan": op_world_plan, "world_apply": op_world_apply, "world_state": op_world_state, "world_own": op_world_own}
+OPS = {"world_plan": op_world_plan, "world_options": op_world_options, "world_apply": op_world_apply, "world_state": op_world_state, "world_own": op_world_own}

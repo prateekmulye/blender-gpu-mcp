@@ -288,7 +288,7 @@ def skeleton(size, seed, attractors=900, limit=2600):
     area = np.where(tips, 1.0, 0.0)
     for i in range(len(P) - 1, 0, -1):
         area[parent[i]] += area[i]
-    radius = size * 0.0032 * area ** 0.44  # pipes that join: the trunk carries every twig
+    radius = size * 0.0019 * area ** 0.5  # pipes that join: the trunk carries every twig
     flare = np.clip(1 - P[:, 2] / (size * 0.09), 0, 1)
     return P, parent, radius * (1 + 0.55 * flare ** 2) * (parent != -2), tips
 
@@ -317,9 +317,9 @@ def tree(size, seed, season, bloom=1.0):
             r[0] = r[1] * 1.15
         r[-1] *= 0.5
         thick = r[0] / size
-        s.tube(P[line], r, 9 if thick > 0.012 else 6 if thick > 0.005 else 4, tint=(0.085, 0.056, 0.045))
+        s.tube(P[line], r, 14 if thick > 0.012 else 7 if thick > 0.005 else 4, tint=(0.085, 0.056, 0.045))
     order = np.flatnonzero(radius < size * 0.0085)
-    most = 5200
+    most = 9000
     n = int(min(most * bloom, 20000)) if season == "spring" else 0
     key = M.stream_key("bloom", seed)
 
@@ -331,11 +331,11 @@ def tree(size, seed, season, bloom=1.0):
         out = np.stack([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z], -1)
         return base + out * spread * r[:, 4:5] ** 0.5, out, r
     if n:
-        c, out, r = scatter(n, key, size * 0.016)
+        c, out, r = scatter(n, key, size * 0.032)
         u = np.cross(out, [0.3, 0.2, 0.93])
         u /= np.maximum(np.linalg.norm(u, axis=1), 1e-9)[:, None]
         v = np.cross(out, u)
-        p = size * 0.0088 * (0.75 + 0.5 * r[:, 5:6])
+        p = size * 0.0105 * (0.75 + 0.5 * r[:, 5:6])
         rows, shade = [], []
         pink = np.array([0.93, 0.55, 0.64]) + (np.array([0.96, 0.88, 0.86]) - [0.93, 0.55, 0.64]) * r[:, 6:7] ** 1.5
         for j in range(5):

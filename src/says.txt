@@ -24,6 +24,7 @@ export_model: game engine website web three.js unity unreal godot bevy glb gltf 
 keyframe: animate move over time slide from to seconds motion bounce travel fly position
 set_timeline: frame rate length duration how long seconds fps 24 frames per second start end
 save_blend: save keep copy my work disk file backup
+open_blend: open my blender file, continue work on an existing scene, load a blend, here is my project, reopen
 list_workspace: files folder what have I made outputs saved where are my renders
 batch: many steps at once several together in one go all at once twenty
 toolsets: turn on enable which features available capabilities unlock categories
@@ -162,6 +163,11 @@ lod_make: make low detail copies of a model for far away, LOD
 scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
+world_apply: make a valley, garden, meadow, forest, river landscape or park with a stream, bridge, cherry trees and grass that I can still change later; move the river, more flowers, make it autumn
+world_plan: what would change if I move the river, preview before changing, will it break my own work, check for clashes with my edits
+world_options: show me two versions of the bridge so I can choose, compare options side by side, try a wider and a narrower one, alternatives before deciding
+world_state: what did I change by hand, which parts are mine, history of the landscape, list the parts of my valley
+world_own: do not touch this again, protect my edit, keep my version, throw away my changes and start this part over, take one tree out to edit it alone
 surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
 surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
 surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo

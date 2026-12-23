@@ -14,6 +14,8 @@ import copy
 import hashlib
 import json
 import math
+import os
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -22,7 +24,7 @@ SEASONS = ("spring", "summer", "autumn", "winter")
 KINDS = ("pine", "broadleaf", "bush", "grass", "rock", "flower", "reed", "blossom")
 SIZES = {"pine": 9.0, "broadleaf": 7.0, "bush": 1.1, "grass": 0.35, "rock": 0.5, "flower": 0.32, "reed": 1.1, "blossom": 5.0}
 LISTS = ("hills", "pads", "paths", "ponds", "streams", "bridges", "layers")
-MAX_SPOTS = 3_000_000
+MAX_SPOTS = 40_000_000
 PER_CELL = 4  # candidate spots in each lattice cell of one spacing by one spacing
 
 DEFAULTS = {
@@ -60,6 +62,7 @@ def clean(spec):
          "hold": copy.deepcopy(spec.get("hold", []))}
     s["size"] = float(spec["size"]) if spec.get("size") else None
     s["resolution"] = int(spec.get("resolution", 257)) if s["size"] else None
+    s["light"] = copy.deepcopy(spec.get("light"))
     s["ground"] = {**DEFAULTS["ground"], **spec.get("ground", {})}
     for key in LISTS:
         s[key] = [{**copy.deepcopy(DEFAULTS[key]), **copy.deepcopy(x)} for x in spec.get(key, [])]
@@ -95,12 +98,26 @@ _TURN = np.stack([np.cos(np.arange(256) * math.tau / 256), np.sin(np.arange(256)
 def noise(x, y, key):
     """Gradient noise, about -1 to 1."""
     x, y = np.asarray(x, float), np.asarray(y, float)
-    ix, iy = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
-    dx, dy = x - ix, y - iy
+    if not x.size:
+        return np.zeros(x.shape)
+    fx, fy = np.floor(x), np.floor(y)
+    ix, iy = fx.astype(np.int64), fy.astype(np.int64)
+    dx, dy = x - fx, y - fy
     u, v = (d * d * d * (d * (d * 6 - 15) + 10) for d in (dx, dy))
+    x0, y0 = int(ix.min()), int(iy.min())
+    w, h = int(ix.max()) - x0 + 2, int(iy.max()) - y0 + 2
+    if w * h < x.size:  # many points to a cell: work out each corner of the lattice once
+        table = _TURN[(rand(key, np.arange(x0, x0 + w)[:, None], np.arange(y0, y0 + h)[None]) * 256).astype(int)].reshape(-1, 2)
+        at = (ix - x0) * h + (iy - y0)
+
+        def turn(cx, cy):
+            return table[at + cx * h + cy]
+    else:
+        def turn(cx, cy):
+            return _TURN[(rand(key, ix + cx, iy + cy) * 256).astype(int)]
 
     def corner(cx, cy):
-        g = _TURN[(rand(key, ix + cx, iy + cy) * 256).astype(int)]
+        g = turn(cx, cy)
         return g[..., 0] * (dx - cx) + g[..., 1] * (dy - cy)
     a, b = corner(0, 0), corner(0, 1)
     a = a + u * (corner(1, 0) - a)
@@ -157,20 +174,51 @@ def to_line(x, y, line, s, reach):
     maybe = np.flatnonzero((x >= lo[0]) & (x <= hi[0]) & (y >= lo[1]) & (y <= hi[1]))
     if not len(maybe):
         return best, along
-    order = maybe[np.argsort(x[maybe], kind="stable")]
-    sx = x[order]
-    for i in range(len(line) - 1):
-        (ax, ay), (bx, by) = line[i], line[i + 1]
-        a, b = np.searchsorted(sx, (min(ax, bx) - reach, max(ax, bx) + reach))
-        k = order[a:b]
-        k = k[(y[k] >= min(ay, by) - reach) & (y[k] <= max(ay, by) + reach)]
-        ex, ey = bx - ax, by - ay
-        t = np.clip(((x[k] - ax) * ex + (y[k] - ay) * ey) / max(ex * ex + ey * ey, 1e-12), 0, 1)
-        d = np.hypot(x[k] - ax - t * ex, y[k] - ay - t * ey)
-        near = (d < best[k]) & (d <= reach)
-        k, t = k[near], t[near]
-        best[k], along[k] = d[near], s[i] + t * (s[i + 1] - s[i])
+    a, e = line[:-1], np.diff(line, axis=0)
+    ee, ds = np.maximum((e * e).sum(1), 1e-12), np.diff(s)
+    # Points are taken a tile at a time, against only the pieces of line that can be nearest to that tile.
+    side = max(math.sqrt(float(np.prod(np.minimum(hi, (x[maybe].max(), y[maybe].max())) - np.maximum(lo, (x[maybe].min(), y[maybe].min())))) * 1500 / len(maybe)), 0.5)
+    cx, cy = np.floor((x[maybe] - lo[0]) / side).astype(np.int64), np.floor((y[maybe] - lo[1]) / side).astype(np.int64)
+    tile = cx * (int(cy.max()) + 1) + cy
+    order = np.argsort(tile, kind="stable")
+    maybe, tile = maybe[order], tile[order]
+    edge = np.concatenate(([0], np.flatnonzero(np.diff(tile)) + 1, [len(tile)]))
+    for b0, b1 in zip(edge[:-1].tolist(), edge[1:].tolist()):
+        k = maybe[b0:b1]
+        px, py = x[k], y[k]
+        mx, my = (px.min() + px.max()) / 2, (py.min() + py.max()) / 2
+        r = math.hypot(px.max() - mx, py.max() - my)
+        t = np.clip(((mx - a[:, 0]) * e[:, 0] + (my - a[:, 1]) * e[:, 1]) / ee, 0, 1)
+        d = np.sqrt((mx - a[:, 0] - t * e[:, 0]) ** 2 + (my - a[:, 1] - t * e[:, 1]) ** 2)
+        if d.min() > reach + r:
+            continue
+        i = np.flatnonzero(d <= d.min() + 2 * r + 1e-9)
+        ux, uy = px[:, None] - a[i, 0], py[:, None] - a[i, 1]
+        t = np.clip((ux * e[i, 0] + uy * e[i, 1]) / ee[i], 0, 1)
+        ux -= t * e[i, 0]
+        uy -= t * e[i, 1]
+        q = ux * ux + uy * uy
+        m = q.argmin(1)
+        n = np.arange(len(k))
+        q = np.sqrt(q[n, m])
+        near = q <= reach
+        best[k[near]], along[k[near]] = q[near], (s[i[m]] + t[n, m] * ds[i[m]])[near]
     return best, along
+
+
+# How many threads work on the land. The result is the same for any number.
+THREADS = max(1, min(8, os.cpu_count() or 1))
+
+
+def in_parts(f, *arrays, rows=65536):
+    """f(*arrays) worked out on slices, side by side. f must treat each point on its own and return a dict of arrays."""
+    n = len(arrays[0])
+    if n <= rows:
+        return f(*arrays)
+    cuts = list(range(0, n, rows)) + [n]
+    with ThreadPoolExecutor(THREADS) as pool:
+        got = list(pool.map(lambda ab: f(*(a[ab[0]:ab[1]] for a in arrays)), zip(cuts[:-1], cuts[1:])))
+    return {k: np.concatenate([g[k] for g in got]) for k in got[0]}
 
 
 # ---------------------------------------------------------------- the land
@@ -245,8 +293,12 @@ def shore_of(w, x, y, reach):
 def land(spec, x, y):
     """Height and the masks planting and colour follow, at any points on the map."""
     x, y = np.asarray(x, float), np.asarray(y, float)
-    shape = x.shape
-    x, y = x.ravel(), y.ravel()
+    flow = waters(spec)
+    got = in_parts(lambda a, b: _land(spec, flow, a, b), x.ravel(), y.ravel())
+    return {k: v.reshape(x.shape) for k, v in got.items()}
+
+
+def _land(spec, flow, x, y):
     z = _bare(spec, x, y)
     path = np.zeros(len(x))
     pads = [(np.array(p["at"], float), p["level"], p["radius"], p["blend"]) for p in spec["pads"]]
@@ -266,17 +318,18 @@ def land(spec, x, y):
         z = z - 0.05 * w
     shore = np.full(len(x), np.inf)
     bed = np.full(len(x), np.inf)
-    for w in waters(spec):
+    for w in flow:
         d, level = shore_of(w, x, y, 60.0)
         t = smooth(0, 1, d / max(w["bank"], 1e-6))
         lip = level + np.clip(d, 0, None) * 0.18  # ground leaves the water at a walkable angle
-        z = np.where(d >= 0, np.where(d < w["bank"], lip + (z - lip) * t, z), z)
+        side = (d >= 0) & (d < w["bank"])
+        z[side] = lip[side] + (z[side] - lip[side]) * t[side]
         half = w["half"] if w["kind"] == "stream" else w["radius"]
         deep = np.clip(-d / max(half * 0.8, 1e-6), 0, 1)
         bed = np.where(d < 0, np.minimum(bed, level - w["depth"] * (1 - (1 - deep) ** 2)), bed)
         shore = np.minimum(shore, d)
     z = np.where(np.isfinite(bed), bed, z)
-    return {"z": z.reshape(shape), "shore": np.minimum(shore, 60.0).reshape(shape), "path": (path * (shore > 0)).reshape(shape)}
+    return {"z": z, "shore": np.minimum(shore, 60.0), "path": path * (shore > 0)}
 
 
 def hold(z, x, y, held, margin):
@@ -318,14 +371,20 @@ GROUND = {  # meadow, dry meadow, soil
 }
 
 
-def ground_colour(spec, x, y, z, shore, path, slope):
+def ground_colour(spec, *fields):
+    """The colour of the ground from x, y, height, shore distance, path and slope."""
+    got = in_parts(lambda *a: {"c": _ground_colour(spec, *a)}, *(np.asarray(f, float).ravel() for f in fields))
+    return got["c"].reshape(*np.shape(fields[0]), 3)
+
+
+def _ground_colour(spec, x, y, z, shore, path, slope):
     meadow, dry, soil = (np.array(c) for c in GROUND[spec["season"]])
     key = stream_key(spec["seed"], "tint")
     n = fbm(x / 7, y / 7, key, 3)
     fine = fbm(x / 0.9, y / 0.9, key + 50, 2)
     c = meadow + (dry - meadow) * smooth(-0.15, 0.45, n + 0.02 * np.minimum(shore, 8))[..., None]
-    rock = np.array([0.15, 0.135, 0.12])
-    c = c + (rock - c) * smooth(34, 48, slope + fine * 10)[..., None]
+    rock = np.array([0.115, 0.088, 0.062])  # bare earth where grass cannot hold
+    c = c + (rock - c) * smooth(36, 54, slope + fine * 22)[..., None]
     trodden = np.array([0.25, 0.185, 0.12]) if spec["season"] != "winter" else np.array([0.38, 0.36, 0.35])
     c = c + (trodden - c) * (path * smooth(-0.9, 0.1, fine + path - 0.6))[..., None]
     mud = 1 - smooth(0.0, 0.8, shore + fine * 0.35)  # the wet edge
@@ -337,47 +396,80 @@ def ground_colour(spec, x, y, z, shore, path, slope):
 
 # ---------------------------------------------------------------- planting
 
-def spots(spec, layer, lo, hi):
-    """Every candidate place for a layer inside a box: number, x, y and rank."""
+TILE = 128  # cells looked at together
+
+
+def spots(spec, layer, lo, hi, share=1.0, may=None):
+    """The candidate places for a layer inside a box whose rank is below share: number, x, y and rank.
+
+    may(x0, y0, x1, y1) can say that a tile holds nothing of use, so that only the land that matters is looked at."""
     g = float(layer["spacing"])
     i0, j0 = (int(math.floor(v / g)) for v in lo)
     i1, j1 = (int(math.floor(v / g)) for v in hi)
-    if (i1 - i0 + 1) * (j1 - j0 + 1) * PER_CELL > MAX_SPOTS:
-        raise ValueError(f"layer {layer['id']!r}: spacing {g:g} m is too fine for this area; use {math.sqrt((hi[0] - lo[0]) * (hi[1] - lo[1]) * PER_CELL / MAX_SPOTS):.2g} or more")
-    i, j, k = (a.ravel() for a in np.meshgrid(np.arange(i0, i1 + 1), np.arange(j0, j1 + 1), np.arange(PER_CELL), indexing="ij"))
+    if min(i0, j0) <= -8192 or max(i1, j1) >= 8192:
+        raise ValueError(f"layer {layer['id']!r}: spacing {g:g} m works up to {8191 * g:.0f} m from the world origin")
     key = stream_key(spec["seed"], "layer", layer["id"])
-    x, y = (i + rand(key, i, j, k, 1)) * g, (j + rand(key, i, j, k, 2)) * g
-    ok = (x >= lo[0]) & (x <= hi[0]) & (y >= lo[1]) & (y <= hi[1])
-    i, j, k = i[ok], j[ok], k[ok]
+    out, seen = [], 0
+    for a in range(i0 // TILE, i1 // TILE + 1):
+        for b in range(j0 // TILE, j1 // TILE + 1):
+            if may is not None and not may(a * TILE * g, b * TILE * g, (a + 1) * TILE * g, (b + 1) * TILE * g):
+                continue
+            seen += TILE * TILE * PER_CELL
+            if seen > MAX_SPOTS:
+                raise ValueError(f"layer {layer['id']!r}: spacing {g:g} m is too fine for this much land; use a wider spacing or a narrower shore range")
+            i, j, k = (v.ravel() for v in np.meshgrid(np.arange(max(a * TILE, i0), min((a + 1) * TILE - 1, i1) + 1), np.arange(max(b * TILE, j0), min((b + 1) * TILE - 1, j1) + 1), np.arange(PER_CELL), indexing="ij"))
+            r = rand(key, i, j, k, 0)
+            ok = r < share
+            i, j, k, r = i[ok], j[ok], k[ok], r[ok]
+            x, y = (i + rand(key, i, j, k, 1)) * g, (j + rand(key, i, j, k, 2)) * g
+            ok = (x >= lo[0]) & (x <= hi[0]) & (y >= lo[1]) & (y <= hi[1])
+            out.append([v[ok] for v in (i, j, k, x, y, r)])
+    i, j, k, x, y, r = (np.concatenate(v) for v in zip(*out)) if out else (np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0), np.zeros(0), np.zeros(0))
     # A number that says where the spot is: cells within 8192 of the origin each way, 4 spots each.
-    number = ((i + 8192) * 16384 + (j + 8192)) * PER_CELL + k
-    if len(i) and (np.abs(i).max() >= 8192 or np.abs(j).max() >= 8192):
-        raise ValueError(f"layer {layer['id']!r} is too far from the world origin for spacing {g:g} m")
-    return {"id": number, "x": x[ok], "y": y[ok], "i": i, "j": j, "k": k, "key": key}
-
-
-def rank(c):
-    return rand(c["key"], c["i"], c["j"], c["k"], 0)
+    return {"id": ((i + 8192) * 16384 + (j + 8192)) * PER_CELL + k, "x": x, "y": y, "i": i, "j": j, "k": k, "rank": r, "key": key}
 
 
 def apart(x, y, gap, order):
-    """Walk the spots in order and keep each one that is at least gap from all kept before it."""
-    size = gap / math.sqrt(2)  # a cell this size holds at most one
-    cx, cy = np.floor(x / size).astype(np.int64).tolist(), np.floor(y / size).astype(np.int64).tolist()
-    px, py, taken, kept, g2 = x.tolist(), y.tolist(), {}, [], gap * gap
-    ring = [(a, b) for a in range(-2, 3) for b in range(-2, 3) if (a or b) and not (abs(a) == 2 and abs(b) == 2)]
-    for n in order.tolist():
-        a, b = cx[n], cy[n]
-        if (a, b) in taken:
-            continue
-        for da, db in ring:
-            m = taken.get((a + da, b + db))
-            if m is not None and (px[m] - px[n]) ** 2 + (py[m] - py[n]) ** 2 < g2:
-                break
-        else:
-            taken[(a, b)] = n
-            kept.append(n)
-    return np.array(kept, dtype=np.int64)
+    """Walk the spots in order and keep each one that is at least gap from all kept before it.
+
+    Worked out in rounds: a spot that comes before all its undecided neighbours is kept and rules them out.
+    That gives exactly what walking them one by one gives."""
+    n = len(x)
+    if not n:
+        return np.zeros(0, np.int64)
+    turn = np.empty(n, np.int64)
+    turn[order] = np.arange(n)
+    cx, cy = np.floor(x / gap).astype(np.int64), np.floor(y / gap).astype(np.int64)
+    cx, cy = cx - cx.min() + 1, cy - cy.min() + 1
+    wide = int(cy.max()) + 2
+    cell = cx * wide + cy
+    by = np.argsort(cell, kind="stable")
+    there = cell[by]
+    first, second = [], []
+    for step in (0, 1, wide - 1, wide, wide + 1):  # each pair of cells once
+        a, b = np.searchsorted(there, cell + step, "left"), np.searchsorted(there, cell + step, "right")
+        many = b - a
+        i = np.repeat(np.arange(n), many)
+        j = by[np.arange(len(i)) - np.repeat(np.cumsum(many) - many, many) + np.repeat(a, many)]
+        ok = (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2 < gap * gap
+        if step == 0:
+            ok &= i < j
+        i, j = i[ok], j[ok]
+        swap = turn[i] > turn[j]
+        first.append(np.where(swap, j, i))
+        second.append(np.where(swap, i, j))
+    a, b = np.concatenate(first), np.concatenate(second)
+    kept, out = np.zeros(n, bool), np.zeros(n, bool)
+    while len(a):
+        waits = np.zeros(n, bool)
+        waits[b] = True
+        wins = ~(waits | kept | out)
+        kept |= wins
+        out[b[wins[a] | kept[a]]] = True
+        live = ~(out[a] | out[b] | kept[a])
+        a, b = a[live], b[live]
+    kept |= ~out
+    return order[kept[order]]
 
 
 # Share of the lattice tried against plants that end up standing per spacing squared, measured on 25,600 cells.

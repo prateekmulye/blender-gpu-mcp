@@ -44,6 +44,7 @@ const OUTPUT_ONLY: &[&str] = &[
     "shot_publish",
     "turntable",
     "storyboard",
+    "world_options",
     "bake_normals",
     "cutout",
 ];

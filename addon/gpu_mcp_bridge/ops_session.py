@@ -42,6 +42,21 @@ def op_session_load(args):
             "scene": bpy.context.scene.name}
 
 
+def op_open_blend(args):
+    """Open an artist's file as it is."""
+    src = _path(args, "path", (".blend",), must_exist=True)
+    if not bpy.app.background and bpy.data.is_dirty and not args.get("discard"):
+        raise OpError("the open scene has unsaved work. Save it first, or pass discard to drop it")
+    try:
+        bpy.ops.wm.open_mainfile(filepath=src, load_ui=False, use_scripts=False)
+    except RuntimeError as e:
+        raise OpError(f"Blender cannot open this file: {str(e).strip()[:200]}") from None
+    missing = sorted({lib.name for lib in bpy.data.libraries if not os.path.isfile(bpy.path.abspath(lib.filepath))})
+    lost = sorted({i.name for i in bpy.data.images if i.source == "FILE" and not i.packed_file and i.filepath and not os.path.isfile(bpy.path.abspath(i.filepath, library=i.library))})
+    return {"scene": bpy.context.scene.name, "objects": len(bpy.context.scene.objects), "camera": bpy.context.scene.camera.name if bpy.context.scene.camera else None,
+            "worlds_you_can_edit": [c.name for c in bpy.data.collections if c.get("bgmcp_world")], "missing_linked_files": missing, "missing_images": lost}
+
+
 def op_ping(args):
     return {"pong": True}
 
@@ -62,4 +77,5 @@ OPS = {
     "session_save": op_session_save,
     "session_load": op_session_load,
     "ping": op_ping,
+    "open_blend": op_open_blend,
 }
