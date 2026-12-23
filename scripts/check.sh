@@ -64,6 +64,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
+  python3 tests/dam_break.py --picture docs/images/dam-break.svg   # the liquid against a laboratory dam break, 5 minutes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_state.py       # a style comes off without a trace
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py   # the ruler finds the same look in another scene

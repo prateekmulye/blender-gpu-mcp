@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**439 of 442 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**441 of 444 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -42,7 +42,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 59 tests, 54 minutes in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 60 tests, 59 minutes in total.
 
 <a id="core"></a>
 
@@ -340,6 +340,8 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="fluids-smoke-is-stopped-by-a-ceiling"></a>Smoke is stopped by a ceiling | 0.8 (limit: under 0.9) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L275) |
 | <a id="fluids-wind-carries-smoke-along"></a>Wind carries smoke along | 0.196 (limit: over 0.1) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L267) |
 | <a id="fluids-in-a-long-pour-into-a-thin-glass-no"></a>In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it | 5.13 (limit: under 6.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L176) |
+| <a id="fluids-in-a-real-dam-break-measured-at-marin-spheric"></a>In a real dam break measured at MARIN (SPHERIC test 2), liquid_sim gives the water height at all four gauges to within 5.5 cm on average over 6 seconds, from 55 cm of water. The limit was set before the first comparison | 25.7 mm (limit: at most 55) | [`dam_break`](../tests/dam_break.py#L143) |
+| <a id="fluids-the-gauges-h1-and-h3-are-swapped-in-the"></a>The gauges H1 and H3 are swapped in the published dam break file: its H1 is wet before the water reaches the box that H1 stands behind. They are read swapped here. Read as labelled, those two miss by about 7 cm | 0.218 (limit: under 0.393); 0.393 (limit: under 0.92) | [`dam_break`](../tests/dam_break.py#L126) |
 
 <a id="destruct"></a>
 
@@ -663,6 +665,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-23 01:31 UTC, 13 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:31 UTC, 10 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
 | `cutouts` | `python3 bench/cutouts.py --exe target/release/blender-gpu-mcp` | 2026-12-23 01:44 UTC, 558 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/cutouts.log) |
+| `dam_break` | `python3 tests/dam_break.py --picture docs/images/dam-break.svg` | 2026-12-23 03:09 UTC, 302 s, commit `3c0d409a`, [output](../tests/proof/runs/linux-cpu/dam_break.log) |
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 7 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-23 01:28 UTC, 98 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:52 UTC, 119 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/e2e.log) |

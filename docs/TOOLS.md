@@ -254,6 +254,10 @@ Checked in real Blender: pieces add up to the solid's volume within 0.1%, a bond
 
 [Checked](PROOF.md#fluids) in real Blender against textbook optics and wave physics: reflection within 0.6 points, bending within 0.2 degrees, wave speed and water level within 1%. `water_surface` is one unbroken surface. `liquid_sim` pours and splashes with our own solver, because the liquid Mantaflow poured did not keep its volume in our trials; its sloshing period is within 3% of theory. `gas_sim` uses Mantaflow, so it needs the Blender app.
 
+![Water height at four gauges: laboratory and simulation](images/dam-break.svg)
+
+A dam break measured in a laboratory, SPHERIC benchmark test 2, against `liquid_sim`. The average miss stays inside the limit that was set before the first comparison ([results](PROOF.md#fluids)). Later waves arrive a little late, and a splash behind the box comes early and too high.
+
 ### rigging
 
 **`rigging` toolset** (enable with `toolsets {"enable":["rigging"]}`):

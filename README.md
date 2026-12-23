@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-439 of 442 claims have a recorded run.
+441 of 444 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -42,13 +42,14 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
 | [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
+| [A simulated dam break follows the water heights measured in a laboratory](docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
 <!-- proof:end -->
 
 **All claims, with the line of code that decides each one, the date, the machine and the full output: [docs/PROOF.md](docs/PROOF.md).**
 
 ### Repeat it
 
-You need [Blender 5.3](https://www.blender.org/download/), [Rust](https://rustup.rs) 1.82 or newer and Python 3.9 or newer. A few checks need more: `espeak-ng` for lip sync, Node.js for three.js, the Khronos asset auditor and the MCP conformance suite, a C compiler for Bevy, `pip install opentimelineio otio-cmx3600-adapter` for edit files, `pip install numpy mcap` and `ffmpeg` for the real camera shots (a 450 MB download), and SAM 2.1 for cut-outs (setup at the top of [`scripts/localcut.py`](scripts/localcut.py)). If one is missing, the run says which claims it could not check.
+You need [Blender 5.3](https://www.blender.org/download/), [Rust](https://rustup.rs) 1.82 or newer and Python 3.9 or newer. A few checks need more: `espeak-ng` for lip sync, Node.js for three.js, the Khronos asset auditor and the MCP conformance suite, a C compiler for Bevy, `pip install opentimelineio otio-cmx3600-adapter` for edit files, `pip install numpy mcap` and `ffmpeg` for the real camera shots (a 450 MB download), `pip install xlrd` for the dam break, and SAM 2.1 for cut-outs (setup at the top of [`scripts/localcut.py`](scripts/localcut.py)). If one is missing, the run says which claims it could not check.
 
 ```bash
 git clone https://github.com/prateekmulye/blender-gpu-mcp && cd blender-gpu-mcp
