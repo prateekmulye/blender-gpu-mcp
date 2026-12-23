@@ -1,0 +1,4 @@
+271 paths out of the workspace refused as such, by 40 tools: alembic_export, alembic_import, bake_normals, clip_load, color_config, color_info, continuity_check, delivery_check, edit_check, edit_export, edit_import, edit_info, exchange_check, export_model, image_convert, import_model, layers_render, lip_sync, list_workspace, lut_export, motion_import, paint_canvas, plate_ingest, precise_export, re
+sockets: [('ESTABLISHED', '127.0.0.1', '127.0.0.1', 58504), ('ESTABLISHED', '127.0.0.1', '127.0.0.1', 58504), ('LISTEN', '127.0.0.1', '', 58503), ('ESTABLISHED', '127.0.0.1', '127.0.0.1', 58503)]
+answers without the token: ['', '', '', '', '', '']
+SAFETY PASS

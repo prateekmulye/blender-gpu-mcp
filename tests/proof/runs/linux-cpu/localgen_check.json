@@ -1,9 +1,9 @@
 {
  "suite": "tests/localgen_check.py",
  "command": "python3 tests/localgen_check.py",
- "date": "2026-12-23 01:32 UTC",
- "seconds": 5,
- "commit": "cad16b00d283",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 3,
+ "commit": "87d6b4c8fa25",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "751d5a2f48f179ed",
- "product": "e0e303db4569ce59",
+ "product": "408efc6dcf44d7ee",
  "calls": 0,
  "refused": 0,
  "claims": []

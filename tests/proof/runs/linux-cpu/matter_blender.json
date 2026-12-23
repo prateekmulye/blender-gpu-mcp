@@ -1,9 +1,9 @@
 {
  "suite": "tests/matter_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py",
- "date": "2026-12-23 01:20 UTC",
- "seconds": 124,
- "commit": "cad16b00d283",
+ "date": "2026-12-23 04:28 UTC",
+ "seconds": 102,
+ "commit": "87d6b4c8fa25",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "ffb0e45a38e1a6a6",
- "product": "e0e303db4569ce59",
+ "product": "408efc6dcf44d7ee",
  "calls": 0,
  "refused": 0,
  "claims": [

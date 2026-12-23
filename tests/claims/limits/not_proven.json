@@ -4,8 +4,8 @@
   "why": "All runs used Blender without a window. Live mode has a test for the connection, not for a long working session."
  },
  {
-  "what": "Macs and graphics chips.",
-  "why": "Every record so far is from Linux on a processor. Windows builds from the same code and has never been tried."
+  "what": "Other computers and graphics chips.",
+  "why": "Most records are from Linux on a processor. On a Mac with an Apple M5 Pro only four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. NVIDIA, AMD and Intel graphics chips have not been tried. Windows builds from the same code and has never been tried."
  },
  {
   "what": "Other professional programs.",
@@ -29,7 +29,7 @@
  },
  {
   "what": "Paid AI video models.",
-  "why": "The handoff pack and the check of what comes back are tested with plates made by the test. No clip from a paid model has been through it."
+  "why": "The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them."
  },
  {
   "what": "Taste.",

@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-444 of 447 claims have a recorded run.
+444 of 444 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -61,7 +61,7 @@ python3 scripts/proof.py page                       # write the proof page again
 
 ### Not proven yet
 
-- **Macs and graphics chips.** The recorded runs are from Linux on a processor. The Mac is what this is built for, and it has been used on an Apple M5 Pro, but no run there has been recorded yet. So this page gives no Mac speeds.
+- **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
 - **Blender's own window.** Live mode has a connection test, not a long working session.
 - **Windows and Godot.** Not tried.
 - **Maya, Houdini, Nuke, Resolve, Premiere, Avid, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.

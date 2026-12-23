@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**444 of 447 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**444 of 444 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -28,21 +28,19 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 ## What is not proven
 
 - **Blender's own window and live mode.** All runs used Blender without a window. Live mode has a test for the connection, not for a long working session.
-- **Macs and graphics chips.** Every record so far is from Linux on a processor. Windows builds from the same code and has never been tried.
+- **Other computers and graphics chips.** Most records are from Linux on a processor. On a Mac with an Apple M5 Pro only four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. NVIDIA, AMD and Intel graphics chips have not been tried. Windows builds from the same code and has never been tried.
 - **Other professional programs.** USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried.
 - **The walk set beside 57 recorded people.** The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py.
 - **The nine style matches pictured in TOOLS.md.** Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests.
 - **Object tracking and cut-outs on real filmed footage.** Only the camera solve has been tried on real shots: four, of which three pass. The shots for object tracking and cut-outs are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder.
 - **The MCP revision of 2026-07-28.** The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing.
-- **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. No clip from a paid model has been through it.
+- **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them.
 - **Taste.** A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good.
-- **Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
-- **A 1280x720 Cycles picture with 128 samples takes under a minute on the graphics chip.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
-- **The graphics chip and the processor render the same picture, within 3 of 255 on average.** Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`.
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 60 tests, 59 minutes in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 60 tests, 62 min in total.
+- **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
 
@@ -50,14 +48,14 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="core-a-camera-solved-from-tracked-footage-the-test-rendered"></a>A camera solved from tracked footage the test rendered has under 1 pixel of error | 0.606 (limit: under 1); 24 (limit: at least 20) | [`e2e`](../tests/e2e.py#L892) |
-| <a id="core-picture-and-sound-of-an-exported-edit-line-up"></a>Picture and sound of an exported edit line up on the exact frame | 48 | [`e2e`](../tests/e2e.py#L978) |
-| <a id="core-a-sculpted-head-becomes-a-low-poly-copy-within"></a>A sculpted head becomes a low-poly copy within its triangle budget | 800 (limit: at least 600); 800 (limit: at most 900) | [`e2e`](../tests/e2e.py#L350) |
-| <a id="core-a-baked-normal-map-travels-in-the-glb"></a>A baked normal map travels in the GLB | holds | [`e2e`](../tests/e2e.py#L360) |
-| <a id="core-a-failed-mesh-edit-leaves-the-mesh-as-it"></a>A failed mesh edit leaves the mesh as it was | 110 | [`e2e`](../tests/e2e.py#L637) |
-| <a id="core-texel-density-is-even-across-objects-after-unwrapping"></a>Texel density is even across objects after unwrapping | holds | [`e2e`](../tests/e2e.py#L656) |
-| <a id="core-the-tool-counts-and-list-sizes-on-these-pages"></a>The tool counts and list sizes on these pages are the server's own | holds | [`counts`](../scripts/counts.py#L67) |
-| <a id="core-after-blender-crashes-the-next-call-brings-the-scene"></a>After Blender crashes, the next call brings the scene back | holds | [`session_check`](../tests/session_check.py#L91) |
+| <a id="core-a-camera-solved-from-tracked-footage-the-test-rendered"></a>A camera solved from tracked footage the test rendered has under 1 pixel of error | linux-cpu: 0.606 (limit: under 1); 24 (limit: at least 20)<br>mac-metal: 0.561 (limit: under 1); 24 (limit: at least 20) | [`e2e`](../tests/e2e.py#L892) |
+| <a id="core-picture-and-sound-of-an-exported-edit-line-up"></a>Picture and sound of an exported edit line up on the exact frame | linux-cpu: 48<br>mac-metal: 48 | [`e2e`](../tests/e2e.py#L978) |
+| <a id="core-a-sculpted-head-becomes-a-low-poly-copy-within"></a>A sculpted head becomes a low-poly copy within its triangle budget | linux-cpu: 800 (limit: at least 600); 800 (limit: at most 900)<br>mac-metal: 800 (limit: at least 600); 800 (limit: at most 900) | [`e2e`](../tests/e2e.py#L350) |
+| <a id="core-a-baked-normal-map-travels-in-the-glb"></a>A baked normal map travels in the GLB | linux-cpu: holds<br>mac-metal: holds | [`e2e`](../tests/e2e.py#L360) |
+| <a id="core-a-failed-mesh-edit-leaves-the-mesh-as-it"></a>A failed mesh edit leaves the mesh as it was | linux-cpu: 110<br>mac-metal: 110 | [`e2e`](../tests/e2e.py#L637) |
+| <a id="core-texel-density-is-even-across-objects-after-unwrapping"></a>Texel density is even across objects after unwrapping | linux-cpu: holds<br>mac-metal: holds | [`e2e`](../tests/e2e.py#L656) |
+| <a id="core-the-tool-counts-and-list-sizes-on-these-pages"></a>The tool counts and list sizes on these pages are the server's own | linux-cpu: holds | [`counts`](../scripts/counts.py#L67) |
+| <a id="core-after-blender-crashes-the-next-call-brings-the-scene"></a>After Blender crashes, the next call brings the scene back | linux-cpu: holds<br>mac-metal: holds | [`session_check`](../tests/session_check.py#L91) |
 
 <a id="safety"></a>
 
@@ -65,13 +63,13 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="safety-no-tool-reads-or-writes-outside-the-workspace-folder"></a>No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused | 270 escape attempts refused (limit: at least 100) | [`safety`](../tests/safety.py#L129) |
-| <a id="safety-after-all-those-attempts-the-files-outside-the-workspace"></a>After all those attempts, the files outside the workspace are unchanged | holds | [`safety`](../tests/safety.py#L130) |
-| <a id="safety-the-server-and-blender-hold-no-connection-to-anything"></a>The server and Blender hold no connection to anything but this computer | holds | [`safety`](../tests/safety.py#L141) |
-| <a id="safety-blender-s-port-answers-nobody-without-the-token-and"></a>Blender's port answers nobody without the token, and the session survives the attempt | holds | [`safety`](../tests/safety.py#L155) |
-| <a id="safety-no-tool-runs-a-script"></a>No tool runs a script | holds | [`safety`](../tests/safety.py#L161) |
-| <a id="safety-operators-that-run-scripts-open-files-change-preferences-or"></a>Operators that run scripts, open files, change preferences or open web pages are refused | holds | [`safety`](../tests/safety.py#L170) |
-| <a id="safety-the-http-server-refuses-a-wrong-token"></a>The HTTP server refuses a wrong token | 401 | [`session_check`](../tests/session_check.py#L225) |
+| <a id="safety-no-tool-reads-or-writes-outside-the-workspace-folder"></a>No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused | linux-cpu: 270 escape attempts refused (limit: at least 100)<br>mac-metal: 271 escape attempts refused (limit: at least 100) | [`safety`](../tests/safety.py#L129) |
+| <a id="safety-after-all-those-attempts-the-files-outside-the-workspace"></a>After all those attempts, the files outside the workspace are unchanged | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L130) |
+| <a id="safety-the-server-and-blender-hold-no-connection-to-anything"></a>The server and Blender hold no connection to anything but this computer | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L141) |
+| <a id="safety-blender-s-port-answers-nobody-without-the-token-and"></a>Blender's port answers nobody without the token, and the session survives the attempt | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L155) |
+| <a id="safety-no-tool-runs-a-script"></a>No tool runs a script | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L161) |
+| <a id="safety-operators-that-run-scripts-open-files-change-preferences-or"></a>Operators that run scripts, open files, change preferences or open web pages are refused | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L170) |
+| <a id="safety-the-http-server-refuses-a-wrong-token"></a>The HTTP server refuses a wrong token | linux-cpu: 401<br>mac-metal: 401 | [`session_check`](../tests/session_check.py#L225) |
 
 <a id="engines"></a>
 
@@ -79,16 +77,16 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="engines-exported-glb-files-pass-the-khronos-gltf-validator-without"></a>Exported GLB files pass the Khronos glTF Validator without an error | 0 | [`engines`](../tests/engines.py#L43) |
-| <a id="engines-exported-glb-files-need-no-extension"></a>Exported GLB files need no extension | 0 | [`engines`](../tests/engines.py#L44) |
-| <a id="engines-five-exports-load-in-three-js-with-their-skins"></a>Five exports load in three.js, with their skins, clips and morph targets | 5 of 5 | [`engines`](../tests/engines.py#L40) |
-| <a id="engines-sprite-atlases-load-in-phaser"></a>Sprite atlases load in Phaser | 5 | [`engines`](../tests/engines.py#L41) |
-| <a id="engines-the-same-five-exports-load-in-bevy"></a>The same five exports load in Bevy | 5 of 5 | [`engines`](../tests/engines.py#L42) |
-| <a id="engines-the-engine-check-notices-a-model-that-does-not"></a>The engine check notices a model that does not load | holds | [`engines`](../tests/engines.py#L46) |
-| <a id="engines-three-products-pass-22-of-the-23-checks-of"></a>Three products pass 22 of the 23 checks of the Khronos glTF Asset Auditor that ran, with its recommended limits plus beveled and closed edges. The other one, pixels per meter, compares pixels per square meter with its limit (explained in the test) | holds | [`asset_auditor`](../tests/asset_auditor.py#L117) |
-| <a id="engines-a-product-built-to-a-size-in-millimeters-has"></a>A product built to a size in millimeters has that size in the exported file, as the Khronos auditor measures it | 0 mm (limit: at most 0.1) | [`asset_auditor`](../tests/asset_auditor.py#L124) |
-| <a id="engines-the-khronos-auditor-s-product-check-3-tolerance-accepts"></a>The Khronos auditor's product check, 3% tolerance, accepts all three exports | holds | [`asset_auditor`](../tests/asset_auditor.py#L118) |
-| <a id="engines-the-auditor-turns-down-the-same-file-when-the"></a>The auditor turns down the same file when the product is 5% taller | holds | [`asset_auditor`](../tests/asset_auditor.py#L127) |
+| <a id="engines-exported-glb-files-pass-the-khronos-gltf-validator-without"></a>Exported GLB files pass the Khronos glTF Validator without an error | linux-cpu: 0 | [`engines`](../tests/engines.py#L43) |
+| <a id="engines-exported-glb-files-need-no-extension"></a>Exported GLB files need no extension | linux-cpu: 0 | [`engines`](../tests/engines.py#L44) |
+| <a id="engines-five-exports-load-in-three-js-with-their-skins"></a>Five exports load in three.js, with their skins, clips and morph targets | linux-cpu: 5 of 5 | [`engines`](../tests/engines.py#L40) |
+| <a id="engines-sprite-atlases-load-in-phaser"></a>Sprite atlases load in Phaser | linux-cpu: 5 | [`engines`](../tests/engines.py#L41) |
+| <a id="engines-the-same-five-exports-load-in-bevy"></a>The same five exports load in Bevy | linux-cpu: 5 of 5 | [`engines`](../tests/engines.py#L42) |
+| <a id="engines-the-engine-check-notices-a-model-that-does-not"></a>The engine check notices a model that does not load | linux-cpu: holds | [`engines`](../tests/engines.py#L46) |
+| <a id="engines-three-products-pass-22-of-the-23-checks-of"></a>Three products pass 22 of the 23 checks of the Khronos glTF Asset Auditor that ran, with its recommended limits plus beveled and closed edges. The other one, pixels per meter, compares pixels per square meter with its limit (explained in the test) | linux-cpu: holds | [`asset_auditor`](../tests/asset_auditor.py#L117) |
+| <a id="engines-a-product-built-to-a-size-in-millimeters-has"></a>A product built to a size in millimeters has that size in the exported file, as the Khronos auditor measures it | linux-cpu: 0 mm (limit: at most 0.1) | [`asset_auditor`](../tests/asset_auditor.py#L124) |
+| <a id="engines-the-khronos-auditor-s-product-check-3-tolerance-accepts"></a>The Khronos auditor's product check, 3% tolerance, accepts all three exports | linux-cpu: holds | [`asset_auditor`](../tests/asset_auditor.py#L118) |
+| <a id="engines-the-auditor-turns-down-the-same-file-when-the"></a>The auditor turns down the same file when the product is 5% taller | linux-cpu: holds | [`asset_auditor`](../tests/asset_auditor.py#L127) |
 
 <a id="gpu"></a>
 
@@ -96,11 +94,11 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="gpu-cycles-renders-on-the-device-that-gpu-info-names"></a>Cycles renders on the device that gpu_info names | holds | [`gpu`](../tests/gpu.py#L74) |
-| <a id="gpu-without-a-gpu-the-server-says-that-it-uses"></a>Without a GPU the server says that it uses the CPU, and still renders | holds | [`gpu`](../tests/gpu.py#L85) |
-| <a id="gpu-cycles-renders-on-the-graphics-chip-metal-on-apple"></a>Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere | **no record yet** | [`gpu`](../tests/gpu.py#L77) |
-| <a id="gpu-a-1280x720-cycles-picture-with-128-samples-takes-under"></a>A 1280x720 Cycles picture with 128 samples takes under a minute on the graphics chip | **no record yet** | [`gpu`](../tests/gpu.py#L78) |
-| <a id="gpu-the-graphics-chip-and-the-processor-render-the-same"></a>The graphics chip and the processor render the same picture, within 3 of 255 on average | **no record yet** | [`gpu`](../tests/gpu.py#L82) |
+| <a id="gpu-cycles-renders-on-the-device-that-gpu-info-names"></a>Cycles renders on the device that gpu_info names | linux-cpu: holds<br>mac-metal: holds | [`gpu`](../tests/gpu.py#L74) |
+| <a id="gpu-without-a-gpu-the-server-says-that-it-uses"></a>Without a GPU the server says that it uses the CPU, and still renders | linux-cpu: holds | [`gpu`](../tests/gpu.py#L85) |
+| <a id="gpu-cycles-renders-on-the-graphics-chip-metal-on-apple"></a>Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere | mac-metal: METAL (must be one of [METAL, OPTIX, CUDA, HIP, ONEAPI]) | [`gpu`](../tests/gpu.py#L77) |
+| <a id="gpu-a-1280x720-cycles-picture-with-128-samples-takes-under"></a>A 1280x720 Cycles picture with 128 samples takes under a minute on the graphics chip | mac-metal: 2.7 (limit: under 60) | [`gpu`](../tests/gpu.py#L78) |
+| <a id="gpu-the-graphics-chip-and-the-processor-render-the-same"></a>The graphics chip and the processor render the same picture, within 3 of 255 on average | mac-metal: 0.0301 (limit: under 3) | [`gpu`](../tests/gpu.py#L82) |
 
 <a id="any-model"></a>
 
@@ -108,27 +106,27 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="any-model-a-small-model-can-start-with-six-tools-and"></a>A small model can start with six tools and still reach all the others | holds | [`cargo`](../tests/catalog.rs#L179) |
-| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | [`cargo`](../src/find.rs#L369) |
-| <a id="any-model-slips-in-arguments-are-fixed-only-when-nothing-is"></a>Slips in arguments are fixed only when nothing is guessed, and the reply says so | holds | [`cargo`](../src/repair.rs#L446) |
-| <a id="any-model-valid-arguments-are-never-changed"></a>Valid arguments are never changed | holds | [`cargo`](../src/repair.rs#L377) |
-| <a id="any-model-any-mcp-client-can-read-the-skills-and-roles"></a>Any MCP client can read the skills and roles, not only Claude Code | holds | [`cargo`](../tests/catalog.rs#L243) |
-| <a id="any-model-scene-check-measures-how-much-of-the-picture-an"></a>scene_check measures how much of the picture an object fills | 0 (limit: at most 1) | [`scene_check`](../tests/scene_check.py#L53) |
-| <a id="any-model-scene-check-names-what-hides-an-object"></a>scene_check names what hides an object | "Box is 53% hidden behind Wall" | [`scene_check`](../tests/scene_check.py#L70) |
-| <a id="any-model-scene-check-changes-nothing-in-the-scene"></a>scene_check changes nothing in the scene | holds | [`scene_check`](../tests/scene_check.py#L111) |
-| <a id="any-model-standing-an-object-on-another-is-exact-on-flat"></a>Standing an object on another is exact, on flat, turned and curved tops | 0.0007 (limit: at most 0.02) | [`scene_check`](../tests/scene_check.py#L143) |
-| <a id="any-model-one-refusal-names-every-problem-in-the-arguments"></a>One refusal names every problem in the arguments | holds | [`cargo`](../src/repair.rs#L426) |
-| <a id="any-model-deleting-joints-and-bodies-from-a-played-simulation-does"></a>Deleting joints and bodies from a played simulation does not crash Blender | -0.995 (limit: under 3) | [`measured`](../tests/measured.py#L77) |
-| <a id="any-model-a-measurement-right-after-a-move-sees-the-move"></a>A measurement right after a move sees the move | holds | [`scene_check`](../tests/scene_check.py#L117) |
-| <a id="any-model-each-benchmark-job-accepts-a-correct-answer-and-rejects"></a>Each benchmark job accepts a correct answer and rejects doing nothing | holds | [`models`](../bench/models.py#L381) |
-| <a id="any-model-a-loop-cut-goes-all-the-way-around-from"></a>A loop cut goes all the way around from one picked edge | 14 | [`workspaces`](../tests/workspaces/02_modeling.py#L68) |
-| <a id="any-model-a-follow-path-constraint-moves-the-object-as-soon"></a>A Follow Path constraint moves the object as soon as it is added | 0 (limit: at most 0.05) | [`workspaces`](../tests/workspaces/07_animation.py#L165) |
-| <a id="any-model-a-mask-can-be-edited-without-any-footage-loaded"></a>A mask can be edited without any footage loaded | [0.3, 0.331] (must not be [0.2, 0.331]) | [`workspaces`](../tests/workspaces/15_masking.py#L19) |
-| <a id="any-model-every-toolbar-button-and-brush-type-of-blender-5"></a>Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing | holds | [`coverage`](../scripts/coverage.py#L60) |
-| <a id="any-model-picking-edges-by-area-picks-edges"></a>Picking edges by area picks edges | 24 | [`workspaces`](../tests/workspaces/02_modeling.py#L123) |
-| <a id="any-model-in-the-official-mcp-conformance-suite-revision-2025-11"></a>In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce | 0 | [`mcp_conformance`](../tests/mcp_conformance.py#L94) |
-| <a id="any-model-every-message-the-server-sent-in-the-mcp-conformance"></a>Every message the server sent in the MCP conformance suite follows the official schema | 29 scenarios (limit: at least 25) | [`mcp_conformance`](../tests/mcp_conformance.py#L102) |
-| <a id="any-model-starting-up-ping-the-lists-of-tools-resources-and"></a>Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite | holds | [`mcp_conformance`](../tests/mcp_conformance.py#L98) |
+| <a id="any-model-a-small-model-can-start-with-six-tools-and"></a>A small model can start with six tools and still reach all the others | linux-cpu: holds | [`cargo`](../tests/catalog.rs#L179) |
+| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | linux-cpu: 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | [`cargo`](../src/find.rs#L369) |
+| <a id="any-model-slips-in-arguments-are-fixed-only-when-nothing-is"></a>Slips in arguments are fixed only when nothing is guessed, and the reply says so | linux-cpu: holds | [`cargo`](../src/repair.rs#L446) |
+| <a id="any-model-valid-arguments-are-never-changed"></a>Valid arguments are never changed | linux-cpu: holds | [`cargo`](../src/repair.rs#L377) |
+| <a id="any-model-any-mcp-client-can-read-the-skills-and-roles"></a>Any MCP client can read the skills and roles, not only Claude Code | linux-cpu: holds | [`cargo`](../tests/catalog.rs#L243) |
+| <a id="any-model-scene-check-measures-how-much-of-the-picture-an"></a>scene_check measures how much of the picture an object fills | linux-cpu: 0 (limit: at most 1) | [`scene_check`](../tests/scene_check.py#L53) |
+| <a id="any-model-scene-check-names-what-hides-an-object"></a>scene_check names what hides an object | linux-cpu: "Box is 53% hidden behind Wall" | [`scene_check`](../tests/scene_check.py#L70) |
+| <a id="any-model-scene-check-changes-nothing-in-the-scene"></a>scene_check changes nothing in the scene | linux-cpu: holds | [`scene_check`](../tests/scene_check.py#L111) |
+| <a id="any-model-standing-an-object-on-another-is-exact-on-flat"></a>Standing an object on another is exact, on flat, turned and curved tops | linux-cpu: 0.0007 (limit: at most 0.02) | [`scene_check`](../tests/scene_check.py#L143) |
+| <a id="any-model-one-refusal-names-every-problem-in-the-arguments"></a>One refusal names every problem in the arguments | linux-cpu: holds | [`cargo`](../src/repair.rs#L426) |
+| <a id="any-model-deleting-joints-and-bodies-from-a-played-simulation-does"></a>Deleting joints and bodies from a played simulation does not crash Blender | linux-cpu: -0.995 (limit: under 3) | [`measured`](../tests/measured.py#L77) |
+| <a id="any-model-a-measurement-right-after-a-move-sees-the-move"></a>A measurement right after a move sees the move | linux-cpu: holds | [`scene_check`](../tests/scene_check.py#L117) |
+| <a id="any-model-each-benchmark-job-accepts-a-correct-answer-and-rejects"></a>Each benchmark job accepts a correct answer and rejects doing nothing | linux-cpu: holds | [`models`](../bench/models.py#L381) |
+| <a id="any-model-a-loop-cut-goes-all-the-way-around-from"></a>A loop cut goes all the way around from one picked edge | linux-cpu: 14 | [`workspaces`](../tests/workspaces/02_modeling.py#L68) |
+| <a id="any-model-a-follow-path-constraint-moves-the-object-as-soon"></a>A Follow Path constraint moves the object as soon as it is added | linux-cpu: 0 (limit: at most 0.05) | [`workspaces`](../tests/workspaces/07_animation.py#L165) |
+| <a id="any-model-a-mask-can-be-edited-without-any-footage-loaded"></a>A mask can be edited without any footage loaded | linux-cpu: [0.3, 0.331] (must not be [0.2, 0.331]) | [`workspaces`](../tests/workspaces/15_masking.py#L19) |
+| <a id="any-model-every-toolbar-button-and-brush-type-of-blender-5"></a>Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing | linux-cpu: holds | [`coverage`](../scripts/coverage.py#L60) |
+| <a id="any-model-picking-edges-by-area-picks-edges"></a>Picking edges by area picks edges | linux-cpu: 24 | [`workspaces`](../tests/workspaces/02_modeling.py#L123) |
+| <a id="any-model-in-the-official-mcp-conformance-suite-revision-2025-11"></a>In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce | linux-cpu: 0 | [`mcp_conformance`](../tests/mcp_conformance.py#L94) |
+| <a id="any-model-every-message-the-server-sent-in-the-mcp-conformance"></a>Every message the server sent in the MCP conformance suite follows the official schema | linux-cpu: 29 scenarios (limit: at least 25) | [`mcp_conformance`](../tests/mcp_conformance.py#L102) |
+| <a id="any-model-starting-up-ping-the-lists-of-tools-resources-and"></a>Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite | linux-cpu: holds | [`mcp_conformance`](../tests/mcp_conformance.py#L98) |
 
 <a id="precision"></a>
 
@@ -136,14 +134,14 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="precision-a-part-from-the-precision-kernel-is-watertight-and"></a>A part from the precision kernel is watertight and has the volume and bores its drawing asks for | 5 | [`precise_check`](../tests/precise_check.py#L74) |
-| <a id="precision-a-part-exports-to-step-glb-and-3mf-without"></a>A part exports to STEP, GLB and 3MF without Blender | holds | [`precise_check`](../tests/precise_check.py#L78) |
-| <a id="precision-a-placed-part-arrives-in-blender-watertight-with-outward"></a>A placed part arrives in Blender watertight, with outward normals | 0 | [`precise_check`](../tests/precise_check.py#L86) |
-| <a id="precision-placing-an-edited-part-again-keeps-one-object-and"></a>Placing an edited part again keeps one object and its material | holds | [`precise_check`](../tests/precise_check.py#L94) |
-| <a id="precision-a-sculpt-micro-edit-moves-the-surface-by-50"></a>A sculpt micro-edit moves the surface by 50 micrometres, to the nanometre | 50,000 | [`sculpt_precision`](../tests/sculpt_precision.py#L67) |
-| <a id="precision-a-dry-run-or-a-refused-micro-edit-changes"></a>A dry run or a refused micro-edit changes nothing | holds | [`sculpt_precision`](../tests/sculpt_precision.py#L51) |
-| <a id="precision-a-flange-with-five-holes-is-built-faster-than"></a>A flange with five holes is built faster than with Blender's own booleans | 5.28 (limit: under 44.8) | [`precise_check`](../tests/precise_check.py#L117) |
-| <a id="precision-the-same-script-gives-the-same-glb-byte-for"></a>The same script gives the same GLB, byte for byte | holds | [`precise_check`](../tests/precise_check.py#L126) |
+| <a id="precision-a-part-from-the-precision-kernel-is-watertight-and"></a>A part from the precision kernel is watertight and has the volume and bores its drawing asks for | linux-cpu: 5 | [`precise_check`](../tests/precise_check.py#L74) |
+| <a id="precision-a-part-exports-to-step-glb-and-3mf-without"></a>A part exports to STEP, GLB and 3MF without Blender | linux-cpu: holds | [`precise_check`](../tests/precise_check.py#L78) |
+| <a id="precision-a-placed-part-arrives-in-blender-watertight-with-outward"></a>A placed part arrives in Blender watertight, with outward normals | linux-cpu: 0 | [`precise_check`](../tests/precise_check.py#L86) |
+| <a id="precision-placing-an-edited-part-again-keeps-one-object-and"></a>Placing an edited part again keeps one object and its material | linux-cpu: holds | [`precise_check`](../tests/precise_check.py#L94) |
+| <a id="precision-a-sculpt-micro-edit-moves-the-surface-by-50"></a>A sculpt micro-edit moves the surface by 50 micrometres, to the nanometre | linux-cpu: 50,000 | [`sculpt_precision`](../tests/sculpt_precision.py#L67) |
+| <a id="precision-a-dry-run-or-a-refused-micro-edit-changes"></a>A dry run or a refused micro-edit changes nothing | linux-cpu: holds | [`sculpt_precision`](../tests/sculpt_precision.py#L51) |
+| <a id="precision-a-flange-with-five-holes-is-built-faster-than"></a>A flange with five holes is built faster than with Blender's own booleans | linux-cpu: 3.58 (limit: under 45.6) | [`precise_check`](../tests/precise_check.py#L117) |
+| <a id="precision-the-same-script-gives-the-same-glb-byte-for"></a>The same script gives the same GLB, byte for byte | linux-cpu: holds | [`precise_check`](../tests/precise_check.py#L126) |
 
 <a id="handoff"></a>
 
@@ -151,13 +149,10 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="handoff-a-faithful-plate-keeps-over-80-of-the-previs"></a>A faithful plate keeps over 80% of the previs structure and passes the continuity check | 0.945 (limit: over 0.8) | [`handoff`](../tests/handoff.py#L146) |
-| <a id="handoff-the-same-set-filmed-from-another-camera-is-caught"></a>The same set filmed from another camera is caught | 26.9% of the structure kept (limit: under 50) | [`handoff`](../tests/handoff.py#L155) |
-| <a id="handoff-every-file-in-a-handoff-pack-matches-its-checksum"></a>Every file in a handoff pack matches its checksum | holds | [`handoff`](../tests/handoff.py#L120) |
-| <a id="handoff-the-camera-s-focal-length-in-pixels-is-exact"></a>The camera's focal length in pixels is exact | 0.000033 (limit: under 0.01) | [`handoff`](../tests/handoff.py#L127) |
-| <a id="handoff-the-continuity-check-measures-how-far-a-plate-moved"></a>The continuity check measures how far a plate moved to within 2% of the frame, on a small product with repeated ports, over a plain desk and over busy wood grain | 0.0152 (limit: at most 0.02) | [`handoff`](../tests/handoff.py#L261) |
-| <a id="handoff-a-plate-of-that-product-that-did-not-move"></a>A plate of that product that did not move passes, though it carries print the controls never showed | holds | [`handoff`](../tests/handoff.py#L262) |
-| <a id="handoff-plates-of-that-product-moved-by-8-to-12"></a>Plates of that product moved by 8% to 12% of the frame are turned down | holds | [`handoff`](../tests/handoff.py#L263) |
+| <a id="handoff-a-faithful-plate-keeps-over-80-of-the-previs"></a>A faithful plate keeps over 80% of the previs structure and passes the continuity check | linux-cpu: 0.945 (limit: over 0.8) | [`handoff`](../tests/handoff.py#L146) |
+| <a id="handoff-the-same-set-filmed-from-another-camera-is-caught"></a>The same set filmed from another camera is caught | linux-cpu: 26.9% of the structure kept (limit: under 50) | [`handoff`](../tests/handoff.py#L155) |
+| <a id="handoff-every-file-in-a-handoff-pack-matches-its-checksum"></a>Every file in a handoff pack matches its checksum | linux-cpu: holds | [`handoff`](../tests/handoff.py#L120) |
+| <a id="handoff-the-camera-s-focal-length-in-pixels-is-exact"></a>The camera's focal length in pixels is exact | linux-cpu: 0.000033 (limit: under 0.01) | [`handoff`](../tests/handoff.py#L127) |
 
 <a id="together"></a>
 
@@ -165,14 +160,14 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="together-an-impossible-triangle-still-holds-in-a-full-scene"></a>An impossible triangle still holds in a full scene, on every frame of a camera move | 72; 0.0001 (limit: under 0.05) | [`together`](../tests/together.py#L154) |
-| <a id="together-48-people-pass-a-wall-and-a-ring-with"></a>48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene | 48; 0 | [`together`](../tests/together.py#L156) |
-| <a id="together-a-material-set-on-a-wall-before-it-breaks"></a>A material set on a wall before it breaks does not stop it breaking, and its bonds tear at the strike | 285 (limit: over 20); 24 (limit: at least 23) | [`together`](../tests/together.py#L88) |
-| <a id="together-a-town-in-the-same-scene-does-not-change"></a>A town in the same scene does not change what the micro tools measure | holds | [`together`](../tests/together.py#L166) |
-| <a id="together-the-same-scene-gives-the-same-measurements-after-the"></a>The same scene gives the same measurements after the server and Blender restart | holds | [`together`](../tests/together.py#L210) |
-| <a id="together-a-steel-ball-dropped-2-m-in-the-full"></a>A steel ball dropped 2 m in the full scene lands on the right frame at 6.26 m/s | 17; 0.01 (limit: under 0.05) | [`together`](../tests/together.py#L121) |
-| <a id="together-a-timeline-file-written-from-the-full-scene-matches"></a>A timeline file written from the full scene matches the edit on every frame | holds | [`together`](../tests/together.py#L194) |
-| <a id="together-a-drawn-style-put-on-the-full-scene-comes"></a>A drawn style put on the full scene comes off again without changing any measurement | holds | [`together`](../tests/together.py#L201) |
+| <a id="together-an-impossible-triangle-still-holds-in-a-full-scene"></a>An impossible triangle still holds in a full scene, on every frame of a camera move | linux-cpu: 72; 0.0001 (limit: under 0.05) | [`together`](../tests/together.py#L154) |
+| <a id="together-48-people-pass-a-wall-and-a-ring-with"></a>48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene | linux-cpu: 48; 0 | [`together`](../tests/together.py#L156) |
+| <a id="together-a-material-set-on-a-wall-before-it-breaks"></a>A material set on a wall before it breaks does not stop it breaking, and its bonds tear at the strike | linux-cpu: 285 (limit: over 20); 24 (limit: at least 23) | [`together`](../tests/together.py#L88) |
+| <a id="together-a-town-in-the-same-scene-does-not-change"></a>A town in the same scene does not change what the micro tools measure | linux-cpu: holds | [`together`](../tests/together.py#L166) |
+| <a id="together-the-same-scene-gives-the-same-measurements-after-the"></a>The same scene gives the same measurements after the server and Blender restart | linux-cpu: holds | [`together`](../tests/together.py#L210) |
+| <a id="together-a-steel-ball-dropped-2-m-in-the-full"></a>A steel ball dropped 2 m in the full scene lands on the right frame at 6.26 m/s | linux-cpu: 17; 0.01 (limit: under 0.05) | [`together`](../tests/together.py#L121) |
+| <a id="together-a-timeline-file-written-from-the-full-scene-matches"></a>A timeline file written from the full scene matches the edit on every frame | linux-cpu: holds | [`together`](../tests/together.py#L194) |
+| <a id="together-a-drawn-style-put-on-the-full-scene-comes"></a>A drawn style put on the full scene comes off again without changing any measurement | linux-cpu: holds | [`together`](../tests/together.py#L201) |
 
 <a id="impossible"></a>
 
@@ -180,19 +175,19 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="impossible-an-impossible-object-holds-to-a-hundredth-of-a"></a>An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves | 0.0001 px (limit: under 0.01) | [`impossible`](../tests/impossible.py#L106) |
-| <a id="impossible-the-picture-is-the-same-wherever-the-hidden-join"></a>The picture is the same wherever the hidden join is | 0 (limit: under 0.005) | [`impossible`](../tests/impossible.py#L191) |
-| <a id="impossible-the-join-can-be-sent-to-a-chosen-beam"></a>The join can be sent to a chosen beam | 1; 0 (limit: under 0.002) | [`impossible`](../tests/impossible.py#L122) |
-| <a id="impossible-a-moving-camera-is-solved-again-on-every-frame"></a>A moving camera is solved again on every frame | 24; 0.0001 (limit: under 0.01) | [`impossible`](../tests/impossible.py#L204) |
-| <a id="impossible-a-ball-climbs-the-endless-stairs-on-every-step"></a>A ball climbs the endless stairs on every step | 2 (limit: at least 1) | [`impossible`](../tests/impossible.py#L163) |
-| <a id="impossible-one-solid-shows-a-circle-to-the-camera-and"></a>One solid shows a circle to the camera and another shape in the mirror | 0 (limit: under 0.0001); 0.214 (limit: over 0.05) | [`impossible`](../tests/impossible.py#L214) |
-| <a id="impossible-the-120-cell-has-its-600-corners-and-1200"></a>The 120-cell has its 600 corners and 1200 edges | holds | [`impossible`](../tests/impossible.py#L244) |
-| <a id="impossible-the-slices-of-a-4d-shape-add-up-to"></a>The slices of a 4D shape add up to its textbook content | 0 (limit: under 0.0001); 8 | [`impossible`](../tests/impossible.py#L258) |
-| <a id="impossible-each-slice-of-a-time-solid-is-the-actor"></a>Each slice of a time solid is the actor at that moment | 0 (limit: under 0.00001); 12 | [`impossible`](../tests/impossible.py#L273) |
-| <a id="impossible-the-sphere-turns-inside-out-without-a-crease"></a>The sphere turns inside out without a crease | 0.0115 (limit: over 0.001); 0 (limit: under 0.001) | [`impossible`](../tests/impossible.py#L249) |
-| <a id="impossible-the-catenoid-bends-into-the-helicoid-with-no-stretch"></a>The catenoid bends into the helicoid with no stretch | 0.0001 (limit: under 0.002) | [`impossible`](../tests/impossible.py#L251) |
-| <a id="impossible-the-view-through-a-portal-is-the-view-a"></a>The view through a portal is the view a camera would have on the other side | 0 (limit: under 0.02) | [`impossible`](../tests/impossible.py#L298) |
-| <a id="impossible-a-handoff-pack-warns-when-depth-or-edges-would"></a>A handoff pack warns when depth or edges would reveal an impossible object | holds | [`impossible`](../tests/impossible.py#L139) |
+| <a id="impossible-an-impossible-object-holds-to-a-hundredth-of-a"></a>An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves | linux-cpu: 0.0001 px (limit: under 0.01) | [`impossible`](../tests/impossible.py#L106) |
+| <a id="impossible-the-picture-is-the-same-wherever-the-hidden-join"></a>The picture is the same wherever the hidden join is | linux-cpu: 0 (limit: under 0.005) | [`impossible`](../tests/impossible.py#L191) |
+| <a id="impossible-the-join-can-be-sent-to-a-chosen-beam"></a>The join can be sent to a chosen beam | linux-cpu: 1; 0 (limit: under 0.002) | [`impossible`](../tests/impossible.py#L122) |
+| <a id="impossible-a-moving-camera-is-solved-again-on-every-frame"></a>A moving camera is solved again on every frame | linux-cpu: 24; 0.0001 (limit: under 0.01) | [`impossible`](../tests/impossible.py#L204) |
+| <a id="impossible-a-ball-climbs-the-endless-stairs-on-every-step"></a>A ball climbs the endless stairs on every step | linux-cpu: 2 (limit: at least 1) | [`impossible`](../tests/impossible.py#L163) |
+| <a id="impossible-one-solid-shows-a-circle-to-the-camera-and"></a>One solid shows a circle to the camera and another shape in the mirror | linux-cpu: 0 (limit: under 0.0001); 0.214 (limit: over 0.05) | [`impossible`](../tests/impossible.py#L214) |
+| <a id="impossible-the-120-cell-has-its-600-corners-and-1200"></a>The 120-cell has its 600 corners and 1200 edges | linux-cpu: holds | [`impossible`](../tests/impossible.py#L244) |
+| <a id="impossible-the-slices-of-a-4d-shape-add-up-to"></a>The slices of a 4D shape add up to its textbook content | linux-cpu: 0 (limit: under 0.0001); 8 | [`impossible`](../tests/impossible.py#L258) |
+| <a id="impossible-each-slice-of-a-time-solid-is-the-actor"></a>Each slice of a time solid is the actor at that moment | linux-cpu: 0 (limit: under 0.00001); 12 | [`impossible`](../tests/impossible.py#L273) |
+| <a id="impossible-the-sphere-turns-inside-out-without-a-crease"></a>The sphere turns inside out without a crease | linux-cpu: 0.0115 (limit: over 0.001); 0 (limit: under 0.001) | [`impossible`](../tests/impossible.py#L249) |
+| <a id="impossible-the-catenoid-bends-into-the-helicoid-with-no-stretch"></a>The catenoid bends into the helicoid with no stretch | linux-cpu: 0.0001 (limit: under 0.002) | [`impossible`](../tests/impossible.py#L251) |
+| <a id="impossible-the-view-through-a-portal-is-the-view-a"></a>The view through a portal is the view a camera would have on the other side | linux-cpu: 0 (limit: under 0.02) | [`impossible`](../tests/impossible.py#L298) |
+| <a id="impossible-a-handoff-pack-warns-when-depth-or-edges-would"></a>A handoff pack warns when depth or edges would reveal an impossible object | linux-cpu: holds | [`impossible`](../tests/impossible.py#L139) |
 
 <a id="motion"></a>
 
@@ -200,36 +195,36 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="motion-imported-bvh-joints-land-within-2-mm-of-the"></a>Imported BVH joints land within 2 mm of the file's own skeleton math | 0.000032 (limit: under 0.002) | [`motion_blender`](../tests/motion_blender.py#L195) |
-| <a id="motion-bvh-units-and-up-axis-are-worked-out-from"></a>BVH units and up axis are worked out from the skeleton | holds | [`motion_blender`](../tests/motion_blender.py#L226) |
-| <a id="motion-damaged-motion-files-are-refused-and-the-scene-is"></a>Damaged motion files are refused and the scene is left as it was | holds | [`motion_blender`](../tests/motion_blender.py#L174) |
-| <a id="motion-an-fbx-walk-survives-export-and-import-within-1"></a>An FBX walk survives export and import within 1 mm | 0.0000017 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L259) |
-| <a id="motion-limb-directions-survive-a-t-pose-to-a-pose"></a>Limb directions survive a T-pose to A-pose retarget within 0.3 degrees | 0.00027 (limit: under 0.3) | [`motion_blender`](../tests/motion_blender.py#L278) |
-| <a id="motion-mixamo-rigify-vrm-3ds-max-and-smpl-bone-names"></a>Mixamo, Rigify, VRM, 3ds Max and SMPL bone names are recognised | holds | [`motion_blender`](../tests/motion_blender.py#L356) |
-| <a id="motion-cmu-bone-names-are-recognised-stub-joints-included"></a>CMU bone names are recognised, stub joints included | holds | [`motion_blender`](../tests/motion_blender.py#L385) |
-| <a id="motion-planted-feet-stay-within-1-mm-over-a-full"></a>Planted feet stay within 1 mm over a full cycle in five styles on two rigs | 0.257 mm (limit: under 1) | [`motion_blender`](../tests/motion_blender.py#L408) |
-| <a id="motion-foot-lock-takes-2-cm-of-added-skating-down"></a>Foot lock takes 2 cm of added skating down to under 1 mm | 0.0000003 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L448) |
-| <a id="motion-loop-auto-finds-the-step-cycle-in-a-longer"></a>Loop auto finds the step cycle in a longer take | 0 (limit: under 2) | [`motion_blender`](../tests/motion_blender.py#L476) |
-| <a id="motion-a-repeated-in-place-walk-travels-without-skating-through"></a>A repeated in-place walk travels without skating, through the seams | 0.00000038 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L509) |
-| <a id="motion-the-mouth-opens-widest-on-ah-and-closes-between"></a>The mouth opens widest on 'ah' and closes between sounds | holds | [`motion_blender`](../tests/motion_blender.py#L542) |
-| <a id="motion-at-least-80-of-synthesized-words-not-used-for"></a>At least 80% of synthesized words not used for tuning get the right main mouth shape (54 of 60 measured) | 0.9 (limit: at least 0.8) | [`motion_blender`](../tests/motion_blender.py#L640) |
-| <a id="motion-existing-arkit-style-shape-keys-are-found-others-can"></a>Existing ARKit-style shape keys are found, others can be mapped | holds | [`motion_blender`](../tests/motion_blender.py#L601) |
-| <a id="motion-a-walking-talking-character-exports-to-glb-with-its"></a>A walking, talking character exports to GLB with its skin, face shapes and clips | holds | [`motion`](../tests/motion.py#L158) |
-| <a id="motion-knees-only-bend-forward-in-every-generated-gait"></a>Knees only bend forward, in every generated gait | -0.0223 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L430) |
-| <a id="motion-hip-knee-and-ankle-follow-published-curves-of-walking"></a>Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms | 7.57 degrees (limit: under 9) | [`human_motion`](../tests/human_motion.py#L64) |
-| <a id="motion-the-ground-pushes-a-generated-walk-between-half-and"></a>The ground pushes a generated walk between half and 1.6 times body weight, as under people | 1.16 (limit: over 1.05); 1.24 (limit: under 1.6) | [`human_motion`](../tests/human_motion.py#L71) |
-| <a id="motion-a-generated-run-leaves-the-ground-and-the-ground"></a>A generated run leaves the ground, and the ground never pulls it down | 0.311 (limit: over 0.1) | [`human_motion`](../tests/human_motion.py#L76) |
-| <a id="motion-chest-turns-against-the-hips-by-a-measured-human"></a>Chest turns against the hips by a measured human amount | 19.1 (limit: over 8); 19.1 (limit: under 20) | [`human_motion`](../tests/human_motion.py#L117) |
-| <a id="motion-arms-swing-against-the-legs"></a>Arms swing against the legs | -0.957 (limit: under -0.8) | [`human_motion`](../tests/human_motion.py#L112) |
-| <a id="motion-a-load-on-the-back-leans-the-body-forward"></a>A load on the back leans the body forward | 15.9 (limit: over 7.97) | [`human_motion`](../tests/human_motion.py#L146) |
-| <a id="motion-a-walk-along-a-path-shifts-the-weight-before"></a>A walk along a path shifts the weight before the first foot lifts | 0.027 (limit: over 0.02); 0.027 (limit: under 0.15) | [`human_motion`](../tests/human_motion.py#L160) |
-| <a id="motion-the-head-turns-into-a-corner-before-the-body"></a>The head turns into a corner before the body | 19 (limit: at least 4); 19 (limit: at most 40) | [`human_motion`](../tests/human_motion.py#L172) |
-| <a id="motion-eyes-hold-a-target-within-one-degree"></a>Eyes hold a target within one degree | 0.847 (limit: under 1) | [`human_motion`](../tests/human_motion.py#L249) |
-| <a id="motion-eyes-arrive-before-the-head"></a>Eyes arrive before the head | 11 (limit: over 8) | [`human_motion`](../tests/human_motion.py#L255) |
-| <a id="motion-blinks-come-at-a-human-rate-and-last-0"></a>Blinks come at a human rate and last 0.1 to 0.3 seconds | holds | [`human_motion`](../tests/human_motion.py#L283) |
-| <a id="motion-no-part-of-the-skin-goes-more-than-about"></a>No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps | -0.0000002 (limit: over -0.012) | [`human_motion`](../tests/human_motion.py#L93) |
-| <a id="motion-a-route-is-followed-in-world-meters-on-turned"></a>A route is followed in world meters on turned, moved, scaled and Y-up rigs | holds | [`human_motion`](../tests/human_motion.py#L212) |
-| <a id="motion-ankles-stay-in-the-range-of-a-loaded-ankle"></a>Ankles stay in the range of a loaded ankle in every gait | 34.6 (limit: under 36) | [`human_motion`](../tests/human_motion.py#L222) |
+| <a id="motion-imported-bvh-joints-land-within-2-mm-of-the"></a>Imported BVH joints land within 2 mm of the file's own skeleton math | linux-cpu: 0.000032 (limit: under 0.002) | [`motion_blender`](../tests/motion_blender.py#L195) |
+| <a id="motion-bvh-units-and-up-axis-are-worked-out-from"></a>BVH units and up axis are worked out from the skeleton | linux-cpu: holds | [`motion_blender`](../tests/motion_blender.py#L226) |
+| <a id="motion-damaged-motion-files-are-refused-and-the-scene-is"></a>Damaged motion files are refused and the scene is left as it was | linux-cpu: holds | [`motion_blender`](../tests/motion_blender.py#L174) |
+| <a id="motion-an-fbx-walk-survives-export-and-import-within-1"></a>An FBX walk survives export and import within 1 mm | linux-cpu: 0.0000017 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L259) |
+| <a id="motion-limb-directions-survive-a-t-pose-to-a-pose"></a>Limb directions survive a T-pose to A-pose retarget within 0.3 degrees | linux-cpu: 0.00027 (limit: under 0.3) | [`motion_blender`](../tests/motion_blender.py#L278) |
+| <a id="motion-mixamo-rigify-vrm-3ds-max-and-smpl-bone-names"></a>Mixamo, Rigify, VRM, 3ds Max and SMPL bone names are recognised | linux-cpu: holds | [`motion_blender`](../tests/motion_blender.py#L356) |
+| <a id="motion-cmu-bone-names-are-recognised-stub-joints-included"></a>CMU bone names are recognised, stub joints included | linux-cpu: holds | [`motion_blender`](../tests/motion_blender.py#L385) |
+| <a id="motion-planted-feet-stay-within-1-mm-over-a-full"></a>Planted feet stay within 1 mm over a full cycle in five styles on two rigs | linux-cpu: 0.257 mm (limit: under 1) | [`motion_blender`](../tests/motion_blender.py#L408) |
+| <a id="motion-foot-lock-takes-2-cm-of-added-skating-down"></a>Foot lock takes 2 cm of added skating down to under 1 mm | linux-cpu: 0.0000003 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L448) |
+| <a id="motion-loop-auto-finds-the-step-cycle-in-a-longer"></a>Loop auto finds the step cycle in a longer take | linux-cpu: 0 (limit: under 2) | [`motion_blender`](../tests/motion_blender.py#L476) |
+| <a id="motion-a-repeated-in-place-walk-travels-without-skating-through"></a>A repeated in-place walk travels without skating, through the seams | linux-cpu: 0.00000038 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L509) |
+| <a id="motion-the-mouth-opens-widest-on-ah-and-closes-between"></a>The mouth opens widest on 'ah' and closes between sounds | linux-cpu: holds | [`motion_blender`](../tests/motion_blender.py#L542) |
+| <a id="motion-at-least-80-of-synthesized-words-not-used-for"></a>At least 80% of synthesized words not used for tuning get the right main mouth shape (54 of 60 measured) | linux-cpu: 0.9 (limit: at least 0.8) | [`motion_blender`](../tests/motion_blender.py#L640) |
+| <a id="motion-existing-arkit-style-shape-keys-are-found-others-can"></a>Existing ARKit-style shape keys are found, others can be mapped | linux-cpu: holds | [`motion_blender`](../tests/motion_blender.py#L601) |
+| <a id="motion-a-walking-talking-character-exports-to-glb-with-its"></a>A walking, talking character exports to GLB with its skin, face shapes and clips | linux-cpu: holds | [`motion`](../tests/motion.py#L158) |
+| <a id="motion-knees-only-bend-forward-in-every-generated-gait"></a>Knees only bend forward, in every generated gait | linux-cpu: -0.0223 (limit: under 0.001) | [`motion_blender`](../tests/motion_blender.py#L430) |
+| <a id="motion-hip-knee-and-ankle-follow-published-curves-of-walking"></a>Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms | linux-cpu: 7.57 degrees (limit: under 9) | [`human_motion`](../tests/human_motion.py#L64) |
+| <a id="motion-the-ground-pushes-a-generated-walk-between-half-and"></a>The ground pushes a generated walk between half and 1.6 times body weight, as under people | linux-cpu: 1.16 (limit: over 1.05); 1.24 (limit: under 1.6) | [`human_motion`](../tests/human_motion.py#L71) |
+| <a id="motion-a-generated-run-leaves-the-ground-and-the-ground"></a>A generated run leaves the ground, and the ground never pulls it down | linux-cpu: 0.311 (limit: over 0.1) | [`human_motion`](../tests/human_motion.py#L76) |
+| <a id="motion-chest-turns-against-the-hips-by-a-measured-human"></a>Chest turns against the hips by a measured human amount | linux-cpu: 19.1 (limit: over 8); 19.1 (limit: under 20) | [`human_motion`](../tests/human_motion.py#L117) |
+| <a id="motion-arms-swing-against-the-legs"></a>Arms swing against the legs | linux-cpu: -0.957 (limit: under -0.8) | [`human_motion`](../tests/human_motion.py#L112) |
+| <a id="motion-a-load-on-the-back-leans-the-body-forward"></a>A load on the back leans the body forward | linux-cpu: 15.9 (limit: over 7.97) | [`human_motion`](../tests/human_motion.py#L146) |
+| <a id="motion-a-walk-along-a-path-shifts-the-weight-before"></a>A walk along a path shifts the weight before the first foot lifts | linux-cpu: 0.027 (limit: over 0.02); 0.027 (limit: under 0.15) | [`human_motion`](../tests/human_motion.py#L160) |
+| <a id="motion-the-head-turns-into-a-corner-before-the-body"></a>The head turns into a corner before the body | linux-cpu: 19 (limit: at least 4); 19 (limit: at most 40) | [`human_motion`](../tests/human_motion.py#L172) |
+| <a id="motion-eyes-hold-a-target-within-one-degree"></a>Eyes hold a target within one degree | linux-cpu: 0.847 (limit: under 1) | [`human_motion`](../tests/human_motion.py#L249) |
+| <a id="motion-eyes-arrive-before-the-head"></a>Eyes arrive before the head | linux-cpu: 11 (limit: over 8) | [`human_motion`](../tests/human_motion.py#L255) |
+| <a id="motion-blinks-come-at-a-human-rate-and-last-0"></a>Blinks come at a human rate and last 0.1 to 0.3 seconds | linux-cpu: holds | [`human_motion`](../tests/human_motion.py#L283) |
+| <a id="motion-no-part-of-the-skin-goes-more-than-about"></a>No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps | linux-cpu: -0.0000002 (limit: over -0.012) | [`human_motion`](../tests/human_motion.py#L93) |
+| <a id="motion-a-route-is-followed-in-world-meters-on-turned"></a>A route is followed in world meters on turned, moved, scaled and Y-up rigs | linux-cpu: holds | [`human_motion`](../tests/human_motion.py#L212) |
+| <a id="motion-ankles-stay-in-the-range-of-a-loaded-ankle"></a>Ankles stay in the range of a loaded ankle in every gait | linux-cpu: 34.6 (limit: under 36) | [`human_motion`](../tests/human_motion.py#L222) |
 
 <a id="rigging"></a>
 
@@ -237,35 +232,35 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="rigging-building-a-control-rig-moves-the-rest-pose-by"></a>Building a control rig moves the rest pose by less than 0.05 mm | 0.00246 mm (limit: under 0.05) | [`rig_blender`](../tests/rig_blender.py#L138) |
-| <a id="rigging-removing-a-control-rig-leaves-the-skeleton-its-bone"></a>Removing a control rig leaves the skeleton, its bone groups, drivers and constraints as they were | holds | [`rig_blender`](../tests/rig_blender.py#L144) |
-| <a id="rigging-hands-and-feet-arrive-within-half-a-millimeter-of"></a>Hands and feet arrive within half a millimeter of the place asked for | 0.0507 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L176) |
-| <a id="rigging-knees-bend-forward-when-a-foot-is-placed"></a>Knees bend forward when a foot is placed | 0.235 (limit: over 0.084) | [`rig_blender`](../tests/rig_blender.py#L162) |
-| <a id="rigging-a-hand-told-only-where-to-go-gets-an"></a>A hand told only where to go gets an elbow that points down or back | 0.0448 (limit: over 0) | [`rig_blender`](../tests/rig_blender.py#L172) |
-| <a id="rigging-feet-stay-planted-while-the-body-crouches"></a>Feet stay planted while the body crouches | 0.073 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L191) |
-| <a id="rigging-foot-roll-lifts-the-heel-with-the-ball-of"></a>Foot roll lifts the heel with the ball of the foot on the ground | 0.0000027 (limit: under 0.0005) | [`rig_blender`](../tests/rig_blender.py#L200) |
-| <a id="rigging-the-fist-slider-closes-the-fingers-towards-the-palm"></a>The fist slider closes the fingers towards the palm on both hands | -0.215 (limit: under 0) | [`rig_blender`](../tests/rig_blender.py#L222) |
-| <a id="rigging-knees-and-elbows-stop-at-their-human-limits"></a>Knees and elbows stop at their human limits | 6 (limit: under 7) | [`rig_blender`](../tests/rig_blender.py#L238) |
-| <a id="rigging-a-placed-hand-cannot-turn-further-than-a-wrist"></a>A placed hand cannot turn further than a wrist goes | 61.1 (limit: under 90) | [`rig_blender`](../tests/rig_blender.py#L248) |
-| <a id="rigging-both-eyes-aim-at-the-look-target-within-a"></a>Both eyes aim at the look target within a degree | 0.54 degrees (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L257) |
-| <a id="rigging-a-refused-rigging-call-changes-nothing"></a>A refused rigging call changes nothing | holds | [`rig_blender`](../tests/rig_blender.py#L277) |
-| <a id="rigging-clips-copied-onto-the-controls-stay-within-1-mm"></a>Clips copied onto the controls stay within 1 mm and half a degree, with IK or FK | 0.0742 mm (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L310) |
-| <a id="rigging-a-clip-baked-back-from-the-controls-stays-within"></a>A clip baked back from the controls stays within 1 mm of the original | 0.0548 mm (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L316) |
-| <a id="rigging-controls-baked-to-a-clip-play-on-a-rig"></a>Controls baked to a clip play on a rig of another size | 0 (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L329) |
-| <a id="rigging-a-change-laid-over-a-walk-leaves-the-legs"></a>A change laid over a walk leaves the legs walking | 0 (limit: under 0.001) | [`rig_blender`](../tests/rig_blender.py#L348) |
-| <a id="rigging-switching-between-ik-and-fk-moves-the-body-by"></a>Switching between IK and FK moves the body by less than half a millimeter | 0.0668 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L368) |
-| <a id="rigging-a-hand-set-to-follow-the-chest-rides-along"></a>A hand set to follow the chest rides along with it | 0.00000081 (limit: under 0.0005) | [`rig_blender`](../tests/rig_blender.py#L384) |
-| <a id="rigging-plain-clips-play-on-a-rigged-character-exactly-as"></a>Plain clips play on a rigged character exactly as on a bare one | 0.00012 (limit: under 0.01) | [`rig_blender`](../tests/rig_blender.py#L398) |
-| <a id="rigging-control-bones-are-left-out-of-the-exported-glb"></a>Control bones are left out of the exported GLB | holds | [`rig_blender`](../tests/rig_blender.py#L413) |
-| <a id="rigging-custom-properties-arrive-in-the-glb-as-extras"></a>Custom properties arrive in the GLB as extras | holds | [`rig_blender`](../tests/rig_blender.py#L414) |
-| <a id="rigging-a-driver-follows-a-distance-through-its-points"></a>A driver follows a distance through its points | holds | [`rig_blender`](../tests/rig_blender.py#L439) |
-| <a id="rigging-drivers-never-hold-a-formula"></a>Drivers never hold a formula | holds | [`rig_blender`](../tests/rig_blender.py#L449) |
-| <a id="rigging-drivers-that-would-drive-themselves-are-refused"></a>Drivers that would drive themselves are refused | "location already has a driver; pass replace true to swap it" | [`rig_blender`](../tests/rig_blender.py#L463) |
-| <a id="rigging-custom-properties-are-kept-in-the-blend-file-with"></a>Custom properties are kept in the .blend file with their limits | holds | [`rig_blender`](../tests/rig_blender.py#L477) |
-| <a id="rigging-a-mirrored-pose-is-a-true-mirror-image-within"></a>A mirrored pose is a true mirror image within half a millimeter | 0.00078 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L512) |
-| <a id="rigging-poses-move-by-the-size-of-the-character"></a>Poses move by the size of the character | holds | [`rig_blender`](../tests/rig_blender.py#L538) |
-| <a id="rigging-a-rigify-hand-follows-its-control"></a>A Rigify hand follows its control | 0.1 (limit: over 0.05) | [`rig_blender`](../tests/rig_blender.py#L564) |
-| <a id="rigging-rigging-files-stay-inside-the-project-folder"></a>Rigging files stay inside the project folder | holds | [`rigging`](../tests/rigging.py#L74) |
+| <a id="rigging-building-a-control-rig-moves-the-rest-pose-by"></a>Building a control rig moves the rest pose by less than 0.05 mm | linux-cpu: 0.00246 mm (limit: under 0.05) | [`rig_blender`](../tests/rig_blender.py#L138) |
+| <a id="rigging-removing-a-control-rig-leaves-the-skeleton-its-bone"></a>Removing a control rig leaves the skeleton, its bone groups, drivers and constraints as they were | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L144) |
+| <a id="rigging-hands-and-feet-arrive-within-half-a-millimeter-of"></a>Hands and feet arrive within half a millimeter of the place asked for | linux-cpu: 0.0507 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L176) |
+| <a id="rigging-knees-bend-forward-when-a-foot-is-placed"></a>Knees bend forward when a foot is placed | linux-cpu: 0.235 (limit: over 0.084) | [`rig_blender`](../tests/rig_blender.py#L162) |
+| <a id="rigging-a-hand-told-only-where-to-go-gets-an"></a>A hand told only where to go gets an elbow that points down or back | linux-cpu: 0.0448 (limit: over 0) | [`rig_blender`](../tests/rig_blender.py#L172) |
+| <a id="rigging-feet-stay-planted-while-the-body-crouches"></a>Feet stay planted while the body crouches | linux-cpu: 0.073 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L191) |
+| <a id="rigging-foot-roll-lifts-the-heel-with-the-ball-of"></a>Foot roll lifts the heel with the ball of the foot on the ground | linux-cpu: 0.0000027 (limit: under 0.0005) | [`rig_blender`](../tests/rig_blender.py#L200) |
+| <a id="rigging-the-fist-slider-closes-the-fingers-towards-the-palm"></a>The fist slider closes the fingers towards the palm on both hands | linux-cpu: -0.215 (limit: under 0) | [`rig_blender`](../tests/rig_blender.py#L222) |
+| <a id="rigging-knees-and-elbows-stop-at-their-human-limits"></a>Knees and elbows stop at their human limits | linux-cpu: 6 (limit: under 7) | [`rig_blender`](../tests/rig_blender.py#L238) |
+| <a id="rigging-a-placed-hand-cannot-turn-further-than-a-wrist"></a>A placed hand cannot turn further than a wrist goes | linux-cpu: 61.1 (limit: under 90) | [`rig_blender`](../tests/rig_blender.py#L248) |
+| <a id="rigging-both-eyes-aim-at-the-look-target-within-a"></a>Both eyes aim at the look target within a degree | linux-cpu: 0.54 degrees (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L257) |
+| <a id="rigging-a-refused-rigging-call-changes-nothing"></a>A refused rigging call changes nothing | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L277) |
+| <a id="rigging-clips-copied-onto-the-controls-stay-within-1-mm"></a>Clips copied onto the controls stay within 1 mm and half a degree, with IK or FK | linux-cpu: 0.0742 mm (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L310) |
+| <a id="rigging-a-clip-baked-back-from-the-controls-stays-within"></a>A clip baked back from the controls stays within 1 mm of the original | linux-cpu: 0.0548 mm (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L316) |
+| <a id="rigging-controls-baked-to-a-clip-play-on-a-rig"></a>Controls baked to a clip play on a rig of another size | linux-cpu: 0 (limit: under 1) | [`rig_blender`](../tests/rig_blender.py#L329) |
+| <a id="rigging-a-change-laid-over-a-walk-leaves-the-legs"></a>A change laid over a walk leaves the legs walking | linux-cpu: 0 (limit: under 0.001) | [`rig_blender`](../tests/rig_blender.py#L348) |
+| <a id="rigging-switching-between-ik-and-fk-moves-the-body-by"></a>Switching between IK and FK moves the body by less than half a millimeter | linux-cpu: 0.0668 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L368) |
+| <a id="rigging-a-hand-set-to-follow-the-chest-rides-along"></a>A hand set to follow the chest rides along with it | linux-cpu: 0.00000081 (limit: under 0.0005) | [`rig_blender`](../tests/rig_blender.py#L384) |
+| <a id="rigging-plain-clips-play-on-a-rigged-character-exactly-as"></a>Plain clips play on a rigged character exactly as on a bare one | linux-cpu: 0.00012 (limit: under 0.01) | [`rig_blender`](../tests/rig_blender.py#L398) |
+| <a id="rigging-control-bones-are-left-out-of-the-exported-glb"></a>Control bones are left out of the exported GLB | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L413) |
+| <a id="rigging-custom-properties-arrive-in-the-glb-as-extras"></a>Custom properties arrive in the GLB as extras | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L414) |
+| <a id="rigging-a-driver-follows-a-distance-through-its-points"></a>A driver follows a distance through its points | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L439) |
+| <a id="rigging-drivers-never-hold-a-formula"></a>Drivers never hold a formula | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L449) |
+| <a id="rigging-drivers-that-would-drive-themselves-are-refused"></a>Drivers that would drive themselves are refused | linux-cpu: "location already has a driver; pass replace true to swap it" | [`rig_blender`](../tests/rig_blender.py#L463) |
+| <a id="rigging-custom-properties-are-kept-in-the-blend-file-with"></a>Custom properties are kept in the .blend file with their limits | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L477) |
+| <a id="rigging-a-mirrored-pose-is-a-true-mirror-image-within"></a>A mirrored pose is a true mirror image within half a millimeter | linux-cpu: 0.00078 mm (limit: under 0.5) | [`rig_blender`](../tests/rig_blender.py#L512) |
+| <a id="rigging-poses-move-by-the-size-of-the-character"></a>Poses move by the size of the character | linux-cpu: holds | [`rig_blender`](../tests/rig_blender.py#L538) |
+| <a id="rigging-a-rigify-hand-follows-its-control"></a>A Rigify hand follows its control | linux-cpu: 0.1 (limit: over 0.05) | [`rig_blender`](../tests/rig_blender.py#L564) |
+| <a id="rigging-rigging-files-stay-inside-the-project-folder"></a>Rigging files stay inside the project folder | linux-cpu: holds | [`rigging`](../tests/rigging.py#L74) |
 
 <a id="crowds"></a>
 
@@ -273,41 +268,41 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="crowds-hooves-hold-the-ground-within-0-1-mm-in"></a>Hooves hold the ground within 0.1 mm in walk, trot and gallop | 0.00000036 (limit: under 0.0001) | [`crowd_blender`](../tests/crowd_blender.py#L146) |
-| <a id="crowds-wings-beat-up-and-down-fish-tails-side-to"></a>Wings beat up and down, fish tails side to side, and the clips loop | 2 | [`crowd_blender`](../tests/crowd_blender.py#L161) |
-| <a id="crowds-pose-copies-are-the-character-exactly-as-blender-shows"></a>Pose copies are the character exactly as Blender shows it | 0.0000007 (limit: under 0.00001) | [`crowd_blender`](../tests/crowd_blender.py#L188) |
-| <a id="crowds-thinned-copies-stay-within-1-cm-of-the-full"></a>Thinned copies stay within 1 cm of the full body | 0.00043 (limit: under 0.01) | [`crowd_blender`](../tests/crowd_blender.py#L203) |
-| <a id="crowds-crowd-cast-leaves-the-originals-and-the-scene-as"></a>crowd_cast leaves the originals and the scene as they were | holds | [`crowd_blender`](../tests/crowd_blender.py#L174) |
-| <a id="crowds-in-a-street-of-70-people-a-fleeing-herd"></a>In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other | 0 contacts | [`crowd_blender`](../tests/crowd_blender.py#L234) |
-| <a id="crowds-nobody-walks-through-an-obstacle"></a>Nobody walks through an obstacle | holds | [`crowd_blender`](../tests/crowd_blender.py#L241) |
-| <a id="crowds-two-opposite-streams-get-past-each-other"></a>Two opposite streams get past each other | 8.16 (limit: over 8) | [`crowd_blender`](../tests/crowd_blender.py#L252) |
-| <a id="crowds-planted-feet-of-crowd-copies-move-about-a-centimeter"></a>Planted feet of crowd copies move about a centimeter a frame at most in the median | 0.00888 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L267) |
-| <a id="crowds-nobody-jumps-or-snaps-when-changing-gait"></a>Nobody jumps or snaps when changing gait | 0.35 (limit: under 0.4) | [`crowd_blender`](../tests/crowd_blender.py#L291) |
-| <a id="crowds-people-do-not-walk-in-step"></a>People do not walk in step | 46 (limit: over 45) | [`crowd_blender`](../tests/crowd_blender.py#L305) |
-| <a id="crowds-any-frame-renders-alone-with-the-same-result"></a>Any frame renders alone with the same result | holds | [`crowd_blender`](../tests/crowd_blender.py#L309) |
-| <a id="crowds-the-same-seed-gives-the-same-crowd-another-seed"></a>The same seed gives the same crowd, another seed another one | holds | [`crowd_blender`](../tests/crowd_blender.py#L320) |
-| <a id="crowds-a-group-goes-after-a-leader"></a>A group goes after a leader | 21.1 (limit: over 15) | [`crowd_blender`](../tests/crowd_blender.py#L433) |
-| <a id="crowds-a-herd-runs-from-a-threat"></a>A herd runs from a threat | 4.48 (limit: over 3) | [`crowd_blender`](../tests/crowd_blender.py#L401) |
-| <a id="crowds-hooves-follow-the-terrain"></a>Hooves follow the terrain | 0.00802 (limit: under 0.04) | [`crowd_blender`](../tests/crowd_blender.py#L418) |
-| <a id="crowds-nobody-climbs-ground-that-is-too-steep-even-when"></a>Nobody climbs ground that is too steep, even when fleeing | 12.6 (limit: under 14.6) | [`crowd_blender`](../tests/crowd_blender.py#L421) |
-| <a id="crowds-birds-fly-around-a-tower"></a>Birds fly around a tower | holds | [`crowd_blender`](../tests/crowd_blender.py#L454) |
-| <a id="crowds-birds-point-where-they-fly"></a>Birds point where they fly | 1 (limit: over 0.978) | [`crowd_blender`](../tests/crowd_blender.py#L467) |
-| <a id="crowds-birds-lean-into-turns"></a>Birds lean into turns | 0.998 (limit: over 0.95) | [`crowd_blender`](../tests/crowd_blender.py#L472) |
-| <a id="crowds-bounds-hold-a-flock"></a>Bounds hold a flock | -2.47 (limit: under 1.5) | [`crowd_blender`](../tests/crowd_blender.py#L477) |
-| <a id="crowds-5000-people-keep-apart"></a>5000 people keep apart | 1.21 (limit: over 0.8) | [`crowd_blender`](../tests/crowd_blender.py#L511) |
-| <a id="crowds-colors-vary-per-agent-and-stay-when-a-close"></a>Colors vary per agent and stay when a close-up character takes over, in a real render | holds | [`crowd_blender`](../tests/crowd_blender.py#L549) |
-| <a id="crowds-a-close-up-character-follows-its-agent-within-6"></a>A close-up character follows its agent within 6 cm | 0.0257 (limit: under 0.06) | [`crowd_blender`](../tests/crowd_blender.py#L339) |
-| <a id="crowds-planted-feet-of-a-close-up-character-move-less"></a>Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included | 0.000011 (limit: under 0.0002) | [`crowd_blender`](../tests/crowd_blender.py#L345) |
-| <a id="crowds-refused-calls-change-nothing"></a>Refused calls change nothing | holds | [`crowd_blender`](../tests/crowd_blender.py#L367) |
-| <a id="crowds-each-agent-takes-the-allowed-velocity-closest-to-the"></a>Each agent takes the allowed velocity closest to the one it wants | 1.99883 (limit: under 1.99907) | [`crowd_math`](../tests/crowd_math.py#L77) |
-| <a id="crowds-the-way-around-a-wall-is-the-shortest-within"></a>The way around a wall is the shortest within 8 percent | 0.0699 (limit: at most 0.08) | [`crowd_math`](../tests/crowd_math.py#L150) |
-| <a id="crowds-steps-cover-exactly-the-ground-walked"></a>Steps cover exactly the ground walked | holds | [`crowd_math`](../tests/crowd_math.py#L217) |
-| <a id="crowds-a-close-up-character-exports-to-glb-with-its"></a>A close-up character exports to GLB with its skin and its own path, and no other clip | 153 (limit: over 20) | [`crowds`](../tests/crowds.py#L116) |
-| <a id="crowds-people-pick-up-speed-no-faster-than-about-1"></a>People pick up speed no faster than about 1 m/s each second, and frightened animals no faster than about 6 | 1 (limit: under 1.05) | [`crowd_math`](../tests/crowd_math.py#L103) |
-| <a id="crowds-forty-people-who-all-cross-the-same-middle-get"></a>Forty people who all cross the same middle get through, with five different seeds | 0.602 (limit: under 1) | [`crowd_math`](../tests/crowd_math.py#L95) |
-| <a id="crowds-a-walking-crowd-with-a-route-is-already-on"></a>A walking crowd with a route is already on its way on the first frame | 1.32 (limit: over 1) | [`crowd_blender`](../tests/crowd_blender.py#L272) |
-| <a id="crowds-soles-stay-within-about-a-centimeter-of-the-floor"></a>Soles stay within about a centimeter of the floor while people change between standing and walking speeds | 0.00587 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L284) |
-| <a id="crowds-the-lighter-copies-keep-the-character-s-surface-within"></a>The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh | 0.00859 (limit: under 0.02) | [`crowd_blender`](../tests/crowd_blender.py#L205) |
+| <a id="crowds-hooves-hold-the-ground-within-0-1-mm-in"></a>Hooves hold the ground within 0.1 mm in walk, trot and gallop | linux-cpu: 0.00000036 (limit: under 0.0001) | [`crowd_blender`](../tests/crowd_blender.py#L146) |
+| <a id="crowds-wings-beat-up-and-down-fish-tails-side-to"></a>Wings beat up and down, fish tails side to side, and the clips loop | linux-cpu: 2 | [`crowd_blender`](../tests/crowd_blender.py#L161) |
+| <a id="crowds-pose-copies-are-the-character-exactly-as-blender-shows"></a>Pose copies are the character exactly as Blender shows it | linux-cpu: 0.0000007 (limit: under 0.00001) | [`crowd_blender`](../tests/crowd_blender.py#L188) |
+| <a id="crowds-thinned-copies-stay-within-1-cm-of-the-full"></a>Thinned copies stay within 1 cm of the full body | linux-cpu: 0.00043 (limit: under 0.01) | [`crowd_blender`](../tests/crowd_blender.py#L203) |
+| <a id="crowds-crowd-cast-leaves-the-originals-and-the-scene-as"></a>crowd_cast leaves the originals and the scene as they were | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L174) |
+| <a id="crowds-in-a-street-of-70-people-a-fleeing-herd"></a>In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other | linux-cpu: 0 contacts | [`crowd_blender`](../tests/crowd_blender.py#L234) |
+| <a id="crowds-nobody-walks-through-an-obstacle"></a>Nobody walks through an obstacle | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L241) |
+| <a id="crowds-two-opposite-streams-get-past-each-other"></a>Two opposite streams get past each other | linux-cpu: 8.16 (limit: over 8) | [`crowd_blender`](../tests/crowd_blender.py#L252) |
+| <a id="crowds-planted-feet-of-crowd-copies-move-about-a-centimeter"></a>Planted feet of crowd copies move about a centimeter a frame at most in the median | linux-cpu: 0.00888 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L267) |
+| <a id="crowds-nobody-jumps-or-snaps-when-changing-gait"></a>Nobody jumps or snaps when changing gait | linux-cpu: 0.35 (limit: under 0.4) | [`crowd_blender`](../tests/crowd_blender.py#L291) |
+| <a id="crowds-people-do-not-walk-in-step"></a>People do not walk in step | linux-cpu: 46 (limit: over 45) | [`crowd_blender`](../tests/crowd_blender.py#L305) |
+| <a id="crowds-any-frame-renders-alone-with-the-same-result"></a>Any frame renders alone with the same result | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L309) |
+| <a id="crowds-the-same-seed-gives-the-same-crowd-another-seed"></a>The same seed gives the same crowd, another seed another one | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L320) |
+| <a id="crowds-a-group-goes-after-a-leader"></a>A group goes after a leader | linux-cpu: 21.1 (limit: over 15) | [`crowd_blender`](../tests/crowd_blender.py#L433) |
+| <a id="crowds-a-herd-runs-from-a-threat"></a>A herd runs from a threat | linux-cpu: 4.48 (limit: over 3) | [`crowd_blender`](../tests/crowd_blender.py#L401) |
+| <a id="crowds-hooves-follow-the-terrain"></a>Hooves follow the terrain | linux-cpu: 0.00802 (limit: under 0.04) | [`crowd_blender`](../tests/crowd_blender.py#L418) |
+| <a id="crowds-nobody-climbs-ground-that-is-too-steep-even-when"></a>Nobody climbs ground that is too steep, even when fleeing | linux-cpu: 12.6 (limit: under 14.6) | [`crowd_blender`](../tests/crowd_blender.py#L421) |
+| <a id="crowds-birds-fly-around-a-tower"></a>Birds fly around a tower | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L454) |
+| <a id="crowds-birds-point-where-they-fly"></a>Birds point where they fly | linux-cpu: 1 (limit: over 0.978) | [`crowd_blender`](../tests/crowd_blender.py#L467) |
+| <a id="crowds-birds-lean-into-turns"></a>Birds lean into turns | linux-cpu: 0.998 (limit: over 0.95) | [`crowd_blender`](../tests/crowd_blender.py#L472) |
+| <a id="crowds-bounds-hold-a-flock"></a>Bounds hold a flock | linux-cpu: -2.47 (limit: under 1.5) | [`crowd_blender`](../tests/crowd_blender.py#L477) |
+| <a id="crowds-5000-people-keep-apart"></a>5000 people keep apart | linux-cpu: 1.21 (limit: over 0.8) | [`crowd_blender`](../tests/crowd_blender.py#L511) |
+| <a id="crowds-colors-vary-per-agent-and-stay-when-a-close"></a>Colors vary per agent and stay when a close-up character takes over, in a real render | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L549) |
+| <a id="crowds-a-close-up-character-follows-its-agent-within-6"></a>A close-up character follows its agent within 6 cm | linux-cpu: 0.0257 (limit: under 0.06) | [`crowd_blender`](../tests/crowd_blender.py#L339) |
+| <a id="crowds-planted-feet-of-a-close-up-character-move-less"></a>Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included | linux-cpu: 0.000011 (limit: under 0.0002) | [`crowd_blender`](../tests/crowd_blender.py#L345) |
+| <a id="crowds-refused-calls-change-nothing"></a>Refused calls change nothing | linux-cpu: holds | [`crowd_blender`](../tests/crowd_blender.py#L367) |
+| <a id="crowds-each-agent-takes-the-allowed-velocity-closest-to-the"></a>Each agent takes the allowed velocity closest to the one it wants | linux-cpu: 1.99883 (limit: under 1.99907) | [`crowd_math`](../tests/crowd_math.py#L77) |
+| <a id="crowds-the-way-around-a-wall-is-the-shortest-within"></a>The way around a wall is the shortest within 8 percent | linux-cpu: 0.0699 (limit: at most 0.08) | [`crowd_math`](../tests/crowd_math.py#L150) |
+| <a id="crowds-steps-cover-exactly-the-ground-walked"></a>Steps cover exactly the ground walked | linux-cpu: holds | [`crowd_math`](../tests/crowd_math.py#L217) |
+| <a id="crowds-a-close-up-character-exports-to-glb-with-its"></a>A close-up character exports to GLB with its skin and its own path, and no other clip | linux-cpu: 153 (limit: over 20) | [`crowds`](../tests/crowds.py#L116) |
+| <a id="crowds-people-pick-up-speed-no-faster-than-about-1"></a>People pick up speed no faster than about 1 m/s each second, and frightened animals no faster than about 6 | linux-cpu: 1 (limit: under 1.05) | [`crowd_math`](../tests/crowd_math.py#L103) |
+| <a id="crowds-forty-people-who-all-cross-the-same-middle-get"></a>Forty people who all cross the same middle get through, with five different seeds | linux-cpu: 0.602 (limit: under 1) | [`crowd_math`](../tests/crowd_math.py#L95) |
+| <a id="crowds-a-walking-crowd-with-a-route-is-already-on"></a>A walking crowd with a route is already on its way on the first frame | linux-cpu: 1.32 (limit: over 1) | [`crowd_blender`](../tests/crowd_blender.py#L272) |
+| <a id="crowds-soles-stay-within-about-a-centimeter-of-the-floor"></a>Soles stay within about a centimeter of the floor while people change between standing and walking speeds | linux-cpu: 0.00587 (limit: under 0.012) | [`crowd_blender`](../tests/crowd_blender.py#L284) |
+| <a id="crowds-the-lighter-copies-keep-the-character-s-surface-within"></a>The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh | linux-cpu: 0.00859 (limit: under 0.02) | [`crowd_blender`](../tests/crowd_blender.py#L205) |
 
 <a id="fluids"></a>
 
@@ -315,36 +310,36 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="fluids-water-glass-and-diamond-mirror-the-share-of-light"></a>Water, glass and diamond mirror the share of light Fresnel's equations give, from straight on to 75 degrees | 0.0134% (limit: at most 0.6) | [`fluids_blender`](../tests/fluids_blender.py#L146) |
-| <a id="fluids-seven-metals-reflect-the-share-and-color-their-measured"></a>Seven metals reflect the share and color their measured refractive index gives | 0.0000024 (limit: at most 0.006) | [`fluids_blender`](../tests/fluids_blender.py#L157) |
-| <a id="fluids-light-leaves-a-mirror-at-the-angle-it-came"></a>Light leaves a mirror at the angle it came in, within 0.15 degrees | 0.0117 (limit: at most 0.15) | [`fluids_blender`](../tests/fluids_blender.py#L170) |
-| <a id="fluids-water-and-glass-bend-light-by-snell-s-law"></a>Water and glass bend light by Snell's law, within 0.2 degrees | 0.109 (limit: at most 0.2) | [`fluids_blender`](../tests/fluids_blender.py#L185) |
-| <a id="fluids-water-gets-bluer-with-depth-by-its-measured-absorption"></a>Water gets bluer with depth by its measured absorption | 0.00119 (limit: at most 0.012) | [`fluids_blender`](../tests/fluids_blender.py#L197) |
-| <a id="fluids-wet-matte-surfaces-darken-as-the-thin-film-model"></a>Wet matte surfaces darken as the thin-film model of Lekner and Dorf predicts, within 0.03 | 0.00035 (limit: at most 0.03) | [`fluids_blender`](../tests/fluids_blender.py#L220) |
-| <a id="fluids-puddles-cover-the-share-of-the-ground-that-was"></a>Puddles cover the share of the ground that was asked for, within 2 points | 0.00344 (limit: at most 0.02) | [`fluids_blender`](../tests/fluids_blender.py#L229) |
-| <a id="fluids-fast-caustics-behind-a-glass-ball-carry-the-light"></a>Fast caustics behind a glass ball carry the light the ball lets through, within 6 points | 0.0453 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L288) |
-| <a id="fluids-at-the-stated-visibility-a-fog-leaves-2-of"></a>At the stated visibility a fog leaves 2% of the light | 0.0000021 (limit: at most 0.012) | [`fluids_blender`](../tests/fluids_blender.py#L323) |
-| <a id="fluids-patchy-fog-keeps-its-average-density-within-6"></a>Patchy fog keeps its average density, within 6% | 0.00521 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L334) |
-| <a id="fluids-fog-drifts-at-the-wind-speed"></a>Fog drifts at the wind speed | 0.996 (limit: over 0.9) | [`fluids_blender`](../tests/fluids_blender.py#L348) |
-| <a id="fluids-water-rises-by-the-volume-of-what-goes-in"></a>Water rises by the volume of what goes in, within 1% | 0.00793 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L379) |
-| <a id="fluids-waves-swing-at-the-gravity-capillary-speed-for-their"></a>Waves swing at the gravity-capillary speed for their length and depth, within 1%, on Earth and on the Moon | 0.0000024 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L405) |
-| <a id="fluids-the-same-settings-give-the-same-water-byte-for"></a>The same settings give the same water, byte for byte, on the same machine | holds | [`fluids_blender`](../tests/fluids_blender.py#L425) |
-| <a id="fluids-floating-things-settle-at-the-depth-their-density-gives"></a>Floating things settle at the depth their density gives, within 4 mm on a 40 cm crate | 0.00081 (limit: at most 0.004) | [`fluids_blender`](../tests/fluids_blender.py#L442) |
-| <a id="fluids-waves-too-steep-to-stand-break-without-losing-water"></a>Waves too steep to stand break without losing water | 0.00046 (limit: under 0.00065) | [`fluids_blender`](../tests/fluids_blender.py#L415) |
-| <a id="fluids-poured-liquid-is-neither-made-nor-lost-liters-in"></a>Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters | 0.001 (limit: at most 0.005) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L149) |
-| <a id="fluids-liquid-falls-by-g-t-squared-over-2-within"></a>Liquid falls by g t squared over 2, within 2 mm | 0.000036 (limit: at most 0.002) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L92) |
-| <a id="fluids-water-in-a-tank-sloshes-at-the-period-wave"></a>Water in a tank sloshes at the period wave theory gives, within 3% | 0.0051 (limit: at most 0.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L116) |
-| <a id="fluids-viscosity-slows-flow-in-a-duct-by-the-exact"></a>Viscosity slows flow in a duct by the exact law, within 0.01 | 0.00437 (limit: at most 0.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L133) |
-| <a id="fluids-a-sunk-ball-lifts-the-water-by-its-own"></a>A sunk ball lifts the water by its own volume: mean height within 1 mm, and it stays | 0.00057 (limit: at most 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L192) |
-| <a id="fluids-still-water-stays-still-under-1-mm-s"></a>Still water stays still, under 1 mm/s | 0.000045 (limit: under 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L99) |
-| <a id="fluids-a-splash-never-gains-more-than-1-energy"></a>A splash never gains more than 1% energy | 1 (limit: under 1.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L140) |
-| <a id="fluids-a-cup-with-walls-thinner-than-a-grid-cell"></a>A cup with walls thinner than a grid cell holds what is poured in | 1 (limit: over 0.995) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L165) |
-| <a id="fluids-hotter-smoke-rises-faster"></a>Hotter smoke rises faster | 0.947 (limit: under 1.41) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L261) |
-| <a id="fluids-smoke-is-stopped-by-a-ceiling"></a>Smoke is stopped by a ceiling | 0.8 (limit: under 0.9) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L275) |
-| <a id="fluids-wind-carries-smoke-along"></a>Wind carries smoke along | 0.196 (limit: over 0.1) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L267) |
-| <a id="fluids-in-a-long-pour-into-a-thin-glass-no"></a>In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it | 5.13 (limit: under 6.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L176) |
-| <a id="fluids-in-a-real-dam-break-measured-at-marin-spheric"></a>In a real dam break measured at MARIN (SPHERIC test 2), liquid_sim gives the water height at all four gauges to within 5.5 cm on average over 6 seconds, from 55 cm of water. The limit was set before the first comparison | 25.7 mm (limit: at most 55) | [`dam_break`](../tests/dam_break.py#L143) |
-| <a id="fluids-the-gauges-h1-and-h3-are-swapped-in-the"></a>The gauges H1 and H3 are swapped in the published dam break file: its H1 is wet before the water reaches the box that H1 stands behind. They are read swapped here. Read as labelled, those two miss by about 7 cm | 0.218 (limit: under 0.393); 0.393 (limit: under 0.92) | [`dam_break`](../tests/dam_break.py#L126) |
+| <a id="fluids-water-glass-and-diamond-mirror-the-share-of-light"></a>Water, glass and diamond mirror the share of light Fresnel's equations give, from straight on to 75 degrees | linux-cpu: 0.0134% (limit: at most 0.6) | [`fluids_blender`](../tests/fluids_blender.py#L146) |
+| <a id="fluids-seven-metals-reflect-the-share-and-color-their-measured"></a>Seven metals reflect the share and color their measured refractive index gives | linux-cpu: 0.0000024 (limit: at most 0.006) | [`fluids_blender`](../tests/fluids_blender.py#L157) |
+| <a id="fluids-light-leaves-a-mirror-at-the-angle-it-came"></a>Light leaves a mirror at the angle it came in, within 0.15 degrees | linux-cpu: 0.0117 (limit: at most 0.15) | [`fluids_blender`](../tests/fluids_blender.py#L170) |
+| <a id="fluids-water-and-glass-bend-light-by-snell-s-law"></a>Water and glass bend light by Snell's law, within 0.2 degrees | linux-cpu: 0.109 (limit: at most 0.2) | [`fluids_blender`](../tests/fluids_blender.py#L185) |
+| <a id="fluids-water-gets-bluer-with-depth-by-its-measured-absorption"></a>Water gets bluer with depth by its measured absorption | linux-cpu: 0.00119 (limit: at most 0.012) | [`fluids_blender`](../tests/fluids_blender.py#L197) |
+| <a id="fluids-wet-matte-surfaces-darken-as-the-thin-film-model"></a>Wet matte surfaces darken as the thin-film model of Lekner and Dorf predicts, within 0.03 | linux-cpu: 0.00035 (limit: at most 0.03) | [`fluids_blender`](../tests/fluids_blender.py#L220) |
+| <a id="fluids-puddles-cover-the-share-of-the-ground-that-was"></a>Puddles cover the share of the ground that was asked for, within 2 points | linux-cpu: 0.00344 (limit: at most 0.02) | [`fluids_blender`](../tests/fluids_blender.py#L229) |
+| <a id="fluids-fast-caustics-behind-a-glass-ball-carry-the-light"></a>Fast caustics behind a glass ball carry the light the ball lets through, within 6 points | linux-cpu: 0.0453 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L288) |
+| <a id="fluids-at-the-stated-visibility-a-fog-leaves-2-of"></a>At the stated visibility a fog leaves 2% of the light | linux-cpu: 0.0000021 (limit: at most 0.012) | [`fluids_blender`](../tests/fluids_blender.py#L323) |
+| <a id="fluids-patchy-fog-keeps-its-average-density-within-6"></a>Patchy fog keeps its average density, within 6% | linux-cpu: 0.00521 (limit: at most 0.06) | [`fluids_blender`](../tests/fluids_blender.py#L334) |
+| <a id="fluids-fog-drifts-at-the-wind-speed"></a>Fog drifts at the wind speed | linux-cpu: 0.996 (limit: over 0.9) | [`fluids_blender`](../tests/fluids_blender.py#L348) |
+| <a id="fluids-water-rises-by-the-volume-of-what-goes-in"></a>Water rises by the volume of what goes in, within 1% | linux-cpu: 0.00793 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L379) |
+| <a id="fluids-waves-swing-at-the-gravity-capillary-speed-for-their"></a>Waves swing at the gravity-capillary speed for their length and depth, within 1%, on Earth and on the Moon | linux-cpu: 0.0000024 (limit: at most 0.01) | [`fluids_blender`](../tests/fluids_blender.py#L405) |
+| <a id="fluids-the-same-settings-give-the-same-water-byte-for"></a>The same settings give the same water, byte for byte, on the same machine | linux-cpu: holds | [`fluids_blender`](../tests/fluids_blender.py#L425) |
+| <a id="fluids-floating-things-settle-at-the-depth-their-density-gives"></a>Floating things settle at the depth their density gives, within 4 mm on a 40 cm crate | linux-cpu: 0.00081 (limit: at most 0.004) | [`fluids_blender`](../tests/fluids_blender.py#L442) |
+| <a id="fluids-waves-too-steep-to-stand-break-without-losing-water"></a>Waves too steep to stand break without losing water | linux-cpu: 0.00046 (limit: under 0.00065) | [`fluids_blender`](../tests/fluids_blender.py#L415) |
+| <a id="fluids-poured-liquid-is-neither-made-nor-lost-liters-in"></a>Poured liquid is neither made nor lost: liters in the box plus liters that left equal liters poured, within 5 milliliters | linux-cpu: 0.001 (limit: at most 0.005) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L149) |
+| <a id="fluids-liquid-falls-by-g-t-squared-over-2-within"></a>Liquid falls by g t squared over 2, within 2 mm | linux-cpu: 0.000036 (limit: at most 0.002) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L92) |
+| <a id="fluids-water-in-a-tank-sloshes-at-the-period-wave"></a>Water in a tank sloshes at the period wave theory gives, within 3% | linux-cpu: 0.0051 (limit: at most 0.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L116) |
+| <a id="fluids-viscosity-slows-flow-in-a-duct-by-the-exact"></a>Viscosity slows flow in a duct by the exact law, within 0.01 | linux-cpu: 0.00437 (limit: at most 0.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L133) |
+| <a id="fluids-a-sunk-ball-lifts-the-water-by-its-own"></a>A sunk ball lifts the water by its own volume: mean height within 1 mm, and it stays | linux-cpu: 0.00057 (limit: at most 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L192) |
+| <a id="fluids-still-water-stays-still-under-1-mm-s"></a>Still water stays still, under 1 mm/s | linux-cpu: 0.000045 (limit: under 0.001) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L99) |
+| <a id="fluids-a-splash-never-gains-more-than-1-energy"></a>A splash never gains more than 1% energy | linux-cpu: 1 (limit: under 1.01) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L140) |
+| <a id="fluids-a-cup-with-walls-thinner-than-a-grid-cell"></a>A cup with walls thinner than a grid cell holds what is poured in | linux-cpu: 1 (limit: over 0.995) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L165) |
+| <a id="fluids-hotter-smoke-rises-faster"></a>Hotter smoke rises faster | linux-cpu: 0.947 (limit: under 1.41) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L261) |
+| <a id="fluids-smoke-is-stopped-by-a-ceiling"></a>Smoke is stopped by a ceiling | linux-cpu: 0.8 (limit: under 0.9) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L275) |
+| <a id="fluids-wind-carries-smoke-along"></a>Wind carries smoke along | linux-cpu: 0.196 (limit: over 0.1) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L267) |
+| <a id="fluids-in-a-long-pour-into-a-thin-glass-no"></a>In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it | linux-cpu: 5.13 (limit: under 6.03) | [`fluidsim_blender`](../tests/fluidsim_blender.py#L176) |
+| <a id="fluids-in-a-real-dam-break-measured-at-marin-spheric"></a>In a real dam break measured at MARIN (SPHERIC test 2), liquid_sim gives the water height at all four gauges to within 5.5 cm on average over 6 seconds, from 55 cm of water. The limit was set before the first comparison | linux-cpu: 25.7 mm (limit: at most 55) | [`dam_break`](../tests/dam_break.py#L143) |
+| <a id="fluids-the-gauges-h1-and-h3-are-swapped-in-the"></a>The gauges H1 and H3 are swapped in the published dam break file: its H1 is wet before the water reaches the box that H1 stands behind. They are read swapped here. Read as labelled, those two miss by about 7 cm | linux-cpu: 0.218 (limit: under 0.393); 0.393 (limit: under 0.92) | [`dam_break`](../tests/dam_break.py#L126) |
 
 <a id="destruct"></a>
 
@@ -352,30 +347,30 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="destruct-pieces-of-every-pattern-are-closed-and-add-up"></a>Pieces of every pattern are closed and add up to the solid's volume within 0.1% | 0.00076% (limit: under 0.1) | [`destruct_blender`](../tests/destruct_blender.py#L108) |
-| <a id="destruct-rough-pieces-fit-back-together-with-no-gap-and"></a>Rough pieces fit back together with no gap and no overlap | 3,000 (limit: at least 2,997) | [`destruct_blender`](../tests/destruct_blender.py#L155) |
-| <a id="destruct-the-same-seed-breaks-the-same-way-in-a"></a>The same seed breaks the same way in a new session | holds | [`destruct_blender`](../tests/destruct_blender.py#L164) |
-| <a id="destruct-the-outside-keeps-its-material-and-the-broken-faces"></a>The outside keeps its material and the broken faces get their own | holds | [`destruct_blender`](../tests/destruct_blender.py#L190) |
-| <a id="destruct-impact-makes-pieces-near-the-hit-far-smaller-than"></a>impact makes pieces near the hit far smaller than those away from it | 42.3 (limit: over 5) | [`destruct_blender`](../tests/destruct_blender.py#L204) |
-| <a id="destruct-pieces-weigh-their-volume-times-the-density"></a>Pieces weigh their volume times the density | holds | [`destruct_blender`](../tests/destruct_blender.py#L232) |
-| <a id="destruct-a-bond-s-area-is-the-real-contact-area"></a>A bond's area is the real contact area, within 2% on brickwork | 0 (limit: under 0.02) | [`destruct_blender`](../tests/destruct_blender.py#L277) |
-| <a id="destruct-a-bond-holds-85-of-its-rated-load-and"></a>A bond holds 85% of its rated load and snaps at 115%, across frame rates and substeps | holds | [`destruct_blender`](../tests/destruct_blender.py#L301) |
-| <a id="destruct-a-bonded-wall-under-its-own-weight-does-not"></a>A bonded wall under its own weight does not move or tear | holds | [`destruct_blender`](../tests/destruct_blender.py#L311) |
-| <a id="destruct-pieces-still-collide-after-their-bond-has-torn"></a>Pieces still collide after their bond has torn | 0 (limit: under 0.02) | [`destruct_blender`](../tests/destruct_blender.py#L323) |
-| <a id="destruct-clusters-break-into-clumps-first"></a>Clusters break into clumps first | 194 (limit: over 0) | [`destruct_blender`](../tests/destruct_blender.py#L336) |
-| <a id="destruct-a-crumble-front-travels-at-the-speed-asked"></a>A crumble front travels at the speed asked | 0.5 (limit: under 1.6) | [`destruct_blender`](../tests/destruct_blender.py#L356) |
-| <a id="destruct-a-projectile-flies-at-the-speed-asked-within-1"></a>A projectile flies at the speed asked, within 1% | 0.00045 (limit: under 0.01) | [`destruct_blender`](../tests/destruct_blender.py#L376) |
-| <a id="destruct-a-projectile-hits-on-the-frame-asked-or-one"></a>A projectile hits on the frame asked, or one later | 31 (must be one of [30, 31]) | [`destruct_blender`](../tests/destruct_blender.py#L379) |
-| <a id="destruct-a-blast-throws-pieces-at-the-speed-asked-within"></a>A blast throws pieces at the speed asked, within 20% | 7.58 (limit: under 8.11); 10.4541 (limit: under 10.4867) | [`destruct_blender`](../tests/destruct_blender.py#L395) |
-| <a id="destruct-recorded-hits-have-the-frame-free-fall-predicts"></a>Recorded hits have the frame free fall predicts | 0.258 (limit: over -0.5); 0.258 (limit: under 1.6) | [`destruct_blender`](../tests/destruct_blender.py#L405) |
-| <a id="destruct-two-trial-runs-give-the-same-result-and-the"></a>Two trial runs give the same result, and the keyed run matches them | holds | [`destruct_blender`](../tests/destruct_blender.py#L420) |
-| <a id="destruct-the-keys-replay-without-any-cache-also-after-saving"></a>The keys replay without any cache, also after saving and opening the file | 0 (limit: under 0.00001) | [`destruct_blender`](../tests/destruct_blender.py#L443) |
-| <a id="destruct-the-unbroken-original-shows-until-the-break"></a>The unbroken original shows until the break | holds | [`destruct_blender`](../tests/destruct_blender.py#L438) |
-| <a id="destruct-chips-start-where-and-when-the-simulation-recorded-an"></a>Chips start where and when the simulation recorded an impact | 0.029 (limit: under 0.15) | [`destruct_blender`](../tests/destruct_blender.py#L547) |
-| <a id="destruct-no-chip-shows-before-the-hit"></a>No chip shows before the hit | 0 | [`destruct_blender`](../tests/destruct_blender.py#L521) |
-| <a id="destruct-dust-shows-in-a-render-at-the-impact-and"></a>Dust shows in a render at the impact and is gone later | 0 (limit: under 0.0001) | [`destruct_blender`](../tests/destruct_blender.py#L577) |
-| <a id="destruct-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | holds | [`destruct_blender`](../tests/destruct_blender.py#L90) |
-| <a id="destruct-pieces-keep-their-motion-in-an-exported-glb"></a>Pieces keep their motion in an exported GLB | 55 | [`destruct`](../tests/destruct.py#L122) |
+| <a id="destruct-pieces-of-every-pattern-are-closed-and-add-up"></a>Pieces of every pattern are closed and add up to the solid's volume within 0.1% | linux-cpu: 0.00076% (limit: under 0.1) | [`destruct_blender`](../tests/destruct_blender.py#L108) |
+| <a id="destruct-rough-pieces-fit-back-together-with-no-gap-and"></a>Rough pieces fit back together with no gap and no overlap | linux-cpu: 3,000 (limit: at least 2,997) | [`destruct_blender`](../tests/destruct_blender.py#L155) |
+| <a id="destruct-the-same-seed-breaks-the-same-way-in-a"></a>The same seed breaks the same way in a new session | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L164) |
+| <a id="destruct-the-outside-keeps-its-material-and-the-broken-faces"></a>The outside keeps its material and the broken faces get their own | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L190) |
+| <a id="destruct-impact-makes-pieces-near-the-hit-far-smaller-than"></a>impact makes pieces near the hit far smaller than those away from it | linux-cpu: 42.3 (limit: over 5) | [`destruct_blender`](../tests/destruct_blender.py#L204) |
+| <a id="destruct-pieces-weigh-their-volume-times-the-density"></a>Pieces weigh their volume times the density | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L232) |
+| <a id="destruct-a-bond-s-area-is-the-real-contact-area"></a>A bond's area is the real contact area, within 2% on brickwork | linux-cpu: 0 (limit: under 0.02) | [`destruct_blender`](../tests/destruct_blender.py#L277) |
+| <a id="destruct-a-bond-holds-85-of-its-rated-load-and"></a>A bond holds 85% of its rated load and snaps at 115%, across frame rates and substeps | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L301) |
+| <a id="destruct-a-bonded-wall-under-its-own-weight-does-not"></a>A bonded wall under its own weight does not move or tear | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L311) |
+| <a id="destruct-pieces-still-collide-after-their-bond-has-torn"></a>Pieces still collide after their bond has torn | linux-cpu: 0 (limit: under 0.02) | [`destruct_blender`](../tests/destruct_blender.py#L323) |
+| <a id="destruct-clusters-break-into-clumps-first"></a>Clusters break into clumps first | linux-cpu: 194 (limit: over 0) | [`destruct_blender`](../tests/destruct_blender.py#L336) |
+| <a id="destruct-a-crumble-front-travels-at-the-speed-asked"></a>A crumble front travels at the speed asked | linux-cpu: 0.5 (limit: under 1.6) | [`destruct_blender`](../tests/destruct_blender.py#L356) |
+| <a id="destruct-a-projectile-flies-at-the-speed-asked-within-1"></a>A projectile flies at the speed asked, within 1% | linux-cpu: 0.00045 (limit: under 0.01) | [`destruct_blender`](../tests/destruct_blender.py#L376) |
+| <a id="destruct-a-projectile-hits-on-the-frame-asked-or-one"></a>A projectile hits on the frame asked, or one later | linux-cpu: 31 (must be one of [30, 31]) | [`destruct_blender`](../tests/destruct_blender.py#L379) |
+| <a id="destruct-a-blast-throws-pieces-at-the-speed-asked-within"></a>A blast throws pieces at the speed asked, within 20% | linux-cpu: 7.58 (limit: under 8.11); 10.4541 (limit: under 10.4867) | [`destruct_blender`](../tests/destruct_blender.py#L395) |
+| <a id="destruct-recorded-hits-have-the-frame-free-fall-predicts"></a>Recorded hits have the frame free fall predicts | linux-cpu: 0.258 (limit: over -0.5); 0.258 (limit: under 1.6) | [`destruct_blender`](../tests/destruct_blender.py#L405) |
+| <a id="destruct-two-trial-runs-give-the-same-result-and-the"></a>Two trial runs give the same result, and the keyed run matches them | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L420) |
+| <a id="destruct-the-keys-replay-without-any-cache-also-after-saving"></a>The keys replay without any cache, also after saving and opening the file | linux-cpu: 0 (limit: under 0.00001) | [`destruct_blender`](../tests/destruct_blender.py#L443) |
+| <a id="destruct-the-unbroken-original-shows-until-the-break"></a>The unbroken original shows until the break | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L438) |
+| <a id="destruct-chips-start-where-and-when-the-simulation-recorded-an"></a>Chips start where and when the simulation recorded an impact | linux-cpu: 0.029 (limit: under 0.15) | [`destruct_blender`](../tests/destruct_blender.py#L547) |
+| <a id="destruct-no-chip-shows-before-the-hit"></a>No chip shows before the hit | linux-cpu: 0 | [`destruct_blender`](../tests/destruct_blender.py#L521) |
+| <a id="destruct-dust-shows-in-a-render-at-the-impact-and"></a>Dust shows in a render at the impact and is gone later | linux-cpu: 0 (limit: under 0.0001) | [`destruct_blender`](../tests/destruct_blender.py#L577) |
+| <a id="destruct-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | linux-cpu: holds | [`destruct_blender`](../tests/destruct_blender.py#L90) |
+| <a id="destruct-pieces-keep-their-motion-in-an-exported-glb"></a>Pieces keep their motion in an exported GLB | linux-cpu: 55 | [`destruct`](../tests/destruct.py#L122) |
 
 <a id="matter"></a>
 
@@ -383,32 +378,32 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="matter-weight-comes-from-the-mesh-s-volume-and-the"></a>weight comes from the mesh's volume and the material's density | 0.062 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L101) |
-| <a id="matter-things-fall-at-the-right-rate-in-a-vacuum"></a>things fall at the right rate in a vacuum and on the Moon | 0.0102 (limit: at most 0.0005) | [`matter_blender`](../tests/matter_blender.py#L113) |
-| <a id="matter-a-bounce-keeps-the-material-s-share-of-the"></a>a bounce keeps the material's share of the speed | 0.0008 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L123) |
-| <a id="matter-things-slide-down-a-slope-at-the-rate-friction"></a>things slide down a slope at the rate friction allows, and hold when it is shallow enough | 0.0008 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L141) |
-| <a id="matter-a-ball-rolls-at-5-7-of-the-slope"></a>a ball rolls at 5/7 of the slope's pull | 0.00144 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L156) |
-| <a id="matter-a-pendulum-keeps-time-within-half-a-percent"></a>a pendulum keeps time within half a percent | 0.00898% (limit: at most 0.5) | [`matter_blender`](../tests/matter_blender.py#L167) |
-| <a id="matter-a-chain-with-a-weight-eight-times-its-links"></a>a chain with a weight eight times its links does not stretch or gain height | 0 (limit: under 0.555) | [`matter_blender`](../tests/matter_blender.py#L185) |
-| <a id="matter-a-spinning-wheel-leans-round-at-the-gyroscope-formula"></a>a spinning wheel leans round at the gyroscope formula's rate | 0.00073 (limit: at most 0.03) | [`matter_blender`](../tests/matter_blender.py#L200) |
-| <a id="matter-a-stack-stands-and-comes-to-rest"></a>a stack stands and comes to rest | holds | [`matter_blender`](../tests/matter_blender.py#L224) |
-| <a id="matter-a-falling-light-ball-reaches-its-terminal-speed-within"></a>a falling light ball reaches its terminal speed within 15 percent | 1.08 (limit: at most 0.15) | [`matter_blender`](../tests/matter_blender.py#L289) |
-| <a id="matter-ice-floats-as-deep-as-archimedes-says"></a>ice floats as deep as Archimedes says | 0.00391 (limit: at most 0.006) | [`matter_blender`](../tests/matter_blender.py#L299) |
-| <a id="matter-in-a-spinning-station-a-thrown-thing-curves-as"></a>in a spinning station a thrown thing curves as it should | 0.00486 (limit: under 0.02) | [`matter_blender`](../tests/matter_blender.py#L317) |
-| <a id="matter-blender-s-own-gravity-is-set-to-the-same"></a>Blender's own gravity is set to the same value | holds | [`matter_blender`](../tests/matter_blender.py#L331) |
-| <a id="matter-cloth-stretches-under-4-percent-when-draped"></a>cloth stretches under 4 percent when draped | 0.007 (limit: under 0.04) | [`matter_blender`](../tests/matter_blender.py#L353) |
-| <a id="matter-a-silk-flag-in-a-gusty-breeze-stretches-under"></a>a silk flag in a gusty breeze stretches under 6 percent at its worst moment | 0.0424 (limit: under 0.06) | [`matter_blender`](../tests/matter_blender.py#L367) |
-| <a id="matter-sheets-droop-within-10-percent-of-the-bending-formula"></a>sheets droop within 10 percent of the bending formula | 0.00021 (limit: at most 0.1) | [`matter_blender`](../tests/matter_blender.py#L386) |
-| <a id="matter-a-soft-block-squashes-within-20-percent-of-the"></a>a soft block squashes within 20 percent of the formula | 0.00177 (limit: at most 0.2) | [`matter_blender`](../tests/matter_blender.py#L402) |
-| <a id="matter-a-soft-block-keeps-its-volume-within-3-percent"></a>a soft block keeps its volume within 3 percent | 0.000081 (limit: at most 0.03) | [`matter_blender`](../tests/matter_blender.py#L408) |
-| <a id="matter-hair-does-not-stretch"></a>hair does not stretch | 0.00111 (limit: under 0.02) | [`matter_blender`](../tests/matter_blender.py#L445) |
-| <a id="matter-plants-lean-down-wind-and-their-feet-stay-in"></a>plants lean down wind and their feet stay in the ground | 0 (limit: under 0.0001) | [`matter_blender`](../tests/matter_blender.py#L469) |
-| <a id="matter-a-dry-sand-heap-rests-at-a-natural-slope"></a>a dry sand heap rests at a natural slope | 27.3 (limit: over 22); 27.3 (limit: under 38) | [`matter_blender`](../tests/matter_blender.py#L492) |
-| <a id="matter-the-same-scene-gives-the-same-motion-also-in"></a>the same scene gives the same motion, also in a newly started Blender | holds | [`matter_blender`](../tests/matter_blender.py#L522) |
-| <a id="matter-clearing-a-bake-puts-things-back-exactly"></a>clearing a bake puts things back exactly | holds | [`matter_blender`](../tests/matter_blender.py#L524) |
-| <a id="matter-all-48-materials-can-be-used-and-bring-a"></a>all 48 materials can be used and bring a look | holds | [`matter_blender`](../tests/matter_blender.py#L571) |
-| <a id="matter-the-gyroscope-reads-felt-weight-within-1-percent"></a>the gyroscope reads felt weight within 1 percent | 0.00373 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L586) |
-| <a id="matter-the-gyroscope-tells-a-real-jump-from-a-floaty"></a>the gyroscope tells a real jump from a floaty one | "falls like a real thing" | [`matter_blender`](../tests/matter_blender.py#L606) |
+| <a id="matter-weight-comes-from-the-mesh-s-volume-and-the"></a>weight comes from the mesh's volume and the material's density | linux-cpu: 0.062 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L101) |
+| <a id="matter-things-fall-at-the-right-rate-in-a-vacuum"></a>things fall at the right rate in a vacuum and on the Moon | linux-cpu: 0.0102 (limit: at most 0.0005) | [`matter_blender`](../tests/matter_blender.py#L113) |
+| <a id="matter-a-bounce-keeps-the-material-s-share-of-the"></a>a bounce keeps the material's share of the speed | linux-cpu: 0.0008 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L123) |
+| <a id="matter-things-slide-down-a-slope-at-the-rate-friction"></a>things slide down a slope at the rate friction allows, and hold when it is shallow enough | linux-cpu: 0.0008 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L141) |
+| <a id="matter-a-ball-rolls-at-5-7-of-the-slope"></a>a ball rolls at 5/7 of the slope's pull | linux-cpu: 0.00144 (limit: at most 0.02) | [`matter_blender`](../tests/matter_blender.py#L156) |
+| <a id="matter-a-pendulum-keeps-time-within-half-a-percent"></a>a pendulum keeps time within half a percent | linux-cpu: 0.00898% (limit: at most 0.5) | [`matter_blender`](../tests/matter_blender.py#L167) |
+| <a id="matter-a-chain-with-a-weight-eight-times-its-links"></a>a chain with a weight eight times its links does not stretch or gain height | linux-cpu: 0 (limit: under 0.555) | [`matter_blender`](../tests/matter_blender.py#L185) |
+| <a id="matter-a-spinning-wheel-leans-round-at-the-gyroscope-formula"></a>a spinning wheel leans round at the gyroscope formula's rate | linux-cpu: 0.00073 (limit: at most 0.03) | [`matter_blender`](../tests/matter_blender.py#L200) |
+| <a id="matter-a-stack-stands-and-comes-to-rest"></a>a stack stands and comes to rest | linux-cpu: holds | [`matter_blender`](../tests/matter_blender.py#L224) |
+| <a id="matter-a-falling-light-ball-reaches-its-terminal-speed-within"></a>a falling light ball reaches its terminal speed within 15 percent | linux-cpu: 1.08 (limit: at most 0.15) | [`matter_blender`](../tests/matter_blender.py#L289) |
+| <a id="matter-ice-floats-as-deep-as-archimedes-says"></a>ice floats as deep as Archimedes says | linux-cpu: 0.00391 (limit: at most 0.006) | [`matter_blender`](../tests/matter_blender.py#L299) |
+| <a id="matter-in-a-spinning-station-a-thrown-thing-curves-as"></a>in a spinning station a thrown thing curves as it should | linux-cpu: 0.00486 (limit: under 0.02) | [`matter_blender`](../tests/matter_blender.py#L317) |
+| <a id="matter-blender-s-own-gravity-is-set-to-the-same"></a>Blender's own gravity is set to the same value | linux-cpu: holds | [`matter_blender`](../tests/matter_blender.py#L331) |
+| <a id="matter-cloth-stretches-under-4-percent-when-draped"></a>cloth stretches under 4 percent when draped | linux-cpu: 0.007 (limit: under 0.04) | [`matter_blender`](../tests/matter_blender.py#L353) |
+| <a id="matter-a-silk-flag-in-a-gusty-breeze-stretches-under"></a>a silk flag in a gusty breeze stretches under 6 percent at its worst moment | linux-cpu: 0.0424 (limit: under 0.06) | [`matter_blender`](../tests/matter_blender.py#L367) |
+| <a id="matter-sheets-droop-within-10-percent-of-the-bending-formula"></a>sheets droop within 10 percent of the bending formula | linux-cpu: 0.00021 (limit: at most 0.1) | [`matter_blender`](../tests/matter_blender.py#L386) |
+| <a id="matter-a-soft-block-squashes-within-20-percent-of-the"></a>a soft block squashes within 20 percent of the formula | linux-cpu: 0.00177 (limit: at most 0.2) | [`matter_blender`](../tests/matter_blender.py#L402) |
+| <a id="matter-a-soft-block-keeps-its-volume-within-3-percent"></a>a soft block keeps its volume within 3 percent | linux-cpu: 0.000081 (limit: at most 0.03) | [`matter_blender`](../tests/matter_blender.py#L408) |
+| <a id="matter-hair-does-not-stretch"></a>hair does not stretch | linux-cpu: 0.00111 (limit: under 0.02) | [`matter_blender`](../tests/matter_blender.py#L445) |
+| <a id="matter-plants-lean-down-wind-and-their-feet-stay-in"></a>plants lean down wind and their feet stay in the ground | linux-cpu: 0 (limit: under 0.0001) | [`matter_blender`](../tests/matter_blender.py#L469) |
+| <a id="matter-a-dry-sand-heap-rests-at-a-natural-slope"></a>a dry sand heap rests at a natural slope | linux-cpu: 27.3 (limit: over 22); 27.3 (limit: under 38) | [`matter_blender`](../tests/matter_blender.py#L492) |
+| <a id="matter-the-same-scene-gives-the-same-motion-also-in"></a>the same scene gives the same motion, also in a newly started Blender | linux-cpu: holds | [`matter_blender`](../tests/matter_blender.py#L522) |
+| <a id="matter-clearing-a-bake-puts-things-back-exactly"></a>clearing a bake puts things back exactly | linux-cpu: holds | [`matter_blender`](../tests/matter_blender.py#L524) |
+| <a id="matter-all-48-materials-can-be-used-and-bring-a"></a>all 48 materials can be used and bring a look | linux-cpu: holds | [`matter_blender`](../tests/matter_blender.py#L571) |
+| <a id="matter-the-gyroscope-reads-felt-weight-within-1-percent"></a>the gyroscope reads felt weight within 1 percent | linux-cpu: 0.00373 (limit: at most 0.01) | [`matter_blender`](../tests/matter_blender.py#L586) |
+| <a id="matter-the-gyroscope-tells-a-real-jump-from-a-floaty"></a>the gyroscope tells a real jump from a floaty one | linux-cpu: "falls like a real thing" | [`matter_blender`](../tests/matter_blender.py#L606) |
 
 <a id="footage"></a>
 
@@ -416,24 +411,24 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="footage-a-moving-object-s-place-and-turning-are-found"></a>A moving object's place and turning are found from footage, within 2% of its distance and 1.5 degrees on the test shot | 0.12 (limit: under 0.3); 0.763 (limit: under 2) | [`footage`](../tests/footage.py#L220) |
-| <a id="footage-an-object-is-followed-while-the-camera-moves-too"></a>An object is followed while the camera moves too | 0.118 (limit: under 0.5); 0.699 (limit: under 2) | [`footage`](../tests/footage.py#L265) |
-| <a id="footage-the-object-solver-finds-boxes-flat-signs-and-bumps"></a>The object solver finds boxes, flat signs and bumps, with noise and wrong points among the tracks | 1.5 (limit: under 2); 0.271 (limit: under 0.5) | [`rigid_check`](../tests/rigid_check.py#L73) |
-| <a id="footage-points-on-another-moving-thing-are-thrown-out-not"></a>Points on another moving thing are thrown out, not averaged in | 0.0351 (limit: under 2) | [`rigid_check`](../tests/rigid_check.py#L81) |
-| <a id="footage-a-cut-out-keeps-its-soft-edges-through-the"></a>A cut-out keeps its soft edges through the compositor | 0.00005 (limit: under 0.001) | [`footage`](../tests/footage.py#L163) |
-| <a id="footage-a-cut-out-becomes-a-mask-with-keyed-outlines"></a>A cut-out becomes a mask with keyed outlines that fit the subject | 0.972 (limit: over 0.97) | [`footage`](../tests/footage.py#L168) |
-| <a id="footage-cg-can-be-placed-behind-a-filmed-subject"></a>CG can be placed behind a filmed subject | 22,062 (limit: over 5,000); 1 (limit: at most 2) | [`footage`](../tests/footage.py#L200) |
-| <a id="footage-mattes-changed-after-the-model-wrote-them-are-refused"></a>Mattes changed after the model wrote them are refused | holds | [`footage`](../tests/footage.py#L133) |
-| <a id="footage-a-frame-where-the-subject-was-lost-is-named"></a>A frame where the subject was lost is named | 1 | [`footage`](../tests/footage.py#L141) |
-| <a id="footage-mask-shapes-land-where-the-frame-says-on-wide"></a>Mask shapes land where the frame says, on wide pictures too, and follow a track through a rendered animation | holds | [`footage`](../tests/footage.py#L184) |
-| <a id="footage-clicked-once-sam-2-1-on-this-machine-overlaps"></a>Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots | 98.1% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L122) |
-| <a id="footage-when-an-object-was-hidden-the-answer-says-which"></a>When an object was hidden, the answer says which frames it could not follow | holds | [`footage`](../tests/footage.py#L285) |
-| <a id="footage-matrices-are-set-the-way-describe-shows-them"></a>Matrices are set the way describe shows them | 0.000013 (limit: under 0.001) | [`footage`](../tests/footage.py#L254) |
-| <a id="footage-a-click-on-what-to-leave-out-keeps-what"></a>A click on what to leave out keeps what was already right on that frame | holds | [`footage`](../tests/footage.py#L153) |
-| <a id="footage-one-click-repairs-a-cut-out-that-took-a"></a>One click repairs a cut-out that took a shadow along | 98.2% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L124) |
-| <a id="footage-on-three-of-four-real-handheld-shots-the-camera"></a>On three of four real handheld shots the camera solve misses by less than 1 pixel. The fourth, a bare floor with a shiny cabinet, fails | 0.951 px (limit: under 1) | [`real_footage`](../tests/real_footage.py#L136) |
-| <a id="footage-on-those-three-shots-the-solved-camera-path-stays"></a>On those three shots the solved camera path stays within 5 cm of motion capture | 45.6 mm (limit: under 50) | [`real_footage`](../tests/real_footage.py#L137) |
-| <a id="footage-when-the-solve-misses-by-more-than-a-pixel"></a>When the solve misses by more than a pixel, the answer warns | 42.8 (limit: over 1) | [`real_footage`](../tests/real_footage.py#L139) |
+| <a id="footage-a-moving-object-s-place-and-turning-are-found"></a>A moving object's place and turning are found from footage, within 2% of its distance and 1.5 degrees on the test shot | linux-cpu: 0.12 (limit: under 0.3); 0.763 (limit: under 2) | [`footage`](../tests/footage.py#L220) |
+| <a id="footage-an-object-is-followed-while-the-camera-moves-too"></a>An object is followed while the camera moves too | linux-cpu: 0.118 (limit: under 0.5); 0.699 (limit: under 2) | [`footage`](../tests/footage.py#L265) |
+| <a id="footage-the-object-solver-finds-boxes-flat-signs-and-bumps"></a>The object solver finds boxes, flat signs and bumps, with noise and wrong points among the tracks | linux-cpu: 1.5 (limit: under 2); 0.271 (limit: under 0.5) | [`rigid_check`](../tests/rigid_check.py#L73) |
+| <a id="footage-points-on-another-moving-thing-are-thrown-out-not"></a>Points on another moving thing are thrown out, not averaged in | linux-cpu: 0.0351 (limit: under 2) | [`rigid_check`](../tests/rigid_check.py#L81) |
+| <a id="footage-a-cut-out-keeps-its-soft-edges-through-the"></a>A cut-out keeps its soft edges through the compositor | linux-cpu: 0.00005 (limit: under 0.001) | [`footage`](../tests/footage.py#L163) |
+| <a id="footage-a-cut-out-becomes-a-mask-with-keyed-outlines"></a>A cut-out becomes a mask with keyed outlines that fit the subject | linux-cpu: 0.972 (limit: over 0.97) | [`footage`](../tests/footage.py#L168) |
+| <a id="footage-cg-can-be-placed-behind-a-filmed-subject"></a>CG can be placed behind a filmed subject | linux-cpu: 22,062 (limit: over 5,000); 1 (limit: at most 2) | [`footage`](../tests/footage.py#L200) |
+| <a id="footage-mattes-changed-after-the-model-wrote-them-are-refused"></a>Mattes changed after the model wrote them are refused | linux-cpu: holds | [`footage`](../tests/footage.py#L133) |
+| <a id="footage-a-frame-where-the-subject-was-lost-is-named"></a>A frame where the subject was lost is named | linux-cpu: 1 | [`footage`](../tests/footage.py#L141) |
+| <a id="footage-mask-shapes-land-where-the-frame-says-on-wide"></a>Mask shapes land where the frame says, on wide pictures too, and follow a track through a rendered animation | linux-cpu: holds | [`footage`](../tests/footage.py#L184) |
+| <a id="footage-clicked-once-sam-2-1-on-this-machine-overlaps"></a>Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots | linux-cpu: 98.1% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L122) |
+| <a id="footage-when-an-object-was-hidden-the-answer-says-which"></a>When an object was hidden, the answer says which frames it could not follow | linux-cpu: holds | [`footage`](../tests/footage.py#L285) |
+| <a id="footage-matrices-are-set-the-way-describe-shows-them"></a>Matrices are set the way describe shows them | linux-cpu: 0.000013 (limit: under 0.001) | [`footage`](../tests/footage.py#L254) |
+| <a id="footage-a-click-on-what-to-leave-out-keeps-what"></a>A click on what to leave out keeps what was already right on that frame | linux-cpu: holds | [`footage`](../tests/footage.py#L153) |
+| <a id="footage-one-click-repairs-a-cut-out-that-took-a"></a>One click repairs a cut-out that took a shadow along | linux-cpu: 98.2% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L124) |
+| <a id="footage-on-three-of-four-real-handheld-shots-the-camera"></a>On three of four real handheld shots the camera solve misses by less than 1 pixel. The fourth, a bare floor with a shiny cabinet, fails | linux-cpu: 0.951 px (limit: under 1) | [`real_footage`](../tests/real_footage.py#L136) |
+| <a id="footage-on-those-three-shots-the-solved-camera-path-stays"></a>On those three shots the solved camera path stays within 5 cm of motion capture | linux-cpu: 45.6 mm (limit: under 50) | [`real_footage`](../tests/real_footage.py#L137) |
+| <a id="footage-when-the-solve-misses-by-more-than-a-pixel"></a>When the solve misses by more than a pixel, the answer warns | linux-cpu: 42.8 (limit: over 1) | [`real_footage`](../tests/real_footage.py#L139) |
 
 <a id="surface"></a>
 
@@ -441,31 +436,31 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="surface-surface-bake-reproduces-known-colour-roughness-metallic-normal-and"></a>surface_bake reproduces known colour, roughness, metallic, normal and glow values to about one 8-bit step | holds | [`surface`](../tests/surface.py#L148) |
-| <a id="surface-a-mask-amount-runs-from-nothing-0-to-everything"></a>a mask amount runs from nothing (0) to everything (1) for noise, edges, cavity, up and low | holds | [`surface`](../tests/surface.py#L162) |
-| <a id="surface-snow-and-dust-land-only-on-faces-that-look"></a>snow and dust land only on faces that look up | holds | [`surface`](../tests/surface.py#L168) |
-| <a id="surface-edge-wear-stays-at-the-outside-edges"></a>edge wear stays at the outside edges | holds | [`surface`](../tests/surface.py#L173) |
-| <a id="surface-dirt-collects-in-inside-corners-and-not-at-outside"></a>dirt collects in inside corners and not at outside edges | holds | [`surface`](../tests/surface.py#L189) |
-| <a id="surface-grow-spreads-a-layer-over-time"></a>grow spreads a layer over time | 0 (limit: under 0.0996); 0.0996 (limit: under 0.354) | [`surface`](../tests/surface.py#L201) |
-| <a id="surface-evolve-changes-a-pattern-a-little-per-frame-and"></a>evolve changes a pattern a little per frame and a lot over a second | 35.5 (limit: over 24.1); 18.1 (limit: under 25) | [`surface`](../tests/surface.py#L210) |
-| <a id="surface-micro-adds-fine-relief-below-the-pattern-s-own"></a>micro adds fine relief below the pattern's own size | 0.317 (limit: over 0.276) | [`surface`](../tests/surface.py#L221) |
-| <a id="surface-a-baked-material-looks-like-the-procedural-one-it"></a>a baked material looks like the procedural one it came from | 48.9 (limit: over 28) | [`surface`](../tests/surface.py#L234) |
-| <a id="surface-an-exported-glb-carries-base-colour-metallic-roughness-normal"></a>an exported GLB carries base colour, metallic-roughness, normal, occlusion and emission textures | holds | [`surface`](../tests/surface.py#L240) |
-| <a id="surface-a-detailed-mesh-s-material-bakes-onto-a-simpler"></a>a detailed mesh's material bakes onto a simpler mesh | 1 (limit: over 0.95) | [`surface`](../tests/surface.py#L249) |
-| <a id="surface-surface-bake-refuses-overlapping-uvs"></a>surface_bake refuses overlapping UVs | holds | [`surface`](../tests/surface.py#L261) |
-| <a id="surface-the-render-settings-are-put-back-after-every-bake"></a>the render settings are put back after every bake and view | holds | [`surface`](../tests/surface.py#L269) |
-| <a id="surface-surface-tile-removes-the-seam-of-a-picture-that"></a>surface_tile removes the seam of a picture that does not tile | 13.5 (limit: over 1.5) | [`surface`](../tests/surface.py#L282) |
-| <a id="surface-pictures-from-six-sides-reproduce-the-object-from-cameras"></a>pictures from six sides reproduce the object from cameras that were never used | 43.1 (limit: over 26) | [`surface`](../tests/surface.py#L315) |
-| <a id="surface-a-sheet-and-single-pictures-give-the-same-coverage"></a>a sheet and single pictures give the same coverage | 0 (limit: under 0.002) | [`surface`](../tests/surface.py#L319) |
-| <a id="surface-surface-check-fails-when-a-picture-is-on-the"></a>surface_check fails when a picture is on the wrong side | holds | [`surface`](../tests/surface.py#L325) |
-| <a id="surface-views-with-different-exposure-are-matched"></a>views with different exposure are matched | 0.0018 (limit: under 0.012) | [`surface`](../tests/surface.py#L332) |
-| <a id="surface-a-surface-hidden-behind-another-in-a-picture-is"></a>a surface hidden behind another in a picture is not painted by it | holds | [`surface`](../tests/surface.py#L374) |
-| <a id="surface-fill-keeps-paint-that-is-already-there"></a>fill keeps paint that is already there | 0 (limit: under 0.004) | [`surface`](../tests/surface.py#L391) |
-| <a id="surface-surface-project-refuses-a-mesh-that-changed-since-the"></a>surface_project refuses a mesh that changed since the pictures were made | holds | [`surface`](../tests/surface.py#L345) |
-| <a id="surface-colour-matching-holds-back-when-views-show-different-designs"></a>colour matching holds back when views show different designs instead of different exposure | 0.055 (limit: under 0.361) | [`surface_math`](../tests/surface_math.py#L77) |
-| <a id="surface-fine-detail-does-not-ghost-when-views-are-slightly"></a>fine detail does not ghost when views are slightly misaligned | 0.2 (limit: over 0.189) | [`surface_math`](../tests/surface_math.py#L98) |
-| <a id="surface-localpaint-only-talks-to-this-machine-unless-told-otherwise"></a>localpaint only talks to this machine unless told otherwise | 2; 5 | [`localpaint_check`](../tests/localpaint_check.py#L173) |
-| <a id="surface-localpaint-sends-the-pack-s-own-control-picture-and"></a>localpaint sends the pack's own control picture and returns the surface_project call | holds | [`localpaint_check`](../tests/localpaint_check.py#L141) |
+| <a id="surface-surface-bake-reproduces-known-colour-roughness-metallic-normal-and"></a>surface_bake reproduces known colour, roughness, metallic, normal and glow values to about one 8-bit step | linux-cpu: holds | [`surface`](../tests/surface.py#L148) |
+| <a id="surface-a-mask-amount-runs-from-nothing-0-to-everything"></a>a mask amount runs from nothing (0) to everything (1) for noise, edges, cavity, up and low | linux-cpu: holds | [`surface`](../tests/surface.py#L162) |
+| <a id="surface-snow-and-dust-land-only-on-faces-that-look"></a>snow and dust land only on faces that look up | linux-cpu: holds | [`surface`](../tests/surface.py#L168) |
+| <a id="surface-edge-wear-stays-at-the-outside-edges"></a>edge wear stays at the outside edges | linux-cpu: holds | [`surface`](../tests/surface.py#L173) |
+| <a id="surface-dirt-collects-in-inside-corners-and-not-at-outside"></a>dirt collects in inside corners and not at outside edges | linux-cpu: holds | [`surface`](../tests/surface.py#L189) |
+| <a id="surface-grow-spreads-a-layer-over-time"></a>grow spreads a layer over time | linux-cpu: 0 (limit: under 0.0996); 0.0996 (limit: under 0.354) | [`surface`](../tests/surface.py#L201) |
+| <a id="surface-evolve-changes-a-pattern-a-little-per-frame-and"></a>evolve changes a pattern a little per frame and a lot over a second | linux-cpu: 35.5 (limit: over 24.1); 18.1 (limit: under 25) | [`surface`](../tests/surface.py#L210) |
+| <a id="surface-micro-adds-fine-relief-below-the-pattern-s-own"></a>micro adds fine relief below the pattern's own size | linux-cpu: 0.317 (limit: over 0.276) | [`surface`](../tests/surface.py#L221) |
+| <a id="surface-a-baked-material-looks-like-the-procedural-one-it"></a>a baked material looks like the procedural one it came from | linux-cpu: 48.9 (limit: over 28) | [`surface`](../tests/surface.py#L234) |
+| <a id="surface-an-exported-glb-carries-base-colour-metallic-roughness-normal"></a>an exported GLB carries base colour, metallic-roughness, normal, occlusion and emission textures | linux-cpu: holds | [`surface`](../tests/surface.py#L240) |
+| <a id="surface-a-detailed-mesh-s-material-bakes-onto-a-simpler"></a>a detailed mesh's material bakes onto a simpler mesh | linux-cpu: 1 (limit: over 0.95) | [`surface`](../tests/surface.py#L249) |
+| <a id="surface-surface-bake-refuses-overlapping-uvs"></a>surface_bake refuses overlapping UVs | linux-cpu: holds | [`surface`](../tests/surface.py#L261) |
+| <a id="surface-the-render-settings-are-put-back-after-every-bake"></a>the render settings are put back after every bake and view | linux-cpu: holds | [`surface`](../tests/surface.py#L269) |
+| <a id="surface-surface-tile-removes-the-seam-of-a-picture-that"></a>surface_tile removes the seam of a picture that does not tile | linux-cpu: 13.5 (limit: over 1.5) | [`surface`](../tests/surface.py#L282) |
+| <a id="surface-pictures-from-six-sides-reproduce-the-object-from-cameras"></a>pictures from six sides reproduce the object from cameras that were never used | linux-cpu: 43.1 (limit: over 26) | [`surface`](../tests/surface.py#L315) |
+| <a id="surface-a-sheet-and-single-pictures-give-the-same-coverage"></a>a sheet and single pictures give the same coverage | linux-cpu: 0 (limit: under 0.002) | [`surface`](../tests/surface.py#L319) |
+| <a id="surface-surface-check-fails-when-a-picture-is-on-the"></a>surface_check fails when a picture is on the wrong side | linux-cpu: holds | [`surface`](../tests/surface.py#L325) |
+| <a id="surface-views-with-different-exposure-are-matched"></a>views with different exposure are matched | linux-cpu: 0.0018 (limit: under 0.012) | [`surface`](../tests/surface.py#L332) |
+| <a id="surface-a-surface-hidden-behind-another-in-a-picture-is"></a>a surface hidden behind another in a picture is not painted by it | linux-cpu: holds | [`surface`](../tests/surface.py#L374) |
+| <a id="surface-fill-keeps-paint-that-is-already-there"></a>fill keeps paint that is already there | linux-cpu: 0 (limit: under 0.004) | [`surface`](../tests/surface.py#L391) |
+| <a id="surface-surface-project-refuses-a-mesh-that-changed-since-the"></a>surface_project refuses a mesh that changed since the pictures were made | linux-cpu: holds | [`surface`](../tests/surface.py#L345) |
+| <a id="surface-colour-matching-holds-back-when-views-show-different-designs"></a>colour matching holds back when views show different designs instead of different exposure | linux-cpu: 0.055 (limit: under 0.361) | [`surface_math`](../tests/surface_math.py#L77) |
+| <a id="surface-fine-detail-does-not-ghost-when-views-are-slightly"></a>fine detail does not ghost when views are slightly misaligned | linux-cpu: 0.2 (limit: over 0.189) | [`surface_math`](../tests/surface_math.py#L98) |
+| <a id="surface-localpaint-only-talks-to-this-machine-unless-told-otherwise"></a>localpaint only talks to this machine unless told otherwise | linux-cpu: 2; 5 | [`localpaint_check`](../tests/localpaint_check.py#L173) |
+| <a id="surface-localpaint-sends-the-pack-s-own-control-picture-and"></a>localpaint sends the pack's own control picture and returns the surface_project call | linux-cpu: holds | [`localpaint_check`](../tests/localpaint_check.py#L141) |
 
 <a id="brushes"></a>
 
@@ -473,19 +468,19 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="brushes-blender-s-own-brushes-run-along-a-path-with"></a>Blender's own brushes run along a path with nothing on screen | holds | [`workspaces`](../tests/workspaces/04_sculpting.py#L150) |
-| <a id="brushes-50-brushes-are-compared-with-strokes-recorded-from-a"></a>50 brushes are compared with strokes recorded from a mouse in Blender's window | 50 brushes (limit: at least 48) | [`brushes`](../tests/brushes.py#L167) |
-| <a id="brushes-40-of-the-50-change-the-surface-by-within"></a>40 of the 50 change the surface by within 10% of what the mouse did | 40 of 50 brushes | [`brushes`](../tests/brushes.py#L169) |
-| <a id="brushes-draw-clay-strips-crease-sharp-and-pose-strokes-done"></a>Draw, Clay Strips, Crease Sharp and Pose strokes, done ten times, land within 0.5 mm on a 2 m ball | 0.283 mm (limit: under 0.5) | [`brushes`](../tests/brushes.py#L80) |
-| <a id="brushes-brushes-that-vary-from-run-to-run-say-so"></a>Brushes that vary from run to run say so in the reply | holds | [`brushes`](../tests/brushes.py#L85) |
-| <a id="brushes-a-refused-stroke-changes-nothing-even-when-earlier-strokes"></a>A refused stroke changes nothing, even when earlier strokes in the call were fine | holds | [`brushes`](../tests/brushes.py#L116) |
-| <a id="brushes-masked-parts-of-a-sculpt-stay-put"></a>Masked parts of a sculpt stay put | 0 (limit: under 0.000071) | [`workspaces`](../tests/workspaces/04_sculpting.py#L208) |
-| <a id="brushes-box-lasso-and-polygon-act-on-exactly-what-they"></a>Box, lasso and polygon act on exactly what they cover | holds | [`workspaces`](../tests/workspaces/04_sculpting.py#L277) |
-| <a id="brushes-one-stroke-paints-across-several-udim-tiles"></a>One stroke paints across several UDIM tiles | 447 (limit: over 100) | [`workspaces`](../tests/workspaces/05_texture_paint.py#L163) |
-| <a id="brushes-paint-survives-a-restore-point"></a>Paint survives a restore point | holds | [`brushes`](../tests/brushes.py#L159) |
-| <a id="brushes-combing-hair-keeps-its-roots-in-place"></a>Combing hair keeps its roots in place | 0 (limit: under 0.001) | [`workspaces`](../tests/workspaces/16_physics_hair.py#L117) |
-| <a id="brushes-trim-lines-cuts-a-drawn-line-at-the-crossing"></a>Trim lines cuts a drawn line at the crossing | 0.4 (limit: under 0.46) | [`workspaces`](../tests/workspaces/12_grease_pencil.py#L258) |
-| <a id="brushes-a-weight-gradient-is-even-from-one-end-to"></a>A weight gradient is even from one end to the other | holds | [`workspaces`](../tests/workspaces/07_animation.py#L271) |
+| <a id="brushes-blender-s-own-brushes-run-along-a-path-with"></a>Blender's own brushes run along a path with nothing on screen | linux-cpu: holds | [`workspaces`](../tests/workspaces/04_sculpting.py#L150) |
+| <a id="brushes-50-brushes-are-compared-with-strokes-recorded-from-a"></a>50 brushes are compared with strokes recorded from a mouse in Blender's window | linux-cpu: 50 brushes (limit: at least 48) | [`brushes`](../tests/brushes.py#L167) |
+| <a id="brushes-40-of-the-50-change-the-surface-by-within"></a>40 of the 50 change the surface by within 10% of what the mouse did | linux-cpu: 40 of 50 brushes | [`brushes`](../tests/brushes.py#L169) |
+| <a id="brushes-draw-clay-strips-crease-sharp-and-pose-strokes-done"></a>Draw, Clay Strips, Crease Sharp and Pose strokes, done ten times, land within 0.5 mm on a 2 m ball | linux-cpu: 0.245 mm (limit: under 0.5) | [`brushes`](../tests/brushes.py#L80) |
+| <a id="brushes-brushes-that-vary-from-run-to-run-say-so"></a>Brushes that vary from run to run say so in the reply | linux-cpu: holds | [`brushes`](../tests/brushes.py#L85) |
+| <a id="brushes-a-refused-stroke-changes-nothing-even-when-earlier-strokes"></a>A refused stroke changes nothing, even when earlier strokes in the call were fine | linux-cpu: holds | [`brushes`](../tests/brushes.py#L116) |
+| <a id="brushes-masked-parts-of-a-sculpt-stay-put"></a>Masked parts of a sculpt stay put | linux-cpu: 0 (limit: under 0.000071) | [`workspaces`](../tests/workspaces/04_sculpting.py#L208) |
+| <a id="brushes-box-lasso-and-polygon-act-on-exactly-what-they"></a>Box, lasso and polygon act on exactly what they cover | linux-cpu: holds | [`workspaces`](../tests/workspaces/04_sculpting.py#L277) |
+| <a id="brushes-one-stroke-paints-across-several-udim-tiles"></a>One stroke paints across several UDIM tiles | linux-cpu: 447 (limit: over 100) | [`workspaces`](../tests/workspaces/05_texture_paint.py#L163) |
+| <a id="brushes-paint-survives-a-restore-point"></a>Paint survives a restore point | linux-cpu: holds | [`brushes`](../tests/brushes.py#L159) |
+| <a id="brushes-combing-hair-keeps-its-roots-in-place"></a>Combing hair keeps its roots in place | linux-cpu: 0 (limit: under 0.001) | [`workspaces`](../tests/workspaces/16_physics_hair.py#L117) |
+| <a id="brushes-trim-lines-cuts-a-drawn-line-at-the-crossing"></a>Trim lines cuts a drawn line at the crossing | linux-cpu: 0.4 (limit: under 0.46) | [`workspaces`](../tests/workspaces/12_grease_pencil.py#L258) |
+| <a id="brushes-a-weight-gradient-is-even-from-one-end-to"></a>A weight gradient is even from one end to the other | linux-cpu: holds | [`workspaces`](../tests/workspaces/07_animation.py#L271) |
 
 <a id="style"></a>
 
@@ -493,24 +488,24 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="style-applying-a-recipe-twice-gives-the-same-picture-as"></a>applying a recipe twice gives the same picture as applying it once | holds | [`style`](../tests/style.py#L118) |
-| <a id="style-clearing-a-style-gives-the-plain-picture-back-pixel"></a>clearing a style gives the plain picture back, pixel for pixel | holds | [`style`](../tests/style.py#L131) |
-| <a id="style-clearing-a-style-restores-every-readable-blender-setting-for"></a>clearing a style restores every readable Blender setting, for all nine looks, on a scene with its own compositor, hidden lights and shared materials | holds | [`style_state`](../tests/style_state.py#L130) |
-| <a id="style-one-style-put-straight-over-another-equals-that-style"></a>one style put straight over another equals that style on a clean scene | holds | [`style_state`](../tests/style_state.py#L138) |
-| <a id="style-a-restored-revision-gives-the-old-picture-back-pixel"></a>a restored revision gives the old picture back, pixel for pixel | holds | [`style`](../tests/style.py#L126) |
-| <a id="style-a-refused-edit-leaves-the-recipe-unchanged"></a>a refused edit leaves the recipe unchanged | holds | [`style`](../tests/style.py#L112) |
-| <a id="style-a-small-and-a-large-render-of-a-cartoon"></a>a small and a large render of a cartoon recipe measure at least 80% alike | 92.3 (limit: at least 80) | [`style`](../tests/style.py#L140) |
-| <a id="style-a-small-and-a-large-render-measure-at-least"></a>a small and a large render measure at least 75% alike for each of the nine looks | 87.4 (limit: at least 75) | [`style_calibrate`](../tests/style_calibrate.py#L61) |
-| <a id="style-given-a-picture-of-one-scene-the-ruler-finds"></a>given a picture of one scene, the ruler finds the same look among pictures of other scenes at least 3 times in 4 (chance is 1 in 9) | 24 (limit: at least 20.2) | [`style_calibrate`](../tests/style_calibrate.py#L60) |
-| <a id="style-style-match-recognises-a-cartoon-reference-of-another-scene"></a>style_match recognises a cartoon reference of another scene and moves at least 20 points closer within 30 renders | 58.7 (limit: at least 55.3); 30 | [`style`](../tests/style.py#L190) |
-| <a id="style-the-same-match-in-a-different-blender-process-takes"></a>the same match in a different Blender process takes the same steps, down to the pixel hash | holds | [`style`](../tests/style.py#L202) |
-| <a id="style-style-replay-renders-logged-steps-again-with-no-pixel"></a>style_replay renders logged steps again with no pixel different | 3; 0 | [`style`](../tests/style.py#L206) |
-| <a id="style-style-replay-says-when-the-scene-has-changed-since"></a>style_replay says when the scene has changed since the run | 0 | [`style`](../tests/style.py#L209) |
-| <a id="style-adjust-limits-a-match-to-the-chosen-groups"></a>adjust limits a match to the chosen groups | holds | [`style`](../tests/style.py#L216) |
-| <a id="style-motion-hold-1-2-and-3-are-read-back"></a>motion.hold 1, 2 and 3 are read back from rendered frames as 1, 2 and 3 | 1; 24 | [`style`](../tests/style.py#L233) |
-| <a id="style-the-backdrop-is-read-behind-the-subject-not-from"></a>the backdrop is read behind the subject, not from the ground along the bottom edge | holds | [`style_math`](../tests/style_math.py#L72) |
-| <a id="style-the-search-takes-the-same-steps-each-time"></a>the search takes the same steps each time | holds | [`style_math`](../tests/style_math.py#L121) |
-| <a id="style-style-brief-writes-the-same-prompt-each-time"></a>style_brief writes the same prompt each time | holds | [`style`](../tests/style.py#L158) |
+| <a id="style-applying-a-recipe-twice-gives-the-same-picture-as"></a>applying a recipe twice gives the same picture as applying it once | linux-cpu: holds | [`style`](../tests/style.py#L118) |
+| <a id="style-clearing-a-style-gives-the-plain-picture-back-pixel"></a>clearing a style gives the plain picture back, pixel for pixel | linux-cpu: holds | [`style`](../tests/style.py#L131) |
+| <a id="style-clearing-a-style-restores-every-readable-blender-setting-for"></a>clearing a style restores every readable Blender setting, for all nine looks, on a scene with its own compositor, hidden lights and shared materials | linux-cpu: holds | [`style_state`](../tests/style_state.py#L130) |
+| <a id="style-one-style-put-straight-over-another-equals-that-style"></a>one style put straight over another equals that style on a clean scene | linux-cpu: holds | [`style_state`](../tests/style_state.py#L138) |
+| <a id="style-a-restored-revision-gives-the-old-picture-back-pixel"></a>a restored revision gives the old picture back, pixel for pixel | linux-cpu: holds | [`style`](../tests/style.py#L126) |
+| <a id="style-a-refused-edit-leaves-the-recipe-unchanged"></a>a refused edit leaves the recipe unchanged | linux-cpu: holds | [`style`](../tests/style.py#L112) |
+| <a id="style-a-small-and-a-large-render-of-a-cartoon"></a>a small and a large render of a cartoon recipe measure at least 80% alike | linux-cpu: 92.3 (limit: at least 80) | [`style`](../tests/style.py#L140) |
+| <a id="style-a-small-and-a-large-render-measure-at-least"></a>a small and a large render measure at least 75% alike for each of the nine looks | linux-cpu: 87.4 (limit: at least 75) | [`style_calibrate`](../tests/style_calibrate.py#L61) |
+| <a id="style-given-a-picture-of-one-scene-the-ruler-finds"></a>given a picture of one scene, the ruler finds the same look among pictures of other scenes at least 3 times in 4 (chance is 1 in 9) | linux-cpu: 24 (limit: at least 20.2) | [`style_calibrate`](../tests/style_calibrate.py#L60) |
+| <a id="style-style-match-recognises-a-cartoon-reference-of-another-scene"></a>style_match recognises a cartoon reference of another scene and moves at least 20 points closer within 30 renders | linux-cpu: 58.7 (limit: at least 55.3); 30 | [`style`](../tests/style.py#L190) |
+| <a id="style-the-same-match-in-a-different-blender-process-takes"></a>the same match in a different Blender process takes the same steps, down to the pixel hash | linux-cpu: holds | [`style`](../tests/style.py#L202) |
+| <a id="style-style-replay-renders-logged-steps-again-with-no-pixel"></a>style_replay renders logged steps again with no pixel different | linux-cpu: 3; 0 | [`style`](../tests/style.py#L206) |
+| <a id="style-style-replay-says-when-the-scene-has-changed-since"></a>style_replay says when the scene has changed since the run | linux-cpu: 0 | [`style`](../tests/style.py#L209) |
+| <a id="style-adjust-limits-a-match-to-the-chosen-groups"></a>adjust limits a match to the chosen groups | linux-cpu: holds | [`style`](../tests/style.py#L216) |
+| <a id="style-motion-hold-1-2-and-3-are-read-back"></a>motion.hold 1, 2 and 3 are read back from rendered frames as 1, 2 and 3 | linux-cpu: 1; 24 | [`style`](../tests/style.py#L233) |
+| <a id="style-the-backdrop-is-read-behind-the-subject-not-from"></a>the backdrop is read behind the subject, not from the ground along the bottom edge | linux-cpu: holds | [`style_math`](../tests/style_math.py#L72) |
+| <a id="style-the-search-takes-the-same-steps-each-time"></a>the search takes the same steps each time | linux-cpu: holds | [`style_math`](../tests/style_math.py#L121) |
+| <a id="style-style-brief-writes-the-same-prompt-each-time"></a>style_brief writes the same prompt each time | linux-cpu: holds | [`style`](../tests/style.py#L158) |
 
 <a id="worlds"></a>
 
@@ -518,32 +513,32 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="worlds-the-same-seed-and-arguments-give-exactly-the-same"></a>The same seed and arguments give exactly the same terrain, for every preset | holds | [`worlds`](../tests/worlds.py#L106) |
-| <a id="worlds-eroded-land-drains-water-has-a-way-down-from"></a>Eroded land drains: water has a way down from every point of the terrain | 0 (limit: under 0.00012) | [`worlds`](../tests/worlds.py#L133) |
-| <a id="worlds-eroded-valleys-follow-flint-s-law-as-real-rivers"></a>Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65 | -0.622 (limit: over -0.65); -0.622 (limit: under -0.35) | [`worlds`](../tests/worlds.py#L142) |
-| <a id="worlds-rain-erosion-accounts-for-all-the-soil-it-moves"></a>Rain erosion accounts for all the soil it moves | 0 (limit: under 0.000000001) | [`worlds`](../tests/worlds.py#L152) |
-| <a id="worlds-rockslides-keep-the-soil-and-leave-under-0-5"></a>Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg | 0.00307 (limit: under 0.005) | [`worlds`](../tests/worlds.py#L161) |
-| <a id="worlds-a-river-s-water-surface-never-runs-uphill"></a>A river's water surface never runs uphill | -0.00017 (limit: at most 0) | [`worlds`](../tests/worlds.py#L189) |
-| <a id="worlds-a-saved-heightmap-comes-back-within-one-step-of"></a>A saved heightmap comes back within one step of 16 bits | 0.00169 (limit: under 0.00369) | [`worlds`](../tests/worlds.py#L218) |
-| <a id="worlds-terrain-tiles-meet-without-cracks-at-the-same-level"></a>Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels | 5.44 (limit: under 26.6) | [`worlds`](../tests/worlds.py#L250) |
-| <a id="worlds-a-road-never-climbs-faster-than-max-grade-within"></a>A road never climbs faster than max_grade (within 0.1 percentage points) | 12 (limit: under 12.1) | [`worlds`](../tests/worlds.py#L292) |
-| <a id="worlds-the-ground-never-pokes-through-a-road"></a>The ground never pokes through a road | 0.467 (limit: over 0) | [`worlds`](../tests/worlds.py#L299) |
-| <a id="worlds-route-moves-less-than-half-the-soil-of-a"></a>route moves less than half the soil of a straight road over the same mountains | 1,043,880 (limit: under 4,526,960) | [`worlds`](../tests/worlds.py#L321) |
-| <a id="worlds-city-buildings-never-overlap"></a>City buildings never overlap | 0.04 (limit: over -0.001) | [`worlds`](../tests/worlds.py#L373) |
-| <a id="worlds-every-city-street-can-be-reached-from-every-other"></a>Every city street can be reached from every other | 1 | [`worlds`](../tests/worlds.py#L376) |
-| <a id="worlds-scattered-instances-stand-on-the-surface-and-obey-the"></a>Scattered instances stand on the surface and obey the distance rules | 0.000063 (limit: under 0.01) | [`worlds`](../tests/worlds.py#L484) |
-| <a id="worlds-min-distance-holds-for-every-pair-and-packs-to"></a>min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random) | 0.598 (limit: over 0.57) | [`worlds`](../tests/worlds.py#L506) |
-| <a id="worlds-count-places-exactly-the-number-asked-for"></a>count places exactly the number asked for | 1,234 | [`worlds`](../tests/worlds.py#L513) |
-| <a id="worlds-level-of-detail-follows-the-live-camera-and-world"></a>Level of detail follows the live camera, and world_report matches what Blender draws | holds | [`worlds`](../tests/worlds.py#L562) |
-| <a id="worlds-at-its-switch-distance-a-simpler-level-strays-from"></a>At its switch distance a simpler level strays from the full shape by no more than one pixel | 0 | [`worlds`](../tests/worlds.py#L666) |
-| <a id="worlds-camera-cull-never-drops-an-instance-whose-origin-is"></a>camera_cull never drops an instance whose origin is in view | holds | [`worlds`](../tests/worlds.py#L588) |
-| <a id="worlds-one-layer-holds-a-million-instances-with-under-a"></a>One layer holds a million instances with under a million stored triangles | 544,500 (limit: under 1,000,000) | [`worlds`](../tests/worlds.py#L700) |
-| <a id="worlds-with-a-million-trees-level-of-detail-cuts-the"></a>With a million trees, level of detail cuts the triangles to draw to under a tenth | 515,062,332 (limit: under 1,607,050,000) | [`worlds`](../tests/worlds.py#L701) |
-| <a id="worlds-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | holds | [`worlds`](../tests/worlds.py#L92) |
-| <a id="worlds-exported-trees-share-their-meshes-200-trees-2-meshes"></a>Exported trees share their meshes: 200 trees, 2 meshes | 200; 2 | [`worlds_e2e`](../tests/worlds_e2e.py#L195) |
-| <a id="worlds-plain-colours-of-terrain-roads-buildings-and-trees-reach"></a>Plain colours of terrain, roads, buildings and trees reach the GLB | 0.151 (limit: under 0.9); 0.394 (limit: under 0.9) | [`worlds_e2e`](../tests/worlds_e2e.py#L201) |
-| <a id="worlds-one-layer-can-hold-5-million-instances"></a>One layer can hold 5 million instances | 5,000,000 | [`worlds`](../tests/worlds.py#L709) |
-| <a id="worlds-one-city-can-hold-more-than-50-000-buildings"></a>One city can hold more than 50,000 buildings | 54,300 (limit: over 50,000) | [`worlds`](../tests/worlds.py#L712) |
+| <a id="worlds-the-same-seed-and-arguments-give-exactly-the-same"></a>The same seed and arguments give exactly the same terrain, for every preset | linux-cpu: holds | [`worlds`](../tests/worlds.py#L106) |
+| <a id="worlds-eroded-land-drains-water-has-a-way-down-from"></a>Eroded land drains: water has a way down from every point of the terrain | linux-cpu: 0 (limit: under 0.00012) | [`worlds`](../tests/worlds.py#L133) |
+| <a id="worlds-eroded-valleys-follow-flint-s-law-as-real-rivers"></a>Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65 | linux-cpu: -0.622 (limit: over -0.65); -0.622 (limit: under -0.35) | [`worlds`](../tests/worlds.py#L142) |
+| <a id="worlds-rain-erosion-accounts-for-all-the-soil-it-moves"></a>Rain erosion accounts for all the soil it moves | linux-cpu: 0 (limit: under 0.000000001) | [`worlds`](../tests/worlds.py#L152) |
+| <a id="worlds-rockslides-keep-the-soil-and-leave-under-0-5"></a>Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg | linux-cpu: 0.00307 (limit: under 0.005) | [`worlds`](../tests/worlds.py#L161) |
+| <a id="worlds-a-river-s-water-surface-never-runs-uphill"></a>A river's water surface never runs uphill | linux-cpu: -0.00017 (limit: at most 0) | [`worlds`](../tests/worlds.py#L189) |
+| <a id="worlds-a-saved-heightmap-comes-back-within-one-step-of"></a>A saved heightmap comes back within one step of 16 bits | linux-cpu: 0.00169 (limit: under 0.00369) | [`worlds`](../tests/worlds.py#L218) |
+| <a id="worlds-terrain-tiles-meet-without-cracks-at-the-same-level"></a>Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels | linux-cpu: 5.44 (limit: under 26.6) | [`worlds`](../tests/worlds.py#L250) |
+| <a id="worlds-a-road-never-climbs-faster-than-max-grade-within"></a>A road never climbs faster than max_grade (within 0.1 percentage points) | linux-cpu: 12 (limit: under 12.1) | [`worlds`](../tests/worlds.py#L292) |
+| <a id="worlds-the-ground-never-pokes-through-a-road"></a>The ground never pokes through a road | linux-cpu: 0.467 (limit: over 0) | [`worlds`](../tests/worlds.py#L299) |
+| <a id="worlds-route-moves-less-than-half-the-soil-of-a"></a>route moves less than half the soil of a straight road over the same mountains | linux-cpu: 1,043,880 (limit: under 4,526,960) | [`worlds`](../tests/worlds.py#L321) |
+| <a id="worlds-city-buildings-never-overlap"></a>City buildings never overlap | linux-cpu: 0.04 (limit: over -0.001) | [`worlds`](../tests/worlds.py#L373) |
+| <a id="worlds-every-city-street-can-be-reached-from-every-other"></a>Every city street can be reached from every other | linux-cpu: 1 | [`worlds`](../tests/worlds.py#L376) |
+| <a id="worlds-scattered-instances-stand-on-the-surface-and-obey-the"></a>Scattered instances stand on the surface and obey the distance rules | linux-cpu: 0.000063 (limit: under 0.01) | [`worlds`](../tests/worlds.py#L484) |
+| <a id="worlds-min-distance-holds-for-every-pair-and-packs-to"></a>min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random) | linux-cpu: 0.598 (limit: over 0.57) | [`worlds`](../tests/worlds.py#L506) |
+| <a id="worlds-count-places-exactly-the-number-asked-for"></a>count places exactly the number asked for | linux-cpu: 1,234 | [`worlds`](../tests/worlds.py#L513) |
+| <a id="worlds-level-of-detail-follows-the-live-camera-and-world"></a>Level of detail follows the live camera, and world_report matches what Blender draws | linux-cpu: holds | [`worlds`](../tests/worlds.py#L562) |
+| <a id="worlds-at-its-switch-distance-a-simpler-level-strays-from"></a>At its switch distance a simpler level strays from the full shape by no more than one pixel | linux-cpu: 0 | [`worlds`](../tests/worlds.py#L666) |
+| <a id="worlds-camera-cull-never-drops-an-instance-whose-origin-is"></a>camera_cull never drops an instance whose origin is in view | linux-cpu: holds | [`worlds`](../tests/worlds.py#L588) |
+| <a id="worlds-one-layer-holds-a-million-instances-with-under-a"></a>One layer holds a million instances with under a million stored triangles | linux-cpu: 544,500 (limit: under 1,000,000) | [`worlds`](../tests/worlds.py#L700) |
+| <a id="worlds-with-a-million-trees-level-of-detail-cuts-the"></a>With a million trees, level of detail cuts the triangles to draw to under a tenth | linux-cpu: 515,062,332 (limit: under 1,607,050,000) | [`worlds`](../tests/worlds.py#L701) |
+| <a id="worlds-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | linux-cpu: holds | [`worlds`](../tests/worlds.py#L92) |
+| <a id="worlds-exported-trees-share-their-meshes-200-trees-2-meshes"></a>Exported trees share their meshes: 200 trees, 2 meshes | linux-cpu: 200; 2 | [`worlds_e2e`](../tests/worlds_e2e.py#L195) |
+| <a id="worlds-plain-colours-of-terrain-roads-buildings-and-trees-reach"></a>Plain colours of terrain, roads, buildings and trees reach the GLB | linux-cpu: 0.151 (limit: under 0.9); 0.394 (limit: under 0.9) | [`worlds_e2e`](../tests/worlds_e2e.py#L201) |
+| <a id="worlds-one-layer-can-hold-5-million-instances"></a>One layer can hold 5 million instances | linux-cpu: 5,000,000 | [`worlds`](../tests/worlds.py#L709) |
+| <a id="worlds-one-city-can-hold-more-than-50-000-buildings"></a>One city can hold more than 50,000 buildings | linux-cpu: 54,300 (limit: over 50,000) | [`worlds`](../tests/worlds.py#L712) |
 
 <a id="micro"></a>
 
@@ -551,55 +546,55 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="micro-the-scale-bar-and-the-field-of-view-are"></a>The scale bar and the field of view are right to 0.1 percent, from 2 nm to 7.3 mm | 0.0000027 (limit: at most 0.001) | [`micro`](../tests/micro.py#L161) |
-| <a id="micro-focus-depth-um-is-the-depth-that-stays-sharp"></a>focus_depth_um is the depth that stays sharp, by the thin-lens formula on the camera's settings | 0.000000055 (limit: at most 0.01) | [`micro`](../tests/micro.py#L173) |
-| <a id="micro-switching-the-look-changes-no-shape-and-no-stored"></a>Switching the look changes no shape and no stored colour | holds | [`micro`](../tests/micro.py#L199) |
-| <a id="micro-the-electron-microscope-look-renders-without-colour"></a>The electron-microscope look renders without colour | 0 (limit: under 0.02) | [`micro`](../tests/micro.py#L203) |
-| <a id="micro-in-brightfield-layers-darken-each-other-by-multiplying-as"></a>In brightfield, layers darken each other by multiplying, as on a slide | 0.00173 (limit: at most 0.03) | [`micro`](../tests/micro.py#L219) |
-| <a id="micro-a-red-blood-cell-has-the-published-volume-94"></a>A red blood cell has the published volume (94 µm3) | 0.126 µm³ away (limit: at most 2) | [`micro`](../tests/micro.py#L231) |
-| <a id="micro-a-red-blood-cell-has-the-published-surface-area"></a>A red blood cell has the published surface area (135 µm2) | 1.1 (limit: at most 3) | [`micro`](../tests/micro.py#L233) |
-| <a id="micro-the-organelles-of-animal-and-plant-cells-never-cut"></a>The organelles of animal and plant cells never cut each other (three seeds of each) | holds | [`micro`](../tests/micro.py#L248) |
-| <a id="micro-tissue-cells-fill-the-asked-shape-sharp-cells-without"></a>Tissue cells fill the asked shape: sharp cells without a gap add up to its volume within 3 percent | 0.00227 (limit: at most 0.03) | [`micro`](../tests/micro.py#L283) |
-| <a id="micro-neighbouring-tissue-cells-never-touch-they-keep-their-gap"></a>Neighbouring tissue cells never touch: they keep their gap | 0.4 (limit: over 0.35) | [`micro`](../tests/micro.py#L296) |
-| <a id="micro-every-tissue-cell-holds-one-nucleus"></a>Every tissue cell holds one nucleus | 40 | [`micro`](../tests/micro.py#L310) |
-| <a id="micro-tissue-goes-up-to-3-000-cells"></a>Tissue goes up to 3,000 cells | holds | [`micro`](../tests/micro.py#L314) |
-| <a id="micro-a-dividing-embryo-keeps-its-volume-within-2-percent"></a>A dividing embryo keeps its volume within 2 percent, checked every fourth frame over four generations | 0.00691 (limit: at most 0.02) | [`micro`](../tests/micro.py#L338) |
-| <a id="micro-the-number-of-cells-doubles-with-each-generation"></a>The number of cells doubles with each generation | 2 | [`micro`](../tests/micro.py#L339) |
-| <a id="micro-no-wall-shows-inside-a-clear-cell-before-it"></a>No wall shows inside a clear cell before it has split | holds | [`micro`](../tests/micro.py#L384) |
-| <a id="micro-daughter-cells-do-not-overlap-when-division-ends"></a>Daughter cells do not overlap when division ends | 3 (limit: over 2.97) | [`micro`](../tests/micro.py#L359) |
-| <a id="micro-a-virus-shell-follows-caspar-and-klug-12-five"></a>A virus shell follows Caspar and Klug: 12 five-fold and 10(T-1) six-fold groups, for seven shells up to T=28 | holds | [`micro`](../tests/micro.py#L415) |
-| <a id="micro-a-virus-shell-keeps-the-rotations-of-an-icosahedron"></a>A virus shell keeps the rotations of an icosahedron | 0.00000028 (limit: under 0.00126) | [`micro`](../tests/micro.py#L427) |
-| <a id="micro-dna-rises-0-34-nm-per-base-pair"></a>DNA rises 0.34 nm per base pair | 0.0000000012 (limit: at most 0.001) | [`micro`](../tests/micro.py#L457) |
-| <a id="micro-dna-turns-once-per-10-5-base-pairs"></a>DNA turns once per 10.5 base pairs | 0 (limit: at most 0.01) | [`micro`](../tests/micro.py#L459) |
-| <a id="micro-dna-is-right-handed"></a>DNA is right-handed | 808 (limit: over 0) | [`micro`](../tests/micro.py#L460) |
-| <a id="micro-the-bases-of-a-dna-strand-spell-the-given"></a>The bases of a DNA strand spell the given sequence, and each meets its partner | holds | [`micro`](../tests/micro.py#L479) |
-| <a id="micro-eight-minerals-have-their-textbook-angles-between-faces-within"></a>Eight minerals have their textbook angles between faces, within 0.15 degrees | holds | [`micro`](../tests/micro.py#L510) |
-| <a id="micro-all-14-minerals-are-closed-convex-solids"></a>All 14 minerals are closed, convex solids | 0.000000069 (limit: under 0.0001) | [`micro`](../tests/micro.py#L524) |
-| <a id="micro-crystals-on-a-mesh-sit-on-its-surface"></a>Crystals on a mesh sit on its surface | 0.012 (limit: under 0.05) | [`micro`](../tests/micro.py#L546) |
-| <a id="micro-eleven-atomic-structures-have-their-published-nearest-neighbour-distance"></a>Eleven atomic structures have their published nearest-neighbour distance, within 0.012 Å | 0.00291 (limit: at most 0.012) | [`micro`](../tests/micro.py#L565) |
-| <a id="micro-eleven-atomic-structures-have-the-right-number-of-neighbours"></a>Eleven atomic structures have the right number of neighbours per atom | 6 | [`micro`](../tests/micro.py#L566) |
-| <a id="micro-all-six-arms-of-a-snowflake-are-equal-in"></a>All six arms of a snowflake are equal, in every preset | 0 | [`micro`](../tests/micro.py#L592) |
-| <a id="micro-a-snowflake-is-one-closed-piece"></a>A snowflake is one closed piece | 0 | [`micro`](../tests/micro.py#L585) |
-| <a id="micro-woven-threads-cross-without-touching-in-every-pattern"></a>Woven threads cross without touching, in every pattern | holds | [`micro`](../tests/micro.py#L618) |
-| <a id="micro-knitted-rows-loop-over-and-under-each-other"></a>Knitted rows loop over and under each other | "+--++--++--++--+" | [`micro`](../tests/micro.py#L653) |
-| <a id="micro-vessels-follow-murray-s-law-at-each-fork-the"></a>Vessels follow Murray's law at each fork: the cubes of the widths add up within 2 percent | 0.000002 (limit: at most 0.02) | [`micro`](../tests/micro.py#L718) |
-| <a id="micro-every-branch-of-a-branching-tree-is-joined-to"></a>Every branch of a branching tree is joined to the rest | 7 | [`micro`](../tests/micro.py#L733) |
-| <a id="micro-pattern-diffusion-makes-and-loses-nothing-on-any-of"></a>Pattern diffusion makes and loses nothing, on any of the tested meshes | 0.0000077 (limit: at most 0.0001) | [`micro`](../tests/micro.py#L772) |
-| <a id="micro-every-pattern-preset-stays-alive-and-fills-between-5"></a>Every pattern preset stays alive and fills between 5 and 95 percent | 0.29 (limit: over 0.05); 0.862 (limit: under 0.95) | [`micro`](../tests/micro.py#L783) |
-| <a id="micro-a-pattern-grows-on-a-mesh-you-already-have"></a>A pattern grows on a mesh you already have, by the asked height | 0.0000023 (limit: at most 0.01) | [`micro`](../tests/micro.py#L797) |
-| <a id="micro-an-animated-pattern-ends-like-the-still-one"></a>An animated pattern ends like the still one | 0 (limit: under 0.02) | [`micro`](../tests/micro.py#L823) |
-| <a id="micro-growth-only-adds-and-ends-as-exactly-the-full"></a>Growth only adds, and ends as exactly the full object | holds | [`micro`](../tests/micro.py#L849) |
-| <a id="micro-no-part-flies-outside-the-finished-shape-while-it"></a>No part flies outside the finished shape while it grows | holds | [`micro`](../tests/micro.py#L845) |
-| <a id="micro-brownian-motion-follows-einstein-s-law-mean-squared-distance"></a>Brownian motion follows Einstein's law: mean squared distance is 6 D t, within 10 percent | 0.0222 (limit: at most 0.1) | [`micro`](../tests/micro.py#L897) |
-| <a id="micro-flow-is-fastest-in-the-middle-by-poiseuille-s"></a>Flow is fastest in the middle by Poiseuille's law | holds | [`micro`](../tests/micro.py#L920) |
-| <a id="micro-copies-in-a-swarm-never-overlap-on-a-keyed"></a>Copies in a swarm never overlap on a keyed frame | 4 (limit: at least 3.98) | [`micro`](../tests/micro.py#L906) |
-| <a id="micro-a-zoom-magnifies-by-the-same-factor-on-every"></a>A zoom magnifies by the same factor on every frame | holds | [`micro`](../tests/micro.py#L949) |
-| <a id="micro-the-target-stays-in-the-middle-of-the-picture"></a>The target stays in the middle of the picture during a zoom | 0.0000003 (limit: under 0.002); 0.00000072 (limit: under 0.002) | [`micro`](../tests/micro.py#L942) |
-| <a id="micro-a-refused-request-leaves-the-scene-as-it-was"></a>A refused request leaves the scene as it was, for 52 bad requests | holds | [`micro`](../tests/micro.py#L143) |
-| <a id="micro-the-same-seed-gives-the-same-cell"></a>The same seed gives the same cell | holds | [`micro`](../tests/micro.py#L272) |
-| <a id="micro-glb-exports-carry-the-colours-of-micro-objects"></a>GLB exports carry the colours of micro objects | 0.503 (limit: over 0.241) | [`micro_e2e`](../tests/micro_e2e.py#L120) |
-| <a id="micro-a-dividing-embryo-exports-to-glb-with-its-shape"></a>A dividing embryo exports to GLB with its shape changes and motion | holds | [`micro_e2e`](../tests/micro_e2e.py#L148) |
-| <a id="micro-in-a-glb-the-parent-cells-leave-as-their"></a>In a GLB the parent cells leave as their daughters appear, so the embryo plays right in an engine | 0.00000048 (limit: under 0.001) | [`micro_e2e`](../tests/micro_e2e.py#L170) |
+| <a id="micro-the-scale-bar-and-the-field-of-view-are"></a>The scale bar and the field of view are right to 0.1 percent, from 2 nm to 7.3 mm | linux-cpu: 0.0000027 (limit: at most 0.001) | [`micro`](../tests/micro.py#L161) |
+| <a id="micro-focus-depth-um-is-the-depth-that-stays-sharp"></a>focus_depth_um is the depth that stays sharp, by the thin-lens formula on the camera's settings | linux-cpu: 0.000000055 (limit: at most 0.01) | [`micro`](../tests/micro.py#L173) |
+| <a id="micro-switching-the-look-changes-no-shape-and-no-stored"></a>Switching the look changes no shape and no stored colour | linux-cpu: holds | [`micro`](../tests/micro.py#L199) |
+| <a id="micro-the-electron-microscope-look-renders-without-colour"></a>The electron-microscope look renders without colour | linux-cpu: 0 (limit: under 0.02) | [`micro`](../tests/micro.py#L203) |
+| <a id="micro-in-brightfield-layers-darken-each-other-by-multiplying-as"></a>In brightfield, layers darken each other by multiplying, as on a slide | linux-cpu: 0.00173 (limit: at most 0.03) | [`micro`](../tests/micro.py#L219) |
+| <a id="micro-a-red-blood-cell-has-the-published-volume-94"></a>A red blood cell has the published volume (94 µm3) | linux-cpu: 0.126 µm³ away (limit: at most 2) | [`micro`](../tests/micro.py#L231) |
+| <a id="micro-a-red-blood-cell-has-the-published-surface-area"></a>A red blood cell has the published surface area (135 µm2) | linux-cpu: 1.1 (limit: at most 3) | [`micro`](../tests/micro.py#L233) |
+| <a id="micro-the-organelles-of-animal-and-plant-cells-never-cut"></a>The organelles of animal and plant cells never cut each other (three seeds of each) | linux-cpu: holds | [`micro`](../tests/micro.py#L248) |
+| <a id="micro-tissue-cells-fill-the-asked-shape-sharp-cells-without"></a>Tissue cells fill the asked shape: sharp cells without a gap add up to its volume within 3 percent | linux-cpu: 0.00227 (limit: at most 0.03) | [`micro`](../tests/micro.py#L283) |
+| <a id="micro-neighbouring-tissue-cells-never-touch-they-keep-their-gap"></a>Neighbouring tissue cells never touch: they keep their gap | linux-cpu: 0.4 (limit: over 0.35) | [`micro`](../tests/micro.py#L296) |
+| <a id="micro-every-tissue-cell-holds-one-nucleus"></a>Every tissue cell holds one nucleus | linux-cpu: 40 | [`micro`](../tests/micro.py#L310) |
+| <a id="micro-tissue-goes-up-to-3-000-cells"></a>Tissue goes up to 3,000 cells | linux-cpu: holds | [`micro`](../tests/micro.py#L314) |
+| <a id="micro-a-dividing-embryo-keeps-its-volume-within-2-percent"></a>A dividing embryo keeps its volume within 2 percent, checked every fourth frame over four generations | linux-cpu: 0.00691 (limit: at most 0.02) | [`micro`](../tests/micro.py#L338) |
+| <a id="micro-the-number-of-cells-doubles-with-each-generation"></a>The number of cells doubles with each generation | linux-cpu: 2 | [`micro`](../tests/micro.py#L339) |
+| <a id="micro-no-wall-shows-inside-a-clear-cell-before-it"></a>No wall shows inside a clear cell before it has split | linux-cpu: holds | [`micro`](../tests/micro.py#L384) |
+| <a id="micro-daughter-cells-do-not-overlap-when-division-ends"></a>Daughter cells do not overlap when division ends | linux-cpu: 3 (limit: over 2.97) | [`micro`](../tests/micro.py#L359) |
+| <a id="micro-a-virus-shell-follows-caspar-and-klug-12-five"></a>A virus shell follows Caspar and Klug: 12 five-fold and 10(T-1) six-fold groups, for seven shells up to T=28 | linux-cpu: holds | [`micro`](../tests/micro.py#L415) |
+| <a id="micro-a-virus-shell-keeps-the-rotations-of-an-icosahedron"></a>A virus shell keeps the rotations of an icosahedron | linux-cpu: 0.00000028 (limit: under 0.00126) | [`micro`](../tests/micro.py#L427) |
+| <a id="micro-dna-rises-0-34-nm-per-base-pair"></a>DNA rises 0.34 nm per base pair | linux-cpu: 0.0000000012 (limit: at most 0.001) | [`micro`](../tests/micro.py#L457) |
+| <a id="micro-dna-turns-once-per-10-5-base-pairs"></a>DNA turns once per 10.5 base pairs | linux-cpu: 0 (limit: at most 0.01) | [`micro`](../tests/micro.py#L459) |
+| <a id="micro-dna-is-right-handed"></a>DNA is right-handed | linux-cpu: 808 (limit: over 0) | [`micro`](../tests/micro.py#L460) |
+| <a id="micro-the-bases-of-a-dna-strand-spell-the-given"></a>The bases of a DNA strand spell the given sequence, and each meets its partner | linux-cpu: holds | [`micro`](../tests/micro.py#L479) |
+| <a id="micro-eight-minerals-have-their-textbook-angles-between-faces-within"></a>Eight minerals have their textbook angles between faces, within 0.15 degrees | linux-cpu: holds | [`micro`](../tests/micro.py#L510) |
+| <a id="micro-all-14-minerals-are-closed-convex-solids"></a>All 14 minerals are closed, convex solids | linux-cpu: 0.000000069 (limit: under 0.0001) | [`micro`](../tests/micro.py#L524) |
+| <a id="micro-crystals-on-a-mesh-sit-on-its-surface"></a>Crystals on a mesh sit on its surface | linux-cpu: 0.012 (limit: under 0.05) | [`micro`](../tests/micro.py#L546) |
+| <a id="micro-eleven-atomic-structures-have-their-published-nearest-neighbour-distance"></a>Eleven atomic structures have their published nearest-neighbour distance, within 0.012 Å | linux-cpu: 0.00291 (limit: at most 0.012) | [`micro`](../tests/micro.py#L565) |
+| <a id="micro-eleven-atomic-structures-have-the-right-number-of-neighbours"></a>Eleven atomic structures have the right number of neighbours per atom | linux-cpu: 6 | [`micro`](../tests/micro.py#L566) |
+| <a id="micro-all-six-arms-of-a-snowflake-are-equal-in"></a>All six arms of a snowflake are equal, in every preset | linux-cpu: 0 | [`micro`](../tests/micro.py#L592) |
+| <a id="micro-a-snowflake-is-one-closed-piece"></a>A snowflake is one closed piece | linux-cpu: 0 | [`micro`](../tests/micro.py#L585) |
+| <a id="micro-woven-threads-cross-without-touching-in-every-pattern"></a>Woven threads cross without touching, in every pattern | linux-cpu: holds | [`micro`](../tests/micro.py#L618) |
+| <a id="micro-knitted-rows-loop-over-and-under-each-other"></a>Knitted rows loop over and under each other | linux-cpu: "+--++--++--++--+" | [`micro`](../tests/micro.py#L653) |
+| <a id="micro-vessels-follow-murray-s-law-at-each-fork-the"></a>Vessels follow Murray's law at each fork: the cubes of the widths add up within 2 percent | linux-cpu: 0.000002 (limit: at most 0.02) | [`micro`](../tests/micro.py#L718) |
+| <a id="micro-every-branch-of-a-branching-tree-is-joined-to"></a>Every branch of a branching tree is joined to the rest | linux-cpu: 7 | [`micro`](../tests/micro.py#L733) |
+| <a id="micro-pattern-diffusion-makes-and-loses-nothing-on-any-of"></a>Pattern diffusion makes and loses nothing, on any of the tested meshes | linux-cpu: 0.0000077 (limit: at most 0.0001) | [`micro`](../tests/micro.py#L772) |
+| <a id="micro-every-pattern-preset-stays-alive-and-fills-between-5"></a>Every pattern preset stays alive and fills between 5 and 95 percent | linux-cpu: 0.29 (limit: over 0.05); 0.862 (limit: under 0.95) | [`micro`](../tests/micro.py#L783) |
+| <a id="micro-a-pattern-grows-on-a-mesh-you-already-have"></a>A pattern grows on a mesh you already have, by the asked height | linux-cpu: 0.0000023 (limit: at most 0.01) | [`micro`](../tests/micro.py#L797) |
+| <a id="micro-an-animated-pattern-ends-like-the-still-one"></a>An animated pattern ends like the still one | linux-cpu: 0 (limit: under 0.02) | [`micro`](../tests/micro.py#L823) |
+| <a id="micro-growth-only-adds-and-ends-as-exactly-the-full"></a>Growth only adds, and ends as exactly the full object | linux-cpu: holds | [`micro`](../tests/micro.py#L849) |
+| <a id="micro-no-part-flies-outside-the-finished-shape-while-it"></a>No part flies outside the finished shape while it grows | linux-cpu: holds | [`micro`](../tests/micro.py#L845) |
+| <a id="micro-brownian-motion-follows-einstein-s-law-mean-squared-distance"></a>Brownian motion follows Einstein's law: mean squared distance is 6 D t, within 10 percent | linux-cpu: 0.0222 (limit: at most 0.1) | [`micro`](../tests/micro.py#L897) |
+| <a id="micro-flow-is-fastest-in-the-middle-by-poiseuille-s"></a>Flow is fastest in the middle by Poiseuille's law | linux-cpu: holds | [`micro`](../tests/micro.py#L920) |
+| <a id="micro-copies-in-a-swarm-never-overlap-on-a-keyed"></a>Copies in a swarm never overlap on a keyed frame | linux-cpu: 4 (limit: at least 3.98) | [`micro`](../tests/micro.py#L906) |
+| <a id="micro-a-zoom-magnifies-by-the-same-factor-on-every"></a>A zoom magnifies by the same factor on every frame | linux-cpu: holds | [`micro`](../tests/micro.py#L949) |
+| <a id="micro-the-target-stays-in-the-middle-of-the-picture"></a>The target stays in the middle of the picture during a zoom | linux-cpu: 0.0000003 (limit: under 0.002); 0.00000072 (limit: under 0.002) | [`micro`](../tests/micro.py#L942) |
+| <a id="micro-a-refused-request-leaves-the-scene-as-it-was"></a>A refused request leaves the scene as it was, for 52 bad requests | linux-cpu: holds | [`micro`](../tests/micro.py#L143) |
+| <a id="micro-the-same-seed-gives-the-same-cell"></a>The same seed gives the same cell | linux-cpu: holds | [`micro`](../tests/micro.py#L272) |
+| <a id="micro-glb-exports-carry-the-colours-of-micro-objects"></a>GLB exports carry the colours of micro objects | linux-cpu: 0.503 (limit: over 0.241) | [`micro_e2e`](../tests/micro_e2e.py#L120) |
+| <a id="micro-a-dividing-embryo-exports-to-glb-with-its-shape"></a>A dividing embryo exports to GLB with its shape changes and motion | linux-cpu: holds | [`micro_e2e`](../tests/micro_e2e.py#L148) |
+| <a id="micro-in-a-glb-the-parent-cells-leave-as-their"></a>In a GLB the parent cells leave as their daughters appear, so the embryo plays right in an engine | linux-cpu: 0.00000048 (limit: under 0.001) | [`micro_e2e`](../tests/micro_e2e.py#L170) |
 
 <a id="interchange"></a>
 
@@ -607,25 +602,25 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="interchange-usd-exports-y-up-in-meters-or-z-up"></a>USD exports, Y up in meters or Z up in centimeters, land within 0.1 mm of the Blender scene, bent character included, when read with the OpenUSD library. | 0.00141 mm (limit: under 0.1) | [`interchange`](../tests/interchange.py#L118) |
-| <a id="interchange-usd-exports-pass-openusd-s-own-validators"></a>USD exports pass OpenUSD's own validators. | holds | [`interchange`](../tests/interchange.py#L113) |
-| <a id="interchange-a-usd-export-never-replaces-a-different-texture-by"></a>A USD export never replaces a different texture by surprise. | holds | [`interchange`](../tests/interchange.py#L145) |
-| <a id="interchange-a-usd-file-that-links-outside-the-workspace-is"></a>A USD file that links outside the workspace is refused before it is opened. | holds | [`interchange`](../tests/interchange.py#L189) |
-| <a id="interchange-exchange-check-catches-an-object-that-changed-by-1"></a>exchange_check catches an object that changed by 1% after the export. | holds | [`interchange`](../tests/interchange.py#L160) |
-| <a id="interchange-usd-compose-turns-and-scales-a-centimeter-y-up"></a>usd_compose turns and scales a centimeter, Y-up asset to sit right in a meter, Z-up shot. | 0 (limit: under 0.0001); 0 (limit: under 0.0001) | [`interchange`](../tests/interchange.py#L235) |
-| <a id="interchange-alembic-exports-hold-the-bent-pose-of-the-last"></a>Alembic exports hold the bent pose of the last frame, found by a reader that is not Blender's. | 0.000001 (limit: under 0.0001) | [`interchange`](../tests/interchange.py#L270) |
-| <a id="interchange-text-which-blender-s-alembic-writer-drops-is-reported"></a>Text, which Blender's Alembic writer drops, is reported instead of silently lost. | holds | [`interchange`](../tests/interchange.py#L328) |
-| <a id="interchange-front-layer-over-back-layer-gives-the-picture-rendered"></a>Front layer over back layer gives the picture rendered in one go. | 0.000089 (limit: under 0.01); 0.105 (limit: over 0.02) | [`interchange`](../tests/interchange.py#L374) |
-| <a id="interchange-light-groups-add-up-to-the-picture"></a>Light groups add up to the picture. | 0.000044 (limit: under 0.001); 0.0938 (limit: over 0.01) | [`interchange`](../tests/interchange.py#L376) |
-| <a id="interchange-exr-files-are-converted-to-the-color-space-they"></a>EXR files are converted to the color space they name. | 0.00000019 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L525) |
-| <a id="interchange-aces-conversions-match-matrices-worked-out-from-the-published"></a>ACES conversions match matrices worked out from the published primaries. | 0.00047 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L433) |
-| <a id="interchange-a-view-baked-by-image-convert-is-the-picture"></a>A view baked by image_convert is the picture Blender writes, for AgX, ACES 2.0 and Filmic. | 0.000031 (limit: under 0.001) | [`interchange`](../tests/interchange.py#L440) |
-| <a id="interchange-a-65-point-lut-of-an-agx-look-is"></a>A 65-point LUT of an AgX look is on average within 0.3 of an 8-bit step of what Blender writes. | 0.139 (limit: under 0.3); 1.75 (limit: under 2.5) | [`interchange`](../tests/interchange.py#L467) |
-| <a id="interchange-a-client-s-lut-becomes-a-view-that-a"></a>A client's LUT becomes a view that a fresh Blender applies correctly from the color folder. | 0.0000077 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L496) |
-| <a id="interchange-a-color-folder-still-works-after-it-is-moved"></a>A color folder still works after it is moved. | holds | [`interchange`](../tests/interchange.py#L500) |
-| <a id="interchange-a-studio-s-color-config-that-reads-files-outside"></a>A studio's color config that reads files outside the workspace is refused. | holds | [`interchange`](../tests/interchange.py#L544) |
-| <a id="interchange-a-delivery-opens-on-its-own-after-it-is"></a>A delivery opens on its own after it is copied elsewhere. | 2 | [`interchange`](../tests/interchange.py#L572) |
-| <a id="interchange-delivery-check-finds-changed-missing-and-extra-files"></a>delivery_check finds changed, missing and extra files. | holds | [`interchange`](../tests/interchange.py#L582) |
+| <a id="interchange-usd-exports-y-up-in-meters-or-z-up"></a>USD exports, Y up in meters or Z up in centimeters, land within 0.1 mm of the Blender scene, bent character included, when read with the OpenUSD library. | linux-cpu: 0.00141 mm (limit: under 0.1) | [`interchange`](../tests/interchange.py#L118) |
+| <a id="interchange-usd-exports-pass-openusd-s-own-validators"></a>USD exports pass OpenUSD's own validators. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L113) |
+| <a id="interchange-a-usd-export-never-replaces-a-different-texture-by"></a>A USD export never replaces a different texture by surprise. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L145) |
+| <a id="interchange-a-usd-file-that-links-outside-the-workspace-is"></a>A USD file that links outside the workspace is refused before it is opened. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L189) |
+| <a id="interchange-exchange-check-catches-an-object-that-changed-by-1"></a>exchange_check catches an object that changed by 1% after the export. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L160) |
+| <a id="interchange-usd-compose-turns-and-scales-a-centimeter-y-up"></a>usd_compose turns and scales a centimeter, Y-up asset to sit right in a meter, Z-up shot. | linux-cpu: 0 (limit: under 0.0001); 0 (limit: under 0.0001) | [`interchange`](../tests/interchange.py#L235) |
+| <a id="interchange-alembic-exports-hold-the-bent-pose-of-the-last"></a>Alembic exports hold the bent pose of the last frame, found by a reader that is not Blender's. | linux-cpu: 0.000001 (limit: under 0.0001) | [`interchange`](../tests/interchange.py#L270) |
+| <a id="interchange-text-which-blender-s-alembic-writer-drops-is-reported"></a>Text, which Blender's Alembic writer drops, is reported instead of silently lost. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L328) |
+| <a id="interchange-front-layer-over-back-layer-gives-the-picture-rendered"></a>Front layer over back layer gives the picture rendered in one go. | linux-cpu: 0.000089 (limit: under 0.01); 0.105 (limit: over 0.02) | [`interchange`](../tests/interchange.py#L374) |
+| <a id="interchange-light-groups-add-up-to-the-picture"></a>Light groups add up to the picture. | linux-cpu: 0.000044 (limit: under 0.001); 0.0938 (limit: over 0.01) | [`interchange`](../tests/interchange.py#L376) |
+| <a id="interchange-exr-files-are-converted-to-the-color-space-they"></a>EXR files are converted to the color space they name. | linux-cpu: 0.00000019 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L525) |
+| <a id="interchange-aces-conversions-match-matrices-worked-out-from-the-published"></a>ACES conversions match matrices worked out from the published primaries. | linux-cpu: 0.00047 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L433) |
+| <a id="interchange-a-view-baked-by-image-convert-is-the-picture"></a>A view baked by image_convert is the picture Blender writes, for AgX, ACES 2.0 and Filmic. | linux-cpu: 0.000031 (limit: under 0.001) | [`interchange`](../tests/interchange.py#L440) |
+| <a id="interchange-a-65-point-lut-of-an-agx-look-is"></a>A 65-point LUT of an AgX look is on average within 0.3 of an 8-bit step of what Blender writes. | linux-cpu: 0.139 (limit: under 0.3); 1.75 (limit: under 2.5) | [`interchange`](../tests/interchange.py#L467) |
+| <a id="interchange-a-client-s-lut-becomes-a-view-that-a"></a>A client's LUT becomes a view that a fresh Blender applies correctly from the color folder. | linux-cpu: 0.0000077 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L496) |
+| <a id="interchange-a-color-folder-still-works-after-it-is-moved"></a>A color folder still works after it is moved. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L500) |
+| <a id="interchange-a-studio-s-color-config-that-reads-files-outside"></a>A studio's color config that reads files outside the workspace is refused. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L544) |
+| <a id="interchange-a-delivery-opens-on-its-own-after-it-is"></a>A delivery opens on its own after it is copied elsewhere. | linux-cpu: 2 | [`interchange`](../tests/interchange.py#L572) |
+| <a id="interchange-delivery-check-finds-changed-missing-and-extra-files"></a>delivery_check finds changed, missing and extra files. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L582) |
 
 <a id="editorial"></a>
 
@@ -633,24 +628,24 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="editorial-an-edit-written-to-opentimelineio-and-read-back-shows"></a>An edit written to OpenTimelineIO and read back shows the same picture on every frame, titles, dissolves, fades and scaling included | holds | [`editorial`](../tests/editorial.py#L308) |
-| <a id="editorial-the-numbers-burned-into-the-footage-agree-with-the"></a>The numbers burned into the footage agree with the media frames in the OTIO file, read by a separate reader | holds | [`editorial`](../tests/editorial.py#L291) |
-| <a id="editorial-the-official-opentimelineio-library-reads-the-same-cut-from"></a>The official OpenTimelineIO library reads the same cut from our OTIO file | holds | [`editorial`](../tests/editorial.py#L304) |
-| <a id="editorial-the-official-cmx-3600-reader-reads-the-same-cut"></a>The official CMX 3600 reader reads the same cut from our EDL | holds | [`editorial`](../tests/editorial.py#L397) |
-| <a id="editorial-timecode-stored-inside-the-media-is-used"></a>Timecode stored inside the media is used | holds | [`editorial`](../tests/editorial.py#L298) |
-| <a id="editorial-at-whole-speeds-reverse-and-freezes-blender-shows-the"></a>At whole speeds, reverse and freezes Blender shows the exact frame the file asks for, and at fractional speeds that frame or its neighbor | holds | [`editorial`](../tests/editorial.py#L363) |
-| <a id="editorial-several-picture-tracks-become-several-edl-files-and-come"></a>Several picture tracks become several EDL files and come back together | holds | [`editorial`](../tests/editorial.py#L404) |
-| <a id="editorial-drop-frame-timecode-at-29-97-skips-the-right"></a>Drop-frame timecode at 29.97 skips the right numbers | holds | [`editorial`](../tests/editorial.py#L545) |
-| <a id="editorial-29-97-media-in-a-24-fps-edit-keeps"></a>29.97 media in a 24 fps edit keeps its frames | holds | [`editorial`](../tests/editorial.py#L566) |
-| <a id="editorial-3d-scenes-in-the-edit-are-rendered-with-handles"></a>3D scenes in the edit are rendered with handles, and every frame lands where the live scene had it | 0.755 (limit: under 2) | [`editorial`](../tests/editorial.py#L596) |
-| <a id="editorial-a-one-frame-slip-is-found-and-where"></a>A one-frame slip is found, and where | 1 | [`editorial`](../tests/editorial.py#L320) |
-| <a id="editorial-media-outside-the-workspace-is-never-opened-whether-by"></a>Media outside the workspace is never opened, whether by path, link or address | holds | [`editorial`](../tests/editorial.py#L613) |
-| <a id="editorial-two-files-of-the-same-name-are-reported-not"></a>Two files of the same name are reported, not guessed between | holds | [`editorial`](../tests/editorial.py#L624) |
-| <a id="editorial-what-cannot-go-into-the-file-is-named"></a>What cannot go into the file is named | holds | [`editorial`](../tests/editorial.py#L631) |
-| <a id="editorial-a-missing-clip-keeps-its-place-and-goes-back"></a>A missing clip keeps its place and goes back out with its original timecode | holds | [`editorial`](../tests/editorial.py#L499) |
-| <a id="editorial-nested-sequences-zoom-position-and-opacity-written-the-way"></a>Nested sequences, zoom, position and opacity written the way Resolve does are read | 0 (limit: under 0.000001); 0 (limit: under 0.0001) | [`editorial`](../tests/editorial.py#L526) |
-| <a id="editorial-a-thousand-subtitles-at-23-976-25-29-97"></a>A thousand subtitles at 23.976, 25, 29.97 and 60 fps come back out byte for byte | holds | [`editorial`](../tests/editorial.py#L689) |
-| <a id="editorial-subtitles-appear-in-the-picture-on-the-right-frame"></a>Subtitles appear in the picture on the right frame and in the right place | 0 (limit: under 20); 255 (limit: over 200) | [`editorial`](../tests/editorial.py#L661) |
+| <a id="editorial-an-edit-written-to-opentimelineio-and-read-back-shows"></a>An edit written to OpenTimelineIO and read back shows the same picture on every frame, titles, dissolves, fades and scaling included | linux-cpu: holds | [`editorial`](../tests/editorial.py#L308) |
+| <a id="editorial-the-numbers-burned-into-the-footage-agree-with-the"></a>The numbers burned into the footage agree with the media frames in the OTIO file, read by a separate reader | linux-cpu: holds | [`editorial`](../tests/editorial.py#L291) |
+| <a id="editorial-the-official-opentimelineio-library-reads-the-same-cut-from"></a>The official OpenTimelineIO library reads the same cut from our OTIO file | linux-cpu: holds | [`editorial`](../tests/editorial.py#L304) |
+| <a id="editorial-the-official-cmx-3600-reader-reads-the-same-cut"></a>The official CMX 3600 reader reads the same cut from our EDL | linux-cpu: holds | [`editorial`](../tests/editorial.py#L397) |
+| <a id="editorial-timecode-stored-inside-the-media-is-used"></a>Timecode stored inside the media is used | linux-cpu: holds | [`editorial`](../tests/editorial.py#L298) |
+| <a id="editorial-at-whole-speeds-reverse-and-freezes-blender-shows-the"></a>At whole speeds, reverse and freezes Blender shows the exact frame the file asks for, and at fractional speeds that frame or its neighbor | linux-cpu: holds | [`editorial`](../tests/editorial.py#L363) |
+| <a id="editorial-several-picture-tracks-become-several-edl-files-and-come"></a>Several picture tracks become several EDL files and come back together | linux-cpu: holds | [`editorial`](../tests/editorial.py#L404) |
+| <a id="editorial-drop-frame-timecode-at-29-97-skips-the-right"></a>Drop-frame timecode at 29.97 skips the right numbers | linux-cpu: holds | [`editorial`](../tests/editorial.py#L545) |
+| <a id="editorial-29-97-media-in-a-24-fps-edit-keeps"></a>29.97 media in a 24 fps edit keeps its frames | linux-cpu: holds | [`editorial`](../tests/editorial.py#L566) |
+| <a id="editorial-3d-scenes-in-the-edit-are-rendered-with-handles"></a>3D scenes in the edit are rendered with handles, and every frame lands where the live scene had it | linux-cpu: 0.755 (limit: under 2) | [`editorial`](../tests/editorial.py#L596) |
+| <a id="editorial-a-one-frame-slip-is-found-and-where"></a>A one-frame slip is found, and where | linux-cpu: 1 | [`editorial`](../tests/editorial.py#L320) |
+| <a id="editorial-media-outside-the-workspace-is-never-opened-whether-by"></a>Media outside the workspace is never opened, whether by path, link or address | linux-cpu: holds | [`editorial`](../tests/editorial.py#L613) |
+| <a id="editorial-two-files-of-the-same-name-are-reported-not"></a>Two files of the same name are reported, not guessed between | linux-cpu: holds | [`editorial`](../tests/editorial.py#L624) |
+| <a id="editorial-what-cannot-go-into-the-file-is-named"></a>What cannot go into the file is named | linux-cpu: holds | [`editorial`](../tests/editorial.py#L631) |
+| <a id="editorial-a-missing-clip-keeps-its-place-and-goes-back"></a>A missing clip keeps its place and goes back out with its original timecode | linux-cpu: holds | [`editorial`](../tests/editorial.py#L499) |
+| <a id="editorial-nested-sequences-zoom-position-and-opacity-written-the-way"></a>Nested sequences, zoom, position and opacity written the way Resolve does are read | linux-cpu: 0 (limit: under 0.000001); 0 (limit: under 0.0001) | [`editorial`](../tests/editorial.py#L526) |
+| <a id="editorial-a-thousand-subtitles-at-23-976-25-29-97"></a>A thousand subtitles at 23.976, 25, 29.97 and 60 fps come back out byte for byte | linux-cpu: holds | [`editorial`](../tests/editorial.py#L689) |
+| <a id="editorial-subtitles-appear-in-the-picture-on-the-right-frame"></a>Subtitles appear in the picture on the right frame and in the right place | linux-cpu: 0 (limit: under 20); 255 (limit: over 200) | [`editorial`](../tests/editorial.py#L661) |
 
 ## The tests
 
@@ -658,63 +653,63 @@ What `run` does for each test, if you prefer to type it yourself.
 
 | Test | Command | Last recorded run |
 |---|---|---|
-| `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:50 UTC, 38 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
-| `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-23 01:31 UTC, 3 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
-| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-23 01:50 UTC, 8 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 02:55 UTC, 37 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-23 01:31 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 02:59 UTC, 0 s, commit `5e410377`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
-| `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-23 01:27 UTC, 215 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
-| `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-23 01:31 UTC, 13 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
-| `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:31 UTC, 10 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
-| `cutouts` | `python3 bench/cutouts.py --exe target/release/blender-gpu-mcp` | 2026-12-23 01:44 UTC, 558 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/cutouts.log) |
-| `dam_break` | `python3 tests/dam_break.py --picture docs/images/dam-break.svg` | 2026-12-23 03:09 UTC, 302 s, commit `3c0d409a`, [output](../tests/proof/runs/linux-cpu/dam_break.log) |
-| `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 7 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
-| `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-23 01:28 UTC, 98 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
-| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:52 UTC, 119 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
-| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 44 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
-| `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:54 UTC, 107 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/engines.log) |
-| `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:26 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
-| `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-23 01:28 UTC, 68 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
-| `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-23 01:52 UTC, 115 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
-| `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-23 02:53 UTC, 227 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/footage.log) |
-| `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:35 UTC, 22 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/gpu.log) |
-| `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 03:43 UTC, 51 s, commit `976b6ea4`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
-| `human_motion` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` | 2026-12-23 01:53 UTC, 17 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/human_motion.log) |
-| `impossible` | `python3 tests/impossible.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:21 UTC, 15 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/impossible.log) |
-| `impossible_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py` | 2026-12-23 01:20 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/impossible_math.log) |
-| `interchange` | `python3 tests/interchange.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:30 UTC, 57 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/interchange.log) |
-| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/live.log) |
-| `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-23 01:32 UTC, 5 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
-| `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
-| `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:22 UTC, 27 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/matter.log) |
-| `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-23 01:20 UTC, 124 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
-| `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 02:49 UTC, 4 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
-| `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-23 01:32 UTC, 4 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/measured.log) |
-| `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-23 01:26 UTC, 95 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/micro.log) |
-| `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 6 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
-| `models` | `python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest` | 2026-12-23 01:32 UTC, 35 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/models.log) |
-| `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 7 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/motion.log) |
-| `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-23 01:24 UTC, 8 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
-| `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-23 01:21 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
-| `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
-| `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-23 02:53 UTC, 197 s, commit `2aa69afd`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
-| `rig_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py` | 2026-12-23 01:21 UTC, 22 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/rig_blender.log) |
-| `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:21 UTC, 9 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
-| `rigid_check` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py` | 2026-12-23 01:18 UTC, 48 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/rigid_check.log) |
-| `safety` | `python3 tests/safety.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:34 UTC, 11 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/safety.log) |
-| `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-23 01:32 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
-| `scene_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py` | 2026-12-23 01:32 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/scene_state.log) |
-| `sculpt_precision` | `python3 tests/sculpt_precision.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/sculpt_precision.log) |
-| `session_check` | `python3 tests/session_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:32 UTC, 16 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/session_check.log) |
-| `studio_publish` | `python3 tests/studio_publish.py target/release/blender-gpu-mcp "$(mktemp -d)"/publish` | 2026-12-23 01:32 UTC, 5 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/studio_publish.log) |
-| `style` | `python3 tests/style.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:30 UTC, 191 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/style.log) |
-| `style_calibrate` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py` | 2026-12-23 01:33 UTC, 66 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/style_calibrate.log) |
-| `style_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_math.py` | 2026-12-23 01:32 UTC, 2 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/style_math.log) |
-| `style_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_state.py` | 2026-12-23 01:29 UTC, 21 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/style_state.log) |
-| `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:29 UTC, 87 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/surface.log) |
-| `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-23 01:32 UTC, 1 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
-| `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:24 UTC, 57 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 02:59 UTC, 155 s, commit `5e410377`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
-| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-23 01:23 UTC, 213 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
-| `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 01:33 UTC, 14 s, commit `cad16b00`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |
+| `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:32 UTC, 28 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
+| `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
+| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 8 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-23 04:14 UTC, 37 s, commit `32e58add`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-23 04:44 UTC, 0 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-23 04:44 UTC, 0 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-23 04:21 UTC, 275 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
+| `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-23 04:33 UTC, 12 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
+| `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
+| `cutouts` | `python3 bench/cutouts.py --exe target/release/blender-gpu-mcp` | 2026-12-23 04:44 UTC, 581 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/cutouts.log) |
+| `dam_break` | `python3 tests/dam_break.py --picture docs/images/dam-break.svg` | 2026-12-23 04:24 UTC, 495 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/dam_break.log) |
+| `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 7 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
+| `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-23 04:29 UTC, 78 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
+| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:27 UTC, 94 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/e2e.log)<br>2026-12-23 04:00 UTC, 41 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/e2e.log) |
+| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:32 UTC, 42 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
+| `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:29 UTC, 112 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/engines.log) |
+| `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
+| `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-23 04:30 UTC, 62 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
+| `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-23 04:28 UTC, 123 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
+| `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-23 04:20 UTC, 208 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/footage.log) |
+| `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 8 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/gpu.log)<br>2026-12-23 03:59 UTC, 19 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/gpu.log) |
+| `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 29 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
+| `human_motion` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` | 2026-12-23 04:33 UTC, 16 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/human_motion.log) |
+| `impossible` | `python3 tests/impossible.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/impossible.log) |
+| `impossible_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/impossible_math.log) |
+| `interchange` | `python3 tests/interchange.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:31 UTC, 60 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/interchange.log) |
+| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/live.log) |
+| `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-23 04:34 UTC, 3 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
+| `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
+| `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 30 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/matter.log) |
+| `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-23 04:28 UTC, 102 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
+| `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 3 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
+| `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/measured.log) |
+| `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-23 04:30 UTC, 99 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/micro.log) |
+| `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 4 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
+| `models` | `python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest` | 2026-12-23 04:32 UTC, 37 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/models.log) |
+| `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 5 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/motion.log) |
+| `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-23 04:34 UTC, 8 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
+| `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
+| `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
+| `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-23 04:24 UTC, 179 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
+| `rig_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py` | 2026-12-23 04:33 UTC, 19 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/rig_blender.log) |
+| `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 9 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
+| `rigid_check` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py` | 2026-12-23 04:32 UTC, 40 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/rigid_check.log) |
+| `safety` | `python3 tests/safety.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/safety.log)<br>2026-12-23 04:00 UTC, 4 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/safety.log) |
+| `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
+| `scene_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/scene_state.log) |
+| `sculpt_precision` | `python3 tests/sculpt_precision.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/sculpt_precision.log) |
+| `session_check` | `python3 tests/session_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 11 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/session_check.log)<br>2026-12-23 04:00 UTC, 16 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/session_check.log) |
+| `studio_publish` | `python3 tests/studio_publish.py target/release/blender-gpu-mcp "$(mktemp -d)"/publish` | 2026-12-23 04:34 UTC, 5 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/studio_publish.log) |
+| `style` | `python3 tests/style.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:26 UTC, 148 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/style.log) |
+| `style_calibrate` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py` | 2026-12-23 04:31 UTC, 90 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/style_calibrate.log) |
+| `style_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_math.py` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/style_math.log) |
+| `style_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_state.py` | 2026-12-23 04:33 UTC, 18 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/style_state.log) |
+| `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:30 UTC, 96 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/surface.log) |
+| `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-23 04:34 UTC, 1 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
+| `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:31 UTC, 68 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/together.log) |
+| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-23 04:38 UTC, 223 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
+| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-23 04:23 UTC, 218 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
+| `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

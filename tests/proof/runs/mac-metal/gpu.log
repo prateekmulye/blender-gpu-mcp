@@ -1,0 +1,3 @@
+gpu_info: {"backend": "METAL", "device": "GPU", "gpus": ["Apple M5 Pro (GPU - 16 cores)"]}
+1280x720, 128 samples: first 4.2 s, then 2.7 s on {"backend": "METAL", "device": "GPU", "gpus": ["Apple M5 Pro (GPU - 16 cores)"]}
+GPU PASS

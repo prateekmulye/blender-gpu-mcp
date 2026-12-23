@@ -68,7 +68,7 @@
         {"@type": "Question", "name": "Does it run Python that the AI writes?",
          "acceptedAnswer": {"@type": "Answer", "text": "No. There is no raw Python tool. The model can only call named operations with checked, bounded inputs. Blender starts with --factory-startup --disable-autoexec, talks to the server over 127.0.0.1 with a 256-bit token, and every file path is confined to one workspace folder."}},
         {"@type": "Question", "name": "Does it use the GPU on an M1, M2, M3, M4 or M5 Mac?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Cycles is set to use Metal by default on Apple Silicon, with GPU denoising. No Mac run is recorded on the proof page yet, so no speeds are given. The first Metal render compiles shaders and can take a few minutes once. Other systems use OptiX, CUDA, HIP or oneAPI, or the CPU."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Cycles is set to use Metal by default on Apple Silicon, with GPU denoising. This is recorded on an Apple M5 Pro; the other chips have not been tried. The first Metal render compiles shaders and can take a few minutes once. Other systems use OptiX, CUDA, HIP or oneAPI, or the CPU."}},
         {"@type": "Question", "name": "Which game engines can use the exports?",
          "acceptedAnswer": {"@type": "Answer", "text": "GLB files load in three.js and Bevy (both tested; Godot not yet tested) (+Y up, meters, no Draco, no required extensions), with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout. The test suite checks them with the Khronos glTF Validator, three.js, Phaser 4 and Bevy 0.20."}},
         {"@type": "Question", "name": "Does it collect telemetry?",
@@ -123,7 +123,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 </header>
 <main>
 <ul class="facts">
-<li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. The recorded tests ran on Linux; Windows is untested.</li>
+<li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. Most recorded tests ran on Linux and four on an M5 Pro; Windows is untested.</li>
 <li><strong>GPU rendering by default.</strong> Cycles on Metal, then OptiX, CUDA, HIP or oneAPI, with GPU denoising. CPU only when there is no GPU, and it says so.</li>
 <li><strong>Safe by design.</strong> No raw Python tool. Loopback socket with a 256-bit token, every path confined to one workspace, no telemetry.</li>
 <li><strong>Covers Blender's workspaces.</strong> 248 typed tools in 29 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing, storyboards and impossible geometry.</li>
@@ -147,7 +147,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <h2 id="proof">Every claim is measured</h2>
 <p>The numbers come from recorded runs in real Blender. <a href="proof.html">The proof page</a> has every claim, the line of code that decides it and the command that repeats it, and says what is not proven.</p>
 <!-- proof:start (written by scripts/proof.py page) -->
-<p>444 of 447 claims have a recorded run.</p>
+<p>444 of 444 claims have a recorded run.</p>
 <table>
 <thead><tr><th>We say</th><th>Measured</th></tr></thead>
 <tbody>
@@ -209,7 +209,7 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 <h3>Does it run Python that the AI writes?</h3>
 <p>No. The model can only call named operations with checked inputs. Blender starts with <code>--factory-startup --disable-autoexec</code>, and every file path stays inside one workspace folder.</p>
 <h3>Does it use the GPU on an M1 to M5 Mac?</h3>
-<p>Cycles is set to use Metal by default, with GPU denoising. It has been used on an M5 Pro, but <a href="proof.html#not-proven">no Mac run is recorded yet</a>, so we give no speeds.</p>
+<p>Cycles is set to use Metal by default, with GPU denoising. On an M5 Pro this <a href="proof.html#gpu">is recorded</a>: a 1280x720 picture with 128 samples takes 2.7 seconds once the shaders are compiled, for one small test scene. The other M chips have not been tried.</p>
 <h3>Which game engines can use the exports?</h3>
 <p>GLB files load in three.js and Bevy (both tested; Godot not yet tested), with skins, animation clips and morph targets. Sprite atlases come with Phaser atlas JSON and a Bevy grid layout.</p>
 <h3>Can I watch Claude work in Blender?</h3>
