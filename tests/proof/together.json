@@ -2,7 +2,7 @@
  "suite": "tests/together.py",
  "tools": {
   "add_primitive": {
-   "ok": 7,
+   "ok": 8,
    "refused": 0
   },
   "biped_new": {
@@ -10,6 +10,10 @@
    "refused": 0
   },
   "boolean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "brush_stroke": {
    "ok": 1,
    "refused": 0
   },
@@ -114,7 +118,7 @@
    "refused": 0
   },
   "mesh_info": {
-   "ok": 4,
+   "ok": 9,
    "refused": 0
   },
   "micro_info": {

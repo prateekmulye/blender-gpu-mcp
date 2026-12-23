@@ -13,7 +13,7 @@ import json, os, subprocess, sys, time
 
 exe, ws = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff,style,video,editorial,rigging,matter"
+SETS = "core,modeling,animation,render,vfx,precision,surface,worlds,motion,crowds,destruct,fluids,impossible,micro,interchange,handoff,style,video,editorial,rigging,matter,brushes"
 LAST = 72
 
 
@@ -120,6 +120,13 @@ dropped = s("matter_bake", frames=[1, LAST])
 fell = next(o for o in dropped["objects"] if o["object"] == "Steel ball")["first_hit"]  # 0.639 s and 6.26 m/s from 2 m
 assert fell[0] == 17 and abs(fell[1] - 6.26) < 0.05, dropped
 
+# A boulder shaped by one of Blender's own brushes.
+s("add_primitive", kind="uv_sphere", name="Boulder", size=1.6, segments=96, location=[-14, -8, 0.7])
+smooth = s("mesh_info", object="Boulder")["bounds_max"][2]
+s("brush_stroke", object="Boulder", mode="sculpt", brush="Clay Strips", radius=0.5, strength=1, strokes=[{"path": [[-14.4, -8, 1.5], [-13.6, -8, 1.5]]}])
+boulder = s("mesh_info", object="Boulder")
+assert boulder["bounds_max"][2] > smooth + 0.01, (smooth, boulder)
+
 # A basin with a floating cork, and a square still wet from rain.
 s("add_primitive", kind="cube", name="Basin", size=1, scale=[4.4, 3.4, 0.7], location=[-8.8, -4, 0.4])
 s("add_primitive", kind="cube", name="Hollow", size=1, scale=[4, 3, 0.7], location=[-8.8, -4, 0.55])
@@ -154,6 +161,7 @@ def measure(s):
     assert c["measured"]["fits"] and c["measured"]["lowest_foot_cm"] >= -0.1, c
     c = s("mesh_info", object="Ring")
     assert c["watertight"] and c["faces"] == ring["faces"] and c["materials"] == ["Old bronze"], c
+    assert s("mesh_info", object="Boulder") == boulder
     # The whole reply: sizes in micrometres, the scale, the field. A town must not change a cell.
     assert s("micro_info") == micro
     c = s("fluids_info")

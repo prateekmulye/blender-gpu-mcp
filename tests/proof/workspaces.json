@@ -6,7 +6,7 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 168,
+   "ok": 205,
    "refused": 0
   },
   "anim_info": {
@@ -106,7 +106,7 @@
    "refused": 0
   },
   "describe": {
-   "ok": 540,
+   "ok": 1238,
    "refused": 0
   },
   "driver": {
@@ -250,7 +250,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 201,
+   "ok": 262,
    "refused": 0
   },
   "rig_bind": {
@@ -318,7 +318,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 66,
+   "ok": 67,
    "refused": 0
   },
   "set_world": {

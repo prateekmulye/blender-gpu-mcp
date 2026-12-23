@@ -1,5 +1,5 @@
 {
- "source": "a91a2c6ecb4620999f2a3b2eccceaca43c4a28579e813aebcf0b511787eeb4a2",
+ "source": "35095175189cc4d359ee31108a91e7cd62b4787bf7ec191ff2cc7c14ffec4d28",
  "tasks": [
   {
    "workspace": "Layout",
@@ -309,41 +309,51 @@
    "workspace": "Layout",
    "task": "Scatter thousands of objects by rule, with no overlaps",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 86,
+   "state": "proven",
    "tools": [
     "scatter"
-   ]
+   ],
+   "test": "tests/worlds.py",
+   "line": "self.assertGreater(per, 0.57)"
   },
   {
    "workspace": "Layout",
    "task": "Build cities, roads and terrain",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 86,
+   "state": "proven",
    "tools": [
-    "terrain_new"
-   ]
+    "terrain_new",
+    "city_new",
+    "road_new"
+   ],
+   "test": "tests/worlds.py",
+   "line": "self.assertGreater(self.apart(p, polys[j]), -1e-3, \"two buildings overlap\")"
   },
   {
    "workspace": "Layout",
    "task": "Keep one shot's layers apart with view layers",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
-    "view_layers"
-   ]
+    "view_layers",
+    "layers_render"
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert o[\"mean\"] < 0.01 and 0.02 < o[\"front_covers\"] < 0.5, o"
   },
   {
    "workspace": "Layout",
    "task": "Bring in and write USD and Alembic scenes",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
-    "usd_import"
-   ]
+    "usd_export",
+    "usd_import",
+    "alembic_export",
+    "alembic_import"
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert gap(mesh(seen, obj)[\"points\"][f], truth[obj][f]) < 1e-4, (name, obj, f)"
   },
   {
    "workspace": "Modeling",
@@ -861,11 +871,14 @@
    "workspace": "Modeling",
    "task": "Hard-surface CAD parts with exact edges",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 79,
+   "state": "proven",
    "tools": [
-    "precision toolset"
-   ]
+    "precise_model",
+    "precise_inspect",
+    "precise_place"
+   ],
+   "test": "tests/precise_check.py",
+   "line": "check(text.count(\"bore axis\") == 5 and \"vol=2.576\" in text, text)"
   },
   {
    "workspace": "UV Editing",
@@ -1026,11 +1039,12 @@
    "workspace": "UV Editing",
    "task": "Tile pictures without visible seams",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_tile"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert t[\"seam_before\"] > 1.5 and t[\"seamless\"], t"
   },
   {
    "workspace": "Sculpting",
@@ -1861,31 +1875,35 @@
    "workspace": "Texture Paint",
    "task": "Paint a model by projecting pictures from an image model",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
+    "surface_views",
     "surface_project"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert min(held) > 26, held"
   },
   {
    "workspace": "Texture Paint",
    "task": "Add wear, dirt and growth in layers",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_material"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert grown[0] < 0.1 and grown[0] < grown[1] < grown[2] and grown[2] > 0.3, grown"
   },
   {
    "workspace": "Texture Paint",
    "task": "Bake every map a game engine needs",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_bake"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert {\"baseColorTexture\", \"metallicRoughnessTexture\"} <= set(pbr) and {\"normalTexture\", \"occlusionTexture\", \"emissiveTexture\"} <= set(m), m"
   },
   {
    "workspace": "Shading",
@@ -2029,11 +2047,12 @@
    "workspace": "Shading",
    "task": "Ready-made layered materials: rust, moss, snow, dust",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 88,
+   "state": "proven",
    "tools": [
     "surface_material"
-   ]
+   ],
+   "test": "tests/surface.py",
+   "line": "assert is_red(a[0][\"current\"][128][128]) and not any(is_red(c) for r in a[1][\"current\"] for c in r)"
   },
   {
    "workspace": "Animation",
@@ -2385,15 +2404,20 @@
   },
   {
    "workspace": "Animation",
-   "task": "Paint bone weights with a brush",
+   "task": "Paint, smear and fade bone weights with a brush",
    "covers": [
     "PAINT_WEIGHT brush",
     "PAINT_WEIGHT smear",
     "brush WEIGHT DRAW",
     "brush WEIGHT SMEAR"
    ],
-   "state": "missing",
-   "why": "No brush tool yet. Blender's weight strokes do run with nothing on screen."
+   "state": "proven",
+   "tools": [
+    "run_op",
+    "brush_stroke",
+    "brush_shape"
+   ],
+   "test": "tests/workspaces.py"
   },
   {
    "workspace": "Animation",
@@ -2406,11 +2430,13 @@
    "workspace": "Animation",
    "task": "Animate crowds, herds and flocks",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 87,
+   "state": "proven",
    "tools": [
+    "crowd_cast",
     "crowd_new"
-   ]
+   ],
+   "test": "tests/crowd_blender.py",
+   "line": "self.assertEqual(hits, 0)"
   },
   {
    "workspace": "Animation",
@@ -2608,21 +2634,24 @@
    "workspace": "Rendering",
    "task": "Render view layers for compositing in one call",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
     "layers_render"
-   ]
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert s[\"mean\"] < 0.001 and min(s[\"each\"].values()) > 0.01, s"
   },
   {
    "workspace": "Rendering",
    "task": "Studio colour: ACES, OCIO and lookup tables",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
-    "color_manage"
-   ]
+    "color_manage",
+    "lut_export"
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert witness(\"aces\", path=at(\"ramp.exr\"), to=[at(f\"conv/{space}.exr\"), space])[\"relative\"] < 0.002"
   },
   {
    "workspace": "Compositing",
@@ -2702,11 +2731,12 @@
    "workspace": "Compositing",
    "task": "Put together separate render layers and passes",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 89,
+   "state": "proven",
    "tools": [
     "layers_render"
-   ]
+   ],
+   "test": "tests/interchange.py",
+   "line": "assert o[\"mean\"] < 0.01 and 0.02 < o[\"front_covers\"] < 0.5, o"
   },
   {
    "workspace": "Compositing",
@@ -3612,13 +3642,14 @@
   },
   {
    "workspace": "Motion Tracking",
-   "task": "Turn filmed people into motion",
+   "task": "Bring in the motion of filmed people from a capture file (BVH or FBX)",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 84,
+   "state": "proven",
    "tools": [
     "motion_import"
-   ]
+   ],
+   "test": "tests/motion_blender.py",
+   "line": "self.assertLess(np.abs(seen - truth[::5]).max(), 2e-3)  # every fifth of 120 per second"
   },
   {
    "workspace": "Masking",
@@ -3916,21 +3947,29 @@
    "workspace": "Physics and hair",
    "task": "Water, fog, wet looks and light through water",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 92,
+   "state": "proven",
    "tools": [
-    "fluid_presets"
-   ]
+    "water_surface",
+    "fog",
+    "wet_surface",
+    "caustics",
+    "optic_material"
+   ],
+   "test": "tests/fluids_blender.py",
+   "line": "self.assertAlmostEqual(bent, want, delta=0.2)"
   },
   {
    "workspace": "Physics and hair",
    "task": "Break things apart",
    "covers": [],
-   "state": "in a pull request",
-   "pr": 90,
+   "state": "proven",
    "tools": [
-    "fracture"
-   ]
+    "fracture",
+    "fracture_bond",
+    "destruct_bake"
+   ],
+   "test": "tests/destruct_blender.py",
+   "line": "self.assertLess(abs(got - total) / total, 1e-3)"
   }
  ]
 }
