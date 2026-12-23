@@ -76,5 +76,6 @@ def _():
     assert val("objects/Camera", "matrix_world") != before
 
 
-gap(W, "Follow a moving object's position and turning in footage", "Object solve needs its own tracks list, and solve_camera only solves the camera.")
+seen(W, "Follow a moving object's position and turning in footage", "tests/footage.py", 'assert got["fit_px"] < 0.3 and off < 2 and turn < 1.5', ["track_features", "solve_object"])
+seen(W, "Follow a moving object while the camera moves too", "tests/footage.py", 'assert got["fit_px"] < 0.5 and turn < 2 and path < 0.15', ["track_features", "solve_camera", "solve_object"])
 seen(W, "Bring in the motion of filmed people from a capture file (BVH or FBX)", "tests/motion_blender.py", 'self.assertLess(np.abs(seen - truth[::5]).max(), 2e-3)  # every fifth of 120 per second', ["motion_import"])

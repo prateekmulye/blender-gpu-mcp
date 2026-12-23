@@ -45,6 +45,7 @@ const OUTPUT_ONLY: &[&str] = &[
     "turntable",
     "storyboard",
     "bake_normals",
+    "cutout",
 ];
 /// Tools that never need Blender running.
 const NO_BLENDER: &[&str] = &[

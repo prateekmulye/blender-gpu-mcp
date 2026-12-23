@@ -22,6 +22,7 @@ import contextlib
 import math
 
 import bpy
+import mathutils
 
 from .ops import OpError, _choice, _name, _obj
 
@@ -363,7 +364,9 @@ def _convert(p, v, label):
             raise OpError(f"{label} is too large to set here")
         conv = [_scalar(p, x, label) for x in flat]
         if len(dims) > 1:
-            return [conv[i * dims[1]:(i + 1) * dims[1]] for i in range(dims[0])]
+            rows = [conv[i * dims[1]:(i + 1) * dims[1]] for i in range(dims[0])]
+            # Blender reads plain lists column by column; a Matrix keeps the rows that describe shows.
+            return mathutils.Matrix(rows) if p.type == "FLOAT" and p.subtype == "MATRIX" else rows
         return conv
     return _scalar(p, v, label)
 
@@ -394,6 +397,8 @@ def _scalar(p, x, label):
 
 def _snapshot(owner, key):
     v = getattr(owner, key)
+    if isinstance(v, mathutils.Matrix):
+        return v.copy()
     if hasattr(v, "__len__") and not isinstance(v, (str, set, bpy.types.ID)) and not hasattr(v, "bl_rna"):
         try:
             return [list(r) if hasattr(r, "__len__") else r for r in v]

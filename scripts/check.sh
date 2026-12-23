@@ -91,6 +91,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/interchange.py target/debug/blender-gpu-mcp "$ws/interchange"   # USD, Alembic, layers, color, read by a second program
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py   # the object solver alone, in Blender for its numpy
+  python3 tests/footage.py target/debug/blender-gpu-mcp   # cut-outs and tracking against filmed truth
   python3 tests/measured.py target/debug/blender-gpu-mcp
   python3 tests/editorial.py target/debug/blender-gpu-mcp "$ws/editorial"   # edits out to OTIO and EDL and back, frame by frame
   python3 tests/brushes.py target/debug/blender-gpu-mcp   # repeatable strokes, refusals, and a match with recorded mouse strokes

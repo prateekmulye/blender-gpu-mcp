@@ -5,7 +5,7 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 
 | | Proven | In an open pull request | Missing | Total | Proven share |
 |---|---|---|---|---|---|
-| Professional tasks, by workspace (below) | 284 | 0 | 16 | 300 | 95% |
+| Professional tasks, by workspace (below) | 291 | 0 | 14 | 305 | 95% |
 | Blender's own toolbar buttons | 215 | 0 | 16 | 231 | 93% |
 | Blender's own brush types | 80 | 0 | 0 | 80 | 100% |
 | Nodes, modifiers, constraints, strips and object types | 719 | 0 | 9 | 728 | 99% |
@@ -28,15 +28,15 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 | Sculpting | 46 | 0 | 1 | 98% |
 | Texture Paint | 15 | 0 | 0 | 100% |
 | Shading | 11 | 0 | 1 | 92% |
-| Animation | 30 | 0 | 1 | 97% |
+| Animation | 32 | 0 | 1 | 97% |
 | Rendering | 13 | 0 | 1 | 93% |
 | Compositing | 7 | 0 | 1 | 88% |
 | Geometry Nodes | 7 | 0 | 1 | 88% |
 | Scripting | 6 | 0 | 1 | 86% |
 | Grease Pencil | 25 | 0 | 1 | 96% |
 | Video Editing | 15 | 0 | 1 | 94% |
-| Motion Tracking | 11 | 0 | 1 | 92% |
-| Masking | 6 | 0 | 1 | 86% |
+| Motion Tracking | 13 | 0 | 0 | 100% |
+| Masking | 9 | 0 | 0 | 100% |
 | Physics and hair | 16 | 0 | 2 | 89% |
 
 ### Layout
@@ -242,6 +242,8 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Bring motion capture onto a character (`motion_import`; tests/motion.py)
 - [x] Walk and run cycles with planted feet (`gait_cycle`; tests/motion.py)
 - [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py)
+- [x] Walk a character along a path without sliding feet (`walk_path`; tests/motion.py)
+- [x] Make a character look at something with eyes, head and body (`look_at`; tests/motion.py)
 - [ ] **Missing:** Move keys with sound. Baking sound to a curve reads a file through the graph editor, which is off.
 
 ### Rendering
@@ -353,18 +355,21 @@ This page is written by `scripts/coverage.py` from runs in real Blender. Do not 
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py)
+- [x] Follow a moving object's position and turning in footage (`track_features`, `solve_object`; tests/footage.py)
+- [x] Follow a moving object while the camera moves too (`track_features`, `solve_camera`, `solve_object`; tests/footage.py)
 - [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py)
-- [ ] **Missing:** Follow a moving object's position and turning in footage. Object solve needs its own tracks list, and solve_camera only solves the camera.
 
 ### Masking
 
 - [x] Draw circles, boxes and free shapes, add and subtract (`mask`; tests/e2e.py)
-- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/e2e.py)
+- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/footage.py)
 - [x] Move, turn and scale mask points (`mask`, `run_op`; tests/workspaces.py)
 - [x] Soften edges and set how curves bend (`mask`, `set_props`, `run_op`; tests/workspaces.py)
 - [x] Animate a mask's shape over time (`mask`, `run_op`, `set_props`; tests/workspaces.py)
 - [x] Order, blend and hide mask layers (`mask`, `set_props`; tests/workspaces.py)
-- [ ] **Missing:** Cut a subject out of footage by itself (AI roto). Not built. It needs a segmentation model on the computer; the mask tool can take its outlines.
+- [x] Cut a subject out of footage by itself (AI roto) (`cutout`, `cutout_load`; bench/cutouts.py)
+- [x] Turn a cut-out into an outline that can be edited by hand (`cutout_load`, `compositor`; tests/footage.py)
+- [x] Put CG behind a filmed subject (`cutout_load`, `compositor`; tests/footage.py)
 
 ### Physics and hair
 

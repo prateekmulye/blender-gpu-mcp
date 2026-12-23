@@ -43,6 +43,10 @@ tools:
   - mcp__blender-gpu-mcp__mask
   - mcp__plugin_bgmcp_blender-gpu-mcp__clip_load
   - mcp__blender-gpu-mcp__clip_load
+  - mcp__plugin_bgmcp_blender-gpu-mcp__cutout
+  - mcp__blender-gpu-mcp__cutout
+  - mcp__plugin_bgmcp_blender-gpu-mcp__cutout_load
+  - mcp__blender-gpu-mcp__cutout_load
   - mcp__plugin_bgmcp_blender-gpu-mcp__view_layers
   - mcp__blender-gpu-mcp__view_layers
   - mcp__plugin_bgmcp_blender-gpu-mcp__layers_render

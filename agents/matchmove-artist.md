@@ -51,6 +51,12 @@ tools:
   - mcp__blender-gpu-mcp__camera_lens
   - mcp__plugin_bgmcp_blender-gpu-mcp__set_props
   - mcp__blender-gpu-mcp__set_props
+  - mcp__plugin_bgmcp_blender-gpu-mcp__solve_object
+  - mcp__blender-gpu-mcp__solve_object
+  - mcp__plugin_bgmcp_blender-gpu-mcp__cutout
+  - mcp__blender-gpu-mcp__cutout
+  - mcp__plugin_bgmcp_blender-gpu-mcp__cutout_load
+  - mcp__blender-gpu-mcp__cutout_load
 skills:
   - bgmcp:blender-gpu-mcp
   - bgmcp:vfx-shot

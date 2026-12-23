@@ -1,8 +1,8 @@
 {
  "model": "qwen3-4b",
  "mode": "default",
- "passed": 2,
- "of": 15,
+ "passed": 4,
+ "of": 20,
  "tasks": [
   {
    "task": "red-box",
@@ -183,6 +183,66 @@
    "last_prompt_tokens": 7226,
    "output_tokens": 214,
    "seconds": 99.1
+  },
+  {
+   "task": "drape",
+   "pass": false,
+   "calls": 12,
+   "errors": 0,
+   "end": "answered",
+   "why": "AssertionError: bake_physics: nothing to bake: add rigid bodies, particles, cloth, soft bodies or a fluid first",
+   "first_prompt_tokens": 6789,
+   "last_prompt_tokens": 8314,
+   "output_tokens": 604,
+   "seconds": 444.5
+  },
+  {
+   "task": "round-edges",
+   "pass": true,
+   "calls": 8,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6783,
+   "last_prompt_tokens": 7913,
+   "output_tokens": 343,
+   "seconds": 185.3
+  },
+  {
+   "task": "light-mesh",
+   "pass": false,
+   "calls": 11,
+   "errors": 2,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6800,
+   "last_prompt_tokens": 8030,
+   "output_tokens": 565,
+   "seconds": 243.7
+  },
+  {
+   "task": "remove",
+   "pass": true,
+   "calls": 4,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6787,
+   "last_prompt_tokens": 7287,
+   "output_tokens": 144,
+   "seconds": 64.6
+  },
+  {
+   "task": "sprites",
+   "pass": false,
+   "calls": 4,
+   "errors": 0,
+   "end": "answered",
+   "why": "",
+   "first_prompt_tokens": 6796,
+   "last_prompt_tokens": 7614,
+   "output_tokens": 183,
+   "seconds": 88.9
   }
  ]
 }

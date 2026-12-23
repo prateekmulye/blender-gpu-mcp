@@ -1,6 +1,6 @@
 W = "Masking"
 seen(W, "Draw circles, boxes and free shapes, add and subtract", "tests/e2e.py", 'fm = data(tool("mask", name="Follow"', ["mask"])
-seen(W, "Make a mask follow a tracked point", "tests/e2e.py", 'assert fm["points"] == 4, fm', ["mask", "track_features"])
+seen(W, "Make a mask follow a tracked point", "tests/footage.py", '"mask in the wrong place"', ["mask", "track_features"])
 
 
 def shape():
@@ -50,4 +50,7 @@ def _():
     near(val(at, "alpha"), 0.5)
 
 
-gap(W, "Cut a subject out of footage by itself (AI roto)", "Not built. It needs a segmentation model on the computer; the mask tool can take its outlines.")
+# The model runs beside the server, so its part is measured by the benchmark and the tools' part by the footage suite.
+seen(W, "Cut a subject out of footage by itself (AI roto)", "bench/cutouts.py", "if same[worst] < least:", ["cutout", "cutout_load"])
+seen(W, "Turn a cut-out into an outline that can be edited by hand", "tests/footage.py", "assert min(fits.values()) > 0.97, fits", ["cutout_load", "compositor"])
+seen(W, "Put CG behind a filmed subject", "tests/footage.py", "assert len(on) > 5000 and max(on) <= 2 and max(off) <= 2", ["cutout_load", "compositor"])

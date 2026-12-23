@@ -20,6 +20,10 @@
   "why": "Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests."
  },
  {
+  "what": "Tracking and cut-outs on real filmed footage.",
+  "why": "The shots are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder."
+ },
+ {
   "what": "Paid AI video models.",
   "why": "The handoff pack and the check of what comes back are tested with plates made by the test. No clip from a paid model has been through it."
  },

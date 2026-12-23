@@ -1359,17 +1359,20 @@ def op_portal_send(args):
     frames = _frames(args, required=True)
     m = mathutils.Matrix(json.loads(raw))
     normal = side.matrix_world.to_3x3() @ mathutils.Vector((0, 0, 1))
+    bound = any(getattr(md, "object", None) or md.type in ("ARMATURE", "SURFACE_DEFORM") for md in actor.modifiers)
     track, dist = [], []
     with _AtFrames() as at:
         for f in range(frames[0], frames[1] + 1):
             at(f)
-            mw = actor.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.copy()
+            ev = actor.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            mw = ev.matrix_world.copy()
             track.append(m @ mw)
-            dist.append(float((mw.translation - side.matrix_world.translation) @ normal))
+            # bones can carry a body away while its object stays put, so a bound mesh is where its shape is
+            spot = mw @ (sum((mathutils.Vector(c) for c in ev.bound_box), mathutils.Vector()) / 8) if bound else mw.translation
+            dist.append(float((spot - side.matrix_world.translation) @ normal))
     crossing = next((frames[0] + i for i in range(1, len(dist)) if dist[i - 1] > 0 >= dist[i]), None)
     if crossing is None:
         raise OpError(f"{actor.name} never crosses the front of {side.name} in frames {frames[0]}-{frames[1]}; animate it first")
-    bound = any(getattr(md, "object", None) or md.type in ("ARMATURE", "SURFACE_DEFORM") for md in actor.modifiers)
     if bound or actor.parent_type == "ARMATURE":
         # An armature or lattice stays behind, so the copy reads the finished shape instead of repeating the modifiers.
         c = bpy.data.objects.new(name, bpy.data.meshes.new(name))

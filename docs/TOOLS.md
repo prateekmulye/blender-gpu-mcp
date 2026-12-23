@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 245 tools (358 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 248 tools (365 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -279,14 +279,21 @@ Checked in Blender's evaluated scene: building the rig moves the rest pose by le
 | Tool | What it does |
 |---|---|
 | `clip_load` | Footage from the workspace (image sequence or video) as a movie clip; matches the scene's frame range and resolution |
-| `track_features` | Detects corners or follows given points through an image sequence with normalized cross-correlation, sub-pixel refinement and motion prediction; writes Blender tracks and reports how far each moved |
+| `track_features` | Detects corners or follows given points through an image sequence with normalized cross-correlation and motion prediction, then lets each patch turn and stretch so tracks do not drift; can keep to a cut-out or stay off it, and refill lost points; writes Blender tracks and reports how far each moved |
 | `clean_tracks` | Disables short tracks so the solver ignores them |
 | `track_info` | Tracks, frame ranges, positions and the solve error |
 | `track_to_empty` | A moving empty that follows a track in front of the camera, to attach CG to the footage |
 | `solve_camera` | Blender's libmv camera solve from the tracks, then a scene set up to match (camera follows the solve) |
+| `solve_object` | Follows a moving rigid thing in 3D: place and turning on every frame as a keyed empty, with CG attached to it. Drops points that move on their own, and checks itself through the scene camera |
+| `cutout` | Cuts a subject out of footage by itself: click it, box it or name it once. Writes a job for SAM 2.1, which runs on your own machine through `scripts/localcut.py` |
+| `cutout_load` | Brings the mattes back: checks each file, lists the frames that look wrong, makes a matte clip for the compositor and, if asked, an editable mask keyed over time |
 | `mask` | Rotoscoping masks from circles, rectangles and polygons, added or subtracted, optionally following a track |
 
-The tracker is our own numpy code, so it runs headless and reports exactly what it found. The camera solve uses Blender's libmv through a borrowed Clip Editor area. The test solves a 24-frame parallax shot that the tool rendered itself ([error](PROOF.md#core)); real footage has not been tried. The compositor gained `mask`, `keying` (green screen) and `over_clip` (render over footage) effects, and can start from a clip instead of the render.
+The tracker is our own numpy code, so it runs headless and reports exactly what it found. The camera solve uses Blender's libmv through a borrowed Clip Editor area. The test solves a 24-frame parallax shot that the tool rendered itself ([error](PROOF.md#core)); real footage has not been tried. The compositor gained `mask`, `keying` (green screen), `over_clip` (render over footage), `cutout` (keep only the subject) and `in_front` (put the filmed subject back over the render, so CG goes behind them) effects, and can start from a clip instead of the render.
+
+**Cut-outs from a local model.** The server starts no programs and opens no connections, so the model runs beside it: `python3 scripts/localcut.py --watch --workspace <folder>` does every job `cutout` writes. It uses SAM 2.1, and Grounding DINO for finding a subject by words and ViTMatte for hair and blur when asked. All three are free and Apache 2.0. Nothing is downloaded without `--download`, and the footage stays on your machine. Clicked once on the first frame, SAM 2.1 small overlaps the true shape by 98% to 99% on three test shots of 24 to 40 frames, including a head passing behind a pole (`bench/cutouts.py`, results in [`bench/results/cutouts.json`](../bench/results/cutouts.json)). Found by words it took part of a shadow with it on one shot (91%), and one click to repair it brought that to 98%. It took 4 to 9 seconds a frame on 4 CPU cores. The test shots are rendered, so real filmed footage, hair and a GPU are still untested. ([proof](PROOF.md#footage))
+
+**How well a moving object is followed.** On the same kind of shot, with the camera locked, a turning crate was followed to within 0.75% of its distance and 0.62 degrees. With the camera moving too, its path was within 5 cm over 2.15 m and its turning within 0.74 degrees. The object has to be rigid and well textured. Points on it that vanish behind something are let go, and the reply names how much of the shot has no solve (`tests/footage.py`). One camera cannot tell size from distance, so give one of the two. ([proof](PROOF.md#footage))
 
 ### video
 
@@ -411,7 +418,7 @@ The test suite measures the finished shapes against published values: the size, 
 
 ![Reference and matched scene, side by side, for nine looks](images/style-matching.jpg)
 
-Each pair is a reference and one Blender scene matched to it, with the measured closeness of the look before and after (50% is as different as two unrelated looks, 100% is the same). The first five references are recipes hidden from the tool and rendered in another scene; they came out at 80 to 87%. The last four are pictures from an open image model; they came out at 73 to 82%. These nine closeness numbers are from one earlier run and are [not among the recorded runs](PROOF.md#what-is-not-proven). The number is not the whole truth: the night street scored 81% with pale outlines the photo does not have. Naming the look (`"look":"noir"`) limits the search to that look. ([proof](PROOF.md#style))
+Each pair is a reference and one Blender scene matched to it, with the measured closeness of the look before and after (50% is as different as two unrelated looks, 100% is the same). The first five references are recipes hidden from the tool and rendered in another scene; they came out at 80 to 87%. The last four are pictures from an open image model; they came out at 73 to 82%. These nine closeness numbers are from one earlier run and are [not among the recorded runs](PROOF.md#what-is-not-proven). The number is not the whole truth: the night street scored 81% with pale outlines the photo does not have. Naming the look (`"look":"noir"`) limits the search to that look.
 
 ### editorial
 
@@ -478,14 +485,16 @@ A list of a hundred tools is more than a small model can hold. This server also 
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 
-**How well it works.** [`bench/models.py`](../bench/models.py) gives a model 20 small jobs, such as "Move the Vase so it stands on the Table", and measures the Blender scene afterwards. One 20B model did two thirds of the jobs and a smaller one under half, so check their work. Each model ran once, so treat a job or two either way as chance:
+**How well it works.** [`bench/models.py`](../bench/models.py) gives a model 20 small jobs, such as "Move the Vase so it stands on the Table", and measures the Blender scene afterwards. Three free models ran on four processor cores, one try per job. "Before" is this server without the features above:
 
-| Model, on 4 processor cores | Jobs done with `--compact` | Of the 8 jobs never looked at while building |
-|---|---|---|
-| gpt-oss 20B | 13 of 20 | 4 of 8 |
-| Granite 4 tiny | 8 of 20 | 3 of 8 |
+| Model | All 20 jobs: before | with `--compact` | 12 jobs we tuned on | 8 jobs we did not |
+|---|---|---|---|---|
+| Granite 4 Tiny | 4 | 8 | 2, then 5 | 2, then 3 |
+| Qwen3-4B | 4 | 6 | 2, then 3 | 2, then 3 |
+| gpt-oss 20B | 9 | 14 | 4, then 10 | 5, then 4 |
+| Together | 17 of 60 | 28 of 60 | 8, then 18 of 36 | 9, then 10 of 24 |
 
-The runs are in [`bench/results`](../bench/results). To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
+**Read the last column first.** On the 8 jobs we had not looked at while building, the gain is one job, which could be luck. The sure gain is that the model reads about half as much text: 2,800 tokens in the last request on average, against 5,900. The smallest models still fail most jobs, so check their work. Every run is in [`bench/results`](../bench/results). To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
 
 **Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model).
 
