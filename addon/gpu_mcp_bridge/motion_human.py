@@ -16,6 +16,7 @@ Where the numbers come from:
   tuning, walking Mendeley Data svx74xcrjr v3 (motion capture of 57 adults; CC BY
                   4.0): size and timing of the upper body, stride and swing were
                   set on 29 of them and checked on the other 28
+                  (tests/recorded_walk.py repeats it)
 Marked "estimate" below: values chosen by eye where no measurement was found.
 """
 
@@ -34,6 +35,7 @@ TILT = 3.0
 KNEE = 4.0  # the table has a straight knee at -3; living knees land a little bent
 SOLE = 0.0
 SWING = 0.18  # averages over people whose peaks differ in time run low; recorded knees lift this much more
+HIP_EARLY = (0, 0.01, 0.045, 0.045, 0.025)  # share of the cycle by which recorded thighs start forward before the table's events
 LEAN_RUN = 8.0  # a runner tips the pelvis further forward (estimate)
 PERSON = np.array([1.0, 0.0, 30.0, 0.5, 22.0])  # intercept, speed, age, half way between the sexes, BMI
 
@@ -73,7 +75,7 @@ SEGMENTS = [("head", 0.0694, 0.5), ("chest", 0.1596, 0.5), ("spine", 0.1633, 0.5
 # fractions of leg length; push, strike, arms, roll and yaw scale what was measured.
 STYLES = {
     "walk": {}, "run": {},
-    "sneak": dict(duty=0.68, crouch=0.12, lift=0.07, width=0.13, lean=18, stride=0.85, arms=0.5, elbow=55, strike=0.15, push=0.55, look=-14),
+    "sneak": dict(duty=0.68, crouch=0.08, lift=0.07, width=0.13, lean=18, stride=0.85, arms=0.5, elbow=55, strike=0.15, push=1.0, look=-14),
     "march": dict(duty=0.60, lift=0.2, lean=-1, arms=2.3, elbow=6, elbow_swing=0.3, stride=0.95, strike=0.4, roll=0.6),
     "tired": dict(duty=0.68, crouch=0.025, width=0.13, lean=11, stride=0.8, arms=0.6, strike=0.5, push=0.75, roll=1.25, look=16, lift=-0.01),
 }
@@ -143,7 +145,8 @@ def leg_angles(v, run, n=200):
         who[1] = min(max(v, 0.4), 2.2) / math.sqrt(GRAVITY * LEG)
         out = {}
         for j, rows in _WALK.items():
-            out[j] = low_pass(_loop_spline([(np.dot(a, who) - 1) / 100 for a, _ in rows], [np.dot(b, who) for _, b in rows], at), 9)
+            early = HIP_EARLY if j == "hip" else [0] * len(rows)
+            out[j] = low_pass(_loop_spline([(np.dot(a, who) - 1) / 100 - e for (a, _), e in zip(rows, early)], [np.dot(b, who) for _, b in rows], at), 9)
         out["hip"], out["knee"] = out["hip"] - TILT, out["knee"] + KNEE
         out["knee"] = out["knee"] + SWING * np.maximum(out["knee"] - 15, 0)
         return out

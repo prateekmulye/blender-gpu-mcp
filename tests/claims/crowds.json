@@ -37,7 +37,7 @@
   {
     "claim": "Two opposite streams get past each other",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertGreater(np.median(forward), 8)"
+    "line": "self.assertGreater(np.median(far), 8)"
   },
   {
     "claim": "Planted feet of crowd copies move about a centimeter a frame at most in the median",
