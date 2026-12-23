@@ -41,6 +41,22 @@ DEFAULTS = {
                "size": None, "bloom": 1.0, "look": 1, "age": None, "trunk": None, "wild": 0.0, "under": None, "ground": True, "off_path": True},
 }
 
+KITS = {}  # lists another file adds to a description: name -> its rules
+
+
+def join(name, kit):
+    """Let another file add a list to every description, such as buildings.
+
+    kit has: default (a dict), places (the keys that hold [x, y]), check(k, v, label, item), whole(item, label, spec),
+    lay(spec), which gives None or a function of (x, y, z, path) that shapes dry ground, stamp(spec), what planting must grow
+    around, keep_off(spec, x, y, wide), true where a plant may stand, parts(spec), rows of (id, key, make, label), home(id),
+    the collection a part goes in, and look(p, old, held, clash), which asks about what a change would harm. A world without
+    any of these items is made exactly as it was before the kit was there."""
+    global LISTS
+    if name not in KITS:
+        LISTS += (name,)
+    KITS[name], DEFAULTS[name] = kit, kit.default
+
 
 def canon(v):
     return json.dumps(v, sort_keys=True, separators=(",", ":"))
@@ -295,13 +311,14 @@ def land(spec, x, y):
     """Height and the masks planting and colour follow, at any points on the map."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     flow = waters(spec)
-    got = in_parts(lambda a, b: _land(spec, flow, a, b), x.ravel(), y.ravel())
+    laid = [f for f in (kit.lay(spec) for k, kit in KITS.items() if spec.get(k)) if f]
+    got = in_parts(lambda a, b: _land(spec, flow, a, b, laid), x.ravel(), y.ravel())
     return {k: v.reshape(x.shape) for k, v in got.items()}
 
 
-def _land(spec, flow, x, y):
+def dry(spec, x, y):
+    """Ground with its hills and pads, before paths and water."""
     z = _bare(spec, x, y)
-    path = np.zeros(len(x))
     pads = [(np.array(p["at"], float), p["level"], p["radius"], p["blend"]) for p in spec["pads"]]
     for b in spec["bridges"]:
         ends, zs = bridge_ends(spec, b)
@@ -311,6 +328,14 @@ def _land(spec, flow, x, y):
             level = float(_bare(spec, at[:1], at[1:])[0])
         w = 1 - smooth(radius, radius + blend, np.hypot(x - at[0], y - at[1]))
         z = z + (level - z) * w
+    return z
+
+
+def _land(spec, flow, x, y, laid=()):
+    z = dry(spec, x, y)
+    path = np.zeros(len(x))
+    for f in laid:
+        z, path = f(x, y, z, path)
     for p in spec["paths"]:
         line, s = curve(p["points"], max(0.25, p["width"] * 0.3))
         d, _ = to_line(x, y, line, s, p["width"] * 1.6)

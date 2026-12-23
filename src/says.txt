@@ -175,6 +175,9 @@ world_own: keep my version, do not touch this again, protect my edit, throw away
 scene_tree: what is parented to what, show the hierarchy, which collection is it in, why can I not see it, find a hidden object inside an instance, which objects share a mesh, how big is it really
 scene_group: attach the lamp to the gate, parent without moving it, unparent, put these in a collection, show only this in one view layer, isolate
 arrange: put the house on the slope, drop it to the floor, stick it to the wall, line these up, space them out evenly, snap to the surface, move the pivot to the bottom
+building_make: build a temple, house, cottage, workshop, barn, pagoda or shop; make the temple five bays wide, add another floor, give it a thatched roof, open the doors, longer building
+town_make: make a village, small town, market square, farmyard, street with houses, medieval town, neighbourhood; add more houses, swap house 3 for a shop
+building_check: can people walk to every house, does the door open all the way, is a doorway blocked, is anything floating in the town
 layout_check: is anything floating, do any parts overlap or clip, is the staircase blocked, can someone walk through, is there enough room, find collisions
 frame_check: is the gate in the shot, what is blocking the view, does every camera see the bridge, did my composition change, is it out of frame or hidden
 review_sheet: contact sheet, clay render and wireframe side by side, before and after comparison, find flipped normals, missing textures, does the loop jump at the end

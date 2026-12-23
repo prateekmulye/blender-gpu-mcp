@@ -6,7 +6,7 @@ Key facts:
 
 - Install from source: `cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked`, then `claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets`.
 - Requirements: Blender 5.3 (the only tested version). Apple Silicon Macs render on Metal; Linux and Windows use OptiX, CUDA, HIP or oneAPI, or the CPU.
-- Toolsets: core (29 tools by default), compact, sculpt, brushes, advanced, precision, modeling, uv, render, vfx, surface, destruct, fluids, style, matter, vehicles, tracking, video, editorial, animation, impossible, motion, crowds, micro, rigging, studio, handoff, worlds, editable, layout, interchange, grease_pencil.
+- Toolsets: core (29 tools by default), compact, sculpt, brushes, advanced, precision, modeling, uv, render, vfx, surface, destruct, fluids, style, matter, vehicles, tracking, video, editorial, animation, impossible, motion, crowds, micro, rigging, studio, handoff, worlds, editable, buildings, layout, interchange, grease_pencil.
 - The impossible toolset builds Penrose loops, endless stairs, mirror objects, 4D shapes, sphere eversions and portals as real geometry and measures that each illusion holds from the camera. Turn on only what a task needs to save tokens.
 - Headless mode starts Blender with `--factory-startup --disable-autoexec`. Live mode (`--live`) drives an open Blender through the GPU MCP Bridge add-on.
 - Every export writes a `bgmcp.asset/1` manifest with SHA-256 checksums, triangle counts and a phone, web or desktop budget verdict.

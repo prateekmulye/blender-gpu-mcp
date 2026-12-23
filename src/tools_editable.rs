@@ -87,6 +87,8 @@ fn description(what: &str) -> Value {
         "ground":{"type":"object","additionalProperties":false,"properties":{
             "relief":num(0.0,2000.0,"Height of the bumps in metres."),"feature_size":num(1.0,20000.0,"Width of a typical bump."),
             "ridge":num(0.0,1.0,"0 round, 1 sharp ridges."),"base":num(-5000.0,5000.0,"Mean height.")}},
+        "buildings":{"type":"array","maxItems":64,"description":"Buildings, each with an id and what building_make takes.","items":{"type":"object","required":["id"]}},
+        "towns":{"type":"array","maxItems":64,"description":"Small towns, each with an id and what town_make takes.","items":{"type":"object","required":["id"]}},
         "hills":list("Hills, or hollows with a negative height.", json!({"at":xy("Top."),"radius":num(0.5,10000.0,"Foot to top."),"height":num(-3000.0,3000.0,"Metres.")})),
         "pads":list("Level places to build on.", json!({"at":xy("Middle."),"radius":num(0.1,5000.0,"Level part."),"blend":num(0.05,5000.0,"Width of the slope around it."),"level":level})),
         "paths":list("Trodden paths.", json!({"points":line("Places it passes through."),"width":num(0.2,100.0,"Metres.")})),

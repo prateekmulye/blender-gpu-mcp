@@ -38,5 +38,8 @@
  "arrange": "new tool",
  "layout_check": "new tool",
  "frame_check": "new tool",
- "review_sheet": "new tool"
+ "review_sheet": "new tool",
+ "building_make": "new tool",
+ "town_make": "new tool",
+ "building_check": "new tool"
 }

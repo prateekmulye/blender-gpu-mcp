@@ -107,7 +107,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Build | `core`, `modeling`, `precision` (exact CAD-style parts), `sculpt`, `brushes` (Blender's own brushes), `uv`, `surface` (materials, baking, painting with image models) |
 | Move | `animation`, `motion` (walks built from measured people, motion capture, lip sync), `rigging` (control rigs), `crowds`, `grease_pencil` |
 | Simulate | `vfx`, `matter` (natural physics for 48 materials), `destruct`, `fluids` |
-| Worlds | `editable` (places you can keep changing), `worlds` (terrain, roads, cities), `micro` (cells, crystals, DNA), `impossible` |
+| Worlds | `editable` (places you can keep changing), `buildings` (temples, houses, small towns), `worlds` (terrain, roads, cities), `micro` (cells, crystals, DNA), `impossible` |
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
