@@ -258,8 +258,21 @@ def check_slices():
     assert abs(s["largest_volume_m3"] - 1) < 1e-4, s  # edge 1: flat on, every cut is the same cube
     s = tool("hyper_slice", name="Visitor120", kind="120-cell", frames=[1, 25], tilt_deg=20, turns_xw=0.1)
     assert s["content_error"] < 1e-4 and 1 < s["appears_at_frame"] < s["gone_after_frame"] < 25, s
+    # Timed by hand: it comes, holds still, and is sent back the way it came.
+    tool("reset_scene")
+    tool("set_camera", location=[4, -5, 3], target=[0, 0, 0], lens_mm=50)
+    tool("hyper_slice", name="Held", kind="tesseract", size=2, frames=[1, 25], w=[-1, 0], tilt_deg=20,
+         moves=[[1, 0.2], [9, 1], [17, 1], [25, 0.2]])
+    tool("render_animation", frames="impossible/held_#", start=1, end=25, step=4, engine="cycles", device="cpu", samples=4,
+         width=120, height=120)
+    held = {f: f"impossible/held_{f}.png" for f in range(1, 26, 4)}
+    assert differ(held[9], held[13]) == differ(held[9], held[17]) == 0, "a held slice moves"
+    assert differ(held[1], held[25]) == differ(held[5], held[21]) == 0, "a slice sent back takes another way"
+    assert differ(held[1], held[5]) > 0.01 and differ(held[5], held[9]) > 0.01, "the slice does not move between holds"
+    refused("must go up", "hyper_slice", name="Bad", frames=[1, 5], moves=[[3, 0], [3, 1]])
+    refused("0 to 1", "hyper_slice", name="Bad", frames=[1, 5], moves=[[1, 0], [3, 2]])
     refused("never meets", "hyper_slice", name="Miss", frames=[1, 5], w=[1.2, 1.4])
-    refused("already exists", "hyper_slice", name="Visitor", frames=[1, 5])
+    refused("already exists", "hyper_slice", name="Held", frames=[1, 5])
 
 
 def check_time():

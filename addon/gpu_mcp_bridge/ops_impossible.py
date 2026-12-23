@@ -908,6 +908,36 @@ def _hull(points):
         bm.free()
 
 
+def _slice_moves(args, frames):
+    """How far the cut has moved at each frame, 0 to 1. Without `moves` it goes at one speed."""
+    keys = args.get("moves")
+    if not keys:
+        return lambda f: (f - frames[0]) / (frames[1] - frames[0])
+    if not isinstance(keys, list) or not 2 <= len(keys) <= 64:
+        raise OpError("moves must be a list of 2 to 64 pairs: [frame, progress 0-1]")
+    fs, us = [], []
+    for k in keys:
+        if not isinstance(k, (list, tuple)) or len(k) != 2 or not all(
+                isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in k):
+            raise OpError("each entry of moves must be [frame, progress]")
+        if fs and k[0] <= fs[-1]:
+            raise OpError("the frames in moves must go up")
+        if not 0 <= k[1] <= 1:
+            raise OpError("progress in moves must be from 0 to 1")
+        fs.append(float(k[0]))
+        us.append(float(k[1]))
+
+    def at(f):
+        if f <= fs[0]:
+            return us[0]
+        for a, b, p, q in zip(fs, fs[1:], us, us[1:]):
+            if f <= b:
+                t = (f - a) / (b - a)
+                return p + (q - p) * t * t * t * (10 - 15 * t + 6 * t * t)  # starts and stops gently
+        return us[-1]
+    return at
+
+
 def op_hyper_slice(args):
     name = _new_name(args)
     kind = _choice(args, "kind", "tesseract", im.POLYTOPES)
@@ -923,11 +953,12 @@ def op_hyper_slice(args):
     edge_color = _vec(args, "edge_color", [1.0, 0.72, 0.3], 0, 1)
     v, e, edge = im.polytope(kind)
     total = frames[1] - frames[0] + 1
+    moves = _slice_moves(args, frames)
     base = im.rotation4(tilt, tilt * 0.618)
     verts, faces, slots, stamp, volumes, corners = [], [], [], [], [], []
     count = 0
     for i in range(total):
-        u = i / (total - 1)
+        u = moves(frames[0] + i)
         turned = v @ (im.rotation4(2 * math.pi * txw * u, 2 * math.pi * tyz * u) @ base).T
         h = _hull(im.slice4(turned, e, lo + (hi - lo) * u))
         volumes.append(h[3] if h else 0.0)

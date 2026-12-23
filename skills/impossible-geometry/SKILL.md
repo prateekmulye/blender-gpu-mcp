@@ -70,7 +70,7 @@ Turn it by 180 degrees about Z and the two shapes swap, which is the best shot o
 
 `hyper_slice` with `{"name":"Visitor","kind":"120-cell","size":3,"frames":[1,120],"tilt_deg":17}`
 
-`hyper_object` shows the shadow of a 4D shape. `hyper_slice` shows what would really stand in the room if the shape passed through our space. A tesseract with no tilt arrives as a cube and leaves as one, so tilt it. Tell the viewer's story with a person: a hand that rises as the shape grows.
+`hyper_object` shows the shadow of a 4D shape. `hyper_slice` shows what would really stand in the room if the shape passed through our space. A tesseract with no tilt arrives as a cube and leaves as one, so tilt it. Tell the viewer's story with a person: a hand that rises as the shape grows. If the person touches it, hold it still for that time and let the push move it: `"moves":[[1,0],[50,1],[90,1],[120,0.3]]` arrives by frame 50, holds until 90, then goes back.
 
 `time_solid` with `{"name":"Block","object":"Dancer","frames":[1,144],"axis":[8,0,0],"step":6,"lines":12}`
 
