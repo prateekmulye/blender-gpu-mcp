@@ -99,6 +99,8 @@ def _stand(o, born, arrays, looks):
     back = o.matrix_world.inverted()
     for i, k in enumerate(variant.tolist()):
         s = src[k * levels]
+        if "bgmcp_leaf" in s:  # a near tree has a million leaf faces; a game gets the one that is drawn far away
+            s = src[k * levels + levels - 1]
         if s.type != "MESH":
             c = s.copy()  # a linked asset is shown again
         else:
