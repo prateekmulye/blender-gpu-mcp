@@ -2,11 +2,11 @@
  "suite": "tests/plain_edits.py",
  "tools": {
   "add_light": {
-   "ok": 5,
+   "ok": 6,
    "refused": 3
   },
   "add_primitive": {
-   "ok": 38,
+   "ok": 42,
    "refused": 1
   },
   "batch": {
@@ -34,7 +34,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 54,
+   "ok": 58,
    "refused": 0
   },
   "mesh_from_data": {
@@ -70,7 +70,7 @@
    "refused": 0
   },
   "run_op": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "scene_check": {
@@ -86,7 +86,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 14,
+   "ok": 15,
    "refused": 0
   },
   "set_timeline": {
@@ -94,8 +94,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 76,
-   "refused": 6
+   "ok": 82,
+   "refused": 7
   },
   "uv_info": {
    "ok": 1,

@@ -763,7 +763,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="reliability-changing-a-copy-leaves-the-original-alone"></a>Changing a copy leaves the original alone | linux-cpu: holds | [`faults_blender`](../tests/faults_blender.py#L782) |
 | <a id="reliability-the-copy-of-an-animated-object-moves-the-same"></a>The copy of an animated object moves the same way from its own place | linux-cpu: holds | [`faults_blender`](../tests/faults_blender.py#L790) |
 | <a id="reliability-the-list-of-objects-names-the-ones-that-are"></a>The list of objects names the ones that are easy to mix up, before anything is moved | linux-cpu: holds | [`faults_blender`](../tests/faults_blender.py#L831) |
-| <a id="reliability-the-list-of-objects-says-so-when-left-in"></a>The list of objects says so when left in the picture is not the world's minus x | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L368) |
+| <a id="reliability-the-list-of-objects-says-so-when-left-in"></a>The list of objects says so when left in the picture is not the world's minus x | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L387) |
 | <a id="reliability-one-object-goes-back-to-where-it-was-and"></a>One object goes back to where it was, and later work on it and on others stays | linux-cpu: holds | [`undo`](../tests/undo.py#L193) |
 | <a id="reliability-putting-one-object-back-holds-after-blender-and-the"></a>Putting one object back holds after Blender and the server are killed | linux-cpu: holds | [`undo`](../tests/undo.py#L205) |
 | <a id="reliability-what-was-changed-by-hand-since-is-kept-and"></a>What was changed by hand since is kept and named when an object goes back | linux-cpu: holds | [`one_back_blender`](../tests/one_back_blender.py#L84) |
@@ -775,13 +775,13 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="reliability-a-refused-apply-on-a-shared-mesh-leaves-the"></a>A refused apply on a shared mesh leaves the object as it was | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L225) |
 | <a id="reliability-the-object-list-names-the-main-color-of-each"></a>The object list names the main color of each thing in a word | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L267) |
 | <a id="reliability-the-object-list-says-what-was-changed-earlier-and"></a>The object list says what was changed earlier and how to put it back | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L275) |
-| <a id="reliability-a-copy-that-lands-inside-something-else-says-so"></a>A copy that lands inside something else says so | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L375) |
+| <a id="reliability-a-copy-that-lands-inside-something-else-says-so"></a>A copy that lands inside something else says so | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L394) |
 | <a id="reliability-a-color-the-artist-mixed-by-hand-in-a"></a>A color the artist mixed by hand in a new material is not lost when that material would be taken off again | linux-cpu: holds | [`one_back_blender`](../tests/one_back_blender.py#L107) |
-| <a id="reliability-something-moved-into-another-object-is-named-and-boxes"></a>Something moved into another object is named, and boxes that meet over empty space are not | linux-cpu: "it goes into Ring. Unless that is meant, move it" | [`plain_edits`](../tests/plain_edits.py#L359) |
-| <a id="reliability-a-warning-about-a-step-is-passed-on-when"></a>A warning about a step is passed on when the step ran in a batch | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L353) |
+| <a id="reliability-something-moved-into-another-object-is-named-and-boxes"></a>Something moved into another object is named, and boxes that meet over empty space are not | linux-cpu: "it goes into Ring. Unless that is meant, move it" | [`plain_edits`](../tests/plain_edits.py#L378) |
+| <a id="reliability-a-warning-about-a-step-is-passed-on-when"></a>A warning about a step is passed on when the step ran in a batch | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L372) |
 | <a id="reliability-making-something-20-percent-taller-works-from-the-size"></a>Making something 20 percent taller works from the size it has, whatever its scale was | linux-cpu: 0 (limit: under 0.001) | [`plain_edits`](../tests/plain_edits.py#L292) |
-| <a id="reliability-one-object-points-at-another-to-within-0-1"></a>One object points at another to within 0.1 degrees | linux-cpu: 0.000021 (limit: under 0.1) | [`plain_edits`](../tests/plain_edits.py#L319) |
-| <a id="reliability-objects-that-turn-by-quaternions-as-imported-models-do"></a>Objects that turn by quaternions, as imported models do, really turn when asked | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L326) |
+| <a id="reliability-one-object-points-at-another-to-within-0-1"></a>One object points at another to within 0.1 degrees | linux-cpu: 0.000021 (limit: under 0.1) | [`plain_edits`](../tests/plain_edits.py#L326) |
+| <a id="reliability-objects-that-turn-by-quaternions-as-imported-models-do"></a>Objects that turn by quaternions, as imported models do, really turn when asked | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L333) |
 
 ## The tests
 
@@ -794,11 +794,11 @@ What `run` does for each test, if you prefer to type it yourself.
 | `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:11 UTC, 13 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 05:58 UTC, 12 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-24 05:59 UTC, 16 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 09:11 UTC, 44 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-24 09:10 UTC, 2 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 09:33 UTC, 44 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-24 09:32 UTC, 1 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 05:43 UTC, 231 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/continues.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 09:10 UTC, 1 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-24 09:10 UTC, 0 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 09:32 UTC, 1 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-24 09:32 UTC, 0 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-24 02:44 UTC, 593 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-24 03:18 UTC, 22 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 07:16 UTC, 16 s, commit `83e775ef`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
@@ -807,12 +807,12 @@ What `run` does for each test, if you prefer to type it yourself.
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 07:16 UTC, 11 s, commit `83e775ef`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-24 03:11 UTC, 133 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `draft_quality` | `python3 tests/draft_quality.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 05:58 UTC, 41 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/draft_quality.log) |
-| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:09 UTC, 102 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
+| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:31 UTC, 102 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
 | `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 08:59 UTC, 93 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
 | `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-24 05:57 UTC, 40 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
 | `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 08:50 UTC, 224 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/engines.log) |
 | `faults` | `python3 tests/faults.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 08:56 UTC, 84 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/faults.log) |
-| `faults_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py` | 2026-12-24 09:07 UTC, 5 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/faults_blender.log) |
+| `faults_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py` | 2026-12-24 09:29 UTC, 5 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/faults_blender.log) |
 | `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 06:00 UTC, 3 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
 | `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-24 05:55 UTC, 75 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
 | `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-24 03:03 UTC, 279 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
@@ -826,7 +826,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 06:38 UTC, 153 s, commit `8ffac65f`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
 | `keeps` | `python3 tests/keeps.py run target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:01 UTC, 918 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/keeps.log) |
 | `keys_pictures` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py` | 2026-12-24 06:00 UTC, 5 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/keys_pictures.log) |
-| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 09:07 UTC, 2 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/live.log) |
+| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 09:29 UTC, 2 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/live.log) |
 | `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-24 03:19 UTC, 4 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-24 03:19 UTC, 1 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
 | `lost_files` | `python3 tests/lost_files.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 08:54 UTC, 2 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/lost_files.log) |
@@ -841,7 +841,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-24 05:58 UTC, 15 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
 | `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-24 03:19 UTC, 2 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
 | `one_back_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py` | 2026-12-24 08:55 UTC, 2 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/one_back_blender.log) |
-| `plain_edits` | `python3 tests/plain_edits.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:07 UTC, 3 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/plain_edits.log) |
+| `plain_edits` | `python3 tests/plain_edits.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:29 UTC, 3 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/plain_edits.log) |
 | `playback_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py` | 2026-12-24 06:00 UTC, 11 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/playback_blender.log) |
 | `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 06:00 UTC, 1 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
 | `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-24 03:05 UTC, 246 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
@@ -863,8 +863,8 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 07:18 UTC, 104 s, commit `83e775ef`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-24 03:19 UTC, 1 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 08:57 UTC, 146 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 09:10 UTC, 6 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
-| `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:08 UTC, 35 s, commit `dd5770cc`, [output](../tests/proof/runs/linux-cpu/undo.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 09:32 UTC, 5 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 09:30 UTC, 33 s, commit `b7083387`, [output](../tests/proof/runs/linux-cpu/undo.log) |
 | `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-24 05:59 UTC, 24 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
 | `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 05:34 UTC, 788 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-24 08:54 UTC, 456 s, commit `bb8fa978`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |

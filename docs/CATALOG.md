@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,976 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,991 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,601 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 262 | 396,821 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,432 bytes |
+| `serve --toolsets all` | Everything at once | 262 | 396,836 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,447 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -127,7 +127,7 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at aims at the middle of the other object and tilts if that is higher or lower. A move never needs apply.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object

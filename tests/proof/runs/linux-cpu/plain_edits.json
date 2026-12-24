@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 09:07 UTC",
+ "date": "2026-12-24 09:29 UTC",
  "seconds": 3,
- "commit": "dd5770cc49a5",
+ "commit": "b70833870bec",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ec68170d43be6cd5",
- "product": "cafc2a7da9f6db55",
- "calls": 319,
- "refused": 14,
+ "tests": "a986084f5c6d135d",
+ "product": "90773663d7a883d6",
+ "calls": 336,
+ "refused": 15,
  "claims": [
   {
    "claim": "Changing one thing about a lamp leaves everything else about it as it was",
