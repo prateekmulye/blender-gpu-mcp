@@ -1,0 +1,33 @@
+{
+ "suite": "tests/video_features.py",
+ "command": "python3 tests/video_features.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 09:21 UTC",
+ "seconds": 237,
+ "commit": "bdf9f1f6a0bd",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "4202c9d57bfaab94",
+ "product": "f7e6758042470f2f",
+ "calls": 845,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "45 scenes, one for each kind of work in the video \"Everything Blender can do in one video\", are built and measured through the server",
+   "line": "assert not failed and (only or len(features) == 45), failed",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(features)",
+     "measured": 45,
+     "is": "==",
+     "limit": 45
+    }
+   ]
+  }
+ ]
+}

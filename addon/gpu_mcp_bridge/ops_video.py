@@ -37,6 +37,9 @@ MODIFIERS = {
     "pitch": ("PITCH", {"semitones": ("semitones", -12, 12), "cents": ("cents", -100, 100)}),
     "echo": ("ECHO", {"delay": ("delay", 0, 10), "feedback": ("feedback", 0, 1), "mix": ("mix", 0, 1)}),
 }
+COLOR_MODIFIERS = ("bright_contrast", "color_balance", "white_balance", "tonemap", "hue_correct", "curves", "mask", "compositor")
+CURVE_KEYS = {"curves": {"red": 0, "green": 1, "blue": 2, "all": 3}, "hue_correct": {"hue": 0, "saturation": 1, "value": 2}}
+MORE_KEYS = {"color_balance": ("lift", "gamma", "gain", "multiply"), "white_balance": ("white",), **CURVE_KEYS}
 # Effect strips and how many strips each one works on.
 EFFECTS = {"glow": 1, "blur": 1, "speed": 1, "alpha_over": 2, "alpha_under": 2, "add": 2, "subtract": 2, "multiply": 2,
            "color_mix": 2, "compositor": 2, "multicam": 0}
@@ -46,6 +49,55 @@ EFFECT_TYPES = {"blur": "GAUSSIAN_BLUR", "color_mix": "COLORMIX"}
 def _sed(scene=None):
     sc = scene or _scene()
     return sc.sequence_editor or sc.sequence_editor_create()
+
+
+def _modifier_plan(m, i):
+    """The parts of a color modifier that are not single numbers, checked."""
+    kind, plan = m["type"], {}
+    for k in ("lift", "gamma", "gain"):
+        if kind == "color_balance" and k in m:
+            plan[k] = _vec(m, k, None, 0, 2)
+    if kind == "color_balance" and "multiply" in m:
+        plan["multiply"] = _num(m, "multiply", 1, 0, 20)
+    if kind == "white_balance" and "white" in m:
+        plan["white"] = _vec(m, "white", None, 0.001, 1)
+    for k, at in CURVE_KEYS.get(kind, {}).items():
+        if k not in m:
+            continue
+        pts = m[k]
+        if not isinstance(pts, list) or not 2 <= len(pts) <= 32 or not all(isinstance(p, list) and len(p) == 2 for p in pts):
+            raise OpError(f"modifiers[{i}].{k} must list 2 to 32 points [in, out]")
+        pts = [_vec({"point": p}, "point", None, 0, 1, n=2) for p in pts]
+        if any(b[0] - a[0] < 1e-3 for a, b in zip(pts, pts[1:])):
+            raise OpError(f"modifiers[{i}].{k}: points must go from left to right")
+        plan[at] = pts
+    if "mask" in m:
+        plan["mask"] = bpy.data.masks.get(_name(m, "mask"))
+        if plan["mask"] is None:
+            raise OpError(f"modifiers[{i}]: no mask named {m['mask']!r}")
+    return plan
+
+
+def _modifier_apply(m, plan):
+    for k, v in plan.items():
+        if k == "mask":
+            m.input_mask_type, m.input_mask_id = "ID", v
+        elif k == "multiply":
+            m.color_multiply = v
+        elif k == "white":
+            m.white_value = v
+        elif isinstance(k, str):
+            m.color_balance.correction_method = "LIFT_GAMMA_GAIN"
+            setattr(m.color_balance, k, v)
+        else:
+            points = m.curve_mapping.curves[k].points
+            while len(points) > 2:
+                points.remove(points[1])
+            for p, at in zip(list(points), (v[0], v[-1])):
+                p.location = at
+            for at in v[1:-1]:
+                points.new(*at)
+            m.curve_mapping.update()
 
 
 def _strip(name, scene=None):
@@ -304,10 +356,10 @@ def op_strip_edit(args):
             if not isinstance(m, dict) or m.get("type") not in MODIFIERS:
                 raise OpError(f"modifiers[{i}].type must be one of: {', '.join(MODIFIERS)}")
             mtype, keys = MODIFIERS[m["type"]]
-            extra = set(m) - set(keys) - {"type"}
+            extra = set(m) - set(keys) - {"type"} - set(MORE_KEYS.get(m["type"], ())) - ({"mask"} if m["type"] in COLOR_MODIFIERS else set())
             if extra:
                 raise OpError(f"modifiers[{i}] ({m['type']}) does not take {', '.join(sorted(extra))}")
-            mplan.append((mtype, {attr: _num(m, k, 0, lo, hi) for k, (attr, lo, hi) in keys.items() if k in m}))
+            mplan.append((mtype, {attr: _num(m, k, 0, lo, hi) for k, (attr, lo, hi) in keys.items() if k in m}, _modifier_plan(m, i)))
     if not plan and tr is None and fade_in is None and fade_out is None and mods is None:
         raise OpError("give at least one change")
     for k, v in plan:
@@ -326,10 +378,11 @@ def op_strip_edit(args):
     if mods is not None:
         for m in list(s.modifiers):
             s.modifiers.remove(m)
-        for i, (mtype, vals) in enumerate(mplan):
+        for i, (mtype, vals, more) in enumerate(mplan):
             m = _sound_modifier(s, mtype) if s.type == "SOUND" else s.modifiers.new(name=f"{mtype.lower()}.{i}", type=mtype)
             for k, v in vals.items():
                 setattr(m, k, v)
+            _modifier_apply(m, more)
     if fade_in:
         _fade(s, fade_in, True)
     if fade_out:

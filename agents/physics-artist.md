@@ -27,6 +27,8 @@ tools:
   - mcp__blender-gpu-mcp__render
   - mcp__plugin_bgmcp_blender-gpu-mcp__save_blend
   - mcp__blender-gpu-mcp__save_blend
+  - mcp__plugin_bgmcp_blender-gpu-mcp__garment_new
+  - mcp__blender-gpu-mcp__garment_new
   - mcp__plugin_bgmcp_blender-gpu-mcp__matter
   - mcp__blender-gpu-mcp__matter
   - mcp__plugin_bgmcp_blender-gpu-mcp__forces

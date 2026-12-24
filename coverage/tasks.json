@@ -1,5 +1,5 @@
 {
- "source": "9182b6fdd7fc505a505f0b7148ec0c39f7dc2bbad510a4bdae71d5b4e98d12d2",
+ "source": "888ea2606a2da5df78295de1458780dff4aa7c2e224b7e8cfa87cb45983e5ffa",
  "tasks": [
   {
    "workspace": "Layout",
@@ -2423,8 +2423,12 @@
    "workspace": "Animation",
    "task": "Move keys with sound",
    "covers": [],
-   "state": "missing",
-   "why": "Baking sound to a curve reads a file through the graph editor, which is off."
+   "state": "proven",
+   "tools": [
+    "sound_keys"
+   ],
+   "test": "tests/effects_blender.py",
+   "line": "self.assertLess(float(size[(t < 1.8) | (t > 4.4)].max()), 1.1)"
   },
   {
    "workspace": "Animation",

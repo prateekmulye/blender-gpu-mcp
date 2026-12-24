@@ -674,18 +674,19 @@ def _sheet(v, f, keep, radius, t):
     return co, [np.concatenate((inv, inv[:, ::-1] + k)), wall]
 
 
-def _organelles(s, R, rng, cutaway, box=None):
+def _organelles(s, R, rng, cutaway, box=None, nucleus=True):
     """Nucleus, mitochondria or chloroplasts, Golgi, reticulum and vesicles, packed without touching.
-    box: half sizes of a plant cell; without it the cell is a ball of radius R."""
+    box: half sizes of a plant cell; without it the cell is a ball of radius R. Without a nucleus its place stays empty."""
     plant = box is not None
     v, f = _ico(4)
     nuc_r = R * (0.27 if plant else 0.38)
     nuc = np.array([-0.45, 0.45, 0.0]) * R if plant else np.array([-0.18, 0.18, 0.0]) * R
     shell = v * nuc_r * (1 + 0.02 * np.clip(_noise(v, 2.2, 5), -1, 1)[:, None])
-    s.add(shell + nuc, _open_wedge(shell, f) if cutaway else f, (0.36, 0.2, 0.62), finish="membrane")
-    s.add(_ico(3)[0] * nuc_r * 0.38 + nuc, _ico(3)[1], (0.7, 0.25, 0.45))
+    if nucleus:
+        s.add(shell + nuc, _open_wedge(shell, f) if cutaway else f, (0.36, 0.2, 0.62), finish="membrane")
+        s.add(_ico(3)[0] * nuc_r * 0.38 + nuc, _ico(3)[1], (0.7, 0.25, 0.45))
     taken = [(nuc, nuc_r * (1.03 if plant else 1.42))]
-    counts = {"nucleus": 1, "nucleolus": 1}
+    counts = {"nucleus": 1, "nucleolus": 1} if nucleus else {}
 
     def inside(g, r):
         if plant:
@@ -774,6 +775,9 @@ def op_cell_new(args):
     cut = _bool(args, "cutaway", False)
     if cut and kind not in ("animal", "plant"):
         raise OpError("cutaway only works on animal and plant cells, which have an inside")
+    core = _bool(args, "nucleus", True)
+    if not core and kind not in ("animal", "plant"):
+        raise OpError("nucleus only applies to animal and plant cells; the other kinds are made without one")
     rng = np.random.default_rng(seed)
     s, facts, R = Soup(), {}, d / 2
     if kind == "red_blood":
@@ -789,7 +793,7 @@ def op_cell_new(args):
         v, f = _ico(5)
         body = (v * (R * (0.98 + 0.02 * np.clip(_noise(v, 1.6, seed), -1, 1)))[:, None], f)
         s.add(body[0], _open_wedge(*body) if cut else f, tint, finish="membrane")
-        facts = _organelles(s, R * 0.95, rng, cut)
+        facts = _organelles(s, R * 0.95, rng, cut, nucleus=core)
     elif kind == "plant":
         v, f = _ico(5)
         half = np.array([0.36, 0.36, 0.5]) * d
@@ -797,7 +801,7 @@ def op_cell_new(args):
         body = (p * half, f)
         for k, c in ((1.0, tint), (0.94, tint * 0.6 + 0.3)):  # wall, then membrane
             s.add(p * half * k, _open_wedge(p, f) if cut else f, c, finish="membrane")
-        facts = _organelles(s, float(half[0]) * 0.9, rng, cut, box=half * 0.76)
+        facts = _organelles(s, float(half[0]) * 0.9, rng, cut, box=half * 0.76, nucleus=core)
     elif kind == "bacterium":
         r = d * 0.2
         co, f = _capsule(d, r, 40, 14)

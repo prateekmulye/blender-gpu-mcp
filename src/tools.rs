@@ -101,12 +101,13 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
     ("render", "Rendering and compositing: animation to MP4/WebM/ProRes or image sequences, render passes to multilayer EXR, camera lens and depth of field, light rigs, sky/HDRI worlds, render settings, compositor effects."),
-    ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, soft bodies, collisions, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
+    ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, clothes cut to a character, soft bodies, collisions, footprints and tracks, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
     ("surface", "Surfaces: layered procedural materials with wear, dirt and growth, baking any material to engine textures, tiling pictures, and painting a mesh with images from a diffusion model (control views out, multi-view projection in, measured check)."),
     ("destruct", "Destruction: fracture solids into real pieces, bonds that carry a load and snap above it, crumbling, impacts and blasts, simulate to keys, debris and dust where things hit or tear."),
     ("fluids", "Liquids, gases and light: water that reacts to bodies, pouring and splashing, smoke and fire, fog, wet surfaces and puddles, caustics, and substances with measured reflection and refraction."),
     ("style", "Styles: a look as a saved recipe that repeats exactly (photoreal, cel, comic, painterly, watercolor, clay, technical, ink, noir or your own), measured closeness to reference pictures, and a loop that matches them step by step."),
     ("matter", "Natural motion: say what things are made of (metal, stone, flesh, cloth, hair, plants, sand...) and simulate all of it together under shared gravity, wind, spin and water, with real physical values; a gyroscope that measures g-force and checks jumps."),
+    ("vehicles", "Cars, vans and trucks: rig a vehicle, drive it along a road or over terrain with wheels that roll and steer and a body on springs, and fill a city or a road with traffic."),
     ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, moving objects followed in 3D, automatic cut-outs of a subject (a free model on your own machine), masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
     ("editorial", "Edits to and from Premiere, DaVinci Resolve, Avid and others: timeline files (OTIO, EDL) out and in, checked frame by frame, and subtitle files (SRT, WebVTT)."),
@@ -149,6 +150,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_fluids::tools());
     v.extend(crate::tools_style::tools());
     v.extend(crate::tools_matter::tools());
+    v.extend(crate::tools_vehicle::tools());
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
     v.extend(crate::tools_editorial::tools());

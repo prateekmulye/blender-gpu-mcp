@@ -93,6 +93,12 @@ pub fn tools() -> Vec<Tool> {
           obj(json!({"path":rel(".abc file."),"collection":name("New collection for the objects (default: the file name)."),"scale":{"type":"number","minimum":0.0001,"maximum":10000,"description":"0.01 for files in centimeters."},
                      "set_timeline":{"type":"boolean","description":"Take the frame range from the file."}}), &["path"]))
             .paths(&[PathArg { key: "path", exts: ABC, output: false }]).timeout(1800),
+        t("vdb_import", "Import smoke, clouds or fire saved as OpenVDB (from Houdini, EmberGen or a library), one file or a numbered sequence, with a lit material that reads the file's own density and flames. The scene keeps reading the files.",
+          obj(json!({"path":rel(".vdb file; for a sequence, any one of its numbered files."),"name":name("Object name (default: the file name)."),"look":{"type":"string","enum":["smoke","steam","cloud","fire"]},
+                     "thickness":{"type":"number","minimum":0.001,"maximum":1000,"description":"Density multiplier (default 1)."},"location":vec3("Place."),"scale":{"type":"number","minimum":0.0001,"maximum":10000},
+                     "up":{"type":"string","enum":["z","y"],"description":"The file's up axis (y for many Houdini files)."},"sequence":{"type":"boolean","description":"Play the numbered files (default: when there are more than one)."},
+                     "start":{"type":"integer","minimum":-100000,"maximum":1000000,"description":"Frame of the first file."},"after":{"type":"string","enum":["hold","repeat","back_and_forth","hide"],"description":"Beyond the last file."}}), &["path"]))
+            .paths(&[PathArg { key: "path", exts: &[".vdb"], output: false }]),
         t("exchange_check", "Measure a USD or Alembic file against the scene: the largest distance in millimeters between each mesh and camera and its copy in the file, on several frames. USD is read with OpenUSD, not Blender's importer. Run it after an export and before sending.",
           obj(json!({"path":rel("USD or .abc file."),"objects":list(name("Object name."),1000,"Only these (default: all that match by name)."),
                      "frames":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":0,"maximum":1048574},"description":"Frames to compare (default: first, middle, last)."},

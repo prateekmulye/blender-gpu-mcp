@@ -1,9 +1,9 @@
 {
  "suite": "tests/fluidsim_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py",
- "date": "2026-12-23 04:28 UTC",
- "seconds": 123,
- "commit": "87d6b4c8fa25",
+ "date": "2026-12-23 07:26 UTC",
+ "seconds": 201,
+ "commit": "50c0c824e467",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "8cb9d88add727be0",
- "product": "408efc6dcf44d7ee",
+ "tests": "1a2411c14204577c",
+ "product": "f7e6758042470f2f",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -171,6 +171,38 @@
      "limit": 6.02776
     }
    ]
+  },
+  {
+   "claim": "Crashing water throws spray, foam and bubbles, and none of it ends up inside an obstacle",
+   "line": "self.assertEqual(int(inside.sum()), 0)  # none inside the post",
+   "times": 1,
+   "checks": [
+    {
+     "what": "int(inside.sum())",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Calm water stays clear",
+   "line": "self.assertEqual(r[\"foam\"][\"most_at_once\"], 0)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['foam']['most_at_once']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Turning foam on does not change the water itself",
+   "line": "self.assertEqual(seen[1], seen[2])",
+   "times": 1,
+   "checks": []
   }
  ]
 }

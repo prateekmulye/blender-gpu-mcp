@@ -90,7 +90,7 @@ AGENT_TOOLS = {
         "biped_new", "rig_map", "face_setup", "creature_new", "motion_info",
         "control_rig", "control_keys", "rig_switch", "rig_info", "rigify_rig", "driver", "custom_props", "pose_library"]},
     "character-animator": {"builtin": WRITE, "mcp": BASE + [
-        "keyframe", "animate", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
+        "keyframe", "animate", "sound_keys", "garment_new", "vehicle_rig", "vehicle_drive", "pose_keys", "shape_key", "nla_strip", "bake_anim", "anim_info", "turntable",
         "set_timeline", "set_props", "constraint", "render_animation", "render_settings", "gp_new", "gp_draw",
         "gp_frames", "gp_info",
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
@@ -108,15 +108,15 @@ AGENT_TOOLS = {
         "render_passes", "add_primitive", "transform", "set_material", "gpu_info",
         "scene_check", "view_layers", "layers_render", "fog", "caustics", "fluids_info"]},
     "compositor-colorist": {"builtin": WRITE, "mcp": BASE + [
-        "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
+        "picture_scopes", "compositor", "node_graph", "set_props", "render_settings", "render_passes", "render_animation", "mask",
         "clip_load",
         "cutout", "cutout_load", "view_layers", "layers_render", "color_manage", "color_info", "image_convert", "lut_export", "color_config"]},
     "physics-artist": {"builtin": WRITE, "mcp": BASE + [
-        "matter", "forces", "matter_bake", "gyroscope", "matter_info", "mesh_info", "transform", "set_props", "set_timeline",
+        "garment_new", "matter", "forces", "matter_bake", "gyroscope", "matter_info", "mesh_info", "transform", "set_props", "set_timeline",
         "anim_info", "render_animation", "water_surface", "fluids_info"]},
     "vfx-supervisor": {"builtin": WRITE, "mcp": BASE + [
         "add_primitive", "transform", "set_material", "rigid_body", "rigid_connect", "particles",
-        "particles_to_objects", "force_field", "cloth", "soft_body", "collision", "fluid", "ocean", "bake_physics",
+        "particles_to_objects", "force_field", "cloth", "garment_new", "contact_marks", "vdb_import", "vehicle_rig", "vehicle_drive", "traffic_new", "soft_body", "collision", "fluid", "ocean", "bake_physics",
         "physics_info", "sim_to_keys", "node_graph", "set_props", "render_animation", "render_passes", "compositor",
         "fracture", "fracture_bond", "crumble", "strike", "destruct_bake", "impact_debris", "destruct_info",
         "water_surface", "liquid_sim", "gas_sim", "fog", "wet_surface", "caustics", "optic_material", "fluids_info"]},
@@ -142,7 +142,7 @@ AGENT_TOOLS = {
         "bake_normals", "bake_anim", "anim_info", "nla_strip", "sim_to_keys", "set_props", "convert", "join_objects",
         "asset_publish", "asset_link", "gpu_info",
         "surface_bake", "lod_make", "terrain_tiles", "terrain_heightmap", "usd_export", "usd_import", "usd_info",
-        "usd_compose", "alembic_export", "alembic_import", "exchange_check", "delivery_pack", "delivery_check", "scene_check"]},
+        "usd_compose", "alembic_export", "alembic_import", "vdb_import", "exchange_check", "delivery_pack", "delivery_check", "scene_check"]},
     # Review.
     "shot-critic": {"builtin": READ, "mcp": []},
 }

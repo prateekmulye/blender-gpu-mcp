@@ -242,6 +242,22 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_matter.py"),
     ),
     (
+        "ops_vehicle.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_vehicle.py"),
+    ),
+    (
+        "ops_garment.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_garment.py"),
+    ),
+    (
+        "ops_marks.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_marks.py"),
+    ),
+    (
+        "ops_signal.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_signal.py"),
+    ),
+    (
         "ops_session.py",
         include_str!("../addon/gpu_mcp_bridge/ops_session.py"),
     ),

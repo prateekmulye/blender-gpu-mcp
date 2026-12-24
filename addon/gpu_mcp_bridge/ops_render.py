@@ -186,6 +186,8 @@ def op_render_passes(args):
     bad = [p for p in wanted if p not in PASSES]
     if bad:
         raise OpError(f"unknown pass {bad[0]!r}; options: {', '.join(PASSES)}")
+    if "shadow" in wanted and (args.get("engine", "cycles") == "cycles"):
+        raise OpError("Cycles makes no shadow pass in this Blender: ask for shadow with engine eevee, or divide diffuse_direct by diffuse_color, which leaves light and shadow")
     engine, _device = _configure_render(args)
     sc = _scene()
     vl = bpy.context.view_layer
@@ -195,6 +197,7 @@ def op_render_passes(args):
     for p in wanted:
         setattr(vl, PASSES[p], True)
     fmt = sc.render.image_settings
+    depth = fmt.color_depth
     _render_format(fmt, "OPEN_EXR_MULTILAYER", "MULTI_LAYER_IMAGE")
     fmt.color_depth = "32" if args.get("full_float") else "16"
     sc.render.filepath = out
@@ -206,6 +209,7 @@ def op_render_passes(args):
         for p, v in old.items():
             setattr(vl, PASSES[p], v)
         _render_format(fmt, "PNG")
+        fmt.color_depth = depth if depth in ("8", "16") else "8"  # or every later PNG has 16 bits
     with open(out, "rb") as f:
         head = f.read(65536)
     chans = _exr_channels(head)
@@ -535,9 +539,30 @@ def _cutout_clips(e, i):
     return m, src
 
 
+def _live_compositor(mode):
+    """Show the compositor's result in every 3D view of the file while you work."""
+    n = 0
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "VIEW_3D":
+                    space.shading.use_compositor = mode
+                    n += 1
+    return n
+
+
 def op_compositor(args):
     effects = args.get("effects")
     sc = _scene()
+    if "live" in args and not isinstance(args["live"], bool):
+        raise OpError("live must be true or false")
+    live = {}
+    if "live" in args or effects in (None, [], False):
+        live = {"live_views": _live_compositor("ALWAYS")} if args.get("live") else {"live_views": 0 * _live_compositor("DISABLED")}
+    return {**_compositor(args, effects, sc), **live}
+
+
+def _compositor(args, effects, sc):
     if effects in (None, [], False):
         _set_compositor(sc, None)
         return {"compositor": "off"}
@@ -578,6 +603,22 @@ def op_compositor(args):
         out = g.nodes.new("NodeGroupOutput")
         cur = rl.outputs["Image"]
         x = 0
+        layers = [v for v in sc.view_layers if v.use] if src_clip is None else []
+        if layers:  # a new node reads the first layer, which may be switched off and so stay black
+            rl.scene, rl.layer = sc, layers[0].name
+        if len(layers) > 1:
+            for v in layers:
+                v.use_pass_z = True
+            depth = rl.outputs["Depth"]
+            for i, v in enumerate(layers[1:], 1):
+                more = g.nodes.new("CompositorNodeRLayers")
+                more.scene, more.layer = sc, v.name
+                more.location = (0, -420 * i)
+                near = g.nodes.new("CompositorNodeZcombine")
+                near.location = (x := x + 260, 0)
+                for key, sock in (("A", cur), ("Depth A", depth), ("B", more.outputs["Image"]), ("Depth B", more.outputs["Depth"])):
+                    g.links.new(sock, near.inputs[key])
+                cur, depth = near.outputs["Result"], near.outputs["Depth"]
 
         def add(t):
             nonlocal x
@@ -730,7 +771,7 @@ def op_compositor(args):
     g.name = COMP_GROUP
     sc.render.use_compositing = True
     return {"compositor": g.name, "effects": [e["effect"] for e in plan], "nodes": len(g.nodes),
-            "source": "render" if src_clip is None else src_clip.name}
+            "source": "render" if src_clip is None else src_clip.name, **({"layers": [v.name for v in layers]} if len(layers) > 1 else {})}
 
 
 OPS = {

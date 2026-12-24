@@ -1,0 +1,189 @@
+{
+ "suite": "tests/effects_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py",
+ "date": "2026-12-23 07:23 UTC",
+ "seconds": 27,
+ "commit": "50c0c824e467",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "9686c0215a9745af",
+ "product": "f7e6758042470f2f",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Clothes cut to a walking body cover it in at least 99% of looks from all round, even with the hidden skin switched back on",
+   "line": "self.assertGreater(worst, 0.99)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "worst",
+     "measured": 1.0,
+     "is": ">",
+     "limit": 0.99
+    }
+   ]
+  },
+  {
+   "claim": "With the arms down, a shirt stays within 3 cm of the skin everywhere, shoulders included",
+   "line": "self.assertLess(max(out), 0.03)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(out)",
+     "measured": 0.0230159,
+     "is": "<",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "A hem ends where asked, within 2 cm all round",
+   "line": "self.assertLess(float(np.abs(z[z < 0.8] - knee).max()), 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.abs(z[z < 0.8] - knee).max())",
+     "measured": 0.0133793,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "A cape lies on the back of a dressed body: under 2% of its points fall through",
+   "line": "self.assertLess(fell / len(co), 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fell / len(co)",
+     "measured": 0.00505051,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "A character stored lying down in centimeters gets the same clothes, within 2 mm",
+   "line": "self.assertLess(max(near.find(v)[2] for v in shown(n)[0]), 0.002)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "max((near.find(v)[2] for v in shown(n)[0]))",
+     "measured": 0.000319093,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "A swinging skirt keeps its length within 6%",
+   "line": "self.assertLess(abs(length[1] / length[0] - 1), 0.06)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(length[1] / length[0] - 1)",
+     "measured": 0.0166545,
+     "is": "<",
+     "limit": 0.06
+    }
+   ]
+  },
+  {
+   "claim": "A rolling ball leaves a groove of its own shape, within 4 mm on average",
+   "line": "self.assertLess(float(np.abs(x[:, 2] - want).mean()), 0.004)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.abs(x[:, 2] - want).mean())",
+     "measured": 0.000707196,
+     "is": "<",
+     "limit": 0.004
+    }
+   ]
+  },
+  {
+   "claim": "Tracks appear when they are touched, and any frame can be opened alone",
+   "line": "self.assertEqual(reach(30), jumped)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "reach(30)",
+     "measured": 0.0117188,
+     "is": "==",
+     "limit": 0.0117188
+    }
+   ]
+  },
+  {
+   "claim": "Beats in a recording are found within 0.03 seconds",
+   "line": "self.assertLess(float(np.abs(np.array(got[\"beats\"]) - want).max()), 0.03)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.abs(np.array(got['beats']) - want).max())",
+     "measured": 0.01,
+     "is": "<",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "An object keyed to the high notes ignores the drum",
+   "line": "self.assertLess(float(size[(t < 1.8) | (t > 4.4)].max()), 1.1)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(size[(t < 1.8) | (t > 4.4)].max())",
+     "measured": 1.00045,
+     "is": "<",
+     "limit": 1.1
+    }
+   ]
+  },
+  {
+   "claim": "The vectorscope puts the six bar colors within 1 degree of their broadcast angles",
+   "line": "self.assertLess(abs(s[\"hue_angle_deg\"] - angle), 1.0)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "abs(s['hue_angle_deg'] - angle)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1.0
+    }
+   ]
+  },
+  {
+   "claim": "Smoke and fire files from other programs show up where the file puts them, within 12 cm",
+   "line": "self.assertLess(max(abs(m - w) for m, w in zip(middle, (0.5, 1.5, 2.5))), 0.12)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((abs(m - w) for m, w in zip(middle, (0.5, 1.5, 2.5))))",
+     "measured": 0.0122699,
+     "is": "<",
+     "limit": 0.12
+    }
+   ]
+  },
+  {
+   "claim": "The compositor joins several render layers by depth and matches one render of the whole scene",
+   "line": "self.assertLess(np.abs(look(\"two.png\") - one).mean(), 0.01)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(look('two.png') - one).mean()",
+     "measured": 0.000550714,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  }
+ ]
+}

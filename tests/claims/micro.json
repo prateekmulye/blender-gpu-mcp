@@ -243,5 +243,6 @@
   "claim": "In a GLB the parent cells leave as their daughters appear, so the embryo plays right in an engine",
   "test": "tests/micro_e2e.py",
   "line": "assert abs(seen - (2 if when < 1 else 4)) < 1e-3, f\"{seen} cells at {when} s\""
- }
+ },
+{"claim": "A cell made without its nucleus keeps every other part", "test": "tests/micro.py", "line": "self.assertEqual(set(full[\"parts\"]) - set(bare[\"parts\"]), {\"nucleus\", \"nucleolus\"})"}
 ]
