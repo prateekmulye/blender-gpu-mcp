@@ -1330,6 +1330,7 @@ fn asks_attention(v: &Value) -> Vec<String> {
         "keyed",
         "note",
         "look_note",
+        "moved_in_picture",
     ];
     keys.iter()
         .filter_map(|k| Some(format!("{k}: {}", v.get(*k)?.as_str()?)))

@@ -322,9 +322,8 @@ def main():
     call("set_props", target="objects/Cannon", props={"rotation_mode": "QUATERNION"})  # as imported models have it
     call("transform", name="Cannon", rotation_deg=[0, 0, 90])
     assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), row("Cannon")
-    wide = call("list_objects")
     call("set_props", target="objects/Cannon", props={"rotation_mode": "XYZ"})  # Blender converts what really turned it
-    assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), (wide, row("Cannon"))
+    assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), ("really turned", row("Cannon"))
     call("transform", name="Cannon", rotation_deg=[0, 0, 0])
     for mode in ("QUATERNION", "AXIS_ANGLE"):
         call("set_props", target="objects/Gate", props={"rotation_mode": mode})
@@ -377,6 +376,8 @@ def main():
     call("delete_object", name="Chest 9")
     got = call("transform", name="Chest 2", move_by=[-1, 0, 0], in_view=True)
     assert near(row("Chest 2")["location"], [4, 0, 0.5]) and got["moved_in_picture"] == "1 m left", got
+    said = s.tool("batch", steps=[{"tool": "transform", "args": {"name": "Chest 2", "move_by": [x, 0, 0]}} for x in (-0.5, 0.5)])
+    assert "moved_in_picture: 0.5 m right" in said and "moved_in_picture: 0.5 m left" in said, said  # the camera looks the other way
     assert "goes with kind copy" in refused("add_primitive", kind="cube", name="X", of="Chest")
     got = call("optic_material", objects=["Knob"], substance="water")
     assert 1.3 < got["ior"] < 1.4 and len(got["half_gone_after_m"]) == 3, got

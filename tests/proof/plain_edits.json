@@ -6,7 +6,7 @@
    "refused": 3
   },
   "add_primitive": {
-   "ok": 35,
+   "ok": 38,
    "refused": 1
   },
   "batch": {
@@ -30,11 +30,11 @@
    "refused": 0
   },
   "keyframe": {
-   "ok": 4,
+   "ok": 6,
    "refused": 0
   },
   "list_objects": {
-   "ok": 43,
+   "ok": 55,
    "refused": 0
   },
   "mesh_from_data": {
@@ -66,7 +66,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 8,
+   "ok": 10,
    "refused": 0
   },
   "run_op": {
@@ -86,7 +86,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 9,
+   "ok": 14,
    "refused": 0
   },
   "set_timeline": {
@@ -94,8 +94,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 62,
-   "refused": 3
+   "ok": 74,
+   "refused": 6
   },
   "uv_info": {
    "ok": 1,

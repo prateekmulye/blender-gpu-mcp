@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 07:13 UTC",
+ "date": "2026-12-24 08:54 UTC",
  "seconds": 4,
- "commit": "83e775ef8ad9",
+ "commit": "bb8fa9783f51",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "898b14c9238ad430",
- "product": "81bbd2689d5fc496",
- "calls": 281,
- "refused": 11,
+ "tests": "bf629635733a72d2",
+ "product": "464dc467acd385f6",
+ "calls": 317,
+ "refused": 14,
  "claims": [
   {
    "claim": "Changing one thing about a lamp leaves everything else about it as it was",
@@ -159,6 +159,32 @@
    "line": "assert said.splitlines()[1].startswith(\"  runs_into: it goes into Jar 4.\") and said.splitlines()[2].startswith(\"1 ok transform\"), said",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "Making something 20 percent taller works from the size it has, whatever its scale was",
+   "line": "assert near(got[\"size\"], [7, 7, 8.4]) and abs(got[\"bottom\"]) < 1e-3 and \"size_change\" not in got, got",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(got['bottom'])",
+     "measured": 0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "One object points at another to within 0.1 degrees",
+   "line": "assert off(\"Cannon\", [0, -1, 0], [-4, 7, 3]) < 0.1, row(\"Cannon\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "off('Cannon', [0, -1, 0], [-4, 7, 3])",
+     "measured": 2.06147e-05,
+     "is": "<",
+     "limit": 0.1
+    }
+   ]
   }
  ]
 }
