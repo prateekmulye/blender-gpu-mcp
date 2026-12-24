@@ -15,7 +15,7 @@ import textwrap
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
-server = subprocess.Popen([exe, "serve", "--workspace", ws, "--toolsets", "space,advanced,editable,render,interchange"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+server = subprocess.Popen([exe, "serve", "--workspace", ws, "--toolsets", "space,advanced,editable,render,interchange,vfx"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 n = 0
 
 
@@ -278,6 +278,10 @@ want = dist(again["Antenna"], again["Quay"])
 print("   antenna to quay", want, size)
 assert all(abs(v - want) < 1e-5 for v in size.values()), (want, size)
 
+# Physics runs in Blender's own coordinates: the origin is not moved from under it without a word.
+tool("rigid_body", name="Dome")
+assert "Dome" in tool("space_origin", ok=False, place="Port", at=[0, 0, 5])
+tool("space_origin", place="Port", at=[0, 0, 5], anyway=["simulations"])
 tool("space_place", name="Dock", **{"in": "Port"}, at=[5, 5, 0])
 tool("space_place", name="Dock", remove=True)
 tool("space_place", ok=False, name="Port", remove=True)

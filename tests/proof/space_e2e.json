@@ -33,6 +33,10 @@
    "ok": 2,
    "refused": 0
   },
+  "rigid_body": {
+   "ok": 1,
+   "refused": 0
+  },
   "save_blend": {
    "ok": 19,
    "refused": 0
@@ -58,8 +62,8 @@
    "refused": 0
   },
   "space_origin": {
-   "ok": 57,
-   "refused": 2
+   "ok": 58,
+   "refused": 3
   },
   "space_place": {
    "ok": 26,

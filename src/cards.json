@@ -177,7 +177,7 @@
 "rig_map": {"suites": ["motion"]},
 "rig_switch": {"tasks": ["Build a full control rig in one step"], "suites": ["rigging", "video_features", "workspaces"]},
 "rig_transfer": {"tasks": ["Edit a recorded or made clip by hand on the controls"], "suites": ["rigging", "together", "workspaces"]},
-"rigid_body": {"tasks": ["Drop, collide, stack and join rigid bodies"], "suites": ["destruct", "e2e", "engines", "jobs", "measured", "models", "together", "video_features"]},
+"rigid_body": {"tasks": ["Drop, collide, stack and join rigid bodies"], "suites": ["destruct", "e2e", "engines", "jobs", "measured", "models", "space_e2e", "together", "video_features"]},
 "rigid_connect": {"tasks": ["Drop, collide, stack and join rigid bodies"], "suites": ["e2e", "engines", "measured"]},
 "rigify_rig": {"tasks": ["Build an animal rig with Rigify"], "suites": ["rigging", "video_features", "workspaces"]},
 "road_new": {"tasks": ["Build cities, roads and terrain"], "suites": ["worlds_e2e"]},

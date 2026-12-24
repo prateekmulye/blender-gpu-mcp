@@ -1,9 +1,9 @@
 {
  "suite": "tests/space_e2e.py",
  "command": "python3 tests/space_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 00:54 UTC",
+ "date": "2026-12-24 01:01 UTC",
  "seconds": 41,
- "commit": "6b854b2b8f7a",
+ "commit": "e73e21380dc7",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ea6817a8c66595c6",
+ "tests": "d3e1df6a351cd171",
  "product": "3607a972a4491cee",
- "calls": 164,
- "refused": 3,
+ "calls": 166,
+ "refused": 4,
  "claims": [
   {
    "claim": "A prop moved by 1 mm moves by 1 mm in the saved file, 0 m, 8,192 m, 1,000 km, 1 au and 4 light years from the middle, in a turned place and stretched unevenly itself",
