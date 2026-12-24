@@ -1330,7 +1330,7 @@ RULES_OUT = set("""not no don dont doesn isn never nothing except excluding with
     else rest leave keep save spare stay stays touch move swap replace paint recolor turn make put bring change rename hide copy
     next beside behind near nearest closest under beneath below above over between around opposite against after before""".split())
 # Words around a name that say nothing about which one is meant.
-PLAIN_WORDS = set("""a an the this that it its is s t i m we you me my our your one ones thing things object objects of from in on out away off
+PLAIN_WORDS = set("""a an the this that it its is s t i m they are re ve ll be been he she we you me my our your one ones thing things object objects of from in on out away off
     up and to for please can could would will want need just now then so also get got go goes gone rid take taking remove removed
     removing delete deleted deleting erase drop throw scrap lose clear scene picture here there anymore longer way colored coloured
     color colour called named has have had must should only let lets hey hi ok okay thanks thank quickly quick simply ugly horrible stupid
