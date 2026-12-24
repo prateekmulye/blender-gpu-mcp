@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**617 of 617 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**637 of 637 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -36,21 +36,10 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 - **The MCP revision of 2026-07-28.** The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing.
 - **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them.
 - **Taste.** A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good.
-- **Stopped at random moments, a session comes back with no finished edit lost.** No recorded run yet: `python3 scripts/proof.py run faults`.
-- **Stopped at random moments, a session comes back with no edit made twice.** No recorded run yet: `python3 scripts/proof.py run faults`.
-- **Stopping inside any step of saving loses nothing.** No recorded run yet: `python3 scripts/proof.py run faults`.
-- **At most 50 edits ever wait for a save.** No recorded run yet: `python3 scripts/proof.py run faults`.
-- **A restore says which files it could not take back.** No recorded run yet: `python3 scripts/proof.py run faults`.
-- **Two people who review the same saved scene see the same pixels.** No recorded run yet: `python3 scripts/proof.py run blind_trials`.
-- **Asked for one setting, no setting tool changes another, except the ones listed with a reason.** No recorded run yet: `python3 scripts/proof.py run keeps`.
-- **An image sequence stopped half way continues with only the missing pictures, and equals one that was never stopped.** No recorded run yet: `python3 scripts/proof.py run continues`.
-- **Pictures of an earlier render stay untouched until every new one is ready.** No recorded run yet: `python3 scripts/proof.py run continues`.
-- **A set of files stopped between any two of its moves is completed at the next start.** No recorded run yet: `python3 scripts/proof.py run continues`.
-- **Undo is exact in an artist's file with linked assets, also after it was saved over.** No recorded run yet: `python3 scripts/proof.py run undo_opened`.
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 88 tests, 160 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 91 tests, 161 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
@@ -732,7 +721,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="worlds-the-report-counts-the-same-copies-as-a-walk"></a>The report counts the same copies as a walk over every one Blender draws, nested ones included | linux-cpu: 1,000 | [`scale_blender`](../tests/scale_blender.py#L119) |
 | <a id="worlds-a-ring-of-1-000-copies-made-with-geometry"></a>A ring of 1,000 copies made with geometry nodes is counted as 1,000, not as none | linux-cpu: 1,000 | [`scale_blender`](../tests/scale_blender.py#L134) |
 | <a id="worlds-copies-that-can-t-be-counted-are-reported-as"></a>Copies that can't be counted are reported as not known, never as zero | linux-cpu: holds | [`scale_blender`](../tests/scale_blender.py#L205) |
-| <a id="worlds-a-million-copies-are-counted-within-ten-seconds"></a>A million copies are counted within ten seconds | linux-cpu: 0.52 (limit: under 10) | [`scale_blender`](../tests/scale_blender.py#L249) |
+| <a id="worlds-a-million-copies-are-counted-within-ten-seconds"></a>A million copies are counted within ten seconds | linux-cpu: 0.558 (limit: under 10) | [`scale_blender`](../tests/scale_blender.py#L249) |
 | <a id="worlds-a-scatter-that-is-asked-for-more-than-its"></a>A scatter that is asked for more than its own limit is refused and leaves the scene as it was | linux-cpu: holds | [`scale_blender`](../tests/scale_blender.py#L269) |
 | <a id="worlds-a-check-of-230-objects-says-that-30-were"></a>A check of 230 objects says that 30 were not measured and names the first ten | linux-cpu: 30 | [`scale_blender`](../tests/scale_blender.py#L318) |
 
@@ -921,7 +910,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 00:02 UTC, 73 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:02 UTC, 25 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-23 23:52 UTC, 10 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 01:11 UTC, 70 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 01:22 UTC, 75 s, commit `d4fb0219`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | none |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:15 UTC, 159 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 01:17 UTC, 0 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/counts.log) |
@@ -982,10 +971,13 @@ What `run` does for each test, if you prefer to type it yourself.
 | `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:01 UTC, 10 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
 | `rigid_check` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py` | 2026-12-24 01:02 UTC, 69 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/rigid_check.log) |
 | `safety` | `python3 tests/safety.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 23:54 UTC, 10 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/safety.log)<br>2026-12-23 04:00 UTC, 4 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/safety.log) |
-| `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-23 23:54 UTC, 2 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
+| `scale_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py` | 2026-12-24 01:22 UTC, 9 s, commit `d4fb0219`, [output](../tests/proof/runs/linux-cpu/scale_blender.log) |
+| `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-24 01:21 UTC, 4 s, commit `d4fb0219`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
 | `scene_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py` | 2026-12-23 23:54 UTC, 2 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/scene_state.log) |
 | `sculpt_precision` | `python3 tests/sculpt_precision.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:05 UTC, 3 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/sculpt_precision.log) |
 | `session_check` | `python3 tests/session_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 23:54 UTC, 15 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/session_check.log)<br>2026-12-23 04:00 UTC, 16 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/session_check.log) |
+| `space_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py` | 2026-12-24 01:21 UTC, 4 s, commit `d4fb0219`, [output](../tests/proof/runs/linux-cpu/space_blender.log) |
+| `space_e2e` | `python3 tests/space_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:22 UTC, 50 s, commit `d4fb0219`, [output](../tests/proof/runs/linux-cpu/space_e2e.log) |
 | `studio_publish` | `python3 tests/studio_publish.py target/release/blender-gpu-mcp "$(mktemp -d)"/publish` | 2026-12-24 01:10 UTC, 5 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/studio_publish.log) |
 | `style` | `python3 tests/style.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:56 UTC, 341 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/style.log) |
 | `style_calibrate` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py` | 2026-12-24 00:54 UTC, 179 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/style_calibrate.log) |
@@ -1001,4 +993,4 @@ What `run` does for each test, if you prefer to type it yourself.
 | `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:31 UTC, 570 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-24 00:34 UTC, 248 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
 | `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-24 00:36 UTC, 293 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
-| `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:12 UTC, 16 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |
+| `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:21 UTC, 15 s, commit `d4fb0219`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

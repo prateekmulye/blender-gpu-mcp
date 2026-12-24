@@ -418,7 +418,7 @@ The three checks and `scene_tree` change nothing, and the sheet puts the camera 
 
 ### space
 
-For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positions in single precision: 8 km from its origin the smallest step is about 1 mm, at 1,000 km it is 6 cm. Here every place has its true position in whole nanometers, kept in the server and saved in the .blend, and Blender gets what is left after the shot's origin has been taken off.
+For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positions in single precision: 8 km from its origin the smallest step is about 1 mm, at 1,000 km it is 6 cm ([proof](PROOF.md#space)). Here every place has its true position in whole nanometers, kept in the server and saved in the .blend, and Blender gets what is left after the shot's origin has been taken off.
 
 | Tool | What it does |
 | --- | --- |

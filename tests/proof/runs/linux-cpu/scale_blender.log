@@ -1,6 +1,6 @@
 test_a_changed_layer_setting_is_read (__main__.Counts.test_a_changed_layer_setting_is_read)
 Blender 5.3 keeps modifier inputs in a new place; the report used to read the default instead. ... ok
-test_a_million_copies_are_counted_quickly (__main__.Counts.test_a_million_copies_are_counted_quickly) ...   counted 1,000,000 copies in 0.52 s
+test_a_million_copies_are_counted_quickly (__main__.Counts.test_a_million_copies_are_counted_quickly) ...   counted 1,000,000 copies in 0.56 s
 ok
 test_a_ring_of_copies_from_any_node_group (__main__.Counts.test_a_ring_of_copies_from_any_node_group) ... ok
 test_copies_of_copies_multiply (__main__.Counts.test_copies_of_copies_multiply) ... ok
@@ -18,6 +18,6 @@ test_copies_are_seen (__main__.SceneCheck.test_copies_are_seen) ... ok
 test_left_out_objects_are_named (__main__.SceneCheck.test_left_out_objects_are_named) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 7.043s
+Ran 15 tests in 7.446s
 
 OK
