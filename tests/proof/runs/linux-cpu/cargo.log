@@ -1,38 +1,10 @@
-   Compiling proc-macro2 v1.0.107
-   Compiling quote v1.0.47
-   Compiling unicode-ident v1.0.27
-   Compiling serde_core v1.0.230
-   Compiling version_check v0.9.5
-   Compiling typenum v1.20.1
-   Compiling generic-array v0.14.7
-   Compiling serde v1.0.230
-   Compiling zmij v1.0.23
-   Compiling syn v3.0.10
-   Compiling thiserror v2.0.21
-   Compiling serde_json v1.0.157
-   Compiling itoa v1.0.19
-   Compiling libc v0.2.191
-   Compiling memchr v2.8.4
-   Compiling crypto-common v0.1.7
-   Compiling block-buffer v0.10.4
-   Compiling cfg-if v1.0.5
-   Compiling digest v0.10.7
    Compiling blender-gpu-mcp v0.1.0 (.)
-   Compiling serde_derive v1.0.230
-   Compiling thiserror-impl v2.0.21
-   Compiling cpufeatures v0.2.17
-   Compiling sha2 v0.10.9
-   Compiling getrandom v0.2.17
-   Compiling base64 v0.22.1
-   Compiling smallvec v1.16.6
-   Compiling bgmcp-solid v0.4.8 (./crates/solid-core)
-   Compiling bgmcp-solid-lang v0.4.8 (./crates/solid-lang)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.47s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.86s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 70 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (15066): No such process
-kill: (15066): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (22131): No such process
+kill: (22131): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -138,7 +110,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.86s
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 85.86s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -151,5 +123,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
 
