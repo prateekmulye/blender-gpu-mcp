@@ -336,8 +336,8 @@ def main():
         call("set_props", target="objects/Gate", props={"rotation_mode": mode})
         call("transform", name="Gate", point_at="Cannon", front="x", tilt=True)
         assert off("Gate", [1, 0, 0], [1, 2, 0.5]) < 0.1, (mode, row("Gate"))
-    # Inside a turned and stretched parent, and a light, which tips by itself.
     call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
+    # Inside a turned and stretched parent, and a light, which tips by itself.
     call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])
     call("run_op", op="object.parent_set", objects=["Raft", "Mast"], props={"type": "OBJECT", "keep_transform": True})
     call("transform", name="Mast", point_at="Cannon")
@@ -352,6 +352,16 @@ def main():
         call("keyframe", name="Gate", frame=frame, rotation_deg=[0, 0, turn])
     call("set_props", target="scene", props={"frame_current": 5})
     assert 60 < row("Gate")["rotation_deg"][2] < 90, row("Gate")
+    got = call("transform", name="Gate", point_at="Cannon")
+    assert "Gate's turn is animated" in got["keyed"], got  # so the next frame change undoes it
+    assert "scale" not in got["keyed"] and "keyed" not in call("transform", name="Gate", resize_by=[1, 1, 2]), got
+    call("keyframe", name="Gate", frame=1, scale=[1, 1, 1])
+    assert "Gate's scale is animated" in call("transform", name="Gate", resize_by=[1, 1, 2])["keyed"]
+    # The way out names the locks in the way, and leaves the artist's other locks alone.
+    call("set_props", target="objects/Cannon", props={"lock_rotation": [True, False, True], "lock_location": [True, True, True]})
+    said = refused("transform", name="Cannon", point_at="Raft")
+    assert '{"lock_rotation": [true, false, false]}' in said and "lock_location" not in said, said
+    call("set_props", target="objects/Cannon", props={"lock_rotation": [False] * 3, "lock_location": [False] * 3})
     assert "Place it first" in refused("transform", name="Cannon", point_at="Gate", move_by=[1, 0, 0])
 
     # A row on a shelf: whatever goes into something else is named, also when it was moved there, and in a batch.

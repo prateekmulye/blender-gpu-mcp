@@ -8,6 +8,7 @@ same arguments first; these checks are the second line.
 
 from itertools import islice
 import colorsys
+import json
 import math
 import os
 import re
@@ -929,9 +930,14 @@ def _respect_locks(o, was):
     moved = [f"{path.split('_')[0]} {axis}" for path, lock in LOCKS
              for axis, on, a, b in zip("xyz", getattr(o, lock), was[path], now[path]) if on and abs(a - b) > 1e-5]
     if moved:
+        free = {}  # the locks in the way, and nothing else the artist locked
+        for path, lock in LOCKS:
+            stops = [f"{path.split('_')[0]} {axis}" in moved for axis in "xyz"]
+            if any(stops):
+                free[lock] = [bool(v) and not s for v, s in zip(getattr(o, lock), stops)]
         _put_pose(o, was)
         raise OpError(f"{o.name} has {', '.join(moved)} locked in Blender, usually so that nobody moves it by accident. Nothing was changed. "
-                      f"Ask before unlocking. To unlock: set_props with target objects/{o.name} and props such as {{\"lock_location\": [false, false, false]}}")
+                      f"Ask before unlocking. To unlock: set_props with target objects/{o.name} and props {json.dumps(free)}")
 
 
 SOLID = ("MESH", "CURVE", "SURFACE", "META", "FONT")
@@ -1260,8 +1266,12 @@ def op_transform(args):
     if alike:
         out["similar_names"] = alike[:4]
     from .ops_anim import _fcurves
-    if any(k in args for k in ("location", "move_by", "bottom", "on")) and any(f.data_path == "location" for f in _fcurves(o)):
-        out["keyed"] = f"{o.name}'s place is animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
+    paths = {f.data_path for f in _fcurves(o)}
+    back = [word for word, path, gave in (("place", "location", ("location", "move_by", "bottom", "on")),
+                                          ("turn", TURNS_BY.get(o.rotation_mode, "rotation_euler"), ("rotation_deg", "point_at")),
+                                          ("scale", "scale", ("scale", "resize_by"))) if path in paths and any(k in args for k in gave)]
+    if back:
+        out["keyed"] = f"{o.name}'s {' and '.join(back)} {'is' if len(back) == 1 else 'are'} animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
     return out
 
 
