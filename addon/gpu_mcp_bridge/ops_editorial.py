@@ -180,6 +180,7 @@ def _measure(path, kind):
     if key in _SEEN:
         return _SEEN[key]
     tmp = bpy.data.scenes.new("bgmcp measure")
+    had = set(bpy.data.sounds)
     try:
         tmp.render.fps, tmp.render.fps_base = _scene().render.fps, _scene().render.fps_base
         strips = tmp.sequence_editor_create().strips
@@ -191,6 +192,8 @@ def _measure(path, kind):
         raise OpError(f"Blender cannot read {os.path.basename(path)}: {str(e)[:120]}")
     finally:
         bpy.data.scenes.remove(tmp)
+        for sound in set(bpy.data.sounds) - had:  # looking at a file adds nothing to the scene
+            bpy.data.sounds.remove(sound)
     low = path.lower()
     start = 0
     try:
@@ -1649,7 +1652,7 @@ def _use_renders(edit, sc, out, args):
                 if engine:  # the scene inside the strip is what gets rendered, with its own settings
                     keep.set(s.scene.render, "engine", _ops._eevee_id() if engine == "eevee" else ENGINES[engine])
                 win.scene = tmp
-                op_render_animation({"video": path, "start": 1 + lo, "end": hi, "width": r.resolution_x, "height": r.resolution_y})
+                op_render_animation({"video": path, "start": 1 + lo, "end": hi, "width": r.resolution_x, "height": r.resolution_y, "isolated": True})
             finally:
                 win.scene = was
                 keep.restore()

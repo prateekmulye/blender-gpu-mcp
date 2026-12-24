@@ -22,6 +22,8 @@ Enable: `toolsets {"enable":["animation","advanced"]}`.
 
 Fewer frames = snappier and lighter. More frames = heavier and slower.
 
+To change the timing of motion that is already keyed, use `edit_keys` (move, stretch, copy, delete) instead of keying it again: `{"targets":["Hero"],"do":"stretch","factor":1.5}`.
+
 ## Principles mapped to settings
 
 - **Ease in and out** on almost every move: `easing` `EASE_IN_OUT` (`interpolation` `BEZIER`, the default).

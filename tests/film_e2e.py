@@ -27,7 +27,7 @@ WORLD = {"seed": 23, "size": 80, "resolution": 257, "season": "spring", "ground"
          "hills": [{"id": "back", "at": [14, 34], "radius": 26, "height": 10}, {"id": "side", "at": [-32, 12], "radius": 20, "height": 7}],
          "streams": [{"id": "burn", "points": [[6, 40], [1, 24], [3, 10], [-1, 0], [1, -14], [-3, -40]], "width": 2.8, "depth": 0.6, "bank": 3}],
          "light": {"elevation": 24, "direction": 215, "strength": 3, "warmth": 0.4},
-         "layers": [{"id": "cherry", "kind": "blossom", "density": 0.012, "spacing": 5, "shore": [3.5, 40], "size": 5.5},
+         "layers": [{"id": "cherry", "kind": "blossom", "density": 0.012, "spacing": 5, "shore": [3.5, 40], "size": 5.5, "trunk": 0.5},
                     {"id": "stones", "kind": "rock", "density": 1.1, "spacing": 0.55, "shore": [-0.4, 0.8], "scale": [0.35, 1.4]},
                     {"id": "grass", "kind": "grass", "density": 6, "spacing": 0.25, "shore": [0.3, 16], "scale": [0.4, 0.9]}]}
 MOVE = {"streams": [{"id": "burn", "shift": [1.1, 0]}], "layers": [{"id": "cherry", "density": 0.022}]}

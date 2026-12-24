@@ -68,17 +68,25 @@ def _for_games(me, born, looks):
     return c
 
 
-def _white(objects, doc):
-    """Materials whose colour the file could not carry."""
-    lost = []
+def _lost(objects, doc):
+    """What the file could not carry of each material's colour, shine and metal, in words."""
+    said = []
     there = {m.get("name"): m.get("pbrMetallicRoughness", {}) for m in doc.get("materials", [])}
     for m in dict.fromkeys(s.material for o in objects for s in o.material_slots):
-        source, _ = _base(m)
-        if source is None or m.name not in there or {"baseColorTexture", "baseColorFactor"} & set(there[m.name]):
+        if m is None or m.name not in there or not m.node_tree:
             continue
-        if source.type not in ("ATTRIBUTE", "VERTEX_COLOR", "TEX_IMAGE", "RGB") and not (source.type == "MIX" and source.blend_type == "MULTIPLY"):
-            lost.append(m.name)
-    return lost
+        has = there[m.name]
+        source, sock = _base(m)
+        plain = source is None or source.type in ("ATTRIBUTE", "VERTEX_COLOR", "TEX_IMAGE", "RGB") or source.type == "MIX" and source.blend_type == "MULTIPLY"
+        if not plain and "baseColorTexture" in has:
+            said.append(f"{m.name} has another colour in the file: a picture its nodes start from went along, without what they do to it")
+        elif not plain and "baseColorFactor" not in has:
+            said.append(f"{m.name} comes out white: its colour is worked out by nodes, which a game file cannot carry")
+        b = sock.node if sock else next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        flat = [k.lower() for k in ("Roughness", "Metallic") if b is not None and b.inputs[k].is_linked and "metallicRoughnessTexture" not in has and f"{k.lower()}Factor" not in has]
+        if flat:
+            said.append(f"{m.name} loses its {' and '.join(flat)}, which nodes work out")
+    return [w + ". surface_bake turns the material into pictures a game can use" for w in said]
 
 
 def _layers(names):
@@ -99,6 +107,8 @@ def _stand(o, born, arrays, looks):
     back = o.matrix_world.inverted()
     for i, k in enumerate(variant.tolist()):
         s = src[k * levels]
+        if "bgmcp_leaf" in s:  # a near tree has a million leaf faces; a game gets the one that is drawn far away
+            s = src[k * levels + levels - 1]
         if s.type != "MESH":
             c = s.copy()  # a linked asset is shown again
         else:
@@ -122,10 +132,10 @@ def _stand(o, born, arrays, looks):
 
 def with_plants(op, arrays, read):
     """The same export, with the plants of every layer in it. A layer too dense for that is named in the answer, and so
-    is a material that comes out white."""
+    is a material that will not look the same."""
     def run(args):
         names = args.get("objects") or None
-        born, plants, left, mine, looks = [], {}, {}, {}, {}
+        born, plants, left, mine, looks, notes = [], {}, {}, {}, {}, []
         try:
             for o in _layers(names):
                 n = len(o.data.vertices)
@@ -138,11 +148,19 @@ def with_plants(op, arrays, read):
                 mine.update((k, o.name) for k in made)
                 if names:
                     names = names + made
+            for m in bpy.data.materials:  # what undo needs is no business of a game
+                notes += [(m, k, m[k]) for k in m.keys() if k.startswith("bgmcp_looks")] if not m.library else []
+            for m, k, _v in notes:
+                del m[k]
+                m.update_tag()  # the exporter reads the evaluated copy
             bpy.context.view_layer.update()
             got = op({**args, "objects": names} if names else args)
             sc = bpy.context.scene
-            white = _white([o for o in sc.objects if not names or o.name in names], read(got["output"])[0])
+            lost = _lost([o for o in sc.objects if not names or o.name in names], read(got["output"])[0])
         finally:
+            for m, k, v in notes:
+                m[k] = v
+                m.update_tag()
             for x in reversed(born):
                 (bpy.data.objects if isinstance(x, bpy.types.Object) else bpy.data.meshes if isinstance(x, bpy.types.Mesh) else bpy.data.materials).remove(x)
         if plants:
@@ -155,7 +173,7 @@ def with_plants(op, arrays, read):
         if left:
             got["stats"]["left_out"] = left
             got["warnings"] = got.get("warnings", []) + [f"{k} is not in the file: {n} plants, and an export carries up to {MOST} of a layer. Let the engine plant it, or make it sparser" for k, n in left.items()]
-        if white:
-            got["warnings"] = got.get("warnings", []) + [f"{k} comes out white: its colour is worked out by nodes, which a game file cannot carry. surface_bake turns it into a picture" for k in white]
+        if lost:
+            got["warnings"] = got.get("warnings", []) + lost
         return got
     return run

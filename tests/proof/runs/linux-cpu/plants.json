@@ -1,0 +1,129 @@
+{
+ "suite": "tests/plants.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/plants.py",
+ "date": "2026-12-23 23:26 UTC",
+ "seconds": 374,
+ "commit": "84eb17547799",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d902ace6058830be",
+ "product": "0275a7b1da8c97a6",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Without its leaves every new tree is one connected thing: no twig floats",
+   "line": "self.assertEqual(loose, [], kind)",
+   "times": 9,
+   "checks": [
+    {
+     "what": "loose",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Every leaf and blossom sits on a twig, within a hundredth of the tree's height",
+   "line": "self.assertEqual(int(off.sum()), 0, kind)",
+   "times": 7,
+   "checks": [
+    {
+     "what": "int(off.sum())",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "More blossom changes no branch and moves no blossom that was there",
+   "line": "np.testing.assert_array_equal(a[\"branch\"], b[\"branch\"][at])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The same seed gives the same plant, to the last bit, in another session of Blender",
+   "line": "self.assertEqual(got[0], got[1])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A branch cut by hand stays cut when the tree blossoms more",
+   "line": "self.assertEqual(set(attr(o, \"number\").tolist()) & (gone[\"wood\"] | gone[\"leaves\"]), set())",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A tree that would hide the shot is asked about first, and the way out it offers works",
+   "line": "self.assertEqual(E.op_world_plan({\"world\": \"Vale\", \"change\": instead})[\"conflicts\"], [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "E.op_world_plan({'world': 'Vale', 'change': instead})['conflicts']",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "When the water rises, the reeds move out with its edge",
+   "line": "self.assertGreater(away[1], away[0] + 3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "away[1]",
+     "measured": 22.3603,
+     "is": ">",
+     "limit": 19.34
+    }
+   ]
+  },
+  {
+   "claim": "When the water rises, there is less dry grass",
+   "line": "self.assertLess(b, 0.97 * a)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "b",
+     "measured": 9339,
+     "is": "<",
+     "limit": 9707.76
+    }
+   ]
+  },
+  {
+   "claim": "When the water rises, the trees far from it stay where they were",
+   "line": "self.assertGreaterEqual(same, 0.97 * max(len(kept[0]), len(kept[1])))",
+   "times": 3,
+   "checks": [
+    {
+     "what": "same",
+     "measured": 20,
+     "is": ">=",
+     "limit": 19.4
+    }
+   ]
+  },
+  {
+   "claim": "Grown crowns leave each other room, across kinds of tree",
+   "line": "self.assertGreaterEqual(float((d - (1 - (sa + sb) / 2) * (ra[:, None] + rb[None])).min()), -1e-4)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "float((d - (1 - (sa + sb) / 2) * (ra[:, None] + rb[None])).min())",
+     "measured": 0.0214396,
+     "is": ">=",
+     "limit": -0.0001
+    }
+   ]
+  }
+ ]
+}

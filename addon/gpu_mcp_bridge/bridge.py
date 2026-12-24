@@ -11,6 +11,8 @@ No network access other than the loopback socket. No telemetry.
 
 import hmac
 import json
+import os
+import select
 import socket
 import traceback
 
@@ -42,6 +44,7 @@ def handle(req, conn=None):
     rid = req.get("id") if isinstance(req, dict) else None
     if conn is not None:
         ops.PROGRESS = lambda msg: send(conn, {"id": rid, "progress": msg})
+        ops.ASKER_GONE = lambda: _halted(conn)
     try:
         if not isinstance(req, dict):
             raise ops.OpError("request must be an object")
@@ -53,8 +56,10 @@ def handle(req, conn=None):
         if fn is None:
             raise ops.OpError(f"unknown operation {op!r}")
         # Blender updates world positions lazily: without this, an operation right
-        # after a move reads (and builds on) where the object was before.
-        if bpy.context.view_layer is not None:
+        # after a move reads (and builds on) where the object was before. Calls that
+        # read nothing of the kind leave it to the next one that does: in a scene of
+        # a thousand objects each refresh takes 2 ms.
+        if bpy.context.view_layer is not None and ops.reads_scene(op, args):
             bpy.context.view_layer.update()
         before = linked.look()
         result = fn(args)
@@ -68,7 +73,22 @@ def handle(req, conn=None):
         return {"id": rid, "ok": False, "error": f"{type(e).__name__}: {e}",
                 "trace": traceback.format_exc(limit=4)}
     finally:
-        ops.PROGRESS = None
+        ops.PROGRESS = ops.ASKER_GONE = None
+
+
+def _halted(conn):
+    """Why the work should end at the next safe point, or None."""
+    if os.path.exists(os.path.join(ops.WORKSPACE, ".bgmcp", "stop")):
+        return "stopped as asked"
+    return "whoever asked for this has disconnected" if _closed(conn) else None
+
+
+def _closed(conn):
+    """True when the other end has hung up. Reads nothing."""
+    try:
+        return bool(select.select([conn], [], [], 0)[0]) and conn.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
 
 
 def listen(port):

@@ -26,7 +26,7 @@ const SAME: &[(&str, &str)] = &[
     ("sound", "audio"),
 ];
 
-fn says(tool: &str) -> &'static str {
+pub fn says(tool: &str) -> &'static str {
     SAYS.lines()
         .filter_map(|l| l.split_once(": "))
         .find(|(name, _)| *name == tool)
@@ -169,6 +169,18 @@ fn add_schema(doc: &mut Doc, schema: &Value) {
     }
 }
 
+/// Steps of one job: look first, then do it, or compare versions. In a list of
+/// five they would take three places, so the best one stands for all of them and
+/// names the others.
+const JOBS: &[&[&str]] = &[
+    &["world_apply", "world_plan", "world_options"],
+    &["look_apply", "look_plan", "look_options"],
+];
+
+fn job(tool: &str) -> Option<&'static [&'static str]> {
+    JOBS.iter().find(|j| j.contains(&tool)).copied()
+}
+
 /// Tools for a request, best first. Never lists the finder itself.
 pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     let all: Vec<Tool> = all_tools()
@@ -181,7 +193,7 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
             let mut d = Doc::default();
             d.add(t.name, 4.0);
             d.add(first_sentence(t.description), 2.0);
-            d.add(t.description, 1.0);
+            d.add(t.description, 0.25);
             d.add(says(t.name), 4.0);
             add_schema(&mut d, &t.schema);
             d
@@ -192,6 +204,15 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     let asked = text.trim().to_lowercase().replace([' ', '-'], "_");
     order.sort_by_key(|(i, _)| all[*i].name != asked);
     let mut slots: Vec<Option<Tool>> = all.into_iter().map(Some).collect();
+    let mut done: Vec<&[&str]> = Vec::new();
+    order.retain(|(i, _)| {
+        let Some(j) = slots[*i].as_ref().and_then(|t| job(t.name)) else {
+            return true;
+        };
+        let new = !done.contains(&j);
+        done.push(j);
+        new
+    });
     order
         .into_iter()
         .take(limit)
@@ -219,68 +240,74 @@ pub fn pages(text: &str, limit: usize) -> Vec<Page> {
         .collect()
 }
 
+/// One argument in a few words: `number 0.001..1000`, `cube|cone`.
+pub fn one(schema: &Value) -> String {
+    kind(schema, 0)
+}
+
 /// A schema in a few words: `name* text, size 0.001..1000, kind* cube|cone`.
 pub fn signature(schema: &Value) -> String {
-    fn kind(s: &Value, depth: u32) -> String {
-        if let Some(e) = s.get("enum").and_then(Value::as_array) {
-            let list: Vec<String> = e
-                .iter()
-                .map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string))
-                .collect();
-            return list.join("|");
-        }
-        if let Some(any) = s.get("anyOf").and_then(Value::as_array) {
-            let list: Vec<String> = any.iter().map(|v| kind(v, depth)).collect();
-            return list.join(" or ");
-        }
-        let range = || match (s.get("minimum"), s.get("maximum")) {
-            (Some(a), Some(b)) => format!(" {a}..{b}"),
-            _ => String::new(),
-        };
-        match s.get("type").and_then(Value::as_str).unwrap_or("any") {
-            "string" => "text".into(),
-            "boolean" => "true|false".into(),
-            "integer" => format!("whole number{}", range()),
-            "number" => format!("number{}", range()),
-            "array" => {
-                let item = s
-                    .get("items")
-                    .map_or("any".to_string(), |i| kind(i, depth + 1));
-                match (s.get("minItems"), s.get("maxItems")) {
-                    (Some(a), Some(b)) if a == b => format!("[{a} x {item}]"),
-                    _ => format!("[{item}, ...]"),
-                }
-            }
-            "object" if depth < 3 && s.get("properties").is_some() => {
-                format!("{{{}}}", fields(s, depth + 1))
-            }
-            other => other.to_string(),
-        }
-    }
-    fn fields(s: &Value, depth: u32) -> String {
-        let required: HashSet<&str> = s
-            .get("required")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .collect();
-        let props = s.get("properties").and_then(Value::as_object);
-        let mut list: Vec<(&String, &Value)> = props.into_iter().flatten().collect();
-        list.sort_by_key(|(k, _)| !required.contains(k.as_str()));
-        list.iter()
-            .map(|(k, v)| {
-                let star = if required.contains(k.as_str()) {
-                    "*"
-                } else {
-                    ""
-                };
-                format!("{k}{star}: {}", kind(v, depth))
-            })
-            .collect::<Vec<_>>()
-            .join(", ")
-    }
     fields(schema, 0)
+}
+
+fn kind(s: &Value, depth: u32) -> String {
+    if let Some(e) = s.get("enum").and_then(Value::as_array) {
+        let list: Vec<String> = e
+            .iter()
+            .map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string))
+            .collect();
+        return list.join("|");
+    }
+    if let Some(any) = s.get("anyOf").and_then(Value::as_array) {
+        let list: Vec<String> = any.iter().map(|v| kind(v, depth)).collect();
+        return list.join(" or ");
+    }
+    let range = || match (s.get("minimum"), s.get("maximum")) {
+        (Some(a), Some(b)) => format!(" {a}..{b}"),
+        _ => String::new(),
+    };
+    match s.get("type").and_then(Value::as_str).unwrap_or("any") {
+        "string" => "text".into(),
+        "boolean" => "true|false".into(),
+        "integer" => format!("whole number{}", range()),
+        "number" => format!("number{}", range()),
+        "array" => {
+            let item = s
+                .get("items")
+                .map_or("any".to_string(), |i| kind(i, depth + 1));
+            match (s.get("minItems"), s.get("maxItems")) {
+                (Some(a), Some(b)) if a == b => format!("[{a} x {item}]"),
+                _ => format!("[{item}, ...]"),
+            }
+        }
+        "object" if depth < 3 && s.get("properties").is_some() => {
+            format!("{{{}}}", fields(s, depth + 1))
+        }
+        other => other.to_string(),
+    }
+}
+fn fields(s: &Value, depth: u32) -> String {
+    let required: HashSet<&str> = s
+        .get("required")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let props = s.get("properties").and_then(Value::as_object);
+    let mut list: Vec<(&String, &Value)> = props.into_iter().flatten().collect();
+    list.sort_by_key(|(k, _)| !required.contains(k.as_str()));
+    list.iter()
+        .map(|(k, v)| {
+            let star = if required.contains(k.as_str()) {
+                "*"
+            } else {
+                ""
+            };
+            format!("{k}{star}: {}", kind(v, depth))
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 pub fn tool() -> Tool {
@@ -309,23 +336,30 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
             t.description,
             if args.is_empty() { "none" } else { &args }
         ));
+        let with: Vec<&str> = job(t.name)
+            .into_iter()
+            .flatten()
+            .filter(|n| **n != t.name)
+            .copied()
+            .collect();
+        if !with.is_empty() {
+            text.push_str(&format!("  goes with: {}\n", with.join(", ")));
+        }
         if !on {
             text.push_str(&if sess.fixed_tools.is_some() {
                 "  (not in this session's fixed tool list)\n".to_string()
             } else {
-                format!(
-                    "  (off: toolsets {{\"enable\":[\"{}\"]}} first)\n",
-                    t.toolset
-                )
+                format!("  (off: toolsets {{\"enable\":[\"{}\"]}} first)\n", t.name)
             });
         }
-        list.push(json!({"tool": t.name, "toolset": t.toolset, "enabled": on, "args": args}));
+        list.push(json!({"tool": t.name, "toolset": t.toolset, "enabled": on, "args": args, "goes_with": with}));
     }
     let guides: Vec<String> = pages(task, 2).into_iter().map(|p| p.name).collect();
     if !guides.is_empty() {
         text.push_str(&format!("Guide pages: {}\n", guides.join(", ")));
     }
-    if sess.compact {
+    text.push_str("More on one tool, with an example: guide {\"topic\":NAME}\n");
+    if sess.compact || sess.reach_all {
         text.push_str("Call one with run_tool {\"tool\":NAME,\"args\":{...}}\n");
     }
     Ok(Outcome {
@@ -383,6 +417,26 @@ mod tests {
             );
             assert!(share >= least, "{set}: {share:.2}\n{}", missed.join("\n"));
         }
+    }
+
+    #[test]
+    fn steps_of_one_job_take_one_place() {
+        for ask in [
+            "show me two versions of the bridge before I choose",
+            "two finishes of my shader",
+        ] {
+            let got = tools(ask, 12);
+            for j in JOBS {
+                assert!(
+                    got.iter().filter(|t| j.contains(&t.name)).count() <= 1,
+                    "{ask}"
+                );
+            }
+        }
+        assert!(JOBS
+            .iter()
+            .flat_map(|j| *j)
+            .all(|n| all_tools().iter().any(|t| t.name == *n)));
     }
 
     #[test]

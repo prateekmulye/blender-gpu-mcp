@@ -6,7 +6,7 @@ Each task here is one of four things:
 - @task  runs now and checks the result in Blender
 - seen   is checked by a line of another suite
 - later  is in an open pull request, so it does not count yet
-- gap    cannot be done, with the reason
+- gap    is not proven, with the reason and the tools that do part of it
 
 A task names the toolbar buttons and brushes it stands for, as Blender itself
 lists them (coverage/blender.json). scripts/coverage.py fails when one of them
@@ -148,8 +148,10 @@ def later(where, title, pr, tool, *covers):
     rows.append({"workspace": where, "task": title, "covers": list(covers), "state": "in a pull request", "pr": pr, "tools": [tool]})
 
 
-def gap(where, title, why, *covers):
-    rows.append({"workspace": where, "task": title, "covers": list(covers), "state": "missing", "why": why})
+def gap(where, title, why, *covers, partly=(), untested=()):
+    """A task that is not proven. `partly` names tools that do some of it; `untested` names tools that exist but could not run here."""
+    row = {"workspace": where, "task": title, "covers": list(covers), "state": "missing", "why": why}
+    rows.append(row | ({"partly": list(partly)} if partly else {}) | ({"untested": list(untested)} if untested else {}))
 
 
 for part in sorted((ROOT / "tests" / "workspaces").glob("*.py")):

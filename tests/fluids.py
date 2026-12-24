@@ -70,21 +70,21 @@ s("caustics", ok=False, through=["Water"], onto=["Ground"])  # no light yet
 s("add_light", name="Lamp", kind="spot", energy=5000, location=[0, 0, 20])
 s("caustics", through=["Water"], onto=["Ground"])
 s("fog", visibility_m=30, size=[20, 20, 5], location=[0, 0, -1], patchy=0.5, ground_layer_m=2)
-s("fog", ok=False)
+s("fog", ok=False, name="No distance given")
 s("fog", ok=False, visibility_m=0)
 info = s("fluids_info")
 assert info["waters"][0]["water"] == "Water" and not info["waters"][0]["cache_missing"], info
 assert info["wet"] == ["Ground"] and info["substances"] == {"Ball": "gold", "Water": "water"}, info
 assert info["caustics"] == {"through": ["Water"], "onto": ["Ground"], "lights": ["Lamp"]} and info["fogs"][0]["visibility_m"] == 30, info
 s("liquid_sim", size=[0.3, 0.3, 0.4], resolution=20, frames=[1, 6], pours=[{"at": [0, 0, 0.3], "radius": 0.03, "speed": 1}], liquid="milk")
-s("liquid_sim", ok=False, size=[0.3, 0.3, 0.4])
+s("liquid_sim", ok=False, name="Nothing pours", size=[0.3, 0.3, 0.4])
 s("liquid_sim", ok=False, fill=["Ball"], liquid="lava")
 sim = s("fluids_info")["sims"][0]
 assert sim["kind"] == "milk" and abs(sim["measured"][-1]["liters_in_box"] - sim["measured"][-1]["liters_put_in"]) < 0.005, sim
 s("liquid_sim", remove=True)
 fake = "fake-blender" in os.environ.get("BLENDER_PATH", "")
 gas = s("gas_sim", ok=not fake, kind="smoke", at=[0, 0, 0.3], size=[1, 1, 2], resolution=24, frames=[1, 5])
-s("gas_sim", ok=False, kind="smoke")
+s("gas_sim", ok=False, name="No source", kind="smoke")
 if fake:
     assert "Blender app" in gas, gas
 else:

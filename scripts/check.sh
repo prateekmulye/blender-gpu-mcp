@@ -37,6 +37,7 @@ python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX
 for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
   grep -v "^ *#" "$0" | grep -q -- " $suite" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
 done
+python3 scripts/catalog.py check --exe target/debug/blender-gpu-mcp   # the catalog page says what the server says
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
 echo "policy checks passed"
 
@@ -66,6 +67,21 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py   # tyres, traffic
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py   # clothes, tracks, sound, scopes, VDB files
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py   # keys, render settings, export numbers, paint
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py   # keys moved, stretched, copied; pictures that play
+  python3 tests/keeps.py run target/debug/blender-gpu-mcp "$ws/keeps"   # one setting asked for, one setting changed (about 10 minutes)
+  python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
+  python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
+  python3 tests/jobs.py target/debug/blender-gpu-mcp "$ws/jobs"   # long work in the background, two apps on one folder
+  python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
+  python3 tests/undo_opened.py target/debug/blender-gpu-mcp "$ws/undo_opened"   # the same in a file an artist made, with linked assets
+  python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
+  if [[ "$(uname)" == Linux ]]; then
+    python3 tests/whole_files.py run target/debug/blender-gpu-mcp "$ws/whole-files"   # no half-written file where you would look (about 20 minutes)
+  fi
+  python3 tests/blind_trials.py target/debug/blender-gpu-mcp "$ws/blind"   # sealed trials and independent reviews
   python3 tests/video_features.py target/debug/blender-gpu-mcp "$ws/video-features"   # every kind of work in one overview video
   python3 tests/dam_break.py --picture docs/images/dam-break.svg   # the liquid against a laboratory dam break, 5 minutes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy
@@ -92,12 +108,15 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/editable.py   # worlds that keep hand edits
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/plants.py   # trees that hold up close, and plants that choose their places
   python3 tests/editable_e2e.py target/debug/blender-gpu-mcp "$ws/editable"   # an artist and an AI take turns on two scenes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/buildings.py   # a temple from three to five bays, towns walked door to door
   python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp "$ws/buildings"   # the same through the server, saved, reopened and rendered
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/look.py   # changes in front of a hand-made material
   python3 tests/film_e2e.py target/debug/blender-gpu-mcp "$ws/film"   # a shot from four departments
   python3 tests/level_e2e.py target/debug/blender-gpu-mcp "$ws/level"   # a game level exported again after the world changed; needs Node
+  python3 tests/hero_e2e.py target/debug/blender-gpu-mcp "$ws/hero"   # a hero object whose material was made by hand
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/layout.py   # parents, placing, what cameras see, review sheets
   python3 tests/layout_e2e.py target/debug/blender-gpu-mcp "$ws/layout"   # a courtyard broken in known ways; needs a display or xvfb-run
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP

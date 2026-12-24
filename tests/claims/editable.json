@@ -75,6 +75,56 @@
   "line": "self.assertEqual(tuple(np.float32(got[who])), where)"
  },
  {
+  "claim": "Without its leaves every new tree is one connected thing: no twig floats",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(loose, [], kind)"
+ },
+ {
+  "claim": "Every leaf and blossom sits on a twig, within a hundredth of the tree's height",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(int(off.sum()), 0, kind)"
+ },
+ {
+  "claim": "More blossom changes no branch and moves no blossom that was there",
+  "test": "tests/plants.py",
+  "line": "np.testing.assert_array_equal(a[\"branch\"], b[\"branch\"][at])"
+ },
+ {
+  "claim": "The same seed gives the same plant, to the last bit, in another session of Blender",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(got[0], got[1])"
+ },
+ {
+  "claim": "A branch cut by hand stays cut when the tree blossoms more",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(set(attr(o, \"number\").tolist()) & (gone[\"wood\"] | gone[\"leaves\"]), set())"
+ },
+ {
+  "claim": "A tree that would hide the shot is asked about first, and the way out it offers works",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(E.op_world_plan({\"world\": \"Vale\", \"change\": instead})[\"conflicts\"], [])"
+ },
+ {
+  "claim": "When the water rises, the reeds move out with its edge",
+  "test": "tests/plants.py",
+  "line": "self.assertGreater(away[1], away[0] + 3)"
+ },
+ {
+  "claim": "When the water rises, there is less dry grass",
+  "test": "tests/plants.py",
+  "line": "self.assertLess(b, 0.97 * a)"
+ },
+ {
+  "claim": "When the water rises, the trees far from it stay where they were",
+  "test": "tests/plants.py",
+  "line": "self.assertGreaterEqual(same, 0.97 * max(len(kept[0]), len(kept[1])))"
+ },
+ {
+  "claim": "Grown crowns leave each other room, across kinds of tree",
+  "test": "tests/plants.py",
+  "line": "self.assertGreaterEqual(float((d - (1 - (sa + sb) / 2) * (ra[:, None] + rb[None])).min()), -1e-4)"
+ },
+ {
   "claim": "In a film shot, a world is changed around linked shrines, an animated crane with a library override and a moving camera: links, overrides, keys, places and frame range read the same afterwards",
   "test": "tests/film_e2e.py",
   "line": "assert a[k] == b[k], (k, a[k], b[k])"
@@ -158,5 +208,70 @@
   "claim": "Both versions of the level pass the Khronos validator without errors",
   "test": "tests/level_e2e.py",
   "line": "assert first[\"errors\"] == second[\"errors\"] == 0, (first[\"messages\"], second[\"messages\"])"
+ },
+ {
+  "claim": "An AI changes the look of a hand-made material and none of the artist's nodes, wires or drivers is written",
+  "test": "tests/hero_e2e.py",
+  "line": "assert own(two, B) == own(zero, \"Old Brass\"), \"a node of the artist was written\""
+ },
+ {
+  "claim": "Two looks of a material are shown from the same camera and the file stays as it was",
+  "test": "tests/hero_e2e.py",
+  "line": "assert one == zero, \"showing options changed the file\""
+ },
+ {
+  "claim": "One part of a look is accepted and the other turned down",
+  "test": "tests/hero_e2e.py",
+  "line": "assert list(two[\"materials\"][B][\"added\"]) == [\"warmer\"], \"the part that was turned down is there\""
+ },
+ {
+  "claim": "Another object that wears the same material keeps its look unless the artist says otherwise",
+  "test": "tests/hero_e2e.py",
+  "line": "assert two[\"objects\"][\"Old Key\"] == zero[\"objects\"][\"Old Key\"] and two[\"materials\"][\"Old Brass\"][\"nodes\"] == zero[\"materials\"][\"Old Brass\"][\"nodes\"] and not two[\"materials\"][\"Old Brass\"][\"added\"], \"the key changed\""
+ },
+ {
+  "claim": "What the artist recolored, painted and dented after the AI's turn is all there after its next one",
+  "test": "tests/hero_e2e.py",
+  "line": "assert own(four, B) == own(three, B) != own(zero, \"Old Brass\"), \"the artist's latest nodes were not kept\""
+ },
+ {
+  "claim": "After undo the picture is the same to the last pixel",
+  "test": "tests/hero_e2e.py",
+  "line": "assert five[\"pixels\"] == three[\"pixels\"], \"after undo the picture is another one\""
+ },
+ {
+  "claim": "Taking every change out leaves the artist's node setup and no leftovers",
+  "test": "tests/hero_e2e.py",
+  "line": "assert own(seven, B) == own(three, B) and not seven[\"groups\"] and not seven[\"materials\"][B][\"added\"], \"taking everything out left something\""
+ },
+ {
+  "claim": "A slider the artist moved is asked about, not overwritten",
+  "test": "tests/hero_e2e.py",
+  "line": "assert [c[\"id\"] for c in ask[\"conflicts\"]] == [\"warmer:amount\"], ask[\"conflicts\"]"
+ },
+ {
+  "claim": "An export says when a hand-made material will look different in a game",
+  "test": "tests/hero_e2e.py",
+  "line": "assert any(w.startswith(f\"{B} has another colour in the file\") for w in r[\"warnings\"]) and any(w.startswith(f\"{B} loses its roughness and metallic\") for w in r[\"warnings\"]), r[\"warnings\"]"
+ },
+ {
+  "claim": "Baked for a game, a lantern keeps its glass and flame",
+  "test": "tests/hero_e2e.py",
+  "line": "assert bake[\"kept\"] == [\"Smoked Glass\", \"Flame\"], bake"
+ },
+ {
+  "claim": "A hand-made material baked into pictures renders like the original",
+  "test": "tests/hero_e2e.py",
+  "line": "assert fact[\"baked_against_nodes_psnr_db\"] > 30, \"the baked lantern looks like another one\""
+ },
+ {
+  "claim": "A change that fails half way leaves the material as it was",
+  "test": "tests/look.py",
+  "line": "self.assertEqual((nodes(self.m), self.m[K.BOOK], self.m.name), (before, book, \"Brass by hand\"))"
+ },
+ {
+  "claim": "A change can be kept to where the artist painted a mask",
+  "test": "tests/look.py",
+  "line": "self.assertLess(max(abs(x - y) for x, y in zip(one, self.shot(\"b\"))), .002)"
  }
 ]

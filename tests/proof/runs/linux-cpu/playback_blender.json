@@ -1,0 +1,46 @@
+{
+ "suite": "tests/playback_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py",
+ "date": "2026-12-23 23:52 UTC",
+ "seconds": 8,
+ "commit": "ff5a72b9bdf0",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "65157e7f4d933f8a",
+ "product": "1da7da4c17a16237",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Physics nobody has played yet still moves in a rendered sequence",
+   "line": "self.assertGreater(first - last, 8)  # pixel rows the red box fell",
+   "times": 1,
+   "checks": [
+    {
+     "what": "first - last",
+     "measured": 13.5,
+     "is": ">",
+     "limit": 8
+    }
+   ]
+  },
+  {
+   "claim": "Rendering only the end of a shot gives the same physics as rendering all of it",
+   "line": "self.assertLess(np.abs(a - b).max(), 1 / 255 + 1e-6)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(a - b).max()",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.00392257
+    }
+   ]
+  }
+ ]
+}

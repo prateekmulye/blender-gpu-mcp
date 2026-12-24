@@ -11,7 +11,8 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 
 1. Call `project` with `{"action":"get"}`. It shows the brief, characters, locations, shots and assets with their status, decisions, to-dos, the latest steps and the restore points. The session survives crashes and restarts, so the scene may already hold earlier work: build on it instead of starting over. Keep it current with `{"action":"upsert","kind":"shot","item":{"id":"S01","status":"animated"}}` and `{"action":"set","fields":{"decisions":[...]}}`, so nothing depends on memory.
 2. Call `toolsets` with no arguments to see what is enabled. Toolsets enabled in the last session come back on.
-3. Enable only what the task needs, for example `toolsets {"enable":["modeling","uv"]}`, and disable it when you're done. Hidden toolsets cost no tokens.
+3. Enable only what the task needs, for example `toolsets {"enable":["modeling","uv"]}`, and disable it when you're done. Hidden toolsets cost no tokens. A single tool can be enabled by its name.
+4. A render, bake or simulation that takes longer than a minute goes through `job` (toolset `render`): `{"action":"start","tool":"render_animation","args":{…}}`, then `wait`. If the connection drops, `status` finds it again.
 
 | Toolset | For |
 |---|---|

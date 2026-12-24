@@ -22,6 +22,7 @@ import numpy as np
 from . import ops as _ops
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _scene, _vec, progress
 from .ops_track import _clip, _gray, _sequence_files, mask_space
+from .outputs import save_image
 
 SCHEMA = "bgmcp.cutout/1"
 MAX_FRAMES = 2000
@@ -381,8 +382,7 @@ def _sheet(path, files, mattes, frames):
     out = bpy.data.images.new(".bgmcp cutout check", pic.shape[1], pic.shape[0])
     try:
         out.pixels.foreach_set(np.dstack([pic, np.ones(pic.shape[:2])]).astype(np.float32).ravel())
-        out.filepath_raw, out.file_format = path, "PNG"
-        out.save()
+        save_image(out, path)
     finally:
         bpy.data.images.remove(out)
 

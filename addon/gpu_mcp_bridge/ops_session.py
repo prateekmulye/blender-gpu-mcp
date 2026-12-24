@@ -31,7 +31,8 @@ def op_session_save(args):
     t0 = time.perf_counter()
     bpy.ops.wm.save_as_mainfile(filepath=tmp, copy=True, compress=False, check_existing=False)
     os.replace(tmp, out)
-    return {"ms": round((time.perf_counter() - t0) * 1000), "bytes": os.path.getsize(out)}
+    return {"ms": round((time.perf_counter() - t0) * 1000), "bytes": os.path.getsize(out),
+            "objects": len(bpy.data.objects)}
 
 
 def op_session_load(args):

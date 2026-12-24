@@ -14,6 +14,7 @@ import numpy as np
 
 from . import building_looks, building_math as B, building_parts as Q, editable_math as M, ops_editable as E, ops_worlds as W, shapes as S, town_math as T, town_parts as F
 from .ops import OpError, _name, _scene
+from .plant_math import SPECIES
 
 MAKER = 1  # raise when the same description would give other meshes
 MAX_BAYS = 480  # bays times storeys of one building
@@ -167,7 +168,7 @@ class _Kit:
             _look(p, old, held, clash)
 
 
-CROWN = {"broadleaf": 0.42, "blossom": 0.45, "pine": 0.22, "bush": 0.5}  # half width of a plant for each metre of its height
+CROWN = {k: 1.1 * v["wide"] for k, v in SPECIES.items()}  # half width of a plant for each metre of its height, with the leaves that stick out
 
 
 class _Buildings(_Kit):
@@ -214,7 +215,7 @@ def _wrap(deg):
 
 def _made(kit, at, turn, helper=False):
     m = kit.done(at=at)
-    m["turn"] = turn
+    m["yaw"] = turn
     if helper:
         m["helper"] = True
     return m
@@ -328,7 +329,7 @@ def _faces(o):
 def _fan(made):
     """Triangles in the world of a part that has been made but is not in the scene yet."""
     co = made["co"].astype(float)
-    x, y = T.turned(co[:, 0], co[:, 1], math.degrees(made.get("turn", 0.0)))
+    x, y = T.turned(co[:, 0], co[:, 1], math.degrees(made.get("yaw", 0.0)))
     co = np.column_stack([x, y, co[:, 2]]) + made["at"]
     n = made["sizes"]
     start = np.concatenate([[0], np.cumsum(n)[:-1]])

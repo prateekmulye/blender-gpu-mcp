@@ -108,9 +108,10 @@ tags = [o["bgmcp_part"] for o in bpy.data.objects if "bgmcp_part" in o]
 sizes = {f.name: None for f in bpy.data.libraries}
 counts = {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "node_groups", "worlds")}
 stored = {o.name: len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH" and o.name not in objects}
+leaves = {o.name: int((grab(o.data.attributes["leaf"].data, "value", len(o.data.vertices), np.int32) > 0).sum()) for o in bpy.data.objects if o.type == "MESH" and "leaf" in o.data.attributes}
 sky, view = sc.world and sc.world.name, seen(sc) if sc.camera else {}  # last: it repaints the open copy
 json.dump({"objects": objects, "plants": plants, "camera": sc.camera and sc.camera.name, "ids_repeated": len(tags) - len(set(tags)), "sky": sky, "libraries": sizes,
-           "stored": stored,
+           "stored": stored, "leaves": leaves,
            "seen": view,
            "counts": counts}, open(out, "w"))
 print("READ OK", len(objects))

@@ -1,0 +1,67 @@
+{
+ "suite": "tests/undo.py",
+ "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 23:52 UTC",
+ "seconds": 28,
+ "commit": "ff5a72b9bdf0",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "79fbebc2a72d679e",
+ "product": "1da7da4c17a16237",
+ "calls": 172,
+ "refused": 4,
+ "claims": [
+  {
+   "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
+   "line": "assert wrong == []",
+   "times": 1,
+   "checks": [
+    {
+     "what": "wrong",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Undo that is killed half way leaves the scene whole, either before or after",
+   "line": "assert at in ([run + 1, 9, 0], [run + 1, 0, 0]), (run, at)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "at",
+     "measured": [
+      1,
+      0,
+      0
+     ],
+     "is": "in",
+     "limit": [
+      [
+       1,
+       9,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Restoring a save that already holds the change says that nothing changed",
+   "line": "assert \"NOTHING CHANGED\" in said and '\"undo\"' in said, said",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+test_a_layer_that_grows_under_nothing_is_refused (__main__.Community.test_a_layer_that_grows_under_nothing_is_refused) ... ok
+test_a_tree_moved_by_hand_takes_its_shade_along (__main__.Community.test_a_tree_moved_by_hand_takes_its_shade_along) ... ok
+test_grown_crowns_leave_each_other_room (__main__.Community.test_grown_crowns_leave_each_other_room) ... ok
+test_higher_water_leaves_less_dry_grass (__main__.Community.test_higher_water_leaves_less_dry_grass) ... ok
+test_the_far_wood_does_not_notice (__main__.Community.test_the_far_wood_does_not_notice) ... ok
+test_the_wet_margin_moves_with_the_water (__main__.Community.test_the_wet_margin_moves_with_the_water) ... ok
+test_what_grows_in_the_shade_grows_in_the_shade (__main__.Community.test_what_grows_in_the_shade_grows_in_the_shade) ... ok
+test_a_leafless_tree_is_one_connected_thing (__main__.Growth.test_a_leafless_tree_is_one_connected_thing) ... ok
+test_age_and_a_bare_trunk (__main__.Growth.test_age_and_a_bare_trunk) ... ok
+test_every_leaf_and_blossom_grows_from_a_twig (__main__.Growth.test_every_leaf_and_blossom_grows_from_a_twig) ... ok
+test_more_blossom_changes_no_branch_and_no_blossom_that_was_there (__main__.Growth.test_more_blossom_changes_no_branch_and_no_blossom_that_was_there) ... ok
+test_seeds_give_different_trees_and_the_same_seed_the_same_one (__main__.Growth.test_seeds_give_different_trees_and_the_same_seed_the_same_one) ... ok
+test_the_same_plant_in_another_session_of_blender (__main__.Growth.test_the_same_plant_in_another_session_of_blender) ... ok
+test_a_branch_moved_by_hand_takes_its_blossoms_along (__main__.Pruned.test_a_branch_moved_by_hand_takes_its_blossoms_along) ... ok
+test_a_cut_made_after_the_change_survives_its_undo (__main__.Pruned.test_a_cut_made_after_the_change_survives_its_undo) ... ok
+test_a_pruned_tree_stays_pruned_when_it_blossoms_more (__main__.Pruned.test_a_pruned_tree_stays_pruned_when_it_blossoms_more) ... ok
+test_another_shape_of_wood_asks_first (__main__.Pruned.test_another_shape_of_wood_asks_first) ... ok
+test_through_the_seasons_and_back (__main__.Pruned.test_through_the_seasons_and_back) ... ok
+test_undo_brings_back_exactly_the_tree_you_pruned (__main__.Pruned.test_undo_brings_back_exactly_the_tree_you_pruned) ... ok
+test_a_failed_change_leaves_nothing_behind (__main__.Together.test_a_failed_change_leaves_nothing_behind) ... ok
+test_a_tree_taken_out_keeps_its_leaves_when_the_layer_goes (__main__.Together.test_a_tree_taken_out_keeps_its_leaves_when_the_layer_goes) ... ok
+test_a_tree_that_would_hide_the_shot_asks_and_its_answer_works (__main__.Together.test_a_tree_that_would_hide_the_shot_asks_and_its_answer_works) ... ok
+test_a_world_from_before_keeps_its_trees_until_asked (__main__.Together.test_a_world_from_before_keeps_its_trees_until_asked) ... ok
+test_an_edited_blossom_changes_every_blossom_and_stays (__main__.Together.test_an_edited_blossom_changes_every_blossom_and_stays) ... ok
+test_every_kind_grows_in_a_world_in_every_season (__main__.Together.test_every_kind_grows_in_a_world_in_every_season) ... ok
+test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_stand_ins_follow_the_tree_and_its_settings) ... ok
+test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 372.330s
+
+OK
+  grass 10008 before, 9339 after
+  alders: 54 of 54 far ones the same
+  oaks: 20 of 20 far ones the same
+  shrubs: 115 of 115 far ones the same
+  530 reeds, 9 in 10 within 1.9 m of the edge
+  754 reeds, 9 in 10 within 1.7 m of the edge
+  in the shade: ferns 83%, grass 25%, leaves 100%, moss 74%
+  blossom: 2346 tubes, 0 not joined to the ground
+  maple: 2184 tubes, 0 not joined to the ground
+  oak: 2194 tubes, 0 not joined to the ground
+  birch: 3189 tubes, 0 not joined to the ground
+  broadleaf: 2207 tubes, 0 not joined to the ground
+  bush: 3210 tubes, 0 not joined to the ground
+  pine: 2881 tubes, 0 not joined to the ground
+  blossom: 2459 tubes, 0 not joined to the ground
+  oak: 2277 tubes, 0 not joined to the ground
+  blossom: farthest leaf 0.0033 of the height from wood
+  maple: farthest leaf 0.0079 of the height from wood
+  oak: farthest leaf 0.0014 of the height from wood
+  birch: farthest leaf 0.0024 of the height from wood
+  broadleaf: farthest leaf 0.0018 of the height from wood
+  bush: farthest leaf 0.0044 of the height from wood
+  pine: farthest leaf 0.0029 of the height from wood
+  near 1774568 triangles, far 61832
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit
