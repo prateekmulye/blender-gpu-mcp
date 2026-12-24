@@ -1,0 +1,44 @@
+{
+ "suite": "tests/answers.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/answers.py",
+ "date": "2026-12-24 13:20 UTC",
+ "seconds": 7,
+ "commit": "5b499a567e5e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "ec8cd84b4cfef7b5",
+ "product": "9f7f00d9589f6b87",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The artist can say yes to a proposed change inside Blender, and it is made once: the assistant's own copy of the same step then does nothing",
+   "line": "self.assertTrue(r[\"result\"].get(\"already_applied\"), r)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "One part of a proposal can be left out before saying yes, and the rest is made",
+   "line": "self.assertRegex(r[\"hands\"], \"said yes.*without bridge\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Saying no changes nothing",
+   "line": "self.assertEqual(state(), before)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "The button never takes back another change than the one it names",
+   "line": "self.assertIn(\"is not the last change any more\", words)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

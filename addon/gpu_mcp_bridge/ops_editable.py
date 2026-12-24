@@ -377,6 +377,33 @@ def entity(world, part):
     return got[0] if got else None
 
 
+_read = {}  # collection name -> (its book as text, world id, part -> what is protected), for the tab in Blender, which asks at every drawing
+
+
+def part_of(o):
+    """(world, part, what is protected) for an object that a world made and still knows, else None."""
+    wid, _, ident = str(o.get(TAG, "")).partition("/")
+    if not ident:
+        return None
+    for c in bpy.data.collections:
+        text = c.get(BOOK)
+        if not text:
+            continue
+        if c.name not in _read or _read[c.name][0] != text:
+            book = json.loads(text)
+            _read[c.name] = (text, book["id"], {k: v["protect"] for k, v in book["parts"].items()})
+        if _read[c.name][1] == wid and ident in _read[c.name][2]:
+            return c.name, ident, _read[c.name][2][ident]
+    return None
+
+
+def objects_of(world, idents):
+    """The objects that are these parts of a world now."""
+    root = _root(world)
+    there = _find(_book(root)["id"]) if root is not None else {}
+    return [o for i in dict.fromkeys(idents) for o in there.get(i, [])]
+
+
 def _get(prop, key, n, kind=np.float32):
     a = np.empty(n, dtype=kind)
     if n:

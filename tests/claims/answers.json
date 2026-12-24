@@ -1,0 +1,53 @@
+[
+ {
+  "claim": "The artist can say yes to a proposed change inside Blender, and it is made once: the assistant's own copy of the same step then does nothing",
+  "test": "tests/answers.py",
+  "line": "self.assertTrue(r[\"result\"].get(\"already_applied\"), r)",
+  "short": "Say yes to a proposed change inside Blender"
+ },
+ {
+  "claim": "One part of a proposal can be left out before saying yes, and the rest is made",
+  "test": "tests/answers.py",
+  "line": "self.assertRegex(r[\"hands\"], \"said yes.*without bridge\")"
+ },
+ {
+  "claim": "Saying no changes nothing",
+  "test": "tests/answers.py",
+  "line": "self.assertEqual(state(), before)"
+ },
+ {
+  "claim": "A proposal the scene has moved away from is not made by the button: it is worked out again and shown",
+  "test": "tests/answers_e2e.py",
+  "line": "check(\"a proposal the scene has moved away from is shown again, not made\""
+ },
+ {
+  "claim": "With two Blenders open on worlds of the same name, a yes in one leaves the other as it was, with its hand work, windows and selection",
+  "test": "tests/answers_e2e.py",
+  "line": "check(\"the other Blender is untouched\""
+ },
+ {
+  "claim": "Saying yes keeps hand work that was never saved, the selection, hidden objects, the frame and the mode",
+  "test": "tests/answers_e2e.py",
+  "line": "check(\"the hand work that was never saved, the selection, what is hidden, the frame and the mode are kept\""
+ },
+ {
+  "claim": "And it leaves the windows and editors of the artist as they are",
+  "test": "tests/answers_e2e.py",
+  "line": "check(\"and so are both windows\""
+ },
+ {
+  "claim": "The last change can be taken back with a button, and what was made by hand since stays",
+  "test": "tests/answers_e2e.py",
+  "line": "check(\"the button takes it back and leaves the hand work\""
+ },
+ {
+  "claim": "The button never takes back another change than the one it names",
+  "test": "tests/answers.py",
+  "line": "self.assertIn(\"is not the last change any more\", words)"
+ },
+ {
+  "claim": "A plan made before the file was changed is refused after connecting again",
+  "test": "tests/answers_e2e.py",
+  "line": "check(\"and its old plan is refused after connecting again\""
+ }
+]

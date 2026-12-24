@@ -11,7 +11,7 @@ import time
 
 import bpy
 
-from . import VERSION, bridge, hands, ops, watch
+from . import VERSION, answers, bridge, hands, ops, watch
 
 LINGER = 0.005  # seconds
 
@@ -64,6 +64,7 @@ def _pump(jobs, stop, held):
         why = hands.begin(req)
         reply = {"id": req.get("id"), "ok": False, "error": why} if why else bridge.handle(req, conn)
         call = hands.end(req, reply)
+        answers.heard(req, reply)
         watch.end(req, reply, call, time.monotonic() - began)
         _state["last"] = time.monotonic()
         box.append(reply)
@@ -156,6 +157,7 @@ def start(port, workspace, token=None):
         bpy.app.timers.register(pump, persistent=True)
         t.start()
         hands.start(own)
+        answers.register()
         os.makedirs(os.path.dirname(_note()), exist_ok=True)
         with open(_note(), "w", encoding="utf-8") as f:
             json.dump({"port": server.getsockname()[1], "own": own, "code": os.path.dirname(os.path.realpath(__file__))}, f)
@@ -249,7 +251,8 @@ class BGMCP_PT_panel(bpy.types.Panel):
     bl_label = "GPU MCP Bridge"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "GPU MCP"
+    bl_category = answers.TAB
+    bl_order = 9
 
     def draw(self, context):
         p = _prefs(context)
@@ -268,6 +271,7 @@ CLASSES = (BgmcpPrefs, BGMCP_OT_start, BGMCP_OT_stop, BGMCP_OT_live_view, BGMCP_
 
 
 def register():
+    answers.register()
     for c in CLASSES:
         bpy.utils.register_class(c)
 
@@ -275,5 +279,6 @@ def register():
 def unregister():
     watch.close()
     stop()
+    answers.unregister()
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)
