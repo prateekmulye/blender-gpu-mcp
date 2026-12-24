@@ -251,6 +251,37 @@ def which():
     s = Server("which", "--toolsets", "all")  # all of them are meant, so there is nothing to ask
     s.tool("batch", steps=[{"tool": "transform", "args": {"name": n, "move_by": [0, 0, 1]}} for n in ("Lamp left", "Lamp right")])
     s.close()
+    # Deleting a whole group is asked about, and the person's own words can settle it.
+    s = Server("which", "--toolsets", "all")
+    for i, (n, color) in enumerate((("Barrel", "#cc0000"), ("Barrel.001", "#0033aa"), ("Barrel.002", "#0033aa"))):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 9, 0.5])
+        s.tool("set_material", name=n, material=f"M{i}", base_color=color)
+    s.close()
+    barrels = ("Barrel", "Barrel.001", "Barrel.002")
+
+    def take(names, said=None):
+        """In a session of its own, because it asks once. What is left of the barrels, and the answer."""
+        s = Server("which", "--toolsets", "all")
+        steps = [{"tool": "delete_object", "args": {"name": n} | ({"said": said} if said else {})} for n in names]
+        good, text = s.try_tool("batch", steps=steps, atomic=True) if len(steps) > 1 else s.try_tool("delete_object", **steps[0]["args"])
+        left = [n for n in s.names() if n in barrels]
+        if good:
+            s.tool("checkpoint", action="undo")
+        s.close()
+        assert good == (len(left) < 3), (good, left, text)
+        return len(left), text
+
+    assert take(barrels)[0] == 3  # a batch over the whole group is no answer to "take the barrel away"
+    left, said = take(barrels, "the barrel")
+    assert left == 3 and "sounds like one thing" in said and "Ask them which" in said, said
+    left, said = take(["Barrel"], "the barrel")
+    assert left == 3 and "fits Barrel and Barrel.001 and Barrel.002" in said, said
+    assert take(["Barrel"], "that red barrel")[0] == 2
+    left, said = take(["Barrel"], "the blue barrel")
+    assert left == 3 and "fits Barrel.001 and Barrel.002" in said, said
+    assert take(["Barrel.001", "Barrel.002"], "both blue barrels")[0] == 1
+    assert take(["Barrel.002"], "barrel 2")[0] == 2
+    assert take(barrels, "all the barrels")[0] == 0 and take(barrels, "the barrels")[0] == 0
     print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 
 

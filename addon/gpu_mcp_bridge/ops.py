@@ -1301,6 +1301,42 @@ SIDES = set("a b c d left right front back rear top bottom upper lower inner out
             "old new small big large tall short long wide thin thick little tiny huge red green blue yellow white black brown grey gray orange purple pink dark light".split())
 
 
+MANY_WORDS = set("all both every each two three four them these those pair copies duplicates".split())
+
+
+def _paint_word(o):
+    return next((c for s in getattr(o, "material_slots", []) if s.material and (c := _mat_color(s.material))), "")
+
+
+def _tokens(text):
+    return {str(int(w)) if w.isdigit() else {"gray": "grey"}.get(w, w) for w in re.findall(r"[^\W\d_]+|\d+", text.lower())}
+
+
+def _fits(said, group):
+    """Which of a group a person's words fit, by name and color, and whether they mean more than one."""
+    words = _tokens(said)
+    known = {o: _tokens(o.name) | _tokens(_paint_word(o)) for o in group}
+    shared = set.intersection(*known.values())
+    telling = words & (set.union(*known.values()) - shared)
+    many = bool(words & MANY_WORDS) or any(w not in shared and (w[:-1] in shared or w[:-2] in shared) for w in words if w.endswith("s"))
+    return [o for o in group if telling <= known[o]], many
+
+
+def _doubt(group, deleting):
+    """Why it is not clear that these are the ones to delete. None when the person's words settle it."""
+    going = [o for o in group if o.name in deleting]
+    for said in dict.fromkeys(deleting[o.name] for o in going):
+        if not said:
+            return ""
+        mine = [o for o in going if deleting[o.name] == said]
+        fits, many = _fits(said, group)
+        if len(mine) > 1 and not many:
+            return f'. "{said[:80]}" sounds like one thing, and this would delete {len(mine)}'
+        if set(fits) != set(mine):
+            return f'. "{said[:80]}" fits {" and ".join(o.name for o in fits) or "none of them"}'
+    return None
+
+
 def op_which_one(args):
     """For the server, before a change: things that the same words could mean another of. All of them, or those with these names."""
     names, found = args.get("names"), {}
@@ -1320,9 +1356,15 @@ def op_which_one(args):
             pairs.append(g)
     told = {"names": sorted(o.name for g in pairs for o in g)}
     if names is not None:
-        paint = lambda o: next((c + ", " for s in getattr(o, "material_slots", []) if s.material and (c := _mat_color(s.material))), "")
-        pairs = [g for g in pairs if not all(o.name in names for o in g)]  # all of them are meant
-        told["groups"] = ["It could be " + " or ".join(f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]
+        deleting = args.get("deleting") or {}
+        asks = []
+        for g in pairs:
+            why = _doubt(g, deleting) if any(o.name in deleting for o in g) else None if all(o.name in names for o in g) else ""  # all of them are meant
+            if why is not None:
+                paint = lambda o: _paint_word(o) and _paint_word(o) + ", "
+                asks.append("It could be " + " or ".join(f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) + why)
+                told["judged"] = told.get("judged", False) or bool(why)
+        told["groups"] = asks[:4]
     return told
 
 

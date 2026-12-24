@@ -981,6 +981,7 @@ fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
 /// comes too late, and only the person knows which one they mean. Asked once.
 fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
     let mut names: Vec<&str> = Vec::new();
+    let mut deleting = serde_json::Map::new();
     let steps = args["steps"].as_array().filter(|_| tool == "batch");
     let own = [json!({"tool": tool, "args": args})];
     for step in steps.map_or(&own[..], |s| s) {
@@ -990,6 +991,10 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
         }
         if step["args"]["plan"].is_string() {
             continue; // its plan named the thing and showed the change before this call
+        }
+        if let (true, Some(n)) = (t == "delete_object", step["args"]["name"].as_str()) {
+            let said = step["args"]["said"].as_str().unwrap_or("");
+            deleting.insert(n.into(), json!(said));
         }
         names.extend(
             ["name", "object"]
@@ -1018,8 +1023,10 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     };
     names.retain(|n| unclear.contains(*n));
     let mut groups = Vec::new();
+    let mut judged = false;
     if !names.is_empty() {
-        let r = look(json!({"names": names}))?;
+        let r = look(json!({"names": names, "deleting": deleting}))?;
+        judged = r["judged"] == true;
         groups = strings(&r["groups"]);
         for n in names
             .iter()
@@ -1032,6 +1039,12 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     sess.unclear = Some(unclear);
     if groups.is_empty() {
         return Ok(());
+    }
+    if judged {
+        return Err(format!(
+            "Not done, nothing was changed: the person's words don't settle what to delete. {}. Ask them which, and do not choose for them. Then send it with said set to their answer",
+            groups.join(". ")
+        ));
     }
     Err(format!(
         "Not done yet, nothing was changed: hold the person's words against what is here. {}. If their words (a name, a color, a place) fit only one of these, or mean all of them, that is their answer: send the call for it now, and do not ask again. Only if their words fit more than one, ask which, and do not choose for them",
@@ -2473,7 +2486,7 @@ pub fn tools() -> Vec<Tool> {
     );
     let list = |d: &str| json!({"type":"array","maxItems":50,"items":{"type":"string","maxLength":300},"description":d});
     vec![
-        Tool::new("core", "project", "The big picture, kept on disk across restarts: brief (title, logline, format, style), characters, locations, shots and assets with status, decisions and to-dos, plus recent steps and restore points. Call get at the start of work and after a break; keep it current with set, upsert and remove instead of relying on memory.",
+        Tool::new("core", "project", "The big picture, kept on disk across restarts: brief (title, logline, format, style), characters, locations, shots and assets with status, decisions and to-dos, plus recent steps and restore points. Call get at the start of work and after a break; keep it current with set, upsert and remove.",
             obj(json!({
                 "action": {"type":"string","enum":["get","set","upsert","remove"]},
                 "fields": obj(json!({
