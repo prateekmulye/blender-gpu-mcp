@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 14:58 UTC",
- "seconds": 123,
- "commit": "54d90ec433a9",
+ "date": "2026-12-24 16:24 UTC",
+ "seconds": 121,
+ "commit": "7b2f4d205342",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ea31251af7779557",
- "product": "a9a5aee34c8efaa8",
- "calls": 437,
- "refused": 82,
+ "tests": "25e3505fb872b748",
+ "product": "bf7bff7a1ea81910",
+ "calls": 490,
+ "refused": 116,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -185,7 +185,13 @@
    ]
   },
   {
-   "claim": "After a question before a delete, only a yes, a place or a size that is new counts as an answer",
+   "claim": "A delete of one of several look-alikes is asked about however its batch step is spelled or wrapped",
+   "line": "twice({\"tool\": \"batch\", \"args\": {\"steps\": [step]}}, asks=True, again=False, tool=\"run_tool\")",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "After a question before a delete, only words that name one thing by its name or color, or a new yes, place or size, count as an answer",
    "line": "assert talk(\"the barrel\", \"take the old barrel away\", \"get rid of the wooden barrel\", \"take the barrel away first\", \"yes, the old one\") == [False] * 4 + [True]",
    "times": 1,
    "checks": [

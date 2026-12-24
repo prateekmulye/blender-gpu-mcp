@@ -6,11 +6,11 @@
    "refused": 3
   },
   "add_primitive": {
-   "ok": 49,
+   "ok": 51,
    "refused": 1
   },
   "batch": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "biped_new": {
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "delete_object": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "describe": {
@@ -34,7 +34,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 74,
+   "ok": 80,
    "refused": 0
   },
   "mesh_from_data": {
@@ -70,7 +70,7 @@
    "refused": 0
   },
   "run_op": {
-   "ok": 3,
+   "ok": 5,
    "refused": 0
   },
   "scene_check": {
@@ -94,8 +94,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 88,
-   "refused": 11
+   "ok": 98,
+   "refused": 12
   },
   "uv_info": {
    "ok": 1,

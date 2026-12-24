@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,997 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 519,680 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,453 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 519,679 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -123,7 +123,7 @@ Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
 ### transform
 
-Move, rotate, scale or aim an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
+Move, rotate, scale or aim an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
@@ -3920,7 +3920,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"move_by": [0, 0, 1], "object": "Barrel"}, "tool": "transform"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing

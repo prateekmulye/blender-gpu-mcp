@@ -1,4 +1,4 @@
-test_a_hand_edit_since_then_is_kept_and_named (__main__.OneBack.test_a_hand_edit_since_then_is_kept_and_named) ... ./addon/gpu_mcp_bridge/ops.py:1626: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_a_hand_edit_since_then_is_kept_and_named (__main__.OneBack.test_a_hand_edit_since_then_is_kept_and_named) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_a_join_is_not_half_undone (__main__.OneBack.test_a_join_is_not_half_undone) ... ./addon/gpu_mcp_bridge/ops_back.py:44: DeprecationWarning: 'PointLight.use_nodes' is expected to be removed in Blender 6.0
@@ -11,7 +11,7 @@ test_a_parent_that_is_gone_is_not_reported_as_put_back (__main__.OneBack.test_a_
 test_a_shared_mesh_changes_only_for_the_one_that_was_asked (__main__.OneBack.test_a_shared_mesh_changes_only_for_the_one_that_was_asked) ... ok
 test_hand_work_in_a_save_of_its_own_is_never_taken_back (__main__.OneBack.test_hand_work_in_a_save_of_its_own_is_never_taken_back) ... ok
 test_it_says_what_did_change_when_the_named_part_did_not (__main__.OneBack.test_it_says_what_did_change_when_the_named_part_did_not) ... ok
-test_it_works_when_a_kept_save_is_the_open_file (__main__.OneBack.test_it_works_when_a_kept_save_is_the_open_file) ... 00:01.446  blend            | Read blend: "TMP/tmpotloynfj/.bgmcp/history/1.blend"
+test_it_works_when_a_kept_save_is_the_open_file (__main__.OneBack.test_it_works_when_a_kept_save_is_the_open_file) ... 00:01.111  blend            | Read blend: "TMP/tmp0puf3k6b/.bgmcp/history/1.blend"
 ok
 test_later_paint_on_the_same_object_stays_when_only_its_place_goes_back (__main__.OneBack.test_later_paint_on_the_same_object_stays_when_only_its_place_goes_back) ... ok
 test_no_earlier_state_changes_nothing (__main__.OneBack.test_no_earlier_state_changes_nothing) ... ok
@@ -21,7 +21,7 @@ test_shared_paint_is_left_and_the_reply_says_why (__main__.OneBack.test_shared_p
 test_the_place_comes_back_and_later_work_on_others_stays (__main__.OneBack.test_the_place_comes_back_and_later_work_on_others_stays) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 1.352s
+Ran 15 tests in 1.225s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

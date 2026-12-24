@@ -1,9 +1,9 @@
 {
  "suite": "tests/e2e.py",
  "command": "python3 tests/e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 14:57 UTC",
- "seconds": 168,
- "commit": "54d90ec433a9",
+ "date": "2026-12-24 16:24 UTC",
+ "seconds": 143,
+ "commit": "7b2f4d205342",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "5057340117b8946c",
- "product": "a9a5aee34c8efaa8",
+ "product": "bf7bff7a1ea81910",
  "calls": 508,
  "refused": 148,
  "claims": [

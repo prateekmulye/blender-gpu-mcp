@@ -10,19 +10,19 @@
    "refused": 0
   },
   "batch": {
-   "ok": 19,
-   "refused": 35
+   "ok": 22,
+   "refused": 59
   },
   "checkpoint": {
-   "ok": 78,
+   "ok": 83,
    "refused": 9
   },
   "delete_object": {
-   "ok": 26,
+   "ok": 27,
    "refused": 33
   },
   "join_objects": {
-   "ok": 3,
+   "ok": 4,
    "refused": 2
   },
   "keyframe": {
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 132,
+   "ok": 173,
    "refused": 0
   },
   "mesh_edit": {
@@ -53,6 +53,10 @@
    "ok": 0,
    "refused": 2
   },
+  "run_tool": {
+   "ok": 1,
+   "refused": 10
+  },
   "save_blend": {
    "ok": 35,
    "refused": 0
@@ -74,7 +78,7 @@
    "refused": 0
   },
   "transform": {
-   "ok": 83,
+   "ok": 84,
    "refused": 1
   }
  }

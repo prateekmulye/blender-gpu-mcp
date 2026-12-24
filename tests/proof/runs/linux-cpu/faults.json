@@ -1,9 +1,9 @@
 {
  "suite": "tests/faults.py",
  "command": "python3 tests/faults.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 14:56 UTC",
- "seconds": 83,
- "commit": "54d90ec433a9",
+ "date": "2026-12-24 16:22 UTC",
+ "seconds": 71,
+ "commit": "7b2f4d205342",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,8 +12,8 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "ce3936b8413203bc",
- "product": "a9a5aee34c8efaa8",
- "calls": 1781,
+ "product": "bf7bff7a1ea81910",
+ "calls": 1820,
  "refused": 9,
  "claims": [
   {
