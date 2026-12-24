@@ -465,11 +465,11 @@ def surface(q, over, seed, gaps=()):
     for a, b in R._stretches(q):
         line, z = q["line"][a:b + 1], q["z"][a:b + 1]
         s = q["s"][a:b + 1]
-        over = [w for w in over if w["r"]["kind"] != "trail" and (w["line"].min(0) - w["half"] - half < line.max(0)).all() and (line.min(0) < w["line"].max(0) + w["half"] + half).all()]
-        if over:  # more points where they meet, so that it ends right at the other's edge
+        here = [w for w in over if w["r"]["kind"] != "trail" and (w["line"].min(0) - w["half"] - half < line.max(0)).all() and (line.min(0) < w["line"].max(0) + w["half"] + half).all()]
+        if here:  # more points where they meet, so that it ends right at the other's edge
             t = np.arange(s[0], s[-1], 0.2)
             p = R._at(line, s, t)
-            t = t[np.min([M.to_line(p[:, 0], p[:, 1], w["line"], w["s"], 3 * (w["half"] + half) + 1)[0] for w in over], 0) < np.inf]
+            t = t[np.min([M.to_line(p[:, 0], p[:, 1], w["line"], w["s"], 3 * (w["half"] + half) + 1)[0] for w in here], 0) < np.inf]
             t = np.r_[s, t[np.abs(t[:, None] - s).min(1) > 0.05]] if len(t) else s
             t.sort()
             line, z, s = R._at(line, s, t), np.interp(t, s, z), t
@@ -478,11 +478,11 @@ def surface(q, over, seed, gaps=()):
         off = np.array([-half, -half, -half * 0.5, 0, half * 0.5, half, half])
         rim_z = {-1: z, 1: z}
         high = np.repeat(z[:, None], 7, 1)
-        if over:
+        if here:
             v = (line[:, None] + side[:, None] * off[None, :, None]).reshape(-1, 2)
-            high = R.meet(q, over, *v.T, high.ravel()).reshape(-1, 7)
+            high = R.meet(q, here, *v.T, high.ravel()).reshape(-1, 7)
             rim_z = {-1: high[:, 0], 1: high[:, 6]}
-        for w in over:  # an earlier road goes first; this one goes under its edge and stops
+        for w in here:  # an earlier road goes first; this one goes under its edge and stops
             v = (line[:, None] + side[:, None] * off[None, :, None]).reshape(-1, 2)
             d = M.to_line(v[:, 0], v[:, 1], w["line"], w["s"], w["half"] + 1)[0].reshape(-1, 7)
             free &= d.max(1) > w["half"] - 0.25

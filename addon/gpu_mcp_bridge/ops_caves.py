@@ -13,6 +13,7 @@ from .ops import OpError
 from .ops_water import _Kit
 
 MARK = "bgmcp_cave_open"  # on the ground: 1 for a face that lies across a mouth
+OPENED = "bgmcp_cave_opened"  # on its mesh: a sum of the faces that were marked, to know what was shut by hand since
 
 
 class _Caves(_Kit):
@@ -82,7 +83,7 @@ class _Caves(_Kit):
         """After the ground is known, with what was sculpted: whether each cave has a place, and the rock that fits the ground there."""
         p.openings = {}
         o = E._find(p.wid).get("ground", [None])[0]
-        if p.spec["caves"] and o is not None and o.type == "MESH" and o.data.attributes.get(MARK) is not None and _ours(p) is None:
+        if p.spec["caves"] and o is not None and o.type == "MESH" and o.data.attributes.get(MARK) is not None and not _ours(p, o):
             raise OpError(f"the ground already has an attribute named {MARK}, which is not ours, and a cave needs that name; rename it first")
         ways, slid = C.found(p.spec), _slid(p) if p.spec["caves"] else None
         for n, q in enumerate(ways.values()):
@@ -110,6 +111,7 @@ class _Caves(_Kit):
                 hit = r["mouths"] and C.meet(q, r)
                 if hit:
                     clash(f"{ident}:{r['c']['id']}", "caves_meet", f"{c['id']} would run into {r['c']['id']} at {_at(hit)}; two caves cannot be joined yet", ["allow"], [c["id"], r["c"]["id"]], at=hit)
+            part.split = "its mouth will not meet the ground where that changes"
             holes = [C.opening(p.spec, q, m, p.land, slid) for m in q["mouths"]]
             if any(h[1] is None for h in holes):
                 raise OpError(f"caves[{c['id']}]: the ground could not be opened cleanly there; move its mouth a little or raise resolution")
@@ -117,13 +119,28 @@ class _Caves(_Kit):
             part.key = M.digest(part.key, *(np.round(h[2], 5) for h in holes), np.round(q["z"], 5), np.round(q["line"], 5), q["ends"], p.spec["season"], p.spec["seed"])
             part.make = lambda q=q: _rock(p.spec, q, p.land, _colours(p.spec, p.land), slid)
 
+    def marks(self, p, there):
+        """The ground is opened as a last step, so say it beforehand. What was shut by hand stays shut until the mouths change."""
+        p.mouths = np.unique(np.concatenate([*p.openings.values(), []])).astype(np.int64)
+        o = there.get("ground", [None])[0]
+        if o is None or o.type != "MESH":
+            return [("ground", "openings")]
+        shown = any(m.type == "NODES" and m.node_group is not None and m.node_group == _group_of(p) for m in o.modifiers)
+        was = _read(o.data)
+        if not len(p.mouths):
+            p.mouths = p.mouths if _ours(p, o) and (was is not None or shown) else None
+        elif not {"ground", ("ground", "shape")} & set(p.force) and "new mesh" not in p.update.get("ground", []):
+            whole = shown and was is not None and np.array_equal(np.flatnonzero(was), p.mouths)
+            if o.data.get(OPENED) == _sum(p.mouths) if OPENED in o.data else whole:
+                if not whole:
+                    p.notes.append("the mouths of the caves were shut by hand (the Cave mouths modifier on the ground, or its mark) and stay shut; world_own reset ground opens them again, and lets go of what was sculpted")
+                p.mouths = None
+        return [("ground", "openings")] if p.mouths is not None else []
+
     def finish(self, p, there):
         o = there.get("ground", [None])[0]
-        if o is None or o.type != "MESH" or not hasattr(p, "openings") and not p.spec["caves"]:
-            if o is None or o.type != "MESH" or o.data.attributes.get(MARK) is None:
-                return
-        want = np.unique(np.concatenate([*getattr(p, "openings", {}).values(), []])).astype(np.int64)
-        _open(p, o, want)
+        if getattr(p, "mouths", None) is not None and o is not None and o.type == "MESH":
+            _open(p, o, p.mouths)
 
     def state(self, spec):
         rows = []
@@ -200,51 +217,65 @@ def _rock(spec, q, land, colour, slid=None):
 
 # ---------------------------------------------------------------- opening the ground
 
-def _ours(p):
+def _group_of(p):
     """What hides the marked faces, or None when no cave of this world ever opened the ground."""
     return next((g for g in bpy.data.node_groups if g.get(E.TAG) == f"{p.wid}/openings"), None)
 
 
+def _ours(p, o):
+    """Whether a mark on the ground is that of a cave. The group is gone from a saved file if the modifier was taken off."""
+    return OPENED in o.data or _group_of(p) is not None
+
+
+def _sum(want):
+    return M.digest(want.tolist())
+
+
+def _read(me):
+    a = me.attributes.get(MARK)
+    if a is None:
+        return None
+    v = np.empty(len(me.polygons), bool)
+    a.data.foreach_get("value", v)
+    return v
+
+
 def _open(p, o, want):
     """Mark the faces across the mouths and hide them. The mesh keeps every point, so what was sculpted and painted stays."""
-    me, tag = o.data, f"{p.wid}/openings"
-    n = len(me.polygons)
-    old = me.attributes.get(MARK)
-    was = None
-    if old is not None:
-        was = np.empty(n, bool)
-        old.data.foreach_get("value", was)
-    group = _ours(p)
-    now = np.zeros(n, bool)
-    now[want] = True
-    if len(want):
-        if was is None or not np.array_equal(was, now):
-            _write(me, now)
-            p.back.append(lambda: _write(me, was))
-        if group is None:
-            group = _group(p, tag)
-        if not any(m.type == "NODES" and m.node_group == group for m in o.modifiers):
-            m = o.modifiers.new("Cave mouths", "NODES")
-            m.node_group = group
-            o.modifiers.move(len(o.modifiers) - 1, 0)
-            p.back.append(lambda: o.modifiers.remove(m))
-        return
-    if group is None:
-        return  # nothing here was ever opened: a mark of this name is the artist's
-    if old is not None:
-        _write(me, None)
-        p.back.append(lambda: _write(me, was))
-    for m in [m for m in o.modifiers if m.type == "NODES" and m.node_group is not None and m.node_group == group]:
-        name = m.name
-        o.modifiers.remove(m)
+    me, was, sum_ = o.data, _read(o.data), o.data.get(OPENED)
+    group = _group_of(p)
 
-        def again(name=name):
-            q = o.modifiers.new(name, "NODES")
-            q.node_group = group
-            o.modifiers.move(len(o.modifiers) - 1, 0)
-        p.back.append(again)
-    if group is not None:
-        p.drop.append(("node_groups", group))
+    def back():
+        _write(me, was)
+        _note(me, sum_)
+    p.back.append(back)
+    if not len(want):
+        _write(me, None)
+        _note(me, None)
+        if group is not None:
+            def shut():  # without the mark it hides nothing, so it can wait until the change holds
+                for m in [m for m in o.modifiers if m.type == "NODES" and m.node_group is not None and m.node_group == group]:
+                    o.modifiers.remove(m)
+                bpy.data.node_groups.remove(group)
+            p.last.append(shut)
+        return
+    now = np.zeros(len(me.polygons), bool)
+    now[want] = True
+    _write(me, now)
+    _note(me, _sum(want))
+    group = group or _group(p, f"{p.wid}/openings")
+    if not any(m.type == "NODES" and m.node_group == group for m in o.modifiers):
+        m = o.modifiers.new("Cave mouths", "NODES")
+        m.node_group = group
+        o.modifiers.move(len(o.modifiers) - 1, 0)
+        p.back.append(lambda: o.modifiers.remove(m))
+
+
+def _note(me, sum_):
+    if sum_ is not None:
+        me[OPENED] = sum_
+    elif OPENED in me:
+        del me[OPENED]
 
 
 def _write(me, value):

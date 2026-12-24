@@ -630,10 +630,11 @@ def _cross(a, b):
     da, db = np.diff(a, axis=0), np.diff(b, axis=0)
     d = b[None, :-1] - a[:-1, None]
     turn = da[:, None, 0] * db[None, :, 1] - da[:, None, 1] * db[None, :, 0]
-    turn = np.where(np.abs(turn) < 1e-12, np.inf, turn)
+    beside = np.abs(turn) < 1e-12  # side by side: they never cross
+    turn = np.where(beside, np.inf, turn)
     t = (d[..., 0] * db[None, :, 1] - d[..., 1] * db[None, :, 0]) / turn
     u = (d[..., 0] * da[:, None, 1] - d[..., 1] * da[:, None, 0]) / turn
-    i, j = np.nonzero((t >= 0) & (t < 1) & (u >= 0) & (u < 1))
+    i, j = np.nonzero((t >= 0) & (t < 1) & (u >= 0) & (u < 1) & ~beside)
     return [(float(x + t[x, y]), float(y + u[x, y])) for x, y in zip(i, j)]
 
 

@@ -1,18 +1,18 @@
 {
  "suite": "tests/editorial.py",
  "command": "python3 tests/editorial.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 21:25 UTC",
- "seconds": 88,
- "commit": "71d92cb5f5bf",
+ "date": "2026-12-24 23:37 UTC",
+ "seconds": 72,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "cf25eb5b1bb9cdb7",
- "product": "43cf9887634954bf",
+ "product": "63c7f1e3d9398689",
  "calls": 312,
  "refused": 13,
  "claims": [
@@ -237,7 +237,7 @@
    "checks": [
     {
      "what": "max(map(far, live, back))",
-     "measured": 0.754883,
+     "measured": 0.746419,
      "is": "<",
      "limit": 2
     }

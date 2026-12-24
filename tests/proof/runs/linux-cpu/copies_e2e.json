@@ -1,18 +1,18 @@
 {
  "suite": "tests/copies_e2e.py",
  "command": "python3 tests/copies_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 21:18 UTC",
- "seconds": 35,
- "commit": "71d92cb5f5bf",
+ "date": "2026-12-24 23:35 UTC",
+ "seconds": 48,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "fbbf73f074fa3e2a",
- "product": "43cf9887634954bf",
+ "product": "63c7f1e3d9398689",
  "calls": 19,
  "refused": 0,
  "claims": [

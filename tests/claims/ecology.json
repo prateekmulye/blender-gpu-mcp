@@ -20,7 +20,7 @@
   "line": "self.assertEqual(far(), was)"
  },
  {
-  "claim": "Never more plants stand than the most that was set",
+  "claim": "From bare land, never more plants stand than the most that was set",
   "test": "tests/ecology.py",
   "line": "self.assertLessEqual(max(sum(r[\"stand\"].values()) for r in told()[\"years\"]), 300)"
  },

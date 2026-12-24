@@ -1,9 +1,9 @@
 {
  "suite": "tests/ecology.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/ecology.py",
- "date": "2026-12-24 22:27 UTC",
- "seconds": 111,
- "commit": "e1cc66b3c12e",
+ "date": "2026-12-24 23:00 UTC",
+ "seconds": 147,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "b149cb04b10e0c55",
- "product": "7a407cc1f51c93d7",
+ "tests": "fa04f91453a9fb32",
+ "product": "63c7f1e3d9398689",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -55,7 +55,7 @@
    "checks": []
   },
   {
-   "claim": "Never more plants stand than the most that was set",
+   "claim": "From bare land, never more plants stand than the most that was set",
    "line": "self.assertLessEqual(max(sum(r[\"stand\"].values()) for r in told()[\"years\"]), 300)",
    "times": 1,
    "checks": [

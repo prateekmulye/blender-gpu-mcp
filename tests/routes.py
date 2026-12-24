@@ -448,6 +448,31 @@ class Corner(unittest.TestCase):
         self.assertGreater(max(h.z for h in z if h) - z[0].z, 0.05)  # the kerb on the far side goes on
 
 
+class Meeting(unittest.TestCase):
+    def test_a_road_that_crosses_another_after_a_bridge_ends_at_its_edge(self):
+        from gpu_mcp_bridge import ops_routes, route_math as R
+        flat = lambda n, line: {"r": {"id": n, "kind": "paved"}, "line": np.array(line, float), "s": M_s(line), "z": np.zeros(len(line)), "half": 3.0, "sink": 0.0, "spans": [], "bridges": []}
+        M_s = lambda line: np.r_[0, np.cumsum(np.hypot(*np.diff(np.array(line, float), axis=0).T))]
+        early = flat("early", [[60 + 0.0, y] for y in range(-20, 21, 2)])
+        late = flat("late", [[x, 0.0] for x in range(0, 81, 2)])
+        late["spans"] = [(10, 15, "new")]
+        was, meet = R._stretches, R.meet
+        try:
+            R._stretches = lambda q: [(0, 10), (15, 40)]
+            R.meet = lambda q, over, x, y, z: z
+            got = ops_routes.surface(late, [early], 1)
+        finally:
+            R._stretches, R.meet = was, meet
+        x = np.asarray(got["co"])[:, 0]
+        self.assertFalse(((x > 57.5) & (x < 62.5)).any(), "the road runs on over the one that was there")
+
+    def test_two_edges_side_by_side_do_not_cross(self):
+        from gpu_mcp_bridge import route_math as R
+        a, b = (np.column_stack([np.arange(50.0), np.full(50, y)]) for y in (0.0, 3.0))
+        self.assertEqual(R._cross(a, b), [])
+        self.assertEqual(R._cross(a, np.array([[10.5, -1.0], [10.5, 1.0]])), [(10.5, 0.5)])
+
+
 class Gone(unittest.TestCase):
     """What a road ends at, joins or passes may be deleted, renamed or taken away without anything being asked about the road."""
 
@@ -589,6 +614,19 @@ class Editing(unittest.TestCase):
         with self.assertRaisesRegex(ops.OpError, "newer.*moons"):
             change(season="autumn")
         self.assertEqual(root[E.BOOK], text)
+
+    def test_a_step_from_a_newer_version_is_not_brought_back(self):
+        fresh(routes=[{"id": "trail", "from": [-40, 0], "to": [40, 0]}])
+        change(season="autumn")
+        call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+        root = bpy.data.collections["Vale"]
+        book = json.loads(root[E.BOOK])
+        book["redo"][-1]["spec"]["moons"] = [{"id": "one"}]
+        root[E.BOOK] = text = json.dumps(book)
+        with self.assertRaisesRegex(ops.OpError, "newer.*moons"):
+            call("world_plan", world="Vale", redo=True)
+        self.assertEqual(root[E.BOOK], text)
+        change(season="winter")  # going on from here is no trouble
 
     def test_undo_brings_back_every_point(self):
         fresh(**RIVER)

@@ -104,6 +104,21 @@ class Years(unittest.TestCase):
         self.assertEqual(last["stand"], {k: len(stands(k)) for k in ("oaks", "birches", "shrubs")})
 
 
+class Remembered(unittest.TestCase):
+    def test_a_plan_that_opened_a_new_year_can_be_applied(self):
+        fresh(year=20)
+        ask = {"world": "Vale", "change": {"ecology": [{"id": "wood", "year": 47}]}}
+        call("world_apply", **ask, plan=call("world_plan", **ask)["plan"])
+        self.assertEqual(told()["years"][-1]["year"], 47)
+
+    def test_the_years_told_are_those_of_the_year_that_is_open(self):
+        fresh(year=21)
+        was = told()["years"]
+        year(48)
+        year(21)
+        self.assertEqual(told()["years"], was)
+
+
 class Clearing(unittest.TestCase):
     AT, R = [30, 10], 18
 
@@ -155,6 +170,21 @@ class Yours(unittest.TestCase):
         self.assertLess(np.hypot(now[0] - spot[0], now[1] - spot[1]), 1e-4)
         self.assertGreater(now[2], spot[2] * 1.05)
 
+    def test_a_moved_tree_has_the_same_age_whatever_years_were_opened_between(self):
+        got = []
+        for between in ((), (45,), (45, 30, 50)):
+            fresh(year=20, seeds=0)
+            o, ids = E.entity("Vale", "oaks"), stands("oaks")
+            k = min(ids, key=lambda i: ids[i][2])
+            n = [i for i in range(len(o.data.vertices)) if o.data.attributes["id"].data[i].value == k][0]
+            at = ids[k][:2]
+            o.data.vertices[n].co.x += 2.5
+            o.data.update()
+            for y in (*between, 60):
+                year(y, seeds=0, clear=[{"year": 25, "at": list(at), "radius": 0.5}])
+            got.append(stands("oaks")[k][2])
+        np.testing.assert_allclose(got, got[0], rtol=1e-5)
+
     def test_a_tree_taken_out_by_hand_does_not_come_back(self):
         import bmesh
         fresh(year=20)
@@ -201,6 +231,25 @@ class Refuses(unittest.TestCase):
         with self.assertRaises(ops.OpError) as e:
             change(ecology=[{"id": "a", "layers": ["oaks"]}, {"id": "b"}])
         self.assertIn("both hold oaks", str(e.exception))
+
+    def test_a_layer_that_keeps_under_trees_has_no_years_of_its_own(self):
+        shade = {"id": "shade", "kind": "bush", "density": 0.2, "spacing": 1.2, "under": "oaks"}
+        call("reset_scene")
+        call("world_apply", world="Vale", change={**LAND, "layers": [*LAND["layers"], shade], "ecology": [{"id": "wood", "year": 60}]})
+        self.assertEqual(told()["layers"], ["oaks", "birches", "shrubs"])
+        oaks = np.array([v[:2] for v in stands("oaks").values()])
+        far = max(np.hypot(*(oaks - v[:2]).T).min() for v in stands("shade").values())
+        self.assertLess(far, 9)
+        with self.assertRaisesRegex(ops.OpError, "under"):
+            change(ecology=[{"id": "wood", "layers": ["oaks", "shade"]}])
+
+    def test_too_many_neighbours_are_refused_before_they_fill_the_memory(self):
+        import resource
+        call("reset_scene")
+        most = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        with self.assertRaisesRegex(ops.OpError, "too close together"):
+            call("world_apply", world="Vale", change={"seed": 4, "size": 4, "resolution": 129, "ground": {"relief": 0}, "layers": [{"id": "oaks", "kind": "oak", "density": 0.01, "spacing": 0.04, "scale": [1, 1]}], "ecology": [{"id": "wood", "start": "bare", "year": 0}]})
+        self.assertLess(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - most, 1_500_000)
 
     def test_a_layer_taken_away_later_is_no_reason_to_refuse(self):
         fresh(year=20, layers=["oaks", "birches"])

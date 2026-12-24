@@ -15,6 +15,7 @@ test_corners_are_rounded_so_that_a_car_can_turn (__main__.Corner.test_corners_ar
 test_no_kerb_runs_across_the_mouth_of_a_road (__main__.Corner.test_no_kerb_runs_across_the_mouth_of_a_road) ... ok
 test_a_file_from_a_newer_version_is_left_alone (__main__.Editing.test_a_file_from_a_newer_version_is_left_alone) ... ok
 test_a_named_end_said_again_beside_a_stream_that_goes_too_far (__main__.Editing.test_a_named_end_said_again_beside_a_stream_that_goes_too_far) ... ok
+test_a_step_from_a_newer_version_is_not_brought_back (__main__.Editing.test_a_step_from_a_newer_version_is_not_brought_back) ... ok
 test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it (__main__.Editing.test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it) ... ok
 test_refuses_what_it_does_not_know (__main__.Editing.test_refuses_what_it_does_not_know) ... ok
 test_shift_moves_the_places_on_the_way_too (__main__.Editing.test_shift_moves_the_places_on_the_way_too) ... ok
@@ -27,6 +28,8 @@ test_an_end_that_comes_back_is_followed_again (__main__.Gone.test_an_end_that_co
 test_it_can_still_be_changed_and_go_another_way (__main__.Gone.test_it_can_still_be_changed_and_go_another_way) ... ok
 test_naming_what_is_not_there_is_refused (__main__.Gone.test_naming_what_is_not_there_is_refused) ... ok
 test_the_road_stays_when_its_end_goes (__main__.Gone.test_the_road_stays_when_its_end_goes) ... ok
+test_a_road_that_crosses_another_after_a_bridge_ends_at_its_edge (__main__.Meeting.test_a_road_that_crosses_another_after_a_bridge_ends_at_its_edge) ... ok
+test_two_edges_side_by_side_do_not_cross (__main__.Meeting.test_two_edges_side_by_side_do_not_cross) ... ok
 test_a_bridge_that_lands_close_to_the_end (__main__.Odd.test_a_bridge_that_lands_close_to_the_end) ... ok
 test_a_route_that_joins_one_without_a_way (__main__.Odd.test_a_route_that_joins_one_without_a_way) ... ok
 test_an_end_in_the_water_is_said_at_once (__main__.Odd.test_an_end_in_the_water_is_said_at_once) ... ok
@@ -49,7 +52,7 @@ test_passes_the_places_it_is_told_to (__main__.Way.test_passes_the_places_it_is_
 test_says_where_it_cannot_go_and_what_would_do (__main__.Way.test_says_where_it_cannot_go_and_what_would_do) ... ok
 
 ----------------------------------------------------------------------
-Ran 39 tests in 100.893s
+Ran 42 tests in 116.756s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

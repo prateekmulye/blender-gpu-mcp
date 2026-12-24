@@ -192,7 +192,7 @@ def limits(p, length, speed):
     v = np.minimum(speed, np.sqrt(SIDEWAYS / np.maximum(bend, 1e-4)))
     for i in range(n - 1, -1, -1):
         v[i] = min(v[i], math.sqrt(v[i + 1] ** 2 + 2 * 1.8 * step))
-    return np.maximum(v, 1.0)
+    return np.maximum(v, min(1.0, speed))
 
 
 # ---------------------------------------------------------------- lights

@@ -1,7 +1,9 @@
 test_a_moved_road_takes_the_cars_along (__main__.Artist.test_a_moved_road_takes_the_cars_along) ... ok
 test_a_reshaped_body_is_driven_by_all_and_kept (__main__.Artist.test_a_reshaped_body_is_driven_by_all_and_kept) ... ok
 test_removed_traffic_leaves_nothing (__main__.Artist.test_removed_traffic_leaves_nothing) ... ok
+test_slow_cars_stay_as_slow_as_asked (__main__.Artist.test_slow_cars_stay_as_slow_as_asked) ... ok
 test_what_does_not_concern_them_leaves_them_alone (__main__.Artist.test_what_does_not_concern_them_leaves_them_alone) ... ok
+test_wheels_follow_a_road_raised_by_hand (__main__.Artist.test_wheels_follow_a_road_raised_by_hand) ... ok
 test_wheels_stand_on_a_bridge_that_was_there (__main__.Bridge.test_wheels_stand_on_a_bridge_that_was_there) ... ok
 test_wheels_stand_on_the_bridge_a_road_builds (__main__.Bridge.test_wheels_stand_on_the_bridge_a_road_builds) ... ok
 test_a_frame_opened_alone_is_the_same_and_the_round_closes (__main__.Drive.test_a_frame_opened_alone_is_the_same_and_the_round_closes) ... ok
@@ -23,7 +25,7 @@ test_more_than_fit_says_how_many (__main__.Refuses.test_more_than_fit_says_how_m
 test_roads_that_run_on_top_of_each_other_are_named (__main__.Refuses.test_roads_that_run_on_top_of_each_other_are_named) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 44.392s
+Ran 25 tests in 43.506s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

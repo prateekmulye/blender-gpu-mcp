@@ -110,10 +110,12 @@ class _Ecology(_Kit):
         return c, keep, grow * size, z, nor, dropped
 
     def older(self, p, ident, hand):
-        """The sizes of the plants that were moved by hand, as much older as the wood is now. None if nothing changes."""
+        """The sizes of the plants that were moved by hand, as much older as the wood is now, or None if nothing changes,
+        and the year each came up: once the model lets the plant of that place die, nothing else remembers it."""
         now, was = self.of(p.spec, ident), self.of(p.book["spec"], ident) if p.book else None
+        births = {i: b for i, b in hand["births"].items() if i in set(hand["id"].tolist())}
         if now is None or was is None or now["year"] == was["year"] or not len(hand["id"]):
-            return None
+            return None, births
         kind = next(x["kind"] for x in p.spec["layers"] if x["id"] == ident)
         then = {**now, "year": was["year"]}  # who stood there when it was moved, also if it would have died since
 
@@ -123,16 +125,15 @@ class _Ecology(_Kit):
             k = k[np.argsort(c["id"][k])]
             return {"id": c["id"][k], "born": born[k]}
         got = E._once(M.digest("stood", self.key(p, then), ident, p.land.z, p.land.shore, p.land.path), stood)
-        if not len(got["id"]):
-            return None
-        at = np.searchsorted(got["id"], hand["id"]).clip(0, len(got["id"]) - 1)
-        ok = (got["id"][at] == hand["id"]) & ~hand["added"]
-        born = got["born"][at]
+        stand = dict(zip(got["id"].tolist(), got["born"].tolist()))
+        births = {**{i: stand[i] for i in hand["id"][~hand["added"]].tolist() if i in stand}, **births}
+        ok = np.array([i in births for i in hand["id"].tolist()])
+        born = np.array([births.get(i, 0) for i in hand["id"].tolist()], float)
         if not ok.any():
-            return None
+            return None, births
         out = hand["grow"].copy()
         out[ok] *= (Y.size_at(kind, now["year"] - born[ok]) / Y.size_at(kind, was["year"] - born[ok])).astype(np.float32)
-        return out
+        return out, births
 
     def state(self, spec):
         return [{"id": e["id"], "year": e["year"], "start": e["start"], "layers": members(spec, e), "years": e.get("past", []), "assumes": Y.ASSUMED} for e in spec["ecology"]]
@@ -142,6 +143,8 @@ def _no(layer):
     """Why a layer cannot change over the years, or None."""
     if layer["kind"] not in Y.KINDS:
         return f"cannot: only trees and bushes made here can ({', '.join(Y.KINDS)})"
+    if layer["under"]:
+        return f"cannot: it only grows under {layer['under']}. Leave it out, and it follows those trees from year to year"
     return f"cannot: it grows on {layer['surface']}, and years work on the world's own ground" if layer["surface"] else None
 
 

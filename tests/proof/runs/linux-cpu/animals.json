@@ -1,9 +1,9 @@
 {
  "suite": "tests/animals.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/animals.py",
- "date": "2026-12-24 21:25 UTC",
- "seconds": 26,
- "commit": "ff4e599f3e4b",
+ "date": "2026-12-24 22:58 UTC",
+ "seconds": 31,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "29e1e8d48dd179b9",
- "product": "ed9839479b42181d",
+ "tests": "b00f73ad0861211d",
+ "product": "63c7f1e3d9398689",
  "calls": 0,
  "refused": 0,
  "claims": [

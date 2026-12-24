@@ -1,9 +1,9 @@
 {
  "suite": "tests/routes.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/routes.py",
- "date": "2026-12-24 21:21 UTC",
- "seconds": 102,
- "commit": "ff4e599f3e4b",
+ "date": "2026-12-24 23:00 UTC",
+ "seconds": 118,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "96b26056b34504bb",
- "product": "ed9839479b42181d",
+ "tests": "7bd3210a932afb87",
+ "product": "63c7f1e3d9398689",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -172,7 +172,7 @@
   {
    "claim": "A world from a newer version of the add-on is left alone instead of losing what this version does not know",
    "line": "self.assertEqual(root[E.BOOK], text)",
-   "times": 1,
+   "times": 2,
    "checks": []
   },
   {

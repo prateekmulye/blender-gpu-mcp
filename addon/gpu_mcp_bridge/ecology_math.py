@@ -51,12 +51,10 @@ class Pairs:
             if not len(who):
                 continue
             far = float(reach[who].max())
-            i, j, d = F.close(x, y, x[who], y[who], far)
-            ok = (i != who[j]) & (d < reach[who[j]])
+            i, j, d = F.close(x, y, x[who], y[who], far, reach[who], PAIRS - n)
+            n += len(i)
+            ok = i != who[j]
             got.append((i[ok], who[j[ok]], d[ok]))
-            n += int(ok.sum())
-            if n > PAIRS:
-                raise ValueError("the plants stand too close together for this much land")
         i, j, d = (np.concatenate(v) for v in zip(*got))
         by = np.argsort(j, kind="stable")
         self.i, self.d = i[by], d[by]

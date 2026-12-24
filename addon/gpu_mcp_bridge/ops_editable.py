@@ -327,9 +327,14 @@ def _root(name):
     return c if c is not None and c.get(BOOK) else None
 
 
+def _unknown(spec):
+    """Lists in a description that only a newer version of the add-on knows how to make."""
+    return [k for k, v in spec.items() if k not in M.DEFAULTS and v and isinstance(v, list) and all(isinstance(x, dict) and "id" in x for x in v)]
+
+
 def _book(root):
     book = json.loads(root[BOOK])
-    new = [k for k, v in book["spec"].items() if k not in M.DEFAULTS and v and isinstance(v, list) and all(isinstance(x, dict) and "id" in x for x in v)]
+    new = _unknown(book["spec"])
     if new:  # going on without them would take them out of the scene
         raise OpError(f"{root.name} was made with a newer version of this add-on: it has {', '.join(new)}, which this one does not know. Nothing was changed. Update the add-on to work on it")
     for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
@@ -522,6 +527,8 @@ def _ground_paint(me):
 
 
 EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color"), "flow": ("FLOAT_VECTOR", "vector"), "foam": ("FLOAT", "value"), "across": ("FLOAT", "value"), "frame": ("FLOAT", "value"), "force": ("FLOAT", "value")}
+FIELDS = {"FLOAT": 1, "FLOAT_VECTOR": 3, "FLOAT_COLOR": 4}
+TIMES = []  # which of those are tables of where something is at each moment
 MOSS = {"spring": (0.055, 0.1, 0.018), "summer": (0.045, 0.085, 0.016), "autumn": (0.13, 0.085, 0.02), "winter": (0.72, 0.77, 0.84)}  # what lies on top of stones
 LAYER_ATTRS = (("id", "value", 1, np.int32), ("variant", "value", 1, np.int32), ("grow", "value", 1), ("turn", "value", 4))
 
@@ -720,6 +727,7 @@ class Part:
     def __init__(self, ident, kind, key, make, label):
         self.id, self.kind, self.key, self.make, self.label = ident, kind, key, make, label
         self.made = self.whole = None  # whole: a mesh undo gives back as it was
+        self.split = None  # what no longer fits if this part is kept while the rest changes
         self.write = []
 
 
@@ -856,6 +864,8 @@ def _work(args, force=()):
         spec, p.first = copy.deepcopy(p.step["spec"]), copy.deepcopy(p.step["first"])
     else:
         spec = _changed(old, ask, full="spec" in ways)
+    if p.step is not None and _unknown(spec):
+        raise OpError(f"that step was made with a newer version of this add-on: it has {', '.join(_unknown(spec))}, which this one does not know. Nothing was changed. Update the add-on to bring it back")
     p.way, p.resolve = ways[0] if ways else "change", dict(resolve)
     asked = set(resolve) - set(p.step["resolve"] if p.way == "redo" else {})
     for k, v in resolve.items():
@@ -1128,7 +1138,7 @@ def _work(args, force=()):
         new = _base(part)
         if part.id in leave and o is not None:
             if any(new[k] != rec["base"][k] for k in new):
-                p.notes.append(f"{part.id} is left as it is, as you asked")
+                p.notes.append(f"{part.id} is left as it is, as you asked" + (f". {part.split}" if part.split else ""))
             p.actions.append((part, o))
             continue
         if o is None:
@@ -1161,18 +1171,20 @@ def _work(args, force=()):
             elif edited or mine or fixed:
                 choices = ["keep", "take"] + (["carry"] if side == "place" and edited and o.parent is None else [])
                 got = clash(f"{part.id}:{side}", "edited" if edited else "protected" if mine else "locked",
-                            f"{o.name}: its {side} was {'changed by hand' if edited else 'protected' if mine else 'locked in Blender'}, and this change would make it again", choices, [part.id])
+                            f"{o.name}: its {side} was {'changed by hand' if edited else 'protected' if mine else 'locked in Blender'}, and this change would make it again" + (f". With keep, {part.split}" if part.split and side == "shape" else ""), choices, [part.id])
                 if got in ("take", "carry"):
                     part.write.append(side if got == "take" else "carry")
             else:
                 part.write.append(side)
         if "flow" in (part.made or {}) and "shape" not in part.write and _deeper(o, part.made):
             part.write.append("depth")  # the bed under it moved; the surface itself stays as it is
+        if "shape" not in part.write and _other_times(o, part.made):
+            part.write.append("times")  # the way is the same, only when each of them is where on it is not
         if "fresh" in (part.made or {}):
             pass  # new leaves on the mesh as it is: nothing on it is lost
-        elif "shape" in part.write and part.kind == "mesh" and _same_faces(o.data, part.made) and o.data.shape_keys:
+        elif "shape" in part.write and part.kind == "mesh" and _in_place(o.data, part.made) and o.data.shape_keys:
             p.notes.append(f"{o.name}: your shape keys ({', '.join(b.name for b in o.data.shape_keys.key_blocks[:6])}) are kept, moved along with the new shape")
-        elif "shape" in part.write and (part.kind == "layer" or part.kind == "mesh" and not _same_faces(o.data, part.made)):
+        elif "shape" in part.write and (part.kind == "layer" or part.kind == "mesh" and not _in_place(o.data, part.made)):
             extra = _artist_data(o.data)
             if extra and not forced:
                 got = clash(f"{part.id}:data", "edited", f"{o.name} gets {'its plants placed again' if part.kind == 'layer' else 'another number of vertices'}, which would drop what you added to it: {', '.join(extra)}", ["keep", "take"], [part.id])
@@ -1210,6 +1222,14 @@ def _work(args, force=()):
     p.create = [x.id for x, o in p.actions if "new" in x.write]
     p.update = {x.id: list(x.write) for x, o in p.actions if x.write and "new" not in x.write}
     p.rekey = {x.id: x.key for x, _o in p.actions if not x.write}
+    p.force = force
+    for k, kit in M.KITS.items():
+        if hasattr(kit, "marks") and (spec[k] or old and old[k]):  # what its last step will write on a part it does not make
+            for ident, what in kit.marks(p, there):
+                if ident in leave and ident not in p.create:
+                    raise OpError(f"this change needs new {what} in the {ident}, which you asked to leave alone")
+                if ident not in p.create:
+                    p.update.setdefault(ident, []).append(what)
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
@@ -1293,7 +1313,7 @@ def _reasons(p, old):
         elif own in changed:
             why = {own}
         else:
-            why = {"ground"} if "ground" in p.update and own != "light" else set()
+            why = {"ground"} if set(p.update.get("ground", [])) - {"openings"} and own != "light" else set()
             why |= changed & {x["id"] for x in p.spec["layers"] if x["kind"] in G.TREES} if any(x["id"] == own and F.wild(x) for x in p.spec["layers"]) else set()
             why |= changed & {"seed", "season"} | {b["id"] for b in p.spec["bridges"] if b["id"] in changed}
         p.because[i] = sorted(why - ({"ground"} if i == "ground" and "ground" not in changed else set()))
@@ -1629,6 +1649,7 @@ def _by_hand(o):
         out["id"][k] = i
     out["gone"] = np.setdiff1d(made, m["id"])
     out["cleared"] = np.array(me.get("cleared", []), np.int32)
+    out["births"] = dict(np.array(me.get("births", []), int).reshape(-1, 2).tolist())
     order = np.lexsort(m["co"].T)
     out["there"], out["at"], out["sorts"] = m["id"], m["co"], m["variant"][order]
     return out
@@ -1651,7 +1672,7 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
             if got == "follow":
                 co = co.copy()
                 co[:, 2] += d.astype(np.float32)
-    older = M.KITS["ecology"].older(p, ident, hand)
+    older, births = M.KITS["ecology"].older(p, ident, hand)
     if older is not None:
         hand = {**hand, "grow": older}
     keep = ~np.isin(made["id"], np.concatenate([hand["gone"], hand["id"]]))
@@ -1664,7 +1685,7 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
     out = {k: v[order] for k, v in out.items()}
     # Nothing to write if the hand's own changes are all that set the scene apart from what would be made.
     out["still"] = older is None and np.array_equal(out["variant"][np.lexsort(out["co"].T)], hand["sorts"]) and np.array_equal(out["co"][np.lexsort(out["co"].T)], hand["at"][np.lexsort(hand["at"].T)])
-    return {**out, "dropped": made["dropped"], "cleared": made.get("cleared", hand["cleared"]), "all": np.union1d(made.get("all", made["id"]), hand["gone"])}
+    return {**out, "births": births, "dropped": made["dropped"], "cleared": made.get("cleared", hand["cleared"]), "all": np.union1d(made.get("all", made["id"]), hand["gone"])}
 
 
 HIDES = 0.1  # a single new plant over more of the picture than this is worth a question
@@ -1935,6 +1956,8 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         return
     if raw is None:
         raw = MADE.get(part.key + ident) or _plant_out(p, layer, land, surface, weights, gone, live, first, clash)
+    if "past" in raw:  # what happened in those years, also if the places were known already
+        years["past"] = copy.deepcopy(raw["past"])
     if "all" not in raw and len(p.conflicts) == said and not resolve.get(ident + ":fit"):  # one that did not fit has to say so again
         _once(part.key + ident, lambda: raw)
     part.made = _with_yours(p, ident, raw, hand, p.land_was if surface is None else None, land, layer["spacing"], clash)
@@ -2063,7 +2086,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     turn = W._quats(nor, u[1] * math.tau, align, 0, None)
     variant = np.searchsorted(np.cumsum(weights) / sum(weights), u[2], side="right").clip(0, len(weights) - 1)
     pos = np.stack([x[keep], y[keep], z[keep] - (0.02 if layer["ground"] and surface is None else 0) * grow], -1)
-    return {"co": pos.astype(np.float32), "id": c["id"][keep].astype(np.int32), "variant": variant.astype(np.int32), "grow": grow.astype(np.float32), "turn": turn.astype(np.float32), "dropped": dropped}
+    return {"co": pos.astype(np.float32), "id": c["id"][keep].astype(np.int32), "variant": variant.astype(np.int32), "grow": grow.astype(np.float32), "turn": turn.astype(np.float32), "dropped": dropped, **({"past": copy.deepcopy(years["past"])} if years else {})}
 
 
 def _pick(p, layer, land, surface, gone, live, first, clash):
@@ -2144,6 +2167,20 @@ def _place_at(at, turn=0.0):
         m[:3, :3] = np.array(mathutils.Euler((0, 0, turn)).to_matrix(), np.float32) + 0.0  # Blender's own sums for an object, so it reads back the same; no -0
     m[:3, 3] = at
     return M.digest(m, "")
+
+
+def _other_times(o, made):
+    """Whether something that moves along a way would be elsewhere on it at some moment than the tables in the scene say."""
+    keys = [k for k in TIMES if k in (made or {})]
+    was = [_values(o.data, k, "vector", 3) for k in keys]
+    if not keys or any(v is None or len(v) != made[k].size for k, v in zip(keys, was)):
+        return False
+    return any(not np.array_equal(v, made[k].ravel()) for k, v in zip(keys, was))
+
+
+def _in_place(me, made):
+    """Whether a new shape goes into the mesh there is, with all that was added to it, or takes a new mesh. Ways of edges alone have no faces to tell them by."""
+    return "edges" not in made and _same_faces(me, made)
 
 
 def _same_faces(me, made):
@@ -2396,8 +2433,8 @@ def _put(p, part, o):
             back(lambda: setattr(o, "data", me))
             o.data = new
             p.drop.append(("meshes", me))
-        elif _same_faces(me, part.made) and "edges" not in part.made:  # same build, other sizes: paint, groups and UVs stay
-            fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {})}
+        elif _in_place(me, part.made):  # same build, other sizes: paint, groups and UVs stay
+            fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {}), **{k: (f, FIELDS[t]) for k, (t, f) in EXTRA.items() if k in part.made}}
             tints = {k: _values(me, k, *a, np.int32 if G.POINT.get(k, "F")[0] == "INT" else np.float32) for k, a in fields.items() if me.attributes.get(k)}
 
             shape_back = _reshape(me, part.made["co"].ravel())
@@ -2412,6 +2449,8 @@ def _put(p, part, o):
                 _paint_mesh(me, part.made)
             elif _tint_is_ours(p, part, tints):
                 _paint_mesh(me, part.made)
+            else:  # your colours stay; what else belongs to its shape changes with it
+                _paint_mesh(me, {k: v for k, v in part.made.items() if k in EXTRA and k != "cover"})
             if "leaf" in part.made:
                 B.write(me, {k: v for k, v in part.made.items() if k != "uv"})
             me.update()
@@ -2426,6 +2465,13 @@ def _put(p, part, o):
             back(lambda: setattr(o, "data", me))
             o.data = new
             p.drop.append(("meshes", me))
+    if "times" in part.write:
+        me = o.data
+        now = {k: part.made[k] for k in TIMES if k in part.made}
+        was = {k: _values(me, k, "vector", 3).reshape(-1, 3).copy() for k in now}
+        back(lambda: (_paint_mesh(me, was), me.update()))
+        _paint_mesh(me, now)
+        me.update()
     if "depth" in part.write:
         me = o.data
         was = {k: _values(me, k, *f).copy() for k, f in (("depth", ("value", 1)), ("flow", ("vector", 3))) if me.attributes.get(k)}
@@ -2568,6 +2614,8 @@ def _layer_mesh(p, part, m, n):
     me["made"] = m["all"].tolist()
     if len(m.get("cleared", ())):
         me["cleared"] = m["cleared"].tolist()
+    if m.get("births"):
+        me["births"] = [int(v) for q in sorted(m["births"].items()) for v in q]
     me.update()
     return me
 
@@ -2578,7 +2626,7 @@ class _ShowOnly(Exception):
 
 def _commit(p, summary, show=None):
     """Write a plan. Either all of it happens or none of it. With show, call that while it stands, then take it all back."""
-    p.back, p.born, p.drop, p.keep = [], [], [], {}
+    p.back, p.born, p.drop, p.keep, p.last = [], [], [], {}, []  # last: what to do once nothing can go wrong any more
     fresh = p.root is None
     book = p.book or {"format": 1, "id": p.wid, "revision": 0, "parts": {}, "history": [], "redo": [], "done": []}
     before = json.dumps(book)
@@ -2698,6 +2746,8 @@ def _commit(p, summary, show=None):
             return None
         raise
     # From here on only things nothing points at any more are cleared away.
+    for f in p.last:
+        f()
     alive = {str(h["revision"]) for h in book["history"]}
     for k in [k for k in p.root.keys() if k.startswith("kept ") and k[5:].split("/")[0] not in alive]:
         x = p.root[k]
@@ -2825,6 +2875,9 @@ def _weight(p):
             then[part.id] = int(np.maximum(m["sizes"] - 2, 0).sum())
         else:
             then[part.id] = now.get(part.id, 0)
+    for part in p.parts:
+        if part.write and "each" in (part.made or {}):  # one body for each way
+            then[part.id] = len(part.made["co"]) // max(int(part.made["each"]), 1) * then.get(part.id.rpartition(".")[0] + ".body", 0)
 
     def total(t, layers, leaf):
         held = {i for i in t if ".leaves." in i or i.rpartition(".")[0] in layers}

@@ -22,6 +22,7 @@ from .ops_water import _Kit
 MOST = 200
 TABLE = {"goes": ("run", "tip", "bank"), "holds": ("fold", "legs", "beat"), "beats": ("count", "look", "bow")}
 E.EXTRA.update({**{k: ("FLOAT_VECTOR", "vector") for k in (*TABLE, "own", "folded", "limb")}})
+E.TIMES += [*TABLE, "own"]
 ASK = ("kind", "count", "size", "at", "reach", "on", "height", "speed", "rest", "round", "awake", "together")
 
 
@@ -111,7 +112,7 @@ class _Animals(_Kit):
             part = next(q for q in p.parts if q.id == f"{a['id']}.ways")
             before = was.get(a["id"])
             on = self._perches(p, a, before, there, stands, land, top) if a["kind"] == "bird" else None
-            key = M.digest("ways", A.VERSION, spec["seed"], a, land.z, top, land.shore, stands["key"], on and [on["key"]], [q["key"] for q in placed])
+            key = M.digest("ways", A.VERSION, spec["seed"], a, land.z, [land.x0, land.y0, land.cell], top, land.shore, stands["key"], on and [on["key"]], [q["key"] for q in placed])
             got = E._once(key, lambda: _settle(spec, a, land, top, stands, on, placed))
             if not got["n"]:
                 clash(f"animals:{a['id']}", "no_room", f"no place was found for {a['id']}: {got['why']}", [], [a["id"]])

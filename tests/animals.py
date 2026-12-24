@@ -284,6 +284,45 @@ class Artist(unittest.TestCase):
         got = plan(animals=[{"id": "koi", "speed": 0.8}])
         self.assertTrue([c for c in got["conflicts"] if "koi.ways" in c["id"]])
 
+    def test_another_speed_alone_is_seen(self):
+        fresh(animals=[{**KOI, "count": 1, "speed": 0.3}])
+        way = np.array([v.co[:] for v in ways("koi").data.vertices])
+        change(animals=[{"id": "koi", "speed": 0.5}])
+        np.testing.assert_array_equal(way, [v.co[:] for v in ways("koi").data.vertices])  # the same way, so only its times are new
+        a = drawn("koi", 30)
+        fresh(animals=[{**KOI, "count": 1, "speed": 0.5}])
+        np.testing.assert_allclose(a, drawn("koi", 30), atol=1e-5)
+
+    def test_what_you_added_to_their_ways_is_asked_about(self):
+        fresh(animals=[{**KOI, "count": 1}])
+        ways("koi").data.attributes.new("mine", "FLOAT", "POINT")
+        self.assertIn("mine", str(plan(seed=5)["conflicts"]))
+
+    def test_a_repainted_bird_grows_in_both_its_shapes(self):
+        fresh(animals=[BIRDS], bridges=[BRIDGE])
+        folded = lambda: np.array([v.vector[:] for v in body("birds").attributes["folded"].data])
+        was = folded()
+        for c in body("birds").attributes["tint"].data:
+            c.color = (1, 0, 0, 1)
+        change(animals=[{"id": "birds", "size": 0.75}])
+        np.testing.assert_allclose(folded(), was * 1.5, atol=1e-4)
+        np.testing.assert_allclose(body("birds").attributes["tint"].data[0].color[:], (1, 0, 0, 1), atol=0.01)
+
+    def test_the_same_pond_elsewhere_has_its_fish_there(self):
+        flat = lambda x: {"ground": {"relief": 0}, "center": [x, 0], "ponds": [{"id": "pond", "at": [x, 0], "radius": 9, "depth": 1.6, "ragged": 0}], "animals": [KOI]}
+        for x in (0, 100):
+            fresh(**flat(x))
+            self.assertLess(np.abs(drawn("koi", 30).mean((0, 1))[:2] - (x, 0)).max(), 9)
+
+    def test_the_cost_counts_what_is_drawn(self):
+        fresh()
+        got = plan(animals=[KOI])["cost"]
+        change(animals=[KOI])
+        fish = int(ways("koi")["bgmcp_herd"])
+        self.assertGreaterEqual(got["triangles_after"] - got["triangles_before"], fish)
+        again = plan(animals=[{"id": "koi", "speed": 0.8}])["cost"]
+        self.assertEqual(again["triangles_after"], again["triangles_before"])
+
     def test_a_reshaped_body_is_worn_by_all(self):
         fresh(animals=[KOI])
         a = drawn("koi", 30)

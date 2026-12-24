@@ -290,6 +290,22 @@ class Artist(unittest.TestCase):
         change(traffic=[{"id": "cars", "speed": 7}])
         self.assertGreater(max(np.ptp(v[:, 2]) for v in drawn(300).values()), high + 0.3)
 
+    def test_wheels_follow_a_road_raised_by_hand(self):
+        fresh(traffic=[CARS])
+        for o in bpy.data.objects:
+            if str(o.get(E.TAG, "")).endswith(".surface"):
+                for v in o.data.vertices:
+                    v.co.z += 0.3
+                o.data.update()
+        change(season="autumn")
+        wheels_stand(self)
+
+    def test_slow_cars_stay_as_slow_as_asked(self):
+        from gpu_mcp_bridge import traffic_math as T
+        line = np.column_stack([np.linspace(0, 100, 201), np.zeros(201), np.zeros(201)])
+        self.assertLessEqual(T.limits(line, 100, 0.5).max(), 0.5)
+        self.assertGreaterEqual(T.limits(line, 100, 8).min(), 1.0)
+
     def test_removed_traffic_leaves_nothing(self):
         fresh(traffic=[CARS])
         change(traffic=[{"id": "cars", "remove": True}])

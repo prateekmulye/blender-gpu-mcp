@@ -1,9 +1,9 @@
 {
  "suite": "tests/caves.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/caves.py",
- "date": "2026-12-24 21:47 UTC",
- "seconds": 62,
- "commit": "19c1fa8c4a0c",
+ "date": "2026-12-24 23:01 UTC",
+ "seconds": 61,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "49f032c3203d1411",
- "product": "6e07c5fc2b4ed459",
+ "tests": "50e48b3638d126f0",
+ "product": "63c7f1e3d9398689",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -84,7 +84,7 @@
   {
    "claim": "Taking a cave out gives the ground back byte for byte",
    "line": "self.assertEqual(digest(ground()), was)",
-   "times": 4,
+   "times": 5,
    "checks": []
   },
   {
@@ -94,7 +94,7 @@
    "checks": [
     {
      "what": "time.perf_counter() - t",
-     "measured": 2.72839,
+     "measured": 3.18754,
      "is": "<",
      "limit": 20
     }

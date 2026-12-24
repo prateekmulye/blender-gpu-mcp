@@ -23,6 +23,7 @@ MOST = 200
 SPEED = {"paved": 11.0, "gravel": 7.0}
 TABLE = {"drives": ("run", "shown", "brake"), "trails": ("x", "y", "z"), "leans": ("roll", "rear", "steer")}
 E.EXTRA.update({k: ("FLOAT_VECTOR", "vector") for k in (*TABLE, "hub", "shows")})
+E.TIMES += [*TABLE, "shows"]
 
 
 class _Traffic(_Kit):
@@ -182,7 +183,7 @@ class _Floor:
                     tri.append(np.asarray(got[1]) + n)
                     n += len(got[0])
         self.tree = BVHTree.FromPolygons(np.vstack(co).tolist(), np.vstack(tri).tolist()) if co else None
-        self.key = M.digest(keys, p.land.z if p.land is not None else 0)
+        self.key = M.digest(keys, *(np.asarray(v) for v in co), *(np.asarray(v) for v in tri), *((p.land.z, [p.land.x0, p.land.y0, p.land.cell]) if p.land is not None else ()))
 
     def __call__(self, xy, about):
         out = self.land.at(self.land.z, xy[:, 0], xy[:, 1]).astype(float)

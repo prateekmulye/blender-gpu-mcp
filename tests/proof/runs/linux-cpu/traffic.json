@@ -1,9 +1,9 @@
 {
  "suite": "tests/traffic.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/traffic.py",
- "date": "2026-12-24 21:26 UTC",
- "seconds": 45,
- "commit": "ff4e599f3e4b",
+ "date": "2026-12-24 23:01 UTC",
+ "seconds": 44,
+ "commit": "ce692afc8810",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "9a419b796f301010",
- "product": "ed9839479b42181d",
+ "tests": "44d0c40c0de08e0f",
+ "product": "63c7f1e3d9398689",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -32,7 +32,7 @@
   {
    "claim": "All four wheels of every car stand on the road or on the deck of an arched bridge within 5 cm",
    "line": "case.assertLess(abs(max(h.z for h in hits if h is not None) - p[2]), 0.05, (f, p))",
-   "times": 748,
+   "times": 1000,
    "checks": [
     {
      "what": "abs(max((h.z for h in hits if h is not None)) - p[2])",
