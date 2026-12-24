@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**850 of 850 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**857 of 857 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -40,7 +40,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 116 tests, 268 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 117 tests, 270 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 3 tests, 0 min in total.
 
 <a id="core"></a>
@@ -1014,6 +1014,13 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="live-a-change-waits-while-the-artist-drags-something"></a>A change waits while the artist drags something | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L148) |
 | <a id="live-the-open-window-stays-when-the-assistant-leaves-and"></a>The open window stays when the assistant leaves, and the next session goes on in it with the work done in between | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L186) |
 | <a id="live-a-file-saved-from-the-window-that-follows-the"></a>A file saved from the window that follows the work opens with Blender's usual layout | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L174) |
+| <a id="live-a-render-is-seen-in-the-open-window-while"></a>A render is seen in the open window while it is made, and the picture gets sharper on the screen | linux-cpu: holds | [`live_render`](../tests/live_render.py#L115) |
+| <a id="live-esc-stops-a-render-in-the-open-window-and"></a>Esc stops a render in the open window, and the assistant is told | linux-cpu: holds | [`live_render`](../tests/live_render.py#L130) |
+| <a id="live-stopping-a-sequence-by-hand-keeps-its-finished-pictures"></a>Stopping a sequence by hand keeps its finished pictures | linux-cpu: holds | [`live_render`](../tests/live_render.py#L132) |
+| <a id="live-when-blender-ends-in-the-middle-of-a-sequence"></a>When Blender ends in the middle of a sequence in the open window, the same call makes only the missing pictures | linux-cpu: holds | [`live_render`](../tests/live_render.py#L146) |
+| <a id="live-after-a-crash-in-the-open-window-no-older"></a>After a crash in the open window, no older picture of a sequence is taken over once the artist has changed something | linux-cpu: holds | [`live_render`](../tests/live_render.py#L158) |
+| <a id="live-when-the-assistant-leaves-during-a-render-the-window"></a>When the assistant leaves during a render, the window finishes the current picture and shows the scene again | linux-cpu: holds | [`live_render`](../tests/live_render.py#L166) |
+| <a id="live-a-picture-rendered-in-the-open-window-has-the"></a>A picture rendered in the open window has the same pixels as one rendered without a window | linux-cpu: holds | [`live_render`](../tests/live_render.py#L184) |
 
 <a id="reliability"></a>
 
@@ -1182,7 +1189,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 21:21 UTC, 263 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 22:17 UTC, 64 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-24 21:17 UTC, 10 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 21:17 UTC, 107 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 23:46 UTC, 54 s, commit `b2940c0e`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-24 22:20 UTC, 1 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
 | `caves` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/caves.py` | 2026-12-24 21:18 UTC, 74 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/caves.log) |
 | `caves_e2e` | `python3 tests/caves_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 21:17 UTC, 23 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/caves_e2e.log) |
@@ -1231,6 +1238,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 21:37 UTC, 5 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/live.log) |
 | `live_check` | `python3 tests/live_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 22:18 UTC, 27 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/live_check.log) |
 | `live_hands` | `python3 tests/live_hands.py target/release/blender-gpu-mcp` | 2026-12-24 22:04 UTC, 200 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/live_hands.log) |
+| `live_render` | `python3 tests/live_render.py target/release/blender-gpu-mcp` | 2026-12-24 23:44 UTC, 157 s, commit `b2940c0e`, [output](../tests/proof/runs/linux-cpu/live_render.log) |
 | `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-24 21:37 UTC, 10 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-24 21:37 UTC, 1 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
 | `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-24 21:37 UTC, 5 s, commit `71d92cb5`, [output](../tests/proof/runs/linux-cpu/look.log) |

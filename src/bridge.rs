@@ -398,6 +398,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "answers.py",
         include_str!("../addon/gpu_mcp_bridge/answers.py"),
     ),
+    (
+        "darkroom.py",
+        include_str!("../addon/gpu_mcp_bridge/darkroom.py"),
+    ),
     ("front.py", include_str!("../addon/gpu_mcp_bridge/front.py")),
     ("hands.py", include_str!("../addon/gpu_mcp_bridge/hands.py")),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),

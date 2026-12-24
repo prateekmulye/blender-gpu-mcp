@@ -11,7 +11,7 @@ import time
 
 import bpy
 
-from . import VERSION, answers, bridge, hands, ops, watch
+from . import VERSION, answers, bridge, darkroom, hands, ops, watch
 
 LINGER = 0.005  # seconds
 
@@ -42,9 +42,13 @@ def read_token():
     return t if len(t) >= 32 else None
 
 
-def _pump(jobs, stop, held):
-    """Timer on the main thread: run queued requests (bpy is not thread-safe)."""
+def _pump(jobs, stop, held, doing):
+    """Timer on the main thread: run queued requests (bpy is not thread-safe). `doing` is one that waits for a render."""
     more = False
+    if doing:
+        if not _turn(doing):
+            return 0.02
+        more = True
     while not stop.is_set():
         try:
             if not held:
@@ -62,17 +66,35 @@ def _pump(jobs, stop, held):
         req, box, done, conn = held.pop()
         began = time.monotonic()
         why = hands.begin(req)
-        reply = {"id": req.get("id"), "ok": False, "error": why} if why else bridge.handle(req, conn)
-        call = hands.end(req, reply)
-        answers.heard(req, reply)
-        watch.end(req, reply, call, time.monotonic() - began)
-        _state["last"] = time.monotonic()
-        box.append(reply)
-        done.set()
+        doing.append((req, box, done, darkroom.Work(_refused(req, why) if why else bridge.steps(req, conn)), began))
+        if not _turn(doing):
+            return 0.02
         more = True
         if bpy.context.window is None and not bpy.app.background:
             return 0  # a file was opened: only a new round of Blender's own loop has a window again
     return None
+
+
+def _refused(req, why):
+    return {"id": req.get("id"), "ok": False, "error": why}
+    yield  # an answer like any other, without a render
+
+
+def _turn(doing):
+    """Run the request on. True once it was answered, False while Blender renders something for it."""
+    req, box, done, work, began = doing[0]
+    began = began if work.shot is None else time.monotonic()  # Blender's own work went on during a render
+    reply = work.turn()
+    if reply is None:
+        return False
+    doing.clear()
+    call = hands.end(req, reply)
+    answers.heard(req, reply)
+    watch.end(req, reply, call, time.monotonic() - began)
+    _state["last"] = time.monotonic()
+    box.append(reply)
+    done.set()
+    return True
 
 
 def _note():
@@ -150,9 +172,10 @@ def start(port, workspace, token=None):
     server.settimeout(0.5)
     # A late client or timer must never see a later session's queue.
     _state = {"server": server, "jobs": queue.Queue(), "stop": threading.Event()}
-    pump = partial(_pump, _state["jobs"], _state["stop"], [])
+    doing = []
+    pump = partial(_pump, _state["jobs"], _state["stop"], [], doing)
     t = threading.Thread(target=_accept_loop, args=(_state, token), daemon=True)
-    _state.update(thread=t, pump=pump)
+    _state.update(thread=t, pump=pump, doing=doing)
     try:
         bpy.app.timers.register(pump, persistent=True)
         t.start()
@@ -183,7 +206,8 @@ def stop():
             conn.shutdown(socket.SHUT_RDWR)  # wake a blocked read, including authentication
         except OSError:
             pass  # already disconnected
-    if bpy.app.timers.is_registered(session["pump"]):
+    # A render that is under way ends first, and the scene gets its own settings back. Then the timer ends by itself.
+    if not session["doing"] and bpy.app.timers.is_registered(session["pump"]):
         bpy.app.timers.unregister(session["pump"])
     try:
         while True:

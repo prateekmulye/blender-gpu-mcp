@@ -39,7 +39,12 @@ def check_token(expected, given):
 
 
 def handle(req, conn=None):
-    """Run one request on the calling (main) thread. Never raises.
+    """Run one request on the calling (main) thread. Never raises."""
+    return ops.finish(steps(req, conn))
+
+
+def steps(req, conn=None):
+    """The same by steps (ops.by_steps): stops wherever the request wants something rendered.
 
     With conn, progress lines for this request go to that client."""
     rid = req.get("id") if isinstance(req, dict) else None
@@ -47,7 +52,7 @@ def handle(req, conn=None):
         ops.PROGRESS = lambda msg: send(conn, {"id": rid, "progress": msg})
         ops.ASKER_GONE = lambda: _halted(conn)
     outputs.WROTE.clear()
-    out = _answer(rid, req)
+    out = yield from _answer(rid, req)
     if outputs.WROTE:
         out["wrote"] = outputs.wrote()
     return out
@@ -71,7 +76,7 @@ def _answer(rid, req):
         if bpy.context.view_layer is not None and ops.reads_scene(op, args):
             bpy.context.view_layer.update()
         before, absent = linked.look(), seen.missing()
-        result = fn(args)
+        result = fn(args) if not hasattr(fn, "steps") else (yield from fn.steps(args))
         if op in OPENS:
             seen.missing(anew=True)
         elif absent:

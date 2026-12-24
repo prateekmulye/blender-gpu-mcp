@@ -261,6 +261,7 @@ def _exr_parts(path):
     return out, space
 
 
+@_ops.by_steps
 def op_layers_render(args):
     out = _path(args, "output", (".exr",))
     space = _choice(args, "color_space", "ACEScg", tuple(INTEROP))
@@ -324,7 +325,7 @@ def op_layers_render(args):
                         v.use = v in chosen
                     r.filepath = job.waiting(path)
                     try:
-                        bpy.ops.render.render(write_still=True)
+                        yield {"write_still": True}, {"at": i + 1, "of": len(frames)}
                     except RuntimeError as e:
                         raise OpError(f"render failed: {str(e)[:300]}")
                     if not os.path.isfile(job.waiting(path)):

@@ -7,8 +7,9 @@ Frames that replace earlier ones wait until all of them are ready.
 The server says which step of the session the scene is at (a ticket). The
 same call at the same step means the same pictures, so a call that comes again
 after a crash or a lost connection renders only the frames that are missing or
-damaged. Without a ticket (an open Blender, where the artist can change
-anything between two calls) nothing is reused.
+damaged. In a window the artist can change anything between two calls, so there
+only a new Blender takes over what the one before it left. Without a ticket (a
+Blender that the artist opened) nothing is reused.
 """
 
 import hashlib
@@ -79,15 +80,15 @@ class Job:
             if other.is_dir() and other.path != self.dir and self._note(other.path).get("step") != step:
                 shutil.rmtree(other.path, ignore_errors=True)
         note = self._note(self.dir)
-        if note:
+        if note and (bpy.app.background or note.get("pid") != os.getpid()):
             self.fresh, self.replaces = False, note["replaces"]
             self._read()
         else:
             shutil.rmtree(self.dir, ignore_errors=True)
             os.makedirs(self.dir)
-            with open(os.path.join(self.dir, "job.part"), "w", encoding="utf-8") as f:
-                json.dump({"step": step, "replaces": self.replaces}, f)
-            os.replace(os.path.join(self.dir, "job.part"), os.path.join(self.dir, "job.json"))
+        with open(os.path.join(self.dir, "job.part"), "w", encoding="utf-8") as f:
+            json.dump({"step": step, "replaces": self.replaces, "pid": os.getpid()}, f)
+        os.replace(os.path.join(self.dir, "job.part"), os.path.join(self.dir, "job.json"))
 
     @staticmethod
     def _alone(path):
@@ -127,6 +128,10 @@ class Job:
     def waiting(self, final):
         return os.path.join(self.dir, os.path.basename(final))
 
+    def newest(self, frame):
+        """A picture of this frame as it is on the disk now, to be shown, or None."""
+        return next((x for f, p in self.paths if f == frame for x in (self.waiting(p), p) if os.path.isfile(x)), None)
+
     def finished(self, frame):
         """Blender has written this frame. Returns False when it wrote nothing."""
         made = [p for f, p in self.paths if f == frame and os.path.isfile(self.waiting(p)) and os.path.getsize(self.waiting(p))]
@@ -165,7 +170,7 @@ def stop_here(done, total):
 
 
 def render(sc, args, paths, prefix):
-    """Render what is missing. Returns (files made now, files kept from the same call before, how many frames those are, what reuse did)."""
+    """Render what is missing, by steps (ops.by_steps). Returns (files made now, files kept from the same call before, how many frames those are, what reuse did)."""
     r = sc.render
     job = Job(args, paths)
     frames = sorted({f for f, _ in paths})
@@ -181,23 +186,27 @@ def render(sc, args, paths, prefix):
         todo = [f for f in todo if f not in job.done]
         played = Playback(sc)
 
+        last = None
+
         def shoot(f):
+            nonlocal last
             played.to(f)
             sc.frame_start = sc.frame_end = f
             r.filepath = os.path.join(job.dir, os.path.basename(prefix))
-            bpy.ops.render.render(animation=True)
+            yield {"animation": True}, {"at": min(len(job.done) + 1, len(frames)), "of": len(frames), "made": job.newest(last)}
+            last = f
 
         for i, f in enumerate(todo):
             stop_here(ready + i, len(frames))
             ops.progress(f"frame {f} ({ready + i + 1} of {len(frames)})")
-            shoot(f)
+            yield from shoot(f)
             if job.finished(f):
                 made.append(f)
-        if old and old.frames and not old.check(shoot):
+        if old and old.frames and not (yield from old.check(shoot)):
             for f in old.frames:
                 stop_here(len(frames) - len(old.frames), len(frames))
                 ops.progress(f"frame {f} again")
-                shoot(f)
+                yield from shoot(f)
                 if job.finished(f):
                     made.append(f)
             old.frames = []
@@ -244,7 +253,7 @@ class Reuse:
             shutil.copyfile(source, held)
             spots.append((spot, held, source == spot))
         ops.progress(f"rendering frame {f} again to check it")
-        shoot(f)
+        yield from shoot(f)
         good = all(same_picture.alike(spot, held) for spot, held, _ in spots)
         for spot, held, waits in spots:
             if waits:

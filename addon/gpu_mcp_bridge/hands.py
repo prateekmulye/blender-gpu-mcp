@@ -86,7 +86,9 @@ def _row(i):
 def _settings():
     """Scene settings an artist changes in the Properties editor."""
     s, out = bpy.context.scene, {}
-    for where, thing in (("render", s.render), ("color", s.view_settings), ("scene", s)):
+    for where, thing in (("render", s.render), ("color", s.view_settings), ("scene", s), ("eevee", s.eevee), ("cycles", getattr(s, "cycles", None))):
+        if thing is None:
+            continue
         for p in thing.bl_rna.properties:
             if p.type in ("FLOAT", "INT", "BOOLEAN", "ENUM", "STRING") and not p.is_readonly and p.identifier not in ("frame_current", "name") and not getattr(p, "is_array", False):
                 v = getattr(thing, p.identifier)
@@ -104,6 +106,8 @@ def busy():
     """What the artist is in the middle of, or None."""
     for w in bpy.context.window_manager.windows:
         for m in w.modal_operators:
+            if m.bl_idname == "RENDER_OT_render" and not bpy.app.is_job_running("RENDER"):
+                continue  # Blender drops it at the next event
             if m.bl_idname not in ("SCREEN_OT_animation_play", "WM_OT_window_new"):
                 return m.bl_label or m.bl_idname
     return None

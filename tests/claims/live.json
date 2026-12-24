@@ -6,5 +6,12 @@
  {"claim": "Undo is refused when it would drop work done by hand", "test": "tests/live_hands.py", "line": "check(\"undo is refused when it would drop their work\""},
  {"claim": "A change waits while the artist drags something", "test": "tests/live_hands.py", "line": "check(\"a change waits\""},
  {"claim": "The open window stays when the assistant leaves, and the next session goes on in it with the work done in between", "test": "tests/live_hands.py", "line": "check(\"with what was done in between\""},
- {"claim": "A file saved from the window that follows the work opens with Blender's usual layout", "test": "tests/live_hands.py", "line": "check(\"the saved file opens with Blender's usual layout\""}
+ {"claim": "A file saved from the window that follows the work opens with Blender's usual layout", "test": "tests/live_hands.py", "line": "check(\"the saved file opens with Blender's usual layout\""},
+ {"claim": "A render is seen in the open window while it is made, and the picture gets sharper on the screen", "test": "tests/live_render.py", "line": "check(\"and it gets sharper\"", "short": "A render is seen in the open window while it is made", "headline": 18},
+ {"claim": "Esc stops a render in the open window, and the assistant is told", "test": "tests/live_render.py", "line": "check(\"Esc stops a render, and the assistant is told\""},
+ {"claim": "Stopping a sequence by hand keeps its finished pictures", "test": "tests/live_render.py", "line": "check(\"the finished pictures are kept\""},
+ {"claim": "When Blender ends in the middle of a sequence in the open window, the same call makes only the missing pictures", "test": "tests/live_render.py", "line": "check(\"the same call makes only the missing pictures\""},
+ {"claim": "After a crash in the open window, no older picture of a sequence is taken over once the artist has changed something", "test": "tests/live_render.py", "line": "check(\"no older picture is taken over after a change by hand\""},
+ {"claim": "When the assistant leaves during a render, the window finishes the current picture and shows the scene again", "test": "tests/live_render.py", "line": "check(\"when the assistant leaves, the render ends after the current picture and the scene comes back\""},
+ {"claim": "A picture rendered in the open window has the same pixels as one rendered without a window", "test": "tests/live_render.py", "line": "check(\"the file is the same as without a window\""}
 ]

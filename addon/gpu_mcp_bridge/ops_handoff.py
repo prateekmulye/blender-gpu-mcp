@@ -458,6 +458,7 @@ def _encode_video(pattern_first, count, rate, out):
     return out
 
 
+@_ops.by_steps
 def _render_controls(sc, kind, prefix, frames, w, h, samples, near, far, animation):
     """Render depth, raw depth or normals with a material override (Cycles, raw view, no dither)."""
     vl = bpy.context.view_layer
@@ -507,38 +508,41 @@ def _render_controls(sc, kind, prefix, frames, w, h, samples, near, far, animati
             sv.set(r, "use_file_extension", True)
             sv.set(r, "filepath", prefix)
             Playback(sc).to(frames[1])
-            bpy.ops.render.render(animation=True)
+            yield {"animation": True}, {"at": 1, "of": frames[1] - frames[0] + 1}
         else:
             sc.frame_set(frames[0])
             Playback(sc).to(frames[0])
             sv.set(r, "filepath", prefix)
-            bpy.ops.render.render(write_still=True)
+            yield {"write_still": True}, {}
     finally:
         sv.restore()
 
 
+@_ops.by_steps
 def _render_still(sc, path, frame, args):
     sc.frame_set(frame)
     Playback(sc).to(frame)
     sc.render.filepath = path
     _ops._configure_render(args)
-    bpy.ops.render.render(write_still=True)
+    yield {"write_still": True}, {}
 
 
 # ---------------------------------------------------------------- handoff_pack
 
+@_ops.by_steps
 def op_handoff_pack(args):
     home = _shot_dir(_name(args, "shot"))
     try:
         # The list of files (handoff.json) arrives last, so a pack is complete once its list is there.
         with bundle(home, "handoff.json") as d:
-            return _handoff_pack(args, d, home)
+            return (yield from _handoff_pack.steps(args, d, home))
     except BaseException:
         if not os.listdir(home):
             os.rmdir(home)
         raise
 
 
+@_ops.by_steps
 def _handoff_pack(args, d, home):
     sc = _scene()
     shot = _name(args, "shot")
@@ -598,7 +602,7 @@ def _handoff_pack(args, d, home):
         if "beauty" in controls:
             for tag, f in (("start", frames[0]), ("end", frames[1])):
                 p = os.path.join(d, f"beauty_{tag}.png")
-                _render_still(sc, p, f, base)
+                yield from _render_still.steps(sc, p, f, base)
                 add(p, "beauty", frame=f)
             if seq:
                 sv.set(sc, "frame_start", frames[0])
@@ -610,7 +614,7 @@ def _handoff_pack(args, d, home):
                 r.filepath = pre
                 r.use_file_extension = True
                 Playback(sc).to(frames[1])
-                bpy.ops.render.render(animation=True)
+                yield {"animation": True}, {"at": 1, "of": nframes}
                 _renumber(os.path.dirname(pre), "beauty_", frames)
                 vid = _encode_video(os.path.join(d, "beauty", "beauty_0001.png"), nframes, rate,
                                     os.path.join(d, "beauty.mp4"))
@@ -618,7 +622,7 @@ def _handoff_pack(args, d, home):
         if "clay" in controls:
             for tag, f in (("start", frames[0]), ("end", frames[1])):
                 p = os.path.join(d, f"clay_{tag}.png")
-                _render_still(sc, p, f, {"width": w, "height": h, "engine": "workbench"})
+                yield from _render_still.steps(sc, p, f, {"width": w, "height": h, "engine": "workbench"})
                 add(p, "clay", frame=f)
         csamp = _int(args, "control_samples", tier["csamples"], 1, 64)
         want_depth = any(c in controls for c in ("depth", "edges"))
@@ -626,12 +630,12 @@ def _handoff_pack(args, d, home):
         for tag, f in (("start", frames[0]), ("end", frames[1])):
             if want_depth:
                 p = os.path.join(d, f"depth_{tag}.png")
-                _render_controls(sc, "depth", p, [f, f], w, h, csamp, near, far, False)
+                yield from _render_controls.steps(sc, "depth", p, [f, f], w, h, csamp, near, far, False)
                 if "depth" in controls:
                     add(p, "depth", frame=f, encoding="inverse_depth_16bit")
             if want_normal:
                 p = os.path.join(d, f"normal_{tag}.png")
-                _render_controls(sc, "normal", p, [f, f], w, h, csamp, near, far, False)
+                yield from _render_controls.steps(sc, "normal", p, [f, f], w, h, csamp, near, far, False)
                 if "normal" in controls:
                     add(p, "normal", frame=f, encoding="camera_space_opengl")
             if "edges" in controls:
@@ -641,7 +645,7 @@ def _handoff_pack(args, d, home):
                 add(p, "edges", frame=f)
         if tier_name == "cinema" and "depth" in controls:
             p = os.path.join(d, "depth_start.exr")
-            _render_controls(sc, "depth_raw", p, [frames[0]] * 2, w, h, csamp, near, far, False)
+            yield from _render_controls.steps(sc, "depth_raw", p, [frames[0]] * 2, w, h, csamp, near, far, False)
             add(p, "depth_metric", frame=frames[0], encoding="view_z_meters_float32")
         if seq and (want_depth or want_normal):
             for kind in ("depth", "normal"):
@@ -649,7 +653,7 @@ def _handoff_pack(args, d, home):
                     continue
                 pre = os.path.join(d, kind, f"{kind}_")
                 os.makedirs(os.path.dirname(pre), exist_ok=True)
-                _render_controls(sc, kind, pre, frames, w, h, csamp, near, far, True)
+                yield from _render_controls.steps(sc, kind, pre, frames, w, h, csamp, near, far, True)
                 _renumber(os.path.dirname(pre), f"{kind}_", frames)
                 if kind in controls:
                     vid = _encode_video(pre + "0001.png", nframes, rate, os.path.join(d, f"{kind}.mp4"))

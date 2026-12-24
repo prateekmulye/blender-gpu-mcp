@@ -62,6 +62,7 @@ class _View:
         self.draws, self.asked = 0, None
         self.next = 0.0                 # no visible step before this
         self.picture = None             # (texture, width, height, until, name)
+        self.film = None                # what shows a render while it is made (darkroom.py), in place of the scene
         self.through = False            # looking through the scene's camera
         self.over = None                # "ended" once the assistant has gone
         self.ticked = time.monotonic()
@@ -199,6 +200,8 @@ def hold(req):
     if v is None or not isinstance(op, str) or op in hands.QUIET or v.failed:
         return 0
     now = time.monotonic()
+    if v.film and not hands._only_reads(op) and not op.startswith("render"):
+        v.film.back()  # the work goes on, so the scene is worth more than the last picture
     if v.asked is None:
         args = req.get("args") if isinstance(req.get("args"), dict) else {}
         words, names = _words(op, args)
@@ -208,6 +211,8 @@ def hold(req):
         if hands._only_reads(op):
             return 0  # nothing will be seen to change, so nothing is worth waiting for
         _redraw()
+    if v.film:
+        return 0
     since, draws = v.asked
     long = op.startswith(LONG)
     if v.cost > LAG and not long and now - v.drew < max(1.0, 3 * v.cost):
@@ -221,7 +226,7 @@ def hold(req):
 def end(req, reply, call, took):
     """Show what the request changed. A fault in the live view must never fail the assistant's work."""
     v = _v
-    if v is None:
+    if v is None or call is None:
         return
     v.asked, v.spent = None, v.spent + took
     op = req.get("op") if isinstance(req, dict) else None
@@ -355,11 +360,12 @@ def _show(v, op, reply, call):
         call["objects"] |= {o.name for o in objs if any(s.material and s.material.name in call["materials"] for s in o.material_slots)}
     touched = {n for n in (call["objects"] | new) & after if objs[n].visible_get()}
     cam = scene.camera.name if scene.camera else None
-    _picture(v, reply)
+    if v.film is None:  # else it was seen while it was made
+        _picture(v, reply)
     if op.startswith("render") or touched and touched == {cam}:
         _through(v, scene.camera is not None)
-    if not touched and not gone:
-        return
+    if op.startswith("render") or not touched and not gone:
+        return  # a render sets things for itself and puts them back
     v.count += 1
     v.changed, v.next = now, now + PACE
     step[2] = "" if op in hands.WHOLE else _list(sorted(new or touched or gone)) or step[2]
@@ -480,6 +486,11 @@ def _tick():
 def _step(v):
     now = time.monotonic()
     dt, v.ticked = min(now - v.ticked, 0.1), now
+    if v.film:
+        wait = v.film.step()
+        if wait is not None:
+            v.changed = v.changed and now  # the marks and the way back to the whole scene wait as well
+            return wait
     spot = _spot()
     v.frame, v.spent = max(0.0, now - v.due - v.spent), 0.0  # what came later than asked and was not the assistant's work: Blender was drawing
     if v.draws != v.drawn:
@@ -664,6 +675,8 @@ def close():
     global _v
     if _v is None:
         return
+    if _v.film:
+        _v.film.back()
     spot, v, _v = _spot(), _v, None
     for h in v.handles:
         bpy.types.SpaceView3D.draw_handler_remove(h, "WINDOW")
@@ -717,6 +730,11 @@ def _draw_boxes(marks):
     gpu.state.blend_set("NONE")
 
 
+def scale(region):
+    """How large words are drawn in a view of this size."""
+    return max(region.height / 1080, 0.55)
+
+
 def _rect(x, y, w, h, color):
     s = gpu.shader.from_builtin("UNIFORM_COLOR")
     s.uniform_float("color", color)
@@ -747,7 +765,7 @@ def _draw_words():
     if not _mine():
         return
     v, region, now = _v, bpy.context.region, time.monotonic()
-    k = max(region.height / 1080, 0.55)
+    k = scale(region)
     gpu.state.blend_set("ALPHA")
     pad, line = 30 * k, 34 * k
     old = [s for s in v.steps[:-1]][-4:]

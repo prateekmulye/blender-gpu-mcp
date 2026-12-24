@@ -1144,14 +1144,16 @@ fn first_save(sess: &mut Session) {
 /// which step that is. After a crash the same scene comes back, so the frames
 /// that are done still fit and only the others are rendered.
 fn ticket(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
-    if !sess.bridge.resumes || sess.bridge.is_live() {
-        return Ok(()); // an open Blender: the artist can change the scene at any time
+    if !sess.bridge.resumes || sess.bridge.is_borrowed() {
+        return Ok(()); // the artist's own Blender: its scene is not ours to bring back
     }
+    let live = sess.bridge.is_live();
     let Some(d) = sess.durable.as_mut() else {
         return Ok(());
     };
     let step = d.render_step(tool, args);
-    if d.unsure || d.seq != d.autosave_seq {
+    // In a window the save must hold all that was done by hand, or the rest would look different.
+    if live || d.unsure || d.seq != d.autosave_seq {
         d.force_autosave = true;
         autosave(sess);
     }

@@ -8,6 +8,7 @@ same arguments first; these checks are the second line.
 
 from itertools import islice
 import colorsys
+import functools
 import json
 import math
 import os
@@ -38,6 +39,34 @@ def progress(message):
             PROGRESS(str(message)[:200])
         except (OSError, ValueError):
             pass
+
+
+def finish(steps):
+    """Do every render that an operation asks for right here, and return what the operation returns."""
+    try:
+        ask, _ = next(steps)
+        while True:
+            try:
+                bpy.ops.render.render(**ask)
+            except RuntimeError as e:
+                ask, _ = steps.throw(e)
+            else:
+                ask, _ = next(steps)
+    except StopIteration as e:
+        return e.value
+
+
+def by_steps(work):
+    """For an operation that yields what it wants rendered: (arguments for Blender's render, {"at", "of", "made"} in a sequence).
+
+    Called as usual it renders at once and returns its result. In a window the bridge takes `steps` instead and lets
+    Blender render beside its own work, so that the picture is seen while it is made: see darkroom.py."""
+    @functools.wraps(work)
+    def whole(*args, **kwargs):
+        return finish(work(*args, **kwargs))
+    whole.steps = work
+    return whole
+
 
 PRIMITIVES = ("cube", "uv_sphere", "ico_sphere", "cylinder", "cone", "torus", "plane", "monkey")
 MODIFIERS = ("bevel", "subdivision", "solidify", "array", "mirror", "decimate", "weld", "triangulate")
@@ -2173,6 +2202,7 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False,
 LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "Khronos PBR Neutral"}
 
 
+@by_steps
 def op_render(args):
     out = _path(args, "output", (".png",))
     scene = _scene()
@@ -2181,7 +2211,7 @@ def op_render(args):
         t0 = time.monotonic()
         with staged(out) as part:
             scene.render.filepath = part
-            bpy.ops.render.render(write_still=True)
+            yield {"write_still": True}, {}
             _wrote(part)
         if args.get("isolated") is False:
             scene.render.filepath = out
