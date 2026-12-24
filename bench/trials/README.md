@@ -230,7 +230,26 @@ With the local model, the same jobs on two builds, one to three tries each. A cl
 |---|---|---|---|
 | 1167a21 | 1 of 7 | 5 of 5 | 0 |
 | 6022446 | 4 of 6 | 5 of 5 | 0 |
+| 589e087, only the "all of them" job | 2 of 3 | not run | 0 |
 
 Between the two, the server learned to read "with the red seat", and the instructions gained a line that says to go ahead when only one object fits or the person said all. On 1167a21 one agent again decided to delete all three look-alikes. The server refused, and the agent asked.
 
 The two that failed on 6022446: the person said "all", but the agent passed on only the noun and was refused three times without being told why. And one agent searched for "*", got an empty list, and told the person the scene was empty. Both reported. Half of these jobs are known to the builders, so this checks the fixes and is not a success rate.
+
+On 589e087 a refusal says how to pass on "all", and one of the two right tries got there by following it. The third asked without calling the tool.
+
+### Pointing one object at another
+
+The person names the front by a part that sits on it. One try per row, same job, different seeds on 589e087.
+
+| Build | Ended | How |
+|---|---|---|
+| 74cfed3 | 90 degrees off | used the pointing tool without saying which side is the front |
+| 6022446 | 180 degrees off | the same, read that the front was assumed, then corrected by hand the wrong way |
+| 589e087 | right | worked the angle out itself, without the tool |
+| 589e087 | right | the same |
+| 589e087 | 90 degrees off | used the tool, was told which side the part is on, and named another side |
+
+Called by hand with the part's name as the front, the tool is exact. No agent has done that yet, so the two right tries say nothing about the tool. All three wrong ones told the person it was done.
+
+One try on 3316d28 and one on 589e087 are left out. In the first, our trial program ended the run on broken JSON from the model. In the second, the model server was stopped for lack of memory while the agent rendered.
