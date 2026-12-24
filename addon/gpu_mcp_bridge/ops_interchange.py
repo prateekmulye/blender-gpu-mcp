@@ -25,6 +25,7 @@ import mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
+from . import editable_weather
 from . import ops as _ops
 from . import outputs
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
@@ -351,7 +352,7 @@ def op_usd_export(args):
                 sv.set(sc, "frame_start", fr[0])
                 sv.set(sc, "frame_end", fr[1])
                 Playback(sc).to(fr[1])
-            with _Selection(objs):
+            with _Selection(objs), editable_weather.dry() as weather:
                 bpy.ops.wm.usd_export(
                     filepath=stage.path, check_existing=False, selected_objects_only="objects" in args,
                     export_animation=animated, evaluation_mode="RENDER",
@@ -382,6 +383,8 @@ def op_usd_export(args):
     r = {"output": _rel(out), "bytes": os.path.getsize(out), **facts, "animated": animated,
          "objects": sorted(o.name for o in objs)[:60], "object_count": len(objs), "objects_missing": sorted(lost)[:60],
          "prims": counts, "textures": [_rel(t) for t in textures][:60], "problems": problems}
+    if weather and materials != "none":
+        r["problems"] = [*problems, editable_weather.LEFT_OUT.format(" and ".join(weather), "USD")]
     return _left_out(r, args, kinds, hidden)
 
 

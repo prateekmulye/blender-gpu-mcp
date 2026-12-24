@@ -8,20 +8,20 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.....00:53.853  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-00:55.233  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-00:55.730  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-00:57.439  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-00:58.154  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-01:00.236  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-.01:02.392  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-01:04.433  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-01:05.879  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-01:08.410  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
-01:10.050  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+.....00:29.631  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:31.412  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:31.984  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:33.451  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:33.887  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:35.464  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+.00:36.748  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:37.952  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:39.180  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:40.574  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
+00:41.979  render           | Saved: 'TMP/tmp7osie3e4/look.exr'
 .........
 ----------------------------------------------------------------------
-Ran 15 tests in 84.306s
+Ran 15 tests in 53.041s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

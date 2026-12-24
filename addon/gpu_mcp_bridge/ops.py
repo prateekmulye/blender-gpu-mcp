@@ -2222,6 +2222,7 @@ def _posed_skins(objs):
 
 
 def op_export_gltf(args):
+    from . import editable_weather
     out = _path(args, "output", (".glb", ".gltf"))
     names = args.get("objects") or None
     objs = _mesh_objects(names) if names else [o for o in _scene().objects]
@@ -2251,25 +2252,26 @@ def op_export_gltf(args):
         o.hide_set(False)
     try:
         _select_only(objs)
-        bpy.ops.export_scene.gltf(
-            filepath=out,
-            export_format="GLB" if out.lower().endswith(".glb") else "GLTF_SEPARATE",
-            use_selection=bool(names),
-            export_apply=True,
-            export_yup=True,
-            export_cameras=bool(args.get("cameras", False)),
-            export_lights=bool(args.get("lights", False)),
-            export_animations=anims,
-            export_anim_single_armature=not any("bgmcp_agent" in o for o in objs),  # a crowd character brings only its own path
-            export_extras=True,
-            export_def_bones=controls,
-            **images,
-            export_keep_originals=False,
-            export_texture_dir="",
-            export_draco_mesh_compression_enable=False,
-            # Normal-mapped meshes ship tangents so every engine shades them alike.
-            export_tangents=_uses_normal_map(objs),
-        )
+        with editable_weather.dry() as weather:
+            bpy.ops.export_scene.gltf(
+                filepath=out,
+                export_format="GLB" if out.lower().endswith(".glb") else "GLTF_SEPARATE",
+                use_selection=bool(names),
+                export_apply=True,
+                export_yup=True,
+                export_cameras=bool(args.get("cameras", False)),
+                export_lights=bool(args.get("lights", False)),
+                export_animations=anims,
+                export_anim_single_armature=not any("bgmcp_agent" in o for o in objs),  # a crowd character brings only its own path
+                export_extras=True,
+                export_def_bones=controls,
+                **images,
+                export_keep_originals=False,
+                export_texture_dir="",
+                export_draco_mesh_compression_enable=False,
+                # Normal-mapped meshes ship tangents so every engine shades them alike.
+                export_tangents=_uses_normal_map(objs),
+            )
     finally:
         for o, viewport, eye in hidden:
             o.hide_set(eye)
@@ -2308,6 +2310,8 @@ def op_export_gltf(args):
         if loose:
             warnings.append(f"{', '.join(loose[:10])}: moved by physics, which glTF cannot hold, so it stands still in this file. "
                             "Turn it into keys with sim_to_keys, then export again")
+    if weather:
+        warnings.append(editable_weather.LEFT_OUT.format(" and ".join(weather), "glTF"))
     if warnings:
         out_doc["warnings"] = warnings
     return out_doc

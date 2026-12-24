@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,991 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,601 bytes |
-| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 295 | 492,810 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,447 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,986 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,672 bytes |
+| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,758 bytes |
+| `serve --toolsets all` | Everything at once | 295 | 493,955 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,442 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -122,7 +122,7 @@ Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
 ### transform
 
-Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
+Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
@@ -131,7 +131,7 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -142,8 +142,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "Box"}`
-- **Replies with:** deleted, name, type, undo
+- **Example that ran:** `{"name": "J0"}`
+- **Replies with:** deleted, name, similar_names_left, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -177,7 +177,7 @@ Flat, smooth or auto-smooth shading.
 
 ### set_material
 
-Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it.
+Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.
 
 - **Nearby jobs:** `surface_material` (rust, wood, layers, wear); `optic_material` (glass and liquids by real numbers); `show_picture` (a picture or screen); `node_graph` (own shader)
 - **Needs first:** object
@@ -191,7 +191,7 @@ Give an object a Principled BSDF material. Base color, metallic, roughness, emis
 
 ### add_modifier
 
-Add a bounded modifier. apply bakes it.
+Add a bounded modifier (bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate). apply bakes it.
 
 - **Nearby jobs:** `modifier` (any other modifier or setting); `mesh_edit` (only some edges or faces); `boolean` (cut with another object)
 - **Needs first:** mesh object
@@ -256,7 +256,7 @@ Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, o
 
 ### render
 
-Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.
+Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you. A failed render puts every setting back and keeps the earlier picture.
 
 - **Nearby jobs:** `render_animation` (movie); `render_passes` (depth and masks); `render_sprites` (game sprites); `scene_check` (check framing without a picture)
 - **Needs first:** camera, light
@@ -283,7 +283,7 @@ What a render would show, in words and numbers, for models that cannot see pictu
 
 ### render_sprites
 
-Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
+Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
 
 - **Nearby jobs:** `render` (one picture); `export_model` (the 3D model itself)
 - **Needs first:** objects
@@ -291,11 +291,11 @@ Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparen
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"directions": 1, "frame_size": 32, "objects": ["Gem"], "output": "sprites/gem.png", "samples": 2}`
 - **Replies with:** asset, manifest
-- **Limits:** Never overwrites unless told to. No motion blur. Stops if animated visibility shows an object that is not listed.
+- **Limits:** Never overwrites unless told to.
 
 ### export_model
 
-Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco. Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.
+Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.
 
 - **Nearby jobs:** `usd_export` (film tools); `alembic_export` (baked geometry); `precise_export` (CAD and 3D printing)
 - **Needs first:** objects
@@ -307,7 +307,7 @@ Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers ap
 
 ### keyframe
 
-Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip and drives sprite frames.
+Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.
 
 - **Nearby jobs:** `edit_keys` (retime motion that exists); `animate` (any other setting); `pose_keys` (bones); `walk_path` (walking)
 - **Needs first:** object
@@ -352,7 +352,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
+- **Example that ran:** `{"path": ""}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -1596,7 +1596,7 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"a": "CrateA", "b": "CrateB", "break_threshold": 5, "type": "fixed"}`
+- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
 - **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1635,7 +1635,7 @@ Make a mesh cloth with a fabric preset (cotton, silk, denim, leather, rubber), s
 - **Needs first:** mesh with enough vertices
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"object": "Banner", "pin_axis": "y", "pin_top": 0.1, "preset": "silk"}`
+- **Example that ran:** `{"object": "Sheet", "preset": "cotton"}`
 - **Replies with:** object, pin_group, pinned, preset, pressure, self_collision
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Falls right through anything without collision.
@@ -2366,7 +2366,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "subject", "wait_s": 1}`
+- **Example that ran:** `{"name": "job0", "wait_s": 60}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -3468,8 +3468,8 @@ Set the scale of a microscopic scene and make its camera, lights, background and
 - **Nearby jobs:** `light_rig` (ordinary sizes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"field_um": 40, "scale_bar": false, "target": [3000, 0, 500], "um_per_unit": 4}`
-- **Replies with:** camera, distance, field, look, materials_switched, scale
+- **Example that ran:** `{"field_um": 30, "look": "sem"}`
+- **Replies with:** camera, distance, field, look, materials_switched, scale, scale_bar
 - **Check with:** `micro_info`
 - **Limits:** Do this first: sizes follow its scale.
 
@@ -3481,7 +3481,7 @@ One detailed cell as a mesh. animal and plant cells hold a nucleus, organelles a
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"cutaway": true, "kind": "animal", "location": [3007, 7, 496], "name": "Cell"}`
+- **Example that ran:** `{"cutaway": true, "kind": "animal", "name": "Cell"}`
 - **Replies with:** body_volume_um3, faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
@@ -3517,8 +3517,8 @@ A virus particle. capsid is an icosahedral shell built by the Caspar-Klug rule f
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"kind": "corona", "location": [3002.6, 3.6, 499.4], "name": "Visitor", "size_um": 4}`
-- **Replies with:** faces, kind, name, parts, scale, size_um, vertices
+- **Example that ran:** `{"h": 1, "k": 1, "kind": "capsid", "name": "Thing"}`
+- **Replies with:** faces, kind, name, parts, scale, size_nm, vertices
 - **Check with:** `micro_info`
 
 ### dna_new
@@ -3812,8 +3812,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
-- **Replies with:** toolsets
+- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
+- **Replies with:** note, on, turned_off, turned_on
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3823,8 +3823,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
-- **Replies with:** format, logline, title
+- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
+- **Replies with:** format, logline, shots, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint

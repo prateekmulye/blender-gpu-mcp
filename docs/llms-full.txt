@@ -14,7 +14,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-770 of 770 claims have a recorded run.
+784 of 784 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -41,7 +41,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [The camera solves to under a pixel on three of four real handheld shots](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#footage-on-three-of-four-real-handheld-shots-the-camera) | 0.951 px (limit: under 1) | `python3 scripts/proof.py run real_footage` |
 | [One click cuts a subject out of the test footage, worst frame against the true shape](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
 | [The same set filmed from another camera is caught](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
-| [`find_tools` has the right tool in its first five for plain requests](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 98% of the requests it was tuned on (floor 90%) 82% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
+| [`find_tools` has the right tool in its first five for plain requests](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 98% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
 | [Changes made by hand in the open window reach the assistant in words](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#live-in-the-open-window-what-the-artist-changes-by) | holds | `python3 scripts/proof.py run live_hands` |
 | [A simulated dam break follows the water heights measured in a laboratory](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
@@ -113,7 +113,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (493 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (494 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 
@@ -147,7 +147,7 @@ Built for Zibble and shared for anyone making games on a Mac. Blender is a trade
 
 [Back to the README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md) · [Running the server](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md) · [Proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (493 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (494 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 

@@ -1,9 +1,9 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-24 10:49 UTC",
- "seconds": 86,
- "commit": "f86d3a811ec3",
+ "date": "2026-12-24 10:04 UTC",
+ "seconds": 92,
+ "commit": "0d9d5ce91c0d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "bf09d9b11a98ee70",
- "product": "c6ad93b9d88f3ec0",
+ "tests": "2e44825bf70e2800",
+ "product": "a84ed71c3cfc31fa",
  "calls": 30,
  "refused": 12,
  "claims": [
@@ -27,14 +27,14 @@
    "line": "\"held_out\"",
    "times": 1,
    "checks": [],
-   "note": "98% of the requests it was tuned on (floor 90%) 82% of the unseen requests (floor 75%)"
+   "note": "98% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%)"
   },
   {
    "claim": "find_tools names a right tool for most sentences that only describe a problem (sentences used while building it)",
    "line": "let (share, missed) = recall(\"problems\", 5 + ALSO);",
    "times": 1,
    "checks": [],
-   "note": "78% in the first five, 85% among all names shown"
+   "note": "80% in the first five, 88% among all names shown"
   },
   {
    "claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so",

@@ -124,6 +124,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/buildings.py   # a temple from three to five bays, towns walked door to door
   python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp "$ws/buildings"   # the same through the server, saved, reopened and rendered
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water.py   # valleys, rivers and dams: every drop is followed to where it ends
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/weather.py   # rain, snow and wind over an editable world, and that they move nothing
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py   # what a rendered pond shows against Snell and Fresnel, falls, lakes and rings
   python3 tests/water_e2e.py target/debug/blender-gpu-mcp "$ws/water"   # a dam and a waterfall added after an artist worked on the banks
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed

@@ -124,7 +124,17 @@ assert (fallen["bank_z"], fallen["boulder"]) == (before["bank_z"], before["bould
 assert fallen["objects"]["beck.water"] == after["objects"]["beck.water"], "the other river changed"
 fact["fall"] = wet["falls"][0]
 
-# 5. A picture, and the way back.
+# 5. Rain, snow and wind through the server, and away again. Nothing in the file moves.
+change(weather={"rain": 1, "snow_line": 8, "wind": 9, "wind_from": 200})
+tool("save_blend", output="5-rain.blend")
+rained = read("5-rain.blend")
+assert {k: v for k, v in rained.items() if k != "blend"} == {k: v for k, v in fallen.items() if k != "blend"}, "weather moved something"
+change(weather=None)
+assert "weather" not in tool("world_state", world="Vale")["description"]
+for _ in range(2):
+    tool("world_apply", world="Vale", undo=True, plan=tool("world_plan", world="Vale", undo=True)["plan"])
+
+# 6. A picture, and the way back.
 tool("set_camera", location=[0, -190, 130], target=[0, 0, 0], lens_mm=35)
 tool("render", output="dam.png", engine="cycles", samples=16, width=640, height=400)
 for _ in range(3):
