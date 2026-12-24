@@ -1651,7 +1651,7 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
             if got == "follow":
                 co = co.copy()
                 co[:, 2] += d.astype(np.float32)
-    older = M.KITS["ecology"].older(p, ident, made, hand) if "born" in made else None
+    older = M.KITS["ecology"].older(p, ident, hand)
     if older is not None:
         hand = {**hand, "grow": older}
     keep = ~np.isin(made["id"], np.concatenate([hand["gone"], hand["id"]]))
@@ -2048,10 +2048,9 @@ def _places(p, layer, land, surface, gone, live, years=False):
 def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     years = M.KITS["ecology"].of(p.spec, layer["id"])
     if years:
-        c, keep, grow, z, nor, dropped, more = M.KITS["ecology"].stand(p, years, layer, land, gone, live)
+        c, keep, grow, z, nor, dropped = M.KITS["ecology"].stand(p, years, layer, land, gone, live)
     else:
         c, keep, grow, z, nor, dropped = _pick(p, layer, land, surface, gone, live, first, clash)
-        more = {}
     if len(keep) > MAX_PLANTS:
         raise OpError(f"{layer['id']}: {len(keep)} plants, at most {MAX_PLANTS}")
     x, y = c["x"], c["y"]
@@ -2064,7 +2063,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     turn = W._quats(nor, u[1] * math.tau, align, 0, None)
     variant = np.searchsorted(np.cumsum(weights) / sum(weights), u[2], side="right").clip(0, len(weights) - 1)
     pos = np.stack([x[keep], y[keep], z[keep] - (0.02 if layer["ground"] and surface is None else 0) * grow], -1)
-    return {"co": pos.astype(np.float32), "id": c["id"][keep].astype(np.int32), "variant": variant.astype(np.int32), "grow": grow.astype(np.float32), "turn": turn.astype(np.float32), "dropped": dropped, **{k: v[keep] for k, v in more.items()}}
+    return {"co": pos.astype(np.float32), "id": c["id"][keep].astype(np.int32), "variant": variant.astype(np.int32), "grow": grow.astype(np.float32), "turn": turn.astype(np.float32), "dropped": dropped}
 
 
 def _pick(p, layer, land, surface, gone, live, first, clash):

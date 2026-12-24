@@ -107,19 +107,27 @@ class _Ecology(_Kit):
             t = o.matrix_world.translation
             keep = keep[np.hypot(c["x"][keep] - t.x, c["y"][keep] - t.y) >= layer["spacing"] * 0.999]
         size = np.where(np.isnan(born), 0, Y.size_at(layer["kind"], e["year"] - np.nan_to_num(born)))
-        return c, keep, grow * size, z, nor, dropped, {"born": born}
+        return c, keep, grow * size, z, nor, dropped
 
-    def older(self, p, ident, made, hand):
+    def older(self, p, ident, hand):
         """The sizes of the plants that were moved by hand, as much older as the wood is now. None if nothing changes."""
         now, was = self.of(p.spec, ident), self.of(p.book["spec"], ident) if p.book else None
         if now is None or was is None or now["year"] == was["year"] or not len(hand["id"]):
             return None
         kind = next(x["kind"] for x in p.spec["layers"] if x["id"] == ident)
-        order = np.argsort(made["id"])
-        at = np.searchsorted(made["id"][order], hand["id"]).clip(0, max(len(order) - 1, 0))
-        known = (made["id"][order][at] == hand["id"]) & ~hand["added"] if len(order) else np.zeros(len(hand["id"]), bool)
-        born = np.where(known, made["born"][order][at] if len(order) else 0, 0)
-        ok = known & (born <= was["year"])
+        then = {**now, "year": was["year"]}  # who stood there when it was moved, also if it would have died since
+
+        def stood():
+            c, *_rest, born = _grow(p, then, p.land, False)[ident]
+            k = np.flatnonzero(~np.isnan(born))
+            k = k[np.argsort(c["id"][k])]
+            return {"id": c["id"][k], "born": born[k]}
+        got = E._once(M.digest("stood", self.key(p, then), ident, p.land.z, p.land.shore, p.land.path), stood)
+        if not len(got["id"]):
+            return None
+        at = np.searchsorted(got["id"], hand["id"]).clip(0, len(got["id"]) - 1)
+        ok = (got["id"][at] == hand["id"]) & ~hand["added"]
+        born = got["born"][at]
         if not ok.any():
             return None
         out = hand["grow"].copy()
@@ -149,7 +157,7 @@ def _refs(p, layers):
                 p.refs[a["object"]] = E._need(p.root, a["object"])
 
 
-def _grow(p, e, land):
+def _grow(p, e, land, tell=True):
     layers = [x for x in p.spec["layers"] if x["id"] in members(p.spec, e)]
     _refs(p, layers)
     rows, out = [], []
@@ -167,7 +175,7 @@ def _grow(p, e, land):
         got = Y.run(rows, e, e["year"])
     except ValueError as err:
         raise OpError(f"ecology[{e['id']}]: {err}. Give the layers a wider spacing, or name fewer of them in layers") from None
-    if rows and np.isnan(got["born"]).all() and e["year"]:
+    if tell and rows and np.isnan(got["born"]).all() and e["year"]:
         why = "seeds is 0, so nothing new comes up" if not e["seeds"] else "all of it was cleared or too little seeds itself on this land; try another year, or higher seeds"
         p.notes.append(f"in year {e['year']} nothing stands in {e['id']}: {why}")
     e["past"] = _short(got["past"], [x["id"] for x in layers])

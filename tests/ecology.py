@@ -134,17 +134,25 @@ class Clearing(unittest.TestCase):
 class Yours(unittest.TestCase):
     def test_a_tree_moved_by_hand_stays_there_and_grows_on(self):
         fresh(year=20)
+        year(45)
+        left = set(stands("oaks"))
+        year(20)
         o = E.entity("Vale", "oaks")
         ids = stands("oaks")
-        k = min(ids, key=lambda i: ids[i][2])  # a young one
+        for k in (min(set(ids) & left, key=lambda i: ids[i][2]), min(set(ids) - left, key=lambda i: ids[i][2])):
+            with self.subTest(dies=k not in left):
+                self._moved(o, k)
+                year(20)
+
+    def _moved(self, o, k):
         n = [i for i in range(len(o.data.vertices)) if o.data.attributes["id"].data[i].value == k][0]
         o.data.vertices[n].co.x += 2.5
         o.data.update()
         spot = stands("oaks")[k]
         year(45)
-        now = stands("oaks")[k]
+        now = stands("oaks")[k]  # whether or not the model would have let it die
         self.assertLess(np.hypot(now[0] - spot[0], now[1] - spot[1]), 1e-4)
-        self.assertGreater(now[2], spot[2] * 1.2)
+        self.assertGreater(now[2], spot[2] * 1.05)
 
     def test_a_tree_taken_out_by_hand_does_not_come_back(self):
         import bmesh

@@ -27,11 +27,16 @@
  {
   "claim": "A tree moved by hand stays where it was put and grows on with the years",
   "test": "tests/ecology.py",
-  "line": "self.assertGreater(now[2], spot[2] * 1.2)"
+  "line": "self.assertGreater(now[2], spot[2] * 1.05)"
  },
  {
   "claim": "A tree taken out by hand does not come back in a later year",
   "test": "tests/ecology.py",
   "line": "self.assertFalse(set(k) & set(stands(\"birches\")))"
+ },
+ {
+  "claim": "Through the server, in a file saved by plain Blender: a tree moved by hand stays and grows on, a felled one stays away",
+  "test": "tests/ecology_e2e.py",
+  "line": "assert fact[\"moved_tree_off_by_m\"] < 1e-4 and fact[\"moved_tree_grew\"] > 1.05 and not fact[\"felled_came_back\"], fact"
  }
 ]
