@@ -206,7 +206,7 @@ def fly(score, fps, frames, size=1.0):
     along = unit(np.gradient(line, axis=1) * -1)                       # toward the head
     left = unit(np.cross(np.broadcast_to(Z, along.shape), along))
     up = np.cross(along, left)
-    grow = .22 + .78 * ds.smooth(s, -neck_len, 1.5) + .30 * ds.smooth(s, 8, back_len)
+    grow = .22 + .78 * ds.smooth(s, -neck_len, 6.0) + .30 * ds.smooth(s, 8, back_len)
     wave = np.zeros_like(line)
     for k, (axis, slip, shift) in enumerate(((left, 1.12, 0.0), (up, 1.18, 1.1))):
         turn = np.cumsum(speed / size * slip / WAVE[k] + par["rate"] * (1 - .25 * k)) / fps
@@ -288,8 +288,8 @@ def fly(score, fps, frames, size=1.0):
             y_, p_ = lead_yaw + k.get("yaw", 0), .85 * lead_pitch + k.get("pitch", 0) + 1.2 * np.sin(2 * np.pi * .17 * t)
             roll, free = -.55 * lean, 0.0
         elif do == "eat":     # chin down to the hands
-            y_, p_ = 0 * t, pb * .6 - 66
-            p = body_point(k.get("at", (0, -1.42, -.62))) - _look(yb + y_, p_) * reach; roll = -.4 * lean; lid = 18
+            y_, p_ = 0 * t, pb * .6 - 69
+            p = body_point(k.get("at", (0, -1.52, -.60))) - _look(yb + y_, p_) * reach; roll = -.4 * lean; lid = 18
         elif do == "chew":
             y_, p_ = 0 * t + 4 * np.sin(2 * np.pi * .4 * t), pb * .7 - 12 + 2.0 * np.sin(2 * np.pi * 1.5 * t)
             p = body_point((0, -2.45, .78)); roll = -.5 * lean; lid = 20
@@ -328,9 +328,11 @@ def fly(score, fps, frames, size=1.0):
     # ---- neck: the body's own line, or a curve from the shoulders to the skull with the right length
     seg = np.full(neck_n, step * size)
     total = seg.sum()
-    d0 = unit(np.einsum("fij,j->fi", soft, A(0, -.72, .35)) * H[:, 8:9] + unit(front[:, 1] - base) * (1 - H[:, 8:9]))
     way_ = H[:, :3] - base
     dist = np.linalg.norm(way_, axis=1)
+    slack = ds.smooth(1 - dist / total, .22, .55)[:, None]      # a head near the chest: the neck goes up and over in a round bow
+    rise = A(0, -.72, .35) * (1 - slack) + A(0, -.22, .95) * slack
+    d0 = unit(np.einsum("fij,fj->fi", soft, rise) * H[:, 8:9] + unit(front[:, 1] - base) * (1 - H[:, 8:9]))
     lim = .955 * total
     short = np.where(dist > lim, lim + (total * .985 - lim) * np.tanh((dist - lim) / (total * .1)), dist)
     end = base + way_ * (short / dist)[:, None]

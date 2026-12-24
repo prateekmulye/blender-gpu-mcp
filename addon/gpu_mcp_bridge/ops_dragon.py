@@ -152,9 +152,9 @@ def _skin(name, back, front):
     noise = g.n("ShaderNodeTexNoise", {"Vector": rest, "Scale": 1.1, "Detail": 4.0}).outputs[0]
     belly = g.ramp(g.math("ADD", g.attr("belly"), g.math("MULTIPLY", g.math("SUBTRACT", noise, 0.5), 0.18)), 0.40, 0.56)
     skin = g.mix(noise, _shade(back, 0.55), (back[0] * .6, back[1] * 1.25, back[2] * 1.1))
-    top_c = g.mix(tone_c, _shade(back, 0.55), _shade((back[0], back[1] * 1.25, back[2] * 1.2), 1.5))
-    top_c = g.mix(g.ramp(d, 0.0, 0.42, 0.0, 0.55), top_c, _shade((back[0] + .01, back[1] * 1.7, back[2] * 1.45), 1.7))
-    top_c = g.mix(g.math("MULTIPLY", rim_c, 0.80), top_c, _shade(front, 0.95))
+    top_c = g.mix(tone_c, _shade(back, 0.40), _shade((back[0], back[1] * 1.2, back[2] * 1.1), 1.05))
+    top_c = g.mix(g.ramp(d, 0.0, 0.42, 0.0, 0.55), top_c, _shade((back[0], back[1] * 1.6, back[2] * 1.2), 1.15))
+    top_c = g.mix(g.math("MULTIPLY", rim_c, 0.62), top_c, _shade(front, 0.75))
     top_v = g.mix(line, _shade(back, 0.25), g.mix(tone_v, skin, _shade(back, 1.8)))
     top = g.mix(carp, top_v, top_c)
     band = g.math("PINGPONG", g.math("MULTIPLY", row, 0.25), 0.5)

@@ -390,7 +390,14 @@ def body_weights(p):
                              (LEG + [toes(1)[1][2]], [.25, .15, .09, .09, .04], ["leg.upper", "leg.lower", "leg.foot", "leg.foot"])):
             d, u, at = _project(q, c)
             d = d - np.interp(u, at, r)
-            share = smooth(own - np.maximum(d, 0) * .6, .0, .20) * smooth(q[:, 0], .10, .34) * smooth(d, .30, .08)
+            for toe in toes(0 if c[0] is ARM[0] else 1):              # every toe belongs to the foot
+                e, _, _ = _project(q, toe)
+                e = e - .05
+                near = e < d
+                d, u = np.where(near, e, d), np.where(near, 1.0, u)
+            # the nearer of limb and trunk wins, with a soft shoulder
+            share = smooth(own - np.maximum(d, 0), .0, .20) * smooth(q[:, 0], .06, .26) * smooth(d, .40, .10)
+            share = np.where((u > .55) & (d < .12) & (q[:, 0] > .1), 1.0, share)
             share = np.minimum(share, 1 - limb_share)
             limb_share += share
             for k in total:

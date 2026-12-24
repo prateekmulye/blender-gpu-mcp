@@ -9,6 +9,7 @@ from mathutils import Vector, noise
 
 from .ops import OpError, _int, _name, _num, _obj, _scene, _vec
 from .ops_dragon import _Nodes
+from .ops_micro import _set_input
 
 KEY = "bgmcp_mountains"
 SHAPES = 7
@@ -91,12 +92,13 @@ def _haze(scene):
     g = bpy.data.node_groups.new("Mountain Mist", "ShaderNodeTree")
     I = g.interface
     I.new_socket("Shader", in_out="INPUT", socket_type="NodeSocketShader")
-    for n, v, hi in (("Clear distance", 900.0, 1e5), ("Mist height", 26.0, 1e4), ("Mist", 1.0, 10.0), ("Level", 0.0, 1e4)):
+    for n, v, hi in (("Clear distance", 900.0, 1e5), ("Mist height", 26.0, 1e4), ("Mist", 1.0, 10.0), ("Level", 0.0, 1e4), ("Clear around", 100.0, 1e5)):
         s = I.new_socket(n, in_out="INPUT", socket_type="NodeSocketFloat")
         s.default_value, s.min_value, s.max_value = v, 0 if n != "Level" else -1e4, hi
     for n, c in (("Air", (1.25, 1.52, 1.66, 1)), ("Air toward the sun", (2.5, 2.65, 2.5, 1))):
         I.new_socket(n, in_out="INPUT", socket_type="NodeSocketColor").default_value = c
     I.new_socket("Toward the sun", in_out="INPUT", socket_type="NodeSocketVector").default_value = (.545, -.65, .53)
+    I.new_socket("Middle", in_out="INPUT", socket_type="NodeSocketVector")
     I.new_socket("Shader", in_out="OUTPUT", socket_type="NodeSocketShader")
     t = g.nodes
 
@@ -127,7 +129,13 @@ def _haze(scene):
     puff = n("ShaderNodeTexNoise", {"Vector": p, "Scale": .0085, "Detail": 5.0, "Roughness": .55}).outputs[0]
     lift = m("MULTIPLY", m("ADD", .35, m("MULTIPLY", puff, 1.9)), i["Mist height"])  # the mist lies in uneven banks
     low = m("EXPONENT", m("MULTIPLY", m("POWER", m("DIVIDE", z, lift), 1.35), -1.0))
-    thick = m("ADD", m("DIVIDE", far, i["Clear distance"]), m("MULTIPLY", m("MULTIPLY", low, i["Mist"]), m("MULTIPLY", far, .0062)))
+    # the scene itself stays clear: the air thickens from its edge outward, so nothing shows where the old ground and water end
+    flat = n("ShaderNodeVectorMath", {0: n("ShaderNodeVectorMath", {0: geo["Position"], 1: i["Middle"]}, operation="SUBTRACT").outputs[0], 1: (1, 1, 0)}, operation="MULTIPLY").outputs[0]
+    out_ = m("SUBTRACT", n("ShaderNodeVectorMath", {0: flat}, operation="LENGTH").outputs["Value"], i["Clear around"])
+    out_ = m("MINIMUM", m("DIVIDE", m("MAXIMUM", out_, 0.0), 260.0), 1.0)
+    out_ = m("MULTIPLY", out_, m("SUBTRACT", 2.0, out_))
+    thick = m("ADD", m("DIVIDE", far, i["Clear distance"]), m("MULTIPLY", m("MULTIPLY", low, i["Mist"]), m("MULTIPLY", far, .0050)))
+    thick = m("MULTIPLY", thick, out_)
     veil = m("SUBTRACT", 1.0, m("EXPONENT", m("MULTIPLY", thick, -1.0)))
     look = n("ShaderNodeVectorMath", {0: geo["Incoming"], 1: i["Toward the sun"]}, operation="DOT_PRODUCT").outputs["Value"]
     glow = m("POWER", m("MAXIMUM", m("MULTIPLY", look, -1.0), 0.0), 5.0)
@@ -138,13 +146,15 @@ def _haze(scene):
     return g
 
 
-def _finish(g, shader, scene, level, mist, clear, sun):
+def _air(q, level, mist, clear, sun, middle, around):
+    for k, v in (("Level", level), ("Mist", mist), ("Clear distance", clear), ("Toward the sun", sun), ("Middle", middle), ("Clear around", around)):
+        q.inputs[k].default_value = v
+
+
+def _finish(g, shader, scene, *air):
     q = g.n("ShaderNodeGroup", node_tree=_haze(scene))
     g.t.links.new(shader, q.inputs["Shader"])
-    q.inputs["Level"].default_value = level
-    q.inputs["Mist"].default_value = mist
-    q.inputs["Clear distance"].default_value = clear
-    q.inputs["Toward the sun"].default_value = sun
+    _air(q, *air)
     return g.end(q.outputs[0])
 
 
@@ -223,8 +233,8 @@ def _grow_group(plants):
     g.is_modifier = True
     I = g.interface
     I.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
-    for n, v, hi in (("Per square meter", .02, 10.0), ("Size", 6.0, 100.0), ("Flattest wall", .30, 1.0)):
-        s = I.new_socket(n, in_out="INPUT", socket_type="NodeSocketFloat"); s.default_value, s.min_value, s.max_value = v, 0, hi
+    for n, v, hi in (("Per square meter", .02, 10.0), ("Size", 6.0, 100.0), ("Flattest wall", .30, 1.0), ("From height", 0.0, 1e4)):
+        s = I.new_socket(n, in_out="INPUT", socket_type="NodeSocketFloat"); s.default_value, s.min_value, s.max_value = v, 0 if n != "From height" else -hi, hi
     s = I.new_socket("Seed", in_out="INPUT", socket_type="NodeSocketInt"); s.default_value = 0
     I.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
 
@@ -241,7 +251,10 @@ def _grow_group(plants):
     i = n("NodeGroupInput").outputs
     up = n("ShaderNodeSeparateXYZ", {0: n("GeometryNodeInputNormal").outputs[0]}).outputs[2]
     pick = n("FunctionNodeCompare", {0: up, 1: i["Flattest wall"]}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
-    scale = n("GeometryNodeObjectInfo", {0: None} if False else None, transform_space="ORIGINAL")
+    place = n("ShaderNodeSeparateXYZ", {0: n("GeometryNodeInputPosition").outputs[0]}).outputs[2]
+    dry = n("FunctionNodeCompare", {0: place, 1: i["From height"]}, data_type="FLOAT", operation="GREATER_THAN").outputs[0]
+    pick = n("FunctionNodeBooleanMath", {0: pick, 1: dry}, operation="AND").outputs[0]
+    scale = n("GeometryNodeObjectInfo", transform_space="ORIGINAL")
     self_ = n("GeometryNodeSelfObject").outputs[0]
     g.links.new(self_, scale.inputs[0])
     k = n("ShaderNodeSeparateXYZ", {0: scale.outputs["Scale"]}).outputs[2]
@@ -249,7 +262,10 @@ def _grow_group(plants):
     pts = n("GeometryNodeDistributePointsOnFaces", {"Mesh": i["Geometry"], "Selection": pick, "Density": dens, "Seed": i["Seed"]})
     col = n("GeometryNodeCollectionInfo", {"Collection": plants, "Separate Children": True, "Reset Children": True})
     turn = n("FunctionNodeRandomValue", {0: (0, 0, 0), 1: (.25, .25, 6.283)}, data_type="FLOAT_VECTOR").outputs[0]
-    big = n("FunctionNodeRandomValue", {2: .55, 3: 1.35}, data_type="FLOAT").outputs[1]
+    pick = n("FunctionNodeRandomValue", data_type="FLOAT")
+    lo_, hi_ = [q for q in pick.inputs if q.name in ("Min", "Max") and q.type == "VALUE"]
+    lo_.default_value, hi_.default_value = .55, 1.35
+    big = next(q for q in pick.outputs if q.type == "VALUE")
     size = n("ShaderNodeMath", {0: n("ShaderNodeMath", {0: big, 1: i["Size"]}, operation="MULTIPLY").outputs[0], 1: k}, operation="DIVIDE").outputs[0]
     inst = n("GeometryNodeInstanceOnPoints", {"Points": pts.outputs[0], "Instance": col.outputs[0], "Pick Instance": True, "Rotation": turn, "Scale": size}).outputs[0]
     out = n("GeometryNodeJoinGeometry")
@@ -258,13 +274,13 @@ def _grow_group(plants):
     return g
 
 
-def _bushes(ob, group, seed, per, size, wall):
+def _bushes(ob, group, seed, per, size, wall, low=0.0):
     m = ob.modifiers.new("Bushes", "NODES")
     m.node_group = group
     for item in group.interface.items_tree:
-        v = {"Per square meter": per, "Size": size, "Flattest wall": wall, "Seed": seed}.get(item.name)
+        v = {"Per square meter": per, "Size": size, "Flattest wall": wall, "Seed": seed, "From height": low}.get(item.name)
         if v is not None and item.in_out == "INPUT":
-            m[item.identifier] = v
+            _set_input(m, item.identifier, v)
     return m
 
 
@@ -300,7 +316,7 @@ def _lake_shape(x, y, lake):
 
 def op_mountains_new(args):
     scene = _scene()
-    name = _name(args, "Mountains")
+    name = _name({"name": args.get("name") or "Mountains"}, "name")
     ground = _obj(args.get("ground"))
     if ground.type != "MESH":
         raise OpError("ground must be the mesh the scene stands on")
@@ -310,7 +326,7 @@ def op_mountains_new(args):
     tall = args.get("height") or [90, 260]
     detail = _num(args, "detail", 1.0, .2, 3)
     mist = _num(args, "mist", 1.0, 0, 10)
-    clear = _num(args, "clear_distance", 1500, 50, 1e6)
+    clear = _num(args, "clear_distance", 2600, 50, 1e6)
     lake = args.get("lake")
     if name in bpy.data.collections:
         raise OpError(f"{name} exists already; move its mountains by hand or choose another name")
@@ -323,7 +339,7 @@ def op_mountains_new(args):
     way = tuple((sun.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()) if sun else (.5, -.6, .6)
     col = bpy.data.collections.new(name); scene.collection.children.link(col)
     kit = bpy.data.collections.new(f"{name} Plants")
-    look = (scene, level, mist, clear, way)
+    look = (scene, level, mist, clear, way, (float(mid[0]), float(mid[1]), 0.0), span)
     rock = _rock(f"{name} Rock", *look)
     leaves = [_leaf(f"{name} Leaves {i + 1}", *c, *look) for i, c in enumerate((((.012, .03, .008), (.055, .10, .022)), ((.02, .036, .008), (.10, .125, .03)), ((.010, .026, .012), (.035, .07, .03))))]
     for i in range(6):
@@ -352,7 +368,9 @@ def op_mountains_new(args):
         bank = smooth(inside, -14, 3)
         bed = level - 5.0 * smooth(inside, -1, 26) - .25
         Zl = Z * (1 - bank) + np.minimum(bed, Z) * bank
-        Z = np.where(steps[:, None] > 0, Zl * smooth(steps, 0, 6)[:, None] + ring[None, :, 2] * (1 - smooth(steps, 0, 6)[:, None]), Z)
+        dry = smooth(inside, 1, -4)      # beside the lake the land stands above it, also where the scene's own edge is low
+        Zl = Zl * (1 - dry) + np.maximum(Zl, level + .5 + .5 * roll) * dry
+        Z = np.where(steps[:, None] > 0, Zl * smooth(steps, 0, 3)[:, None] + ring[None, :, 2] * (1 - smooth(steps, 0, 3)[:, None]), Z)
     n, m = X.shape
     i = (np.arange(n - 1)[:, None] * m + np.arange(m)[None]).ravel()
     j = (np.arange(n - 1)[:, None] * m + (np.arange(m)[None] + 1) % m).ravel()
@@ -362,4 +380,87 @@ def op_mountains_new(args):
     land = bpy.data.objects.new(me.name, me); col.objects.link(land)
     if land.data.polygons[0].normal.z < 0:
         me.flip_normals()
-    from scipy_free import nothing if False else None  # noqa
+    _bushes(land, grow, seed, _num(args, "land_plants", .006, 0, 1), 4.2, .5, level + 1.2)
+
+    water = _outer_water(name, lake, level, look, mid, span) if lake else None
+    if water:
+        col.objects.link(water)
+
+    # a few unlike mountains, each used many times: every one its own object
+    kinds = []
+    for k in range(SHAPES):
+        me = _mountain(f"{name} Shape {k + 1}", seed * 101 + k, detail)
+        me.materials.append(rock)
+        kinds.append(me)
+    placed, tries = [], 0
+    gold = rng.uniform(0, 2 * math.pi)
+    while len(placed) < count and tries < count * 60:
+        k, tries = len(placed), tries + 1
+        ang = gold + k * 2.399963 + rng.uniform(-.25, .25)
+        dist = near + (far - near) * float(rng.uniform(0, 1)) ** .8
+        h = float(rng.uniform(tall[0], tall[1])) * (.62 + .55 * (dist - near) / max(far - near, 1))
+        x, y = mid[0] + math.cos(ang) * dist, mid[1] + math.sin(ang) * dist
+        foot = h * .34
+        if dist - foot < span * 1.42 + 12 or any(math.hypot(x - a, y - b) < (foot + c) * .62 for a, b, c in placed):
+            continue
+        island = False
+        if lake:
+            deep = float(_lake_shape(np.array([x]), np.array([y]), lake)[0])
+            island = deep > 0
+            if deep > -foot * .5 and not (dist > near * 1.6 and rng.uniform() < .30):
+                continue
+            if island:
+                h *= .7
+        placed.append((x, y, foot))
+        ob = bpy.data.objects.new(f"{name} {k + 1:02d}", kinds[int(rng.integers(SHAPES))])
+        ob.location = (x, y, level - 1.5 if island else level + 2)
+        ob.rotation_euler = (0, 0, float(rng.uniform(0, 2 * math.pi)))
+        wide = h * float(rng.uniform(.85, 1.25))
+        ob.scale = (wide, wide, h)
+        col.objects.link(ob)
+        _bushes(ob, grow, seed + k, _num(args, "plants", .022, 0, 1), 6.5, .27)
+    col[KEY] = json.dumps(args, sort_keys=True)
+    bpy.context.view_layer.update()
+    return {"collection": name, "mountains": len(placed), "shapes": SHAPES, "land": land.name, "water": water.name if water else None,
+            "nearest_m": round(min(math.hypot(a - mid[0], b - mid[1]) for a, b, _ in placed), 1) if placed else None,
+            "note": "every mountain is an object: move, turn or scale it by hand; its bushes follow. The camera must see that far: check its clip end."}
+
+
+def _outer_water(name, lake, level, look, mid, span):
+    """The lake goes on beyond the edge of the scene, with the look of the water that is there."""
+    y0, y1 = lake["from_y"], lake["from_y"] - lake["length"] * 1.02
+    half = lake["width"] * .75 + abs(lake.get("bend", 0))
+    ys = y0 - np.concatenate([np.linspace(0, 40, 41), np.geomspace(42, y0 - y1, 70)])
+    xs = np.linspace(-half, half, 241) + mid[0]
+    X, Y = np.meshgrid(xs, ys)
+    inside = _lake_shape(X, Y, lake)
+    n, m = X.shape
+    i = (np.arange(n - 1)[:, None] * m + np.arange(m - 1)[None]).ravel()
+    f = np.stack([i, i + m, i + m + 1, i + 1], 1)
+    f = f[inside.ravel()[f].max(1) > -7]
+    used, f = np.unique(f, return_inverse=True)
+    f = f.reshape(-1, 4)
+    me = bpy.data.meshes.new(f"{name} Lake")
+    me.from_pydata(np.stack([X.ravel(), Y.ravel(), np.full(X.size, level)], 1)[used].tolist(), [], f.tolist())
+    me.shade_smooth()
+    if me.polygons[0].normal.z < 0:
+        me.flip_normals()
+    d = me.attributes.new("depth", "FLOAT", "POINT")
+    d.data.foreach_set("value", (5.2 * smooth(inside, -1, 26)).ravel()[used].astype("f"))
+    like = bpy.data.materials.get(lake.get("material") or "")
+    if lake.get("material") and like is None:
+        raise OpError(f"no material named {lake['material']}")
+    if like:
+        mat = like.copy()
+        mat.name = f"{name} Water"
+        nt = mat.node_tree
+        out = next(q for q in nt.nodes if q.type == "OUTPUT_MATERIAL" and q.is_active_output)
+        q = nt.nodes.new("ShaderNodeGroup"); q.node_tree = _haze(look[0])
+        src = out.inputs[0].links[0].from_socket
+        nt.links.new(src, q.inputs["Shader"]); nt.links.new(q.outputs[0], out.inputs[0])
+        _air(q, look[1], look[2] * .5, *look[3:])
+        me.materials.append(mat)
+    return bpy.data.objects.new(me.name, me)
+
+
+OPS = {"mountains_new": op_mountains_new}
