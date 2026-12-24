@@ -1,0 +1,123 @@
+{
+ "suite": "tests/release_gate.py",
+ "command": "python3 tests/release_gate.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 07:29 UTC",
+ "seconds": 27,
+ "commit": "5627473c37b2",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "07ca6282d59cdf11",
+ "product": "1d6c09167fc9a677",
+ "calls": 41,
+ "refused": 8,
+ "claims": [
+  {
+   "claim": "A plan made before names were swapped, a curve was reversed, a point was added or the thing was deleted writes nothing",
+   "line": "assert points(saved(f\"trap{i}-after.blend\")) == before, what",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "An address that is not in the file is refused, and no neighbor is written instead",
+   "line": "assert points(saved(\"wrong-address.blend\")) == before",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Taking out the assistant's edits leaves a moved object, a new roughness and a dragged point as the hand left them",
+   "line": "assert abs(left[\"dragged\"][0]) < 1e-6 and abs(left[\"dragged\"][1] - .25) < 1e-6 and abs(left[\"dragged\"][2] - start_tip) < 1e-6, left",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(left['dragged'][0])",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    },
+    {
+     "what": "abs(left['dragged'][1] - 0.25)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    },
+    {
+     "what": "abs(left['dragged'][2] - start_tip)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    }
+   ]
+  },
+  {
+   "claim": "After a key is moved that acts on the picture only through a driver, a render that reuses old frames equals a full render",
+   "line": "assert new == full, (said[\"reuse\"], new, full)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "new",
+     "measured": [
+      "ddfd3b475d5ac7c8",
+      "a8d472c8e84584dc",
+      "30299ea77fed9a3e",
+      "aff24a1327ed59d4",
+      "c6f222cfbdb833d2",
+      "49ab782b87074eb7"
+     ],
+     "is": "==",
+     "limit": [
+      "ddfd3b475d5ac7c8",
+      "a8d472c8e84584dc",
+      "30299ea77fed9a3e",
+      "aff24a1327ed59d4",
+      "c6f222cfbdb833d2",
+      "49ab782b87074eb7"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Copies made by a node setup the tool didn't make are in the count, and match what Blender draws",
+   "line": "assert counted == drawn == 1300, (counted, drawn)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "counted",
+     "measured": 1300,
+     "is": "==",
+     "limit": 1300
+    },
+    {
+     "what": "drawn",
+     "measured": 1300,
+     "is": "==",
+     "limit": 1300
+    }
+   ]
+  },
+  {
+   "claim": "When an even grid is pushed along by exactly one step, an edit to one copy never lands on its neighbor",
+   "line": "assert hand(BIG, \"grid-pushed.blend\") in ([], [2.5, 2, 0])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "hand(BIG, 'grid-pushed.blend')",
+     "measured": [],
+     "is": "in",
+     "limit": [
+      [],
+      [
+       2.5,
+       2,
+       0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+[
+ {
+  "claim": "Rain on one side of a ridge ends in one river and rain on the other side in the other, along seven lines across the ridge, followed over the finished ground by a separate tracer",
+  "test": "tests/water.py",
+  "line": "self.assertEqual((got[0], got[-1]), (0, 1))"
+ },
+ {
+  "claim": "Rivers that find their own way only fall from start to end, and no step is steeper than 45 degrees",
+  "test": "tests/water.py",
+  "line": "self.assertGreaterEqual(fall.min(), 0, i)"
+ },
+ {
+  "claim": "With erosion on, water from every point of the ground reaches a river, a pond or the edge: a separate tracer finds no hollow that holds it",
+  "test": "tests/water.py",
+  "line": "self.assertEqual(stuck, 0)"
+ },
+ {
+  "claim": "Adding a dam moves no ground, and the water it changes lies inside its own catchment, with one ground point of doubt along the ridge",
+  "test": "tests/water.py",
+  "line": "self.assertEqual(int((changed & ~near.ravel()).sum()), 0)"
+ },
+ {
+  "claim": "Raising a dam and undoing it gives back every object exactly",
+  "test": "tests/water.py",
+  "line": "self.assertEqual(everything(), first)"
+ },
+ {
+  "claim": "A dam too high to hold its lake changes nothing and is asked about, and the height it offers instead works",
+  "test": "tests/water.py",
+  "line": "self.assertEqual((c[\"kind\"], everything()), (\"lake_runs_out\", before))"
+ },
+ {
+  "claim": "Points of the bed and banks moved by hand stay where they were when a dam is added and raised",
+  "test": "tests/water.py",
+  "line": "self.assertEqual(part(\"ground\").data.vertices[k].co.z, z, name)"
+ },
+ {
+  "claim": "water_check names a hollow somebody dug by hand and says it was sculpted by hand",
+  "test": "tests/water.py",
+  "line": "self.assertIn(\"sculpted by hand\", {s[\"because\"] for s in r[\"sinks\"]})"
+ },
+ {
+  "claim": "Read from the saved file by plain Blender, both rivers fall more than 3 m, never climb, and their beds stay under the water",
+  "test": "tests/water_e2e.py",
+  "line": "assert r[\"most_climb_m\"] <= 0 and r[\"falls_m\"] > 3 and r[\"bed_highest_m\"] < 0, (name, r)"
+ },
+ {
+  "claim": "A bank raised and a boulder placed in plain Blender stay exactly as they were when a dam is added and raised through the server",
+  "test": "tests/water_e2e.py",
+  "line": "assert (after[\"bank_z\"], after[\"boulder\"]) == (before[\"bank_z\"], before[\"boulder\"]), \"hand work changed\""
+ },
+ {
+  "claim": "In rendered pictures, stripes on the bed under water sit where Snell's law puts them, within 6 mm, against a dry control",
+  "test": "tests/water_looks.py",
+  "line": "self.assertAlmostEqual(at, want, delta=0.006)"
+ },
+ {
+  "claim": "Rendered water mirrors more at a low angle, as Fresnel's equations say, within 0.012",
+  "test": "tests/water_looks.py",
+  "line": "self.assertAlmostEqual(got[-1], real, delta=0.012)"
+ },
+ {
+  "claim": "A brook and the pond it runs through meet at the same height, within 0.2 mm, at both mouths",
+  "test": "tests/water_looks.py",
+  "line": "self.assertLess(np.abs(meet[:, 2] - level).max(), 2e-4)"
+ },
+ {
+  "claim": "A lake that runs off the ground ends straight at its edge, and the land comes up through its shore everywhere else",
+  "test": "tests/water_looks.py",
+  "line": "self.assertGreater((read(g, shore[:, 0], shore[:, 1]) - shore[:, 2]).min(), -0.02)  # all round, the land comes up through it"
+ },
+ {
+  "claim": "A world made before keeps its water exactly, until somebody asks for the newer look",
+  "test": "tests/water_looks.py",
+  "line": "self.assertEqual({k: print_of(part(k)) for k in was}, was)"
+ },
+ {
+  "claim": "A waterfall clears the rock behind it at every point",
+  "test": "tests/water_looks.py",
+  "line": "self.assertGreater((c[:, 2] - read(g, c[:, 0], c[:, 1]))[c[:, 2] > below].min(), 0)"
+ },
+ {
+  "claim": "A waterfall too high for its river changes nothing and is asked about, and the height it offers instead works",
+  "test": "tests/water_looks.py",
+  "line": "self.assertEqual((c[\"kind\"], everything()), (\"too_high\", before))"
+ },
+ {
+  "claim": "A waterfall reshaped by hand keeps its shape until the artist is asked",
+  "test": "tests/water_looks.py",
+  "line": "self.assertEqual(print_of(part(\"force.water\")), shape)"
+ },
+ {
+  "claim": "Rings start where a watched object goes through the water, within 45 cm of its path",
+  "test": "tests/water_looks.py",
+  "line": "self.assertLess(np.hypot(*(path[int(f)][:2] - q[:2])), 0.45)"
+ },
+ {
+  "claim": "Rings leave an artist's own modifiers on the water alone, and stay off once the artist removed them",
+  "test": "tests/water_looks.py",
+  "line": "self.assertEqual([m.name for m in part(\"tarn.water\").modifiers], [\"Mine\"])"
+ },
+ {
+  "claim": "A waterfall added through the server leaves a bank raised and a boulder placed in plain Blender exactly as they were",
+  "test": "tests/water_e2e.py",
+  "line": "assert (fallen[\"bank_z\"], fallen[\"boulder\"]) == (before[\"bank_z\"], before[\"boulder\"]), \"the fall changed hand work\""
+ }
+]

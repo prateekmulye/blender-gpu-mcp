@@ -404,6 +404,24 @@ class SamePicture(unittest.TestCase):
                 change()
                 self.assertEqual(prints(), a, name)
 
+    def test_many_curves_give_the_same_answer_each_time(self):
+        """Blender may put the shape of one curve where the shape of the last one was. That must not count as a change."""
+        for i in range(15):
+            c = bpy.data.curves.new(f"Wire {i}", "CURVE")
+            c.dimensions, c.bevel_depth = "3D", 0.01
+            s = c.splines.new("POLY")
+            s.points.add(1 + i % 7)
+            for j, q in enumerate(s.points):
+                q.co = (j * 0.1, i * 0.05, 0, 1)
+            c.materials.append(bpy.data.materials[0].copy())
+            bpy.context.collection.objects.link(bpy.data.objects.new(f"Wire {i}", c))
+        bpy.context.view_layer.update()
+        seen, keep = set(), []
+        for i in range(4):
+            seen.add(tuple(prints().values()))
+            keep.append(bpy.data.meshes.new_from_object(O(f"Wire {i}")))  # moves what is free in memory
+        self.assertEqual(len(seen), 1, "the same scene got different answers")
+
     def test_what_it_cannot_see_into_is_refused(self):
         for name, change in REFUSED.items():
             with self.subTest(name):

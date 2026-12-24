@@ -1,0 +1,72 @@
+[
+ {
+  "claim": "A prop moved by 1 mm moves by 1 mm in the saved file, 0 m, 8,192 m, 1,000 km, 1 au and 4 light years from the middle, in a turned place and stretched unevenly itself",
+  "test": "tests/space_e2e.py",
+  "line": "assert abs(step[0] - 0.001) < 1e-6 and max(abs(step[1]), abs(step[2])) < 1e-6, (far, step)  # one millimeter, stored"
+ },
+ {
+  "claim": "A flight from orbit ends within 2 micrometers of where it was told to",
+  "test": "tests/space_e2e.py",
+  "line": "assert math.dist(end[\"Shot cam\"][\"at\"], [6, -5, 4.5]) < 2e-6, end  # it ends where it was told"
+ },
+ {
+  "claim": "Moving the origin 760 m changes less than 0.2 percent of the pixels, from orbit to a ship at arm's length",
+  "test": "tests/space_e2e.py",
+  "line": "assert d[\"share\"] < 0.002, (f, d)  # the origin moved"
+ },
+ {
+  "claim": "The same picture made 1,000 km from Blender's origin is visibly broken",
+  "test": "tests/space_e2e.py",
+  "line": "assert lost[\"share\"] > 0.02, lost"
+ },
+ {
+  "claim": "An origin that changes in the middle of a shot with motion blur does not show in the frames around it",
+  "test": "tests/space_e2e.py",
+  "line": "assert d[\"share\"] < 0.002, (f, d)  # the origin changed"
+ },
+ {
+  "claim": "Moving the origin forty times and back leaves every matrix in the file exactly as it was",
+  "test": "tests/space_e2e.py",
+  "line": "assert again == after, \"moving the origin forty times changed something\""
+ },
+ {
+  "claim": "Distances between the artist's objects hold when the origin moves, after a hand edit, an animation and a constraint made in plain Blender",
+  "test": "tests/space_e2e.py",
+  "line": "assert abs(dist(mine[a], mine[b]) - dist(after[a], after[b])) < 1e-5, (a, b)"
+ },
+ {
+  "claim": "A ship moved by hand in Blender keeps that move in its true position",
+  "test": "tests/space_e2e.py",
+  "line": "assert \"moved_by_hand\" not in r and abs(float(r[\"places\"][0][\"at_m\"][0]) - 3) < 1e-6, r  # it is in the true position now"
+ },
+ {
+  "claim": "GLB and USD files read back with the parts at the right distance",
+  "test": "tests/space_e2e.py",
+  "line": "assert all(abs(v - want) < 1e-5 for v in size.values()), (want, size)"
+ },
+ {
+  "claim": "Undo takes back a move of 1 mm, true position included",
+  "test": "tests/space_e2e.py",
+  "line": "assert undone[\"places\"][0][\"at_m\"] == before[\"places\"][0][\"at_m\"], undone"
+ },
+ {
+  "claim": "The ground of an Earth-sized planet is true to a hundredth of a millimeter within 1 km of where people stand",
+  "test": "tests/space_blender.py",
+  "line": "self.assertLess(near, 1e-5)"
+ },
+ {
+  "claim": "A write based on an old reading of the scene changes nothing",
+  "test": "tests/space_blender.py",
+  "line": "self.assertEqual(tuple(bpy.data.objects[\"Port\"].location), (1, 2, 3))"
+ },
+ {
+  "claim": "Without the toolset, a move of 1 mm at 1,000 km is refused instead of reported as done",
+  "test": "tests/space_blender.py",
+  "line": "self.assertEqual(o.location.x, 1e6)"
+ },
+ {
+  "claim": "Without the toolset, a move of 1 mm at 8,192 m is reported with the distance really stored",
+  "test": "tests/space_blender.py",
+  "line": "self.assertEqual(go()[\"moved_by_measured\"][0], 0.0009765625)"
+ }
+]

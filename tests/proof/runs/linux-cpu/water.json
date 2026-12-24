@@ -1,0 +1,109 @@
+{
+ "suite": "tests/water.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/water.py",
+ "date": "2026-12-24 05:51 UTC",
+ "seconds": 79,
+ "commit": "dc307f5e510b",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "94b0750f311299d5",
+ "product": "3e62c58be38cf600",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Rain on one side of a ridge ends in one river and rain on the other side in the other, along seven lines across the ridge, followed over the finished ground by a separate tracer",
+   "line": "self.assertEqual((got[0], got[-1]), (0, 1))",
+   "times": 7,
+   "checks": [
+    {
+     "what": "(got[0], got[-1])",
+     "measured": [
+      0,
+      1
+     ],
+     "is": "==",
+     "limit": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Rivers that find their own way only fall from start to end, and no step is steeper than 45 degrees",
+   "line": "self.assertGreaterEqual(fall.min(), 0, i)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "fall.min()",
+     "measured": 5.53131e-05,
+     "is": ">=",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "With erosion on, water from every point of the ground reaches a river, a pond or the edge: a separate tracer finds no hollow that holds it",
+   "line": "self.assertEqual(stuck, 0)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "stuck",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Adding a dam moves no ground, and the water it changes lies inside its own catchment, with one ground point of doubt along the ridge",
+   "line": "self.assertEqual(int((changed & ~near.ravel()).sum()), 0)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "int((changed & ~near.ravel()).sum())",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Raising a dam and undoing it gives back every object exactly",
+   "line": "self.assertEqual(everything(), first)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A dam too high to hold its lake changes nothing and is asked about, and the height it offers instead works",
+   "line": "self.assertEqual((c[\"kind\"], everything()), (\"lake_runs_out\", before))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Points of the bed and banks moved by hand stay where they were when a dam is added and raised",
+   "line": "self.assertEqual(part(\"ground\").data.vertices[k].co.z, z, name)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "part('ground').data.vertices[k].co.z",
+     "measured": -11.3221,
+     "is": "==",
+     "limit": -11.3221
+    }
+   ]
+  },
+  {
+   "claim": "water_check names a hollow somebody dug by hand and says it was sculpted by hand",
+   "line": "self.assertIn(\"sculpted by hand\", {s[\"because\"] for s in r[\"sinks\"]})",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

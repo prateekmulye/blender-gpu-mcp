@@ -1,9 +1,9 @@
 {
  "suite": "tests/safety.py",
  "command": "python3 tests/safety.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 07:13 UTC",
- "seconds": 10,
- "commit": "83e775ef8ad9",
+ "date": "2026-12-24 07:30 UTC",
+ "seconds": 11,
+ "commit": "5627473c37b2",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,9 +12,9 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "a714d319df675e0b",
- "product": "81bbd2689d5fc496",
+ "product": "1d6c09167fc9a677",
  "calls": 3,
- "refused": 324,
+ "refused": 336,
  "claims": [
   {
    "claim": "No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused",
@@ -23,7 +23,7 @@
    "checks": [
     {
      "what": "tried",
-     "measured": 300,
+     "measured": 306,
      "is": ">=",
      "limit": 100
     },
@@ -44,7 +44,7 @@
      "what": "sorted(((r, tuple(f)) for r, _, f in os.walk(outside)))",
      "measured": [
       [
-       "/tmp/bgmcp-proof-11yu50jx/ws/private",
+       "/tmp/bgmcp-proof-gphcvc24/ws/private",
        [
         "secret.glb"
        ]
@@ -53,7 +53,7 @@
      "is": "==",
      "limit": [
       [
-       "/tmp/bgmcp-proof-11yu50jx/ws/private",
+       "/tmp/bgmcp-proof-gphcvc24/ws/private",
        [
         "secret.glb"
        ]

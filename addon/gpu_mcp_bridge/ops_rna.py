@@ -23,7 +23,9 @@ import math
 
 import bpy
 import mathutils
+import numpy as np
 
+from . import points, seen
 from .ops import OpError, _choice, _name, _obj, _pose_of, _respect_locks
 
 # bpy.data collections an address may start from. No texts, libraries,
@@ -157,8 +159,8 @@ def _struct_blocked(v):
     return False
 
 
-def _resolve(addr):
-    """Walk an address over RNA properties only. Returns (value, label)."""
+def _resolve(addr, passed=None):
+    """Walk an address over RNA properties only. Returns the value. passed: see _walk."""
     segs = _segments(addr)
     head = segs[0]
     if head == "scene":
@@ -166,10 +168,16 @@ def _resolve(addr):
     elif head in ROOTS:
         cur = getattr(bpy.data, head)
     elif isinstance(head, str) and head in bpy.data.objects:  # "Ball" can only mean objects/Ball
-        return _resolve(["objects", *segs])
+        return _resolve(["objects", *segs], passed)
     else:
         raise OpError(f"target must start with scene or one of: {', '.join(ROOTS)}")
-    for s in segs[1:]:
+    return _walk(cur, segs[1:], "/".join(map(str, segs)), passed)
+
+
+def _walk(cur, segs, label, passed=None):
+    """Follow segs from cur. passed collects (list or group, segment, value) on the way."""
+    for s in segs:
+        came = cur
         if isinstance(cur, bpy.types.bpy_prop_collection):
             if isinstance(s, str) and s.lstrip("-").isdigit():
                 try:
@@ -180,18 +188,20 @@ def _resolve(addr):
             try:
                 cur = cur[s]
             except (KeyError, IndexError, TypeError):
-                raise OpError(f"{'/'.join(map(str, segs))}: nothing named {s!r}")
+                raise OpError(f"{label}: nothing named {s!r}")
         else:
             rna = getattr(cur, "bl_rna", None)
             if rna is None or not isinstance(s, str) or s not in rna.properties or s == "rna_type":
-                raise OpError(f"{'/'.join(map(str, segs))}: {s!r} is not a property here")
+                raise OpError(f"{label}: {s!r} is not a property here")
             if s in BLOCKED_PROPS:
                 raise OpError(f"{s} cannot be reached through this tool")
             cur = getattr(cur, s)
             if cur is None:
-                raise OpError(f"{'/'.join(map(str, segs))}: {s} is empty")
+                raise OpError(f"{label}: {s} is empty")
         if _struct_blocked(cur):
             raise OpError("that data type cannot be reached through this tool")
+        if passed is not None:
+            passed.append((came, s, cur))
     return cur
 
 
@@ -216,28 +226,41 @@ def _is_a(value, rna_struct):
 # ------------------------------------------------------------- reading
 
 def _round(x):
+    """Short, for an overview. A number that is not zero never reads as zero."""
     if isinstance(x, float):
-        return round(x, 4) if math.isfinite(x) else None
+        if not math.isfinite(x):
+            return None
+        return round(x, 4) if abs(x) >= 0.001 or x == 0 else float(f"{x:.3g}")
     return x
 
 
-def _flat(v):
+def _exact(x):
+    """Every digit Blender keeps, for a setting that was asked for by name."""
+    return points.exact(x) if isinstance(x, float) else x
+
+
+def _plain(x):
+    """The stored number itself, where the short form above would hide that it isn't the one asked for."""
+    return x
+
+
+def _flat(v, number=_round):
     out = []
     for x in v:
         if hasattr(x, "__len__") and not isinstance(x, str):
-            out.append([_round(y) for y in x])
+            out.append([number(y) for y in x])
         else:
-            out.append(_round(x))
+            out.append(number(x))
     return out
 
 
-def _value(owner, p):
+def _value(owner, p, number=_round):
     v = getattr(owner, p.identifier, None)
     t = p.type
     if t in ("BOOLEAN", "INT", "FLOAT"):
         if getattr(p, "is_array", False) or (p.array_length or 0) > 0:
-            return _flat(v)[:64] if v is not None else None
-        return _round(v)
+            return _flat(v, number)[:64] if v is not None else None
+        return number(v)
     if t == "STRING":
         if getattr(p, "subtype", "") in PATH_SUBTYPES or p.identifier in BLOCKED_PROPS:
             return "(hidden)"
@@ -407,6 +430,21 @@ def _snapshot(owner, key):
     return v
 
 
+def _nearby(owner, k):
+    """Where a setting that isn't on owner is instead: in a block inside it, or on the objects that wear it."""
+    def has(v):
+        return v is not None and not _struct_blocked(v) and k in getattr(v, "bl_rna", bpy.types.Object.bl_rna).properties and k not in BLOCKED_PROPS
+    inside = [p.identifier for p in owner.bl_rna.properties if p.type == "POINTER" and p.identifier not in ("rna_type", "id_data", "original", "parent") and p.identifier not in BLOCKED_PROPS
+              and has(getattr(owner, p.identifier, None))]
+    if inside:
+        return f"it is in {', '.join(inside[:6])}: write {' or '.join(f'{q}.{k}' for q in inside[:6])}"
+    if isinstance(owner, bpy.types.ID) and not isinstance(owner, bpy.types.Object) and k in bpy.types.Object.bl_rna.properties:
+        on = [o.name for o in bpy.data.objects if o.data == owner][:4]
+        if on:
+            return f"it is on the object: {', '.join('objects/' + n for n in on)}"
+    return None
+
+
 def _apply_props(owner, props, label):
     """Validate every value first, then set in order; undo on any failure."""
     if not isinstance(props, dict):
@@ -418,7 +456,8 @@ def _apply_props(owner, props, label):
     for k, v in props.items():
         if k not in rna or k == "rna_type":
             close = [p.identifier for p in owner.bl_rna.properties if k.lower() in p.identifier.lower()][:8]
-            hint = f"; did you mean {', '.join(close)}" if close else "; use describe to list them"
+            near = _nearby(owner, k)
+            hint = f"; {near}" if near else f"; did you mean {', '.join(close)}" if close else "; use describe to list them"
             raise OpError(f"{label}: no setting named {k!r}{hint}")
         plan.append((k, _convert(rna[k], v, f"{label}.{k}")))
     done = []
@@ -484,7 +523,7 @@ def _columns(label, items, want):
             kind = type(x)
             if p is None:
                 raise OpError(f"no setting named {name!r} on {x.bl_rna.identifier}")
-            col.append(_value(x, p))
+            col.append(_value(x, p, _exact))
         out["values"][name] = col
     if len(items) > MAX_ROWS:
         out["note"] = f"first {MAX_ROWS} of {len(items)}"
@@ -522,7 +561,9 @@ def op_describe(args):
                     "outputs": [sock(s) for s in n.outputs if s.enabled]}
         finally:
             bpy.data.node_groups.remove(tree)
-    target = _resolve(args.get("target", ""))
+    passed = []
+    target = _resolve(args.get("target", ""), passed)
+    seen.remember(args["target"], passed)
     if isinstance(target, bpy.types.bpy_prop_collection):
         want = args.get("props")
         if want:
@@ -530,7 +571,7 @@ def op_describe(args):
         items = [getattr(i, "name", None) or str(n) for n, i in enumerate(target)]
         return {"target": args["target"], "n": len(items), "items": items[:MAX_LIST]}
     if not hasattr(target, "bl_rna"):
-        return {"target": args["target"], "value": _round(target) if not hasattr(target, "__len__") else _flat(target)}
+        return {"target": args["target"], "value": _exact(target) if not hasattr(target, "__len__") else _flat(target, _exact)}
     want = args.get("props")
     if want is not None and (not isinstance(want, list) or len(want) > 128):
         raise OpError("props must be a list of up to 128 setting names")
@@ -543,7 +584,7 @@ def op_describe(args):
         props = [p for p in props if p.identifier in want]
     out = {"target": args["target"], "type": target.bl_rna.identifier}
     if args.get("detail") or want:
-        out["props"] = {p.identifier: {**_schema(p), "value": _value(target, p)} for p in props[:MAX_LIST]}
+        out["props"] = {p.identifier: {**_schema(p), "value": _value(target, p, _exact)} for p in props[:MAX_LIST]}
     else:
         vals, nested = {}, []
         for p in props[:MAX_LIST]:
@@ -567,16 +608,209 @@ _NODE_BASE_PROPS = {p.identifier for p in bpy.types.Node.bl_rna.properties}
 
 # ------------------------------------------------------------- set_props
 
+FINE = 1e-6  # a difference below this is how 32-bit numbers write decimals, not a lost change
+_ASKED = {}  # what was asked for and stored last, so that asking for the same again is not an error
+
+
+def _numbers(v):
+    """A flat list of floats, or None when the value isn't made of them."""
+    if isinstance(v, bool) or isinstance(v, (str, set)) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return [float(v)]
+    try:
+        flat = [y for x in v for y in (x if hasattr(x, "__len__") and not isinstance(x, str) else [x])]
+    except TypeError:
+        return None
+    return [float(x) for x in flat] if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in flat) else None
+
+
+def _expected(target, want, label):
+    """The caller's own condition: these settings must still have these values."""
+    if not isinstance(want, dict) or len(want) > 128:
+        raise OpError("expect must be an object of setting: value")
+    for k, v in want.items():
+        p = target.bl_rna.properties.get(k)
+        if p is None or k == "rna_type":
+            raise OpError(f"{label}: no setting named {k!r} to expect")
+        now = _value(target, p, _exact)
+        a, b = _numbers(v), _numbers(now)
+        same = len(a) == len(b) and all(abs(x - y) <= FINE * max(1.0, abs(y)) for x, y in zip(a, b)) if a is not None and b is not None else v == now
+        if not same:
+            raise OpError(f"{label}.{k} is {now}, not {v} as expected, so it was changed since. Nothing was changed. Read it again with describe")
+
+
+def _keyed(target, names):
+    """Settings that keys or a driver will put back at the next frame."""
+    idb = target.id_data if hasattr(target, "id_data") else None
+    a = getattr(idb, "animation_data", None)
+    if a is None:
+        return []
+    from .ops_anim import _fcurves
+    paths = {f.data_path for f in _fcurves(idb)} | {d.data_path for d in a.drivers}
+    out = []
+    for k in names if paths else ():
+        try:
+            if target.path_from_id(k) in paths:
+                out.append(k)
+        except (ValueError, AttributeError):
+            pass
+    return out
+
+
+def _stored(target, keys, asked, before, label):
+    """Compare what Blender kept with what was asked. Returns (what changed, what is off), or raises when nothing happened."""
+    changed, off, still = {}, {}, []
+    for k in keys:
+        p = target.bl_rna.properties[k]
+        now, plain = _value(target, p, _exact), _value(target, p, _plain)
+        if now != before[k] and p.type != "COLLECTION":
+            changed[k] = [before[k], now]
+        a, b, c = _numbers(asked[k]), _numbers(before[k]), _numbers(plain)
+        if p.type != "FLOAT" or a is None or b is None or c is None or not len(a) == len(b) == len(c):
+            continue
+        gap = max((abs(x - y) for x, y in zip(a, c)), default=0)
+        move = max((abs(x - y) for x, y in zip(a, b)), default=0)
+        if gap > FINE and gap > 0.01 * move:
+            off[k] = {"asked": asked[k], "stored": plain, "off_by": float(f"{gap:.3g}")}
+            if now == before[k] and _ASKED.get((label, k)) != (a, c):
+                still.append((k, now))
+        _ASKED[(label, k)] = (a, c)
+        if len(_ASKED) > 4096:
+            _ASKED.clear()
+    if still and not changed:
+        k, now = still[0]
+        for q, _now in still:
+            _ASKED.pop((label, q), None)
+        raise OpError(f"{label}.{k} stays {now}: the change asked for is smaller than the steps Blender can store at a number this large, "
+                      "so nothing would happen. Move the shape's own points instead (exact_plan), or bring the scene closer to its origin")
+    return changed, off
+
+
+def _shape(target):
+    """(points, index) when target is a point of a curve, mesh or lattice."""
+    data = getattr(target, "id_data", None)
+    if data is None or not points.supported(data) or not hasattr(target, "path_from_id"):
+        return None
+    try:
+        m = points.tail(target.path_from_id().replace("[", "/").replace("]", "").replace(".", "/"))
+    except ValueError:
+        return None
+    spot = points.read(m[0], data) if m else None
+    if spot is None:
+        return None
+    pts = points.Points(data)
+    return pts, pts.index(*spot[:2])
+
+
+def _seen_from_the_world(pts, i, before):
+    """Whether a point's move survives the trip to world space, where the picture is made."""
+    move = pts.co[i].astype(float) - before
+    out = []
+    for o in bpy.context.view_layer.objects:
+        if o is None or o.data != pts.data or not move.any():
+            continue
+        m = np.array(o.matrix_world, float)
+        at, by = m[:3, :3] @ pts.co[i].astype(float) + m[:3, 3], m[:3, :3] @ move
+        step = float(np.spacing(np.float32(np.abs(at).max())))
+        if step > 0.2 * np.abs(by).max():
+            out.append(f"{o.name} stands so far from the world's origin that Blender draws it in steps of {step * 1000:.3g} mm. The move of "
+                       f"{np.linalg.norm(by) * 1000:.3g} mm is stored in the shape and will not be seen right. Bring the scene closer to its origin")
+    return out
+
+
+def _parted(target, given, what):
+    """{path inside target: {setting: value}}. data.energy is the setting energy in the block data."""
+    if not isinstance(given, dict) or len(given) > 128:
+        raise OpError(f"{what} must be an object of up to 128 settings: value")
+    out = {}
+    for k, v in given.items():
+        way, last = ("", k) if k in target.bl_rna.properties or "." not in k else k.rsplit(".", 1)
+        out.setdefault(way, {})[last] = v
+    return out
+
+
 def op_set_props(args):
     _BEYOND_SOFT[0] = bool(args.get("beyond_soft"))
-    target = _resolve(args.get("target", ""))
+    passed, addr = [], args.get("target", "")
+    target = _resolve(addr, passed)
     if not hasattr(target, "bl_rna") or isinstance(target, bpy.types.bpy_prop_collection):
         raise OpError("target must be a single item, not a list or a plain value")
+    seen.check(addr, passed)
+    parts = _parted(target, args.get("props"), "props")
+    expect = _parted(target, args["expect"], "expect") if args.get("expect") is not None else {}
+    groups = []
+    for way in dict.fromkeys([*expect, *parts]):
+        came, item, label = list(passed), target, "/".join(map(str, _segments(addr)))
+        if way:
+            item = _walk(target, way.split("."), f"{label}/{way.replace('.', '/')}", came)
+            label = f"{label}/{way.replace('.', '/')}"
+            if not hasattr(item, "bl_rna") or isinstance(item, bpy.types.bpy_prop_collection):
+                raise OpError(f"{label} is a list or a plain value, so it has no settings of its own")
+            seen.check(label, came)
+        if way in expect:
+            _expected(item, expect[way], label)
+        if way in parts:
+            groups.append((way, item, label, parts[way]))
+    out, backs, notes = {"target": addr, "set": [], "changed": {}}, [], []
+    try:
+        for way, item, label, props in groups:
+            got = _set_here(item, props, label, backs)
+            pre = way + "." if way else ""
+            out["set"] += [pre + k for k in got["set"]]
+            for part in ("changed", "not_exact"):
+                if got.get(part):
+                    out.setdefault(part, {}).update({pre + k: v for k, v in got[part].items()})
+            if got.get("also"):
+                out["also"] = got["also"]
+            notes += got["notes"]
+            if way and isinstance(item, bpy.types.ID) and not item.is_embedded_data and item.users > 1:
+                worn = [o.name for o in bpy.data.objects if o.data == item and o != target]
+                if worn:
+                    notes.append(f"{item.name} is shared, so this changes {', '.join(worn[:6])} too")
+    except OpError:
+        for item, k, v in reversed(backs):
+            try:
+                setattr(item, k, v)
+            except (AttributeError, TypeError, ValueError, RuntimeError):
+                pass
+        raise
+    if notes:
+        out["notes"] = notes
+    if "name" in out["set"]:
+        seen.forget(addr)
+    else:
+        seen.remember(addr, passed)
+    return out
+
+
+def _set_here(target, props, label, backs):
+    """Set the settings of one item. backs collects what was there, for the caller to put back when a later item fails."""
     was = _pose_of(target) if isinstance(target, bpy.types.Object) else None
-    done = _apply_props(target, args.get("props"), str(args["target"]))
+    known = [k for k in props if k in target.bl_rna.properties]
+    before = {k: _value(target, target.bl_rna.properties[k], _exact) for k in known}
+    keep = {k: _snapshot(target, k) for k in known}
+    spot = _shape(target)
+    hands = points.handles(spot[0].data) if spot and spot[0].kind == "curve" else None
+    done = _apply_props(target, props, label)
     if was:
         _respect_locks(target, was)
-    return {"target": args["target"], "set": done}
+    backs += [(target, k, keep[k]) for k in done]
+    changed, off = _stored(target, done, props, before, label)
+    out = {"set": done, "changed": changed, "notes": []}
+    if off:
+        out["not_exact"] = off
+    if spot:
+        now = points.Points(spot[0].data)
+        if hands is not None:
+            others = points.recalculated(hands, points.handles(now.data))
+            if others:
+                out["also"] = {"handles_placed_again": [now.address(i) for i in others[:12]]}
+        out["notes"] += _seen_from_the_world(now, spot[1], spot[0].co[spot[1]].astype(float))
+    keyed = _keyed(target, done)
+    if keyed:
+        out["notes"].append(f"{', '.join(keyed)} has keys or a driver, which put it back at the next frame. Change those with edit_keys or keyframe")
+    return out
 
 
 # ------------------------------------------------------------- modifiers and constraints

@@ -850,5 +850,43 @@ class SaidBefore(unittest.TestCase):
         self.assertIn("left", ops.op_transform({"name": "Boat", "move_by": [-1, 0, 0], "in_view": True})["moved_in_picture"])
 
 
+class HiddenThings(unittest.TestCase):
+    """Blender does not work out where a hidden object is after a file is opened, or after it was moved."""
+
+    def setUp(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        floor = bpy.data.objects.new("Holder", None)
+        floor.location = (0, 0, -100)
+        floor.scale = (2, 2, 2)
+        bpy.context.collection.objects.link(floor)
+        for name, parent in (("Loose", None), ("Held", floor)):
+            bpy.ops.mesh.primitive_cube_add(size=2, location=(3, 0, -400))
+            o = bpy.context.object
+            o.name, o.parent = name, parent
+            o.modifiers.new("Bevel", "BEVEL")
+            o.hide_viewport = True
+        floor.hide_viewport = True
+        path = os.path.join(tempfile.mkdtemp(), "hidden.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        bpy.ops.wm.open_mainfile(filepath=path)
+
+    def test_hidden_things_are_listed_where_they_are(self):
+        got = {o["name"]: o for o in ops.op_list_objects({})["objects"]}
+        self.assertEqual((got["Loose"]["bottom"], got["Loose"]["top"]), (-401, -399))
+        self.assertEqual((got["Held"]["bottom"], got["Held"]["world_location"], got["Held"]["world_size"]), (-902, [6, 0, -900], [4, 4, 4]))
+
+    def test_hidden_things_are_set_down_where_asked(self):
+        for name in ("Loose", "Held"):
+            got = ops.op_transform({"name": name, "bottom": 5})
+            self.assertAlmostEqual(got["bottom"], 5, 4)
+            self.assertNotIn("held", got)
+            for o in bpy.data.objects:
+                o.hide_viewport = False
+            bpy.context.view_layer.update()
+            low = min((bpy.data.objects[name].matrix_world @ mathutils.Vector(c)).z for c in bpy.data.objects[name].bound_box)
+            self.assertAlmostEqual(low, 5, 4)
+            self.setUp()
+
+
 if __name__ == "__main__":
     unittest.main(argv=["faults"], verbosity=2)

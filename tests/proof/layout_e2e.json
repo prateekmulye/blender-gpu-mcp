@@ -1,0 +1,61 @@
+{
+ "suite": "tests/layout_e2e.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 8,
+   "refused": 0
+  },
+  "arrange": {
+   "ok": 3,
+   "refused": 0
+  },
+  "checkpoint": {
+   "ok": 2,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 2,
+   "refused": 0
+  },
+  "frame_check": {
+   "ok": 3,
+   "refused": 2
+  },
+  "layout_check": {
+   "ok": 5,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "review_sheet": {
+   "ok": 2,
+   "refused": 2
+  },
+  "scene_group": {
+   "ok": 2,
+   "refused": 1
+  },
+  "scene_tree": {
+   "ok": 3,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 2,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 2,
+   "refused": 0
+  }
+ }
+}

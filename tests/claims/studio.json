@@ -1,0 +1,62 @@
+[
+ {
+  "claim": "asset_upgrade keeps what was changed in the shot by hand and takes the rest from the new version, axis by axis",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert now[\"bell\"] == [1.5, 0, 1.7], now          # sideways by hand, height from the asset"
+ },
+ {
+  "claim": "When the asset and the shot both changed the same thing, asset_compare asks and nothing is written before the answer",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert ids == [\"Roof.location.z\", \"Banner.used_by.Hung lamp\"], seen"
+ },
+ {
+  "claim": "asset_compare leaves the shot as it is",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert alone(READ, \"looked.blend\") == start, \"looking changed the shot\""
+ },
+ {
+  "claim": "An old plan is refused and the shot keeps its values",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert {**refused, \"bell\": start[\"bell\"]} == start and refused[\"bell\"] == [1.5, 0, 2], refused"
+ },
+ {
+  "claim": "Hand-keyed cameras have the same keys after an upgrade",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert now[\"camera\"] == start[\"camera\"], now"
+ },
+ {
+  "claim": "asset_upgrade undo goes back to the old version and keeps later hand changes",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert old[\"bell\"] == [1.75, 0, 2] and old[\"roof\"] == start[\"roof\"] and old[\"roof_points\"] == 5, old"
+ },
+ {
+  "claim": "An upgrade that would change the shot's own things puts everything back",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert alone(broken + READ, \"arrival.blend\") == start, \"a failed upgrade left something behind\""
+ },
+ {
+  "claim": "shot_list names the shots that link an older asset version",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert listed[\"bell\"][\"assets\"] == [{\"name\": \"temple\", \"version\": 1, \"newest\": 2, \"license\": None}] and listed[\"bell\"][\"behind\"], listed"
+ },
+ {
+  "claim": "shots_upgrade brings a new asset version to several published shots and keeps the hand changes of each",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert a[\"bell\"] == [1.75, 0, 1.4] and a[\"roof\"] == [0, 0, 3.2] and a[\"paint\"] == start[\"paint\"] and a[\"camera\"] == start[\"camera\"], a"
+ },
+ {
+  "claim": "shots_upgrade never changes a shot version that was already published",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert {k: after[k] for k in published} == published, \"a published version was changed\""
+ },
+ {
+  "claim": "If one shot changed since the report, shots_upgrade publishes none of them",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert files() == published, \"an old plan published something\""
+ },
+ {
+  "claim": "The open scene, saved or not, is still open after shots_upgrade",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert {o[\"name\"] for o in tool(\"list_objects\")[\"objects\"]} == {\"Not saved yet\", \"Later\"}"
+ }
+]

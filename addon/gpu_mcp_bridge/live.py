@@ -7,10 +7,13 @@ import queue
 import socket
 import sys
 import threading
+import time
 
 import bpy
 
-from . import VERSION, bridge
+from . import VERSION, bridge, hands, ops, watch
+
+LINGER = 0.005  # seconds
 
 _state = {"server": None}
 
@@ -39,16 +42,41 @@ def read_token():
     return t if len(t) >= 32 else None
 
 
-def _pump(jobs, stop):
+def _pump(jobs, stop, held):
     """Timer on the main thread: run queued requests (bpy is not thread-safe)."""
+    more = False
     while not stop.is_set():
         try:
-            req, box, done, conn = jobs.get_nowait()
+            if not held:
+                # One call of the assistant is a few requests (look, change, save). Staying here for a moment
+                # answers them together, instead of drawing the whole window between each two.
+                held.append(jobs.get(timeout=LINGER) if more else jobs.get_nowait())
         except queue.Empty:
-            return 0.05
-        box.append(bridge.handle(req, conn))
+            return 0.004 if time.monotonic() - _state.get("last", 0) < 0.5 else 0.01
+        if not watch.is_ready():
+            return 0.03
+        # The artist comes first, and the live view says what comes next before it happens.
+        wait = hands.wait(held[0][0]) or watch.hold(held[0][0])
+        if wait:
+            return wait
+        req, box, done, conn = held.pop()
+        began = time.monotonic()
+        why = hands.begin(req)
+        reply = {"id": req.get("id"), "ok": False, "error": why} if why else bridge.handle(req, conn)
+        call = hands.end(req, reply)
+        watch.end(req, reply, call, time.monotonic() - began)
+        _state["last"] = time.monotonic()
+        box.append(reply)
         done.set()
+        more = True
+        if bpy.context.window is None and not bpy.app.background:
+            return 0  # a file was opened: only a new round of Blender's own loop has a window again
     return None
+
+
+def _note():
+    """Tells a server that starts later in the same workspace that this Blender is open."""
+    return os.path.join(ops.WORKSPACE, ".bgmcp", "open.json")
 
 
 def _client(conn, token, session):
@@ -93,15 +121,25 @@ def _accept_loop(session, token):
             return
         conn.settimeout(None)
         session["client"] = conn
+        session["served"] = True
         _client(conn, token, session)  # one client at a time
         session["client"] = None
 
 
-def start(port, workspace):
+def has_client():
+    return _state.get("client") is not None
+
+
+def had_client():
+    return bool(_state.get("served"))
+
+
+def start(port, workspace, token=None):
+    """Serve this Blender. A server that started it itself gives its own token. Returns the port."""
     global _state
     if _state["server"]:
         raise RuntimeError("The bridge is already running.")
-    token = read_token()
+    own, token = token is not None, token or read_token()
     if not token:
         raise RuntimeError("No valid token. Run `blender-gpu-mcp token` in a terminal first.")
     if not workspace or not os.path.isdir(workspace):
@@ -111,15 +149,20 @@ def start(port, workspace):
     server.settimeout(0.5)
     # A late client or timer must never see a later session's queue.
     _state = {"server": server, "jobs": queue.Queue(), "stop": threading.Event()}
-    pump = partial(_pump, _state["jobs"], _state["stop"])
+    pump = partial(_pump, _state["jobs"], _state["stop"], [])
     t = threading.Thread(target=_accept_loop, args=(_state, token), daemon=True)
     _state.update(thread=t, pump=pump)
     try:
         bpy.app.timers.register(pump, persistent=True)
         t.start()
+        hands.start(own)
+        os.makedirs(os.path.dirname(_note()), exist_ok=True)
+        with open(_note(), "w", encoding="utf-8") as f:
+            json.dump({"port": server.getsockname()[1], "own": own, "code": os.path.dirname(os.path.realpath(__file__))}, f)
     except Exception:
         stop()
         raise
+    return server.getsockname()[1]
 
 
 def stop():
@@ -129,6 +172,9 @@ def stop():
     session, _state = _state, {"server": None}
     session["stop"].set()
     session["server"].close()
+    hands.stop()
+    if ops.WORKSPACE and os.path.exists(_note()):
+        os.remove(_note())
     conn = session.get("client")
     if conn:
         try:
@@ -186,6 +232,19 @@ class BGMCP_OT_stop(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class BGMCP_OT_live_view(bpy.types.Operator):
+    bl_idname = "bgmcp.live_view"
+    bl_label = "Open live view"
+    bl_description = "A window for a second screen that follows what the assistant builds"
+
+    def execute(self, context):
+        if watch.is_open():
+            watch.close()
+        else:
+            watch.open_view()
+        return {"FINISHED"}
+
+
 class BGMCP_PT_panel(bpy.types.Panel):
     bl_label = "GPU MCP Bridge"
     bl_space_type = "VIEW_3D"
@@ -199,12 +258,13 @@ class BGMCP_PT_panel(bpy.types.Panel):
         col.prop(p, "port")
         if _state["server"]:
             col.label(text="Running (127.0.0.1 only)", icon="CHECKMARK")
+            col.operator("bgmcp.live_view", text="Close live view" if watch.is_open() else "Open live view", icon="HIDE_OFF")
             col.operator("bgmcp.bridge_stop")
         else:
             col.operator("bgmcp.bridge_start")
 
 
-CLASSES = (BgmcpPrefs, BGMCP_OT_start, BGMCP_OT_stop, BGMCP_PT_panel)
+CLASSES = (BgmcpPrefs, BGMCP_OT_start, BGMCP_OT_stop, BGMCP_OT_live_view, BGMCP_PT_panel)
 
 
 def register():
@@ -213,6 +273,7 @@ def register():
 
 
 def unregister():
+    watch.close()
     stop()
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)

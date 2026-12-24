@@ -21,16 +21,21 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 from . import outputs
+from .census import Census, made_by_parent
+from .flow_math import D8, _accumulate, _flood, _outlets, _receivers, _resample
 from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene, _vec, progress
 
 RESOLUTIONS = (129, 257, 513, 1025, 2049)
 MAX_INSTANCES = 5_000_000
 MAX_BUILDINGS = 60_000
 MAX_CELLS = 64_000_000
+LISTED = 20  # rows of a kind in one reply
+MEMORY_SHARE = 0.6
+# Peak while points are drawn and sifted, measured in tests/scale_blender.py: on its own, and with min_distance.
+BYTES_PER_TRY, BYTES_PER_SPACED_TRY = 320, 800
+# Rules that throw candidates away, so their number is not yet the number of instances.
+THINNING = ("slope", "height", "mask", "clump", "avoid", "near", "min_distance", "center")
 LOD_ATTRS = ("lod_d1", "lod_d2", "lod_d3")
-# D8 neighbours: row step, column step, distance in cells.
-D8 = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
-      (-1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (1, -1, math.sqrt(2)), (1, 1, math.sqrt(2))]
 PAIRS = [(1, 0, 1.0), (0, 1, 1.0), (1, 1, math.sqrt(2)), (1, -1, math.sqrt(2))]  # each neighbour pair once
 
 # preset: noise shape, default relief as a share of size, default erosion, palette
@@ -224,130 +229,7 @@ def _fbm(x, y, seed, octaves, gain=0.5, ridge=0.0, first=0):
     return out / total
 
 
-# ---------------------------------------------------------------- drainage
-
-def _flood(h, seeds):
-    """Priority flood: the visiting order from the outlets up, the level each
-    cell would fill to, and who it was reached from. Every cell ends up with a
-    way down to an outlet."""
-    n, m = h.shape
-    flat = h.ravel().tolist()
-    fill = [0.0] * (n * m)
-    parent = [-1] * (n * m)
-    seen = bytearray(n * m)
-    order = []
-    heap = []
-    # Water crossing level ground wanders: a hair of noise in the queue, never in the heights.
-    stray = (np.random.default_rng(7).random(n * m) * max(float(np.ptp(h)), 1e-9) * 1e-6).tolist()
-    for i in seeds:
-        i = int(i)
-        seen[i] = 1
-        fill[i] = flat[i]
-        heap.append((flat[i], i))
-    heapq.heapify(heap)
-    pop, push = heapq.heappop, heapq.heappush
-    last = m - 1
-    while heap:
-        _z, i = pop(heap)
-        level = fill[i]
-        order.append(i)
-        c = i % m
-        up, down = i >= m, i < (n - 1) * m
-        near = []
-        if up:
-            near.append(i - m)
-            if c:
-                near.append(i - m - 1)
-            if c < last:
-                near.append(i - m + 1)
-        if down:
-            near.append(i + m)
-            if c:
-                near.append(i + m - 1)
-            if c < last:
-                near.append(i + m + 1)
-        if c:
-            near.append(i - 1)
-        if c < last:
-            near.append(i + 1)
-        for j in near:
-            if not seen[j]:
-                seen[j] = 1
-                parent[j] = i
-                v = flat[j]
-                if v > level:
-                    fill[j] = v
-                    push(heap, (v, j))
-                else:
-                    fill[j] = level
-                    push(heap, (level + stray[j], j))
-    return np.array(order), np.array(fill).reshape(n, m), np.array(parent)
-
-
-def _receivers(level, parent=None):
-    """Steepest lower D8 neighbour of every cell and its distance; parent where level ground has none."""
-    n, m = level.shape
-    pad = np.pad(level, 1, constant_values=np.inf)
-    best = np.zeros((n, m))
-    idx = np.arange(n * m).reshape(n, m)
-    rcv = np.full((n, m), -1)
-    dist = np.ones((n, m))
-    for dr, dc, d in D8:
-        drop = (level - pad[1 + dr:n + 1 + dr, 1 + dc:m + 1 + dc]) / d
-        better = drop > best
-        best[better] = drop[better]
-        rcv[better] = (idx + dr * m + dc)[better]
-        dist[better] = d
-    rcv, dist = rcv.ravel(), dist.ravel()
-    if parent is not None:
-        lost = rcv < 0
-        rcv[lost] = parent[lost]
-        ok = lost & (parent >= 0)
-        diag = (np.abs(np.arange(n * m) - parent) != 1) & (np.abs(np.arange(n * m) - parent) != m)
-        dist[ok & diag] = math.sqrt(2)
-    return rcv, dist
-
-
-def _accumulate(rcv, weight=None):
-    """Upstream area of every cell, in cells, by pointer doubling (exact, no loop over cells)."""
-    n = len(rcv)
-    acc = np.ones(n + 1) if weight is None else np.append(weight, 0.0)
-    acc[n] = 0
-    ptr = np.append(np.where(rcv < 0, n, rcv), n)
-    while (ptr[:n] != n).any():
-        acc = acc + np.bincount(ptr, acc, minlength=n + 1)
-        acc[n] = 0
-        ptr = ptr[ptr]
-    return acc[:n]
-
-
-def _outlets(h, sea):
-    """Where water leaves: low points along the border, and everything under the sea."""
-    n, m = h.shape
-    idx = np.arange(n * m).reshape(n, m)
-    ring = np.concatenate([idx[0, :], idx[1:, -1], idx[-1, -2::-1], idx[-2:0:-1, 0]])
-    z = h.ravel()[ring]
-    low = (z <= np.roll(z, 1)) & (z <= np.roll(z, -1))
-    out = ring[low]
-    if sea is not None:
-        out = np.union1d(out, np.flatnonzero(h.ravel() <= sea))
-    return out
-
-
 # ---------------------------------------------------------------- erosion
-
-def _resample(a, n):
-    """Square grid to n x n, Catmull-Rom, ends kept."""
-    def axis(a):
-        src = a.shape[0]
-        t = np.linspace(0, src - 1, n)
-        i = np.minimum(t.astype(int), src - 2)
-        f = (t - i)[:, None]
-        p = np.vstack([2 * a[:1] - a[1:2], a, 2 * a[-1:] - a[-2:-1]])
-        p0, p1, p2, p3 = p[i], p[i + 1], p[i + 2], p[i + 3]
-        return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
-    return axis(axis(a).T).T
-
 
 def _fluvial(h, amount, sea, steps=24):
     """Rivers cut valleys: uplift in the starting shape against stream-power
@@ -2241,8 +2123,9 @@ def op_prop_new(args):
 
 # ---------------------------------------------------------------- scatter
 
-def _spread(x, y, d, rng, keep_order=None):
+def _spread(x, y, d):
     """Indices of a subset where no two points are closer than d on the map, packed until nothing more fits.
+    A point goes before those that come after it in the list.
 
     Cells are d/sqrt(2) wide, so each holds at most one winner, and only the 5 x 5
     cells around a point can clash with it. Every round, the lowest-ranked live
@@ -2253,9 +2136,9 @@ def _spread(x, y, d, rng, keep_order=None):
     if w * hgt > MAX_CELLS:
         raise OpError(f"min_distance {d:g} is too fine for an area this large; scatter a smaller region (near, center + radius) or raise it")
     cell = (iy + 2) * w + ix + 2
-    rank = rng.permutation(len(x)) if keep_order is None else keep_order
+    rank = np.arange(len(x))
     winner = np.full(w * hgt, -1, dtype=np.int64)
-    alive = np.argsort(rank)
+    alive = np.arange(len(x))
     around = [dy * w + dx for dy in range(-2, 3) for dx in range(-2, 3) if (dx or dy) and abs(dx) + abs(dy) < 4 or (abs(dx) == 2 and abs(dy) == 2)]
     big = np.iinfo(np.int64).max
     while len(alive):
@@ -2341,8 +2224,9 @@ def _dist_rules(args, key, dkey):
     return out
 
 
-def _candidates(o, count, rng):
-    """Even random points over an object's surface: world position, normal, and the triangle's point masks."""
+def _candidates(o, count, draw):
+    """Even random points over an object's surface: world position, normal, and the triangle's point masks.
+    Asking for more points gives the same ones first."""
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = ev.to_mesh()
     try:
@@ -2367,8 +2251,8 @@ def _candidates(o, count, rng):
     total = float(area.sum())
     n = count(total)
     cum = np.cumsum(area)
-    i = np.searchsorted(cum, rng.random(n) * cum[-1]).clip(0, len(tri) - 1)
-    u, v = rng.random(n), rng.random(n)
+    i = np.searchsorted(cum, draw("face", n) * cum[-1]).clip(0, len(tri) - 1)
+    u, v = draw("u", n), draw("v", n)
     flip = u + v > 1
     u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
     pos = a[i] + (b[i] - a[i]) * u[:, None] + (c[i] - a[i]) * v[:, None]
@@ -2436,15 +2320,16 @@ def _along(o, spacing, offset, both):
     return pos + left * offset, -left if offset > 0 else left
 
 
-def _quats(nor, yaw, align, tilt, rng):
-    """Turn by yaw around z, then lean toward the surface normal by align, plus a random tilt."""
+def _quats(nor, yaw, align, tilt, lean):
+    """Turn by yaw around z, then lean toward the surface normal by align, plus a tilt of up to tilt degrees
+    by lean, two random numbers from 0 to 1 per point."""
     n = len(yaw)
     up = np.zeros((n, 3))
     up[:, 2] = 1
     aim = up + (nor - up) * align if align else up.copy()
     if tilt:
         aim /= np.linalg.norm(aim, axis=1)[:, None]
-        a, r = rng.random(n) * math.tau, np.tan(np.radians(tilt)) * np.sqrt(rng.random(n))
+        a, r = lean[0] * math.tau, np.tan(np.radians(tilt)) * np.sqrt(lean[1])
         aim[:, 0] += np.cos(a) * r
         aim[:, 1] += np.sin(a) * r
     aim /= np.maximum(np.linalg.norm(aim, axis=1), 1e-9)[:, None]
@@ -2517,7 +2402,28 @@ def _clear_layer(name):
         bpy.data.collections.remove(col)
 
 
+def _memory():
+    """Bytes of memory in this computer, or None where the system won't say."""
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (AttributeError, ValueError, OSError):
+        return None
+
+
+def _room_for(n, what, each):
+    """Refuse before allocating, when the arrays alone would fill most of this computer's memory."""
+    have = _memory()
+    if have and n * each > have * MEMORY_SHARE:
+        raise OpError(f"{n} {what} need about {n * each / 1e9:.1f} GB of the {have / 1e9:.1f} GB in this computer, so nothing was made; "
+                      "ask for fewer, or cover a smaller area with center and radius")
+
+
+DRAWS = ("face", "u", "v", "height", "clump", "variant", "size", "yaw", "lean", "lean far")
+
+
 def op_scatter(args, oversample=6):
+    """Every candidate point keeps its own random numbers, whatever happens to the others. So a changed rule
+    takes away or adds the points it is about, and the rest stay as they are."""
     replace = _bool(args, "replace", False)
     name = _new_name(args, replace=replace)
     if len(name) > 50:
@@ -2541,7 +2447,9 @@ def op_scatter(args, oversample=6):
     if (line is None) == (surface is None):
         raise OpError("give surface (to cover an area) or along (to follow a line), not both")
     seed = _int(args, "seed", 1, 0, 1_000_000)
-    rng = np.random.default_rng(seed)
+
+    def draw(what, n):
+        return np.random.default_rng([seed, DRAWS.index(what)]).random(n)
     s_lo, s_hi = _range2(args, "scale", [0.8, 1.2], 0.001, 1000)
     align = _num(args, "align", 0, 0, 1)
     tilt = _num(args, "tilt_deg", 0, 0, 80)
@@ -2568,7 +2476,9 @@ def op_scatter(args, oversample=6):
                 raise OpError(f"{k} works with along, not with surface")
         want = _int(args, "count", 0, 1, MAX_INSTANCES) if "count" in args else None
         if want and want > limit:
-            limit = want
+            if "max" in args:
+                raise OpError(f"count {want} is over max {limit}, so nothing was made; lower count or raise max")
+            limit = want  # an exact count is its own permission
         density = _num(args, "density", 0, 1e-7, 10000) if "density" in args else None
         if density is None and want is None and not gap:
             raise OpError("give density (per square meter), count or min_distance")
@@ -2583,15 +2493,20 @@ def op_scatter(args, oversample=6):
             if n > MAX_INSTANCES * 4 or (density is not None and not gap and n > MAX_INSTANCES * 2):
                 raise OpError(f"that is about {n:.3g} candidate points over {total:.4g} square meters; lower density, raise min_distance, "
                               "or scatter around the camera with center and radius")
-            return max(1, int(n))
+            n = max(1, int(n))
+            if density is not None and n > limit and not any(k in args for k in THINNING):
+                raise OpError(f"density {density:g} over {total:.4g} square meters is {n} instances, over max {limit}, so nothing was made; "
+                              f"raise max (up to {MAX_INSTANCES}) or lower the density")
+            _room_for(n, "candidate points", BYTES_PER_SPACED_TRY if gap else BYTES_PER_TRY)
+            return n
         if ("center" in args) != ("radius" in args):
             raise OpError("center and radius go together")
         patch = (_pair(args["center"], "center"), _num(args, "radius", 0, 0.1, 10000)) if "center" in args else None
         progress("placing points")
         if patch and base.get("bgmcp_terrain") is not None:
-            pos, nor, mask, area = _patch_candidates(Terrain(base.name), patch, how_many, rng)
+            pos, nor, mask, area = _patch_candidates(Terrain(base.name), patch, how_many, draw)
         else:
-            pos, nor, mask, area = _candidates(base, how_many, rng)
+            pos, nor, mask, area = _candidates(base, how_many, draw)
         face = None
 
         def cut(label, ok):
@@ -2609,7 +2524,7 @@ def op_scatter(args, oversample=6):
         if "height" in args:
             lo, hi = _range2(args, "height", None, -1e4, 1e4)
             edge = _num(args, "height_blend", 0, 0, 2000)
-            z = pos[:, 2] + (rng.random(len(pos)) - 0.5) * 2 * edge
+            z = pos[:, 2] + (draw("height", len(pos)) - 0.5) * 2 * edge
             cut("height", (z >= lo) & (z <= hi))
         if "mask" in args:
             m = args["mask"]
@@ -2624,9 +2539,12 @@ def op_scatter(args, oversample=6):
             size, cover = _num(c, "size", 40, 0.05, 10000), _num(c, "cover", 0.5, 0.01, 1)
             v = _fbm(pos[:, 0] / size, pos[:, 1] / size, seed + 31, 4)
             level = np.quantile(v, 1 - cover) if len(v) else 0
-            cut("clump", v + rng.normal(0, 0.05, len(v)) >= level)
-        keep = np.flatnonzero(alive)
-        pos, nor = pos[keep], nor[keep]
+            cut("clump", v + (draw("clump", len(v)) - 0.5) * 0.17 >= level)
+        who = np.flatnonzero(alive)
+        pos, nor = pos[who], nor[who]
+    tries = len(alive) if surface else len(pos)
+    if line:
+        who = np.arange(tries)
     avoid, near = _dist_rules(args, "avoid", "distance"), _dist_rules(args, "near", "distance")
     ok = np.ones(len(pos), bool)
     for (tree, lo, hi), d in avoid:
@@ -2641,13 +2559,13 @@ def op_scatter(args, oversample=6):
         ok &= hit
         dropped["near"] = was - int(ok.sum())
     keep = np.flatnonzero(ok)
-    pos, nor = pos[keep], nor[keep]
+    pos, nor, who = pos[keep], nor[keep], who[keep]
     if face is not None:
         face = face[keep]
     if gap and len(pos):
-        keep = _spread(pos[:, 0], pos[:, 1], gap, rng)
+        keep = _spread(pos[:, 0], pos[:, 1], gap)
         dropped["min_distance"] = len(pos) - len(keep)
-        pos, nor = pos[keep], nor[keep]
+        pos, nor, who = pos[keep], nor[keep], who[keep]
     n = len(pos)
     if not line and want and n < want and not gap and oversample < 3000 and want * oversample * 2 < MAX_INSTANCES * 4:
         # Strict rules threw most tries away: go again with more, before calling it a shortage.
@@ -2657,20 +2575,21 @@ def op_scatter(args, oversample=6):
     short = None
     if not line and want:
         if n > want:
-            keep = np.sort(rng.choice(n, want, replace=False))
-            pos, nor, n = pos[keep], nor[keep], want
+            pos, nor, who, n = pos[:want], nor[:want], who[:want], want  # they come in random order already
         elif n < want:
             short = f"only {n} of {want} fit the rules"
     if n > limit:
-        raise OpError(f"{n} instances, over max {limit}; raise max (up to {MAX_INSTANCES}) or lower the density")
+        raise OpError(f"{n} instances, over max {limit}, so nothing was made; raise max (up to {MAX_INSTANCES}) or " + ("raise spacing" if line else "lower the density"))
 
-    variant = rng.choice(len(sources), n, p=np.array(weights, float) / sum(weights))
-    size = rng.uniform(s_lo, s_hi, n)
+    mine = lambda what: draw(what, tries)[who]
+    share = np.cumsum(np.array(weights, float) / sum(weights))
+    variant = np.searchsorted(share, mine("variant") * share[-1], side="right")
+    size = s_lo + (s_hi - s_lo) * mine("size")
     if face is not None:
         yaw = np.arctan2(face[:, 1], face[:, 0]) + math.radians(_num(args, "turn_deg", 0, -360, 360))
     else:
-        yaw = rng.random(n) * math.tau if _bool(args, "random_turn", True) else np.zeros(n)
-    turn = _quats(nor, yaw, align, tilt, rng)
+        yaw = mine("yaw") * math.tau if _bool(args, "random_turn", True) else np.zeros(n)
+    turn = _quats(nor, yaw, align, tilt, (mine("lean"), mine("lean far")) if tilt else None)
     chains = [_lod_chain(s) if use_lods else [(s, 0.0)] for s in sources]
     levels = min(max(len(c) for c in chains), len(LOD_ATTRS) + 1)
     fp = _focal_pixels()
@@ -2741,7 +2660,7 @@ def op_scatter(args, oversample=6):
     return res
 
 
-def _patch_candidates(t, patch, how_many, rng):
+def _patch_candidates(t, patch, how_many, draw):
     """Points on the part of a terrain around a center: only that window of the grid is looked at."""
     (cx, cy), radius = patch
     xs, ys = t.axes()
@@ -2762,7 +2681,7 @@ def _patch_candidates(t, patch, how_many, rng):
         _link(o)
         try:
             bpy.context.view_layer.update()
-            return _candidates(o, how_many, rng)
+            return _candidates(o, how_many, draw)
         finally:
             bpy.data.objects.remove(o)
             bpy.data.meshes.remove(me2)
@@ -2826,39 +2745,44 @@ def op_scatter_to_objects(args):
 
 
 def op_world_report(args):
-    """Counts from the layers' own data and the scene camera, without walking millions of instances."""
+    """Counts from the evaluated scene. Copies are multiplied, not walked one by one."""
     sc = _scene()
     cam = sc.camera
     bpy.context.view_layer.update()
     eye = np.array(cam.matrix_world.translation) if cam else None
-    layers = []
-    tri_of = {}
-
-    def triangles(o):
-        key = o.data.name if o.data and not o.modifiers else o.name
-        if key not in tri_of:
-            if o.type == "MESH" and not o.modifiers:
-                me = o.data
-                tri_of[key] = len(me.loops) - 2 * len(me.polygons)
-            else:
-                tri_of[key] = len(_tri_mesh(o)[1])
-        return tri_of[key]
-    total = shown = full = drawn = 0
+    census = Census()
+    layers, makers = [], []
+    parts = {}
+    total = shown = full = drawn = plain = sources = 0
     lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
-    plain = 0
     for o in sc.objects:
-        if o.hide_render:
+        if o.hide_render or made_by_parent(o):
             continue
         info = o.get("bgmcp_scatter")
         if info is None:
-            if o.type == "MESH":
-                plain += triangles(o)
-                box = np.array([o.matrix_world @ mathutils.Vector(c) for c in o.bound_box])
+            c = census.object(o)
+            if not c.pieces:
+                continue
+            sources += 1
+            parts.update(c.parts)
+            if c.sized:
+                box = _corners(c.lo, c.hi) @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world)[:3, 3]
                 lo, hi = np.minimum(lo, box.min(0)), np.maximum(hi, box.max(0))
+            if not c.copies:
+                plain += c.tris
+                continue
+            own = c.own_tris
+            plain += own
+            makers.append({"object": o.name, "instances": c.copies, "nested_levels": c.depth, "distinct_meshes": len(c.parts) - (1 if own else 0),
+                           "triangles_drawn": c.tris - own, "triangles_stored": sum(c.parts.values()) - own})
+            total += c.copies
+            shown += c.copies
+            full += c.tris - own
+            drawn += c.tris - own
             continue
+        sources += 1
         levels = int(info["levels"])
-        pos, variant, _grow, _turn = _layer_arrays(o)
-        lo, hi = np.minimum(lo, pos.min(0)), np.maximum(hi, pos.max(0))
+        pos, variant, grow, _turn = _layer_arrays(o)
         d = np.linalg.norm(pos - eye, axis=1) if cam else np.zeros(len(pos))
         inputs = _layer_inputs(o)
         lod = np.zeros(len(pos), dtype=np.int64)
@@ -2870,23 +2794,61 @@ def op_world_report(args):
             fwd = np.array(cam.matrix_world.to_3x3() @ mathutils.Vector((0, 0, -1)))
             on &= ((pos - eye) @ fwd > d * cosine) | (d < near)
         count = int(variant.max()) + 1
-        tris = np.array([[triangles(bpy.data.objects[f"{o.name}.{i:02d}.{k}"]) for k in range(levels)] for i in range(count)])
+        tris, reach = np.zeros((count, levels), dtype=np.int64), np.zeros(count)
+        for i in range(count):
+            for k in range(levels):
+                src = bpy.data.objects.get(f"{o.name}.{i:02d}.{k}")
+                if src is None:
+                    census.missing(o.name, "triangles", f"its object {o.name}.{i:02d}.{k} is gone")
+                    continue
+                c = census.object(src)
+                parts.update(c.parts)
+                tris[i, k] = c.tris
+                if c.sized:
+                    m = np.array(src.matrix_basis)
+                    reach[i] = max(reach[i], np.linalg.norm(_corners(c.lo, c.hi) @ m[:3, :3].T + m[:3, 3], axis=1).max())
+        # A ball around each copy, so the bounds hold whichever way it is turned.
+        ball = (reach[variant] * grow)[:, None]
+        lo, hi = np.minimum(lo, (pos - ball).min(0)), np.maximum(hi, (pos + ball).max(0))
         used = int(tris[variant[on], lod[on]].sum())
         whole = int(tris[variant, 0].sum())
         layers.append({"layer": o.name, "instances": len(pos), "drawn": int(on.sum()), "by_lod": np.bincount(lod[on], minlength=levels).tolist(),
                        "triangles_drawn": used, "triangles_without_lod": whole})
+        made = _drawn_now(o)
+        if made is not None and made != int(on.sum()):
+            census.missing(o.name, "copies", f"Blender draws {made} now; the layer's own rules say {int(on.sum())}. Somebody may have changed its nodes")
         total += len(pos)
         shown += int(on.sum())
         full += whole
         drawn += used
-    stored = sum(tri_of.values())
-    res = {"layers": layers, "instances": total, "instances_drawn": shown, "other_triangles": plain,
+    stored = sum(parts.values())
+    res = {"layers": layers, "source_objects": sources, "instances": total, "instances_drawn": shown, "other_triangles": plain,
            "triangles_on_screen_side": plain + drawn, "triangles_without_lod": plain + full, "triangles_stored": stored}
+    if makers:
+        makers.sort(key=lambda r: -r["triangles_drawn"])
+        res["other_instancers"] = makers[:LISTED]
+        if len(makers) > LISTED:
+            res["other_instancers_not_listed"] = len(makers) - LISTED
+    res["complete"] = not census.unknown
+    if census.unknown:
+        # An unknown must not pass for a number in someone's cost estimate.
+        what = " ".join(u["what"] for u in census.unknown)
+        everything = "everything" in what or "render detail" in what
+        doubt = [k for k in ("instances", "instances_drawn") if everything or "copies" in what]
+        if everything or "triangles" in what or "copies" in what:
+            doubt += ["other_triangles", "triangles_on_screen_side", "triangles_without_lod", "triangles_stored"]
+        for k in doubt:
+            res[f"{k}_counted"] = res[k]
+            res[k] = None
+        res["not_counted"] = census.unknown[:LISTED]
+        if len(census.unknown) > LISTED:
+            res["not_counted_more"] = len(census.unknown) - LISTED
+        if doubt:
+            res["how_to_read"] = "null means not known; the _counted number beside it holds only what could be measured"
     if np.isfinite(lo).all():
         res["bounds"] = [lo.tolist(), hi.tolist()]
         if cam and cam.type == "CAMERA":
-            corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
-            far = float(np.linalg.norm(corners - eye, axis=1).max())
+            far = float(np.linalg.norm(_corners(lo, hi) - eye, axis=1).max())
             res["farthest_from_camera"] = far
             if far > cam.data.clip_end:
                 res["warning"] = f"the camera stops drawing at {cam.data.clip_end:g} m (clip_end); the world reaches {far:.0f} m. Raise it with set_props on cameras/{cam.data.name}"
@@ -2895,16 +2857,33 @@ def op_world_report(args):
     return res
 
 
+def _corners(lo, hi):
+    return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+
+
+def _drawn_now(o):
+    """How many copies Blender itself makes for a layer right now, or None when it can't be asked."""
+    try:
+        made = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).evaluated_geometry()  # owns the cloud
+        cloud = made.instances_pointcloud()
+    except (RuntimeError, TypeError, ValueError):
+        return None
+    return len(cloud.points) if cloud is not None else 0
+
+
 def _layer_inputs(o):
     """Current values of the layer's modifier inputs."""
     md = o.modifiers["World Scatter"]
     out = {}
     for it in md.node_group.interface.items_tree:
         if it.item_type == "SOCKET" and it.in_out == "INPUT" and it.socket_type == "NodeSocketFloat":
-            try:
-                out[it.name] = float(md[it.identifier])
-            except (KeyError, TypeError):
-                out[it.name] = float(it.default_value)
+            try:  # Blender 5.3 moved these from item access to properties.inputs
+                out[it.name] = float(getattr(md.properties.inputs, it.identifier).value)
+            except AttributeError:
+                try:
+                    out[it.name] = float(md[it.identifier])
+                except (KeyError, TypeError):
+                    out[it.name] = float(it.default_value)
     return out
 
 

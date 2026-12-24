@@ -1,0 +1,50 @@
+{
+ "suite": "tests/copies_e2e.py",
+ "command": "python3 tests/copies_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 07:30 UTC",
+ "seconds": 41,
+ "commit": "5627473c37b2",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "f8d14dae8ebd9e33",
+ "product": "1d6c09167fc9a677",
+ "calls": 19,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "One stone of a scatter of 2,000 can be moved and scaled while every other copy keeps every number",
+   "line": "assert changed(zero, two) == [which], \"another stone changed\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "changed(zero, two)",
+     "measured": [
+      100
+     ],
+     "is": "==",
+     "limit": [
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The edit of one stone is taken out alone after a rename, hand work and a reopened file, and the scatter is what it was",
+   "line": "assert changed(zero, four, now=\"Boulders\") == [], \"the scatter is not what it was\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "changed(zero, four, now='Boulders')",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  }
+ ]
+}

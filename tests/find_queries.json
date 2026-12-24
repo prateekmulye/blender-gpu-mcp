@@ -154,7 +154,14 @@
   ["duplicate the vase", ["place_many"]],
   ["the ball rolls too slowly", ["edit_keys"]],
   ["relink the images after I moved the project", ["missing_files"]],
-  ["everything is purple", ["missing_files"]]
+  ["everything is purple", ["missing_files"]],
+  ["show me two versions of the bridge so I can pick", ["world_options"]],
+  ["widen the bridge but keep what I painted", ["world_apply", "world_plan"]],
+  ["open the blend file my colleague saved", ["open_blend"]],
+  ["is anything floating above the ground", ["layout_check"]],
+  ["can the camera still see the waterfall or is something in front of it", ["frame_check"]],
+  ["put the lantern under another parent without it moving", ["scene_group"]],
+  ["set the house on the hillside but keep it upright", ["arrange"]]
  ],
  "problems": [
   ["my picture is grainy", ["render", "draft_check", "render_settings", "layers_render"]],

@@ -1,0 +1,49 @@
+{
+ "suite": "tests/undo_opened.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "checkpoint": {
+   "ok": 8,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "look_apply": {
+   "ok": 1,
+   "refused": 0
+  },
+  "look_plan": {
+   "ok": 1,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 14,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 4,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 3,
+   "refused": 0
+  },
+  "world_plan": {
+   "ok": 4,
+   "refused": 1
+  },
+  "world_state": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

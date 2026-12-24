@@ -1,18 +1,18 @@
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-./opt/blender/5.3/scripts/startup/bl_operators/clip.py:708: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./opt/bl/app/5.3/scripts/startup/bl_operators/clip.py:708: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   tree = scene.compositing_node_group
-/opt/blender/5.3/scripts/startup/bl_operators/clip.py:719: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+/opt/bl/app/5.3/scripts/startup/bl_operators/clip.py:719: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   scene.compositing_node_group = tree
 ....
 ----------------------------------------------------------------------
-Ran 5 tests in 15.009s
+Ran 5 tests in 10.545s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

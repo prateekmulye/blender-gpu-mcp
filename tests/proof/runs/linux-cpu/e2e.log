@@ -127,10 +127,10 @@ ok  keyframe: {"changed":{"location":[[0,0,0],[10,0,0]]},"frame":2,"keyed":["loc
 ok  keyframe: {"changed":{"location":[[10,0,0],[20,0,0]],"scale":[[1,1,1],[2,2,2]]},"frame":3,"keyed":["location","scale"],"name":"Wal
 ok  set_timeline: {"fps":24,"frame":1,"frame_end":3,"frame_start":1}
 ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","core","render"],"turned_off":[],"turned_on":["desc
-ok  set_props: {"set":["use_multiview"],"target":"scene/render"}
-ok  set_props: {"set":["views_format"],"target":"scene/render/image_settings"}
-ok  set_props: {"set":["file_suffix"],"target":"scene/render/views/left"}
-ok  set_props: {"set":["file_suffix"],"target":"scene/render/views/right"}
+ok  set_props: {"changed":{"use_multiview":[false,true]},"set":["use_multiview"],"target":"scene/render"}
+ok  set_props: {"changed":{},"set":["views_format"],"target":"scene/render/image_settings"}
+ok  set_props: {"changed":{"file_suffix":["_L","1X"]},"set":["file_suffix"],"target":"scene/render/views/left"}
+ok  set_props: {"changed":{"file_suffix":["_R","X"]},"set":["file_suffix"],"target":"scene/render/views/right"}
 ok  describe: {"props":{"color_mode":{"desc":"Choose BW for saving grayscale images, RGB for saving red, green and blue channels, and 
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
@@ -138,7 +138,7 @@ err render_animation: frame output paths collide. Choose distinct view suffixes.
 ok  describe: {"props":{"color_mode":{"desc":"Choose BW for saving grayscale images, RGB for saving red, green and blue channels, and 
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
-ok  set_props: {"set":["use_multiview"],"target":"scene/render"}
+ok  set_props: {"changed":{"use_multiview":[true,false]},"set":["use_multiview"],"target":"scene/render"}
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
@@ -151,7 +151,7 @@ ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["
 ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core","render","video"],"turned_off":[
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  markers: {"markers":[{"camera":"Camera","frame":1,"name":"Cut"}]}
-ok  set_props: {"set":["pixel_aspect_y","use_multiview"],"target":"scene/render"}
+ok  set_props: {"changed":{"pixel_aspect_y":[1,4],"use_multiview":[false,true]},"set":["pixel_aspect_y","use_multiview"],"target":"scen
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
@@ -229,7 +229,7 @@ err describe: target must start with scene or one of: actions, armatures, brushe
 err describe: filepath cannot be reached through this tool
 err describe: objects/Card/nope: 'nope' is not a property here
 err describe: target must start with scene or one of: actions, armatures, brushes, cameras, collections, curves, fonts, grease_pencils
-ok  set_props: {"set":["resolution_percentage","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"resolution_x":[1920,160],"resolution_y":[1080,120]},"set":["resolution_percentage","resolution_x","resoluti
 err set_props: scene/render.filepath holds a file path or code and cannot be set here
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 err set_props: scene/camera/data.custom_bytecode holds a file path or code and cannot be set here
@@ -239,7 +239,7 @@ err set_props: scene/render: no setting named 'no_such_setting'; use describe to
 err set_props: scene/cycles.device must be one of: CPU, GPU
 ok  describe: {"props":{"resolution_x":{"desc":"Number of horizontal pixels in the rendered image","max":65536,"min":4,"subtype":"pixe
 ok  node_graph: {"created":["em","out"],"linked":1,"links":1,"nodes":2,"tree":"materials/Glow"}
-ok  set_props: {"set":["active_material"],"target":"objects/Card"}
+ok  set_props: {"changed":{"active_material":[null,{"ref":"materials/Glow"}]},"set":["active_material"],"target":"objects/Card"}
 err node_graph: nodes[0]: 'ShaderNodeScript' is not a node type allowed in a ShaderNodeTree (describe {"types":"...node"} lists them)
 err node_graph: links[0]: no node named 'ghost'
 err node_graph: nodes[0]: 'GeometryNodeImportOBJ' is not a node type allowed in a GeometryNodeTree (describe {"types":"...node"} lists t
@@ -327,7 +327,7 @@ ok  sim_to_keys: {"frames":[1,3],"shape_keyed":{"Probe":3},"step":1}
 ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core"],"turned_off":["rigid_body","rig
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":0.5,"location":[0,0,1],"name":"Limb","size":[1,1,1],"top":1.5}
-ok  set_props: {"set":["scale"],"target":"objects/Limb"}
+ok  set_props: {"changed":{"scale":[[1,1,1],[0.2,0.2,1]]},"set":["scale"],"target":"objects/Limb"}
 ok  run_op: {"mesh":{"faces":34,"object":"Limb","verts":64},"op":"object.transform_apply","result":"FINISHED"}
 ok  run_op: {"mesh":{"faces":2594,"object":"Limb","verts":2880},"op":"mesh.subdivide","result":"FINISHED"}
 err armature_new: bones[0]: parent 'ghost' must be listed earlier
@@ -345,9 +345,9 @@ ok  animate: {"curves":1,"frames":[1,40],"keys":3,"path":"key_blocks[\"Bulge\"].
 err animate: keys[0][1] must be between 0.0 and 1.0
 err animate: name cannot be animated
 err animate: filepath cannot be animated
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{"frame_current":[1,20]},"set":["frame_current"],"target":"scene"}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{"frame_current":[20,1]},"set":["frame_current"],"target":"scene"}
 ... 164 lines left out ...
 ok  add_primitive: {"bottom":0,"location":[30,0,1],"name":"SmokeBox","size":[2,2,2],"top":2}
 ok  add_primitive: {"bottom":0.25,"location":[30,0,0.4],"name":"Burner","size":[0.2853,0.3,0.3],"top":0.55}
@@ -618,7 +618,7 @@ wide/single.asset.json
 wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-j6v93dg_
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-u7_wu2u0
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}

@@ -25,17 +25,17 @@ ok  prop_new: {"height":18.0248,"kind":"pine","levels":[{"lod":0,"object":"pine 
 ok  prop_new: {"height":18.1399,"kind":"pine","levels":[{"lod":0,"object":"pine 1","triangles":16070},{"lod":1,"max_error":1.0655,"object":"pine 1 LOD1","triangles":3250},{"l
 ok  prop_new: {"height":1.056,"kind":"rock","levels":[{"lod":0,"object":"rock 0","triangles":2600},{"lod":1,"max_error":0.0652,"object":"rock 0 LOD1","triangles":528},{"lod":
 ok  prop_new: {"height":7.112,"kind":"lamp","levels":[{"lod":0,"object":"lamp 0","triangles":88},{"lod":1,"max_error":0.0188,"object":"lamp 0 LOD1","triangles":68},{"lod":2,"
-ok  scatter: {"area_m2":1548092.0246,"dropped":{"avoid":1240,"clump":11257,"slope":2843},"instances":15621,"layer":"Forest","lod_levels":3,"lod_switch_at_scale_1":{"pine 0":
+ok  scatter: {"area_m2":1548092.0246,"dropped":{"avoid":1237,"clump":11340,"slope":2843},"instances":15541,"layer":"Forest","lod_levels":3,"lod_switch_at_scale_1":{"pine 0":
 ok  scatter: {"dropped":{},"instances":104,"layer":"Lamps","lod_levels":3,"lod_switch_at_scale_1":{"lamp 0":[32.011,69.982]},"per_object":{"lamp 0":104}}
 err scatter: that is about 1.55e+08 candidate points over 1.548e+06 square meters; lower density, raise min_distance, or scatter around the camera with center and radius
 ok  add_primitive: {"bottom":-502.9531,"location":[0,0,-500],"name":"Statue","size":[8.2031,5.1094,5.9063],"top":-497.0469}
 ok  lod_make: {"levels":[{"lod":0,"object":"Statue","triangles":968},{"lod":1,"max_error":0.1531,"object":"Statue LOD1","one_pixel_beyond":261.2551,"triangles":483},{"lod":2,
 ok  terrain_query: {"bounds":[[-600,-600],[600,600]],"cell_size":4.6875,"flat_spots":[{"at":[384.375,-300,9.3941],"unevenness":0.0015},{"at":[332.8125,-328.125,9.395],"unevenness"
-ok  world_report: {"bounds":[[-600,-600,-502.9531],[600,600,143.4908]],"farthest_from_camera":1839.8399,"instances":15725,"instances_drawn":15725,"layers":[{"by_lod":[4571,3530,7
+ok  world_report: {"bounds":[[-622.6215,-621.9905,-502.9531],[622.6876,622.9149,162.7828]],"complete":true,"farthest_from_camera":1868.6488,"instances":15645,"instances_drawn":15
 ok  add_light: {"energy":4,"name":"Sun"}
 ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.5,0.65,0.9]],"strength":[1,0.8]},"world":"World"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"world.png","samples":4,"seconds":2
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179809
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179810
 ok  delete_object: {"deleted":true,"name":"Forest","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  delete_object: {"deleted":true,"name":"Town Buildings","similar_names_left":["Town Blocks","Town Parks","Town Streets","Town Kerbs"],"type":"MESH","undo":"checkpoint {\"action
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"bare.png","samples":4,"seconds":0.
