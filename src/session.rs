@@ -939,7 +939,7 @@ fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
     }
     let r = sess
         .bridge
-        .call("hands", json!({}), Duration::from_secs(60))
+        .call("hands", json!({"noted": true}), Duration::from_secs(60))
         .map_err(|e| format!("This call was not started. {e}"))?;
     if r["by_hand"] == true {
         let d = sess.durable.as_mut().unwrap();

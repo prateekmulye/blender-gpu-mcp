@@ -14,7 +14,7 @@ import time
 import bpy
 from bpy.app.handlers import persistent
 
-QUIET = {"ping", "session_save", "render_ticket", "session_load", "hands"}  # the server's own, not the assistant's
+QUIET = {"ping", "session_save", "render_ticket", "session_load", "hands", "which_one"}  # the server's own, not the assistant's
 WHOLE = {"reset_scene", "open_blend"}  # these replace everything
 READS = ("list", "describe", "find", "get", "inspect")
 READ_ENDS = ("info", "status", "check", "state", "report", "list")
@@ -34,6 +34,7 @@ class _Hands:
         self.maybe = set()      # session_uid of objects and materials that something outside a request touched
         self.shaped = set()     # shapes that changed without their object's own numbers changing
         self.unsaved = unsaved  # the artist changed the scene since the last autosave
+        self.slipped = unsaved  # and the server has not written it down as a step
         self.ever = False       # or at any time
         self.last = 0.0
         self.waits = None       # since when a request waits for the artist
@@ -133,7 +134,7 @@ def _on_change(scene, graph):
         elif isinstance(i, (bpy.types.Object, bpy.types.Material)):
             h.maybe.add(i.session_uid)
         elif not isinstance(i, (bpy.types.Scene, bpy.types.Collection, bpy.types.WindowManager, bpy.types.Screen)):
-            h.unsaved = h.ever = True
+            h.unsaved = h.slipped = h.ever = True
             h.last = time.monotonic()
             if isinstance(i, (bpy.types.Mesh, bpy.types.Curve, bpy.types.Light, bpy.types.Camera)):
                 h.maybe |= {o.session_uid for o in scene.objects if o.data == i}
@@ -176,7 +177,7 @@ def _news():
         out.append((", ".join(parts[:4]), set()))
         h.scene = now
     if out:
-        h.unsaved = h.ever = True
+        h.unsaved = h.slipped = h.ever = True
         h.last = time.monotonic()
     return out
 
@@ -262,7 +263,7 @@ def end(req, reply):
     if op in WHOLE or op == "session_load":
         h.look()
         if op == "session_load":
-            h.unsaved, h.mark, h.names = False, args.get("mark") or None, set()
+            h.unsaved, h.slipped, h.mark, h.names = False, False, args.get("mark") or None, set()
         else:
             h.ever, h.mark = False, None
         h.unseen, h.news = set(), []
@@ -283,19 +284,22 @@ def end(req, reply):
         h.shaped.clear()
     if op == "session_save":
         if reply.get("ok") and args.get("autosave"):
-            reply["result"]["by_hand"] = h.unsaved
-            h.unsaved, h.mark, h.names = False, args["autosave"], set()
+            reply["result"]["by_hand"] = h.slipped
+            h.unsaved, h.slipped, h.mark, h.names = False, False, args["autosave"], set()
     elif h.news and op not in QUIET:
         reply["hands"], h.news = "By hand in Blender, the artist: " + "; ".join(h.news), []
         h.unseen = set()
     return call
 
 
-def status():
-    """For the server: is there work done by hand since the last autosave, on what, and which save this scene is."""
+def status(args):
+    """For the server: is there work done by hand since the last autosave, on what, and which save this scene is.
+    With `noted` the server writes it down as a step of its own, so the save that follows holds nothing unexplained."""
     if _h is None:
         return {"by_hand": True, "names": [], "mark": None}  # nobody can tell
     _collect()
+    if args.get("noted") is True:
+        _h.slipped = False
     return {"by_hand": _h.unsaved, "names": sorted(_h.names)[:50], "mark": _h.mark}
 
 
