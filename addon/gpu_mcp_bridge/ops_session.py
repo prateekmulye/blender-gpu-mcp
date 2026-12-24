@@ -35,10 +35,24 @@ def op_session_save(args):
             "objects": len(bpy.data.objects)}
 
 
+def _finish_edits():
+    """Leave Edit Mode and the like, as Tab would: a file can be saved in the middle, and Blender then hides what the mesh holds."""
+    layer, names = bpy.context.view_layer, []
+    was = layer.objects.active
+    for o in [o for o in layer.objects if o.mode != "OBJECT"]:
+        names.append(o.name)
+        layer.objects.active = o
+        bpy.ops.object.mode_set(mode="OBJECT")
+    if names:
+        layer.objects.active = was
+    return names
+
+
 def op_session_load(args):
     src = _session_file(args, True)
     t0 = time.perf_counter()
     bpy.ops.wm.open_mainfile(filepath=src, load_ui=False, use_scripts=False)
+    _finish_edits()
     return {"ms": round((time.perf_counter() - t0) * 1000), "objects": len(bpy.data.objects),
             "scene": bpy.context.scene.name}
 
@@ -52,12 +66,13 @@ def op_open_blend(args):
         bpy.ops.wm.open_mainfile(filepath=src, load_ui=False, use_scripts=False)
     except RuntimeError as e:
         raise OpError(f"Blender cannot open this file: {str(e).strip()[:200]}") from None
+    left = _finish_edits()
     missing = sorted({lib.name for lib in bpy.data.libraries if not os.path.isfile(bpy.path.abspath(lib.filepath))})
     lost = sorted({i.name for i in bpy.data.images if i.source == "FILE" and not i.packed_file and i.filepath and not os.path.isfile(bpy.path.abspath(i.filepath, library=i.library))})
     from .ops_exact import op_exact_plan
     rest = [{k: e[k] for k in ("id", "about", "problem", "request") if k in e} for e in op_exact_plan({})["edits"] if e.get("problem") and e["state"] == "in the scene" and "is hidden by the edit" not in e["problem"]]
     return {**({"exact_edits_that_lost_their_place": rest} if rest else {}), "scene": bpy.context.scene.name, "objects": len(bpy.context.scene.objects), "camera": bpy.context.scene.camera.name if bpy.context.scene.camera else None,
-            "worlds_you_can_edit": [c.name for c in bpy.data.collections if c.get("bgmcp_world")], "missing_linked_files": missing, "missing_images": lost}
+            **({"was_open_for_editing": left} if left else {}), "worlds_you_can_edit": [c.name for c in bpy.data.collections if c.get("bgmcp_world")], "missing_linked_files": missing, "missing_images": lost}
 
 
 def op_ping(args):
