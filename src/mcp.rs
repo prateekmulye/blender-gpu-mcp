@@ -14,7 +14,7 @@ const MAX_REQUEST: usize = 4 << 20;
 
 const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the workspace folder only (relative paths). \
 Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
-If a request fits more than one object and nothing says which one is meant, ask before you change or delete any. \
+Look at the scene before you ask the person anything: names, colors and places often settle it. If a request still fits more than one object, ask before you change or delete any. \
 Use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
@@ -26,7 +26,7 @@ find_tools turns a plain sentence into the right tool and its arguments; guide h
 const COMPACT_INSTRUCTIONS: &str = "Makes 3D scenes, animation and renders in a local Blender. \
 Work one step at a time: 1) find_tools with a plain sentence, 2) run_tool with the name and args it shows, 3) read the reply, then the next step. \
 Sizes are meters, +Z is up, colors are 0..1. To stand something on the ground or on an object, pass on instead of working out the height. File paths are relative, for example renders/a.png. \
-list_objects shows the scene and scene_check tells you in words what the picture looks like. guide has know-how pages. Keep existing objects unless asked to remove them. If a request fits more than one object and nothing says which one is meant, ask before you change or delete any.";
+list_objects shows the scene and scene_check tells you in words what the picture looks like. guide has know-how pages. Keep existing objects unless asked to remove them. Look at the scene before you ask the person anything: names, colors and places often settle it. If a request still fits more than one object, ask before you change or delete any.";
 
 /// Where request-related notifications (progress) go: stdout for stdio, the
 /// response stream for HTTP.
@@ -61,7 +61,7 @@ pub fn handle(
             let instructions = if sess.compact {
                 COMPACT_INSTRUCTIONS
             } else if fixed {
-                "Use only the listed tools and workspace-relative paths. Preserve existing work unless explicitly asked to change it, especially in live Blender sessions. If a request fits more than one object and nothing says which one is meant, ask before you change or delete any."
+                "Use only the listed tools and workspace-relative paths. Preserve existing work unless explicitly asked to change it, especially in live Blender sessions. Look at the scene before you ask the person anything: names, colors and places often settle it. If a request still fits more than one object, ask before you change or delete any."
             } else {
                 INSTRUCTIONS
             };

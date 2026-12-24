@@ -1254,6 +1254,7 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     }
     let mut lines = Vec::new();
     let mut results = Vec::new();
+    let mut told = std::collections::HashSet::new();
     let mut failed = 0;
     let failures = sess.bridge.connection_failures;
     let n = steps.len();
@@ -1273,6 +1274,11 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
                     line.push_str(&short);
                 }
                 lines.push(line);
+                for said in asks_attention(&out.structured) {
+                    if told.insert(said.clone()) {
+                        lines.push(format!("  {said}"));
+                    }
+                }
                 results.push(json!({"ok": true}));
             }
             Err(e) => {
@@ -1312,6 +1318,22 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
 }
 
 /// A few key fields of a result, for one-line batch reports.
+/// What a step's answer says besides its result, such as "it goes into Jar 3". Without
+/// these lines a model that works in batches reports success over a visible mistake.
+fn asks_attention(v: &Value) -> Vec<String> {
+    let keys = [
+        "warning",
+        "runs_into",
+        "left_behind",
+        "keyed",
+        "note",
+        "look_note",
+    ];
+    keys.iter()
+        .filter_map(|k| Some(format!("{k}: {}", v.get(*k)?.as_str()?)))
+        .collect()
+}
+
 fn short_summary(v: &Value) -> String {
     let mut parts = Vec::new();
     for k in [

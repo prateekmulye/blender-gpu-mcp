@@ -285,6 +285,29 @@ def main():
     call("set_material", name="black", material="black paint", emission_color=[0, 1, 0, 1], emission_strength=5)
     assert row("blue")["color"] == "light grey" and row("black")["color"] == "glowing green", (row("blue"), row("black"))
 
+    # A row on a shelf: whatever goes into something else is named, also when it was moved there, and in a batch.
+    call("reset_scene")
+    for i in range(4):
+        call("add_primitive", kind="cube", name=f"Jar {i + 1}", size=0.2, location=[i * 0.3, 0, 0.1])
+    got = call("add_primitive", kind="copy", of="Jar 4", name="C")
+    assert "same place as Jar 4" in got["note"], got
+    got = call("transform", name="C", location=[0.75, 0, 0.1])
+    assert "goes into Jar 3, Jar 4." in got["runs_into"] and "left_behind" not in got, got  # Jar 4 was not inside it, it is its twin
+    got = call("transform", name="C", location=[0.3, 0, 0.1])
+    assert "goes into Jar 2." in got["runs_into"], got  # exactly on top
+    got = call("transform", name="C", location=[1.2, 0, 0.1])
+    assert "runs_into" not in got and "left_behind" not in got, got
+    out = s.tool("batch", steps=[{"tool": "transform", "args": {"name": "C", "move_by": [-0.2, 0, 0]}},
+                                 {"tool": "transform", "args": {"name": "C", "move_by": [0.2, 0, 0]}}])
+    said = out if isinstance(out, str) else out["content"][0]["text"]
+    assert said.splitlines()[1].startswith("  runs_into: it goes into Jar 4.") and said.splitlines()[2].startswith("1 ok transform"), said
+    # Boxes that meet over empty space are no collision.
+    got_ring = call("add_primitive", kind="torus", name="Ring", size=1, location=[5, 0, 0.1])
+    got = call("transform", name="C", location=[5, 0, 0.1])
+    assert "runs_into" not in got, got
+    got = call("transform", name="C", location=[5 + got_ring["size"][0] / 2, 0, 0.1])
+    assert "goes into Ring." in got["runs_into"], got
+
     # What is easy to mix up is said by the list, before anything is moved.
     call("reset_scene")
     call("add_primitive", kind="cube", name="Chest", location=[0, 0, 0.5])
