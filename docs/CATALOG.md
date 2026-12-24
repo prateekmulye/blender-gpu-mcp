@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,986 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,672 bytes |
-| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,758 bytes |
-| `serve --toolsets all` | Everything at once | 295 | 493,955 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,442 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,991 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,601 bytes |
+| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 519,619 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,447 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -24,6 +24,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [uv](#uv) | 3 |
 | [motion](#motion) | 14 |
 | [crowds](#crowds) | 5 |
+| [dragon](#dragon) | 10 |
 | [precision](#precision) | 5 |
 | [render](#render) | 9 |
 | [rigging](#rigging) | 9 |
@@ -58,7 +59,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 295 | 39 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 305 | 49 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -122,7 +123,7 @@ Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
 ### transform
 
-Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.
+Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
@@ -131,7 +132,7 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -142,8 +143,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "J0"}`
-- **Replies with:** deleted, name, similar_names_left, type, undo
+- **Example that ran:** `{"name": "Box"}`
+- **Replies with:** deleted, name, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -177,7 +178,7 @@ Flat, smooth or auto-smooth shading.
 
 ### set_material
 
-Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.
+Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it.
 
 - **Nearby jobs:** `surface_material` (rust, wood, layers, wear); `optic_material` (glass and liquids by real numbers); `show_picture` (a picture or screen); `node_graph` (own shader)
 - **Needs first:** object
@@ -191,7 +192,7 @@ Give an object a Principled BSDF material. Base color, metallic, roughness, emis
 
 ### add_modifier
 
-Add a bounded modifier (bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate). apply bakes it.
+Add a bounded modifier. apply bakes it.
 
 - **Nearby jobs:** `modifier` (any other modifier or setting); `mesh_edit` (only some edges or faces); `boolean` (cut with another object)
 - **Needs first:** mesh object
@@ -256,7 +257,7 @@ Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, o
 
 ### render
 
-Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you. A failed render puts every setting back and keeps the earlier picture.
+Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.
 
 - **Nearby jobs:** `render_animation` (movie); `render_passes` (depth and masks); `render_sprites` (game sprites); `scene_check` (check framing without a picture)
 - **Needs first:** camera, light
@@ -283,7 +284,7 @@ What a render would show, in words and numbers, for models that cannot see pictu
 
 ### render_sprites
 
-Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
+Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
 
 - **Nearby jobs:** `render` (one picture); `export_model` (the 3D model itself)
 - **Needs first:** objects
@@ -291,11 +292,11 @@ Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparen
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"directions": 1, "frame_size": 32, "objects": ["Gem"], "output": "sprites/gem.png", "samples": 2}`
 - **Replies with:** asset, manifest
-- **Limits:** Never overwrites unless told to.
+- **Limits:** Never overwrites unless told to. No motion blur. Stops if animated visibility shows an object that is not listed.
 
 ### export_model
 
-Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.
+Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco. Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.
 
 - **Nearby jobs:** `usd_export` (film tools); `alembic_export` (baked geometry); `precise_export` (CAD and 3D printing)
 - **Needs first:** objects
@@ -307,7 +308,7 @@ Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers ap
 
 ### keyframe
 
-Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.
+Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip and drives sprite frames.
 
 - **Nearby jobs:** `edit_keys` (retime motion that exists); `animate` (any other setting); `pose_keys` (bones); `walk_path` (walking)
 - **Needs first:** object
@@ -352,7 +353,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"path": ""}`
+- **Example that ran:** `{}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -1257,6 +1258,125 @@ Turn chosen agents into full rigged characters for close-ups, posing or GLB expo
 - **Replies with:** collection, crowd, note, promoted
 - **Check with:** `crowd_info`
 
+## dragon
+
+### dragon_new
+
+Make a long wingless dragon in two colors, ready for close-ups: scales, belly plates, antlers, mane, whiskers, a calm face with lids and a jaw that opens, four clawed legs and a full skeleton. Faces -Y. Then give it a flight with dragon_act.
+
+- **Nearby jobs:** `creature_new` (horses, birds and fish for groups); `biped_new` (people)
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Its skeleton is its own: dragon_act moves it, or pose it by hand with pose_keys.
+
+### dragon_act
+
+Fly a dragon from a score in seconds: a path through the air, how it swims, what its head does, bites, blinks and fish it eats. The body follows its own path like a river and leans into turns; the head stays steady. Reports speed, lean, pull in g, how close the mouth comes to each fish and where the water is touched. Call it again to change the whole flight.
+
+- **Nearby jobs:** `walk_path` (people on a path); `keyframe` (anything else)
+- **Needs first:** dragon_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `anim_info`, `scene_check`
+- **Limits:** Writes the whole flight again; keys you changed by hand on that dragon are replaced.
+
+### dragon_fire
+
+Let a dragon breathe fire between two moments: rolling flames from the mouth with their own light. Hangs on the head, so it follows any change of the flight.
+
+- **Nearby jobs:** `gas_sim` (fire that is simulated and meets things)
+- **Needs first:** dragon_act
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+
+### mountains_new
+
+Stand a scene in a far country of steep limestone mountains with trees on their ledges and mist between them, as in Chinese ink painting. The ground around the scene goes on without a seam, and the scene itself stays as it is and clear of mist. Can carry a lake on to the horizon.
+
+- **Nearby jobs:** `terrain_new` (land one can walk on)
+- **Needs first:** the ground mesh of the scene
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`, `world_report`
+- **Limits:** Only a backdrop: nothing on it can be edited by rule later, only by hand.
+
+### mountains_peak
+
+Add one great snow mountain far behind the others, a wide volcano like Fuji with a crater rim, snow down its gullies and forest at its foot.
+
+- **Nearby jobs:** `terrain_new` (a mountain one can climb)
+- **Needs first:** mountains_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Camera clipping must reach it: camera_lens.
+
+### mountains_cave
+
+Add a rock hill with a deep cave in it, glowing from inside: a home for something large to come out of. It stands on the land that mountains_new made.
+
+- **Nearby jobs:** `terrain_shape` (hollows in terrain)
+- **Needs first:** mountains_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+
+### water_spray
+
+Throw up water where things meet it: splashes with a crown of drops, the spray of something swimming fast, drips off what comes out. Each drop flies by gravity and air, and any frame can be shown on its own. dragon_act lists where the water is touched. For waves on the water itself use water_surface.
+
+- **Nearby jobs:** `liquid_sim` (pouring and filling); `water_surface` (waves and wakes); `impact_debris` (dust and chips)
+- **Needs first:** animated objects or known times
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Drops do not push the water back.
+
+### plants_clear
+
+Remove the loose plants of one layer that stand under water or under another surface. Plants above it stay. With ground, the plants go wherever that ground lies under the surface, even if they hang in the air over a lake that was dug later; plants on the banks stay, and settle sets those down that hang over or under a bank that was reshaped. only_count says how many without changing anything. Ask first if an artist placed them.
+
+- **Nearby jobs:** `scatter` (make a layer again with other rules); `delete_object` (the whole layer)
+- **Needs first:** the surface above them
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `list_objects`
+- **Limits:** Save a checkpoint first; use only_count to see how many. Plants an artist pasted before a lake was dug hang over it: give ground, and settle for the banks.
+
+### sun_glow
+
+Put a sun one can look at into the sky, a bright disc with a soft glow, just where a sun lamp shines from. The sky, the lamp and the light in the scene stay as they are.
+
+- **Nearby jobs:** `world_sky` (a whole new sky with its own sun); `add_light` (light itself)
+- **Needs first:** a sun lamp
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** It gives no light of its own.
+
+### camera_shots
+
+Cut a film from several cameras in one call: each shot gets its own camera on a smooth path, standing still or riding along with something that moves, looking at one or more moving things, and the scene switches to it on time. Finish the movement first; call again with replace after changing it. Reports how fast each camera turns.
+
+- **Nearby jobs:** `set_camera` (one still camera); `camera_lens` (lens and focus of one camera); `storyboard` (plan before there is a scene)
+- **Needs first:** finished movement
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `frame_check`, `anim_info`
+- **Limits:** Follows what moves now: call again with replace when that changes.
+
 ## precision
 
 ### precise_model
@@ -1596,7 +1716,7 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
+- **Example that ran:** `{"a": "CrateA", "b": "CrateB", "break_threshold": 5, "type": "fixed"}`
 - **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1635,7 +1755,7 @@ Make a mesh cloth with a fabric preset (cotton, silk, denim, leather, rubber), s
 - **Needs first:** mesh with enough vertices
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"object": "Sheet", "preset": "cotton"}`
+- **Example that ran:** `{"object": "Banner", "pin_axis": "y", "pin_top": 0.1, "preset": "silk"}`
 - **Replies with:** object, pin_group, pinned, preset, pressure, self_collision
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Falls right through anything without collision.
@@ -2366,7 +2486,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "job0", "wait_s": 60}`
+- **Example that ran:** `{"name": "subject", "wait_s": 1}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -3468,8 +3588,8 @@ Set the scale of a microscopic scene and make its camera, lights, background and
 - **Nearby jobs:** `light_rig` (ordinary sizes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"field_um": 30, "look": "sem"}`
-- **Replies with:** camera, distance, field, look, materials_switched, scale, scale_bar
+- **Example that ran:** `{"field_um": 40, "scale_bar": false, "target": [3000, 0, 500], "um_per_unit": 4}`
+- **Replies with:** camera, distance, field, look, materials_switched, scale
 - **Check with:** `micro_info`
 - **Limits:** Do this first: sizes follow its scale.
 
@@ -3481,7 +3601,7 @@ One detailed cell as a mesh. animal and plant cells hold a nucleus, organelles a
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"cutaway": true, "kind": "animal", "name": "Cell"}`
+- **Example that ran:** `{"cutaway": true, "kind": "animal", "location": [3007, 7, 496], "name": "Cell"}`
 - **Replies with:** body_volume_um3, faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
@@ -3517,8 +3637,8 @@ A virus particle. capsid is an icosahedral shell built by the Caspar-Klug rule f
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"h": 1, "k": 1, "kind": "capsid", "name": "Thing"}`
-- **Replies with:** faces, kind, name, parts, scale, size_nm, vertices
+- **Example that ran:** `{"kind": "corona", "location": [3002.6, 3.6, 499.4], "name": "Visitor", "size_um": 4}`
+- **Replies with:** faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
 ### dna_new
@@ -3812,8 +3932,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
-- **Replies with:** note, on, turned_off, turned_on
+- **Example that ran:** `{}`
+- **Replies with:** toolsets
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3823,8 +3943,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
-- **Replies with:** format, logline, shots, title
+- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
+- **Replies with:** format, logline, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint
