@@ -2670,7 +2670,7 @@ def _whereabouts(cam, places):
         q[:, :2] *= (q[:, 2].mean() / q[:, 2])[:, None]  # left in the picture, also for one that is further away
     size = float(np.ptp(q, axis=0).max())
     words = []
-    for part in (0.08, 0.01):  # places nearly level with each other count as level, unless that is all there is
+    for part in (0.15, 0.05, 0.01):  # places nearly level with each other count as level, unless that is all there is
         levels = []
         for k in range(3):
             order, level = np.argsort(q[:, k], kind="stable"), np.zeros(len(q), int)

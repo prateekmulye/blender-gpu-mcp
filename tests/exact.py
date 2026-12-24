@@ -1902,10 +1902,23 @@ class PictureOnly(Case):
         self.assertEqual(say((0, 5, 0), (0, 0, 0)), ["at the back", "in front"])
         self.assertEqual(say((0, 0, 0), (2, 0, 0), (1, 0, 0), (3, 0, 0)), ["leftmost", "third from the left", "second from the left", "rightmost"])
         self.assertEqual(say((-1, 0, 1), (1, 0, 1), (-1, 0, -1), (1, 0, -1)), ["on the left, at the top", "on the right, at the top", "on the left, at the bottom", "on the right, at the bottom"])
+        self.assertEqual(say(*((x + .1 * y, y, 0) for x in (-1, 1) for y in (0, 1, 2))), [f"{a}, {b}" for a in ("on the left", "on the right") for b in ("in front", "halfway back", "at the back")])  # two columns seen a little from the side
+        self.assertEqual(say(*((x, 0, 0) for x in range(6)))[1:3], ["second from the left", "third from the left"])
         self.assertEqual(say((0, 0, 0), (0, 0, 0)), [None, None])
         self.assertEqual(say((0, 0, 0)), [None])
         # Further away and further right in space, but further left in the picture.
         self.assertEqual(say((4, 0, 0), (5, 10, 0)), ["on the right", "on the left"])
+
+    def test_points_of_a_mesh_are_shown_too(self):
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -2, 0), rotation=(math.pi / 2, 0, 0))
+        name = bpy.context.object.name
+        ops.WORKSPACE, was = self.dir, ops.WORKSPACE
+        try:
+            r = X.op_exact_options({"show": [f"objects/{name}/data/vertices/{i}" for i in range(4)], "engine": "cycles", "samples": 1, "width": 320, "folder": "mesh"})
+        finally:
+            ops.WORKSPACE = was
+        co = [bpy.context.object.matrix_world @ v.co for v in bpy.context.object.data.vertices]
+        self.assertEqual([p["where"] for p in r["points"]], [f"on the {'left' if c.x < 0 else 'right'}, at the {'top' if c.z > 0 else 'bottom'}" for c in co])
 
     def test_numbers_of_a_far_group_do_not_cover_each_other(self):
         o = scattered(n=6)
