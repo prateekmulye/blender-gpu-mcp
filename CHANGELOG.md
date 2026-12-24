@@ -21,6 +21,9 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - `set_timeline` takes `frame` to go to a frame.
 - Motion that exists is visible. `list_objects` says which objects are animated and over which frames, `anim_info` lists the frames of every key, and `keyframe` says when its key joins others. All three name `edit_keys`. A test agent had written new keys over a motion it could not see.
 - An artist's locks hold. `transform`, `set_camera`, `keyframe`, `animate` and `set_props` refuse to change a place, turn or size that is locked in Blender, and `list_objects` shows what is locked. A test agent had moved a locked object and said it had not.
+- `missing_files` lists the lost textures, movie clips, sounds, fonts and caches of a scene, what uses them and where a file of the same name is, and points the scene to it on request. Of two files with the same name it takes neither.
+- Changed: a render that is not told uses the size, samples, denoising and transparent background of the scene, and its reply says the size and samples. It used to make every picture 1024 by 1024 with 64 samples. Give only a width or only a height and the shape of the picture stays. The engine is still Cycles unless you say otherwise. A scene that still has Blender's untouched 4096 samples gets 64.
+- `batch` also takes steps written as `{"transform": {...}}`.
 - `list_objects` and `set_material` name the pictures a material uses, and `show_picture` with `replaces` swaps one for another file while the mapping and the rest stay.
 - `cell_new` can leave out the nucleus.
 - `render`, `render_animation` and `render_passes` take `isolated` to put every setting back afterwards. `solve_camera` takes `tripod` for shots that only turn, and `overlay` for a picture of the tracks. `set_material` takes `shared`.

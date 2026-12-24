@@ -7,12 +7,21 @@ the camera sees it; many copies come from one call. What the replies say is comp
 what Blender reports afterwards, or with where things land in the picture. Standard library only."""
 # proof: {exe} {ws}
 import math
+import os
+import struct
 
 from faults import Server
 
 
 def near(a, b, by=1e-4):
     return len(a) == len(b) and all(abs(x - y) <= by for x, y in zip(a, b))
+
+
+def picture(s, file):
+    """Width, height and kind of a PNG, read from its own header."""
+    with open(os.path.join(s.ws, file), "rb") as f:
+        head = f.read(26)
+    return (*struct.unpack(">II", head[16:24]), {2: "RGB", 6: "RGBA"}[head[25]])
 
 
 def main():
@@ -199,6 +208,25 @@ def main():
     call("set_material", name="Crate", material="Red", base_color=[1, 0, 0, 1])
     assert "nothing was changed" in call("set_material", name="Crate", material="Red")["warning"]
     assert "warning" not in call("set_material", name="Vase", material="Red")
+
+    # A render that is not told uses what the artist set, and says what it used.
+    scene = "scenes/Scene"
+    call("set_props", target=scene + "/render", props={"resolution_x": 192, "resolution_y": 108, "resolution_percentage": 50, "film_transparent": True})
+    call("set_props", target=scene + "/cycles", props={"samples": 7})
+    call("set_camera", location=[8, -8, 6], target=[0, 0, 0])
+    asked = {"samples": 7, "size": [96, 54]}
+    for tool, args, file in (("render", {"output": "own.png"}, "own.png"), ("render_animation", {"frames": "own/f_", "start": 1, "end": 1}, "own/f_0001.png")):
+        got = call(tool, device="cpu", **args)
+        assert {k: got[k] for k in asked} == asked and "scene_changed" not in got, got
+        assert picture(s, file) == (96, 54, "RGBA"), file
+    got = call("render", device="cpu", output="wide.png", width=48, isolated=True)
+    assert got["size"] == [48, 27], got  # one side alone keeps the shape
+    got = call("render", device="cpu", output="own.png")
+    assert got["size"] == [96, 54], got  # and isolated left no trace
+    call("set_props", target=scene + "/cycles", props={"samples": 4096})  # Blender's number for a scene nobody has set
+    got = call("render", device="cpu", output="own.png")
+    assert got["samples"] == 64, got
+    assert call("describe", target=scene + "/cycles")["values"]["samples"] == 4096
     s.close()
     print("OK")
 

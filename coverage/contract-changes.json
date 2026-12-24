@@ -31,5 +31,6 @@
  "render_sprites": "description shortened",
  "job": "New optional key: the same key with the same request gives the job that exists instead of a second one",
  "place_many": "new tool",
+ "missing_files": "new tool",
  "draft_check": "new tool"
 }

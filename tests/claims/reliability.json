@@ -50,5 +50,8 @@
  {"claim": "An object that stood on the ground and no longer does is named in the reply", "test": "tests/plain_edits.py", "line": "assert \"it stood on the ground\" in got[\"warning\"] and \"0.45 m above\" in got[\"warning\"] and \"bottom 0 \" in got[\"warning\"], got"},
  {"claim": "The receipt of a call names exactly the files that appeared on disk, with their sizes", "test": "tests/receipts.py", "line": "assert said == new, (tool, said, new)"},
  {"claim": "draft_check's error is the same when worked out again from its EXR files by other code", "test": "tests/draft_quality.py", "line": "assert abs(mine - rows[i][\"error_percent\"]) < 0.01, (i, mine, rows[i])"},
- {"claim": "The noise of the reference is not blamed on the draft", "test": "tests/draft_quality.py", "line": "assert abs(b - a) < 0.08 * a and abs(b - a) < abs(raw - a), (a, b, raw)"}
+ {"claim": "The noise of the reference is not blamed on the draft", "test": "tests/draft_quality.py", "line": "assert abs(b - a) < 0.08 * a and abs(b - a) < abs(raw - a), (a, b, raw)"},
+ {"claim": "Lost textures and sounds are named, found again by name, and the picture is the same after the fix", "test": "tests/lost_files.py", "line": "assert all(abs(a - b) < 0.01 for a, b in zip(red, after)), (red, after)"},
+ {"claim": "Of two lost-file candidates with the same name neither is taken without being told which", "test": "tests/lost_files.py", "line": "assert \"more than one file\" in rows[\"blue.png\"][\"note\"] and \"now\" not in rows[\"blue.png\"], got"},
+ {"claim": "A render that is not told uses the size, samples and transparency the artist set, and says which", "test": "tests/plain_edits.py", "line": "assert {k: got[k] for k in asked} == asked and \"scene_changed\" not in got, got"}
 ]

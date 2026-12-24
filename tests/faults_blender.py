@@ -147,7 +147,7 @@ class Kept(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(ops, "WORKSPACE", d):
             out = os.path.join(d, "a.png")
             ops.op_render({"output": out, "width": 32, "engine": "workbench"})
-            self.assertEqual(read(), (32, 1080, 100, 777, False, True, "BLENDER_WORKBENCH"))  # what was given stays, as before
+            self.assertEqual(read(), (32, 17, 100, 777, False, True, "BLENDER_WORKBENCH"))  # what was given stays, in the shape of the scene
             sc.render.engine = "CYCLES"
             ops.op_render({"output": out, "width": 32, "height": 16, "samples": 1})
             self.assertEqual(read(), (32, 16, 100, 1, False, True, "CYCLES"))

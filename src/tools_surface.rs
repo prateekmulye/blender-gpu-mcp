@@ -82,6 +82,10 @@ pub fn tools() -> Vec<Tool> {
                      "frames":{"type":"integer","minimum":1,"maximum":100000,"description":"Stop after this many (default all)."},
                      "loop":{"type":"boolean","description":"Start again at the end. Otherwise it holds the last picture."}}), &["path"]))
             .paths(&[PathArg { key: "path", exts: PICTURES, output: false }]),
+        s("missing_files", "Which files does this scene need and not find? Lists lost pictures (pink materials), movie clips, sounds, fonts, volumes, caches and linked files, what uses each, and where a file of the same name is in the workspace. With fix it points the scene to that file. It never chooses between two files of the same name.",
+          obj(json!({"fix":{"type":"boolean","description":"Point the scene to the files found. Without it nothing is changed."},
+                     "look_in":rel("Folder to look in. Default: the whole workspace.")}), &[]))
+            .paths(&[PathArg { key: "look_in", exts: &[], output: false }]),
         s("surface_bake", "Bake any material that ends in one Principled BSDF into textures/<name>/: base_color, orm (occlusion, roughness, metallic in R, G, B), normal, and optionally emission, ao, height and alpha. apply swaps in a plain textured material that export_model can write to GLB. from_object bakes a detailed mesh, with its materials, onto a simpler one. Overlapping UV maps are refused; unwrap makes a new map beside the old ones.",
           obj(json!({"object":name("Mesh to bake onto."),"from_object":name("Detailed mesh to bake from (same place)."),"name":name("Texture folder (default the object's name)."),
                      "size":texture_size("Texture size in pixels (default 1024)."),

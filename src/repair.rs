@@ -323,6 +323,31 @@ fn problems(schema: &Value, args: &Value) -> String {
     all.join("\n")
 }
 
+/// `{"transform": {...}}` as a batch step says the same as `{"tool": "transform", "args": {...}}`.
+fn named_steps(mut args: Value, notes: &mut Vec<String>) -> Value {
+    for (i, step) in args["steps"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        let Some((name, inner)) = step
+            .as_object()
+            .filter(|o| o.len() == 1)
+            .and_then(|o| o.iter().next())
+        else {
+            continue;
+        };
+        if inner.is_object() && crate::tools::all_tools().iter().any(|t| t.name == name) {
+            notes.push(format!(
+                "steps[{i}]: the tool goes in tool, the rest in args"
+            ));
+            *step = json!({"tool": name, "args": inner});
+        }
+    }
+    args
+}
+
 /// Arguments that pass the schema, with what was changed, or an error that
 /// says how to call the tool.
 pub fn repair(tool: &str, schema: &Value, args: Value) -> Result<(Value, Vec<String>), String> {
@@ -330,6 +355,11 @@ pub fn repair(tool: &str, schema: &Value, args: Value) -> Result<(Value, Vec<Str
         return Ok((args, vec![]));
     };
     let mut notes = Vec::new();
+    let args = if tool == "batch" {
+        named_steps(args, &mut notes)
+    } else {
+        args
+    };
     let fixed = fix(schema, args, "arguments", &mut notes);
     if validate(schema, &fixed, "arguments").is_ok() {
         return Ok((fixed, notes));
@@ -429,6 +459,12 @@ mod tests {
             good("batch", agent),
             json!({"steps":[{"tool":"keyframe","args":{"name":"A","frame":5}}]})
         );
+        let short = json!({"steps":[{"keyframe":{"name":"A","frame":5}}]});
+        assert_eq!(
+            good("batch", short),
+            json!({"steps":[{"tool":"keyframe","args":{"name":"A","frame":5}}]})
+        );
+        bad("batch", json!({"steps":[{"no_such_tool":{"a":1}}]}));
         let said = bad("batch", json!({"steps":[{"name":"A","move_by":[0,0,0.1]}]}));
         assert!(said.contains("{\"tool\":\"transform\",\"args\""), "{said}");
         let whole = repair("set_timeline", &schema("set_timeline"), json!({"fps":24.0})).unwrap();

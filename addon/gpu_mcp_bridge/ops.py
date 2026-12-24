@@ -1340,11 +1340,36 @@ def _require_render_input_cycles_preferences(scene, use_sequencer, override_stri
                 _cycles_preferences()
 
 
+def _picture_size(args, r):
+    """What was asked for, else the scene's own size. One side alone keeps the scene's shape."""
+    own = [max(16, int(n * r.resolution_percentage / 100)) for n in (r.resolution_x, r.resolution_y)]
+    width, height = (_int(args, k, None, 16, MAX_RES) if k in args else None for k in ("width", "height"))
+    if width and not height:
+        height = min(MAX_RES, max(16, round(width * own[1] / own[0])))
+    elif height and not width:
+        width = min(MAX_RES, max(16, round(height * own[0] / own[1])))
+    return width or own[0], height or own[1]
+
+
+# Blender's own number for a scene nobody has set. Minutes per picture on a processor, so it is not taken as a wish.
+UNTOUCHED_SAMPLES = 4096
+
+
+def _render_used(scene):
+    """The size and samples of the render that was just set up, for the reply."""
+    r, used = scene.render, {}
+    used["size"] = [int(n * r.resolution_percentage / 100) for n in (r.resolution_x, r.resolution_y)]
+    if r.engine == "CYCLES":
+        used["samples"] = scene.cycles.samples
+    elif "EEVEE" in r.engine and hasattr(scene.eevee, "taa_render_samples"):
+        used["samples"] = scene.eevee.taa_render_samples
+    return used
+
+
 def _configure_render(args, *, use_sequencer=True, override_strip_engines=False, across_frames=False):
     scene = _scene()
     engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
-    width = _int(args, "width", 1024, 16, MAX_RES)
-    height = _int(args, "height", 1024, 16, MAX_RES)
+    width, height = _picture_size(args, scene.render)
     device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
         device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
@@ -1354,16 +1379,15 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False,
     r.resolution_x, r.resolution_y = width, height
     r.resolution_percentage = 100
     comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-    alpha_out = bool(args.get("transparent", False)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
+    alpha_out = bool(args.get("transparent", r.film_transparent)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
     r.film_transparent = alpha_out or bool(comp is not None and comp.get("bgmcp_film_transparent"))
     _render_format(r.image_settings, "PNG")
     r.image_settings.color_mode = "RGBA" if alpha_out else "RGB"
     if engine == "cycles":
         r.engine = "CYCLES"
         c = scene.cycles
-        c.samples = _int(args, "samples", 64, 1, 4096)
-        c.use_adaptive_sampling = True
-        c.use_denoising = bool(args.get("denoise", True))
+        c.samples = _int(args, "samples", 64 if c.samples == UNTOUCHED_SAMPLES else c.samples, 1, 4096)
+        c.use_denoising = bool(args.get("denoise", c.use_denoising))
         if c.use_denoising:
             if hasattr(c, "denoiser"):
                 c.denoiser = "OPENIMAGEDENOISE"
@@ -1376,7 +1400,7 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False,
         r.engine = eid
         ee = scene.eevee
         if hasattr(ee, "taa_render_samples"):
-            ee.taa_render_samples = _int(args, "samples", 64, 1, 4096)
+            ee.taa_render_samples = _int(args, "samples", ee.taa_render_samples, 1, 4096)
         device = {"device": "GPU", "backend": "EEVEE", "gpus": []}
     else:
         r.engine = "BLENDER_WORKBENCH"
@@ -1406,7 +1430,7 @@ def op_render(args):
             bpy.ops.render.render(write_still=True)
             _wrote(part)
         scene.render.filepath = out
-        result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+        result = {"output": out, "engine": engine, **_render_used(scene), "device": device, "seconds": round(time.monotonic() - t0, 3)}
         if args.get("preview"):
             result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
     if scope.changed:
@@ -1926,9 +1950,9 @@ from . import ops_vehicle  # noqa: E402
 
 OPS.update(ops_vehicle.OPS)
 
-from . import ops_budget, ops_copies, ops_garment, ops_keys, ops_marks, ops_picture, ops_signal  # noqa: E402
+from . import ops_budget, ops_copies, ops_garment, ops_keys, ops_lost, ops_marks, ops_picture, ops_signal  # noqa: E402
 
-for _m in (ops_budget, ops_copies, ops_garment, ops_keys, ops_marks, ops_picture, ops_signal):
+for _m in (ops_budget, ops_copies, ops_garment, ops_keys, ops_lost, ops_marks, ops_picture, ops_signal):
     OPS.update(_m.OPS)
 OPS.update(ops_drive.OPS)
 OPS.update(ops_rig.OPS)

@@ -17,9 +17,16 @@ const SAYS: &str = include_str!("says.txt");
 /// The same thing in other words, for any tool.
 const SAME: &[(&str, &str)] = &[
     ("colour", "color"),
+    ("clone", "copy"),
     ("creature", "character"),
+    ("dim", "dimmer"),
+    ("duplicate", "copy"),
     ("erase", "delete"),
     ("film", "video"),
+    ("gone", "missing"),
+    ("identical", "copy"),
+    ("lamp", "light"),
+    ("lost", "missing"),
     ("movie", "video"),
     ("photo", "image"),
     ("picture", "image"),
@@ -39,7 +46,7 @@ const STOP: &[&str] = &[
     "give", "has", "how", "i", "in", "into", "is", "it", "its", "like", "look", "looks", "make",
     "me", "my", "need", "of", "on", "one", "or", "out", "please", "so", "some", "that", "the",
     "them", "then", "these", "they", "this", "to", "up", "use", "using", "want", "was", "what",
-    "when", "with", "you", "your",
+    "when", "with", "you", "your", "already", "there", "exist", "existing",
 ];
 
 /// Light stemming: enough to match "waves" with "wave" and "tracking" with "track".
@@ -113,6 +120,7 @@ const EDITS: &[&str] = &[
     "bend",
     "change",
     "delete",
+    "dim",
     "edit",
     "fix",
     "lower",
@@ -127,6 +135,8 @@ const EDITS: &[&str] = &[
     "rotate",
     "shift",
     "shorten",
+    "slow",
+    "speed",
     "straighten",
     "tweak",
 ];

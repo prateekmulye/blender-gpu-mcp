@@ -16,18 +16,17 @@ import warnings
 import bpy
 
 
-# What a render fills in when it is not told: (arguments, group of settings, setting).
+# What a render may set by itself when it is not told: (arguments, group of settings, setting).
 # None of the arguments given means the scene keeps its own value.
 FILLED_IN = (
-    (("width",), "render", "resolution_x"),
-    (("height",), "render", "resolution_y"),
+    (("width", "height"), "render", "resolution_x"),
+    (("width", "height"), "render", "resolution_y"),
     (("width", "height"), "render", "resolution_percentage"),
     (("engine",), "render", "engine"),
     (("transparent",), "render", "film_transparent"),
     (("transparent",), "image", "color_mode"),
     (("samples",), "eevee", "taa_render_samples"),
     (("samples",), "cycles", "samples"),
-    ((), "cycles", "use_adaptive_sampling"),
     (("denoise",), "cycles", "use_denoising"),
     (("denoise",), "cycles", "denoiser"),
     (("denoise",), "cycles", "denoising_use_gpu"),

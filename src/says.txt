@@ -13,7 +13,7 @@ join_objects: combine merge parts single mesh together one object unite
 shade: smooth faceted flat shading polished normals low poly look
 set_material: glass metal gold silver chrome copper wood plastic rubber skin wax marble stone ceramic frosted shiny matte glossy reflective glowing neon see-through transparent color paint red blue green texture look iridescent soap bubble
 add_modifier: rounded edges soften bevel duplicate copies row repeat pattern mirror symmetrical thicken fewer polygons smoother stairs fence
-add_light: lamp spotlight bulb sun glow illuminate brighten warm cold ceiling candle torch street light window light shadow, make the lamp brighter, dimmer, softer, warmer, half as strong, reduce or change the light strength, color of a light that exists
+add_light: lamp spotlight bulb sun glow illuminate brighten warm cold ceiling candle torch street light window light shadow, make the lamp brighter, dimmer, softer, warmer, half as strong, reduce or change the light strength, color of a light that exists, turn the light up or down, brightness, intensity, key light, fill light, rim light, too strong, too bright
 set_camera: view angle point aim look at from above below behind front close up wide shot framing camera position
 scene_check: does it look right is anything floating hidden cut off too dark out of frame overlapping review critique problems without seeing check my shot composition blind
 set_world: background colour ambient sky void black white backdrop environment
@@ -52,7 +52,7 @@ mesh_edit: extrude pull out faces edges vertices inset window loop cut bevel hol
 mesh_from_data: points list vertices faces formula equation custom shape coordinates mathematical generated
 curve_new: pipe tube wire cable rope path road rail vine tentacle curved line spiral spline
 text_new: letters words title lettering sign logo type font 3d writing caption name
-place_many: many copies of a thing, 40 houses in two rows, repeat, duplicate, clone, a row of trees, line of columns, chairs around a table, grid of crates, fence posts, street of houses with small differences, ring, orchard, crowd of props
+place_many: many copies of a thing, copy one object, another one just like it, a second one identical to the first, 40 houses in two rows, repeat, duplicate, clone, a row of trees, line of columns, chairs around a table, grid of crates, fence posts, street of houses with small differences, ring, orchard, crowd of props
 convert: turn into real geometry mesh curve apply freeze text to mesh
 boolean: cut hole through subtract carve out combine shapes merge solid drill window opening intersect slice
 mesh_info: check watertight 3d printing manifold holes problems polygon count triangles healthy errors
@@ -63,7 +63,7 @@ armature_new: skeleton bones joints spine legs arms rig character creature dog b
 rig_bind: attach mesh to bones skin weights follow skeleton deform bind character
 pose_keys: bend elbow knee wave arm head turn walk run jump pose gesture acting character animation kick punch sit nod
 animate: change over time fade light flicker colour setting pulse any property dimming animate value blink
-edit_keys: retime slower faster speed up slow down longer shorter later earlier delay hold shift slide delete remove clear keyframe key timing last key existing animation motion dope sheet
+edit_keys: retime slower faster speed up slow down longer shorter later earlier delay hold shift slide delete remove clear keyframe key timing last key existing animation motion dope sheet, play at half speed, take twice as long, slow motion, too fast, too slow, make the bounce or the door opening longer
 shape_key: smile sad happy expression face mouth blink eyelids morph facial emotion talk lips phoneme squash
 nla_strip: repeat walk cycle loop blend between actions clips layer animations run then combine animation times
 bake_anim: freeze constraints ik into keys for the game engine
@@ -166,6 +166,7 @@ scatter: plant a forest, spread grass, rocks or trees over a surface, line a roa
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera evaluated instances from geometry nodes, how many copies
 surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
+missing_files: which files are missing, lost textures, pink or purple materials, pictures gone after moving the folder, can't find images, broken links, relink, repair file paths, where did my textures go, is everything there before I send it
 show_picture: change swap replace the texture image file of a material picture photo image poster painting billboard sign on wall plane surface tv television screen monitor phone cinema projector play video movie numbered png frames image sequence
 surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
 surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo
