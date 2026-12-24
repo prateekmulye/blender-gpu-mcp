@@ -1,9 +1,9 @@
 {
  "suite": "tests/destruct.py",
  "command": "python3 tests/destruct.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 05:59 UTC",
- "seconds": 15,
- "commit": "ad6719400edd",
+ "date": "2026-12-24 07:16 UTC",
+ "seconds": 11,
+ "commit": "83e775ef8ad9",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "3766fde036285750",
- "product": "bcc1d012280ebb84",
+ "product": "81bbd2689d5fc496",
  "calls": 22,
  "refused": 11,
  "claims": [

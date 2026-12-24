@@ -11,8 +11,6 @@ err list_objects: arguments.offset must be at least 0
 err list_objects: arguments.limit must be at least 1
 err list_objects: arguments.limit must be at most 500
 E2E PASS
-$ npm ci --silent 
-
 $ npx playwright install chromium 
 
 $ node check.mjs WORKSPACE models/crate.glb sprites/crate.asset.json 
@@ -21,10 +19,10 @@ three: 2 meshes (2 with UVs, 0 skinned, 0 bones, 0 morph targets), 1 animation c
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/crate.glb sprites/crate.asset.json 
-[2m2026-12-24T06:13:30.269574Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
-[2m2026-12-24T06:13:30.270381Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-24T06:13:30.272607Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:30.272660Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:00.954541Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
+[2m2026-12-24T07:09:00.970107Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-24T07:09:01.000672Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:01.001071Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 1 animations, 0 skins, 2 meshes, 2 materials (0 normal maps, 0 color maps), 2 nodes; extras [Crate: {"collider":"convex"}; Gem: {"collider":"convex"}]; atlas 256x512 = 32 frames
 $ node check.mjs WORKSPACE models/head_low.glb sprites/doodle.asset.json 
 validator: 0 errors, 0 warnings, extensions used: , required: 
@@ -32,10 +30,10 @@ three: 1 meshes (1 with UVs, 0 skinned, 0 bones, 0 morph targets), 0 animation c
 phaser: 2 frames, animations blink_s:2
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/head_low.glb sprites/doodle.asset.json 
-[2m2026-12-24T06:13:31.713099Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
-[2m2026-12-24T06:13:31.713833Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-24T06:13:31.715849Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:31.715903Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:02.021578Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
+[2m2026-12-24T07:09:02.022319Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-24T07:09:02.024492Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:02.024520Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 0 animations, 0 skins, 1 meshes, 1 materials (1 normal maps, 0 color maps), 1 nodes; extras []; atlas 96x48 = 2 frames
 $ node check.mjs WORKSPACE models/limb.glb sprites/crate.asset.json 
 validator: 0 errors, 1 warnings, extensions used: , required: 
@@ -44,10 +42,10 @@ three: 1 meshes (1 with UVs, 1 skinned, 2 bones, 1 morph targets), 2 animation c
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/limb.glb sprites/crate.asset.json 
-[2m2026-12-24T06:13:32.713162Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
-[2m2026-12-24T06:13:32.713879Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-24T06:13:32.715973Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:32.716048Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:03.096856Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
+[2m2026-12-24T07:09:03.097624Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-24T07:09:03.099756Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:03.099782Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 2 animations, 1 skins, 1 meshes, 0 materials (0 normal maps, 0 color maps), 4 nodes; extras []; atlas 256x512 = 32 frames
 $ node check.mjs WORKSPACE models/crate2.glb sprites/crate.asset.json 
 validator: 0 errors, 0 warnings, extensions used: , required: 
@@ -55,10 +53,10 @@ three: 1 meshes (1 with UVs, 0 skinned, 0 bones, 0 morph targets), 0 animation c
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/crate2.glb sprites/crate.asset.json 
-[2m2026-12-24T06:13:33.666823Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
-[2m2026-12-24T06:13:33.667563Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-24T06:13:33.669621Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:33.669674Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:04.125268Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
+[2m2026-12-24T07:09:04.126043Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-24T07:09:04.128135Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:04.128185Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 0 animations, 0 skins, 1 meshes, 0 materials (0 normal maps, 0 color maps), 1 nodes; extras []; atlas 256x512 = 32 frames
 $ node check.mjs WORKSPACE models/vfx.glb sprites/crate.asset.json 
 validator: 0 errors, 0 warnings, extensions used: , required: 
@@ -66,16 +64,16 @@ three: 3 meshes (3 with UVs, 0 skinned, 0 bones, 10 morph targets), 3 animation 
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/vfx.glb sprites/crate.asset.json 
-[2m2026-12-24T06:13:34.617887Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
-[2m2026-12-24T06:13:34.618640Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-24T06:13:34.620721Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:34.620778Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:05.136567Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
+[2m2026-12-24T07:09:05.137382Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-24T07:09:05.139643Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:05.139668Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 3 animations, 0 skins, 3 meshes, 0 materials (0 normal maps, 0 color maps), 3 nodes; extras []; atlas 256x512 = 32 frames
 $ cargo run --locked --release --quiet -- WORKSPACE models/missing.glb sprites/crate.asset.json 
-[2m2026-12-24T06:13:34.887201Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
-[2m2026-12-24T06:13:34.887908Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-24T06:13:34.889976Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:34.890031Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-24T06:13:34.916444Z[0m [31mERROR[0m [2mbevy_asset::server[0m[2m:[0m Path not found: WORKSPACE/models/missing.glb
+[2m2026-12-24T07:09:05.412914Z[0m [32m INFO[0m [2mbevy_app::terminal_ctrl_c_handler[0m[2m:[0m Skipping installing `Ctrl+C` handler as one was already installed. Please call `TerminalCtrlCHandlerPlugin::gracefully_exit` in your own `Ctrl+C` handler if you want Bevy to gracefully exit on `Ctrl+C`.
+[2m2026-12-24T07:09:05.413764Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-24T07:09:05.415967Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:05.416020Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-24T07:09:05.446119Z[0m [31mERROR[0m [2mbevy_asset::server[0m[2m:[0m Path not found: WORKSPACE/models/missing.glb
 BEVY FAIL: model did not load: Path not found: WORKSPACE/models/missing.glb
 ENGINES PASS

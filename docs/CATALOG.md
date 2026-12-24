@@ -348,7 +348,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
+- **Example that ran:** `{"path": ""}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -3356,7 +3356,7 @@ Find the right tool from a plain sentence, for example "make the flag wave in th
 - **Nearby jobs:** `guide` (how to do a whole job)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"task": "Cut a round hole through the Wall."}`
+- **Example that ran:** `{"task": "retime animation"}`
 - **Replies with:** also, close_match, guides, tools
 - **Limits:** One action per search, in everyday words.
 
@@ -3369,8 +3369,8 @@ Run any tool by name. Find the name and its arguments with find_tools first.
 - **Needs first:** a tool's name from find_tools
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"args": {"object": "Sea"}, "tool": "ocean"}`
-- **Replies with:** frames, object, resolution, sea_seconds, size_m
+- **Example that ran:** `{"args": {}, "tool": "list_workspace"}`
+- **Replies with:** files, workspace
 - **Limits:** Only listed with serve --compact.
 
 ## core
@@ -3393,8 +3393,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
-- **Replies with:** toolsets
+- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
+- **Replies with:** note, on, turned_off, turned_on
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3404,8 +3404,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
-- **Replies with:** format, logline, title
+- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
+- **Replies with:** format, logline, shots, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint

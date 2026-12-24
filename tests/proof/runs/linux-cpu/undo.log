@@ -5,6 +5,7 @@ exact: 11 kinds of change taken back and brought again; scenes that differ from 
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/says
 says: a batch as an agent wrote it: 0 ok checkpoint saved checkpoint step-11 at step 11
 1 ok transform name=Crate
+  runs_into: it goes into Cube. Unless that is meant, move it
 (arguments corrected: arguments.steps[0].params: named args; arguments.steps[0].type: named tool; arguments.steps[1].params: named args; arguments.steps[1].type: named tool)
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/says
 says: the reply names what went back, and a restore that changes nothing says so
@@ -41,5 +42,5 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
-stopped: 12 undos killed; the scene was whole each time: {'before': 2, 'after': 10}
+stopped: 12 undos killed; the scene was whole each time: {'before': 1, 'after': 11}
 UNDO OK

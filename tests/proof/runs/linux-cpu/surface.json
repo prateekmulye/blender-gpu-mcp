@@ -1,9 +1,9 @@
 {
  "suite": "tests/surface.py",
  "command": "python3 tests/surface.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 05:54 UTC",
- "seconds": 143,
- "commit": "ad6719400edd",
+ "date": "2026-12-24 07:18 UTC",
+ "seconds": 104,
+ "commit": "83e775ef8ad9",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "4380f9c27d937e0e",
- "product": "bcc1d012280ebb84",
+ "product": "81bbd2689d5fc496",
  "calls": 115,
  "refused": 15,
  "claims": [
