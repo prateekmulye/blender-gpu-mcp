@@ -32,7 +32,7 @@ fn look() -> Value {
     json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
 }
 pub(crate) fn isolated() -> Value {
-    json!({"type":"boolean","description":"Put every render setting and the camera back afterwards. Without it, what you gave stays on the scene."})
+    json!({"type":"boolean","description":"false keeps what you gave on the scene. Default: only for this picture. true also removes a camera it added."})
 }
 pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
@@ -672,6 +672,9 @@ pub struct Session {
     pub depth: u32,
     /// The current call got as far as Blender.
     pub reached: bool,
+    /// Things from before this session that the same words could mean another of, until it was
+    /// asked which one. None: not looked yet.
+    pub unclear: Option<BTreeSet<String>>,
     /// What the last call did, in the same words for every tool (session::receipt).
     pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
@@ -714,6 +717,7 @@ impl Session {
             wants_folder: None,
             depth: 0,
             reached: false,
+            unclear: None,
             receipt: Value::Null,
             precise: None,
         }

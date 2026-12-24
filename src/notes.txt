@@ -18,7 +18,7 @@ add_light | light_rig: light a subject in one step; world_sky: daylight or HDRI;
 set_camera | camera_lens: zoom, blur, focus; turntable: orbit; keyframe: moving camera | - | scene_check, render | Aims once; it does not follow. For that use constraint TRACK_TO.
 set_world | world_sky: sky, sunset or HDRI; fog: haze in the air | - | render | One flat color.
 import_model | usd_import: USD; alembic_import: baked animation; vdb_import: smoke; motion_import: motion capture; asset_link: a published studio asset | file in the workspace | list_objects, mesh_info | Check the size: units differ between programs.
-render | render_animation: movie; render_passes: depth and masks; render_sprites: game sprites; scene_check: check framing without a picture | camera, light | picture_scopes, scene_check | Black picture: no light. Slow: fewer samples or the eevee engine. Size and samples not given come from the scene; the engine is cycles unless given.
+render | render_animation: movie; render_passes: depth and masks; render_sprites: game sprites; scene_check: check framing without a picture | camera, light | picture_scopes, scene_check | Black picture: no light. Slow: fewer samples or the eevee engine. Size and samples not given come from the scene; the engine is cycles unless given. What is given is for this picture only; render_settings changes the scene.
 scene_check | render: see it; world_report: cost of a big world; mesh_info: one mesh | camera | - | Measures boxes and samples, so a thin gap can be missed.
 render_sprites | render: one picture; export_model: the 3D model itself | objects | - | Never overwrites unless told to.
 export_model | usd_export: film tools; alembic_export: baked geometry; precise_export: CAD and 3D printing | objects | - | Procedural looks don't travel: run surface_bake first. Simulations: sim_to_keys first.
@@ -100,7 +100,7 @@ precise_tx | checkpoint: the whole scene | precise_model | precise_inspect | Onl
 precise_export | export_model: game engines | precise_model | precise_inspect | -
 precise_place | precise_model: place true does it in one call | precise_model | mesh_info | Replaces objects with the same names.
 job | batch: several quick calls in one; render_animation: a short sequence you can wait for | - | - | A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
-render_animation | job: a render longer than a minute; render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first. Size and samples not given come from the scene; the engine is cycles unless given.
+render_animation | job: a render longer than a minute; render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first. Size and samples not given come from the scene; the engine is cycles unless given. What is given is for this picture only; render_settings changes the scene.
 draft_check | render_animation: the shot itself; style_measure: how close a look is | camera and lights | - | Times are one measurement each on this computer. An EEVEE draft differs in look too, not only in noise.
 render_passes | layers_render: many layers and frames; handoff_pack: for AI video | camera | - | -
 camera_lens | set_camera: place and aim | camera | scene_check, render | -

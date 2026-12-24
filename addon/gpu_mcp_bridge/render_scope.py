@@ -2,10 +2,11 @@
 
 A render has to change the engine, size, samples, device, output path, format,
 passes and sometimes the camera. `Scope` remembers all of them first. If the
-render fails they all go back. If it works, the settings the caller gave stay, as the
-render tools promise, and the ones a render only filled in with a default go
-back: asking for a wider picture must not cost the artist their sample count.
-An isolated render puts everything back.
+render fails they all go back. If it works they go back too: a small test picture
+must not cost the artist their size, engine and sample count. Only a camera that the
+scene did not have stays, so the next step has one. An isolated render takes that out
+as well. With isolated false, the settings the caller gave stay on the scene, and the
+ones a render only filled in with a default go back.
 
 The picture itself is written with `outputs.staged`, so a failed render never
 leaves a half file where a good one was.
@@ -77,7 +78,7 @@ def _read(owner, only):
 class Scope:
     """`with Scope(scene, isolated) as s:` around everything from the first setting to the finished file."""
 
-    def __init__(self, scene, isolated=False, given=()):
+    def __init__(self, scene, isolated=None, given=()):
         self.scene, self.isolated, self.changed = scene, isolated, False
         self.filled_in = {(group, key) for names, group, key in FILLED_IN if not any(n in given for n in names)}
         self.layer = bpy.context.view_layer
@@ -99,7 +100,7 @@ class Scope:
         if kind is not None or self.isolated:
             self.restore()
         else:
-            self._put_back([(name, owner, only, {k: v for k, v in old.items() if (name, k) in self.filled_in})
+            self._put_back([(name, owner, only, {k: v for k, v in old.items() if self.isolated is None or (name, k) in self.filled_in})
                             for name, owner, only, old in self.saved])
             self.changed = self.scene.camera != self.camera or any(
                 # Where the last picture went says nothing about the scene.

@@ -87,7 +87,7 @@ def _frame_paths(r, prefix, file_format, frames):
 
 
 def op_render_animation(args):
-    with Scope(_scene(), bool(args.get("isolated")), args) as scope:
+    with Scope(_scene(), args.get("isolated"), args) as scope:
         out = _render_animation(args)
     if scope.changed:
         out["scene_changed"] = True
@@ -191,7 +191,7 @@ def _render_animation(args):
 # ------------------------------------------------------------- passes
 
 def op_render_passes(args):
-    with Scope(_scene(), bool(args.get("isolated")), args) as scope:
+    with Scope(_scene(), args.get("isolated"), args) as scope:
         out = _render_passes(args)
     if scope.changed:
         out["scene_changed"] = True

@@ -198,6 +198,32 @@ def main():
     assert "it stood on Crate" in got["warning"] and "below" in got["warning"], got
     call("transform", name="Vase", on="Crate")
 
+    # A plain move off what carried it is named too, but not one onto something else.
+    top = row("Crate")["top"]
+    got = call("transform", name="Vase", location=[8, 0, top + 0.3])
+    assert "it stood on Crate" in got["warning"], got
+    call("add_primitive", kind="cube", name="Shelf", size=1, location=[8, 0, 2.5])
+    call("transform", name="Vase", on="Shelf")
+    got = call("transform", name="Vase", location=[1, 0, top + (row("Vase")["top"] - row("Vase")["bottom"]) / 2])
+    assert "warning" not in got, got
+
+    # What lies inside a thing without being attached stays behind when it is moved, and the reply says so.
+    call("add_primitive", kind="cylinder", name="Lantern", size=1, location=[-5, 0, 0.5])
+    call("add_light", kind="point", name="Glow", energy=5, location=[-5, 0, 0.5])
+    got = call("transform", name="Lantern", move_by=[1, 0, 0])
+    assert "Glow was inside Lantern" in got["left_behind"] and "did not move" in got["left_behind"], got
+    got = call("transform", name="Glow", move_by=[1, 0, 0])
+    assert "left_behind" not in got, got
+    got = call("transform", name="Crate", move_by=[0, 0.1, 0])
+    assert "left_behind" not in got, got
+
+    # Refused as a whole: scale and place stay as they were when apply cannot be done.
+    call("place_many", objects=["Lantern"], count=2, name="Row")
+    twin = next(o["name"] for o in call("list_objects")["objects"] if o["name"].startswith("Row"))
+    was = row(twin)
+    assert "shares its mesh" in refused("transform", name=twin, scale=[3, 3, 3], location=[0, 0, 9], apply=True)
+    assert row(twin) == was
+
     # A key over motion that exists says what the motion had there.
     call("keyframe", name="Vase", frame=1, location=[0, 0, 5])
     call("keyframe", name="Vase", frame=11, location=[10, 0, 5])
@@ -219,14 +245,40 @@ def main():
         got = call(tool, device="cpu", **args)
         assert {k: got[k] for k in asked} == asked and "scene_changed" not in got, got
         assert picture(s, file) == (96, 54, "RGBA"), file
-    got = call("render", device="cpu", output="wide.png", width=48, isolated=True)
-    assert got["size"] == [48, 27], got  # one side alone keeps the shape
+    got = call("render", device="cpu", output="wide.png", width=48, samples=2, engine="cycles")
+    assert got["size"] == [48, 27] and "scene_changed" not in got, got  # one side alone keeps the shape
     got = call("render", device="cpu", output="own.png")
-    assert got["size"] == [96, 54], got  # and isolated left no trace
+    assert got["size"] == [96, 54], got  # and a small test picture left no trace
+    assert got["samples"] == 7, got
     call("set_props", target=scene + "/cycles", props={"samples": 4096})  # Blender's number for a scene nobody has set
     got = call("render", device="cpu", output="own.png")
     assert got["samples"] == 64, got
     assert call("describe", target=scene + "/cycles")["values"]["samples"] == 4096
+
+    # The color of a thing is said in a word, so "the red one" can be found.
+    call("reset_scene")
+    words = {"red": [0.8, 0.02, 0.02], "dark green": [0.01, 0.08, 0.02], "blue": [0.02, 0.05, 0.8], "yellow": [0.9, 0.7, 0.02],
+             "brown": [0.2, 0.08, 0.03], "white": [0.9, 0.9, 0.9], "black": [0.005, 0.005, 0.005], "grey": [0.2, 0.2, 0.2], "orange": [0.9, 0.2, 0.01]}
+    for i, (word, rgb) in enumerate(words.items()):
+        call("add_primitive", kind="cube", name=word, location=[3 * i, 0, 0])
+        call("set_material", name=word, material=word + " paint", base_color=rgb + [1])
+    call("add_primitive", kind="cube", name="bare", location=[0, 9, 0])
+    for o in call("list_objects")["objects"]:
+        assert o.get("color") == (None if o["name"] == "bare" else o["name"]), o
+
+    # What was moved long ago can be put back, and the list says so.
+    assert "changed_earlier" not in call("list_objects")
+    call("transform", name="blue", location=[6, 5, 0])
+    call("transform", name="red", location=[0, 5, 0])
+    page = call("list_objects")
+    assert page["changed_earlier"] == ['red: transform {"location":[[0,0,0],[0,5,0]]}', 'blue: transform {"location":[[6,0,0],[6,5,0]]}'], page
+    assert "undo and object" in page["changed_earlier_note"]
+    s.tool("checkpoint", action="undo", object="blue")
+    assert near(row("blue")["location"], [6, 0, 0]) and near(row("red")["location"], [0, 5, 0])
+    assert [c.split(":")[0] for c in call("list_objects")["changed_earlier"]] == ["red"]
+    call("delete_object", name="red")
+    call("add_primitive", kind="cube", name="red")
+    assert "changed_earlier" not in call("list_objects")
 
     # What is easy to mix up is said by the list, before anything is moved.
     call("reset_scene")

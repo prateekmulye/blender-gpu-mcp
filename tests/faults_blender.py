@@ -147,9 +147,11 @@ class Kept(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(ops, "WORKSPACE", d):
             out = os.path.join(d, "a.png")
             ops.op_render({"output": out, "width": 32, "engine": "workbench"})
+            self.assertEqual(read(), (1998, 1080, 50, 777, False, True, "CYCLES"))  # a test picture costs the artist nothing
+            ops.op_render({"output": out, "width": 32, "engine": "workbench", "isolated": False})
             self.assertEqual(read(), (32, 17, 100, 777, False, True, "BLENDER_WORKBENCH"))  # what was given stays, in the shape of the scene
             sc.render.engine = "CYCLES"
-            ops.op_render({"output": out, "width": 32, "height": 16, "samples": 1})
+            ops.op_render({"output": out, "width": 32, "height": 16, "samples": 1, "isolated": False})
             self.assertEqual(read(), (32, 16, 100, 1, False, True, "CYCLES"))
 
     def test_fog_keeps_its_box_and_where_the_artist_moved_it(self):
@@ -528,14 +530,29 @@ class Faults(unittest.TestCase):
                 self.assertGreater((self.ws / name).stat().st_size, 50)
                 self.assertEqual(self.state(), before)
 
-    def test_a_normal_render_keeps_its_settings(self):
+    def test_a_normal_render_leaves_the_artists_settings(self):
         self.shot(camera=False)
+        before = self.state()
         out = ops.op_render(self.calls()["still.png"][1])
+        self.assertTrue(out["scene_changed"])  # the scene had no camera, and now it has one
+        self.assertEqual(bpy.context.scene.camera.name, "Camera")
+        bpy.data.cameras.remove(bpy.data.cameras["Camera"], do_unlink=True)
+        self.assertEqual(self.state(), before)
+        self.shot()
+        before = self.state()
+        for name, (op, args) in self.calls().items():
+            with self.subTest(name):
+                self.assertNotIn("scene_changed", op(args))
+                self.assertEqual(self.state(), before)
+
+    def test_isolated_false_keeps_what_was_given(self):
+        self.shot(camera=False)
+        out = ops.op_render(self.calls(isolated=False)["still.png"][1])
         sc = bpy.context.scene
         self.assertEqual((sc.render.engine, sc.render.resolution_x, sc.cycles.samples, sc.camera.name), ("CYCLES", 32, 1, "Camera"))
         self.assertEqual(sc.render.filepath, str(self.ws / "still.png"))
         self.assertTrue(out["scene_changed"])
-        self.assertNotIn("scene_changed", ops.op_render(self.calls()["still.png"][1]))
+        self.assertNotIn("scene_changed", ops.op_render(self.calls(isolated=False)["still.png"][1]))
 
     # ------------------------------------------------- R04: export numbers describe the file
 
