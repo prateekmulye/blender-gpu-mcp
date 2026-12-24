@@ -36,7 +36,7 @@ def tool(tool_name, ok=True, **args):
     if bool(r.get("isError")) == ok:
         raise SystemExit(f"{tool_name}: expected {'success' if ok else 'a refusal'}, got: {text[:1500]}")
     print(f"{'ok ' if ok else 'err'} {tool_name}: {text.splitlines()[0][:200]}", flush=True)
-    return json.loads(text[text.index("{"):]) if ok and "{" in text else text
+    return json.JSONDecoder().raw_decode(text)[0] if ok and text.startswith("{") else text
 
 
 def plain(code, *argv):

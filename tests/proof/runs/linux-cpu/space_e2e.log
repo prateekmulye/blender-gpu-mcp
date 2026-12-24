@@ -1,0 +1,183 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":0.9,"location":[3,-2,1],"name":"Mark","size":[0.2,0.2,0.2],"top":1.1}
+ok  space_place: {"at_m":["0","0","0"],"from_origin":"0 nm","in":"universe","made":true,"marker":"Set","place":"Set","smallest_step_in_blender":"1 nm"}
+ok  space_place: {"at_m":["5","0","0"],"from_origin":"5 m","in":"Set","made":true,"marker":"Prop","objects":["Mark"],"place":"Prop","smallest_step_in_blender":"239 nm"}
+ok  space_origin: {"axes":"Set","origins":[{"at_m":["0","0","0"],"place":"Set"}]}
+ok  save_blend: {"output":"look1.blend"}
+ok  space_place: {"at_m":["5.001","0","0"],"from_origin":"5.001 m","in":"Set","marker":"Prop","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"999.928 um","place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  save_blend: {"output":"look2.blend"}
+   at 0 m: moved [0.0010004043579101562, 0.0, 0.0]
+ok  space_place: {"at_m":["8192","0","0"],"from_origin":"0 nm","in":"universe","marker":"Set","place":"Set","smallest_step_in_blender":"1 nm"}
+ok  space_place: {"at_m":["5","0","0"],"from_origin":"5 m","in":"Set","marker":"Prop","objects":["Mark"],"place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  space_origin: {"axes":"Set","origins":[{"at_m":["0","0","0"],"place":"Set"}]}
+ok  save_blend: {"output":"look3.blend"}
+ok  space_place: {"at_m":["5.001","0","0"],"from_origin":"5.001 m","in":"Set","marker":"Prop","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"999.928 um","place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  save_blend: {"output":"look4.blend"}
+   at 8192 m: moved [0.0010004043579101562, 0.0, 0.0]
+ok  space_place: {"at_m":["1000000","0","0"],"from_origin":"0 nm","in":"universe","marker":"Set","place":"Set","smallest_step_in_blender":"1 nm"}
+ok  space_place: {"at_m":["5","0","0"],"from_origin":"5 m","in":"Set","marker":"Prop","objects":["Mark"],"place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  space_origin: {"axes":"Set","origins":[{"at_m":["0","0","0"],"place":"Set"}]}
+ok  save_blend: {"output":"look5.blend"}
+ok  space_place: {"at_m":["5.001","0","0"],"from_origin":"5.001 m","in":"Set","marker":"Prop","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"999.928 um","place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  save_blend: {"output":"look6.blend"}
+   at 1000 km: moved [0.0010004043579101562, 0.0, 0.0]
+ok  space_place: {"at_m":["149597870700","0","0"],"from_origin":"0 nm","in":"universe","marker":"Set","place":"Set","smallest_step_in_blender":"1 nm"}
+ok  space_place: {"at_m":["5","0","0"],"from_origin":"5 m","in":"Set","marker":"Prop","objects":["Mark"],"place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  space_origin: {"axes":"Set","origins":[{"at_m":["0","0","0"],"place":"Set"}]}
+ok  save_blend: {"output":"look7.blend"}
+ok  space_place: {"at_m":["5.001","0","0"],"from_origin":"5.001 m","in":"Set","marker":"Prop","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"999.928 um","place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  save_blend: {"output":"look8.blend"}
+   at 1 au: moved [0.0010004043579101562, 0.0, 0.0]
+ok  space_place: {"at_m":["37842921890323200","0","0"],"from_origin":"0 nm","in":"universe","marker":"Set","place":"Set","smallest_step_in_blender":"1 nm"}
+ok  space_place: {"at_m":["5","0","0"],"from_origin":"5 m","in":"Set","marker":"Prop","objects":["Mark"],"place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  space_origin: {"axes":"Set","origins":[{"at_m":["0","0","0"],"place":"Set"}]}
+ok  save_blend: {"output":"look9.blend"}
+ok  space_place: {"at_m":["5.001","0","0"],"from_origin":"5.001 m","in":"Set","marker":"Prop","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"999.928 um","place":"Prop","smallest_step_in_blender":"477 nm"}
+ok  save_blend: {"output":"look10.blend"}
+   at 4 ly: moved [0.0010004043579101562, 0.0, 0.0]
+ok  space_place: {"at_m":["1000000","0","0"],"from_origin":"0 nm","in":"universe","marker":"Set","place":"Set","smallest_step_in_blender":"1 nm"}
+ok  space_origin: {"axes":"universe","only_good_from_afar":[{"from_origin":"1000.003 km","place":"Prop","smallest_step_in_blender":"62.5 mm"}],"origins":[{"at_m":["0","0","0"],"place":"universe"}]}
+ok  space_place: {"at_m":["5.002","0","0"],"from_origin":"1000.003 km","in":"Set","marker":"Prop","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"856.591 um","place":"Prop","smallest_step_in_blender":"62.5 mm","
+ok  reset_scene: {"ok":true}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":60,"frame_start":1}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Quay","size":[60,30,1],"top":0.5}
+ok  add_primitive: {"bottom":0.5,"location":[0,0,1.5],"name":"Hull","size":[8,2,2],"top":2.5}
+ok  add_primitive: {"bottom":2.5,"location":[2,0,3.5],"name":"Antenna","size":[0.1,0.1,2],"top":4.5}
+ok  add_primitive: {"bottom":0.5,"location":[0,-4,1],"name":"Crate","size":[1,1,1],"top":1.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#da7c59","material":"Hull_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#9595a0","material":"Quay_mat"}
+ok  add_light: {"name":"Sun"}
+ok  space_place: {"at_m":["0","0","0"],"from_origin":"0 nm","in":"universe","made":true,"marker":"Star","place":"Star","radius":"696000 km","smallest_step_in_blender":"1 nm"}
+ok  space_place: {"at_m":["147099586259.309985792","0","0"],"from_origin":"0.983 au","in":"Star","made":true,"marker":"Planet","moves":"orbits","place":"Planet","radius":"6371 km","smallest_step_in_blender":"16.384 km
+ok  space_place: {"at_m":["4773819.186701996","4005709.918868668","1324605.382199946"],"from_origin":"0.983 au","in":"Planet","made":true,"marker":"Port","objects":["Quay","Crate"],"place":"Port","smallest_step_in_ble
+err space_origin: 2 objects belong to no place and would be left behind when the origin moves: Hull, Antenna. Give them to a place with space_place objects (stay true keeps them where they are), or add anyway ["loose"]
+ok  space_place: {"at_m":["0","0","0"],"from_origin":"0.983 au","in":"Port","made":true,"marker":"Ship","objects":["Hull","Antenna"],"place":"Ship","smallest_step_in_blender":"16.384 km","warning":"Ship is 0.983 au fr
+ok  space_origin: {"axes":"Port","origins":[{"at_m":["0","0","0"],"place":"Port"}]}
+ok  space_body: {"faces":57088,"made":true,"object":"Planet surface","shape":"ball"}
+ok  space_body: {"faces":4096,"made":true,"object":"Planet ring","shape":"ring"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#5989aa","material":"Planet surface_mat"}
+ok  save_blend: {"output":"look11.blend"}
+ok  save_blend: {"output":"look12.blend"}
+ok  space_fly: {"camera":"Shot cam","ease":"approach","ends_off_by":"0 nm","frames":[1,60],"marker":"Descent","place":"Descent"}
+ok  save_blend: {"output":"look13.blend"}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home1.png","scene_changed":true,"seconds":0.939}
+ok  set_timeline: {"fps":24,"frame":30,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home30.png","seconds":1.109}
+ok  set_timeline: {"fps":24,"frame":40,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home40.png","seconds":1.178}
+ok  set_timeline: {"fps":24,"frame":58,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"home58.png","seconds":1.215}
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"6371.04 km","place":"Planet","smallest_step_in_blender":"500 mm"}],"origins":[{"at_m":["700","-300","40"],"place":"Port"}]}
+ok  save_blend: {"output":"look14.blend"}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away1.png","seconds":1.014}
+   origin moved 760 m, frame 1 {'share': 0.0, 'most': 0.0}
+ok  set_timeline: {"fps":24,"frame":30,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away30.png","seconds":1.003}
+   origin moved 760 m, frame 30 {'share': 7.71604938271605e-06, 'most': 6.999999523162842}
+ok  set_timeline: {"fps":24,"frame":40,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away40.png","seconds":1.307}
+   origin moved 760 m, frame 40 {'share': 1.54320987654321e-05, 'most': 10.999999046325684}
+ok  set_timeline: {"fps":24,"frame":58,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"away58.png","seconds":1.207}
+   origin moved 760 m, frame 58 {'share': 5.401234567901235e-05, 'most': 10.999999046325684}
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"1044.038 km","place":"Descent","smallest_step_in_blender":"62.5 mm"},{"from_origin":"6455.977 km","place":"Planet","smallest_step_in_blender":"500
+ok  set_timeline: {"fps":24,"frame":58,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"lost58.png","seconds":1.298}
+   1,000 km from the origin {'share': 0.028950617283950618, 'most': 160.0}
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","mend":"space_origin {\"cuts\":[{\"frame\":27,\"place\":\"Port\"}]}","place":"Descent","rounding_in_pixels":4.816,"worst":{"frame":60,"place":"Port"}}],"
+ok  space_place: {"at_m":["30000000","5000000","0"],"from_origin":"24749.836 km","in":"Planet","made":true,"marker":"Moon","place":"Moon","radius":"1737 km","smallest_step_in_blender":"2 m"}
+ok  add_primitive: {"bottom":0,"location":[0,0,1],"name":"Dome","size":[2,2,2],"top":2}
+ok  space_place: {"at_m":["-1737000","0","0"],"from_origin":"23021.79 km","in":"Moon","made":true,"marker":"Base","objects":["Dome"],"place":"Base","smallest_step_in_blender":"2 m","warning":"Base is 23021.79 km from 
+ok  space_body: {"faces":56576,"made":true,"object":"Moon surface","shape":"ball"}
+ok  space_fly: {"camera":"Moon cam","ease":"smooth","ends_off_by":"0 nm","frames":[1,60],"marker":"Moon watch","place":"Moon watch"}
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.501 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.498 km","place":"Moon watch","smallest_step_in_blender":"2 m"
+ok  render_settings: {"fps":24,"frames":[1,60],"look":"None","set":["motion_blur"],"view":"AgX"}
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.501 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.498 km","place":"Moon watch","smallest_step_in_blender":"2 m"
+ok  set_timeline: {"fps":24,"frame":49,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one49.png","seconds":1.295}
+ok  set_timeline: {"fps":24,"frame":50,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one50.png","seconds":1.293}
+ok  set_timeline: {"fps":24,"frame":51,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"one51.png","seconds":1.357}
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.804 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.801 km","place":"Moon watch","smallest_step_in_blender":"2 m"
+ok  set_timeline: {"fps":24,"frame":49,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut49.png","seconds":1.356}
+   origin changes at frame 50, with motion blur, frame 49 {'share': 0.00022376543209876544, 'most': 13.00000286102295}
+ok  set_timeline: {"fps":24,"frame":50,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut50.png","seconds":1.377}
+   origin changes at frame 50, with motion blur, frame 50 {'share': 0.0002160493827160494, 'most': 12.999999046325684}
+ok  set_timeline: {"fps":24,"frame":51,"frame_end":60,"frame_start":1}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cut51.png","seconds":1.383}
+   origin changes at frame 50, with motion blur, frame 51 {'share': 2.3148148148148147e-05, 'most': 7.999999523162842}
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":0.002},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_pixels":1
+ok  space_origin: {"axes":"Base","only_good_from_afar":[{"from_origin":"23547.5 km","place":"Descent","smallest_step_in_blender":"2 m"},{"from_origin":"28701.867 km","place":"Planet","smallest_step_in_blender":"2 m"},{
+ok  space_info: {"axes":"Base","cameras":[{"camera":"Shot cam","mend":"space_origin {\"cuts\":[{\"frame\":22,\"place\":\"Port\"}]}","place":"Descent","rounding_in_pixels":154.103,"worst":{"frame":60,"place":"Port"}},
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.501 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.498 km","place":"Moon watch","smallest_step_in_blender":"2 m"
+ok  save_blend: {"output":"shot.blend"}
+ok  open_blend: {"camera":"Shot cam","missing_images":[],"missing_linked_files":[],"objects":19,"scene":"Scene","worlds_you_can_edit":[]}
+ok  save_blend: {"output":"look15.blend"}
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":"under 0.001"},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_p
+ok  space_origin: {"axes":"Port","moved_by_hand":["Ship"],"note":"Places somebody moved in Blender kept that: their true positions follow it.","only_good_from_afar":[{"from_origin":"23547.482 km","place":"Base","smalle
+ok  save_blend: {"output":"look16.blend"}
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":"under 0.001"},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_p
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":"under 0.001"},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_p
+ok  space_place: {"at_m":["3.001","0","0"],"from_origin":"49.74 m","in":"Port","marker":"My ship","moved_by":["1 mm","0 nm","0 nm"],"moved_in_blender":"999.451 um","place":"Ship","smallest_step_in_blender":"3.815 um"}
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":"under 0.001"},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_p
+ok  checkpoint: Took back 106 space_place Ship {"move_by":["1 mm",0,0],"name":"Ship"}. The scene is back at how it was before that change (19 objects). undo again for the one before (73 left); redo brings this one ba
+ok  space_info: {"axes":"Port","cameras":[{"camera":"Shot cam","place":"Descent","rounding_in_pixels":"under 0.001"},{"camera":"Moon cam","mend":"space_origin {\"place\":\"Base\"}","place":"Moon watch","rounding_in_p
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23574.912 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.463 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23575.52 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.467 km","place":"Descent","smallest_step_in_blender":"7.813 mm"}
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23576.127 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.479 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23576.735 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.5 km","place":"Descent","smallest_step_in_blender":"7.813 mm"},
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23577.342 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.528 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23577.95 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.564 km","place":"Descent","smallest_step_in_blender":"7.813 mm"}
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23578.557 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.609 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23579.165 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.661 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23579.772 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.722 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23580.38 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.79 km","place":"Descent","smallest_step_in_blender":"7.813 mm"},
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23580.988 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.867 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23581.595 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"123.951 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23582.203 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.044 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23582.811 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.145 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23583.418 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.253 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23584.026 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.37 km","place":"Descent","smallest_step_in_blender":"7.813 mm"}
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23584.634 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.494 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23585.242 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.627 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23585.85 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.767 km","place":"Descent","smallest_step_in_blender":"7.813 mm"}
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23586.458 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"124.915 km","place":"Descent","smallest_step_in_blender":"7.813 mm"
+ok  space_origin: {"axes":"Star","only_good_from_afar":[{"from_origin":"0.983 au","place":"Base","smallest_step_in_blender":"16.384 km"},{"from_origin":"0.983 au","place":"Descent","smallest_step_in_blender":"16.384 km
+ok  space_origin: {"axes":"Port","only_good_from_afar":[{"from_origin":"23547.482 km","place":"Base","smallest_step_in_blender":"2 m"},{"from_origin":"23547.48 km","place":"Moon watch","smallest_step_in_blender":"2 m"}
+ok  save_blend: {"output":"look17.blend"}
+ok  save_blend: {"output":"shot2.blend"}
+ok  open_blend: {"camera":"Shot cam","missing_images":[],"missing_linked_files":[],"objects":19,"scene":"Scene","worlds_you_can_edit":[]}
+err space_origin: the keys on "Descent" (place Descent) were changed by hand, and this would write over them. To keep that motion, key the objects inside the place instead; to give it up, call space_origin with anyway 
+ok  space_origin: {"axes":"Port","moved_by_hand":["Descent"],"note":"Places somebody moved in Blender kept that: their true positions follow it.","only_good_from_afar":[{"from_origin":"23547.501 km","place":"Base","sma
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798073663,"engines":{"bevy":"asset_server.loa
+ok  usd_export: {"animated":false,"bytes":6288,"default_prim":"root","fps":24,"meters_per_unit":1,"object_count":3,"objects":["Antenna","Hull","Quay"],"objects_missing":[],"output":"port.usdc","prims":{"Material":2,"
+   antenna to quay 6.084461998546559 {'glb': 6.084462031049109, 'sdc': 6.084462031049109}
+ok  space_place: {"at_m":["5","5","0"],"from_origin":"7.071 m","in":"Port","made":true,"marker":"Dock","place":"Dock","smallest_step_in_blender":"477 nm"}
+ok  space_place: {"removed":"Dock"}
+err space_place: Port still has places in it: ["Descent", "Ship"]
+space: all checks passed
