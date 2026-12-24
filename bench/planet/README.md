@@ -35,4 +35,41 @@ Two more things we saw on b7295a8. `transform` with `move_by` has the same silen
 
 `precision` exits with 2 on bbd687f, because the package's script treats a refusal as an error. Both refusals are what the addendum asked for.
 
-I also checked both builds with private files. On bbd687f, `set_props` still writes to a renumbered point when the renumbering happened in plain Blender between two openings of the file. On d5ea125 I found no failure. The report linked from the pull request has the details.
+I also checked both builds with private files. On bbd687f, `set_props` writes to a renumbered point only after the server has been restarted. An earlier version of this page said it happened without a restart too. That was my mistake: the test had never let the tool read the point. On d5ea125 I found no failure. The report linked from the pull request has the details.
+
+## Second round of fixes, same scripts
+
+| What was tried | 8774b30, exact edits | 1263d14, handoff faults |
+|---|---|---|
+| Reuse an old point number after the curve is reversed | refused | not part of this build |
+| Tools with an output schema | 0 | 0 |
+
+With private files:
+
+- 8774b30: no failure found. Renumbered, replaced and renamed targets are refused with and without a restart. A point on a posed skin moves 1 mm along the world axis asked for. A tube that would roll makes the tool ask first. Undoing an edit to a copied shape removes the copy.
+- 1263d14, `render_animation` with `reuse`: 16 kinds of edit, each compared pixel by pixel with a full render, and no wrong frame. Among them are drivers, easing, off-camera shadows, motion blur, cloth, a changed linked file, and a picture replaced on disk with the same size and date. Timing is in the third round below.
+- 1263d14, `draft_check`: on one scene its error figures are within 0.05 points of my own calculation for full-size drafts. A half-size draft reads 6.3 there and 9.0 here, because the two enlarge it differently.
+- 1263d14, new fault: `render_animation` without `width`, `height` and `samples` ignores the scene's own settings and renders at 1024 by 1024.
+- 1263d14 tool search finds 7 of 12 private sentences, the same as b7295a8.
+
+## Third round, 24 December 2026
+
+| Build | What was checked with private files | Result |
+|---|---|---|
+| e2185c6 | animation without a stated size | now follows the scene's size and percentage |
+| e2185c6 | output schemas | 261 of 261 tools have one, 240 name no fields |
+| df4f260 | tool search, right tool in the first five | 24 of 36 sentences, against 19 on b7295a8. On the 12 it had never met: 9, against 7 on e2185c6 |
+| 6b6467f, merged | the exact-edit and planet-scale cases of round two | same results, nothing broken by the merge |
+| e825b21, eaf6338, f68796b | edits to single copies in a scatter | two wrong-copy faults on the way. On f68796b, 13 hand changes to the ground and no edit on a wrong copy |
+| eaf6338, f68796b | a correction to part of the picture | circle too big at half size and target behind the camera, both fixed in f68796b. Undo leaves no pixel changed |
+| f68796b | numbered close-ups of 2, 4 and 6 candidates | numbers and targets agree. The question uses the same words for look-alikes |
+| fbb7cd8 | the same close-ups, now with places in words | the words fit where the camera sees all 12 candidates tried. Three grid cases repeated, no wrong copy |
+
+Frame reuse on 1263d14, timed alone on 4 cores: 8 frames, 640 by 360, 6 samples, Cycles, one simple scene. Three pairs for each case, each in a fresh session. This is a first look, not a figure to quote.
+
+| The edit changed | With reuse, seconds | Everything rendered, seconds | Wrong frames |
+|---|---|---|---|
+| none of the 8 frames | 1.4, 1.2, 1.6 | 10.1, 10.2, 11.0 | 0 |
+| 4 of the 8 frames | 6.9, 7.4, 7.2 | 10.4, 8.9, 11.0 | 0 |
+
+Reuse always ran before the full render in each pair, so the order was not balanced.

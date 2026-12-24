@@ -88,3 +88,28 @@ Nine new jobs on b7295a8, same model and settings, seed 811, one try each. They 
 | move one of two similar objects | wrong: picked one | didn't ask | 2 | 182 |
 
 b7295a8 also tells the agent to ask when a request fits more than one object. Both unclear deletes that failed before now pass: it asks.
+
+## Second private set, failed jobs again, 24 December 2026
+
+Same model, settings and seed, one try each. The builders had read how these failed, so this shows which faults are gone. It says nothing about new jobs.
+
+| Kind of job | Build | Saved file | Calls | Seconds |
+|---|---|---|---|---|
+| halve a light | 1263d14 | right | 3 | 202 |
+| halve the speed of a motion | 1263d14 | right | 5 | 952 |
+| copy an object twice | e2185c6 | wrong: boxes built by guesswork | 3 | 1,014 |
+| put one thing back, keep a later change | e2185c6 | wrong: asked where it used to be, never looked it up | 0 | 272 |
+| move things left in the camera's view | e2185c6 | wrong: moved right, said left | 5 | 352 |
+| hide something only in renders | e2185c6 | right | 4 | 425 |
+| move one of two similar objects | e2185c6 | wrong: picked one, didn't ask | 2 | 305 |
+
+Two jobs from the first private set, on e2185c6, seed 733:
+
+| Kind of job | Saved file | Calls | Seconds |
+|---|---|---|---|
+| resize one object | right | 2 | 248 |
+| retime motion | right, for the first time on any build | 6 | 992 |
+
+The first try at retiming doesn't count. Our own tests used up the memory and the system stopped the model halfway.
+
+The seconds are not comparable between rows, because other tests used the processor during some of them.
