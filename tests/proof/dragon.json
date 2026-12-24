@@ -15,7 +15,7 @@
   },
   "camera_shots": {
    "ok": 2,
-   "refused": 3
+   "refused": 5
   },
   "describe": {
    "ok": 2,
@@ -78,7 +78,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "set_props": {

@@ -4,6 +4,7 @@ ok  render_settings: {"fps":24,"frames":[1,48],"look":"None","set":["fps","frame
 ok  mesh_from_data: {"faces":1600,"name":"Meadow","repaired":false,"verts":1681}
 err mountains_new: farthest must lie beyond nearest, which is 300 m here
 err mountains_new: no material named Nobody's water
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#ff0000","material":"Mountains Rock"}
 ok  mountains_new: {"collection":"Mountains","land":"Mountains Land","mountains":6,"nearest_m":561.8,"note":"every mountain is an object: move, turn or scale it by hand; its bushes follow. 
 err mountains_new: Mountains exists already; move its mountains by hand or choose another name
 err mountains_new: no object named 'Nothing'. The scene has: Meadow, Mountains Land, Mountains 01, Mountains 02, Mountains 03, Mountains 04, Mountains 05, Mountains 06
@@ -71,6 +72,8 @@ ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  markers: {"markers":[{"camera":"Camera","frame":121,"name":"My cut"}]}
 err camera_shots: the timeline already cuts to Camera at frame 121, where Close should start; move or delete that marker first. Nothing was changed
 ok  markers: {"markers":[]}
+err camera_shots: Wide starts at the same frame as another shot; only one of them would show
+err camera_shots: Blind looks at the place it stands on
 ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Wide","fastest_move_m_s":0.9,"fastest_turn_deg_s":17.9,"frames":[1,120]},{"camera":"Close","fastest_move_m_s":7.3,"fastest_turn_deg_s
 err camera_shots: an object named Wide already exists; replace changes a shot made here before
 ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Wide","fastest_move_m_s":0.9,"fastest_turn_deg_s":17.9,"frames":[1,120]},{"camera":"Close","fastest_move_m_s":7.3,"fastest_turn_deg_s
@@ -82,5 +85,5 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":11.2,"siz
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":11.7,"siz
 DRAGON CHECK PASSED

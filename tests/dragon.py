@@ -52,6 +52,7 @@ s("mesh_from_data", name="Meadow", vertices=[[3 * x - 60, 3 * y - 60, .2 * math.
 # ---- the far country
 s("mountains_new", ok=False, ground="Meadow", nearest=300, farthest=200)
 assert "no material" in s("mountains_new", ok=False, ground="Meadow", lake={"level": 0, "from_y": -60, "x": [-9, 9], "material": "Nobody's water"})
+s("set_material", name="Meadow", material="Mountains Rock", base_color=[1, 0, 0, 1])             # an artist's own, by the same name: the peak and the cave still find the air
 land = s("mountains_new", ground="Meadow", seed=3, count=6, detail=0.3, plants=0.002, land_plants=0.0005, clear_views=[{"toward": [0, -1], "degrees": 15}])
 s("mountains_new", ok=False, ground="Meadow")
 s("mountains_new", ok=False, ground="Nothing", name="Other")
@@ -159,7 +160,9 @@ s("set_camera", location=[30, 30, 5], target=[0, 0, 0])
 s("markers", add=[{"name": "My cut", "frame": 121, "camera": "Camera"}])
 assert "at frame 121" in s("camera_shots", ok=False, shots=shots)     # it would have pushed the artist's own cut off the timeline
 s("markers", remove=["My cut"])
-cut = s("camera_shots", shots=shots)
+assert "same frame" in s("camera_shots", ok=False, shots=[shots[0], {**shots[1], "from_t": 0}])
+assert "stands on" in s("camera_shots", ok=False, shots=[shots[0], {"name": "Blind", "from_t": 5, "to_t": 6, "path": [{"t": 5, "at": [1, 1, 1]}], "look": [{"at": [{"point": [1, 1, 1]}]}]}])
+cut = s("camera_shots", shots=shots)      # and the good shot beside the bad one was not made either, or its name would be taken
 assert [c["frames"] for c in cut["shots"]] == [[1, 120], [121, 336]], cut
 s("camera_shots", ok=False, shots=shots)
 assert s("camera_shots", shots=shots, replace=True) == cut

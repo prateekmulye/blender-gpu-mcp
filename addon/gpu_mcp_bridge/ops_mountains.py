@@ -356,6 +356,7 @@ def op_mountains_new(args):
     kit = bpy.data.collections.new(f"{name} Plants")
     look = (scene, level, mist, clear, way, (float(mid[0]), float(mid[1]), 0.0), span)
     rock = _rock(f"{name} Rock", *look)
+    col["bgmcp_rock"] = rock                               # Blender numbers the name when an artist has it already
     leaves = [_leaf(f"{name} Leaves {i + 1}", *c, *look) for i, c in enumerate((((.012, .03, .008), (.055, .10, .022)), ((.02, .036, .008), (.10, .125, .03)), ((.010, .026, .012), (.035, .07, .03))))]
     for i in range(6):
         me = _bush(f"{name} Bush {i + 1}", seed * 31 + i, (.95, 1.25, .8, 1.5, 1.1, .9)[i])
@@ -531,7 +532,8 @@ def _peak_look(name, *look):
 
 def _air_of(name):
     """The air the mountains named so stand in."""
-    m = bpy.data.materials.get(f"{name} Rock")
+    col = bpy.data.collections.get(name)
+    m = (col.get("bgmcp_rock") if col else None) or bpy.data.materials.get(f"{name} Rock")
     q = next((q for q in m.node_tree.nodes if q.type == "GROUP" and q.node_tree and q.node_tree.name == "Mountain Mist"), None) if m else None
     if q is None:
         raise OpError(f"there are no mountains named {name}; make them with mountains_new first")

@@ -152,6 +152,9 @@ def op_camera_shots(args):
             raise OpError(f"{n} ends before it starts")
     first = min(a for a, _ in cuts); last = max(b for _, b in cuts)
     at = {start + int(round(a * fps)): n for n, (a, _) in zip(names, cuts)}
+    if len(at) < len(names):
+        n = next(n for n in names if n not in at.values())
+        raise OpError(f"{n} starts at the same frame as another shot; only one of them would show")
     for m in scene.timeline_markers:
         if m.camera and m.frame in at and not m.camera.get("bgmcp_shot"):
             raise OpError(f"the timeline already cuts to {m.camera.name} at frame {m.frame}, where {at[m.frame]} should start; move or delete that marker first. Nothing was changed")
@@ -170,11 +173,7 @@ def op_camera_shots(args):
                 if q.get("object"):
                     places.want(q)
     places.read()
-    group = args.get("collection") or "Cameras"
-    col = bpy.data.collections.get(group)
-    if col is None:
-        col = bpy.data.collections.new(group); scene.collection.children.link(col)
-    made = []
+    ready = []                                             # every shot is worked out before the first one is written
     for s, n, (a, b) in zip(shots, names, cuts):
         eye, look = _eye(s, t, places), _aim(s, t, places)
         if s.get("hold_from") is not None:                 # the camera stops turning; what it saw goes on
@@ -185,14 +184,7 @@ def op_camera_shots(args):
             u = np.clip((t - float(q["from_t"])) / max(float(q["to_t"]) - float(q["from_t"]), 1e-3), 0, 1) ** 2 * _num(q, "size", 1.0, 0, 100)
             w = np.stack([np.sin(t * 37) + .6 * np.sin(t * 61 + 1), np.sin(t * 43 + 2) + .6 * np.sin(t * 71), np.sin(t * 31 + 1)], 1) * u[:, None]
             eye = eye + .25 * w; look = look + .006 * w * far[:, None]
-        o = bpy.data.objects.get(n)
-        if o is None:
-            o = bpy.data.objects.new(n, bpy.data.cameras.new(n)); col.objects.link(o)
-        o["bgmcp_shot"] = True
-        cam = o.data
-        cam.lens = _num(s, "lens", 35, 1, 1000)
-        cam.clip_start, cam.clip_end = _num(s, "nearest", .05, 1e-4, 100), _num(s, "farthest", 20000, 1, 1e7)
-        o.rotation_mode = "QUATERNION"
+        lens = _num(s, "lens", 35, 1, 1000), _num(s, "nearest", .05, 1e-4, 100), _num(s, "farthest", 20000, 1, 1e7)
         i0 = max(0, int(round(a * fps)) - f0 - PAD); i1 = min(count, int(round(b * fps)) - f0 + PAD)
         if float(np.linalg.norm(look - eye, axis=1)[i0:i1].min()) < 1e-4:
             raise OpError(f"{n} looks at the place it stands on")
@@ -202,6 +194,20 @@ def op_camera_shots(args):
             if turn and q.dot(turn[-1]) < 0:
                 q.negate()
             turn.append(q)
+        ready.append((s, n, a, b, lens, eye, i0, i1, turn))
+    group = args.get("collection") or "Cameras"
+    col = bpy.data.collections.get(group)
+    if col is None:
+        col = bpy.data.collections.new(group); scene.collection.children.link(col)
+    made = []
+    for s, n, a, b, lens, eye, i0, i1, turn in ready:
+        o = bpy.data.objects.get(n)
+        if o is None:
+            o = bpy.data.objects.new(n, bpy.data.cameras.new(n)); col.objects.link(o)
+        o["bgmcp_shot"] = True
+        cam = o.data
+        cam.lens, cam.clip_start, cam.clip_end = lens
+        o.rotation_mode = "QUATERNION"
         R = np.array([q[:] for q in turn])
         _key(o, f"{n} Move", {**{("location", j): eye[i0:i1, j] for j in range(3)}, **{("rotation_quaternion", j): R[:, j] for j in range(4)}},
              np.arange(i0, i1) + f0 + start)
