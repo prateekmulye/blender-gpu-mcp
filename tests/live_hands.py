@@ -246,6 +246,7 @@ try:
     s.do("transform", name="House", location=[1, 0, 1])
     time.sleep(1.5)
     check("and no longer says that the assistant has finished", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._v.over") is None)
+    check("and the view goes on following", artist("import sys\nw = sys.modules['gpu_mcp_bridge.watch']\nprint('nobody may be listening any more')\nsaid = [bpy.app.timers.is_registered(w._tick), w._v.failed]") == [True, None])
 
     # The server is killed, not closed.
     s.p.send_signal(signal.SIGKILL)

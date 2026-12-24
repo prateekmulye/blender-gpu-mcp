@@ -15,6 +15,7 @@ class _Rect(ctypes.Structure):
 
 
 JOIN_ACTIVE_DESKTOP, OVER_FULL_SCREEN = 1 << 1, 1 << 8  # NSWindowCollectionBehavior
+VISIBLE = 1 << 1  # NSWindowOcclusionState
 
 
 def _tools():
@@ -40,19 +41,32 @@ def _all(send, array):
     return [send(array, "objectAtIndex:", i, types=(ctypes.c_ulong,)) for i in range(n)]
 
 
+def _window(send, app):
+    """Blender's first window. A menu or a tooltip cannot be the main window."""
+    return next((w for w in _all(send, send(app, "windows")) if send(w, "canBecomeMainWindow", gives=ctypes.c_bool)), None)
+
+
+def seen():
+    """Main thread only. Can the artist see any of the window right now? macOS may say it is in front while it is on a hidden desktop."""
+    if sys.platform != "darwin":
+        return True
+    objc, send = _tools()
+    window = _window(send, send(objc.objc_getClass(b"NSApplication"), "sharedApplication"))
+    return window is not None and bool(send(window, "occlusionState", gives=ctypes.c_ulong) & VISIBLE)
+
+
 def show(move):
     """Main thread only. With `move` the window fills the biggest screen. Returns what was done, in words."""
     if sys.platform != "darwin":
         return "not needed"
     objc, send = _tools()
     app = send(objc.objc_getClass(b"NSApplication"), "sharedApplication")
-    windows = [w for w in _all(send, send(app, "windows")) if send(w, "canBecomeMainWindow", gives=ctypes.c_bool)]
-    if not windows:
+    window = _window(send, app)
+    if window is None:
         return "no window"
-    window = windows[0]
     was = send(window, "collectionBehavior", gives=ctypes.c_ulong)
     send(window, "setCollectionBehavior:", was | JOIN_ACTIVE_DESKTOP | OVER_FULL_SCREEN, types=(ctypes.c_ulong,), gives=None)
-    said = "in front"
+    said = "brought forward"
     screens = [send(s, "visibleFrame", gives=_Rect) for s in _all(send, send(objc.objc_getClass(b"NSScreen"), "screens"))]
     if move and screens:
         big = max(screens, key=lambda r: r.w * r.h)
