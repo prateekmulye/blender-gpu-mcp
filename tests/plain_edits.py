@@ -1,0 +1,207 @@
+"""Small edits an artist asks for in plain words, done to the thing that is there and to nothing else.
+
+    BLENDER_PATH=... python3 tests/plain_edits.py target/debug/blender-gpu-mcp OUT_DIR
+
+Changing a lamp keeps everything about it that was not mentioned; a move can be given as
+the camera sees it; many copies come from one call. What the replies say is compared with
+what Blender reports afterwards, or with where things land in the picture. Standard library only."""
+# proof: {exe} {ws}
+import math
+
+from faults import Server
+
+
+def near(a, b, by=1e-4):
+    return len(a) == len(b) and all(abs(x - y) <= by for x, y in zip(a, b))
+
+
+def main():
+    s = Server("plain", "--toolsets", "all")
+    call, refused = s.data, (lambda tool, **args: s.tool(tool, ok=False, **args))
+
+    def row(name):
+        return next(o for o in call("list_objects", name=name)["objects"] if o["name"] == name)
+
+    # A lamp that is there is changed, not reset and not doubled.
+    call("reset_scene")
+    call("add_light", kind="area", name="Lamp", energy=30, color=[1, 0.6, 0.3], location=[1, 2, 3], rotation_deg=[10, 20, 30])
+    call("set_props", target="objects/Lamp", props={"scale": [2, 2, 2]})
+    call("set_props", target="lights/Lamp", props={"size": 1.5})
+    before = row("Lamp")
+    assert before["light"]["energy"] == 30 and before["light"]["kind"] == "area", before
+    got = call("add_light", name="Lamp", energy=15)
+    assert got["changed"] == {"energy": [30.0, 15.0]}, got
+    after = row("Lamp")
+    assert after["light"].pop("energy") == 15 and before["light"].pop("energy") == 30 and after == before, (before, after)
+    size = call("describe", target="lights/Lamp", props=["size"])
+    assert "1.5" in str(size), size
+    got = call("add_light", kind="area", name="Lamp", location=[1, 2, 5])  # its own kind may be said too
+    assert set(got["changed"]) == {"location"} and row("Lamp")["light"]["energy"] == 15, got
+    assert len(call("list_objects")["objects"]) == 1
+    assert "keyed" not in got
+    assert "Give what to change" in refused("add_light", name="Lamp")
+    assert "Lights here: Lamp" in refused("add_light", name="Lmap", energy=5)
+
+    # Another kind under the same name is another light, and the first one stays.
+    got = call("add_light", kind="sun", name="Lamp")
+    assert got["name"] == "Lamp.001" and "stays as it was" in got["note"] and row("Lamp")["light"]["energy"] == 15, got
+
+    # A locked lamp keeps its place, and then nothing at all changes.
+    call("set_props", target="objects/Lamp", props={"lock_location": [True, True, True]})
+    assert "locked" in refused("add_light", name="Lamp", energy=99, location=[9, 9, 9])
+    assert row("Lamp")["light"]["energy"] == 15 and near(row("Lamp")["location"], [1, 2, 5])
+
+    # Hidden only in the render: the list says so.
+    call("add_primitive", kind="cube", name="Guide", size=1)
+    assert "hidden_in" not in row("Guide")
+    call("set_props", target="objects/Guide", props={"hide_render": True})
+    assert row("Guide")["hidden_in"] == ["render"]
+
+    # Left, away and up as the camera sees it, from every side.
+    call("reset_scene")
+    call("add_primitive", kind="cube", name="Cup", size=0.5)
+    assert "needs a camera" in refused("transform", name="Cup", move_by=[-1, 0, 0], in_view=True)
+
+    def seen():
+        return next(x for x in call("scene_check", picture=False)["objects"] if x["name"] == "Cup")
+
+    for at in ([0, -9, 4], [0, 9, 4], [9, 1, 3], [-7, 6, 5], [0.0, 0.0, 12.0]):
+        call("transform", name="Cup", location=[0, 0, 0])
+        call("set_camera", location=at, target=[0, 0, 0])
+        got = call("transform", name="Cup", move_by=[-1, 0, 0], in_view=True)
+        x, y, z = got["moved_in_world"]
+        assert z == 0 and math.isclose(math.hypot(x, y), 1, abs_tol=1e-3) and near(got["location"], [x, y, z], 1e-3), got
+        left = seen()
+        call("transform", name="Cup", location=[0, 0, 0])
+        mid = seen()
+        assert left["box_percent"][0] < mid["box_percent"][0] - 3, (at, left, mid)
+        got = call("transform", name="Cup", move_by=[0, -2, 0], in_view=True)
+        if at[2] != 12.0:
+            assert math.dist(got["location"], at) < math.dist([0, 0, 0], at) - 1.5, (at, got)  # nearer
+        call("transform", name="Cup", location=[0, 0, 0])
+        assert near(call("transform", name="Cup", move_by=[0, 0, 1], in_view=True)["location"], [0, 0, 1])
+    assert "goes with move_by" in refused("transform", name="Cup", in_view=True)
+
+    # Two things that fit the same words: the reply names the other one.
+    call("add_primitive", kind="cube", name="Crate left", size=1)
+    call("add_primitive", kind="cube", name="Crate right", size=1)
+    assert call("transform", name="Crate left", move_by=[0, 0, 1])["similar_names"] == ["Crate right"]
+    assert "similar_names" not in call("transform", name="Cup", move_by=[0, 0, 1])
+
+    # Forty houses in two rows, each a little different, from one call.
+    call("reset_scene")
+    call("add_primitive", kind="plane", name="Ground", size=400)
+    call("add_primitive", kind="cube", name="House", size=6, location=[50, 50, 3])
+    call("add_primitive", kind="cone", name="Roof", size=6, location=[50, 50, 9])
+    call("add_primitive", kind="cylinder", name="Shed", size=3, location=[70, 50, 1.5])
+    call("set_props", target="objects/Roof", props={"parent": {"ref": "objects/House"}, "location": [0, 0, 6]})
+    asked = {"objects": ["House", "Shed"], "count": 40, "rows": 2, "spacing": [9, 14], "facing": "inward",
+             "vary": {"move": 0.5, "turn_deg": 4, "size": 0.1}, "on": "Ground", "name": "Home", "hide_originals": True}
+    got = call("place_many", **asked)
+    assert got["copies"] == 40 and got["objects"] == 60 and "may_touch" not in got, got
+    homes = [o for o in call("list_objects", name="Home", limit=500)["objects"] if not o.get("parent")]
+    assert len(homes) == 40, len(homes)
+    rows = [[o for o in homes if (o["location"][1] < 0) == low] for low in (True, False)]
+    assert [len(r) for r in rows] == [20, 20]
+    for r in rows:
+        xs = sorted(o["location"][0] for o in r)
+        assert all(7.9 < b - a < 10.1 for a, b in zip(xs, xs[1:])), xs
+    assert len({round(o["scale"][0], 4) for o in homes}) == 40 and all(0.9 <= o["scale"][0] <= 1.1 for o in homes)
+    for o in homes[:4]:
+        now = call("transform", name=o["name"], move_by=[0, 0, 0])
+        assert abs(now["bottom"]) < 1e-3, now
+    assert row("House")["hidden_in"], row("House")
+    # Asked again with the same seed it is the same street; each copy is an object of its own.
+    call("transform", name=homes[0]["name"], move_by=[0, 0, 5])
+    assert abs(row(homes[1]["name"])["location"][2] - homes[1]["location"][2]) < 1e-6
+    again = call("place_many", **(asked | {"name": "Twin"}))
+    twins = {o["name"][5:]: o for o in call("list_objects", name="Twin", limit=500)["objects"] if not o.get("parent")}
+    assert not any("hidden_in" in o for o in twins.values())  # the originals are hidden by now, their copies are not
+    assert again["copies"] == 40 and all(near(twins[o["name"][5:]]["location"], o["location"]) for o in homes[1:])
+    # A ring looks at its middle, and what cannot be done changes nothing.
+    call("add_primitive", kind="cube", name="Chair", size=0.5)
+    call("place_many", objects=["Chair"], count=8, radius=2, facing="inward", name="Seat")
+    for o in call("list_objects", name="Seat")["objects"]:
+        x, y, _ = o["location"]
+        turn = math.radians(o["rotation_deg"][2])
+        assert abs(math.hypot(x, y) - 2) < 1e-3 and near([math.sin(turn), -math.cos(turn)], [-x / 2, -y / 2], 1e-3), o
+    n = len(call("list_objects", limit=500)["objects"])
+    assert "not above Ground" in refused("place_many", objects=["Chair"], count=9, spacing=[300, 1], on="Ground")
+    assert "cannot fill" in refused("place_many", objects=["Chair"], count=2, rows=3)
+    assert "leave out rows" in refused("place_many", objects=["Chair"], count=4, rows=2, radius=3)
+    assert len(call("list_objects", limit=500)["objects"]) == n
+    assert "may_touch" in call("place_many", objects=["Chair"], count=4, spacing=[0.4, 0.4], name="Tight")
+
+    # The first time a bone is turned, the reply says where its tip goes; Blender's own tip agrees.
+    call("reset_scene")
+    call("biped_new", name="Mia")
+    ways = {"up": (2, 1), "down": (2, -1), "+X": (0, 1), "-X": (0, -1), "+Y": (1, 1), "-Y": (1, -1)}
+    bones, seen_ways = ["upper_leg.L", "lower_leg.R", "upper_arm.L", "lower_arm.R", "head", "spine"], 0
+    said = {b: text for text, names in call("pose_keys", armature="Mia", keys=[{"frame": 1, "bones": {b: {"rotation_deg": [0, 0, 0]} for b in bones}}])["positive_turns"].items() for b in names}
+    assert sorted(said) == sorted(bones), said
+
+    def tip(bone):
+        return call("describe", target=f"objects/Mia/pose/bones/{bone}", props=["tail"])["props"]["tail"]["value"]
+
+    for b in bones:
+        call("set_timeline", frame=1)
+        rest = tip(b)
+        for axis, part in ((0, said[b].split(", ")[0]), (2, said[b].split(", ")[1])):
+            turn = [0, 0, 0]
+            turn[axis] = 20
+            got = call("pose_keys", armature="Mia", keys=[{"frame": 10, "bones": {b: {"rotation_deg": turn}}}])
+            assert "positive_turns" not in got, got  # said once, not at every key
+            call("set_timeline", frame=10)
+            went = [y - x for x, y in zip(rest, tip(b))]
+            call("set_timeline", frame=1)
+            for word in part.split(" to ")[-1].split(" and "):
+                i, sign = ways[word]
+                assert went[i] * sign > 0.2 * math.hypot(*went), (b, part, went)
+                seen_ways += 1
+    assert seen_ways >= 12
+    wrong = refused("pose_keys", armature="Mia", keys=[{"frame": 1, "bones": {"head": {"rotation": [0, 0, 0]}}}])
+    assert "It takes location, rotation_deg, scale" in wrong, wrong
+    assert "Mia has hips, spine" in refused("pose_keys", armature="Mia", keys=[{"frame": 1, "bones": {"Spine1": {"rotation_deg": [0, 0, 0]}}}])
+
+    # What was there before is in the reply, and undo hands over the old values of earlier changes.
+    call("reset_scene")
+    call("add_primitive", kind="cube", name="Crate", size=0.9, location=[0, 0, 0.45])
+    call("add_primitive", kind="cube", name="Vase", size=0.2, location=[3, 0, 0.1])
+    listed = row("Crate")
+    assert near([listed["bottom"], listed["top"]], [0, 0.9]), listed
+    call("transform", name="Vase", rotation_deg=[30, 0, 0])
+    assert "bottom" not in row("Vase")  # its box can't tell, so nothing is said
+    call("transform", name="Vase", rotation_deg=[0, 0, 0])
+    got = call("transform", name="Crate", location=[1, 0, 0.45])
+    assert got["changed"] == {"location": [[0.0, 0.0, 0.45], [1.0, 0.0, 0.45]]} and "warning" not in got, got
+    call("transform", name="Vase", location=[3, 1, 0.1])
+    text = s.tool("checkpoint", action="undo")
+    assert "Took back" in text and "from and to" in text and "[0,0,0.45]" in text.split("Earlier changes")[1], text
+    assert near(row("Vase")["location"], [3, 0, 0.1]) and near(row("Crate")["location"], [1, 0, 0.45])
+
+    # Something that stood somewhere and no longer does is named, with the way back.
+    got = call("transform", name="Crate", scale=[2, 1, 1], bottom=0.45)
+    assert "it stood on the ground" in got["warning"] and "0.45 m above" in got["warning"] and "bottom 0 " in got["warning"], got
+    got = call("transform", name="Crate", bottom=0)
+    assert "warning" not in got and got["bottom"] == 0, got
+    call("transform", name="Vase", location=[1, 0, 0], on="Crate")
+    got = call("transform", name="Vase", scale=[1, 1, 2])
+    assert "it stood on Crate" in got["warning"] and "below" in got["warning"], got
+    call("transform", name="Vase", on="Crate")
+
+    # A key over motion that exists says what the motion had there.
+    call("keyframe", name="Vase", frame=1, location=[0, 0, 5])
+    call("keyframe", name="Vase", frame=11, location=[10, 0, 5])
+    got = call("keyframe", name="Vase", frame=6, location=[2, 0, 5])
+    assert got["changed"] == {"location": [[5.0, 0.0, 5.0], [2.0, 0.0, 5.0]]}, got
+
+    # Paint that changes nothing says so.
+    call("set_material", name="Crate", material="Red", base_color=[1, 0, 0, 1])
+    assert "nothing was changed" in call("set_material", name="Crate", material="Red")["warning"]
+    assert "warning" not in call("set_material", name="Vase", material="Red")
+    s.close()
+    print("OK")
+
+
+if __name__ == "__main__":
+    main()

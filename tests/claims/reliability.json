@@ -28,9 +28,12 @@
  {"claim": "An animated object is shown as animated, with the frames of its keys", "test": "tests/keys_pictures.py", "line": "self.assertEqual(rows[\"Cube\"], {\"frames\": [1, 25], \"keys\": 2, \"of\": [\"location\"]})"},
  {"claim": "An image sequence stopped half way continues with only the missing pictures, and equals one that was never stopped", "test": "tests/continues.py", "line": "assert seen[\"worst\"] <= 1 / 255 + 1e-6, seen"},
  {"claim": "Pictures of an earlier render stay untouched until every new one is ready", "test": "tests/continues.py", "line": "assert digests(os.path.join(s.ws, \"out\")) == old"},
+ {"claim": "Layer pictures for compositing (EXR) that were stopped continue with only the missing frames, and equal a render that was never stopped", "test": "tests/continues.py", "line": "assert seen[\"counts\"] == [LAST, LAST] and seen[\"moves\"] > 0.2 and seen[\"worst\"] <= 1e-3, seen"},
  {"claim": "A set of files stopped between any two of its moves is completed at the next start", "test": "tests/continues.py", "line": "assert now == {f: \"new \" + f for f in names}, (stop, now)"},
  {"claim": "Physics nobody has played yet still moves in a rendered sequence", "test": "tests/playback_blender.py", "line": "self.assertGreater(first - last, 8)  # pixel rows the red box fell"},
  {"claim": "Rendering only the end of a shot gives the same physics as rendering all of it", "test": "tests/playback_blender.py", "line": "self.assertLess(np.abs(a - b).max(), 1 / 255 + 1e-6)"},
+ {"claim": "Frames taken over from an earlier render: of 43 kinds of change to a scene, none left a frame that looks different to be reused (Cycles; physics, motion blur, movies and stereo are always rendered again)", "test": "tests/same_picture_blender.py", "line": "self.assertEqual(unsafe, 0, \"a changed frame would have been reused\")"},
+ {"claim": "One of the reused frames is rendered again, and if it differs, all of them are", "test": "tests/same_picture_blender.py", "line": "self.assertIn(\"came out different\", r[\"reuse\"][\"why\"])"},
  {"claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it", "test": "tests/undo.py", "line": "assert wrong == []"},
  {"claim": "Undo is exact in an artist's file with linked assets, also after it was saved over", "test": "tests/undo_opened.py", "line": "assert not any(wrong), wrong"},
  {"claim": "Undo that is killed half way leaves the scene whole, either before or after", "test": "tests/undo.py", "line": "assert at in ([run + 1, 9, 0], [run + 1, 0, 0]), (run, at)"},
@@ -39,5 +42,14 @@
  {"claim": "A bake killed half way is found again by its id and ends exactly like one that was never stopped", "test": "tests/jobs.py", "line": "assert done[\"state\"] == \"done\" and a == b, (a, b)"},
  {"claim": "A render goes on after the client has left, and hands over when the next one comes", "test": "tests/jobs.py", "line": "assert found[\"state\"] == \"stopped\" and n + 4 <= kept < LAST, found"},
  {"claim": "Stopping a job at once leaves the scene as it was before the job", "test": "tests/jobs.py", "line": "assert gone[\"state\"] == \"stopped\" and after == before, (gone, before, after)"},
- {"claim": "Two apps on one folder cannot overwrite each other's scene", "test": "tests/jobs.py", "line": "assert c.names() == [\"FromA\", \"FromA2\", \"FromB\"]"}
+ {"claim": "Two apps on one folder cannot overwrite each other's scene", "test": "tests/jobs.py", "line": "assert c.names() == [\"Camera\", \"FromA\", \"FromA2\", \"FromB\"]"},
+ {"claim": "Changing one thing about a lamp leaves everything else about it as it was", "test": "tests/plain_edits.py", "line": "assert after[\"light\"].pop(\"energy\") == 15 and before[\"light\"].pop(\"energy\") == 30 and after == before, (before, after)"},
+ {"claim": "Left in the picture is left from wherever the camera stands", "test": "tests/plain_edits.py", "line": "assert left[\"box_percent\"][0] < mid[\"box_percent\"][0] - 3, (at, left, mid)"},
+ {"claim": "One call puts 40 varied houses in two rows, and each is still an object of its own", "test": "tests/plain_edits.py", "line": "assert [len(r) for r in rows] == [20, 20]"},
+ {"claim": "The reply says which way a joint turns, and Blender's bone tips agree", "test": "tests/plain_edits.py", "line": "assert went[i] * sign > 0.2 * math.hypot(*went), (b, part, went)"},
+ {"claim": "Undo names the earlier changes that still stand, with their old values", "test": "tests/plain_edits.py", "line": "assert \"Took back\" in text and \"from and to\" in text and \"[0,0,0.45]\" in text.split(\"Earlier changes\")[1], text"},
+ {"claim": "An object that stood on the ground and no longer does is named in the reply", "test": "tests/plain_edits.py", "line": "assert \"it stood on the ground\" in got[\"warning\"] and \"0.45 m above\" in got[\"warning\"] and \"bottom 0 \" in got[\"warning\"], got"},
+ {"claim": "The receipt of a call names exactly the files that appeared on disk, with their sizes", "test": "tests/receipts.py", "line": "assert said == new, (tool, said, new)"},
+ {"claim": "draft_check's error is the same when worked out again from its EXR files by other code", "test": "tests/draft_quality.py", "line": "assert abs(mine - rows[i][\"error_percent\"]) < 0.01, (i, mine, rows[i])"},
+ {"claim": "The noise of the reference is not blamed on the draft", "test": "tests/draft_quality.py", "line": "assert abs(b - a) < 0.08 * a and abs(b - a) < abs(raw - a), (a, b, raw)"}
 ]

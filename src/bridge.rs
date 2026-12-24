@@ -331,6 +331,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/frame_jobs.py"),
     ),
     (
+        "same_picture.py",
+        include_str!("../addon/gpu_mcp_bridge/same_picture.py"),
+    ),
+    (
         "render_scope.py",
         include_str!("../addon/gpu_mcp_bridge/render_scope.py"),
     ),
@@ -361,6 +365,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_garment.py",
         include_str!("../addon/gpu_mcp_bridge/ops_garment.py"),
+    ),
+    (
+        "ops_budget.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_budget.py"),
+    ),
+    (
+        "ops_copies.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_copies.py"),
     ),
     (
         "ops_keys.py",
@@ -726,6 +738,9 @@ impl Bridge {
         conn.last_used = Instant::now();
         match res {
             Ok(resp) => {
+                for f in resp["wrote"].as_array().into_iter().flatten() {
+                    crate::moving::wrote(f[0].as_str().unwrap_or(""), &f[1]);
+                }
                 if resp.get("ok") == Some(&Value::Bool(true)) {
                     Ok(resp.get("result").cloned().unwrap_or(Value::Null))
                 } else {

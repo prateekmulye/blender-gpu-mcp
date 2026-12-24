@@ -1,6 +1,7 @@
 """What a professional does in each Blender workspace, tried through the server.
 
     BLENDER_PATH=... python3 tests/workspaces.py target/debug/blender-gpu-mcp [workspace or word ...]
+    BLENDER_PATH=... xvfb-run python3 tests/workspaces.py target/debug/blender-gpu-mcp --window   # the same tasks in an open Blender window
 
 Each task here is one of four things:
 - @task  runs now and checks the result in Blender
@@ -14,13 +15,44 @@ is on no task, so nothing can be left off the map by forgetting it. A full run
 writes coverage/tasks.json. Standard library only.
 """
 # proof: {exe}
-import hashlib, json, math, random, struct, subprocess, sys, tempfile, time, traceback, wave, zlib
+import hashlib, inspect, json, math, os, random, socket, struct, subprocess, sys, tempfile, time, traceback, wave, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ws = Path(tempfile.mkdtemp(prefix="bgmcp-workspaces-"))
-exe, only = sys.argv[1], [w.lower() for w in sys.argv[2:]]
-p = subprocess.Popen([exe, "serve", "--workspace", str(ws), "--toolsets", "all"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+exe, window = sys.argv[1], "--window" in sys.argv
+BACKEND = ["--gpu-backend", "opengl"] if "--opengl" in sys.argv else []
+only = [w.lower() for w in sys.argv[2:] if w not in ("--window", "--opengl")]
+
+
+def opened():
+    """An open Blender window with the add-on in it, and how to reach it. Its own HOME, so nobody's settings are touched."""
+    home = Path(tempfile.mkdtemp(prefix="bgmcp-window-"))
+    env = {**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+    subprocess.run([exe, "token"], env=env, check=True, stdout=subprocess.DEVNULL)
+    folder = Path(subprocess.run([exe, "bridge-path"], env=env, check=True, capture_output=True, text=True).stdout.strip()).parent
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    start = f"import sys; sys.path.insert(0, {str(folder)!r}); from gpu_mcp_bridge import live; live.start({port}, {str(ws)!r}); print('BRIDGE UP', flush=True)"
+    log = home / "blender.log"
+    with open(log, "w") as f:
+        b = subprocess.Popen([os.environ.get("BLENDER_PATH") or "blender", "--factory-startup", *BACKEND, "--python-expr", start], env=env, stdout=f, stderr=f)
+    until = time.time() + 120
+    while "BRIDGE UP" not in log.read_text(errors="replace"):
+        if b.poll() is not None or time.time() > until:
+            sys.exit("the Blender window did not open:\n" + log.read_text(errors="replace")[-1500:])
+        time.sleep(0.3)
+    print(f"Blender window open, its log is {log}", flush=True)
+    return b, ["--live", "--port", str(port)], env
+
+
+def serve():
+    return subprocess.Popen([exe, "serve", *how, "--workspace", str(ws), "--toolsets", "all"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
+
+
+app, how, env = opened() if window else (None, [], None)
+p = serve()
 n, used, rows, fails = 0, [], [], []
 
 
@@ -148,10 +180,11 @@ def later(where, title, pr, tool, *covers):
     rows.append({"workspace": where, "task": title, "covers": list(covers), "state": "in a pull request", "pr": pr, "tools": [tool]})
 
 
-def gap(where, title, why, *covers, partly=(), untested=()):
-    """A task that is not proven. `partly` names tools that do some of it; `untested` names tools that exist but could not run here."""
+def gap(where, title, why, *covers, partly=(), untested=(), by_hand=False):
+    """A task that is not proven. `partly` names tools that do some of it; `untested` names tools that exist but could not run here;
+    `by_hand` is for what a person can do with the mouse in Blender, and the tool cannot."""
     row = {"workspace": where, "task": title, "covers": list(covers), "state": "missing", "why": why}
-    rows.append(row | ({"partly": list(partly)} if partly else {}) | ({"untested": list(untested)} if untested else {}))
+    rows.append(row | ({"partly": list(partly)} if partly else {}) | ({"untested": list(untested)} if untested else {}) | ({"by_hand": True} if by_hand else {}))
 
 
 for part in sorted((ROOT / "tests" / "workspaces").glob("*.py")):
@@ -165,6 +198,7 @@ for row in rows:
     if fn is None:
         continue
     used.clear()
+    row["code"] = hashlib.sha256((inspect.getsource(fn) + repr(fn.__defaults__)).encode()).hexdigest()[:16]
     try:
         T("reset_scene")
         used.clear()
@@ -172,21 +206,45 @@ for row in rows:
         row.update(state="proven", tools=list(used), test="tests/workspaces.py")
     except Exception as e:
         row["state"] = "failed"
+        row["error"] = " ".join(str(e).split())[:160]
         where = traceback.extract_tb(e.__traceback__)
         at = next((f"{Path(f.filename).name}:{f.lineno}" for f in reversed(where) if "workspaces/" in f.filename), "?")
         fails.append(f"FAIL {row['workspace']} / {row['task']} ({at}): {str(e)[:330]}")
         print(fails[-1], flush=True)
         if p.poll() is not None:
             sys.exit("the server stopped")
+        if app and "Blender" in str(e) and ("closed the connection" in str(e) or "cannot reach" in str(e)):
+            app.wait(60)  # writing its crash report takes a moment
+        if app and app.poll() is not None:
+            print("the Blender window closed; opening another", flush=True)
+            row["error"] = "Blender closed"
+            p.stdin.close()
+            p.wait(30)
+            app, how, env = opened()
+            p = serve()
 p.stdin.close()
 p.wait(30)
+if app:
+    app.terminate()
+    app.wait(30)
 ran = [r for r in rows if not r.get("skipped")]
 print(f"{sum(r['state'] == 'proven' for r in ran)} proven, {sum(r['state'] == 'in a pull request' for r in ran)} in pull requests, "
       f"{sum(r['state'] == 'missing' for r in ran)} missing, {len(fails)} failed")
+h = hashlib.sha256()
+for part in sorted((ROOT / "tests" / "workspaces").glob("*.py")):
+    h.update(part.read_bytes())
+if window:
+    # A task that fails in a window is on the map too. A part of the tasks updates only its own lines,
+    # so parts can run side by side, and only what changed has to run again.
+    f = ROOT / "coverage" / "window.json"
+    known = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    on = {"platform": sys.platform, "drawn_with": "OpenGL" if BACKEND else "Blender's default"}
+    seen = {k: v for k, v in known.get("tasks", {}).items() if known["on"] == on}
+    for r in ran:
+        if "code" in r:
+            seen[f"{r['workspace']} / {r['task']}"] = {"code": r["code"], "works": r["state"] == "proven", **({"why": r["error"]} if "error" in r else {})}
+    f.write_text(json.dumps({"on": on, "tasks": dict(sorted(seen.items()))}, indent=1) + "\n", encoding="utf-8")
 if fails:
     sys.exit(1)
-if not only:
-    h = hashlib.sha256()
-    for part in sorted((ROOT / "tests" / "workspaces").glob("*.py")):
-        h.update(part.read_bytes())
+if not only and not window:
     (ROOT / "coverage" / "tasks.json").write_text(json.dumps({"source": h.hexdigest(), "tasks": rows}, indent=1) + "\n")

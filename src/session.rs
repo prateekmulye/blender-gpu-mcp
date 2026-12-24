@@ -55,6 +55,7 @@ const FILES_ONLY: &[&str] = &[
     "frame_check",
     "review_sheet",
     "cutout",
+    "draft_check",
     "alembic_export",
     "continuity_check",
     "delivery_pack",
@@ -296,6 +297,11 @@ impl Durable {
     }
 
     fn record(&mut self, tool: &str, args: &Value) {
+        self.record_with(tool, args, &Value::Null);
+    }
+
+    /// `changed` is the reply's {setting: [from, to]}, so undo can say what an earlier change was.
+    fn record_with(&mut self, tool: &str, args: &Value, changed: &Value) {
         self.seq += 1;
         let path = self.dir.join("journal.jsonl");
         let size = fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
@@ -306,10 +312,11 @@ impl Durable {
             self.rotated_seq = self.seq - 1;
         }
         // One write, so a stop never leaves half a line.
-        let line = format!(
-            "{}\n",
-            json!({"seq": self.seq, "t": now(), "tool": tool, "args": args, "of": self.call.min(self.seq - 1)})
-        );
+        let mut row = json!({"seq": self.seq, "t": now(), "tool": tool, "args": args, "of": self.call.min(self.seq - 1)});
+        if changed.as_object().is_some_and(|c| !c.is_empty()) && changed.to_string().len() < 1000 {
+            row["changed"] = changed.clone();
+        }
+        let line = format!("{row}\n");
         self.unsaved_bytes += line.len() as u64;
         let wrote = OpenOptions::new()
             .create(true)
@@ -467,7 +474,8 @@ fn files_note(files: &[String]) -> String {
 
 /// Picture sequences keep their finished frames: see frame_jobs.py.
 pub fn continues(tool: &str, args: &Value) -> bool {
-    tool == "render_animation" && args["frames"].is_string()
+    (tool == "render_animation" && args["frames"].is_string())
+        || (tool == "layers_render" && args["frames"].is_array())
 }
 
 /// What became of the call that was running when everything stopped.
@@ -621,13 +629,27 @@ pub fn claim(sess: &mut Session) -> Result<(), String> {
 /// after a lost Blender, journal, autosave, and notes for the reply.
 pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, String> {
     let by_name = tool == "run_tool";
+    let top = sess.depth == 0;
+    if top {
+        // Stands unless the call gets further than the checks.
+        sess.receipt = json!({"v": 1, "tool": tool, "outcome": "refused"});
+    }
     let (tool, args, notes) = tools::prepare(sess, tool, args)?;
     if !matches!(tool.as_str(), "guide" | "find_tools") {
         claim(sess)?;
     }
     let proof = std::env::var_os("BGMCP_PROOF");
     let asked = proof.as_ref().map(|_| args.clone());
+    let at = |s: &Session| s.durable.as_ref().map(|d| d.seq);
+    let before = at(sess);
+    if top {
+        crate::moving::take_wrote();
+        sess.reached = false;
+    }
     let res = run_checked(sess, &tool, args);
+    if top {
+        sess.receipt = receipt(&tool, &res, [before, at(sess)], sess.reached);
+    }
     if let (Some(path), Some(asked)) = (proof, asked) {
         if by_name {
             prove(
@@ -645,6 +667,58 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
             .push_str(&format!("\n(arguments corrected: {})", notes.join("; ")));
     }
     Ok(out)
+}
+
+/// Files a receipt lists by name. The rest is counted.
+const LISTED: usize = 50;
+
+/// What a call did, in the same words for every tool:
+/// - `read`: looked, and changed nothing
+/// - `applied`: the scene changed; `scene` tells from which step to which
+///   (the same step for precision parts, which are not in the scene yet)
+/// - `files`: wrote files, and left the scene alone
+/// - `unchanged`: could have changed something, and nothing had to
+/// - `refused`: turned away before Blender was asked
+/// - `partial`: stopped after a part of the work was done: some steps of a batch, some files
+/// - `failed`: stopped by an error in Blender, so look at the scene before you go on
+///
+/// A tool that plans its edits says more in its own `outcome`, such as stale.
+fn receipt(
+    tool: &str,
+    res: &Result<Outcome, String>,
+    [before, after]: [Option<u64>; 2],
+    reached: bool,
+) -> Value {
+    let files = crate::moving::take_wrote();
+    let own = res
+        .as_ref()
+        .ok()
+        .and_then(|o| o.structured["outcome"].as_str());
+    let outcome = match res {
+        Ok(_) if own.is_some() => own.unwrap(),
+        Ok(_) if before != after && !FILES_ONLY.contains(&tool) => "applied",
+        Ok(_) if !files.is_empty() => "files",
+        Ok(_) if tool == "precise_model" => "applied", // its parts live in the server until they are placed
+        Ok(_) if is_mutating(tool) => "unchanged",
+        Ok(_) => "read",
+        Err(_) if before != after || !files.is_empty() => "partial",
+        Err(_) if reached => "failed",
+        Err(_) => "refused",
+    };
+    let mut v = json!({"v": 1, "tool": tool, "outcome": outcome});
+    if let (Some(a), Some(b)) = (before, after) {
+        v["scene"] = json!([a, b]);
+    }
+    if !files.is_empty() {
+        let bytes: u64 = files.values().filter_map(Value::as_u64).sum();
+        let list: Vec<Value> = files
+            .iter()
+            .take(LISTED)
+            .map(|(p, n)| json!({"path": p, "bytes": n}))
+            .collect();
+        v["files"] = json!({"count": files.len(), "bytes": bytes, "list": list});
+    }
+    v
 }
 
 /// With BGMCP_PROOF set (the test suite does), record each finished call, so
@@ -673,11 +747,16 @@ fn prove(path: &std::ffi::OsStr, tool: &str, args: &Value, res: &Result<Outcome,
         .and_then(|o| o.structured.as_object())
         .map_or(Vec::new(), |o| o.keys().collect());
     if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(path) {
-        let _ = writeln!(
-            f,
-            "{}",
-            json!({"tool": tool, "ok": res.is_ok(), "args": args, "gives": gives})
-        );
+        let mut row = json!({"tool": tool, "ok": res.is_ok(), "args": args, "gives": gives});
+        if let Ok(o) = res {
+            let mut whole = crate::replies::whole(o.structured.clone());
+            row["shape"] = crate::replies::shape(&whole, 3);
+            let odd = crate::replies::split(tool, &mut whole);
+            if !odd.is_null() {
+                row["odd"] = odd;
+            }
+        }
+        let _ = writeln!(f, "{row}");
     }
 }
 
@@ -725,6 +804,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if top && watched && tool != "checkpoint" {
         first_save(sess);
     }
+    sess.reached |= needs_blender(tool, &args);
     sess.depth += 1;
     let mut res = tools::call_raw(sess, tool, args.clone());
     // Headless Blender died under us (crash, killed, socket gone) right away:
@@ -773,7 +853,10 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         d.finished(); // every step is journaled by now: from here on it is replayed, not undone
     }
     if mutating {
-        d.record(tool, &args);
+        let changed = res
+            .as_ref()
+            .map_or(&Value::Null, |o| &o.structured["changed"]);
+        d.record_with(tool, &args, changed);
         // A render that left its settings on the scene changed it like any other tool.
         // One that also wrote files is saved at once, so it does not write them twice.
         if tool == OPENS
@@ -1358,6 +1441,8 @@ struct Change {
     before: u64,
     after: u64,
     what: String,
+    /// {setting: [from, to]}, when the tool said so and it was a single step.
+    changed: Value,
 }
 
 /// The changes that count now, oldest first, and the ones undo took back.
@@ -1381,6 +1466,7 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
                         before: was,
                         after: seq,
                         what: c.what,
+                        changed: c.changed,
                     });
                 }
             }
@@ -1394,11 +1480,13 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
                     Some(c) => {
                         c.after = seq;
                         c.what = clip(&format!("{}, {}", c.what, step_label(e)), 400);
+                        c.changed = Value::Null;
                     }
                     None => did.push(Change {
                         before: of,
                         after: seq,
                         what,
+                        changed: e["changed"].clone(),
                     }),
                 }
             }
@@ -1518,6 +1606,19 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     d.record("checkpoint", &json!({"action": word, "name": "_undo"}));
     d.force_autosave = true;
     let left = if undo { did.len() - 1 } else { undid.len() - 1 };
+    // Undo goes newest first. Someone who meant an earlier change needs its old values.
+    let earlier: String = did[..did.len().saturating_sub(1)]
+        .iter()
+        .rev()
+        .filter(|c| undo && c.changed.is_object())
+        .take(3)
+        .map(|c| format!("\n- {}: from and to {}", clip(&c.what, 120), c.changed))
+        .collect();
+    let earlier = if earlier.is_empty() {
+        earlier
+    } else {
+        format!("\nIf an earlier change was meant and this one should stay: redo, then set the old value yourself. Earlier changes that still stand:{earlier}")
+    };
     Ok(format!(
         "{} {what}. The scene is back at {}{}{}. {}{}{}",
         if undo { "Took back" } else { "Brought back" },
@@ -1543,7 +1644,7 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
             (false, n) => format!("{n} more to redo"),
         },
         own_undo(&what),
-        files_note(&files)
+        files_note(&files) + &earlier
     ))
 }
 
