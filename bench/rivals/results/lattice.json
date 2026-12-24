@@ -1,0 +1,218 @@
+[
+ {
+  "seed": 4215,
+  "count": null,
+  "edit": "repeat",
+  "before": 1941,
+  "after": 1941,
+  "should_survive": 1941,
+  "pct": 100.0
+ },
+ {
+  "seed": 4215,
+  "count": null,
+  "edit": "waterline up 0.5 m",
+  "before": 1941,
+  "after": 1740,
+  "should_survive": 1736,
+  "pct": 99.5
+ },
+ {
+  "seed": 4215,
+  "count": null,
+  "edit": "waterline down 0.5 m",
+  "before": 1941,
+  "after": 2157,
+  "should_survive": 1941,
+  "pct": 99.3
+ },
+ {
+  "seed": 4215,
+  "count": null,
+  "edit": "new 4 m keep-out",
+  "before": 1941,
+  "after": 1922,
+  "should_survive": 1920,
+  "pct": 99.9
+ },
+ {
+  "seed": 4215,
+  "count": 100,
+  "edit": "repeat",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 100.0
+ },
+ {
+  "seed": 4215,
+  "count": 100,
+  "edit": "waterline up 0.5 m",
+  "before": 100,
+  "after": 100,
+  "should_survive": 93,
+  "pct": 100.0
+ },
+ {
+  "seed": 4215,
+  "count": 100,
+  "edit": "waterline down 0.5 m",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 85.0
+ },
+ {
+  "seed": 4215,
+  "count": 100,
+  "edit": "new 4 m keep-out",
+  "before": 100,
+  "after": 100,
+  "should_survive": 99,
+  "pct": 100.0
+ },
+ {
+  "seed": 7,
+  "count": null,
+  "edit": "repeat",
+  "before": 1946,
+  "after": 1946,
+  "should_survive": 1946,
+  "pct": 100.0
+ },
+ {
+  "seed": 7,
+  "count": null,
+  "edit": "waterline up 0.5 m",
+  "before": 1946,
+  "after": 1752,
+  "should_survive": 1744,
+  "pct": 99.9
+ },
+ {
+  "seed": 7,
+  "count": null,
+  "edit": "waterline down 0.5 m",
+  "before": 1946,
+  "after": 2152,
+  "should_survive": 1946,
+  "pct": 98.9
+ },
+ {
+  "seed": 7,
+  "count": null,
+  "edit": "new 4 m keep-out",
+  "before": 1946,
+  "after": 1920,
+  "should_survive": 1917,
+  "pct": 99.8
+ },
+ {
+  "seed": 7,
+  "count": 100,
+  "edit": "repeat",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 100.0
+ },
+ {
+  "seed": 7,
+  "count": 100,
+  "edit": "waterline up 0.5 m",
+  "before": 100,
+  "after": 100,
+  "should_survive": 90,
+  "pct": 100.0
+ },
+ {
+  "seed": 7,
+  "count": 100,
+  "edit": "waterline down 0.5 m",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 95.0
+ },
+ {
+  "seed": 7,
+  "count": 100,
+  "edit": "new 4 m keep-out",
+  "before": 100,
+  "after": 100,
+  "should_survive": 99,
+  "pct": 100.0
+ },
+ {
+  "seed": 99,
+  "count": null,
+  "edit": "repeat",
+  "before": 1940,
+  "after": 1940,
+  "should_survive": 1940,
+  "pct": 100.0
+ },
+ {
+  "seed": 99,
+  "count": null,
+  "edit": "waterline up 0.5 m",
+  "before": 1940,
+  "after": 1739,
+  "should_survive": 1732,
+  "pct": 99.9
+ },
+ {
+  "seed": 99,
+  "count": null,
+  "edit": "waterline down 0.5 m",
+  "before": 1940,
+  "after": 2158,
+  "should_survive": 1940,
+  "pct": 99.3
+ },
+ {
+  "seed": 99,
+  "count": null,
+  "edit": "new 4 m keep-out",
+  "before": 1940,
+  "after": 1916,
+  "should_survive": 1914,
+  "pct": 99.9
+ },
+ {
+  "seed": 99,
+  "count": 100,
+  "edit": "repeat",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 100.0
+ },
+ {
+  "seed": 99,
+  "count": 100,
+  "edit": "waterline up 0.5 m",
+  "before": 100,
+  "after": 100,
+  "should_survive": 90,
+  "pct": 100.0
+ },
+ {
+  "seed": 99,
+  "count": 100,
+  "edit": "waterline down 0.5 m",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 89.0
+ },
+ {
+  "seed": 99,
+  "count": 100,
+  "edit": "new 4 m keep-out",
+  "before": 100,
+  "after": 100,
+  "should_survive": 100,
+  "pct": 100.0
+ }
+]

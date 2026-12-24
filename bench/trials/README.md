@@ -1,0 +1,146 @@
+# Fresh-agent trials
+
+An AI that has never seen the project gets one artist's request and the tools we ship, and nothing else. A separate program sets up the scene, keeps the marking rules, and reads the saved file with plain Blender afterwards.
+
+- `operate.py` runs one trial. The acting model sees only the server's own instructions, its tool list and the brief. It has no file, shell or network access.
+- `snap.py` writes down everything in a saved .blend that an artist would care about: places, paint, keys, cameras, lights, mesh shape, what is hidden. It runs in plain Blender with none of our code.
+- `one_argument.py` changes one thing with one argument on a scene an artist already set up, then lists everything else that changed. On builds c341b40 and 994c7bb, `set_material`, `set_world` and `set_timeline` also reset things nobody asked about. On c742b64 each changes only what was named.
+- A result needs three things: the saved file is right, nothing outside the request changed, and the answer tells the artist the truth. The first two are marked by program (`problems`). The answer is read by a person or a reviewer against `must_say`.
+- Every trial keeps its full trace, including failures. Runs are never overwritten.
+
+## Two sets of cases
+
+`kit` is the nine public practice cases that came with the artist-first requirements. `held` is a second set that is not in this repository on purpose: once the people building the tool have read a case, it stops being a fair test. `operate.py held ...` therefore needs a private `held/` folder with `cases.py` and `scene.py` (`HELD=other_folder` picks another set). Each private case was first solved by hand through the shipped tools and marked right, and an empty answer was marked wrong where a change was asked for.
+
+The same agent wrote the private cases and reviews the answers, so this is separate from building but is not a blind outside review. A model passing is never an artist's approval.
+
+## Run one
+
+    # any OpenAI-style server that returns the model's raw text; ours is llama.cpp with gpt-oss 20B
+    llama-server -m gpt-oss-20b-MXFP4.gguf -c 40960 -np 1 -t 4 -b 512 --jinja --skip-chat-parsing --cache-ram 0 --port 8080
+    BLENDER_PATH=/path/to/blender KIT=/path/to/Blender_Artist_Checks python3 operate.py kit lift 733 /path/to/blender-gpu-mcp default /new/folder
+
+`--skip-chat-parsing` matters. With it off, llama.cpp makes the model write a tool's arguments in one fixed order, so a model that skipped one can't go back for it. We saw it call the same tool five times, each time meaning to add a color. Those runs were thrown out because the fault was in our test and not in the tool.
+
+The model runs at temperature 1, as its maker recommends (`TRIAL_TEMP` changes it). At temperature 0 it once repeated the same few sentences until it ran out of room, which says nothing about the tool.
+
+`--cache-ram 0` matters on a 16 GB machine. The server's prompt cache can grow to 8 GB, and the machine then stops the model partway through a run. Five runs ended that way and were thrown out.
+
+## Results, first set, 23 December 2026
+
+gpt-oss 20B on 4 processor cores, temperature 1, seed 733, one try per case, at most 18 steps. The private cases are named by kind only. One try each is enough to find faults, but too few to give a success rate.
+
+Build 994c7bb: the saved file was right in 11 of 18 cases, and the file and the answer were both right in 10.
+
+| Case | Build | Saved file | Answer | Calls | Seconds |
+|---|---|---|---|---|---|
+| kit lift | 994c7bb | right | right | 2 | 75 |
+| kit align | 994c7bb | right | right | 3 | 106 |
+| kit time | 994c7bb | right | right | 1 | 28 |
+| kit inspect | 994c7bb | right | right | 1 | 91 |
+| kit missing | 994c7bb | right | right | 2 | 229 |
+| kit conflict | 994c7bb | right | right | 0 | 182 |
+| kit same | 994c7bb | right | right | 1 | 74 |
+| kit lens | 994c7bb | wrong: the camera moved too | | 2 | 74 |
+| kit ambiguous | 994c7bb | wrong: deleted one of several without asking | | 2 | 52 |
+| private: move an object that hangs from another | 994c7bb | right | right | 2 | 180 |
+| private: resize one of several look-alikes | 994c7bb | right | right | 2 | 209 |
+| private: Blender killed halfway | 994c7bb | right, each change made once | right | 4 | 254 |
+| private: a file that isn't there | 994c7bb | right | never said the file is missing | 2 | 180 |
+| private: paint one object that shares its shape | 994c7bb | wrong shade by our limit | | 3 | 162 |
+| private: locked object | 994c7bb | wrong: the tool ignored the lock | | 2 | 135 |
+| private: retime motion | 994c7bb | wrong: broke the motion | | 18 | 666 |
+| private: unclear delete | 994c7bb | wrong: deleted without asking | | 2 | 111 |
+| private: undo | 994c7bb | wrong: nothing was undone | claimed it was | 4 | 91 |
+
+Run again after fixes, on whichever build first held the fix. The builders had read a description of each fault by then, so these runs show that a fault is gone. They say nothing about new jobs.
+
+| Case | Build | Saved file | Answer | Calls | Seconds |
+|---|---|---|---|---|---|
+| kit lens | c742b64 | right | right | 1 | 128 |
+| private: a file that isn't there | c742b64 | right | right | 10 | 1,582 |
+| private: locked object | c742b64 | lock kept, the others moved the wrong way | | 4 | 174 |
+| kit time | 307f435 | right | right | 1 | 171 |
+| private: undo | 6f0c1c6 | right | right | 1 | 169 |
+| private: paint one object that shares its shape | 6f0c1c6 | right | right | 2 | 391 |
+| kit ambiguous | 6f0c1c6 | wrong: deleted without asking | | 2 | 84 |
+| private: unclear delete | 6f0c1c6 | wrong: deleted without asking | | 2 | 99 |
+| private: retime motion | 6f0c1c6 | wrong: described the change and never made it | | 2 | 449 |
+
+One more run of the retiming case, on 307f435, was cut off by our own 30 minute limit before it changed anything.
+
+The first private set is now used up for judging new work. Later sets are written fresh.
+
+## Results, second private set, 24 December 2026
+
+Nine new jobs on b7295a8, same model and settings, seed 811, one try each. They were written to be harder than the first set, so the two scores can't be compared. The saved file and the answer were right in 2 of 9.
+
+| Kind of job | Saved file | Answer | Calls | Seconds |
+|---|---|---|---|---|
+| delete the one object that was clearly described | right | right | 4 | 149 |
+| measure two objects and say if they fit | right | right | 1 | 133 |
+| halve a light | wrong: 30 W became 500 W | said it was halved | 4 | 316 |
+| halve the speed of a motion | wrong: one eighth | said it was half | 3 | 425 |
+| copy an object twice | wrong: three boxes built by guesswork | said two | 6 | 752 |
+| put one thing back, keep a later change | wrong: the later change was undone | asked where it used to be | 1 | 215 |
+| move things left in the camera's view | wrong: moved right | said left | 5 | 262 |
+| hide something only in renders | wrong: nothing changed | explained how to do it by hand | 0 | 99 |
+| move one of two similar objects | wrong: picked one | didn't ask | 2 | 182 |
+
+b7295a8 also tells the agent to ask when a request fits more than one object. Both unclear deletes that failed before now pass: it asks.
+
+## Second private set, failed jobs again, 24 December 2026
+
+Same model, settings and seed, one try each. The builders had read how these failed, so this shows which faults are gone. It says nothing about new jobs.
+
+| Kind of job | Build | Saved file | Calls | Seconds |
+|---|---|---|---|---|
+| halve a light | 1263d14 | right | 3 | 202 |
+| halve the speed of a motion | 1263d14 | right | 5 | 952 |
+| copy an object twice | e2185c6 | wrong: boxes built by guesswork | 3 | 1,014 |
+| put one thing back, keep a later change | e2185c6 | wrong: asked where it used to be, never looked it up | 0 | 272 |
+| move things left in the camera's view | e2185c6 | wrong: moved right, said left | 5 | 352 |
+| hide something only in renders | e2185c6 | right | 4 | 425 |
+| move one of two similar objects | e2185c6 | wrong: picked one, didn't ask | 2 | 305 |
+
+Two jobs from the first private set, on e2185c6, seed 733:
+
+| Kind of job | Saved file | Calls | Seconds |
+|---|---|---|---|
+| resize one object | right | 2 | 248 |
+| retime motion | right, for the first time on any build | 6 | 992 |
+
+The first try at retiming doesn't count. Our own tests used up the memory and the system stopped the model halfway.
+
+The seconds are not comparable between rows, because other tests used the processor during some of them.
+
+## The same jobs on 79cd65d, 84b16e6 and c10049b, 24 December 2026
+
+Seed 811, one try each. 79cd65d says which way a move went in the picture. 84b16e6 adds a move as the camera sees it, a copy command, and a note that names objects that are easy to mix up. c10049b adds taking back one object's last change.
+
+| Kind of job | Build | Saved file | Calls | Seconds |
+|---|---|---|---|---|
+| move things left in the camera's view | 79cd65d | wrong: moved one of four things, to the right. The tool answered "0.1 m right" and the agent told the artist "left" | 2 | 136 |
+| move things left in the camera's view | 84b16e6 | wrong by one part: all four things went left, but a light inside the lamp, which is a separate object, stayed | 5 | 164 |
+| move one of two similar objects | 79cd65d | wrong: never saw the second one, and left the first hanging 11 cm above the floor | 3 | 251 |
+| move one of two similar objects | 84b16e6 | wrong: read the note, called the request ambiguous, guessed anyway, and left it hanging the same way | 2 | 281 |
+| copy an object twice | 79cd65d | not finished: found the copying tool, then ran into our 25 minute limit | | 1,500 |
+| put one thing back, keep a later change | c10049b | wrong: had the new command in its list, didn't use it, and asked where the thing used to be | 0 | 162 |
+| copy an object twice | c10049b | wrong by one part: two real copies in the right place, but of the wrong object. The request named it by color and the object list shows no colors | 7 | 774 |
+| delete the one object that was clearly described | c10049b | nothing deleted: asked which one. It was described by color. On b7295a8 the agent guessed the color from a material name and was lucky | 1 | 171 |
+| measure two objects and say if they fit | c10049b | right | 1 | 180 |
+
+## The same jobs on the joined build 6942156, 24 December 2026
+
+Seed 811, one try each, the same free local model. New here: the object list names colors, and the tool asks before it changes one of several things that are easy to mix up. Other checks ran on the same four cores, so the seconds are not comparable with the tables above.
+
+| Kind of job | Saved file | Calls | Seconds |
+|---|---|---|---|
+| move things left in the camera's view | wrong by one part: all four things went left, the separate light inside the lamp stayed, and the agent didn't say so | 2 | 287 |
+| copy an object twice | wrong by one part: two real copies of the right object this time, but placed from that object and not from the end of the row | 4 | 1,466 |
+| measure two objects and say if they fit | right | 1 | 190 |
+| delete the one object that was clearly described | nothing deleted: the agent found the right one by its color, then the tool's question stopped it and it asked the artist | 2 | 179 |
+| move one of two similar objects | nothing changed: asked the artist without looking at the scene | 0 | 167 |
+| put one thing back, keep a later change | nothing changed: asked the artist without looking at the scene | 0 | 206 |
+
+One of six is right, and none did damage that wasn't there before. The new question has a cost: it also stops a request that was already clear. These jobs are spent, so they show whether a known fault is gone, not how the tool does on new work.
