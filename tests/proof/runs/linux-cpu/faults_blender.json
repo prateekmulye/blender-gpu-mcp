@@ -1,9 +1,9 @@
 {
  "suite": "tests/faults_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
- "date": "2026-12-24 04:16 UTC",
- "seconds": 4,
- "commit": "84b16e639b91",
+ "date": "2026-12-24 06:06 UTC",
+ "seconds": 6,
+ "commit": "fa80ef729e11",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "c25b9bf47f316e52",
- "product": "fd477ad84cecbc19",
+ "tests": "bec6e0ce7b47593b",
+ "product": "1588e04e16efe3b7",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -106,7 +106,7 @@
   {
    "claim": "A render that fails leaves your render settings, camera and earlier picture as they were",
    "line": "self.assertEqual(self.state(), before)",
-   "times": 18,
+   "times": 23,
    "checks": []
   },
   {
@@ -191,30 +191,30 @@
    "checks": []
   },
   {
-   "claim": "A render gives back the sample count and picture size it filled in",
-   "line": "self.assertEqual(read(), (32, 17, 100, 777, False, True, \"BLENDER_WORKBENCH\"))  # what was given stays, in the shape of the scene",
+   "claim": "A test picture leaves the size, samples and engine the artist set",
+   "line": "self.assertEqual(read(), (1998, 1080, 50, 777, False, True, \"CYCLES\"))  # a test picture costs the artist nothing",
    "times": 1,
    "checks": [
     {
      "what": "read()",
      "measured": [
-      32,
-      17,
-      100,
+      1998,
+      1080,
+      50,
       777,
       false,
       true,
-      "BLENDER_WORKBENCH"
+      "CYCLES"
      ],
      "is": "==",
      "limit": [
-      32,
-      17,
-      100,
+      1998,
+      1080,
+      50,
       777,
       false,
       true,
-      "BLENDER_WORKBENCH"
+      "CYCLES"
      ]
     }
    ]

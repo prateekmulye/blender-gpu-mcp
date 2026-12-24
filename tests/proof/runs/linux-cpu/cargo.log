@@ -1,15 +1,15 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.89s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.46s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
-running 55 tests
+running 56 tests
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
 test card::tests::a_card_answers_the_questions_an_agent_has ... ok
 test card::tests::every_tool_has_one_note_and_every_name_in_it_exists ... ok
-test find::tests::a_problem_in_plain_words_finds_a_tool ... problems: 82% of 40 in the first 5
+test find::tests::a_problem_in_plain_words_finds_a_tool ... problems: 80% of 40 in the first 5
 problems: 90% of 40 in the first 12
-measured: 82% in the first five, 90% among all names shown
+measured: 80% in the first five, 90% among all names shown
 ok
 test find::tests::a_request_nothing_fits_is_said ... told that nothing fits by mistake, tune: 1 of 154
 told that nothing fits by mistake, held_out: 2 of 104
@@ -68,6 +68,7 @@ test schema::tests::settings_and_goal_check_boolean_and_numeric_alternatives ...
 test sense::tests::near_words_are_nearer ... ok
 test session::tests::checkpoint_names_are_checked ... ok
 test session::tests::every_listed_tool_exists_once ... ok
+test session::tests::hand_work_is_told_apart_from_a_tools_work ... ok
 test session::tests::journal_survives_restarts_and_no_resume_drops_autosave ... ok
 test session::tests::mutating_classification ... ok
 test session::tests::project_round_trip_without_blender ... ok
@@ -88,7 +89,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.29s
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.29s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -101,5 +102,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
 

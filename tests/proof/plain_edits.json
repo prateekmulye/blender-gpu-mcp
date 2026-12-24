@@ -2,11 +2,11 @@
  "suite": "tests/plain_edits.py",
  "tools": {
   "add_light": {
-   "ok": 4,
+   "ok": 5,
    "refused": 3
   },
   "add_primitive": {
-   "ok": 15,
+   "ok": 29,
    "refused": 1
   },
   "biped_new": {
@@ -14,7 +14,11 @@
    "refused": 0
   },
   "checkpoint": {
-   "ok": 1,
+   "ok": 2,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 2,
    "refused": 0
   },
   "describe": {
@@ -26,10 +30,14 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 28,
+   "ok": 43,
    "refused": 0
   },
   "mesh_from_data": {
+   "ok": 1,
+   "refused": 0
+  },
+  "node_graph": {
    "ok": 1,
    "refused": 0
   },
@@ -38,7 +46,7 @@
    "refused": 0
   },
   "place_many": {
-   "ok": 4,
+   "ok": 5,
    "refused": 3
   },
   "pose_keys": {
@@ -54,7 +62,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 6,
+   "ok": 7,
    "refused": 0
   },
   "run_op": {
@@ -70,7 +78,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 4,
+   "ok": 14,
    "refused": 0
   },
   "set_props": {
@@ -82,8 +90,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 47,
-   "refused": 2
+   "ok": 55,
+   "refused": 3
   },
   "uv_info": {
    "ok": 1,

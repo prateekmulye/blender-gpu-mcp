@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:18 UTC",
- "seconds": 24,
- "commit": "84b16e639b91",
+ "date": "2026-12-24 06:06 UTC",
+ "seconds": 37,
+ "commit": "fa80ef729e11",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "74a941f98f7bc052",
- "product": "fd477ad84cecbc19",
- "calls": 199,
- "refused": 8,
+ "tests": "e821fda2a9c9203c",
+ "product": "1588e04e16efe3b7",
+ "calls": 225,
+ "refused": 14,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -124,6 +124,12 @@
      ]
     }
    ]
+  },
+  {
+   "claim": "The first change to one of two things that the same words could mean comes back as a question, and nothing is changed",
+   "line": "assert \"Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)\" in said and \"ask them which\" in said, said",
+   "times": 1,
+   "checks": []
   }
  ]
 }

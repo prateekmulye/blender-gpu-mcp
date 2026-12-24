@@ -1,9 +1,9 @@
 {
  "suite": "tests/safety.py",
  "command": "python3 tests/safety.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:17 UTC",
+ "date": "2026-12-24 06:07 UTC",
  "seconds": 10,
- "commit": "84b16e639b91",
+ "commit": "fa80ef729e11",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "a714d319df675e0b",
- "product": "fd477ad84cecbc19",
+ "product": "1588e04e16efe3b7",
  "calls": 3,
  "refused": 324,
  "claims": [
@@ -44,7 +44,7 @@
      "what": "sorted(((r, tuple(f)) for r, _, f in os.walk(outside)))",
      "measured": [
       [
-       "/tmp/bgmcp-proof-f0kj217r/ws/private",
+       "/tmp/bgmcp-proof-n50c0ysg/ws/private",
        [
         "secret.glb"
        ]
@@ -53,7 +53,7 @@
      "is": "==",
      "limit": [
       [
-       "/tmp/bgmcp-proof-f0kj217r/ws/private",
+       "/tmp/bgmcp-proof-n50c0ysg/ws/private",
        [
         "secret.glb"
        ]

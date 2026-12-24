@@ -1,9 +1,9 @@
 {
  "suite": "tests/footage.py",
  "command": "python3 tests/footage.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 03:01 UTC",
- "seconds": 617,
- "commit": "e2185c6729b3",
+ "date": "2026-12-24 05:33 UTC",
+ "seconds": 723,
+ "commit": "ad6719400edd",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "b6cfe4587d80c0aa",
- "product": "2a43e6733d749c15",
+ "tests": "da6ab4701cb3f015",
+ "product": "bcc1d012280ebb84",
  "calls": 315,
  "refused": 22,
  "claims": [
@@ -60,13 +60,13 @@
     },
     {
      "what": "turn",
-     "measured": 0.741347,
+     "measured": 0.725219,
      "is": "<",
      "limit": 2
     },
     {
      "what": "path",
-     "measured": 0.0477524,
+     "measured": 0.0477906,
      "is": "<",
      "limit": 0.15
     }
@@ -161,7 +161,7 @@
    "checks": [
     {
      "what": "abs(matrix(T, 'Ghost', 1)[0][3] - put[0][3])",
-     "measured": 2.06404e-05,
+     "measured": 2.55862e-05,
      "is": "<",
      "limit": 0.001
     }

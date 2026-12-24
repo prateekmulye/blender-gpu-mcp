@@ -48,7 +48,7 @@ ok  add_primitive: {"bottom":4.5,"location":[0,0,5],"name":"Mask","size":[1,1,1]
 ok  face_setup: {"controls":{"cheek_puff":["cheek_puff"],"frown":["frown"],"jaw_open":["jaw_open"],"lip_bite":["lip_bite"],"lips_press":["lips_press"],"mouth_narrow":["mouth_narrow"],"mo
 err face_setup: arguments.landmarks.mouth_width is required
 ok  delete_object: {"deleted":true,"name":"Mask","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798082345,"engi
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798091996,"engi
 glb: ['AnnTravel1', 'EveLook', 'Loaded', 'Loop', 'Mocap', 'Route', 'TallGo', 'TallLocked', 'Walk', 'WalkGo', 'AnnHeadFace'] ['rotation', 'scale', 'translation', 'weights']
 ok  save_blend: {"output":"ann.blend"}
 MOTION OK

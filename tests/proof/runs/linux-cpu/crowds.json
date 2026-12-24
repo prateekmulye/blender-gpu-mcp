@@ -1,9 +1,9 @@
 {
  "suite": "tests/crowds.py",
  "command": "python3 tests/crowds.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 03:18 UTC",
- "seconds": 13,
- "commit": "e2185c6729b3",
+ "date": "2026-12-24 05:59 UTC",
+ "seconds": 22,
+ "commit": "ad6719400edd",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "983ee4be0a0b2831",
- "product": "2a43e6733d749c15",
+ "product": "bcc1d012280ebb84",
  "calls": 22,
  "refused": 12,
  "claims": [

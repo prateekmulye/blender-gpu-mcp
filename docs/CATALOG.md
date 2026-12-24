@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,980 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,666 bytes |
-| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,752 bytes |
-| `serve --toolsets all` | Everything at once | 262 | 396,813 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,436 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,986 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,672 bytes |
+| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,758 bytes |
+| `serve --toolsets all` | Everything at once | 262 | 396,831 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,442 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -138,8 +138,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "J0"}`
-- **Replies with:** deleted, name, similar_names_left, type, undo
+- **Example that ran:** `{"name": "Box"}`
+- **Replies with:** deleted, name, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -261,7 +261,7 @@ Render the scene to a PNG in the workspace. Cycles uses the GPU when one is avai
 - **Example that ran:** `{"device": "cpu", "output": "own.png"}`
 - **Replies with:** device, engine, output, samples, seconds, size
 - **Check with:** `picture_scopes`, `scene_check`
-- **Limits:** Black picture: no light. Slow: fewer samples or the eevee engine. Size and samples not given come from the scene; the engine is cycles unless given.
+- **Limits:** Black picture: no light. Slow: fewer samples or the eevee engine. Size and samples not given come from the scene; the engine is cycles unless given. What is given is for this picture only; render_settings changes the scene.
 - **Proven for:** Cut between cameras filming at once (multicam); Show a picture or numbered pictures on a surface; Render a still with each engine; Use a picture as a texture on a model; Render only part of the frame, or with a see-through background; Two-eye (stereo) rendering; and 6 more
 
 ### scene_check
@@ -348,7 +348,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"path": ""}`
+- **Example that ran:** `{}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -921,8 +921,8 @@ Put many copies of one or more objects in rows or a ring in one call, each a lit
 - **Needs first:** an object to copy
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"count": 4, "name": "Tight", "objects": ["Chair"], "spacing": [0.4, 0.4]}`
-- **Replies with:** collection, copies, may_touch, names, objects, seed, shared, size
+- **Example that ran:** `{"count": 2, "name": "Row", "objects": ["Lantern"]}`
+- **Replies with:** collection, copies, names, objects, seed, shared, size
 - **Check with:** `list_objects`, `scene_check`
 - **Limits:** At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.
 
@@ -1356,7 +1356,7 @@ Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to a
 - **Example that ran:** `{"device": "cpu", "end": 1, "frames": "own/f_", "start": 1}`
 - **Replies with:** device, engine, files, frames, samples, seconds, size, written
 - **Check with:** `picture_scopes`
-- **Limits:** Try a few frames first. Size and samples not given come from the scene; the engine is cycles unless given.
+- **Limits:** Try a few frames first. Size and samples not given come from the scene; the engine is cycles unless given. What is given is for this picture only; render_settings changes the scene.
 - **Proven for:** Export the edit as a film with sound; Render an animation to pictures and to video; Lay movies, pictures, sound, titles and colour on a timeline; Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL; Place, move and lock markers by hand
 
 ### draft_check
@@ -1380,7 +1380,7 @@ Render one frame with extra passes (depth, mist, normal, position, vector, UV, A
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"engine": "cycles", "height": 32, "output": "p.exr", "passes": ["z", "normal", "cryptomatte_object"], "samples": 1, "width": 48}`
-- **Replies with:** bytes, channels, engine, output, samples, scene_changed, size
+- **Replies with:** bytes, channels, engine, output, samples, size
 - **Proven for:** Render passes for a compositor (EXR, cryptomatte)
 
 ### camera_lens
@@ -1592,7 +1592,7 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
+- **Example that ran:** `{"a": "CrateA", "b": "CrateB", "break_threshold": 5, "type": "fixed"}`
 - **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -2362,7 +2362,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "job0", "wait_s": 60}`
+- **Example that ran:** `{"name": "subject", "wait_s": 1}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -3356,7 +3356,7 @@ Find the right tool from a plain sentence, for example "make the flag wave in th
 - **Nearby jobs:** `guide` (how to do a whole job)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"task": "retime animation"}`
+- **Example that ran:** `{"task": "Cut a round hole through the Wall."}`
 - **Replies with:** also, close_match, guides, tools
 - **Limits:** One action per search, in everyday words.
 
@@ -3369,8 +3369,8 @@ Run any tool by name. Find the name and its arguments with find_tools first.
 - **Needs first:** a tool's name from find_tools
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"args": {}, "tool": "list_workspace"}`
-- **Replies with:** files, workspace
+- **Example that ran:** `{"args": {"object": "Sea"}, "tool": "ocean"}`
+- **Replies with:** frames, object, resolution, sea_seconds, size_m
 - **Limits:** Only listed with serve --compact.
 
 ## core
@@ -3393,8 +3393,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
-- **Replies with:** note, on, turned_off, turned_on
+- **Example that ran:** `{}`
+- **Replies with:** toolsets
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3404,8 +3404,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
-- **Replies with:** format, logline, shots, title
+- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
+- **Replies with:** format, logline, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint
