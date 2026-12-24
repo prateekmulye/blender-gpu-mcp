@@ -183,14 +183,31 @@ fn studio_tools() -> Vec<Tool> {
             "version": {"type":"integer","minimum":1,"maximum":9999}
         })
     };
+    let upgrade = || {
+        let mut v = reference();
+        v["version"]["description"] = json!("The version to move to.");
+        v["from_version"] = json!({"type":"integer","minimum":1,"maximum":9999,"description":"Only when the shot links two versions."});
+        v["resolve"] = json!({"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]},"description":"Answers to conflicts, by their id. keep is this shot's value, take is the asset's."});
+        v
+    };
     let mut asset = reference();
     asset["collection"] =
         name("Local Blender collection. Default publishes the active scene's collection tree.");
+    let words = |d: &str| json!({"type":"string","minLength":1,"maxLength":240,"description":d});
+    asset["rights"] = json!({"type":"object","additionalProperties":false,"required":["license"],"properties":{
+        "license": words("For example CC0, CC BY 4.0, in-house."), "author": words("Who made it."), "source": words("Where it came from.")},
+        "description":"Who may use it. Goes into every shot that links it; shot_list names assets without it."});
     vec![
         Tool::new("studio", "asset_publish", "Publish a write-once Blender collection version from a self-contained authoring file. Pack media before publishing.", obj(asset, &["name","version"])),
         Tool::new("studio", "asset_link", "Link an exact published asset version into the active scene after checking its manifest and Blender file hash.", obj(reference(), &["name","version"])),
         Tool::new("studio", "asset_override", "Create or reuse an editable linked rig hierarchy from a verified studio asset already linked in the active scene. Replaces its linked scene root and returns local armature names for pose_keys. The published asset remains linked and unchanged.", obj(reference(), &["name","version"])),
         Tool::new("studio", "shot_publish", "Save a write-once Blender shot version and record exact shared asset pins and file checksums. Pack media before publishing.", obj(reference(), &["name","version"])),
+        Tool::new("studio", "asset_compare", "See what another version of a linked asset would do to this shot, without touching it: hand changes that stay, values that come from the new version, parts added or gone, and conflicts where both sides changed the same thing. Compared by axis. Gives the plan value for asset_upgrade.", obj(upgrade(), &["name","version"])).read_only(),
+        Tool::new("studio", "asset_upgrade", "Move this shot, and only this shot, to another version of a linked asset, newer or older. Hand changes, cameras and local materials stay. Needs the plan from asset_compare and an answer for each conflict. undo:true goes back, and keeps what was changed by hand since.",
+            obj({ let mut v = upgrade(); v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from asset_compare for this same request."});
+                  v["undo"] = json!({"type":"boolean","description":"Take back the last upgrade of this asset."}); v }, &["name"])),
+        Tool::new("studio", "shot_list", "Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.",
+            obj(json!({"asset": name("Only shots that link this asset.")}), &[])).read_only(),
     ]
 }
 

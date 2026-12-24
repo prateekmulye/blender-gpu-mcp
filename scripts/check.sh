@@ -142,6 +142,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/style.py target/debug/blender-gpu-mcp "$ws/style"   # recipes, matching, exact replay, held poses
   python3 tests/matter.py target/debug/blender-gpu-mcp "$ws/matter"   # materials, forces, bake, gyroscope over MCP
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
+  python3 tests/asset_upgrade.py target/debug/blender-gpu-mcp "$ws/asset-upgrade"   # a new asset version in one shot of two, hand changes kept
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 --python tests/micro.py   # measures cells, crystals, growth and motion
   python3 tests/micro_e2e.py target/debug/blender-gpu-mcp "$ws/micro"
   python3 tests/together.py target/debug/blender-gpu-mcp "$ws/together"   # one scene that needs most toolsets at once

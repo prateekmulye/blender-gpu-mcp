@@ -254,6 +254,9 @@ micro_info | world_report: big worlds | - | - | -
 asset_publish | save_blend: an ordinary copy; shot_publish: a whole shot | a scene with only the asset | asset_link | A version can never be overwritten.
 asset_link | import_model: other file types | asset_publish | list_objects | Read-only until asset_override.
 asset_override | asset_link: only show it | asset_link | list_objects | -
+asset_compare | shot_list: which shots are behind at all; asset_link: the asset is not in the shot yet | asset_link | - | Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
+asset_upgrade | asset_link: the first time | plan from asset_compare | asset_compare, render | undo goes back one upgrade and keeps later hand changes. Works on one shot at a time.
+shot_list | list_workspace: files; project: plans and notes | shot_publish | - | Reads published shots only, not open work.
 shot_publish | save_blend: an ordinary copy | shot | - | A version can never be overwritten.
 guide | find_tools: which tool; describe: Blender's own settings | - | - | A tool's name gives its card, a topic gives a page.
 find_tools | guide: how to do a whole job | - | - | One action per search, in everyday words.
