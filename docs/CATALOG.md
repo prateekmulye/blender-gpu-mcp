@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 277 | 445,664 bytes |
+| `serve --toolsets all` | Everything at once | 280 | 448,933 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -45,7 +45,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [layout](#layout) | 6 |
 | [interchange](#interchange) | 17 |
 | [micro](#micro) | 16 |
-| [studio](#studio) | 4 |
+| [studio](#studio) | 7 |
 | [compact](#compact) | 1 |
 
 The same lists come over stdio and live mode. Over HTTP the default also lists `run_tool` and lets a client call every tool by name, because such a client may never hear that the list changed. `tests/tool_cards.py` checks all of this.
@@ -57,7 +57,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 277 | 21 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 280 | 24 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -68,7 +68,8 @@ Blender version, platform, workspace folder and detected features (for example G
 - **Nearby jobs:** `gpu_info` (which graphics card renders); `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** background, blender, features, objects, platform, server, version, workspace
 - **Limits:** If this fails, nothing else will work: fix BLENDER_PATH.
 
 ### gpu_info
@@ -78,7 +79,8 @@ Select and report the Cycles render device. Can change the scene device and Cycl
 - **Nearby jobs:** `blender_status` (version and features)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"prefer": "cpu"}`
+- **Replies with:** backend, device, gpus
 - **Limits:** It also selects the device. To only look, use describe on scene/cycles.
 
 ### reset_scene
@@ -88,7 +90,8 @@ Start an empty scene (metric units, empty world).
 - **Nearby jobs:** `checkpoint` (go back to an earlier state); `delete_object` (remove one thing); `scene_use` (start another scene beside this one)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** ok
 - **Check with:** `list_objects`
 - **Limits:** Removes everything. Save a checkpoint first.
 
@@ -99,7 +102,8 @@ List objects with transforms, materials and modifiers. An object with a parent a
 - **Nearby jobs:** `describe` (every setting of one thing); `scene_check` (what the camera sees); `mesh_info` (one mesh's geometry)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"limit": 500, "offset": 100}`
+- **Replies with:** next_offset, objects
 - **Limits:** Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
 
 ### add_primitive
@@ -109,7 +113,8 @@ Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in ex
 - **Nearby jobs:** `mesh_from_data` (exact own shape); `precise_model` (machined parts); `curve_new` (pipes and rails); `prop_new` (plants, rocks, lamps)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "cube", "name": "A"}`
+- **Replies with:** bottom, location, name, size, top
 - **Check with:** `scene_check`, `list_objects`
 - **Limits:** The name must be free.
 - **Proven for:** Add primitives: cube, spheres, cylinder, cone, plane, torus; Line up objects along an axis; Scatter positions and turns at random; Mirror an object; Duplicate, linked or independent; Hide objects from the view or the render; and 161 more
@@ -122,7 +127,8 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"apply": true, "name": "b"}`
+- **Replies with:** applied, bottom, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
 - **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
@@ -135,7 +141,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "J0"}`
+- **Replies with:** deleted, name, similar_names_left, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -148,7 +155,8 @@ Join mesh objects into one (fewer draw calls in game engines).
 - **Needs first:** mesh objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"into": "A", "names": ["A", "B"]}`
+- **Replies with:** name
 - **Check with:** `mesh_info`
 - **Limits:** Parts can't be edited one by one afterwards. Keep them apart while the design may change.
 - **Proven for:** Join and separate objects; Add base shapes to a sculpt; Cut any drawn outline into a surface
@@ -161,7 +169,8 @@ Flat, smooth or auto-smooth shading.
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"mode": "smooth", "name": "B0"}`
+- **Replies with:** mode, name
 - **Check with:** `render`
 - **Limits:** Changes how light falls, not the shape.
 
@@ -173,7 +182,8 @@ Give an object a Principled BSDF material. Base color, metallic, roughness, emis
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"material": "A", "name": "Cube"}`
+- **Replies with:** applied, material
 - **Check with:** `render`, `list_objects`
 - **Limits:** A material name that exists changes everything that uses it; also_changed lists what.
 - **Proven for:** Make metal, glass, skin, cloth and glowing materials; Group nodes and reuse the group; Cut and mute links and nodes; Animate a material; Give parts of one mesh different materials
@@ -186,7 +196,8 @@ Add a bounded modifier (bevel, subdivision, solidify, array, mirror, decimate, w
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "bevel", "name": "Crate", "width": 0.05}`
+- **Replies with:** applied, modifier, name
 - **Check with:** `mesh_info`, `describe`
 - **Limits:** Stays editable unless apply is true.
 
@@ -197,7 +208,8 @@ Add a sun, point, area or spot light.
 - **Nearby jobs:** `light_rig` (light a subject in one step); `world_sky` (daylight or HDRI); `set_world` (even background light)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "area", "name": "New LIGHT"}`
+- **Replies with:** name
 - **Check with:** `scene_check`, `render`
 - **Limits:** Power is in watts, and a sun's is watts per square meter.
 - **Proven for:** Shape light with nodes, colour temperature and light linking
@@ -209,7 +221,8 @@ Place the scene camera and aim it at a target. What you leave out stays.
 - **Nearby jobs:** `camera_lens` (zoom, blur, focus); `turntable` (orbit); `keyframe` (moving camera)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"location": [0, 0, 5], "target": [0, 0, 0]}`
+- **Replies with:** camera, projection
 - **Check with:** `scene_check`, `render`
 - **Limits:** Aims once; it does not follow. For that use constraint TRACK_TO.
 - **Proven for:** Add cameras and lights and aim them; Show a picture or numbered pictures on a surface; Render a still with each engine; Render an animation to pictures and to video; Render passes for a compositor (EXR, cryptomatte); Aim cameras: lens, depth of field, shift, orthographic, panorama; and 15 more
@@ -221,7 +234,8 @@ Set the background color and light strength. What you leave out stays.
 - **Nearby jobs:** `world_sky` (sky, sunset or HDRI); `fog` (haze in the air)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"color": [0, 0, 0], "strength": 0}`
+- **Replies with:** changed, world
 - **Check with:** `render`
 - **Limits:** One flat color.
 - **Proven for:** Check stretching with a checker picture; Paint in layers with opacity and blending; Fill a space with fog or smoke shading
@@ -234,7 +248,8 @@ Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, o
 - **Needs first:** file in the workspace
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"as_splat": true, "path": "gaussian.ply"}`
+- **Replies with:** imported
 - **Check with:** `list_objects`, `mesh_info`
 - **Limits:** Check the size: units differ between programs.
 
@@ -246,7 +261,8 @@ Render the scene to a PNG in the workspace. Cycles uses the GPU when one is avai
 - **Needs first:** camera, light
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"height": 32, "output": "a.png", "samples": 1, "width": 32}`
+- **Replies with:** device, engine, output, scene_changed, seconds
 - **Check with:** `picture_scopes`, `scene_check`
 - **Limits:** Black picture: no light. Slow: fewer samples or the eevee engine.
 - **Proven for:** Cut between cameras filming at once (multicam); Show a picture or numbered pictures on a surface; Render a still with each engine; Use a picture as a texture on a model; Render only part of the frame, or with a see-through background; Two-eye (stereo) rendering; and 6 more
@@ -259,7 +275,8 @@ What a render would show, in words and numbers, for models that cannot see pictu
 - **Needs first:** camera
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame": 2, "picture": false}`
+- **Replies with:** camera, cutting_into_each_other, frame, lights, objects, warnings
 - **Limits:** Measures boxes and samples, so a thin gap can be missed.
 - **Proven for:** Add cameras and lights and aim them; Skin a mesh to a skeleton
 
@@ -271,7 +288,8 @@ Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparen
 - **Needs first:** objects
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"directions": 1, "frame_size": 32, "objects": ["Gem"], "output": "sprites/gem.png", "samples": 2}`
+- **Replies with:** asset, manifest
 - **Limits:** Never overwrites unless told to.
 
 ### export_model
@@ -282,7 +300,8 @@ Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers ap
 - **Needs first:** objects
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"budget": "phone", "output": "seed.gltf"}`
+- **Replies with:** asset, manifest
 - **Limits:** Procedural looks don't travel: run surface_bake first. Simulations: sim_to_keys first.
 
 ### keyframe
@@ -293,7 +312,8 @@ Key an object's location, rotation or scale at a frame. Exports as a glTF animat
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame": 1, "location": [0, 0, 1], "name": "Box"}`
+- **Replies with:** frame, keyed, name
 - **Check with:** `anim_info`
 - **Limits:** Only location, rotation and scale.
 - **Proven for:** Show motion paths; Reshape motion in the graph editor: ease, smooth, clean, flip; Retime and copy keys in the dope sheet; Loop, add noise and other curve modifiers; Layer and blend whole actions (NLA); Set breakdowns, push and relax objects; and 8 more
@@ -305,7 +325,8 @@ Set the frame range, frames per second, or the current frame. What you leave out
 - **Nearby jobs:** `edit_keys` (make the motion itself longer); `scene_use` (another shot)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame_end": 3, "frame_start": 1}`
+- **Replies with:** fps, frame, frame_end, frame_start
 - **Check with:** `anim_info`
 - **Limits:** A longer range does not slow anything down.
 - **Proven for:** Go to one frame and leave the range as it is
@@ -317,7 +338,8 @@ Save a copy of the scene as a .blend in the workspace.
 - **Nearby jobs:** `checkpoint` (a place to go back to); `shot_publish` (a version that can't be overwritten)
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "ann.blend"}`
+- **Replies with:** output
 - **Check with:** `list_workspace`
 - **Limits:** Saves a copy; the session goes on in its own file.
 - **Proven for:** Publish an asset and reuse it by version
@@ -329,7 +351,8 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": ""}`
+- **Replies with:** files, workspace
 
 ## grease_pencil
 
@@ -340,7 +363,8 @@ Create a Grease Pencil drawing object with one layer and a line material. plane 
 - **Nearby jobs:** `text_new` (lettering); `curve_new` (3D lines); `paint_canvas` (painting on a surface)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"lit": false, "name": "Toon"}`
+- **Replies with:** layer, material, name, plane
 - **Check with:** `gp_info`
 - **Proven for:** Draw lines, boxes, circles, arcs and many-sided shapes; Colour and fill drawings; Edit drawn points: move, rotate, scale, shear, round off, width; Smooth, simplify, split, join and reorder strokes; Delete strokes and redraw a frame; Add effects: build, noise, outline, dash, thickness, mirror, array, line art; and 19 more
 
@@ -352,7 +376,8 @@ Add or update a Grease Pencil material on a drawing: line color, and a fill colo
 - **Needs first:** gp_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"color": [0, 0, 0], "material": "Plain", "object": "Ink"}`
+- **Replies with:** fill, index, material, stroke
 - **Check with:** `gp_info`
 - **Proven for:** Colour and fill drawings; Grab part of a line and pull it; Push lines along the stroke; Pinch lines together; Twist lines around a point; Shake lines at random; and 6 more
 
@@ -364,7 +389,8 @@ Add or change a layer: opacity, blend mode, visibility, lighting, tint, offset a
 - **Needs first:** gp_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"blend_mode": "ADD", "layer": "Glow", "object": "Doodle", "opacity": 0.5}`
+- **Replies with:** blend_mode, hide, layer, layers, opacity
 - **Check with:** `gp_info`
 - **Proven for:** Work in layers: order, opacity, blend, tint, hide, lights
 
@@ -376,7 +402,8 @@ Draw up to 256 strokes in one call on a layer at a frame: polylines, rectangles,
 - **Needs first:** gp_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame": 1, "object": "Ink", "strokes": [{"points": [[0, 0], [0.5, 0.2], [1, 0]], "radius": 0.02}]}`
+- **Replies with:** added, frame, layer, object, points, strokes_in_frame
 - **Check with:** `gp_info`, `render`
 - **Limits:** At most 256 strokes a call.
 - **Proven for:** Draw lines, boxes, circles, arcs and many-sided shapes; Colour and fill drawings; Edit drawn points: move, rotate, scale, shear, round off, width; Smooth, simplify, split, join and reorder strokes; Delete strokes and redraw a frame; Add effects: build, noise, outline, dash, thickness, mirror, array, line art; and 18 more
@@ -389,7 +416,8 @@ Copy, move, delete or clear a keyframe of a layer (copy a pose, then redraw part
 - **Needs first:** gp_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "delete", "frame": 8, "layer": "Ink", "object": "Ink"}`
+- **Replies with:** frames, layer
 - **Check with:** `gp_info`
 - **Proven for:** Animate frame by frame: copy, move, delete, clear
 
@@ -401,7 +429,8 @@ Add a stroke modifier: thickness, smooth, noise (hand-drawn wobble), build (draw
 - **Needs first:** gp_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "dash", "object": "Ink"}`
+- **Replies with:** modifier, object, type
 - **Check with:** `gp_info`, `render`
 - **Proven for:** Add effects: build, noise, outline, dash, thickness, mirror, array, line art; Draw outlines on a render (Freestyle and Line Art)
 
@@ -413,7 +442,8 @@ Layers, keyframes, stroke and point counts, materials and modifiers of a drawing
 - **Needs first:** gp_new
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Ink"}`
+- **Replies with:** layers, materials, modifiers, name, plane
 - **Proven for:** Draw lines, boxes, circles, arcs and many-sided shapes; Work in layers: order, opacity, blend, tint, hide, lights; Animate frame by frame: copy, move, delete, clear; Fill in the drawings between two key drawings; Draw outlines on a render (Freestyle and Line Art)
 
 ## sculpt
@@ -426,7 +456,8 @@ Make a mesh dense enough to sculpt: voxel remesh (even, watertight), subdivide, 
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"faces": 400, "method": "quadriflow", "name": "Ball"}`
+- **Replies with:** faces, method, name, vertices, vertices_before
 - **Check with:** `mesh_info`
 - **Limits:** Rebuilds the mesh, so UV maps and shape keys go.
 - **Proven for:** Remesh and retopologize to clean quads; Filter the whole surface: inflate, smooth, relax, sharpen, noise; Mask by dents, flood fill, grow and blur the mask; Split the surface into face sets; Rebuild an even mesh for more detail; Add procedural skin, rock or fabric detail; and 13 more
@@ -439,7 +470,8 @@ Sculpt with up to 64 brush strokes in one call (draw, clay, inflate, smooth, fla
 - **Needs first:** a dense mesh (sculpt_prepare)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Ball", "strokes": [{"brush": "draw", "path": [[0, 0, 1]], "radius": 0.2, "strength": 1}]}`
+- **Replies with:** dabs, name, strokes, vertex_moves
 - **Check with:** `mesh_info`, `render`
 - **Limits:** Nothing happens on a coarse mesh.
 - **Proven for:** Sculpt with the draw brush; Sculpt with the clay brush; Sculpt with the inflate brush; Sculpt with the smooth brush; Sculpt with the flatten brush; Sculpt with the pinch brush; and 4 more
@@ -452,7 +484,8 @@ Find the nearest base-surface vertex within a world-space distance. Nearby sheet
 - **Needs first:** mesh object
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"max_distance": 0.0001, "name": "Patch", "world_point": [0.1234567, 0, 0]}`
+- **Replies with:** backend, distance_nm, name, seed_vertex, seed_world_nm
 
 ### sculpt_micro_edit
 
@@ -462,7 +495,8 @@ Offset a connected patch of the base mesh on CPU. Smooth falloff uses shortest p
 - **Needs first:** sculpt_probe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"expected_seed_world": [0.123456702, 0.0, 0.0], "name": "Patch", "offset": [0, 0, 0], "radius": 0.18, "seed_tolerance": 1e-08, "seed_vertex": 0}`
+- **Replies with:** backend, dry_run, max_displacement_nm, name, vertex_moves
 - **Check with:** `sculpt_probe`
 - **Limits:** Refused if the mesh is shared or has modifiers or shape keys. Try dry_run first.
 
@@ -474,7 +508,8 @@ Add procedural surface detail (clouds, voronoi, noise, marble, stucci, wood, dis
 - **Needs first:** a dense mesh (sculpt_prepare)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Ball", "scale": 0.2, "strength": 0.1, "texture": "clouds"}`
+- **Replies with:** applied, name, texture
 - **Check with:** `render`
 - **Proven for:** Add procedural skin, rock or fabric detail
 
@@ -486,7 +521,8 @@ Make a game-ready low-poly copy of a sculpt at a triangle budget (modifiers bake
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"into": "Low", "name": "Ball", "triangles": 300}`
+- **Replies with:** name, source_triangles, triangles, uvs
 - **Check with:** `mesh_info`
 - **Limits:** Follow with bake_normals to keep the detail.
 - **Proven for:** Make low-poly versions at a triangle budget; Bake sculpted detail into a normal map
@@ -499,7 +535,8 @@ Bake the high-poly sculpt's detail into a tangent-space normal map PNG for the l
 - **Needs first:** high and low mesh in one place
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"high": "Ball", "low": "Low", "output": "n.png", "size": 64}`
+- **Replies with:** high, low, material, output, size
 - **Check with:** `render`
 - **Proven for:** Bake a material's look into a picture on the model; Bake sculpted detail into a normal map
 
@@ -513,7 +550,8 @@ Stroke any of Blender's own brushes along world points: sculpt (clay strips, pos
 - **Needs first:** object; a canvas for painting (paint_canvas)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"brush": "Draw", "mode": "sculpt", "object": "Ball", "strokes": [{"path": [[-0.3, -1, 0], [0.3, -1, 0]]}]}`
+- **Replies with:** brushes, changed, dabs, largest_change, mode, object, strokes
 - **Check with:** `brush_info`, `render`
 - **Limits:** Says how much changed: 0 means the path missed.
 - **Proven for:** Build up clay in strips; Push clay like a thumb; Swell a rounded ridge; Raise an even layer; Cut a sharp groove; Scrape two flat sides with an edge between; and 39 more
@@ -526,7 +564,8 @@ Draw a box, lasso, polygon or line over an object, as seen from view, and act on
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "mask", "object": "Ball", "points": [[0, 0, 0], [2, 0, 2]]}`
+- **Replies with:** action, changed, largest_change, object, of, reached, shape
 - **Check with:** `mesh_info`
 - **Limits:** Acts straight through, also on the far side.
 - **Proven for:** Mask, group, hide and cut away with a box; Mask, group, hide and cut away with a lasso; Mask, group, hide and cut away with a polygon; Mask, group, hide and cut away with a line; Flatten everything beyond a line; Paint, smear and fade bone weights with a brush; and 3 more
@@ -539,7 +578,8 @@ Change the vertex colours of the whole unmasked mesh at once (fill, hue, saturat
 - **Needs first:** mesh with vertex colors
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"at": [0, -1, 0], "filter": "mask_by_color", "object": "Ball"}`
+- **Replies with:** changed, filter, largest_change, object
 - **Check with:** `render`
 - **Proven for:** Change the colours of the whole sculpt, and mask one colour
 
@@ -551,7 +591,8 @@ Make a picture to paint on. new: a picture wired into the object's material (and
 - **Needs first:** mesh with a UV map
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"image": "Skin", "object": "Ball", "width": 64}`
+- **Replies with:** channel, image, material, object, size, tiles
 - **Check with:** `brush_info`
 - **Limits:** Paint lives in the .blend until save.
 - **Proven for:** Paint, fill and erase on the model; Soften, smear and clone paint on the model; Paint through a stencil, and paint the stencil itself; Paint with a texture and a shaped brush; Paint one stroke across several UDIM tiles; Paint in layers with opacity and blending
@@ -564,7 +605,8 @@ Spread meshes' UV islands over several UDIM tiles and pack each tile, for more t
 - **Needs first:** meshes with UV maps
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"objects": ["Cube"], "tiles": 2}`
+- **Replies with:** islands, objects, tiles
 - **Check with:** `uv_info`
 - **Limits:** Engines often don't read several tiles.
 - **Proven for:** Spread islands over several tiles (UDIM); Paint one stroke across several UDIM tiles
@@ -577,7 +619,8 @@ Push UVs around by hand along [u, v] points: grab, pinch, relax (even out inside
 - **Needs first:** UV map
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"brush": "grab", "object": "Grid", "path": [[0.5, 0.5], [0.6, 0.5]], "radius": 0.2}`
+- **Replies with:** brush, corners_moved, islands, islands_before, largest_move, object
 - **Check with:** `uv_info`
 - **Proven for:** Tear UV islands apart; Push, pinch and relax UVs with a brush
 
@@ -588,7 +631,8 @@ List Blender's brushes by mode, or one brush's settings with their ranges and ch
 - **Nearby jobs:** `describe` (other settings)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"brush": "Pose", "find": "pose", "mode": "sculpt"}`
+- **Replies with:** brush, mode, settings, strength, type
 
 ## advanced
 
@@ -599,7 +643,8 @@ Inspect anything in Blender: a target's settings and values; with props or detai
 - **Nearby jobs:** `list_objects` (overview); `anim_info` (motion); `mesh_info` (geometry)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"props": ["name"], "target": "Book"}`
+- **Replies with:** props, target, type
 - **Limits:** Names the settings and ranges set_props takes.
 
 ### set_props
@@ -610,7 +655,8 @@ Set any of Blender's settings on an addressed target, all or nothing, checked ag
 - **Needs first:** target address from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"props": {"frame_current": 1}, "target": "scene"}`
+- **Replies with:** set, target
 - **Check with:** `describe`
 - **Limits:** All or nothing. File paths and scripts are refused.
 - **Proven for:** Hide objects from the view or the render; Lock an object against moving; Rename objects and data; Set bone thickness and envelopes; Read and change any setting in the file; Order, blend and hide mask layers; and 50 more
@@ -623,7 +669,8 @@ Add any of Blender's modifiers (BEVEL, BOOLEAN, NODES, SKIN, REMESH, SHRINKWRAP,
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Probe", "type": "WAVE"}`
+- **Replies with:** applied, modifier, object, set, type
 - **Check with:** `describe`, `mesh_info`
 - **Limits:** Order matters: new ones go last.
 - **Proven for:** Add a sphere made of quads; Build a surface point by point (retopology); Stack modifiers without changing the mesh; Wrap a clean mesh over a dense one; Work in levels of detail (multires); Wet paint, waves and trails (dynamic paint); and 7 more
@@ -636,7 +683,8 @@ Add any object or bone constraint (COPY_LOCATION, TRACK_TO, CHILD_OF, IK, DAMPED
 - **Needs first:** object and target
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Mesh", "type": "IK"}`
+- **Replies with:** bone, constraint, object, set
 - **Check with:** `describe`, `scene_check`
 - **Proven for:** Reach with IK and other constraints; Follow a path, look at a target, stick to a surface; Bake constraints and physics into plain keys
 
@@ -648,7 +696,8 @@ Build or edit a node graph in one call: material, world, light, node group (geom
 - **Needs first:** node names from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"create": true, "tree": "materials/M"}`
+- **Replies with:** created, linked, links, nodes, tree
 - **Check with:** `describe`, `render`
 - **Limits:** Built on a copy, so a failed graph changes nothing.
 - **Proven for:** Group compositing nodes and reuse them; Use every geometry node Blender has, except the seven that read files; Build a node material from scratch; Displace and bump surfaces; Fix lens distortion; Cut and mute links and nodes; and 5 more
@@ -660,7 +709,8 @@ Run one of Blender's operators (mesh, object, uv, curve, armature, pose, anim, s
 - **Needs first:** object, mode
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"objects": ["Heavy"], "op": "object.duplicate"}`
+- **Replies with:** mesh, op, result
 - **Check with:** `describe`, `mesh_info`
 - **Limits:** Reports what the operator said, not that it did what you meant. Check it, and prefer a tool of its own when find_tools names one.
 - **Proven for:** Edit NURBS surfaces; Edit point clouds; Edit hair curves as points: move, turn, scale, thickness; Line up objects along an axis; Scatter positions and turns at random; Mirror an object; and 88 more
@@ -674,7 +724,8 @@ Build an armature (skeleton) from a bone list in one call: heads, tails, parents
 - **Nearby jobs:** `biped_new` (a finished person); `rigify_rig` (a full rig); `creature_new` (an animal)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"bones": [{"head": [0, 0, 0], "name": "A", "tail": [0, 0, 1]}], "name": "Rig"}`
+- **Replies with:** bones, name
 - **Check with:** `anim_info`
 - **Proven for:** Pose bones: move, rotate, scale; Build a skeleton: add, extrude, roll and mirror bones; Move, rotate, scale and shear bones at rest; Set bone thickness and envelopes; Keep and apply a library of poses; Set breakdowns, push and relax a pose in between keys; and 3 more
 
@@ -686,7 +737,8 @@ Skin meshes to an armature with automatic (heat) weights, envelope weights or em
 - **Needs first:** armature and mesh in one place
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Rig", "meshes": ["Arm"]}`
+- **Replies with:** armature, meshes, weights
 - **Check with:** `anim_info`, `render`
 - **Limits:** Unweighted vertices stay behind when it moves: check the count.
 - **Proven for:** Skin a mesh to a skeleton
@@ -699,7 +751,8 @@ Pose bones and key them on an editable armature: up to 512 poses per call, each 
 - **Needs first:** armature
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Rig", "keys": [{"bones": {"Lower": {"rotation_deg": [90, 0, 0]}}, "frame": 1}]}`
+- **Replies with:** action, armature, channels, frames, keys
 - **Check with:** `anim_info`, `render`
 - **Limits:** A linked action needs copy_linked_action.
 - **Proven for:** Pose bones: move, rotate, scale; Set breakdowns, push and relax a pose in between keys; Skin a mesh to a skeleton
@@ -712,7 +765,8 @@ Keyframe any animatable setting (object location, light energy, material inputs,
 - **Needs first:** target address from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"keys": [[1, [0, 0, 5]], [10, [0, 0, 6]]], "prop": "location", "target": "Book"}`
+- **Replies with:** curves, frames, keys, path, prop, target
 - **Check with:** `anim_info`
 - **Limits:** Adds or replaces keys at the frames given and leaves others.
 - **Proven for:** Animate a material; Make face shapes and drive them with keys; Keep your own data on objects (custom properties); Key any setting and choose how it moves; Give each copy of a node effect its own settings, and animate them
@@ -725,7 +779,8 @@ Retime motion that exists: move, stretch, copy or delete keys. Works on every ke
 - **Needs first:** keys (anim_info)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"by": 9, "do": "move", "targets": ["Cube"]}`
+- **Replies with:** channels, do, keys, keys_run, now, were
 - **Check with:** `anim_info`
 - **Limits:** Motion that plays from strips is timed with nla_strip. Repeating a move moves it again.
 - **Proven for:** Make a finished motion slower or faster, and move it in time; Delete or copy some keys of a motion and keep the rest
@@ -738,7 +793,8 @@ Make any setting move with a sound: loudness, or the beats, of the whole recordi
 - **Needs first:** sound file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"audio": "in/beat.wav", "band": "bass", "follow": "beats", "high": 1.8, "low": 1.0, "markers": true, "prop": "scale", "target": "objects/Ball"}`
+- **Replies with:** average, beat_count, beats, frames, keys, loudest_at, markers, prop, seconds, target, tempo_bpm
 - **Check with:** `anim_info`
 - **Proven for:** Move keys with sound
 
@@ -750,7 +806,8 @@ Make a shape key (morph target) by moving, or scaling about their centre, the ve
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Swell", "object": "Muscle", "scale": 1.6}`
+- **Replies with:** animate_with, keys, moved_vertices, object, shape_key
 - **Check with:** `anim_info`
 - **Proven for:** Make face shapes and drive them with keys
 
@@ -762,7 +819,8 @@ Place an action as an NLA strip (repeat, scale, blend, extrapolation) to layer a
 - **Needs first:** an action (anim_info)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "Wave", "object": "Rig", "repeat": 2, "track": "Base"}`
+- **Replies with:** frames, object, strip, track, tracks
 - **Check with:** `anim_info`
 - **Proven for:** Layer and blend whole actions (NLA)
 
@@ -774,7 +832,8 @@ Bake constraints, IK, drivers and NLA into plain keyframes (what game engines ca
 - **Needs first:** motion from constraints or drivers
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"end": 3, "object": "Rig", "start": 1}`
+- **Replies with:** action, channels, frames, object
 - **Check with:** `anim_info`
 - **Proven for:** Reach with IK and other constraints; Drive one setting with others (drivers), with no formula; Bake constraints and physics into plain keys
 
@@ -786,7 +845,8 @@ Orbit the camera around an object: parents it to a pivot keyed 0 to 360 degrees,
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": 24, "target": "Cube"}`
+- **Replies with:** camera, frames, pivot, turns
 - **Check with:** `scene_check`
 - **Limits:** Changes the frame range.
 - **Proven for:** Turntable of a model
@@ -798,7 +858,8 @@ Actions and frame ranges; for an object, its action, the frames of every key, ch
 - **Nearby jobs:** `motion_info` (walking clips and foot slide); `gp_info` (drawings); `gyroscope` (speed and force)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Rig"}`
+- **Replies with:** actions, fps, frame_range, object
 - **Proven for:** Key any setting and choose how it moves; Turn a curve into keys on every frame and back
 
 ## modeling
@@ -811,7 +872,8 @@ Edit a mesh like a modeler, up to 64 steps in one call: select by rule (facing a
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Rock", "steps": [{"cuts": 9, "op": "subdivide"}]}`
+- **Replies with:** faces, object, steps, verts
 - **Check with:** `mesh_info`
 - **Limits:** One failed step undoes the whole call.
 - **Proven for:** Pick things to work on by rule or name instead of pointing; Move, rotate and scale faces, edges and points; Extrude faces along their normals, together or one by one; Inset faces; Bevel edges and points; Cut loops around a shape; and 12 more
@@ -823,7 +885,8 @@ Make a validated mesh from vertex positions and face index lists. The complete U
 - **Nearby jobs:** `add_primitive` (simple shapes); `curve_new` (tubes); `text_new` (letters)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"edges": [], "faces": [], "name": "Street", "vertices": [[0, 0, 0]]}`
+- **Replies with:** faces, name, repaired, verts
 - **Check with:** `mesh_info`
 - **Limits:** About 1 MiB a call.
 - **Proven for:** Build a mesh from numbers; Spin a profile into a turned shape; Build a surface point by point (retopology); Find and fix bad geometry
@@ -835,7 +898,8 @@ A 3D curve through points (bezier with auto handles, poly or nurbs), optionally 
 - **Nearby jobs:** `precise_model` (exact sweeps); `road_new` (roads)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Path", "points": [[30, 0, 0], [40, 0, 0]]}`
+- **Replies with:** kind, name, points
 - **Check with:** `render`
 - **Proven for:** Draw and extend curves; Move, rotate, scale and shear curve points; Set curve thickness and twist; Follow a path, look at a target, stick to a surface
 
@@ -846,7 +910,8 @@ A 3D curve through points (bezier with auto handles, poly or nurbs), optionally 
 - **Nearby jobs:** `strip_add` (text over a video); `gp_draw` (hand-drawn letters)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Label", "text": "I"}`
+- **Replies with:** characters, name
 - **Check with:** `render`
 - **Limits:** One built-in font. Convert before exporting.
 - **Proven for:** Write and shape 3D text
@@ -859,7 +924,8 @@ Convert a curve, text or metaball into a mesh (or a mesh/text into a curve).
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Cube", "to": "mesh"}`
+- **Replies with:** faces, name, type, verts
 - **Check with:** `mesh_info`
 - **Limits:** The curve or text can't be edited as such afterwards.
 - **Proven for:** Model with metaballs that melt together; Write and shape 3D text; Bake a node effect into plain geometry; Build a node tree and put it on an object; Scatter copies over a surface
@@ -872,7 +938,8 @@ Cut, join or intersect with another mesh (exact solver by default), applied, wit
 - **Needs first:** two closed meshes
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"cutter": "c", "object": "b"}`
+- **Replies with:** applied, cleaned, faces, object, operation, watertight
 - **Check with:** `mesh_info`
 - **Limits:** An open mesh gives a bad cut: check watertight first.
 - **Proven for:** Cut, join and intersect solids
@@ -885,7 +952,8 @@ Mesh health: counts, triangles, n-gons, non-manifold and boundary edges, loose v
 - **Needs first:** mesh object
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "A"}`
+- **Replies with:** boundary_edges, bounds_max, bounds_min, degenerate_triangles, edges, faces, loose_verts, materials, ngons, non_manifold_edges, normals_outward, object, seams, sharp_edges, triangles, uv_layers, verts, watertight, zero_area_faces
 - **Proven for:** Add primitives: cube, spheres, cylinder, cone, plane, torus; Measure sizes and distances; Build a mesh from numbers; Add a sphere made of quads; Move, rotate and scale by exact numbers; Stand one object on another; and 51 more
 
 ## uv
@@ -898,7 +966,8 @@ Unwrap meshes: smart project, angle based, conformal, minimum stretch, cube, cyl
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"method": "cube", "objects": ["Cube"]}`
+- **Replies with:** method, objects
 - **Check with:** `uv_info`, `uv_checker`
 - **Limits:** Replaces the active UV map, so pictures on it shift.
 - **Proven for:** Project from a cube, cylinder, sphere or lightmap; Keep several UV maps on one mesh; Unwrap automatically and pack; Move, rotate and scale UVs; Relax stretched UVs; Pin, align, straighten and weld UVs; and 11 more
@@ -911,7 +980,8 @@ UV numbers for a mesh: islands, coverage (summed triangle area estimate, counts 
 - **Needs first:** mesh with a UV map
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "A"}`
+- **Replies with:** at_texture_px, coverage, coverage_method, islands, layer, layers, object, out_of_bounds, overlap_reason, overlapping, texel_density_px_per_m
 - **Proven for:** Unwrap automatically and pack; Make every island the same texel density; Unwrap along seams
 
 ### uv_checker
@@ -922,7 +992,8 @@ Show a colour-grid checker on meshes to judge stretching in renders; on false pu
 - **Needs first:** mesh with a UV map
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"objects": ["Cube"], "on": true}`
+- **Replies with:** checker, objects
 - **Check with:** `render`
 - **Limits:** Turn it off again before a final render.
 - **Proven for:** Use a picture as a texture on a model; Check stretching with a checker picture; Place, move and lock markers by hand
@@ -936,7 +1007,8 @@ Make a ready-to-animate character: a named skeleton, a simple skinned body with 
 - **Nearby jobs:** `creature_new` (animals); `armature_new` (only bones); `import_model` (your own character)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"body": true, "name": "Ada"}`
+- **Replies with:** armature, bones, face, height_m, mesh
 - **Check with:** `motion_info`, `render`
 - **Limits:** A stand-in, not a finished hero character.
 - **Proven for:** Build a full control rig in one step; Edit a recorded or made clip by hand on the controls
@@ -949,7 +1021,8 @@ Show which bones a rig uses for each body part (guessed from Mixamo, Rigify, Unr
 - **Needs first:** armature
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann"}`
+- **Replies with:** armature, faces, fingers, leg_m, map, missing, ready_for
 - **Check with:** `motion_info`
 - **Limits:** Correct a wrong guess with map.
 
@@ -961,7 +1034,8 @@ Import motion capture from a .bvh or .fbx file as a clip at the scene's frame ra
 - **Needs first:** .bvh or .fbx file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Mocap", "onto": "Ann", "path": "mocap/walk.bvh"}`
+- **Replies with:** arm_direction_error_deg, armature, clip, frames, in_place, loop, matched, not_matched, planted, seconds, size_ratio, slide_cm, source_fps, speed_mps, units, up, warnings
 - **Check with:** `motion_info`
 - **Proven for:** Bring motion capture onto a character; Bring in the motion of filmed people from a capture file (BVH or FBX)
 
@@ -973,7 +1047,8 @@ Move a clip from one humanoid rig to another with different bone names, rest pos
 - **Needs first:** two mapped rigs (rig_map)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "WalkGo", "name": "TallGo", "source": "Ann", "target": "Tall"}`
+- **Replies with:** arm_direction_error_deg, armature, clip, frames, hips_lowered_cm, in_place, loop, matched, not_matched, out_of_reach_cm, planted, seconds, size_ratio, slide_cm, speed_mps
 - **Check with:** `motion_info`
 - **Limits:** Look at arm error and foot slide in the reply.
 
@@ -985,7 +1060,8 @@ Generate a seamless walk, run, sneak, march, tired walk or idle on any mapped bi
 - **Needs first:** mapped rig (rig_map)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann", "name": "Walk", "style": "walk"}`
+- **Replies with:** armature, clip, cycle_frames, frames, in_place, loop, note, planted_share, seconds, slide_cm, speed_mps, steps_per_minute, stride_m, style
 - **Check with:** `motion_info`
 - **Limits:** Makes a clip; clip_use plays it.
 - **Proven for:** Walk and run cycles with planted feet; Edit a recorded or made clip by hand on the controls
@@ -998,7 +1074,8 @@ Walk or run a route from where the character stands: weight shifts first, then s
 - **Needs first:** mapped rig (rig_map)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Eve", "name": "Route", "points": [[5, -3], [7, -5]]}`
+- **Replies with:** armature, clip, corners_cut_m, frames, in_place, loop, note, route_m, seconds, slide_cm, steps, style, top_speed_mps
 - **Check with:** `motion_info`
 - **Limits:** Makes a clip; play it with clip_use at the same place.
 - **Proven for:** Walk a character along a path without sliding feet
@@ -1011,7 +1088,8 @@ Make a character look at things: eyes jump first, the head and neck follow, then
 - **Needs first:** mapped rig; body motion first
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Eve", "end": 100, "start": 1, "targets": [{"at": [9, -6, 1.5]}, {"ahead": true, "frame": 60}]}`
+- **Replies with:** armature, blinks, bones, clip, eyes, face, face_keys, frames, largest_turn_deg, off_target_deg, targets, track
 - **Check with:** `gyroscope`, `render`
 - **Proven for:** Make a character look at something with eyes, head and body
 
@@ -1023,7 +1101,8 @@ Remove foot sliding from a clip: finds when each foot is planted (or takes conta
 - **Needs first:** a clip
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Tall", "clip": "TallGo", "name": "TallLocked"}`
+- **Replies with:** clip, frames, from_clip, hips_lowered_cm, in_place, loop, out_of_reach_cm, planted, seconds, slide_cm, speed_mps
 - **Check with:** `motion_info`
 
 ### clip_edit
@@ -1034,7 +1113,8 @@ Make a new clip from another: trim, change speed, mirror left and right, close i
 - **Needs first:** a clip (motion_info)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann", "clip": "Mocap", "in_place": true, "loop": "auto", "name": "Loop"}`
+- **Replies with:** clip, found, frames, from_clip, in_place, loop, planted, seam_deg_before, seconds, slide_cm, speed_mps
 - **Check with:** `motion_info`
 - **Limits:** Makes a new clip and keeps the old.
 
@@ -1046,7 +1126,8 @@ Play a clip on a rig: start frame, repeats or an end frame, speed, fade from the
 - **Needs first:** a clip and a rig
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Eve", "clip": "Route", "start": 1}`
+- **Replies with:** armature, clip, frames, phase, repeats, track
 - **Check with:** `motion_info`
 
 ### motion_info
@@ -1056,7 +1137,8 @@ List clips with length, speed and loop flags; for one clip, its footsteps and so
 - **Nearby jobs:** `anim_info` (any other motion)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann", "clip": "Loop"}`
+- **Replies with:** clip, contacts, frames, in_place, kind, loop, measured, rig, seconds, source, speed_mps, travel_m
 
 ### face_setup
 
@@ -1066,7 +1148,8 @@ Give a face the controls that face_keys and lip_sync use. Finds existing shape k
 - **Needs first:** face mesh
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"landmarks": {"mouth": [0, -0.95, 4.7], "mouth_width": 0.5}, "object": "Mask"}`
+- **Replies with:** controls, expressions, lip_sync_ready, made, missing, object
 - **Check with:** `face_keys`
 - **Limits:** Lips open only if the mesh has a mouth opening.
 
@@ -1078,7 +1161,8 @@ Key facial expressions over time (happy, sad, angry, surprised, afraid, disguste
 - **Needs first:** face_setup
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"keys": [{"expression": "neutral", "frame": 1}, {"expression": "happy", "frame": 12}], "object": "AdaHead"}`
+- **Replies with:** action, frames, keys, moved, object
 - **Check with:** `render`
 - **Proven for:** Lip sync and facial expressions
 
@@ -1090,7 +1174,8 @@ Move the mouth to a voice recording (WAV, FLAC, OGG, MP3), analysed locally: lou
 - **Needs first:** face_setup or jaw bone; sound file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"audio": "audio/line.wav", "object": "AnnHead", "start": 1}`
+- **Replies with:** action, frames, from, keys, moved, object, seconds, shapes, sound
 - **Check with:** `render`
 - **Limits:** Hears sounds, not words: give cues for exact timing.
 - **Proven for:** Lip sync and facial expressions
@@ -1104,7 +1189,8 @@ Make a ready animal for herds and flocks: a rig, a simple skinned body and loopi
 - **Nearby jobs:** `biped_new` (people); `rigify_rig` (rig your own animal)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "bird", "location": [53, 0, 0], "name": "Gull"}`
+- **Replies with:** armature, clips, kind, mesh, note, size_m
 - **Check with:** `motion_info`
 - **Limits:** A stand-in for groups, not for close-ups.
 
@@ -1116,7 +1202,8 @@ Prepare who can appear in a crowd: bakes looping clips of 1 to 16 rigged charact
 - **Needs first:** characters with clips
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"members": [{"object": "Ada"}], "name": "People"}`
+- **Replies with:** cast, members, note, poses
 - **Check with:** `crowd_info`
 - **Proven for:** Animate crowds, herds and flocks
 
@@ -1128,7 +1215,8 @@ Fill the scene with up to 5000 agents of a cast. walk: people follow routes and 
 - **Needs first:** crowd_cast
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"cast": "Animals", "groups": [{"count": 10, "start": {"center": [0, 40, 0], "radius": 6}}], "kind": "herd", "name": "Herd", "threats": [{"object": "Wolf", "radius": 9}]}`
+- **Replies with:** agents, alarmed_share, clip_share, closest_gap_cm, crowd, foot_slide_cm, frames, frames_with_contact, kind, speed_mps
 - **Check with:** `crowd_info`
 - **Proven for:** Animate crowds, herds and flocks
 
@@ -1140,7 +1228,8 @@ List crowds and casts; for one crowd, its measured speed, closest gap, frames wi
 - **Needs first:** crowd
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"crowd": "Street", "near": {"count": 2, "frame": 48, "point": [0, -4, 0]}}`
+- **Replies with:** agents, arrived_share, clip_share, closest_gap_cm, crowd, foot_slide_cm, frames, frames_with_contact, kind, near, promoted, speed_mps
 
 ### crowd_promote
 
@@ -1150,7 +1239,8 @@ Turn chosen agents into full rigged characters for close-ups, posing or GLB expo
 - **Needs first:** crowd
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"agents": [9], "crowd": "Street", "prefix": "Hero"}`
+- **Replies with:** collection, crowd, note, promoted
 - **Check with:** `crowd_info`
 
 ## precision
@@ -1175,7 +1265,8 @@ Topics (inspect): deform(solidify,deform) curves(bezier,nurbs,sweep) uv(unwrap,t
 - **Nearby jobs:** `mesh_edit` (change a mesh in the scene); `add_primitive` (rough shapes)
 - **Changes:** the scene
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"code": "flange = flange | cut(cyl(0.1, 1, at=(0, 0.8, 0)))", "place": true}`
+- **Replies with:** ms, parts, placed, text
 - **Check with:** `precise_inspect`
 - **Limits:** Its own language: precise_inspect explains topics.
 - **Proven for:** Hard-surface CAD parts with exact edges
@@ -1188,7 +1279,8 @@ Precision scene facts: all parts (bbox, volume, watertight), one part's features
 - **Needs first:** precise_model
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"part": "flange"}`
+- **Replies with:** text
 - **Proven for:** Hard-surface CAD parts with exact edges
 
 ### precise_tx
@@ -1199,7 +1291,8 @@ Precision scene history: checkpoint (named), rollback (to a tag or the latest), 
 - **Needs first:** precise_model
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "reset"}`
+- **Replies with:** text
 - **Check with:** `precise_inspect`
 - **Limits:** Only CAD parts, not the rest of the scene.
 
@@ -1211,7 +1304,8 @@ Write precision parts to a file in the workspace: .glb .obj .stl .3mf .step .svg
 - **Needs first:** precise_model
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "models/same0.glb", "part": "flange"}`
+- **Replies with:** ms, output, text
 - **Check with:** `precise_inspect`
 
 ### precise_place
@@ -1222,7 +1316,8 @@ Put precision parts into the Blender scene as meshes (n-gons kept), replacing ob
 - **Needs first:** precise_model
 - **Changes:** the scene
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"collection": "Hardware", "parts": ["nut"]}`
+- **Replies with:** placed, text
 - **Check with:** `mesh_info`
 - **Limits:** Replaces objects with the same names.
 - **Proven for:** Hard-surface CAD parts with exact edges
@@ -1236,7 +1331,8 @@ Run a long call (rendering, baking, simulating) in the background. start {tool, 
 - **Nearby jobs:** `batch` (several quick calls in one); `render_animation` (a short sequence you can wait for)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "stop", "now": true}`
+- **Replies with:** at, job, result, seconds, state, tool
 - **Limits:** A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
 
 ### render_animation
@@ -1247,7 +1343,8 @@ Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to a
 - **Needs first:** camera, light, motion
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"engine": "workbench", "height": 64, "video": "m.mp4", "width": 64}`
+- **Replies with:** bytes, codec, device, engine, fps, fps_base, frames, scene_changed, seconds, video
 - **Check with:** `picture_scopes`
 - **Limits:** Try a few frames first.
 - **Proven for:** Export the edit as a film with sound; Render an animation to pictures and to video; Lay movies, pictures, sound, titles and colour on a timeline; Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL; Place, move and lock markers by hand
@@ -1260,7 +1357,8 @@ Render one frame with extra passes (depth, mist, normal, position, vector, UV, A
 - **Needs first:** camera
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"engine": "cycles", "height": 32, "output": "p.exr", "passes": ["z", "normal", "cryptomatte_object"], "samples": 1, "width": 48}`
+- **Replies with:** bytes, channels, engine, output, scene_changed
 - **Proven for:** Render passes for a compositor (EXR, cryptomatte)
 
 ### camera_lens
@@ -1271,7 +1369,8 @@ Set the camera lens: perspective/orthographic/panoramic, focal length, sensor, o
 - **Needs first:** camera
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"camera": "Camera", "shift": [0, 0.0]}`
+- **Replies with:** camera, dof, fstop, lens_mm, type
 - **Check with:** `scene_check`, `render`
 - **Proven for:** Aim cameras: lens, depth of field, shift, orthographic, panorama
 
@@ -1283,7 +1382,8 @@ Light a subject with a preset rig aimed at it: three_point (key, fill, rim), stu
 - **Needs first:** subject
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"preset": "studio", "target": "Crate2"}`
+- **Replies with:** kelvin, lights, preset, replaced
 - **Check with:** `render`, `picture_scopes`
 - **Limits:** A new rig replaces the last.
 - **Proven for:** Add cameras and lights and aim them; Render a still with each engine; Render passes for a compositor (EXR, cryptomatte); Aim cameras: lens, depth of field, shift, orthographic, panorama; Split a scene into view layers; Hide things from the camera, shadows or reflections; and 7 more
@@ -1295,7 +1395,8 @@ Set the world background and ambient light: physical sky (sun elevation, altitud
 - **Nearby jobs:** `set_world` (flat color); `light_rig` (lamps)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "sky", "sun_elevation_deg": 20}`
+- **Replies with:** kind, world
 - **Check with:** `render`, `picture_scopes`
 - **Proven for:** Light a scene with a picture of the sky, a physical sky or a colour; Place, move and lock markers by hand
 
@@ -1306,7 +1407,8 @@ Scene-wide render settings in one call: fps, frame range, motion blur (true or s
 - **Nearby jobs:** `color_manage` (color pipeline); `style_apply` (a whole look)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"fps": 24, "frame_range": [1, 96]}`
+- **Replies with:** fps, frames, look, set, view
 - **Check with:** `describe`
 - **Limits:** Stays on the scene for later renders.
 - **Proven for:** Set quality: samples, bounces, denoise, motion blur, exposure and view
@@ -1319,7 +1421,8 @@ Build a compositor effect chain on the render (applied to render, render_animati
 - **Needs first:** camera or clip
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"effects": [{"effect": "mask", "mask": "Box"}], "source": {"clip": "Shot"}}`
+- **Replies with:** compositor, effects, nodes, source
 - **Check with:** `render`, `picture_scopes`
 - **Limits:** Replaces the chain that was there.
 - **Proven for:** Key a green screen; Put a render over filmed footage; Cut out with a mask; Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject; Finish a picture: glow, colour, vignette, lens, blur, sharpen, denoise; and 1 more
@@ -1334,7 +1437,8 @@ Build a full control rig on a biped skeleton in one step: root, body, hips, spin
 - **Needs first:** mapped biped (rig_map)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann", "remove": true}`
+- **Replies with:** armature, removed_bones
 - **Check with:** `rig_info`
 - **Proven for:** Build a full control rig in one step; Edit a recorded or made clip by hand on the controls
 
@@ -1346,7 +1450,8 @@ Pose and key a control rig by control name: hand.L, foot.R, body, hips, head, el
 - **Needs first:** control_rig
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann", "keys": [{"controls": {"head": {"turn_deg": [0, 30, 0]}}, "frame": 1}], "on_top": true}`
+- **Replies with:** action, armature, frames, keys
 - **Check with:** `rig_info`, `render`
 - **Limits:** Reports what is out of reach.
 - **Proven for:** Build a full control rig in one step; Edit a recorded or made clip by hand on the controls
@@ -1359,7 +1464,8 @@ Switch a control rig without a jump: limbs between IK and FK, what a control fol
 - **Needs first:** control_rig
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ada", "limbs": ["arm.R"], "to": "fk"}`
+- **Replies with:** armature, body_moved_mm, body_turned_deg, frame, keyed, limbs
 - **Check with:** `rig_info`
 - **Proven for:** Build a full control rig in one step
 
@@ -1371,7 +1477,8 @@ Copy a clip (motion capture, walk cycle) onto the controls so it can be edited b
 - **Needs first:** control_rig and a clip
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ann", "name": "Looking", "to": "clip"}`
+- **Replies with:** armature, clip, controls, controls_action, frames, in_place, loop, slide_cm
 - **Check with:** `rig_info`, `motion_info`
 - **Proven for:** Edit a recorded or made clip by hand on the controls
 
@@ -1383,7 +1490,8 @@ A control rig's controls with place, sliders and spaces, its settings, which lim
 - **Needs first:** control_rig
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"armature": "Ada"}`
+- **Replies with:** action, armature, beyond_joint_limits, controls, controls_on, drivers, joint_controls, limbs, settings
 - **Proven for:** Build a full control rig in one step
 
 ### rigify_rig
@@ -1393,7 +1501,8 @@ Generate a complete Rigify rig (Blender's own rig builder) for a human, horse, c
 - **Nearby jobs:** `control_rig` (clips must play on it); `armature_new` (own bones)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"height": 1.6, "kind": "horse", "name": "Horse"}`
+- **Replies with:** armature, bones, collections, controls, height_m, kind, moves_the_mesh, note, sliders
 - **Check with:** `anim_info`
 - **Proven for:** Build an animal rig with Rigify
 
@@ -1405,7 +1514,8 @@ Make one setting follow others with no formula: read settings, custom properties
 - **Needs first:** target address from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"from": [{"distance": ["Door", "Guest"]}], "index": 2, "map": [[1, 90], [4, 0]], "prop": "rotation_euler", "target": "objects/Door"}`
+- **Replies with:** gives, index, now, prop, reads_in, target
 - **Check with:** `describe`
 - **Limits:** Set from numbers, never from a typed formula.
 - **Proven for:** Drive one setting with others (drivers), with no formula
@@ -1418,7 +1528,8 @@ Read, set or remove your own data on an object, bone, mesh, material, collection
 - **Needs first:** target address
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"set": [{"max": 100, "min": 0, "name": "health", "value": 80}, {"name": "loot", "value": "key"}], "target": "objects/Cube"}`
+- **Replies with:** properties, target
 - **Check with:** `describe`
 - **Proven for:** Keep your own data on objects (custom properties)
 
@@ -1430,7 +1541,8 @@ Save poses and use them again: whole body or some bones, mirrored left to right,
 - **Needs first:** armature
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "delete", "name": "Punch"}`
+- **Replies with:** deleted, left
 - **Check with:** `anim_info`
 - **Proven for:** Keep and apply a library of poses
 
@@ -1444,7 +1556,8 @@ Make meshes rigid bodies (active fall and collide, passive stay put) with shape,
 - **Needs first:** mesh objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"objects": ["Box"], "type": "active"}`
+- **Replies with:** objects, shape, type, world_frames
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Not on objects that share a cloth or matter simulation.
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1457,7 +1570,8 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
+- **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
 
@@ -1469,7 +1583,8 @@ Add a particle system to a mesh: emitter (count, emit frames, lifetime, velocity
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"count": 10, "emitter": "Mesh"}`
+- **Replies with:** count, emitter, kind, render, system
 - **Check with:** `physics_info`
 - **Limits:** Follow with bake_physics.
 - **Proven for:** Grow hair or grass on a model; Rain, sparks and dust (particles)
@@ -1481,7 +1596,8 @@ Add a force field that pushes particles, cloth, soft and rigid bodies: wind, for
 - **Nearby jobs:** `forces` (gravity and wind for everything)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "drag", "name": "drag", "strength": 5}`
+- **Replies with:** field, kind, strength
 - **Check with:** `physics_info`
 - **Proven for:** Wind, vortex, turbulence and other forces
 
@@ -1493,7 +1609,8 @@ Make a mesh cloth with a fabric preset (cotton, silk, denim, leather, rubber), s
 - **Needs first:** mesh with enough vertices
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Sheet", "preset": "cotton"}`
+- **Replies with:** object, pin_group, pinned, preset, pressure, self_collision
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Falls right through anything without collision.
 - **Proven for:** Cloth that hangs and folds
@@ -1506,7 +1623,8 @@ Dress a character: a shirt, trousers, skirt, dress or cape cut to its own body, 
 - **Needs first:** body on an armature
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"body": "AdaBody", "cloth": false, "color": [0.45, 0.03, 0.05], "kind": "cape", "name": "Cape"}`
+- **Replies with:** armature, body, cloth, ease_m, garment, hidden_body_points, kind, points
 - **Check with:** `render`
 - **Limits:** Inner layers first.
 
@@ -1518,7 +1636,8 @@ Footprints, tyre tracks, wet trails and paint left where moving things touch a s
 - **Needs first:** objects that already move
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"depth": 0.08, "frames": [1, 100], "ground": "Snow", "look": "dent", "touching": ["AdaBody"]}`
+- **Replies with:** attribute, deepest_m, frames_touched, ground, look, marked_points, marked_share, materials, points
 - **Check with:** `render`
 - **Limits:** Run again after changing the motion.
 
@@ -1530,7 +1649,8 @@ Make a mesh a soft body (jelly, bouncing, wobbling): mass, stiffness, bend, fric
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"goal": 0.5, "object": "Cube", "stiffness": 0.5}`
+- **Replies with:** goal, mass, object
 - **Check with:** `physics_info`, `bake_physics`
 - **Proven for:** Jelly and rubber (soft bodies)
 
@@ -1542,7 +1662,8 @@ Let meshes block cloth, soft bodies and particles: damping, friction, thickness,
 - **Needs first:** mesh objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"friction": 5, "objects": ["Ground"]}`
+- **Replies with:** objects
 - **Check with:** `physics_info`
 - **Proven for:** Cloth that hangs and folds; Jelly and rubber (soft bodies)
 
@@ -1554,7 +1675,8 @@ Set up a Mantaflow smoke, fire or liquid simulation by hand (liquid_sim and gas_
 - **Needs first:** domain mesh
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"domain": "SmokeBox", "flows": [{"fuel": 1.5, "kind": "both", "object": "Burner"}], "frames": [1, 5], "kind": "gas", "resolution": 16}`
+- **Replies with:** domain, effectors, flows, frames, kind, resolution
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Needs the full Blender app.
 
@@ -1565,7 +1687,8 @@ An animated ocean surface (creates the object if missing; on one that exists, wh
 - **Nearby jobs:** `water_surface` (a pool that reacts); `liquid_sim` (pouring)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"choppiness": 1.5, "foam": 0.3, "frames": [1, 30], "object": "Sea", "resolution": 4}`
+- **Replies with:** frames, object, resolution, sea_seconds, size_m
 - **Check with:** `render`
 - **Limits:** Things don't float in it by themselves.
 - **Proven for:** Open sea with waves and foam
@@ -1578,7 +1701,8 @@ Bake every simulation (rigid bodies, cloth, soft bodies, particles, fluids) over
 - **Needs first:** a simulation
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 60], "free": true}`
+- **Replies with:** freed
 - **Check with:** `physics_info`
 - **Limits:** Free the bake before changing the setup.
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1591,7 +1715,8 @@ Turn simulations into data game engines play: rigid bodies become location/rotat
 - **Needs first:** a simulation
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 3], "objects": ["Sea"]}`
+- **Replies with:** frames, shape_keyed, step
 - **Check with:** `anim_info`
 - **Limits:** Removes the simulation. Save a checkpoint first.
 - **Proven for:** Turn a simulation into plain keys for games
@@ -1604,7 +1729,8 @@ Freeze instanced particles at a frame into real objects (linked copies sharing o
 - **Needs first:** particles
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"emitter": "Chute", "frame": 15}`
+- **Replies with:** collection, frame, objects, scale_range
 - **Check with:** `list_objects`
 
 ### physics_info
@@ -1614,7 +1740,8 @@ Which objects carry which physics (rigid bodies, joints, fields, cloth, soft bod
 - **Nearby jobs:** `matter_info` (matter); `destruct_info` (fracture); `fluids_info` (water and smoke)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** caches, gravity, objects, rigid_world, scene_frames
 - **Proven for:** Rain, sparks and dust (particles)
 
 ## surface
@@ -1627,7 +1754,8 @@ Build a layered procedural material and assign it: up to 8 layers, bottom first,
 - **Needs first:** mesh objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"layers": [{"preset": "stone"}], "material": "Basin stone", "objects": ["Basin"]}`
+- **Replies with:** amount_nodes, layers, material, nodes, objects, replaced
 - **Check with:** `render`
 - **Limits:** A name that exists is replaced everywhere. Bake before exporting.
 - **Proven for:** Add wear, dirt and growth in layers; Ready-made layered materials: rust, moss, snow, dust
@@ -1640,7 +1768,8 @@ Put a picture, numbered frames (shot_0001.png, shot_0002.png...) or a movie on a
 - **Needs first:** picture, movie or numbered frames
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Screen", "path": "walk_001.png", "play": true, "start": 10}`
+- **Replies with:** frames, glow, kind, loop, material, note, object, pixels, plays, size
 - **Check with:** `render`, `set_timeline`
 - **Limits:** Engines get only a still. A gap in the numbers is refused.
 - **Proven for:** Show a picture or numbered pictures on a surface
@@ -1653,7 +1782,8 @@ Bake any material that ends in one Principled BSDF into textures/<name>/: base_c
 - **Needs first:** material that ends in one Principled BSDF; UV map
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Both", "samples": 4, "size": 256}`
+- **Replies with:** coverage, material, new_uv, object, seconds, size, textures, uv
 - **Check with:** `render`, `uv_info`
 - **Proven for:** Bake every map a game engine needs
 
@@ -1665,7 +1795,8 @@ Turn one picture (a photo or an image-model swatch) into a seamless texture set 
 - **Needs first:** picture
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"image": "in/swatch.png", "name": "swatch", "size": 256, "tile_m": 0.5}`
+- **Replies with:** depth_m, layer, note, seam_after, seam_before, seamless, size, textures
 - **Check with:** `render`
 - **Proven for:** Tile pictures without visible seams
 
@@ -1677,7 +1808,8 @@ Render control pictures of one mesh from all round it into surface/<name>/, for 
 - **Needs first:** mesh object
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"controls": ["current"], "name": "idol", "object": "Idol", "size": 256, "views": "ring4"}`
+- **Replies with:** controls, folder, object, pack, seconds, sheet_grid, sheets, size, views
 - **Check with:** `surface_check`
 - **Proven for:** Paint a model by projecting pictures from an image model
 
@@ -1689,7 +1821,8 @@ Paint the mesh with finished pictures of a surface_views pack (single images by 
 - **Needs first:** surface_views and finished pictures
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"pack": "head", "sheet": "gen/head_sheet.png", "size": 1024}`
+- **Replies with:** guessed, material, new_uv, object, painted, seconds, size, texture, uv, view_difference, views
 - **Check with:** `surface_check`
 - **Proven for:** Paint a model by projecting pictures from an image model
 
@@ -1701,7 +1834,8 @@ Render the painted mesh from the pack's own cameras and compare with the picture
 - **Needs first:** surface_project
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"pack": "both"}`
+- **Replies with:** limits, object, pack, pass, texture_painted, views
 
 ## destruct
 
@@ -1713,7 +1847,8 @@ Break a closed solid into real pieces that fit back together exactly: chunks, im
 - **Needs first:** closed mesh
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"group": "Post pieces", "remove": true}`
+- **Replies with:** removed, restored
 - **Check with:** `destruct_info`
 - **Limits:** Then destruct_bake. The original is hidden, not deleted.
 - **Proven for:** Break things apart
@@ -1726,7 +1861,8 @@ Glue touching pieces with breakable bonds. Each bond's strength is its measured 
 - **Needs first:** fracture
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"anchor": ["-z"], "group": "Wall pieces"}`
+- **Replies with:** anchored, asleep, bonds, contact_area_m2, group, median_n, strength_kpa, weakest_n
 - **Check with:** `destruct_info`
 - **Proven for:** Break things apart
 
@@ -1738,7 +1874,8 @@ Let a group fall apart in a travelling front instead of at once: pieces stay in 
 - **Needs first:** fracture
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"at": [1.5, 0, 4], "frame": 2, "group": "Ruin", "share": 0.5}`
+- **Replies with:** bonds_released, crumbling, first_frame, group, last_frame, staying
 - **Check with:** `destruct_info`
 
 ### strike
@@ -1749,7 +1886,8 @@ Hit something. projectile: a new ball or an existing mesh flies from a point, me
 - **Needs first:** fracture or rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"at": [0, -0.1, 0.9], "frame": 12, "from": [0, -5, 1.2], "name": "Ball", "speed": 14}`
+- **Replies with:** energy_kj, flight_starts, hits_at, kind, mass_kg, projectile, released, speed_m_s
 - **Check with:** `destruct_info`
 
 ### destruct_bake
@@ -1760,7 +1898,8 @@ Simulate every fracture group and record it: what moved, when, how many bonds to
 - **Needs first:** fracture
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 40], "keys": false}`
+- **Replies with:** bonds, bonds_torn, fastest_m_s, first_motion, frames, hits, moved, pieces, seconds, still_moving_at_end, strongest_hits
 - **Check with:** `destruct_info`
 - **Limits:** Removes the physics. keys false only tries it.
 - **Proven for:** Break things apart
@@ -1773,7 +1912,8 @@ Chips and dust exactly where and when destruct_bake recorded hits and torn bonds
 - **Needs first:** destruct_bake
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"group": "Wall pieces", "remove": true}`
+- **Replies with:** removed
 - **Check with:** `destruct_info`
 
 ### destruct_info
@@ -1783,7 +1923,8 @@ Fracture groups with piece count and sizes, mass, bonds and their strength in ne
 - **Nearby jobs:** `physics_info` (other physics)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** debris, groups
 
 ## fluids
 
@@ -1795,7 +1936,8 @@ Give objects a real substance that reflects and bends light by its measured numb
 - **Needs first:** closed mesh for clear things
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"objects": ["Ball"], "roughness": 0.1, "substance": "gold"}`
+- **Replies with:** material, objects, reflects_head_on, roughness, substance
 - **Check with:** `render`
 - **Limits:** Cycles shows it best.
 - **Proven for:** Water, fog, wet looks and light through water
@@ -1808,7 +1950,8 @@ Make existing materials wet: a water film that mirrors, and the darker color tha
 - **Needs first:** material
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"objects": ["Ground"], "remove": true}`
+- **Replies with:** dry_again
 - **Check with:** `render`, `fluids_info`
 - **Proven for:** Water, fog, wet looks and light through water
 
@@ -1820,7 +1963,8 @@ Focus light through water and glass onto what is behind them: the bright net on 
 - **Needs first:** clear object, receiver, Cycles
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"onto": ["Ground"], "through": ["Water"]}`
+- **Replies with:** lights, method, onto, samples, through, warnings
 - **Check with:** `render`, `fluids_info`
 - **Limits:** fast does not work with sun lights or mirrors.
 - **Proven for:** Water, fog, wet looks and light through water
@@ -1832,7 +1976,8 @@ Fill a box with fog, mist or haze given as the distance you can see, the way wea
 - **Nearby jobs:** `gas_sim` (smoke that moves); `vdb_import` (a cloud from a file)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"ground_layer_m": 2, "location": [0, 0, -1], "patchy": 0.5, "size": [20, 20, 5], "visibility_m": 30}`
+- **Replies with:** fog, light_left_across_depth, per_meter, visibility_m
 - **Check with:** `render`, `fluids_info`
 - **Limits:** Slows Cycles renders.
 - **Proven for:** Water, fog, wet looks and light through water
@@ -1845,7 +1990,8 @@ A pool, pond or tank of water that reacts to what moves in it: bodies push out w
 - **Needs first:** animated objects first
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"bodies": ["Ball"], "depth": 1, "floats": [{"density": 500, "object": "Crate"}], "frames": [1, 24], "resolution": 32, "size": [3, 2], "store": "keys"}`
+- **Replies with:** bodies, cells, depth, floats, frames, highest, level_change, lowest, steepest, store, water
 - **Check with:** `fluids_info`
 - **Limits:** No drops or breaking waves.
 - **Proven for:** Water, fog, wet looks and light through water
@@ -1857,7 +2003,8 @@ Simulate liquid that pours, splashes, fills cups and runs around things: water, 
 - **Nearby jobs:** `water_surface` (calm water, far quicker); `matter` (sand); `particles` (a light spray)
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 6], "liquid": "milk", "pours": [{"at": [0, 0, 0.3], "radius": 0.03, "speed": 1}], "resolution": 20, "size": [0.3, 0.3, 0.4]}`
+- **Replies with:** cell_m, frames, kind, liquid, measured, particles
 - **Check with:** `fluids_info`
 - **Limits:** Start coarse: time rises steeply with detail.
 
@@ -1869,7 +2016,8 @@ Simulate smoke, steam, fire or an explosion that rises, swirls, drifts with the 
 - **Needs first:** full Blender app
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"at": [0, 0, 0.3], "frames": [1, 5], "kind": "smoke", "resolution": 24, "size": [1, 1, 2]}`
+- **Replies with:** cell_m, frames, gas, kind, measured
 - **Check with:** `fluids_info`
 
 ### fluids_info
@@ -1879,7 +2027,8 @@ Read what fluids made: waters with level, steepness and volume, liquid and gas s
 - **Nearby jobs:** `physics_info` (other physics)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** caustics, fogs, sims, substances, waters, wet
 
 ## style
 
@@ -1890,7 +2039,8 @@ Write or edit a style recipe (styles/<name>/recipe.json): lighting, background, 
 - **Nearby jobs:** `render_settings` (plain settings)
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"look": "cel", "name": "toon"}`
+- **Replies with:** changed, file, id, in_words, next, recipe, revision, seed
 - **Check with:** `style_info`
 
 ### style_apply
@@ -1901,7 +2051,8 @@ Put a recipe on the scene: lights, world, restyled copies of the materials, line
 - **Needs first:** style_recipe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"recipe": "far", "subject": "Hero"}`
+- **Replies with:** held_curves, id, lights, materials, next, notes, recipe, revision
 - **Check with:** `style_measure`, `render`
 - **Limits:** clear brings the scene back.
 
@@ -1913,7 +2064,8 @@ How close is a look? Compares pictures, or the scene as it renders now, with ref
 - **Needs first:** pictures
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"images": ["large.png"], "references": ["large.png"]}`
+- **Replies with:** closeness, differences, parts, references, scale
 - **Limits:** A number for closeness, not for taste.
 
 ### style_match
@@ -1924,7 +2076,8 @@ Move a recipe toward reference pictures by itself: renders the scene small, meas
 - **Needs first:** style_recipe with references
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"adjust": ["color"], "device": "cpu", "max_renders": 8, "recipe": "found", "target": 100}`
+- **Replies with:** before, best_step, closeness, falls_short, folder, parts, reached, recipe, renders, revision, run, scale, seconds, sheet, sheet_shows, start, stopped, target
 - **Check with:** `style_measure`
 
 ### style_replay
@@ -1935,7 +2088,8 @@ Prove a match run repeats: renders logged steps again and compares every pixel w
 - **Needs first:** style_match
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"device": "cpu", "recipe": "found"}`
+- **Replies with:** identical, largest_difference, left_on_scene, notes, recipe, replayed, run, same_scene, steps
 
 ### style_brief
 
@@ -1945,7 +2099,8 @@ Turn a recipe into what an image or video model needs: a prompt in fixed words, 
 - **Needs first:** style_recipe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame": false, "recipe": "ink-day", "subject_text": "a toy monkey on a table"}`
+- **Replies with:** avoid, file, id, motion, next, palette, prompt, recipe, references, revision, schema, seed, style_words
 - **Limits:** Nothing is sent anywhere.
 
 ### style_info
@@ -1955,7 +2110,8 @@ List looks, words, saved recipes and what is measured; one section's settings wi
 - **Nearby jobs:** `color_info` (color settings)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** looks, measured_parts, not_measured, on_scene, saved, sections, words
 
 ## matter
 
@@ -1966,7 +2122,8 @@ Set the forces the whole scene shares: gravity (a planet, a direction, or changi
 - **Nearby jobs:** `force_field` (push in one place); `rigid_body` (only gravity)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"gust": 0.4, "seed": 3, "wind": [7, 1.5, 0]}`
+- **Replies with:** air, gravity, gust, water, wind
 - **Check with:** `matter_info`
 
 ### matter
@@ -1977,7 +2134,8 @@ Say what objects are made of. The material brings real density, stiffness, frict
 - **Needs first:** mesh objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"material": "jelly", "objects": ["B0"]}`
+- **Replies with:** behaves, looks_like, material, objects, organic
 - **Check with:** `matter_info`, `matter_bake`
 - **Limits:** Set it on everything that moves or is touched.
 
@@ -1989,7 +2147,8 @@ Simulate every object with matter together under the scene's forces and write pl
 - **Needs first:** matter
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 48], "keys": false}`
+- **Replies with:** fingerprint, frames, keyed, objects, seconds, steps_per_second
 - **Check with:** `matter_info`, `gyroscope`
 - **Limits:** Try keys false on a short range first.
 
@@ -2001,7 +2160,8 @@ Measure how any animated object or bone moves, like an instrument strapped to it
 - **Needs first:** moving object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"airborne": [1, 10], "frames": [1, 48], "make": "level", "object": "Ball"}`
+- **Replies with:** airborne, felt_down_vs_own_down_deg, felt_g, frames, made, object, top_speed_mps, top_spin_dps
 
 ### matter_info
 
@@ -2010,7 +2170,8 @@ What has matter in this scene, the forces in play, the list of materials (librar
 - **Nearby jobs:** `physics_info` (Blender's own physics)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** count, forces, forces_set, objects
 
 ## vehicles
 
@@ -2022,7 +2183,8 @@ Get a vehicle ready to drive. Either make a simple finished car, van or truck (k
 - **Needs first:** body and wheel meshes
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"color": [0.75, 0.25, 0.02], "kind": "car", "name": "Rover"}`
+- **Replies with:** body, size_m, steered, triangles, vehicle, wheel_radius_m, wheelbase_m, wheels
 - **Check with:** `describe`
 
 ### vehicle_drive
@@ -2033,7 +2195,8 @@ Drive a vehicle from vehicle_rig along points or a curve. It speeds up, slows fo
 - **Needs first:** vehicle_rig
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"ground": "Land", "points": [[-25, -12], [-8, 4], [8, -4], [25, 10]], "speed_kmh": 45, "vehicle": "Rover"}`
+- **Replies with:** distance_m, frames, most_dip_deg, most_lean_deg, most_steering_deg, seconds, tightest_bend_m, top_speed_kmh, vehicle, wheel_turns
 - **Check with:** `gyroscope`, `render`
 - **Limits:** Replaces its earlier keys.
 
@@ -2045,7 +2208,8 @@ Fill streets or a road with moving cars and vans that keep their distance, slow 
 - **Needs first:** road_new or city_new, or points
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"city": "Town", "count": 40, "frames": 96, "name": "Cars", "seed": 2}`
+- **Replies with:** average_speed_kmh, closest_gap_m, collection, frames, lanes, models, vehicles
 - **Check with:** `render`
 
 ## tracking
@@ -2058,7 +2222,8 @@ Load footage from the workspace as a movie clip: an image sequence (give its fir
 - **Needs first:** footage in the workspace
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Clip", "path": "f/a_0001.png"}`
+- **Replies with:** clip, frames, size, source, start_frame
 - **Check with:** `track_info`
 - **Limits:** Changes frame range and resolution.
 - **Proven for:** Load filmed footage; Put a render over filmed footage; Track a flat surface to replace a screen or sign; Fix lens distortion; Steady shaky footage; Match a scene to the camera: floor, scale and direction; and 1 more
@@ -2071,7 +2236,8 @@ Track points through an image-sequence clip: detect up to count corners on the f
 - **Needs first:** clip_load with numbered pictures
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Clip", "count": 40}`
+- **Replies with:** clip, details, frames, size, tracked_to_end, tracks
 - **Check with:** `track_info`
 - **Limits:** Movies must be turned into pictures first.
 - **Proven for:** Find and follow points in footage; Follow a moving object's position and turning in footage; Make a mask follow a tracked point; Track a flat surface to replace a screen or sign; Follow a moving object while the camera moves too; Steady shaky footage; and 2 more
@@ -2083,7 +2249,8 @@ Disable tracks shorter than min_frames (their markers are muted and hidden, so t
 - **Needs first:** track_features
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Clip", "min_frames": 16}`
+- **Replies with:** clip, disabled, kept, names
 - **Check with:** `track_info`
 - **Proven for:** Throw out bad tracks
 
@@ -2095,7 +2262,8 @@ Tracks of a clip with their frame ranges, start and end positions, and the camer
 - **Needs first:** clip_load
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Shot", "object": "Crate"}`
+- **Replies with:** clip, details, frames, objects, size, solve_error, solved, tracks
 - **Proven for:** Find and follow points in footage
 
 ### track_to_empty
@@ -2106,7 +2274,8 @@ A moving empty that follows a 2D track at a distance in front of the camera: att
 - **Needs first:** track_features
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Clip", "name": "Pin", "track": "Track.000"}`
+- **Replies with:** empty, frames, keys
 - **Check with:** `render`
 - **Proven for:** Pin an object to a tracked point
 
@@ -2118,7 +2287,8 @@ Solve the 3D camera motion from the tracks with Blender's libmv solver (needs 8+
 - **Needs first:** track_features on a moving camera
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Clip", "focal_mm": 35, "sensor_mm": 36}`
+- **Replies with:** cameras, clip, focal_mm, footage, frames_tracked, solve_error_px, warning
 - **Check with:** `track_info`, `render`
 - **Limits:** Refuses a camera that only turns: use tripod.
 - **Proven for:** Work out how the real camera moved; Follow a moving object while the camera moves too; Match a scene to the camera: floor, scale and direction
@@ -2131,7 +2301,8 @@ Follow a moving rigid thing in footage in 3D: where it is and how it turns on ev
 - **Needs first:** track_features on the object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Shot", "distance_m": 6, "focal_mm": 35, "object": "Head", "sensor_mm": 36}`
+- **Replies with:** attached, clip, dropped, empty, fit_px, flat, frames, keys, moved_m, object, size_m, solve_error_px, tracks_used, turned_deg, warnings
 - **Check with:** `render`
 - **Proven for:** Follow a moving object's position and turning in footage; Follow a moving object while the camera moves too
 
@@ -2143,7 +2314,8 @@ Cut a person or thing out of footage by itself (AI roto): say where it is once, 
 - **Needs first:** clip_load; SAM 2.1 on this machine
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "Shot", "name": "subject", "points": [[0.3, 0.5]]}`
+- **Replies with:** clip, command, cutout, edges, first_time, frames, hints_on_frames, job, next
 - **Check with:** `cutout_load`
 - **Limits:** Runs outside, through scripts/localcut.py.
 - **Proven for:** Cut a subject out of footage by itself (AI roto)
@@ -2156,7 +2328,8 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "subject", "wait_s": 1}`
+- **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
 
@@ -2168,7 +2341,8 @@ Draw a mask (rotoscoping): circles, rectangles and polygons, each added, subtrac
 - **Needs first:** clip_load
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Mask", "shapes": [{"kind": "circle", "radius": 0.2}]}`
+- **Replies with:** layers, mask, points
 - **Check with:** `render`
 - **Proven for:** Draw circles, boxes and free shapes, add and subtract; Cut out with a mask; Make a mask follow a tracked point; Move, turn and scale mask points; Order, blend and hide mask layers; Soften edges and set how curves bend; and 1 more
 
@@ -2181,7 +2355,8 @@ Switch the active scene (or create one with the current size and fps): edit an a
 - **Nearby jobs:** `view_layers` (parts of one shot); `reset_scene` (throw this one away)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"create": true, "name": "Cut"}`
+- **Replies with:** frames, scene, scenes, size
 - **Check with:** `list_objects`
 - **Proven for:** Nest clips in a group and cut 3D scenes together
 
@@ -2193,7 +2368,8 @@ Read a picture the way a colourist does: black point, white point, clipped and c
 - **Needs first:** picture
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "tiles/07.png", "picture": "graded.png"}`
+- **Replies with:** channels, histogram_16, hue_angle_deg, layout, luma, neutral_cast, notes, output, saturation, size
 
 ### strip_add
 
@@ -2203,7 +2379,8 @@ Add a sequencer strip: movie (its audio comes along), image or image sequence, s
 - **Needs first:** file, scene or strip
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"channel": 4, "inputs": ["B"], "kind": "speed", "name": "Slow"}`
+- **Replies with:** channel, frames, name, type
 - **Check with:** `vse_info`
 - **Proven for:** Move, scale and turn a picture in the frame; Grade clips: brightness, balance, curves, hue, mask; Mix sound: volume, pan, fades, equaliser, echo, pitch; Export the edit as a film with sound; Change clip speed, play backwards; Cut between cameras filming at once (multicam); and 7 more
 
@@ -2215,7 +2392,8 @@ Change a strip: move (start, channel), trim to [first, frame after last], mute, 
 - **Needs first:** strip_add
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "A", "start": 1}`
+- **Replies with:** channel, frames, name, source, type
 - **Check with:** `vse_info`
 - **Proven for:** Move, scale and turn a picture in the frame; Grade clips: brightness, balance, curves, hue, mask; Mix sound: volume, pan, fades, equaliser, echo, pitch; Change clip speed, play backwards; Fade, cross-dissolve and wipe between clips; Cut, trim, move and slip clips; and 3 more
 
@@ -2227,7 +2405,8 @@ Cut a strip in two at a frame (soft keeps the hidden content for re-trimming, ha
 - **Needs first:** strip_add
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame": 36, "name": "B"}`
+- **Replies with:** left, right
 - **Check with:** `vse_info`
 - **Proven for:** Cut, trim, move and slip clips
 
@@ -2239,7 +2418,8 @@ A cross dissolve, gamma cross or wipe between two strips; moves the second strip
 - **Needs first:** two strips
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"from": "A", "kind": "cross", "length": 6, "to": "B"}`
+- **Replies with:** frames, kind, to_start, transition
 - **Check with:** `vse_info`
 - **Limits:** Moves the second strip to overlap.
 - **Proven for:** Fade, cross-dissolve and wipe between clips; Find out what changed between the edit and a timeline file; Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL
@@ -2251,7 +2431,8 @@ The edit at a glance: strips by time (type, channel, frames, source, scene and c
 - **Nearby jobs:** `edit_info` (a timeline file)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** fps, frames, markers, scene, strips
 - **Proven for:** Mark beats and switch cameras on the timeline; Write captions and subtitle files; Fade, cross-dissolve and wipe between clips; Nest clips in a group and cut 3D scenes together; Cut, trim, move and slip clips; Lay movies, pictures, sound, titles and colour on a timeline; and 2 more
 
 ### markers
@@ -2261,7 +2442,8 @@ Add, remove or clear timeline markers; a marker with a camera switches to that c
 - **Nearby jobs:** `storyboard` (many shots at once)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** markers
 - **Check with:** `vse_info`
 - **Proven for:** Mark beats and switch cameras on the timeline; Find out what changed between the edit and a timeline file; Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL
 
@@ -2272,7 +2454,8 @@ Block out a sequence in one call: a camera per shot (location, target, lens, len
 - **Nearby jobs:** `strip_add` (finished clips)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"animatic": "Animatic", "crossfade": 4, "shots": [{"caption": "Wide: the field", "length": 12, "location": [100, -12, 3], "name": "Wide", "target": [100, 5, 0]}, {"caption": "Close up", "length": 12, "lens_mm": 85, "location": [100, -2, 0.5], "name": "Close", "target": [100, 5, 0]}]}`
+- **Replies with:** animatic, animatic_frames, frames, scene, shots
 - **Check with:** `vse_info`
 - **Proven for:** Board a story and time it as an animatic
 
@@ -2286,7 +2469,8 @@ Write the sequencer's edit as a timeline file for Premiere, DaVinci Resolve, Avi
 - **Needs first:** strips
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "cut.edl", "scene": "Cut"}`
+- **Replies with:** files, fps, frames, read_back, reused_renders, start_timecode, tracks
 - **Check with:** `edit_check`
 - **Limits:** Effects other programs don't know are listed.
 - **Proven for:** Find out what changed between the edit and a timeline file; Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL
@@ -2299,7 +2483,8 @@ Open a timeline file from Premiere, DaVinci Resolve, Avid or another editor (.ot
 - **Needs first:** .otio or .edl file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "up.otio", "scene": "up"}`
+- **Replies with:** built, files, fps, frames, markers, missing, scene, start_timecode, tracks
 - **Check with:** `vse_info`, `edit_check`
 - **Proven for:** Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL
 
@@ -2311,7 +2496,8 @@ Look inside a timeline file (.otio or .edl) without importing it: frame rate, st
 - **Needs first:** .otio or .edl file
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"fps": 24, "path": "client.edl"}`
+- **Replies with:** clips, files, format, fps, frames, left_out, markers, missing, notes, start_timecode, title, tracks, transitions
 - **Proven for:** Find out what changed between the edit and a timeline file
 
 ### edit_check
@@ -2322,7 +2508,8 @@ Compare a timeline file (.otio or .edl) with the sequencer's edit frame by frame
 - **Needs first:** file and edit
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "out/cut.otio", "scene": "Cut"}`
+- **Replies with:** different_at, files, frames_compared, frames_different, missing, not_compared, scene, tracks, verdict
 - **Proven for:** Find out what changed between the edit and a timeline file
 
 ### subtitles_import
@@ -2333,7 +2520,8 @@ Read a subtitle file (.srt or .vtt) into text strips, one per subtitle, timed to
 - **Needs first:** .srt or .vtt file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "out.srt", "start": 1}`
+- **Replies with:** channels, frames, scene, subtitles
 - **Check with:** `vse_info`
 - **Proven for:** Write captions and subtitle files
 
@@ -2345,7 +2533,8 @@ Write text strips as a subtitle file, .srt or .vtt, timed to the frame. Lists su
 - **Needs first:** text strips
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "many_out.srt", "start": 0}`
+- **Replies with:** frames, output, review, subtitles, to_review
 - **Proven for:** Write captions and subtitle files
 
 ## handoff
@@ -2358,7 +2547,8 @@ Render a shot's conditioning pack for AI image and video models into handoff/<sh
 - **Needs first:** camera
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"controls": ["beauty"], "engine": "workbench", "height": 180, "sequence": true, "shot": "Conformed", "tier": "draft", "width": 320}`
+- **Replies with:** camera_move, depth_m, files, frames, lens, manifest, seconds, size, tier
 - **Limits:** Nothing is sent anywhere.
 
 ### plate_ingest
@@ -2369,7 +2559,8 @@ Bring a generated (or filmed) video back: extract it to a numbered PNG sequence 
 - **Needs first:** video
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "fall", "path": "fall.mp4"}`
+- **Replies with:** clip, conformed_scene, duration_s, fps, frames, sequence, size
 - **Check with:** `continuity_check`
 
 ### continuity_check
@@ -2380,7 +2571,8 @@ Measure how far a generated clip (from plate_ingest) or image drifted from a sho
 - **Needs first:** handoff_pack and plate_ingest
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"clip": "S01_bad", "shot": "S01"}`
+- **Replies with:** format, frames, recommendation, report, shot, thresholds, verdict
 
 ## impossible
 
@@ -2392,7 +2584,8 @@ Build an object that cannot exist (Penrose triangle, impossible square, endless 
 - **Needs first:** camera
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "stairs", "name": "Again", "size": 3}`
+- **Replies with:** climb_per_lap_m, join_in_part, kind, name, note, picture_changes_with_join, real_gap_m, solved_frames, steps_per_lap, vertices
 - **Check with:** `impossible_check`
 - **Limits:** Works from one camera only.
 
@@ -2404,7 +2597,8 @@ Send a mesh round an impossible object forever: a ball that climbs the endless s
 - **Needs first:** impossible_object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"actor": "Bead", "frames": [1, 24], "object": "Tri"}`
+- **Replies with:** actor, always_climbs, first, frames, join_switches, laps, last, loops_seamlessly, object, twin
 - **Check with:** `impossible_check`
 
 ### impossible_check
@@ -2415,7 +2609,8 @@ Measure whether an illusion holds from the scene camera: the join's error in pix
 - **Needs first:** impossible_object
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 9], "object": "Trick"}`
+- **Replies with:** frames_checked, notes, object, seen_from_camera, verdict, worst_error_px, worst_frame
 
 ### ambiguous_object
 
@@ -2424,7 +2619,8 @@ Build a real, printable object that is one shape from the camera and another in 
 - **Nearby jobs:** `impossible_object` (can't be built)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Solid", "size": 1}`
+- **Replies with:** from_camera, in_mirror, mirror, name, note, relief_m, shape_error_deg, vertices
 - **Check with:** `impossible_check`
 
 ### hyper_object
@@ -2434,7 +2630,8 @@ Build and animate a four-dimensional shape: tesseract, 5-cell, 16-cell, 24-cell,
 - **Nearby jobs:** `surface_morph` (3D surfaces)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "120-cell", "location": [3, 0, 0], "name": "Cell120"}`
+- **Replies with:** edge_length_4d, edges_4d, frames, kind, name, points_4d, vertices
 - **Check with:** `render`
 
 ### hyper_slice
@@ -2444,7 +2641,8 @@ Pass a four-dimensional shape through our 3D space: a solid appears from nothing
 - **Nearby jobs:** `hyper_object` (its shadow instead of its slice)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 25], "kind": "tesseract", "name": "Visitor", "size": 2}`
+- **Replies with:** appears_at_frame, content_4d, content_4d_textbook, content_error, frames, gone_after_frame, kind, largest_volume_m3, most_corners, name, note, vertices
 - **Check with:** `render`
 
 ### time_solid
@@ -2455,7 +2653,8 @@ Turn an animated mesh into one solid with time as a direction in space: its whol
 - **Needs first:** animated mesh
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"axis": [6, 0, 0], "frames": [1, 24], "lines": 4, "name": "Block", "object": "Mover", "step": 2}`
+- **Replies with:** axis_m, copies, frames, lines, name, note, now, slice_error_m, transparent_bounces
 - **Check with:** `mesh_info`
 
 ### surface_morph
@@ -2465,7 +2664,8 @@ Animate a surface in ways that look impossible and are proven possible: sphere_e
 - **Nearby jobs:** `shape_key` (your own shapes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"detail": 32, "frames": [1, 60], "kind": "sphere_eversion", "name": "Eversion", "windows": 8}`
+- **Replies with:** crease_free, frames, kind, least_stretch, loops_seamlessly, name, proof, turned_inside_out, vertices, volume_end, volume_start
 - **Check with:** `render`
 
 ### portal_pair
@@ -2475,7 +2675,8 @@ Join two places in space: look or walk into one doorway and come out of the othe
 - **Nearby jobs:** `impossible_object` (odd objects)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"a_facing": [0, -1, 0], "a_location": [0, 6, 0], "b_facing": [1, 0, 0], "b_location": [20, 9, 0], "b_scale": 3, "name": "Room"}`
+- **Replies with:** name, note, portals, scale
 - **Check with:** `render`
 
 ### portal_send
@@ -2486,7 +2687,8 @@ Carry an animated mesh through a portal: makes the copy that comes out of the ot
 - **Needs first:** portal_pair
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 20], "object": "Hero", "portal": "Room A"}`
+- **Replies with:** arrives_as, crosses_at_frame, frames, note, object
 - **Check with:** `render`
 
 ## worlds
@@ -2498,7 +2700,8 @@ Make a landscape: a square grid mesh shaped by noise, then carved by rivers, rai
 - **Nearby jobs:** `import_model` (a scanned place); `add_primitive` (flat ground)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Land", "preset": "flat", "resolution": 129, "size": 600}`
+- **Replies with:** cell_size, eroded, height_range, masks, name, seed, slope_deg, soil_carried_off_m3, vertices
 - **Check with:** `terrain_query`
 - **Proven for:** Build cities, roads and terrain
 
@@ -2510,7 +2713,8 @@ Weather an existing terrain further: rivers cut valleys, rain gullies slopes and
 - **Needs first:** terrain_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"rain": 0.3, "talus_deg": 40, "terrain": "Land"}`
+- **Replies with:** height_range, rain, slides, terrain
 - **Check with:** `terrain_query`
 
 ### terrain_shape
@@ -2521,7 +2725,8 @@ Place landforms where you want them, up to 64 in one call: hills, ridges, flat p
 - **Needs first:** terrain_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"features": [{"blend": 70, "kind": "flatten", "level": 0, "points": [[0, 0]], "radius": 130}], "terrain": "Land"}`
+- **Replies with:** features, height_range, terrain
 - **Check with:** `terrain_query`
 - **Limits:** Things placed on the ground don't move with it.
 
@@ -2533,7 +2738,8 @@ Read a terrain in numbers: height, slope and water flow at points, and the highe
 - **Needs first:** terrain_new
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"find": 2, "points": [[250, 250]], "radius": 20, "terrain": "Land"}`
+- **Replies with:** bounds, cell_size, flat_spots, height_range, median_slope_deg, peaks, points, terrain
 
 ### terrain_heightmap
 
@@ -2543,7 +2749,8 @@ Save a terrain's height, or one of its masks, as a 16-bit grayscale PNG for Unit
 - **Needs first:** terrain_new
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "maps/land.png", "terrain": "Land"}`
+- **Replies with:** bits, black_is, meters_per_pixel, north_up, output, pixels, white_is
 
 ### terrain_tiles
 
@@ -2553,7 +2760,8 @@ Cut a terrain into square tiles, each at several levels of detail, with skirts t
 - **Needs first:** terrain_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"collection": "Tiles", "lods": 2, "terrain": "Land", "tiles": 2}`
+- **Replies with:** collection, levels, names, note, skirt, tile_size, tiles
 - **Check with:** `world_report`
 
 ### road_new
@@ -2564,7 +2772,8 @@ Lay a road across a terrain: it never climbs faster than max_grade, and the grou
 - **Needs first:** terrain_new
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"max_grade": 10, "name": "Hill Road", "points": [[-60, -120], [250, 250]], "route": true, "terrain": "Land"}`
+- **Replies with:** cut_m3, deepest_cut, fill_m3, height_range, highest_fill, joins_existing, length, max_grade_pct, name
 - **Check with:** `terrain_query`
 - **Proven for:** Build cities, roads and terrain
 
@@ -2575,7 +2784,8 @@ Build a city of streets, sidewalks, parks and separate buildings with windows, u
 - **Nearby jobs:** `scatter` (your own buildings)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Town", "seed": 4, "size": [260, 260], "style": "downtown", "terrain": "Land"}`
+- **Replies with:** biggest_height_change, blocks, buildings, built_share, floors, gates, leveled_m3, name, objects, parks, street_level, tallest, triangles
 - **Check with:** `world_report`
 - **Limits:** On a terrain it levels the land around it.
 - **Proven for:** Build cities, roads and terrain
@@ -2587,7 +2797,8 @@ Make a plant, rock or street lamp ready to scatter, with its levels of detail. E
 - **Nearby jobs:** `import_model` (your own); `add_primitive` (simple shapes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "rock", "location": [0, 0, -100], "name": "Rock"}`
+- **Replies with:** height, kind, levels, name
 - **Check with:** `world_report`
 
 ### lod_make
@@ -2598,7 +2809,8 @@ Make simpler copies of a mesh for use far away, measure how far each strays from
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"object": "Statue", "ratios": [0.5, 0.1]}`
+- **Replies with:** levels, note, object
 - **Check with:** `world_report`
 
 ### scatter
@@ -2609,7 +2821,8 @@ Cover a surface, or line a road, with up to 5 million instances that share their
 - **Needs first:** surface or road, and objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"along": "Town Kerbs", "name": "Lamps", "objects": ["lamp 0"], "spacing": 28}`
+- **Replies with:** dropped, instances, layer, lod_levels, lod_switch_at_scale_1, per_object
 - **Check with:** `world_report`
 - **Limits:** Copies share a mesh: scatter_to_objects frees the ones to edit.
 - **Proven for:** Scatter thousands of objects by rule, with no overlaps
@@ -2622,7 +2835,8 @@ Turn a scatter layer, or the part around a point, into real objects that share m
 - **Needs first:** scatter
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"collection": "Grove Trees", "layer": "Grove", "lod": 1}`
+- **Replies with:** collection, layer_hidden, meshes, objects
 - **Check with:** `list_objects`
 
 ### world_report
@@ -2633,7 +2847,8 @@ What the world costs for the scene camera now: instances per layer and level of 
 - **Needs first:** camera
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** bounds, farthest_from_camera, instances, instances_drawn, layers, other_triangles, triangles_on_screen_side, triangles_stored, triangles_without_lod
 
 ## editable
 
@@ -2644,7 +2859,8 @@ Look at what a change to an editable world would do, without touching the scene:
 - **Nearby jobs:** `world_state` (what is there now, without a change); `scatter` (one layer on any ground)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"change": {}, "world": "Glen"}`
+- **Replies with:** because, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Limits:** Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed.
 
 ### world_apply
@@ -2655,7 +2871,8 @@ Make a natural world you can keep editing (ground, hills, streams, ponds, paths,
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"change": {}, "plan": "041c36bd83c6710a46b24a69", "world": "Glen"}`
+- **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
 - **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight.
 
@@ -2667,7 +2884,8 @@ Show up to six versions of a change side by side before choosing: each is made, 
 - **Needs first:** world, camera
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"engine": "cycles", "folder": "options", "options": [{"change": {"streams": [{"id": "burn", "shift": [0.6, 0]}]}, "name": "a-little", "resolve": {"on:Shrine Main": "hold"}}, {"change": {"layers": [{"density": 0.022, "id": "cherry"}], "streams": [{"id": "burn", "shift": [1.1, 0]}]}, "name": "closer", "resolve": {"on:Shrine Main": "hold", "view:cherry": "clear"}}], "samples": 8, "width": 480, "world": "Glen"}`
+- **Replies with:** camera, engine, options, scene_changed, world
 - **Limits:** Pictures only; choose one and pass its plan to world_apply.
 
 ### world_state
@@ -2678,7 +2896,8 @@ Read an editable world: its description, every part with the objects that carry 
 - **Needs first:** world
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"world": "Moor"}`
+- **Replies with:** description, history, id, parts, revision, world
 - **Limits:** Looks only.
 
 ### world_own
@@ -2689,7 +2908,8 @@ Say who owns a part of an editable world. protect: ask before it is ever made ag
 - **Needs first:** world
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "protect", "id": "bridge.rail_right", "world": "Vale"}`
+- **Replies with:** id, protected
 - **Check with:** `world_state`
 - **Limits:** Parts given to the artist are never changed again until they are given back.
 
@@ -2701,7 +2921,8 @@ See what look_apply would do to a hand-made material, without touching it: which
 - **Needs first:** hand-made material
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"material": "Old Brass", "object": "Lantern"}`
+- **Replies with:** adjustments, also_on, changes, conflicts, history, inputs, material, notes, object, plan, revision
 - **Limits:** Looks only. Colors and numbers, not normals or animated inputs.
 
 ### look_apply
@@ -2712,7 +2933,8 @@ Adjust a hand-made material without rewriting it: warmer, darker, rougher, worn 
 - **Needs first:** plan from look_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"material": "Lantern Old Brass", "object": "Lantern", "plan": "40d36bfffa209aa1dcca5912", "redo": true}`
+- **Replies with:** added, changed, changed_ids, changes, conflicts, material, notes, object, plan, removed, revision
 - **Check with:** `look_plan`, `render`
 - **Limits:** undo takes back only its own last change. Game files need surface_bake first.
 
@@ -2724,7 +2946,8 @@ Render up to six finishes of a hand-made material next to the scene as it is, be
 - **Needs first:** hand-made material, camera
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"engine": "cycles", "folder": "lantern", "material": "Old Brass", "object": "Lantern", "options": [{"adjust": [{"amount": 0.8, "brightness": 1.35, "id": "warmer", "input": "Base Color", "tint": [1, 0.74, 0.5]}, {"id": "duller", "input": "Roughness", "times": 1.5}], "name": "warm", "resolve": {"shared": "own"}}, {"adjust": [{"brightness": 1.6, "id": "verdigris", "input": "Base Color", "saturation": 0.7, "tint": [0.25, 0.85, 0.7], "where": {"on": "crevices", "size": 0.15}}, {"id": "crust", "input": "Metallic", "times": 0.35, "where": {"on": "crevices", "size": 0.15}}], "name": "verdigris", "resolve": {"shared": "own"}}], "samples": 24, "width": 384}`
+- **Replies with:** camera, engine, object, options, scene_changed
 - **Limits:** Pictures only; made on a copy.
 
 ### open_blend
@@ -2735,7 +2958,8 @@ Open a .blend from the workspace, such as one an artist worked on in Blender, in
 - **Needs first:** .blend in the workspace
 - **Changes:** the scene
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "bell.blend"}`
+- **Replies with:** camera, missing_images, missing_linked_files, objects, scene, worlds_you_can_edit
 - **Check with:** `list_objects`, `world_state`
 - **Limits:** Replaces the open scene. Save a checkpoint first.
 
@@ -2748,7 +2972,8 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"bays": 5, "id": "temple"}`
+- **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
 - **Check with:** `building_check`, `render`
 - **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
 
@@ -2759,7 +2984,8 @@ Make or change a small town, village, market square, farm or block of flats: str
 - **Nearby jobs:** `building_make` (one building, or one lot by its own settings); `world_apply` (hills, streams and plants)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"id": "farm", "lots": {"3": {"style": "shop"}}}`
+- **Replies with:** changed, created, id, lots, notes, removed, revision, triangles, updated, world
 - **Check with:** `building_check`, `render`
 - **Limits:** Small towns, not cities. More houses leave the ones there are in place.
 
@@ -2771,7 +2997,8 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **Needs first:** building or town
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"id": "farm"}`
+- **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
 - **Limits:** Looks only. Walks outdoors to each door, not through rooms.
 
 ## layout
@@ -2783,7 +3010,8 @@ How the scene is put together: parents and children, collections, view layers, c
 - **Nearby jobs:** `list_objects` (sizes and places as numbers); `describe` (every setting of one object)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"find": "Falls"}`
+- **Replies with:** found, objects, objects_in_scene, units, view_layer
 - **Limits:** Looks only.
 
 ### scene_group
@@ -2794,7 +3022,8 @@ Change what belongs together, without moving anything. parent hangs objects from
 - **Needs first:** objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "collect", "objects": ["Lintel", "Post *"], "to": "Gate"}`
+- **Replies with:** added, also_in, collection
 - **Check with:** `scene_tree`
 - **Limits:** Nothing moves when a parent changes.
 
@@ -2806,7 +3035,8 @@ Place objects by how they relate. snap sets things on a surface, also a tilted o
 - **Needs first:** objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "snap", "objects": ["Stone"], "to": "Ground"}`
+- **Replies with:** changed, stands
 - **Check with:** `layout_check`
 - **Limits:** Locked objects and linked data are refused.
 
@@ -2818,7 +3048,8 @@ Find what stands wrong, by name and distance: things that float, cut into each o
 - **Needs first:** objects
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"allow": [{"a": "Post*", "b": "Lintel"}], "paths": [{"name": "through the gate", "points": [[0, -6, 0], [0, 10, 0]], "width": 1.2}]}`
+- **Replies with:** allowed_intersections, count, measured, ok, paths, problems
 - **Limits:** Looks only.
 
 ### frame_check
@@ -2829,7 +3060,8 @@ What each camera sees of the things that matter: out of the frame, hidden and by
 - **Needs first:** camera
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"compare": "layout/court.json", "landmarks": ["Lintel", "Falls"]}`
+- **Replies with:** measured_at, ok, picture_size, pictures, problems
 - **Limits:** Looks only.
 
 ### review_sheet
@@ -2840,7 +3072,8 @@ A labelled sheet to judge the work by, from fixed cameras: finished, clay, wire,
 - **Needs first:** objects
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "court", "preview_size": 900, "return_image": true, "samples": 4, "width": 320}`
+- **Replies with:** evidence, folder, found, frame, ok, sheet, sheet_size, tiles
 - **Limits:** Pictures only.
 
 ## interchange
@@ -2853,7 +3086,8 @@ Export the scene, or named objects, to USD (.usda text, .usdc binary, .usdz sing
 - **Needs first:** objects
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"animation": true, "output": "usd/shot.usda"}`
+- **Replies with:** animated, bytes, default_prim, fps, meters_per_unit, object_count, objects, objects_missing, output, prims, problems, range, textures, up_axis
 - **Check with:** `exchange_check`
 - **Proven for:** Bring in and write USD and Alembic scenes
 
@@ -2865,7 +3099,8 @@ Import a USD file, or only some prims of it, into its own collection, converted 
 - **Needs first:** USD file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"collection": "From client", "path": "usd/z.usdc"}`
+- **Replies with:** collection, count, file_fps, file_meters_per_unit, file_range, file_up_axis, imported, types, warnings
 - **Check with:** `exchange_check`
 - **Proven for:** Bring in and write USD and Alembic scenes
 
@@ -2877,7 +3112,8 @@ Look inside a USD file without importing it: up axis, units, fps, frame range, p
 - **Needs first:** USD file
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "tex/poster.usda"}`
+- **Replies with:** default_prim, file_count, files, fps, meters_per_unit, missing_files, path, prim_count, prims, problems, range, types, up_axis, variants
 
 ### usd_compose
 
@@ -2887,7 +3123,8 @@ Write a small USD file that puts other files together without copying them: refe
 - **Needs first:** USD files
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "usd/top.usda", "sublayers": ["usd/shot.usda"]}`
+- **Replies with:** converted, fps, meters_per_unit, output, prim_count, problems, range, references, sublayers, up_axis
 - **Check with:** `usd_info`
 
 ### alembic_export
@@ -2898,7 +3135,8 @@ Export baked geometry and cameras to Alembic (.abc), Y up: every frame of simula
 - **Needs first:** objects
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frames": [1, 1], "output": "odd.abc"}`
+- **Replies with:** bytes, fps, frames, object_count, objects, output, samples_per_frame, type_left_out, up_axis
 - **Check with:** `exchange_check`
 - **Proven for:** Bring in and write USD and Alembic scenes
 
@@ -2910,7 +3148,8 @@ Import an Alembic file into its own collection. Moving objects keep reading the 
 - **Needs first:** .abc file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "abc/shot.abc", "scale": 0.5}`
+- **Replies with:** collection, count, file_range, imported, types, warnings
 - **Check with:** `exchange_check`
 - **Proven for:** Bring in and write USD and Alembic scenes
 
@@ -2922,7 +3161,8 @@ Import smoke, clouds or fire saved as OpenVDB (from Houdini, EmberGen or a libra
 - **Needs first:** .vdb file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"location": [0, 0, 0], "look": "fire", "name": "Cloud", "path": "in/plume_0001.vdb"}`
+- **Replies with:** density_grid, file_frame, grids, heat_grid, notes, object, sequence, size_m
 - **Check with:** `fluids_info`, `render`
 
 ### exchange_check
@@ -2933,7 +3173,8 @@ Measure a USD or Alembic file against the scene: the largest distance in millime
 - **Needs first:** USD or Alembic file
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "out/hero.usdc", "tolerance_mm": 0.5}`
+- **Replies with:** compared, frames, not_in_file, notes, objects, only_in_file, path, read_with, seconds, tolerance_mm, verdict, worst_mm
 
 ### view_layers
 
@@ -2942,7 +3183,8 @@ Split a shot into view layers for compositing: which collections each one shows,
 - **Nearby jobs:** `scene_use` (a separate shot); `compositor` (put them together)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"layers": [{"holdout": ["fg"], "include": ["fg", "bg"], "name": "cut"}, {"include": ["fg", "bg"], "material_override": "Floor_mat", "name": "clay", "samples": 4}], "remove": ["front", "back"]}`
+- **Replies with:** in_every_layer, layers, light_groups
 - **Check with:** `describe`
 - **Proven for:** Keep one shot's layers apart with view layers
 
@@ -2954,7 +3196,8 @@ Render view layers with all their passes and light groups to multilayer EXR, one
 - **Needs first:** view_layers
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"color_space": "Linear Rec.709", "engine": "cycles", "height": 32, "output": "ws/a.exr", "samples": 4, "width": 32}`
+- **Replies with:** bytes, channels, color_space, device, engine, files, layers, seconds, written
 - **Proven for:** Render view layers for compositing in one call; Put together separate render layers and passes; Keep one shot's layers apart with view layers
 
 ### color_manage
@@ -2964,7 +3207,8 @@ Set the scene's color management: display, view (AgX, ACES 2.0, ACES 1.3, Filmic
 - **Nearby jobs:** `render_settings` (only exposure and contrast)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"exposure": 0, "look": "None", "view": "AgX"}`
+- **Replies with:** display, exposure, gamma, look, view, white_balance, working_space
 - **Check with:** `color_info`
 - **Proven for:** Studio colour: ACES, OCIO and lookup tables
 
@@ -2975,7 +3219,8 @@ Color settings in use and the names on offer: displays with their views, looks, 
 - **Nearby jobs:** `picture_scopes` (a finished picture)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** color_spaces, config, displays, looks, now, working_space, working_spaces
 
 ### image_convert
 
@@ -2985,7 +3230,8 @@ Convert an image or numbered sequence with OpenColorIO: between color spaces (to
 - **Needs first:** pictures
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "conv/s.jpg", "path": "ramp.exr", "view": "AgX"}`
+- **Replies with:** depth, from, from_because, output, size, to, written
 - **Check with:** `picture_scopes`
 
 ### lut_export
@@ -2996,7 +3242,8 @@ Bake the scene's look (display, view, look, exposure, gamma) into a 3D .cube LUT
 - **Needs first:** color_manage
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "lut/show.cube", "size": 17}`
+- **Replies with:** bytes, checked_against, display, exposure, gamma, input_space, look, mean_8bit, output, p99_8bit, size, view, warning, worst_8bit
 - **Check with:** `color_info`
 - **Proven for:** Studio colour: ACES, OCIO and lookup tables
 
@@ -3007,7 +3254,8 @@ Make a color folder for a show: an OpenColorIO config with the client's LUTs and
 - **Nearby jobs:** `color_manage` (use it)
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"folder": "show_color", "grades": [{"kind": "view", "lut": "client.cube", "name": "Client Film", "space": "ACEScct"}, {"cdl": {"offset": [0.01, 0, 0], "power": [1, 1, 1], "saturation": 0.9, "slope": [1.1, 1, 0.9]}, "kind": "look", "name": "Day Grade", "space": "ACEScct"}], "name": "Show", "save_scene": "shot.blend"}`
+- **Replies with:** config, folder, looks, scene, valid, views
 - **Check with:** `color_info`
 
 ### delivery_pack
@@ -3018,7 +3266,8 @@ Copy finished files into deliveries/<name>/v001 (then v002...) with everything t
 - **Needs first:** finished files
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"files": ["abc/box.abc"], "name": "S01_to_comp"}`
+- **Replies with:** added, bytes, count, folder, version
 - **Check with:** `delivery_check`
 
 ### delivery_check
@@ -3029,7 +3278,8 @@ Check a delivery folder against its manifest: changed, missing and extra files. 
 - **Needs first:** delivery_pack
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"folder": "deliveries/S01_to_comp/v001"}`
+- **Replies with:** changed, count, extra, folder, missing, notes, verdict
 
 ## micro
 
@@ -3040,7 +3290,8 @@ Set the scale of a microscopic scene and make its camera, lights, background and
 - **Nearby jobs:** `light_rig` (ordinary sizes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"field_um": 30, "look": "sem"}`
+- **Replies with:** camera, distance, field, look, materials_switched, scale, scale_bar
 - **Check with:** `micro_info`
 - **Limits:** Do this first: sizes follow its scale.
 
@@ -3052,7 +3303,8 @@ One detailed cell as a mesh. animal and plant cells hold a nucleus, organelles a
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"cutaway": true, "kind": "animal", "name": "Cell"}`
+- **Replies with:** body_volume_um3, faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
 ### tissue_new
@@ -3063,7 +3315,8 @@ Up to 3,000 packed cells that share walls the way real tissue does, each with a 
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"count": 20, "name": "Thing", "shape": "ball"}`
+- **Replies with:** cells, faces, growable, mean_cell_volume_um3, name, scale, size_um, vertices
 - **Check with:** `micro_info`
 
 ### cell_divide
@@ -3074,7 +3327,8 @@ Animate an egg dividing: the chromosomes line up and part, the neck pinches, the
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"chromosomes": 0, "frames": [1, 48], "generations": 2, "name": "Embryo"}`
+- **Replies with:** chromosomes, collection, final_cells, final_diameter_um, frames, objects, scale, start_diameter_um
 - **Check with:** `micro_info`
 
 ### virus_new
@@ -3085,7 +3339,8 @@ A virus particle. capsid is an icosahedral shell built by the Caspar-Klug rule f
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"h": 1, "k": 1, "kind": "capsid", "name": "Thing"}`
+- **Replies with:** faces, kind, name, parts, scale, size_nm, vertices
 - **Check with:** `micro_info`
 
 ### dna_new
@@ -3096,7 +3351,8 @@ A DNA double helix with real B-form measures (2 nm wide, 0.34 nm per base pair, 
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Thing", "sequence": "GATTACA"}`
+- **Replies with:** base_pairs, complement_start, faces, growable, length_nm, name, scale, sequence_start, size_nm, turns, vertices
 - **Check with:** `micro_info`
 
 ### crystal_new
@@ -3107,7 +3363,8 @@ A crystal with the true angles of a mineral, or of any cell, symmetry and faces 
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"mineral": "garnet", "name": "Thing"}`
+- **Replies with:** crystals, faces, faces_per_crystal, forms_shown, growable, name, scale, size_um, vertices
 - **Check with:** `micro_info`
 
 ### crystal_lattice
@@ -3118,7 +3375,8 @@ The atoms of a real crystal as balls and sticks, at measured positions, up to 12
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"cells": [2, 2, 2], "name": "Thing", "structure": "halite"}`
+- **Replies with:** atoms, bond_length_angstrom, bonds, cell_angstrom, faces, name, scale, size_nm, structure, vertices
 - **Check with:** `micro_info`
 
 ### snowflake_new
@@ -3129,7 +3387,8 @@ A snow crystal grown cell by cell from vapour, with six exactly equal arms. Grow
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Thing", "resolution": 40}`
+- **Replies with:** faces, fill, frozen_cells, growable, growth_steps, kind, name, scale, size_um, vertices
 - **Check with:** `micro_info`
 
 ### fibre_new
@@ -3140,7 +3399,8 @@ Threads seen up close. weave and knit cross over and under without touching; yar
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"kind": "weave", "name": "Thing", "threads": [5, 5]}`
+- **Replies with:** crossings, faces, growable, kind, name, pattern, scale, size_um, vertices, warp, warp_on_top, weft
 - **Check with:** `micro_info`
 
 ### branch_new
@@ -3151,7 +3411,8 @@ A branching tree that fills space: neuron (cell body, dendrites, axon with end b
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"density": 80, "kind": "vessel", "name": "Thing"}`
+- **Replies with:** branching_exponent, faces, forks, growable, kind, name, scale, segments, size_um, tip_um, tips, trunk_um, vertices
 - **Check with:** `micro_info`
 
 ### pattern_grow
@@ -3162,7 +3423,8 @@ Grow a reaction-diffusion pattern (Gray-Scott) as colour and relief: on a new sh
 - **Needs first:** mesh object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "Thing", "pattern": "spots", "resolution": 60, "steps": 1500}`
+- **Replies with:** coverage, faces, feed, kill, name, pattern, scale, size_um, steps, vertices
 - **Check with:** `micro_info`
 
 ### micro_grow
@@ -3173,7 +3435,8 @@ Animate a crystal, cluster, snowflake, tissue, DNA, fibre or branch growing from
 - **Needs first:** a micro object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"ease": "slow_end", "object": "Druse"}`
+- **Replies with:** ease, frames, note, object, reverse
 - **Check with:** `micro_info`
 
 ### micro_swarm
@@ -3184,7 +3447,8 @@ Copies of an object, up to 3,000, that share its mesh and move without running i
 - **Needs first:** an object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"count": 40, "motion": "flow", "name": "Blood", "object": "Red", "region_um": [120, 40, 40]}`
+- **Replies with:** bounding_diameter, collection, count, fastest_um_s, frames, lanes, motion, scale
 - **Check with:** `micro_info`
 
 ### micro_zoom
@@ -3195,7 +3459,8 @@ Zoom the camera from one field of view to another at a constant rate, up to a mi
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"from_um": 400, "object": "Druse", "to_um": 40}`
+- **Replies with:** camera, field, frames, magnification, scale_bar_hidden, zoom_per_frame
 - **Check with:** `micro_info`
 
 ### micro_info
@@ -3205,7 +3470,8 @@ Scale, look, and every micro object with its size in µm, vertices, open edges a
 - **Nearby jobs:** `world_report` (big worlds)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** field, look, objects, scale, scale_set, swarms
 
 ## studio
 
@@ -3217,7 +3483,8 @@ Publish a write-once Blender collection version from a self-contained authoring 
 - **Needs first:** a scene with only the asset
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "rig", "version": 1}`
+- **Replies with:** blend, collection, kind, name, schema, version
 - **Check with:** `asset_link`
 - **Limits:** A version can never be overwritten.
 - **Proven for:** Publish an asset and reuse it by version
@@ -3230,7 +3497,8 @@ Link an exact published asset version into the active scene after checking its m
 - **Needs first:** asset_publish
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "rig", "version": 1}`
+- **Replies with:** blend, collection, kind, name, schema, version
 - **Check with:** `list_objects`
 - **Limits:** Read-only until asset_override.
 - **Proven for:** Publish an asset and reuse it by version
@@ -3243,7 +3511,8 @@ Create or reuse an editable linked rig hierarchy from a verified studio asset al
 - **Needs first:** asset_link
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "rig", "version": 1}`
+- **Replies with:** armatures, asset, collection
 - **Check with:** `list_objects`
 
 ### shot_publish
@@ -3254,8 +3523,46 @@ Save a write-once Blender shot version and record exact shared asset pins and fi
 - **Needs first:** shot
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"name": "bell", "version": 1}`
+- **Replies with:** assets, blend, frames, kind, name, schema, setup, version
 - **Limits:** A version can never be overwritten.
+
+### asset_compare
+
+See what another version of a linked asset would do to this shot, without touching it: hand changes that stay, values that come from the new version, parts added or gone, and conflicts where both sides changed the same thing. Compared by axis. Gives the plan value for asset_upgrade.
+
+- **Nearby jobs:** `shot_list` (which shots are behind at all); `asset_link` (the asset is not in the shot yet)
+- **Needs first:** asset_link
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"name": "temple", "version": 2}`
+- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, next, plan, removed, to
+- **Limits:** Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
+
+### asset_upgrade
+
+Move this shot, and only this shot, to another version of a linked asset, newer or older. Hand changes, cameras and local materials stay. Needs the plan from asset_compare and an answer for each conflict. undo:true goes back, and keeps what was changed by hand since.
+
+- **Nearby jobs:** `asset_link` (the first time)
+- **Needs first:** plan from asset_compare
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"name": "temple", "undo": true}`
+- **Replies with:** asset, from, kept_later_hand_changes, to, undone
+- **Check with:** `asset_compare`, `render`
+- **Limits:** undo goes back one upgrade and keeps later hand changes. Works on one shot at a time.
+
+### shot_list
+
+Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.
+
+- **Nearby jobs:** `list_workspace` (files); `project` (plans and notes)
+- **Needs first:** shot_publish
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{}`
+- **Replies with:** shots
+- **Limits:** Reads published shots only, not open work.
 
 ## core
 
@@ -3266,7 +3573,8 @@ Know-how for artists' jobs: film, camera, light, characters, animation, effects,
 - **Nearby jobs:** `find_tools` (which tool); `describe` (Blender's own settings)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** pages
 - **Limits:** A tool's name gives its card, a topic gives a page.
 
 ### find_tools
@@ -3276,7 +3584,8 @@ Find the right tool from a plain sentence, for example "make the flag wave in th
 - **Nearby jobs:** `guide` (how to do a whole job)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"task": "retime animation"}`
+- **Replies with:** guides, tools
 - **Limits:** One action per search, in everyday words.
 
 ## compact
@@ -3288,7 +3597,8 @@ Run any tool by name. Find the name and its arguments with find_tools first.
 - **Needs first:** a tool's name from find_tools
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"args": {}, "tool": "list_workspace"}`
+- **Replies with:** files, workspace
 - **Limits:** Only listed with serve --compact.
 
 ## core
@@ -3299,7 +3609,8 @@ Run up to 64 calls in order. Nested batches are refused before execution. Stops 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"steps": [{"args": {"name": "Absent"}, "tool": "transform"}, {"tool": "list_objects"}], "stop_on_error": false}`
+- **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing
 
@@ -3310,7 +3621,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed, which k
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
+- **Replies with:** note, on, turned_off, turned_on
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3320,7 +3632,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
+- **Replies with:** format, logline, shots, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint
@@ -3330,7 +3643,8 @@ Go back. undo takes back the last change and says what it was; repeat for earlie
 - **Nearby jobs:** `save_blend` (a file to keep); `precise_tx` (only CAD parts)
 - **Changes:** nothing in the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"action": "save", "name": "start"}`
+- **Replies with:** result
 - **Check with:** `list_objects`
 - **Limits:** undo is off while Blender is open in a window; saves take longer for big scenes.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file

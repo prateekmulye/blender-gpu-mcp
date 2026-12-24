@@ -141,6 +141,10 @@
    "ok": 0,
    "refused": 4
   },
+  "show_picture": {
+   "ok": 0,
+   "refused": 6
+  },
   "sound_keys": {
    "ok": 0,
    "refused": 6

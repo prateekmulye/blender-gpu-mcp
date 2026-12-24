@@ -1,28 +1,28 @@
 ./tests/look.py:26: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-.........00:00.722  blend            | Read blend: "TMP/tmppkobz4ys/hero.blend"
-.............00:01.112  render           | Saved: 'TMP/tmppkobz4ys/a.png'
-00:01.184  render           | Saved: 'TMP/tmppkobz4ys/b.png'
-00:01.250  render           | Saved: 'TMP/tmppkobz4ys/c.png'
-.00:01.398  render           | Saved: 'TMP/tmppkobz4ys/a.png'
-00:01.559  render           | Saved: 'TMP/tmppkobz4ys/b.png'
-00:01.762  render           | Saved: 'TMP/tmppkobz4ys/crevices.png'
-00:01.962  render           | Saved: 'TMP/tmppkobz4ys/edges.png'
-00:02.142  render           | Saved: 'TMP/tmppkobz4ys/up.png'
-.00:02.304  render           | Saved: 'TMP/tmppkobz4ys/a.png'
-00:02.383  render           | Saved: 'TMP/tmppkobz4ys/b.png'
-00:02.450  render           | Saved: 'TMP/tmppkobz4ys/c.png'
-00:02.519  render           | Saved: 'TMP/tmppkobz4ys/d.png'
-.00:02.594  render           | Saved: 'TMP/tmppkobz4ys/options/lamp/now.png'
-00:02.644  render           | Saved: 'TMP/tmppkobz4ys/options/lamp/warm.png'
-00:02.699  render           | Saved: 'TMP/tmppkobz4ys/options/lamp/dark.png'
+.........00:00.762  blend            | Read blend: "TMP/tmpk7w3timu/hero.blend"
+.............00:01.276  render           | Saved: 'TMP/tmpk7w3timu/a.png'
+00:01.386  render           | Saved: 'TMP/tmpk7w3timu/b.png'
+00:01.493  render           | Saved: 'TMP/tmpk7w3timu/c.png'
+.00:01.608  render           | Saved: 'TMP/tmpk7w3timu/a.png'
+00:01.714  render           | Saved: 'TMP/tmpk7w3timu/b.png'
+00:01.837  render           | Saved: 'TMP/tmpk7w3timu/crevices.png'
+00:01.960  render           | Saved: 'TMP/tmpk7w3timu/edges.png'
+00:02.072  render           | Saved: 'TMP/tmpk7w3timu/up.png'
+.00:02.184  render           | Saved: 'TMP/tmpk7w3timu/a.png'
+00:02.290  render           | Saved: 'TMP/tmpk7w3timu/b.png'
+00:02.400  render           | Saved: 'TMP/tmpk7w3timu/c.png'
+00:02.538  render           | Saved: 'TMP/tmpk7w3timu/d.png'
+.00:02.653  render           | Saved: 'TMP/tmpk7w3timu/options/lamp/now.png'
+00:02.745  render           | Saved: 'TMP/tmpk7w3timu/options/lamp/warm.png'
+00:02.837  render           | Saved: 'TMP/tmpk7w3timu/options/lamp/dark.png'
 .
 ----------------------------------------------------------------------
-Ran 26 tests in 2.247s
+Ran 26 tests in 2.384s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 Info: Saved as "hero.blend"
-crevices 0.03998640664087816 0.03808210966224124 0.02526999195561075
-edges 0.03998640664087816 0.03421702827358786 0.02526999195561075
-up 0.03998640664087816 0.035967181547675864 0.02526999195561075
+crevices 0.03997970474176782 0.03808115224808262 0.02526903454145213
+edges 0.03997970474176782 0.03421702827358786 0.02526903454145213
+up 0.03997970474176782 0.035964309303381015 0.02526903454145213

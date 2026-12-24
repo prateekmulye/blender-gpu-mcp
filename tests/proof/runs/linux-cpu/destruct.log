@@ -18,8 +18,8 @@ err strike: a projectile needs from (where it comes from)
 err strike: no pieces within radius of the blast
 err destruct_bake: frames must be [start, end] with at most 2000 frames
 err destruct_bake: frames must be [start, end] with at most 2000 frames
-ok  destruct_bake: {"bonds":258,"bonds_torn":250,"fastest_m_s":9.98,"first_motion":12,"frames":[1,40],"hits":173,"moved":55,"pieces":62,"seconds":0.28,"still_moving_at_end":54,"strongest_hi
-ok  destruct_bake: {"bonds":258,"bonds_torn":250,"fastest_m_s":9.98,"first_motion":12,"frames":[1,40],"hits":173,"keys":1741,"moved":55,"original_swaps_out_at":11,"pieces":62,"seconds":0.38
+ok  destruct_bake: {"bonds":258,"bonds_torn":250,"fastest_m_s":9.98,"first_motion":12,"frames":[1,40],"hits":173,"moved":55,"pieces":62,"seconds":0.44,"still_moving_at_end":54,"strongest_hi
+ok  destruct_bake: {"bonds":258,"bonds_torn":250,"fastest_m_s":9.98,"first_motion":12,"frames":[1,40],"hits":173,"keys":1741,"moved":55,"original_swaps_out_at":11,"pieces":62,"seconds":0.7,
 err destruct_bake: nothing to bake: no fracture group left to simulate (fracture first)
 ok  impact_debris: {"chips":300,"chips_come_to_rest":297,"debris":"Wall pieces debris","dust":40,"frames":[12,40],"from_hits":155,"from_tears":250,"group":"Wall pieces","render_setting":"Cy
 err impact_debris: ask for chips, dust or both
@@ -27,13 +27,13 @@ ok  add_primitive: {"bottom":0,"location":[3,0,0.75],"name":"Post","size":[0.4,0
 ok  fracture: {"group":"Post pieces","mass_kg":168.558,"original":"Post is hidden, not deleted","pattern":"chunks","piece_size":{"largest_m":0.2442,"median_m":0.2133,"smallest_m":0.152
 err crumble: give at (a point it spreads from) or direction (the way it travels), not both
 ok  crumble: {"bonds_released":0,"crumbling":20,"first_frame":5,"group":"Post pieces","last_frame":16,"staying":0}
-ok  destruct_bake: {"bonds":0,"bonds_torn":0,"fastest_m_s":4.3,"first_motion":8,"frames":[1,40],"hits":29,"keys":655,"moved":20,"original_swaps_out_at":7,"pieces":20,"seconds":0.49,"still_m
+ok  destruct_bake: {"bonds":0,"bonds_torn":0,"fastest_m_s":4.3,"first_motion":8,"frames":[1,40],"hits":29,"keys":655,"moved":20,"original_swaps_out_at":7,"pieces":20,"seconds":0.81,"still_m
 ok  destruct_info: {"debris":["Wall pieces debris"],"groups":[{"events":49,"group":"Post pieces","keyed_frames":[1,40],"mass_kg":168.558,"material":"plaster","pattern":"chunks","piece_size"
 err destruct_info: arguments.verbose is not a known argument
 ok  impact_debris: {"removed":"Wall pieces debris"}
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798000447,"
+ok  delete_object: {"deleted":true,"name":"Wall","similar_names_left":["Wall.0000","Wall.0001","Wall.0002","Wall.0003","Wall.0004","Wall.0005","Wall.0006","Wall.0007","Wall.0008","Wall.0010
+ok  delete_object: {"deleted":true,"name":"Post","similar_names_left":["Post.0000","Post.0001","Post.0002","Post.0003","Post.0004","Post.0005","Post.0006","Post.0007","Post.0008","Post.0009
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798073902,"
 glb: pieces that move 55
 ok  save_blend: {"output":"ruin.blend"}
 ok  fracture: {"removed":"Post pieces","restored":null}

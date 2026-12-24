@@ -1,6 +1,6 @@
 # blender-gpu-mcp
 
-> blender-gpu-mcp is a free, open-source (GPL-3.0-or-later) Model Context Protocol (MCP) server for Blender 5.3, written in Rust and built Apple Silicon first. It lets Claude, Claude Code, Cursor or any MCP client model, sculpt, animate, simulate, track, edit video and render in Blender, with Cycles on the Metal GPU, and export game-ready GLB files and sprite atlases for three.js, Phaser and Bevy. It never runs model-written Python: it exposes 277 typed tools with bounded inputs, talks to Blender over a loopback socket with a 256-bit token, confines every file to one workspace folder and sends no telemetry.
+> blender-gpu-mcp is a free, open-source (GPL-3.0-or-later) Model Context Protocol (MCP) server for Blender 5.3, written in Rust and built Apple Silicon first. It lets Claude, Claude Code, Cursor or any MCP client model, sculpt, animate, simulate, track, edit video and render in Blender, with Cycles on the Metal GPU, and export game-ready GLB files and sprite atlases for three.js, Phaser and Bevy. It never runs model-written Python: it exposes 280 typed tools with bounded inputs, talks to Blender over a loopback socket with a 256-bit token, confines every file to one workspace folder and sends no telemetry.
 
 Key facts:
 

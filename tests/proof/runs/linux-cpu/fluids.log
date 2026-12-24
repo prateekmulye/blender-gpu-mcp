@@ -12,7 +12,7 @@ err water_surface: no object named 'Nope'. The scene has: Ball, Crate, Ground, W
 err water_surface: arguments.resolution must be at most 384
 err water_surface: arguments.floats[0].density must be at most 990
 err water_surface: arguments.store must be one of "cache", "keys"
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798074569,"
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798073786,"
 ok  optic_material: {"material":"Gold","objects":["Ball"],"reflects_head_on":[0.944,0.776,0.373],"roughness":0.1,"substance":"gold"}
 err optic_material: arguments.substance must be one of "water", "sea_water", "ice", "glass", "crystal", "diamond", "oil", "alcohol", "milk", "gold", "silver", "copper", "aluminium", "iron", 
 err optic_material: Ground: not a closed solid, so light would go in and never come out. Close the mesh or give it thickness (add_modifier SOLIDIFY)
