@@ -18,6 +18,8 @@ SWIM = {
     "glide": dict(side=.50, up=.22, rate=.04, legs="tuck"),
     "climb": dict(side=1.10, up=.80, rate=.16, legs="trail"),
     "land": dict(side=.40, up=.25, rate=.05, legs="reach"),
+    "perch": dict(side=.04, up=.05, rate=.03, legs="paddle"),
+    "strike": dict(side=.22, up=.14, rate=.10, legs="trail"),
     "float": dict(side=.38, up=.40, rate=.11, legs="paddle"),
 }
 WAVE = (11.0, 8.4)      # length of the sideways and the upward wave, m
@@ -308,7 +310,7 @@ def fly(score, fps, frames, size=1.0):
             y0, p0_ = aim(way_)
             y_ = (y0 - yb + 180) % 360 - 180; p_ = p0_ * .9 + 4
             p = to - _look(yb + y_, p_) * reach if do == "bite" else body_point((0, -1.10, 2.10)) + .45 * size * unit(way_) * A(1, 1, .3)
-            lid = 2; jaw = k.get("jaw", 0)
+            lid = k.get("lid", 2); jaw = k.get("jaw", 0)
         elif do == "sun":     # the neck follows the body, the face turns to a direction
             y0, p0_ = aim(np.asarray(k["toward"], float))
             p = blur(front[:, -1], .05, fps); free = 0.0

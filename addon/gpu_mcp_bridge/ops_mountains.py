@@ -5,7 +5,7 @@ import math
 
 import bpy
 import numpy as np
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 from .ops import OpError, _int, _name, _num, _obj, _scene, _vec
 from .ops_dragon import _Nodes
@@ -204,21 +204,28 @@ def _land_look(name, *look):
 
 
 def _bush(name, seed, squash):
-    """A round, leafy clump, 1 wide."""
-    bpy_mesh = bpy.data.meshes.new(name)
-    import bmesh
-    bm = bmesh.new()
+    """A round, leafy clump, 1 wide: a dark heart with a coat of small leaves."""
     rng = np.random.default_rng(seed)
-    for k in range(5):
-        at = Vector((0, 0, .32 * squash)) if k == 0 else Vector((*(rng.uniform(-.26, .26, 2)), rng.uniform(.18, .5) * squash))
-        geom = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.36 if k == 0 else float(rng.uniform(.18, .28)))["verts"]
-        for v in geom:
-            q = v.co * (1 + .38 * noise.fractal(v.co * 6 + Vector((seed, k * 3, 0)), 1, 2, 3))
-            v.co = Vector((q.x, q.y, q.z * squash)) + at
-    for f in bm.faces:
-        f.smooth = True
-    bm.to_mesh(bpy_mesh); bm.free()
-    return bpy_mesh
+    balls = [((0, 0, .32 * squash), .34)] + [((*rng.uniform(-.27, .27, 2), rng.uniform(.18, .55) * squash), float(rng.uniform(.15, .25))) for _ in range(6)]
+    v, f = [], []
+    for c, r in balls:
+        n = int(1500 * r * r / .115)
+        d = rng.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]
+        at = np.array(c) + d * (r * rng.uniform(.80, 1.10, n))[:, None] * np.array([1, 1, squash ** .5])
+        side = np.cross(d, rng.normal(size=(n, 3))); side /= np.linalg.norm(side, axis=1)[:, None]
+        tip = np.cross(d, side) + d * rng.uniform(-.2, .8, n)[:, None]
+        s = rng.uniform(.035, .065, n)[:, None]
+        k = sum(len(x) for x in v)
+        v.append(np.stack([at - side * s * .6, at - tip * s * .4 + d * .004, at + side * s * .6, at + tip * s * 1.5], 1).reshape(-1, 3))
+        f.append(np.arange(n * 4).reshape(-1, 4) + k)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.concatenate(v).tolist(), [], np.concatenate(f).tolist())
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me)
+    for c, r in balls:
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r * .84, matrix=Matrix.Translation(c))
+    bm.to_mesh(me); bm.free()
+    return me
 
 
 # ---------------------------------------------------------------- growing things on it, kept live
@@ -401,6 +408,10 @@ def op_mountains_new(args):
         h = float(rng.uniform(tall[0], tall[1])) * (.62 + .55 * (dist - near) / max(far - near, 1))
         x, y = mid[0] + math.cos(ang) * dist, mid[1] + math.sin(ang) * dist
         foot = h * .34
+        if any(math.hypot(x - q["at"][0], y - q["at"][1]) < foot * 1.3 + q["radius"] for q in args.get("clear_spots") or []):
+            continue
+        if any(abs((math.degrees(ang) - math.degrees(math.atan2(q["toward"][1], q["toward"][0])) + 180) % 360 - 180) < q["degrees"] + math.degrees(math.atan2(foot, dist)) for q in args.get("clear_views") or []):
+            continue
         if dist - foot < span * 1.42 + 12 or any(math.hypot(x - a, y - b) < (foot + c) * .62 for a, b, c in placed):
             continue
         island = False
@@ -463,4 +474,181 @@ def _outer_water(name, lake, level, look, mid, span):
     return bpy.data.objects.new(me.name, me)
 
 
-OPS = {"mountains_new": op_mountains_new}
+# ---------------------------------------------------------------- a great snow mountain
+
+def peak_height(r, height, radius, rim):
+    """The long, hollow slope of a volcano, with a shallow bowl on top."""
+    k = 2.2
+    h = height * (np.exp(-k * np.maximum(r, rim) / radius) - math.exp(-k)) / (1 - math.exp(-k))
+    return h - .05 * height * smooth(rim - r, 0, rim * .7)
+
+
+def _peak(name, height, radius, rim, seed):
+    n, m = 340, 900
+    r = np.concatenate([np.linspace(0, rim * 1.6, 60, endpoint=False), rim * 1.6 + (radius - rim * 1.6) * np.linspace(0, 1, n - 60) ** 1.5])
+    a = np.linspace(0, 2 * np.pi, m, endpoint=False)
+    R, T = np.meshgrid(r, a, indexing="ij")
+    dx, dy = np.cos(T), np.sin(T)
+    fall = R / radius
+    P = np.stack([dx * 7, dy * 7, fall * 2.2], 2).reshape(-1, 3) + seed
+    gully = _fbm(P, 5, True).reshape(R.shape) - 1.1
+    rough = _fbm(np.stack([dx * R, dy * R, 0 * R], 2).reshape(-1, 3) * (9 / radius) + seed * 2, 6).reshape(R.shape)
+    H = peak_height(R, height, radius, rim)
+    H = H + height * (.020 * gully * smooth(fall, .03, .25) * (1 - smooth(fall, .6, 1)) + .012 * rough * smooth(fall, .02, .1))
+    H = H + height * .010 * _fbm(np.stack([dx * 2.5, dy * 2.5, 0 * R], 2).reshape(-1, 3) - seed, 3).reshape(R.shape) * smooth(R, rim * .4, rim) * (1 - smooth(R, rim, rim * 3))
+    up = H / height
+    # snow reaches further down in the gullies
+    snow = smooth(up - .10 * rough - .16 * np.clip(gully, -1, 1) * -1, .52, .66)
+    me = bpy.data.meshes.new(name)
+    i = (np.arange(n - 1)[:, None] * m + np.arange(m)[None]).ravel(); j = (np.arange(n - 1)[:, None] * m + (np.arange(m)[None] + 1) % m).ravel()
+    me.from_pydata(np.stack([R * dx, R * dy, H], 2).reshape(-1, 3).tolist(), [], np.stack([i, i + m, j + m, j], 1).tolist())
+    me.shade_smooth()
+    me.attributes.new("snow", "FLOAT", "POINT").data.foreach_set("value", snow.ravel().astype("f"))
+    return me
+
+
+def _peak_look(name, *look):
+    g = _Nodes(name)
+    P = g.n("ShaderNodeNewGeometry").outputs["Position"]
+    a = g.n("ShaderNodeTexNoise", {"Vector": P, "Scale": .012, "Detail": 8.0, "Roughness": .62}).outputs[0]
+    b = g.n("ShaderNodeTexNoise", {"Vector": P, "Scale": .06, "Detail": 6.0, "Roughness": .6}).outputs[0]
+    z = g.n("ShaderNodeSeparateXYZ", {0: P}).outputs[2]
+    rock = g.mix(g.ramp(b, .35, .65), (.045, .05, .065), (.12, .12, .14))
+    wood = g.mix(g.ramp(a, .35, .65), (.018, .04, .028), (.045, .08, .045))
+    col = g.mix(g.ramp(g.math("ADD", z, g.math("MULTIPLY", g.math("SUBTRACT", a, .5), 500.0)), 260, 520), wood, rock)
+    s = g.ramp(g.math("ADD", g.attr("snow"), g.math("MULTIPLY", g.math("SUBTRACT", b, .5), .55)), .42, .58)
+    col = g.mix(s, col, (.86, .89, .94))
+    bump = g.n("ShaderNodeBump", {"Height": g.math("ADD", b, a), "Strength": .6, "Distance": 14.0}).outputs[0]
+    p = g.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": .8, "Normal": bump, "Specular IOR Level": .2})
+    return _finish(g, p.outputs[0], *look)
+
+
+def _air_of(name):
+    """The air the mountains named so stand in."""
+    m = bpy.data.materials.get(f"{name} Rock")
+    q = next((q for q in m.node_tree.nodes if q.type == "GROUP" and q.node_tree and q.node_tree.name == "Mountain Mist"), None) if m else None
+    if q is None:
+        raise OpError(f"there are no mountains named {name}; make them with mountains_new first")
+    v = [q.inputs[k].default_value for k in ("Level", "Mist", "Clear distance", "Toward the sun", "Middle", "Clear around")]
+    return [_scene()] + [x if isinstance(x, float) else tuple(x) for x in v]
+
+
+def op_mountains_peak(args):
+    """One great snow mountain far behind the others."""
+    name = _name(args)
+    if name in bpy.data.objects:
+        raise OpError(f"an object named {name} already exists")
+    height = _num(args, "height", 1500, 10, 1e5)
+    radius = _num(args, "radius", height * 1.75, 10, 1e6)
+    rim = _num(args, "rim", height * .073, 1, 1e5)
+    at = _vec(args, "at", [0, 3600, 0])
+    group = args.get("mountains") or "Mountains"
+    look = _air_of(group)
+    look[3] = _num(args, "clear_distance", 9000, 50, 1e6)
+    me = _peak(name, height, radius, rim, _int(args, "seed", 5, 0, 10 ** 6))
+    me.materials.append(_peak_look(name, *look))
+    ob = bpy.data.objects.new(name, me)
+    ob.location = at
+    bpy.data.collections[group].objects.link(ob)
+    bpy.context.view_layer.update()
+    return {"object": name, "top_z": round(at[2] + float(peak_height(np.array([rim]), height, radius, rim)[0]), 1), "rim_radius_m": rim, "radius_m": radius}
+
+
+# ---------------------------------------------------------------- a cave to live in
+
+def op_mountains_cave(args):
+    """A rock tower with a cave: the opening lies at `at`, looks along `facing`, and runs back into the rock."""
+    import openvdb
+    name = _name(args)
+    if name in bpy.data.objects:
+        raise OpError(f"an object named {name} already exists")
+    at = np.array(_vec(args, "at", [0, 0, 0]), float)
+    face = np.array((args.get("facing") or [0, -1])[:2] + [0], float)
+    if np.linalg.norm(face) < 1e-6:
+        raise OpError("facing must be a direction [x, y]")
+    face /= np.linalg.norm(face)
+    wide = _num(args, "opening", 6.5, .5, 1000)
+    group = args.get("mountains") or "Mountains"
+    look = _air_of(group)
+    rng = np.random.default_rng(_int(args, "seed", 2, 0, 10 ** 6))
+    k = wide / 6.5
+    # in its own space the cave opens at the origin toward -Y, 6.5 half wide
+    step = .85
+    lo, hi = np.array([-52., -12., -40.]), np.array([52., 74., 92.])
+    ax = [np.arange(lo[i], hi[i], step) for i in range(3)]
+    p = np.stack(np.meshgrid(*ax, indexing="ij"), -1).astype("f")
+
+    def egg(c, r):
+        q = (p - np.array(c, "f")) / np.array(r, "f")
+        n = np.linalg.norm(q, axis=-1)
+        return (n - 1) * min(r)
+
+    def join(a, b, s):
+        h = np.clip(s - np.abs(a - b), 0, None) / s
+        return np.minimum(a, b) - h * h * s / 4
+    f = egg((0, 33, 6), (34, 32, 62))
+    for c, r in (((-24, 38, -4), (24, 25, 46)), ((25, 40, 2), (22, 26, 58)), ((3, 40, 30), (22, 22, 55)), ((-13, 15, -20), (17, 16, 24)), ((15, 14, -22), (18, 15, 22))):
+        f = join(f, egg(c, r), 7.0)
+    y = np.clip(p[..., 1], -14, 44)
+    bow = np.sin(y * .08) * 1.2
+    r = 6.5 + 1.6 * np.exp(-np.abs(p[..., 1] - 2) / 7) - .02 * np.maximum(p[..., 1], 0)
+    turn = np.arctan2(p[..., 2], p[..., 0])
+    r = r + 1.5 * np.sin(turn * 2 + 1.1 + p[..., 1] * .10) + .9 * np.sin(turn * 5 - p[..., 1] * .23) + .5 * np.sin(turn * 9 + p[..., 1] * .5)
+    q = np.stack([(p[..., 0] - bow) / 1.12, p[..., 1] - y, np.where(p[..., 2] < 0, 1.25, .92) * p[..., 2]], -1)
+    cave = np.linalg.norm(q, axis=-1) - r
+    cave = np.maximum(cave, -5.4 - .5 * np.sin(p[..., 0] * .9 + p[..., 1] * .3) - p[..., 2])          # a floor to walk on
+    h = np.clip(2.5 - np.abs(f + cave), 0, None) / 2.5
+    f = np.maximum(f, -cave) + h * h * 2.5 / 4
+    g = openvdb.FloatGrid(3 * step)
+    g.copyFromArray(np.clip(f, -3 * step, 3 * step).astype(np.float32))
+    v, quads = g.convertToQuads(0.0)
+    v = v * step + lo
+    quads = quads[:, ::-1]
+    # only the rock itself: no loose crumbs in the air
+    group_ = np.arange(len(v))
+    while True:
+        low = group_[quads].min(1)
+        new = group_.copy(); np.minimum.at(new, quads.ravel(), np.repeat(low, 4)); new = new[new]
+        if (new == group_).all():
+            break
+        group_ = new
+    ids, many = np.unique(group_, return_counts=True)
+    ok = group_ == ids[many.argmax()]
+    at_ = np.cumsum(ok) - 1
+    quads, v = at_[quads[ok[quads].all(1)]], v[ok]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(v.tolist(), [], quads.tolist())
+    no = np.empty(len(v) * 3, "f"); me.vertices.foreach_get("normal", no); no = no.reshape(-1, 3)
+    s = rng.uniform(-40, 40, 3)
+    ledge = _fbm(v * np.array([.045, .045, .22]) + s, 5)
+    flute = _fbm(v * np.array([.13, .13, .025]) - s, 4, True) - 1.1
+    fine = _fbm(v * .42 + s * 2, 4)
+    inside = smooth(np.linalg.norm((v - np.stack([0 * v[:, 0], np.clip(v[:, 1], -14, 44), 0 * v[:, 0]], 1)) / np.array([1.12, 1, 1]), axis=1), 10.0, 7.5)
+    # the way through stays free: inside, the rock only gives way outward
+    push = (2.6 * ledge + 1.7 * flute + .55 * fine) * (1 - .55 * inside)
+    v = v + no * np.where(inside > .3, np.minimum(push, .7), push)[:, None]
+    me.vertices.foreach_set("co", v.astype("f").ravel())
+    me.shade_smooth()
+    me.materials.append(bpy.data.materials[f"{group} Rock"])
+    ob = bpy.data.objects.new(name, me)
+    ob.location = at
+    ob.rotation_euler = (0, 0, math.atan2(face[0], -face[1]))
+    ob.scale = (k, k, k)
+    col = bpy.data.collections[group]
+    col.objects.link(ob)
+    _bushes(ob, bpy.data.node_groups["Mountain Bushes"], 9, _num(args, "plants", .05, 0, 1), 3.2, .35, 9.0)
+    glow = _num(args, "glow", 1.0, 0, 1000)
+    lamps = []
+    if glow:
+        for n, (y, power) in enumerate(((15, 1100), (36, 4500))):
+            li = bpy.data.lights.new(f"{name} Glow {n + 1}", "POINT")
+            li.energy, li.color, li.shadow_soft_size = power * glow * k * k, (1.0, .47, .16), 1.2 * k
+            lo_ = bpy.data.objects.new(li.name, li)
+            lo_.location = (at - face * y * k + np.array([0, 0, 3.2 * k])).tolist()
+            col.objects.link(lo_); lamps.append(lo_.name)
+    bpy.context.view_layer.update()
+    return {"object": name, "lamps": lamps, "deep_m": round(44 * k, 1), "half_wide_m": round(6.5 * k, 1),
+            "way_in": [at.tolist(), (at - face * 40 * k).round(2).tolist()]}
+
+
+OPS = {"mountains_new": op_mountains_new, "mountains_peak": op_mountains_peak, "mountains_cave": op_mountains_cave}

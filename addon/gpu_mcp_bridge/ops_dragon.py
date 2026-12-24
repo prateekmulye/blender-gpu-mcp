@@ -661,4 +661,119 @@ def op_dragon_act(args):
             "most_pull_g": round(float(a.max() / dm.G), 2), "head_off_target_cm": round(100 * float(out["neck_miss"].max()), 1)}
 
 
-OPS = {"dragon_new": op_dragon_new, "dragon_act": op_dragon_act}
+def _flames(name, size, reach, wide):
+    """Rolling fire inside a cone: it streams along -Y, white at the root, red and torn at the end."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+
+    def n(kind, ins=None, **kw):
+        q = t.nodes.new(kind)
+        for k, v in kw.items():
+            setattr(q, k, v)
+        for k, v in (ins or {}).items():
+            if hasattr(v, "is_output"):
+                t.links.new(v, q.inputs[k])
+            else:
+                q.inputs[k].default_value = v
+        return q
+
+    def f(op, a, b=0.0):
+        return n("ShaderNodeMath", {0: a, 1: b}, operation=op).outputs[0]
+
+    def ramp(x, a, b, lo=0.0, hi=1.0):
+        return n("ShaderNodeMapRange", {0: x, 1: a, 2: b, 3: lo, 4: hi}, interpolation_type="SMOOTHSTEP").outputs[0]
+
+    def prop(k):
+        return n("ShaderNodeAttribute", attribute_type="OBJECT", attribute_name=k).outputs["Fac"]
+    p = n("ShaderNodeTexCoord").outputs["Object"]
+    x, y, z = n("ShaderNodeSeparateXYZ", {0: p}).outputs
+    along = f("DIVIDE", f("MULTIPLY", y, -1.0), reach)
+    age = prop("age")
+    radius = f("ADD", .16, f("MULTIPLY", f("POWER", f("MAXIMUM", along, 0.0), .85), wide - .16))
+    rad = f("DIVIDE", f("SQRT", f("ADD", f("MULTIPLY", x, x), f("MULTIPLY", z, z))), radius)
+    slow = f("ADD", y, f("MULTIPLY", age, reach * .95))          # the gas streams outward
+    big = n("ShaderNodeTexNoise", {"Vector": n("ShaderNodeCombineXYZ", {0: x, 1: f("MULTIPLY", slow, .55), 2: z}).outputs[0], "W": f("MULTIPLY", age, .9), "Scale": .75, "Detail": 7.0, "Roughness": .62, "Distortion": .9}, noise_dimensions="4D").outputs[0]
+    field = f("SUBTRACT", f("ADD", 1.0, f("MULTIPLY", f("SUBTRACT", big, .5), f("ADD", 1.6, f("MULTIPLY", along, 2.6)))), rad)
+    on = f("MULTIPLY", ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .5)), prop("front"), f("SUBTRACT", prop("front"), .16)),
+           ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .4)), prop("tail"), f("ADD", prop("tail"), .16)))
+    body = f("MULTIPLY", ramp(field, .06, .42), on)
+    heat = f("MULTIPLY", f("MULTIPLY", ramp(field, .0, 1.0), f("SUBTRACT", 1.15, f("MULTIPLY", along, .55))), on)
+    c = n("ShaderNodeValToRGB", {0: heat})
+    e = c.color_ramp.elements
+    e[0].position, e[0].color = 0.0, (.10, .008, .002, 1)
+    e[1].position, e[1].color = 1.0, (1.0, .78, .38, 1)
+    for at, k in ((.22, (.55, .045, .004, 1)), (.45, (1.0, .20, .015, 1)), (.70, (1.0, .46, .08, 1))):
+        q = e.new(at); q.color = k
+    power = f("ADD", .5, f("MULTIPLY", f("POWER", heat, 1.7), 4.5))
+    thick = f("MULTIPLY", body, 4.2 / (size * .8))
+    glow = n("ShaderNodeEmission", {0: c.outputs[0], 1: f("MULTIPLY", thick, power)}).outputs[0]
+    soot = n("ShaderNodeVolumeAbsorption", {0: (.10, .07, .05, 1), 1: thick}).outputs[0]
+    n("ShaderNodeOutputMaterial", {1: n("ShaderNodeAddShader", {0: glow, 1: soot}).outputs[0]})
+    return m
+
+
+def op_dragon_fire(args):
+    """Fire from the mouth between two moments. It hangs on the head, so it follows every change of the flight."""
+    rig = _obj(args.get("dragon"))
+    if KEY not in rig or rig.type != "ARMATURE":
+        raise OpError(f"{rig.name} is not a dragon made by dragon_new")
+    scene = _scene()
+    fps = scene.render.fps / scene.render.fps_base
+    start = _int(args, "frame_start", scene.frame_start, -100000, 1000000)
+    t0, t1 = _num(args, "from_t", 0, -1e5, 1e5), _num(args, "to_t", 2, -1e5, 1e5)
+    if t1 <= t0:
+        raise OpError("to_t must come after from_t")
+    reach, wide = _num(args, "reach", 9, .5, 60), _num(args, "wide", 1.9, .2, 20)
+    name = args.get("name") or f"{rig.name} Fire"
+    if name in bpy.data.objects:
+        raise OpError(f"an object named {name} already exists")
+    size = rig.scale[0]
+    n, k = 16, 28
+    u = np.linspace(0, 1, n)
+    p, faces, _ = ds.tube(np.stack([0 * u, .15 - u * reach * 1.08, 0 * u], 1), (.16 + (wide - .16) * u ** .85) * 1.9 + .1, k)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(p.tolist(), [], [list(map(int, q)) for q in faces])
+    me.materials.append(_flames(name, size, reach, wide))
+    ob = bpy.data.objects.new(name, me)
+    col = rig.users_collection[0]
+    col.objects.link(ob)
+    b = rig.data.bones["head"]
+    root = ds.head_point(0, .62, -.035)
+    lamp = bpy.data.lights.new(f"{name} Light", "POINT")
+    lamp.color, lamp.shadow_soft_size = (1.0, .42, .12), .8 * size
+    lo = bpy.data.objects.new(lamp.name, lamp)
+    col.objects.link(lo)
+    for o, at in ((ob, root), (lo, root + A(0, -reach * .30, 0))):
+        o.parent, o.parent_type, o.parent_bone = rig, "BONE", "head"
+        # a child of a bone hangs on its tail; this puts it where it belongs on the dragon at rest
+        tail = b.matrix_local.copy()
+        tail.translation = b.tail_local
+        from mathutils import Matrix
+        o.matrix_parent_inverse = tail.inverted()
+        o.matrix_basis = Matrix.Translation(Vector(at.tolist()))
+    frames = np.arange(start + int(t0 * fps) - 2, start + int((t1 + 1.2) * fps) + 3)
+    t = (frames - start) / fps
+    ob["age"], ob["front"], ob["tail"] = 0.0, 0.0, 0.0
+    front = 1.25 * np.clip((t - t0) / .75, 0, 1) ** .8 - .001
+    tail = 1.3 * np.clip((t - t1) / .7, 0, 1) - .2
+    flick = 1 + .18 * np.sin(t * 41) * np.sin(t * 23) + .1 * np.sin(t * 67)
+    _key(ob, f"{name} Burn", {('["age"]', 0): t - t0, ('["front"]', 0): front, ('["tail"]', 0): tail}, frames)
+    power = _num(args, "light", 1.0, 0, 100) * 9000 * size * size
+    lamp.energy = power
+    _key(lo, f"{name} Light Burn", {("scale", i): np.ones(len(t)) for i in range(3)}, frames)
+    on = np.clip((t - t0) / .4, 0, 1) * (1 - np.clip((t - t1) / .5, 0, 1)) * flick * power
+    lamp.animation_data_create()
+    for fr, v in zip(frames, on):
+        lamp.energy = float(v)
+        lamp.keyframe_insert("energy", frame=int(fr))
+    for o in (ob, lo):
+        for hide, fr in ((True, frames[0] - 1), (False, frames[0]), (True, frames[-1])):
+            o.hide_render = o.hide_viewport = hide
+            o.keyframe_insert("hide_render", frame=int(fr)); o.keyframe_insert("hide_viewport", frame=int(fr))
+    bpy.context.view_layer.update()
+    return {"fire": name, "light": lo.name, "frames": [int(frames[0]), int(frames[-1])], "reach_m": round(reach * size, 1)}
+
+
+OPS = {"dragon_new": op_dragon_new, "dragon_act": op_dragon_act, "dragon_fire": op_dragon_fire}
