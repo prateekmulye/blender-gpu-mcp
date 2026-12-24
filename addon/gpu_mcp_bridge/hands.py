@@ -225,6 +225,8 @@ def begin(req):
         return None
     bpy.context.view_layer.update()  # what was not worked out yet was done outside this request
     why = None
+    if op == "session_save":
+        _collect()  # work done by hand just now is in this save, and the server has to know
     if op and op not in QUIET:
         _collect()
         picked = _picked()
@@ -264,7 +266,7 @@ def end(req, reply):
         else:
             h.ever, h.mark = False, None
         h.unseen, h.news = set(), []
-    else:
+    elif op not in QUIET:  # the server's own requests change nothing, and must not make this forget what was done by hand
         now = bpy.context.scene.objects
         for name in call["objects"] | {o.name for o in now} - call["before"]:
             if name in now:
@@ -275,8 +277,7 @@ def end(req, reply):
         for m in bpy.data.materials:
             if m.name in call["materials"] or m.session_uid not in h.things:
                 h.things[m.session_uid] = _row(m)
-        if op not in QUIET:
-            h.scene = _settings()
+        h.scene = _settings()
         h.picked = _picked()
         h.maybe.clear()
         h.shaped.clear()

@@ -167,6 +167,12 @@ try:
     t = s.no("transform", name="Post", location=[0, 0, 0.5])
     check("a step on what they changed unseen is refused, and says what changed", "Not done" in t and "Post: location" in t, t)
     check("their change stands", s.place("Post") == [4, 4, 0.5], s.place("Post"))
+    # After a pause the server first asks whether Blender is still there. That must not make it forget their change.
+    s.do("transform", name="Post", location=[0, 3, 0.5])
+    artist(MOVE.format("Post", (4, 3, 0.5)))
+    time.sleep(21)  # IDLE_PING_SECS in src/session.rs
+    t = s.no("transform", name="Post", location=[0, 0, 0.5])
+    check("also after a pause", "Post: location" in t and s.place("Post") == [4, 3, 0.5], t)
     s.do("transform", name="Post", location=[0, 2, 0.5])
     artist(MOVE.format("Post", (5, 5, 0.5)))
     t = s.do("transform", name="House", location=[1, 1, 1])
