@@ -3,7 +3,7 @@
  "tools": {
   "add_primitive": {
    "ok": 2,
-   "refused": 3
+   "refused": 2
   },
   "anim_info": {
    "ok": 1,
@@ -35,10 +35,10 @@
   },
   "list_objects": {
    "ok": 2,
-   "refused": 1
+   "refused": 0
   },
   "list_workspace": {
-   "ok": 2,
+   "ok": 1,
    "refused": 0
   },
   "mesh_info": {
