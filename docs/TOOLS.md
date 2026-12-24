@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 293 tools (485 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 294 tools (491 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -380,6 +380,7 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `world_options` | Renders up to six versions of a change from one camera, beside the scene as it is, and takes each back. |
 | `world_apply` | Makes a change: land, streams, bridges, paths, plants, sun and sky from one description. Only what depends on the change is made again. Also undo and redo of the last change, or part of a proposal without the rest. |
 | `world_state` | Lists every part, what you changed by hand, what is protected, and the history. |
+| `water_check` | Follows water from every point of the ground to where it ends. Names hollows, rivers that run uphill, beds above the water and lakes that leak. |
 | `world_own` | Protects a part, hands it over to you for good, makes it again, or turns one plant of thousands into an object of its own. |
 | `open_blend` | Opens a .blend an artist saved, in place of the open scene. |
 | `exact_find` | Finds the point you mean: the last one, the selected one, the one near a place or under a pixel. Says when more than one fits. |
@@ -389,6 +390,10 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `exact_mark` | Gives a point, handle, object or setting a name that still finds it after renames and reversals. |
 
 Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
+
+Water finds its own way: `{"ground":{"relief":22,"erosion":0.7},"springs":[{"id":"beck"}],"dams":[{"id":"dam","height":5}]}` gives valleys, a river that only falls, and a stone dam with a spillway where the valley holds most. `erosion` goes from 0 to 1. A river without `at` starts in the largest valley that is free. A dam changes its own valley only, and one that is too high to hold its lake comes back as a question with the height that fits. This is the shape of water, not a simulation of it: nothing flows over time and rain is the same everywhere.
+
+`{"ponds":[{"id":"lake","at":[0,-30],"radius":18,"length":60,"turn":90,"coves":0.7,"on":"beck"}],"falls":[{"id":"force","at":[10,20],"height":4}],"rings":[{"id":"splash","object":"Fish"}]}` lays a long lake with bays on the stream, puts a waterfall in the stream above it (without `at` it goes where the valley is steepest), and lets rings spread where the fish touches the water. The pictures are checked in Cycles against the laws of optics (`tests/water_looks.py`). Foam, mist and rings are made to look right and are not simulated, and rings pass through banks and each other. After you change how the fish moves, name the rings again.
 
 Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`, `pine` and `bush`, with `age` and `trunk` to shape them. Every leaf is a point on a twig, so branches can be cut in edit mode and stay cut, and the shared leaf or blossom can be edited once for all. `grass`, `flower`, `reed`, `fern`, `moss`, `litter` and `deadwood` cover the ground. `wild` lets the land decide where each kind grows, and `under` keeps a layer beneath the trees of another. `world_state` counts each layer by the kind of place it stands in. A tree in full blossom has about 3 million faces near the camera and about 45,000 far away. Nearness is measured from the scene's camera. A game file gets the far version.
 
@@ -402,15 +407,13 @@ An exact edit is about one control point, handle, vertex, object or setting. Ble
 
 | Tool | What it does |
 |---|---|
-| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours, and rooms with furniture inside. Send the same id with one setting to change it. |
+| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours. Send the same id with one setting to change it. |
 | `town_make` | A street, crossroads, market square, farmyard or block of flats on uneven ground, with varied buildings, stalls, benches, lamps and fences. More houses leave the first ones in place. |
-| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, goes through every room and up the stairs where there are rooms, and names what hangs in the air or stands out of line. |
+| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, and names what hangs in the air or stands out of line. |
 
 A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buildings live inside an editable world, so `world_plan`, `world_state`, `world_own`, undo and the questions about handwork work on them too, and other parts of a world can stand beside them. A building can join the end of a bridge or the side of another one.
 
-`{"id":"home","inside":"furnished"}` puts rooms into a house: walls, doors that turn, floors, ceilings with their beams, stairs from floor to floor, a fireplace under the chimney and furniture by what each room is for. `"inside":"rooms"` leaves the furniture out. The reply names every room and its use, `{"rooms":{"1.1_0":"study"}}` changes one, and `left_out` says which pieces found no place. In a town `inside` does it for every building with walls. Each piece is an object of its own. A chair moved by hand stays where it is; if a change lays its room out anew, you are asked first.
-
-`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: rooms follow the bays and their uses follow rules of thumb, not a building code, cupboards and drawers do not open, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
+`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: buildings are shells without rooms or furniture inside, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
 
 ### layout
 

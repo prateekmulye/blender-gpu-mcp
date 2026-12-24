@@ -64,6 +64,7 @@
  "building_make": "new tool",
  "town_make": "new tool",
  "building_check": "new tool",
+ "water_check": "new tool",
  "world_report": "counts every copy Blender draws, nested ones too; what is not known is null with a reason in not_counted",
  "scene_check": "new in the reply: copies, not_measured, measured_share and left_out",
  "space_place": "new tool",

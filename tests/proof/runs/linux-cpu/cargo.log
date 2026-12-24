@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.96s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.69s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 65 tests
@@ -16,7 +16,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 97% of 135
   missed "make it look like brushed gold" wants ["set_material"], got ["optic_material", "brush_info", "brush_stroke", "uv_brush", "brush_shape"]
   missed "add glow around bright lights" wants ["compositor"], got ["add_light", "caustics", "micro_stage", "list_objects", "strip_add"]
   missed "flatten the surface so I can paint a texture on it" wants ["uv_unwrap"], got ["surface_check", "brush_stroke", "surface_project", "surface_views", "surface_tile"]
-  missed "heavy rain falling" wants ["particles"], got ["terrain_erode", "matter_info", "wet_surface", "world_report", "lod_make"]
+  missed "heavy rain falling" wants ["particles"], got ["terrain_erode", "water_check", "matter_info", "world_report", "lod_make"]
 measured: 97% of the requests it was tuned on (floor 90%)
 held_out: 76% of 104
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["scene_group", "surface_views", "precise_place", "scene_check", "uv_checker"]
@@ -30,7 +30,7 @@ held_out: 76% of 104
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["control_keys", "biped_new", "armature_new", "pose_keys", "gait_cycle"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "garment_new", "rig_bind", "look_plan", "crowd_cast"]
   missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "lut_export", "describe"]
-  missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["biped_new", "driver", "look_at", "control_keys", "sim_to_keys"]
+  missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["biped_new", "driver", "control_keys", "look_at", "sim_to_keys"]
   missed "Show me all the movements and parts of this character." wants ["anim_info"], got ["precise_place", "look_at", "scene_group", "driver", "precise_inspect"]
   missed "fix the broken edges on my character's arm" wants ["mesh_edit"], got ["fracture_bond", "rig_map", "pose_keys", "impossible_check", "control_keys"]
   missed "Make the scene look real with smooth motion and good lighting" wants ["render_settings"], got ["solve_camera", "draft_check", "matter_bake", "space_place", "style_recipe"]
@@ -104,7 +104,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.04s
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.22s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -117,5 +117,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
 

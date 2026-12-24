@@ -27,7 +27,7 @@ test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_
 test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 284.809s
+Ran 27 tests in 165.607s
 
 OK
   grass 10008 before, 9339 after

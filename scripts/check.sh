@@ -122,6 +122,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/editable_e2e.py target/debug/blender-gpu-mcp "$ws/editable"   # an artist and an AI take turns on two scenes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/buildings.py   # a temple from three to five bays, towns walked door to door
   python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp "$ws/buildings"   # the same through the server, saved, reopened and rendered
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water.py   # valleys, rivers and dams: every drop is followed to where it ends
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py   # what a rendered pond shows against Snell and Fresnel, falls, lakes and rings
+  python3 tests/water_e2e.py target/debug/blender-gpu-mcp "$ws/water"   # a dam and a waterfall added after an artist worked on the banks
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/look.py   # changes in front of a hand-made material
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/exact.py   # one point by a millimetre, and out again alone

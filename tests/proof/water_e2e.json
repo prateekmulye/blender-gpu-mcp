@@ -1,0 +1,37 @@
+{
+ "suite": "tests/water_e2e.py",
+ "tools": {
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 4,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "water_check": {
+   "ok": 5,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 9,
+   "refused": 0
+  },
+  "world_plan": {
+   "ok": 9,
+   "refused": 0
+  }
+ }
+}
