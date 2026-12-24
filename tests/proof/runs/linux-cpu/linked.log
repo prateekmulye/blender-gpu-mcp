@@ -10,10 +10,10 @@
   if not mat.use_nodes:
 .../addon/gpu_mcp_bridge/ops.py:1232: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-......00:11.640  blend            | Read blend: "TMP/tmpl8uot7bm/shot.blend"
+......00:09.691  blend            | Read blend: "TMP/tmp8l_l38gm/shot.blend"
 ...
 ----------------------------------------------------------------------
-Ran 11 tests in 12.463s
+Ran 11 tests in 10.287s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
@@ -27,6 +27,6 @@ Info: Saved as "shrine.blend"
 Info: Saved as "shrine.blend"
 Info: Saved as "shot.blend"
 Info: Saved as "shrine.blend"
-Info: Read library: 'TMP/tmpl8uot7bm/assets/shrine.blend', '//assets/shrine.blend', parent '<direct>'
+Info: Read library: 'TMP/tmp8l_l38gm/assets/shrine.blend', '//assets/shrine.blend', parent '<direct>'
 Info: Saved as "shrine.blend"
 Info: Saved as "shrine.blend"

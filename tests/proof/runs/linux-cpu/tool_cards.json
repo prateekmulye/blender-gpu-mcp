@@ -1,19 +1,19 @@
 {
  "suite": "tests/tool_cards.py",
  "command": "python3 tests/tool_cards.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 05:54 UTC",
- "seconds": 6,
- "commit": "6a1689a3e989",
+ "date": "2026-12-24 06:16 UTC",
+ "seconds": 7,
+ "commit": "5fc7096b963b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "8c1ed0c8dca2931b",
- "product": "80c404a42de65821",
- "calls": 297,
+ "product": "3b26e311dcdf20e3",
+ "calls": 299,
  "refused": 2,
  "claims": [
   {
@@ -25,7 +25,7 @@
   {
    "claim": "The help for every tool lists exactly the settings the server takes",
    "line": "assert set(c[\"args\"]) == set(schemas[t][\"inputSchema\"].get(\"properties\", {})), t",
-   "times": 293,
+   "times": 295,
    "checks": []
   },
   {

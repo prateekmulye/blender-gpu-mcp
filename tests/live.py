@@ -127,10 +127,11 @@ try:
         reply = pump_reply()
         text = reply["content"][0]["text"]
         assert inventory() == before, (inventory() - before, text)
-        assert reply["isError"] and text.endswith("stopped") and "uncertain" in text, text
-        assert len(text.splitlines()) == len(prefix) + 2 and f"{len(prefix)} ERR add_primitive" in text, text
-        if prefix:
-            assert text.startswith("0 ok list_workspace\n"), text
+        assert reply["isError"] and "uncertain" in text, text
+        if prefix:  # Blender is asked before the first step, so nothing of the batch has run
+            assert " ok " not in text and " ERR " not in text and len(text.splitlines()) == 1, text
+        else:
+            assert text.endswith("stopped") and len(text.splitlines()) == 2 and "0 ERR add_primitive" in text, text
     listener = live._state["thread"]
     live.stop()
     listener.join(3)

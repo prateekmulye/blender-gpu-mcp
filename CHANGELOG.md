@@ -26,6 +26,7 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 - `shots_upgrade` brings a new version of an asset to every published shot that links it: it reports hand changes and conflicts shot by shot, and publishes each as a new shot version. Published versions never change.
 - Fixed: changing a rule, the count or the limit of a `scatter` moved nearly every copy. Copies the change is not about now stay as they are. The same seed gives other places than before.
 - Fixed: when an artist deleted an object that a world's plants kept away from, it stayed in the file, unseen, through every save.
+- Fixed: once an object that a world's plants kept away from, copied or grew on was deleted, every later change to that world was refused. That rule now rests, the plants stay, and the plan says so.
 - Fixed: in an open Blender window every save, also the one after each change, first drew a preview picture, and the window stood still for it. In a scene with 87 million triangles, drawn without a graphics card, a save took 58 seconds and now takes 0.3.
 - Fixed: after a file was opened, hidden objects were listed at a wrong height, and `transform` with `bottom` set them down somewhere else without a word.
 - Fixed: `world_options`, `look_options` and `exact_options` failed at the end when the scene was set to 32-bit EXR, and left the render settings changed.

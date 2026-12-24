@@ -524,6 +524,25 @@ def _need(root, name):
     return _named(root, name) or _obj(name)
 
 
+def _deleted(root, name):
+    """Whether a world knew this object and somebody has deleted it since. A name it never knew is a mistake instead."""
+    return root is not None and "ref " + name in root and _named(root, name) is None
+
+
+@bpy.app.handlers.persistent
+def let_go_of_known(*_):
+    """Before a file is saved: a world made by an older version held the objects themselves."""
+    for root in [c for c in bpy.data.collections if c.get(BOOK) and c.library is None]:
+        for k in [k for k in root.keys() if k.startswith("ref ") and isinstance(root[k], bpy.types.Object)]:
+            if root[k].users_scene:
+                _remember(root, k[4:], root[k])
+            else:
+                root[k] = ""
+
+
+bpy.app.handlers.save_pre[:] = [f for f in bpy.app.handlers.save_pre if f.__name__ != "let_go_of_known"] + [let_go_of_known]
+
+
 # ---------------------------------------------------------------- the ground, now and next
 
 class Land:
@@ -1678,7 +1697,7 @@ def _clear_view(p, layer, sources, made, there, clash):
     if not views:
         return made
     if sources:
-        flat = [S.tris(o)[0] - np.array(o.matrix_world.translation) for o in sources]
+        flat = [S.tris(o)[0] - np.array(o.matrix_world.translation) if o is not None else [] for o in sources]
         box = np.array([[*np.abs(c[:, :2]).max(0), c[:, 2].max()] if len(c) else [0, 0, 0] for c in flat])
         half, tall = box[:, :2].max(1)[made["variant"]] * made["grow"], np.maximum(box[:, 2], 0.01)[made["variant"]] * made["grow"]
     else:
@@ -1758,6 +1777,13 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     sources = []
     if layer["objects"]:
         for name in layer["objects"]:
+            stays = known.get(f"{ident}.{len(sources)}")
+            if stays and _deleted(root, name):
+                p.notes.append(f"{name}, which {ident} copies, was deleted. The copies stay, made from what it was; give {ident} other objects to change that")
+                p.parts.append(Part(f"{ident}.{len(sources)}", "copy", stays["key"], None, f"{ident} {name}"))
+                p.parts[-1].source = None
+                sources.append(next(iter(there.get(p.parts[-1].id, [])), None))  # its copy stands in for it
+                continue
             o = _need(root, name)
             if o.type not in S.SURFACES and not S.shows(o):
                 raise OpError(f"{o.name} has no surface to copy")
@@ -1785,8 +1811,17 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
             key = M.digest(M.VERSION, kind, size, seed, spec["season"] if kind in ("flower", "reed", "blossom", "grass", "broadleaf", "bush", "rock") else "", layer["bloom"] if kind == "blossom" else 1)
             p.parts.append(Part(f"{ident}.{i}", "mesh", key, lambda k=kind, s=size, q=seed: _plant(k, s, q, spec["season"], layer["bloom"]), f"{ident} {i}"))
     for a in layer["avoid"]:
-        p.refs[a["object"]] = _need(root, a["object"])
+        if _deleted(root, a["object"]):
+            p.notes.append(f"{a['object']}, which {ident} keep away from, was deleted, so that rule rests")
+        else:
+            p.refs[a["object"]] = _need(root, a["object"])
+    avoid = [a for a in layer["avoid"] if a["object"] in p.refs]
     surface = None
+    if layer["surface"] and known.get(ident) and _deleted(root, layer["surface"]):
+        p.notes.append(f"{layer['surface']}, which {ident} grow on, was deleted. So {ident} stay as they are; give the layer another surface, or remove it")
+        p.parts.append(Part(ident, "layer", known[ident]["key"], None, ident))
+        p.parts[-1].layer, p.parts[-1].count = layer, len(weights)
+        return
     if layer["surface"]:
         surface = p.refs[layer["surface"]] = _need(root, layer["surface"])
     gone = p.promoted.get(ident, [])
@@ -1796,7 +1831,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     if layer.get("wild") and F.is_tree(layer):
         look["crown"] = F.crown_width(layer)
     deps = [M.VERSION, spec["seed"], look, sorted(q["id"] for q in gone), [[i, np.array(o.matrix_world.translation).round(5).tolist()] for i, o in live],
-            [[_outline(p.refs[a["object"]]), a["distance"]] for a in layer["avoid"]], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
+            [[_outline(p.refs[a["object"]]), a["distance"]] for a in avoid], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
             [h["seen"] for h in spec["hold"]], *(kit.stamp(spec) for k, kit in M.KITS.items() if spec[k])]
     if surface is not None:
         deps += [_outline(surface), spec["size"]]
@@ -1927,7 +1962,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
             near = np.zeros(len(ok), bool)
             near[k] = W._within(*_footprint(p.refs[h["object"]]), x[k], y[k], 0.12)
             cut("held", ~near)
-    for a in layer["avoid"]:
+    for a in [a for a in layer["avoid"] if a["object"] in p.refs]:
         k = np.flatnonzero(ok)
         near = np.zeros(len(ok), bool)
         near[k] = W._within(*_footprint(p.refs[a["object"]]), x[k], y[k], a["distance"])
@@ -2545,7 +2580,7 @@ def _commit(p, summary, show=None):
             if o.users_scene:
                 marked += filter(None, [_remember(p.root, name, o)])
             else:
-                del p.root["ref " + name]
+                p.root["ref " + name] = ""  # deleted: the world knows that it was there
         p.root[BOOK] = json.dumps(book)
         if show is not None:
             for store, x in p.drop:
@@ -2681,7 +2716,7 @@ def _weight(p):
     for part in p.parts:
         m = part.made
         if part.kind == "copy":
-            then[part.id] = S.count(part.source)
+            then[part.id] = now.get(part.id, 0) if part.source is None else S.count(part.source)
         elif part.kind == "ground":
             then[part.id] = (p.spec["resolution"] - 1) ** 2 * 2
         elif m is not None and part.write and "drawn" in m:

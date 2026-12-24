@@ -618,6 +618,38 @@ class Identity(Base):
         bpy.ops.wm.open_mainfile(filepath=path)
         self.assertEqual([o.name for o in bpy.data.objects if "crate" in o.name.lower()], [])
 
+    def test_a_rule_about_a_deleted_object_rests(self):
+        """The artist deletes what plants keep away from, copy or grow on. The world must go on, and say what rests."""
+        box("Crate", (.5, .5, .5), (8, 8, 2))
+        box("Pot", (.1, .1, .1), (30, 30, 0))
+        slab = box("Slab", (3, 3, .2), (30, 0, 3))
+        apply(change={"layers": [{"id": "flowers", "avoid": [{"object": "Crate", "distance": 1}]},
+                                 {"id": "pots", "objects": ["Pot"], "density": .2, "spacing": 1},
+                                 {"id": "moss", "kind": "grass", "density": 2, "spacing": .3, "surface": "Slab"}]})
+        pots, moss = coords(E.entity("Vale", "pots")).copy(), coords(E.entity("Vale", "moss")).copy()
+        self.assertTrue(len(pots) and len(moss))
+        root = E._root("Vale")
+        root["ref Crate"] = bpy.data.objects["Crate"]  # as an older version held it
+        for n in ("Crate", "Pot", "Slab"):
+            with bpy.context.temp_override(selected_objects=[bpy.data.objects[n]]):
+                bpy.ops.object.delete()
+        path = str(Path(TMP.name) / "rests.blend")
+        for _ in range(2):  # opened and saved only: the older note lets go too
+            bpy.ops.wm.save_as_mainfile(filepath=path)
+            bpy.ops.wm.open_mainfile(filepath=path)
+        self.assertEqual([o.name for o in bpy.data.objects if o.name in ("Crate", "Pot", "Slab")], [])
+        p = plan(change={"season": "autumn"})
+        self.assertEqual(p["conflicts"], [])
+        for n, layer in (("Crate", "flowers"), ("Pot", "pots"), ("Slab", "moss")):
+            self.assertTrue(any(n in t and layer in t for t in p["notes"]), (n, p["notes"]))
+        apply(change={"season": "autumn"})
+        self.assertTrue(np.array_equal(coords(E.entity("Vale", "pots")), pots))
+        self.assertTrue(np.array_equal(coords(E.entity("Vale", "moss")), moss))
+        self.assertEqual(plan(change={})["update"], {})
+        self.refused("Nothing here", lambda **a: plan(**a), change={"layers": [{"id": "flowers", "avoid": [{"object": "Nothing here", "distance": 1}]}]})
+        apply(change={"layers": [{"id": "flowers", "avoid": []}, {"id": "moss", "remove": True}, {"id": "pots", "remove": True}]})
+        self.assertFalse(any("rests" in t for t in plan(change={}).get("notes", [])))
+
     def test_a_copy_that_cannot_be_told_apart_is_asked_about(self):
         deck = E.entity("Vale", "bridge.deck")
         twin = deck.copy()

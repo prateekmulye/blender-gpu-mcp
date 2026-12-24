@@ -1,5 +1,5 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/render
-render: asked while it works, answered in 1 ms: {'at': 'frame 6 (6 of 40)', 'job': 'job-1', 'seconds': 3, 'state': 'running', 'tool': 'render_animation'}
+render: asked while it works, answered in 7 ms: {'at': 'frame 6 (6 of 40)', 'job': 'job-1', 'seconds': 4, 'state': 'running', 'tool': 'render_animation'}
 render: stopped with 6 of 40 pictures: {'at': 'rendered frame 6', 'job': 'job-1', 'receipt': {'files': {'bytes': 254475, 'count': 6, 'list': [{'bytes': 42506, 'path': 'out/f_0001.png'}, {'bytes': 42366, 'path': 'out/f_0002.png'}, {'bytes': 42335, 'path': 'out/f_0003.png'}, {'bytes': 42310, 'path': 'out/f_0004.png'}, {'bytes': 42526, 'path': 'out/f_0005.png'}, {'bytes': 42432, 'path': 'out/f_0006.p
 render: continued, 34 rendered and 6 kept
 ok render
@@ -14,16 +14,16 @@ leave: 3 pictures when the client left, 8 when the next one took over: {'at': 'r
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/leave
 ok leave
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/cancel
-cancel: a ping took 1 ms during the render; taken back after 6 pictures: stopped as asked, with 6 of 40 frames finished. They are kept: the same call renders the others
+cancel: a ping took 2 ms during the render; taken back after 6 pictures: stopped as asked, with 6 of 40 frames finished. They are kept: the same call renders the others
 ok cancel
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/minutes
-minutes: stopped after 61 s with 40 of 400 pictures
+minutes: stopped after 60 s with 77 of 400 pictures
 ok minutes
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/now
 now: stopped in 5.7 s, the scene is as before: True
 ok now
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/two
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/two
-two: the second app is told: Nothing was done: another session is already working in this folder (faults, process 18627), and two at once would overwrite each other's scene. Close that app or its Blender connection and call again, or give this one a folder of its own with --workspace
+two: the second app is told: Nothing was done: another session is already working in this folder (faults, process 15752), and two at once would overwrite each other's scene. Close that app or its Blender connection and call again, or give this one a folder of its own with --workspace
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/two
 ok two

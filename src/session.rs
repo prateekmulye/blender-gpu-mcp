@@ -981,8 +981,8 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     let own = [json!({"tool": tool, "args": args})];
     for step in steps.map_or(&own[..], |s| s) {
         let t = step["tool"].as_str().unwrap_or("");
-        if !is_mutating(t) || t == "add_primitive" {
-            continue; // a new thing, or a copy, which leaves the original alone
+        if !is_mutating(t) || t == "add_primitive" || t.ends_with("_options") {
+            continue; // a new thing, a copy, or pictures to choose from: the original stays as it is
         }
         if step["args"]["plan"].is_string() {
             continue; // its plan named the thing and showed the change before this call

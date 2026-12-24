@@ -288,5 +288,6 @@
   "claim": "An object the artist deletes leaves the file, also when the world's plants kept away from it",
   "test": "tests/editable.py",
   "line": "self.assertEqual([o.name for o in bpy.data.objects if \"crate\" in o.name.lower()], [])"
- }
+ },
+ {"claim": "After an artist deletes something a world's plants kept away from, copied or grew on, the world can still be changed, and the plan names what rests", "test": "tests/editable.py", "line": "self.assertTrue(any(n in t and layer in t for t in p[\"notes\"]), (n, p[\"notes\"]))"}
 ]
