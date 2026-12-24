@@ -6,31 +6,31 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 39,
+   "ok": 38,
    "refused": 0
   },
   "batch": {
-   "ok": 22,
-   "refused": 59
+   "ok": 18,
+   "refused": 34
   },
   "checkpoint": {
-   "ok": 83,
+   "ok": 75,
    "refused": 9
   },
   "delete_object": {
-   "ok": 27,
-   "refused": 33
+   "ok": 19,
+   "refused": 22
   },
   "join_objects": {
-   "ok": 4,
-   "refused": 2
+   "ok": 2,
+   "refused": 1
   },
   "keyframe": {
    "ok": 1,
    "refused": 0
   },
   "list_objects": {
-   "ok": 173,
+   "ok": 127,
    "refused": 0
   },
   "mesh_edit": {
@@ -53,10 +53,6 @@
    "ok": 0,
    "refused": 2
   },
-  "run_tool": {
-   "ok": 1,
-   "refused": 10
-  },
   "save_blend": {
    "ok": 35,
    "refused": 0
@@ -66,7 +62,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 8,
+   "ok": 7,
    "refused": 0
   },
   "set_timeline": {
@@ -78,7 +74,7 @@
    "refused": 0
   },
   "transform": {
-   "ok": 84,
+   "ok": 83,
    "refused": 1
   }
  }

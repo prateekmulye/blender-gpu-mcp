@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 16:23 UTC",
- "seconds": 4,
- "commit": "7b2f4d205342",
+ "date": "2026-12-24 14:01 UTC",
+ "seconds": 3,
+ "commit": "687c23e6b63f",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "62c3de4db1a19868",
- "product": "bf7bff7a1ea81910",
- "calls": 398,
- "refused": 20,
+ "tests": "ebd87060df25ec9a",
+ "product": "2716781743f9e8fe",
+ "calls": 348,
+ "refused": 16,
  "claims": [
   {
    "claim": "Changing one thing about a lamp leaves everything else about it as it was",
@@ -93,7 +93,7 @@
    "checks": []
   },
   {
-   "claim": "A render that is not told uses the size, samples and transparency the artist set, and says which size and samples",
+   "claim": "A render that is not told uses the size, samples and transparency the artist set, and says which",
    "line": "assert {k: got[k] for k in asked} == asked and \"scene_changed\" not in got, got",
    "times": 2,
    "checks": []
@@ -204,24 +204,6 @@
      "limit": "#708090"
     }
    ]
-  },
-  {
-   "claim": "A turn that tips over what stood upright says so in the answer",
-   "line": "assert \"now leans 142 degrees\" in got[\"tipped\"] and \"point_at\" in got[\"tipped\"], got",
-   "times": 1,
-   "checks": []
-  },
-  {
-   "claim": "An object search that finds nothing says how many objects the scene has",
-   "line": "assert 'no name fits \"chair\", but the scene has 3 objects, such as Red stool' in said, said",
-   "times": 1,
-   "checks": []
-  },
-  {
-   "claim": "One object can be aimed at another by the name of the part at its front",
-   "line": "assert \"its -x side faces\" in call(\"transform\", name=\"Cart\", point_at=\"Gate\", front=\"Hitch\")[\"faces\"]",
-   "times": 1,
-   "checks": []
   }
  ]
 }

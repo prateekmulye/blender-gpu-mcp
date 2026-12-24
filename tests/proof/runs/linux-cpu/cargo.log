@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.88s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.54s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
-running 69 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (15927): No such process
-kill: (15927): No such process
+running 70 tests
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (2620): No such process
+kill: (2620): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -24,7 +24,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 161 in the fir
   missed "add glow around bright lights" wants ["compositor"], got ["sun_glow", "add_light", "caustics", "micro_stage", "list_objects"]
   missed "grow fur on the creature" wants ["particles"], got ["creature_new", "armature_new", "dragon_new", "pattern_grow", "micro_grow"]
   missed "heavy rain falling" wants ["particles"], got ["rigid_body", "water_check", "wet_surface", "terrain_erode", "lod_make"]
-  missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "transform", "space_place"]
+  missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "space_place", "transform"]
   missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "plants_clear", "water_surface", "forces", "terrain_query"]
 measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 82% of 104 in the first 5
@@ -69,6 +69,7 @@ test repair::tests::repaired_arguments_always_pass_the_schema ... ok
 test repair::tests::valid_arguments_are_never_touched ... ok
 test replies::tests::a_value_fits_only_its_own_type ... ok
 test replies::tests::every_tool_has_a_schema_and_only_real_tools_do ... ok
+test schema::tests::a_road_starts_at_a_place_or_at_something_with_a_name ... ok
 test schema::tests::camera_and_compositor_check_nested_alternatives ... ok
 test schema::tests::checks_bounds_types_and_unknown_keys ... ok
 test schema::tests::pose_keys_validate_each_named_bone ... ok
@@ -109,7 +110,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.28s
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 73.77s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -122,5 +123,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
 

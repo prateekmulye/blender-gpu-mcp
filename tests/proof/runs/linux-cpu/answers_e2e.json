@@ -1,0 +1,56 @@
+{
+ "suite": "tests/answers_e2e.py",
+ "command": "python3 tests/answers_e2e.py target/release/blender-gpu-mcp",
+ "date": "2026-12-24 16:12 UTC",
+ "seconds": 89,
+ "commit": "6423b14f4884",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "14c9115f26646232",
+ "product": "b08d38c31c22eda1",
+ "calls": 16,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "A proposal the scene has moved away from is not made by the button: it is worked out again and shown",
+   "line": "check(\"a proposal the scene has moved away from is shown again, not made\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "With two Blenders open on worlds of the same name, a yes in one leaves the other as it was, with its hand work, windows and selection",
+   "line": "check(\"the other Blender is untouched\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Saying yes keeps hand work that was never saved, the selection, hidden objects, the frame and the mode",
+   "line": "check(\"the hand work that was never saved, the selection, what is hidden, the frame and the mode are kept\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "And it leaves the windows and editors of the artist as they are",
+   "line": "check(\"and so are both windows\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The last change can be taken back with a button, and what was made by hand since stays",
+   "line": "check(\"the button takes it back and leaves the hand work\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A plan made before the file was changed is refused after connecting again",
+   "line": "check(\"and its old plan is refused after connecting again\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}
