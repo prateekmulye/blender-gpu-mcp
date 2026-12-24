@@ -1,9 +1,9 @@
 {
  "suite": "tests/interchange.py",
  "command": "python3 tests/interchange.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 07:34 UTC",
- "seconds": 72,
- "commit": "5627473c37b2",
+ "date": "2026-12-24 09:10 UTC",
+ "seconds": 83,
+ "commit": "89f96396e89e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "2e28c5c91811273f",
- "product": "1d6c09167fc9a677",
+ "product": "74bea1aba63b9e9d",
  "calls": 218,
  "refused": 57,
  "claims": [

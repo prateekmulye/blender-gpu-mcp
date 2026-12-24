@@ -1,21 +1,21 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  set_camera 1.2 s: {"camera":"Camera","changed":{"lens_mm":[50,40],"location":[[7.3589,-6.9258,4.9583],[0,-30,14]],"rotation_deg":[[63.5593,0,46.6919],[66.5713,0,0]]},"p
-ok  terrain_new 1.5 s: {"cell_size":0.625,"eroded":true,"height_range":[0,3.6],"masks":["slope","flow","wear","sediment","road"],"name":"Land","seed":4,"slope_deg":{"max":36
+ok  set_camera 0.6 s: {"camera":"Camera","changed":{"lens_mm":[50,40],"location":[[7.3589,-6.9258,4.9583],[0,-30,14]],"rotation_deg":[[63.5593,0,46.6919],[66.5713,0,0]]},"p
+ok  terrain_new 1.1 s: {"cell_size":0.625,"eroded":true,"height_range":[0,3.6],"masks":["slope","flow","wear","sediment","road"],"name":"Land","seed":4,"slope_deg":{"max":36
 ok  prop_new 0.1 s: {"height":1.056,"kind":"rock","levels":[{"lod":0,"object":"stone 0","triangles":2600},{"lod":1,"max_error":0.0652,"object":"stone 0 LOD1","triangles":
 ok  prop_new 0.1 s: {"height":1.056,"kind":"rock","levels":[{"lod":0,"object":"stone 1","triangles":2600},{"lod":1,"max_error":0.0514,"object":"stone 1 LOD1","triangles":
 ok  prop_new 0.0 s: {"height":7.112,"kind":"lamp","levels":[{"lod":0,"object":"Lantern","triangles":88},{"lod":1,"max_error":0.0188,"object":"Lantern LOD1","triangles":68
 ok  scatter 0.0 s: {"area_m2":6652.3251,"dropped":{},"instances":2000,"layer":"Stones","lod_levels":3,"lod_switch_at_scale_1":{"stone 0":[139.0629,270.0361],"stone 1":[1
 ok  save_blend 0.0 s: {"output":"0-made.blend"}
 ok  exact_find 0.0 s: {"copies":[{"at":[-0.3606,-1.7067,1.6666],"is":"one of 2000 copies on Stones, showing Stones.00.0","pixel":[935.1,544.6],"target":"objects/Stones/copi
-ok  exact_options 22.0 s: {"camera":"Camera","close_up_mm":6000,"engine":"cycles","frame":1,"options":[{"image":"options/stone/now.png","name":"now"},{"also":{"copies":{"change
+ok  exact_options 27.4 s: {"camera":"Camera","close_up_mm":6000,"engine":"cycles","frame":1,"options":[{"image":"options/stone/now.png","name":"now"},{"also":{"copies":{"change
 ok  exact_plan 0.0 s: {"also":{"copies":{"changed":1,"of":2000}},"changes":[{"from":[0,0,0],"to":[0,0,0.5],"what":"move"},{"from":[1,1,1],"to":[2,2,2],"what":"size"}],"conf
 ok  save_blend 0.0 s: {"output":"1-shown.blend"}
 ok  exact_apply 0.1 s: {"also":{"copies":{"changed":1,"of":2000}},"changed":true,"changes":[{"from":[0,0,0],"to":[0,0,0.5],"what":"move"},{"from":[1,1,1],"to":[2,2,2],"what"
 ok  save_blend 0.0 s: {"output":"2-moved.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.4 s: Continuing the previous session. Resumed the scene from the autosave of step 10 (4 s ago, 20 objects). Not repeated, because they only wrote files: 2-
+ok  open_blend 0.8 s: Continuing the previous session. Resumed the scene from the autosave of step 10 (3 s ago, 20 objects). Not repeated, because they only wrote files: 2-
 ok  exact_plan 0.0 s: {"edits":[{"about":"objects/Stones/copies/100/at:-0.360617578,-1.70674384,1.66659975","id":"stone","meaning":"50 cm measured in the world, along the Z
-ok  export_model 7.2 s: {"asset":{"budget":{"pass":false,"problems":["5239480 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  export_model 5.7 s: {"asset":{"budget":{"pass":false,"problems":["5239480 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
 ok  exact_plan 0.0 s: {"also":{"copies":{"changed":1,"of":2000}},"changes":[{"from":[0,0,0.5],"to":[0,0,0],"what":"move"},{"from":[2,2,2],"to":[1,1,1],"what":"size"}],"conf
 ok  exact_apply 0.0 s: {"also":{"copies":{"changed":1,"of":2000}},"changed":true,"changes":[{"from":[0,0,0.5],"to":[0,0,0],"what":"move"},{"from":[2,2,2],"to":[1,1,1],"what"
 ok  save_blend 0.1 s: {"output":"4-out.blend"}
