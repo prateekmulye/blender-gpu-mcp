@@ -81,6 +81,10 @@ fn description(what: &str) -> Value {
         "light":{"type":["object","null"],"additionalProperties":false,"description":"Sun and matching sky. Left alone if you never mention it.","properties":{
             "elevation":num(-5.0,90.0,"Degrees above the horizon; 5 is sunset."),"direction":num(-360.0,360.0,"Where the sun stands, degrees from +Y towards +X."),"strength":num(0.0,100.0,"3.5 is a clear day."),
             "warmth":num(0.0,1.0,"0 white, 1 orange."),"haze":num(0.0,10.0,"Dust in the air."),"sky":{"type":"boolean","description":"Set the scene's sky too."}}},
+        "weather":{"type":["object","null"],"additionalProperties":false,"description":"Rain, snow and wind laid over the world: what lies open gets wet or white first, roofs keep their ground dry, plants and ripples follow one wind. Nothing is moved or remade; null takes it away. The sky stays as it is: use light.","properties":{
+            "rain":num(0.0,1.0,"0 dry, 0.3 a shower, 1 soaked."),"puddles":num(0.0,1.0,"How far hollows fill once it rains hard (default 0.5)."),"snow":num(0.0,1.0,"How much lies everywhere."),
+            "snow_line":opt(num(-5000.0,5000.0,"Height above which snow lies, in metres (default none).")),"wind":num(0.0,60.0,"Metres a second: 3 a breeze, 10 fresh, 20 a gale."),
+            "wind_from":num(-360.0,360.0,"Where it blows from, degrees from +Y towards +X (default 270)."),"gusts":num(0.0,1.0,"0 steady (default 0.5).")}},
         "size":num(4.0,16000.0,"Side of the square of ground in metres. Leave out to plant on your own surfaces only."),
         "resolution":{"type":"integer","enum":[129,257,513,1025],"description":"Ground points along a side."},
         "center":xy("Middle of the ground."),

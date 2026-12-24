@@ -285,6 +285,85 @@ def main():
     call("set_material", name="black", material="black paint", emission_color=[0, 1, 0, 1], emission_strength=5)
     assert row("blue")["color"] == "light grey" and row("black")["color"] == "glowing green", (row("blue"), row("black"))
 
+    # Taller is a wish about its size now, whatever scale it has.
+    call("reset_scene")
+    call("add_primitive", kind="cube", name="Tower", size=1, scale=[7, 7, 7], location=[0, 0, 3.5])
+    got = call("transform", name="Tower", resize_by=[1, 1, 1.2])
+    assert near(got["size"], [7, 7, 8.4]) and abs(got["bottom"]) < 1e-3 and "size_change" not in got, got
+    got = call("transform", name="Tower", scale=[1, 1, 1.2])
+    assert "z 0.143" in got["size_change"] and "use resize_by" in got["size_change"], got
+    was = call("transform", name="Tower", rotation_deg=[90, 0, 0], scale=[2, 3, 4])["size"]
+    got = call("transform", name="Tower", resize_by=[1, 1, 2])  # lying down, up is another of its own sides
+    assert near(got["size"], [was[0], was[1], was[2] * 2]), (was, got)
+    call("transform", name="Tower", rotation_deg=[0, 0, 30])
+    assert "is turned" in refused("transform", name="Tower", resize_by=[2, 1, 1])
+    call("transform", name="Tower", resize_by=[2, 2, 1])
+    assert "not both" in refused("transform", name="Tower", scale=[1, 1, 1], resize_by=[1, 1, 1])
+
+    # One thing points at another, whatever holds it.
+    call("reset_scene")
+    call("add_primitive", kind="cone", name="Cannon", size=1, location=[1, 2, 0.5])
+    call("add_primitive", kind="cube", name="Gate", size=1, location=[-4, 7, 3])
+
+    def off(name, side, at):
+        x, y, z = (math.radians(a) for a in row(name)["rotation_deg"])
+        v = side
+        v = [v[0], v[1] * math.cos(x) - v[2] * math.sin(x), v[1] * math.sin(x) + v[2] * math.cos(x)]
+        v = [v[0] * math.cos(y) + v[2] * math.sin(y), v[1], -v[0] * math.sin(y) + v[2] * math.cos(y)]
+        v = [v[0] * math.cos(z) - v[1] * math.sin(z), v[0] * math.sin(z) + v[1] * math.cos(z), v[2]]
+        want = [b - a for a, b in zip(row(name)["location"], at)]
+        return math.degrees(math.acos(min(1, sum(a * b for a, b in zip(v, want)) / math.dist([0, 0, 0], want))))
+
+    call("transform", name="Cannon", rotation_deg=[10, 0, 25])
+    got = call("transform", name="Cannon", point_at="Gate")  # level, as a car turns: it keeps the lean it had
+    assert "turned level" in got["faces"] and near(row("Cannon")["rotation_deg"][:2], [10, 0], 1e-3), got
+    x, y = row("Cannon")["rotation_deg"][2], math.degrees(math.atan2(5, -5)) + 90
+    assert abs((x - y + 180) % 360 - 180) < 0.1, (x, y)
+    call("add_primitive", kind="cube", name="Star", size=1, location=[1, 2, 9])
+    assert "straight above" in refused("transform", name="Cannon", point_at="Star")
+    got = call("transform", name="Cannon", point_at="Gate", tilt=True)
+    assert "its -y side faces the middle of Gate" in got["faces"] and "degrees up" in got["faces"], got
+    assert off("Cannon", [0, -1, 0], [-4, 7, 3]) < 0.1, row("Cannon")
+    call("transform", name="Cannon", point_at="Gate", front="z")
+    assert off("Cannon", [0, 0, 1], [-4, 7, 3]) < 0.1, row("Cannon")
+    call("set_props", target="objects/Cannon", props={"rotation_mode": "QUATERNION"})  # as imported models have it
+    call("transform", name="Cannon", rotation_deg=[0, 0, 90])
+    assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), row("Cannon")
+    call("set_props", target="objects/Cannon", props={"rotation_mode": "XYZ"})  # Blender converts what really turned it
+    assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), ("really turned", row("Cannon"))
+    call("transform", name="Cannon", rotation_deg=[0, 0, 0])
+    for mode in ("QUATERNION", "AXIS_ANGLE"):
+        call("set_props", target="objects/Gate", props={"rotation_mode": mode})
+        call("transform", name="Gate", point_at="Cannon", front="x", tilt=True)
+        assert off("Gate", [1, 0, 0], [1, 2, 0.5]) < 0.1, (mode, row("Gate"))
+    call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
+    # Inside a turned and stretched parent, and a light, which tips by itself.
+    call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])
+    call("run_op", op="object.parent_set", objects=["Raft", "Mast"], props={"type": "OBJECT", "keep_transform": True})
+    call("transform", name="Mast", point_at="Cannon")
+    call("transform", name="Mast", point_at="Cannon", tilt=True)
+    call("add_primitive", kind="cone", name="Oar", size=1, location=[0, 0, 1])
+    call("set_props", target="objects/Oar", props={"parent": {"ref": "objects/Raft"}})  # this one takes on the stretch
+    assert "turned level" in call("transform", name="Oar", point_at="Cannon")["faces"]
+    call("add_light", name="Spot", kind="spot", location=[0, 0, 6])
+    assert "degrees down" in call("transform", name="Spot", point_at="Cannon")["faces"]
+    assert off("Spot", [0, 0, -1], [1, 2, 0.5]) < 0.1, row("Spot")
+    for frame, turn in ((1, 0), (20, 360)):  # a full turn, on a model that came with quaternions
+        call("keyframe", name="Gate", frame=frame, rotation_deg=[0, 0, turn])
+    call("set_props", target="scene", props={"frame_current": 5})
+    assert 60 < row("Gate")["rotation_deg"][2] < 90, row("Gate")
+    got = call("transform", name="Gate", point_at="Cannon")
+    assert "Gate's turn is animated" in got["keyed"], got  # so the next frame change undoes it
+    assert "scale" not in got["keyed"] and "keyed" not in call("transform", name="Gate", resize_by=[1, 1, 2]), got
+    call("keyframe", name="Gate", frame=1, scale=[1, 1, 1])
+    assert "Gate's scale is animated" in call("transform", name="Gate", resize_by=[1, 1, 2])["keyed"]
+    # The way out names the locks in the way, and leaves the artist's other locks alone.
+    call("set_props", target="objects/Cannon", props={"lock_rotation": [True, False, True], "lock_location": [True, True, True]})
+    said = refused("transform", name="Cannon", point_at="Raft")
+    assert '{"lock_rotation": [true, false, false]}' in said and "lock_location" not in said, said
+    call("set_props", target="objects/Cannon", props={"lock_rotation": [False] * 3, "lock_location": [False] * 3})
+    assert "Place it first" in refused("transform", name="Cannon", point_at="Gate", move_by=[1, 0, 0])
+
     # A row on a shelf: whatever goes into something else is named, also when it was moved there, and in a batch.
     call("reset_scene")
     for i in range(4):
@@ -324,8 +403,16 @@ def main():
     got = call("add_primitive", kind="copy", of="Chest", name="Chest 9", location=[2.5, 0, 0.5])  # half inside the last copy
     assert "goes into Chest 2." in got["runs_into"], got
     call("delete_object", name="Chest 9")
+    # A color as designers write it, and the trap of sending its numbers as they are.
+    assert call("set_material", name="Knob", material="Slate", base_color="#708090")["base_color_on_screen"] == "#708090"
+    got = call("set_material", name="Knob", base_color=[0.439, 0.502, 0.565, 1])
+    assert got["base_color_on_screen"] == "#b1bcc6" and "send that text" in got["color_note"] and "#708090" in got["color_note"], got
+    for plain in ([0.2, 0.4, 0.6, 1], [0.162, 0.216, 0.279, 1], [1, 0, 0, 1], [0.35, 0.18, 0.07, 1]):
+        assert "color_note" not in call("set_material", name="Knob", base_color=plain), plain
     got = call("transform", name="Chest 2", move_by=[-1, 0, 0], in_view=True)
     assert near(row("Chest 2")["location"], [4, 0, 0.5]) and got["moved_in_picture"] == "1 m left", got
+    said = s.tool("batch", steps=[{"tool": "transform", "args": {"name": "Chest 2", "move_by": [x, 0, 0]}} for x in (-0.5, 0.5)])
+    assert "moved_in_picture: 0.5 m right" in said and "moved_in_picture: 0.5 m left" in said, said  # the camera looks the other way
     assert "goes with kind copy" in refused("add_primitive", kind="cube", name="X", of="Chest")
     got = call("optic_material", objects=["Knob"], substance="water")
     assert 1.3 < got["ior"] < 1.4 and len(got["half_gone_after_m"]) == 3, got

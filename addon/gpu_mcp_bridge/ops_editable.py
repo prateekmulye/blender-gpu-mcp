@@ -28,6 +28,7 @@ from mathutils.bvhtree import BVHTree
 from . import editable_math as M
 from . import editable_parts as P
 from . import editable_plants as F
+from . import editable_weather as Y
 from . import ops
 from . import ops_worlds as W
 from . import plant_build as B
@@ -152,7 +153,7 @@ def _changed(old, ask, full=False):
     if not isinstance(ask, dict):
         raise OpError("the description must be an object")
     s = copy.deepcopy(old) if old and not full else M.clean({"hold": old["hold"]} if old else {})
-    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", "water", *M.LISTS}
+    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", "water", "weather", *M.LISTS}
     if set(ask) - allowed:
         raise OpError(f"unknown: {', '.join(sorted(set(ask) - allowed))}. A world takes {', '.join(sorted(allowed))}")
     if "seed" in ask:
@@ -192,6 +193,10 @@ def _changed(old, ask, full=False):
                     s["light"][k] = v
                 else:
                     s["light"][k] = W._num(ask["light"], k, 0, *LIGHT[k][1:])
+    if "weather" in ask:
+        s["weather"] = Y.changed(s.get("weather"), ask["weather"])
+        if s["weather"] is None:
+            del s["weather"]  # a world without it reads as it did before there was any
     for k, v in (ask.get("ground") or {}).items():
         s["ground"][k] = _check("ground", k, v, "ground")
     if not s["ground"].get("erosion"):
@@ -1158,7 +1163,8 @@ def _work(args, force=()):
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
-                        p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "")
+                        p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") else []))
+    p.notes += Y.notes(p.wid, old, spec, there)
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
@@ -1332,7 +1338,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", *EXTRA, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -2545,6 +2551,7 @@ def _commit(p, summary, show=None):
         for kit in M.KITS.values():
             if hasattr(kit, "finish"):
                 kit.finish(p, _find(p.wid))
+        Y.finish(p, _find(p.wid))
         if p.book is not None:
             here = {"spec": p.book["spec"], "first": p.book["first"]}
             if p.way == "undo":

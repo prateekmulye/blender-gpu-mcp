@@ -467,7 +467,7 @@ def _land(spec, flow, x, y, laid=()):
 
 def land_key(spec):
     """Everything the height of the land depends on."""
-    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water", "rings")})
+    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water", "weather", "rings")})
 
 
 def land_grid(spec, x, y):

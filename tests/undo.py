@@ -239,7 +239,7 @@ def which():
     for name, other in (("Young oak", "Old oak"), ("leg_R", "leg_L")):
         assert other in s.tool("delete_object", ok=False, name=name)
     said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
-    assert "Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
+    assert "Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask which" in said, said
     assert s.data("list_objects", limit=9) == was
     s.tool("transform", name="Lamp right", location=[3, 1, 0.5])
     s.tool("transform", name="Lamp left", location=[0, 2, 0.5])
@@ -248,6 +248,103 @@ def which():
     said = s.tool("batch", ok=False, steps=[{"tool": "set_material", "args": {"name": "Lamp left", "material": "Red"}}])
     assert "Lamp left" in said and "did not finish" not in said, said
     s.close()
+    s = Server("which", "--toolsets", "all")  # all of them are meant, so there is nothing to ask
+    s.tool("batch", steps=[{"tool": "transform", "args": {"name": n, "move_by": [0, 0, 1]}} for n in ("Lamp left", "Lamp right")])
+    s.close()
+    # Deleting a whole group is asked about, and the person's own words can settle it.
+    s = Server("which", "--toolsets", "all")
+    for i, (n, color) in enumerate((("Barrel", "#cc0000"), ("Barrel.001", "#0033aa"), ("Barrel.002", "#0033aa"))):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 9, 0.5])
+        s.tool("set_material", name=n, material=f"M{i}", base_color=color)
+    s.close()
+    barrels = ("Barrel", "Barrel.001", "Barrel.002")
+
+    def take(names, said=None):
+        """In a session of its own, because it asks once. What is left of the barrels, and the answer."""
+        s = Server("which", "--toolsets", "all")
+        steps = [{"tool": "delete_object", "args": {"name": n} | ({"said": said} if said else {})} for n in names]
+        good, text = s.try_tool("batch", steps=steps, atomic=True) if len(steps) > 1 else s.try_tool("delete_object", **steps[0]["args"])
+        left = [n for n in s.names() if n in barrels]
+        if good:
+            s.tool("checkpoint", action="undo")
+        s.close()
+        assert good == (len(left) < 3), (good, left, text)
+        return len(left), text
+
+    def twice(steps, asks, tool="batch", again=True, first=None):
+        """In a session of its own: whether it asks first, that nothing is changed then, and whether sending it again goes through."""
+        s = Server("which", "--toolsets", "all")
+        if first:
+            s.tool("batch", steps=first)
+        was = s.data("list_objects", limit=50)
+        args = {"steps": steps, "atomic": True} if tool == "batch" else steps
+        good, text = s.try_tool(tool, **args)
+        assert good != asks, text
+        if asks:
+            assert "nothing was changed" in text and s.data("list_objects", limit=50) == was, text
+            assert s.try_tool(tool, **args)[0] == again
+        assert (s.data("list_objects", limit=50) != was) == (again or not asks)
+        if again or not asks:
+            s.tool("checkpoint", action="undo")
+        s.close()
+
+    gone = lambda n: {"tool": "delete_object", "args": {"name": n}}
+    up = lambda n: {"tool": "transform", "args": {"name": n, "move_by": [0, 0, 1]}}
+    pots = ("Pot left", "Pot right")
+    s = Server("which", "--toolsets", "all")
+    for i, n in enumerate((*pots, "Mug", "Mug.001", "Mug.002", "Mug.003", *(f"Crate.{n:03}" for n in range(6)))):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 20, 0.5])
+    for i in range(2):
+        s.tool("add_light", name=f"Bulb {i + 1}", kind="point", location=[i, 0, 5], energy=100)
+    s.close()
+    mugs = ("Mug", "Mug.001", "Mug.002", "Mug.003")
+    for group in (pots, barrels, mugs):  # two, three and four of them
+        twice([gone(n) for n in group], asks=True, again=False)
+        twice([up(n) for n in group], asks=False)
+        twice([up(n) for n in group] + [gone(n) for n in group], asks=True, again=False)
+        for later in (group[:1], group):  # moving all of them said nothing about which one may go
+            twice([gone(n) for n in later], asks=True, again=False, first=[up(n) for n in group])
+    twice([gone(f"Crate.{n:03}") for n in range(6)], asks=True, again=False)  # a longer row too
+    twice([gone("Crate.003")], asks=True, again=False)
+    twice([gone("Crate.003") | {"args": {"name": "Crate.003", "said": "crate 3"}}], asks=False)
+    twice([{"tool": "add_light", "args": {"name": f"Bulb {i}", "energy": 50}} for i in (1, 2)], asks=False)
+    twice([up("Barrel"), up("Barrel.001"), gone("Barrel.002")], asks=True, again=False)  # moves beside a delete excuse nothing
+    twice({"names": list(barrels[:2]), "into": "Barrel"}, asks=True, tool="join_objects")
+    twice({"names": list(barrels), "into": "Barrel"}, asks=False, tool="join_objects")  # all of them: nothing is lost to a mix-up
+    twice({"op": "object.delete", "objects": list(barrels)}, asks=True, again=False, tool="run_op")
+    assert take(barrels)[0] == 3  # a batch over the whole group is no answer to "take the barrel away"
+    left, said = take(barrels, "the barrel")
+    assert left == 3 and "sounds like one thing" in said and "Ask them which" in said, said
+    left, said = take(["Barrel"], "the barrel")
+    assert left == 3 and "fits Barrel and Barrel.001 and Barrel.002" in said, said
+    assert take(["Barrel"], "that red barrel")[0] == 2
+    left, said = take(["Barrel"], "the blue barrel")
+    assert left == 3 and "fits Barrel.001 and Barrel.002" in said, said
+    assert take(["Barrel.001", "Barrel.002"], "both blue barrels")[0] == 1
+    assert take(["Barrel.002"], "barrel 2")[0] == 2
+    # Words that name it without meaning it are never read as a yes.
+    for said in ("Delete one, not the red one.", "Remove one other than the red one.", "Don't delete the red one, delete another.", "Never touch the red one.",
+                 "Leave the red one, remove the one next to it.", "Move the red one left and delete the one behind it.", "Paint the red one blue",
+                 "the barrel standing by the red one", "the green barrel", "I don't want the red barrel to go"):
+        assert take(["Barrel"], said)[0] == 3, said
+    for said in ("I don't want the red barrel anymore", "Hey, can you get rid of that ugly red barrel? Thanks!"):  # clear, so no question
+        assert take(["Barrel"], said)[0] == 2, said
+    assert take(["Barrel.001"], "either of the blue barrels")[0] == 2
+
+    def talk(*tries):
+        """In one session: what each of these words gets for the first barrel, until it goes."""
+        s = Server("which", "--toolsets", "all")
+        got = [s.try_tool("delete_object", name="Barrel", said=said)[0] for said in tries]
+        if got[-1]:
+            s.tool("checkpoint", action="undo")
+        s.close()
+        return got
+
+    # The same words again, or the same in other plain words, are no answer. A place, a name or a yes is.
+    assert talk("the barrel", "the barrel", "please remove the barrel", "the green barrel", "all of them", "the left one") == [False] * 5 + [True]
+    assert talk("take the rusty red barrel out", "take the rusty red barrel out", "yes") == [False, False, True]
+    assert talk("the barrel", "the red one") == [False, True]
+    assert take(barrels, "all the barrels")[0] == 0 and take(barrels, "the barrels")[0] == 0
     print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 
 

@@ -1,0 +1,87 @@
+[
+ {
+  "claim": "In rain, ground under a roof stays dry while open ground gets wet",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual((float(dry[inside].min()), float(dry[outside & away].max())), (1.0, 0.0))"
+ },
+ {
+  "claim": "Wind drives rain in under a roof: at 9 m/s the dry ground shifts by the height of the roof",
+  "test": "tests/weather.py",
+  "line": "self.assertAlmostEqual(middle, -9 + 3.0, delta=CELL)"
+ },
+ {
+  "claim": "Light rain darkens what lies open first",
+  "test": "tests/weather.py",
+  "line": "self.assertLess(some[0].sum(), was[0].sum() * 0.9)"
+ },
+ {
+  "claim": "Even heavy rain leaves the ground under a roof its color",
+  "test": "tests/weather.py",
+  "line": "np.testing.assert_allclose(full[1], was[1], rtol=0.03)"
+ },
+ {
+  "claim": "Rain, snow and wind move no mesh of a world",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual(shapes(), before)"
+ },
+ {
+  "claim": "Undo gives back every shape, node, value and wire that was there before the weather",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual((shapes(), looks()), (before, nodes))"
+ },
+ {
+  "claim": "A weather slider an artist moved in Blender keeps its place",
+  "test": "tests/weather.py",
+  "line": "self.assertAlmostEqual(tree.nodes[\"Rain\"].outputs[0].default_value, 0.8, 5)"
+ },
+ {
+  "claim": "Paint an artist put on a bridge gets wet too, and paint shared with something outside the world is left alone",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual(wet[\"My blue\"], nodes[\"My blue\"])"
+ },
+ {
+  "claim": "Snow lies above its line",
+  "test": "tests/weather.py",
+  "line": "self.assertGreater(colour_from_above(top, z=20).min(), 0.6)"
+ },
+ {
+  "claim": "Snow does not stick to an upright trunk",
+  "test": "tests/weather.py",
+  "line": "np.testing.assert_allclose(colour_from_above(at, **see), was, atol=0.03)"
+ },
+ {
+  "claim": "In wind, plants lean the way it blows",
+  "test": "tests/weather.py",
+  "line": "self.assertGreater(tilt[:, 0].mean(), least, name)"
+ },
+ {
+  "claim": "Plants in wind keep their feet where they are",
+  "test": "tests/weather.py",
+  "line": "np.testing.assert_allclose(b[0], still[name][0], atol=1e-5)"
+ },
+ {
+  "claim": "The same frame always shows the same wind",
+  "test": "tests/weather.py",
+  "line": "np.testing.assert_array_equal(leans(\"grass\", 30)[1], a[1])"
+ },
+ {
+  "claim": "A change of season keeps the id of every plant",
+  "test": "tests/weather.py",
+  "line": "np.testing.assert_array_equal(np.sort(ids(k)), i)"
+ },
+ {
+  "claim": "A change of season keeps the ground and the bridges as they are",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual({k: v for k, v in shapes().items() if k in built}, built)"
+ },
+ {
+  "claim": "Weather is never taken for a change by hand",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual(call(\"world_state\", world=\"Vale\")[\"parts\"], dry)"
+ },
+ {
+  "claim": "A game file made in the rain has the same colors and materials as one made before it",
+  "test": "tests/weather.py",
+  "line": "self.assertEqual(surfaces(Path(TMP.name) / \"wet.glb\"), surfaces(Path(TMP.name) / \"dry.glb\"))"
+ }
+]

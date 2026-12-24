@@ -89,5 +89,5 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":10.4,"siz
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":21.22,"si
 DRAGON CHECK PASSED

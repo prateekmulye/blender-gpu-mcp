@@ -38,7 +38,7 @@ err driver: that would make a circle: the object would be moved by its own movem
 err driver: arguments.formula is not a known argument
 ok  transform: {"bottom":0.25,"changed":{"location":[[3,-6,0.25],[3,-1,0.5]]},"location":[3,-1,0.5],"name":"Guest","size":[0.5,0.5,0.5],"top":0.75,"warning":"it stood on the ground, and
 ok  driver: {"gives":"degrees","index":2,"now":90,"prop":"rotation_euler","reads_in":"meters","target":"objects/Door"}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798097512,"engi
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798117203,"engi
 ok  control_rig: {"armature":"Ann","removed_bones":230}
 err rig_info: Ann has no control rig; build one with control_rig
 ok  rigify_rig: {"armature":"Wolf","bones":823,"collections":["Face","Face (Primary)","Face (Secondary)","Spine","Spine (Tweak)","Paws","Paws (Tweak)","Arm.L (IK)","Arm.L (FK)","Arm.L (T

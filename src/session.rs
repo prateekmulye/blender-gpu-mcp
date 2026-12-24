@@ -27,7 +27,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use crate::tools::{self, obj, Outcome, Session, Tool};
+use crate::tools::{self, obj, Outcome, Session, Tool, Unclear};
 
 const JOURNAL_MAX: u64 = 8 << 20;
 /// Save at the latest when this many steps wait in the journal, so coming back stays quick.
@@ -876,6 +876,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if tool == "open_blend" && res.is_ok() {
         sess.unclear = None; // another scene, with things of its own
     }
+    if tool == "reset_scene" && res.is_ok() {
+        sess.unclear = Some(Unclear::default()); // all that comes now is made here
+    }
     if top && tool == "list_objects" {
         if let Ok(o) = &mut res {
             say_what_goes_back(sess, o);
@@ -978,9 +981,11 @@ fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
 
 /// The first change to something that was there before this session, when the same words fit
 /// another thing as well: say so and change nothing. A note beside a change that is done
-/// comes too late, and only the person knows which one they mean. Asked once.
+/// comes too late, and only the person knows which one they mean. Asked once for a change; a
+/// delete needs the person's words, and waits until they settle it.
 fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
     let mut names: Vec<&str> = Vec::new();
+    let mut deleting = serde_json::Map::new();
     let steps = args["steps"].as_array().filter(|_| tool == "batch");
     let own = [json!({"tool": tool, "args": args})];
     for step in steps.map_or(&own[..], |s| s) {
@@ -990,6 +995,28 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
         }
         if step["args"]["plan"].is_string() {
             continue; // its plan named the thing and showed the change before this call
+        }
+        if let (true, Some(n)) = (t == "delete_object", step["args"]["name"].as_str()) {
+            let said = step["args"]["said"].as_str().unwrap_or("");
+            deleting.insert(n.into(), json!(said));
+        }
+        // The other ways an object goes away.
+        let op = step["args"]["op"].as_str().filter(|_| t == "run_op");
+        let list = match (t, op) {
+            ("join_objects", _) => &step["args"]["names"],
+            (_, Some("object.delete" | "object.join")) => &step["args"]["objects"],
+            _ => &Value::Null,
+        };
+        for n in list
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            names.push(n);
+            if op == Some("object.delete") {
+                deleting.insert(n.into(), json!(""));
+            }
         }
         names.extend(
             ["name", "object"]
@@ -1014,28 +1041,58 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     };
     let mut unclear = match sess.unclear.take() {
         Some(u) => u,
-        None => strings(&look(json!({}))?["names"]).into_iter().collect(),
+        None => {
+            let r = look(json!({}))?;
+            Unclear {
+                names: strings(&r["names"]).into_iter().collect(),
+                deletable: strings(&r["deletable"]).into_iter().collect(),
+                said: Default::default(),
+            }
+        }
     };
-    names.retain(|n| unclear.contains(*n));
-    let mut groups = Vec::new();
-    if !names.is_empty() {
-        let r = look(json!({"names": names}))?;
-        groups = strings(&r["groups"]);
-        for n in names
-            .iter()
-            .map(|n| n.to_string())
-            .chain(strings(&r["names"]))
-        {
-            unclear.remove(&n);
+    deleting.retain(|n, _| unclear.deletable.contains(n));
+    names.retain(|n| unclear.names.contains(*n) || deleting.contains_key(*n));
+    if names.is_empty() {
+        sess.unclear = Some(unclear);
+        return Ok(());
+    }
+    let r = look(json!({"names": names, "deleting": deleting, "before": unclear.said}));
+    let r = match r {
+        Ok(r) => r,
+        Err(e) => {
+            sess.unclear = Some(unclear);
+            return Err(e);
+        }
+    };
+    let groups = strings(&r["groups"]);
+    // A question about a change is asked once. One about a delete stays until words settle it.
+    for n in strings(&r["asked"]) {
+        unclear.names.remove(&n);
+    }
+    for n in strings(&r["doubted"]) {
+        if let Some(said) = deleting.get(&n).and_then(Value::as_str) {
+            let before = unclear.said.entry(n).or_default();
+            before.push(' ');
+            before.push_str(said);
         }
     }
     sess.unclear = Some(unclear);
     if groups.is_empty() {
         return Ok(());
     }
+    let groups = groups.join(". ");
+    if r["judged"] == true {
+        return Err(format!(
+            "Not done, nothing was changed: the person's words don't settle what to delete. {groups}. Ask them which, and do not choose for them. Then send delete_object with said set to their answer; the same words again are no answer"
+        ));
+    }
+    if r["doubted"].as_array().is_some_and(|d| !d.is_empty()) {
+        return Err(format!(
+            "Not done, nothing was changed: several things here sound alike. {groups}. Send delete_object for each one with said set to the person's own words for it, copied and not improved. If their words fit more than is to go, ask them which, and do not choose for them"
+        ));
+    }
     Err(format!(
-        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person already said which one, by its name, color or place, send the same call again now and do not ask. Otherwise ask them which one they mean, and do not choose for them",
-        groups.join(". ")
+        "Not done yet, nothing was changed: hold the person's words against what is here. {groups}. If their words (a name, a color, a place) fit only one of these, or mean all of them, that is their answer: send the call for it now, and do not ask again. Only if their words fit more than one, ask which, and do not choose for them"
     ))
 }
 
@@ -2473,7 +2530,7 @@ pub fn tools() -> Vec<Tool> {
     );
     let list = |d: &str| json!({"type":"array","maxItems":50,"items":{"type":"string","maxLength":300},"description":d});
     vec![
-        Tool::new("core", "project", "The big picture, kept on disk across restarts: brief (title, logline, format, style), characters, locations, shots and assets with status, decisions and to-dos, plus recent steps and restore points. Call get at the start of work and after a break; keep it current with set, upsert and remove instead of relying on memory.",
+        Tool::new("core", "project", "The big picture, kept on disk across restarts: brief (title, logline, format, style), characters, locations, shots and assets with status, decisions and to-dos, plus recent steps and restore points. Call get at the start of work and after a break; keep it current with set, upsert and remove.",
             obj(json!({
                 "action": {"type":"string","enum":["get","set","upsert","remove"]},
                 "fields": obj(json!({

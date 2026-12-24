@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 305 tools (519 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 305 tools (520 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -225,21 +225,6 @@ Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not 
 | `crowd_new` | Up to 5000 agents that walk routes, graze and flee as a herd, or fly as a flock, around each other, obstacles, steep ground and threats |
 | `crowd_info` | Crowds and casts, and what one measures: closest gap, contacts, speed, share of each clip, foot slide, who is nearest to the camera |
 | `crowd_promote` | Turns chosen agents into full rigged characters with the same path, timing and colors, and pinned feet |
-
-**`dragon` toolset** (enable with `toolsets {"enable":["dragon"]}`): a long wingless dragon, the country it lives in, and the film cuts around it.
-
-| Tool | What it does |
-|---|---|
-| `dragon_new` | A two-color dragon for close-ups: scales, antlers, mane, a face with lids and a jaw, legs and a skeleton |
-| `dragon_act` | Flies it from a score in seconds: path, swimming, head, bites, blinks, fish that are eaten or caught in the air; its head can watch or bite another dragon as that one moves; reports speed, lean, pull and how close the mouth comes |
-| `dragon_fire` | Flames from the mouth between two moments, with their own light |
-| `mountains_new` | Limestone mountains with trees and mist around a scene that itself stays as it is, and a lake that goes on to the horizon |
-| `mountains_peak` | One great snow mountain far behind |
-| `mountains_cave` | A rock hill with a deep, glowing cave |
-| `water_spray` | Splashes, wake spray and drips; each drop flies by gravity and air, and any frame stands alone |
-| `plants_clear` | Loose plants under water or under another surface are taken away; can count first. Goes by the ground instead when a lake was dug below pasted plants, and sets the ones on reshaped banks down |
-| `sun_glow` | A sun one can look at, where a sun lamp shines from |
-| `camera_shots` | All cuts of a film in one call: cameras that stand, travel or ride along, look at moving things, shake and go black |
 
 The tests read what Blender draws, not what the tool reports: in a street of 70 people, a fleeing herd of 60 and a flock of 250, no two bodies cut into each other on any checked frame, and nobody enters an obstacle. The paths are stored, so any frame renders alone. Not covered: agents count as discs, not body shapes; obstacles stand still; feet of crowd copies wobble by about a centimeter until you promote them; a crowd itself does not export to GLB. Tried on Linux with the CPU only, with clips made by these tools; motion capture casts, motion blur and Metal have not been tried.
 

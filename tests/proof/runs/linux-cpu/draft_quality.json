@@ -1,18 +1,18 @@
 {
  "suite": "tests/draft_quality.py",
  "command": "python3 tests/draft_quality.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 06:15 UTC",
+ "date": "2026-12-24 12:42 UTC",
  "seconds": 25,
- "commit": "5fc7096b963b",
+ "commit": "6d33672be5e5",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "66c074f7c7a39f6f",
- "product": "3b26e311dcdf20e3",
+ "product": "0d053c45844ddac5",
  "calls": 20,
  "refused": 2,
  "claims": [
@@ -23,7 +23,7 @@
    "checks": [
     {
      "what": "abs(mine - rows[i]['error_percent'])",
-     "measured": 0.000355835,
+     "measured": 0.000471175,
      "is": "<",
      "limit": 0.01
     }
