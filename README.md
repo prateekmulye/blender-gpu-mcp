@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-708 of 708 claims have a recorded run.
+716 of 716 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -42,6 +42,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
 | [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 97% of the requests it was tuned on (floor 90%) 76% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
+| [Changes made by hand in the open window reach the assistant in words](docs/PROOF.md#live-in-the-open-window-what-the-artist-changes-by) | holds | `python3 scripts/proof.py run live_hands` |
 | [A simulated dam break follows the water heights measured in a laboratory](docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
 <!-- proof:end -->
 
@@ -62,7 +63,7 @@ python3 scripts/proof.py page                       # write the proof page again
 ### Not proven yet
 
 - **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
-- **Blender's own window.** Live mode has a connection test, not a long working session.
+- **A person at the open window.** Working side by side is tested with a script that plays the artist, on a virtual screen without a graphics card.
 - **Windows and Godot.** Not tried.
 - **Maya, Houdini, Nuke, Resolve, Premiere, Avid, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.
 

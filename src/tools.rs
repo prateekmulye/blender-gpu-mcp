@@ -32,7 +32,7 @@ fn look() -> Value {
     json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
 }
 pub(crate) fn isolated() -> Value {
-    json!({"type":"boolean","description":"Put every render setting and the camera back afterwards. Without it, what you gave stays on the scene."})
+    json!({"type":"boolean","description":"false keeps what you gave on the scene. Default: only for this picture. true also removes a camera it added."})
 }
 pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
@@ -224,11 +224,11 @@ fn session_tools() -> Vec<Tool> {
         Tool::new("compact", "run_tool", "Run any tool by name. Find the name and its arguments with find_tools first.",
             obj(json!({"tool":{"type":"string","minLength":1,"maxLength":64,"description":"Tool name, for example add_primitive."},
                        "args":{"type":"object","description":"That tool's arguments."}}), &["tool"])).op(""),
-        Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are refused before execution. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
+        Tool::new("core", "batch", "Run up to 64 calls in order. No nested batches. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
             obj(json!({"atomic":{"type":"boolean","description":"All or nothing: roll the scene back if a step fails."},"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
                 "stop_on_error":{"type":"boolean"}}), &["steps"])).op(""),
-        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one, or a single tool by its name, before using it.",
+        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable one, or a single tool by its name, before using it.",
             obj(json!({"enable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}},
                        "disable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}}}), &[])).op(""),
     ]
@@ -244,22 +244,23 @@ fn core_tools() -> Vec<Tool> {
         }
     };
     vec![
-        t("blender_status", "Blender version, platform, workspace folder and detected features (for example Gaussian splat import in Blender 5.3).", obj(json!({}), &[]), true),
+        t("blender_status", "Blender version, platform, workspace folder and detected features.", obj(json!({}), &[]), true),
         t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To only look: describe with target scene/cycles.",
           obj(json!({"prefer":{"type":"string","enum":["auto","gpu","cpu"]}}), &[]), false),
         t("reset_scene", "Start an empty scene (metric units, empty world).", obj(json!({}), &[]), false),
-        t("list_objects", "List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the offset of the next page.",
+        t("list_objects", "List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the next page.",
           obj(json!({"name":name("Only objects with this in their name."),"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
                      "limit":{"type":"integer","minimum":1,"maximum":500,"default":100}}), &[]), true),
-        t("add_primitive", "Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.",
-          obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey"]},
+        t("add_primitive", "Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.",
+          obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey","copy"]},
+                     "of":name("Object to copy."),
                      "name":name("Unique object name."),"size":{"type":"number","minimum":0.001,"maximum":1000},
                      "segments":{"type":"integer","minimum":3,"maximum":256},
                      "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),
                      "on":name("Stand it on this: ground, or an object's name. Sets the height; leave location out for the middle.")}), &["kind","name"]), false),
         t("transform", "Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.",
           obj(json!({"name":name("Object name."),"location":vec3("Meters."),"move_by":vec3("Meters along the world's x, y, z. [0,0,1] raises it by 1."),
-                     "in_view":{"type":"boolean","description":"move_by as the camera sees it: right, away, up."},
+                     "in_view":{"type":"boolean","description":"move_by as the camera sees it: x right, y away, z up."},
                      "bottom":{"type":"number","minimum":-10000,"maximum":10000,"description":"Put its lowest point at this world height."},
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
@@ -702,6 +703,9 @@ pub struct Session {
     pub depth: u32,
     /// The current call got as far as Blender.
     pub reached: bool,
+    /// Things from before this session that the same words could mean another of, until it was
+    /// asked which one. None: not looked yet.
+    pub unclear: Option<BTreeSet<String>>,
     /// What the last call did, in the same words for every tool (session::receipt).
     pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
@@ -744,6 +748,7 @@ impl Session {
             wants_folder: None,
             depth: 0,
             reached: false,
+            unclear: None,
             receipt: Value::Null,
             precise: None,
         }

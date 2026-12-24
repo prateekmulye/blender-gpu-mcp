@@ -7,6 +7,7 @@ same arguments first; these checks are the second line.
 """
 
 from itertools import islice
+import colorsys
 import math
 import os
 import re
@@ -361,7 +362,10 @@ def op_gpu_info(args):
 
 
 def op_reset_scene(args):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if bpy.app.background:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+    else:  # an open window: its layout, add-ons and preferences are the person's, and this bridge may be one of the add-ons
+        bpy.ops.wm.read_homefile(use_empty=True, load_ui=False)  # use_factory_startup would replace the layout after all
     scene = _scene()
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
@@ -396,6 +400,51 @@ def _pictures(mat):
     return out
 
 
+def _color_word(rgb):
+    """What a person would call a linear color as the screen shows it."""
+    r, g, b = mathutils.Color([min(max(c, 0), 1) for c in rgb[:3]]).from_scene_linear_to_srgb()
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    h *= 360
+    if v < 0.15:
+        return "black"
+    if s < 0.12:
+        return "white" if v > 0.92 else "light grey" if v > 0.65 else "grey" if v > 0.35 else "dark grey"
+    if 10 <= h < 45 and v < 0.75:
+        return "brown" if v > 0.35 else "dark brown"
+    if s < 0.45 and v > 0.7 and (h < 15 or h >= 330):
+        return "pink"
+    if 10 <= h < 60 and s < 0.4:
+        return "beige"
+    word = next(w for top, w in ((15, "red"), (42, "orange"), (68, "yellow"), (165, "green"), (195, "turquoise"), (255, "blue"), (290, "purple"), (345, "pink"), (361, "red")) if h < top)
+    return ("light " if s < 0.5 and v > 0.8 else "dark " if v < 0.5 else "") + word
+
+
+def _mat_color(mat):
+    """The color of a material in a word, or None when a picture or other nodes decide it."""
+    if not mat.node_tree:
+        return _color_word(mat.diffuse_color)
+    for kind, name in (("BSDF_PRINCIPLED", "Base Color"), ("BSDF_DIFFUSE", "Color"), ("EMISSION", "Color"), ("BSDF_GLASS", "Color")):
+        node = next((n for n in mat.node_tree.nodes if n.type == kind), None)
+        if node:
+            glow, power = node.inputs.get("Emission Color"), node.inputs.get("Emission Strength")
+            base = _plain_color(node.inputs[name])
+            if glow and power and not power.is_linked:
+                light = _plain_color(glow)
+                most = max(light[:3]) * power.default_value if light else 0
+                if most > 0.05 and (base is None or most > max(base[:3])):  # what glows hides what is under it
+                    return "glowing " + _color_word([c / max(light[:3]) for c in light[:3]])
+            return base and _color_word(base)
+    return None
+
+
+def _plain_color(socket):
+    """The one color of an input, or None when a picture or other nodes make it."""
+    if not socket.is_linked:
+        return tuple(socket.default_value)
+    n = socket.links[0].from_node
+    return tuple(n.outputs[0].default_value) if n.type == "RGB" else None
+
+
 def _motion(o):
     """Where the keys of an object are, in short: {"frames": [first, last], "keys": how many frames have one, "of": [...]}, or None."""
     from .ops_anim import _fcurves
@@ -421,6 +470,20 @@ def _motion(o):
     return out
 
 
+def _world(o):
+    """Where an object is in the world. Blender does not refresh hidden objects, and after opening a file it
+    has not placed them at all, so theirs is worked out from their own numbers and their parents'."""
+    chain = [o]
+    while chain[-1].parent:
+        chain.append(chain[-1].parent)
+    if all(x.visible_get() for x in chain) or any(x.constraints or x.rigid_body or x.parent and x.parent_type != "OBJECT" for x in chain):
+        return o.matrix_world.copy()
+    m = chain[-1].matrix_basis.copy()
+    for x in reversed(chain[:-1]):
+        m = m @ x.matrix_parent_inverse @ x.matrix_basis
+    return m
+
+
 def _ends(o):
     """The world height of its lowest and highest point, or None where its box can't tell exactly."""
     if o.type not in SOLID or not any(o.dimensions):
@@ -439,7 +502,7 @@ def op_list_objects(args):
     wanted = _name(args, "name", None)
     if wanted:
         objects = [o for o in objects if wanted.lower() in o.name.lower()]
-    out, pictures, moving = [], {}, False
+    out, pictures, colors, moving = [], {}, {}, False
     for o in islice(objects, offset, offset + limit):
         out.append({
             "name": o.name,
@@ -454,6 +517,12 @@ def op_list_objects(args):
             out[-1]["light"] = _light_values(o.data)
         elif o.type == "CAMERA":
             out[-1]["camera"] = {"lens_mm": o.data.lens, "in_use": o == _scene().camera}
+        for s in getattr(o, "material_slots", []):
+            if s.material and s.material.name not in colors:
+                colors[s.material.name] = _mat_color(s.material)
+        seen = list(dict.fromkeys(c for s in getattr(o, "material_slots", []) if s.material and (c := colors[s.material.name])))
+        if seen:
+            out[-1]["color"] = ", ".join(seen[:4])
         ends = _ends(o)
         if ends:
             out[-1]["bottom"], out[-1]["top"] = ends
@@ -472,22 +541,72 @@ def op_list_objects(args):
         if o.parent:  # then location and scale are the parent's measure, not the world's
             out[-1].update(parent=o.parent.name, world_location=list(_world(o).translation))
             if o.type in SOLID:
-                box = np.array([_world(o) @ mathutils.Vector(c) for c in o.bound_box])
+                m = _world(o)
+                box = np.array([m @ mathutils.Vector(c) for c in o.bound_box])
                 out[-1]["world_size"] = [float(v) for v in np.ptp(box, axis=0)]
     page = {"objects": out}
     if moving:
         page["animated_note"] = "anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}"
+    mixed = _look_alikes(objects) if offset == 0 else []
+    if mixed:
+        page["look_alikes"] = mixed
+        page["look_alikes_note"] = "each line is objects that the same words could mean. If the request fits more than one and does not say which, ask before you change any"
+    right = _picture_right()
+    if right:
+        page["picture_note"] = (f"the camera does not look along +Y: right in its picture is world {right}, left is the opposite. "
+                                "For left, right, nearer or farther as someone sees it, use transform with move_by and in_view true")
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
     return page
+
+
+def _words(name):
+    return tuple(w for w in re.split(r"[\W\d_]+", name.lower()) if w)
+
+
+def _look_alikes(objects):
+    """Groups of objects of one type that the same words could mean, the ones with fewest members first."""
+    groups = {}
+    for o in objects:
+        words = _words(o.name)
+        if words:
+            groups.setdefault((o.type, words), []).append(o.name)
+            for i in range(len(words) if len(words) > 1 else 0):
+                groups.setdefault((o.type, words[:i] + (None,) + words[i + 1:]), []).append(o.name)
+    # Names that share all but one word are often the parts of one thing when there are many of them.
+    found = [names for (_, words), names in groups.items() if len(names) > 1 and (None not in words or len(names) <= 4)]
+    out, told = [], []
+    for names in sorted(found, key=lambda n: (-len(n), n)):
+        if not any(set(names) <= t for t in told):
+            told.append(set(names))
+            out.append(names)
+    return [", ".join(n[:4]) + (f" and {len(n) - 4} more" if len(n) > 4 else "") for n in sorted(out, key=lambda n: (len(n), n))[:6]]
+
+
+def _picture_right():
+    """The world direction that is right in the camera's picture, in words. None without a camera, or when it is close to +X, as most expect."""
+    cam = _scene().camera
+    if cam is None:
+        return None
+    way = _world(cam).to_3x3().normalized().col[0]
+    if way.x > 0.87:  # within 30 degrees
+        return None
+    for i, axis in enumerate("XYZ"):
+        if abs(way[i]) > 0.96:
+            return ("+" if way[i] > 0 else "-") + axis
+    return str([round(v, 2) for v in way])
 
 
 _BUILDING = r"(?i)(house|temple|cottage|barn|shop|stall|pagoda|workshop|building)"
 
 
 def op_add_primitive(args):
-    kind = _choice(args, "kind", "cube", PRIMITIVES)
+    kind = _choice(args, "kind", "cube", (*PRIMITIVES, "copy"))
     name = _name(args)
+    if kind == "copy":
+        return _copy_of(args, name)
+    if "of" in args:
+        raise OpError(f"of names what to copy, so it goes with kind copy. For a new {kind}, leave of out")
     taken = name in bpy.data.objects
     size = _num(args, "size", 1.0, 0.001, 1000)
     loc = _vec(args, "location", [0, 0, 0])
@@ -518,13 +637,94 @@ def op_add_primitive(args):
         out = _placed(o, args, new=True)
         if taken:
             out["note"] = (f"{name} already existed, so this is a second object called {o.name}, made new and not copied. Use transform to change {name}, "
-                           "place_many for true copies of it, or delete_object to take this one out")
+                           "kind copy for a true copy of it, or delete_object to take this one out")
+        elif COPY_WORDS & set(_words(name)):
+            meant = [x.name for x in _scene().objects if x != o and _words(x.name) and set(_words(x.name)) == set(_words(name)) - COPY_WORDS]
+            if meant:
+                out["note"] = f"this is a new {kind}, not a copy of {meant[0]}. For a true copy: delete_object {o.name}, then add_primitive with kind copy and of {meant[0]}"
         if re.search(_BUILDING, name):
             out["tip"] = "a building made of boxes is hard to change. building_make makes a whole house, temple, stall or shop from one line, and town_make a market or village. find_tools shows both"
         return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)
         raise
+
+
+COPY_WORDS = {"copy", "copied", "duplicate", "clone", "second", "another", "new"}
+
+
+def _copy_of(args, name):
+    """A true copy of any object, as Blender's own Duplicate makes it: its own mesh, the same materials, with everything parented to it."""
+    if "of" not in args:
+        raise OpError("kind copy needs of: the name of the object to copy")
+    if "size" in args or "segments" in args:
+        raise OpError("size and segments shape a new primitive. Give a copy its size with scale")
+    source = _obj(_name(args, "of"))
+    layer = bpy.context.view_layer
+    family = [source] + [c for c in source.children_recursive if c.name in layer.objects]
+    taken = name in bpy.data.objects
+    if source.name not in layer.objects:
+        raise OpError(f"{source.name} is in a collection that is switched off, so it cannot be copied. Nothing was changed")
+    picked, active = [x for x in layer.objects if x.select_get()], layer.objects.active
+    before, hidden = set(bpy.data.objects), [(x, x.hide_viewport, x.hide_get(), x.hide_select) for x in family]
+    made = []
+    try:
+        for x in family:  # Blender copies only what can be selected
+            x.hide_viewport = x.hide_select = False
+            x.hide_set(False)
+        _select_only(family)
+        if all(x.select_get() for x in family):
+            bpy.ops.object.duplicate(linked=False)
+            made = [x for x in bpy.data.objects if x not in before]
+    finally:
+        for x, off, eye, fixed in hidden:
+            x.hide_set(eye)
+            x.hide_viewport, x.hide_select = off, fixed
+    try:
+        tops = [x for x in made if x.parent not in made]
+        if len(made) != len(family) or len(tops) != 1:
+            raise OpError(f"{source.name} is in a hidden collection, so Blender cannot copy it. Show the collection first. Nothing was changed")
+        o = tops[0]
+        o.name = name
+        if o.data and o.data.users == 1:
+            o.data.name = name
+        was = o.location.copy()
+        _apply_transform_args(o, args)
+        out = _placed(o, args)
+        _move_keys(o, o.location - was)
+    except OpError:
+        for x in made:
+            bpy.data.objects.remove(x, do_unlink=True)
+        raise
+    finally:
+        _select_only([x for x in picked if x.name in layer.objects])
+        layer.objects.active = active
+    out["copy_of"] = source.name
+    if len(made) > 1:
+        out["with_parts"] = len(made) - 1
+    if source.hide_render or source.hide_viewport:
+        o.hide_render = o.hide_viewport = False
+        out["shown"] = f"{source.name} is hidden and the copy is not"
+    if (o.location - was).length < 1e-6:
+        out["note"] = f"it is in the same place as {source.name}. Move it with transform, for example move_by with in_view"
+    elif taken:
+        out["note"] = f"{name} was taken, so the copy is called {o.name}"
+    return out
+
+
+def _move_keys(o, by):
+    """An animated place comes back at the next frame, so its keys move along."""
+    from .ops_anim import _fcurves
+    action = o.animation_data and o.animation_data.action
+    if not by.length or not action or action.users > 1:
+        return
+    for f in _fcurves(o):
+        if f.data_path == "location":
+            for k in f.keyframe_points:
+                k.co.y += by[f.array_index]
+                k.handle_left.y += by[f.array_index]
+                k.handle_right.y += by[f.array_index]
+            f.update()
 
 
 def _apply_transform_args(o, args):
@@ -567,18 +767,49 @@ def _stood_on(o, args):
         return None
     if abs(ends[0]) <= 0.01:
         return "the ground", 0.0
+    x = _under(o, ends[0])
+    return x and (x.name, _ends(x)[1])
+
+
+MANY = 300  # looking at every object for each of a thousand moves would cost seconds
+
+
+def _sides(x):
+    m = _world(x)
+    c = [m @ mathutils.Vector(p) for p in x.bound_box]
+    return [(min(v[i] for v in c), max(v[i] for v in c)) for i in range(3)]
+
+
+def _under(o, height):
+    """The object whose top is at this height and that o is over, in a small scene."""
     objects = _scene().objects
-    if len(objects) > 300 or not any(k in args for k in ("rotation_deg", "scale", "bottom")):
-        return None  # looking at every object for each of a thousand moves would cost seconds
-    def sides(x):
-        c = [_world(x) @ mathutils.Vector(p) for p in x.bound_box]
-        return [(min(v[i] for v in c), max(v[i] for v in c)) for i in (0, 1)]
-    mine = sides(o)
+    if len(objects) > MANY:
+        return None
+    bpy.context.view_layer.update()
+    mine = _sides(o)[:2]
     for x in objects:
         its = _ends(x) if x != o and not x.hide_render else None
-        if its and abs(its[1] - ends[0]) <= 0.01 and all(a[0] < b[1] and b[0] < a[1] for a, b in zip(mine, sides(x))):
-            return x.name, its[1]
+        if its and abs(its[1] - height) <= 0.01 and all(a[0] < b[1] and b[0] < a[1] for a, b in zip(mine, _sides(x))):
+            return x
     return None
+
+
+def _inside(o):
+    """Loose objects within its bounds, such as the bulb in a lamp: they stay behind when it is moved."""
+    objects = _scene().objects
+    if len(objects) > MANY or _ends(o) is None:
+        return []
+    bpy.context.view_layer.update()
+    box, own, out = _sides(o), set(o.children_recursive), []
+    for x in objects:
+        if x == o or x in own or x.parent or x.constraints or x.type == "CAMERA":
+            continue
+        if not all(a[0] <= v <= a[1] for a, v in zip(box, x.location)):
+            continue
+        its = _sides(x) if _ends(x) else [(v, v) for v in _world(x).translation]
+        if all(a[0] - 1e-4 <= b[0] and b[1] <= a[1] + 1e-4 for a, b in zip(box, its)):
+            out.append(x)
+    return out
 
 
 def _respect_locks(o, was):
@@ -608,7 +839,7 @@ def _world_verts(o):
         me.vertices.foreach_get("co", co)
     finally:
         ev.to_mesh_clear()
-    m = np.array(_world(o))
+    m = np.array(ev.matrix_world if o.visible_get() else _world(o))
     return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
 
 
@@ -753,6 +984,21 @@ def _from_view(step):
     return list(right * step[0] + away * step[1] + mathutils.Vector((0, 0, step[2])))
 
 
+def _in_picture(o, before):
+    """Which way its place moved as the camera sees it, or None. People say left and mean the picture; the world's x may point the other way."""
+    cam = _scene().camera
+    move = o.location - mathutils.Vector(before)
+    if cam is None or cam == o or o.constraints or move.length < 1e-6:
+        return None
+    if o.parent:
+        if o.parent_type != "OBJECT":
+            return None
+        move = (_world(o.parent) @ o.matrix_parent_inverse).to_3x3() @ move
+    side, up, back = _world(cam).to_3x3().normalized().transposed() @ move
+    ways = ((side, "right", "left"), (up, "up", "down"), (back, "toward the camera", "away from the camera"))
+    return ", ".join(f"{abs(v):.3g} m {plus if v > 0 else minus}" for v, plus, minus in ways if abs(v) > 0.02 * move.length)
+
+
 def op_transform(args):
     o = _obj(_name(args))
     if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
@@ -763,7 +1009,11 @@ def op_transform(args):
         if "move_by" not in args:
             raise OpError("in_view goes with move_by: x is right in the picture, y is away from the camera, z is up")
         args = args | {"move_by": _from_view(_vec(args, "move_by", None))}
+    if args.get("apply") and o.data and o.data.users > 1:
+        raise OpError(f"{o.name} shares its {'mesh' if o.type == 'MESH' else 'shape'} with {next((x.name for x in bpy.data.objects if x != o and x.data == o.data), 'something else')}, "
+                      "so apply would change that too. Nothing was changed. Leave apply out, or make a copy of its own first: add_primitive with kind copy")
     was, stood = _pose_of(o), _stood_on(o, args)
+    inside = _inside(o) if any(k in args for k in ("location", "move_by", "bottom", "on")) else []
     try:
         _apply_transform_args(o, args)
         out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
@@ -773,9 +1023,12 @@ def op_transform(args):
             setattr(o, path, was[path])
         raise
     out["changed"] = _changes(_said(was), _said(_pose_of(o)))
+    seen = _in_picture(o, was["location"])
+    if seen:
+        out["moved_in_picture"] = seen
     if stood and "bottom" in out:
         gap = out["bottom"] - stood[1]
-        if abs(gap) > 0.01:
+        if abs(gap) > 0.01 and not (set(args) <= {"name", "location"} and _under(o, out["bottom"])):  # put on something else
             out["warning"] = (f"it stood on {stood[0]}, and its lowest point is now {abs(gap):.3g} m {'above' if gap > 0 else 'below'} that. "
                               f"If that was not the wish, transform with bottom {round(stood[1], 4):g} puts it back down. bottom is its lowest point, not its middle")
     if args.get("apply"):
@@ -784,6 +1037,10 @@ def op_transform(args):
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         if baked:
             out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1"
+    if inside and "location" in out["changed"]:
+        names = [x.name for x in inside]
+        out["left_behind"] = (f"{', '.join(names[:4])}{f' and {len(names) - 4} more' if len(names) > 4 else ''} was inside {o.name}, is not attached to it and did not move. "
+                              "If it belongs to it, move it by the same amount")
     if args.get("in_view"):
         out["moved_in_world"] = [round(v, 4) for v in args["move_by"]]
     alike = _alike(o.name)
@@ -807,14 +1064,41 @@ def _select_only(objs):
 
 def _alike(name):
     """Other objects a person could mean by the same words: Crate.001 for Crate, Lamp left for Lamp right."""
-    def words(n):
-        return [w for w in re.split(r"[\W\d_]+", n.lower()) if w]
-    mine, out = words(name), []
+    mine, out = _words(name), []
     for o in _scene().objects:
-        its = words(o.name)
+        its = _words(o.name)
         if o.name != name and mine and len(its) == len(mine) and sum(a != b for a, b in zip(mine, its)) <= (len(mine) > 1):
             out.append(o.name)
     return out
+
+
+# Words that tell one of a pair from the other. House roof and House door are two things, Lamp left and Lamp right are easily mixed up.
+SIDES = set("a b c d left right front back rear top bottom upper lower inner outer middle center north south east west near far first second third one two three "
+            "l r fl fr bl br rl rr lf rf lb rb lh rh "
+            "old new small big large tall short long wide thin thick little tiny huge red green blue yellow white black brown grey gray orange purple pink dark light".split())
+
+
+def op_which_one(args):
+    """For the server, before a change: things that the same words could mean another of. All of them, or those with these names."""
+    names, found = args.get("names"), {}
+    if names is not None and not (isinstance(names, list) and all(isinstance(n, str) for n in names)):
+        raise OpError("names must list names")
+    for o in _scene().objects:
+        words = _words(o.name)
+        same = tuple(w for w in words if w not in SIDES)
+        if same:
+            found.setdefault((o.type, same), []).append(o)
+        if same and len(words) > 1 and words[-1] not in SIDES:  # Old oak, Young oak: the last word says what it is
+            found.setdefault((o.type, None, words[1:]), []).append(o)
+    # More of them are a row or a crowd, and one out of it was picked on purpose.
+    pairs = []
+    for g in sorted(found.values(), key=len, reverse=True):
+        if 2 <= len(g) <= 4 and (names is None or any(o.name in names for o in g)) and not any(set(g) <= set(p) for p in pairs):
+            pairs.append(g)
+    told = {"names": sorted(o.name for g in pairs for o in g)}
+    if names is not None:
+        told["groups"] = ["It could be " + " or ".join(f"{o.name} (at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]
+    return told
 
 
 def op_delete(args):
@@ -1371,11 +1655,36 @@ def _require_render_input_cycles_preferences(scene, use_sequencer, override_stri
                 _cycles_preferences()
 
 
+def _picture_size(args, r):
+    """What was asked for, else the scene's own size. One side alone keeps the scene's shape."""
+    own = [max(16, int(n * r.resolution_percentage / 100)) for n in (r.resolution_x, r.resolution_y)]
+    width, height = (_int(args, k, None, 16, MAX_RES) if k in args else None for k in ("width", "height"))
+    if width and not height:
+        height = min(MAX_RES, max(16, round(width * own[1] / own[0])))
+    elif height and not width:
+        width = min(MAX_RES, max(16, round(height * own[0] / own[1])))
+    return width or own[0], height or own[1]
+
+
+# Blender's own number for a scene nobody has set. Minutes per picture on a processor, so it is not taken as a wish.
+UNTOUCHED_SAMPLES = 4096
+
+
+def _render_used(scene):
+    """The size and samples of the render that was just set up, for the reply."""
+    r, used = scene.render, {}
+    used["size"] = [int(n * r.resolution_percentage / 100) for n in (r.resolution_x, r.resolution_y)]
+    if r.engine == "CYCLES":
+        used["samples"] = scene.cycles.samples
+    elif "EEVEE" in r.engine and hasattr(scene.eevee, "taa_render_samples"):
+        used["samples"] = scene.eevee.taa_render_samples
+    return used
+
+
 def _configure_render(args, *, use_sequencer=True, override_strip_engines=False, across_frames=False):
     scene = _scene()
     engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
-    width = _int(args, "width", 1024, 16, MAX_RES)
-    height = _int(args, "height", 1024, 16, MAX_RES)
+    width, height = _picture_size(args, scene.render)
     device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
         device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
@@ -1385,16 +1694,15 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False,
     r.resolution_x, r.resolution_y = width, height
     r.resolution_percentage = 100
     comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-    alpha_out = bool(args.get("transparent", False)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
+    alpha_out = bool(args.get("transparent", r.film_transparent)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
     r.film_transparent = alpha_out or bool(comp is not None and comp.get("bgmcp_film_transparent"))
     _render_format(r.image_settings, "PNG")
     r.image_settings.color_mode = "RGBA" if alpha_out else "RGB"
     if engine == "cycles":
         r.engine = "CYCLES"
         c = scene.cycles
-        c.samples = _int(args, "samples", 64, 1, 4096)
-        c.use_adaptive_sampling = True
-        c.use_denoising = bool(args.get("denoise", True))
+        c.samples = _int(args, "samples", 64 if c.samples == UNTOUCHED_SAMPLES else c.samples, 1, 4096)
+        c.use_denoising = bool(args.get("denoise", c.use_denoising))
         if c.use_denoising:
             if hasattr(c, "denoiser"):
                 c.denoiser = "OPENIMAGEDENOISE"
@@ -1407,7 +1715,7 @@ def _configure_render(args, *, use_sequencer=True, override_strip_engines=False,
         r.engine = eid
         ee = scene.eevee
         if hasattr(ee, "taa_render_samples"):
-            ee.taa_render_samples = _int(args, "samples", 64, 1, 4096)
+            ee.taa_render_samples = _int(args, "samples", ee.taa_render_samples, 1, 4096)
         device = {"device": "GPU", "backend": "EEVEE", "gpus": []}
     else:
         r.engine = "BLENDER_WORKBENCH"
@@ -1429,19 +1737,23 @@ LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "K
 def op_render(args):
     out = _path(args, "output", (".png",))
     scene = _scene()
-    with Scope(scene, bool(args.get("isolated")), args) as scope:
+    with Scope(scene, args.get("isolated"), args) as scope:
         engine, device = _configure_render(args)
         t0 = time.monotonic()
         with staged(out) as part:
             scene.render.filepath = part
             bpy.ops.render.render(write_still=True)
             _wrote(part)
-        scene.render.filepath = out
-        result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+        if args.get("isolated") is False:
+            scene.render.filepath = out
+        result = {"output": out, "engine": engine, **_render_used(scene), "device": device, "seconds": round(time.monotonic() - t0, 3)}
         if args.get("preview"):
             result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
     if scope.changed:
         result["scene_changed"] = True
+    view = scene.view_settings.view_transform
+    if "look" in args and LOOKS[args["look"]] != view:
+        result["look_note"] = f"Only this picture used the {LOOKS[args['look']]} view. The scene, and so a movie, uses {view}. To change it for good: color_manage"
     return result
 
 
@@ -1908,9 +2220,10 @@ OPS = {
     "save_blend": op_save_blend,
     "keyframe": op_keyframe,
     "set_timeline": op_set_timeline,
+    "which_one": op_which_one,
 }
 
-from . import ops_anim, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_cutout, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_upgrade, ops_uv, ops_vfx, ops_video, ops_worlds, standing  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_back, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_cutout, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_upgrade, ops_uv, ops_vfx, ops_video, ops_worlds, standing  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_brush.OPS)
 OPS.update(ops_brush_canvas.OPS)
@@ -1934,6 +2247,7 @@ OPS.update(ops_impossible.OPS)
 OPS.update(ops_interchange.OPS)
 OPS.update(ops_color.OPS)
 OPS.update(ops_session.OPS)
+OPS.update(ops_back.OPS)
 OPS.update(ops_studio.OPS)
 OPS.update(ops_upgrade.OPS)
 
@@ -1991,9 +2305,9 @@ from . import ops_vehicle  # noqa: E402
 
 OPS.update(ops_vehicle.OPS)
 
-from . import ops_budget, ops_copies, ops_garment, ops_keys, ops_marks, ops_picture, ops_signal  # noqa: E402
+from . import ops_budget, ops_copies, ops_garment, ops_keys, ops_lost, ops_marks, ops_picture, ops_signal  # noqa: E402
 
-for _m in (ops_budget, ops_copies, ops_garment, ops_keys, ops_marks, ops_picture, ops_signal):
+for _m in (ops_budget, ops_copies, ops_garment, ops_keys, ops_lost, ops_marks, ops_picture, ops_signal):
     OPS.update(_m.OPS)
 OPS.update(ops_drive.OPS)
 OPS.update(ops_rig.OPS)

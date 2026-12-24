@@ -26,7 +26,7 @@ Add it to Claude Code:
 claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
 ```
 
-Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
+Options: `--headless` (no window), `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
 
 ## How it works
 
@@ -36,13 +36,25 @@ MCP client (Claude Code, Claude Desktop, Cursor, ...)
 blender-gpu-mcp (Rust): schema checks, workspace sandbox, budgets, manifests,
    │                     journal + autosave + resume, project notes (.bgmcp/)
    │ 127.0.0.1 socket + 256-bit token
-Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
+Blender 5.3 (a window in front of you, or without one where there is no screen)
    └─ fixed list of named operations (no eval, no exec)
 ```
 
-**Headless mode** (default) starts Blender in the background on the first tool call, with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
+### In front of you
 
-**Live mode** (`--live`) talks to the GPU MCP Bridge add-on inside an open Blender, so you can watch the scene being built.
+The first tool call opens Blender in a window, and every edit happens there while you watch ([design](../design/0002-in-front-of-the-artist.md)). On a Mac it comes to the front and the first time fills your biggest screen. Move it where you like: it opens in the same place next time.
+
+- **It follows the work.** The view moves to what each step changes, puts a box around it, draws a line from where a moved thing was, and says in words what is being done. A finished render appears in a corner for ten seconds. When you turn the view yourself, it is yours for a moment. `Back to Previous`, at the top, brings all of Blender's editors back.
+- **Work in it at any time.** What you change by hand is told to the assistant in words with its next reply ("House: location [0,0,1] to [3,1,1]"), taken from Blender's own data, so it needs no picture to notice. Your work wins: a step that names something you changed, which the assistant has not been told about, is refused once with what you changed. While you drag something, or have a shape open for editing, a change waits a little and is then refused.
+- **Undo keeps your work.** What you did by hand is saved as a step of its own before the assistant's next change. `checkpoint` undo takes back the assistant's step only, and is refused when going back would drop yours.
+- **It stays open.** When the assistant leaves, the window stays, and the next session in the same workspace goes on in it, with what you did in between.
+- **Your own Blender.** If you have Blender open on the workspace with the GPU MCP Bridge add-on running, the assistant works there instead of opening a window. `--live` insists on that, on the port the add-on shows. The button *Open live view* gives the following view a window of its own.
+
+Limits: a render or bake keeps the window still until it is done. What you did by hand since the assistant's last step is not in its save yet: if Blender crashes then, only Blender's own autosave may have it. On a computer that draws slowly the view changes to simple shading.
+
+**Without a window**: `--headless`, or `BGMCP_HEADLESS=1` in the environment, for tests, servers and long batches. A computer without a screen, or reached over SSH, works this way by itself.
+
+In both, Blender starts with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
 
 ### Sessions that survive crashes and restarts
 
@@ -74,6 +86,7 @@ scripts/check.sh                       # fmt, clippy, unit tests, policy checks
 BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
 BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
+python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist (a script) and the assistant in one open window
 ```
 
 **How much of Blender is covered.** [`docs/COVERAGE.md`](COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, or missing, with the reason. A task counts as proven when a test does it and measures the result. The totals for tasks, toolbar buttons, brushes and nodes are at the top of that page, and the gaps are named with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.

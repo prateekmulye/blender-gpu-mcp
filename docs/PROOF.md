@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**708 of 708 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**716 of 716 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -27,7 +27,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## What is not proven
 
-- **Blender's own window and live mode.** All runs used Blender without a window. Live mode has a test for the connection, not for a long working session.
+- **A person at the open window.** Most runs used Blender without a window. Working side by side in the open window is tested with a script that plays the artist, on a virtual screen without a graphics card. No artist has spent a long session in it.
 - **Other computers and graphics chips.** Most records are from Linux on a processor. On a Mac with an Apple M5 Pro only four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. NVIDIA, AMD and Intel graphics chips have not been tried. Windows builds from the same code and has never been tried.
 - **Other professional programs.** USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried.
 - **The walk set beside 57 recorded people.** The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py.
@@ -40,7 +40,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 101 tests, 245 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 102 tests, 246 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 3 tests, 0 min in total.
 
 <a id="core"></a>
@@ -887,6 +887,21 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="exact-when-two-points-could-be-meant-each-gets-a"></a>When two points could be meant, each gets a numbered close-up and there is one question | linux-cpu: 1 | [`exact_e2e`](../tests/exact_e2e.py#L67) |
 | <a id="exact-when-copies-keep-numbers-of-their-own-an-edit"></a>When copies keep numbers of their own, an edit stays on its copy after others are deleted | linux-cpu: holds | [`exact`](../tests/exact.py#L1392) |
 
+<a id="live"></a>
+
+## live
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="live-in-the-open-window-what-the-artist-changes-by"></a>In the open window, what the artist changes by hand is told to the assistant in words, without a picture | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L157) |
+| <a id="live-nothing-is-reported-as-done-by-hand-when-nobody"></a>Nothing is reported as done by hand when nobody touched the scene | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L152) |
+| <a id="live-a-step-on-something-the-artist-changed-unseen-is"></a>A step on something the artist changed unseen is refused once and their change stands | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L169) |
+| <a id="live-undo-in-the-open-window-takes-back-the-assistant"></a>Undo in the open window takes back the assistant's step and keeps the artist's | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L188) |
+| <a id="live-undo-is-refused-when-it-would-drop-work-done"></a>Undo is refused when it would drop work done by hand | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L193) |
+| <a id="live-a-change-waits-while-the-artist-drags-something"></a>A change waits while the artist drags something | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L212) |
+| <a id="live-the-open-window-stays-when-the-assistant-leaves-and"></a>The open window stays when the assistant leaves, and the next session goes on in it with the work done in between | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L250) |
+| <a id="live-a-file-saved-from-the-window-that-follows-the"></a>A file saved from the window that follows the work opens with Blender's usual layout | linux-cpu: holds | [`live_hands`](../tests/live_hands.py#L238) |
+
 <a id="reliability"></a>
 
 ## reliability
@@ -989,7 +1004,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 02:42 UTC, 122 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:41 UTC, 62 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-24 03:00 UTC, 9 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 04:27 UTC, 43 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 05:17 UTC, 41 s, commit `f71e3830`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | none |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:44 UTC, 118 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `copies_e2e` | `python3 tests/copies_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:17 UTC, 36 s, commit `25cbe863`, [output](../tests/proof/runs/linux-cpu/copies_e2e.log) |
@@ -1032,8 +1047,9 @@ What `run` does for each test, if you prefer to type it yourself.
 | `layout_e2e` | `python3 tests/layout_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:49 UTC, 35 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/layout_e2e.log) |
 | `level_e2e` | `python3 tests/level_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:59 UTC, 32 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/level_e2e.log) |
 | `linked` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/linked.py` | 2026-12-24 03:50 UTC, 19 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/linked.log) |
-| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 04:25 UTC, 2 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/live.log) |
-| `live_check` | `python3 tests/live_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:29 UTC, 46 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/live_check.log) |
+| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 05:13 UTC, 2 s, commit `f71e3830`, [output](../tests/proof/runs/linux-cpu/live.log) |
+| `live_check` | `python3 tests/live_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 05:13 UTC, 34 s, commit `f71e3830`, [output](../tests/proof/runs/linux-cpu/live_check.log) |
+| `live_hands` | `python3 tests/live_hands.py target/release/blender-gpu-mcp` | 2026-12-24 05:14 UTC, 88 s, commit `f71e3830`, [output](../tests/proof/runs/linux-cpu/live_hands.log) |
 | `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-24 03:50 UTC, 10 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-24 03:50 UTC, 1 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
 | `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-24 03:50 UTC, 13 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/look.log) |

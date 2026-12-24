@@ -7,6 +7,7 @@
 #                                              # exports in three.js, Phaser and Bevy
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py opens its own
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
@@ -45,6 +46,7 @@ echo "policy checks passed"
 if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   python3 tests/live.py target/debug/blender-gpu-mcp
+  python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema
@@ -69,6 +71,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py   # tyres, traffic
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py   # clothes, tracks, sound, scopes, VDB files
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py   # keys, render settings, export numbers, paint
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py   # one object goes back, the rest stays
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py   # keys moved, stretched, copied; pictures that play
   python3 tests/keeps.py run target/debug/blender-gpu-mcp "$ws/keeps"   # one setting asked for, one setting changed (about 10 minutes)
   python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
@@ -83,6 +86,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py   # reused frames are really unchanged
   python3 tests/plain_edits.py target/debug/blender-gpu-mcp "$ws/plain"   # small edits in plain words change that thing and nothing else
   python3 tests/receipts.py target/debug/blender-gpu-mcp "$ws/receipts"   # what every call says it did, against the disk
+  python3 tests/lost_files.py target/debug/blender-gpu-mcp "$ws/lost"   # lost textures and sounds are found again, never guessed
   python3 tests/draft_quality.py target/debug/blender-gpu-mcp "$ws/draft"   # how far a draft is from the finished picture, worked out twice
   if [[ "$(uname)" == Linux ]]; then
     python3 tests/whole_files.py run target/debug/blender-gpu-mcp "$ws/whole-files"   # no half-written file where you would look (about 20 minutes)

@@ -1,0 +1,19 @@
+{
+ "suite": "scripts/catalog.py",
+ "command": "python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp",
+ "date": "2026-12-24 04:19 UTC",
+ "seconds": 1,
+ "commit": "84b16e639b91",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "76bcc6c7b4170002",
+ "product": "fd477ad84cecbc19",
+ "calls": 1,
+ "refused": 0,
+ "claims": []
+}

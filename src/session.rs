@@ -129,6 +129,8 @@ pub struct Durable {
     seq: u64,
     autosave_seq: u64,
     autosave_t: u64,
+    /// Names the last save. An open window that knows it holds the scene of that save.
+    mark: String,
     /// Set while a finished save is moved into place.
     next_seq: Option<u64>,
     /// Newest step in journal.1.jsonl: it may only be replaced once that is saved.
@@ -161,6 +163,7 @@ impl Durable {
             seq: 0,
             autosave_seq: state["autosave_seq"].as_u64().unwrap_or(0),
             autosave_t: state["autosave_t"].as_u64().unwrap_or(0),
+            mark: state["mark"].as_str().unwrap_or("").to_string(),
             next_seq: None,
             rotated_seq: 0,
             unsaved_bytes: 0,
@@ -203,6 +206,7 @@ impl Durable {
             let _ = fs::remove_dir_all(d.dir.join("history"));
             d.finished();
             d.autosave_seq = d.seq;
+            d.mark.clear();
             d.toolsets.clear();
             let _ = d.save_state();
         }
@@ -229,7 +233,7 @@ impl Durable {
 
     fn save_state(&self) -> std::io::Result<()> {
         let mut v = json!({"autosave_seq": self.autosave_seq, "autosave_t": self.autosave_t,
-                       "checkpoints": self.checkpoints, "toolsets": self.toolsets});
+                       "mark": self.mark, "checkpoints": self.checkpoints, "toolsets": self.toolsets});
         if let Some(seq) = self.next_seq {
             v["next_seq"] = json!(seq);
         }
@@ -238,8 +242,8 @@ impl Durable {
 
     /// Put a finished save in place. The order matters: stopped at any point,
     /// the next session knows exactly which step the save holds.
-    fn commit_save(&mut self, live: bool) -> std::io::Result<()> {
-        if live {
+    fn commit_save(&mut self, by_hand: bool) -> std::io::Result<()> {
+        if by_hand {
             // Work done by hand between two saves would be lost by going back to one.
             let _ = fs::remove_dir_all(self.dir.join("history"));
         } else {
@@ -758,7 +762,8 @@ fn prove(path: &std::ffi::OsStr, tool: &str, args: &Value, res: &Result<Outcome,
                 row["odd"] = odd;
             }
         }
-        let _ = writeln!(f, "{row}");
+        // In one write: several servers of one test add to the same file.
+        let _ = f.write_all(format!("{row}\n").as_bytes());
     }
 }
 
@@ -768,7 +773,15 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if tool == "checkpoint" {
         check_checkpoint_args(&args)?; // before anything starts Blender
     }
-    if sess.durable.is_some() && needs_blender(tool, &args) {
+    // A batch brings the scene back before it counts as begun, or it would be told as unfinished.
+    let opens = needs_blender(tool, &args)
+        || tool == "batch"
+            && args["steps"].as_array().is_some_and(|steps| {
+                steps
+                    .iter()
+                    .any(|s| needs_blender(s["tool"].as_str().unwrap_or(""), &s["args"]))
+            });
+    if sess.durable.is_some() && opens {
         if sess.bridge.is_stale() {
             sess.bridge.close();
             if !top {
@@ -782,15 +795,22 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
         if !sess.bridge.is_connected() {
             ensure(sess)?;
+            if !top {
+                keep_by_hand(sess)?; // the batch began before there was a Blender to ask
+            }
         }
+    }
+    let watched = needs_blender(tool, &args) && def(tool).is_some_and(|t| !t.read_only)
+        || tool == "batch"
+        || (tool == "checkpoint" && args["action"] != "list");
+    if top && watched && tool != "checkpoint" && sess.bridge.is_connected() {
+        keep_by_hand(sess)?;
+        which_one(sess, tool, &args)?;
     }
     let before_seq = sess.durable.as_ref().map(|d| d.seq);
     if let Some(d) = sess.durable.as_mut().filter(|_| top) {
         d.call = d.seq;
     }
-    let watched = needs_blender(tool, &args) && def(tool).is_some_and(|t| !t.read_only)
-        || tool == "batch"
-        || (tool == "checkpoint" && args["action"] != "list");
     if watched {
         if let Some(d) = sess.durable.as_ref() {
             if top {
@@ -805,6 +825,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     }
     if top && watched && tool != "checkpoint" {
         first_save(sess);
+    }
+    if top && tool == OPENS && sess.durable.is_some() && sess.bridge.is_connected() {
+        save_now(sess); // what is told apart by saves must not share one with another file
     }
     sess.reached |= needs_blender(tool, &args);
     sess.depth += 1;
@@ -845,6 +868,14 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
                 && (args["dry_run"].as_bool() == Some(true)
                     || out.structured["vertex_moves"].as_u64() == Some(0)))
     });
+    if tool == "open_blend" && res.is_ok() {
+        sess.unclear = None; // another scene, with things of its own
+    }
+    if top && tool == "list_objects" {
+        if let Ok(o) = &mut res {
+            say_what_goes_back(sess, o);
+        }
+    }
     let Some(d) = sess.durable.as_mut() else {
         return res;
     };
@@ -894,6 +925,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if watched && answered {
         d.finished();
     }
+    d.notice.append(&mut sess.bridge.heard);
     if d.notice.is_empty() {
         return res;
     }
@@ -907,13 +939,105 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     }
 }
 
+/// The client has gone. The open window keeps the scene: the next session goes on in it when
+/// the last save is known to hold every step.
+pub fn finish(sess: &mut Session) {
+    let behind = sess
+        .durable
+        .as_ref()
+        .is_some_and(|d| d.unsure || d.seq != d.autosave_seq);
+    if behind && sess.bridge.is_live() && sess.bridge.is_connected() {
+        sess.durable.as_mut().unwrap().force_autosave = true;
+        autosave(sess);
+    }
+}
+
+/// The artist changed the open scene since the last save: save it as a step of its own before
+/// the assistant changes anything, so undo takes back the assistant's step and nothing else.
+fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
+    if !sess.bridge.is_live() || sess.durable.is_none() {
+        return Ok(());
+    }
+    let r = sess
+        .bridge
+        .call("hands", json!({"noted": true}), Duration::from_secs(60))
+        .map_err(|e| format!("This call was not started. {e}"))?;
+    if r["by_hand"] == true {
+        let d = sess.durable.as_mut().unwrap();
+        d.record(BY_HAND, &json!({"names": r["names"]}));
+        d.force_autosave = true;
+        autosave(sess);
+    }
+    Ok(())
+}
+
+/// The first change to something that was there before this session, when the same words fit
+/// another thing as well: say so and change nothing. A note beside a change that is done
+/// comes too late, and only the person knows which one they mean. Asked once.
+fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
+    let mut names: Vec<&str> = Vec::new();
+    let steps = args["steps"].as_array().filter(|_| tool == "batch");
+    let own = [json!({"tool": tool, "args": args})];
+    for step in steps.map_or(&own[..], |s| s) {
+        let t = step["tool"].as_str().unwrap_or("");
+        if !is_mutating(t) || t == "add_primitive" {
+            continue; // a new thing, or a copy, which leaves the original alone
+        }
+        names.extend(
+            ["name", "object"]
+                .iter()
+                .filter_map(|k| step["args"][k].as_str()),
+        );
+        names.extend(
+            step["args"]["target"]
+                .as_str()
+                .and_then(|t| t.strip_prefix("objects/"))
+                .and_then(|t| t.split('/').next()),
+        );
+    }
+    let mut look = |args: Value| {
+        sess.bridge
+            .call("which_one", args, Duration::from_secs(60))
+            .map_err(|e| format!("This call was not started. {e}"))
+    };
+    let strings = |v: &Value| -> Vec<String> {
+        let all = v.as_array().into_iter().flatten();
+        all.filter_map(|v| v.as_str().map(String::from)).collect()
+    };
+    let mut unclear = match sess.unclear.take() {
+        Some(u) => u,
+        None => strings(&look(json!({}))?["names"]).into_iter().collect(),
+    };
+    names.retain(|n| unclear.contains(*n));
+    let mut groups = Vec::new();
+    if !names.is_empty() {
+        let r = look(json!({"names": names}))?;
+        groups = strings(&r["groups"]);
+        for n in names
+            .iter()
+            .map(|n| n.to_string())
+            .chain(strings(&r["names"]))
+        {
+            unclear.remove(&n);
+        }
+    }
+    sess.unclear = Some(unclear);
+    if groups.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person's own words fit only one of them, send this again. Otherwise ask them which one they mean, and do not choose for them",
+        groups.join(". ")
+    ))
+}
+
 /// Before the first change of a session: keep the scene it starts from, for undo.
 fn first_save(sess: &mut Session) {
     let Some(d) = sess.durable.as_ref() else {
         return;
     };
     let path = d.dir.join("history").join(format!("{}.blend", d.seq));
-    if d.autosave_path().exists() || path.exists() || sess.bridge.is_live() {
+    if d.autosave_path().exists() || path.exists() || sess.bridge.is_borrowed() {
         return;
     }
     let _ = fs::create_dir_all(d.dir.join("history"));
@@ -929,7 +1053,7 @@ fn first_save(sess: &mut Session) {
 /// which step that is. After a crash the same scene comes back, so the frames
 /// that are done still fit and only the others are rendered.
 fn ticket(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
-    if !sess.bridge.resumes {
+    if !sess.bridge.resumes || sess.bridge.is_live() {
         return Ok(()); // an open Blender: the artist can change the scene at any time
     }
     let Some(d) = sess.durable.as_mut() else {
@@ -977,7 +1101,13 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
     };
     let first = sess.bridge.connects == 0;
     let (auto, auto_seq, auto_t) = (d.autosave_path(), d.autosave_seq, d.autosave_t);
-    if sess.bridge.is_live() {
+    if sess.bridge.settle() {
+        let d = sess.durable.as_mut().unwrap();
+        d.notice.push(
+            "Working in the Blender that the artist has open, on the scene in it. Look at it with list_objects before changing anything.".into(),
+        );
+    }
+    if sess.bridge.is_borrowed() {
         sess.bridge
             .call("ping", json!({}), Duration::from_secs(30))?;
         let d = sess.durable.as_mut().unwrap();
@@ -995,6 +1125,32 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
             ));
         }
         return Ok(());
+    }
+    let mut kept = "";
+    if sess.bridge.is_live() {
+        let open = sess
+            .bridge
+            .call("hands", json!({}), Duration::from_secs(60))?;
+        if sess.bridge.adopted {
+            let d = sess.durable.as_mut().unwrap();
+            let current =
+                !d.mark.is_empty() && open["mark"] == d.mark.as_str() && d.seq == auto_seq;
+            if current && d.unfinished().is_none() {
+                d.notice.push(format!(
+                    "Continuing the previous session, in the Blender window that is still open ({} objects).",
+                    open["objects"]
+                ));
+                return Ok(());
+            }
+            if open["by_hand"] != false {
+                save_open(sess, "_before_restore")?;
+                kept = " The window that was still open held work done by hand after another step. It is saved as checkpoint _before_restore. Tell the artist.";
+            }
+            if !auto.exists() {
+                sess.bridge
+                    .call("reset_scene", json!({}), Duration::from_secs(60))?;
+            }
+        }
     }
     // Blender may have stopped between two files of a set.
     let moved = crate::moving::finish(sess.bridge.workspace());
@@ -1056,9 +1212,10 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
     }
     let mut lines = Vec::new();
     if base.exists() {
+        let mark = if restored { "" } else { d.mark.as_str() };
         let r = match sess.bridge.call(
             "session_load",
-            json!({"path": base}),
+            json!({"path": base, "mark": mark}),
             Duration::from_secs(600),
         ) {
             Ok(result) => result,
@@ -1069,16 +1226,18 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
                 ));
             }
         };
-        lines.push(format!(
-            "{} Resumed the scene from the autosave of step {auto_seq} ({}, {} objects).",
-            if first {
-                "Continuing the previous session."
-            } else {
-                "Blender restarted."
-            },
-            ago(auto_t),
-            r["objects"]
-        ));
+        lines.push(
+            format!(
+                "{} Resumed the scene from the autosave of step {auto_seq} ({}, {} objects).",
+                if first {
+                    "Continuing the previous session."
+                } else {
+                    "Blender restarted."
+                },
+                ago(auto_t),
+                r["objects"]
+            ) + kept,
+        );
     }
     if !pending.is_empty() {
         let (done, failed) = replay(sess, &pending);
@@ -1166,6 +1325,9 @@ const ROLLBACK: &str = "rollback";
 /// Not a tool: a journal line saying that precise parts were put in the scene. It
 /// cannot be repeated, because the parts live in the server; the save after it holds them.
 const PLACED: &str = "placed";
+/// Not a tool: a journal line saying that the artist changed the open scene by hand, with the
+/// names of what they changed. The save after it holds their work.
+const BY_HAND: &str = "by_hand";
 
 /// Which saved scene to start from and which steps to repeat, after taking out
 /// what a rollback undid and what came before a restored checkpoint.
@@ -1178,7 +1340,7 @@ fn plan_replay(
     for e in journal {
         match e["tool"].as_str() {
             Some(ROLLBACK) => pending.retain(|p| p["seq"].as_u64() <= e["args"]["to"].as_u64()),
-            Some(PLACED) => {}
+            Some(PLACED | BY_HAND) => {}
             Some("checkpoint") => {
                 pending.clear();
                 let name = e["args"]["name"].as_str().unwrap_or("");
@@ -1209,15 +1371,18 @@ fn autosave(sess: &mut Session) {
         return;
     }
     let path = d.next_path();
+    let mark = crate::config::random_token();
     let res = sess.bridge.call(
         "session_save",
-        json!({"path": path}),
+        json!({"path": path, "autosave": mark}),
         Duration::from_secs(600),
     );
     let live = sess.bridge.is_live();
     let d = sess.durable.as_mut().unwrap();
     let res = res.and_then(|r| {
-        d.commit_save(live).map_err(|e| e.to_string())?;
+        d.mark = mark;
+        d.commit_save(live && r["by_hand"] != false)
+            .map_err(|e| e.to_string())?;
         Ok(r)
     });
     match res {
@@ -1246,6 +1411,10 @@ fn valid_name(n: &str) -> bool {
 /// Save an internal restore point (names starting with "_").
 pub fn save_point(sess: &mut Session, name: &str) -> Result<(), String> {
     ensure(sess)?;
+    save_open(sess, name)
+}
+
+fn save_open(sess: &mut Session, name: &str) -> Result<(), String> {
     let path = point_path(sess, name);
     sess.bridge
         .call(
@@ -1272,6 +1441,15 @@ pub fn restore_point(sess: &mut Session, name: &str) -> Result<Value, String> {
 
 /// Undo a failed all-or-nothing batch. Returns a note on the files it wrote.
 pub fn roll_back(sess: &mut Session, name: &str, to: u64) -> Result<String, String> {
+    if sess.bridge.is_live() {
+        let r = sess
+            .bridge
+            .call("hands", json!({}), Duration::from_secs(60))?;
+        if r["by_hand"] != false {
+            // The artist worked in the open window meanwhile: keep a way back to that.
+            save_point(sess, "_before_restore")?;
+        }
+    }
     restore_point(sess, name)?;
     let ws = sess.bridge.workspace().to_path_buf();
     Ok(sess.durable.as_mut().map_or(String::new(), |d| {
@@ -1300,6 +1478,14 @@ fn point_path(sess: &Session, name: &str) -> PathBuf {
 fn check_checkpoint_args(a: &Value) -> Result<(), String> {
     let action = a["action"].as_str().unwrap_or("list");
     let name = a["name"].as_str().unwrap_or("");
+    if action != "undo" && !a["object"].is_null() {
+        return Err(
+            "object goes with undo: it takes back the last change of that one object".into(),
+        );
+    }
+    if a["object"].is_null() && !a["part"].is_null() {
+        return Err("part needs object: the one that goes back".into());
+    }
     let unnamed = action == "save" && a.get("name").is_none(); // it gets a name of its own
     if !matches!(action, "list" | "undo" | "redo")
         && !unnamed
@@ -1415,6 +1601,9 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
                 }
             )
         }
+        "undo" if a["object"].is_string() => {
+            object_back(sess, a["object"].as_str().unwrap(), a["part"].as_str())?
+        }
         "undo" | "redo" => step_back(sess, action == "undo")?,
         "delete" => {
             let d = sess.durable.as_mut().unwrap();
@@ -1472,6 +1661,20 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
                     });
                 }
             }
+            ("checkpoint", Some("object")) => {
+                undid.clear();
+                did.push(Change {
+                    before: was,
+                    after: seq,
+                    what: format!(
+                        "{seq} checkpoint undo of {} alone",
+                        e["args"]["object"].as_str().unwrap_or("one object")
+                    ),
+                    changed: e["changed"].clone(),
+                });
+            }
+            // Not the assistant's to take back, and bringing back what was undone would drop it.
+            (BY_HAND, _) => undid.clear(),
             // A picture that left its settings behind is not what anyone means by "undo that".
             _ if FILES_ONLY.contains(&tool) => {}
             _ => {
@@ -1499,6 +1702,329 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
 
 /// Take back the last change, or bring back the one undo took. The way back
 /// goes through a saved scene, so it is exact, and it is a step of its own.
+/// The last changes to things in this scene, newest first, one for each: (name, what).
+/// Only changes that are still there, and that said from what to what.
+fn earlier(journal: &[Value]) -> Vec<(String, String)> {
+    let (did, _) = changes(journal);
+    let (mut out, mut back) = (Vec::<(String, String)>::new(), Vec::new());
+    for e in journal.iter().rev() {
+        let (seq, a) = (e["seq"].as_u64().unwrap_or(0), &e["args"]);
+        if replaces(e, "") && !reopened(e, journal) {
+            break; // another scene
+        }
+        if e["tool"] == "checkpoint" && a["action"] == "object" {
+            back.push((a["object"].clone(), a["to"].as_u64().unwrap_or(0)));
+            continue;
+        }
+        if e["tool"] == "delete_object" {
+            back.push((a["name"].clone(), 0)); // what has this name now is another thing
+        }
+        let Some(name) = a["name"].as_str().or(a["object"].as_str()) else {
+            continue;
+        };
+        let gone = back.iter().any(|(n, to)| n == name && *to < seq);
+        let there = did.iter().any(|c| c.before < seq && seq <= c.after);
+        if e["changed"].is_object() && there && !gone && out.iter().all(|(n, _)| n != name) {
+            let what = format!("{} {}", e["tool"].as_str().unwrap_or(""), e["changed"]);
+            out.push((name.into(), clip(&what, 160)));
+        }
+    }
+    out
+}
+
+/// People ask "put the lamp back" long after it was moved. Whoever reads the list of
+/// objects sees there that the earlier place is known.
+fn say_what_goes_back(sess: &Session, o: &mut Outcome) {
+    let Some(d) = sess.durable.as_ref() else {
+        return;
+    };
+    let shown: std::collections::BTreeSet<&str> = o.structured["objects"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v["name"].as_str())
+        .collect();
+    let known: Vec<String> = earlier(&d.journal(0))
+        .into_iter()
+        .filter(|(n, _)| shown.contains(n.as_str()))
+        .take(5)
+        .map(|(n, what)| format!("{n}: {what}"))
+        .collect();
+    if known.is_empty() {
+        return;
+    }
+    let mut r = o.structured.clone();
+    r["changed_earlier"] = json!(known);
+    r["changed_earlier_note"] = json!("Newest first, from and to. checkpoint with action undo and object puts one of them back as it was, and keeps everything else");
+    *o = tools::simple(r);
+}
+
+/// The scene as it is now must be in a save before it is changed by going back.
+fn save_now(sess: &mut Session) -> bool {
+    let d = sess.durable.as_mut().unwrap();
+    if d.unsure || d.seq != d.autosave_seq {
+        d.force_autosave = true;
+        autosave(sess);
+    }
+    let d = sess.durable.as_ref().unwrap();
+    !d.unsure && d.seq == d.autosave_seq
+}
+
+/// The saves in which to look for an earlier state of one object, oldest first. What
+/// lies between a state and the step that brought it back was taken back already.
+fn saves_for(
+    mut saves: Vec<(u64, PathBuf)>,
+    journal: &[Value],
+    object: &str,
+) -> Vec<(u64, PathBuf)> {
+    for e in journal {
+        let a = &e["args"];
+        if e["tool"] == "checkpoint" && a["action"] == "object" && a["object"] == object {
+            let (to, at) = (a["to"].as_u64(), e["seq"].as_u64());
+            saves.retain(|(s, _)| Some(*s) <= to || Some(*s) >= at);
+        }
+    }
+    let most = saves.len().saturating_sub(128);
+    saves.split_off(most)
+}
+
+/// A step that names this object.
+fn names(e: &Value, object: &str) -> bool {
+    fn within(v: &Value, object: &str) -> bool {
+        match v {
+            Value::String(s) => s == object,
+            Value::Array(a) => a.iter().any(|v| within(v, object)),
+            Value::Object(m) => m.values().any(|v| within(v, object)),
+            _ => false,
+        }
+    }
+    within(&e["args"], object)
+}
+
+/// A step after which an object of this name is not the one from before.
+fn replaces(e: &Value, object: &str) -> bool {
+    match e["tool"].as_str() {
+        Some("delete_object") => e["args"]["name"] == object,
+        Some("reset_scene" | "open_blend") => true,
+        _ => false,
+    }
+}
+
+/// The artist worked on a copy that was saved here, and it was opened again: the things in
+/// it are the same ones, and what differs in them is work by hand.
+fn reopened(e: &Value, journal: &[Value]) -> bool {
+    e["tool"] == "open_blend"
+        && journal.iter().any(|s| {
+            s["tool"] == "save_blend"
+                && s["args"]["output"] == e["args"]["path"]
+                && s["seq"].as_u64() < e["seq"].as_u64()
+        })
+}
+
+/// Between which saves this object was changed by hand, and where a tool changed it as
+/// well. A line lists 50 names at most, so a full one could be about any object.
+fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<usize>; 2] {
+    let (mut by_hand, mut mixed) = (Vec::new(), Vec::new());
+    for (i, w) in saves.windows(2).enumerate() {
+        let steps = journal
+            .iter()
+            .filter(|e| e["seq"].as_u64().is_some_and(|s| w[0].0 < s && s <= w[1].0));
+        let (hand, tools): (Vec<&Value>, Vec<&Value>) = 
+            steps.partition(|e| e["tool"] == BY_HAND || reopened(e, journal));
+        let full = |e: &Value| {
+            e["tool"] != BY_HAND
+                || e["args"]["names"]
+                    .as_array()
+                    .is_some_and(|n| n.len() >= 50)
+        };
+        if hand.iter().any(|e| names(e, object) || full(e)) {
+            if tools.iter().any(|e| names(e, object)) {
+                mixed.push(i);
+            } else {
+                by_hand.push(i);
+            }
+        }
+    }
+    [by_hand, mixed]
+}
+
+/// Quick changes are not all saved. Make the saves that are missing after `base`, by
+/// repeating the steps there, so that one change goes back and not several at once.
+/// The scene as it is now is safe in the autosave, and is open again afterwards.
+fn fill_saves(sess: &mut Session, base: &Path, steps: &[Value], object: &str) {
+    let risky = |e: &Value| {
+        let t = e["tool"].as_str().unwrap_or("");
+        matches!(t, "checkpoint" | BY_HAND | PLACED | ROLLBACK)
+            || !FILES_ONLY.contains(&t) && def(t).is_some_and(writes_files)
+    };
+    let gapless = steps
+        .windows(2)
+        .all(|w| w[0]["seq"].as_u64().map(|s| s + 1) == w[1]["seq"].as_u64());
+    if sess.bridge.is_live() || steps.len() < 2 || !gapless || steps.iter().any(risky) {
+        return; // then they go back together, and the reply says so
+    }
+    let d = sess.durable.as_ref().unwrap();
+    let (dir, here) = (d.dir.join("history"), d.autosave_path());
+    let all = d.last_save_ms * (steps.len() as u64) < 3000;
+    let wait = Duration::from_secs(600);
+    if sess
+        .bridge
+        .call("session_load", json!({"path": base}), wait)
+        .is_ok()
+    {
+        for (i, e) in steps[..steps.len() - 1].iter().enumerate() {
+            let one = [e.clone()];
+            let skip = FILES_ONLY.contains(&e["tool"].as_str().unwrap_or(""));
+            if !skip && replay(sess, &one).1.is_some() {
+                break;
+            }
+            if all || names(e, object) || names(&steps[i + 1], object) {
+                let path = dir.join(format!("{}.blend", e["seq"]));
+                let saved = sess
+                    .bridge
+                    .call("session_save", json!({"path": path}), wait);
+                if saved.is_err() {
+                    break;
+                }
+            }
+        }
+    }
+    if sess
+        .bridge
+        .call("session_load", json!({"path": here}), wait)
+        .is_err()
+    {
+        sess.bridge.close(); // the next call brings the scene back from the same save
+    }
+}
+
+/// Take back the last change of one object, and keep everything else as it is now.
+fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<String, String> {
+    if sess.depth > 1 {
+        return Err("undo cannot run inside a batch".into());
+    }
+    keep_by_hand(sess)?; // what the artist did since the last save is a step of its own
+    if !save_now(sess) {
+        return Err("undo was not done: the scene as it is now could not be saved first".into());
+    }
+    let journal = sess.durable.as_ref().unwrap().journal(0);
+    let kept = |sess: &Session| {
+        let d = sess.durable.as_ref().unwrap();
+        let mut saves = d.history();
+        saves.retain(|(s, _)| *s < d.autosave_seq);
+        saves.push((d.autosave_seq, d.autosave_path()));
+        saves_for(saves, &journal, object)
+    };
+    let ask = |sess: &mut Session, saves: &[(u64, PathBuf)], look: bool| {
+        let files: Vec<&PathBuf> = saves.iter().map(|(_, p)| p).collect();
+        let [by_hand, mixed] = hand_work(saves, &journal, object);
+        sess.bridge.call(
+            "object_back",
+            json!({"name": object, "saves": files, "what": part.unwrap_or("any"), "look": look, "by_hand": by_hand, "mixed": mixed}),
+            Duration::from_secs(600),
+        )
+    };
+    let between = |to: u64, until: u64| -> Vec<Value> {
+        let inside = |e: &&Value| e["seq"].as_u64().is_some_and(|s| to < s && s <= until);
+        journal.iter().filter(inside).cloned().collect()
+    };
+    let mut saves = kept(sess);
+    let first = ask(sess, &saves, true)?;
+    let at = first["save"].as_u64().unwrap_or(0) as usize;
+    let steps = between(saves[at].0, saves[at + 1].0);
+    // The one before it had the same name and was another thing.
+    if let Some(e) = steps
+        .iter()
+        .find(|e| first["made"] != true && replaces(e, object) && !reopened(e, &journal))
+    {
+        let why = match e["args"]["path"].as_str() {
+            Some(file) => format!("came with {file}, which was opened"),
+            None => "was made anew".into(),
+        };
+        return Err(format!("{object} {why} after step {}, so there is no earlier state of it. Nothing was changed", saves[at].0));
+    }
+    if steps.len() > 1 {
+        let base = saves[at].1.clone();
+        fill_saves(sess, &base, &steps, object);
+        saves = kept(sess);
+    }
+    let r = ask(sess, &saves, false)?;
+    let back = r["put_back"].as_object().cloned().unwrap_or_default();
+    let list = |key: &str| {
+        r[key]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let since = list("changed_since");
+    let mut left: Vec<String> = Vec::new();
+    if !since.is_empty() {
+        left.push(format!("Not touched, because it was changed again after that, by hand or otherwise: {since}. Ask before you change it"));
+    }
+    for (k, why) in r["not_put_back"].as_object().into_iter().flatten() {
+        left.push(format!(
+            "Not put back: {k} ({})",
+            why.as_str().unwrap_or("")
+        ));
+    }
+    if back.is_empty() {
+        left.insert(0, format!("Nothing of {object} was put back"));
+        return Err(left.join(". "));
+    }
+    let at = r["save"].as_u64().unwrap_or(0) as usize;
+    let (to, until) = (saves[at].0, saves[at + 1].0);
+    let steps: Vec<String> = between(to, until)
+        .iter()
+        .filter(|e| names(e, object))
+        .map(step_label)
+        .collect();
+    let point = sess.durable.as_ref().unwrap().checkpoint_path("_undo");
+    let saved = sess.bridge.call(
+        "session_save",
+        json!({"path": point}),
+        Duration::from_secs(600),
+    );
+    let d = sess.durable.as_mut().unwrap();
+    if let Err(e) = saved {
+        d.unsure = true; // the next call brings back the save made before this
+        sess.bridge.close();
+        return Err(format!(
+            "undo was not done, and the scene is as it was: {e}"
+        ));
+    }
+    d.record_with(
+        "checkpoint",
+        &json!({"action": "object", "object": object, "to": to, "name": "_undo"}),
+        &r["put_back"],
+    );
+    d.force_autosave = true;
+    let told: Vec<String> = back
+        .iter()
+        .map(|(k, v)| match v.as_array() {
+            Some(v) if v.len() == 2 => format!("{k} from {} to {}", v[0], v[1]),
+            _ => format!("{k} as it was"),
+        })
+        .collect();
+    let mut out = format!(
+        "Put {object} back to how it was at step {to}: {}. Everything else stays as it is now. undo without object takes this back",
+        told.join("; ")
+    );
+    if steps.len() > 1 {
+        out.push_str(&format!(
+            ". No scene was kept in between, so these changes went back together: {}",
+            steps.join(", ")
+        ));
+    }
+    for l in left {
+        out.push_str(". ");
+        out.push_str(&l);
+    }
+    Ok(out)
+}
+
 fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     let word = if undo { "undo" } else { "redo" };
     if sess.depth > 1 {
@@ -1512,9 +2038,17 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
         return Err(format!("nothing to {word}: no change in this session"));
     };
     let (to, what) = (last.before, last.what.clone());
-    if sess.bridge.is_live() {
+    if sess.bridge.is_live()
+        && sess
+            .bridge
+            .call("hands", json!({}), Duration::from_secs(60))
+            .map_or(true, |r| r["by_hand"] != false)
+        || journal
+            .iter()
+            .any(|e| e["tool"] == BY_HAND && e["seq"].as_u64() > Some(to))
+    {
         return Err(format!(
-            "{word} is off while Blender is open in a window, because going back to a saved scene would also drop what was done by hand since. The last change was {what}. Set it back with the tool that made it, or restore a named checkpoint"
+            "{word} was not done: the artist changed the open scene by hand since that step, and going back to a saved scene would drop their work. The last change was {what}. Set it back with the tool that made it, or restore a named checkpoint"
         ));
     }
     // The scene as it is now must be safe first: redo comes back to it.
@@ -1540,7 +2074,7 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     let repeatable = steps.len() as u64 == to - from
         && !steps.iter().any(|e| {
             let t = e["tool"].as_str().unwrap_or("");
-            matches!(t, "checkpoint" | PLACED | OPENS)
+            matches!(t, "checkpoint" | PLACED | BY_HAND | OPENS)
                 || !FILES_ONLY.contains(&t) && def(t).is_some_and(writes_files)
         });
     let Some((_, base)) = kept.filter(|_| repeatable) else {
@@ -1950,11 +2484,13 @@ pub fn tools() -> Vec<Tool> {
                 "id": {"type":"string","minLength":1,"maxLength":40},
                 "full": {"type":"boolean","description":"Untrimmed descriptions."},
             }), &["action"])).op(""),
-        Tool::new("core", "checkpoint", "Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. save a named restore point before a risky change, restore it later, list, delete. The server also saves after changes and brings the scene back by itself if Blender crashes or the client restarts.",
+        Tool::new("core", "checkpoint", "Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. undo with object puts one object back and keeps all later work. save a named restore point before a risky change, restore it later, list, delete. After a crash the scene comes back by itself.",
             obj(json!({
                 "action": {"type":"string","enum":["undo","redo","save","restore","list","delete"]},
                 "name": {"type":"string","minLength":1,"maxLength":40},
-                "note": short("Why this point matters.", 200),
+                "note": {"type":"string","maxLength":200},
+                "object": {"type":"string","minLength":1,"maxLength":63},
+                "part": {"type":"string","enum":["place","look","shape","settings","motion"]},
             }), &["action"])).op(""),
     ]
 }
@@ -2059,6 +2595,30 @@ mod tests {
             d3.autosave_seq, 2,
             "nothing from the old session is replayed"
         );
+    }
+
+    #[test]
+    fn hand_work_is_told_apart_from_a_tools_work() {
+        let saves: Vec<(u64, PathBuf)> = [1, 2, 3, 5, 6].map(|s| (s, PathBuf::new())).into();
+        let hand = |seq: u64, names: Vec<String>| json!({"seq": seq, "tool": BY_HAND, "args": {"names": names}});
+        let journal = [
+            json!({"seq": 2, "tool": "transform", "args": {"name": "Lamp"}}),
+            hand(3, vec!["Lamp".into()]),
+            json!({"seq": 4, "tool": "transform", "args": {"name": "Lamp"}}),
+            hand(5, vec!["Lamp".into(), "Cup".into()]),
+            hand(6, (0..50).map(|i| format!("Tree {i}")).collect()),
+        ];
+        assert_eq!(hand_work(&saves, &journal, "Lamp"), [vec![1, 3], vec![2]]);
+        assert_eq!(hand_work(&saves, &journal, "Cup"), [vec![2, 3], vec![]]);
+        assert_eq!(hand_work(&saves, &journal, "Vase"), [vec![3], vec![]]);
+        // A copy saved here and opened again is the same scene with work by hand in it. Another file is not.
+        let copy = [
+            json!({"seq": 2, "tool": "save_blend", "args": {"output": "mine.blend"}}),
+            json!({"seq": 3, "tool": "open_blend", "args": {"path": "mine.blend"}}),
+            json!({"seq": 5, "tool": "open_blend", "args": {"path": "other.blend"}}),
+        ];
+        assert_eq!(hand_work(&saves, &copy, "Lamp"), [vec![1], vec![]]);
+        assert!(reopened(&copy[1], &copy) && !reopened(&copy[2], &copy));
     }
 
     #[test]

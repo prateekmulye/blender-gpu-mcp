@@ -481,7 +481,9 @@ impl Desk {
             }
             thread::sleep(Duration::from_millis(100));
         }
-        hold(&self.sess).bridge.close();
+        let mut sess = hold(&self.sess);
+        crate::session::finish(&mut sess);
+        sess.bridge.leave();
     }
 }
 

@@ -14,7 +14,7 @@ import unicodedata
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _sequencer_strips, _vec, _wrote
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _render_used, _scene, _sequencer_strips, _vec, _wrote
 from . import frame_jobs
 from .outputs import staged
 from .playback import Playback
@@ -87,7 +87,7 @@ def _frame_paths(r, prefix, file_format, frames):
 
 
 def op_render_animation(args):
-    with Scope(_scene(), bool(args.get("isolated")), args) as scope:
+    with Scope(_scene(), args.get("isolated"), args) as scope:
         out = _render_animation(args)
     if scope.changed:
         out["scene_changed"] = True
@@ -117,6 +117,7 @@ def _render_animation(args):
         kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
         paths = _frame_paths(r, prefix, SEQ_FORMATS[kind], range(start, end + 1, step))
     engine, device = _configure_render(args, override_strip_engines=bool(args.get("engine")), across_frames=True)
+    used = _render_used(sc)
     old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension)
     was_frame = sc.frame_current
     fmt = r.image_settings
@@ -174,9 +175,9 @@ def _render_animation(args):
         if not os.path.isfile(out):
             raise OpError("no video was written (this Blender may lack FFmpeg)")
         return {"video": out, "frames": n, "fps": fps, "fps_base": r.fps_base, "codec": codec,
-                "bytes": os.path.getsize(out), "engine": engine, "device": device["device"], "seconds": secs}
+                "bytes": os.path.getsize(out), "engine": engine, **used, "device": device["device"], "seconds": secs}
     result = {"frames": n, "files": files[:20], "written": len(files),
-              "engine": engine, "device": device["device"], "seconds": secs}
+              "engine": engine, **used, "device": device["device"], "seconds": secs}
     if reuse:
         result["reuse"] = reuse
         result["files"] = [p for f, p in paths if os.path.isfile(p)][:20]
@@ -190,7 +191,7 @@ def _render_animation(args):
 # ------------------------------------------------------------- passes
 
 def op_render_passes(args):
-    with Scope(_scene(), bool(args.get("isolated")), args) as scope:
+    with Scope(_scene(), args.get("isolated"), args) as scope:
         out = _render_passes(args)
     if scope.changed:
         out["scene_changed"] = True
@@ -209,6 +210,7 @@ def _render_passes(args):
         raise OpError("Cycles makes no shadow pass in this Blender: ask for shadow with engine eevee, or divide diffuse_direct by diffuse_color, which leaves light and shadow")
     engine, _device = _configure_render(args)
     sc = _scene()
+    used = _render_used(sc)
     vl = bpy.context.view_layer
     old = {p: getattr(vl, PASSES[p]) for p in wanted}
     if "mist" in wanted and sc.world:
@@ -235,7 +237,7 @@ def _render_passes(args):
     with open(out, "rb") as f:
         head = f.read(65536)
     chans = _exr_channels(head)
-    return {"output": out, "engine": engine, "channels": chans[:80], "bytes": os.path.getsize(out)}
+    return {"output": out, "engine": engine, **used, "channels": chans[:80], "bytes": os.path.getsize(out)}
 
 
 def _exr_channels(head):

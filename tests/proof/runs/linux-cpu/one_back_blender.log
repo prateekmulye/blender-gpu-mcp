@@ -1,0 +1,63 @@
+test_a_hand_edit_since_then_is_kept_and_named (__main__.OneBack.test_a_hand_edit_since_then_is_kept_and_named) ... ./addon/gpu_mcp_bridge/ops.py:1078: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_a_modifier_whose_partner_is_gone_leaves_the_stack_as_it_is (__main__.OneBack.test_a_modifier_whose_partner_is_gone_leaves_the_stack_as_it_is) ... ok
+test_a_shared_mesh_changes_only_for_the_one_that_was_asked (__main__.OneBack.test_a_shared_mesh_changes_only_for_the_one_that_was_asked) ... ./addon/gpu_mcp_bridge/ops_back.py:44: DeprecationWarning: 'PointLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(x, p.identifier)
+ok
+test_it_works_when_a_kept_save_is_the_open_file (__main__.OneBack.test_it_works_when_a_kept_save_is_the_open_file) ... 00:00.662  blend            | Read blend: "TMP/tmps7v4ih6n/.bgmcp/history/1.blend"
+ok
+test_later_paint_on_the_same_object_stays_when_only_its_place_goes_back (__main__.OneBack.test_later_paint_on_the_same_object_stays_when_only_its_place_goes_back) ... ok
+test_no_earlier_state_changes_nothing (__main__.OneBack.test_no_earlier_state_changes_nothing) ... ok
+test_paint_light_shape_modifiers_and_motion_come_back (__main__.OneBack.test_paint_light_shape_modifiers_and_motion_come_back) ... ok
+test_removed_things_and_changed_keys_come_back (__main__.OneBack.test_removed_things_and_changed_keys_come_back) ... ok
+test_shared_paint_is_left_and_the_reply_says_why (__main__.OneBack.test_shared_paint_is_left_and_the_reply_says_why) ... ok
+test_the_place_comes_back_and_later_work_on_others_stays (__main__.OneBack.test_the_place_comes_back_and_later_work_on_others_stays) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.780s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "3.part.blend"
+Info: Saved copy as "4.part.blend"
+Info: Saved copy as "5.part.blend"
+Info: Saved copy as "6.part.blend"
+Info: Saved copy as "7.part.blend"
+Info: Saved copy as "8.part.blend"
+Info: Saved copy as "9.part.blend"
+Info: Saved copy as "10.part.blend"
+Info: Saved copy as "11.part.blend"
+Info: Saved copy as "12.part.blend"
+Info: Saved copy as "13.part.blend"
+Info: Saved copy as "14.part.blend"
+Info: Saved copy as "15.part.blend"
+Info: Saved copy as "16.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "0.part.blend"
+Info: Saved copy as "1.part.blend"
+Info: Saved copy as "2.part.blend"
+Info: Saved copy as "3.part.blend"
