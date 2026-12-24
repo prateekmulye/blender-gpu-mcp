@@ -1,0 +1,370 @@
+"""Blender-side proof for trails and roads that find their own way in editable
+worlds. A route is walked here with this file's own steps over the meshes in the
+scene: rays down for the ground, the road and its bridges, rays up for headroom.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/routes.py -- [TestClass ...]
+"""
+# proof: in-blender
+import hashlib
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_editable as E
+
+TMP = tempfile.TemporaryDirectory()
+ops.WORKSPACE = str(Path(TMP.name).resolve())
+call = lambda op, **a: ops.OPS[op](a)
+LAND = {"seed": 4, "size": 120, "resolution": 257, "ground": {"relief": 9, "feature_size": 45}}
+RIVER = {"streams": [{"id": "brook", "points": [[4, 60], [0, 20], [5, -15], [0, -60]], "width": 4, "depth": 0.8}]}
+
+
+def fresh(**change):
+    call("reset_scene")
+    return call("world_apply", world="Vale", change={**LAND, **change})
+
+
+def change(**c):
+    return call("world_apply", world="Vale", change=c)
+
+
+def state(name=None):
+    rows = {r["id"]: r for r in call("world_state", world="Vale")["routes"]}
+    return rows if name is None else rows[name]
+
+
+def line_of(name):
+    """Where the tool says the middle of a route runs. Its heights are not taken from it but from the scene."""
+    from gpu_mcp_bridge import route_math
+    spec = E._book(bpy.data.collections["Vale"])["spec"]
+    return route_math.found(spec)[name]["line"].copy()
+
+
+def tris(o):
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    me.calc_loop_triangles()
+    m = np.array(o.matrix_world)
+    co = np.array([v.co[:] for v in me.vertices]).reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+    f = np.array([t.vertices[:] for t in me.loop_triangles]).reshape(-1, 3)
+    ev.to_mesh_clear()
+    return co, f
+
+
+def tree(*objects):
+    co, f, n = [], [], 0
+    for o in objects:
+        c, t = tris(o)
+        co.append(c)
+        f.append(t + n)
+        n += len(c)
+    return BVHTree.FromPolygons(np.vstack(co).tolist(), np.vstack(f).tolist())
+
+
+def parts(prefix, *ends):
+    book = E._book(bpy.data.collections["Vale"])
+    return [E.entity("Vale", i) for i in book["parts"] if i.startswith(prefix) and (not ends or i.endswith(ends))]
+
+
+def walk(name, line=None, step=0.25):
+    """Feet along a route: x, y and the height of the highest thing made to be walked on there."""
+    line = line_of(name) if line is None else line
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+    t = np.linspace(0, s[-1], int(s[-1] / step) + 1)
+    p = np.column_stack([np.interp(t, s, line[:, k]) for k in (0, 1)])
+    floor = tree(E.entity("Vale", "ground"), *parts("", ".deck", ".surface"))
+    z = []
+    for x, y in p:
+        hits = [floor.ray_cast((x + a, y + b, 500), (0, 0, -1))[0] for a, b in ((-0.03, 0), (0.03, 0), (0, 0.03), (0, -0.03))]  # a foot is wider than the gap between two planks
+        z.append(max((h.z for h in hits if h is not None), default=math.nan))
+    return np.column_stack([p, z]), t
+
+
+def steepest(w, t, over=2.0):
+    """The steepest rise per metre between feet a stride of `over` metres apart."""
+    k = max(1, round(over / (t[1] - t[0])))
+    return float(np.abs((w[k:, 2] - w[:-k, 2]) / (t[k:] - t[:-k])).max())
+
+
+def tightest(line):
+    """The smallest circle through any three places about two metres apart."""
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+    t = np.linspace(0, s[-1], int(s[-1] / 2) + 1)
+    p = np.column_stack([np.interp(t, s, line[:, k]) for k in (0, 1)])
+    a, b, c = p[:-2], p[1:-1], p[2:]
+    la, lb, lc = (np.hypot(*(u - v).T) for u, v in ((b, a), (c, b), (c, a)))
+    area = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) / 2
+    return float((la * lb * lc / np.maximum(4 * area, 1e-9)).min())
+
+
+def shore(p):
+    """How far places are from the water, negative in it: from the ground's own attribute."""
+    o = E.entity("Vale", "ground")
+    a = np.empty(len(o.data.vertices), np.float32)
+    o.data.attributes["shore"].data.foreach_get("value", a)
+    n = round(math.sqrt(len(a)))
+    a = a.reshape(n, n)
+    i = np.clip(np.round((p[:, 0] + LAND["size"] / 2) / LAND["size"] * (n - 1)).astype(int), 0, n - 1)
+    j = np.clip(np.round((p[:, 1] + LAND["size"] / 2) / LAND["size"] * (n - 1)).astype(int), 0, n - 1)
+    return a[j, i]
+
+
+def prints():
+    out = {}
+    for o in bpy.data.objects:
+        if o.type == "MESH":
+            co = np.empty(len(o.data.vertices) * 3, np.float32)
+            o.data.vertices.foreach_get("co", co)
+            out[o.name] = hashlib.sha256(co.tobytes() + np.array(o.matrix_basis, np.float32).tobytes()).hexdigest()
+    return out
+
+
+class Way(unittest.TestCase):
+    def test_over_hills_never_steeper_than_asked(self):
+        fresh(routes=[{"id": "trail", "from": [-52, -48], "to": [50, 46], "grade": 0.12}])
+        w, t = walk("trail")
+        self.assertTrue(np.isfinite(w).all())
+        self.assertLess(math.dist(w[0, :2], (-52, -48)), 0.05)
+        self.assertLess(math.dist(w[-1, :2], (50, 46)), 0.05)
+        straight = np.array([[-52, -48], [50, 46]], float)
+        over, s = walk("trail", straight)
+        self.assertGreater(steepest(over, s), 0.2)  # straight ahead it would be much steeper
+        self.assertLess(steepest(w, t), 0.125)
+
+    def test_bends_are_as_wide_as_asked(self):
+        fresh(routes=[{"id": "road", "from": [-52, -48], "to": [50, 46], "kind": "gravel", "width": 4, "bend": 9, "grade": 0.12}])
+        self.assertGreater(tightest(line_of("road")), 9 * 0.93)
+        self.assertLess(steepest(*walk("road")), 0.125)
+
+    def test_says_where_it_cannot_go_and_what_would_do(self):
+        call("reset_scene")
+        steep = {**LAND, "ground": {"relief": 0}, "hills": [{"id": "peak", "at": [0, 0], "radius": 30, "height": 14}],
+                 "routes": [{"id": "up", "from": [-55, 0], "to": [0, 0], "grade": 0.03, "dig": 0.3}]}
+        got = call("world_plan", world="Vale", change=steep)["conflicts"]
+        self.assertEqual([c["kind"] for c in got], ["no_way"])
+        least = got[0]["least_grade"]
+        self.assertGreater(least, 0.03)
+        steep["routes"][0]["grade"] = least
+        call("world_apply", world="Vale", change=steep)
+        w, t = walk("up")
+        self.assertLess(math.dist(w[-1, :2], (0, 0)), 0.05)
+        self.assertLess(steepest(w, t), least * 1.05)
+
+
+class Water(unittest.TestCase):
+    def test_builds_its_own_bridge_with_dry_feet_and_air_beneath(self):
+        fresh(**RIVER, routes=[{"id": "trail", "from": [-50, 10], "to": [50, 0], "grade": 0.15}])
+        self.assertEqual(len(state("trail")["bridges"]), 1)
+        self.assertGreater(tightest(line_of("trail")), 2.5 * 0.9)
+        w, t = walk("trail")
+        self.assertLess(np.abs(np.diff(w[:, 2])).max(), 0.13)  # no gap and no step on the way over
+        self.assertLess(steepest(w, t), 0.16)
+        wet = shore(w) < 0
+        self.assertTrue(wet.any())
+        water = tree(E.entity("Vale", "brook.water"))
+        under = tree(*parts("trail.bridge1.", ".frame", ".deck"))
+        for x, y, _z in w[wet]:
+            top = water.ray_cast((x, y, 500), (0, 0, -1))[0]
+            low = under.ray_cast((x, y, -500), (0, 0, 1))[0]
+            if top is not None and low is not None:
+                self.assertGreater(low.z - top.z, 0.29)
+        for b in state("trail")["bridges"]:
+            self.assertGreater(shore(np.array([b["from"], b["to"]])).min(), 0.15)
+
+    def test_no_ground_comes_up_through_a_bridge(self):
+        fresh(**{**RIVER, "ground": {"relief": 13, "feature_size": 50}}, routes=[{"id": "road", "from": [-58, -20], "to": [58, -12], "kind": "paved", "width": 4.5}])
+        bridge = state("road")["bridges"][0]
+        a, b = np.array(bridge["from"]), np.array(bridge["to"])
+        e = (b - a) / math.dist(a, b)
+        soil, deck = tree(E.entity("Vale", "ground")), tree(*parts("road.bridge1.", ".deck"))
+        gaps = []
+        for t in np.arange(0.5, math.dist(a, b) - 0.4, 0.4):
+            for off in (-2.2, -1, 0, 1, 2.2):
+                x, y = a + e * t + np.array([-e[1], e[0]]) * off
+                low = deck.ray_cast((x, y, -500), (0, 0, 1))[0]  # the underside of a plank
+                if low is not None:
+                    gaps.append(low.z - soil.ray_cast((x, y, 500), (0, 0, -1))[0].z)
+        self.assertGreater(len(gaps), 100)
+        self.assertGreater(min(gaps), 0)
+
+    def test_goes_over_a_bridge_that_is_there(self):
+        fresh(**RIVER, bridges=[{"id": "old", "from": [-7, 38], "to": [12, 38], "width": 2}],
+              routes=[{"id": "trail", "from": [-50, -10], "to": [50, -10], "via": ["old"]}])
+        self.assertEqual(state("trail")["bridges"], [])
+        line = line_of("trail")
+        for end in ((-7, 38), (12, 38)):
+            self.assertLess(np.hypot(*(line - end).T).min(), 0.3)
+
+    def test_without_bridges_it_stays_on_its_side(self):
+        call("reset_scene")
+        got = call("world_plan", world="Vale", change={**LAND, **RIVER, "routes": [{"id": "trail", "from": [-50, 10], "to": [50, 0], "longest_bridge": 0}]})
+        self.assertEqual([c["kind"] for c in got["conflicts"]], ["no_way"])
+
+
+class Reserved(unittest.TestCase):
+    def test_from_the_edge_to_the_door_round_what_stands(self):
+        fresh(buildings=[{"id": "temple", "at": [30, 30], "turn": 20}, {"id": "shed", "at": [0, 0]}], routes=[])
+        bpy.ops.mesh.primitive_cube_add(size=6, location=(14, 14, 4))
+        bpy.context.object.name = "My statue"
+        change(routes=[{"id": "trail", "from": [-50, -50], "to": "temple"}], layers=[{"id": "oaks", "kind": "oak", "count": 40, "spacing": 5}, {"id": "pines", "kind": "pine", "count": 90, "spacing": 3}])
+        w, t = walk("trail")
+        self.assertTrue(np.isfinite(w).all())
+        for name, room in (("shed.", 0.7), ("temple.", 0.0)):
+            walls = np.vstack([tris(o)[0][:, :2] for o in parts(name) if "step" not in o.name and "collision" not in o.name])
+            self.assertGreater(min(np.hypot(*(walls - p).T).min() for p in w[:, :2]), room)
+        near = np.vstack([tris(o)[0][:, :2] for o in parts("temple.")])
+        self.assertLess(np.hypot(*(near - w[-1, :2]).T).min(), 2.0)
+        box = np.abs(w[:, :2] - 14).max(1)
+        self.assertGreater(box.min(), 3.7)
+        # nothing hangs lower than a head over the middle or either edge
+        things = [o for o in bpy.data.objects if o.type == "MESH" and o.name != "My statue" and o.visible_get()]
+        dg = bpy.context.evaluated_depsgraph_get()
+        side = np.gradient(w[:, :2], axis=0)
+        side = np.column_stack([-side[:, 1], side[:, 0]]) / np.hypot(*side.T)[:, None]
+        self.assertGreater(len(things), 5)
+        for off in (-0.7, 0, 0.7):
+            for p, n in zip(w[::4], side[::4]):
+                x, y = p[:2] + n * off
+                hit = bpy.context.scene.ray_cast(dg, (x, y, p[2] + 0.4), (0, 0, 1), distance=2.0)
+                self.assertFalse(hit[0], f"{hit[4].name if hit[4] else ''} hangs over ({x:.1f}, {y:.1f})")
+
+    def test_two_routes_meet_at_one_height(self):
+        fresh(routes=[{"id": "road", "from": [-60, 0], "to": [60, 10], "kind": "paved", "width": 4}, {"id": "trail", "from": [10, 50], "to": "road"}, {"id": "lane", "from": [-20, 50], "to": [-15, -50], "kind": "gravel", "width": 3}])
+        w, t = walk("trail")
+        road = line_of("road")
+        self.assertLess(np.hypot(*(road - w[-1, :2]).T).min(), 0.6)
+        floor = tree(E.entity("Vale", "road.surface"))
+        z = floor.ray_cast((*w[-1, :2], 500), (0, 0, -1))[0].z
+        self.assertLess(abs(w[-1, 2] - z), 0.02)
+        self.assertLess(np.abs(np.diff(w[:, 2])).max(), 0.2)  # over the kerb, no cliff
+        soil = tree(E.entity("Vale", "ground"))
+        near = road[np.hypot(*(road - w[-1, :2]).T) < 8]
+        for x, y in near:
+            for off in (-1.8, -0.9, 0, 0.9, 1.8):
+                self.assertGreater(floor.ray_cast((x, y + off, 500), (0, 0, -1))[0].z, soil.ray_cast((x, y + off, 500), (0, 0, -1))[0].z)
+
+
+class Road(unittest.TestCase):
+    def test_the_ground_stays_under_the_road(self):
+        for n in (257, 129):
+            call("reset_scene")
+            call("world_apply", world="Vale", change={**LAND, "resolution": n, "routes": [{"id": "road", "from": [-52, -48], "to": [50, 46], "kind": "paved", "width": 5}]})
+            line = line_of("road")
+            g, r = tree(E.entity("Vale", "ground")), tree(E.entity("Vale", "road.surface"))
+            way = np.gradient(line, axis=0)
+            way /= np.hypot(*way.T)[:, None]
+            for off in (-2.3, -1, 0, 1, 2.3):
+                for (x, y), (a, b) in zip(line[3:-3:3], way[3:-3:3]):
+                    x, y = x - b * off, y + a * off
+                    top, soil = r.ray_cast((x, y, 500), (0, 0, -1))[0], g.ray_cast((x, y, 500), (0, 0, -1))[0]
+                    self.assertGreater(top.z, soil.z, (n, off, x, y))
+                    self.assertLess(top.z - soil.z, 0.3)
+
+
+class Odd(unittest.TestCase):
+    """What trying many made-up worlds turned up."""
+
+    def tearDown(self):
+        LAND["size"] = 120
+
+    def test_an_end_in_the_water_is_said_at_once(self):
+        fresh(**RIVER)
+        plan = call("world_plan", world="Vale", change={"routes": [{"id": "road", "from": [-50, 10], "to": [0.5, 20], "kind": "gravel", "width": 3}]})
+        said = [c for c in plan["conflicts"] if c["kind"] == "no_way"]
+        self.assertEqual(len(said), 1)
+        self.assertIn("in the water", said[0]["say"])
+        near = np.array(said[0]["dry_place"])
+        self.assertLess(np.hypot(*(near - [0.5, 20])), 9)
+        change(routes=[{"id": "road", "from": [-50, 10], "to": near.tolist(), "kind": "gravel", "width": 3}])
+        self.assertGreater(state("road")["length_m"], 30)
+
+    def test_a_route_that_joins_one_without_a_way(self):
+        fresh(**RIVER, routes=[{"id": "road", "from": [-50, 10], "to": [50, 0], "kind": "gravel", "width": 3}, {"id": "trail", "from": [30, 40], "to": "road"}])
+        asked = {"routes": [{"id": "road", "longest_bridge": 0}]}
+        plan = call("world_plan", world="Vale", change=asked)
+        said = {c["id"]: c["say"] for c in plan["conflicts"]}
+        self.assertEqual(sorted(said), ["route:road", "route:trail"])
+        self.assertIn("road has no way itself", said["route:trail"])
+        call("world_apply", world="Vale", change=asked, resolve={"route:road": "allow", "route:trail": "allow"})
+        self.assertIsNone(state("trail")["way"])
+        change(routes=[{"id": "road", "longest_bridge": 40}])
+        self.assertGreater(state("trail")["length_m"], 20)
+
+    def test_a_bridge_that_lands_close_to_the_end(self):
+        fresh(seed=3, ground={"relief": 9, "feature_size": 45, "erosion": 0.6}, springs=[{"id": "river", "width": 3}])
+        change(routes=[{"id": "road", "from": [-54, -23.1], "to": [54, -25.5], "kind": "gravel", "width": 3.5}])
+        w, t = walk("road")
+        self.assertTrue(state("road")["bridges"])
+        self.assertLess(np.hypot(*(w[-1, :2] - [54, -25.5])), 0.1)
+        self.assertLess(steepest(w, t), 0.13)
+        self.assertGreater(tightest(line_of("road")), 4.5)
+
+    def test_on_ground_made_of_wide_faces(self):
+        LAND["size"] = 1500
+        fresh(seed=6, resolution=129, ground={"relief": 40, "feature_size": 340})
+        change(routes=[{"id": "road", "from": [-675, -200], "to": [675, 300], "kind": "gravel", "width": 3.5}])
+        ground, road = tree(E.entity("Vale", "ground")), tree(E.entity("Vale", "road.surface"))
+        gaps = []
+        for x, y in line_of("road")[2:-2:3]:
+            up = road.ray_cast((x, y, 5000), (0, 0, -1))[0]
+            gaps.append(up.z - ground.ray_cast((x, y, 5000), (0, 0, -1))[0].z)
+        self.assertGreater(min(gaps), 0)  # the ground comes up through it nowhere
+        foot = tris(E.entity("Vale", "road.surface"))[0].reshape(-1, 7, 3)[:, [0, 6]].reshape(-1, 3)
+        self.assertLess(max(p[2] - ground.ray_cast((p[0], p[1], 5000), (0, 0, -1))[0].z for p in foot), 0)  # and its sides reach into it
+        w, t = walk("road", step=1)
+        self.assertLess(steepest(w, t, 8), 0.125)
+        self.assertAlmostEqual(state("road")["ground_faces_m"], 1500 / 128, places=1)
+
+
+class Editing(unittest.TestCase):
+    def test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it(self):
+        fresh(**RIVER, routes=[{"id": "trail", "from": [-50, 10], "to": [50, 0]}])
+        rail = parts("trail.bridge1.", ".rail_left")[0]
+        for v in list(rail.data.vertices)[:20]:
+            v.co.z += 0.3
+        rail.data.update()
+        by_hand = prints()[rail.name]
+        line = line_of("trail")
+        change(hills=[{"id": "far", "at": [-48, -48], "radius": 8, "height": 2}])
+        self.assertTrue(np.array_equal(line, line_of("trail")))
+        self.assertEqual(prints()[rail.name], by_hand)
+        at = line[len(line) // 6]
+        got = change(buildings=[{"id": "hut", "at": [float(at[0]), float(at[1])]}])
+        new = line_of("trail")
+        self.assertGreater(np.hypot(*(new - at).T).min(), 2.0)
+        self.assertTrue(any("trail" in n and "hut" in n for n in got["notes"]), got["notes"])
+
+    def test_undo_brings_back_every_point(self):
+        fresh(**RIVER)
+        was = prints()
+        change(routes=[{"id": "trail", "from": [-50, 10], "to": [50, 0]}])
+        self.assertNotEqual(prints(), was)
+        call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+        self.assertEqual(prints(), was)
+
+    def test_the_same_request_gives_the_same_way(self):
+        ask = {"routes": [{"id": "trail", "from": [-50, 10], "to": [50, 0]}]}
+        fresh(**RIVER, **ask)
+        a = prints()
+        fresh(**RIVER, **ask)
+        self.assertEqual(prints(), a)
+
+    def test_refuses_what_it_does_not_know(self):
+        fresh()
+        was = prints()
+        for bad in ({"to": [500, 0]}, {"to": "nowhere"}, {"to": [10, 0], "kind": "rail"}, {"to": [10, 0], "grade": 9}, {"to": [10, 0], "line": [[0, 0]]}, {"to": [0.2, 0]}):
+            with self.assertRaises(ops.OpError):
+                change(routes=[{"id": "trail", "from": [0, 0], **bad}])
+        self.assertEqual(prints(), was)
+
+
+if __name__ == "__main__":
+    unittest.main(argv=["routes", *(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])], verbosity=2)

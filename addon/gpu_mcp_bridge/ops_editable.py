@@ -239,6 +239,8 @@ def _changed(old, ask, full=False):
                 if not places:
                     raise OpError(f"{label} has no place to shift")
                 for k in places:
+                    if isinstance(item[k], str) or k == "to" and key == "routes" and item[k] is None:
+                        continue  # a route that ends at something goes on ending there
                     item[k] = [[a + dx, b + dy] for a, b in item[k]] if k == "points" else [item[k][0] + dx, item[k][1] + dy]
             for k, f in (row.get("times") or {}).items():
                 if isinstance(f, bool) or not isinstance(f, (int, float)) or not 0 < f <= 1000:
@@ -2938,7 +2940,11 @@ def op_world_state(args):
                     many = np.bincount(F.habitat(ground, [c for c in canopy if c["id"] != ident], *at.T), minlength=len(F.HABITATS)) if len(at) else []
                     row["grows_in"] = {name: int(v) for name, v in zip(F.HABITATS, many) if v}
         rows.append(row)
-    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": {k: v for k, v in book["spec"].items() if v not in (None, [])}, "parts": rows,
+    told = {k: v for k, v in book["spec"].items() if v not in (None, [])}
+    if "routes" in told:  # what was asked for; where they run is measured below
+        told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked")} for r in told["routes"]]
+    more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}
+    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **more, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
 
 

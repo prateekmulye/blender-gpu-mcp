@@ -1,0 +1,34 @@
+test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it (__main__.Editing.test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_refuses_what_it_does_not_know (__main__.Editing.test_refuses_what_it_does_not_know) ... ok
+test_the_same_request_gives_the_same_way (__main__.Editing.test_the_same_request_gives_the_same_way) ... ok
+test_undo_brings_back_every_point (__main__.Editing.test_undo_brings_back_every_point) ... ok
+test_a_bridge_that_lands_close_to_the_end (__main__.Odd.test_a_bridge_that_lands_close_to_the_end) ... ok
+test_a_route_that_joins_one_without_a_way (__main__.Odd.test_a_route_that_joins_one_without_a_way) ... ok
+test_an_end_in_the_water_is_said_at_once (__main__.Odd.test_an_end_in_the_water_is_said_at_once) ... ok
+test_on_ground_made_of_wide_faces (__main__.Odd.test_on_ground_made_of_wide_faces) ... ok
+test_from_the_edge_to_the_door_round_what_stands (__main__.Reserved.test_from_the_edge_to_the_door_round_what_stands) ... ok
+test_two_routes_meet_at_one_height (__main__.Reserved.test_two_routes_meet_at_one_height) ... ok
+test_the_ground_stays_under_the_road (__main__.Road.test_the_ground_stays_under_the_road) ... ok
+test_builds_its_own_bridge_with_dry_feet_and_air_beneath (__main__.Water.test_builds_its_own_bridge_with_dry_feet_and_air_beneath) ... ok
+test_goes_over_a_bridge_that_is_there (__main__.Water.test_goes_over_a_bridge_that_is_there) ... ok
+test_no_ground_comes_up_through_a_bridge (__main__.Water.test_no_ground_comes_up_through_a_bridge) ... ok
+test_without_bridges_it_stays_on_its_side (__main__.Water.test_without_bridges_it_stays_on_its_side) ... ok
+test_bends_are_as_wide_as_asked (__main__.Way.test_bends_are_as_wide_as_asked) ... ok
+test_over_hills_never_steeper_than_asked (__main__.Way.test_over_hills_never_steeper_than_asked) ... ok
+test_says_where_it_cannot_go_and_what_would_do (__main__.Way.test_says_where_it_cannot_go_and_what_would_do) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 73.571s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

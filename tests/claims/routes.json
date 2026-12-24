@@ -1,0 +1,67 @@
+[
+ {
+  "claim": "A road asked to climb no more than 12% climbs no more than 12.5% anywhere, walked over the meshes, on hills that are over 20% straight ahead",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(steepest(w, t), 0.125)"
+ },
+ {
+  "claim": "Its bends are as wide as asked, within 7%",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(tightest(line_of(\"road\")), 9 * 0.93)"
+ },
+ {
+  "claim": "Where there is no way, the plan names a steepness that has one, and the road made with it is no steeper than that",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(steepest(w, t), least * 1.05)"
+ },
+ {
+  "claim": "A trail that meets a river builds a bridge with at least 29 cm of air over the water",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(low.z - top.z, 0.29)"
+ },
+ {
+  "claim": "The walk over such a bridge has no gap and no step over 13 cm",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(np.abs(np.diff(w[:, 2])).max(), 0.13)  # no gap and no step on the way over"
+ },
+ {
+  "claim": "A route keeps its distance from houses and from what the artist put there",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(min(np.hypot(*(walls - p).T).min() for p in w[:, :2]), room)"
+ },
+ {
+  "claim": "Nothing hangs into the headroom over a trail through trees",
+  "test": "tests/routes.py",
+  "line": "self.assertFalse(hit[0], f\"{hit[4].name if hit[4] else ''} hangs over ({x:.1f}, {y:.1f})\")"
+ },
+ {
+  "claim": "Two routes that join meet within 2 cm of height",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(abs(w[-1, 2] - z), 0.02)"
+ },
+ {
+  "claim": "The ground comes up through no road, also where the faces of the ground are wider than the road",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(min(gaps), 0)  # the ground comes up through it nowhere"
+ },
+ {
+  "claim": "A change elsewhere leaves every point of a route where it was",
+  "test": "tests/routes.py",
+  "line": "self.assertTrue(np.array_equal(line, line_of(\"trail\")))"
+ },
+ {
+  "claim": "The same request gives the same roads, bridges and ground, vertex for vertex",
+  "test": "tests/routes.py",
+  "line": "self.assertEqual(prints(), a)"
+ },
+ {
+  "claim": "A road goes round a boulder that an artist put on it in plain Blender",
+  "test": "tests/routes_e2e.py",
+  "line": "assert after[\"from_boulder_m\"] > 3.2, after"
+ },
+ {
+  "claim": "Boulder and the bridge rail lifted by hand stay exactly where the artist left them while the road moves",
+  "test": "tests/routes_e2e.py",
+  "line": "assert (after[\"boulder\"], after[\"rail\"]) == (before[\"boulder\"], before[\"rail\"]), \"hand work changed\""
+ }
+]
