@@ -760,7 +760,15 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if tool == "checkpoint" {
         check_checkpoint_args(&args)?; // before anything starts Blender
     }
-    if sess.durable.is_some() && needs_blender(tool, &args) {
+    // A batch brings the scene back before it counts as begun, or it would be told as unfinished.
+    let opens = needs_blender(tool, &args)
+        || tool == "batch"
+            && args["steps"].as_array().is_some_and(|steps| {
+                steps
+                    .iter()
+                    .any(|s| needs_blender(s["tool"].as_str().unwrap_or(""), &s["args"]))
+            });
+    if sess.durable.is_some() && opens {
         if sess.bridge.is_stale() {
             sess.bridge.close();
             if !top {
@@ -783,6 +791,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     let watched = needs_blender(tool, &args) && def(tool).is_some_and(|t| !t.read_only)
         || tool == "batch"
         || (tool == "checkpoint" && args["action"] != "list");
+    if top && watched && tool != "checkpoint" && sess.bridge.is_connected() {
+        which_one(sess, tool, &args)?;
+    }
     if watched {
         if let Some(d) = sess.durable.as_ref() {
             if top {
@@ -837,6 +848,14 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
                 && (args["dry_run"].as_bool() == Some(true)
                     || out.structured["vertex_moves"].as_u64() == Some(0)))
     });
+    if tool == "open_blend" && res.is_ok() {
+        sess.unclear = None; // another scene, with things of its own
+    }
+    if top && tool == "list_objects" {
+        if let Ok(o) = &mut res {
+            say_what_goes_back(sess, o);
+        }
+    }
     let Some(d) = sess.durable.as_mut() else {
         return res;
     };
@@ -896,6 +915,66 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         }
         Err(e) => Err(format!("{pre}\n{e}")),
     }
+}
+
+/// The first change to something that was there before this session, when the same words fit
+/// another thing as well: say so and change nothing. A note beside a change that is done
+/// comes too late, and only the person knows which one they mean. Asked once.
+fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String> {
+    let mut names: Vec<&str> = Vec::new();
+    let steps = args["steps"].as_array().filter(|_| tool == "batch");
+    let own = [json!({"tool": tool, "args": args})];
+    for step in steps.map_or(&own[..], |s| s) {
+        let t = step["tool"].as_str().unwrap_or("");
+        if !is_mutating(t) || t == "add_primitive" {
+            continue; // a new thing, or a copy, which leaves the original alone
+        }
+        names.extend(
+            ["name", "object"]
+                .iter()
+                .filter_map(|k| step["args"][k].as_str()),
+        );
+        names.extend(
+            step["args"]["target"]
+                .as_str()
+                .and_then(|t| t.strip_prefix("objects/"))
+                .and_then(|t| t.split('/').next()),
+        );
+    }
+    let mut look = |args: Value| {
+        sess.bridge
+            .call("which_one", args, Duration::from_secs(60))
+            .map_err(|e| format!("This call was not started. {e}"))
+    };
+    let strings = |v: &Value| -> Vec<String> {
+        let all = v.as_array().into_iter().flatten();
+        all.filter_map(|v| v.as_str().map(String::from)).collect()
+    };
+    let mut unclear = match sess.unclear.take() {
+        Some(u) => u,
+        None => strings(&look(json!({}))?["names"]).into_iter().collect(),
+    };
+    names.retain(|n| unclear.contains(*n));
+    let mut groups = Vec::new();
+    if !names.is_empty() {
+        let r = look(json!({"names": names}))?;
+        groups = strings(&r["groups"]);
+        for n in names
+            .iter()
+            .map(|n| n.to_string())
+            .chain(strings(&r["names"]))
+        {
+            unclear.remove(&n);
+        }
+    }
+    sess.unclear = Some(unclear);
+    if groups.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person's own words fit only one of them, send this again. Otherwise ask them which one they mean, and do not choose for them",
+        groups.join(". ")
+    ))
 }
 
 /// Before the first change of a session: keep the scene it starts from, for undo.
@@ -1513,6 +1592,63 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
 
 /// Take back the last change, or bring back the one undo took. The way back
 /// goes through a saved scene, so it is exact, and it is a step of its own.
+/// The last changes to things in this scene, newest first, one for each: (name, what).
+/// Only changes that are still there, and that said from what to what.
+fn earlier(journal: &[Value]) -> Vec<(String, String)> {
+    let (did, _) = changes(journal);
+    let (mut out, mut back) = (Vec::<(String, String)>::new(), Vec::new());
+    for e in journal.iter().rev() {
+        let (seq, a) = (e["seq"].as_u64().unwrap_or(0), &e["args"]);
+        if replaces(e, "") && !reopened(e, journal) {
+            break; // another scene
+        }
+        if e["tool"] == "checkpoint" && a["action"] == "object" {
+            back.push((a["object"].clone(), a["to"].as_u64().unwrap_or(0)));
+            continue;
+        }
+        if e["tool"] == "delete_object" {
+            back.push((a["name"].clone(), 0)); // what has this name now is another thing
+        }
+        let Some(name) = a["name"].as_str().or(a["object"].as_str()) else {
+            continue;
+        };
+        let gone = back.iter().any(|(n, to)| n == name && *to < seq);
+        let there = did.iter().any(|c| c.before < seq && seq <= c.after);
+        if e["changed"].is_object() && there && !gone && out.iter().all(|(n, _)| n != name) {
+            let what = format!("{} {}", e["tool"].as_str().unwrap_or(""), e["changed"]);
+            out.push((name.into(), clip(&what, 160)));
+        }
+    }
+    out
+}
+
+/// People ask "put the lamp back" long after it was moved. Whoever reads the list of
+/// objects sees there that the earlier place is known.
+fn say_what_goes_back(sess: &Session, o: &mut Outcome) {
+    let Some(d) = sess.durable.as_ref() else {
+        return;
+    };
+    let shown: std::collections::BTreeSet<&str> = o.structured["objects"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v["name"].as_str())
+        .collect();
+    let known: Vec<String> = earlier(&d.journal(0))
+        .into_iter()
+        .filter(|(n, _)| shown.contains(n.as_str()))
+        .take(5)
+        .map(|(n, what)| format!("{n}: {what}"))
+        .collect();
+    if known.is_empty() {
+        return;
+    }
+    let mut r = o.structured.clone();
+    r["changed_earlier"] = json!(known);
+    r["changed_earlier_note"] = json!("Newest first, from and to. checkpoint with action undo and object puts one of them back as it was, and keeps everything else");
+    *o = tools::simple(r);
+}
+
 /// The scene as it is now must be in a save before it is changed by going back.
 fn save_now(sess: &mut Session) -> bool {
     let d = sess.durable.as_mut().unwrap();
@@ -1555,13 +1691,63 @@ fn names(e: &Value, object: &str) -> bool {
     within(&e["args"], object)
 }
 
+/// Not a tool: a journal line saying that the artist changed these objects by hand.
+const BY_HAND: &str = "by_hand";
+
+/// A step after which an object of this name is not the one from before.
+fn replaces(e: &Value, object: &str) -> bool {
+    match e["tool"].as_str() {
+        Some("delete_object") => e["args"]["name"] == object,
+        Some("reset_scene" | "open_blend") => true,
+        _ => false,
+    }
+}
+
+/// The artist worked on a copy that was saved here, and it was opened again: the things in
+/// it are the same ones, and what differs in them is work by hand.
+fn reopened(e: &Value, journal: &[Value]) -> bool {
+    e["tool"] == "open_blend"
+        && journal.iter().any(|s| {
+            s["tool"] == "save_blend"
+                && s["args"]["output"] == e["args"]["path"]
+                && s["seq"].as_u64() < e["seq"].as_u64()
+        })
+}
+
+/// Between which saves this object was changed by hand, and where a tool changed it as
+/// well. A line lists 50 names at most, so a full one could be about any object.
+fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<usize>; 2] {
+    let (mut by_hand, mut mixed) = (Vec::new(), Vec::new());
+    for (i, w) in saves.windows(2).enumerate() {
+        let steps = journal
+            .iter()
+            .filter(|e| e["seq"].as_u64().is_some_and(|s| w[0].0 < s && s <= w[1].0));
+        let (hand, tools): (Vec<&Value>, Vec<&Value>) = 
+            steps.partition(|e| e["tool"] == BY_HAND || reopened(e, journal));
+        let full = |e: &Value| {
+            e["tool"] != BY_HAND
+                || e["args"]["names"]
+                    .as_array()
+                    .is_some_and(|n| n.len() >= 50)
+        };
+        if hand.iter().any(|e| names(e, object) || full(e)) {
+            if tools.iter().any(|e| names(e, object)) {
+                mixed.push(i);
+            } else {
+                by_hand.push(i);
+            }
+        }
+    }
+    [by_hand, mixed]
+}
+
 /// Quick changes are not all saved. Make the saves that are missing after `base`, by
 /// repeating the steps there, so that one change goes back and not several at once.
 /// The scene as it is now is safe in the autosave, and is open again afterwards.
 fn fill_saves(sess: &mut Session, base: &Path, steps: &[Value], object: &str) {
     let risky = |e: &Value| {
         let t = e["tool"].as_str().unwrap_or("");
-        matches!(t, "checkpoint" | PLACED | ROLLBACK)
+        matches!(t, "checkpoint" | BY_HAND | PLACED | ROLLBACK)
             || !FILES_ONLY.contains(&t) && def(t).is_some_and(writes_files)
     };
     let gapless = steps
@@ -1623,9 +1809,10 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
     };
     let ask = |sess: &mut Session, saves: &[(u64, PathBuf)], look: bool| {
         let files: Vec<&PathBuf> = saves.iter().map(|(_, p)| p).collect();
+        let [by_hand, mixed] = hand_work(saves, &journal, object);
         sess.bridge.call(
             "object_back",
-            json!({"name": object, "saves": files, "what": part.unwrap_or("any"), "look": look}),
+            json!({"name": object, "saves": files, "what": part.unwrap_or("any"), "look": look, "by_hand": by_hand, "mixed": mixed}),
             Duration::from_secs(600),
         )
     };
@@ -1634,8 +1821,20 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
         journal.iter().filter(inside).cloned().collect()
     };
     let mut saves = kept(sess);
-    let at = ask(sess, &saves, true)?["save"].as_u64().unwrap_or(0) as usize;
+    let first = ask(sess, &saves, true)?;
+    let at = first["save"].as_u64().unwrap_or(0) as usize;
     let steps = between(saves[at].0, saves[at + 1].0);
+    // The one before it had the same name and was another thing.
+    if let Some(e) = steps
+        .iter()
+        .find(|e| first["made"] != true && replaces(e, object) && !reopened(e, &journal))
+    {
+        let why = match e["args"]["path"].as_str() {
+            Some(file) => format!("came with {file}, which was opened"),
+            None => "was made anew".into(),
+        };
+        return Err(format!("{object} {why} after step {}, so there is no earlier state of it. Nothing was changed", saves[at].0));
+    }
     if steps.len() > 1 {
         let base = saves[at].1.clone();
         fill_saves(sess, &base, &steps, object);
@@ -2259,6 +2458,30 @@ mod tests {
             d3.autosave_seq, 2,
             "nothing from the old session is replayed"
         );
+    }
+
+    #[test]
+    fn hand_work_is_told_apart_from_a_tools_work() {
+        let saves: Vec<(u64, PathBuf)> = [1, 2, 3, 5, 6].map(|s| (s, PathBuf::new())).into();
+        let hand = |seq: u64, names: Vec<String>| json!({"seq": seq, "tool": BY_HAND, "args": {"names": names}});
+        let journal = [
+            json!({"seq": 2, "tool": "transform", "args": {"name": "Lamp"}}),
+            hand(3, vec!["Lamp".into()]),
+            json!({"seq": 4, "tool": "transform", "args": {"name": "Lamp"}}),
+            hand(5, vec!["Lamp".into(), "Cup".into()]),
+            hand(6, (0..50).map(|i| format!("Tree {i}")).collect()),
+        ];
+        assert_eq!(hand_work(&saves, &journal, "Lamp"), [vec![1, 3], vec![2]]);
+        assert_eq!(hand_work(&saves, &journal, "Cup"), [vec![2, 3], vec![]]);
+        assert_eq!(hand_work(&saves, &journal, "Vase"), [vec![3], vec![]]);
+        // A copy saved here and opened again is the same scene with work by hand in it. Another file is not.
+        let copy = [
+            json!({"seq": 2, "tool": "save_blend", "args": {"output": "mine.blend"}}),
+            json!({"seq": 3, "tool": "open_blend", "args": {"path": "mine.blend"}}),
+            json!({"seq": 5, "tool": "open_blend", "args": {"path": "other.blend"}}),
+        ];
+        assert_eq!(hand_work(&saves, &copy, "Lamp"), [vec![1], vec![]]);
+        assert!(reopened(&copy[1], &copy) && !reopened(&copy[2], &copy));
     }
 
     #[test]

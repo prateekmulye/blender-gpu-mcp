@@ -163,7 +163,7 @@ def _give_back(o, old, key, value):
             setattr(o, p, v)
     elif key == ("place", "parent"):
         name, how, bone, inverse = value
-        parent = _obj(name) if name else None
+        parent = _local("objects", name)
         o.parent, o.parent_type, o.parent_bone, o.matrix_parent_inverse = parent, how, bone, inverse
     elif kind == "place" or what in ("hide_render", "hide_viewport"):
         setattr(o, what, value)
@@ -226,6 +226,7 @@ class _Saved:
             shutil.copyfile(bpy.data.filepath, path)
         with bpy.data.libraries.load(path, link=True) as (there, here):
             here.objects = [n for n in there.objects if n == name]
+            self.names = set(there.objects)
         self.object = here.objects[0] if here.objects else None
         self.state = _state(self.object) if self.object else None
 
@@ -265,21 +266,34 @@ def op_object_back(args):
     if not isinstance(files, list) or not 1 <= len(files) <= 128:
         raise OpError("saves must list 1 to 128 saved scenes, oldest first")
     paths = [_session_file({"path": f}, True) for f in files]
+    by_hand, mixed = ({i for i in args.get(k, []) if isinstance(i, int)} for k in ("by_hand", "mixed"))
     now = _state(o)
-    after, before = _Saved(paths[-1], o.name), None
+    after, before, newer = _Saved(paths[-1], o.name), None, set()
     try:
         for i in range(len(paths) - 2, -1, -1):
             before = _Saved(paths[i], o.name)
+            if args.get("look") is True and after.state is not None and before.state is None:
+                return {"name": o.name, "save": i, "made": True}  # made and changed with no save in between: the server can fill that in
             if after.state is None or before.state is None:
                 raise OpError(f"no earlier {'state' if what == 'any' else what} of {o.name} is kept: it was made after the save before that. Nothing was changed")
             keys = [k for k in after.state.keys() | before.state.keys() if what in ("any", k[0]) and after.state.get(k) != before.state.get(k)
                     and k in before.state and k in now]
-            if keys:
+            if not newer:
+                newer = {k[1] for k in after.state if k in before.state and after.state[k] != before.state[k]}
+            if keys and i in mixed:
+                raise OpError(f"{o.name} was changed by hand and by a tool with no save in between, so the two cannot be told apart. Nothing was changed. "
+                              "Ask what it should be, and set that")
+            if keys and i not in by_hand:  # hand work is the artist's: it is kept, and an earlier change is looked for
                 break
             after.close()
             after, before = before, None
         else:
-            raise OpError(f"{o.name} has no earlier {'state' if what == 'any' else what} among the kept saves. Nothing was changed")
+            raise OpError(f"{o.name} has no earlier {'state' if what == 'any' else what} among the kept saves. Nothing was changed"
+                          + (f". Its last change was to its {', '.join(sorted(newer))}" if newer and what != "any" else ""))
+        gone = sorted(n for n in before.names - after.names if n not in bpy.data.objects or bpy.data.objects[n].library)
+        if ("shape", "mesh") in keys and gone:
+            raise OpError(f"{', '.join(gone[:4])} disappeared in the same change, as when objects are joined, and undo of one object cannot bring that back. "
+                          "Nothing was changed. If it was the last change, undo without object brings all of it back")
         if args.get("look") is True:
             return {"name": o.name, "save": i}
         back, since, left = {}, [], {}

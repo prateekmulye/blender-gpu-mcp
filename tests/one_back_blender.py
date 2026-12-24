@@ -84,6 +84,38 @@ class OneBack(unittest.TestCase):
         self.assertEqual((got["changed_since"], list(got["put_back"])), (["location"], ["scale"]))
         self.assertEqual(tuple(bpy.data.objects["Lamp"].location), (7, 7, 7))
 
+    def test_hand_work_in_a_save_of_its_own_is_never_taken_back(self):
+        self.do("transform", name="Lamp", location=[5, 5, 5], scale=[2, 2, 2])
+        bpy.data.objects["Lamp"].location = (7, 7, 7)
+        self.save()
+        got = self.back("Lamp", by_hand=[1])  # between the second and the third save
+        self.assertEqual((got["changed_since"], list(got["put_back"])), (["location"], ["scale"]))
+        self.assertEqual(tuple(bpy.data.objects["Lamp"].location), (7, 7, 7))
+        was = scene()
+        with self.assertRaisesRegex(ops.OpError, "cannot be told apart"):
+            self.back("Lamp", mixed=[1])
+        self.assertEqual(scene(), was)
+
+    def test_a_join_is_not_half_undone(self):
+        self.do("join", names=["Lamp", "Cup"])
+        was = scene()
+        with self.assertRaisesRegex(ops.OpError, "Cup disappeared in the same change"):
+            self.back("Lamp")
+        self.assertEqual(scene(), was)
+
+    def test_a_parent_that_is_gone_is_not_reported_as_put_back(self):
+        lamp, table = bpy.data.objects["Lamp"], bpy.data.objects["Table"]
+        lamp.parent, lamp.matrix_parent_inverse = table, table.matrix_world.inverted()
+        self.save()
+        self.do("delete", name="Table")
+        got = self.back("Lamp")
+        self.assertEqual((got["put_back"], got["not_put_back"]), ({}, {"parent": "Table is no longer in the scene"}))
+
+    def test_it_says_what_did_change_when_the_named_part_did_not(self):
+        self.do("add_modifier", name="Lamp", kind="bevel")
+        with self.assertRaisesRegex(ops.OpError, "no earlier look .* Its last change was to its modifiers"):
+            self.back("Lamp", what="look")
+
     def test_paint_light_shape_modifiers_and_motion_come_back(self):
         first = scene()
         def paint(): ops.op_set_material({"name": "Lamp", "base_color": [1, 0, 0, 1], "roughness": 0.9})

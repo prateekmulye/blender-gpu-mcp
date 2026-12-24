@@ -3,7 +3,8 @@
     BLENDER_PATH=... python3 tests/undo.py target/debug/blender-gpu-mcp OUT_DIR [part ...]
 
 Parts: exact (every kind of change taken back and brought again, each scene compared with the one saved
-at that step), says (what undo and restore tell, and when they refuse), large (scenes that are not saved
+at that step), says (what undo and restore tell, and when they refuse), one (a single object goes back), which (asks
+which of two similar things is meant), large (scenes that are not saved
 after every call), stopped (everything killed at random moments of an undo). Linux and macOS."""
 # proof: {exe} {ws}
 import json
@@ -202,13 +203,51 @@ def one():
     s.kill()
     s = Server("one", "--toolsets", "all")
     assert at("Lamp")["location"] == [0, 0, 1] and at("Lamp")["materials"] == ["Red"] and at("Cup") == before
+    # A new thing with the name of an old one has no earlier state.
+    s.tool("transform", name="Cup", location=[8, 8, 8])
+    s.tool("delete_object", name="Cup")
+    s.tool("add_primitive", kind="cube", name="Cup", location=[1, 1, 1])
+    s.tool("transform", name="Lamp", location=[0, 0, 2])
+    assert "Nothing was changed" in s.tool("checkpoint", ok=False, action="undo", object="Cup")
+    assert at("Cup")["location"] == [1, 1, 1]
     was = s.data("list_objects", limit=9)
     for bad in ({"object": "Nobody"}, {"object": "Lamp", "part": "motion"}, {"part": "place"}):
         s.tool("checkpoint", ok=False, action="undo", **bad)
     s.tool("checkpoint", ok=False, action="redo", object="Lamp")
     assert s.data("list_objects", limit=9) == was
+    # Made and moved so quickly that there was no save in between.
+    s.tool("add_primitive", kind="cube", name="Quick", location=[9, 0, 0])
+    s.tool("transform", name="Quick", location=[9, 9, 0])
+    s.tool("checkpoint", action="undo", object="Quick")
+    assert s.data("list_objects", name="Quick")["objects"][0]["location"] == [9, 0, 0]
+    assert "no earlier state" in s.tool("checkpoint", ok=False, action="undo", object="Quick")
     s.close()
     print("one: one object went back twice, the rest stayed, and it held after a kill")
+
+
+def which():
+    """A thing from before this session that the same words could mean another of: asked once, and nothing is changed."""
+    s = Server("which", "--toolsets", "all")
+    for i, n in enumerate(("Lamp left", "Lamp right", "House roof", "House door", "Old oak", "Young oak", "leg_L", "leg_R")):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 0, 0.5])
+    s.tool("transform", name="Lamp left", location=[0, 1, 0.5])  # made here, so it is clear
+    s.close()
+    s = Server("which", "--toolsets", "all")
+    was = s.data("list_objects", limit=9)
+    s.tool("transform", name="House roof", location=[6, 0, 0.5])  # a roof is no door
+    for name, other in (("Young oak", "Old oak"), ("leg_R", "leg_L")):
+        assert other in s.tool("delete_object", ok=False, name=name)
+    said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
+    assert "Lamp left (at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
+    assert s.data("list_objects", limit=9) == was
+    s.tool("transform", name="Lamp right", location=[3, 1, 0.5])
+    s.tool("transform", name="Lamp left", location=[0, 2, 0.5])
+    s.close()
+    s = Server("which", "--toolsets", "all")
+    said = s.tool("batch", ok=False, steps=[{"tool": "set_material", "args": {"name": "Lamp left", "material": "Red"}}])
+    assert "Lamp left" in said and "did not finish" not in said, said
+    s.close()
+    print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 
 
 def large():
@@ -256,7 +295,7 @@ def stopped():
     print(f"stopped: 12 undos killed; the scene was whole each time: {outcomes}")
 
 
-ALL = {"exact": exact, "says": says, "one": one, "large": large, "stopped": stopped}
+ALL = {"exact": exact, "says": says, "one": one, "which": which, "large": large, "stopped": stopped}
 if __name__ == "__main__":
     for name in faults.parts or ALL:
         ALL[name]()
