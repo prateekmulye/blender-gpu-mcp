@@ -170,6 +170,43 @@ class SettingsWrites(Case):
         self.no("Old", R.op_set_props, {"target": "objects/Main", "props": {"hide_render": True}})
         self.assertFalse(b.hide_render)
 
+    def test_a_rotation_that_blender_ignores_is_refused(self):
+        o = T.box("Import", (1, 2, 3), (0, 0, 0))
+        rig = bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig"))
+        bpy.context.scene.collection.objects.link(rig)
+        bpy.context.view_layer.objects.active = rig
+        bpy.ops.object.mode_set(mode="EDIT")
+        rig.data.edit_bones.new("Arm").tail = (0, 0, 1)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        ways = {"rotation_euler": [0, 0, 1], "rotation_quaternion": [.8, 0, 0, .6], "rotation_axis_angle": [1, 0, 0, 1]}
+        for q, address, help_ in ((o, "objects/Import", "transform"), (rig.pose.bones["Arm"], "objects/Rig/pose/bones/Arm", "set_props")):
+            for mode, live in (("QUATERNION", "rotation_quaternion"), ("AXIS_ANGLE", "rotation_axis_angle"), ("XYZ", "rotation_euler"), ("ZYX", "rotation_euler")):
+                q.rotation_mode = mode
+                for k, v in ways.items():
+                    was = {w: tuple(getattr(q, w)) for w in ways}
+                    if k == live:
+                        self.assertIn(k, R.op_set_props({"target": address, "props": {k: v}})["set"])
+                        self.assertNotEqual(tuple(getattr(q, k)), was[k])
+                        setattr(q, k, was[k])
+                        continue
+                    words = [mode, live, "Nothing was changed"]
+                    self.no([*words, help_], R.op_set_props, {"target": address, "props": {k: v, "lock_scale": [True] * 3}})
+                    self.no(words, X.op_exact_plan, {"id": "turn", "target": address, "set": {k: v}})
+                    self.no(words, X.op_exact_plan, {"id": "turn", "target": address, "add": {k: v}})
+                    self.assertEqual({w: tuple(getattr(q, w)) for w in ways}, was)
+                    self.assertFalse(any(q.lock_scale))
+        o.rotation_mode = "QUATERNION"
+        self.no(["QUATERNION", "delta_rotation_quaternion"], R.op_set_props, {"target": "objects/Import", "props": {"delta_rotation_euler": [0, 0, 1]}})
+        for props in ({"rotation_mode": "XYZ", "rotation_euler": [0, 0, 1]}, {"rotation_euler": [0, 0, 1], "rotation_mode": "XYZ"}):  # the order they are given in does not matter
+            o.rotation_mode, o.rotation_quaternion = "QUATERNION", (1, 0, 0, 0)
+            R.op_set_props({"target": "objects/Import", "props": props})
+            bpy.context.view_layer.update()
+            self.close(o.matrix_world.to_euler(), (0, 0, 1), 1e-6)
+        self.no("QUATERNION", R.op_set_props, {"target": "objects/Import", "props": {"rotation_mode": "QUATERNION", "rotation_euler": [0, 0, 2]}})
+        self.assertEqual(o.rotation_mode, "XYZ")
+        self.no("rotation_mode", X.op_exact_plan, {"id": "turn", "target": "objects/Import", "set": {"rotation_mode": "QUATERNION", "rotation_euler": [0, 0, 2]}})
+        R.op_set_props({"target": "objects/Import", "props": ways})  # every way at once, as describe reads them: the one it turns by counts
+
     def test_modifiers_in_another_order(self):
         o = T.box("Box", (1, 1, 1), (0, 0, 0))
         o.modifiers.new("One", "BEVEL"), o.modifiers.new("Two", "BEVEL")

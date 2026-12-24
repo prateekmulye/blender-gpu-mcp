@@ -10,19 +10,27 @@
    "refused": 1
   },
   "checkpoint": {
-   "ok": 4,
+   "ok": 5,
    "refused": 0
   },
+  "delete_object": {
+   "ok": 1,
+   "refused": 1
+  },
   "list_objects": {
-   "ok": 6,
+   "ok": 9,
    "refused": 0
   },
   "open_blend": {
    "ok": 1,
    "refused": 0
   },
+  "precise_model": {
+   "ok": 0,
+   "refused": 1
+  },
   "render": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "reset_scene": {
