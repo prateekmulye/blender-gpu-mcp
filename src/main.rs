@@ -26,6 +26,7 @@ mod tools_brush;
 mod tools_building;
 mod tools_crowd;
 mod tools_destruct;
+mod tools_dragon;
 mod tools_editable;
 mod tools_editorial;
 mod tools_exact;

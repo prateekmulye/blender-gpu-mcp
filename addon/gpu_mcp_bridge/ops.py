@@ -2396,6 +2396,11 @@ from . import ops_vehicle  # noqa: E402
 
 OPS.update(ops_vehicle.OPS)
 
+from . import ops_dragon, ops_mountains, ops_shots, ops_spray  # noqa: E402
+
+for _m in (ops_dragon, ops_mountains, ops_shots, ops_spray):
+    OPS.update(_m.OPS)
+
 from . import ops_budget, ops_copies, ops_garment, ops_keys, ops_lost, ops_marks, ops_picture, ops_signal  # noqa: E402
 
 for _m in (ops_budget, ops_copies, ops_garment, ops_keys, ops_lost, ops_marks, ops_picture, ops_signal):

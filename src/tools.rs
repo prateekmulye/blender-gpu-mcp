@@ -118,6 +118,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("impossible", "Impossible geometry: Penrose loops and endless stairs that survive a moving camera, objects that change shape in a mirror, 4D polytopes, sphere eversion, portals, and a check that measures each illusion."),
     ("motion", "Character motion and faces: BVH/FBX motion capture, retargeting, walk/run cycles, foot locking, clip edits and reuse, facial controls, lip sync from audio, a ready character."),
     ("crowds", "Crowds, herds and flocks: people and animals that avoid each other, walls and threats and vary their clips, ready animals, close-up characters taken from a crowd."),
+    ("dragon", "Dragons and their country: a long wingless dragon flown from a score (swims through the air, eats, drinks, catches fish, breathes fire), limestone mountains in mist, a great snow mountain, a cave, splashes, and the camera cuts of a film."),
     ("micro", "Microscopic worlds: cells, tissue, dividing embryos, viruses, DNA, crystals and atoms, snowflakes, fibres and cloth, neurons and vessels, reaction-diffusion patterns, swarms, microscope looks, endless zooms."),
     ("rigging", "Character rigging: a full control rig in one step, posing by control name, IK/FK switching, clips onto controls and back, Rigify, drivers without formulas, custom properties, a pose library."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
@@ -148,6 +149,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_model::tools());
     v.extend(crate::tools_motion::tools());
     v.extend(crate::tools_crowd::tools());
+    v.extend(crate::tools_dragon::tools());
     v.extend(crate::tools_precise::tools());
     v.extend(crate::tools_render::tools());
     v.extend(crate::tools_rig::tools());

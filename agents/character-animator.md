@@ -95,6 +95,12 @@ tools:
   - mcp__blender-gpu-mcp__face_keys
   - mcp__plugin_bgmcp_blender-gpu-mcp__lip_sync
   - mcp__blender-gpu-mcp__lip_sync
+  - mcp__plugin_bgmcp_blender-gpu-mcp__dragon_new
+  - mcp__blender-gpu-mcp__dragon_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__dragon_act
+  - mcp__blender-gpu-mcp__dragon_act
+  - mcp__plugin_bgmcp_blender-gpu-mcp__dragon_fire
+  - mcp__blender-gpu-mcp__dragon_fire
   - mcp__plugin_bgmcp_blender-gpu-mcp__creature_new
   - mcp__blender-gpu-mcp__creature_new
   - mcp__plugin_bgmcp_blender-gpu-mcp__crowd_cast

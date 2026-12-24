@@ -179,6 +179,30 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_crowd.py"),
     ),
     (
+        "dragon_shape.py",
+        include_str!("../addon/gpu_mcp_bridge/dragon_shape.py"),
+    ),
+    (
+        "dragon_motion.py",
+        include_str!("../addon/gpu_mcp_bridge/dragon_motion.py"),
+    ),
+    (
+        "ops_dragon.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_dragon.py"),
+    ),
+    (
+        "ops_mountains.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_mountains.py"),
+    ),
+    (
+        "ops_shots.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_shots.py"),
+    ),
+    (
+        "ops_spray.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_spray.py"),
+    ),
+    (
         "ops_worlds.py",
         include_str!("../addon/gpu_mcp_bridge/ops_worlds.py"),
     ),

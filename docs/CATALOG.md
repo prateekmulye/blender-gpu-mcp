@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,986 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,672 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,758 bytes |
-| `serve --toolsets all` | Everything at once | 295 | 492,805 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 518,464 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,442 bytes |
 
 | Toolset | Tools of its own |
@@ -24,6 +24,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [uv](#uv) | 3 |
 | [motion](#motion) | 14 |
 | [crowds](#crowds) | 5 |
+| [dragon](#dragon) | 10 |
 | [precision](#precision) | 5 |
 | [render](#render) | 9 |
 | [rigging](#rigging) | 9 |
@@ -58,7 +59,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 295 | 39 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 305 | 49 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -1256,6 +1257,125 @@ Turn chosen agents into full rigged characters for close-ups, posing or GLB expo
 - **Example that ran:** `{"agents": [9], "crowd": "Street", "prefix": "Hero"}`
 - **Replies with:** collection, crowd, note, promoted
 - **Check with:** `crowd_info`
+
+## dragon
+
+### dragon_new
+
+Make a long wingless dragon in two colors, ready for close-ups: scales, belly plates, antlers, mane, whiskers, a calm face with lids and a jaw that opens, four clawed legs and a full skeleton. Faces -Y. Then give it a flight with dragon_act.
+
+- **Nearby jobs:** `creature_new` (horses, birds and fish for groups); `biped_new` (people)
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Its skeleton is its own: dragon_act moves it, or pose it by hand with pose_keys.
+
+### dragon_act
+
+Fly a dragon from a score in seconds: a path through the air, how it swims, what its head does, bites, blinks and fish it eats. The body follows its own path like a river and leans into turns; the head stays steady. Reports speed, lean, pull in g, how close the mouth comes to each fish and where the water is touched. Call it again to change the whole flight.
+
+- **Nearby jobs:** `walk_path` (people on a path); `keyframe` (anything else)
+- **Needs first:** dragon_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `anim_info`, `scene_check`
+- **Limits:** Writes the whole flight again; keys you changed by hand on that dragon are replaced.
+
+### dragon_fire
+
+Let a dragon breathe fire between two moments: rolling flames from the mouth with their own light. Hangs on the head, so it follows any change of the flight.
+
+- **Nearby jobs:** `gas_sim` (fire that is simulated and meets things)
+- **Needs first:** dragon_act
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+
+### mountains_new
+
+Stand a scene in a far country of steep limestone mountains with trees on their ledges and mist between them, as in Chinese ink painting. The ground around the scene goes on without a seam, and the scene itself stays as it is and clear of mist. Can carry a lake on to the horizon.
+
+- **Nearby jobs:** `terrain_new` (land one can walk on)
+- **Needs first:** the ground mesh of the scene
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`, `world_report`
+- **Limits:** Only a backdrop: nothing on it can be edited by rule later, only by hand.
+
+### mountains_peak
+
+Add one great snow mountain far behind the others, a wide volcano like Fuji with a crater rim, snow down its gullies and forest at its foot.
+
+- **Nearby jobs:** `terrain_new` (a mountain one can climb)
+- **Needs first:** mountains_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Camera clipping must reach it: camera_lens.
+
+### mountains_cave
+
+Add a rock hill with a deep cave in it, glowing from inside: a home for something large to come out of. It stands on the land that mountains_new made.
+
+- **Nearby jobs:** `terrain_shape` (hollows in terrain)
+- **Needs first:** mountains_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+
+### water_spray
+
+Throw up water where things meet it: splashes with a crown of drops, the spray of something swimming fast, drips off what comes out. Each drop flies by gravity and air, and any frame can be shown on its own. dragon_act lists where the water is touched. For waves on the water itself use water_surface.
+
+- **Nearby jobs:** `liquid_sim` (pouring and filling); `water_surface` (waves and wakes); `impact_debris` (dust and chips)
+- **Needs first:** animated objects or known times
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Drops do not push the water back.
+
+### plants_clear
+
+Remove the loose plants of one layer that stand under water or under another surface. Plants above it stay. With ground, the plants go wherever that ground lies under the surface, even if they hang in the air over a lake that was dug later; plants on the banks stay, and settle sets those down that hang over or under a bank that was reshaped. only_count says how many without changing anything. Ask first if an artist placed them.
+
+- **Nearby jobs:** `scatter` (make a layer again with other rules); `delete_object` (the whole layer)
+- **Needs first:** the surface above them
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `list_objects`
+- **Limits:** Save a checkpoint first; use only_count to see how many. Plants an artist pasted before a lake was dug hang over it: give ground, and settle for the banks.
+
+### sun_glow
+
+Put a sun one can look at into the sky, a bright disc with a soft glow, just where a sun lamp shines from. The sky, the lamp and the light in the scene stay as they are.
+
+- **Nearby jobs:** `world_sky` (a whole new sky with its own sun); `add_light` (light itself)
+- **Needs first:** a sun lamp
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** It gives no light of its own.
+
+### camera_shots
+
+Cut a film from several cameras in one call: each shot gets its own camera on a smooth path, standing still or riding along with something that moves, looking at one or more moving things, and the scene switches to it on time. Finish the movement first; call again with replace after changing it. Reports how fast each camera turns.
+
+- **Nearby jobs:** `set_camera` (one still camera); `camera_lens` (lens and focus of one camera); `storyboard` (plan before there is a scene)
+- **Needs first:** finished movement
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `frame_check`, `anim_info`
+- **Limits:** Follows what moves now: call again with replace when that changes.
 
 ## precision
 

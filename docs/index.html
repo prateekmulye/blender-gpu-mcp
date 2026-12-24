@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="blender-gpu-mcp">
 <meta property="og:title" content="blender-gpu-mcp: a safe, GPU-accelerated Blender MCP server">
-<meta property="og:description" content="Claude drives Blender 5.3 through 295 typed tools: Cycles on Metal, game-ready GLB, sprite atlases. No raw Python, no telemetry. Free and open source.">
+<meta property="og:description" content="Claude drives Blender 5.3 through 305 typed tools: Cycles on Metal, game-ready GLB, sprite atlases. No raw Python, no telemetry. Free and open source.">
 <meta property="og:url" content="https://prateekmulye.github.io/blender-gpu-mcp/">
 <meta property="og:image" content="https://prateekmulye.github.io/blender-gpu-mcp/images/product.jpg">
 <meta property="og:image:alt" content="A product render made by Claude through blender-gpu-mcp">
@@ -48,7 +48,7 @@
         "https://prateekmulye.github.io/blender-gpu-mcp/images/sprite-atlas-8dir.png"
       ],
       "featureList": [
-        "295 typed Blender tools in 34 toolsets, no raw Python execution",
+        "305 typed Blender tools in 35 toolsets, no raw Python execution",
         "Cycles GPU rendering on Apple Metal, OptiX, CUDA, HIP or oneAPI",
         "Game-ready GLB export with SHA-256 manifest and performance budget verdict",
         "Sprite atlases for Phaser and Bevy from 3D models or Grease Pencil",
@@ -62,7 +62,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         {"@type": "Question", "name": "What is blender-gpu-mcp?",
-         "acceptedAnswer": {"@type": "Answer", "text": "A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 295 typed tools. It is a single Rust binary, built Apple Silicon first, that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 305 typed tools. It is a single Rust binary, built Apple Silicon first, that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases."}},
         {"@type": "Question", "name": "How do I connect Blender to Claude Code?",
          "acceptedAnswer": {"@type": "Answer", "text": "Install Blender 5.3, install the server with: cargo install --git https://github.com/prateekmulye/blender-gpu-mcp --locked, then run: claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets. Claude Desktop, Cursor and other MCP clients use the same command."}},
         {"@type": "Question", "name": "Does it run Python that the AI writes?",
@@ -126,7 +126,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <li><strong>Apple Silicon first.</strong> A universal macOS binary. No Python environment, Node runtime or Rosetta to install. Most recorded tests ran on Linux and four on an M5 Pro; Windows is untested.</li>
 <li><strong>GPU rendering by default.</strong> Cycles on Metal, then OptiX, CUDA, HIP or oneAPI, with GPU denoising. CPU only when there is no GPU, and it says so.</li>
 <li><strong>Safe by design.</strong> No raw Python tool. Loopback socket with a 256-bit token, every path confined to one workspace, no telemetry.</li>
-<li><strong>Covers Blender's workspaces.</strong> 295 typed tools in 34 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing, storyboards and impossible geometry.</li>
+<li><strong>Covers Blender's workspaces.</strong> 305 typed tools in 35 toolsets: modeling, UV, sculpting, Grease Pencil 2D animation, rigging and animation, rendering and compositing, physics, camera tracking, video editing, storyboards and impossible geometry.</li>
 <li><strong>Game-ready output.</strong> GLB for three.js and Bevy, sprite atlases for Phaser and Bevy, and a manifest with SHA-256 checksums and a phone, web or desktop budget verdict.</li>
 <li><strong>Few tokens.</strong> Compact replies, a <code>batch</code> tool for up to 64 steps per call, and toolsets you switch on only when needed.</li>
 </ul>
@@ -147,7 +147,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <h2 id="proof">Every claim is measured</h2>
 <p>The numbers come from recorded runs in real Blender. <a href="proof.html">The proof page</a> has every claim, the line of code that decides it and the command that repeats it, and says what is not proven.</p>
 <!-- proof:start (written by scripts/proof.py page) -->
-<p>767 of 767 claims have a recorded run.</p>
+<p>774 of 774 claims have a recorded run.</p>
 <table>
 <thead><tr><th>We say</th><th>Measured</th></tr></thead>
 <tbody>
@@ -174,7 +174,7 @@ footer{padding:48px 20px 64px;color:var(--muted);font-size:.9rem}
 <tr><td><a href="proof.html#footage-on-three-of-four-real-handheld-shots-the-camera">The camera solves to under a pixel on three of four real handheld shots</a></td><td>0.951 px (limit: under 1)</td></tr>
 <tr><td><a href="proof.html#footage-clicked-once-sam-2-1-on-this-machine-overlaps">One click cuts a subject out of the test footage, worst frame against the true shape</a></td><td>98% (limit: at least 90)</td></tr>
 <tr><td><a href="proof.html#handoff-the-same-set-filmed-from-another-camera-is-caught">The same set filmed from another camera is caught</a></td><td>26.9% of the structure kept (limit: under 50)</td></tr>
-<tr><td><a href="proof.html#any-model-find-tools-finds-the-right-tool-from-plain-words">find_tools has the right tool in its first five for plain requests</a></td><td>98% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%)</td></tr>
+<tr><td><a href="proof.html#any-model-find-tools-finds-the-right-tool-from-plain-words">find_tools has the right tool in its first five for plain requests</a></td><td>96% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%)</td></tr>
 <tr><td><a href="proof.html#any-model-in-the-official-mcp-conformance-suite-revision-2025-11">The official MCP conformance suite finds no failure outside a published list of reasons</a></td><td>0</td></tr>
 <tr><td><a href="proof.html#live-in-the-open-window-what-the-artist-changes-by">Changes made by hand in the open window reach the assistant in words</a></td><td>holds</td></tr>
 <tr><td><a href="proof.html#fluids-in-a-real-dam-break-measured-at-marin-spheric">A simulated dam break follows the water heights measured in a laboratory</a></td><td>25.7 mm (limit: at most 55)</td></tr>
@@ -204,7 +204,7 @@ claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAss
 
 <h2 id="faq">FAQ</h2>
 <h3>What is blender-gpu-mcp?</h3>
-<p>A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 295 typed tools. It is a single Rust binary that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases.</p>
+<p>A free, open-source MCP server that lets Claude or any Model Context Protocol client drive Blender 5.3 through 305 typed tools. It is a single Rust binary that renders with Cycles on the Metal GPU and exports game-ready GLB files and sprite atlases.</p>
 <h3>How do I connect Blender to Claude Code?</h3>
 <p>Install Blender 5.3 and the server (see <a href="#install">Install</a>), then run <code>claude mcp add blender-gpu-mcp -- blender-gpu-mcp serve --workspace ~/BlenderAssets</code>. Claude Desktop, Cursor and other MCP clients use the same command.</p>
 <h3>Does it run Python that the AI writes?</h3>

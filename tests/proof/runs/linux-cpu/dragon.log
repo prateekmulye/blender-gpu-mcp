@@ -1,0 +1,93 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  render_settings: {"fps":24,"frames":[1,48],"look":"None","set":["fps","frame_range"],"view":"AgX"}
+ok  mesh_from_data: {"faces":1600,"name":"Meadow","repaired":false,"verts":1681}
+err mountains_new: farthest must lie beyond nearest, which is 300 m here
+err mountains_new: no material named Nobody's water
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#ff0000","material":"Mountains Rock"}
+ok  mountains_new: {"collection":"Mountains","land":"Mountains Land","mountains":6,"nearest_m":561.8,"note":"every mountain is an object: move, turn or scale it by hand; its bushes follow. 
+err mountains_new: Mountains exists already; move its mountains by hand or choose another name
+err mountains_new: no object named 'Nothing'. The scene has: Meadow, Mountains Land, Mountains 01, Mountains 02, Mountains 03, Mountains 04, Mountains 05, Mountains 06
+ok  mountains_peak: {"object":"Snow","radius_m":2450,"rim_radius_m":102.2,"top_z":1241.9}
+ok  mountains_cave: {"deep_m":44,"half_wide_m":6.5,"lamps":["Home Glow 1","Home Glow 2"],"object":"Home","way_in":[[100,40,12],[140,40,12]]}
+err mountains_cave: facing must be a direction [x, y]
+ok  dragon_new: {"armature":"Long","bones":94,"length_m":26,"objects":["Long Body","Long Mane"],"vertices":102804}
+err dragon_new: an object named Long already exists
+err dragon_new: there are no mountains named Hills nobody made; make them with mountains_new first
+err dragon_act: Meadow is not a dragon made by dragon_new
+err dragon_act: the path must cover the whole time, from t 0 to seconds
+ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm":2.6,"name":"Leaper"}],"frames":[1,337],"head_off_target_cm":66.7,"most_lean_deg":0.5,"most_pull_g":0.39,"
+ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm":417,"name":"Leaper","note":"out of reach: catch it nearer to the chest, or let the path come closer"}],"f
+ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm":2.6,"name":"Leaper"}],"frames":[1,337],"head_off_target_cm":66.7,"most_lean_deg":0.5,"most_pull_g":0.39,"
+ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[1,337],"name":"Long Flight","users":1},{"frames
+ok  dragon_fire: {"fire":"Long Fire","frames":[227,281],"light":"Long Fire Light","reach_m":9}
+err dragon_fire: to_t must come after from_t
+ok  add_primitive: {"bottom":-0.5,"location":[50,50,0],"name":"Face","size":[1,1,1],"top":0.5}
+ok  keyframe: {"frame":1,"keyed":["location"],"name":"Face"}
+ok  keyframe: {"changed":{"location":[[50,50,0],[50,50,3]]},"frame":20,"keyed":["location"],"name":"Face","note":"this key joins the ones at other_keys, which stay. To make motion that
+ok  anim_info: {"actions":[{"frames":[1,20],"name":"FaceAction","users":1},{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":
+ok  anim_info: {"actions":[{"frames":[1,20],"name":"FaceAction","users":1},{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":
+err dragon_act: Face is already in the scene and is not a fish made by dragon_act; give the fish another name. Nothing was changed
+ok  anim_info: {"actions":[{"frames":[1,20],"name":"FaceAction","users":1},{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":
+ok  anim_info: {"actions":[{"frames":[1,20],"name":"FaceAction","users":1},{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":
+ok  set_props: {"changed":{"name":["FaceAction","Snack Move"]},"set":["name"],"target":"actions/FaceAction"}
+ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[226,281],"name":"Long Fire Burn","users":1},{"f
+ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm":2.6,"name":"Leaper"},{"name":"Snack"}],"frames":[1,337],"head_off_target_cm":66.7,"most_lean_deg":0.5,"mo
+ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[226,281],"name":"Long Fire Burn","users":1},{"f
+err dragon_act: each fish needs its own name
+err dragon_act: fish Leaper must leap at 0 or later and be caught after that, within the 14 seconds
+err dragon_act: fish Idle needs eaten or leap
+ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[226,281],"name":"Long Fire Burn","users":1},{"f
+ok  dragon_new: {"armature":"Rival","bones":94,"length_m":39,"objects":["Rival Body","Rival Mane"],"vertices":102804}
+ok  dragon_new: {"armature":"Unflown","bones":94,"length_m":26,"objects":["Unflown Body","Unflown Mane"],"vertices":102804}
+err dragon_act: follow names a dragon that has no flight yet: give that one its dragon_act first, then this one again
+err dragon_act: Long has no bone wing
+err dragon_act: track needs at or follow
+ok  dragon_act: {"dragon":"Unflown","fish":[],"frames":[1,13],"head_off_target_cm":0,"most_lean_deg":1.7,"most_pull_g":0.31,"speed_m_s":[1.9,2.4],"splashes":[]}
+ok  dragon_act: {"dragon":"Unflown","fish":[],"frames":[1,49],"head_off_target_cm":0,"most_lean_deg":0,"most_pull_g":0,"speed_m_s":[0,0],"splashes":[]}
+err dragon_act: follow goes with track or bite
+ok  dragon_act: {"dragon":"Rival","fish":[],"frames":[1,145],"head_off_target_cm":81.3,"most_lean_deg":0,"most_pull_g":0.08,"speed_m_s":[3.9,4],"splashes":[]}
+err dragon_act: Snack is a fish of Long; give this one another name. Nothing was changed
+ok  add_primitive: {"bottom":0.5,"location":[0,0,0.5],"name":"Lake","size":[40,40,0],"top":0.5}
+ok  water_spray: {"drops":1300,"frames":[145,336],"splashes":[{"drops":500,"t":11.4},{"drops":800,"t":6}],"spray":"Splash"}
+err water_spray: an object named Splash already exists; replace makes this spray again
+err water_spray: Long has no bone named wing
+ok  mesh_from_data: {"faces":0,"name":"Tufts","repaired":false,"verts":49}
+ok  plants_clear: {"left":33,"plants":"Tufts","would_clear":16}
+ok  plants_clear: {"cleared":16,"left":33,"plants":"Tufts"}
+ok  plants_clear: {"cleared":0,"left":33,"plants":"Tufts"}
+err plants_clear: Meadow is a shape, not a layer of plants; nothing was changed
+ok  mesh_from_data: {"faces":0,"name":"Shore","repaired":false,"verts":7}
+ok  plants_clear: {"left":4,"plants":"Shore","would_clear":3}
+ok  mesh_from_data: {"faces":2,"name":"Bed","repaired":false,"verts":8}
+ok  mesh_from_data: {"faces":0,"name":"Hung","repaired":false,"verts":5}
+ok  plants_clear: {"left":5,"plants":"Hung","would_clear":0}
+ok  plants_clear: {"cleared":2,"left":3,"note":"1 plants stand beside Bed and stay","off_the_ground":1,"plants":"Hung"}
+err plants_clear: settle needs ground: what the plants are set down on
+ok  mesh_from_data: {"faces":1,"name":"Shelf","repaired":false,"verts":4}
+ok  plants_clear: {"cleared":0,"left":3,"plants":"Hung","settled":3}
+ok  plants_clear: {"cleared":0,"left":3,"plants":"Hung","settled":0}
+ok  plants_clear: {"cleared":3,"left":4,"plants":"Shore"}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  markers: {"markers":[{"camera":"Camera","frame":121,"name":"My cut"}]}
+err camera_shots: the timeline already cuts to Camera at frame 121, where Close should start; move or delete that marker first. Nothing was changed
+ok  markers: {"markers":[]}
+err camera_shots: Wide starts at the same frame as another shot; only one of them would show
+err camera_shots: Blind looks at the place it stands on
+ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Wide","fastest_move_m_s":0.9,"fastest_turn_deg_s":17.9,"frames":[1,120]},{"camera":"Close","fastest_move_m_s":7.3,"fastest_turn_deg_s
+err camera_shots: an object named Wide already exists; replace changes a shot made here before
+ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Wide","fastest_move_m_s":0.9,"fastest_turn_deg_s":17.9,"frames":[1,120]},{"camera":"Close","fastest_move_m_s":7.3,"fastest_turn_deg_s
+ok  dragon_act: {"dragon":"Unflown","fish":[],"frames":[1,49],"head_off_target_cm":0,"most_lean_deg":3,"most_pull_g":1.44,"speed_m_s":[0,4],"splashes":[]}
+ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Still","fastest_move_m_s":0,"fastest_turn_deg_s":33.4,"frames":[3,24]}]}
+ok  camera_shots: {"frame_end":337,"shots":[{"camera":"Still","fastest_move_m_s":0,"fastest_turn_deg_s":187.7,"frames":[3,24]}]}
+ok  markers: {"markers":[{"camera":"Wide","frame":1,"name":"Wide"},{"camera":"Close","frame":121,"name":"Close"}]}
+err camera_shots: Long has no bone named wing
+ok  add_light: {"energy":3,"name":"Sunny"}
+ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Sun Glow","toward":[0,-0.866,0.5]}
+err sun_glow: Long is not a sun lamp
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#ff0000","material":"Dawn"}
+ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
+ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
+ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":10.4,"siz
+DRAGON CHECK PASSED

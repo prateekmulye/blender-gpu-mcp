@@ -1,0 +1,97 @@
+{
+ "suite": "tests/dragon.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "anim_info": {
+   "ok": 8,
+   "refused": 0
+  },
+  "camera_shots": {
+   "ok": 4,
+   "refused": 5
+  },
+  "describe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "dragon_act": {
+   "ok": 8,
+   "refused": 11
+  },
+  "dragon_fire": {
+   "ok": 1,
+   "refused": 1
+  },
+  "dragon_new": {
+   "ok": 3,
+   "refused": 2
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "markers": {
+   "ok": 3,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 6,
+   "refused": 0
+  },
+  "mountains_cave": {
+   "ok": 1,
+   "refused": 1
+  },
+  "mountains_new": {
+   "ok": 1,
+   "refused": 4
+  },
+  "mountains_peak": {
+   "ok": 1,
+   "refused": 0
+  },
+  "plants_clear": {
+   "ok": 9,
+   "refused": 2
+  },
+  "render_animation": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_settings": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sun_glow": {
+   "ok": 2,
+   "refused": 1
+  },
+  "water_spray": {
+   "ok": 1,
+   "refused": 2
+  }
+ }
+}

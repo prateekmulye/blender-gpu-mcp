@@ -155,6 +155,16 @@ crowd_cast: choose who is in the crowd, extras, different clothes and colors, ma
 crowd_new: crowd of people walking, busy street, herd of animals, flock of birds, school of fish, stampede, run from danger, place feels empty, lifeless, deserted, add life, passers-by, audience, spectators
 crowd_info: how many people in the crowd, do they bump into each other, who is closest to the camera
 crowd_promote: close-up of one person in the crowd, make a crowd member a real character
+dragon_new: dragon, Chinese dragon, long, eastern, wingless, serpent, mythical creature, monster, two colors
+dragon_act: make the dragon fly, eat, drink from the lake, catch a fish, land on the water, look at the camera, chase the sun, calm slow flight
+dragon_fire: dragon breathes fire, flames from the mouth, spits fire at the camera
+mountains_new: Chinese mountains in the background, misty karst landscape, backdrop, limestone towers, big lake to the horizon, ink painting
+mountains_peak: big Japanese mountain, Mount Fuji, snow capped volcano far in the back
+mountains_cave: cave, lair, den, a home the dragon comes out of, cavern in the rock
+water_spray: splash, droplets, spray, drips, water dripping off, fish jumps out of the water, something falls in the pond
+plants_clear: remove the grass inside the pond, plants growing through the water, clear grass under the lake
+sun_glow: visible sun in the sky, sun disc, chasing the sun, glow around the sun, sunset ball
+camera_shots: cut between cameras, several shots, camera follows the dragon, chase cam, film edit in the scene, camera shake, reel
 terrain_new: make a landscape, mountains, hills, desert, canyon, island, volcano, moon surface, ground from a heightmap
 terrain_erode: weather the terrain, carve valleys, add rain erosion, rockslides, make mountains look natural
 terrain_shape: add a hill, ridge, river, lake bed, crater or flat building pad at a place

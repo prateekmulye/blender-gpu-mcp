@@ -1,0 +1,76 @@
+{
+ "suite": "tests/dragon.py",
+ "command": "python3 tests/dragon.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 10:40 UTC",
+ "seconds": 20,
+ "commit": "cd4eb07f8d3c",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "219ff9aafc9ade95",
+ "product": "5ee2105ea05f77a4",
+ "calls": 62,
+ "refused": 29,
+ "claims": [
+  {
+   "claim": "A flying dragon catches a leaping fish with its mouth less than 25 cm from it",
+   "line": "assert caught[\"mouth_misses_by_cm\"] < 25, caught",
+   "times": 1,
+   "checks": [
+    {
+     "what": "caught['mouth_misses_by_cm']",
+     "measured": 2.6,
+     "is": "<",
+     "limit": 25
+    }
+   ]
+  },
+  {
+   "claim": "The same dragon score gives the same flight twice",
+   "line": "assert again == act, \"the same score must give the same flight\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "All cuts of a film come from one call, and the same call gives the same cuts again",
+   "line": "assert s(\"camera_shots\", shots=shots, replace=True) == cut",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Plants under a lake are counted first, then exactly that many are taken away",
+   "line": "assert gone[\"cleared\"] == under[\"would_clear\"], gone",
+   "times": 1,
+   "checks": [
+    {
+     "what": "gone['cleared']",
+     "measured": 16,
+     "is": "==",
+     "limit": 16
+    }
+   ]
+  },
+  {
+   "claim": "Plants above the water stay when the ones under it are cleared",
+   "line": "assert s(\"plants_clear\", plants=\"Shore\", under=\"Lake\", only_count=True) == {\"plants\": \"Shore\", \"would_clear\": 3, \"left\": 4}",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A dragon never takes an artist's object for its fish: the call is refused and nothing changes",
+   "line": "assert [s(\"anim_info\", object=\"Face\"), s(\"anim_info\", object=\"Long\")] == before",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An artist's action stays as it is, even when it has the name the dragon would use",
+   "line": "assert played() == kept",
+   "times": 2,
+   "checks": []
+  }
+ ]
+}
