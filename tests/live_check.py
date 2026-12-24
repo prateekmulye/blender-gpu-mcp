@@ -37,9 +37,18 @@ with socket.socket() as s:
     port = s.getsockname()[1]
 
 START = f"""
-import sys
+import bpy, os, sys
+bpy.data.objects["Cube"].name = "Vase"  # work of the artist, in no file
+no_room = {os.path.join(ws, "no-room")!r}
 sys.path.insert(0, {os.path.dirname(bridge_dir)!r})
 from gpu_mcp_bridge import live
+from gpu_mcp_bridge import ops
+save = ops.save_copy
+def full_disk(*args, **more):
+    if os.path.exists(no_room):
+        raise OSError("No space left on device")
+    return save(*args, **more)
+ops.save_copy = full_disk
 live.start({port}, {ws!r})
 print("LIVE BRIDGE UP", flush=True)
 """
@@ -84,12 +93,24 @@ class Server:
         return text
 
     def objects(self):
-        return sorted(o["name"] for o in json.loads(self.tool("list_objects"))["objects"])
+        return sorted(o["name"] for o in json.loads(self.tool("list_objects").split("\n")[-1])["objects"])
 
 
 t0 = time.time()
 b = open_blender()
 s = Server()
+
+# The first change in a Blender that the artist opened: there is a way back, or it is not made.
+open(os.path.join(ws, "no-room"), "w").close()
+err = s.tool("delete_object", ok=False, name="Vase")
+assert "nothing was changed" in err and "No space left" in err and "Vase" in s.objects(), err
+s.tool("render", output="renders/first.png", engine="eevee", width=64, height=64, samples=1)  # pictures need no way back
+os.remove(os.path.join(ws, "no-room"))
+s.tool("delete_object", name="Vase")
+assert "Vase" not in s.objects()
+s.tool("checkpoint", action="undo")
+assert "Vase" in s.objects(), "the first delete in the artist's own Blender could not be undone"
+
 s.tool("reset_scene")
 s.tool("add_primitive", kind="cube", name="Crate", size=1)
 assert os.path.isfile(os.path.join(ws, ".bgmcp/autosave.blend")), "live mode autosaves a copy"
