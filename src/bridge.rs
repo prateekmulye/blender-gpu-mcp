@@ -33,16 +33,16 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     ),
     ("ops.py", include_str!("../addon/gpu_mcp_bridge/ops.py")),
     (
+        "census.py",
+        include_str!("../addon/gpu_mcp_bridge/census.py"),
+    ),
+    (
         "picture_fix.py",
         include_str!("../addon/gpu_mcp_bridge/picture_fix.py"),
     ),
     (
         "one_copy.py",
         include_str!("../addon/gpu_mcp_bridge/one_copy.py"),
-    ),
-    (
-        "census.py",
-        include_str!("../addon/gpu_mcp_bridge/census.py"),
     ),
     (
         "ops_exact.py",
@@ -231,6 +231,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/building_looks.py"),
     ),
     (
+        "room_math.py",
+        include_str!("../addon/gpu_mcp_bridge/room_math.py"),
+    ),
+    (
+        "room_parts.py",
+        include_str!("../addon/gpu_mcp_bridge/room_parts.py"),
+    ),
+    (
         "building_parts.py",
         include_str!("../addon/gpu_mcp_bridge/building_parts.py"),
     ),
@@ -356,6 +364,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/frame_jobs.py"),
     ),
     (
+        "same_picture.py",
+        include_str!("../addon/gpu_mcp_bridge/same_picture.py"),
+    ),
+    (
         "render_scope.py",
         include_str!("../addon/gpu_mcp_bridge/render_scope.py"),
     ),
@@ -386,6 +398,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_garment.py",
         include_str!("../addon/gpu_mcp_bridge/ops_garment.py"),
+    ),
+    (
+        "ops_budget.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_budget.py"),
+    ),
+    (
+        "ops_copies.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_copies.py"),
     ),
     (
         "ops_keys.py",
@@ -751,6 +771,9 @@ impl Bridge {
         conn.last_used = Instant::now();
         match res {
             Ok(resp) => {
+                for f in resp["wrote"].as_array().into_iter().flatten() {
+                    crate::moving::wrote(f[0].as_str().unwrap_or(""), &f[1]);
+                }
                 if resp.get("ok") == Some(&Value::Bool(true)) {
                     Ok(resp.get("result").cloned().unwrap_or(Value::Null))
                 } else {

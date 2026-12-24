@@ -1,5 +1,5 @@
 {
- "source": "fc6f317612ac9ba7d54d7024d5758aec910a1a33397a4838acee022f5fdd7c0f",
+ "source": "4639e73c518dbcb0b37d3e34ae25afdff8d611c8e70e97d40ccda33fc7a71e8b",
  "tasks": [
   {
    "workspace": "Layout",
@@ -11,6 +11,7 @@
     "OBJECT primitive_cylinder_add",
     "OBJECT primitive_cone_add"
    ],
+   "code": "cf70d83b15a2f67e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -24,6 +25,7 @@
    "covers": [
     "OBJECT primitive_quad_sphere_add"
    ],
+   "code": "f59cbc9ec0488cc6",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -42,6 +44,7 @@
     "SHARED transform",
     "SHARED scale_cage"
    ],
+   "code": "482856e6ff04b470",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -54,6 +57,7 @@
    "workspace": "Layout",
    "task": "Stand one object on another",
    "covers": [],
+   "code": "acad3171b3a6177d",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -66,6 +70,7 @@
    "workspace": "Layout",
    "task": "Line up objects along an axis",
    "covers": [],
+   "code": "60b557bd2074adc3",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -77,6 +82,7 @@
    "workspace": "Layout",
    "task": "Scatter positions and turns at random",
    "covers": [],
+   "code": "74613eb8e8b62ade",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -88,6 +94,7 @@
    "workspace": "Layout",
    "task": "Mirror an object",
    "covers": [],
+   "code": "78625c8685900628",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -99,6 +106,7 @@
    "workspace": "Layout",
    "task": "Duplicate, linked or independent",
    "covers": [],
+   "code": "e320b3314f8321dc",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -110,6 +118,7 @@
    "workspace": "Layout",
    "task": "Parent objects and keep them in place",
    "covers": [],
+   "code": "310afe8275dcdf84",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -123,6 +132,7 @@
    "workspace": "Layout",
    "task": "Move an object's origin",
    "covers": [],
+   "code": "a446676193d576cf",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -136,6 +146,7 @@
    "workspace": "Layout",
    "task": "Apply rotation and scale",
    "covers": [],
+   "code": "8be1e0d7b2b4858f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -148,6 +159,7 @@
    "workspace": "Layout",
    "task": "Sort objects into collections and hide a collection",
    "covers": [],
+   "code": "eae63a6ac648c45a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -160,6 +172,7 @@
    "workspace": "Layout",
    "task": "Place many copies of a collection as instances",
    "covers": [],
+   "code": "644e4343a22f87c5",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -172,6 +185,7 @@
    "workspace": "Layout",
    "task": "Hide objects from the view or the render",
    "covers": [],
+   "code": "370ef6751f745c4a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -183,6 +197,7 @@
    "workspace": "Layout",
    "task": "Lock an object against moving",
    "covers": [],
+   "code": "e260af960a921ccf",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -194,6 +209,7 @@
    "workspace": "Layout",
    "task": "Rename objects and data",
    "covers": [],
+   "code": "6bb38c6a3a5e46e5",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -205,6 +221,7 @@
    "workspace": "Layout",
    "task": "Add cameras and lights and aim them",
    "covers": [],
+   "code": "ac9fe127737e6278",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -218,6 +235,7 @@
    "workspace": "Layout",
    "task": "Join and separate objects",
    "covers": [],
+   "code": "19e3f7d3f6afc058",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -230,6 +248,7 @@
    "workspace": "Layout",
    "task": "Save a restore point and go back to it",
    "covers": [],
+   "code": "517001cd6d4362f2",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -244,6 +263,7 @@
    "covers": [
     "SHARED measure"
    ],
+   "code": "5f3e843ff5473712",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -260,6 +280,7 @@
     "SHARED sample*",
     "SHARED eyedropper"
    ],
+   "code": "2ed692236d875bdd",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -272,6 +293,7 @@
    "workspace": "Layout",
    "task": "Publish an asset and reuse it by version",
    "covers": [],
+   "code": "6d44877f811e4371",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -289,7 +311,8 @@
     "SHARED annotate*"
    ],
    "state": "missing",
-   "why": "Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead."
+   "why": "Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead.",
+   "by_hand": true
   },
   {
    "workspace": "Layout",
@@ -300,7 +323,8 @@
    "partly": [
     "asset_publish",
     "asset_link"
-   ]
+   ],
+   "by_hand": true
   },
   {
    "workspace": "Layout",
@@ -311,7 +335,8 @@
    "partly": [
     "scene_check",
     "render"
-   ]
+   ],
+   "by_hand": true
   },
   {
    "workspace": "Layout",
@@ -369,6 +394,7 @@
    "covers": [
     "EDIT_MESH primitive_*"
    ],
+   "code": "8f8de0db53f472ce",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -385,6 +411,7 @@
     "EDIT_MESH rotate",
     "EDIT_MESH scale"
    ],
+   "code": "95245c7e7343f96c",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -402,6 +429,7 @@
     "EDIT_MESH extrude_along_normals",
     "EDIT_MESH extrude_to_cursor"
    ],
+   "code": "36d874ca11fbc775",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -416,6 +444,7 @@
    "covers": [
     "EDIT_MESH extrude_manifold"
    ],
+   "code": "99b078e57ed9deae",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -431,6 +460,7 @@
    "covers": [
     "EDIT_MESH inset_faces"
    ],
+   "code": "76501e84f610f774",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -445,6 +475,7 @@
    "covers": [
     "EDIT_MESH bevel"
    ],
+   "code": "b4892a693f26bf9d",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -459,6 +490,7 @@
    "covers": [
     "EDIT_MESH loop_cut"
    ],
+   "code": "42d023b58a290c24",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -473,6 +505,7 @@
    "covers": [
     "EDIT_MESH offset_edge_loop_cut"
    ],
+   "code": "ab70cca8c3f13d35",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -488,6 +521,7 @@
    "covers": [
     "EDIT_MESH bisect"
    ],
+   "code": "0b5b9a0fef26a0d9",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -502,6 +536,7 @@
    "covers": [
     "EDIT_MESH knife"
    ],
+   "code": "4410170e418d6601",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -520,6 +555,7 @@
     "EDIT_MESH edge_slide",
     "EDIT_MESH vertex_slide"
    ],
+   "code": "5a2c0016afa85778",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -535,6 +571,7 @@
    "covers": [
     "EDIT_MESH spin"
    ],
+   "code": "5d5b93adcf240234",
    "state": "proven",
    "tools": [
     "mesh_from_data",
@@ -550,6 +587,7 @@
     "EDIT_MESH rip_region",
     "EDIT_MESH rip_edge"
    ],
+   "code": "a10a59ec1b8ded3f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -565,6 +603,7 @@
    "covers": [
     "EDIT_MESH shear"
    ],
+   "code": "f7659e28ad439534",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -578,6 +617,7 @@
    "covers": [
     "EDIT_MESH to_sphere"
    ],
+   "code": "966cccd0c4a9e253",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -591,6 +631,7 @@
    "covers": [
     "EDIT_MESH randomize"
    ],
+   "code": "d084944d7ad2e0a3",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -604,6 +645,7 @@
    "covers": [
     "EDIT_MESH shrink_fatten"
    ],
+   "code": "4d2fc12bd9502d4c",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -617,6 +659,7 @@
    "covers": [
     "EDIT_MESH push_pull"
    ],
+   "code": "22293d5247f55eb4",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -630,6 +673,7 @@
    "covers": [
     "EDIT_MESH smooth"
    ],
+   "code": "845d751a12ed106d",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -643,6 +687,7 @@
    "covers": [
     "EDIT_MESH poly_build"
    ],
+   "code": "195cab95e9163e73",
    "state": "proven",
    "tools": [
     "mesh_from_data",
@@ -655,6 +700,7 @@
    "workspace": "Modeling",
    "task": "Bridge, fill and grid-fill holes",
    "covers": [],
+   "code": "88c9e929a4b8c198",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -668,6 +714,7 @@
    "workspace": "Modeling",
    "task": "Cut, join and intersect solids",
    "covers": [],
+   "code": "c5d0bd6b9c3ec374",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -681,6 +728,7 @@
    "workspace": "Modeling",
    "task": "Find and fix bad geometry",
    "covers": [],
+   "code": "72cf8e135d3ff6f1",
    "state": "proven",
    "tools": [
     "mesh_from_data",
@@ -693,6 +741,7 @@
    "workspace": "Modeling",
    "task": "Stack modifiers without changing the mesh",
    "covers": [],
+   "code": "f993fa5b2fb4ea03",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -705,6 +754,7 @@
    "workspace": "Modeling",
    "task": "Wrap a clean mesh over a dense one",
    "covers": [],
+   "code": "92aaa6f2bf698fbf",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -717,6 +767,7 @@
    "workspace": "Modeling",
    "task": "Set creases, bevel weights, sharp edges and custom normals",
    "covers": [],
+   "code": "941046712abbcf7b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -735,6 +786,7 @@
     "EDIT_CURVE extrude",
     "EDIT_CURVE extrude_cursor"
    ],
+   "code": "ac391652f92e6488",
    "state": "proven",
    "tools": [
     "curve_new",
@@ -752,6 +804,7 @@
     "EDIT_CURVE shear",
     "EDIT_CURVE randomize"
    ],
+   "code": "870ac2052287e9f9",
    "state": "proven",
    "tools": [
     "curve_new",
@@ -766,6 +819,7 @@
     "EDIT_CURVE radius",
     "EDIT_CURVE tilt"
    ],
+   "code": "d8f2cc459c63f3d8",
    "state": "proven",
    "tools": [
     "curve_new",
@@ -782,6 +836,7 @@
     "EDIT_SURFACE scale",
     "EDIT_SURFACE shear"
    ],
+   "code": "4aac213d3dbbfc29",
    "state": "proven",
    "tools": [
     "run_op"
@@ -797,6 +852,7 @@
     "EDIT_METABALL scale",
     "EDIT_METABALL shear"
    ],
+   "code": "fff55bee0ba1f57c",
    "state": "proven",
    "tools": [
     "run_op",
@@ -814,6 +870,7 @@
     "EDIT_LATTICE scale",
     "EDIT_LATTICE shear"
    ],
+   "code": "f0f1596c6df44fd3",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -831,6 +888,7 @@
     "EDIT_POINTCLOUD rotate",
     "EDIT_POINTCLOUD scale"
    ],
+   "code": "c17094c8e6f71453",
    "state": "proven",
    "tools": [
     "run_op"
@@ -843,6 +901,7 @@
    "covers": [
     "SHARED select_text"
    ],
+   "code": "566c3fcc61855c15",
    "state": "proven",
    "tools": [
     "text_new",
@@ -855,6 +914,7 @@
    "workspace": "Modeling",
    "task": "Remesh and retopologize to clean quads",
    "covers": [],
+   "code": "2a7a8f453064fe8e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -867,6 +927,7 @@
    "workspace": "Modeling",
    "task": "Make low-poly versions at a triangle budget",
    "covers": [],
+   "code": "c5938596abec038e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -892,6 +953,7 @@
    "workspace": "UV Editing",
    "task": "Unwrap along seams",
    "covers": [],
+   "code": "66c01fbdd6ad7981",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -905,6 +967,7 @@
    "workspace": "UV Editing",
    "task": "Unwrap automatically and pack",
    "covers": [],
+   "code": "c976e19fb331fa61",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -917,6 +980,7 @@
    "workspace": "UV Editing",
    "task": "Project from a cube, cylinder, sphere or lightmap",
    "covers": [],
+   "code": "d6a0cdab1e854549",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -932,6 +996,7 @@
     "IMAGE UV rotate",
     "IMAGE UV scale"
    ],
+   "code": "79090c9a7cf51ef8",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -946,6 +1011,7 @@
    "covers": [
     "IMAGE UV uv_sculpt_relax"
    ],
+   "code": "8250877ac90f6936",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -958,6 +1024,7 @@
    "workspace": "UV Editing",
    "task": "Pin, align, straighten and weld UVs",
    "covers": [],
+   "code": "1ed6be1f86b84d68",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -970,6 +1037,7 @@
    "workspace": "UV Editing",
    "task": "Make every island the same texel density",
    "covers": [],
+   "code": "f0fd4ff46b88c4d5",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -982,6 +1050,7 @@
    "workspace": "UV Editing",
    "task": "Check stretching with a checker picture",
    "covers": [],
+   "code": "7efa33722a6a4c82",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -997,6 +1066,7 @@
    "workspace": "UV Editing",
    "task": "Keep several UV maps on one mesh",
    "covers": [],
+   "code": "7b03dbc9e07ced53",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1010,6 +1080,7 @@
    "covers": [
     "IMAGE UV rip_region"
    ],
+   "code": "e1ecc74562840b33",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1024,6 +1095,7 @@
     "IMAGE UV uv_sculpt_grab",
     "IMAGE UV uv_sculpt_pinch"
    ],
+   "code": "a5ebeb5b44befe39",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1035,6 +1107,7 @@
    "workspace": "UV Editing",
    "task": "Spread islands over several tiles (UDIM)",
    "covers": [],
+   "code": "620277642e884949",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1061,6 +1134,7 @@
     "brush SCULPT DRAW",
     "SCULPT brush"
    ],
+   "code": "2189ed24b2433cd8",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1076,6 +1150,7 @@
    "covers": [
     "brush SCULPT CLAY"
    ],
+   "code": "26b9a4701872b181",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1091,6 +1166,7 @@
    "covers": [
     "brush SCULPT INFLATE"
    ],
+   "code": "2660e643a886a303",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1106,6 +1182,7 @@
    "covers": [
     "brush SCULPT SMOOTH"
    ],
+   "code": "7626c9702a3fcccc",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1121,6 +1198,7 @@
    "covers": [
     "brush SCULPT PLANE"
    ],
+   "code": "232a6adf621227db",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1136,6 +1214,7 @@
    "covers": [
     "brush SCULPT PINCH"
    ],
+   "code": "6de9f2d301dfc2d9",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1151,6 +1230,7 @@
    "covers": [
     "brush SCULPT CREASE"
    ],
+   "code": "8178e63d8264207f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1166,6 +1246,7 @@
    "covers": [
     "brush SCULPT GRAB"
    ],
+   "code": "d8f7b3d99e6d9cdc",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1179,6 +1260,7 @@
    "workspace": "Sculpting",
    "task": "Sculpt both sides at once",
    "covers": [],
+   "code": "0ee23bb5f0060102",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1196,6 +1278,7 @@
     "SCULPT rotate",
     "SCULPT scale"
    ],
+   "code": "396ad29dadf078d6",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1211,6 +1294,7 @@
    "covers": [
     "SCULPT mesh_filter"
    ],
+   "code": "1f7d6b0f0e23f806",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1223,6 +1307,7 @@
    "workspace": "Sculpting",
    "task": "Mask by dents, flood fill, grow and blur the mask",
    "covers": [],
+   "code": "dd3feff09c89b9b3",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1237,6 +1322,7 @@
    "covers": [
     "SCULPT face_set_edit"
    ],
+   "code": "5682ad13c536f90c",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1249,6 +1335,7 @@
    "workspace": "Sculpting",
    "task": "Mirror a sculpt onto the other side",
    "covers": [],
+   "code": "c9e3b162e84eb2b4",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1263,6 +1350,7 @@
    "workspace": "Sculpting",
    "task": "Rebuild an even mesh for more detail",
    "covers": [],
+   "code": "278e3987c5ad4423",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1275,6 +1363,7 @@
    "workspace": "Sculpting",
    "task": "Work in levels of detail (multires)",
    "covers": [],
+   "code": "74e928c6a6195181",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1287,6 +1376,7 @@
    "workspace": "Sculpting",
    "task": "Add procedural skin, rock or fabric detail",
    "covers": [],
+   "code": "3ad7db060108199a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1301,6 +1391,7 @@
    "covers": [
     "SCULPT primitive_*"
    ],
+   "code": "2b155120b6a8379d",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1314,6 +1405,7 @@
    "workspace": "Sculpting",
    "task": "Bake sculpted detail into a normal map",
    "covers": [],
+   "code": "20b76994e47452a2",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1329,6 +1421,7 @@
    "covers": [
     "brush SCULPT CLAY_STRIPS"
    ],
+   "code": "972656b7791b9ea3",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1342,6 +1435,7 @@
    "covers": [
     "brush SCULPT CLAY_THUMB"
    ],
+   "code": "ed3d58f8bc8a2579",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1355,6 +1449,7 @@
    "covers": [
     "brush SCULPT BLOB"
    ],
+   "code": "9cfe03d80e9fdad3",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1368,6 +1463,7 @@
    "covers": [
     "brush SCULPT LAYER"
    ],
+   "code": "0d0ee868414b438e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1381,6 +1477,7 @@
    "covers": [
     "brush SCULPT DRAW_SHARP"
    ],
+   "code": "1ff7a352c57c1f9f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1394,6 +1491,7 @@
    "covers": [
     "brush SCULPT MULTIPLANE_SCRAPE"
    ],
+   "code": "38f471be08941fcc",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1407,6 +1505,7 @@
    "covers": [
     "brush SCULPT SNAKE_HOOK"
    ],
+   "code": "b234b68a014da81f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1420,6 +1519,7 @@
    "covers": [
     "brush SCULPT THUMB"
    ],
+   "code": "5388572c48cc781f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1433,6 +1533,7 @@
    "covers": [
     "brush SCULPT NUDGE"
    ],
+   "code": "3032a31694548eaa",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1446,6 +1547,7 @@
    "covers": [
     "brush SCULPT ELASTIC_DEFORM"
    ],
+   "code": "34aac804a32e2038",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1459,6 +1561,7 @@
    "covers": [
     "brush SCULPT POSE"
    ],
+   "code": "d9c169396a4126e5",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1472,6 +1575,7 @@
    "covers": [
     "brush SCULPT ROTATE"
    ],
+   "code": "c2e139e3add6948f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1485,6 +1589,7 @@
    "covers": [
     "brush SCULPT CLOTH"
    ],
+   "code": "1a532378b4d6b197",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1498,6 +1603,7 @@
    "covers": [
     "brush SCULPT TOPOLOGY"
    ],
+   "code": "5f5f035d84de8ac1",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1511,6 +1617,7 @@
    "covers": [
     "brush SCULPT BOUNDARY"
    ],
+   "code": "355ab4bee8f01777",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1525,6 +1632,7 @@
     "SCULPT mask",
     "brush SCULPT MASK"
    ],
+   "code": "46f1bc264159c529",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1539,6 +1647,7 @@
     "SCULPT draw_face_sets",
     "brush SCULPT DRAW_FACE_SETS"
    ],
+   "code": "f0cf856c9607c0e1",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1555,6 +1664,7 @@
     "brush SCULPT BLUR",
     "brush SCULPT SMEAR"
    ],
+   "code": "c26cc021a71290b7",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1568,6 +1678,7 @@
    "covers": [
     "brush SCULPT SIMPLIFY"
    ],
+   "code": "c675fbfbfcdaf0e7",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1582,6 +1693,7 @@
    "covers": [
     "brush SCULPT SCENE_PROJECT"
    ],
+   "code": "877a9a4bb53d77ae",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1597,6 +1709,7 @@
     "brush SCULPT DISPLACEMENT_ERASER",
     "brush SCULPT DISPLACEMENT_SMEAR"
    ],
+   "code": "0f7d87d02aec1882",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1613,6 +1726,7 @@
    "covers": [
     "SCULPT box_*"
    ],
+   "code": "14e8e82564ea414a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1627,6 +1741,7 @@
    "covers": [
     "SCULPT lasso_*"
    ],
+   "code": "13f05834a53155ff",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1641,6 +1756,7 @@
    "covers": [
     "SCULPT polyline_*"
    ],
+   "code": "c3343bf5bfe43534",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1655,6 +1771,7 @@
    "covers": [
     "SCULPT line_*"
    ],
+   "code": "1924e6d9aa52959e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1667,6 +1784,7 @@
    "workspace": "Sculpting",
    "task": "Flatten everything beyond a line",
    "covers": [],
+   "code": "301f7dbdf4d6fd0f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1682,6 +1800,7 @@
     "SCULPT color_filter",
     "SCULPT mask_by_color"
    ],
+   "code": "2f5f6c7d9cc24339",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1701,12 +1820,14 @@
    "partly": [
     "sculpt_stroke",
     "cloth"
-   ]
+   ],
+   "by_hand": true
   },
   {
    "workspace": "Texture Paint",
    "task": "Fill a mesh with vertex colour",
    "covers": [],
+   "code": "3f4f762ca7b3b0b1",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1719,6 +1840,7 @@
    "workspace": "Texture Paint",
    "task": "Darken dents and corners with vertex colour",
    "covers": [],
+   "code": "c797bd391de06abf",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1735,6 +1857,7 @@
     "brush VERTEX BLUR",
     "brush VERTEX AVERAGE"
    ],
+   "code": "007ccc9005a76b55",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1747,6 +1870,7 @@
    "workspace": "Texture Paint",
    "task": "Bake a material's look into a picture on the model",
    "covers": [],
+   "code": "d7719b39d11c63be",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1758,6 +1882,7 @@
    "workspace": "Texture Paint",
    "task": "Use a picture as a texture on a model",
    "covers": [],
+   "code": "654e86a7d2aad5ba",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1779,6 +1904,7 @@
     "brush IMAGE DRAW",
     "brush IMAGE FILL"
    ],
+   "code": "7f5c124be79cab99",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1801,6 +1927,7 @@
     "brush IMAGE SMEAR",
     "brush IMAGE CLONE"
    ],
+   "code": "3dd285ed2cb5789d",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1817,6 +1944,7 @@
     "IMAGE PAINT mask",
     "brush IMAGE MASK"
    ],
+   "code": "8e2c0ef7e270fe33",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1829,6 +1957,7 @@
    "workspace": "Texture Paint",
    "task": "Paint in layers with opacity and blending",
    "covers": [],
+   "code": "7d22d5821529164a",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1845,6 +1974,7 @@
    "workspace": "Texture Paint",
    "task": "Paint with a texture and a shaped brush",
    "covers": [],
+   "code": "a2eb5b3d803fcc6c",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1857,6 +1987,7 @@
    "workspace": "Texture Paint",
    "task": "Paint one stroke across several UDIM tiles",
    "covers": [],
+   "code": "29f9e72d021427a9",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1876,6 +2007,7 @@
     "brush VERTEX DRAW",
     "brush VERTEX SMEAR"
    ],
+   "code": "103aec2124e96af5",
    "state": "proven",
    "tools": [
     "run_op",
@@ -1921,6 +2053,7 @@
    "workspace": "Shading",
    "task": "Make metal, glass, skin, cloth and glowing materials",
    "covers": [],
+   "code": "97560587497b6647",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1935,6 +2068,7 @@
    "covers": [
     "NODE ALL add_reroute"
    ],
+   "code": "ae8048f429819b90",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1949,6 +2083,7 @@
     "NODE ALL links_cut",
     "NODE ALL links_mute"
    ],
+   "code": "5973ad388cb04670",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1962,6 +2097,7 @@
    "workspace": "Shading",
    "task": "Group nodes and reuse the group",
    "covers": [],
+   "code": "41a92348d639a68a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1974,6 +2110,7 @@
    "workspace": "Shading",
    "task": "Give parts of one mesh different materials",
    "covers": [],
+   "code": "01556c1b34de7564",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -1988,6 +2125,7 @@
    "workspace": "Shading",
    "task": "Light a scene with a picture of the sky, a physical sky or a colour",
    "covers": [],
+   "code": "9489a30fbf661c91",
    "state": "proven",
    "tools": [
     "world_sky"
@@ -1998,6 +2136,7 @@
    "workspace": "Shading",
    "task": "Shape light with nodes, colour temperature and light linking",
    "covers": [],
+   "code": "7bc067a6a8722984",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2011,6 +2150,7 @@
    "workspace": "Shading",
    "task": "Displace and bump surfaces",
    "covers": [],
+   "code": "e01837dd30e42834",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2023,6 +2163,7 @@
    "workspace": "Shading",
    "task": "Fill a space with fog or smoke shading",
    "covers": [],
+   "code": "f2231ccee34ab196",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2039,6 +2180,7 @@
    "workspace": "Shading",
    "task": "Animate a material",
    "covers": [],
+   "code": "c29b58d72748b233",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2052,6 +2194,7 @@
    "workspace": "Shading",
    "task": "Show a picture or numbered pictures on a surface",
    "covers": [],
+   "code": "dfffdc4b0511090c",
    "state": "proven",
    "tools": [
     "show_picture",
@@ -2083,6 +2226,7 @@
    "workspace": "Animation",
    "task": "Key any setting and choose how it moves",
    "covers": [],
+   "code": "cb22aa8aca0513b2",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2097,6 +2241,7 @@
    "workspace": "Animation",
    "task": "Reshape motion in the graph editor: ease, smooth, clean, flip",
    "covers": [],
+   "code": "87cc6cfaa71d12ae",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2110,6 +2255,7 @@
    "workspace": "Animation",
    "task": "Turn a curve into keys on every frame and back",
    "covers": [],
+   "code": "4eaf3355a6ef9f42",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2124,6 +2270,7 @@
    "workspace": "Animation",
    "task": "Retime and copy keys in the dope sheet",
    "covers": [],
+   "code": "e95f5e32ffe80084",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2137,6 +2284,7 @@
    "workspace": "Animation",
    "task": "Loop, add noise and other curve modifiers",
    "covers": [],
+   "code": "d078d827b800909e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2150,6 +2298,7 @@
    "workspace": "Animation",
    "task": "Layer and blend whole actions (NLA)",
    "covers": [],
+   "code": "46e2a91e2aabaed8",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2167,6 +2316,7 @@
     "POSE push",
     "POSE relax"
    ],
+   "code": "842c67954e736010",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2184,6 +2334,7 @@
     "OBJECT push",
     "OBJECT relax"
    ],
+   "code": "2d679744ac1f0503",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2201,6 +2352,7 @@
     "POSE rotate",
     "POSE scale"
    ],
+   "code": "1c8706a045c9e5a0",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2216,6 +2368,7 @@
     "EDIT_ARMATURE extrude_to_cursor",
     "EDIT_ARMATURE roll"
    ],
+   "code": "7c63510d7378aa4b",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2232,6 +2385,7 @@
     "EDIT_ARMATURE scale",
     "EDIT_ARMATURE shear"
    ],
+   "code": "01543473e75e6d57",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2246,6 +2400,7 @@
     "EDIT_ARMATURE bone_envelope",
     "EDIT_ARMATURE bone_size"
    ],
+   "code": "5eae2845b2fa436a",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2257,6 +2412,7 @@
    "workspace": "Animation",
    "task": "Skin a mesh to a skeleton",
    "covers": [],
+   "code": "834596cc47d616aa",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2280,6 +2436,7 @@
     "brush WEIGHT BLUR",
     "brush WEIGHT AVERAGE"
    ],
+   "code": "5d486e9cb2a74bba",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2291,6 +2448,7 @@
    "workspace": "Animation",
    "task": "Reach with IK and other constraints",
    "covers": [],
+   "code": "a7a164bee62028d2",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2304,6 +2462,7 @@
    "workspace": "Animation",
    "task": "Follow a path, look at a target, stick to a surface",
    "covers": [],
+   "code": "00bec878c291f92b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2317,6 +2476,7 @@
    "workspace": "Animation",
    "task": "Make face shapes and drive them with keys",
    "covers": [],
+   "code": "12f609879b2412e0",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2330,6 +2490,7 @@
    "workspace": "Animation",
    "task": "Bake constraints and physics into plain keys",
    "covers": [],
+   "code": "f20e38e5324e5800",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2344,6 +2505,7 @@
    "workspace": "Animation",
    "task": "Mark beats and switch cameras on the timeline",
    "covers": [],
+   "code": "fc280b105271c3cd",
    "state": "proven",
    "tools": [
     "run_op",
@@ -2356,6 +2518,7 @@
    "workspace": "Animation",
    "task": "Show motion paths",
    "covers": [],
+   "code": "d6010ce84eee1ac4",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2368,6 +2531,7 @@
    "workspace": "Animation",
    "task": "Drive one setting with others (drivers), with no formula",
    "covers": [],
+   "code": "0b110e37447076c1",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2381,6 +2545,7 @@
    "workspace": "Animation",
    "task": "Keep and apply a library of poses",
    "covers": [],
+   "code": "ed83126a92bc0f69",
    "state": "proven",
    "tools": [
     "armature_new",
@@ -2393,6 +2558,7 @@
    "workspace": "Animation",
    "task": "Build a full control rig in one step",
    "covers": [],
+   "code": "ca80d5519dd3a56f",
    "state": "proven",
    "tools": [
     "biped_new",
@@ -2407,6 +2573,7 @@
    "workspace": "Animation",
    "task": "Build an animal rig with Rigify",
    "covers": [],
+   "code": "eb63960854cfbec5",
    "state": "proven",
    "tools": [
     "rigify_rig"
@@ -2417,6 +2584,7 @@
    "workspace": "Animation",
    "task": "Edit a recorded or made clip by hand on the controls",
    "covers": [],
+   "code": "e0838508a3e7c88d",
    "state": "proven",
    "tools": [
     "biped_new",
@@ -2436,6 +2604,7 @@
     "brush WEIGHT DRAW",
     "brush WEIGHT SMEAR"
    ],
+   "code": "b44414c1d4da4516",
    "state": "proven",
    "tools": [
     "run_op",
@@ -2448,6 +2617,7 @@
    "workspace": "Animation",
    "task": "Make a finished motion slower or faster, and move it in time",
    "covers": [],
+   "code": "32e80ae3c7f9898b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2461,6 +2631,7 @@
    "workspace": "Animation",
    "task": "Delete or copy some keys of a motion and keep the rest",
    "covers": [],
+   "code": "ca2a9eddb0d9fb71",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2474,6 +2645,7 @@
    "workspace": "Animation",
    "task": "Go to one frame and leave the range as it is",
    "covers": [],
+   "code": "e7af1a1feba4168c",
    "state": "proven",
    "tools": [
     "set_timeline"
@@ -2563,6 +2735,7 @@
    "workspace": "Rendering",
    "task": "Render a still with each engine",
    "covers": [],
+   "code": "2d385859d84eb37f",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2576,6 +2749,7 @@
    "workspace": "Rendering",
    "task": "Render an animation to pictures and to video",
    "covers": [],
+   "code": "d44e448efea17436",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2589,6 +2763,7 @@
    "workspace": "Rendering",
    "task": "Render passes for a compositor (EXR, cryptomatte)",
    "covers": [],
+   "code": "6a35b870cb960efe",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2602,6 +2777,7 @@
    "workspace": "Rendering",
    "task": "Aim cameras: lens, depth of field, shift, orthographic, panorama",
    "covers": [],
+   "code": "55ae9f67694d7c69",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2615,6 +2791,7 @@
    "workspace": "Rendering",
    "task": "Set quality: samples, bounces, denoise, motion blur, exposure and view",
    "covers": [],
+   "code": "dc60fce8c17ee1bd",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2629,6 +2806,7 @@
    "workspace": "Rendering",
    "task": "Render only part of the frame, or with a see-through background",
    "covers": [],
+   "code": "e0dbc054390146b9",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2643,6 +2821,7 @@
    "workspace": "Rendering",
    "task": "Draw outlines on a render (Freestyle and Line Art)",
    "covers": [],
+   "code": "62976c710be8bfb1",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2660,6 +2839,7 @@
    "workspace": "Rendering",
    "task": "Split a scene into view layers",
    "covers": [],
+   "code": "4f29a2db0fa9ad01",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2673,6 +2853,7 @@
    "workspace": "Rendering",
    "task": "Hide things from the camera, shadows or reflections",
    "covers": [],
+   "code": "f35b144f2c83d2ad",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2686,6 +2867,7 @@
    "workspace": "Rendering",
    "task": "Turntable of a model",
    "covers": [],
+   "code": "2c5203457e8703b0",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2700,6 +2882,7 @@
    "workspace": "Rendering",
    "task": "Two-eye (stereo) rendering",
    "covers": [],
+   "code": "5f0d43d5e314ffba",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2744,6 +2927,7 @@
    "workspace": "Compositing",
    "task": "Finish a picture: glow, colour, vignette, lens, blur, sharpen, denoise",
    "covers": [],
+   "code": "7423fc2a9f99456a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2758,6 +2942,7 @@
    "workspace": "Compositing",
    "task": "Build a compositing graph node by node",
    "covers": [],
+   "code": "dd16a7d9525cd052",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2773,6 +2958,7 @@
    "workspace": "Compositing",
    "task": "Group compositing nodes and reuse them",
    "covers": [],
+   "code": "8cf2e2889a25ad11",
    "state": "proven",
    "tools": [
     "node_graph"
@@ -2836,6 +3022,7 @@
    "workspace": "Geometry Nodes",
    "task": "Build a node tree and put it on an object",
    "covers": [],
+   "code": "5f9d4d9739808a8b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2850,6 +3037,7 @@
    "workspace": "Geometry Nodes",
    "task": "Scatter copies over a surface",
    "covers": [],
+   "code": "08f86d91087cec6b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2864,6 +3052,7 @@
    "workspace": "Geometry Nodes",
    "task": "Run a simulation inside a node tree",
    "covers": [],
+   "code": "1d5067375b4600ac",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2875,6 +3064,7 @@
    "workspace": "Geometry Nodes",
    "task": "Repeat a step many times inside a node tree",
    "covers": [],
+   "code": "017ccd213fe89492",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2886,6 +3076,7 @@
    "workspace": "Geometry Nodes",
    "task": "Give each copy of a node effect its own settings, and animate them",
    "covers": [],
+   "code": "7effe36a7234321a",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2900,6 +3091,7 @@
    "workspace": "Geometry Nodes",
    "task": "Bake a node effect into plain geometry",
    "covers": [],
+   "code": "347383153b712fa0",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2931,6 +3123,7 @@
    "workspace": "Scripting",
    "task": "Read and change any setting in the file",
    "covers": [],
+   "code": "dbf28e59637c1e61",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2942,6 +3135,7 @@
    "workspace": "Scripting",
    "task": "Look up what an operator or a node does and takes",
    "covers": [],
+   "code": "32d9631ad8b19ad3",
    "state": "proven",
    "tools": [],
    "test": "tests/workspaces.py"
@@ -2950,6 +3144,7 @@
    "workspace": "Scripting",
    "task": "Run many steps as one, all or nothing",
    "covers": [],
+   "code": "03dbd535fbd54c24",
    "state": "proven",
    "tools": [
     "batch"
@@ -2960,6 +3155,7 @@
    "workspace": "Scripting",
    "task": "Build a mesh from numbers",
    "covers": [],
+   "code": "05b1b8977db184ef",
    "state": "proven",
    "tools": [
     "mesh_from_data",
@@ -2971,6 +3167,7 @@
    "workspace": "Scripting",
    "task": "Go back to an earlier state of the file",
    "covers": [],
+   "code": "c7411656623f9b86",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -2983,6 +3180,7 @@
    "workspace": "Scripting",
    "task": "Keep your own data on objects (custom properties)",
    "covers": [],
+   "code": "a3bb4a690436a64e",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3012,6 +3210,7 @@
     "PAINT_GREASE_PENCIL brush",
     "brush GPENCIL DRAW"
    ],
+   "code": "16d3a1a8286a763f",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3027,6 +3226,7 @@
     "PAINT_GREASE_PENCIL Fill",
     "brush GPENCIL FILL"
    ],
+   "code": "766c0cae8d707235",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3039,6 +3239,7 @@
    "workspace": "Grease Pencil",
    "task": "Work in layers: order, opacity, blend, tint, hide, lights",
    "covers": [],
+   "code": "542fe671886a73f8",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3052,6 +3253,7 @@
    "workspace": "Grease Pencil",
    "task": "Animate frame by frame: copy, move, delete, clear",
    "covers": [],
+   "code": "61c446307aa2520f",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3072,6 +3274,7 @@
     "EDIT_GREASE_PENCIL to_sphere",
     "EDIT_GREASE_PENCIL radius"
    ],
+   "code": "97316eb9e641d265",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3084,6 +3287,7 @@
    "workspace": "Grease Pencil",
    "task": "Smooth, simplify, split, join and reorder strokes",
    "covers": [],
+   "code": "21582a283e2dd80b",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3099,6 +3303,7 @@
     "PAINT_GREASE_PENCIL interpolate",
     "EDIT_GREASE_PENCIL interpolate"
    ],
+   "code": "adc1d78419fc8290",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3113,6 +3318,7 @@
    "workspace": "Grease Pencil",
    "task": "Delete strokes and redraw a frame",
    "covers": [],
+   "code": "1fea4167a88d3536",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3125,6 +3331,7 @@
    "workspace": "Grease Pencil",
    "task": "Add effects: build, noise, outline, dash, thickness, mirror, array, line art",
    "covers": [],
+   "code": "570154898c6855cc",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3137,6 +3344,7 @@
    "workspace": "Grease Pencil",
    "task": "Turn a picture or a model into a drawing, and a drawing into curves or mesh",
    "covers": [],
+   "code": "ff107bfa631769d9",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3148,6 +3356,7 @@
    "workspace": "Grease Pencil",
    "task": "Recolour whole strokes",
    "covers": [],
+   "code": "3ec2f83a4ad3d955",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3161,6 +3370,7 @@
    "workspace": "Grease Pencil",
    "task": "Bind a drawing to a skeleton with weights",
    "covers": [],
+   "code": "cf075ba889903b72",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3177,6 +3387,7 @@
     "brush GPENCIL_SCULPT GRAB",
     "SCULPT_GREASE_PENCIL brush"
    ],
+   "code": "29bad31a6f454679",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3192,6 +3403,7 @@
    "covers": [
     "brush GPENCIL_SCULPT PUSH"
    ],
+   "code": "9e72d6745d18ec72",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3207,6 +3419,7 @@
    "covers": [
     "brush GPENCIL_SCULPT PINCH"
    ],
+   "code": "b4c9069b2b5f81df",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3222,6 +3435,7 @@
    "covers": [
     "brush GPENCIL_SCULPT TWIST"
    ],
+   "code": "556eef49fe9beed0",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3237,6 +3451,7 @@
    "covers": [
     "brush GPENCIL_SCULPT RANDOMIZE"
    ],
+   "code": "6de9edb3ac85aa43",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3252,6 +3467,7 @@
    "covers": [
     "brush GPENCIL_SCULPT SMOOTH"
    ],
+   "code": "a65e87e0359570cf",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3267,6 +3483,7 @@
     "brush GPENCIL_SCULPT THICKNESS",
     "brush GPENCIL_SCULPT STRENGTH"
    ],
+   "code": "d1c1fb3b7b41563c",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3283,6 +3500,7 @@
     "SCULPT_GREASE_PENCIL clone",
     "brush GPENCIL_SCULPT CLONE"
    ],
+   "code": "ed68e393ce3c2ba9",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3300,6 +3518,7 @@
     "brush GPENCIL_VERTEX *",
     "brush GPENCIL TINT"
    ],
+   "code": "9255f1882d596f0c",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3316,6 +3535,7 @@
     "WEIGHT_GREASE_PENCIL *",
     "brush GPENCIL_WEIGHT *"
    ],
+   "code": "da48a0c6dced0e71",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3332,6 +3552,7 @@
     "PAINT_GREASE_PENCIL Erase",
     "brush GPENCIL ERASE"
    ],
+   "code": "1cefeaaa9093ec06",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3349,6 +3570,7 @@
     "PAINT_GREASE_PENCIL trim",
     "PAINT_GREASE_PENCIL carver"
    ],
+   "code": "0b18f61561ae335f",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3363,6 +3585,7 @@
    "covers": [
     "EDIT_GREASE_PENCIL texture_gradient"
    ],
+   "code": "6e74b33aaabcf092",
    "state": "proven",
    "tools": [
     "gp_new",
@@ -3380,12 +3603,14 @@
     "EDIT_GREASE_PENCIL pen"
    ],
    "state": "missing",
-   "why": "These need a mouse drag; no tool stands in for one yet."
+   "why": "These need a mouse drag; no tool stands in for one yet.",
+   "by_hand": true
   },
   {
    "workspace": "Video Editing",
    "task": "Lay movies, pictures, sound, titles and colour on a timeline",
    "covers": [],
+   "code": "47e7028f22058ee4",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3405,6 +3630,7 @@
     "SEQUENCER SEQUENCER_PREVIEW blade",
     "SEQUENCER SEQUENCER slip"
    ],
+   "code": "0b734b9359a9d43e",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3423,6 +3649,7 @@
     "SEQUENCER PREVIEW rotate",
     "SEQUENCER PREVIEW scale"
    ],
+   "code": "e2f75b7e67c6bb7e",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3434,6 +3661,7 @@
    "workspace": "Video Editing",
    "task": "Fade, cross-dissolve and wipe between clips",
    "covers": [],
+   "code": "e0bd245accb1fb78",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3447,6 +3675,7 @@
    "workspace": "Video Editing",
    "task": "Grade clips: brightness, balance, curves, hue, mask",
    "covers": [],
+   "code": "a844b76dee141b6c",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3458,6 +3687,7 @@
    "workspace": "Video Editing",
    "task": "Change clip speed, play backwards",
    "covers": [],
+   "code": "d09456a2de0f6e86",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3470,6 +3700,7 @@
    "workspace": "Video Editing",
    "task": "Mix sound: volume, pan, fades, equaliser, echo, pitch",
    "covers": [],
+   "code": "0486e077e6afb0cf",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3481,6 +3712,7 @@
    "workspace": "Video Editing",
    "task": "Cut between cameras filming at once (multicam)",
    "covers": [],
+   "code": "7b1afe9da2ffaca6",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3493,6 +3725,7 @@
    "workspace": "Video Editing",
    "task": "Nest clips in a group and cut 3D scenes together",
    "covers": [],
+   "code": "bd4d92310f5109fa",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3506,6 +3739,7 @@
    "workspace": "Video Editing",
    "task": "Export the edit as a film with sound",
    "covers": [],
+   "code": "d5229408add8b88d",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3528,6 +3762,7 @@
    "workspace": "Video Editing",
    "task": "Move a cut to and from other editing programs as OpenTimelineIO",
    "covers": [],
+   "code": "efe749b365880619",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3545,6 +3780,7 @@
    "workspace": "Video Editing",
    "task": "Move a cut to and from other editing programs as an EDL",
    "covers": [],
+   "code": "a2de0f1333ddbfa9",
    "state": "proven",
    "tools": [
     "set_props",
@@ -3563,6 +3799,7 @@
    "workspace": "Video Editing",
    "task": "Find out what changed between the edit and a timeline file",
    "covers": [],
+   "code": "0df2619e1af9f559",
    "state": "proven",
    "tools": [
     "strip_add",
@@ -3579,6 +3816,7 @@
    "workspace": "Video Editing",
    "task": "Write captions and subtitle files",
    "covers": [],
+   "code": "3ac79f29c247d48c",
    "state": "proven",
    "tools": [
     "subtitles_import",
@@ -3658,6 +3896,7 @@
    "workspace": "Motion Tracking",
    "task": "Place, move and lock markers by hand",
    "covers": [],
+   "code": "bbf88eebc0c76d11",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3677,6 +3916,7 @@
    "workspace": "Motion Tracking",
    "task": "Track a flat surface to replace a screen or sign",
    "covers": [],
+   "code": "48c2c9546b8b026c",
    "state": "proven",
    "tools": [
     "clip_load",
@@ -3689,6 +3929,7 @@
    "workspace": "Motion Tracking",
    "task": "Fix lens distortion",
    "covers": [],
+   "code": "bb847bd24e34e2b2",
    "state": "proven",
    "tools": [
     "clip_load",
@@ -3701,6 +3942,7 @@
    "workspace": "Motion Tracking",
    "task": "Steady shaky footage",
    "covers": [],
+   "code": "d634d5cab5747f2a",
    "state": "proven",
    "tools": [
     "clip_load",
@@ -3714,6 +3956,7 @@
    "workspace": "Motion Tracking",
    "task": "Match a scene to the camera: floor, scale and direction",
    "covers": [],
+   "code": "eb9fc6ab8ac579aa",
    "state": "proven",
    "tools": [
     "clip_load",
@@ -3791,6 +4034,7 @@
     "IMAGE MASK rotate",
     "IMAGE MASK scale"
    ],
+   "code": "4098c87f74d37e41",
    "state": "proven",
    "tools": [
     "mask",
@@ -3802,6 +4046,7 @@
    "workspace": "Masking",
    "task": "Soften edges and set how curves bend",
    "covers": [],
+   "code": "84bc7570974b719b",
    "state": "proven",
    "tools": [
     "mask",
@@ -3814,6 +4059,7 @@
    "workspace": "Masking",
    "task": "Animate a mask's shape over time",
    "covers": [],
+   "code": "65c5b8701147fde2",
    "state": "proven",
    "tools": [
     "mask",
@@ -3826,6 +4072,7 @@
    "workspace": "Masking",
    "task": "Order, blend and hide mask layers",
    "covers": [],
+   "code": "6ee57196ed7a063e",
    "state": "proven",
    "tools": [
     "mask",
@@ -3920,6 +4167,7 @@
    "workspace": "Physics and hair",
    "task": "Jelly and rubber (soft bodies)",
    "covers": [],
+   "code": "5de0caff28adb593",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3932,6 +4180,7 @@
    "workspace": "Physics and hair",
    "task": "Rain, sparks and dust (particles)",
    "covers": [],
+   "code": "9a0c9a48d73cb270",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3945,6 +4194,7 @@
    "workspace": "Physics and hair",
    "task": "Wind, vortex, turbulence and other forces",
    "covers": [],
+   "code": "126d5341cccfe6fa",
    "state": "proven",
    "tools": [
     "force_field"
@@ -3955,6 +4205,7 @@
    "workspace": "Physics and hair",
    "task": "Wet paint, waves and trails (dynamic paint)",
    "covers": [],
+   "code": "cf96525555bdf888",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3967,6 +4218,7 @@
    "workspace": "Physics and hair",
    "task": "Grow hair or grass on a model",
    "covers": [],
+   "code": "643edcf6ecf9a65b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -3985,6 +4237,7 @@
     "EDIT_CURVES radius",
     "EDIT_CURVES tilt"
    ],
+   "code": "471e013e96dfa0be",
    "state": "proven",
    "tools": [
     "run_op"
@@ -4002,6 +4255,7 @@
     "brush CURVES_SCULPT DELETE",
     "brush CURVES_SCULPT DENSITY"
    ],
+   "code": "41487684227d187b",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -4023,6 +4277,7 @@
     "brush CURVES_SCULPT SNAKE_HOOK",
     "brush CURVES_SCULPT SLIDE"
    ],
+   "code": "1da9efd421d0ea91",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -4039,6 +4294,7 @@
     "brush CURVES_SCULPT CUT",
     "brush CURVES_SCULPT GROW_SHRINK"
    ],
+   "code": "18ff443983bf7f85",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -4054,6 +4310,7 @@
    "covers": [
     "brush CURVES_SCULPT SELECTION_PAINT"
    ],
+   "code": "8620343390e842e1",
    "state": "proven",
    "tools": [
     "add_primitive",
@@ -4075,7 +4332,8 @@
    "why": "Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse.",
    "partly": [
     "curve_new"
-   ]
+   ],
+   "by_hand": true
   },
   {
    "workspace": "Physics and hair",

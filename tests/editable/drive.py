@@ -32,6 +32,8 @@ def rpc(method, params):
 
 def tool(tool_name, ok=True, **args):
     global said
+    if tool_name == "open_blend" and os.path.basename(exe) == "in_window.py":
+        args.setdefault("discard", True)  # a window never drops unsaved work unless it is told to
     r = rpc("tools/call", {"name": tool_name, "arguments": args})["result"]
     text = said = r["content"][0]["text"]
     if bool(r.get("isError")) == ok:

@@ -1,9 +1,9 @@
 {
  "suite": "tests/release_gate.py",
  "command": "python3 tests/release_gate.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 03:13 UTC",
- "seconds": 17,
- "commit": "f68796ba2e69",
+ "date": "2026-12-24 05:14 UTC",
+ "seconds": 26,
+ "commit": "99ac30f51c3d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "da17c4118380247f",
- "product": "63b386efc1e0100b",
- "calls": 30,
+ "tests": "07ca6282d59cdf11",
+ "product": "2654576e20e0d483",
+ "calls": 41,
  "refused": 8,
  "claims": [
   {
@@ -54,6 +54,33 @@
    ]
   },
   {
+   "claim": "After a key is moved that acts on the picture only through a driver, a render that reuses old frames equals a full render",
+   "line": "assert new == full, (said[\"reuse\"], new, full)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "new",
+     "measured": [
+      "ddfd3b475d5ac7c8",
+      "a8d472c8e84584dc",
+      "30299ea77fed9a3e",
+      "aff24a1327ed59d4",
+      "c6f222cfbdb833d2",
+      "49ab782b87074eb7"
+     ],
+     "is": "==",
+     "limit": [
+      "ddfd3b475d5ac7c8",
+      "a8d472c8e84584dc",
+      "30299ea77fed9a3e",
+      "aff24a1327ed59d4",
+      "c6f222cfbdb833d2",
+      "49ab782b87074eb7"
+     ]
+    }
+   ]
+  },
+  {
    "claim": "Copies made by a node setup the tool didn't make are in the count, and match what Blender draws",
    "line": "assert counted == drawn == 1300, (counted, drawn)",
    "times": 1,
@@ -69,6 +96,26 @@
      "measured": 1300,
      "is": "==",
      "limit": 1300
+    }
+   ]
+  },
+  {
+   "claim": "When an even grid is pushed along by exactly one step, an edit to one copy never lands on its neighbor",
+   "line": "assert hand(BIG, \"grid-pushed.blend\") in ([], [2.5, 2, 0])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "hand(BIG, 'grid-pushed.blend')",
+     "measured": [],
+     "is": "in",
+     "limit": [
+      [],
+      [
+       2.5,
+       2,
+       0
+      ]
+     ]
     }
    ]
   }

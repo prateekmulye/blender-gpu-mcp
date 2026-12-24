@@ -270,4 +270,4 @@ def _():
     assert r["changed"], r
 
 
-gap(W, "Bend drawings, and edit curve handles with the pen", "These need a mouse drag; no tool stands in for one yet.", "EDIT_GREASE_PENCIL bend", "EDIT_GREASE_PENCIL pen")
+gap(W, "Bend drawings, and edit curve handles with the pen", "These need a mouse drag; no tool stands in for one yet.", "EDIT_GREASE_PENCIL bend", "EDIT_GREASE_PENCIL pen", by_hand=True)

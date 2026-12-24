@@ -87,8 +87,22 @@ def read():
             "objects": {o.name: print_of(o) for o in sc.objects if o.type == "MESH"}}
 
 
+def indoors():
+    """The chair at the bedroom desk is pulled out and turned."""
+    chair = next(o for o in sc.objects if o.name.startswith("World home inside 2") and o.name.endswith("chair1"))
+    chair.matrix_world = Matrix.Translation((0.25, 0.1, 0)) @ chair.matrix_world @ Matrix.Rotation(0.5, 4, "Z")
+    chair["seen"] = "moved"
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+
+
 if what == "hands":
     hands()
+elif what == "indoors":
+    indoors()
+elif what == "list":
+    with open(out, "w") as f:
+        json.dump({"moved": [o.name for o in sc.objects if o.get("seen") == "moved"], "objects": {o.name: print_of(o) for o in sc.objects if o.type == "MESH"}}, f)
 else:
     with open(out, "w") as f:
         json.dump(read(), f, indent=1)

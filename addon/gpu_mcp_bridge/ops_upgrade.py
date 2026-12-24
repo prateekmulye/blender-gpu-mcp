@@ -6,21 +6,25 @@ value is compared three ways, by axis where that makes sense: as the old version
 it stands in the shot. Only when both sides changed the same thing is there a question.
 """
 
+import contextlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 import bpy
 from mathutils import Matrix
 
+from . import ops
 from .editable_math import digest
 from .ops import OpError, _int, _name, _scene
-from .ops_studio import _asset, _studio
+from .ops_studio import _asset, _canonical, _entry, _studio, op_shot_publish
 
 BOOK = "bgmcp_upgrades"
 AXES = {"location", "scale", "rotation_euler", "delta_location", "delta_scale", "delta_rotation_euler"}
 KINDS = ("objects", "meshes", "curves", "materials", "lights", "cameras", "armatures", "collections", "node_groups", "worlds", "lattices", "shape_keys")
 CLOSE = 1e-6
+MOST_SHOTS = 50
 
 
 def _library(name, version=None):
@@ -348,15 +352,109 @@ def op_asset_upgrade(args):
     return res
 
 
+def _versions(d):
+    return sorted(int(v.name[1:]) for v in d.glob("v[0-9][0-9][0-9][0-9]") if (v / "publish.json").is_file())
+
+
+@contextlib.contextmanager
+def _set_aside():
+    """Keep the open scene, saved or not, while other files are opened."""
+    private = os.path.join(ops.WORKSPACE, ".bgmcp")
+    os.makedirs(private, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="aside-", dir=private) as d:
+        keep = os.path.join(d, "scene.blend")
+        ops.save_copy(keep, compress=False, check_existing=False)
+        try:
+            yield
+        finally:
+            bpy.ops.wm.open_mainfile(filepath=keep, load_ui=False, use_scripts=False)
+
+
+def _open_shot(name, version):
+    """Open one published shot after checking that it is the file that was published."""
+    d = _studio() / "shots" / name / f"v{version:04d}"
+    blend = _canonical(d / "shot.blend")
+    record = json.loads(_canonical(d / "publish.json").read_text(encoding="utf-8"))
+    if not blend.is_file() or record["blend"] != _entry(blend):
+        raise OpError("the published file is not the one that was published")
+    bpy.ops.wm.open_mainfile(filepath=str(blend), load_ui=False, use_scripts=False)
+
+
+def op_shots_upgrade(args):
+    """One asset version for many published shots. Each shot gets a new version, and none that was published changes."""
+    if not bpy.app.background:
+        raise OpError("this opens one shot after another, so it does not run in a Blender window somebody works in. Use asset_upgrade in the open shot")
+    asset, to, resolve = _name(args, "asset"), _int(args, "version", None, 1, 9999), args.get("resolve") or {}
+    _asset(asset, to)
+    root, linked = _studio() / "shots", {}
+    for d in sorted(root.iterdir()) if root.is_dir() else ():
+        have = _versions(d) if d.is_dir() and not d.is_symlink() else []
+        if have:
+            pins = json.loads((d / f"v{have[-1]:04d}" / "publish.json").read_text(encoding="utf-8"))["assets"]
+            linked[d.name] = (have[-1], {a["version"] for a in pins if a["name"] == asset})
+    names = args.get("shots") or [n for n, (_, pins) in linked.items() if pins]
+    for n in [*names, *resolve]:
+        if n not in linked:
+            raise OpError(f"there is no published shot called {n!r}")
+        if not linked[n][1]:
+            raise OpError(f"shot {n!r} does not link the asset {asset!r}")
+        if n not in names:
+            raise OpError(f"resolve: {n!r} is not one of the shots asked for")
+    current = [n for n in names if to in linked[n][1]]
+    names = [n for n in dict.fromkeys(names) if n not in current]
+    if not names:
+        raise OpError(f"every shot already links version {to} of {asset!r}" if current else f"no published shot links the asset {asset!r}")
+    if len(names) > MOST_SHOTS:
+        raise OpError(f"{len(names)} shots link it: name at most {MOST_SHOTS} in shots, and send the rest after")
+    ask = lambda n: {"name": asset, "version": to, "resolve": resolve.get(n) or {}}
+    rows = []
+    with _set_aside():
+        for i, n in enumerate(names):
+            ops.progress(f"comparing shot {n} ({i + 1} of {len(names)})")
+            try:
+                _open_shot(n, linked[n][0])
+                brief = op_asset_compare(ask(n))
+            except OpError as e:
+                raise OpError(f"{n}: {e}. Nothing was published. Leave this shot out with shots, or put it right first") from None
+            brief.pop("next", None)
+            left = [c["id"] for c in brief["conflicts"] if c["id"] not in ask(n)["resolve"]]
+            rows.append({"shot": n, "from_shot_version": linked[n][0], "state": "asks" if left else "ready", **({"open": left} if left else {}), **{k: v for k, v in brief.items() if k not in ("asset", "to")}})
+        plan = digest(json.dumps([asset, to, [[r["shot"], r["from_shot_version"], r["plan"]] for r in rows]]))
+        res = {"asset": asset, "to": to, "applied": False, "plan": plan, "shots": rows, **({"already_there": current} if current else {})}
+        waiting = [f"{r['shot']}: {', '.join(r['open'])}" for r in rows if r["state"] == "asks"]
+        want = args.get("plan")
+        if want is None:
+            if waiting:
+                res["next"] = "Ask the person about " + "; ".join(waiting) + ". Then send resolve, by shot, with keep (theirs) or take (the asset's), or name only the other shots in shots."
+            return res
+        if waiting:
+            raise OpError("both sides changed the same thing in " + "; ".join(waiting) + ". Nothing was published. Ask the person, then send resolve, or leave the shot out")
+        if want != plan:
+            raise OpError("the plan is out of date: a shot, the asset or the request changed. Nothing was published. Ask again without plan")
+        done = []
+        for i, r in enumerate(rows):
+            n = r["shot"]
+            ops.progress(f"publishing shot {n} ({i + 1} of {len(rows)})")
+            try:
+                _open_shot(n, r["from_shot_version"])
+                op_asset_upgrade({**ask(n), "plan": r["plan"]})
+                op_shot_publish({"name": n, "version": r["from_shot_version"] + 1})
+            except OpError as e:
+                raise OpError(f"{n}: {e}. Published before it stopped: {', '.join(done) or 'nothing'}. Every older version is as it was") from None
+            r.update(state="published", published=r["from_shot_version"] + 1)
+            done.append(f"{n} v{r['published']}")
+    res["applied"] = True
+    return res
+
+
 def op_shot_list(args):
     """Every published shot at its newest version, with what it links and what has a newer version."""
     root, newest, shots = _studio(), {}, []
-    versions = lambda d: sorted(int(v.name[1:]) for v in d.glob("v[0-9][0-9][0-9][0-9]") if (v / "publish.json").is_file())
     if (root / "assets").is_dir():
-        newest = {d.name: max(versions(d), default=0) for d in (root / "assets").iterdir() if d.is_dir()}
+        newest = {d.name: max(_versions(d), default=0) for d in (root / "assets").iterdir() if d.is_dir()}
     want = args.get("asset")
     for d in sorted((root / "shots").iterdir()) if (root / "shots").is_dir() else ():
-        have = versions(d) if d.is_dir() and not d.is_symlink() else []
+        have = _versions(d) if d.is_dir() and not d.is_symlink() else []
         if not have:
             continue
         r = json.loads((d / f"v{have[-1]:04d}" / "publish.json").read_text(encoding="utf-8"))
@@ -367,4 +465,4 @@ def op_shot_list(args):
     return {"shots": shots[:200], **({"left_out": len(shots) - 200} if len(shots) > 200 else {})}
 
 
-OPS = {"asset_compare": op_asset_compare, "asset_upgrade": op_asset_upgrade, "shot_list": op_shot_list}
+OPS = {"asset_compare": op_asset_compare, "asset_upgrade": op_asset_upgrade, "shots_upgrade": op_shots_upgrade, "shot_list": op_shot_list}

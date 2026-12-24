@@ -1,10 +1,10 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.7 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend 0.6 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
 ok  exact_find 0.0 s: {"found":1,"notes":[],"points":[{"at":[9.1941,3.2102,3.1248],"is":"last point, an open end","pixel":[1121,195.9],"target":"objects/Antenna 2/data/spli
 ok  exact_find 0.0 s: {"found":1,"notes":["a pixel is not a point of a shape: these are the points nearest to it in the picture. To correct only the picture there, give exa
 ok  exact_find 0.0 s: {"ask":"2 points fit. Show them with exact_options (show: their targets), which makes one numbered picture and the question to ask","found":2,"notes":
-ok  exact_options 3.1 s: {"all":"options/which/all.png","ask":"Show the sheet and ask once: Which one do you mean, seen from Camera? 1: first point, an open end of Antenna 2, 
-ok  exact_options 3.1 s: {"camera":"Camera","close_up_mm":60,"engine":"cycles","frame":148,"options":[{"image":"options/tip/now.png","name":"now"},{"also":{"handles_placed_aga
+ok  exact_options 5.9 s: {"all":"options/which/all.png","ask":"Show the sheet and ask once: Which one do you mean, seen from Camera? 1: first point, an open end of Antenna 2, 
+ok  exact_options 6.4 s: {"camera":"Camera","close_up_mm":60,"engine":"cycles","frame":148,"options":[{"image":"options/tip/now.png","name":"now"},{"also":{"handles_placed_aga
 ok  exact_plan 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/2","splines/0/bezier_points/3"],"surface":{"most_mm":1.004,"of":444,"points_moved":300}},"ch
 ok  save_blend 0.0 s: {"output":"1-shown.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
@@ -13,16 +13,16 @@ ok  save_blend 0.0 s: {"output":"3-refused.blend"}
 ok  exact_apply 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.01,"of":444,"points_moved":444}},"cha
 ok  exact_apply 0.0 s: {"already_applied":true,"changed":false,"id":"tip","state":"in the scene"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  list_objects 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (1 s ago, 10 objects). Replayed 1 later step(s): 8 exact_apply.
+ok  list_objects 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (1 s ago, 10 objects). Replayed 1 later step(s): 8 exact_apply.
 ok  save_blend 0.0 s: {"output":"4-moved.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 8 (3 s ago, 10 objects). Not repeated, because they only wrote files: 4-m
+ok  open_blend 0.7 s: Continuing the previous session. Resumed the scene from the autosave of step 8 (4 s ago, 10 objects). Not repeated, because they only wrote files: 4-m
 ok  exact_plan 0.0 s: {"edits":[{"about":"objects/Comms mast/data/splines/0/bezier_points/0","id":"tip","meaning":"1 mm measured in the world, along the X axis of Ship 2. S
 err set_props 0.0 s: objects/Antenna 2/data/splines/0/bezier_points/3: the file was worked on since you read this, and 'Antenna 2' is probably another one now. 'Comms mast
 ok  exact_plan 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.005,"of":444,"points_moved":444}},"ch
 ok  exact_apply 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.005,"of":444,"points_moved":444}},"ch
 ok  save_blend 0.0 s: {"output":"6-out.blend"}
-ok  export_model 0.3 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
+ok  export_model 0.2 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
 ok  describe 0.0 s: {"props":{"radius":{"desc":"Radius for beveling","max":3.4028234663852894e+38,"min":0,"type":"float","value":1.05}},"target":"objects/Antenna 4/data/s
 ok  set_props 0.0 s: {"changed":{"name":["Antenna 4","Spare"]},"set":["name"],"target":"objects/Antenna 4"}
 ok  set_props 0.0 s: {"changed":{"name":["Antenna 3","Antenna 4"]},"set":["name"],"target":"objects/Antenna 3"}

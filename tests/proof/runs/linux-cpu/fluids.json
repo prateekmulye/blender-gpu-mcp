@@ -1,9 +1,9 @@
 {
  "suite": "tests/fluids.py",
  "command": "python3 tests/fluids.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 00:56 UTC",
- "seconds": 3,
- "commit": "d2bc18d8eb0a",
+ "date": "2026-12-24 03:18 UTC",
+ "seconds": 2,
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "747d0edc4d7784de",
- "product": "fb53afba53296dc3",
+ "product": "921d3f3cdb6bd967",
  "calls": 26,
  "refused": 6,
  "claims": []

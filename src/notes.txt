@@ -8,13 +8,13 @@ gpu_info | blender_status: version and features | - | - | It also selects the de
 reset_scene | checkpoint: go back to an earlier state; delete_object: remove one thing; scene_use: start another scene beside this one | - | list_objects | Removes everything. Save a checkpoint first.
 list_objects | describe: every setting of one thing; scene_check: what the camera sees; mesh_info: one mesh's geometry | - | - | Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
 add_primitive | mesh_from_data: exact own shape; precise_model: machined parts; curve_new: pipes and rails; prop_new: plants, rocks, lamps | - | scene_check, list_objects | The name must be free.
-transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out.
+transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
 delete_object | set_props: only hide it (hide_render); edit_keys: remove its motion | object | list_objects | Save a checkpoint first; only a restore brings it back.
 join_objects | set_props: group them with a parent and keep them apart; boolean: one solid without inner walls | mesh objects | mesh_info | Parts can't be edited one by one afterwards. Keep them apart while the design may change.
 shade | modifier: rounder shape, not only shading; sculpt_prepare: a denser mesh | mesh object | render | Changes how light falls, not the shape.
 set_material | surface_material: rust, wood, layers, wear; optic_material: glass and liquids by real numbers; show_picture: a picture or screen; node_graph: own shader | object | render, list_objects | A material name that exists changes everything that uses it; also_changed lists what.
 add_modifier | modifier: any other modifier or setting; mesh_edit: only some edges or faces; boolean: cut with another object | mesh object | mesh_info, describe | Stays editable unless apply is true.
-add_light | light_rig: light a subject in one step; world_sky: daylight or HDRI; set_world: even background light | - | scene_check, render | Power is in watts, and a sun's is watts per square meter.
+add_light | light_rig: light a subject in one step; world_sky: daylight or HDRI; set_world: even background light | - | scene_check, render | Power is in watts, and a sun's is watts per square meter. The name of a light that exists changes that light and leaves the rest of it alone. Turn it into another kind with set_props.
 set_camera | camera_lens: zoom, blur, focus; turntable: orbit; keyframe: moving camera | - | scene_check, render | Aims once; it does not follow. For that use constraint TRACK_TO.
 set_world | world_sky: sky, sunset or HDRI; fog: haze in the air | - | render | One flat color.
 import_model | usd_import: USD; alembic_import: baked animation; vdb_import: smoke; motion_import: motion capture; asset_link: a published studio asset | file in the workspace | list_objects, mesh_info | Check the size: units differ between programs.
@@ -215,7 +215,7 @@ road_new | curve_new: any strip | terrain_new | terrain_query | -
 city_new | scatter: your own buildings | - | world_report | On a terrain it levels the land around it.
 prop_new | import_model: your own; add_primitive: simple shapes | - | world_report | -
 lod_make | sculpt_lowpoly: one low-poly copy | mesh object | world_report | -
-scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit.
+scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit. With replace and a changed rule or count, the copies that still fit stay as they are.
 scatter_to_objects | particles_to_objects: particles | scatter | list_objects | -
 world_report | scene_check: framing; mesh_info: one mesh | camera | - | null means not known, never zero; not_counted says why.
 usd_export | export_model: game engines; alembic_export: only baked shapes | objects | exchange_check | -
@@ -227,7 +227,7 @@ alembic_import | usd_import: USD | .abc file | exchange_check | -
 vdb_import | gas_sim: make smoke here; fog: even haze | .vdb file | fluids_info, render | -
 exchange_check | delivery_check: a delivery folder | USD or Alembic file | - | -
 view_layers | scene_use: a separate shot; compositor: put them together | - | describe | -
-layers_render | render_passes: one frame, one layer | view_layers | - | -
+layers_render | render_passes: one frame, one layer | view_layers | - | Stopped in the middle: the same call again renders only the missing frames.
 color_manage | render_settings: only exposure and contrast | - | color_info | -
 color_info | picture_scopes: a finished picture | - | - | -
 image_convert | surface_tile: make a texture | pictures | picture_scopes | -
@@ -256,6 +256,7 @@ asset_link | import_model: other file types | asset_publish | list_objects | Rea
 asset_override | asset_link: only show it | asset_link | list_objects | -
 asset_compare | shot_list: which shots are behind at all; asset_link: the asset is not in the shot yet | asset_link | - | Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
 asset_upgrade | asset_link: the first time | plan from asset_compare | asset_compare, render | undo goes back one upgrade and keeps later hand changes. Works on one shot at a time.
+shots_upgrade | asset_upgrade: only the shot that is open | published shots that link the asset; the plan from its own report | shot_list, open_blend | Published versions are never changed; each shot gets its next version. To go back, send the older asset version. Not in a Blender window somebody works in.
 shot_list | list_workspace: files; project: plans and notes | shot_publish | - | Reads published shots only, not open work.
 shot_publish | save_blend: an ordinary copy | shot | - | A version can never be overwritten.
 guide | find_tools: which tool; describe: Blender's own settings | - | - | A tool's name gives its card, a topic gives a page.
@@ -285,11 +286,13 @@ arrange | transform: one object by numbers; scatter: many copies | objects | lay
 layout_check | scene_check: what the camera sees; mesh_info: faults inside one mesh | objects | - | Looks only.
 frame_check | scene_check: one camera in words; solve_camera: match a photo | camera | - | Looks only.
 review_sheet | render: one picture; world_options: versions of a change | objects | - | Pictures only.
-building_make | town_make: streets with many buildings; prop_new: a single prop; precise_model: exact machined parts; world_apply: the land around it | - | building_check, render | A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
+building_make | town_make: streets with many buildings; prop_new: a single prop; precise_model: exact machined parts; world_apply: the land around it | - | building_check, render | A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Rooms and furniture only when inside is set. Rectangular buildings only.
 town_make | building_make: one building, or one lot by its own settings; world_apply: hills, streams and plants | - | building_check, render | Small towns, not cities. More houses leave the ones there are in place.
-building_check | layout_check: any objects, not only buildings; scene_check: what the camera sees | building or town | - | Looks only. Walks outdoors to each door, not through rooms.
+building_check | layout_check: any objects, not only buildings; scene_check: what the camera sees | building or town | - | Looks only. Goes indoors only where a building has rooms.
 space_place | transform: things within a few kilometers; keyframe: motion inside a place | - | space_info, space_origin | Objects keep their own numbers inside the place. Blender only shows it exactly once space_origin is near.
 space_origin | space_place: move one place; set_camera: only look elsewhere | place | space_info, render | Loose objects, simulations and hand-changed keys stop it until you say what to do.
 space_fly | set_camera: a still view; keyframe: a camera move within a scene; turntable: circle one object | place | space_info, render | Flies straight from stop to stop and says when that goes through a planet.
 space_body | add_primitive: a ball seen from outside; terrain_new: hills and valleys | place with a radius | space_info, render | Smooth, without mountains: add a terrain_new at the place for those.
 space_info | world_report: cost of a big world; scene_check: what the camera sees; list_objects: Blender's own numbers | place | - | Looks only.
+place_many | scatter: thousands over a surface or along a road; city_new: a whole city; add_modifier: an array that stays one object | an object to copy | list_objects, scene_check | At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.
+draft_check | render_animation: the shot itself; style_measure: how close a look is | camera and lights | - | Times are one measurement each on this computer. An EEVEE draft differs in look too, not only in noise.

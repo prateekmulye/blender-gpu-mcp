@@ -595,10 +595,11 @@ class Identity(Base):
         self.assertEqual(E.entity("Vale", "bridge.deck").name, "Granddad's crossing")
         self.assertNotIn("Lantern", str(E.op_world_state({"world": "Vale"})["parts"]))
 
-    def test_a_copy_is_reported_not_guessed(self):
+    def test_a_copy_that_cannot_be_told_apart_is_asked_about(self):
         deck = E.entity("Vale", "bridge.deck")
         twin = deck.copy()
         twin.data = deck.data.copy()
+        twin.name = "Second crossing"
         bpy.context.scene.collection.objects.link(twin)
         ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
         p = plan(change=ch)
@@ -608,6 +609,122 @@ class Identity(Base):
         mine = coords(twin).copy()
         apply(change=ch)
         self.assertTrue(np.array_equal(mine, coords(twin)))
+
+    def test_a_copy_blender_numbered_is_the_artists(self):
+        """Duplicating is one key press. It must not stop the work with a question."""
+        deck = E.entity("Vale", "bridge.deck")
+        for shared in (False, True):  # Shift D, and Alt D, which shares the mesh
+            twin = deck.copy()
+            if not shared:
+                twin.data = deck.data.copy()
+            bpy.context.scene.collection.objects.link(twin)
+            twin.location.x += 3
+            self.assertRegex(twin.name, r"\.\d{3}$")
+        twins = [o for o in bpy.data.objects if o.name.startswith(deck.name + ".")]
+        self.assertEqual(len(twins), 2)
+        before, was = [(coords(o).copy(), np.array(o.matrix_basis)) for o in twins], np.ptp(coords(deck)[:, 1])
+        ch = {"bridges": [{"id": "bridge", "times": {"width": 1.2}}]}
+        p = plan(change=ch)
+        self.assertEqual(p["conflicts"], [])
+        self.assertTrue(any(twins[0].name in n and "yours" in n for n in p["notes"]), p["notes"])
+        row = next(r for r in E.op_world_state({"world": "Vale"})["parts"] if r["id"] == "bridge.deck")
+        self.assertEqual((row["objects"], [c["object"] for c in row["your_copies"]]), ([deck.name], [o.name for o in twins]))
+        self.assertFalse(any(c.get("on_top_of_the_first") for c in row["your_copies"]))
+        apply(change=ch)
+        self.assertGreater(np.ptp(coords(E.entity("Vale", "bridge.deck"))[:, 1]), was * 1.1)
+        self.assertTrue(any("shares its shape" in n and twins[1].name in n for n in p["notes"]), p["notes"])
+        self.assertTrue(np.array_equal(before[0][0], coords(twins[0])))
+        self.assertIs(twins[1].data, E.entity("Vale", "bridge.deck").data, "a linked copy stays linked")
+        for o, (_co, at) in zip(twins, before):
+            self.assertTrue(np.array_equal(at, np.array(o.matrix_basis)), o.name)
+
+    def test_a_pasted_layer_is_one_copy_and_said_to_lie_on_the_first(self):
+        """Ctrl C and Ctrl V bring the plants and the shapes they are made of, all with the marks of the world."""
+        path = str(Path(TMP.name) / "clipboard.blend")
+        bpy.data.libraries.write(path, {E.entity("Vale", "flowers")})
+        with bpy.data.libraries.load(path) as (a, b):
+            b.objects = ["Vale flowers"]
+        twin = b.objects[0]
+        bpy.context.scene.collection.objects.link(twin)
+        self.assertEqual(twin.name, "Vale flowers.001")
+        mine = coords(twin).copy()
+        p = plan(change={"layers": [{"id": "flowers", "density": 0.8}]})
+        self.assertEqual(p["conflicts"], [])
+        self.assertEqual(sum("yours" in n for n in p["notes"]), 1, p["notes"])
+        self.assertTrue(any("exactly on" in n for n in p["notes"]), p["notes"])
+        rows = {r["id"]: r for r in E.op_world_state({"world": "Vale"})["parts"]}
+        self.assertEqual(rows["flowers"]["your_copies"], [{"object": twin.name, "on_top_of_the_first": True}])
+        n = len(E.entity("Vale", "flowers").data.vertices)
+        apply(change={"layers": [{"id": "flowers", "density": 0.8}]})
+        self.assertNotEqual(len(E.entity("Vale", "flowers").data.vertices), n)
+        self.assertTrue(np.array_equal(mine, coords(twin)))
+
+    def test_a_copy_is_told_what_happens_under_it(self):
+        """A copy of a part carries the mark of the world, and still counts as something the artist put down."""
+        flowers = E.entity("Vale", "flowers")
+        twin = flowers.copy()
+        twin.data = flowers.data.copy()
+        bpy.context.scene.collection.objects.link(twin)
+        stone = E.entity("Vale", "bridge.deck")
+        step = stone.copy()
+        step.data = stone.data.copy()
+        step.name = stone.name + ".001"
+        bpy.context.scene.collection.objects.link(step)
+        step.scale = (.03, .1, 1)
+        step.location = (0, 0, 0)
+        bpy.context.view_layer.update()
+        low = np.array([step.matrix_world @ mathutils.Vector(c) for c in step.bound_box])
+        step.location = (3.0 - low[:, 0].mean(), -6 - low[:, 1].mean(), float(ground_under("Vale", 3.0, -6)) - low[:, 2].min() - .02)
+        bpy.context.view_layer.update()
+        ch = {"streams": [{"id": "brook", "times": {"width": 1.6}}]}
+        at = coords(twin)
+        there = ground_under("Vale", at[:, 0], at[:, 1])
+        p = plan(change=ch)
+        asked = {c["id"] for c in p["conflicts"]}
+        self.assertIn("on:" + step.name, asked)
+        said = next(n for n in p["notes"] if twin.name in n and "plants" in n)
+        answer = {c["id"]: "leave" for c in p["conflicts"]}
+        apply(change=ch, resolve=answer)
+        self.assertTrue(np.array_equal(at, coords(twin)))
+        ground = E.entity("Vale", "ground")
+        shore = nums(ground.data.attributes["shore"].data, "value", len(ground.data.vertices)).reshape(129, 129)
+        cell = 48 / 128
+        near = shore[np.round((at[:, 1] + 24) / cell).astype(int), np.round((at[:, 0] + 24) / cell).astype(int)]
+        now = ground_under("Vale", at[:, 0], at[:, 1])
+        wet = int((near < 0).sum())
+        self.assertGreater(wet, 10)
+        n = [int(w) for w in said.split() if w.isdigit()]
+        self.assertEqual(n[1], len(at))
+        self.assertLess(abs(n[0] - wet), max(4, .15 * wet), said)  # read between grid points there, at the nearest one here
+        self.assertGreater(float(np.abs(now - there).max()), .1)
+
+    def test_ground_left_open_for_editing(self):
+        """A file saved in Edit Mode opens with nothing lost; in a running Blender the artist is asked to finish first."""
+        from gpu_mcp_bridge import ops_session
+        ground = E.entity("Vale", "ground")
+        bpy.context.view_layer.objects.active = ground
+        ground.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bm = bmesh.from_edit_mesh(ground.data)
+        bm.verts.ensure_lookup_table()
+        bm.verts[70].co.z += .4
+        high = bm.verts[70].co.z
+        bmesh.update_edit_mesh(ground.data)
+        for call in (lambda: plan(change={}), lambda: E.op_world_state({"world": "Vale"})):
+            with self.assertRaises(ops.OpError) as e:
+                call()
+            self.assertIn("Vale ground is open for editing", str(e.exception))
+            self.assertEqual(ground.mode, "EDIT")
+        path = str(Path(ops.WORKSPACE) / "left-open.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        r = ops_session.op_open_blend({"path": path, "discard": True})
+        self.assertEqual(r["was_open_for_editing"], ["Vale ground"])
+        ground = E.entity("Vale", "ground")
+        self.assertEqual(ground.mode, "OBJECT")
+        self.assertAlmostEqual(ground.data.vertices[70].co.z, high, 6)
+        row = next(r for r in E.op_world_state({"world": "Vale"})["parts"] if r["id"] == "ground")
+        self.assertIn("shape", row["edited"])
+        self.assertEqual(plan(change={})["conflicts"], [])
 
     def test_a_failure_halfway_leaves_the_scene_as_it_was(self):
         real, n = E._put, [0]

@@ -25,7 +25,7 @@ err motion_import: path "../outside.bvh" is not allowed
 err motion_import: paths must be relative, with forward slashes
 err motion_import: path must end with .bvh or .fbx
 ok  rig_map: {"armature":"Ann","faces":[0,-1],"fingers":30,"leg_m":0.817,"map":{"foot.L":"foot.L","foot.R":"foot.R","hand.L":"hand.L","hand.R":"hand.R","head":"head","hips":"hips","lo
-err rig_map: arguments.map.wing is not a known argument
+err rig_map: arguments.map.wing is not a known argument. It takes foot.L, foot.R, hand.L, hand.R, head, hips, lower_arm.L, lower_arm.R, lower_leg.L, lower_leg.R, neck, shoulder.L, sho
 ok  clip_edit: {"clip":"Loop","found":{"from":13,"mismatch_cm":0,"to":37},"frames":[1,26],"from_clip":"Mocap","in_place":true,"loop":true,"planted":{"L":1,"R":0},"seam_deg_before":7.2,"
 ok  motion_info: {"clip":"Loop","contacts":{"L":[[3,5]],"R":[]},"frames":[1,26],"in_place":true,"kind":"retarget","loop":true,"measured":{"fits":true,"lowest_foot_cm":-1.1,"planted":{"L":
 err foot_lock: no clip named 'Nope'
@@ -48,7 +48,7 @@ ok  add_primitive: {"bottom":4.5,"location":[0,0,5],"name":"Mask","size":[1,1,1]
 ok  face_setup: {"controls":{"cheek_puff":["cheek_puff"],"frown":["frown"],"jaw_open":["jaw_open"],"lip_bite":["lip_bite"],"lips_press":["lips_press"],"mouth_narrow":["mouth_narrow"],"mo
 err face_setup: arguments.landmarks.mouth_width is required
 ok  delete_object: {"deleted":true,"name":"Mask","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798075869,"engi
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798084871,"engi
 glb: ['AnnTravel1', 'EveLook', 'Loaded', 'Loop', 'Mocap', 'Route', 'TallGo', 'TallLocked', 'Walk', 'WalkGo', 'AnnHeadFace'] ['rotation', 'scale', 'translation', 'weights']
 ok  save_blend: {"output":"ann.blend"}
 MOTION OK

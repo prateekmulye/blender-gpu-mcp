@@ -15,6 +15,8 @@ import hashlib
 import json
 import math
 import os
+import shutil
+import tempfile
 import time
 
 import bpy
@@ -25,7 +27,7 @@ from . import ops as _ops
 from . import surface_math as sm
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
 from .ops_handoff import _edges, _intrinsics, _load_pixels, _render_controls, _Saved, _save_pixels, _sha256, _ssim, CV_FLIP
-from .outputs import save_image
+from .outputs import STAGE, bundle, save_image, staged
 
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".exr", ".tif", ".tiff")
 SCHEMA = "bgmcp.surface/1"
@@ -1280,73 +1282,74 @@ def op_surface_views(args):
     dist = radius * margin / math.sin(half)
     out, files, t0 = [], [], time.monotonic()
     want = set(controls)
-    with _Stage(o, lens) as st:
-        near, far = math.inf, 0.0
-        for k, (az, el) in enumerate(rig, 1):
-            _ops.progress(f"measuring view {k} of {len(rig)}")
-            st.look(_camera_matrix(center, dist, az, el))
-            p = os.path.join(d, f"view_{k:02d}_range.exr")
-            _render_controls(sc, "depth_raw", p, [frame, frame], size, size, 1, 1.0, 2.0, False)
-            z = _load_pixels(p)[..., 0]
-            z = z[z > 1e-6]
-            if z.size:
-                near, far = min(near, float(z.min())), max(far, float(z.max()))
-        if far <= 0:
-            raise OpError(f"{o.name} is not visible in any view")
-        # One range for every view. The farthest point keeps some brightness over the black background.
-        near, far = near * 0.999, far + (far - near) * 0.15 + near * 0.002
-        for k, (az, el) in enumerate(rig, 1):
-            _ops.progress(f"view {k} of {len(rig)}")
-            stem = os.path.join(d, f"view_{k:02d}_")
-            m = _camera_matrix(center, dist, az, el)
-            st.look(m)
-            f = [frame, frame]
-            if want & {"depth", "edges"}:
-                _render_controls(sc, "depth", stem + "depth.png", f, size, size, 4, near, far, False)
-            if want & {"normal", "edges"}:
-                _render_controls(sc, "normal", stem + "normal.png", f, size, size, 4, near, far, False)
-            if "edges" in want:
-                e = _edges(stem + "depth.png", stem + "normal.png")
-                _save_pixels(stem + "edges.png", np.repeat(e[..., None], 3, -1).astype(np.float32))
-            if "clay" in want:
-                _render_flat(sc, stem + "clay.png", size, size, 8, _emit_material("facing"))
-                a = _load_pixels(stem + "clay.png")[..., :3]
-                _save_pixels(stem + "clay.png", np.where(a > 0, 0.12 + 0.7 * a, 0))
-            if "mask" in want:
-                _render_flat(sc, stem + "mask.png", size, size, 8, _emit_material("white"))
-            if "current" in want:
-                ch = _Channel(_materials(o), "base_color", o.name)
-                try:
-                    _render_flat(sc, stem + "current.png", size, size, 16)
-                finally:
-                    ch.restore()
-                _save_pixels(stem + "current.png", sm.to_srgb(_load_pixels(stem + "current.png")[..., :3]))
-            if "missing" in want:
-                _render_flat(sc, stem + "missing.png", size, size, 4, _missing_material(keep, d))
-                a = _load_pixels(stem + "missing.png")[..., :1]
-                _save_pixels(stem + "missing.png", np.repeat(a > 0.5, 3, -1).astype(np.float32))
-            for c in ("depth", "normal"):  # made only for the edges
-                if c not in want and os.path.isfile(stem + c + ".png"):
-                    os.remove(stem + c + ".png")
-            rel = o.matrix_world.inverted() @ m
-            out.append({"view": k, "azimuth_deg": az, "elevation_deg": el, "words": _view_words(az, el),
-                        "camera_in_object": [[float(x) for x in r] for r in rel],
-                        "files": {c: os.path.basename(stem + c + ".png") for c in controls}})
-            files += [stem + "range.exr", *(stem + c + ".png" for c in controls)]
-        intr = _intrinsics(st.cam, size, size)
-    sheets = {}
-    if sheet:
-        for c in controls:
-            p = os.path.join(d, f"sheet_{c}.png")
-            _sheet([os.path.join(d, v["files"][c]) for v in out], cols, size, p)
-            sheets[c] = os.path.basename(p)
-            files.append(p)
-    doc = {"schema": SCHEMA, "name": name, "object": o.name, "shape": shape, "frame": frame, "size": size, "lens_mm": lens,
-           "intrinsics": intr, "radius_m": radius, "object_matrix": [[float(x) for x in r] for r in o.matrix_world],
-           "sheet": {"columns": cols, "rows": math.ceil(len(rig) / cols), "files": sheets} if sheet else None,
-           "views": out, "files": [{"path": os.path.basename(p), "sha256": _sha256(p)} for p in files]}
-    with open(os.path.join(d, "surface.json"), "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, indent=1)
+    with bundle(d, "surface.json") as new:  # all pictures and their list change together
+        with _Stage(o, lens) as st:
+            near, far = math.inf, 0.0
+            for k, (az, el) in enumerate(rig, 1):
+                _ops.progress(f"measuring view {k} of {len(rig)}")
+                st.look(_camera_matrix(center, dist, az, el))
+                p = os.path.join(new, f"view_{k:02d}_range.exr")
+                _render_controls(sc, "depth_raw", p, [frame, frame], size, size, 1, 1.0, 2.0, False)
+                z = _load_pixels(p)[..., 0]
+                z = z[z > 1e-6]
+                if z.size:
+                    near, far = min(near, float(z.min())), max(far, float(z.max()))
+            if far <= 0:
+                raise OpError(f"{o.name} is not visible in any view")
+            # One range for every view. The farthest point keeps some brightness over the black background.
+            near, far = near * 0.999, far + (far - near) * 0.15 + near * 0.002
+            for k, (az, el) in enumerate(rig, 1):
+                _ops.progress(f"view {k} of {len(rig)}")
+                stem = os.path.join(new, f"view_{k:02d}_")
+                m = _camera_matrix(center, dist, az, el)
+                st.look(m)
+                f = [frame, frame]
+                if want & {"depth", "edges"}:
+                    _render_controls(sc, "depth", stem + "depth.png", f, size, size, 4, near, far, False)
+                if want & {"normal", "edges"}:
+                    _render_controls(sc, "normal", stem + "normal.png", f, size, size, 4, near, far, False)
+                if "edges" in want:
+                    e = _edges(stem + "depth.png", stem + "normal.png")
+                    _save_pixels(stem + "edges.png", np.repeat(e[..., None], 3, -1).astype(np.float32))
+                if "clay" in want:
+                    _render_flat(sc, stem + "clay.png", size, size, 8, _emit_material("facing"))
+                    a = _load_pixels(stem + "clay.png")[..., :3]
+                    _save_pixels(stem + "clay.png", np.where(a > 0, 0.12 + 0.7 * a, 0))
+                if "mask" in want:
+                    _render_flat(sc, stem + "mask.png", size, size, 8, _emit_material("white"))
+                if "current" in want:
+                    ch = _Channel(_materials(o), "base_color", o.name)
+                    try:
+                        _render_flat(sc, stem + "current.png", size, size, 16)
+                    finally:
+                        ch.restore()
+                    _save_pixels(stem + "current.png", sm.to_srgb(_load_pixels(stem + "current.png")[..., :3]))
+                if "missing" in want:
+                    _render_flat(sc, stem + "missing.png", size, size, 4, _missing_material(keep, d))
+                    a = _load_pixels(stem + "missing.png")[..., :1]
+                    _save_pixels(stem + "missing.png", np.repeat(a > 0.5, 3, -1).astype(np.float32))
+                for c in ("depth", "normal"):  # made only for the edges
+                    if c not in want and os.path.isfile(stem + c + ".png"):
+                        os.remove(stem + c + ".png")
+                rel = o.matrix_world.inverted() @ m
+                out.append({"view": k, "azimuth_deg": az, "elevation_deg": el, "words": _view_words(az, el),
+                            "camera_in_object": [[float(x) for x in r] for r in rel],
+                            "files": {c: os.path.basename(stem + c + ".png") for c in controls}})
+                files += [stem + "range.exr", *(stem + c + ".png" for c in controls)]
+            intr = _intrinsics(st.cam, size, size)
+        sheets = {}
+        if sheet:
+            for c in controls:
+                p = os.path.join(new, f"sheet_{c}.png")
+                _sheet([os.path.join(new, v["files"][c]) for v in out], cols, size, p)
+                sheets[c] = os.path.basename(p)
+                files.append(p)
+        doc = {"schema": SCHEMA, "name": name, "object": o.name, "shape": shape, "frame": frame, "size": size, "lens_mm": lens,
+               "intrinsics": intr, "radius_m": radius, "object_matrix": [[float(x) for x in r] for r in o.matrix_world],
+               "sheet": {"columns": cols, "rows": math.ceil(len(rig) / cols), "files": sheets} if sheet else None,
+               "views": out, "files": [{"path": os.path.basename(p), "sha256": _sha256(p)} for p in files]}
+        with open(os.path.join(new, "surface.json"), "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=1)
     return {"pack": name, "folder": d, "object": o.name, "views": [{"view": v["view"], "words": v["words"]} for v in out],
             "controls": controls, "size": size, **({"sheets": sorted(sheets.values()), "sheet_grid": [cols, doc["sheet"]["rows"]]} if sheet else {}),
             "seconds": round(time.monotonic() - t0, 2)}
@@ -1637,7 +1640,7 @@ def op_surface_project(args):
              "gain": [round(float(x), 3) for x in gains[i]]} for i, (k, w) in enumerate(zip(order, weights))]
     record = [*(before["sources"] if mode == "fill" else []), *sources]
     info = {"schema": SCHEMA, "uv": uv, "size": size, "mode": mode, "sources": record, "views": rows}
-    with open(os.path.join(d, "projection.json"), "w", encoding="utf-8") as f:
+    with staged(os.path.join(d, "projection.json")) as part, open(part, "w", encoding="utf-8") as f:
         json.dump(info, f, indent=1)
     share = float(seen.mean())
     res = {"object": o.name, "material": mat.name, "texture": tex_path, "size": size, "uv": uv, "new_uv": new_uv,
@@ -1674,7 +1677,8 @@ def op_surface_check(args):
     pics, _ = _pictures(a, doc)
     sc = _scene()
     rows = []
-    tmp = os.path.join(d, ".check.png")
+    hidden = tempfile.mkdtemp(dir=d, prefix=STAGE)
+    tmp = os.path.join(hidden, "check.png")
     try:
         with _Stage(o, doc["lens_mm"]) as st:
             for v in doc["views"]:
@@ -1711,8 +1715,7 @@ def op_surface_check(args):
                 rows.append({"view": k, "psnr": round(psnr, 2), "ssim": round(ssim, 4),
                              "verdict": "pass" if good else "fail"})
     finally:
-        if os.path.isfile(tmp):
-            os.remove(tmp)
+        shutil.rmtree(hidden, ignore_errors=True)
     cov = _load_pixels(os.path.join(d, COVERAGE))[..., 0] > 0.5
     judged = [r for r in rows if r["psnr"] is not None]
     worst = min(judged, key=lambda r: r["psnr"]) if judged else None
@@ -1722,7 +1725,7 @@ def op_surface_check(args):
     if not passed and worst:
         res["note"] = (f"view {worst['view']} lost the most. If the pictures disagree with each other, generate them as one sheet, "
                        "or raise sharpness so each place takes one picture.")
-    with open(os.path.join(d, "check.json"), "w", encoding="utf-8") as f:
+    with staged(os.path.join(d, "check.json")) as part, open(part, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)
     return res
 

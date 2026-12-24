@@ -22,7 +22,7 @@ err crowd_new: no cast named 'Nobody'; make one with crowd_cast
 err crowd_new: arguments.groups[0].count must be at most 5000
 err crowd_new: the start area holds about 7 agents 1.22 m wide, not 300; make it larger, or lower count, size or spacing
 err crowd_new: arguments.kind must be one of "walk", "herd", "flock"
-err crowd_new: arguments.groups[0].path is not a known argument
+err crowd_new: arguments.groups[0].path is not a known argument. It takes count, facing_deg, repeat, route, speed, start
 ok  add_primitive: {"bottom":0,"location":[-9,40,0.5],"name":"Wolf","size":[1,1,1],"top":1}
 ok  crowd_new: {"agents":10,"alarmed_share":1,"clip_share":{"DeerGraze":0.048,"DeerTrot":0.15,"DeerWalk":0.366,"changing gait":0.436},"closest_gap_cm":19.14,"crowd":"Herd","foot_slide_c
 ok  crowd_new: {"agents":60,"clip_share":{"GullFlap":0.599,"GullGlide":0.401},"closest_gap_cm":47.23,"crowd":"Flock","frames":[1,96],"frames_with_contact":0,"kind":"flock","speed_mps":{
@@ -36,7 +36,7 @@ ok  crowd_promote: {"collection":"HeroHeroes","crowd":"Street","note":"same path
 err crowd_promote: agent 9 is already a full character
 ok  crowd_info: {"agents":24,"arrived_share":0,"clip_share":{"AnnCrowdWalk135":0.929,"AnnCrowdWalk85":0.029,"changing gait":0.042},"closest_gap_cm":5.04,"crowd":"Street","foot_slide_cm":
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  add_light: {"name":"Sun"}
-ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/street.png","scene_changed":true,"seconds":1.4}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798075834,"engi
+ok  add_light: {"energy":3,"name":"Sun"}
+ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/street.png","scene_changed":true,"seconds":0.996}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798081293,"engi
 crowds: all checks passed

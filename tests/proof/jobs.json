@@ -22,8 +22,8 @@
    "refused": 0
   },
   "job": {
-   "ok": 349,
-   "refused": 2
+   "ok": 57,
+   "refused": 3
   },
   "keyframe": {
    "ok": 8,
@@ -39,7 +39,7 @@
   },
   "render_animation": {
    "ok": 4,
-   "refused": 4
+   "refused": 5
   },
   "reset_scene": {
    "ok": 7,
@@ -50,7 +50,7 @@
    "refused": 0
   },
   "set_camera": {
-   "ok": 4,
+   "ok": 5,
    "refused": 0
   },
   "transform": {

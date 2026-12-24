@@ -93,5 +93,65 @@
   "claim": "A house in a town can be changed by the name its parts carry in the scene, such as market.3",
   "test": "tests/buildings_e2e.py",
   "line": "assert one[\"changed\"] and one[\"house\"] == \"market.3\" and one[\"lots\"][\"3\"] == \"shop\" and all(i.startswith(\"market.3\") for i in one[\"updated\"]), one"
+ },
+ {
+  "claim": "A furnished building has a floor in every room it names, in 11 styles, and the building check walks from the front door to each of those rooms",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual(set(c[\"indoors\"][\"home\"][\"rooms\"]), set(made[\"rooms\"]))"
+ },
+ {
+  "claim": "Furniture stays inside its room, measured from its mesh",
+  "test": "tests/buildings.py",
+  "line": "self.assertTrue((lo[:2] > a[:2] - 0.06).all() and (hi[:2] < b[:2] + 0.06).all(), f\"{name} reaches through a wall\")"
+ },
+ {
+  "claim": "Pieces of furniture do not stand in each other",
+  "test": "tests/buildings.py",
+  "line": "self.assertFalse((into > 0.05).all(), f\"{n} stands in {m}\")"
+ },
+ {
+  "claim": "A trunk left on the stairs is named, and every room above it counts as not reached",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({k[0] for k in r[\"indoors\"][\"home\"][\"not_reached\"]}, {\"2\", \"3\"})"
+ },
+ {
+  "claim": "A chest in an inside doorway is named, with the room it shuts off",
+  "test": "tests/buildings.py",
+  "line": "self.assertIn(\"a heavy chest\", kinds[\"room_not_reached\"][\"near\"])"
+ },
+ {
+  "claim": "A chair moved by hand stays through changes of light, roof, colour, windows and doors",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual(pose(part(name)), was, change)"
+ },
+ {
+  "claim": "A change that would lay out the room of a moved chair anew writes nothing until it is answered",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, everything_was)"
+ },
+ {
+  "claim": "A chair that hangs in the air indoors is found",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual([q[\"about\"] for q in call(\"building_check\")[\"problems\"] if q[\"kind\"] == \"unsupported\"], [name])"
+ },
+ {
+  "claim": "One room changes its use and the furniture of the others stays",
+  "test": "tests/buildings.py",
+  "line": "np.testing.assert_array_equal(v[2], now[k][2], k)"
+ },
+ {
+  "claim": "Taking the rooms out again gives back exactly the same shell",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, was)"
+ },
+ {
+  "claim": "In a furnished apartment block, a market and a farmyard every room is reached on foot from the way in",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert min(fact[\"rooms_reached\"].values()) >= 5 and fact[\"rooms_reached\"][\"apartments\"] >= 100, fact[\"rooms_reached\"]"
+ },
+ {
+  "claim": "A chair moved in plain Blender stays when the saved house is opened again and changed through the server",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert len(then[\"moved\"]) == 1 and now[\"objects\"][then[\"moved\"][0]] == then[\"objects\"][then[\"moved\"][0]], \"the chair moved\""
  }
 ]
