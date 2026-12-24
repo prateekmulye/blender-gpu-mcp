@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 10:41 UTC",
- "seconds": 3,
- "commit": "6ebd57e2a604",
+ "date": "2026-12-24 11:11 UTC",
+ "seconds": 4,
+ "commit": "a213312661c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "b6cb974fbbd00cbc",
- "product": "c6ad93b9d88f3ec0",
- "calls": 342,
+ "tests": "ebd87060df25ec9a",
+ "product": "8e82d6a9ce8263c5",
+ "calls": 348,
  "refused": 16,
  "claims": [
   {
@@ -191,6 +191,19 @@
    "line": "assert near(row(\"Cannon\")[\"rotation_deg\"], [0, 0, 90]), (\"really turned\", row(\"Cannon\"))",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "A color sent as text, such as #708090, is that color on the screen",
+   "line": "assert call(\"set_material\", name=\"Knob\", material=\"Slate\", base_color=\"#708090\")[\"base_color_on_screen\"] == \"#708090\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "call('set_material', name='Knob', material='Slate', base_color='#708090')['base_color_on_screen']",
+     "measured": "#708090",
+     "is": "==",
+     "limit": "#708090"
+    }
+   ]
   }
  ]
 }

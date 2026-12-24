@@ -37,6 +37,6 @@ err crowd_promote: agent 9 is already a full character
 ok  crowd_info: {"agents":24,"arrived_share":0,"clip_share":{"AnnCrowdWalk135":0.929,"AnnCrowdWalk85":0.029,"changing gait":0.042},"closest_gap_cm":5.04,"crowd":"Street","foot_slide_cm":
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/street.png","seconds":1.024,"size":[320,180]}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798108827,"engi
+ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/street.png","seconds":0.698,"size":[320,180]}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798110679,"engi
 crowds: all checks passed
