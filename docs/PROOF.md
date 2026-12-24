@@ -818,7 +818,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `impossible` | `python3 tests/impossible.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 05:58 UTC, 41 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/impossible.log) |
 | `impossible_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py` | 2026-12-24 03:19 UTC, 3 s, commit `e2185c67`, [output](../tests/proof/runs/linux-cpu/impossible_math.log) |
 | `interchange` | `python3 tests/interchange.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 06:10 UTC, 91 s, commit `fa80ef72`, [output](../tests/proof/runs/linux-cpu/interchange.log) |
-| `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 06:32 UTC, 153 s, commit `459fd155`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
+| `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 06:38 UTC, 153 s, commit `8ffac65f`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
 | `keeps` | `python3 tests/keeps.py run target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 05:43 UTC, 855 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/keeps.log) |
 | `keys_pictures` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py` | 2026-12-24 06:00 UTC, 5 s, commit `ad671940`, [output](../tests/proof/runs/linux-cpu/keys_pictures.log) |
 | `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 06:14 UTC, 2 s, commit `ca3cbeaf`, [output](../tests/proof/runs/linux-cpu/live.log) |
