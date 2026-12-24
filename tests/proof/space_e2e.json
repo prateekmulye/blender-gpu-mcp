@@ -1,0 +1,77 @@
+{
+ "suite": "tests/space_e2e.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 6,
+   "refused": 0
+  },
+  "checkpoint": {
+   "ok": 1,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 2,
+   "refused": 0
+  },
+  "render": {
+   "ok": 15,
+   "refused": 0
+  },
+  "render_settings": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 2,
+   "refused": 0
+  },
+  "rigid_body": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 19,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 3,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 16,
+   "refused": 0
+  },
+  "space_body": {
+   "ok": 3,
+   "refused": 0
+  },
+  "space_fly": {
+   "ok": 2,
+   "refused": 0
+  },
+  "space_info": {
+   "ok": 8,
+   "refused": 0
+  },
+  "space_origin": {
+   "ok": 58,
+   "refused": 3
+  },
+  "space_place": {
+   "ok": 26,
+   "refused": 1
+  },
+  "usd_export": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

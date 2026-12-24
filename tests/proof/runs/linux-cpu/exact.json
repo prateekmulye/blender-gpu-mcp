@@ -1,0 +1,50 @@
+{
+ "suite": "tests/exact.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
+ "date": "2026-12-24 02:26 UTC",
+ "seconds": 7,
+ "commit": "6fa27a7be4f6",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "0058daa4516fe36d",
+ "product": "d510517de443a219",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Taking an edit out gives back every stored bit of the curve, for automatic, free, aligned and vector handles",
+   "line": "self.assertEqual(bits(o), was, kind)",
+   "times": 8,
+   "checks": []
+  },
+  {
+   "claim": "An object that shares its shape can be given its own copy for an edit, and shares again when the edit is taken out",
+   "line": "self.assertEqual(a.data, b.data)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "Of two cables that end in the same place, the other one is not touched",
+   "line": "self.close(places(o, 1)[2], WAVY[6], 1e-6)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "On a body posed by a rig, a millimetre is a millimetre where the point is seen",
+   "line": "self.close(self.seen_at(o, i) - was, want / 1000, 2e-6)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "A plan still holds when the same file is opened again unchanged",
+   "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)",
+   "times": 3,
+   "checks": []
+  }
+ ]
+}

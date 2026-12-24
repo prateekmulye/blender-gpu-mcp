@@ -1,0 +1,120 @@
+{
+ "suite": "tests/exact_e2e.py",
+ "command": "python3 tests/exact_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 02:26 UTC",
+ "seconds": 23,
+ "commit": "6fa27a7be4f6",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8454382e6ba30ed1",
+ "product": "d510517de443a219",
+ "calls": 27,
+ "refused": 4,
+ "claims": [
+  {
+   "claim": "One millimetre along a turned hull that is scaled 1.25 lands within a thousandth of a millimetre, and no other object or point changes",
+   "line": "assert off < .001, (moved, hull)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "off",
+     "measured": 2.03572e-05,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Looking at an edit, in numbers and in close-up pictures, leaves every stored number in the file as it was",
+   "line": "assert read(\"1-shown\") == zero, \"looking changed the file\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "After an artist reverses a curve and renames it, an old plan writes nothing and says where the point is now",
+   "line": "assert \"nothing was written\" in said and new in said, said",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A plan sent twice moves the point once",
+   "line": "assert done[\"changed\"] and again == {**again, \"already_applied\": True, \"changed\": False}, again",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An edit is there when the server is killed and comes back, and only the edited object differs",
+   "line": "assert without(four, \"Comms mast\") == without(two, \"Comms mast\"), \"another object changed\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "In a saved and reopened file only the assistant's millimetre comes out: the artist's own drag of the same point stays",
+   "line": "assert off < 3e-7, \"the artist's drag did not stay as it was\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "off",
+     "measured": 7.45058e-10,
+     "is": "<",
+     "limit": 3e-07
+    }
+   ]
+  },
+  {
+   "claim": "The notes that make an edit removable stay out of game files",
+   "line": "assert b\"bgmcp_exact\" not in f.read(), \"notes went into the game file\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A setting is not written to another object that took over a name since it was read",
+   "line": "assert \"objects/Spare/\" in said, said",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A millimetre that can't be stored a thousand kilometres from the origin is refused, with the size of the steps",
+   "line": "assert \"62.5 mm\" in said and \"Nothing was changed\" in said, said",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A point found in the picture is the point that was projected there",
+   "line": "assert r[\"sure\"] and r[\"points\"][0][\"target\"] == tip, r",
+   "times": 2,
+   "checks": [
+    {
+     "what": "r['points'][0]['target']",
+     "measured": "objects/Antenna 2/data/splines/0/bezier_points/3",
+     "is": "==",
+     "limit": "objects/Antenna 2/data/splines/0/bezier_points/3"
+    }
+   ]
+  },
+  {
+   "claim": "When a description fits two points, the tool asks instead of choosing",
+   "line": "assert not r[\"sure\"] and len(r[\"points\"]) == 2, r",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(r['points'])",
+     "measured": 2,
+     "is": "==",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "An address read before the artist worked on the file is still held to what it named, after the file was opened again and the server was started again",
+   "line": "assert \"Comms mast\" in said and \"Nothing was changed\" in said, said",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "suite": "tests/space_e2e.py",
+ "command": "python3 tests/space_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 01:55 UTC",
+ "seconds": 78,
+ "commit": "43cdf0a91f9e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d3e1df6a351cd171",
+ "product": "cedebde52860f716",
+ "calls": 166,
+ "refused": 4,
+ "claims": [
+  {
+   "claim": "A prop moved by 1 mm moves by 1 mm in the saved file, 0 m, 8,192 m, 1,000 km, 1 au and 4 light years from the middle, in a turned place and stretched unevenly itself",
+   "line": "assert abs(step[0] - 0.001) < 1e-6 and max(abs(step[1]), abs(step[2])) < 1e-6, (far, step)  # one millimeter, stored",
+   "times": 5,
+   "checks": [
+    {
+     "what": "abs(step[0] - 0.001)",
+     "measured": 4.04358e-07,
+     "is": "<",
+     "limit": 1e-06
+    },
+    {
+     "what": "max(abs(step[1]), abs(step[2]))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    }
+   ]
+  },
+  {
+   "claim": "A flight from orbit ends within 2 micrometers of where it was told to",
+   "line": "assert math.dist(end[\"Shot cam\"][\"at\"], [6, -5, 4.5]) < 2e-6, end  # it ends where it was told",
+   "times": 1,
+   "checks": [
+    {
+     "what": "math.dist(end['Shot cam']['at'], [6, -5, 4.5])",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 2e-06
+    }
+   ]
+  },
+  {
+   "claim": "Moving the origin 760 m changes less than 0.2 percent of the pixels, from orbit to a ship at arm's length",
+   "line": "assert d[\"share\"] < 0.002, (f, d)  # the origin moved",
+   "times": 4,
+   "checks": [
+    {
+     "what": "d['share']",
+     "measured": 5.40123e-05,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "The same picture made 1,000 km from Blender's origin is visibly broken",
+   "line": "assert lost[\"share\"] > 0.02, lost",
+   "times": 1,
+   "checks": [
+    {
+     "what": "lost['share']",
+     "measured": 0.0289506,
+     "is": ">",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "An origin that changes in the middle of a shot with motion blur does not show in the frames around it",
+   "line": "assert d[\"share\"] < 0.002, (f, d)  # the origin changed",
+   "times": 3,
+   "checks": [
+    {
+     "what": "d['share']",
+     "measured": 0.000223765,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "Moving the origin forty times and back leaves every matrix in the file exactly as it was",
+   "line": "assert again == after, \"moving the origin forty times changed something\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Distances between the artist's objects hold when the origin moves, after a hand edit, an animation and a constraint made in plain Blender",
+   "line": "assert abs(dist(mine[a], mine[b]) - dist(after[a], after[b])) < 1e-5, (a, b)",
+   "times": 25,
+   "checks": [
+    {
+     "what": "abs(dist(mine[a], mine[b]) - dist(after[a], after[b]))",
+     "measured": 2.08621e-07,
+     "is": "<",
+     "limit": 1e-05
+    }
+   ]
+  },
+  {
+   "claim": "A ship moved by hand in Blender keeps that move in its true position",
+   "line": "assert \"moved_by_hand\" not in r and abs(float(r[\"places\"][0][\"at_m\"][0]) - 3) < 1e-6, r  # it is in the true position now",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(float(r['places'][0]['at_m'][0]) - 3)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    }
+   ]
+  },
+  {
+   "claim": "GLB and USD files read back with the parts at the right distance",
+   "line": "assert all(abs(v - want) < 1e-5 for v in size.values()), (want, size)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Undo takes back a move of 1 mm, true position included",
+   "line": "assert undone[\"places\"][0][\"at_m\"] == before[\"places\"][0][\"at_m\"], undone",
+   "times": 1,
+   "checks": [
+    {
+     "what": "undone['places'][0]['at_m']",
+     "measured": [
+      "3",
+      "0",
+      "0"
+     ],
+     "is": "==",
+     "limit": [
+      "3",
+      "0",
+      "0"
+     ]
+    }
+   ]
+  }
+ ]
+}

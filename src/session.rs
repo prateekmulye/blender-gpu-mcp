@@ -52,6 +52,7 @@ const FILES_ONLY: &[&str] = &[
     "shot_publish",
     "world_options",
     "look_options",
+    "exact_options",
     "frame_check",
     "review_sheet",
     "cutout",
@@ -1549,7 +1550,7 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
 
 /// These tools take back their own change and leave everything done since as it is.
 fn own_undo(what: &str) -> String {
-    ["world_apply", "look_apply", "asset_upgrade"]
+    ["world_apply", "look_apply", "exact_apply", "asset_upgrade"]
         .iter()
         .filter(|t| what.contains(**t))
         .map(|t| format!(". To take back such a change later and keep the work done since, use {t} with undo"))

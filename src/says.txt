@@ -164,6 +164,11 @@ road_new: build a road or highway across the land, winding mountain pass, connec
 city_new: build a city, town, village streets, skyline, skyscrapers, suburb, industrial area
 prop_new: make a tree, pine, bush, grass, rock or street lamp
 lod_make: make low detail copies of a model for far away, LOD
+space_place: put a planet, moon, star or space station somewhere, solar system at real scale, orbit, light years away, move something far away by a millimeter exactly
+space_origin: things shake jitter or flicker far from the origin, floating origin, move the world center to the ship, huge scene precision
+space_fly: fly the camera from orbit down to the surface, zoom from space to the ground, descend, land, take off
+space_body: make the ground of a planet, round world, moon surface, saturn rings, real size sphere
+space_info: how far is the planet, true distances, does rounding show in the picture, which place is this object in
 scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
@@ -174,6 +179,11 @@ world_state: what did I change by hand, which parts are mine, history of the lan
 look_apply: tweak my own shader nodes, warmer brass, adjustment on top of a hand-made shader, take that adjustment off
 look_plan: what drives this shader input, who else shares my shader
 look_options: two finishes of my shader next to each other
+exact_find: which control point do you mean, the last point of the cable, the tip of the antenna, the point I selected, what is under this pixel, tell apart two points that look alike
+exact_plan: nudge one point by a tiny amount and see it first, is one millimetre even possible here, what else would move, list my small edits, dry run of a tiny fix
+exact_apply: move one control point one millimetre to the left, nudge a single vertex, shift only the tip and nothing else, move a bezier handle a hair, take only that little fix out again, remove just your edit and keep mine
+exact_options: circle the point you mean, close-up of both versions, show me one and three millimetres side by side
+exact_mark: remember this point, bookmark the plug end, give this vertex a name, forget that edit
 world_own: keep my version, do not touch this again, protect my edit, throw away my changes and start this part over, take one tree out to edit it alone
 scene_tree: what is parented to what, show the hierarchy, which collection is it in, why can I not see it, find a hidden object inside an instance, which objects share a mesh, how big is it really
 scene_group: attach the lamp to the gate, parent without moving it, unparent, put these in a collection, show only this in one view layer, isolate

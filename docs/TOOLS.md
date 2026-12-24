@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 280 tools (450 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 290 tools (474 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -380,10 +380,17 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `world_state` | Lists every part, what you changed by hand, what is protected, and the history. |
 | `world_own` | Protects a part, hands it over to you for good, makes it again, or turns one plant of thousands into an object of its own. |
 | `open_blend` | Opens a .blend an artist saved, in place of the open scene. |
+| `exact_find` | Finds the point you mean: the last one, the selected one, the one near a place or under a pixel. Says when more than one fits. |
+| `exact_plan` | Says what one exact edit would do before it is made: the distance in the world, what Blender can store, what moves along, and how many pixels it is. |
+| `exact_apply` | Makes that edit, or takes it out alone later. Refuses a preview that no longer fits, and says where the point is now. |
+| `exact_options` | Close-ups with a ring around each point that could be meant, or versions of an edit beside the scene as it is. |
+| `exact_mark` | Gives a point, handle, object or setting a name that still finds it after renames and reversals. |
 
 Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
 
 Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`, `pine` and `bush`, with `age` and `trunk` to shape them. Every leaf is a point on a twig, so branches can be cut in edit mode and stay cut, and the shared leaf or blossom can be edited once for all. `grass`, `flower`, `reed`, `fern`, `moss`, `litter` and `deadwood` cover the ground. `wild` lets the land decide where each kind grows, and `under` keeps a layer beneath the trees of another. `world_state` counts each layer by the kind of place it stands in. A tree in full blossom has about 3 million faces near the camera and about 45,000 far away. Nearness is measured from the scene's camera. A game file gets the far version.
+
+An exact edit is about one control point, handle, vertex, object or setting. Blender gives points numbers, and a reversed curve or an added point hands those numbers out again. So a point is remembered by where it is and what is beside it, and an object by itself and not by its name. A note in the .blend holds what the edit wrote. When it is taken out, only its own part goes: if you dragged the same point since, your drag stays. If a point can't be told apart from another, the tool asks. Limits: shapes with shape keys, linked files and settings with keys or drivers are refused, and points are those of the shape itself, not the ones a modifier makes. On a mesh that a rig or another modifier bends, the move is measured where the point is seen. Correcting only the picture is work for a mask in the compositor. `tests/exact_e2e.py` moves the tip of one antenna on one of four ships by a millimetre while an artist, played by a script, reverses, renames and reshapes it.
 
 `tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, plants do not move in the wind yet, and where plants grow follows rules of thumb, not a measured ecology.
 
@@ -393,15 +400,13 @@ Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`
 
 | Tool | What it does |
 |---|---|
-| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours, and rooms with furniture inside. Send the same id with one setting to change it. |
+| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours. Send the same id with one setting to change it. |
 | `town_make` | A street, crossroads, market square, farmyard or block of flats on uneven ground, with varied buildings, stalls, benches, lamps and fences. More houses leave the first ones in place. |
-| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, goes through every room and up the stairs where there are rooms, and names what hangs in the air or stands out of line. |
+| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, and names what hangs in the air or stands out of line. |
 
 A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buildings live inside an editable world, so `world_plan`, `world_state`, `world_own`, undo and the questions about handwork work on them too, and other parts of a world can stand beside them. A building can join the end of a bridge or the side of another one.
 
-`{"id":"home","inside":"furnished"}` puts rooms into a house: walls, doors that turn, floors, ceilings with their beams, stairs from floor to floor, a fireplace under the chimney and furniture by what each room is for. `"inside":"rooms"` leaves the furniture out. The reply names every room and its use, `{"rooms":{"1.1_0":"study"}}` changes one, and `left_out` says which pieces found no place. In a town `inside` does it for every building with walls. Each piece is an object of its own. A chair moved by hand stays where it is; if a change lays its room out anew, you are asked first.
-
-`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: rooms follow the bays and their uses follow rules of thumb, not a building code, cupboards and drawers do not open, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
+`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: buildings are shells without rooms or furniture inside, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
 
 ### layout
 
@@ -417,6 +422,22 @@ A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buil
 | `review_sheet` | One sheet from fixed cameras: finished, clay, wire, normals, UVs, crops beside an earlier review, and a strip of an animation. Names inside-out faces, missing pictures and loops that jump. |
 
 The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a large scene name the objects you care about: a check of a few is several times faster than a check of everything. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
+
+### space
+
+For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positions in single precision: 8 km from its origin the smallest step is about 1 mm, at 1,000 km it is 6 cm ([proof](PROOF.md#space)). Here every place has its true position in whole nanometers, kept in the server and saved in the .blend, and Blender gets what is left after the shot's origin has been taken off.
+
+| Tool | What it does |
+| --- | --- |
+| `space_place` | A star, planet, port, ship or antenna tip: nested places with orbits, spins, latitude and longitude. Lengths such as `"1 mm"`, `"384400 km"`, `"1.2 au"`, `"4 ly"`. `move_by` is exact at any distance. |
+| `space_origin` | Brings a place to Blender's origin, or changes the origin during a shot, between two frames and outside the shutter. |
+| `space_fly` | A camera or a whole place through stops, from orbit to the ground, looking at one point. |
+| `space_body` | The surface of a planet at true size, fine where the camera lands, and flat rings. |
+| `space_info` | True positions, distances, what was moved by hand, and what rounding costs each camera in pixels. |
+
+Objects hang from a place and keep their own numbers and keys, so your work on them is not rewritten when the origin moves. A place you move by hand in Blender keeps that move: its true position follows. Keys you changed on a place itself are never written over without asking.
+
+Limits: turns are double precision, so a place light years from the one it shares with another is exact in position only where they are near each other. Flights are straight from stop to stop. Planets are smooth balls. A simulation must be baked after the origin is chosen. A picture as background does not turn with a spinning planet. ([proof](PROOF.md#space))
 
 ### surface
 

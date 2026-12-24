@@ -128,12 +128,12 @@ pub fn tools() -> Vec<Tool> {
                      "lod_pixels":num(0.05, 100.0, "Error allowed at a switch, in pixels (default 1; 3 to 6 is fine for foliage)."),
                      "cull_distance":num(0.1, 1e8, "Draw nothing beyond this many meters from the camera."),
                      "camera_cull":flag("Skip copies outside the camera's view. Saves memory, but their shadows and reflections go too."),
-                     "max":int(1, 5_000_000, "Refuse more than this many (default 1000000)."),"seed":seed(),"replace":flag("Replace a layer with this name.")}), &["name","objects"])).timeout(1800),
+                     "max":int(1, 5_000_000, "Refuse more than this many, before anything is made (default 1000000; count may go past the default, never past a max you give)."),"seed":seed(),"replace":flag("Replace a layer with this name.")}), &["name","objects"])).timeout(1800),
         w("scatter_to_objects", "Turn a scatter layer, or the part around a point, into real objects that share meshes, for export_model or hand placement. Hides the layer when all of it was turned.",
           obj(json!({"layer":name("Scatter layer."),"lod":int(0, 3, "Level of detail to use (default 0, full)."),"max":int(1, 20000, "Refuse more than this many (default 2000)."),
                      "center":pair(-10000.0, 10000.0, "x, y"),"radius":num(0.01, 10000.0, "Meters."),"collection":name("New collection name."),
                      "hide_layer":flag("Default true.")}), &["layer"])).timeout(600),
-        w("world_report", "What the world costs for the scene camera now: instances per layer and level of detail, triangles with and without it, triangles stored, world bounds, and a warning if the camera's clip distance cuts the world off.",
+        w("world_report", "What the world costs for the scene camera now: source objects, instances (scatter layers, and copies made by any node group, collection, parent or particle system), triangles drawn and stored, world bounds, and a warning if the camera's clip distance cuts the world off. What can't be counted is null, with the reason under not_counted.",
           obj(json!({}), &[])).read_only().timeout(600),
     ]
 }
