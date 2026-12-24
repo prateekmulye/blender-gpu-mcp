@@ -1083,7 +1083,7 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     let groups = groups.join(". ");
     if r["judged"] == true {
         return Err(format!(
-            "Not done, nothing was changed: the person's words don't settle what to delete. {groups}. Ask them which, and do not choose for them. Then send delete_object with said set to their answer; the same words again are no answer"
+            "Not done, nothing was changed: the person's words don't settle what to delete. {groups}. Ask them, and do not choose for them. Then send delete_object with said set to their answer; the same words again are no answer"
         ));
     }
     if r["doubted"].as_array().is_some_and(|d| !d.is_empty()) {

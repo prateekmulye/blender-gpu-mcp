@@ -1337,11 +1337,17 @@ PLAIN_WORDS = set("""a an the this that it its is s t i m we you me my our your 
     silly""".split())
 GOING = set("go goes gone going take taken remove removed delete deleted erase lose drop throw scrap clear vanish disappear".split())
 UNWANTED = r"\b(?:don.?t|do not|no longer|not)\s+(?:really\s+)?(?:want|need|like)\b"
+WITH_A_PART = r"\bwith\s+(?:(?:a|an|the|its)\s+)?([^\W\d_]+)\s+[^\W\d_]+\b"
 CROWD = 100  # more look-alikes than this are a crowd, and one out of it was picked on purpose
 
 
 def _paint_word(o):
     return next((c for s in getattr(o, "material_slots", []) if s.material and (c := _mat_color(s.material))), "")
+
+
+def _all_paint(o):
+    """The words for every color it wears."""
+    return set().union(*(_tokens(_mat_color(s.material) or "") for s in getattr(o, "material_slots", []) if s.material))
 
 
 def _tokens(text):
@@ -1354,8 +1360,14 @@ def _unsettled(said, before, group, mine):
     before: their words that were turned down already. Only something new in the words is an answer.
     """
     plain = re.sub(UNWANTED, " ", said.lower())  # "I don't want the red one": it may go. "I don't want it to go": it may not
-    words = _tokens(said if _tokens(plain) & GOING else plain)
+    text = said.lower() if _tokens(plain) & GOING else plain
     known = {o: _tokens(o.name) | _tokens(_paint_word(o)) for o in group}
+    # "The stool with the red seat" tells it by its color, unless another of them has that color somewhere too.
+    for part in re.finditer(WITH_A_PART, text):
+        hue = _tokens(part[1])
+        if hue <= HUES and sum(hue <= _all_paint(o) for o in group) == 1:
+            text = text.replace(part[0], " " + part[1] + " ")
+    words = _tokens(text)
     every, shared = set.union(*known.values()), set.intersection(*known.values())
     told = f'. "{said[:80]}" '
     if words & RULES_OUT - every:
@@ -1366,10 +1378,13 @@ def _unsettled(said, before, group, mine):
         return told + f"sounds like one thing, and this would delete {len(mine)}"
     telling = words & (every - shared) | words & HUES
     fits = [o for o in group if telling <= known[o]]
-    new = words - PLAIN_WORDS - shared - several - _tokens(before) if before else set()
+    new = words - PLAIN_WORDS - shared - several - _tokens(before) if before.strip() else set()
     unread = sorted(words - PLAIN_WORDS - MANY_WORDS - ANY_WORDS - several - every)
     if set(fits) == set(mine):
-        return told + f"may mean something else: {', '.join(unread[:4])}" if unread and not new else None
+        if unread and not new:
+            return told + (f"fits only {_some([o.name for o in mine], ' and ')}, but the server can't read: {', '.join(unread[:4])}. "
+                           "If that only describes it, ask the person yes or no whether it goes")
+        return None
     if any_one and set(mine) <= set(fits):
         return None
     if telling or many or not new:
@@ -1428,7 +1443,7 @@ def op_which_one(args):
             continue
         paint = lambda o: _paint_word(o) and _paint_word(o) + ", "
         shown = sorted(g, key=lambda o: len(g) > 6 and o.name not in names)  # a list that is cut still shows those the call names
-        told["groups"].append("It could be " + _some([f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in shown], " or ") + why)
+        told["groups"].append(why[2:] if "but the server can't read" in why else "It could be " + _some([f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in shown], " or ") + why)
         told["doubted" if gone(g) else "asked"] += [o.name for o in g]
         told["judged"] |= bool(why)
     told["groups"] = told["groups"][:4]

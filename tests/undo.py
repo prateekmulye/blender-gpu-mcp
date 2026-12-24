@@ -314,7 +314,7 @@ def which():
     twice({"op": "object.delete", "objects": list(barrels)}, asks=True, again=False, tool="run_op")
     assert take(barrels)[0] == 3  # a batch over the whole group is no answer to "take the barrel away"
     left, said = take(barrels, "the barrel")
-    assert left == 3 and "sounds like one thing" in said and "Ask them which" in said, said
+    assert left == 3 and "sounds like one thing" in said and "Ask them, and do not choose" in said, said
     left, said = take(["Barrel"], "the barrel")
     assert left == 3 and "fits Barrel and Barrel.001 and Barrel.002" in said, said
     assert take(["Barrel"], "that red barrel")[0] == 2
@@ -334,7 +334,7 @@ def which():
     def talk(*tries):
         """In one session: what each of these words gets for the first barrel, until it goes."""
         s = Server("which", "--toolsets", "all")
-        got = [s.try_tool("delete_object", name="Barrel", said=said)[0] for said in tries]
+        got = [s.try_tool("delete_object", name="Barrel", **({"said": said} if said else {}))[0] for said in tries]
         if got[-1]:
             s.tool("checkpoint", action="undo")
         s.close()
@@ -344,6 +344,18 @@ def which():
     assert talk("the barrel", "the barrel", "please remove the barrel", "the green barrel", "all of them", "the left one") == [False] * 5 + [True]
     assert talk("take the rusty red barrel out", "take the rusty red barrel out", "yes") == [False, False, True]
     assert talk("the barrel", "the red one") == [False, True]
+    assert talk(None, "take the old barrel away", "yes") == [False, False, True]  # a call without words was no question to the person
+    assert take(["Barrel"], "the barrel with the red lid")[0] == 2
+    said = take(["Barrel"], "the rusty red barrel")[1]
+    assert "fits only Barrel, but the server can't read: rusty" in said and "yes or no" in said, said
+    s = Server("which", "--toolsets", "all")  # two wear red somewhere, so "with a red lid" could be either
+    s.tool("add_primitive", kind="cube", name="Barrel.002 trim", location=[6, 9, 2])
+    s.tool("set_material", name="Barrel.002 trim", material="M0")
+    s.tool("join_objects", ok=False, names=["Barrel.002", "Barrel.002 trim"], into="Barrel.002")
+    s.tool("join_objects", names=["Barrel.002", "Barrel.002 trim"], into="Barrel.002")
+    s.close()
+    left, said = take(["Barrel"], "the barrel with the red lid")
+    assert left == 3 and "can't read: lid" in said, said
     assert take(barrels, "all the barrels")[0] == 0 and take(barrels, "the barrels")[0] == 0
     print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 
