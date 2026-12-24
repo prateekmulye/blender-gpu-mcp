@@ -183,7 +183,15 @@ def mesh_health(me):
     diag2 = float(((co.max(axis=0) - co.min(axis=0)) ** 2).sum()) if len(co) else 0.0
     area = np.zeros(len(me.loop_triangles), "f")
     me.loop_triangles.foreach_get("area", area)
-    degenerate = int((area <= 1e-12 * (diag2 or 1.0)).sum())
+    # Small for the whole mesh is not enough: a tiny part beside a huge one has honest small
+    # triangles. A bad one is also a sliver for its own size, or too small for float positions.
+    tri = np.zeros(len(me.loop_triangles) * 3, "i")
+    me.loop_triangles.foreach_get("vertices", tri)
+    corner = co[tri.reshape(-1, 3)].astype("d")
+    edge2 = ((corner - np.roll(corner, 1, axis=1)) ** 2).sum(axis=2).max(axis=1)
+    float_step = 2.4e-7 * float(np.abs(co).max()) if len(co) else 0.0
+    sliver = (area <= 1e-3 * edge2) | (edge2 <= float_step ** 2)
+    degenerate = int(((area <= 1e-12 * (diag2 or 1.0)) & sliver).sum())
     outward = None if vol is None else vol > 0
     warnings = []
     if non_manifold:

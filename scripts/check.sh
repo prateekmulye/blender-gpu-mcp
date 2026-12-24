@@ -14,7 +14,7 @@ cargo test --locked
 python3 -m py_compile addon/gpu_mcp_bridge/*.py
 
 # Policy: no network clients, no telemetry, no arbitrary code execution.
-if cargo tree --locked -e normal --prefix none | grep -Eiq '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)'; then
+if cargo tree --locked -e normal --prefix none | grep -Ei '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)' >/dev/null; then
   echo "FAIL: an HTTP or telemetry crate is in the dependency tree" >&2; exit 1
 fi
 if grep -En '^\s*(import|from)\s+(urllib|http|requests|ftplib|smtplib|xmlrpc)' addon/gpu_mcp_bridge/*.py; then
