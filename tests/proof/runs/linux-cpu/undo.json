@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 14:29 UTC",
- "seconds": 99,
- "commit": "cfa643eb1e01",
+ "date": "2026-12-24 14:58 UTC",
+ "seconds": 123,
+ "commit": "54d90ec433a9",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "a4ac415b17adae4d",
- "product": "d219c8914a4993b0",
- "calls": 436,
- "refused": 76,
+ "tests": "ea31251af7779557",
+ "product": "a9a5aee34c8efaa8",
+ "calls": 437,
+ "refused": 82,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -177,6 +177,31 @@
      ],
      "is": "==",
      "limit": [
+      false,
+      false,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "After a question before a delete, only a yes, a place or a size that is new counts as an answer",
+   "line": "assert talk(\"the barrel\", \"take the old barrel away\", \"get rid of the wooden barrel\", \"take the barrel away first\", \"yes, the old one\") == [False] * 4 + [True]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "talk('the barrel', 'take the old barrel away', 'get rid of the wooden barrel', 'take the barrel away first', 'yes, the old one')",
+     "measured": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "is": "==",
+     "limit": [
+      false,
+      false,
       false,
       false,
       true

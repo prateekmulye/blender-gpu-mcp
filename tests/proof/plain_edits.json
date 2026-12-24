@@ -34,7 +34,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 72,
+   "ok": 74,
    "refused": 0
   },
   "mesh_from_data": {
@@ -94,8 +94,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 89,
-   "refused": 10
+   "ok": 88,
+   "refused": 11
   },
   "uv_info": {
    "ok": 1,

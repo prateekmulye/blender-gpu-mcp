@@ -18,8 +18,8 @@
    "refused": 9
   },
   "delete_object": {
-   "ok": 24,
-   "refused": 27
+   "ok": 26,
+   "refused": 33
   },
   "join_objects": {
    "ok": 3,
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 133,
+   "ok": 132,
    "refused": 0
   },
   "mesh_edit": {
