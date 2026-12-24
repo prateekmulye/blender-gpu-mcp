@@ -1180,7 +1180,28 @@ def _point_at(o, args):
     if abs(rise) > 0.5:
         way = f"{abs(rise):.3g} degrees {'up' if rise > 0 else 'down'}"
         said += f", {way}" if tilt else f". It turned level, and the middle is {way} from it. tilt true tips it that way too"
-    return said + ". If another side is its front, give front"
+    if "front" in args or o.type in ("CAMERA", "LIGHT"):
+        return said
+    return said + f". front was not given, so this took {front} for its front. {_tell_sides(o)}If another side is its front, send it again with front"
+
+
+def _tell_sides(o):
+    """In words: what tells the sides of a thing apart, so that its front can be named. Its parts, else its length."""
+    grown = _world(o).to_scale()
+    real = lambda v: mathutils.Vector([a * abs(b) for a, b in zip(v, grown)])  # along its own sides, in its real size
+    box = [real(c) for c in o.bound_box]
+    size = [max(c[i] for c in box) - min(c[i] for c in box) for i in range(3)]
+    middle, back = sum(box, mathutils.Vector()) / 8, _world(o).inverted_safe()
+    sides = {}
+    for c in o.children_recursive[:200]:
+        at = real(back @ _middle(c)) - middle
+        i = 0 if abs(at.x) > abs(at.y) else 1
+        if abs(at[i]) > max(size[i], 1e-6) / 4:
+            sides.setdefault(("-" if at[i] < 0 else "") + "xy"[i], []).append(c.name)
+    if sides:
+        return "Its parts: " + "; ".join(f"{_some(names, ', ')} on its {side} side" for side, names in sorted(sides.items())) + ". "
+    i = 0 if size[0] > size[1] else 1
+    return f"It is longest along {'xy'[i]}. " if size[i] > 1.2 * size[1 - i] else ""
 
 
 def _middle(x):

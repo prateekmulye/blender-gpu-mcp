@@ -336,6 +336,17 @@ def main():
         call("set_props", target="objects/Gate", props={"rotation_mode": mode})
         call("transform", name="Gate", point_at="Cannon", front="x", tilt=True)
         assert off("Gate", [1, 0, 0], [1, 2, 0.5]) < 0.1, (mode, row("Gate"))
+    # With no front given the reply says which side it took, and what sits on each end, so a wrong guess shows.
+    call("add_primitive", kind="cube", name="Cart", size=1, location=[0, -8, 0], scale=[3, 1, 1], rotation_deg=[0, 0, 40])
+    said = call("transform", name="Cart", point_at="Gate")["faces"]
+    assert "front was not given, so this took -y" in said and "longest along x" in said, said
+    turn = math.radians(row("Cart")["rotation_deg"][2])
+    for part, way in (("Lantern", 1.5), ("Hitch", -1.5)):
+        call("add_primitive", kind="cube", name=part, size=0.2, location=[way * math.cos(turn), way * math.sin(turn) - 8, 0])
+    call("run_op", op="object.parent_set", objects=["Cart", "Lantern", "Hitch"], props={"type": "OBJECT", "keep_transform": True})
+    said = call("transform", name="Cart", point_at="Gate")["faces"]
+    assert "Its parts: Hitch on its -x side; Lantern on its x side" in said, said
+    assert "front was not given" not in call("transform", name="Cart", point_at="Gate", front="x")["faces"]
     call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
     # Inside a turned and stretched parent, and a light, which tips by itself.
     call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])
