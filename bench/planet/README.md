@@ -23,3 +23,16 @@ The full numbers for each build are in `results/`. `c341b40` and `d2bc18d` had t
 What these don't show: the reuse script is told which frames are safe, so it measures what reuse could save. It doesn't show that our tool can find a safe range, and no build here has that feature. The copies in the million test share one shape and were never rendered.
 
 Two more things we saw on b7295a8. `transform` with `move_by` has the same silent loss at 1,000,000 m as `set_props`. At 8,192 m, `describe` shows 8192.001 because it rounds for display, which hides the error.
+
+## The first fixes, same scripts
+
+| What was tried | bbd687f, exact edits | d5ea125, planet-sized scenes |
+|---|---|---|
+| Move an object 1 mm at 1,000,000 m | refused | `set_props` not changed here, `transform` refuses |
+| Reuse an old point number after the curve is reversed | refused | still accepted |
+| Scatter with count 5 and max 3 | not part of this build | refused, 0 made |
+| Count a node ring of 1,000 copies | not part of this build | 1,000 |
+
+`precision` exits with 2 on bbd687f, because the package's script treats a refusal as an error. Both refusals are what the addendum asked for.
+
+I also checked both builds with private files. On bbd687f, `set_props` still writes to a renumbered point when the renumbering happened in plain Blender between two openings of the file. On d5ea125 I found no failure. The report linked from the pull request has the details.

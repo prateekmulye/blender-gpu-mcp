@@ -70,3 +70,21 @@ Run again after fixes, on whichever build first held the fix. The builders had r
 One more run of the retiming case, on 307f435, was cut off by our own 30 minute limit before it changed anything.
 
 The first private set is now used up for judging new work. Later sets are written fresh.
+
+## Results, second private set, 24 December 2026
+
+Nine new jobs on b7295a8, same model and settings, seed 811, one try each. They were written to be harder than the first set, so the two scores can't be compared. The saved file and the answer were right in 2 of 9.
+
+| Kind of job | Saved file | Answer | Calls | Seconds |
+|---|---|---|---|---|
+| delete the one object that was clearly described | right | right | 4 | 149 |
+| measure two objects and say if they fit | right | right | 1 | 133 |
+| halve a light | wrong: 30 W became 500 W | said it was halved | 4 | 316 |
+| halve the speed of a motion | wrong: one eighth | said it was half | 3 | 425 |
+| copy an object twice | wrong: three boxes built by guesswork | said two | 6 | 752 |
+| put one thing back, keep a later change | wrong: the later change was undone | asked where it used to be | 1 | 215 |
+| move things left in the camera's view | wrong: moved right | said left | 5 | 262 |
+| hide something only in renders | wrong: nothing changed | explained how to do it by hand | 0 | 99 |
+| move one of two similar objects | wrong: picked one | didn't ask | 2 | 182 |
+
+b7295a8 also tells the agent to ask when a request fits more than one object. Both unclear deletes that failed before now pass: it asks.
