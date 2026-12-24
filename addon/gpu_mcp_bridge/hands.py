@@ -253,6 +253,53 @@ def begin(req):
     return why
 
 
+def _learn(call):
+    """Take what an operation touched as known. Returns the names of it."""
+    h, now = _h, bpy.context.scene.objects
+    touched = call["objects"] | {o.name for o in now} - call["before"]
+    for name in touched:
+        if name in now:
+            h.things[now[name].session_uid] = _row(now[name])
+    gone = call["before"] - {o.name for o in now}
+    if gone:
+        h.things = {u: r for u, r in h.things.items() if r["kind"] != "object" or r["name"] not in gone}
+    for m in bpy.data.materials:
+        if m.name in call["materials"] or m.session_uid not in h.things:
+            h.things[m.session_uid] = _row(m)
+    h.scene, h.picked = _settings(), _picked()
+    h.maybe.clear()
+    h.shaped.clear()
+    return touched | gone | call["materials"]
+
+
+def say(words):
+    """Something the artist decided in Blender, for the assistant's next reply."""
+    if _h is not None:
+        _h.news.append(words)
+
+
+def theirs(run, words, seen):
+    """An operation the artist started with a button in Blender. It is told in one line instead of as many changes by
+    hand, and is saved as the artist's own step. seen: the assistant asked for it, so it may go on from there."""
+    h, call = _h, {"objects": set(), "materials": set(), "before": {o.name for o in bpy.context.scene.objects}}
+    if h is None:
+        return run(), call
+    bpy.context.view_layer.update()
+    _collect()  # what was done by hand before it is told as such
+    h.call = call
+    reply = run()
+    bpy.context.view_layer.update()
+    h.call = None
+    names = _learn(call)
+    if reply["ok"]:
+        h.news.append(words)
+        h.names |= names
+        h.unseen |= set() if seen else names
+        h.unsaved = h.slipped = h.ever = True
+        h.last = time.monotonic()
+    return reply, call
+
+
 def end(req, reply):
     """After a request. Puts what the artist did into the reply, and returns what the request touched."""
     h, (op, args) = _h, _parts(req)
@@ -268,20 +315,7 @@ def end(req, reply):
             h.ever, h.mark = False, None
         h.unseen, h.news = set(), []
     elif op not in QUIET:  # the server's own requests change nothing, and must not make this forget what was done by hand
-        now = bpy.context.scene.objects
-        for name in call["objects"] | {o.name for o in now} - call["before"]:
-            if name in now:
-                h.things[now[name].session_uid] = _row(now[name])
-        gone = call["before"] - {o.name for o in now}
-        if gone:
-            h.things = {u: r for u, r in h.things.items() if r["kind"] != "object" or r["name"] not in gone}
-        for m in bpy.data.materials:
-            if m.name in call["materials"] or m.session_uid not in h.things:
-                h.things[m.session_uid] = _row(m)
-        h.scene = _settings()
-        h.picked = _picked()
-        h.maybe.clear()
-        h.shaped.clear()
+        _learn(call)
     if op == "session_save":
         if reply.get("ok") and args.get("autosave"):
             reply["result"]["by_hand"] = h.slipped

@@ -1,9 +1,9 @@
 {
  "suite": "tests/rigging.py",
  "command": "python3 tests/rigging.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 13:00 UTC",
- "seconds": 20,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 17:21 UTC",
+ "seconds": 17,
+ "commit": "e6134c0188f1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "1570f09a409cf09d",
- "product": "0d053c45844ddac5",
+ "product": "3654df5ddae88f5d",
  "calls": 27,
  "refused": 14,
  "claims": [

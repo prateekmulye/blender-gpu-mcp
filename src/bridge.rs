@@ -311,6 +311,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_building.py"),
     ),
     (
+        "route_math.py",
+        include_str!("../addon/gpu_mcp_bridge/route_math.py"),
+    ),
+    (
+        "ops_routes.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_routes.py"),
+    ),
+    (
         "ops_space.py",
         include_str!("../addon/gpu_mcp_bridge/ops_space.py"),
     ),
@@ -377,6 +385,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_rig.py",
         include_str!("../addon/gpu_mcp_bridge/ops_rig.py"),
+    ),
+    (
+        "answers.py",
+        include_str!("../addon/gpu_mcp_bridge/answers.py"),
     ),
     ("front.py", include_str!("../addon/gpu_mcp_bridge/front.py")),
     ("hands.py", include_str!("../addon/gpu_mcp_bridge/hands.py")),

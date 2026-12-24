@@ -78,6 +78,7 @@ class _View:
         self.refill = False             # the layout was put back for a save
         self.staged = None              # how often it had been drawn when it got its layout
         self.opened = time.monotonic()
+        self.tab = None                 # a tab of the side bar to open
         self.calls = 0                  # how often to try yet to bring the window into sight
 
 
@@ -239,6 +240,84 @@ def end(req, reply, call, took):
     except Exception as e:  # noqa: BLE001 - keep building, stop showing
         v.failed = f"{type(e).__name__}: {e}"
         print("live view stopped:", v.failed, flush=True)
+
+
+def tell(req, reply, call, took):
+    """The same for something the artist started with a button in Blender."""
+    if _v is not None:
+        words, names = _words(req["op"], req["args"])
+        _v.steps.append([words, "busy", names])
+        del _v.steps[:-6]
+        end(req, reply, call, took)
+
+
+def offer(tab):
+    """Open the side bar at this tab. Only in a Blender that was started for the live view: any other layout is the artist's."""
+    if _v is not None and _v.own and tab:
+        _v.tab = tab
+
+
+def _open_tab(v, spot):
+    """The side bar knows its tabs only once it was drawn."""
+    bar = next((r for r in spot[1].regions if r.type == "UI"), None)
+    if bar is None:
+        v.tab = None
+    elif not spot[3].show_region_ui:
+        spot[3].show_region_ui = True
+    elif bar.width > 1:
+        try:
+            bar.active_panel_category = v.tab
+            v.tab = None
+        except TypeError:
+            pass
+        bar.tag_redraw()
+
+
+def point_at(context, objects):
+    """Turn the view the artist is in to these objects and mark them for a while. Selects nothing."""
+    boxes = [(o.name, m[2] or [m[0] + Vector((x, y, z)) for x in (-0.5, 0.5) for y, z in ((-0.5, -0.5), (-0.5, 0.5), (0.5, 0.5), (0.5, -0.5))]) for o in objects for m in [_measure(o)]]
+    lot = (time.monotonic() + 2 * MARK, BUSY, boxes[:MOST], [])
+    ball = _around([_ball(c) for _, c in boxes])
+    if _mine():
+        _v.marks.append(lot)
+        _v.hands = _v.changed = 0.0  # no way back to the whole scene until something changes again
+        _through(_v, False)
+        _go(_v, ball)
+        return
+    space, region = context.space_data, next((r for r in context.area.regions if r.type == "WINDOW"), None) if context.area else None
+    if region is None or space is None or space.type != "VIEW_3D":
+        return
+    r3 = space.region_3d
+    if r3.view_perspective == "CAMERA":
+        r3.view_perspective = "PERSP"
+    r3.view_location, r3.view_distance = _look_at(ball, region, space)
+    _pointed.append((context.area.as_pointer(), lot))
+    if not bpy.app.timers.is_registered(_unpoint):
+        _pointed_draw.append(bpy.types.SpaceView3D.draw_handler_add(_draw_pointed, (), "WINDOW", "POST_VIEW"))
+        bpy.app.timers.register(_unpoint, first_interval=2 * MARK)
+
+
+_pointed, _pointed_draw = [], []  # marks in an ordinary 3D view, and what draws them
+
+
+def _draw_pointed():
+    area = bpy.context.area.as_pointer()
+    marks = [m for a, m in _pointed if a == area]
+    if marks:
+        _draw_boxes(marks)
+
+
+def _unpoint():
+    _pointed[:] = [(a, m) for a, m in _pointed if m[0] > time.monotonic()]
+    for w in bpy.context.window_manager.windows:
+        for a in w.screen.areas:
+            if a.type == "VIEW_3D":
+                a.tag_redraw()
+    if _pointed:
+        return 0.5
+    while _pointed_draw:
+        bpy.types.SpaceView3D.draw_handler_remove(_pointed_draw.pop(), "WINDOW")
+    return None
 
 
 def _weigh(v):
@@ -449,6 +528,8 @@ def _step(v):
             return 0.1
         bpy.context.preferences.view.use_save_prompt = hands.ever()
         _keep_company(v, now)
+        if v.tab:
+            _open_tab(v, spot)
     if not v.through:
         have = _read(space)
         if v.wrote and max(abs(a - b) / max(abs(b), 1e-3, v.wrote[7] * 1e-2) for a, b in zip(have, v.wrote)) > 1e-2 or space.region_3d.view_perspective == "CAMERA":
@@ -610,17 +691,20 @@ def _draw_marks():
         return
     _v.draws += 1
     _v.drew = time.monotonic()
+    if _v.marks:
+        _draw_boxes(_v.marks)
+
+
+def _draw_boxes(marks):
     now, region = time.monotonic(), bpy.context.region
-    if not _v.marks:
-        return
     shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
     shader.bind()
     shader.uniform_float("viewportSize", (region.width, region.height))
     gpu.state.blend_set("ALPHA")
     gpu.state.depth_test_set("NONE")
     thick = max(2.0, region.height / 400)
-    for until, color, boxes, paths in _v.marks:
-        fade = min(1, (until - now) / 1.2)
+    for until, color, boxes, paths in marks:
+        fade = min(1, max(0, until - now) / 1.2)
         lines = []
         for _, c in boxes:
             for a, b in EDGES:  # only the corners, so the box does not hide what is in it
@@ -708,7 +792,7 @@ def _draw_words():
         tex, w, h, _, name = v.picture
         high = min(region.height * 0.42, region.width * 0.42 * h / w)
         broad = high * w / h
-        px, py = region.width - pad - broad, top + 24 * k - high - 34 * k
+        px, py = region.width - pad - broad - sum(r.width for r in bpy.context.area.regions if r.type == "UI" and r.width > 1), top + 24 * k - high - 34 * k
         _rect(px - 5 * k, py - 40 * k, broad + 10 * k, high + 45 * k, (0.03, 0.035, 0.045, 0.85))
         s = gpu.shader.from_builtin("IMAGE")
         s.uniform_sampler("image", tex)

@@ -1,9 +1,9 @@
 {
  "suite": "tests/scene_check.py",
  "command": "python3 tests/scene_check.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 13:03 UTC",
- "seconds": 2,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 17:25 UTC",
+ "seconds": 3,
+ "commit": "e6134c0188f1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "fd5899e4d8e4726e",
- "product": "0d053c45844ddac5",
+ "product": "3654df5ddae88f5d",
  "calls": 58,
  "refused": 6,
  "claims": [

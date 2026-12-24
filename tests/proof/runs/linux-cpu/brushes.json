@@ -1,9 +1,9 @@
 {
  "suite": "tests/brushes.py",
  "command": "python3 tests/brushes.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 12:38 UTC",
- "seconds": 11,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 16:55 UTC",
+ "seconds": 13,
+ "commit": "e6134c0188f1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "ec0d4ade4aa8f79c",
- "product": "0d053c45844ddac5",
+ "product": "3654df5ddae88f5d",
  "calls": 135,
  "refused": 13,
  "claims": [
@@ -49,7 +49,7 @@
    "checks": [
     {
      "what": "apart",
-     "measured": 0.000282843,
+     "measured": 0.000244949,
      "is": "<",
      "limit": 0.0005
     }

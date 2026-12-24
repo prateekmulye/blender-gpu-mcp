@@ -1,0 +1,17 @@
+{
+ "suite": "tests/answers_e2e.py",
+ "tools": {
+  "list_objects": {
+   "ok": 8,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 2,
+   "refused": 2
+  },
+  "world_plan": {
+   "ok": 6,
+   "refused": 0
+  }
+ }
+}

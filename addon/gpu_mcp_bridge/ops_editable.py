@@ -239,7 +239,11 @@ def _changed(old, ask, full=False):
                 if not places:
                     raise OpError(f"{label} has no place to shift")
                 for k in places:
+                    if isinstance(item[k], str) or k == "to" and key == "routes" and item[k] is None:
+                        continue  # a route that ends at something goes on ending there
                     item[k] = [[a + dx, b + dy] for a, b in item[k]] if k == "points" else [item[k][0] + dx, item[k][1] + dy]
+                if key == "routes":
+                    item["via"] = [v if isinstance(v, str) else [v[0] + dx, v[1] + dy] for v in item["via"]]
             for k, f in (row.get("times") or {}).items():
                 if isinstance(f, bool) or not isinstance(f, (int, float)) or not 0 < f <= 1000:
                     raise OpError(f"{label}.times.{k} must be a number above 0")
@@ -323,6 +327,9 @@ def _root(name):
 
 def _book(root):
     book = json.loads(root[BOOK])
+    new = [k for k, v in book["spec"].items() if k not in M.DEFAULTS and v and isinstance(v, list) and all(isinstance(x, dict) and "id" in x for x in v)]
+    if new:  # going on without them would take them out of the scene
+        raise OpError(f"{root.name} was made with a newer version of this add-on: it has {', '.join(new)}, which this one does not know. Nothing was changed. Update the add-on to work on it")
     for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
         for k in M.KITS:
             s.setdefault(k, [])  # a file from before this list was there
@@ -344,6 +351,12 @@ def _carriers(wid):
 def _first(got):
     """The object the others are copies of, when Blender's own numbering says so: X beside X.001 and X.002."""
     return next((o for o in got if all(q is o or q.name[:-4] == o.name and q.name[-4] == "." and q.name[-3:].isdigit() for q in got)), None)
+
+
+def is_copy(o):
+    """Whether Blender's own numbering says that this is a copy of the object a world made: X.001 beside X."""
+    first = bpy.data.objects.get(o.name[:-4]) if o.name[-4:-3] == "." and o.name[-3:].isdigit() else None
+    return first is not None and TAG in o and first.get(TAG) == o[TAG]
 
 
 def _find(wid):
@@ -373,6 +386,33 @@ def entity(world, part):
     if len(got) > 1:
         raise OpError(f"{len(got)} objects claim to be {part}: {', '.join(o.name for o in got)}; detach the copy with world_own")
     return got[0] if got else None
+
+
+_read = {}  # collection name -> (its book as text, world id, part -> what is protected), for the tab in Blender, which asks at every drawing
+
+
+def part_of(o):
+    """(world, part, what is protected) for an object that a world made and still knows, else None."""
+    wid, _, ident = str(o.get(TAG, "")).partition("/")
+    if not ident:
+        return None
+    for c in bpy.data.collections:
+        text = c.get(BOOK)
+        if not text:
+            continue
+        if c.name not in _read or _read[c.name][0] != text:
+            book = json.loads(text)
+            _read[c.name] = (text, book["id"], {k: v["protect"] for k, v in book["parts"].items()})
+        if _read[c.name][1] == wid and ident in _read[c.name][2]:
+            return c.name, ident, _read[c.name][2][ident]
+    return None
+
+
+def objects_of(world, idents):
+    """The objects that are these parts of a world now."""
+    root = _root(world)
+    there = _find(_book(root)["id"]) if root is not None else {}
+    return [o for i in dict.fromkeys(idents) for o in there.get(i, [])]
 
 
 def _get(prop, key, n, kind=np.float32):
@@ -718,6 +758,10 @@ def _part_way(ask, old, t):
                 elif k == "times":
                     new[k] = {a: round(1 + down((f - 1) * t), 4) for a, f in v.items()}
                 elif k in ("points", "at", "from", "to", "width", "depth", "bank", "radius") and was.get(k) is not None:
+                    if isinstance(v, str) or isinstance(was[k], str):  # the name of something: there is no half way to that
+                        if v != was[k]:
+                            return None
+                        continue
                     a, b = np.array(was[k], float), np.array(v, float)
                     if a.shape != b.shape:
                         return None
@@ -2938,7 +2982,11 @@ def op_world_state(args):
                     many = np.bincount(F.habitat(ground, [c for c in canopy if c["id"] != ident], *at.T), minlength=len(F.HABITATS)) if len(at) else []
                     row["grows_in"] = {name: int(v) for name, v in zip(F.HABITATS, many) if v}
         rows.append(row)
-    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": {k: v for k, v in book["spec"].items() if v not in (None, [])}, "parts": rows,
+    told = {k: v for k, v in book["spec"].items() if v not in (None, [])}
+    if "routes" in told:  # what was asked for; where they run is measured below
+        told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked", "met")} for r in told["routes"]]
+    more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}
+    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **more, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
 
 
