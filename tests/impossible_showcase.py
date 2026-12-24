@@ -49,7 +49,7 @@ def start(frames, bg=(0.035, 0.04, 0.06), look="standard"):
     tool("reset_scene")
     tool("set_timeline", frame_start=1, frame_end=frames, fps=24)
     tool("set_world", color=list(bg), strength=1)
-    tool("render", output="impossible/look.png", engine="cycles", samples=1, width=32, height=32, look=look)  # the color view stays set for the clip
+    tool("render", output="impossible/look.png", engine="cycles", samples=1, width=32, height=32, look=look, isolated=False)  # the color view stays set for the clip
 
 
 def orbit():

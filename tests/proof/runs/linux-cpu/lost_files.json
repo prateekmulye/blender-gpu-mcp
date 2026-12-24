@@ -1,0 +1,32 @@
+{
+ "suite": "tests/lost_files.py",
+ "command": "python3 tests/lost_files.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 06:16 UTC",
+ "seconds": 2,
+ "commit": "5fc7096b963b",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d371e3ac915ef98e",
+ "product": "3b26e311dcdf20e3",
+ "calls": 18,
+ "refused": 1,
+ "claims": [
+  {
+   "claim": "Lost textures and sounds are named, found again by name, and the picture is the same after the fix",
+   "line": "assert all(abs(a - b) < 0.01 for a, b in zip(red, after)), (red, after)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Of two lost-file candidates with the same name neither is taken without being told which",
+   "line": "assert \"more than one file\" in rows[\"blue.png\"][\"note\"] and \"now\" not in rows[\"blue.png\"], got",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

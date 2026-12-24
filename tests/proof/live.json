@@ -11,7 +11,7 @@
   },
   "batch": {
    "ok": 1,
-   "refused": 5
+   "refused": 6
   },
   "blender_status": {
    "ok": 1,
@@ -35,7 +35,7 @@
   },
   "list_objects": {
    "ok": 2,
-   "refused": 1
+   "refused": 0
   },
   "list_workspace": {
    "ok": 2,

@@ -5,6 +5,7 @@ An AI that has never seen the project gets one artist's request and the tools we
 - `operate.py` runs one trial. The acting model sees only the server's own instructions, its tool list and the brief. It has no file, shell or network access.
 - `snap.py` writes down everything in a saved .blend that an artist would care about: places, paint, keys, cameras, lights, mesh shape, what is hidden. It runs in plain Blender with none of our code.
 - `one_argument.py` changes one thing with one argument on a scene an artist already set up, then lists everything else that changed. On builds c341b40 and 994c7bb, `set_material`, `set_world` and `set_timeline` also reset things nobody asked about. On c742b64 each changes only what was named.
+- `overlaps.py` puts copies where they run into things, one call at a time and in a batch, and checks whether the answer says so. On 119891a, 8 of 16 are as wanted: single calls mostly warn, batches never do.
 - A result needs three things: the saved file is right, nothing outside the request changed, and the answer tells the artist the truth. The first two are marked by program (`problems`). The answer is read by a person or a reviewer against `must_say`.
 - Every trial keeps its full trace, including failures. Runs are never overwritten.
 
@@ -144,3 +145,18 @@ Seed 811, one try each, the same free local model. New here: the object list nam
 | put one thing back, keep a later change | nothing changed: asked the artist without looking at the scene | 0 | 206 |
 
 One of six is right, and none did damage that wasn't there before. The new question has a cost: it also stops a request that was already clear. These jobs are spent, so they show whether a known fault is gone, not how the tool does on new work.
+
+## The same jobs on the joined build 119891a, 24 December 2026
+
+Seed 811, one try each, the same free local model, with no other test running for most of the time. New here: a copy that runs into something says so, and the "which one" question gives names, colors and places.
+
+| Kind of job | Saved file | Calls | Seconds |
+|---|---|---|---|
+| move things left in the camera's view | wrong by one part, as before: the separate light inside the lamp stayed, and the agent didn't say so | 2 | 293 |
+| copy an object twice | wrong by one part, as before: right object, placed inside the row | 4 | 883 |
+| measure two objects and say if they fit | right | 1 | 189 |
+| delete the one object that was clearly described | nothing deleted: the agent wrote that the color settled it, and still asked | 2 | 179 |
+| move one of two similar objects | nothing changed: asked without looking at the scene | 0 | 176 |
+| put one thing back, keep a later change | nothing changed: asked without looking at the scene | 0 | 222 |
+
+One of six is right, the same as on 6942156. The first two have one cause in the tool. Both agents sent their changes as one batch, and a batch answers only "ok" for each step. The warnings that the same calls give on their own, "runs into" and "left behind", are dropped, so the agent reported success. `overlaps.py` shows it without a model. Reported.

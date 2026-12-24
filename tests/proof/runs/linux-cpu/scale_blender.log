@@ -1,0 +1,26 @@
+test_a_changed_layer_setting_is_read (__main__.Counts.test_a_changed_layer_setting_is_read)
+Blender 5.3 keeps modifier inputs in a new place; the report used to read the default instead. ... ok
+test_a_million_copies_are_counted_quickly (__main__.Counts.test_a_million_copies_are_counted_quickly) ... ok
+test_a_ring_of_copies_from_any_node_group (__main__.Counts.test_a_ring_of_copies_from_any_node_group) ... ok
+test_copies_of_copies_multiply (__main__.Counts.test_copies_of_copies_multiply) ... ok
+test_copies_on_a_parents_points (__main__.Counts.test_copies_on_a_parents_points) ... ok
+test_objects_and_collections_as_copies (__main__.Counts.test_objects_and_collections_as_copies) ... ok
+test_plain_objects_modifiers_text_and_curves (__main__.Counts.test_plain_objects_modifiers_text_and_curves) ... ok
+test_what_is_not_known_is_null_and_named (__main__.Counts.test_what_is_not_known_is_null_and_named) ... ok
+test_max_holds_against_count (__main__.Limits.test_max_holds_against_count) ... ok
+test_max_holds_against_density_and_spacing (__main__.Limits.test_max_holds_against_density_and_spacing) ... ok
+test_the_memory_estimate_is_not_too_low (__main__.Limits.test_the_memory_estimate_is_not_too_low) ... ok
+test_too_much_for_the_memory_is_refused_first (__main__.Limits.test_too_much_for_the_memory_is_refused_first) ... ok
+test_a_render_only_object_is_not_forgotten (__main__.SceneCheck.test_a_render_only_object_is_not_forgotten) ... ok
+test_copies_are_seen (__main__.SceneCheck.test_copies_are_seen) ... ok
+test_left_out_objects_are_named (__main__.SceneCheck.test_left_out_objects_are_named) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.835s
+
+OK
+  counted 1,000,000 copies in 0.28 s
+  peak bytes per candidate: {'plain': 283, 'rules': 205, 'spaced': 734}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

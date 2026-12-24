@@ -1,0 +1,314 @@
+{
+ "suite": "tests/layout.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/layout.py",
+ "date": "2026-12-24 05:58 UTC",
+ "seconds": 35,
+ "commit": "129d904f6786",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "48420b496a8eafb2",
+ "product": "3e62c58be38cf600",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "An object given another parent, both turned and stretched, stays where it was to a hundredth of a millimetre",
+   "line": "self.assertLess(off, 1e-5)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "off",
+     "measured": 4.76837e-07,
+     "is": "<",
+     "limit": 1e-05
+    }
+   ]
+  },
+  {
+   "claim": "An animated object plays the same over 24 frames after it gets another parent",
+   "line": "self.assertLess(float(np.abs(play() - before).max()), 1e-5)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.abs(play() - before).max())",
+     "measured": 4.76837e-07,
+     "is": "<",
+     "limit": 1e-05
+    }
+   ]
+  },
+  {
+   "claim": "Showing only one thing in one view layer leaves the other view layer as it was",
+   "line": "self.assertEqual(state(other), second, \"the other layer changed\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "state(other)",
+     "measured": [
+      [
+       "Hero",
+       false,
+       false
+      ],
+      [
+       "Set",
+       false,
+       false
+      ],
+      [
+       "Trees",
+       true,
+       false
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "Hero",
+       false,
+       false
+      ],
+      [
+       "Set",
+       false,
+       false
+      ],
+      [
+       "Trees",
+       true,
+       false
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A hidden object two collection instances deep is found, with the path to it",
+   "line": "self.assertEqual((hit[\"name\"], hit[\"inside\"]), (\"Bulb\", [\"Gate copy\", \"Hook\"]))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(hit['name'], hit['inside'])",
+     "measured": [
+      "Bulb",
+      [
+       "Gate copy",
+       "Hook"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      "Bulb",
+      [
+       "Gate copy",
+       "Hook"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Objects that share a mesh are told from a separate copy of the same mesh",
+   "line": "self.assertEqual(rows[\"Pine\"][\"shares_data_with\"], [\"Pine twin\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "rows['Pine']['shares_data_with']",
+     "measured": [
+      "Pine twin"
+     ],
+     "is": "==",
+     "limit": [
+      "Pine twin"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A stone 5 cm above the ground is named, with the distance, and one that rests is not",
+   "line": "self.assertAlmostEqual(p[\"distance_m\"], 0.05, places=3)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Two beams that cut into each other are found, and one that lies on top is not",
+   "line": "self.assertEqual([sorted(p[\"objects\"]) for p in r[\"problems\"]], [[\"Beam A\", \"Beam B\"]])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[sorted(p['objects']) for p in r['problems']]",
+     "measured": [
+      [
+       "Beam A",
+       "Beam B"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "Beam A",
+       "Beam B"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A joint that is meant can be allowed",
+   "line": "self.assertEqual((r[\"ok\"], r[\"allowed_intersections\"]), (True, 1))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(r['ok'], r['allowed_intersections'])",
+     "measured": [
+      true,
+      1
+     ],
+     "is": "==",
+     "limit": [
+      true,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A crate on a stair is named as what blocks the way",
+   "line": "self.assertEqual({p[\"object\"] for p in r[\"problems\"] if p[\"kind\"] == \"blocked\"}, {\"Crate\"})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Asking about one object of forty gives the same faults as asking about all",
+   "line": "self.assertEqual(sorted(map(key, got)), sorted(key(p) for p in whole if about(p, f\"B{i}\")), i)",
+   "times": 40,
+   "checks": [
+    {
+     "what": "sorted(map(key, got))",
+     "measured": [
+      [
+       "floating",
+       "B0",
+       1.0525
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "floating",
+       "B0",
+       1.0525
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A building set on a slope of 20 degrees stays upright",
+   "line": "self.assertLess(float(np.abs(world(house)[:3, :3] - turn).max()), 1e-6)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.abs(world(house)[:3, :3] - turn).max())",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    }
+   ]
+  },
+  {
+   "claim": "A bridge out of the frame, a hidden gate and falls behind a wall are told apart",
+   "line": "self.assertEqual({k: v[\"status\"] for k, v in got.items()}, {\"Bridge\": \"out_of_frame\", \"Gate\": \"not_rendered\", \"Falls\": \"hidden\"})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A veil that lets 70 percent through leaves 70 percent of the falls visible",
+   "line": "self.assertAlmostEqual(got[\"visible\"], 0.7, delta=0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['visible'], off from 0.7",
+     "measured": 0.002,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "The camera check catches a prop that floats 5 cm though the picture shows it clearly",
+   "line": "self.assertEqual(r[\"floating\"][0][\"object\"], \"Drum\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['floating'][0]['object']",
+     "measured": "Drum",
+     "is": "==",
+     "limit": "Drum"
+    }
+   ]
+  },
+  {
+   "claim": "A tree put in front of a kept shot is named as what now hides the bridge",
+   "line": "self.assertIn(\"behind New tree\", r[\"problems\"][0][\"say\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "'behind New tree'",
+     "measured": "behind New tree",
+     "is": "in",
+     "limit": "100% of it was visible, now 47%, behind New tree"
+    }
+   ]
+  },
+  {
+   "claim": "Inside-out faces, a missing picture and missing UVs are each named, and nothing else",
+   "line": "self.assertEqual(set(got), {(\"inside_out\", \"Inside out\"), (\"inside_out\", \"One face\"), (\"missing_map\", \"Label\"), (\"no_uvs\", \"Good\")})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Planks that overlap in one mesh are not called inside out",
+   "line": "self.assertEqual(ops_review._faces([t for t in ops_review.G.things()[0] if t.name in (\"Lattice\", \"Hollow\")]), [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "ops_review._faces([t for t in ops_review.G.things()[0] if t.name in ('Lattice', 'Hollow')])",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "A tail that does not come round at the end of a loop is named by its bone",
+   "line": "self.assertEqual([(p[\"kind\"], p[\"object\"], p[\"part\"]) for p in r[\"found\"]], [(\"loop_jumps\", \"Fox\", \"tail\")])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[(p['kind'], p['object'], p['part']) for p in r['found']]",
+     "measured": [
+      [
+       "loop_jumps",
+       "Fox",
+       "tail"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "loop_jumps",
+       "Fox",
+       "tail"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

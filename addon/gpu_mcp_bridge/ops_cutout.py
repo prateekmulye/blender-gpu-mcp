@@ -20,8 +20,10 @@ import bpy
 import numpy as np
 
 from . import ops as _ops
+from . import outputs
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _scene, _vec, progress
 from .ops_track import _clip, _gray, _sequence_files, mask_space
+from .outputs import save_image
 
 SCHEMA = "bgmcp.cutout/1"
 MAX_FRAMES = 2000
@@ -194,7 +196,7 @@ def op_cutout(args):
     path = os.path.join(_folder(name, create=True), "job.json")
     with open(path + ".part", "w") as f:
         json.dump(job, f, indent=1)
-    os.replace(path + ".part", path)
+    outputs.move(path + ".part", path)
     out = {"cutout": name, "clip": c.name, "frames": [a, b], "hints_on_frames": [p["frame"] for p in prompts], "edges": job["edges"], "job": path}
     if _helper():
         out["next"] = "the helper is running and will do this now: call cutout_load, which waits for it"
@@ -381,8 +383,7 @@ def _sheet(path, files, mattes, frames):
     out = bpy.data.images.new(".bgmcp cutout check", pic.shape[1], pic.shape[0])
     try:
         out.pixels.foreach_set(np.dstack([pic, np.ones(pic.shape[:2])]).astype(np.float32).ravel())
-        out.filepath_raw, out.file_format = path, "PNG"
-        out.save()
+        save_image(out, path)
     finally:
         bpy.data.images.remove(out)
 

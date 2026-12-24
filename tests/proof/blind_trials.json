@@ -1,0 +1,33 @@
+{
+ "suite": "tests/blind_trials.py",
+ "tools": {
+  "add_modifier": {
+   "ok": 4,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 11,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 0,
+   "refused": 1
+  },
+  "reset_scene": {
+   "ok": 3,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 8,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 3,
+   "refused": 0
+  }
+ }
+}

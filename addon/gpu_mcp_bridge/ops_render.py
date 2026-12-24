@@ -14,7 +14,11 @@ import unicodedata
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _sequencer_strips, _vec
+from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _render_used, _scene, _sequencer_strips, _vec, _wrote
+from . import frame_jobs
+from .outputs import staged
+from .playback import Playback
+from .render_scope import Scope
 
 VIDEO_EXT = {".mp4": ("MPEG4", "H264"), ".mkv": ("MKV", "H264"), ".webm": ("WEBM", "WEBM"), ".mov": ("QUICKTIME", "PRORES")}
 SEQ_FORMATS = {"png": "PNG", "jpeg": "JPEG", "exr": "OPEN_EXR", "webp": "WEBP"}
@@ -82,23 +86,15 @@ def _frame_paths(r, prefix, file_format, frames):
     return paths
 
 
-def _write_frames(sc, paths):
-    # Existing files may be skipped when overwrite is disabled.
-    written = set()
-
-    def on_write(scene):
-        if scene == sc:
-            written.add(scene.frame_current)
-
-    bpy.app.handlers.render_write.append(on_write)
-    try:
-        bpy.ops.render.render(animation=True)
-    finally:
-        bpy.app.handlers.render_write.remove(on_write)
-    return [path for f, path in paths if f in written and os.path.isfile(path) and os.path.getsize(path)]
-
-
 def op_render_animation(args):
+    with Scope(_scene(), args.get("isolated"), args) as scope:
+        out = _render_animation(args)
+    if scope.changed:
+        out["scene_changed"] = True
+    return out
+
+
+def _render_animation(args):
     video = args.get("video")
     frames = args.get("frames")
     if bool(video) == bool(frames):
@@ -121,7 +117,9 @@ def op_render_animation(args):
         kind = _choice(args, "format", "png", tuple(SEQ_FORMATS))
         paths = _frame_paths(r, prefix, SEQ_FORMATS[kind], range(start, end + 1, step))
     engine, device = _configure_render(args, override_strip_engines=bool(args.get("engine")), across_frames=True)
+    used = _render_used(sc)
     old = (sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension)
+    was_frame = sc.frame_current
     fmt = r.image_settings
     strips = _sequencer_strips(sc)
     if video:
@@ -155,13 +153,19 @@ def op_render_animation(args):
     try:
         sc.frame_start, sc.frame_end, sc.frame_step, r.fps = start, end, step, fps
         if video:
-            bpy.ops.render.render(animation=True)
+            Playback(sc).to(end)
+            with staged(out) as part:
+                r.filepath = part
+                bpy.ops.render.render(animation=True)
+                _wrote(part, "video")
         else:
-            files = _write_frames(sc, paths)
+            files, kept, kept_frames, reuse = frame_jobs.render(sc, args, paths, prefix)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
         sc.frame_start, sc.frame_end, sc.frame_step, r.fps, r.filepath, r.use_file_extension = old
+        if sc.frame_current != was_frame:
+            sc.frame_set(was_frame)
         for s2, eng in strip_engines.values():
             s2.render.engine = eng
         _render_format(fmt, "PNG")
@@ -171,14 +175,30 @@ def op_render_animation(args):
         if not os.path.isfile(out):
             raise OpError("no video was written (this Blender may lack FFmpeg)")
         return {"video": out, "frames": n, "fps": fps, "fps_base": r.fps_base, "codec": codec,
-                "bytes": os.path.getsize(out), "engine": engine, "device": device["device"], "seconds": secs}
-    return {"frames": n, "files": files[:20], "written": len(files),
-            "engine": engine, "device": device["device"], "seconds": secs}
+                "bytes": os.path.getsize(out), "engine": engine, **used, "device": device["device"], "seconds": secs}
+    result = {"frames": n, "files": files[:20], "written": len(files),
+              "engine": engine, **used, "device": device["device"], "seconds": secs}
+    if reuse:
+        result["reuse"] = reuse
+        result["files"] = [p for f, p in paths if os.path.isfile(p)][:20]
+    if kept:
+        result["kept"], result["kept_files"] = kept_frames, kept[:20]
+        result["note"] = (f"{kept_frames} frames were finished by the same call before and are unchanged, so they were not rendered again"
+                          if files else "the same call has already finished and nothing has changed since, so nothing was rendered again")
+    return result
 
 
 # ------------------------------------------------------------- passes
 
 def op_render_passes(args):
+    with Scope(_scene(), args.get("isolated"), args) as scope:
+        out = _render_passes(args)
+    if scope.changed:
+        out["scene_changed"] = True
+    return out
+
+
+def _render_passes(args):
     out = _path(args, "output", (".exr",))
     wanted = args.get("passes")
     if not isinstance(wanted, list) or not 1 <= len(wanted) <= len(PASSES):
@@ -190,6 +210,7 @@ def op_render_passes(args):
         raise OpError("Cycles makes no shadow pass in this Blender: ask for shadow with engine eevee, or divide diffuse_direct by diffuse_color, which leaves light and shadow")
     engine, _device = _configure_render(args)
     sc = _scene()
+    used = _render_used(sc)
     vl = bpy.context.view_layer
     old = {p: getattr(vl, PASSES[p]) for p in wanted}
     if "mist" in wanted and sc.world:
@@ -200,20 +221,23 @@ def op_render_passes(args):
     depth = fmt.color_depth
     _render_format(fmt, "OPEN_EXR_MULTILAYER", "MULTI_LAYER_IMAGE")
     fmt.color_depth = "32" if args.get("full_float") else "16"
-    sc.render.filepath = out
     try:
-        bpy.ops.render.render(write_still=True)
+        with staged(out) as part:
+            sc.render.filepath = part
+            bpy.ops.render.render(write_still=True)
+            _wrote(part)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
         for p, v in old.items():
             setattr(vl, PASSES[p], v)
         _render_format(fmt, "PNG")
+        sc.render.filepath = out
         fmt.color_depth = depth if depth in ("8", "16") else "8"  # or every later PNG has 16 bits
     with open(out, "rb") as f:
         head = f.read(65536)
     chans = _exr_channels(head)
-    return {"output": out, "engine": engine, "channels": chans[:80], "bytes": os.path.getsize(out)}
+    return {"output": out, "engine": engine, **used, "channels": chans[:80], "bytes": os.path.getsize(out)}
 
 
 def _exr_channels(head):
@@ -559,7 +583,8 @@ def op_compositor(args):
     live = {}
     if "live" in args or effects in (None, [], False):
         live = {"live_views": _live_compositor("ALWAYS")} if args.get("live") else {"live_views": 0 * _live_compositor("DISABLED")}
-    return {**_compositor(args, effects, sc), **live}
+    from .ops_exact import keep_corrections
+    return {**keep_corrections(lambda: _compositor(args, effects, sc)), **live}
 
 
 def _compositor(args, effects, sc):
@@ -776,6 +801,7 @@ def _compositor(args, effects, sc):
 
 OPS = {
     "render_animation": op_render_animation,
+    "render_ticket": frame_jobs.op_render_ticket,
     "render_passes": op_render_passes,
     "camera_lens": op_camera_lens,
     "light_rig": op_light_rig,

@@ -1,18 +1,18 @@
 {
  "suite": "tests/rig_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py",
- "date": "2026-12-23 04:33 UTC",
- "seconds": 19,
- "commit": "87d6b4c8fa25",
+ "date": "2026-12-24 07:35 UTC",
+ "seconds": 32,
+ "commit": "457b9a7a4efc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "b17257f84ea1b9cc",
- "product": "408efc6dcf44d7ee",
+ "product": "69d0ff83c33d2637",
  "calls": 0,
  "refused": 0,
  "claims": [

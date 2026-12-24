@@ -9,6 +9,7 @@ import numpy as np
 from . import brush_math as bm
 from . import ops_brush as ob
 from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _vec
+from .outputs import staged
 
 CHANNELS = {"color": "Base Color", "roughness": "Roughness", "metallic": "Metallic", "alpha": "Alpha", "emission": "Emission Color"}
 BLEND = ("mix", "multiply", "add", "overlay", "screen", "darken", "lighten", "soft_light", "difference", "color")
@@ -97,7 +98,8 @@ def op_paint_canvas(args):
         try:
             img.file_format = kind
             stem, ext = os.path.splitext(path)
-            img.save(filepath=f"{stem}.<UDIM>{ext}" if img.source == "TILED" else path, save_copy=True)
+            with staged(path) as part:
+                img.save(filepath=f"{os.path.splitext(part)[0]}.<UDIM>{ext}" if img.source == "TILED" else part, save_copy=True)
         finally:
             img.file_format = was
         files = [f"{stem}.{t.number}{ext}" for t in img.tiles] if img.source == "TILED" else [path]

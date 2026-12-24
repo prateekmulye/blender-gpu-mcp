@@ -26,7 +26,7 @@ Add it to Claude Code:
 claude mcp add blender-gpu-mcp -- ~/.local/bin/blender-gpu-mcp serve --workspace ~/BlenderAssets
 ```
 
-Options: `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
+Options: `--headless` (no window), `--blender PATH` (or `BLENDER_PATH`), `--workspace DIR` (or `BGMCP_WORKSPACE`, default `~/BlenderAssets`), `--live [--port 9876]`, `--http [--http-port 9877]`, `--no-resume`, `--toolsets core,...` (or `all`) to choose which toolsets are listed at start, `--compact` to list only six tools (for models with little context), and `--structured` to add MCP `structuredContent` to replies.
 
 ## How it works
 
@@ -36,23 +36,39 @@ MCP client (Claude Code, Claude Desktop, Cursor, ...)
 blender-gpu-mcp (Rust): schema checks, workspace sandbox, budgets, manifests,
    │                     journal + autosave + resume, project notes (.bgmcp/)
    │ 127.0.0.1 socket + 256-bit token
-Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
+Blender 5.3 (a window in front of you, or without one where there is no screen)
    └─ fixed list of named operations (no eval, no exec)
 ```
 
-**Headless mode** (default) starts Blender in the background on the first tool call, with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
+### In front of you
 
-**Live mode** (`--live`) talks to the GPU MCP Bridge add-on inside an open Blender, so you can watch the scene being built.
+The first tool call opens Blender in a window, and every edit happens there while you watch ([design](../design/0002-in-front-of-the-artist.md)). On a Mac it comes to the front and the first time fills your biggest screen. Move it where you like: it opens in the same place next time.
+
+- **It follows the work.** The view moves to what each step changes, puts a box around it, draws a line from where a moved thing was, and says in words what is being done. A finished render appears in a corner for ten seconds. When you turn the view yourself, it is yours for a moment. `Back to Previous`, at the top, brings all of Blender's editors back.
+- **Work in it at any time.** What you change by hand is told to the assistant in words with its next reply ("House: location [0,0,1] to [3,1,1]"), taken from Blender's own data, so it needs no picture to notice. Your work wins: a step that names something you changed, which the assistant has not been told about, is refused once with what you changed. While you drag something, or have a shape open for editing, a change waits a little and is then refused.
+- **Undo keeps your work.** What you did by hand is saved as a step of its own before the assistant's next change. `checkpoint` undo takes back the assistant's step only, and is refused when going back would drop yours.
+- **It stays open.** When the assistant leaves, the window stays, and the next session in the same workspace goes on in it, with what you did in between.
+- **Your own Blender.** If you have Blender open on the workspace with the GPU MCP Bridge add-on running, the assistant works there instead of opening a window. `--live` insists on that, on the port the add-on shows. The button *Open live view* gives the following view a window of its own.
+
+Limits: a render or bake keeps the window still until it is done. What you did by hand since the assistant's last step is not in its save yet: if Blender crashes then, only Blender's own autosave may have it. On a computer that draws slowly the view changes to simple shading.
+
+A very heavy scene is shown in plain shading, and the view then jumps instead of gliding. When the window is busy for long, the assistant waits up to five minutes and never closes it.
+
+**Without a window**: `--headless`, or `BGMCP_HEADLESS=1` in the environment, for tests, servers and long batches. A computer without a screen, or reached over SSH, works this way by itself.
+
+In both, Blender starts with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.
 
 ### Sessions that survive crashes and restarts
 
 The workspace is the session, so long work does not start over ([design](../design/0001-live-session.md)):
 
-- **Autosave and resume.** After each change the scene is saved to `.bgmcp/autosave.blend` and the call is added to a journal. If Blender crashes, a call loses it, or Claude Code restarts, the next call loads the autosave, replays the journal steps after it and carries on. If pending edits cannot all be replayed, the request stops and keeps the saved state intact. A fixed tool list may refuse a pending edit. Reopen with the needed tools to retry. `--no-resume` starts from an empty scene.
+- **Autosave and resume.** After each change the scene is saved to `.bgmcp/autosave.blend` and the call is added to a journal. If Blender crashes, a call loses it, or Claude Code restarts, the next call loads the autosave, replays the journal steps after it and carries on. A save is due at the latest every 50 steps. Calls that only write files (renders, exports) are not repeated: the reply names their files and says which are missing. If everything stopped in the middle of a call, the reply names that call and what became of its files, and the scene is as it was before it. If pending edits cannot all be replayed, the request stops and keeps the saved state intact. A fixed tool list may refuse a pending edit. Reopen with the needed tools to retry. `--no-resume` starts from an empty scene.
 - **`project`.** The brief, characters, locations, shots and assets (with status, camera, frames and outputs), decisions and to-dos, plus the latest steps and restore points, in a few hundred tokens. The model reads it at the start instead of guessing.
-- **`checkpoint`.** Named restore points: save, restore, list, delete. `batch` with `atomic: true` attempts to restore the scene on a step failure. Files already written by batch steps remain. If the live connection changes during the batch, inspect the open scene before restoring anything.
+- **`checkpoint`.** Named restore points: save, restore, list, delete. `batch` with `atomic: true` restores the scene when a step fails, also when Blender or the server stops halfway. Files written since a restore point stay on disk, and the reply names them. If the live connection changes during the batch, inspect the open scene before restoring anything.
+- **Long work in the background.** `job` starts a render, bake or simulation and answers at once with an id. `status` and `wait` tell how far it is, `stop` ends it at the next safe point (with `now` it closes Blender, and the scene comes back as it was before the job), and `minutes` sets a time limit. If the client goes away, the job goes on until it is done or a new session needs the folder; it then stops where it can be continued. An app that ends the server's process ends the job too. Either way the next session finds the job by its id, and `continue` picks it up: a picture sequence renders only what is missing, a video or a bake starts again. While a job runs, other calls that need the scene are turned away with its progress.
+- **One session per folder.** A second server on the same workspace does not touch it, and its reply says which app is working there. It takes over as soon as the first one has ended. Some network drives cannot lock a file; there, keep to one app yourself.
 - **Progress.** Renders report each finished frame and batches each step, as MCP `notifications/progress` and in `.preview/status.json` for live panes.
-- **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. All toolsets are on in HTTP mode.
+- **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. HTTP clients may never hear that the list of tools changed, so they get the default list plus `run_tool`, and may call every other tool by name. `--toolsets all` lists everything, as earlier builds did.
 
 ```bash
 blender-gpu-mcp token     # once
@@ -72,6 +88,7 @@ scripts/check.sh                       # fmt, clippy, unit tests, policy checks
 BLENDER_PATH=/Applications/Blender.app/Contents/MacOS/Blender scripts/check.sh --e2e
 BLENDER_PATH=... python3 tests/studio_showcase.py target/release/blender-gpu-mcp ./ws   # film and level recipes
 python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender "$(mktemp -d)"   # live mode, opens Blender windows
+python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist (a script) and the assistant in one open window
 ```
 
 **How much of Blender is covered.** [`docs/COVERAGE.md`](COVERAGE.md) lists what professionals do in every Blender workspace and marks each task proven, or missing, with the reason. A task counts as proven when a test does it and measures the result. The totals for tasks, toolbar buttons, brushes and nodes are at the top of that page, and the gaps are named with the reason. `scripts/coverage.py check` fails if a button or brush is left off the map or the page says anything the runs do not.

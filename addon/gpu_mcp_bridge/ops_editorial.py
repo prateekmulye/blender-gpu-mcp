@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import bpy
 
 from . import ops as _ops
+from . import outputs
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _path, _scene
 from .ops_handoff import _Saved
 from .ops_video import IMAGE_EXT, MAX_CHANNEL, MOVIE_EXT, SOUND_EXT, _sed
@@ -180,6 +181,7 @@ def _measure(path, kind):
     if key in _SEEN:
         return _SEEN[key]
     tmp = bpy.data.scenes.new("bgmcp measure")
+    had = set(bpy.data.sounds)
     try:
         tmp.render.fps, tmp.render.fps_base = _scene().render.fps, _scene().render.fps_base
         strips = tmp.sequence_editor_create().strips
@@ -191,6 +193,8 @@ def _measure(path, kind):
         raise OpError(f"Blender cannot read {os.path.basename(path)}: {str(e)[:120]}")
     finally:
         bpy.data.scenes.remove(tmp)
+        for sound in set(bpy.data.sounds) - had:  # looking at a file adds nothing to the scene
+            bpy.data.sounds.remove(sound)
     low = path.lower()
     start = 0
     try:
@@ -1649,7 +1653,7 @@ def _use_renders(edit, sc, out, args):
                 if engine:  # the scene inside the strip is what gets rendered, with its own settings
                     keep.set(s.scene.render, "engine", _ops._eevee_id() if engine == "eevee" else ENGINES[engine])
                 win.scene = tmp
-                op_render_animation({"video": path, "start": 1 + lo, "end": hi, "width": r.resolution_x, "height": r.resolution_y})
+                op_render_animation({"video": path, "start": 1 + lo, "end": hi, "width": r.resolution_x, "height": r.resolution_y, "isolated": True})
             finally:
                 win.scene = was
                 keep.restore()
@@ -1785,7 +1789,7 @@ def op_edit_export(args):
             _write_otio(edit, staged, links, _native_clips(sc))
             made.append((staged, out))
         for a, b in made:
-            os.replace(a, b)
+            outputs.move(a, b)
         if edl:  # a track fewer than last time must not leave its old file behind
             n = len(made) + 1
             while os.path.isfile(stale := _sibling(out, n)):

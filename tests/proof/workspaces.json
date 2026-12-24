@@ -6,7 +6,7 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 205,
+   "ok": 207,
    "refused": 0
   },
   "anim_info": {
@@ -50,7 +50,7 @@
    "refused": 0
   },
   "brush_shape": {
-   "ok": 22,
+   "ok": 26,
    "refused": 0
   },
   "brush_stroke": {
@@ -106,7 +106,7 @@
    "refused": 0
   },
   "describe": {
-   "ok": 1238,
+   "ok": 1265,
    "refused": 0
   },
   "driver": {
@@ -127,6 +127,10 @@
   },
   "edit_info": {
    "ok": 1,
+   "refused": 0
+  },
+  "edit_keys": {
+   "ok": 4,
    "refused": 0
   },
   "force_field": {
@@ -170,7 +174,7 @@
    "refused": 0
   },
   "keyframe": {
-   "ok": 24,
+   "ok": 29,
    "refused": 0
   },
   "light_rig": {
@@ -234,7 +238,7 @@
    "refused": 0
   },
   "render": {
-   "ok": 15,
+   "ok": 19,
    "refused": 0
   },
   "render_animation": {
@@ -250,7 +254,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 262,
+   "ok": 266,
    "refused": 0
   },
   "rig_bind": {
@@ -310,7 +314,7 @@
    "refused": 0
   },
   "set_camera": {
-   "ok": 20,
+   "ok": 21,
    "refused": 0
   },
   "set_material": {
@@ -318,7 +322,11 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 67,
+   "ok": 90,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 2,
    "refused": 0
   },
   "set_world": {
@@ -326,6 +334,10 @@
    "refused": 0
   },
   "shape_key": {
+   "ok": 1,
+   "refused": 0
+  },
+  "show_picture": {
    "ok": 1,
    "refused": 0
   },

@@ -1,0 +1,27 @@
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+.....00:53.853  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+00:55.233  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+00:55.730  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+00:57.439  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+00:58.154  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+01:00.236  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+.01:02.392  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+01:04.433  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+01:05.879  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+01:08.410  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+01:10.050  render           | Saved: 'TMP/tmp_j76ir74/look.exr'
+.........
+----------------------------------------------------------------------
+Ran 15 tests in 84.306s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

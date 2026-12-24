@@ -173,4 +173,4 @@ def _():
     assert (ws / "out.vtt").read_text().startswith("WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nHello\n")
 
 
-gap(W, "Swap the edit with other editing programs as AAF", "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files.")
+gap(W, "Swap the edit with other editing programs as AAF", "Not built. AAF is a closed binary format that Blender has no reader for. Avid also takes the OTIO and EDL files.", partly=["edit_export", "edit_import"])

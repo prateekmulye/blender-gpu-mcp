@@ -1,0 +1,38 @@
+{
+ "suite": "tests/tool_cards.py",
+ "command": "python3 tests/tool_cards.py target/release/blender-gpu-mcp",
+ "date": "2026-12-24 08:30 UTC",
+ "seconds": 6,
+ "commit": "245728b9ab73",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8c1ed0c8dca2931b",
+ "product": "1d6c09167fc9a677",
+ "calls": 299,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "Every tool has a card that says when to use it, when another tool fits better, and what it cannot do",
+   "line": "assert not thin, thin",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The help for every tool lists exactly the settings the server takes",
+   "line": "assert set(c[\"args\"]) == set(schemas[t][\"inputSchema\"].get(\"properties\", {})), t",
+   "times": 295,
+   "checks": []
+  },
+  {
+   "claim": "Over HTTP a client gets the same short tool list as over stdio, and can still run every tool",
+   "line": "assert [t for t in web[1][\"result\"][\"tools\"] if t[\"name\"] != \"run_tool\"] == default[\"result\"][\"tools\"]",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

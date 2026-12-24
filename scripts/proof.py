@@ -141,7 +141,7 @@ def run_one(name, path, args, exe, who):
         log, ws, out = Path(tmp) / "calls.jsonl", Path(tmp) / "ws", Path(tmp) / "witness.json"
         ws.mkdir()
         rel = path.relative_to(ROOT).as_posix()
-        env = {**os.environ, "BGMCP_PROOF": str(log), "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**os.environ, "BGMCP_PROOF": str(log), "BGMCP_HEADLESS": "1", "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
         if not words:
             env.update(BGMCP_WITNESS_RUN=rel, BGMCP_WITNESS_OUT=str(out), BGMCP_WITNESS=str(ROOT / "scripts" / "witness.py"))
             runner = env["BGMCP_WITNESS"]
@@ -181,7 +181,11 @@ def run_one(name, path, args, exe, who):
         for line in log.read_text().splitlines() if log.exists() else []:
             call = json.loads(line)
             (good if call["ok"] else refused)[call["tool"]] += 1
+            if call.get("odd"):  # still delivered, under _meta: scripts/catalog.py replies learns it from this run
+                print(f"note {name}: {call['tool']} answered {', '.join(call['odd'])} in a type that src/replies.json does not know yet", flush=True)
         if good:
+            if os.environ.get("BGMCP_CALLS"):  # scripts/catalog.py picks each tool's example from these
+                shutil.copy(log, Path(os.environ["BGMCP_CALLS"]) / f"{name}.jsonl")
             tools = {t: {"ok": good[t], "refused": refused[t]} for t in sorted({*good, *refused})}
             (PROOF / f"{name}.json").write_text(json.dumps({"suite": rel, "tools": tools}, indent=1) + "\n")
         home.mkdir(parents=True, exist_ok=True)
@@ -243,7 +247,7 @@ def listed(exe):
 REPO = "https://github.com/prateekmulye/blender-gpu-mcp/blob/main/"
 AREAS = {"core": "Everyday work", "safety": "Safety", "engines": "Game engines", "gpu": "Graphics chip", "any-model": "Works with small models", "precision": "Precision modeling",
          "handoff": "AI video handoff", "together": "Everything in one scene", "impossible": "Impossible geometry", "motion": "Character motion", "rigging": "Character rigs", "crowds": "Crowds", "fluids": "Water, smoke and light",
-         "destruct": "Destruction", "matter": "Natural physics", "vehicles": "Vehicles", "effects": "Clothes, marks, sound and scopes", "footage": "Footage tracking and cut-outs", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
+         "destruct": "Destruction", "matter": "Natural physics", "vehicles": "Vehicles", "editable": "Editable worlds", "buildings": "Buildings and small towns", "water": "Rivers, lakes, waterfalls and dams", "layout": "Placing and checking a scene", "space": "Planets and beyond", "effects": "Clothes, marks, sound and scopes", "footage": "Footage tracking and cut-outs", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
 WORDS = {"<": "limit: under", "<=": "limit: at most", ">": "limit: over", ">=": "limit: at least", "==": "must be", "!=": "must not be", "in": "must be one of", "is": "must be"}
 
 

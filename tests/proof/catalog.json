@@ -1,0 +1,9 @@
+{
+ "suite": "scripts/catalog.py",
+ "tools": {
+  "toolsets": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

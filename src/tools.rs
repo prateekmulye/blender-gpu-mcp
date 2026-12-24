@@ -31,6 +31,9 @@ pub(crate) fn unit(desc: &str) -> Value {
 fn look() -> Value {
     json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
 }
+pub(crate) fn isolated() -> Value {
+    json!({"type":"boolean","description":"false keeps what you gave on the scene. Default: only for this picture. true also removes a camera it added."})
+}
 pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})
 }
@@ -120,6 +123,10 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
+    ("editable", "Worlds that stay editable: streams, bridges, trees and flowers from a short description, changed later in one line while everything an artist moved, reshaped, painted or animated by hand stays. Also adjusts hand-made materials, and moves single points exactly."),
+    ("buildings", "Buildings and small towns by rules: temples, houses, workshops, market squares, villages and farms from one short line, changed later while hand edits stay, and a check that walks to every door."),
+    ("space", "Planets and beyond at true size: exact positions from a nanometer to light years, nested places (star, planet, port, ship), orbits, the shot's origin kept near the camera, flights from orbit to the ground."),
+    ("layout", "Layout and framing: what hangs from what, placing things on surfaces and in line, what floats, collides or blocks a path, what each camera sees of the things that matter, and review sheets."),
     ("interchange", "Studio file exchange: USD and Alembic in and out, shot files that reference assets, a measured check against the scene, view layers and light groups to EXR, color management (OpenColorIO, ACES, LUTs), checked delivery folders."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
@@ -157,6 +164,11 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_handoff::tools());
     v.extend(crate::tools_impossible::tools());
     v.extend(crate::tools_worlds::tools());
+    v.extend(crate::tools_editable::tools());
+    v.extend(crate::tools_exact::tools());
+    v.extend(crate::tools_building::tools());
+    v.extend(crate::tools_layout::tools());
+    v.extend(crate::tools_space::tools());
     v.extend(crate::tools_interchange::tools());
     v.extend(crate::tools_micro::tools());
     v.extend(studio_tools());
@@ -172,14 +184,36 @@ fn studio_tools() -> Vec<Tool> {
             "version": {"type":"integer","minimum":1,"maximum":9999}
         })
     };
+    let upgrade = || {
+        let mut v = reference();
+        v["version"]["description"] = json!("The version to move to.");
+        v["from_version"] = json!({"type":"integer","minimum":1,"maximum":9999,"description":"Only when the shot links two versions."});
+        v["resolve"] = json!({"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]},"description":"Answers to conflicts, by their id. keep is this shot's value, take is the asset's."});
+        v
+    };
     let mut asset = reference();
     asset["collection"] =
         name("Local Blender collection. Default publishes the active scene's collection tree.");
+    let words = |d: &str| json!({"type":"string","minLength":1,"maxLength":240,"description":d});
+    asset["rights"] = json!({"type":"object","additionalProperties":false,"required":["license"],"properties":{
+        "license": words("For example CC0, CC BY 4.0, in-house."), "author": words("Who made it."), "source": words("Where it came from.")},
+        "description":"Who may use it. Goes into every shot that links it; shot_list names assets without it."});
     vec![
         Tool::new("studio", "asset_publish", "Publish a write-once Blender collection version from a self-contained authoring file. Pack media before publishing.", obj(asset, &["name","version"])),
         Tool::new("studio", "asset_link", "Link an exact published asset version into the active scene after checking its manifest and Blender file hash.", obj(reference(), &["name","version"])),
         Tool::new("studio", "asset_override", "Create or reuse an editable linked rig hierarchy from a verified studio asset already linked in the active scene. Replaces its linked scene root and returns local armature names for pose_keys. The published asset remains linked and unchanged.", obj(reference(), &["name","version"])),
         Tool::new("studio", "shot_publish", "Save a write-once Blender shot version and record exact shared asset pins and file checksums. Pack media before publishing.", obj(reference(), &["name","version"])),
+        Tool::new("studio", "asset_compare", "See what another version of a linked asset would do to this shot, without touching it: hand changes that stay, values that come from the new version, parts added or gone, and conflicts where both sides changed the same thing. Compared by axis. Gives the plan value for asset_upgrade.", obj(upgrade(), &["name","version"])).read_only(),
+        Tool::new("studio", "asset_upgrade", "Move this shot, and only this shot, to another version of a linked asset, newer or older. Hand changes, cameras and local materials stay. Needs the plan from asset_compare and an answer for each conflict. undo:true goes back, and keeps what was changed by hand since.",
+            obj({ let mut v = upgrade(); v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from asset_compare for this same request."});
+                  v["undo"] = json!({"type":"boolean","description":"Take back the last upgrade of this asset."}); v }, &["name"])),
+        Tool::new("studio", "shots_upgrade", "Bring another version of an asset to many published shots at once. Without plan it only reports, shot by shot: hand changes that stay, what comes from the asset, and conflicts to ask about. With plan it publishes each shot as its next version. Published versions are never changed, and the open scene stays open.",
+            obj(json!({"asset": name("The asset."), "version": {"type":"integer","minimum":1,"maximum":9999,"description":"The version to move to, newer or older."},
+                "shots": {"type":"array","minItems":1,"maxItems":50,"uniqueItems":true,"items":name("A published shot."),"description":"Only these. Default every shot whose newest version links the asset."},
+                "resolve": {"type":"object","maxProperties":50,"additionalProperties":{"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]}},"description":"Answers to conflicts: {shot: {conflict id: keep or take}}. keep is the shot's value, take is the asset's."},
+                "plan": {"type":"string","minLength":8,"maxLength":128,"description":"The plan value from the report for this same request. Leave out to only look."}}), &["asset","version"])),
+        Tool::new("studio", "shot_list", "Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.",
+            obj(json!({"asset": name("Only shots that link this asset.")}), &[])).read_only(),
     ]
 }
 
@@ -190,11 +224,11 @@ fn session_tools() -> Vec<Tool> {
         Tool::new("compact", "run_tool", "Run any tool by name. Find the name and its arguments with find_tools first.",
             obj(json!({"tool":{"type":"string","minLength":1,"maxLength":64,"description":"Tool name, for example add_primitive."},
                        "args":{"type":"object","description":"That tool's arguments."}}), &["tool"])).op(""),
-        Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are refused before execution. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
+        Tool::new("core", "batch", "Run up to 64 calls in order. No nested batches. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
             obj(json!({"atomic":{"type":"boolean","description":"All or nothing: roll the scene back if a step fails."},"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
                 "stop_on_error":{"type":"boolean"}}), &["steps"])).op(""),
-        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one before using its tools.",
+        Tool::new("core", "toolsets", "List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable one, or a single tool by its name, before using it.",
             obj(json!({"enable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}},
                        "disable":{"type":"array","maxItems":16,"items":{"type":"string","maxLength":32}}}), &[])).op(""),
     ]
@@ -210,29 +244,33 @@ fn core_tools() -> Vec<Tool> {
         }
     };
     vec![
-        t("blender_status", "Blender version, platform, workspace folder and detected features (for example Gaussian splat import in Blender 5.3).", obj(json!({}), &[]), true),
-        t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To inspect only, use describe from the advanced toolset with target scene/cycles and props [\"device\"].",
+        t("blender_status", "Blender version, platform, workspace folder and detected features.", obj(json!({}), &[]), true),
+        t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To only look: describe with target scene/cycles.",
           obj(json!({"prefer":{"type":"string","enum":["auto","gpu","cpu"]}}), &[]), false),
         t("reset_scene", "Start an empty scene (metric units, empty world).", obj(json!({}), &[]), false),
-        t("list_objects", "List objects with transforms, materials and modifiers. Pass next_offset as offset for the next page when present.",
-          obj(json!({"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
+        t("list_objects", "List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the next page.",
+          obj(json!({"name":name("Only objects with this in their name."),"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
                      "limit":{"type":"integer","minimum":1,"maximum":500,"default":100}}), &[]), true),
-        t("add_primitive", "Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.",
-          obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey"]},
+        t("add_primitive", "Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.",
+          obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey","copy"]},
+                     "of":name("Object to copy."),
                      "name":name("Unique object name."),"size":{"type":"number","minimum":0.001,"maximum":1000},
                      "segments":{"type":"integer","minimum":3,"maximum":256},
-                     "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Euler rotation in degrees."),"scale":vec3("Scale factors."),
+                     "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),
                      "on":name("Stand it on this: ground, or an object's name. Sets the height; leave location out for the middle.")}), &["kind","name"]), false),
-        t("transform", "Move, rotate or scale an object, or stand it on another. location is the object's middle unless its origin was moved. apply bakes rotation and scale into the mesh.",
-          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
+        t("transform", "Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.",
+          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"move_by":vec3("Meters along the world's x, y, z. [0,0,1] raises it by 1."),
+                     "in_view":{"type":"boolean","description":"move_by as the camera sees it: x right, y away, z up."},
+                     "bottom":{"type":"number","minimum":-10000,"maximum":10000,"description":"Put its lowest point at this world height."},
+                     "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
         t("delete_object", "Delete an object.", obj(json!({"name":name("Object name.")}), &["name"]), false),
-        t("join_objects", "Join mesh objects into one (fewer draw calls in game engines).",
+        t("join_objects", "Join mesh objects into one.",
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
         t("shade", "Flat, smooth or auto-smooth shading.",
           obj(json!({"name":name("Object name."),"mode":{"type":"string","enum":["smooth","flat","auto"]},"angle_deg":{"type":"number","minimum":0,"maximum":180}}), &["name","mode"]), false),
-        t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them.",
-          obj(json!({"name":name("Object name."),"material":name("Material name."),"base_color":rgba("Linear RGBA 0..1."),
+        t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.",
+          obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("Linear RGBA 0..1, or #rrggbb."),
                      "metallic":unit("0..1"),"roughness":unit("0..1"),"alpha":unit("0..1"),"transmission":unit("0..1"),
                      "emission_color":rgba("Linear RGBA."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
                      "dispersion":unit("Transmission dispersion scale."),"thin_wall":unit("0 or 1."),"diffuse_roughness":unit("0..1"),
@@ -245,27 +283,27 @@ fn core_tools() -> Vec<Tool> {
                      "count":{"type":"integer","minimum":1,"maximum":256},"offset":vec3("Relative offset."),
                      "axis":{"type":"string","enum":["x","y","z"]},"ratio":{"type":"number","minimum":0.01,"maximum":1},
                      "distance":{"type":"number","minimum":0,"maximum":1},"apply":{"type":"boolean"}}), &["name","kind"]), false),
-        t("add_light", "Add a sun, point, area or spot light.",
+        t("add_light", "Add a light, or change one: with the name of a light that exists, what you leave out stays.",
           obj(json!({"kind":{"type":"string","enum":["sun","point","area","spot"]},"name":name("Light name."),
                      "energy":{"type":"number","minimum":0,"maximum":1000000},"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},
-                     "location":vec3("Meters."),"rotation_deg":vec3("Degrees.")}), &["kind","name"]), false),
-        t("set_camera", "Place the scene camera and aim it at a target.",
+                     "location":vec3("Meters."),"rotation_deg":vec3("Degrees.")}), &["name"]), false),
+        t("set_camera", "Place the scene camera and aim it at a target. What you leave out stays.",
           obj(json!({"projection":{"type":"string","enum":["perspective","orthographic"]},"location":vec3("Meters."),"target":vec3("Point to look at."),
                      "lens_mm":{"type":"number","minimum":1,"maximum":5000},"ortho_scale":{"type":"number","minimum":0.01,"maximum":10000}}), &[]), false),
-        t("set_world", "Set the background color and light strength.",
+        t("set_world", "Set the background color and light strength. What you leave out stays.",
           obj(json!({"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},"strength":{"type":"number","minimum":0,"maximum":100}}), &[]), false),
         t("import_model", "Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, or .ply with as_splat, uses Blender 5.3's Gaussian splat importer.",
           obj(json!({"path":rel("Model file."),"as_splat":{"type":"boolean"}}), &["path"]), false),
-        t("render", "Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.",
+        t("render", "Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you. A failed render puts every setting back and keeps the earlier picture.",
           obj(json!({"output":rel("PNG path."),"engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
-                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),
+                     "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),"isolated":isolated(),
                      "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
         t("scene_check", "What a render would show, in words and numbers, for models that cannot see pictures: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.",
           obj(json!({"subject":name("The object the shot is about. Checked for being cut off, hidden or tiny."),
                      "frame":{"type":"integer","minimum":-100000,"maximum":110000,"description":"Default: the current frame."},
                      "picture":{"type":"boolean","description":"Measure brightness with a quick 192 px render (default true)."}}), &[]), true),
-        t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game. Increase margin for extra space around the subject.",
+        t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
                      "frame_start":{"type":"integer","minimum":-100000,"maximum":100000},"frame_end":{"type":"integer","minimum":-100000,"maximum":100000},
@@ -273,7 +311,7 @@ fn core_tools() -> Vec<Tool> {
                      "animation":name("Animation name, for example walk."),"margin":{"type":"number","minimum":1,"maximum":3},
                      "engine":{"type":"string","enum":["cycles","eevee","workbench"]},"device":{"type":"string","enum":["auto","gpu","cpu"]},
                      "samples":{"type":"integer","minimum":1,"maximum":1024},"look":look(),"budget":{"type":"string","enum":["phone","web","desktop"]}}), &["output"]), false),
-        t("export_model", "Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats and a budget check. collider adds a collider hint in glTF node extras.",
+        t("export_model", "Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.",
           obj(json!({"output":rel(".glb or .gltf path."),"objects":{"type":"array","maxItems":256,"items":name("Object name.")},
                      "animations":{"type":"boolean"},"cameras":{"type":"boolean"},"lights":{"type":"boolean"},
                      "texture_format":{"type":"string","enum":["AUTO","JPEG","WEBP","NONE"],"description":"WEBP adds optional WebP alongside a PNG or JPEG fallback. Both count toward the byte budget."},
@@ -282,11 +320,12 @@ fn core_tools() -> Vec<Tool> {
         t("keyframe", "Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.",
           obj(json!({"name":name("Object name."),"frame":{"type":"integer","minimum":0,"maximum":100000},"location":vec3("Meters."),
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"interpolation":{"type":"string","enum":["LINEAR","BEZIER","CONSTANT"]}}), &["name","frame"]), false),
-        t("set_timeline", "Set the frame range and frames per second.",
-          obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240}}), &[]), false),
+        t("set_timeline", "Set the frame range, frames per second, or the current frame. What you leave out stays.",
+          obj(json!({"frame_start":{"type":"integer","minimum":0,"maximum":100000},"frame_end":{"type":"integer","minimum":0,"maximum":110000},"fps":{"type":"integer","minimum":1,"maximum":240},
+                     "frame":{"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Go to this frame."}}), &[]), false),
         t("save_blend", "Save a copy of the scene as a .blend in the workspace.", obj(json!({"output":rel(".blend path.")}), &["output"]), false)
             .paths(&[PathArg { key: "output", exts: &[".blend"], output: true }]).timeout(300),
-        t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":rel("Subfolder.")}), &[]), true),
+        t("list_workspace", "List files in the workspace folder (or a subfolder).", obj(json!({"path":{"type":"string","maxLength":240,"description":"Subfolder. Relative to the workspace folder."}}), &[]), true),
     ]
 }
 
@@ -539,31 +578,19 @@ impl ExportStage {
         Ok(paths)
     }
 
-    // Roll back completed renames in reverse order if any move fails. Publish the manifest last.
-    fn publish(&mut self, destinations: &[PathBuf]) -> Result<(), String> {
-        let mut moves = Vec::new();
-        for (i, dst) in destinations.iter().enumerate() {
-            if Self::exists(dst)? {
-                moves.push((dst.clone(), self.dir.join(format!(".bgmcp-old-{i}"))));
+    /// Publish the manifest last. A failure or a stop in between is undone or completed: see moving.rs.
+    fn publish(&mut self, ws: &Path, destinations: &[PathBuf]) -> Result<(), String> {
+        let moves: Vec<(PathBuf, PathBuf)> = destinations
+            .iter()
+            .map(|dst| Self::exists(dst).map(|_| (self.path(dst), dst.clone())))
+            .collect::<Result<_, _>>()?;
+        crate::moving::commit(ws, &moves, &self.dir).map_err(|e| {
+            if e.contains("could not put") {
+                self.keep = true;
+                return format!("{e}, retained {}", self.dir.display());
             }
-            moves.push((self.path(dst), dst.clone()));
-        }
-        for (i, (from, to)) in moves.iter().enumerate() {
-            if let Err(e) = fs::rename(from, to) {
-                let mut msg = format!("cannot publish export: {e}");
-                for (src, dst) in moves[..i].iter().rev() {
-                    if let Err(err) = fs::rename(dst, src) {
-                        self.keep = true;
-                        msg.push_str(&format!(
-                            "; restore failed: {err}, retained {}",
-                            self.dir.display()
-                        ));
-                    }
-                }
-                return Err(msg);
-            }
-        }
-        Ok(())
+            e
+        })
     }
 }
 
@@ -663,10 +690,24 @@ pub struct Session {
     pub fixed_tools: Option<BTreeSet<String>>,
     /// Every tool can be called, but only COMPACT_TOOLS are listed.
     pub compact: bool,
+    /// Every tool can be called, listed or not. For clients that may never hear
+    /// that the list changed.
+    pub reach_all: bool,
     /// Journal, autosave and project notes in the workspace (None: off).
     pub durable: Option<crate::session::Durable>,
+    /// Keeps other servers out of the workspace.
+    pub lock: Option<crate::lock::Lock>,
+    /// Set while another server has the workspace: whether to resume once it is free.
+    pub wants_folder: Option<bool>,
     /// Nesting of calls (a batch step is depth 1).
     pub depth: u32,
+    /// The current call got as far as Blender.
+    pub reached: bool,
+    /// Things from before this session that the same words could mean another of, until it was
+    /// asked which one. None: not looked yet.
+    pub unclear: Option<BTreeSet<String>>,
+    /// What the last call did, in the same words for every tool (session::receipt).
+    pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
     pub precise: Option<Box<sculta_core::Scene>>,
 }
@@ -701,8 +742,14 @@ impl Session {
             enabled,
             fixed_tools,
             compact: false,
+            reach_all: false,
             durable: None,
+            lock: None,
+            wants_folder: None,
             depth: 0,
+            reached: false,
+            unclear: None,
+            receipt: Value::Null,
             precise: None,
         }
     }
@@ -710,14 +757,39 @@ impl Session {
     pub fn allows(&self, tool: &Tool) -> bool {
         match &self.fixed_tools {
             Some(names) => names.contains(tool.name),
-            None => self.compact || self.enabled.contains(tool.toolset),
+            None => self.compact || self.reach_all || self.is_on(tool),
         }
+    }
+
+    fn shows(&self, tool: &Tool) -> bool {
+        if self.compact {
+            COMPACT_TOOLS.contains(&tool.name)
+        } else {
+            self.fixed_tools.is_some() || self.is_on(tool)
+        }
+    }
+
+    /// Switched on with its toolset, or by its own name.
+    fn is_on(&self, tool: &Tool) -> bool {
+        let named = || !TOOLSETS.iter().any(|(n, _)| *n == tool.name);
+        self.enabled.contains(tool.toolset) || (self.enabled.contains(tool.name) && named())
+    }
+
+    /// A session that lists the same tools but has no scene.
+    pub fn front(&self) -> Session {
+        let bridge = Bridge::new(self.bridge.mode(), self.bridge.workspace().to_path_buf());
+        let mut s = Session::new(bridge, &[], None);
+        s.enabled = self.enabled.clone();
+        s.fixed_tools = self.fixed_tools.clone();
+        s.compact = self.compact;
+        s.reach_all = self.reach_all;
+        s
     }
 
     pub fn listed(&self) -> Vec<Tool> {
         all_tools()
             .into_iter()
-            .filter(|t| self.allows(t) && (!self.compact || COMPACT_TOOLS.contains(&t.name)))
+            .filter(|t| self.allows(t) && self.shows(t))
             .collect()
     }
 }
@@ -765,7 +837,7 @@ fn relativize(ws: &Path, v: Value) -> Value {
     walk(&root, v)
 }
 
-fn simple(r: Value) -> Outcome {
+pub fn simple(r: Value) -> Outcome {
     json_outcome(compact(r))
 }
 
@@ -858,8 +930,8 @@ fn validate_access(sess: &Session, tool: &str) -> Result<&'static Tool, String> 
             ));
         }
         return Err(format!(
-            "{tool} is in the {} toolset. Enable it first: toolsets {{\"enable\":[\"{}\"]}}",
-            def.toolset, def.toolset
+            "{tool} is off. Turn it on first: toolsets {{\"enable\":[\"{tool}\"]}}, or everything in its toolset: {{\"enable\":[\"{}\"]}}",
+            def.toolset
         ));
     }
     Ok(def)
@@ -883,7 +955,9 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "toolsets" => return toolsets(sess, &args),
         "guide" => return crate::guide::run(&args),
         "find_tools" => return crate::find::run(sess, &args),
+        "job" => return Err("job cannot run inside another call".into()),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        t if t.starts_with("space_") => return crate::tools_space::run(sess, tool, &args),
         t if t.starts_with("precise_") => return crate::tools_precise::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
         "render_animation"
@@ -902,9 +976,11 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
 
     match tool {
         "list_workspace" => {
-            let dir = match a.get("path").and_then(Value::as_str) {
-                Some(r) => resolve(&ws, r, &[], false)?,
-                None => ws.canonicalize().map_err(|e| e.to_string())?,
+            // ".", "./" and "./textures" mean what they mean in a terminal.
+            let path = a.get("path").and_then(Value::as_str).unwrap_or("");
+            let dir = match path.strip_prefix("./").unwrap_or(path) {
+                "" | "." => ws.canonicalize().map_err(|e| e.to_string())?,
+                r => resolve(&ws, r, &[], false)?,
             };
             let mut out = Vec::new();
             let mut stack = vec![dir];
@@ -1062,7 +1138,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
             if previous_asset(&ws, &p, "sprite_atlas")? != previous {
                 return Err("asset changed during rendering".into());
             }
-            stage.publish(&[p, json_path, mpath.clone()])?;
+            stage.publish(&ws, &[p, json_path, mpath.clone()])?;
             Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
         }
         "export_model" => {
@@ -1143,8 +1219,12 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
                 destinations.push(f.clone());
             }
             destinations.extend([p, mpath.clone()]);
-            stage.publish(&destinations)?;
-            Ok(simple(json!({"manifest": rel_of(&ws, &mpath), "asset": m})))
+            stage.publish(&ws, &destinations)?;
+            let mut out = json!({"manifest": rel_of(&ws, &mpath), "asset": m});
+            if let Some(w) = r.get("warnings") {
+                out["warnings"] = w.clone();
+            }
+            Ok(simple(out))
         }
         _ => {
             for p in def.paths {
@@ -1153,8 +1233,26 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
                     a.insert(p.key.into(), json!(abs));
                 }
             }
-            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s))?;
-            let r = relativize(&ws, r);
+            // A tool with return_image writes a small copy for the model to look at.
+            let shown = (a.remove("return_image") == Some(json!(true))).then(|| preview_path(&ws));
+            if let Some(p) = &shown {
+                a.insert("preview".into(), json!(p));
+            }
+            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s));
+            let picture = shown.map(|p| {
+                let b = fs::read(&p);
+                let _ = fs::remove_file(&p);
+                b
+            });
+            let mut r = relativize(&ws, r?);
+            if let Some(b) = picture {
+                if let Some(o) = r.as_object_mut() {
+                    o.remove("preview");
+                }
+                let mut out = simple(r);
+                out.image_png = Some(b.map_err(|e| format!("preview: {e}"))?);
+                return Ok(out);
+            }
             if tool == "render_animation" {
                 if let Some(divisor) = r.get("fps_base").cloned() {
                     let mut compacted = compact(r);
@@ -1199,12 +1297,14 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     {
         return Err("publish tools cannot run in a scene-rollback batch".into());
     }
+    let began = crate::session::step(sess);
     if atomic {
         crate::session::save_point(sess, "_batch")
             .map_err(|e| format!("could not save a restore point, nothing ran: {e}"))?;
     }
     let mut lines = Vec::new();
     let mut results = Vec::new();
+    let mut told = std::collections::HashSet::new();
     let mut failed = 0;
     let failures = sess.bridge.connection_failures;
     let n = steps.len();
@@ -1214,12 +1314,21 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         match call(sess, tool, step.get("args").cloned().unwrap_or(Value::Null)) {
             Ok(out) => {
                 let mut line = format!("{i} ok {tool}");
-                let short = short_summary(&out.structured);
+                let short = if tool == "checkpoint" {
+                    out.text.lines().next().unwrap_or("").to_string() // names what was saved or restored
+                } else {
+                    short_summary(&out.structured)
+                };
                 if !short.is_empty() {
                     line.push(' ');
                     line.push_str(&short);
                 }
                 lines.push(line);
+                for said in asks_attention(&out.structured) {
+                    if told.insert(said.clone()) {
+                        lines.push(format!("  {said}"));
+                    }
+                }
                 results.push(json!({"ok": true}));
             }
             Err(e) => {
@@ -1243,8 +1352,10 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
             );
             return Err(lines.join("\n"));
         }
-        match crate::session::restore_point(sess, "_batch") {
-            Ok(_) => lines.push("rolled back: the scene is as it was before the batch".into()),
+        match crate::session::roll_back(sess, "_batch", began) {
+            Ok(files) => lines.push(format!(
+                "rolled back: the scene is as it was before the batch{files}"
+            )),
             Err(e) => lines.push(format!("ROLLBACK FAILED ({e}): inspect the scene")),
         }
         return Err(lines.join("\n"));
@@ -1254,6 +1365,22 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         structured: json!({"steps": results, "failed": failed}),
         image_png: None,
     })
+}
+
+/// What a step's answer says besides its result, such as "it goes into Jar 3". Without
+/// these lines a model that works in batches reports success over a visible mistake.
+fn asks_attention(v: &Value) -> Vec<String> {
+    let keys = [
+        "warning",
+        "runs_into",
+        "left_behind",
+        "keyed",
+        "note",
+        "look_note",
+    ];
+    keys.iter()
+        .filter_map(|k| Some(format!("{k}: {}", v.get(*k)?.as_str()?)))
+        .collect()
 }
 
 /// A few key fields of a result, for one-line batch reports.
@@ -1294,7 +1421,9 @@ fn toolsets(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
     let unknown: Vec<&String> = enable
         .iter()
         .chain(&disable)
-        .filter(|t| !TOOLSETS.iter().any(|(n, _)| n == t))
+        .filter(|t| {
+            !TOOLSETS.iter().any(|(n, _)| n == t) && !tool_defs().iter().any(|d| d.name == **t)
+        })
         .collect();
     if !unknown.is_empty() {
         let known: Vec<&str> = TOOLSETS.iter().map(|(n, _)| *n).collect();
@@ -1303,11 +1432,34 @@ fn toolsets(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
             known.join(", ")
         ));
     }
-    sess.enabled.extend(enable);
-    for t in disable.iter().filter(|t| *t != "core") {
-        sess.enabled.remove(t);
-    }
     let all = all_tools();
+    if !enable.is_empty() || !disable.is_empty() {
+        let before: Vec<&str> = all
+            .iter()
+            .filter(|t| sess.is_on(t))
+            .map(|t| t.name)
+            .collect();
+        sess.enabled.extend(enable);
+        for t in disable.iter().filter(|t| *t != "core") {
+            sess.enabled.remove(t);
+        }
+        // Only what changed: every line here is read again with every later call.
+        let now: Vec<&str> = all
+            .iter()
+            .filter(|t| sess.is_on(t))
+            .map(|t| t.name)
+            .collect();
+        let but = |a: &[&str], b: &[&str]| -> Vec<String> {
+            a.iter()
+                .filter(|t| !b.contains(t))
+                .map(|t| t.to_string())
+                .collect()
+        };
+        return Ok(simple(json!({
+            "turned_on": but(&now, &before), "turned_off": but(&before, &now),
+            "on": sess.enabled, "note": "toolsets without arguments lists them all"
+        })));
+    }
     let list: Vec<Value> = TOOLSETS
         .iter()
         .map(|(n, d)| json!({"name": n, "enabled": sess.enabled.contains(*n), "tools": all.iter().filter(|t| t.toolset == *n).count(), "about": d}))
@@ -1337,6 +1489,52 @@ mod tests {
             assert!(error.contains("cannot contain another batch"), "{error}");
             assert_eq!(sess.enabled, BTreeSet::from(["core".into()]), "stop={stop}");
         }
+    }
+
+    #[test]
+    fn a_single_tool_can_be_turned_on() {
+        let mode = crate::bridge::Mode::Live { port: 0 };
+        let mut sess = Session::new(Bridge::new(mode, std::env::temp_dir()), &[], None);
+        let mut ask = |args: Value| {
+            let said = call(&mut sess, "toolsets", args).ok().unwrap().structured;
+            let mut on: Vec<&str> = sess.listed().iter().map(|t| t.name).collect();
+            on.retain(|n| {
+                tool_defs()
+                    .iter()
+                    .any(|t| t.name == *n && t.toolset != "core")
+            });
+            (said, on)
+        };
+        let (said, on) = ask(json!({"enable":["show_picture"]}));
+        assert_eq!(on, ["show_picture"]);
+        assert_eq!(said["turned_on"], json!(["show_picture"]));
+        let (said, on) = ask(json!({"enable":["surface"],"disable":["show_picture"]}));
+        assert!(on.len() > 3 && said["turned_on"].as_array().unwrap().len() == on.len() - 1);
+        assert_eq!(ask(json!({"disable":["surface"]})).1, Vec::<&str>::new());
+        // "render" is a core tool and a toolset: the toolset is meant.
+        assert!(ask(json!({"enable":["render"]})).1.contains(&"camera_lens"));
+    }
+
+    #[test]
+    fn a_dot_is_the_workspace() {
+        let ws = std::env::temp_dir().join(format!("bgmcp-dot-{}", std::process::id()));
+        fs::create_dir_all(ws.join("textures")).unwrap();
+        fs::write(ws.join("textures/a.png"), "x").unwrap();
+        let mode = crate::bridge::Mode::Live { port: 0 };
+        let mut sess = Session::new(Bridge::new(mode, ws.clone()), &[], None);
+        for path in ["", ".", "./", "textures", "./textures", "textures/"] {
+            let r = call(&mut sess, "list_workspace", json!({ "path": path }));
+            assert_eq!(
+                r.ok().unwrap().structured["files"][0]["path"],
+                "textures/a.png",
+                "{path}"
+            );
+        }
+        for path in ["..", "./..", "/", "./.bgmcp"] {
+            assert!(call(&mut sess, "list_workspace", json!({ "path": path })).is_err());
+        }
+        assert!(resolve(&ws, ".", &[], true).is_err());
+        let _ = fs::remove_dir_all(ws);
     }
 
     #[test]
@@ -1415,7 +1613,9 @@ mod tests {
         let mut stage = ExportStage::new(&old).unwrap();
         fs::write(stage.path(&old), "new").unwrap();
         // Missing staged manifest forces a failure after the model has moved.
-        assert!(stage.publish(&[old.clone(), manifest.clone()]).is_err());
+        assert!(stage
+            .publish(&dir, &[old.clone(), manifest.clone()])
+            .is_err());
         assert_eq!(fs::read(&old).unwrap(), b"old");
         assert_eq!(fs::read(&manifest).unwrap(), b"metadata");
         drop(stage);
@@ -1436,7 +1636,7 @@ mod tests {
         for path in &files[..2] {
             fs::write(stage.path(path), "new").unwrap();
         }
-        assert!(stage.publish(&files).is_err());
+        assert!(stage.publish(&dir, &files).is_err());
         for path in &files {
             assert_eq!(
                 fs::read(path).unwrap(),
@@ -1444,12 +1644,12 @@ mod tests {
             );
         }
         fs::write(stage.path(&files[2]), "new manifest").unwrap();
-        stage.publish(&files).unwrap();
+        stage.publish(&dir, &files).unwrap();
         assert_eq!(fs::read(&files[0]).unwrap(), b"new");
         assert_eq!(fs::read(&files[1]).unwrap(), b"new");
         assert_eq!(fs::read(&files[2]).unwrap(), b"new manifest");
         drop(stage);
-        assert_eq!(fs::read_dir(&dir).unwrap().count(), 3);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 4); // and .bgmcp
         fs::remove_dir_all(dir).unwrap();
     }
 

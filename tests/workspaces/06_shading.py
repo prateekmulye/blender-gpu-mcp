@@ -101,5 +101,21 @@ def _():
     near(val(at, "default_value"), 0.5)
 
 
+@task(W, "Show a picture or numbered pictures on a surface")
+def _():
+    for k, colour in enumerate(((255, 0, 0), (0, 255, 0), (0, 0, 255)), 1):
+        chunk = lambda kind, body: struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+        (ws / f"walk_{k:03}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">2I5B", 16, 8, 8, 2, 0, 0, 0))
+                                              + chunk(b"IDAT", zlib.compress((b"\0" + bytes(colour) * 16) * 8)) + chunk(b"IEND", b""))
+    shown = T("show_picture", path="walk_001.png", play=True, start=10, name="Screen")
+    assert (shown["frames"], shown["plays"]) == (3, [10, 12]), shown
+    T("set_camera", location=[0, -2, 0], target=[0, 0, 0])
+    for frame, want in ((10, 0), (11, 1), (12, 2), (30, 2)):
+        put("scene", frame_current=frame)
+        T("render", output="look.png", engine="cycles", samples=1, width=16, height=16, look="standard")
+        seen_colour = pixels("look.png")[8][8]
+        assert seen_colour[want] > 0.5 and sum(c > 0.5 for c in seen_colour[:3]) == 1, (frame, seen_colour)
+
+
 gap(W, "Write shaders in code (OSL)", "Off on purpose: script nodes run code.")
 seen(W, "Ready-made layered materials: rust, moss, snow, dust", "tests/surface.py", 'assert is_red(a[0]["current"][128][128]) and not any(is_red(c) for r in a[1]["current"] for c in r)', ["surface_material"])

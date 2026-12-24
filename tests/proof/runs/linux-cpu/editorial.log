@@ -1,20 +1,20 @@
 == otio
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/otio
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.11,"video":"media/a.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"scene_changed":true,"seconds":0.17,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.07,"video":"media/b.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"seconds":0.11,"size":[64,48],"video":"media/b.mov"}
 ok  strip_edit: {"removed":"b"}
 ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
-ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.06,"video":"media/c.mov"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"samples":64,"seconds":0.12,"size":[64,48],"video":"media/c.mov"}
 ok  strip_edit: {"removed":"c"}
 ok  scene_use: {"frames":[1,100],"scene":"Cut","scenes":["Cut","make","Scene"],"size":[64,48]}
-ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{},"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[11,51],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"}
@@ -49,13 +49,13 @@ ok  edit_check: {"different_at":[[84,84]],"files":["out/cut.otio"],"frames_compa
 == speeds
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/speeds
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.05,"video":"media/a.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"scene_changed":true,"seconds":0.14,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/b.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"seconds":0.13,"size":[64,48],"video":"media/b.mov"}
 ok  strip_edit: {"removed":"b"}
 ok  edit_import: {"built":{"frames_compared":289,"frames_different":0},"files":["movie.otio"],"fps":24,"frames":[1,289],"markers":0,"scene":"movie","start_timecode":"01:00:00:00","tracks":[{"clips":10,"kind":"video","name":"V1"}]}
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["movie_1/f_0001.png","movie_1/f_0002.png","movie_1/f_0003.png","movie_1/f_0004.png","movie_1/f_0005.png","movie_1/f_0006.png","movie_1/f_0007.png","movie_1/f_0008.png","movie_1/
@@ -82,20 +82,20 @@ ok  render_animation: {"device":"CPU","engine":"cycles","files":["pictures_edl/f
 == edl
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/edl
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.07,"video":"media/a.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"scene_changed":true,"seconds":0.18,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.06,"video":"media/b.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"seconds":0.19,"size":[64,48],"video":"media/b.mov"}
 ok  strip_edit: {"removed":"b"}
 ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
-ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.07,"video":"media/c.mov"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"samples":64,"seconds":0.11,"size":[64,48],"video":"media/c.mov"}
 ok  strip_edit: {"removed":"c"}
 ok  scene_use: {"frames":[1,100],"scene":"Cut","scenes":["Cut","make","Scene"],"size":[64,48]}
-ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{},"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[11,51],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"}
@@ -118,8 +118,8 @@ ok  render_animation: {"device":"CPU","engine":"cycles","files":["after/f_0001.p
     163 pictures the same
     6 pictures the same
 ok  scene_use: {"frames":[1,169],"scene":"Plain","scenes":["Back","Cut","make","Plain","Scene"],"size":[64,48]}
-ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{},"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[11,51],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[1,41],"name":"A","source":"media/a.mov","type":"movie"}
@@ -153,20 +153,20 @@ ok  edit_export: {"files":["out/two.edl"],"fps":24,"frames":169,"left_out":[{"st
 == animatic
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/animatic
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.06,"video":"media/a.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"scene_changed":true,"seconds":0.04,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.1,"video":"media/b.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"seconds":0.04,"size":[64,48],"video":"media/b.mov"}
 ok  strip_edit: {"removed":"b"}
 ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
-ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.11,"video":"media/c.mov"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"samples":64,"seconds":0.09,"size":[64,48],"video":"media/c.mov"}
 ok  strip_edit: {"removed":"c"}
 ok  scene_use: {"frames":[1,100],"scene":"Grouped","scenes":["Grouped","make","Scene"],"size":[64,48]}
-ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{},"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_edit: {"channel":1,"frames":[21,61],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_add: {"channel":2,"frames":[31,151],"name":"B","source":"media/b.mov","type":"movie"}
@@ -179,7 +179,7 @@ ok  strip_edit: {"channel":4,"frames":[26,70],"name":"Left","source":"media/tone
 ok  strip_add: {"channel":6,"frames":[26,126],"name":"Off","source":"media/c.mov","type":"movie"}
 ok  strip_edit: {"channel":6,"frames":[26,126],"mute":true,"name":"Off","source":"media/c.mov","type":"movie"}
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["before/f_0026.png","before/f_0027.png","before/f_0028.png","before/f_0029.png","before/f_0030.png","before/f_0031.png","before/f_0032.png","before/f_0033.png","before/f_0034.pn
-ok  set_timeline: {"fps":24,"frame_end":80,"frame_start":26}
+ok  set_timeline: {"fps":24,"frame":26,"frame_end":80,"frame_start":26,"note":"frame 1 is outside the new range, so the scene went to frame 26"}
 ok  edit_export: {"files":["group.otio"],"fps":24,"frames":55,"left_out":[{"strip":"Off","why":"muted"}],"read_back":{"frames_compared":55,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"C
 ok  edit_import: {"built":{"frames_compared":55,"frames_different":0},"files":["group.otio"],"fps":24,"frames":[26,80],"markers":0,"scene":"Back","start_timecode":"01:00:00:00","tracks":[{"clips":2,"kind":"video","name":"Channel 1","tran
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["after/f_0026.png","after/f_0027.png","after/f_0028.png","after/f_0029.png","after/f_0030.png","after/f_0031.png","after/f_0032.png","after/f_0033.png","after/f_0034.png","after
@@ -188,26 +188,26 @@ ok  vse_info: {"fps":24,"frames":[26,80],"markers":[],"scene":"Back","strips":[{
 ok  describe: {"props":{"pan":{"desc":"Playback panning of the sound (only for Mono sources)","max":3.4028234663852894e+38,"min":-3.4028234663852894e+38,"soft":[-2,2],"type":"float","value":-0.5},"volume":{"desc":"Playback volume of t
 ok  scene_use: {"frames":[1,250],"scene":"Scene","scenes":["Back","Grouped","make","Scene"],"size":[1920,1080]}
 ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Box","size":[2,2,2],"top":1}
-ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["samples"],"target":"scene/cycles"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"samples":[4096,2]},"set":["samples"],"target":"scene/cycles"}
 ok  storyboard: {"animatic":"Animatic","animatic_frames":[1,60],"frames":[1,60],"scene":"Scene","shots":[{"camera":"One cam","frames":[1,20],"shot":"One"},{"camera":"Two cam","frames":[21,40],"shot":"Two"},{"camera":"Three cam","frames"
 ok  scene_use: {"frames":[1,60],"scene":"Animatic","scenes":["Animatic","Back","Grouped","make","Scene"],"size":[64,48]}
-ok  set_props: {"set":["resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{},"set":["resolution_x","resolution_y"],"target":"scene/render"}
 ok  edit_export: {"files":["boards.otio"],"fps":24,"frames":60,"read_back":{"frames_compared":60,"frames_different":0},"rendered":["boards_media/One.mov","boards_media/Two.mov","boards_media/Three.mov"],"start_timecode":"01:00:00:00","tr
 ok  edit_import: {"built":{"frames_compared":60,"frames_different":0},"files":["boards.otio"],"fps":24,"frames":[1,60],"markers":0,"scene":"Boards","start_timecode":"01:00:00:00","tracks":[{"clips":3,"kind":"video","name":"Channel 1","tr
 == foreign
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/foreign
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.04,"video":"media/a.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"scene_changed":true,"seconds":0.12,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"b","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"seconds":0.08,"video":"media/b.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":120,"samples":64,"seconds":0.14,"size":[64,48],"video":"media/b.mov"}
 ok  strip_edit: {"removed":"b"}
 ok  strip_add: {"channel":1,"frames":[1,101],"name":"c","type":"image"}
-ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"seconds":0.04,"video":"media/c.mov"}
+ok  render_animation: {"bytes":41392,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":100,"samples":64,"seconds":0.15,"size":[64,48],"video":"media/c.mov"}
 ok  strip_edit: {"removed":"c"}
 ok  edit_info: {"clips":[{"frames":[0,23],"kind":"movie","media":"media/a.mov","media_frame":12,"name":"a.mov","timecode":"01:00:00:00","track":1},{"frames":[24,59],"kind":"movie","media":"media/b.mov","media_frame":24,"name":"b.mov","
 err edit_import: missing media: gone_01.mxf (not found in the workspace)
@@ -221,17 +221,17 @@ ok  describe: {"props":{"offset_x":{"desc":"Move along X axis","max":3.402823466
 == ntsc
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/ntsc
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"fps":[24,30],"fps_base":[1,1.001],"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"a","type":"image"}
-ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":30,"fps_base":1.0010000467300415,"frames":120,"seconds":0.08,"video":"media/a.mov"}
+ok  render_animation: {"bytes":52747,"codec":"PRORES","device":"CPU","engine":"cycles","fps":30,"fps_base":1.0010000467300415,"frames":120,"samples":64,"scene_changed":true,"seconds":0.14,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  strip_add: {"channel":1,"frames":[1,101],"name":"b","type":"image"}
-ok  render_animation: {"bytes":43825,"codec":"PRORES","device":"CPU","engine":"cycles","fps":30,"fps_base":1.0010000467300415,"frames":100,"seconds":0.08,"video":"media/b.mov"}
+ok  render_animation: {"bytes":43825,"codec":"PRORES","device":"CPU","engine":"cycles","fps":30,"fps_base":1.0010000467300415,"frames":100,"samples":64,"seconds":0.1,"size":[64,48],"video":"media/b.mov"}
 ok  strip_edit: {"removed":"b"}
 ok  scene_use: {"frames":[1,100],"scene":"Cut","scenes":["Cut","make","Scene"],"size":[64,48]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"fps_base":[1,1.001]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"A","source":"media/a.mov","type":"movie"}
 ok  strip_add: {"channel":1,"frames":[121,221],"name":"B","source":"media/b.mov","type":"movie"}
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["before/f_0001.png","before/f_0002.png","before/f_0003.png","before/f_0004.png","before/f_0005.png","before/f_0006.png","before/f_0007.png","before/f_0008.png","before/f_0009.pn
@@ -246,8 +246,8 @@ ok  edit_import: {"built":{"frames_compared":220,"frames_different":0},"files":[
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["after2/f_0001.png","after2/f_0002.png","after2/f_0003.png","after2/f_0004.png","after2/f_0005.png","after2/f_0006.png","after2/f_0007.png","after2/f_0008.png","after2/f_0009.pn
     220 pictures the same
 ok  scene_use: {"frames":[1,220],"scene":"Mixed","scenes":["Back","Back2","Cut","make","Mixed","Scene"],"size":[64,48]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"fps":[30,24]},"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,121],"name":"M","source":"media/a.mov","type":"movie"}
 ok  edit_export: {"files":["mixed.otio"],"fps":24,"frames":120,"read_back":{"frames_compared":120,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video","name":"Channel 1"}]}
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["mixed/f_0001.png","mixed/f_0002.png","mixed/f_0003.png","mixed/f_0004.png","mixed/f_0005.png","mixed/f_0006.png","mixed/f_0007.png","mixed/f_0008.png","mixed/f_0009.png","mixed
@@ -256,15 +256,15 @@ ok  render_animation: {"device":"CPU","engine":"cycles","files":["mixed_back/f_0
     120 pictures the same
 == scenes
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/scenes
-ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Cube.001","note":"Cube already existed, so this is a second object called Cube.001. Use transform to change Cube","size":[2,2,2],"top":1}
-ok  keyframe: {"frame":1,"keyed":["location"],"name":"Cube"}
-ok  keyframe: {"frame":60,"keyed":["location"],"name":"Cube"}
-ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  set_timeline: {"fps":24,"frame_end":60,"frame_start":1}
-ok  set_props: {"set":["engine","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["samples"],"target":"scene/cycles"}
+ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Mover","size":[2,2,2],"top":1}
+ok  keyframe: {"frame":1,"keyed":["location"],"name":"Mover"}
+ok  keyframe: {"changed":{"location":[[-3,0,0],[3,0,0]]},"frame":60,"keyed":["location"],"name":"Mover","note":"this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, use edit_keys, aft
+ok  set_camera: {"camera":"Camera","changed":{"location":[[7.3589,-6.9258,4.9583],[0,-12,3]],"rotation_deg":[[63.5593,0,46.6919],[75.9638,0,0]]},"projection":"perspective"}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":60,"frame_start":1}
+ok  set_props: {"changed":{"engine":["BLENDER_EEVEE","CYCLES"],"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["engine","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"samples":[4096,4]},"set":["samples"],"target":"scene/cycles"}
 ok  scene_use: {"frames":[1,60],"scene":"Cut","scenes":["Cut","Scene"],"size":[64,48]}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,61],"name":"CG shot","scene":"Scene","type":"scene"}
 ok  strip_edit: {"channel":1,"frames":[21,41],"name":"CG shot","scene":"Scene","type":"scene"}
 ok  strip_edit: {"channel":1,"frames":[1,21],"name":"CG shot","scene":"Scene","type":"scene"}
@@ -277,10 +277,10 @@ ok  edit_export: {"files":["cut.edl"],"fps":24,"frames":20,"read_back":{"frames_
 == refuse
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/refuse
 ok  scene_use: {"frames":[1,250],"scene":"make","scenes":["make","Scene"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"resolution_x":[1920,64],"resolution_y":[1080,48]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,61],"name":"a","type":"image"}
-ok  render_animation: {"bytes":26320,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":60,"seconds":0.04,"video":"media/a.mov"}
+ok  render_animation: {"bytes":26320,"codec":"PRORES","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":60,"samples":64,"scene_changed":true,"seconds":0.09,"size":[64,48],"video":"media/a.mov"}
 ok  strip_edit: {"removed":"a"}
 ok  edit_import: {"built":{"frames_compared":10,"frames_different":0},"files":["abs.otio"],"fps":24,"frames":[1,10],"markers":0,"missing":[{"media":"WORKSPACE/outside/secret.mov","why":"not found in the workspace"}],"s
 ok  vse_info: {"fps":24,"frames":[1,10],"markers":[],"scene":"abs","strips":[{"channel":1,"frames":[1,11],"name":"x","type":"color"}]}
@@ -313,8 +313,8 @@ err edit_export: scene 'Empty' has no strips in its sequencer
 == subtitles
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/subtitles
 ok  scene_use: {"frames":[1,250],"scene":"Subs","scenes":["Scene","Subs"],"size":[1920,1080]}
-ok  set_props: {"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
-ok  set_props: {"set":["view_transform"],"target":"scene/view_settings"}
+ok  set_props: {"changed":{"fps_base":[1,1.001],"resolution_x":[1920,320],"resolution_y":[1080,180]},"set":["fps","fps_base","resolution_x","resolution_y"],"target":"scene/render"}
+ok  set_props: {"changed":{"view_transform":["AgX","Standard"]},"set":["view_transform"],"target":"scene/view_settings"}
 ok  strip_add: {"channel":1,"frames":[1,2001],"name":"Black","type":"color"}
 ok  subtitles_import: {"channels":[2,3],"frames":[25,144],"not_read":["line 15: the times are not in order"],"notes":["dropped: styling of part of a subtitle"],"scene":"Subs","subtitles":3}
 ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"Subs","strips":[{"channel":1,"frames":[1,2001],"name":"Black","type":"color"},{"channel":2,"frames":[25,85],"name":"in 0001","text":"Good morning, 東京.\nÇa va?","type":"te
@@ -324,30 +324,30 @@ ok  render_animation: {"device":"CPU","engine":"cycles","files":["look/f_0024.pn
 ok  subtitles_export: {"frames":[25,144],"output":"out.srt","subtitles":3,"to_review":0}
 ok  subtitles_export: {"frames":[25,144],"output":"out.vtt","subtitles":3,"to_review":0}
 ok  scene_use: {"frames":[1,2000],"scene":"out.srt","scenes":["out.srt","Scene","Subs"],"size":[320,180]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"fps_base":[1,1.001]},"set":["fps","fps_base"],"target":"scene/render"}
 ok  subtitles_import: {"channels":[1,2],"frames":[25,144],"scene":"out.srt","subtitles":3}
 ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"out.srt","strips":[{"channel":1,"frames":[25,85],"name":"out 0001","text":"Good morning, 東京.\nÇa va?","type":"text"},{"channel":1,"frames":[85,121],"name":"out 0002","tex
 ok  scene_use: {"frames":[1,2000],"scene":"out.vtt","scenes":["out.srt","out.vtt","Scene","Subs"],"size":[320,180]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"fps_base":[1,1.001]},"set":["fps","fps_base"],"target":"scene/render"}
 ok  subtitles_import: {"channels":[1,2],"frames":[25,144],"scene":"out.vtt","subtitles":3}
 ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"out.vtt","strips":[{"channel":1,"frames":[25,85],"name":"out 0001","text":"Good morning, 東京.\nÇa va?","type":"text"},{"channel":1,"frames":[85,121],"name":"out 0002","tex
 ok  scene_use: {"frames":[1,2000],"scene":"r241.001","scenes":["out.srt","out.vtt","r241.001","Scene","Subs"],"size":[320,180]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"fps_base":[1,1.001]},"set":["fps","fps_base"],"target":"scene/render"}
 ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r241.001","subtitles":250}
 ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"144 characters per second (limit 20); on screen for 0.04 s (at least 0.83)"},{"strip":"many 0006","subtitle":6,"why":"24 char
 ok  vse_info: {"fps":24,"frames":[1,2000],"markers":[],"scene":"r241.001","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"
 ok  scene_use: {"frames":[1,2000],"scene":"r251.0","scenes":["out.srt","out.vtt","r241.001","r251.0","Scene","Subs"],"size":[320,180]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"fps":[24,25]},"set":["fps","fps_base"],"target":"scene/render"}
 ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r251.0","subtitles":250}
 ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"150 characters per second (limit 20); on screen for 0.04 s (at least 0.83)"},{"strip":"many 0006","subtitle":6,"why":"25 char
 ok  vse_info: {"fps":25,"frames":[1,2000],"markers":[],"scene":"r251.0","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"te
 ok  scene_use: {"frames":[1,2000],"scene":"r301.001","scenes":["out.srt","out.vtt","r241.001","r251.0","r301.001","Scene","Subs"],"size":[320,180]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"fps":[25,30],"fps_base":[1,1.001]},"set":["fps","fps_base"],"target":"scene/render"}
 ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r301.001","subtitles":250}
 ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"180 characters per second (limit 20); on screen for 0.03 s (at least 0.83)"},{"strip":"many 0004","subtitle":4,"why":"on scre
 ok  vse_info: {"fps":30,"frames":[1,2000],"markers":[],"scene":"r301.001","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"
 ok  scene_use: {"frames":[1,2000],"scene":"r601.0","scenes":["out.srt","out.vtt","r241.001","r251.0","r301.001","r601.0","Scene","Subs"],"size":[320,180]}
-ok  set_props: {"set":["fps","fps_base"],"target":"scene/render"}
+ok  set_props: {"changed":{"fps":[30,60]},"set":["fps","fps_base"],"target":"scene/render"}
 ok  subtitles_import: {"channels":[1],"frames":[0,12139],"scene":"r601.0","subtitles":250}
 ok  subtitles_export: {"frames":[0,12139],"output":"many_out.srt","review":[{"strip":"many 0001","subtitle":1,"why":"360 characters per second (limit 20); on screen for 0.02 s (at least 0.83)"},{"strip":"many 0002","subtitle":2,"why":"on scre
 ok  vse_info: {"fps":60,"frames":[1,2000],"markers":[],"scene":"r601.0","strips":[{"channel":1,"frames":[0,1],"name":"many 0001","text":"line 1","type":"text"},{"channel":1,"frames":[2,40],"name":"many 0002","text":"line 2","type":"te

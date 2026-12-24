@@ -1,0 +1,53 @@
+{
+ "suite": "tests/live_hands.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_modifier": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 7,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 1
+  },
+  "checkpoint": {
+   "ok": 6,
+   "refused": 5
+  },
+  "list_objects": {
+   "ok": 31,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 19,
+   "refused": 5
+  }
+ }
+}

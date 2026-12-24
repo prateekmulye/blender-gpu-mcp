@@ -2,9 +2,9 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 256 tools (383 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (492 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
-Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
+Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
 ## Tools
 
@@ -17,8 +17,8 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#bru
 | `reset_scene`, `add_primitive`, `transform`, `delete_object`, `join_objects`, `shade` | Build geometry |
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
-| `add_light`, `set_camera`, `set_world` | Lighting and framing |
-| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip |
+| `add_light`, `set_camera`, `set_world` | Lighting and framing. With the name of a light that exists, `add_light` changes that light and keeps what you do not give |
+| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip. `set_timeline` also goes to a frame, and keeps what you do not give |
 | `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
 | `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
 | `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
@@ -94,6 +94,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `mesh_from_data` | A mesh from computed vertices and faces (up to 200,000 vertices), checked and validated |
 | `curve_new` | Bezier, poly or NURBS curves through points, as tubes or ribbons |
 | `text_new` | 3D text with size, depth, bevel and alignment |
+| `place_many` | Up to 5,000 copies in rows or a ring in one call, each a little different, standing on the ground; every copy stays an object of its own |
 | `convert` | Curves, text and metaballs to meshes, and back |
 | `boolean` | Difference, union or intersect (exact, float or manifold solver), applied, cutter hidden |
 | `mesh_info` | Counts, n-gons, non-manifold and boundary edges, loose vertices, watertight, outward normals, seams, UV maps, bounds |
@@ -117,6 +118,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `armature_new` | A skeleton from a bone list in one call (heads, tails, parents, roll, deform) |
 | `rig_bind` | Skins meshes with automatic (heat), envelope or empty weights and reports weighted vertices per bone and any left unweighted |
 | `pose_keys` | Up to 512 bone poses per call, with interpolation, easing and looping |
+| `edit_keys` | Moves, stretches, copies or deletes keys that already exist, on objects, bones or any setting; refuses to land on other keys |
 | `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
 | `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
 | `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
@@ -133,7 +135,9 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 
 | Tool | What it does |
 |---|---|
+| `job` | Run a long render, bake or simulation in the background: ask how far it is, wait, stop, continue after a disconnect or crash, set a time limit |
 | `render_animation` | Render a timeline or sequencer edit with sound to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or write a PNG/JPEG/EXR/WebP image sequence. Range and nominal integer fps apply to this render only. The video reply includes the scene divisor `fps_base`. The configured rate is `fps / fps_base`, including when `fps` is overridden. Video requires `step=1`. Larger steps sample image sequences only. |
+| `draft_check` | Measure drafts against a clean reference in linear light: error, worst place, brightness, flicker and seconds per frame, and which draft keeps your limits |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
@@ -366,6 +370,82 @@ The tracker is our own numpy code, so it runs headless and reports exactly what 
 
 In the test suite a million trees take under a million stored triangles. Eroded valleys match the slope law of real rivers, roads keep their grade, and buildings never overlap. A simpler level of detail strays less than a pixel at its default switch distance. Each claim names the line that checks it in [`tests/claims/worlds.json`](../tests/claims/worlds.json). All of this ran on Linux with a CPU only, not yet on a Mac or a GPU. Limits: cities stand on level ground, roads have no bridges or tunnels, and windows and surface patterns are shaders, so a GLB carries plain colours.
 
+### editable
+
+**`editable` toolset**: places that can be changed again and again without losing an artist's work (enable with `toolsets {"enable":["editable"]}`):
+
+| Tool | What it does |
+|---|---|
+| `world_plan` | Says what a change would touch, why, what it costs in triangles, and asks about anything of yours in its way. Changes nothing. |
+| `world_options` | Renders up to six versions of a change from one camera, beside the scene as it is, and takes each back. |
+| `world_apply` | Makes a change: land, streams, bridges, paths, plants, sun and sky from one description. Only what depends on the change is made again. Also undo and redo of the last change, or part of a proposal without the rest. |
+| `world_state` | Lists every part, what you changed by hand, what is protected, and the history. |
+| `water_check` | Follows water from every point of the ground to where it ends. Names hollows, rivers that run uphill, beds above the water and lakes that leak. |
+| `world_own` | Protects a part, hands it over to you for good, makes it again, or turns one plant of thousands into an object of its own. |
+| `open_blend` | Opens a .blend an artist saved, in place of the open scene. |
+| `exact_find` | Finds the point you mean: the last one, the selected one, the one near a place or under a pixel. Says when more than one fits. |
+| `exact_plan` | Says what one exact edit would do before it is made: the distance in the world, what Blender can store, what moves along, and how many pixels it is. |
+| `exact_apply` | Makes that edit, or takes it out alone later. Refuses a preview that no longer fits, and says where the point is now. |
+| `exact_options` | Close-ups with a ring around each point that could be meant, or versions of an edit beside the scene as it is. |
+| `exact_mark` | Gives a point, handle, object or setting a name that still finds it after renames and reversals. |
+
+Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
+
+Water finds its own way: `{"ground":{"relief":22,"erosion":0.7},"springs":[{"id":"beck"}],"dams":[{"id":"dam","height":5}]}` gives valleys, a river that only falls, and a stone dam with a spillway where the valley holds most. `erosion` goes from 0 to 1. A river without `at` starts in the largest valley that is free. A dam changes its own valley only, and one that is too high to hold its lake comes back as a question with the height that fits. This is the shape of water, not a simulation of it: nothing flows over time and rain is the same everywhere.
+
+`{"ponds":[{"id":"lake","at":[0,-30],"radius":18,"length":60,"turn":90,"coves":0.7,"on":"beck"}],"falls":[{"id":"force","at":[10,20],"height":4}],"rings":[{"id":"splash","object":"Fish"}]}` lays a long lake with bays on the stream, puts a waterfall in the stream above it (without `at` it goes where the valley is steepest), and lets rings spread where the fish touches the water. The pictures are checked in Cycles against the laws of optics (`tests/water_looks.py`). Foam, mist and rings are made to look right and are not simulated, and rings pass through banks and each other. After you change how the fish moves, name the rings again.
+
+Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`, `pine` and `bush`, with `age` and `trunk` to shape them. Every leaf is a point on a twig, so branches can be cut in edit mode and stay cut, and the shared leaf or blossom can be edited once for all. `grass`, `flower`, `reed`, `fern`, `moss`, `litter` and `deadwood` cover the ground. `wild` lets the land decide where each kind grows, and `under` keeps a layer beneath the trees of another. `world_state` counts each layer by the kind of place it stands in. A tree in full blossom has about 3 million faces near the camera and about 45,000 far away. Nearness is measured from the scene's camera. A game file gets the far version.
+
+An exact edit is about one control point, handle, vertex, object or setting. Blender gives points numbers, and a reversed curve or an added point hands those numbers out again. So a point is remembered by where it is and what is beside it, and an object by itself and not by its name. A note in the .blend holds what the edit wrote. When it is taken out, only its own part goes: if you dragged the same point since, your drag stays. If a point can't be told apart from another, the tool asks, and `exact_options` with `show` makes a numbered close-up of each candidate beside one picture of where they all are, and says in words where each one is, such as "on the left, at the top". One copy of a Geometry Nodes scatter can be edited too (`exact_find` with `copies`): it is moved, turned, scaled or hidden by one modifier with sliders, known by the place it stands at and the number Blender gives it, and no copy is made real. When the ground is nudged by less than a quarter of the way to the next copy, the edit goes along. If place and number point to different copies, as in a grid that was pushed along by one step or a scatter whose points were deleted and numbered again, nothing tells which one is meant, so the edit rests and touches nothing. `open_blend` and `exact_plan` without arguments say so, and the same request with a new address attaches it again. A copy that moves during the shot is refused. Limits: shapes with shape keys, linked files and settings with keys or drivers are refused, and points are those of the shape itself, not the ones a modifier makes. On a mesh that a rig or another modifier bends, the move is measured where the point is seen. To correct only the picture, give `picture` instead of a change: exposure, saturation or a tint inside a soft circle, at a pixel or around a target. It is one node with sliders at the end of the compositor, keyed to where the target was in each frame when it was planned. The plan names what else is inside the circle and in which frames the target is hidden. After the target or the camera moves, plan it again. `tests/picture_e2e.py` compares every pixel of three frames in a Blender without the add-on. `tests/exact_e2e.py` moves the tip of one antenna on one of four ships by a millimetre while an artist, played by a script, reverses, renames and reshapes it.
+
+`tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, plants do not move in the wind yet, and where plants grow follows rules of thumb, not a measured ecology.
+
+### buildings
+
+**`buildings` toolset**: houses, temples, workshops and small towns that stay editable (enable with `toolsets {"enable":["buildings"]}`):
+
+| Tool | What it does |
+|---|---|
+| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours. Send the same id with one setting to change it. |
+| `town_make` | A street, crossroads, market square, farmyard or block of flats on uneven ground, with varied buildings, stalls, benches, lamps and fences. More houses leave the first ones in place. |
+| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, and names what hangs in the air or stands out of line. |
+
+A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buildings live inside an editable world, so `world_plan`, `world_state`, `world_own`, undo and the questions about handwork work on them too, and other parts of a world can stand beside them. A building can join the end of a bridge or the side of another one.
+
+`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: buildings are shells without rooms or furniture inside, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
+
+### layout
+
+**`layout` toolset**: how a scene is put together, where things stand and what the camera sees (enable with `toolsets {"enable":["layout"]}`):
+
+| Tool | What it does |
+|---|---|
+| `scene_tree` | Parents, collections, view layers, shared data, real sizes, and why something is not seen. Finds objects inside collection instances, however deep. |
+| `scene_group` | Gives objects a new parent or collection without moving them or their keys, and shows only some of them in one view layer. |
+| `arrange` | Sets things on a surface, upright or leaning, lines them up, spaces them evenly, or moves an origin. |
+| `layout_check` | Names what floats, cuts into something, is too close or blocks a path, with the distance. |
+| `frame_check` | Says for every camera and landmark: clear, out of the frame, hidden and by what, cut off, clipped or not rendered. Compares with a layout kept earlier. |
+| `review_sheet` | One sheet from fixed cameras: finished, clay, wire, normals, UVs, crops beside an earlier review, and a strip of an animation. Names inside-out faces, missing pictures and loops that jump. |
+
+The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a large scene name the objects you care about: a check of a few is several times faster than a check of everything. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
+
+### space
+
+For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positions in single precision: 8 km from its origin the smallest step is about 1 mm, at 1,000 km it is 6 cm ([proof](PROOF.md#space)). Here every place has its true position in whole nanometers, kept in the server and saved in the .blend, and Blender gets what is left after the shot's origin has been taken off.
+
+| Tool | What it does |
+| --- | --- |
+| `space_place` | A star, planet, port, ship or antenna tip: nested places with orbits, spins, latitude and longitude. Lengths such as `"1 mm"`, `"384400 km"`, `"1.2 au"`, `"4 ly"`. `move_by` is exact at any distance. |
+| `space_origin` | Brings a place to Blender's origin, or changes the origin during a shot, between two frames and outside the shutter. |
+| `space_fly` | A camera or a whole place through stops, from orbit to the ground, looking at one point. |
+| `space_body` | The surface of a planet at true size, fine where the camera lands, and flat rings. |
+| `space_info` | True positions, distances, what was moved by hand, and what rounding costs each camera in pixels. |
+
+Objects hang from a place and keep their own numbers and keys, so your work on them is not rewritten when the origin moves. A place you move by hand in Blender keeps that move: its true position follows. Keys you changed on a place itself are never written over without asking.
+
+Limits: turns are double precision, so a place light years from the one it shares with another is exact in position only where they are near each other. Flights are straight from stop to stop. Planets are smooth balls. A simulation must be baked after the origin is chosen. A picture as background does not turn with a spinning planet. ([proof](PROOF.md#space))
+
 ### surface
 
 **`surface` toolset**: materials, baking and painting with image models (enable with `toolsets {"enable":["surface"]}`):
@@ -376,6 +456,7 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
 | `surface_tile` | A photo or generated swatch to a seamless texture set |
 | `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `show_picture` | A still, numbered pictures or a movie on a new screen or on an object, playing at the right frame. With `replaces`, another file for a picture a material already uses |
 | `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
 | `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
 
@@ -502,7 +583,8 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 - **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
 - **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
-- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. Replies give the object's size, bottom and top.
+- **One change asked for, one change made.** Settings a call does not mention stay as they are, and the reply lists what changed, from what to what. What an artist has locked in Blender is not moved. A test asks every setting tool for one setting at a time and fails when anything else moves ([checked](PROOF.md#reliability)).
+- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. `bottom` puts an object at a height, and `move_by` moves it by meters in the world, whatever its parent does. Replies give the object's size, bottom and top, and name anything else that decides where it is.
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 

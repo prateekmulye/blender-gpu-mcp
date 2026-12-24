@@ -186,7 +186,7 @@ def op_brush_shape(args):
     if kind == "GREASEPENCIL":
         out["strokes"] = int(after["count"][0])
     if not count and most == 0:
-        out["warning"] = "nothing changed: check that the shape covers the object as seen from this view"
+        out["warning"] = "nothing changed: check that the shape covers the object as seen from this view, and that no mask protects it"
     return out
 
 

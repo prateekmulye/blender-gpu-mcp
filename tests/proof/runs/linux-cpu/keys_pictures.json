@@ -1,0 +1,156 @@
+{
+ "suite": "tests/keys_pictures.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py",
+ "date": "2026-12-24 06:15 UTC",
+ "seconds": 3,
+ "commit": "5fc7096b963b",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "945b4bad8a375957",
+ "product": "3b26e311dcdf20e3",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Slowing a finished motion to half speed passes the same places",
+   "line": "self.assertLess(max(abs(a - b) for a, b in zip(was, now)), 1e-3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((abs(a - b) for a, b in zip(was, now)))",
+     "measured": 4.76837e-07,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Moving keys of one object leaves objects that share its motion where they were",
+   "line": "self.assertEqual((frames(a), frames(b)), ([11, 21, 31], [1, 11, 21]))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(frames(a), frames(b))",
+     "measured": [
+      [
+       11.0,
+       21.0,
+       31.0
+      ],
+      [
+       1.0,
+       11.0,
+       21.0
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       11,
+       21,
+       31
+      ],
+      [
+       1,
+       11,
+       21
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Moved keys never land on other keys unless you say so",
+   "line": "self.assertEqual(frames(o), [1, 11, 21])  # refused, and nothing moved",
+   "times": 1,
+   "checks": [
+    {
+     "what": "frames(o)",
+     "measured": [
+      1.0,
+      11.0,
+      21.0
+     ],
+     "is": "==",
+     "limit": [
+      1,
+      11,
+      21
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Numbered pictures on a surface show the right picture at every frame",
+   "line": "self.assertEqual([self.shown(f) for f in range(10, 14)], COLORS)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[self.shown(f) for f in range(10, 14)]",
+     "measured": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A picture in a material can be swapped, and other objects keep theirs",
+   "line": "self.assertEqual(seen(), {\"Sign\": {r[\"picture\"]: \"shot_0001.png\"}, \"Copy\": {old: \"shot_0000.png\"}})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An animated object is shown as animated, with the frames of its keys",
+   "line": "self.assertEqual(rows[\"Cube\"], {\"frames\": [1, 25], \"keys\": 2, \"of\": [\"location\"]})",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

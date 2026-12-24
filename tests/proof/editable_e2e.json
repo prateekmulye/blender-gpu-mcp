@@ -1,0 +1,37 @@
+{
+ "suite": "tests/editable_e2e.py",
+ "tools": {
+  "open_blend": {
+   "ok": 6,
+   "refused": 2
+  },
+  "reset_scene": {
+   "ok": 2,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 12,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 12,
+   "refused": 6
+  },
+  "world_options": {
+   "ok": 2,
+   "refused": 0
+  },
+  "world_own": {
+   "ok": 2,
+   "refused": 2
+  },
+  "world_plan": {
+   "ok": 22,
+   "refused": 0
+  },
+  "world_state": {
+   "ok": 2,
+   "refused": 0
+  }
+ }
+}

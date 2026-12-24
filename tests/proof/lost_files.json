@@ -1,0 +1,33 @@
+{
+ "suite": "tests/lost_files.py",
+ "tools": {
+  "checkpoint": {
+   "ok": 2,
+   "refused": 0
+  },
+  "missing_files": {
+   "ok": 8,
+   "refused": 1
+  },
+  "render": {
+   "ok": 3,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "show_picture": {
+   "ok": 2,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

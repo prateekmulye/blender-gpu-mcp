@@ -6,8 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import bpy  # first: outside the Blender app, bmesh only exists once bpy is loaded
 import bmesh
-import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
 from gpu_mcp_bridge import ops, ops_anim, ops_model, ops_uv
