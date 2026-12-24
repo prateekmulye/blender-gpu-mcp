@@ -1,9 +1,9 @@
 {
  "suite": "tests/caves.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/caves.py",
- "date": "2026-12-24 15:10 UTC",
- "seconds": 44,
- "commit": "cb3e7c4c2206",
+ "date": "2026-12-24 15:54 UTC",
+ "seconds": 71,
+ "commit": "ff6f474b5e85",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "d942a1264518dd27",
- "product": "52786fc16796d825",
+ "tests": "480750a3769d8212",
+ "product": "7279753a1987d9f6",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -36,7 +36,7 @@
    "checks": [
     {
      "what": "min(inside[:-30])",
-     "measured": 3.45983,
+     "measured": 3.45728,
      "is": ">=",
      "limit": 3.18
     }
@@ -49,7 +49,7 @@
    "checks": [
     {
      "what": "sum(got)",
-     "measured": 5.65301,
+     "measured": 5.66022,
      "is": ">=",
      "limit": 4.98
     }
@@ -62,7 +62,7 @@
    "checks": [
     {
      "what": "float(np.abs(np.diff(z)).max())",
-     "measured": 0.00200009,
+     "measured": 0.00474,
      "is": "<",
      "limit": 0.12
     }
@@ -84,7 +84,7 @@
   {
    "claim": "Taking a cave out gives the ground back byte for byte",
    "line": "self.assertEqual(digest(ground()), was)",
-   "times": 2,
+   "times": 3,
    "checks": []
   },
   {
@@ -94,7 +94,7 @@
    "checks": [
     {
      "what": "time.perf_counter() - t",
-     "measured": 5.25075,
+     "measured": 6.49281,
      "is": "<",
      "limit": 20
     }
@@ -110,6 +110,29 @@
      "measured": 4.97266,
      "is": ">",
      "limit": 2.5
+    }
+   ]
+  },
+  {
+   "claim": "A sharp turn is made wide enough that no part of the floor folds over, and the plan says how far that is from the place asked for",
+   "line": "self.assertTrue(any(\"den\" in n and \"turn\" in n for n in got[\"notes\"]), got[\"notes\"])",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "Where a cave has no room to turn, the plan asks and nothing is dug",
+   "line": "self.assertEqual([c[\"kind\"] for c in got[\"conflicts\"]], [\"sharp_turn\"], got[\"conflicts\"])",
+   "times": 3,
+   "checks": [
+    {
+     "what": "[c['kind'] for c in got['conflicts']]",
+     "measured": [
+      "sharp_turn"
+     ],
+     "is": "==",
+     "limit": [
+      "sharp_turn"
+     ]
     }
    ]
   }

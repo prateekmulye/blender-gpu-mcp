@@ -88,9 +88,13 @@ class _Caves(_Kit):
                 why = q["why"]
                 if "wet" in why:
                     clash(ident, "mouth_in_water", f"the way into {c['id']} would lie in the water or on its bank at {_at(why['wet'])}", ["allow"], [c["id"]], at=why["wet"])
+                elif "sharp" in why:
+                    clash(ident, "sharp_turn", f"{c['id']} has no room to turn at {_at(why['sharp'])}: {c['width']:g} m wide it would run into itself there. Move that place or the next one further away, or make it narrower", ["allow"], [c["id"]], at=why["sharp"])
                 else:
                     clash(ident, "no_hillside", f"{c['id']} finds no hillside to go into: along its way the ground is at best {why['low']:g} m too low, at {_at(why['at'])}. Start at the foot of a steeper or higher hill, or make it lower", ["allow"], [c["id"]], at=why["at"], short_by_m=why["low"])
                 continue
+            for d, v in q["past"]:
+                p.notes.append(f"{c['id']} makes its turn wider and passes {d:.1f} m from {_at(v)}, so that its walls do not fold over")
             part = next((x for x in p.parts if x.id == f"{c['id']}.rock"), None)
             over, where = C.cover(q, p.land)
             if over < C.SHELL * 0.5:

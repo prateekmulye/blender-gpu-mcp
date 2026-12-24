@@ -116,6 +116,23 @@ def walk(name, t, step=0.1):
     return at, out
 
 
+def folded(name="den"):
+    """Faces of the rock's floor that lie upside down: there one part of the passage has been pushed through another."""
+    way = np.array(state(name)["way"], float)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]
+    at = np.linspace(0, s[-1], 400)
+    way = np.column_stack([np.interp(at, s, way[:, k]) for k in range(3)])
+    co, polys = drawn(rock(name))
+    n = 0
+    for p in polys:
+        q = co[list(p)]
+        mid = q.mean(0)
+        near = way[np.hypot(*(way[:, :2] - mid[:2]).T).argmin()]
+        up = sum(np.cross(q[i] - q[0], q[i + 1] - q[0]) for i in range(1, len(q) - 1))
+        n += abs(mid[2] - near[2]) < 0.1 and up[2] < -0.8 * np.linalg.norm(up)  # the foot of a wall may lean over
+    return n
+
+
 def digest(o):
     me = o.data
     co = np.empty(len(me.vertices) * 3, np.float32)
@@ -198,6 +215,7 @@ class Tunnel(unittest.TestCase):
             a = math.radians(turn)
             fresh(resolution=(129, 257, 513)[k % 3], caves=[{"id": "den", "from": [34 * math.cos(a), 34 * math.sin(a)], "to": [3 * math.cos(a), 3 * math.sin(a)], "width": 5, "height": 3}])
             self.assertEqual(len(open_edges(ground(), rock())), 0, turn)
+            self.assertEqual(folded(), 0, "at the mouth")
 
     def test_a_bend_and_a_chamber(self):
         fresh(caves=[{**CAVE, "from": [-34, 3], "via": [[-18, 2]], "to": [-6, 12], "room": 11}])
@@ -207,6 +225,33 @@ class Tunnel(unittest.TestCase):
         eye = way[-1] + (way[-2] - way[-1]) / np.linalg.norm(way[-2] - way[-1]) * 5.5 + [0, 0, 1]
         wide = [t.ray_cast(eye, (math.cos(a), math.sin(a), 0))[3] or 99 for a in np.linspace(0, math.pi, 7)]
         self.assertGreater(sorted(wide)[3], 4.5)
+
+
+class Turns(unittest.TestCase):
+    def test_a_sharp_turn_is_rounded_and_never_folds_the_rock(self):
+        for name, c, land in (("back over itself", {"via": [[0, 3]], "to": [-6, -10]}, {}),
+                              ("wide and rough", {"via": [[2, 4]], "to": [-8, -14], "width": 6.6, "height": 5, "rough": 1}, {"hills": [{"id": "hill", "at": [0, 0], "radius": 42, "height": 28}]}),
+                              ("into a chamber", {"via": [[4, 7]], "to": [-6, -9], "room": 10}, {"hills": [{"id": "hill", "at": [0, 0], "radius": 42, "height": 28}]})):
+            with self.subTest(name):
+                got = fresh(**land, caves=[{**CAVE, **c}])
+                high = c.get("height", CAVE["height"])
+                self.assertEqual(len(open_edges(ground(), rock())), 0)
+                self.assertEqual(folded(), 0)
+                at, steps = walk("den", tree(ground(), rock()))
+                foot = np.array([f[0].z for _q, f, _r in steps])
+                self.assertLess(np.abs(np.diff(foot)).max(), 0.15)
+                inside = [r[0].z - f[0].z for t, (_q, f, r) in zip(at, steps) if 4 < t < at[-1] - 3]
+                self.assertGreater(min(inside), 0.8 * high)
+                self.assertTrue(any("den" in n and "turn" in n for n in got["notes"]), got["notes"])
+
+    def test_a_turn_with_no_room_is_asked_about(self):
+        fresh()
+        was = digest(ground())
+        for c in ({"via": [[-2, 3]], "to": [-16, 6]}, {"via": [[2, 3], [2, -4]], "to": [-18, 0]}, {"via": [[0, 3]], "to": [-14, 9], "room": 9}):
+            got = plan(caves=[{**CAVE, **c}])
+            self.assertEqual([c["kind"] for c in got["conflicts"]], ["sharp_turn"], got["conflicts"])
+            self.assertIn("at", got["conflicts"][0])
+        self.assertEqual(digest(ground()), was)
 
 
 class Yours(unittest.TestCase):

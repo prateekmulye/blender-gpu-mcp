@@ -48,5 +48,15 @@
   "claim": "Earth heaped at a mouth and a ledge pulled out inside, both by hand in plain Blender, are still there after the assistant's next change",
   "test": "tests/caves_e2e.py",
   "line": "assert kept[\"ledge\"] == before[\"ledge\"] and abs(kept[\"ground_z\"] - before[\"ground_z\"]) < 0.01, kept"
+ },
+ {
+  "claim": "A sharp turn is made wide enough that no part of the floor folds over, and the plan says how far that is from the place asked for",
+  "test": "tests/caves.py",
+  "line": "self.assertTrue(any(\"den\" in n and \"turn\" in n for n in got[\"notes\"]), got[\"notes\"])"
+ },
+ {
+  "claim": "Where a cave has no room to turn, the plan asks and nothing is dug",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual([c[\"kind\"] for c in got[\"conflicts\"]], [\"sharp_turn\"], got[\"conflicts\"])"
  }
 ]

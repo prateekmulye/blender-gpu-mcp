@@ -1,24 +1,24 @@
 ./tests/look.py:26: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-.........00:00.833  blend            | Read blend: "TMP/tmprpumy2_n/hero.blend"
-.............00:01.361  render           | Saved: 'TMP/tmprpumy2_n/a.png'
-00:01.474  render           | Saved: 'TMP/tmprpumy2_n/b.png'
-00:01.582  render           | Saved: 'TMP/tmprpumy2_n/c.png'
-.00:01.706  render           | Saved: 'TMP/tmprpumy2_n/a.png'
-00:01.815  render           | Saved: 'TMP/tmprpumy2_n/b.png'
-00:01.935  render           | Saved: 'TMP/tmprpumy2_n/crevices.png'
-00:02.053  render           | Saved: 'TMP/tmprpumy2_n/edges.png'
-00:02.168  render           | Saved: 'TMP/tmprpumy2_n/up.png'
-.00:02.282  render           | Saved: 'TMP/tmprpumy2_n/a.png'
-00:02.391  render           | Saved: 'TMP/tmprpumy2_n/b.png'
-00:02.510  render           | Saved: 'TMP/tmprpumy2_n/c.png'
-00:02.617  render           | Saved: 'TMP/tmprpumy2_n/d.png'
-.00:02.719  render           | Saved: 'TMP/tmprpumy2_n/options/lamp/now.png'
-00:02.809  render           | Saved: 'TMP/tmprpumy2_n/options/lamp/warm.png'
-00:02.900  render           | Saved: 'TMP/tmprpumy2_n/options/lamp/dark.png'
+.........00:01.282  blend            | Read blend: "TMP/tmpwabfx4kz/hero.blend"
+.............00:02.099  render           | Saved: 'TMP/tmpwabfx4kz/a.png'
+00:02.279  render           | Saved: 'TMP/tmpwabfx4kz/b.png'
+00:02.447  render           | Saved: 'TMP/tmpwabfx4kz/c.png'
+.00:02.655  render           | Saved: 'TMP/tmpwabfx4kz/a.png'
+00:02.857  render           | Saved: 'TMP/tmpwabfx4kz/b.png'
+00:03.027  render           | Saved: 'TMP/tmpwabfx4kz/crevices.png'
+00:03.235  render           | Saved: 'TMP/tmpwabfx4kz/edges.png'
+00:03.456  render           | Saved: 'TMP/tmpwabfx4kz/up.png'
+.00:03.673  render           | Saved: 'TMP/tmpwabfx4kz/a.png'
+00:03.820  render           | Saved: 'TMP/tmpwabfx4kz/b.png'
+00:03.967  render           | Saved: 'TMP/tmpwabfx4kz/c.png'
+00:04.133  render           | Saved: 'TMP/tmpwabfx4kz/d.png'
+.00:04.304  render           | Saved: 'TMP/tmpwabfx4kz/options/lamp/now.png'
+00:04.423  render           | Saved: 'TMP/tmpwabfx4kz/options/lamp/warm.png'
+00:04.588  render           | Saved: 'TMP/tmpwabfx4kz/options/lamp/dark.png'
 .
 ----------------------------------------------------------------------
-Ran 26 tests in 2.407s
+Ran 26 tests in 3.839s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

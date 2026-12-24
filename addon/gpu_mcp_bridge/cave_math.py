@@ -69,10 +69,70 @@ def found(spec):
     return R._once("caves", [VERSION, M.land_key(before(spec)), spec["resolution"], spec["caves"]], lambda: {c["id"]: _one(spec, c) for c in spec["caves"]})
 
 
-def _one(spec, c):
+def _tube(c, s):
+    """Half the room a cave takes to each side along its line, with the hollows in its walls."""
+    return size_at({"c": c, "ends": (0.0, float(s[-1]))}, s)[0] + DARK * c["rough"] * c["width"] / 2
+
+
+def _bent(line, s, far):
+    """How sharply a line turns at each of its points, as one over the radius, looking `far` to both sides."""
+    k = max(1, int(round(far / max(s[1] - s[0], 1e-9))))
+    p = np.vstack([line[:1] - (line[1] - line[0]) * np.arange(k, 0, -1)[:, None], line, line[-1:] + (line[-1] - line[-2]) * np.arange(1, k + 1)[:, None]])
+    a, b = p[k:-k] - p[:-2 * k], p[2 * k:] - p[k:-k]
+    turn = np.abs(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1)))
+    return 2 * np.sin(turn / 2) / np.maximum((np.hypot(*a.T) + np.hypot(*b.T)) / 2, 1e-9)
+
+
+def _round(c, line, s):
+    """The line with its turns made so wide that the wall on the inside does not fold over; None if it cannot be."""
+    gap = s[1] - s[0]
+    for n in range(4000):
+        need = _tube(c, s) * 1.15
+        tight = _bent(line, s, gap) * need > 1
+        if not tight.any():
+            return line, s
+        k = np.convolve(tight, np.ones(2 * int(need.max() / gap) + 1), "same") > 0
+        k[[0, -1]] = False
+        mid = np.zeros_like(line)
+        mid[1:-1] = (line[:-2] + line[2:]) / 2
+        line = np.where(k[:, None], mid, line)
+        if n % 25 == 24:
+            line, s = M.curve(line[[0, -1]], gap) if len(line) < 5 else _even(line, gap)
+    return None, None
+
+
+def _even(line, gap):
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]
+    s = np.linspace(0, arc[-1], max(3, int(math.ceil(arc[-1] / gap)) + 1))
+    return np.column_stack([np.interp(s, arc, line[:, k]) for k in (0, 1)]), s
+
+
+def _way(c):
+    """Where a cave runs: through its places, with turns as wide as it needs. Returns the line, how far along each point is,
+    the places it passes at a distance, and, where there is no room to turn, that place."""
     line, s = M.curve([c["from"], *c["via"], c["to"]], max(0.25, min(c["width"] * 0.12, 1.0)))
+    was, at = line, line[int(_bent(line, s, 2 * (s[1] - s[0])).argmax())].tolist()
+    line, s = _round(c, line, s)
+    if line is None:
+        return was, _even(was, max(0.25, min(c["width"] * 0.12, 1.0)))[1], [], at
+    past = [(float(np.hypot(*(line - v).T).min()), v) for v in c["via"]]
+    if max((d for d, _v in past), default=0) > c["width"]:
+        return line, s, past, at
+    half = _tube(c, s)  # a passage that comes back beside itself, further along than round half a circle
+    for i in range(0, len(line), 256):
+        near = np.hypot(line[i:i + 256, None, 0] - line[None, :, 0], line[i:i + 256, None, 1] - line[None, :, 1])
+        both = half[i:i + 256, None] + half[None]
+        if ((near < both + 0.3) & (np.abs(s[i:i + 256, None] - s[None]) > 0.5 * math.pi * both + 1.0)).any():
+            return line, s, past, at
+    return line, s, past, None
+
+
+def _one(spec, c):
+    line, s, past, sharp = _way(c)
+    out = {"c": c, "line": line, "s": s, "mouths": [], "past": [(d, v) for d, v in past if d > 0.5]}
+    if sharp:
+        return {**out, "why": {"sharp": sharp}}
     a = _mouth(spec, c, line, s)
-    out = {"c": c, "line": line, "s": s, "mouths": []}
     if "floor" not in a:
         return {**out, "why": a}
     z = np.full(len(s), a["floor"])
@@ -231,8 +291,9 @@ def build(spec, q, land):
     gap = max(0.12, c["width"] * 0.045)
     lead = min(0.5 * c["width"], 0.2 * reach)  # the rim eases into the full roughness
     m = max(4, min(int(reach / gap) + 1, 1500))
-    start = a + min(0.6, 0.1 * reach)
-    stop = b - min(0.6, 0.1 * reach) if c["through"] else b
+    clear = min(max(0.6, 1.5 * cell(spec) + 0.3), 0.25 * reach)  # past the last corner of the ground's faces across the mouth
+    start = a + clear
+    stop = b - clear if c["through"] else b
     s = np.linspace(start, stop, m)
     if not c["through"]:  # closer rings where the end closes
         r = min(max(c["room"] or 0, c["width"]) / 2, 0.8 * reach)
@@ -283,8 +344,15 @@ def build(spec, q, land):
         lu, ru = lu - lu[0], ru - ru[0]
         closed = np.vstack([rim, rim[:1]])
         spread = np.column_stack([np.interp(ru, np.r_[lu, 2 * math.pi], closed[:, k]) for k in range(3)])  # the rim met at the angle of each point of the ring
-        steps = max(3, min(14, int(np.linalg.norm(spread - ring, axis=1).max() / (1.2 * gap))))
         ahead = np.array([across[1], -across[0], 0.0]) * way
+        deep = (rim - eye) @ ahead
+        # The rim goes in steps round the ground's faces. On the floor the rings before it stay clear of those steps, or
+        # some faces would lie upside down; walls and roof stay flush with the earth.
+        low = 1 - M.smooth(0.08, 0.3, (ring[:, 2] - ring[:, 2].min()) / c["height"])[:, None]
+        smooth = sum(np.roll(spread, j, 0) for j in range(-2, 3)) / 5
+        clear_of = smooth + np.outer(np.minimum((ring - eye) @ ahead, deep.max() + 0.1) - (smooth - eye) @ ahead, ahead)
+        spread = spread + (clear_of - spread) * low
+        steps = max(3, min(14, int(np.linalg.norm(spread - ring, axis=1).max() / (1.2 * gap))))
         prev, sheet = np.arange(first, first + n), []
         for t in np.linspace(0, 1, steps + 1)[1:-1]:
             p = ring + (spread - ring) * t
@@ -303,20 +371,45 @@ def build(spec, q, land):
         edge_of.append(np.ones(len(rim)))
         edge, L = np.arange(total, total + len(rim)), len(rim)
         total += L
-        g = h = 0
-        ru2, lu2 = np.r_[ru, 2 * math.pi], np.r_[lu, 2 * math.pi]
-        while g < n or h < L:
-            if h == L or g < n and ru2[g + 1] <= lu2[h + 1]:
-                f = (prev[g % n], prev[(g + 1) % n], edge[h % L])
-                g += 1
-            else:
-                f = (prev[g % n], edge[(h + 1) % L], edge[h % L])
-                h += 1
-            faces.append(f[::-1] if way > 0 else f)
+        seen_from = eye - ahead * c["width"]
+        faces += [f if way < 0 else f[::-1] for f in min((_zip(sheet[-1], np.roll(rim, j, 0), prev, np.roll(edge, j), seen_from, -way) for j in (0, 1, -1, 2, -2, 3, -3)), key=lambda got: got[0])[1]]
     co = np.vstack(co)
     sizes = np.array([len(f) for f in faces])
     loops = np.concatenate([np.asarray(f, np.int64) for f in faces])
     return {"co": co, "loops": loops, "sizes": sizes, "rim": np.concatenate(edge_of), "marked": np.unique(np.concatenate(marked)), "at": np.array([*line[0], z[0]])}
+
+
+def _zip(a, b, na, nb, eye, hand):
+    """The triangles between two closed rings that begin at matching points: of all ways to join them the one that shows
+    its front to `eye` with the least surface. The ring b follows the grid of the ground in steps, so nearest is not enough.
+    Returns what it costs, and the triangles."""
+    n, m = len(a), len(b)
+    a, b = np.vstack([a, a[:1]]), np.vstack([b, b[:1]])
+
+    def cost(p, q, r):
+        up = np.cross(q - p, r - p) * hand
+        size = np.linalg.norm(up, axis=-1)
+        to = eye - (p + q + r) / 3
+        front = (up * to).sum(-1) / np.maximum(np.linalg.norm(to, axis=-1), 1e-9)
+        return size + 100 * np.maximum(-front, 0) + 0.02 * ((r - p) ** 2).sum(-1)
+    step = cost(a[:-1, None], a[1:, None], b[None])  # one further on a: (n, m + 1)
+    along = cost(a[:, None], b[None, 1:], b[None, :-1])  # one further on b: (n + 1, m)
+    best = np.empty((n + 1, m + 1))
+    best[0] = np.r_[0, np.cumsum(along[0])]
+    for g in range(1, n + 1):
+        row, up = (best[g - 1] + step[g - 1]).tolist(), along[g].tolist()
+        for h in range(1, m + 1):
+            row[h] = min(row[h], row[h - 1] + up[h - 1])
+        best[g] = row
+    out, g, h = [], n, m
+    while g or h:
+        if h == 0 or g and best[g - 1, h] + step[g - 1, h] <= best[g, h] + 1e-12:
+            g -= 1
+            out.append((na[g], na[(g + 1) % n], nb[h % m]))
+        else:
+            h -= 1
+            out.append((na[g % n], nb[(h + 1) % m], nb[h]))
+    return best[n, m], out[::-1]
 
 
 def cover(q, land):
