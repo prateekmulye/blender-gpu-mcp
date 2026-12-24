@@ -363,7 +363,7 @@ def _set_aside():
     os.makedirs(private, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="aside-", dir=private) as d:
         keep = os.path.join(d, "scene.blend")
-        bpy.ops.wm.save_as_mainfile(filepath=keep, copy=True, compress=False, check_existing=False)
+        ops.save_copy(keep, compress=False, check_existing=False)
         try:
             yield
         finally:

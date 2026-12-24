@@ -29,7 +29,7 @@ def op_session_save(args):
     out = _session_file(args, False)
     tmp = out[:-len(".blend")] + ".part.blend"
     t0 = time.perf_counter()
-    bpy.ops.wm.save_as_mainfile(filepath=tmp, copy=True, compress=False, check_existing=False)
+    ops.save_copy(tmp, compress=False, check_existing=False)
     os.replace(tmp, out)
     return {"ms": round((time.perf_counter() - t0) * 1000), "bytes": os.path.getsize(out),
             "objects": len(bpy.data.objects)}
@@ -37,14 +37,17 @@ def op_session_save(args):
 
 def _finish_edits():
     """Leave Edit Mode and the like, as Tab would: a file can be saved in the middle, and Blender then hides what the mesh holds."""
-    layer, names = bpy.context.view_layer, []
-    was = layer.objects.active
-    for o in [o for o in layer.objects if o.mode != "OBJECT"]:
-        names.append(o.name)
-        layer.objects.active = o
-        bpy.ops.object.mode_set(mode="OBJECT")
-    if names:
-        layer.objects.active = was
+    names, windows = [], bpy.context.window_manager.windows
+    # Right after a file is opened from the timer of an open Blender, no window is the current one.
+    with bpy.context.temp_override(**({"window": windows[0]} if bpy.context.window is None and len(windows) else {})):
+        layer = bpy.context.view_layer
+        was = layer.objects.active
+        for o in [o for o in layer.objects if o.mode != "OBJECT"]:
+            names.append(o.name)
+            layer.objects.active = o
+            bpy.ops.object.mode_set(mode="OBJECT")
+        if names:
+            layer.objects.active = was
     return names
 
 

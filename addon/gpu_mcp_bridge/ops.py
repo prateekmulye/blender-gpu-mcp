@@ -1868,9 +1868,20 @@ def op_set_timeline(args):
     return out
 
 
+def save_copy(path, **how):
+    """Save a copy without the small picture of the scene that Blender draws first when a window is open. In a big
+    scene that picture takes far longer than the save, and the window stands still for it."""
+    files = bpy.context.preferences.filepaths
+    was, files.file_preview_type = files.file_preview_type, "NONE"
+    try:
+        bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, **how)
+    finally:
+        files.file_preview_type = was
+
+
 def op_save_blend(args):
     out = _path(args, "output", (".blend",))
-    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True, compress=True)
+    save_copy(out, compress=True)
     outputs.note(out)
     return {"output": out}
 
