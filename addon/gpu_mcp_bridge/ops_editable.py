@@ -2629,7 +2629,7 @@ def _same_camera(args, allowed, make):
                 res["image"] = f"{folder}/{n}.png"
             out.append(res)
     finally:
-        for q, k, v in reversed(was):
+        for q, k, v in was:  # in this order: the file format decides which depths there are
             setattr(q, k, v)
     return {"camera": cam.name, "engine": engine, "options": out}
 

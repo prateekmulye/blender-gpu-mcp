@@ -2,10 +2,13 @@
 
 A copy made by Geometry Nodes has no data of its own, and its number changes whenever the scatter does. So it is
 known by the place it stands at, in the numbers of the object that carries it. The change is one modifier behind the
-scatter, with sliders an artist can use: it acts on what stands at that place and nothing else. When the scatter is
-changed and nothing stands there any more, it does nothing. Copies are never turned into real objects.
+scatter, with sliders an artist can use: it acts on what stands at that place and nothing else. When the ground is
+nudged, the copy that Blender gives the same number and that is still far closer than any neighbour was is the same
+one. When the scatter is changed and neither fits any more, it does nothing. Copies are never turned into real objects.
 No eval, no exec, no network.
 """
+
+import time
 
 import bpy
 import numpy as np
@@ -13,15 +16,18 @@ import numpy as np
 from .ops import OpError
 
 TREE = "One copy"
-MADE = "bgmcp_one_copy"
+MADE, MAKE = "bgmcp_one_copy", "bgmcp_one_copy_make"  # the second one tells which version of the nodes it is
 NEUTRAL = {"Move": [0.0, 0.0, 0.0], "Turn": [0.0, 0.0, 0.0], "Size": [1.0, 1.0, 1.0], "Hide": False}
+PHYSICS = {"CLOTH", "SOFT_BODY", "FLUID", "OCEAN", "PARTICLE_SYSTEM", "PARTICLE_INSTANCE", "DYNAMIC_PAINT", "MESH_SEQUENCE_CACHE", "WAVE", "COLLISION"}
 SOCKETS = (("Place", "NodeSocketVector", "Where the copy stands in the scatter, before this change"), ("Reach", "NodeSocketFloat", "How far from Place counts as that copy"),
+           ("Number", "NodeSocketInt", "The number Blender gives that copy"), ("Follow", "NodeSocketFloat", "How far a copy with that number may have slid from Place"),
            ("Move", "NodeSocketVector", "In the units and axes of this object"), ("Turn", "NodeSocketRotation", "About the copy's own axes"),
            ("Size", "NodeSocketVector", "Along the copy's own axes"), ("Hide", "NodeSocketBool", "Take the copy away"))
 
 
 def rows(o):
-    """(matrices of the copies an object carries, 16 numbers each with the place at 12 to 14; what each one shows), or None."""
+    """(matrices of the copies an object carries, 16 numbers each with the place at 12 to 14; what each one shows; the names
+    of what can be shown; the number Blender knows each one by), or None."""
     if o is None or not any(m.type == "NODES" and m.show_viewport for m in o.modifiers):
         return None
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -35,15 +41,18 @@ def rows(o):
     if ".reference_index" in copies.attributes:
         copies.attributes[".reference_index"].data.foreach_get("value", kind)
     names = [getattr(r, "name", "") or "a shape" for r in whole.instance_references()]
-    return a.reshape(-1, 16), kind, names
+    who = np.arange(len(copies.points), dtype=np.int32)
+    if "id" in copies.attributes and copies.attributes["id"].data_type == "INT":
+        copies.attributes["id"].data.foreach_get("value", who)
+    return a.reshape(-1, 16), kind, names, who
 
 
 def _slack(place):
     return max(64 * float(np.spacing(np.float32(np.abs(place).max()))), 1e-6)
 
 
-def at(o, place, all_rows=None):
-    """The number of the one copy that stands at a place now, or None. Refuses when several do."""
+def at(o, place, all_rows=None, who=None, follow=0.0):
+    """The index of the one copy that stands at a place now, or slid a little from it, or None. Refuses when several stand there."""
     got = all_rows or rows(o)
     if got is None:
         return None
@@ -51,7 +60,19 @@ def at(o, place, all_rows=None):
     hits = np.nonzero(far <= _slack(np.array(place, float)))[0]
     if len(hits) > 1:
         raise OpError(f"{len(hits)} copies of {o.name} stand at the same place, so one of them can't be changed alone. Change the scatter, or move them apart there")
+    if not len(hits) and who is not None:
+        hits = np.nonzero((got[3] == who) & (far <= follow))[0]
+        if len(hits) > 1:
+            return None
     return int(hits[0]) if len(hits) else None
+
+
+def follow(o, k, a):
+    """How far a copy may slide and still be told from its neighbours."""
+    far = np.linalg.norm(a[:, 12:15].astype(float) - a[k, 12:15].astype(float), axis=1)
+    far[k] = np.inf
+    near = float(far.min()) if len(far) > 1 else np.inf
+    return float(np.float32(near / 4)) if np.isfinite(near) else 0.0
 
 
 def reach(o, k, a):
@@ -88,6 +109,7 @@ class Copy:
     def __init__(self, o, k, got):
         self.obj = self.root = self.item = o
         self.k, self.row, self.shows = k, got[0][k].copy(), got[2][got[1][k]] if got[1][k] < len(got[2]) else "a shape"
+        self.who = int(got[3][k])
         self.sub = ["one copy", *map(float, self.row[12:15])]
 
     @property
@@ -106,11 +128,11 @@ class Copy:
         pass
 
 
-def find(o, place, what):
+def find(o, place, what, who=None, follow=0.0):
     got = rows(o)
     if got is None:
         raise OpError(f"{o.name} carries no copies made by Geometry Nodes now. Copies made by particles or by instancing on faces can't be changed one by one here, and copies that were made real are points of a mesh")
-    k = at(o, place, got)
+    k = at(o, place, got, who, follow)
     if k is None:
         far = np.linalg.norm(got[0][:, 12:15].astype(float) - np.array(place, float), axis=1)
         near = int(far.argmin())
@@ -123,10 +145,10 @@ def find(o, place, what):
 
 def _tree():
     for t in bpy.data.node_groups:
-        if t.get(MADE) == 1 and t.library is None and [i.name for i in t.interface.items_tree if i.in_out == "INPUT"][1:] == [s[0] for s in SOCKETS]:
+        if t.get(MADE) == 1 and t.get(MAKE) == 2 and t.library is None and [i.name for i in t.interface.items_tree if i.in_out == "INPUT"][1:] == [s[0] for s in SOCKETS]:
             return t
     t = bpy.data.node_groups.new(TREE, "GeometryNodeTree")
-    t[MADE] = 1
+    t[MADE], t[MAKE] = 1, 2
     t.is_modifier = True
     t.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     t.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -148,6 +170,26 @@ def _tree():
     here = node("FunctionNodeCompare", -400, -250, data_type="FLOAT", operation="LESS_EQUAL")
     link(far.outputs["Value"], here.inputs[0])
     link(gi.outputs["Reach"], here.inputs[1])
+    # The copy that has the number and slid a little counts too, but only while nothing stands at the place itself.
+    who, close, some, most, none = node("FunctionNodeCompare", -650, -550, data_type="INT", operation="EQUAL"), node("FunctionNodeCompare", -400, -450, data_type="FLOAT", operation="LESS_EQUAL"), \
+        node("GeometryNodeAttributeStatistic", -650, -750, domain="INSTANCE"), node("FunctionNodeCompare", -450, -750, data_type="FLOAT", operation="LESS_THAN"), node("FunctionNodeBooleanMath", -250, -550, operation="AND")
+    number = node("GeometryNodeInputID", -900, -550)
+    ints = [s for s in who.inputs if s.enabled]
+    link(number.outputs[0], ints[0])
+    link(gi.outputs["Number"], ints[1])
+    link(far.outputs["Value"], close.inputs[0])
+    link(gi.outputs["Follow"], close.inputs[1])
+    link(gi.outputs["Geometry"], some.inputs["Geometry"])
+    link(here.outputs["Result"], next(s for s in some.inputs if s.enabled and s.name == "Attribute"))
+    link(next(s for s in some.outputs if s.enabled and s.name == "Max"), most.inputs[0])
+    most.inputs[1].default_value = 0.5
+    link(who.outputs["Result"], none.inputs[0])
+    link(close.outputs["Result"], none.inputs[1])
+    slid, it = node("FunctionNodeBooleanMath", -100, -550, operation="AND"), node("FunctionNodeBooleanMath", -100, -250, operation="OR")
+    link(none.outputs[0], slid.inputs[0])
+    link(most.outputs["Result"], slid.inputs[1])
+    link(here.outputs["Result"], it.inputs[0])
+    link(slid.outputs[0], it.inputs[1])
     turn, size, move = node("GeometryNodeRotateInstances", -150), node("GeometryNodeScaleInstances", 50), node("GeometryNodeTranslateInstances", 250)
     link(gi.outputs["Turn"], turn.inputs["Rotation"])
     link(gi.outputs["Size"], size.inputs["Scale"])
@@ -157,14 +199,24 @@ def _tree():
     move.inputs["Local Space"].default_value = False
     gone = node("GeometryNodeDeleteGeometry", 450, domain="INSTANCE")
     both = node("FunctionNodeBooleanMath", -150, -350, operation="AND")
-    link(here.outputs["Result"], both.inputs[0])
+    link(it.outputs[0], both.inputs[0])
     link(gi.outputs["Hide"], both.inputs[1])
     # Which copy it is gets decided once, before anything moves.
     held = node("GeometryNodeCaptureAttribute", -350, 50, domain="INSTANCE")
     held.capture_items.new("BOOLEAN", "Here")
     held.capture_items.new("BOOLEAN", "Gone")
-    link(gi.outputs["Geometry"], held.inputs[0])
-    link(here.outputs["Result"], held.inputs[1])
+    # Blender gives each copy its random colour by its number. Written down first, it stays when a copy goes away.
+    pin = node("GeometryNodeStoreNamedAttribute", -550, 100, domain="INSTANCE", data_type="INT")
+    pin.inputs["Name"].default_value = "id"
+    link(number.outputs[0], next(s for s in pin.inputs if s.enabled and s.name == "Value"))
+    link(gi.outputs["Geometry"], pin.inputs[0])
+    either = node("GeometryNodeSwitch", -450, 200, input_type="GEOMETRY")
+    ways = [s for s in either.inputs if s.enabled]  # the switch, without and with
+    link(gi.outputs["Hide"], ways[0])
+    link(gi.outputs["Geometry"], ways[1])
+    link(pin.outputs[0], ways[2])
+    link(next(s for s in either.outputs if s.enabled), held.inputs[0])
+    link(it.outputs[0], held.inputs[1])
     link(both.outputs[0], held.inputs[2])
     link(held.outputs[0], turn.inputs[0])
     link(turn.outputs[0], size.inputs[0])
@@ -197,11 +249,16 @@ def held(mod):
     return out
 
 
-def add(o, name, place, far):
+def stand(mod):
+    """Which copy the modifier is about."""
+    return {k: [float(x) for x in v] if k == "Place" else v for k in ("Place", "Reach", "Number", "Follow") for v in [_hold(mod, k).value]}
+
+
+def add(o, name, who):
     mod = o.modifiers.new(f"One copy: {name}", "NODES")
     mod.node_group = _tree()
     mod.show_expanded = False
-    give(mod, Place=[float(v) for v in place], Reach=far, **NEUTRAL)
+    give(mod, **who, **NEUTRAL)
     return mod
 
 
@@ -222,30 +279,34 @@ def drop(mod):
     bpy.context.view_layer.update()
 
 
-def wanders(o, place):
-    """True when the copy stands somewhere else at the start or the end of the shot, so a place can't name it."""
-    seen, todo = set(), [m.node_group for m in o.modifiers if m.type == "NODES" and m.node_group is not None]
-    moves = any(d is not None and d.animation_data is not None for d in (o, o.data))
-    while todo and not moves:
-        t = todo.pop()
-        if t in seen:
-            continue
-        seen.add(t)
-        moves = t.animation_data is not None
-        for n in t.nodes:
-            if n.bl_idname in ("GeometryNodeInputSceneTime", "GeometryNodeSimulationOutput"):
-                moves = True
-            if getattr(n, "node_tree", None) is not None:
-                todo.append(n.node_tree)
-    if not moves:
-        return False
+def wanders(o, place, who, follow):
+    """(The first frame of the shot in which the copy stands somewhere else, whether every frame was looked at), or (None, True).
+    Blender itself says whether the scatter is worked out anew for another frame: shape keys, rigs, moving ground,
+    drivers and time in the nodes all show there."""
     sc = bpy.context.scene
-    was = (sc.frame_current, sc.frame_subframe)
+    was, first = (sc.frame_current, sc.frame_subframe), sc.frame_start
+    frames = [f for f in range(first, sc.frame_end + 1) if f != was[0]]
+    if not frames or not any(d.animation_data is not None for pool in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.shape_keys, bpy.data.node_groups, bpy.data.armatures, bpy.data.materials, bpy.data.lattices, bpy.data.scenes) for d in pool) \
+            and not any(n.bl_idname in ("GeometryNodeInputSceneTime", "GeometryNodeSimulationOutput", "GeometryNodeImageTexture") for t in bpy.data.node_groups if t.bl_idname == "GeometryNodeTree" for n in t.nodes) \
+            and not any(m.type in PHYSICS for q in bpy.data.objects for m in q.modifiers) and not any(q.rigid_body for q in bpy.data.objects):
+        return None, True
+    anew = []
+
+    def look(_sc, dg):
+        anew.extend(u for u in (dg.updates if dg is not None else ()) if u.is_updated_geometry and u.id.original == o)
+    bpy.app.handlers.frame_change_post.append(look)
+    begun = time.monotonic()
     try:
-        for f in {sc.frame_start, sc.frame_end}:
+        # The ends and the middle first, so that most movement is found at once.
+        for n, f in enumerate(dict.fromkeys([frames[-1], frames[0], frames[len(frames) // 2], *frames])):
             sc.frame_set(f)
-            if at(o, place) is None:
-                return True
-        return False
+            if not anew:
+                return None, True
+            if at(o, place, None, who, follow) is None:
+                return f, True
+            if n >= 2 and time.monotonic() - begun > 20:
+                return None, False
+        return None, True
     finally:
+        bpy.app.handlers.frame_change_post.remove(look)
         sc.frame_set(was[0], subframe=was[1])

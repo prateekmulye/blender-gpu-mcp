@@ -8,15 +8,15 @@ TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/nump
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-00:01.171  blend            | Read blend: "TMP/tmpux5v6clx/before.blend"
-.....00:03.621  blend            | Read blend: "TMP/tmpux5v6clx/between.blend"
-.................00:19.399  render           | Saved: 'TMP/tmpux5v6clx/options/last/now.png'
-00:19.771  render           | Saved: 'TMP/tmpux5v6clx/options/last/narrow.png'
-00:20.189  render           | Saved: 'TMP/tmpux5v6clx/options/last/wide.png'
-.................00:23.731  blend            | Read blend: "TMP/tmpux5v6clx/moved/world.blend"
+00:00.970  blend            | Read blend: "TMP/tmpx3wrkemy/before.blend"
+.....00:03.179  blend            | Read blend: "TMP/tmpx3wrkemy/between.blend"
+.................00:18.824  render           | Saved: 'TMP/tmpx3wrkemy/options/last/now.png'
+00:19.191  render           | Saved: 'TMP/tmpx3wrkemy/options/last/narrow.png'
+00:19.544  render           | Saved: 'TMP/tmpx3wrkemy/options/last/wide.png'
+.................00:24.091  blend            | Read blend: "TMP/tmpx3wrkemy/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 62 tests in 33.812s
+Ran 62 tests in 31.939s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
