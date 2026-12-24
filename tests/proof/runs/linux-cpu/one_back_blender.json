@@ -1,0 +1,71 @@
+{
+ "suite": "tests/one_back_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py",
+ "date": "2026-12-24 07:13 UTC",
+ "seconds": 2,
+ "commit": "83e775ef8ad9",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "0bd5342fb6f4e90e",
+ "product": "81bbd2689d5fc496",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "What was changed by hand since is kept and named when an object goes back",
+   "line": "self.assertEqual((got[\"changed_since\"], list(got[\"put_back\"])), ([\"location\"], [\"scale\"]))",
+   "times": 2,
+   "checks": [
+    {
+     "what": "(got['changed_since'], list(got['put_back']))",
+     "measured": [
+      [
+       "location"
+      ],
+      [
+       "scale"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "location"
+      ],
+      [
+       "scale"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Paint, lamp settings, shape, modifiers, motion and parents of one object come back exactly",
+   "line": "self.assertEqual(scene(), first)",
+   "times": 8,
+   "checks": []
+  },
+  {
+   "claim": "Undo of one object after a join is refused whole, so the joined part is never lost unseen",
+   "line": "self.assertIn(\"Cup disappeared in the same change\", str(told.exception))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Hand work on an object is kept when the assistant's change to it is taken back",
+   "line": "got = self.back(\"Lamp\", by_hand=[1])  # between the second and the third save",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A color the artist mixed by hand in a new material is not lost when that material would be taken off again",
+   "line": "self.assertEqual((got[\"put_back\"], got[\"changed_since\"], lamp.active_material.name), ({}, [\"material New\"], \"New\"))",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

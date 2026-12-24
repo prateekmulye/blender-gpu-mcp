@@ -7,7 +7,7 @@ err control_rig: no object named 'Nobody'. The scene has: Ann, AnnBody, AnnHead
 ok  control_keys: {"action":"AnnControls","armature":"Ann","changed":["arm.R now follows its hand (IK)"],"frames":[1,20],"keys":6,"out_of_reach":[{"frame":1,"limb":"arm.R","short_by_cm":1}
 ok  rig_info: {"action":"AnnControls","armature":"Ann","beyond_joint_limits":[],"controls":[{"at":[0,0,0],"bone":"c_root","control":"root","does":["move","turn"]},{"at":[0,0,0.901],"bo
 err control_keys: no control named 'tail'. There are: root, body, hips, bend, spine1, spine2, neck, head, shoulder.L, hand.L, elbow.L, fingers.L, thumb1.L, thumb2.L, thumb3.L, index1.L, in
-err control_keys: arguments.keys[0].controls.hand.L.fly is not a known argument
+err control_keys: arguments.keys[0].controls.hand.L.fly is not a known argument. It takes at, move, object, set, space, turn_deg
 err control_keys: arguments.keys needs at least 1 items
 ok  rig_switch: {"armature":"Ann","body_moved_mm":0.001,"body_turned_deg":0,"frame":20,"keyed":true,"limbs":{"arm.R":"fk"}}
 ok  rig_switch: {"armature":"Ann","body_moved_mm":0,"body_turned_deg":0,"frame":25,"hand.R":"chest","keyed":true}
@@ -36,9 +36,9 @@ ok  driver: {"gives":"degrees","index":2,"now":0,"prop":"rotation_euler","reads_
 err driver: rotation_euler already has a driver; pass replace true to swap it
 err driver: that would make a circle: the object would be moved by its own movement
 err driver: arguments.formula is not a known argument
-ok  transform: {"bottom":0.25,"location":[3,-1,0.5],"name":"Guest","size":[0.5,0.5,0.5],"top":0.75}
+ok  transform: {"bottom":0.25,"changed":{"location":[[3,-6,0.25],[3,-1,0.5]]},"location":[3,-1,0.5],"name":"Guest","size":[0.5,0.5,0.5],"top":0.75,"warning":"it stood on the ground, and
 ok  driver: {"gives":"degrees","index":2,"now":90,"prop":"rotation_euler","reads_in":"meters","target":"objects/Door"}
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798000431,"engi
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798096546,"engi
 ok  control_rig: {"armature":"Ann","removed_bones":230}
 err rig_info: Ann has no control rig; build one with control_rig
 ok  rigify_rig: {"armature":"Wolf","bones":823,"collections":["Face","Face (Primary)","Face (Secondary)","Spine","Spine (Tweak)","Paws","Paws (Tweak)","Arm.L (IK)","Arm.L (FK)","Arm.L (T

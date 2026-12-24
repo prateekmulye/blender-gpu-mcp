@@ -34,9 +34,11 @@ python3 scripts/counts.py --check   # the numbers in the docs are the server's o
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 # A merge can drop a line below without a conflict. Every suite with claims must be run here.
+lines=$(grep -v "^ *#" "$0")   # not a pipe into grep -q: it stops reading early, and pipefail calls that a miss
 for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
-  grep -v "^ *#" "$0" | grep -q -- " $suite" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
+  grep -q -- " $suite" <<<"$lines" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
 done
+python3 scripts/catalog.py check --exe target/debug/blender-gpu-mcp   # the catalog page says what the server says
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
 echo "policy checks passed"
 
@@ -66,6 +68,26 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py   # tyres, traffic
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py   # clothes, tracks, sound, scopes, VDB files
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py   # keys, render settings, export numbers, paint
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py   # one object goes back, the rest stays
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py   # keys moved, stretched, copied; pictures that play
+  python3 tests/keeps.py run target/debug/blender-gpu-mcp "$ws/keeps"   # one setting asked for, one setting changed (about 10 minutes)
+  python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
+  python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
+  python3 tests/jobs.py target/debug/blender-gpu-mcp "$ws/jobs"   # long work in the background, two apps on one folder
+  python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
+  python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py   # reused frames are really unchanged
+  python3 tests/plain_edits.py target/debug/blender-gpu-mcp "$ws/plain"   # small edits in plain words change that thing and nothing else
+  python3 tests/receipts.py target/debug/blender-gpu-mcp "$ws/receipts"   # what every call says it did, against the disk
+  python3 tests/lost_files.py target/debug/blender-gpu-mcp "$ws/lost"   # lost textures and sounds are found again, never guessed
+  python3 tests/draft_quality.py target/debug/blender-gpu-mcp "$ws/draft"   # how far a draft is from the finished picture, worked out twice
+  if [[ "$(uname)" == Linux ]]; then
+    python3 tests/whole_files.py run target/debug/blender-gpu-mcp "$ws/whole-files"   # no half-written file where you would look (about 20 minutes)
+  fi
+  python3 tests/blind_trials.py target/debug/blender-gpu-mcp "$ws/blind"   # sealed trials and independent reviews
   python3 tests/video_features.py target/debug/blender-gpu-mcp "$ws/video-features"   # every kind of work in one overview video
   python3 tests/dam_break.py --picture docs/images/dam-break.svg   # the liquid against a laboratory dam break, 5 minutes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy

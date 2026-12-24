@@ -1,189 +1,58 @@
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-cutouts-apirn9o8
-waiting for cutout jobs in TMP/bgmcp-cutouts-apirn9o8 (Ctrl+C stops)
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-cutouts-sc257rpt
+waiting for cutout jobs in TMP/bgmcp-cutouts-sc257rpt (Ctrl+C stops)
 job0: started
 [transformers] `memory_attention_rope_theta` is deprecated and will be removed in v5.0. Use `rope_parameters['rope_theta']` instead.
 
 Loading weights:   0%|          | 0/517 [00:00<?, ?it/s]
-Loading weights:   6%|▌         | 31/517 [00:00<00:02, 232.24it/s]
-Loading weights:  11%|█         | 55/517 [00:00<00:02, 161.74it/s]
-Loading weights:  14%|█▍        | 73/517 [00:00<00:05, 78.38it/s] 
-Loading weights:  17%|█▋        | 87/517 [00:00<00:04, 87.82it/s]
-Loading weights:  19%|█▉        | 99/517 [00:01<00:05, 77.27it/s]
-Loading weights:  21%|██        | 109/517 [00:01<00:05, 73.41it/s]
-Loading weights:  23%|██▎       | 118/517 [00:01<00:07, 53.05it/s]
-Loading weights:  24%|██▍       | 125/517 [00:01<00:07, 50.22it/s]
-Loading weights:  25%|██▌       | 131/517 [00:01<00:07, 51.09it/s]
-Loading weights:  29%|██▊       | 148/517 [00:01<00:04, 74.19it/s]
-Loading weights:  39%|███▉      | 204/517 [00:02<00:02, 130.62it/s]
-Loading weights:  42%|████▏     | 217/517 [00:02<00:02, 102.43it/s]
-Loading weights:  44%|████▍     | 228/517 [00:03<00:05, 56.55it/s] 
-Loading weights:  46%|████▌     | 236/517 [00:03<00:06, 46.08it/s]
-Loading weights:  47%|████▋     | 243/517 [00:03<00:08, 32.92it/s]
-Loading weights:  49%|████▉     | 254/517 [00:04<00:07, 34.35it/s]
-Loading weights:  50%|█████     | 259/517 [00:04<00:07, 33.09it/s]
-Loading weights:  54%|█████▍    | 280/517 [00:04<00:04, 52.02it/s]
-Loading weights:  56%|█████▌    | 290/517 [00:04<00:03, 57.29it/s]
-Loading weights:  58%|█████▊    | 298/517 [00:05<00:06, 32.43it/s]
-Loading weights:  65%|██████▍   | 334/517 [00:05<00:02, 61.30it/s]
-Loading weights:  66%|██████▋   | 343/517 [00:05<00:03, 48.10it/s]
-Loading weights:  92%|█████████▏| 477/517 [00:06<00:00, 165.34it/s]
-Loading weights:  96%|█████████▌| 497/517 [00:06<00:00, 122.61it/s]
-Loading weights: 100%|██████████| 517/517 [00:06<00:00, 78.77it/s] 
-job0: 10 of 24 frames, 74 s
-job0: 20 of 24 frames, 99 s
-job0: 24 mattes in 109.0 s. Next: cutout_load {"name": "job0"}
-{"job": "crate, locked camera", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9924, "overlap_worst": 0.9844, "worst_frame": 5, "alpha_error": 0.00111, "edge_error": 0.0269, "seconds_per_frame": 4.54, "tool_said_look_at": []}
+Loading weights:  92%|█████████▏| 478/517 [00:00<00:00, 4518.63it/s]
+Loading weights: 100%|██████████| 517/517 [00:00<00:00, 4814.84it/s]
+job0: 10 of 24 frames, 203 s
+job0: 20 of 24 frames, 388 s
+job0: 24 mattes in 447.1 s. Next: cutout_load {"name": "job0"}
+{"job": "crate, locked camera", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9924, "overlap_worst": 0.9843, "worst_frame": 1, "alpha_error": 0.0011, "edge_error": 0.0269, "seconds_per_frame": 18.63, "tool_said_look_at": []}
 job1: started
-job1: 10 of 24 frames, 20 s
-job1: 20 of 24 frames, 45 s
-job1: 24 mattes in 54.1 s. Next: cutout_load {"name": "job1"}
-{"job": "crate, moving camera", "hint": {"points": [[0.41, 0.45]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9919, "overlap_worst": 0.9884, "worst_frame": 13, "alpha_error": 0.00101, "edge_error": 0.0275, "seconds_per_frame": 2.25, "tool_said_look_at": []}
+job1: 10 of 24 frames, 181 s
+job1: 20 of 24 frames, 446 s
+job1: 24 mattes in 487.5 s. Next: cutout_load {"name": "job1"}
+{"job": "crate, moving camera", "hint": {"points": [[0.41, 0.45]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9919, "overlap_worst": 0.9885, "worst_frame": 13, "alpha_error": 0.00101, "edge_error": 0.0276, "seconds_per_frame": 20.31, "tool_said_look_at": []}
 job2: started
-job2: 10 of 40 frames, 21 s
-job2: 20 of 40 frames, 45 s
-job2: 30 of 40 frames, 69 s
-job2: 40 of 40 frames, 93 s
-job2: 40 mattes in 92.9 s. Next: cutout_load {"name": "job2"}
-{"job": "head passing behind a pole", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 40, "overlap_mean": 0.9855, "overlap_worst": 0.9807, "worst_frame": 20, "alpha_error": 0.00154, "edge_error": 0.0428, "seconds_per_frame": 2.32, "tool_said_look_at": []}
+job2: 10 of 40 frames, 92 s
+job2: 20 of 40 frames, 204 s
+job2: 30 of 40 frames, 325 s
+job2: 40 of 40 frames, 438 s
+job2: 40 mattes in 438.0 s. Next: cutout_load {"name": "job2"}
+{"job": "head passing behind a pole", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 40, "overlap_mean": 0.9854, "overlap_worst": 0.9802, "worst_frame": 20, "alpha_error": 0.00155, "edge_error": 0.0429, "seconds_per_frame": 10.95, "tool_said_look_at": []}
 job3: started
-job3: 10 of 12 frames, 21 s
-job3: 12 mattes in 25.6 s. Next: cutout_load {"name": "job3"}
-{"job": "head, hard edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "hard", "frames": 12, "overlap_mean": 0.9859, "overlap_worst": 0.9838, "worst_frame": 2, "alpha_error": 0.00198, "edge_error": 0.0575, "seconds_per_frame": 2.13, "tool_said_look_at": []}
+job3: 10 of 12 frames, 111 s
+job3: 12 mattes in 133.1 s. Next: cutout_load {"name": "job3"}
+{"job": "head, hard edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "hard", "frames": 12, "overlap_mean": 0.9859, "overlap_worst": 0.9835, "worst_frame": 2, "alpha_error": 0.00199, "edge_error": 0.0575, "seconds_per_frame": 11.09, "tool_said_look_at": []}
 job4: started
 
 Loading weights:   0%|          | 0/258 [00:00<?, ?it/s]
-Loading weights:   1%|          | 3/258 [00:00<00:29,  8.60it/s]
-Loading weights:   4%|▍         | 10/258 [00:00<00:10, 23.71it/s]
-Loading weights:   5%|▌         | 14/258 [00:00<00:15, 15.41it/s]
-Loading weights:   7%|▋         | 18/258 [00:01<00:15, 15.52it/s]
-Loading weights:   8%|▊         | 20/258 [00:01<00:19, 12.39it/s]
-Loading weights:   9%|▉         | 24/258 [00:01<00:15, 15.21it/s]
-Loading weights:  12%|█▏        | 31/258 [00:01<00:12, 18.65it/s]
-Loading weights:  14%|█▍        | 36/258 [00:02<00:10, 21.76it/s]
-Loading weights:  18%|█▊        | 47/258 [00:02<00:07, 28.26it/s]
-Loading weights:  23%|██▎       | 59/258 [00:02<00:04, 40.01it/s]
-Loading weights:  25%|██▍       | 64/258 [00:02<00:06, 30.66it/s]
-Loading weights:  30%|███       | 78/258 [00:03<00:04, 36.20it/s]
-Loading weights:  33%|███▎      | 85/258 [00:03<00:04, 35.04it/s]
-Loading weights:  37%|███▋      | 96/258 [00:03<00:04, 34.47it/s]
-Loading weights:  40%|███▉      | 102/258 [00:03<00:04, 34.95it/s]
-Loading weights:  41%|████      | 106/258 [00:03<00:04, 31.41it/s]
-Loading weights:  43%|████▎     | 111/258 [00:04<00:04, 33.49it/s]
-Loading weights:  45%|████▍     | 115/258 [00:04<00:04, 34.10it/s]
-Loading weights:  49%|████▉     | 126/258 [00:04<00:02, 49.61it/s]
-Loading weights:  51%|█████     | 132/258 [00:04<00:02, 48.39it/s]
-Loading weights:  55%|█████▌    | 142/258 [00:04<00:01, 58.53it/s]
-Loading weights:  64%|██████▍   | 166/258 [00:04<00:01, 78.15it/s]
-Loading weights: 100%|██████████| 258/258 [00:04<00:00, 53.56it/s]
-TMP/sam/lib/python3.13/site-packages/transformers/image_processing_backends.py:135: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed
+Loading weights:  59%|█████▉    | 153/258 [00:00<00:00, 1525.60it/s]
+Loading weights: 100%|██████████| 258/258 [00:00<00:00, 2470.08it/s]
+TMP/w/cut/lib/python3.13/site-packages/transformers/image_processing_backends.py:135: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppress
   image = torch.from_numpy(image)
-job4: 10 of 12 frames, 27 s
-job4: 12 mattes in 32.8 s. Next: cutout_load {"name": "job4"}
-{"job": "head, fine edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "fine", "frames": 12, "overlap_mean": 0.9856, "overlap_worst": 0.9832, "worst_frame": 2, "alpha_error": 0.00109, "edge_error": 0.0307, "seconds_per_frame": 2.73, "tool_said_look_at": []}
+job4: 10 of 12 frames, 120 s
+job4: 12 mattes in 144.7 s. Next: cutout_load {"name": "job4"}
+{"job": "head, fine edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "fine", "frames": 12, "overlap_mean": 0.9857, "overlap_worst": 0.9829, "worst_frame": 2, "alpha_error": 0.0011, "edge_error": 0.0307, "seconds_per_frame": 12.06, "tool_said_look_at": []}
 job5: started
 
 Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]
-Loading weights:   3%|▎         | 32/978 [00:00<00:03, 309.38it/s]
-Loading weights:   6%|▋         | 63/978 [00:00<00:08, 104.55it/s]
-Loading weights:   8%|▊         | 80/978 [00:00<00:11, 77.16it/s] 
-Loading weights:   9%|▉         | 92/978 [00:01<00:11, 79.88it/s]
-Loading weights:  11%|█         | 103/978 [00:01<00:14, 61.37it/s]
-Loading weights:  11%|█▏        | 111/978 [00:01<00:14, 58.18it/s]
-Loading weights:  12%|█▏        | 118/978 [00:01<00:16, 51.78it/s]
-Loading weights:  13%|█▎        | 124/978 [00:01<00:20, 41.59it/s]
-Loading weights:  13%|█▎        | 129/978 [00:02<00:20, 41.59it/s]
-Loading weights:  14%|█▎        | 134/978 [00:02<00:23, 35.55it/s]
-Loading weights:  14%|█▍        | 138/978 [00:02<00:33, 25.10it/s]
-Loading weights:  15%|█▍        | 146/978 [00:02<00:32, 25.75it/s]
-Loading weights:  15%|█▌        | 149/978 [00:03<00:36, 22.47it/s]
-Loading weights:  16%|█▌        | 156/978 [00:03<00:35, 23.27it/s]
-Loading weights:  16%|█▋        | 159/978 [00:03<00:50, 16.14it/s]
-Loading weights:  17%|█▋        | 167/978 [00:04<00:35, 22.88it/s]
-Loading weights:  19%|█▉        | 184/978 [00:04<00:19, 40.70it/s]
-Loading weights:  20%|██        | 197/978 [00:04<00:14, 52.21it/s]
-Loading weights:  23%|██▎       | 229/978 [00:04<00:08, 88.19it/s]
-Loading weights:  25%|██▌       | 248/978 [00:04<00:07, 100.64it/s]
-Loading weights:  27%|██▋       | 263/978 [00:04<00:07, 94.70it/s] 
-Loading weights:  30%|██▉       | 291/978 [00:04<00:05, 120.27it/s]
-Loading weights:  31%|███       | 305/978 [00:05<00:07, 92.32it/s] 
-Loading weights:  33%|███▎      | 319/978 [00:05<00:06, 98.70it/s]
-Loading weights:  34%|███▍      | 331/978 [00:05<00:09, 67.45it/s]
-Loading weights:  35%|███▍      | 340/978 [00:05<00:11, 57.40it/s]
-Loading weights:  36%|███▌      | 348/978 [00:06<00:18, 34.94it/s]
-Loading weights:  37%|███▋      | 359/978 [00:06<00:14, 41.61it/s]
-Loading weights:  37%|███▋      | 366/978 [00:06<00:15, 38.78it/s]
-Loading weights:  38%|███▊      | 372/978 [00:07<00:17, 35.19it/s]
-Loading weights:  39%|███▉      | 381/978 [00:07<00:14, 41.73it/s]
-Loading weights:  40%|███▉      | 387/978 [00:07<00:17, 33.52it/s]
-Loading weights:  40%|████      | 395/978 [00:07<00:14, 39.78it/s]
-Loading weights:  42%|████▏     | 409/978 [00:07<00:11, 49.97it/s]
-Loading weights:  44%|████▍     | 428/978 [00:07<00:07, 73.79it/s]
-Loading weights:  45%|████▍     | 438/978 [00:08<00:07, 71.18it/s]
-Loading weights:  46%|████▌     | 447/978 [00:08<00:08, 66.24it/s]
-Loading weights:  47%|████▋     | 462/978 [00:08<00:06, 83.27it/s]
-Loading weights:  48%|████▊     | 472/978 [00:08<00:08, 61.59it/s]
-Loading weights:  50%|████▉     | 485/978 [00:08<00:07, 69.58it/s]
-Loading weights:  51%|█████     | 495/978 [00:09<00:08, 54.60it/s]
-Loading weights:  51%|█████▏    | 503/978 [00:09<00:10, 45.12it/s]
-Loading weights:  52%|█████▏    | 510/978 [00:09<00:10, 46.44it/s]
-Loading weights:  53%|█████▎    | 518/978 [00:09<00:11, 39.04it/s]
-Loading weights:  53%|█████▎    | 523/978 [00:09<00:11, 37.92it/s]
-Loading weights:  55%|█████▍    | 537/978 [00:10<00:08, 52.94it/s]
-Loading weights:  56%|█████▌    | 544/978 [00:10<00:11, 36.48it/s]
-Loading weights:  57%|█████▋    | 559/978 [00:10<00:08, 51.20it/s]
-Loading weights:  58%|█████▊    | 566/978 [00:10<00:07, 52.61it/s]
-Loading weights:  59%|█████▉    | 575/978 [00:10<00:07, 53.89it/s]
-Loading weights:  60%|██████    | 588/978 [00:11<00:07, 52.63it/s]
-Loading weights:  61%|██████    | 594/978 [00:11<00:12, 31.32it/s]
-Loading weights:  61%|██████    | 599/978 [00:12<00:17, 21.54it/s]
-Loading weights:  62%|██████▏   | 603/978 [00:12<00:17, 21.30it/s]
-Loading weights:  62%|██████▏   | 607/978 [00:12<00:23, 15.86it/s]
-Loading weights:  62%|██████▏   | 610/978 [00:13<00:22, 16.21it/s]
-Loading weights:  63%|██████▎   | 613/978 [00:13<00:24, 14.63it/s]
-Loading weights:  63%|██████▎   | 615/978 [00:13<00:24, 14.88it/s]
-Loading weights:  63%|██████▎   | 620/978 [00:13<00:19, 18.56it/s]
-Loading weights:  64%|██████▍   | 625/978 [00:14<00:23, 14.73it/s]
-Loading weights:  64%|██████▍   | 629/978 [00:14<00:23, 14.78it/s]
-Loading weights:  65%|██████▍   | 633/978 [00:14<00:19, 18.00it/s]
-Loading weights:  65%|██████▌   | 638/978 [00:14<00:16, 20.05it/s]
-Loading weights:  66%|██████▌   | 643/978 [00:14<00:14, 22.57it/s]
-Loading weights:  66%|██████▌   | 646/978 [00:15<00:17, 19.35it/s]
-Loading weights:  66%|██████▋   | 649/978 [00:15<00:17, 18.62it/s]
-Loading weights:  67%|██████▋   | 654/978 [00:15<00:16, 19.64it/s]
-Loading weights:  67%|██████▋   | 657/978 [00:15<00:15, 21.19it/s]
-Loading weights:  67%|██████▋   | 660/978 [00:15<00:15, 20.23it/s]
-Loading weights:  68%|██████▊   | 665/978 [00:15<00:14, 21.52it/s]
-Loading weights:  68%|██████▊   | 669/978 [00:16<00:14, 20.79it/s]
-Loading weights:  69%|██████▊   | 672/978 [00:16<00:14, 21.65it/s]
-Loading weights:  69%|██████▉   | 675/978 [00:17<00:31,  9.58it/s]
-Loading weights:  69%|██████▉   | 679/978 [00:17<00:23, 12.46it/s]
-Loading weights:  70%|██████▉   | 682/978 [00:17<00:22, 13.07it/s]
-Loading weights:  70%|██████▉   | 684/978 [00:17<00:22, 13.36it/s]
-Loading weights:  71%|███████   | 690/978 [00:17<00:18, 15.63it/s]
-Loading weights:  71%|███████   | 692/978 [00:18<00:22, 12.81it/s]
-Loading weights:  71%|███████   | 695/978 [00:18<00:20, 14.06it/s]
-Loading weights:  71%|███████▏  | 699/978 [00:18<00:20, 13.37it/s]
-Loading weights:  72%|███████▏  | 703/978 [00:18<00:17, 16.13it/s]
-Loading weights:  72%|███████▏  | 705/978 [00:18<00:20, 13.57it/s]
-Loading weights:  72%|███████▏  | 707/978 [00:19<00:21, 12.48it/s]
-Loading weights:  72%|███████▏  | 709/978 [00:19<00:20, 12.99it/s]
-Loading weights:  73%|███████▎  | 711/978 [00:19<00:20, 12.75it/s]
-Loading weights:  73%|███████▎  | 713/978 [00:19<00:19, 13.71it/s]
-Loading weights:  73%|███████▎  | 715/978 [00:19<00:27,  9.63it/s]
-Loading weights:  74%|███████▎  | 721/978 [00:20<00:17, 14.35it/s]
-Loading weights: 100%|██████████| 978/978 [00:20<00:00, 48.31it/s]
-job5: 'orange cube' is at [111.9, 98.4, 211.3, 193.4] (score 0.884)
-job5: 6 mattes in 47.9 s. Next: cutout_load {"name": "job5"}
-{"job": "crate, found by words", "hint": {"words": "orange cube"}, "edges": "soft", "frames": 6, "overlap_mean": 0.9915, "overlap_worst": 0.9883, "worst_frame": 1, "alpha_error": 0.00089, "edge_error": 0.0295, "seconds_per_frame": 7.98, "tool_said_look_at": []}
+Loading weights:  60%|██████    | 591/978 [00:00<00:00, 5816.14it/s]
+Loading weights: 100%|██████████| 978/978 [00:00<00:00, 3867.76it/s]
+job5: 'orange cube' is at [111.9, 98.4, 211.3, 193.4] (score 0.885)
+job5: 6 mattes in 68.2 s. Next: cutout_load {"name": "job5"}
+{"job": "crate, found by words", "hint": {"words": "orange cube"}, "edges": "soft", "frames": 6, "overlap_mean": 0.9915, "overlap_worst": 0.9885, "worst_frame": 1, "alpha_error": 0.00089, "edge_error": 0.0295, "seconds_per_frame": 11.37, "tool_said_look_at": []}
 job6: started
-job6: 'monkey head on the left' is at [61.1, 99.5, 193.1, 210.6] (score 0.625)
-job6: 6 mattes in 15.9 s. Next: cutout_load {"name": "job6"}
-{"job": "head, found by words", "hint": {"words": "monkey head on the left"}, "edges": "soft", "frames": 6, "overlap_mean": 0.9324, "overlap_worst": 0.8262, "worst_frame": 2, "alpha_error": 0.00586, "edge_error": 0.0749, "seconds_per_frame": 2.65, "tool_said_look_at": []}
+job6: 'monkey head on the left' is at [61.1, 99.6, 193.1, 210.6] (score 0.631)
+job6: 6 mattes in 96.2 s. Next: cutout_load {"name": "job6"}
+{"job": "head, found by words", "hint": {"words": "monkey head on the left"}, "edges": "soft", "frames": 6, "overlap_mean": 0.912, "overlap_worst": 0.826, "worst_frame": 2, "alpha_error": 0.00681, "edge_error": 0.0846, "seconds_per_frame": 16.03, "tool_said_look_at": []}
 job7: started
-job7: 'monkey head on the left' is at [61.1, 99.5, 193.1, 210.6] (score 0.625)
-job7: 6 mattes in 16.8 s. Next: cutout_load {"name": "job7"}
+job7: 'monkey head on the left' is at [61.1, 99.6, 193.1, 210.6] (score 0.631)
+job7: 6 mattes in 96.8 s. Next: cutout_load {"name": "job7"}
 job7: started
-job7: 'monkey head on the left' is at [61.1, 99.5, 193.1, 210.6] (score 0.625)
-job7: 6 mattes in 15.6 s. Next: cutout_load {"name": "job7"}
-{"job": "head, found by words, one click to repair", "hint": {"words": "monkey head on the left", "repair": {"frame": 1, "avoid": [[0.256, 0.344]]}}, "edges": "soft", "frames": 6, "overlap_mean": 0.9835, "overlap_worst": 0.9816, "worst_frame": 4, "alpha_error": 0.00176, "edge_error": 0.0455, "seconds_per_frame": 2.6, "tool_said_look_at": []}
+job7: 'monkey head on the left' is at [61.1, 99.6, 193.1, 210.6] (score 0.631)
+job7: 6 mattes in 69.0 s. Next: cutout_load {"name": "job7"}
+{"job": "head, found by words, one click to repair", "hint": {"words": "monkey head on the left", "repair": {"frame": 1, "avoid": [[0.256, 0.344]]}}, "edges": "soft", "frames": 6, "overlap_mean": 0.9834, "overlap_worst": 0.9816, "worst_frame": 4, "alpha_error": 0.00178, "edge_error": 0.0456, "seconds_per_frame": 11.5, "tool_said_look_at": []}
 cutouts: every job kept its overlap with the truth

@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 256 tools (382 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 262 tools (397 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -17,8 +17,8 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#bru
 | `reset_scene`, `add_primitive`, `transform`, `delete_object`, `join_objects`, `shade` | Build geometry |
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
-| `add_light`, `set_camera`, `set_world` | Lighting and framing |
-| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip |
+| `add_light`, `set_camera`, `set_world` | Lighting and framing. With the name of a light that exists, `add_light` changes that light and keeps what you do not give |
+| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip. `set_timeline` also goes to a frame, and keeps what you do not give |
 | `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
 | `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
 | `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
@@ -94,6 +94,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `mesh_from_data` | A mesh from computed vertices and faces (up to 200,000 vertices), checked and validated |
 | `curve_new` | Bezier, poly or NURBS curves through points, as tubes or ribbons |
 | `text_new` | 3D text with size, depth, bevel and alignment |
+| `place_many` | Up to 5,000 copies in rows or a ring in one call, each a little different, standing on the ground; every copy stays an object of its own |
 | `convert` | Curves, text and metaballs to meshes, and back |
 | `boolean` | Difference, union or intersect (exact, float or manifold solver), applied, cutter hidden |
 | `mesh_info` | Counts, n-gons, non-manifold and boundary edges, loose vertices, watertight, outward normals, seams, UV maps, bounds |
@@ -117,6 +118,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `armature_new` | A skeleton from a bone list in one call (heads, tails, parents, roll, deform) |
 | `rig_bind` | Skins meshes with automatic (heat), envelope or empty weights and reports weighted vertices per bone and any left unweighted |
 | `pose_keys` | Up to 512 bone poses per call, with interpolation, easing and looping |
+| `edit_keys` | Moves, stretches, copies or deletes keys that already exist, on objects, bones or any setting; refuses to land on other keys |
 | `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
 | `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
 | `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
@@ -133,7 +135,9 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 
 | Tool | What it does |
 |---|---|
+| `job` | Run a long render, bake or simulation in the background: ask how far it is, wait, stop, continue after a disconnect or crash, set a time limit |
 | `render_animation` | Render a timeline or sequencer edit with sound to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or write a PNG/JPEG/EXR/WebP image sequence. Range and nominal integer fps apply to this render only. The video reply includes the scene divisor `fps_base`. The configured rate is `fps / fps_base`, including when `fps` is overridden. Video requires `step=1`. Larger steps sample image sequences only. |
+| `draft_check` | Measure drafts against a clean reference in linear light: error, worst place, brightness, flicker and seconds per frame, and which draft keeps your limits |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
@@ -376,6 +380,7 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
 | `surface_tile` | A photo or generated swatch to a seamless texture set |
 | `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `show_picture` | A still, numbered pictures or a movie on a new screen or on an object, playing at the right frame. With `replaces`, another file for a picture a material already uses |
 | `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
 | `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
 
@@ -502,7 +507,8 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 - **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
 - **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
-- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. Replies give the object's size, bottom and top.
+- **One change asked for, one change made.** Settings a call does not mention stay as they are, and the reply lists what changed, from what to what. What an artist has locked in Blender is not moved. A test asks every setting tool for one setting at a time and fails when anything else moves ([checked](PROOF.md#reliability)).
+- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. `bottom` puts an object at a height, and `move_by` moves it by meters in the world, whatever its parent does. Replies give the object's size, bottom and top, and name anything else that decides where it is.
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 
@@ -521,7 +527,7 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
 
-**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model).
+**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model). It looks for the words of the request and, since people often describe what looks wrong rather than name the tool, for what they mean: a table of word meanings (3.8 MB, from the open model potion-base-8M, MIT) is built in, so nothing is sent anywhere. After the best five it names up to seven more. It still misses some requests, and when a list looks wrong, the names in `toolsets` are the way in.
 
 ## Impossible geometry
 

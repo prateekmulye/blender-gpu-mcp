@@ -1,6 +1,7 @@
 [
  {"claim": "A small model can start with six tools and still reach all the others", "test": "tests/catalog.rs", "line": "fn compact_mode_lists_little_and_reaches_everything()"},
  {"claim": "find_tools finds the right tool from plain words it was not tuned on", "test": "src/find.rs", "line": "\"held_out\"", "short": "`find_tools` has the right tool in its first five for plain requests", "headline": 16},
+ {"claim": "find_tools names a right tool for most sentences that only describe a problem (sentences used while building it)", "test": "src/find.rs", "line": "let (share, missed) = recall(\"problems\", 5 + ALSO);"},
  {"claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so", "test": "src/repair.rs", "line": "fn guesses_are_refused_with_directions()"},
  {"claim": "Valid arguments are never changed", "test": "src/repair.rs", "line": "fn valid_arguments_are_never_touched()"},
  {"claim": "Any MCP client can read the skills and roles, not only Claude Code", "test": "tests/catalog.rs", "line": "fn any_client_can_read_the_skills_and_roles()"},
@@ -19,5 +20,8 @@
  {"claim": "Picking edges by area picks edges", "test": "tests/workspaces/02_modeling.py", "line": "\"boundary_edges\"] == before + 8"},
  {"claim": "In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce", "test": "tests/mcp_conformance.py", "line": "assert code == 0", "short": "The official MCP conformance suite finds no failure outside a published list of reasons", "headline": 16.5},
  {"claim": "Every message the server sent in the MCP conformance suite follows the official schema", "test": "tests/mcp_conformance.py", "line": "assert len(schema) >= 25 and wrong == []", "unit": "scenarios"},
- {"claim": "Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite", "test": "tests/mcp_conformance.py", "line": "assert name in clean"}
+ {"claim": "Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite", "test": "tests/mcp_conformance.py", "line": "assert name in clean"},
+ {"claim": "Every tool has a card that says when to use it, when another tool fits better, and what it cannot do", "test": "tests/tool_cards.py", "line": "assert not thin, thin"},
+ {"claim": "The help for every tool lists exactly the settings the server takes", "test": "tests/tool_cards.py", "line": "assert set(c[\"args\"]) == set(schemas[t][\"inputSchema\"].get(\"properties\", {})), t"},
+ {"claim": "Over HTTP a client gets the same short tool list as over stdio, and can still run every tool", "test": "tests/tool_cards.py", "line": "assert [t for t in web[1][\"result\"][\"tools\"] if t[\"name\"] != \"run_tool\"] == default[\"result\"][\"tools\"]"}
 ]

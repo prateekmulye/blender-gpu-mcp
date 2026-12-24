@@ -1,20 +1,20 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-23 07:32 UTC",
- "seconds": 42,
- "commit": "50c0c824e467",
+ "date": "2026-12-24 07:20 UTC",
+ "seconds": 49,
+ "commit": "83e775ef8ad9",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "762317d9b148614c",
- "product": "f7e6758042470f2f",
- "calls": 20,
- "refused": 8,
+ "tests": "d613a5b6f979b4ec",
+ "product": "81bbd2689d5fc496",
+ "calls": 30,
+ "refused": 12,
  "claims": [
   {
    "claim": "A small model can start with six tools and still reach all the others",
@@ -27,7 +27,14 @@
    "line": "\"held_out\"",
    "times": 1,
    "checks": [],
-   "note": "97% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%)"
+   "note": "99% of the requests it was tuned on (floor 90%) 83% of the unseen requests (floor 75%)"
+  },
+  {
+   "claim": "find_tools names a right tool for most sentences that only describe a problem (sentences used while building it)",
+   "line": "let (share, missed) = recall(\"problems\", 5 + ALSO);",
+   "times": 1,
+   "checks": [],
+   "note": "80% in the first five, 90% among all names shown"
   },
   {
    "claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so",

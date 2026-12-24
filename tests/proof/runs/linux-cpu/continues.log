@@ -1,0 +1,27 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/frames
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/frames
+frames: stopped after 5 of 14 frames, then 9 rendered and 5 kept
+frames: {'counts': [14, 14], 'worst': 0.0, 'moves': 0.5882353186607361}
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/falls
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/falls
+falls: stopped after 5 of 14 frames, then 9 rendered and 5 kept
+falls: {'counts': [14, 14], 'worst': 0.0, 'moves': 0.5411764979362488}
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/film
+video: {'counts': [14, 14], 'worst': 0.0, 'moves': 0.5568627715110779}
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/replace
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/replace
+replace: the 14 earlier pictures were untouched after the stop; then 4 kept and 10 rendered
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/orphan
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/orphan
+orphan: 4 kept, 10 rendered
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/layers
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/layers
+layers: stopped after 5 of 14 frames, then 9 rendered and 5 kept
+layers: {'counts': [14, 14], 'worst': 0.0, 'moves': 0.533111572265625}
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/sets0
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/sets1
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/sets2
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/sets3
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/sets4
+sets: stopped before each of 4 moves, and the next start completed the set every time
+CONTINUES OK

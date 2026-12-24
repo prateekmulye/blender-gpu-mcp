@@ -1,0 +1,83 @@
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./opt/blender/5.3/scripts/startup/bl_operators/clip.py:708: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  tree = scene.compositing_node_group
+/opt/blender/5.3/scripts/startup/bl_operators/clip.py:719: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  scene.compositing_node_group = tree
+....
+----------------------------------------------------------------------
+Ran 5 tests in 15.009s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Unable to reconstruct position for track #40 'T40'
+Unable to reconstruct position for track #41 'T41'
+Unable to reconstruct position for track #42 'T42'
+Unable to reconstruct position for track #43 'T43'
+Unable to reconstruct position for track #44 'T44'
+Unable to reconstruct position for track #45 'T45'
+Unable to reconstruct position for track #46 'T46'
+Unable to reconstruct position for track #47 'T47'
+Unable to reconstruct position for track #48 'T49'
+Unable to reconstruct position for track #49 'T50'
+Unable to reconstruct position for track #50 'T51'
+Unable to reconstruct position for track #51 'T53'
+Unable to reconstruct position for track #52 'T54'
+Unable to reconstruct position for track #53 'T55'
+Unable to reconstruct position for track #54 'T56'
+Unable to reconstruct position for track #55 'T58'
+Unable to reconstruct position for track #56 'T59'
+Unable to reconstruct position for track #57 'T60'
+Unable to reconstruct position for track #58 'T61'
+Unable to reconstruct position for track #59 'T62'
+Unable to reconstruct position for track #60 'T63'
+Unable to reconstruct position for track #61 'T64'
+Unable to reconstruct position for track #62 'T66'
+Unable to reconstruct position for track #63 'T67'
+Unable to reconstruct position for track #64 'T69'
+Unable to reconstruct position for track #65 'T70'
+Unable to reconstruct position for track #66 'T71'
+Unable to reconstruct position for track #67 'T72'
+Unable to reconstruct position for track #68 'T73'
+Unable to reconstruct position for track #69 'T75'
+Unable to reconstruct position for track #70 'T76'
+Unable to reconstruct position for track #71 'T77'
+Unable to reconstruct position for track #72 'T78'
+Unable to reconstruct position for track #73 'T79'
+No camera for frame 11
+No camera for frame 12
+No camera for frame 13
+No camera for frame 14
+No camera for frame 15
+No camera for frame 16
+No camera for frame 17
+No camera for frame 18
+No camera for frame 19
+No camera for frame 20
+No camera for frame 21
+No camera for frame 22
+No camera for frame 23
+No camera for frame 24
+Warning: Some data failed to reconstruct (see console for details)
+only 10 of 24 tracked frames could be solved, so the 0.12 px error says nothing about the shot. The fewest points in a frame is 30 and half the tracks last 10 f
+Info: Average re-projection error: 0.12 px
+seed 1: 0.116 px, the path is off by at most 0.1% of the travel
+Info: Average re-projection error: 0.12 px
+seed 2: 0.116 px, the path is off by at most 0.1% of the travel
+Info: Average re-projection error: 0.12 px
+seed 3: 0.117 px, the path is off by at most 0.1% of the travel
+Info: Average re-projection error: 0.12 px
+tripod: turned 8.00 of 8 degrees, 24 cameras
+still: too little parallax to solve: apart from turning or zooming, points move only 0.29 px against each other (at best, between frames 10 and 11), and 1.5 
+turning: too little parallax to solve: apart from turning or zooming, points move only 0.3 px against each other (at best, between frames 10 and 11), and 1.5 i
+zooming: too little parallax to solve: apart from turning or zooming, points move only 0.38 px against each other (at best, between frames 6 and 24), and 1.5 i
+3 cm of travel: too little parallax to solve: apart from turning or zooming, points move only 0.8 px against each other (at best, between frames 1 and 24), and 1.5 is
+10 cm forward: too little parallax to solve: apart from turning or zooming, points move only 0.74 px against each other (at best, between frames 1 and 24), and 1.5 i
+still, shaky tracks: too little parallax to solve: apart from turning or zooming, points move only 1.72 px against each other (at best, between frames 1 and 11), and 2.9 i
+no depth: at most 0.71 of the limit; with depth: at least 3.20 times it

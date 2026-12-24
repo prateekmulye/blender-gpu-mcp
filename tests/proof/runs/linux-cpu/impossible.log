@@ -1,7 +1,7 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene: {"ok":true}
 err impossible_object: the illusion is solved for the scene camera: call set_camera first
-ok  set_world: {"world":"World"}
+ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.05,0.05,0.07]]},"world":"World"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  impossible_object: {"beam_lengths_m":[1.8879,2.1091,1.9908],"join_in_part":2,"kind":"triangle","name":"Tri","note":"keep the camera where it is (zoom and pan are free). 
 ok  impossible_check: {"frames_checked":1,"notes":["depth maps show the real 3.46 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it
@@ -12,9 +12,9 @@ ok  impossible_check: {"frames_checked":1,"notes":["the camera or the object is 
 ok  mesh_edit: {"faces":18,"object":"Tri","steps":["0 select: 20v 18f sel 18","1 transform: 20v 18f"],"verts":20}
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":80,"type":"PERSP"}
 ok  impossible_check: {"frames_checked":1,"notes":["depth maps show the real 3.46 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it
-ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  set_camera: {"camera":"Camera","changed":{"location":[[6,-6,5],[7,-5,5]],"rotation_deg":[[59.4911,0,45],[59.8332,0,54.4623]]},"projection":"perspective"}
 ok  impossible_check: {"frames_checked":1,"notes":["the camera or the object is not as it was solved; delete the object and build it again with frames covering the move","d
-ok  transform: {"bottom":-2.3318,"location":[1,0,0],"name":"Tri","size":[3.2602,3.2462,2.5819],"top":0.2501}
+ok  transform: {"bottom":-2.3318,"changed":{"location":[[0,0,0],[1,0,0]]},"location":[1,0,0],"moved_in_picture":"0.581 m right, 0.409 m down, 0.704 m toward the came
 err impossible_check: Tri was moved, rotated or scaled after it was solved; build it again at the new location
 ok  impossible_object: {"beam_lengths_m":[2.2022,1.7573,1.9905],"join_in_part":1,"kind":"triangle","name":"Join 1","note":"keep the camera where it is (zoom and pan are free
 ok  impossible_object: {"beam_lengths_m":[2.2022,1.7573,1.9905],"join_in_part":2,"kind":"triangle","name":"Join 2","note":"keep the camera where it is (zoom and pan are free
@@ -24,7 +24,7 @@ err impossible_object: the path must use all three axes
 err impossible_object: neighbouring beams (and the last and first) must turn a corner
 err impossible_object: arguments.kind must be one of "triangle", "square", "stairs", "path"
 impossible_object takes: name*: text, colors: [3 x [3 x number 0..1]], depth: num
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export.","enabled":true,"name"
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core","handoff","impossible","modeling","render"],"turned_off":[],"t
 ok  reset_scene: {"ok":true}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  ambiguous_object: {"from_camera":"circle","in_mirror":"square","mirror":"Solid Mirror","name":"Solid","note":"render with cycles so the mirror reflects; turn the object
@@ -43,9 +43,9 @@ ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.835,1
 ok  set_props: {"set":["frame_current"],"target":"scene"}
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.835,12.95],"files":2,"frames":[1,2],"lens":"50 mm","manifest":"handoff/Travel24/handoff.json"
 ok  reset_scene: {"ok":true}
-ok  set_world: {"world":"World"}
+ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.05,0.05,0.07]]},"world":"World"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  set_timeline: {"fps":24,"frame_end":48,"frame_start":1}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":48,"frame_start":1}
 ok  impossible_object: {"climb_per_lap_m":1.6359,"join_in_part":8,"kind":"stairs","name":"Stairs","note":"keep the camera where it is (zoom and pan are free). Verify with im
 ok  add_primitive: {"bottom":-0.15,"location":[0,0,0],"name":"Ball","size":[0.3,0.3,0.3],"top":0.15}
 ok  impossible_travel: {"actor":"Ball","always_climbs":true,"first":[1.1937,1.0669,0.2081],"frames":[1,48],"join_switches":2,"laps":1,"last":[1.1937,0.9177,0.4058],"loops_se
@@ -60,21 +60,21 @@ ok  add_primitive: {"bottom":-0.15,"location":[0,0,0],"name":"Ball2","size":[0.3
 ok  impossible_object: {"climb_per_lap_m":1.6359,"join_in_part":8,"kind":"stairs","name":"Again","note":"keep the camera where it is (zoom and pan are free). Verify with imp
 ok  impossible_travel: {"actor":"Ball2","always_climbs":false,"first":[1.1937,1.0669,0.2081],"frames":[1,48],"join_switches":2,"laps":-1,"last":[1.0091,1.0669,0.4678],"loops
 ok  anim_info: {"actions":[{"frames":[1,35],"name":"Again BAction","users":1},{"frames":[1,35],"name":"AgainAction","users":1},{"frames":[1,48],"name":"Ball2Action",
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
-ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true,"name":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL B","similar_names_left":["Stairs B","LLLLLLLLLLLLLLLLLLLLLLLLLLL
+ok  delete_object: {"deleted":true,"name":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL B","similar_names_left":["Stairs B","Again B"],"type":"MESH","und
+ok  delete_object: {"deleted":true,"name":"Again","similar_names_left":["Again B"],"type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  delete_object: {"deleted":true,"name":"Again B","similar_names_left":["Stairs B"],"type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  delete_object: {"deleted":true,"name":"Tile","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  delete_object: {"deleted":true,"name":"Ball2","similar_names_left":["Ball"],"type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  delete_object: {"deleted":true,"name":"Ball","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  render_settings: {"fps":24,"frames":[1,48],"look":"None","set":["contrast"],"view":"AgX"}
 ok  render_animation: {"device":"CPU","engine":"cycles","files":["impossible/stairs_0001.png","impossible/stairs_0007.png","impossible/stairs_0013.png","impossible/stairs_0
 two copies of the stairs differ in at most 0.00% of pixels
 ok  reset_scene: {"ok":true}
-ok  set_timeline: {"fps":24,"frame_end":24,"frame_start":1}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":24,"frame_start":1}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Camera"}
-ok  keyframe: {"frame":24,"keyed":["location"],"name":"Camera"}
+ok  keyframe: {"changed":{"location":[[7,-4,4],[4,-7,5]]},"frame":24,"keyed":["location"],"name":"Camera","note":"this key joins the ones at other_keys, which stay.
 ok  impossible_object: {"beam_lengths_m":[2.929,1.2387,1.071,1.4656],"join_in_part":3,"kind":"square","name":"Moving","note":"follows the camera over frames 1-24; build agai
 ok  impossible_check: {"frames_checked":24,"notes":["depth maps show the real 2.75 m gap: guide AI video models with frames and normals, not depth or the edges drawn from i
 ok  add_primitive: {"bottom":-0.3,"location":[0,0,0],"name":"Bead","size":[0.6,0.6,0.6],"top":0.3}
@@ -112,38 +112,38 @@ err hyper_slice: an object named 'Visitor' already exists
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Mover","size":[0.5,0.5,0.5],"top":0.25}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Mover"}
-ok  keyframe: {"frame":24,"keyed":["location","rotation_deg"],"name":"Mover"}
+ok  keyframe: {"changed":{"location":[[0,0,0],[0,0,1]]},"frame":24,"keyed":["location","rotation_deg"],"name":"Mover","note":"this key joins the ones at other_keys,
 ok  time_solid: {"axis_m":[6,0,0],"copies":12,"frames":[1,24],"lines":"Block lines","name":"Block","note":"Mover is still in the scene: hide it to see it only as the 
 err time_solid: an object named 'Block' already exists
 err time_solid: axis must not be zero: it is the direction and length that time gets in space
 ok  reset_scene: {"ok":true}
-ok  set_world: {"world":"World"}
+ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.3,0.4,0.6]]},"world":"World"}
 ok  add_primitive: {"bottom":-0.3,"location":[20.3,-2.5,0.2],"name":"Far","size":[1,1,1],"top":0.7}
-ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#f3593f","material":"Far_mat"}
 ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1.2,1.2,1.2],"top":1.1}
-ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#59e759","material":"Far2_mat"}
 ok  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":0.618}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","look_note":"Only this picture used the Standard view. The scene, and so a movi
 ok  reset_scene: {"ok":true}
-ok  set_world: {"world":"World"}
+ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.3,0.4,0.6]]},"world":"World"}
 ok  add_primitive: {"bottom":-0.3,"location":[20.3,-2.5,0.2],"name":"Far","size":[1,1,1],"top":0.7}
-ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#f3593f","material":"Far_mat"}
 ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1.2,1.2,1.2],"top":1.1}
-ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#59e759","material":"Far2_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":0.278}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","look_note":"Only this picture used the Standard view. The scene, and so a movi
 portal and direct view differ in 0.00% of pixels
 ok  portal_pair: {"name":"Room","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Walker","size":[0.5,0.5,0.5],"top":0.25}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Walker"}
-ok  keyframe: {"frame":20,"keyed":["location"],"name":"Walker"}
+ok  keyframe: {"changed":{"location":[[0,4,0],[0,8,0]]},"frame":20,"keyed":["location"],"name":"Walker","note":"this key joins the ones at other_keys, which stay. T
 ok  portal_send: {"arrives_as":"Walker through Room A","crosses_at_frame":11,"frames":[1,20],"note":"the half behind each portal is hidden only when a wall or the port
 ok  add_primitive: {"bottom":0.25,"location":[0,0,0.5],"name":"Hero","size":[0.5,0.5,0.5],"top":0.75}
 ok  armature_new: {"bones":["spine"],"name":"Bones"}
 ok  rig_bind: {"armature":"Bones","meshes":{"Hero":{"unweighted_vertices":8,"weighted":{"spine":0}}},"weights":"envelope"}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Bones"}
-ok  keyframe: {"frame":20,"keyed":["location"],"name":"Bones"}
+ok  keyframe: {"changed":{"location":[[0,4,0],[0,8,0]]},"frame":20,"keyed":["location"],"name":"Bones","note":"this key joins the ones at other_keys, which stay. To
 ok  portal_send: {"arrives_as":"Hero through Room A","crosses_at_frame":11,"frames":[1,20],"note":"the half behind each portal is hidden only when a wall or the portal
 ok  add_primitive: {"bottom":0.25,"location":[0,0,0.5],"name":"Strider","size":[0.5,0.5,0.5],"top":0.75}
 ok  armature_new: {"bones":["hips"],"name":"Legs"}

@@ -28,7 +28,7 @@ def start(shot, frames=FRAMES):
     T("reset_scene")
     T("clip_load", path=f"{shot}/f_0001.png", name="Shot")
     T("add_light", kind="sun", name="Sun", energy=3)
-    T("render", output="look.png", look="standard", engine="cycles", samples=1, width=16, height=16)  # footage keeps its own colours
+    T("color_manage", view="Standard")  # footage keeps its own colours
     return T, s
 
 

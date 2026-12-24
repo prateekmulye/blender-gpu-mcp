@@ -53,7 +53,7 @@ pub fn tools() -> Vec<Tool> {
                      "asleep":flag("Rest until something touches it (default true with an anchor). false lets it sag or fall by itself."),
                      "gap":num(0.0, 1.0, "Bridge gaps up to this many meters (mortar)."),"seed":seed(),"remove":flag("Take the bonds off.")}), &["group"]))
             .timeout(1200),
-        d("crumble", "Let a group fall apart in a travelling front instead of at once: pieces stay in place until the front reaches them. Spreads from a point (at) or along a direction, at a speed in m/s.",
+        d("crumble", "Let a group fall apart in a travelling front instead of at once: pieces stay in place until the front reaches them. Spreads from a point (at) or along a direction, at a speed in m/s. Called again before the bake, it keeps what you leave out.",
           obj(json!({"group":group(),"at":vec3("Point it spreads from."),"direction":vec3("Way the front travels: [0,0,-1] is top down."),
                      "frame":int(1, 1_048_574, "First piece lets go."),"speed":num(0.001, 1000.0, "Front speed, m/s (default 1)."),
                      "ragged":unit("Unevenness of the front (default 0.3)."),"share":num(0.01, 1.0, "Share of pieces that crumble; the rest stays standing."),

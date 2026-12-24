@@ -1,0 +1,105 @@
+{
+ "suite": "tests/plain_edits.py",
+ "tools": {
+  "add_light": {
+   "ok": 5,
+   "refused": 3
+  },
+  "add_primitive": {
+   "ok": 35,
+   "refused": 1
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "checkpoint": {
+   "ok": 2,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 2,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 20,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 4,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 43,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 1,
+   "refused": 0
+  },
+  "node_graph": {
+   "ok": 1,
+   "refused": 0
+  },
+  "optic_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "place_many": {
+   "ok": 5,
+   "refused": 3
+  },
+  "pose_keys": {
+   "ok": 13,
+   "refused": 1
+  },
+  "render": {
+   "ok": 4,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 8,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scene_check": {
+   "ok": 10,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 7,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 14,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 9,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 30,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 62,
+   "refused": 3
+  },
+  "uv_info": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

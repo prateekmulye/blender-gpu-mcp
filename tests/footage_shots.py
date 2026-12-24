@@ -132,7 +132,7 @@ def film(T, shot, size=(480, 270), samples=8, engine="cycles", frames=None):
       links=[{"from": ["Glow", 0], "to": ["Out", 0]}])
     wear(T, "Subject", "White")
     T("set_world", color=[0, 0, 0], strength=0)
-    T("render", output=f"{shot}/look.png", look="standard", engine="workbench", width=16, height=16)  # sets the colour view
+    T("color_manage", view="Standard")  # sets the colour view
     T("render_animation", frames=f"{shot}/true_", **{**look, "samples": 16})
     return s
 

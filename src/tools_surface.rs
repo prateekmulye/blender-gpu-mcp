@@ -5,8 +5,12 @@
 
 use serde_json::{json, Value};
 
-use crate::tools::{name, obj, rel, unit, PathArg, Tool};
+use crate::tools::{name, obj, rel, unit, vec3, PathArg, Tool};
 
+const PICTURES: &[&str] = &[
+    ".png", ".jpg", ".jpeg", ".webp", ".exr", ".tif", ".tiff", ".mp4", ".mov", ".mkv", ".webm",
+    ".avi",
+];
 const IMAGES: &[&str] = &[".png", ".jpg", ".jpeg", ".webp", ".exr", ".tif", ".tiff"];
 
 fn num(lo: f64, hi: f64, desc: &str) -> Value {
@@ -68,6 +72,20 @@ pub fn tools() -> Vec<Tool> {
                      "scale":num(0.0001,10000.0,"Multiply every size and depth (default 1)."),"seed":{"type":"integer","minimum":0,"maximum":10000},
                      "slot":{"type":"integer","minimum":0,"maximum":255,"description":"Material slot (default 0)."},
                      "displacement":{"type":"boolean","description":"Move the real surface in Cycles instead of bump shading. Needs a dense or subdivided mesh."}}), &["objects","material","layers"])),
+        s("show_picture", "Put a picture, numbered frames (shot_0001.png, shot_0002.png...) or a movie on a surface: a poster, a photo in a frame, a TV or phone screen that plays. Makes a new flat picture in the right shape, standing up and facing the front (-Y), or covers an object by its UV map. With replaces it swaps one picture of an object's material for another file and keeps the rest.",
+          obj(json!({"path":rel("Picture, movie, or the first numbered frame."),"play":{"type":"boolean","description":"Play the numbered frames that follow. Movies always play."},
+                     "object":name("Cover this mesh. Leave out for a new flat picture."),"replaces":name("Swap this picture of object's material, named as in list_objects, for path."),"slot":{"type":"integer","minimum":0,"maximum":255,"description":"Material slot of object, such as only the screen (default 0)."},
+                     "name":name("Name of the new picture."),"width":num(0.001,10000.0,"Meters (default 1); the height follows the picture."),
+                     "location":vec3("Center of the new picture, in meters."),"rotation_deg":vec3("Degrees (default [90,0,0], upright)."),
+                     "glow":num(0.0,1000.0,"Light it gives off. 0 is paper lit by the scene; a screen is about 1. Default 0 for a still, 1 for frames and movies."),
+                     "start":{"type":"integer","minimum":-100000,"maximum":1000000,"description":"Scene frame where it starts (default the first)."},
+                     "frames":{"type":"integer","minimum":1,"maximum":100000,"description":"Stop after this many (default all)."},
+                     "loop":{"type":"boolean","description":"Start again at the end. Otherwise it holds the last picture."}}), &["path"]))
+            .paths(&[PathArg { key: "path", exts: PICTURES, output: false }]),
+        s("missing_files", "Which files does this scene need and not find? Lists lost pictures (pink materials), movie clips, sounds, fonts, volumes, caches and linked files, what uses each, and where a file of the same name is in the workspace. With fix it points the scene to that file. It never chooses between two files of the same name.",
+          obj(json!({"fix":{"type":"boolean","description":"Point the scene to the files found. Without it nothing is changed."},
+                     "look_in":rel("Folder to look in. Default: the whole workspace.")}), &[]))
+            .paths(&[PathArg { key: "look_in", exts: &[], output: false }]),
         s("surface_bake", "Bake any material that ends in one Principled BSDF into textures/<name>/: base_color, orm (occlusion, roughness, metallic in R, G, B), normal, and optionally emission, ao, height and alpha. apply swaps in a plain textured material that export_model can write to GLB. from_object bakes a detailed mesh, with its materials, onto a simpler one. Overlapping UV maps are refused; unwrap makes a new map beside the old ones.",
           obj(json!({"object":name("Mesh to bake onto."),"from_object":name("Detailed mesh to bake from (same place)."),"name":name("Texture folder (default the object's name)."),
                      "size":texture_size("Texture size in pixels (default 1024)."),

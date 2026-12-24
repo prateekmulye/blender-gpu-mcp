@@ -31,6 +31,9 @@ from bpy_extras.object_utils import world_to_camera_view
 
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene
 from . import ops as _ops
+from . import outputs
+from .outputs import bundle, save_image, staged
+from .playback import Playback
 
 SCHEMA = "bgmcp.handoff/1"
 CONTROLS = ("beauty", "clay", "depth", "normal", "edges", "pose", "camera")
@@ -313,9 +316,7 @@ def _save_pixels(path, rgb):
         px = np.ones((h, w, 4), dtype=np.float32)
         px[..., :3] = np.clip(rgb, 0, 1)
         img.pixels.foreach_set(px.ravel())
-        img.filepath_raw = path
-        img.file_format = "PNG"
-        img.save()
+        save_image(img, path)
     finally:
         bpy.data.images.remove(img)
 
@@ -505,9 +506,11 @@ def _render_controls(sc, kind, prefix, frames, w, h, samples, near, far, animati
             sv.set(sc, "frame_step", 1)
             sv.set(r, "use_file_extension", True)
             sv.set(r, "filepath", prefix)
+            Playback(sc).to(frames[1])
             bpy.ops.render.render(animation=True)
         else:
             sc.frame_set(frames[0])
+            Playback(sc).to(frames[0])
             sv.set(r, "filepath", prefix)
             bpy.ops.render.render(write_still=True)
     finally:
@@ -516,6 +519,7 @@ def _render_controls(sc, kind, prefix, frames, w, h, samples, near, far, animati
 
 def _render_still(sc, path, frame, args):
     sc.frame_set(frame)
+    Playback(sc).to(frame)
     sc.render.filepath = path
     _ops._configure_render(args)
     bpy.ops.render.render(write_still=True)
@@ -524,6 +528,18 @@ def _render_still(sc, path, frame, args):
 # ---------------------------------------------------------------- handoff_pack
 
 def op_handoff_pack(args):
+    home = _shot_dir(_name(args, "shot"))
+    try:
+        # The list of files (handoff.json) arrives last, so a pack is complete once its list is there.
+        with bundle(home, "handoff.json") as d:
+            return _handoff_pack(args, d, home)
+    except BaseException:
+        if not os.listdir(home):
+            os.rmdir(home)
+        raise
+
+
+def _handoff_pack(args, d, home):
     sc = _scene()
     shot = _name(args, "shot")
     tier_name = _choice(args, "tier", "standard", tuple(TIERS))
@@ -556,12 +572,11 @@ def op_handoff_pack(args):
     engine = _choice(args, "engine", tier["engine"], ("cycles", "eevee", "workbench"))
     samples = _int(args, "samples", tier["samples"], 1, 4096)
     look = args.get("look")
-    d = _shot_dir(shot)
     t0 = time.monotonic()
     files = []
 
     def add(path, kind, **extra):
-        files.append({"path": os.path.relpath(path, _root()), "kind": kind, "bytes": os.path.getsize(path),
+        files.append({"path": os.path.relpath(os.path.join(home, os.path.relpath(path, d)), _root()), "kind": kind, "bytes": os.path.getsize(path),
                       "sha256": _sha256(path), **extra})
 
     old_cam, old_frame = sc.camera, sc.frame_current
@@ -594,6 +609,7 @@ def op_handoff_pack(args):
                 os.makedirs(os.path.dirname(pre), exist_ok=True)
                 r.filepath = pre
                 r.use_file_extension = True
+                Playback(sc).to(frames[1])
                 bpy.ops.render.render(animation=True)
                 _renumber(os.path.dirname(pre), "beauty_", frames)
                 vid = _encode_video(os.path.join(d, "beauty", "beauty_0001.png"), nframes, rate,
@@ -715,7 +731,7 @@ def op_handoff_pack(args):
     mp = os.path.join(d, "handoff.json")
     with open(mp, "w") as fh:
         json.dump(manifest, fh, indent=1)
-    out = {"manifest": mp, "tier": tier_name, "size": [w, h], "frames": frames, "files": len(files),
+    out = {"manifest": os.path.join(home, "handoff.json"), "tier": tier_name, "size": [w, h], "frames": frames, "files": len(files),
            "depth_m": [round(near, 3), round(far, 3)], "camera_move": move["text"], "lens": move["lens"],
            "seconds": round(time.monotonic() - t0, 2)}
     if pose_summary:
@@ -751,7 +767,7 @@ def _renumber(folder, prefix, frames):
     if frames[0] == 0:
         moves.reverse()
     for src, dst in moves:
-        os.replace(src, dst)
+        outputs.move(src, dst)
 
 
 # ---------------------------------------------------------------- plate_ingest
@@ -795,14 +811,15 @@ def op_plate_ingest(args):
             r.image_settings.media_type = "IMAGE"
         r.image_settings.file_format = "PNG"
         r.image_settings.color_mode = "RGB"
-        r.filepath = os.path.join(folder, f"{name}_")
         r.use_file_extension = True
         win = bpy.context.window_manager.windows[0] if bpy.context.window_manager.windows else None
         old = win.scene if win else None
         if win:
             win.scene = tmp
         try:
-            bpy.ops.render.render(animation=True, scene=tmp.name)
+            with bundle(folder) as stage:
+                r.filepath = os.path.join(stage, f"{name}_")
+                bpy.ops.render.render(animation=True, scene=tmp.name)
         finally:
             if win:
                 win.scene = old
@@ -1038,7 +1055,7 @@ def op_continuity_check(args):
     name = _name(args, "clip", required=False) or "image"
     rp = os.path.join(d, f"check_{name}.json")
     _guard_output_path(os.path.realpath(rp), _root())
-    with open(rp, "w") as fh:
+    with staged(rp) as part, open(part, "w") as fh:
         json.dump(report, fh, indent=1)
     report["report"] = rp
     return report

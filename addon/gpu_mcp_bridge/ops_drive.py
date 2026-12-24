@@ -20,6 +20,7 @@ from . import motion_math as mm
 from .ops import OpError, _choice, _name, _num, _obj, _path, _scene
 from .ops_anim import _armature, _frame
 from .ops_rna import BLOCKED_PROPS, PATH_SUBTYPES, _resolve
+from .outputs import staged
 
 PROP_NAME = r"^[A-Za-z][A-Za-z0-9_ .\-]{0,62}$"
 OURS = ("bgmcp_", "cycles", "rigify")
@@ -658,7 +659,7 @@ def op_pose_library(args):
         if not saved:
             raise OpError("there are no poses to export")
         path = _path(args, "export_to", (".json",))
-        with open(path, "w", encoding="utf-8") as f:
+        with staged(path) as part, open(part, "w", encoding="utf-8") as f:
             json.dump({"format": "blender-gpu-mcp poses", "poses": {a.name: {"description": a.asset_data.description if a.asset_data else "", "note": json.loads(a[POSE_KEY])} for a in saved}}, f)
         return {"output": path, "poses": [a.name for a in saved]}
     if action == "import":

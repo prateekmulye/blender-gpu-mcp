@@ -76,6 +76,18 @@ def wait_for_job():
     raise AssertionError("no live job queued")
 
 
+def wait_for_op(op):
+    """Answer what the server asks first, then leave this one waiting."""
+    for _ in range(500):
+        jobs = list(live._state["jobs"].queue)
+        if any(j[0]["op"] == op for j in jobs):
+            return
+        if jobs:
+            live._state["pump"]()
+        time.sleep(0.01)
+    raise AssertionError(f"no {op} queued")
+
+
 def inventory():
     return set(bpy.context.scene.objects.keys())
 
@@ -117,16 +129,27 @@ try:
     for prefix in ([], [{"tool": "list_workspace"}]):
         cubes = [{"tool": "add_primitive", "args": {"name": f"Item{i}", "kind": "cube"}} for i in range(24)]
         send("batch", stop_on_error=False, steps=prefix + cubes)
-        wait_for_job()
+        wait_for_op("add_primitive")
         live.stop()
         live.start(port, ws)
         reply = pump_reply()
         text = reply["content"][0]["text"]
         assert inventory() == before, (inventory() - before, text)
         assert reply["isError"] and text.endswith("stopped") and "uncertain" in text, text
+        if prefix:  # reconnecting comes first, with what is not known about the call before
+            told, text = text.split("\n0 ok list_workspace\n", 1)
+            text = "0 ok list_workspace\n" + text
+            assert "Not known whether this call finished: batch. " in told and "Reconnected to the open Blender" in told, told
         assert len(text.splitlines()) == len(prefix) + 2 and f"{len(prefix)} ERR add_primitive" in text, text
-        if prefix:
-            assert text.startswith("0 ok list_workspace\n"), text
+    # Cut off while it still connects, before the first step: the answer says that it never began.
+    send("batch", stop_on_error=False, steps=[{"tool": "add_primitive", "args": {"name": "Never", "kind": "cube"}}])
+    wait_for_job()
+    assert live._state["jobs"].queue[0][0]["op"] == "ping"
+    live.stop()
+    live.start(port, ws)
+    reply = pump_reply()
+    text = reply["content"][0]["text"]
+    assert reply["isError"] and "This call was not started. " in text and inventory() == before, text
     listener = live._state["thread"]
     live.stop()
     listener.join(3)

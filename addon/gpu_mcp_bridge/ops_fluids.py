@@ -16,7 +16,7 @@ import mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
-from . import ops, water_math
+from . import ops, outputs, water_math
 from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec, progress
 from .ops_anim import _channelbag
 from .ops_vfx import MAX_KEY_SAMPLES, _cache_root, _check_keys, _frames, _names
@@ -418,21 +418,66 @@ def _scene_wind():
         return [0, 0, 0]
 
 
+def rebuilt(op, default, either=()):
+    """Making something again under its name keeps what this call does not mention, and where it was moved to.
+    An empty list takes the listed things out. either: settings that replace each other."""
+    def run(args):
+        name = _name(args, required=False) or default
+        old = bpy.data.objects.get(name)
+        if args.get("remove"):
+            return op(args)
+        given = {k: v for k, v in args.items() if k != "name"}
+        made = json.loads(old.get("bgmcp_made_with", "{}")) if old else {}
+        kept = made.get("args", {})
+        if made:
+            moved = [a - b for a, b in zip(old.location, made["at"])]
+            if max(map(abs, moved)) > 1e-5:
+                kept["location"] = [a + b for a, b in zip(kept.get("location", [0, 0, 0]), moved)]
+        if any(k in given for k in either):
+            kept = {k: v for k, v in kept.items() if k not in either}
+        full = {k: v for k, v in {**kept, **given}.items() if v != []}
+        out = op({"name": name, **full})
+        o = bpy.data.objects[name]
+        o["bgmcp_made_with"] = json.dumps({"args": full, "at": list(o.location)})
+        same = sorted(set(kept) - set(given))
+        if same:
+            out["kept"] = same
+        return out
+    return run
+
+
+def _fog_as_made(o):
+    """The settings a fog was made with, so that a change to one leaves the others alone."""
+    was = json.loads(o["bgmcp_fog"])
+    # Fog from before made_with was recorded lists only these.
+    older = {"visibility_m": was.get("visibility_m"), "size": was.get("size"), "patchy": was.get("patchy"),
+             "ground_layer_m": was.get("ground_layer_m"), "wind": was.get("wind_m_s")}
+    made = dict(was.get("made_with") or {k: v for k, v in older.items() if v is not None})
+    if any(abs(a - b) > 1e-5 for a, b in zip(o.location, made.get("location", [0, 0, 0]))):  # moved by hand since
+        made["location"] = [round(v, 6) for v in o.location]
+    return made
+
+
 def op_fog(args):
     name = _name(args, required=False) or "Fog"
+    old = bpy.data.objects.get(name)
+    if old and not old.get("bgmcp_fog"):
+        raise OpError(f"{name} exists and is not fog")
+    given = {k: v for k, v in args.items() if k != "name"}
+    kept = _fog_as_made(old) if old else {}
+    args = {**kept, **given}
+    if "visibility_m" not in args:
+        raise OpError("new fog needs visibility_m, the distance you can see in it")
     vis = _num(args, "visibility_m", None, 0.05, 1e5)
     size = _vec(args, "size", [40, 40, 6], 0.001, 10000)
     loc = _vec(args, "location", [0, 0, 0])
-    layer = _num(args, "ground_layer_m", 0, 0.001, 1e4) if "ground_layer_m" in args else None
+    layer = _num(args, "ground_layer_m", 0, 0, 1e4) or None
     patchy = _num(args, "patchy", 0, 0, 1)
     patch = _num(args, "patch_size", 4, 0.001, 1e4)
     wind = _vec(args, "wind", _scene_wind(), -1000, 1000)
     color = _vec(args, "color", [1, 1, 1], 0, 1)
     forward = _num(args, "forward", 0.8, -0.95, 0.95)
     seed = _int(args, "seed", 0, 0, 100_000)
-    old = bpy.data.objects.get(name)
-    if old and not old.get("bgmcp_fog"):
-        raise OpError(f"{name} exists and is not fog")
     sc = _scene()
     unit = sc.unit_settings.scale_length
     sigma = CONTRAST / vis * unit
@@ -490,14 +535,19 @@ def op_fog(args):
         o = bpy.data.objects.new(name, me)
         sc.collection.objects.link(o)
     me.name = mat.name = name
-    o.location = loc
+    if not old or "location" in given:
+        o.location = loc
     o.display_type = "WIRE"
-    o["bgmcp_fog"] = json.dumps({"visibility_m": vis, "size": size, "patchy": patchy, "ground_layer_m": layer, "wind_m_s": wind})
+    o["bgmcp_fog"] = json.dumps({"made_with": args, "visibility_m": vis, "size": size, "patchy": patchy, "ground_layer_m": layer, "wind_m_s": wind})
     # Fog scatters light many times over; with none, thick fog renders dark.
     sc.cycles.volume_bounces = max(sc.cycles.volume_bounces, 4)
     sc.cycles.max_bounces = max(sc.cycles.max_bounces, 8)
     across = math.exp(-CONTRAST / vis * size[1] * unit)
-    return {"fog": o.name, "visibility_m": vis, "per_meter": f"{CONTRAST / vis:.4g}", "light_left_across_depth": round(across, 4)}
+    out = {"fog": o.name, "visibility_m": vis, "per_meter": f"{CONTRAST / vis:.4g}", "light_left_across_depth": round(across, 4)}
+    if old:
+        out["changed"] = {k: [kept.get(k), v] for k, v in given.items() if kept.get(k) != v}
+        out["kept"] = sorted(set(kept) - set(given))
+    return out
 
 
 # ------------------------------------------------------------- water
@@ -848,7 +898,7 @@ def op_water_surface(args):
                 progress(f"water frame {f} of {b}")
         if fh:
             fh.close()
-            os.replace(path + ".part", path)
+            outputs.move(path + ".part", path)
     except Exception:
         if fh:
             fh.close()
@@ -932,7 +982,7 @@ def op_fluids_info(args):
             sims.append({"name": o.name, "kind": i.get("liquid") or i.get("gas"), "frames": i["frames"], "cell_m": i["cell_m"], "measured": i.get("measured", []),
                          "cache_missing": not os.path.isdir(os.path.join(_cache_root(), os.path.basename(i["cache"])))})
     return {"waters": waters, "sims": sims,
-            "fogs": [{"fog": o.name, **json.loads(o["bgmcp_fog"])} for o in objs if o.get("bgmcp_fog")],
+            "fogs": [{"fog": o.name, **{k: v for k, v in json.loads(o["bgmcp_fog"]).items() if k != "made_with"}} for o in objs if o.get("bgmcp_fog")],
             "wet": [o.name for o in shaded if any(m and m.get("bgmcp_dry") for m in o.data.materials)],
             "substances": {o.name: m["bgmcp_optic"] for o in shaded for m in o.data.materials if m and m.get("bgmcp_optic")},
             "caustics": {"through": [o.name for o in objs if o.cycles.is_caustics_caster],
@@ -945,6 +995,6 @@ OPS = {
     "wet_surface": op_wet_surface,
     "caustics": op_caustics,
     "fog": op_fog,
-    "water_surface": op_water_surface,
+    "water_surface": rebuilt(op_water_surface, "Water"),
     "fluids_info": op_fluids_info,
 }

@@ -177,6 +177,8 @@ def op_gp_layer(args):
         L.use_lights = bool(args["use_lights"])
     if "tint_color" in args:
         L.tint_color = _rgba(args, "tint_color", [1, 1, 1])[:3]
+    if "tint_factor" in args or ("tint_color" in args and L.tint_factor == 0):
+        # A new color on a layer already tinted keeps its strength.
         L.tint_factor = _num(args, "tint_factor", 1, 0, 1)
     if "offset" in args:
         L.translation = _vec(args, "offset", [0, 0, 0])

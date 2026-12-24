@@ -1,0 +1,9 @@
+{
+ "node_graph": "clear: true empties the graph before the nodes listed are added. Repeated alone it empties it, which is what it says.",
+ "run_op": "runs one Blender operator. props are that operator's own settings, so moving a selection moves it again.",
+ "brush_stroke": "paints or sculpts one more stroke. Color, radius and strength describe that stroke, not a stored setting.",
+ "brush_shape": "cuts or flattens once more, seen from the view given. The view describes that cut, not a stored setting.",
+ "destruct_bake": "simulates again. frames is how long this simulation lasts and keys is whether it is kept, not a stored setting.",
+ "gp_draw": "draws more strokes. Without replace they are added to the frame, which is what it says.",
+ "strike": "one more hit. Speed, radius and frame describe that hit, not a stored setting."
+}

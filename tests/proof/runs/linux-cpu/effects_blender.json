@@ -1,18 +1,18 @@
 {
  "suite": "tests/effects_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py",
- "date": "2026-12-23 07:23 UTC",
- "seconds": 27,
- "commit": "50c0c824e467",
+ "date": "2026-12-24 05:57 UTC",
+ "seconds": 40,
+ "commit": "ad6719400edd",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "9686c0215a9745af",
- "product": "f7e6758042470f2f",
+ "product": "bcc1d012280ebb84",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -166,7 +166,7 @@
    "checks": [
     {
      "what": "max((abs(m - w) for m, w in zip(middle, (0.5, 1.5, 2.5))))",
-     "measured": 0.0122699,
+     "measured": 0.0148069,
      "is": "<",
      "limit": 0.12
     }

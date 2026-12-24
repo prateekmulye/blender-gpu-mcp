@@ -8,7 +8,7 @@ import tempfile
 
 import bpy
 
-from . import ops
+from . import ops, outputs
 from .ops import OpError, _int, _name, _scene
 from .ops_handoff import _sha256
 
@@ -60,6 +60,7 @@ def _publish(target, record, write_blend):
             if target.exists():
                 raise OpError(f"{kind} publish already exists") from exc
             raise
+    outputs.note(str(target))
     return record
 
 

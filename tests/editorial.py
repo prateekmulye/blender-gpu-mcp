@@ -568,9 +568,9 @@ def ntsc():
 
 def scenes():
     """3D scenes in the edit are rendered, so another program can open them."""
-    tool("add_primitive", kind="cube", name="Cube", size=2)
-    tool("keyframe", name="Cube", frame=1, location=[-3, 0, 0])
-    tool("keyframe", name="Cube", frame=60, location=[3, 0, 0])
+    tool("add_primitive", kind="cube", name="Mover", size=2)  # beside the Cube of a new Blender file
+    tool("keyframe", name="Mover", frame=1, location=[-3, 0, 0])
+    tool("keyframe", name="Mover", frame=60, location=[3, 0, 0])
     tool("set_camera", location=[0, -12, 3], target=[0, 0, 0])
     tool("set_timeline", frame_start=1, frame_end=60)
     tool("set_props", target="scene/render", props={"resolution_x": W, "resolution_y": H, "engine": "CYCLES"})

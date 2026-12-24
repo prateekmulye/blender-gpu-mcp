@@ -1,28 +1,28 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene: {"ok":true}
-ok  set_timeline: {"fps":24,"frame_end":24,"frame_start":1}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":24,"frame_start":1}
 ok  add_primitive: {"bottom":0.3,"location":[-0.5,0,0.5],"name":"Ball","size":[0.4,0.4,0.4],"top":0.7}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Ball"}
-ok  keyframe: {"frame":16,"keyed":["location"],"name":"Ball"}
+ok  keyframe: {"changed":{"location":[[-0.5,0,0.5],[-0.5,0,-0.3]]},"frame":16,"keyed":["location"],"name":"Ball","note":"this key joins the ones at other_keys, which stay. To make moti
 ok  add_primitive: {"bottom":-0.05,"location":[0.7,0,0.1],"name":"Crate","size":[0.3,0.3,0.3],"top":0.25}
 ok  add_primitive: {"bottom":-1,"location":[0,0,-1],"name":"Ground","size":[20,20,0],"top":-1}
-ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Ground_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#bcb3aa","material":"Ground_mat"}
 ok  water_surface: {"bodies":["Ball"],"cells":[32,21],"depth":1,"floats":{"Crate":{"share_under":0.267,"z_at_end":0.0707}},"frames":[1,24],"highest":0.0788,"level_change":0.006,"lowest":-0.
 err water_surface: no object named 'Nope'. The scene has: Ball, Crate, Ground, Water
 err water_surface: arguments.resolution must be at most 384
 err water_surface: arguments.floats[0].density must be at most 990
 err water_surface: arguments.store must be one of "cache", "keys"
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798000455,"
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798092014,"
 ok  optic_material: {"material":"Gold","objects":["Ball"],"reflects_head_on":[0.944,0.776,0.373],"roughness":0.1,"substance":"gold"}
 err optic_material: arguments.substance must be one of "water", "sea_water", "ice", "glass", "crystal", "diamond", "oil", "alcohol", "milk", "gold", "silver", "copper", "aluminium", "iron", 
 err optic_material: Ground: not a closed solid, so light would go in and never come out. Close the mesh or give it thickness (add_modifier SOLIDIFY)
 ok  wet_surface: {"frames":[1,24],"materials":["Ground_mat wet"],"objects":["Ground"],"puddles":[0.4,0],"wetness":[1,0.2]}
 err wet_surface: arguments.wetness must be at most 1
 err caustics: no light to focus: add_light first. A small spot or area light far away gives the sharpest pattern
-ok  add_light: {"name":"Lamp"}
+ok  add_light: {"energy":5000,"name":"Lamp"}
 ok  caustics: {"lights":["Lamp"],"method":"fast","onto":["Ground"],"samples":"128 or more","through":["Water"],"warnings":["render with engine cycles; EEVEE does not show these"]}
 ok  fog: {"fog":"Fog","light_left_across_depth":0.0737,"per_meter":"0.1304","visibility_m":30}
-err fog: arguments.visibility_m is required
+err fog: new fog needs visibility_m, the distance you can see in it
 err fog: arguments.visibility_m must be at least 0.05
 ok  fluids_info: {"caustics":{"lights":["Lamp"],"onto":["Ground"],"through":["Water"]},"fogs":[{"fog":"Fog","ground_layer_m":2,"patchy":0.5,"size":[20,20,5],"visibility_m":30,"wind_m_s":[
 ok  liquid_sim: {"cell_m":0.02,"frames":[1,6],"kind":"milk","liquid":"Liquid","measured":[{"frame":1,"highest":null,"liters_in_box":0,"liters_left_box":0,"liters_put_in":0,"liters_shown"

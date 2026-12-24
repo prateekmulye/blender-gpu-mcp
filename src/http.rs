@@ -17,12 +17,14 @@
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+
 use std::thread;
 use std::time::Duration;
 
 use serde_json::{json, Value};
 
+use crate::desk::Desk;
 use crate::mcp;
 use crate::tools::Session;
 
@@ -192,13 +194,7 @@ fn sse(stream: &mut TcpStream, v: &Value) -> io::Result<()> {
     stream.flush()
 }
 
-fn serve_one(
-    mut stream: TcpStream,
-    sess: &Mutex<Session>,
-    port: u16,
-    token: &str,
-    structured: bool,
-) -> io::Result<()> {
+fn serve_one(mut stream: TcpStream, desk: &Arc<Desk>, port: u16, token: &str) -> io::Result<()> {
     stream.set_read_timeout(Some(Duration::from_secs(30)))?;
     let req = match read_request(&stream) {
         Ok(r) => r,
@@ -221,13 +217,14 @@ fn serve_one(
         }
     };
     if msg.get("id").is_none() {
+        // Clients share this port and may use the same request numbers, so a
+        // client's cancel could stop another one's call: not acted on here.
         return respond(&mut stream, 202, "", b""); // a notification
     }
     let wants_sse = req
         .header("accept")
         .is_some_and(|a| a.contains("text/event-stream"))
         && msg["method"] == "tools/call";
-    let mut s = sess.lock().unwrap_or_else(|e| e.into_inner());
     let mut changed = false;
     if wants_sse {
         stream.write_all(
@@ -237,19 +234,12 @@ fn serve_one(
         let notify: mcp::Notify = Box::new(move |v: &Value| {
             let _ = sse(&mut out, v);
         });
-        if let Some(r) = mcp::handle(&mut s, &msg, structured, &mut changed, notify) {
+        if let Some(r) = desk.handle(&msg, &mut changed, notify) {
             sse(&mut stream, &r)?;
         }
         Ok(())
     } else {
-        let r = mcp::handle(
-            &mut s,
-            &msg,
-            structured,
-            &mut changed,
-            Box::new(|_: &Value| {}),
-        );
-        drop(s);
+        let r = desk.handle(&msg, &mut changed, Box::new(|_: &Value| {}));
         let body = r.map(|v| v.to_string()).unwrap_or_default();
         respond(&mut stream, 200, "application/json", body.as_bytes())
     }
@@ -263,7 +253,7 @@ pub fn serve(
     structured: bool,
 ) -> io::Result<()> {
     let port = listener.local_addr()?.port();
-    let sess = Arc::new(Mutex::new(sess));
+    let desk = Desk::new(sess, structured);
     let token = Arc::new(token);
     let active = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming() {
@@ -273,9 +263,9 @@ pub fn serve(
             continue;
         }
         active.fetch_add(1, Ordering::SeqCst);
-        let (sess, token, active) = (sess.clone(), token.clone(), active.clone());
+        let (desk, token, active) = (desk.clone(), token.clone(), active.clone());
         thread::spawn(move || {
-            let _ = serve_one(stream, &sess, port, &token, structured);
+            let _ = serve_one(stream, &desk, port, &token);
             active.fetch_sub(1, Ordering::SeqCst);
         });
     }

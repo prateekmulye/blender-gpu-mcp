@@ -173,7 +173,8 @@ def _():
     g = green()
     assert all((v < 0.05) == (math.dist(p[:2], (-0.5, 0)) < 0.35) for v, p in zip(g, at) if not 0.29 < math.dist(p[:2], (-0.5, 0)) < 0.41)
     paint("Smear", [[-0.5, 0, 0], [0.3, 0, 0]])
-    assert min(v for v, p in zip(green(), at) if p[0] > 0.05) < 0.9
+    carried = min(v for v, p in zip(green(), at) if p[0] > 0.05)
+    assert carried < 0.9, f"the smear carries less colour along: {carried:.2f} of the way back to white, and it should be under 0.90"
 
 
 seen(W, "Paint a model by projecting pictures from an image model", "tests/surface.py", 'assert min(held) > 26, held', ["surface_views", "surface_project"])

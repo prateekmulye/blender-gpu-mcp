@@ -1,0 +1,61 @@
+{
+ "suite": "tests/jobs.py",
+ "tools": {
+  "add_light": {
+   "ok": 4,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 11,
+   "refused": 0
+  },
+  "bake_physics": {
+   "ok": 3,
+   "refused": 1
+  },
+  "cloth": {
+   "ok": 2,
+   "refused": 0
+  },
+  "guide": {
+   "ok": 2,
+   "refused": 0
+  },
+  "job": {
+   "ok": 46,
+   "refused": 3
+  },
+  "keyframe": {
+   "ok": 8,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 7,
+   "refused": 0
+  },
+  "mesh_edit": {
+   "ok": 2,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 4,
+   "refused": 5
+  },
+  "reset_scene": {
+   "ok": 7,
+   "refused": 0
+  },
+  "rigid_body": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 5,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 3,
+   "refused": 0
+  }
+ }
+}

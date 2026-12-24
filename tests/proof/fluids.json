@@ -23,7 +23,7 @@
   },
   "fog": {
    "ok": 1,
-   "refused": 0
+   "refused": 1
   },
   "gas_sim": {
    "ok": 2,
