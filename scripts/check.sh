@@ -34,8 +34,9 @@ python3 scripts/counts.py --check   # the numbers in the docs are the server's o
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 # A merge can drop a line below without a conflict. Every suite with claims must be run here.
+lines=$(grep -v "^ *#" "$0")   # not a pipe into grep -q: it stops reading early, and pipefail calls that a miss
 for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
-  grep -v "^ *#" "$0" | grep -q -- " $suite" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
+  grep -q -- " $suite" <<<"$lines" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
 done
 python3 scripts/catalog.py check --exe target/debug/blender-gpu-mcp   # the catalog page says what the server says
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
