@@ -59,7 +59,8 @@ def tick():
 bpy.app.timers.register(tick, persistent=True)
 """)
 start = desk / "blender"
-start.write_text(f'#!/bin/sh\nexec "{blender}" --enable-event-simulate --factory-startup --python "{desk}/artist.py" "$@"\n')
+drawn = "--gpu-backend opengl " if sys.platform == "linux" else ""  # software Vulkan crashes Blender after a while, see in_window.py
+start.write_text(f'#!/bin/sh\nexec "{blender}" {drawn}--enable-event-simulate --factory-startup --python "{desk}/artist.py" "$@"\n')
 start.chmod(0o755)
 
 

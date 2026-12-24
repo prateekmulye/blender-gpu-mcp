@@ -1,2 +1,2 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-PRECISE PASS (flange: precision 7.7 ms vs Blender booleans 64 ms)
+PRECISE PASS (flange: precision 5.1 ms vs Blender booleans 136 ms)
