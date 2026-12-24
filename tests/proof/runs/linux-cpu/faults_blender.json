@@ -1,9 +1,9 @@
 {
  "suite": "tests/faults_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
- "date": "2026-12-24 03:35 UTC",
+ "date": "2026-12-24 03:54 UTC",
  "seconds": 4,
- "commit": "6e3597aaeaa6",
+ "commit": "79cd65d6c13c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "02891952b3760c23",
- "product": "c2d43ceeb8846e9b",
+ "tests": "c25b9bf47f316e52",
+ "product": "bc0bdec1ed4d846c",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -293,6 +293,221 @@
        1.0,
        1.0
       ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A copy of an object has its hand edits, paint, settings and parts, in one call",
+   "line": "self.assertEqual([tuple(v.co) for v in new.data.vertices], [tuple(v.co) for v in self.crate.data.vertices])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[tuple(v.co) for v in new.data.vertices]",
+     "measured": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Changing a copy leaves the original alone",
+   "line": "self.assertEqual([tuple(v.co) for v in self.crate.data.vertices], before)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[tuple(v.co) for v in self.crate.data.vertices]",
+     "measured": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The copy of an animated object moves the same way from its own place",
+   "line": "self.assertAlmostEqual((bpy.data.objects[\"Crate 2\"].location - mathutils.Vector((3, 7, 0.5))).length, 0, places=4)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The list of objects names the ones that are easy to mix up, before anything is moved",
+   "line": "self.assertEqual(page[\"look_alikes\"], [\"Crate, Crate.001\", \"Lamp left, Lamp right\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "page['look_alikes']",
+     "measured": [
+      "Crate, Crate.001",
+      "Lamp left, Lamp right"
+     ],
+     "is": "==",
+     "limit": [
+      "Crate, Crate.001",
+      "Lamp left, Lamp right"
      ]
     }
    ]

@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 55 tests
@@ -17,12 +17,13 @@ ok
 test find::tests::edits_find_the_tool_that_edits ... ok
 test find::tests::every_tool_is_found_by_its_own_name ... ok
 test find::tests::plain_requests_find_their_tool ... tune: 99% of 154 in the first 5
+  missed "put the lamp on top of the box" wants ["transform"], got ["add_primitive", "add_light", "prop_new", "light_rig", "list_objects"]
   missed "heavy rain falling" wants ["particles"], got ["rigid_body", "terrain_erode", "wet_surface", "lod_make", "terrain_new"]
 measured: 99% of the requests it was tuned on (floor 90%)
 held_out: 83% of 104 in the first 5
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["style_measure", "color_manage", "surface_views", "style_info", "surface_project"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "clip_use", "world_sky", "transform", "render_settings"]
-  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "render_sprites", "gp_modifier", "custom_props", "blender_status"]
+  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "render_sprites", "gp_modifier", "custom_props", "biped_new"]
   missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "render"]
   missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["keyframe", "solve_camera", "turntable", "solve_object", "motion_import"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
@@ -37,7 +38,7 @@ held_out: 83% of 104 in the first 5
   missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["style_brief", "strip_add", "rig_transfer", "edit_check", "handoff_pack"]
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "clip_load", "show_picture", "plate_ingest", "missing_files"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["missing_files", "list_workspace", "render_animation", "save_blend", "delivery_pack"]
-  missed "Show me what we're working on right now." wants ["project"], got ["style_measure", "cutout_load", "time_solid", "job", "transform"]
+  missed "Show me what we're working on right now." wants ["project"], got ["style_measure", "blender_status", "cutout_load", "time_solid", "job"]
 measured: 83% of the unseen requests (floor 75%)
 ok
 test find::tests::says_has_one_line_for_every_tool_and_no_others ... ok
@@ -87,7 +88,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.54s
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.87s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -100,5 +101,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
 

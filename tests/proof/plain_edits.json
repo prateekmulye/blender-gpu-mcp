@@ -6,8 +6,8 @@
    "refused": 3
   },
   "add_primitive": {
-   "ok": 11,
-   "refused": 0
+   "ok": 15,
+   "refused": 1
   },
   "biped_new": {
    "ok": 1,
@@ -22,11 +22,19 @@
    "refused": 0
   },
   "keyframe": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "list_objects": {
-   "ok": 20,
+   "ok": 28,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 1,
+   "refused": 0
+  },
+  "optic_material": {
+   "ok": 1,
    "refused": 0
   },
   "place_many": {
@@ -46,7 +54,11 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 5,
+   "ok": 6,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 1,
    "refused": 0
   },
   "scene_check": {
@@ -54,15 +66,15 @@
    "refused": 0
   },
   "set_camera": {
-   "ok": 6,
+   "ok": 7,
    "refused": 0
   },
   "set_material": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "set_props": {
-   "ok": 8,
+   "ok": 9,
    "refused": 0
   },
   "set_timeline": {
@@ -70,8 +82,12 @@
    "refused": 0
   },
   "transform": {
-   "ok": 46,
+   "ok": 47,
    "refused": 2
+  },
+  "uv_info": {
+   "ok": 1,
+   "refused": 0
   }
  }
 }

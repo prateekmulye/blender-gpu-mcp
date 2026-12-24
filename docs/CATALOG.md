@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,977 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,680 bytes |
-| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,817 bytes |
-| `serve --toolsets all` | Everything at once | 262 | 396,810 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,433 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,950 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,666 bytes |
+| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,752 bytes |
+| `serve --toolsets all` | Everything at once | 262 | 396,783 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,406 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -60,7 +60,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 
 ### blender_status
 
-Blender version, platform, workspace folder and detected features (for example Gaussian splat import in Blender 5.3).
+Blender version, platform, workspace folder and detected features.
 
 - **Nearby jobs:** `gpu_info` (which graphics card renders); `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
@@ -94,26 +94,26 @@ Start an empty scene (metric units, empty world).
 
 ### list_objects
 
-List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the offset of the next page.
+List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the next page.
 
 - **Nearby jobs:** `describe` (every setting of one thing); `scene_check` (what the camera sees); `mesh_info` (one mesh's geometry)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"limit": 500, "offset": 100}`
 - **Replies with:** next_offset, objects
-- **Limits:** Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
+- **Limits:** Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses. look_alikes names objects that the same words could mean; picture_note says when left in the picture is not -x.
 
 ### add_primitive
 
-Add a mesh primitive (to copy an object, use place_many). Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.
+Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
-- **Nearby jobs:** `mesh_from_data` (exact own shape); `precise_model` (machined parts); `curve_new` (pipes and rails); `prop_new` (plants, rocks, lamps)
+- **Nearby jobs:** `place_many` (many copies in rows or a ring); `mesh_from_data` (exact own shape); `precise_model` (machined parts); `curve_new` (pipes and rails); `prop_new` (plants, rocks, lamps)
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** `{"kind": "cube", "name": "A"}`
 - **Replies with:** bottom, location, name, size, top
 - **Check with:** `scene_check`, `list_objects`
-- **Limits:** The name must be free.
+- **Limits:** kind copy with of makes one true copy of any object, with its own mesh, the same materials and everything parented to it. The name must be free.
 - **Proven for:** Add primitives: cube, spheres, cylinder, cone, plane, torus; Line up objects along an axis; Scatter positions and turns at random; Mirror an object; Duplicate, linked or independent; Hide objects from the view or the render; and 161 more
 
 ### transform
@@ -309,8 +309,8 @@ Key an object's location, rotation or scale at a frame. Exports as a glTF animat
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"frame": 1, "location": [0, 0, 1], "name": "Box"}`
-- **Replies with:** frame, keyed, name
+- **Example that ran:** `{"frame": 1, "name": "Knob"}`
+- **Replies with:** frame, keyed, name, pose
 - **Check with:** `anim_info`
 - **Limits:** Only location, rotation and scale.
 - **Proven for:** Show motion paths; Reshape motion in the graph editor: ease, smooth, clean, flip; Retime and copy keys in the dope sheet; Loop, add noise and other curve modifiers; Layer and blend whole actions (NLA); Set breakdowns, push and relax objects; and 8 more
@@ -917,7 +917,7 @@ A 3D curve through points (bezier with auto handles, poly or nurbs), optionally 
 
 Put many copies of one or more objects in rows or a ring in one call, each a little different: 40 houses along a street, chairs around a table, columns, trees in an orchard. Copies are ordinary objects that share the original's mesh, and take its children along. With several objects they are mixed evenly. Each copy stands with its lowest point on the ground.
 
-- **Nearby jobs:** `scatter` (thousands over a surface or along a road); `city_new` (a whole city); `add_modifier` (an array that stays one object)
+- **Nearby jobs:** `add_primitive` (one copy with its own mesh (kind copy)); `scatter` (thousands over a surface or along a road); `city_new` (a whole city); `add_modifier` (an array that stays one object)
 - **Needs first:** an object to copy
 - **Changes:** the scene
 - **After a crash:** repeated
@@ -1970,8 +1970,8 @@ Give objects a real substance that reflects and bends light by its measured numb
 - **Needs first:** closed mesh for clear things
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"objects": ["Ball"], "roughness": 0.1, "substance": "gold"}`
-- **Replies with:** material, objects, reflects_head_on, roughness, substance
+- **Example that ran:** `{"objects": ["Knob"], "substance": "water"}`
+- **Replies with:** half_gone_after_m, ior, material, objects, reflects_head_on, roughness, substance
 - **Check with:** `render`
 - **Limits:** Cycles shows it best.
 - **Proven for:** Water, fog, wet looks and light through water

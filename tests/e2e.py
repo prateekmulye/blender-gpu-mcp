@@ -1052,7 +1052,8 @@ for size in (None, 1_048_575, 1_048_576, 1_048_577):
     page = data(tool("list_objects"))
     found = [o["name"] for o in page["objects"]]
     if count == 12:
-        assert set(page) == {"objects"}  # preserve the small-scene response
+        # A small scene is one page. Twelve names that differ only in their number are said to be easy to mix up.
+        assert set(page) == {"objects", "look_alikes", "look_alikes_note"} and page["look_alikes"] == [", ".join(tiles[:4]) + " and 8 more"], page
     else:
         assert len(found) == 100
         for offset in range(100, 8001, 500):

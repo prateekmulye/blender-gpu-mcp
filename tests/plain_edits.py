@@ -227,6 +227,35 @@ def main():
     got = call("render", device="cpu", output="own.png")
     assert got["samples"] == 64, got
     assert call("describe", target=scene + "/cycles")["values"]["samples"] == 4096
+
+    # What is easy to mix up is said by the list, before anything is moved.
+    call("reset_scene")
+    call("add_primitive", kind="cube", name="Chest", location=[0, 0, 0.5])
+    call("add_primitive", kind="uv_sphere", name="Knob", location=[0, -0.6, 0.5], size=0.2)
+    call("set_material", name="Chest", material="Oak", base_color=[0.4, 0.2, 0.1, 1])
+    call("set_camera", location=[0, 9, 3], target=[0, 0, 0.5])
+    page = call("list_objects")
+    assert "world -X" in page["picture_note"] and "look_alikes" not in page, page
+    # A copy is the thing itself again, in one call.
+    got = call("add_primitive", kind="copy", of="Chest", name="Chest 2", location=[3, 0, 0.5])
+    assert got["copy_of"] == "Chest" and row("Chest 2")["materials"] == ["Oak"] and near(row("Chest")["location"], [0, 0, 0.5]), got
+    assert call("list_objects")["look_alikes"] == ["Chest, Chest 2"]
+    got = call("transform", name="Chest 2", move_by=[-1, 0, 0], in_view=True)
+    assert near(row("Chest 2")["location"], [4, 0, 0.5]) and got["moved_in_picture"] == "1 m left", got
+    assert "goes with kind copy" in refused("add_primitive", kind="cube", name="X", of="Chest")
+    got = call("optic_material", objects=["Knob"], substance="water")
+    assert 1.3 < got["ior"] < 1.4 and len(got["half_gone_after_m"]) == 3, got
+    # Its parts come along, and the copy of a hidden template can be seen.
+    call("run_op", op="object.parent_set", objects=["Chest", "Knob"], props={"type": "OBJECT", "keep_transform": True})
+    call("set_props", target="objects/Chest", props={"hide_render": True})
+    got = call("add_primitive", kind="copy", of="Chest", name="Chest 3", location=[-3, 0, 0.5])
+    assert got["with_parts"] == 1 and "the copy is not" in got["shown"], got
+    assert row("Chest")["hidden_in"] == ["render"] and "hidden_in" not in row("Chest 3") and row("Knob.001")["parent"] == "Chest 3"
+    # A key that is given no pose says which pose it took, and a mesh without a UV map says so.
+    assert "the pose it has now" in call("keyframe", name="Knob", frame=1)["pose"]
+    call("mesh_from_data", name="Sail", vertices=[[0, 0, 0], [1, 0, 0], [0, 0, 1]], faces=[[0, 1, 2]])
+    got = call("uv_info", object="Sail")
+    assert got["uv"] is None, got
     s.close()
     print("OK")
 

@@ -55,5 +55,10 @@
  {"claim": "The noise of the reference is not blamed on the draft", "test": "tests/draft_quality.py", "line": "assert abs(b - a) < 0.08 * a and abs(b - a) < abs(raw - a), (a, b, raw)"},
  {"claim": "Lost textures and sounds are named, found again by name, and the picture is the same after the fix", "test": "tests/lost_files.py", "line": "assert all(abs(a - b) < 0.01 for a, b in zip(red, after)), (red, after)"},
  {"claim": "Of two lost-file candidates with the same name neither is taken without being told which", "test": "tests/lost_files.py", "line": "assert \"more than one file\" in rows[\"blue.png\"][\"note\"] and \"now\" not in rows[\"blue.png\"], got"},
- {"claim": "A render that is not told uses the size, samples and transparency the artist set, and says which", "test": "tests/plain_edits.py", "line": "assert {k: got[k] for k in asked} == asked and \"scene_changed\" not in got, got"}
+ {"claim": "A render that is not told uses the size, samples and transparency the artist set, and says which", "test": "tests/plain_edits.py", "line": "assert {k: got[k] for k in asked} == asked and \"scene_changed\" not in got, got"},
+ {"claim": "A copy of an object has its hand edits, paint, settings and parts, in one call", "test": "tests/faults_blender.py", "line": "self.assertEqual([tuple(v.co) for v in new.data.vertices], [tuple(v.co) for v in self.crate.data.vertices])"},
+ {"claim": "Changing a copy leaves the original alone", "test": "tests/faults_blender.py", "line": "self.assertEqual([tuple(v.co) for v in self.crate.data.vertices], before)"},
+ {"claim": "The copy of an animated object moves the same way from its own place", "test": "tests/faults_blender.py", "line": "self.assertAlmostEqual((bpy.data.objects[\"Crate 2\"].location - mathutils.Vector((3, 7, 0.5))).length, 0, places=4)"},
+ {"claim": "The list of objects names the ones that are easy to mix up, before anything is moved", "test": "tests/faults_blender.py", "line": "self.assertEqual(page[\"look_alikes\"], [\"Crate, Crate.001\", \"Lamp left, Lamp right\"])"},
+ {"claim": "The list of objects says so when left in the picture is not the world's minus x", "test": "tests/plain_edits.py", "line": "assert \"world -X\" in page[\"picture_note\"] and \"look_alikes\" not in page, page"}
 ]

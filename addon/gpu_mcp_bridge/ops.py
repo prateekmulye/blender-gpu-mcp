@@ -484,14 +484,63 @@ def op_list_objects(args):
     page = {"objects": out}
     if moving:
         page["animated_note"] = "anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}"
+    mixed = _look_alikes(objects) if offset == 0 else []
+    if mixed:
+        page["look_alikes"] = mixed
+        page["look_alikes_note"] = "each line is objects that the same words could mean. If the request fits more than one and does not say which, ask before you change any"
+    right = _picture_right()
+    if right:
+        page["picture_note"] = (f"the camera does not look along +Y: right in its picture is world {right}, left is the opposite. "
+                                "For left, right, nearer or farther as someone sees it, use transform with move_by and in_view true")
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
     return page
 
 
+def _words(name):
+    return tuple(w for w in re.split(r"[\W\d_]+", name.lower()) if w)
+
+
+def _look_alikes(objects):
+    """Groups of objects of one type that the same words could mean, the ones with fewest members first."""
+    groups = {}
+    for o in objects:
+        words = _words(o.name)
+        if words:
+            groups.setdefault((o.type, words), []).append(o.name)
+            for i in range(len(words) if len(words) > 1 else 0):
+                groups.setdefault((o.type, words[:i] + (None,) + words[i + 1:]), []).append(o.name)
+    # Names that share all but one word are often the parts of one thing when there are many of them.
+    found = [names for (_, words), names in groups.items() if len(names) > 1 and (None not in words or len(names) <= 4)]
+    out, told = [], []
+    for names in sorted(found, key=lambda n: (-len(n), n)):
+        if not any(set(names) <= t for t in told):
+            told.append(set(names))
+            out.append(names)
+    return [", ".join(n[:4]) + (f" and {len(n) - 4} more" if len(n) > 4 else "") for n in sorted(out, key=lambda n: (len(n), n))[:6]]
+
+
+def _picture_right():
+    """The world direction that is right in the camera's picture, in words. None without a camera, or when it is close to +X, as most expect."""
+    cam = _scene().camera
+    if cam is None:
+        return None
+    way = _world(cam).to_3x3().normalized().col[0]
+    if way.x > 0.87:  # within 30 degrees
+        return None
+    for i, axis in enumerate("XYZ"):
+        if abs(way[i]) > 0.96:
+            return ("+" if way[i] > 0 else "-") + axis
+    return str([round(v, 2) for v in way])
+
+
 def op_add_primitive(args):
-    kind = _choice(args, "kind", "cube", PRIMITIVES)
+    kind = _choice(args, "kind", "cube", (*PRIMITIVES, "copy"))
     name = _name(args)
+    if kind == "copy":
+        return _copy_of(args, name)
+    if "of" in args:
+        raise OpError(f"of names what to copy, so it goes with kind copy. For a new {kind}, leave of out")
     taken = name in bpy.data.objects
     size = _num(args, "size", 1.0, 0.001, 1000)
     loc = _vec(args, "location", [0, 0, 0])
@@ -522,11 +571,92 @@ def op_add_primitive(args):
         out = _placed(o, args, new=True)
         if taken:
             out["note"] = (f"{name} already existed, so this is a second object called {o.name}, made new and not copied. Use transform to change {name}, "
-                           "place_many for true copies of it, or delete_object to take this one out")
+                           "kind copy for a true copy of it, or delete_object to take this one out")
+        elif COPY_WORDS & set(_words(name)):
+            meant = [x.name for x in _scene().objects if x != o and _words(x.name) and set(_words(x.name)) == set(_words(name)) - COPY_WORDS]
+            if meant:
+                out["note"] = f"this is a new {kind}, not a copy of {meant[0]}. For a true copy: delete_object {o.name}, then add_primitive with kind copy and of {meant[0]}"
         return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)
         raise
+
+
+COPY_WORDS = {"copy", "copied", "duplicate", "clone", "second", "another", "new"}
+
+
+def _copy_of(args, name):
+    """A true copy of any object, as Blender's own Duplicate makes it: its own mesh, the same materials, with everything parented to it."""
+    if "of" not in args:
+        raise OpError("kind copy needs of: the name of the object to copy")
+    if "size" in args or "segments" in args:
+        raise OpError("size and segments shape a new primitive. Give a copy its size with scale")
+    source = _obj(_name(args, "of"))
+    layer = bpy.context.view_layer
+    family = [source] + [c for c in source.children_recursive if c.name in layer.objects]
+    taken = name in bpy.data.objects
+    if source.name not in layer.objects:
+        raise OpError(f"{source.name} is in a collection that is switched off, so it cannot be copied. Nothing was changed")
+    picked, active = [x for x in layer.objects if x.select_get()], layer.objects.active
+    before, hidden = set(bpy.data.objects), [(x, x.hide_viewport, x.hide_get(), x.hide_select) for x in family]
+    made = []
+    try:
+        for x in family:  # Blender copies only what can be selected
+            x.hide_viewport = x.hide_select = False
+            x.hide_set(False)
+        _select_only(family)
+        if all(x.select_get() for x in family):
+            bpy.ops.object.duplicate(linked=False)
+            made = [x for x in bpy.data.objects if x not in before]
+    finally:
+        for x, off, eye, fixed in hidden:
+            x.hide_set(eye)
+            x.hide_viewport, x.hide_select = off, fixed
+    try:
+        tops = [x for x in made if x.parent not in made]
+        if len(made) != len(family) or len(tops) != 1:
+            raise OpError(f"{source.name} is in a hidden collection, so Blender cannot copy it. Show the collection first. Nothing was changed")
+        o = tops[0]
+        o.name = name
+        if o.data and o.data.users == 1:
+            o.data.name = name
+        was = o.location.copy()
+        _apply_transform_args(o, args)
+        out = _placed(o, args)
+        _move_keys(o, o.location - was)
+    except OpError:
+        for x in made:
+            bpy.data.objects.remove(x, do_unlink=True)
+        raise
+    finally:
+        _select_only([x for x in picked if x.name in layer.objects])
+        layer.objects.active = active
+    out["copy_of"] = source.name
+    if len(made) > 1:
+        out["with_parts"] = len(made) - 1
+    if source.hide_render or source.hide_viewport:
+        o.hide_render = o.hide_viewport = False
+        out["shown"] = f"{source.name} is hidden and the copy is not"
+    if (o.location - was).length < 1e-6:
+        out["note"] = f"it is in the same place as {source.name}. Move it with transform, for example move_by with in_view"
+    elif taken:
+        out["note"] = f"{name} was taken, so the copy is called {o.name}"
+    return out
+
+
+def _move_keys(o, by):
+    """An animated place comes back at the next frame, so its keys move along."""
+    from .ops_anim import _fcurves
+    action = o.animation_data and o.animation_data.action
+    if not by.length or not action or action.users > 1:
+        return
+    for f in _fcurves(o):
+        if f.data_path == "location":
+            for k in f.keyframe_points:
+                k.co.y += by[f.array_index]
+                k.handle_left.y += by[f.array_index]
+                k.handle_right.y += by[f.array_index]
+            f.update()
 
 
 def _apply_transform_args(o, args):
@@ -809,11 +939,9 @@ def _select_only(objs):
 
 def _alike(name):
     """Other objects a person could mean by the same words: Crate.001 for Crate, Lamp left for Lamp right."""
-    def words(n):
-        return [w for w in re.split(r"[\W\d_]+", n.lower()) if w]
-    mine, out = words(name), []
+    mine, out = _words(name), []
     for o in _scene().objects:
-        its = words(o.name)
+        its = _words(o.name)
         if o.name != name and mine and len(its) == len(mine) and sum(a != b for a, b in zip(mine, its)) <= (len(mine) > 1):
             out.append(o.name)
     return out

@@ -6,7 +6,7 @@ blender_status: version installed working connected health alive running ready w
 gpu_info: graphics card metal nvidia cuda amd hardware speed faster device acceleration
 reset_scene: blank empty new file start over fresh begin again wipe clear everything clean slate
 list_objects: which picture image file texture does this use is it locked what is in my scene how many objects where are they inventory contents positions names see what exists which objects and colors, how bright is each lamp, light strength, camera lens, what is hidden, lost something, where is it, messy scene, what do I have, is it still there
-add_primitive: put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object, something to compare the size with, simple shape, box, ball
+add_primitive: copy an object, duplicate it, another one just like it, a second one, put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object, something to compare the size with, simple shape, box, ball
 transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower stand onto on top of rest sit twice as tall, twice as big, half the size, put it on top of, move it left, right, nearer or farther in the shot, as the camera sees it
 delete_object: remove get rid throw away erase trash discard take out clear
 join_objects: combine merge parts single mesh together one object unite
