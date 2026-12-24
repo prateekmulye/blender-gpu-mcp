@@ -693,7 +693,7 @@ def _shape(target):
     if data is None or not points.supported(data) or not hasattr(target, "path_from_id"):
         return None
     try:
-        m = points.TAIL.search(target.path_from_id().replace("[", "/").replace("]", "").replace(".", "/"))
+        m = points.tail(target.path_from_id().replace("[", "/").replace("]", "").replace(".", "/"))
     except ValueError:
         return None
     spot = points.read(m[0], data) if m else None
