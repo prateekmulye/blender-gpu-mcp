@@ -705,6 +705,9 @@ def _copy_of(args, name):
     if source.hide_render or source.hide_viewport:
         o.hide_render = o.hide_viewport = False
         out["shown"] = f"{source.name} is hidden and the copy is not"
+    hits = [] if (o.location - was).length < 1e-6 else _runs_into(o)
+    if hits:
+        out["runs_into"] = f"its box goes into {', '.join(hits[:4])}" + (f" and {len(hits) - 4} more" if len(hits) > 4 else "") + ". Unless that is meant, move it. At the end of a row, measure from the last one, not from the one that was copied"
     if (o.location - was).length < 1e-6:
         out["note"] = f"it is in the same place as {source.name}. Move it with transform, for example move_by with in_view"
     elif taken:
@@ -809,6 +812,23 @@ def _inside(o):
         its = _sides(x) if _ends(x) else [(v, v) for v in _world(x).translation]
         if all(a[0] - 1e-4 <= b[0] and b[1] <= a[1] + 1e-4 for a, b in zip(box, its)):
             out.append(x)
+    return out
+
+
+def _runs_into(o):
+    """Things whose bounds the bounds of o go into, by more than a millimeter. What holds it whole, such as a room, is left out."""
+    objects = _scene().objects
+    if len(objects) > MANY or _ends(o) is None:
+        return []
+    bpy.context.view_layer.update()
+    box, own = _sides(o), {o, *o.children_recursive}
+    out = []
+    for x in objects:
+        if x in own or x.type not in SOLID or x.hide_render or _ends(x) is None:
+            continue
+        its = _sides(x)
+        if all(min(a[1], b[1]) - max(a[0], b[0]) > 1e-3 for a, b in zip(box, its)) and not all(b[0] <= a[0] and a[1] <= b[1] for a, b in zip(box, its)):
+            out.append(x.name)
     return out
 
 
@@ -1097,7 +1117,8 @@ def op_which_one(args):
             pairs.append(g)
     told = {"names": sorted(o.name for g in pairs for o in g)}
     if names is not None:
-        told["groups"] = ["It could be " + " or ".join(f"{o.name} (at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]
+        paint = lambda o: next((c + ", " for s in getattr(o, "material_slots", []) if s.material and (c := _mat_color(s.material))), "")
+        told["groups"] = ["It could be " + " or ".join(f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]
     return told
 
 

@@ -96,11 +96,29 @@ class OneBack(unittest.TestCase):
             self.back("Lamp", mixed=[1])
         self.assertEqual(scene(), was)
 
+    def test_a_new_material_mixed_further_by_hand_is_not_taken_off(self):
+        """Off the object it would have no user, and Blender drops such a material from the next file."""
+        lamp = bpy.data.objects["Lamp"]
+        self.do("set_material", name="Lamp", material="New", base_color=[1, 0, 0, 1])
+        color = bpy.data.materials["New"].node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+        color.default_value = (0.1, 0.2, 0.9, 1)
+        self.save()
+        got = self.back("Lamp", by_hand=[len(self.saves) - 2])
+        self.assertEqual((got["put_back"], got["changed_since"], lamp.active_material.name), ({}, ["material New"], "New"))
+        # The same when the change before it also gave the lamp another shape, whose mesh brings its own slots.
+        ops.op_set_material({"name": "Lamp", "material": "Newer", "base_color": [1, 0, 0, 1]})
+        lamp.data.vertices[0].co.x -= 1
+        self.save()
+        bpy.data.materials["Newer"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.1, 0.2, 0.9, 1)
+        got = self.back("Lamp")
+        self.assertEqual((list(got["put_back"]), got["changed_since"], lamp.active_material.name), (["mesh"], ["material Newer"], "Newer"))
+
     def test_a_join_is_not_half_undone(self):
         self.do("join", names=["Lamp", "Cup"])
         was = scene()
-        with self.assertRaisesRegex(ops.OpError, "Cup disappeared in the same change"):
+        with self.assertRaises(ops.OpError) as told:
             self.back("Lamp")
+        self.assertIn("Cup disappeared in the same change", str(told.exception))
         self.assertEqual(scene(), was)
 
     def test_a_parent_that_is_gone_is_not_reported_as_put_back(self):

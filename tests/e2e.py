@@ -952,8 +952,8 @@ tool("set_camera", location=[0, -3, 1], target=[0, 0, 0])
 tool("add_light", kind="point", name="Rim", location=[2, -2, 2], energy=200)
 device = data(tool("gpu_info"))
 small = dict(engine="cycles", device=device["device"].lower(), samples=1, width=64, height=64)
-# Configure the source scene too. A scene strip uses its own Cycles device and samples.
-still = data(tool("render", output="anim/spinner.png", denoise=False, **small))
+# Configure the source scene for good. A scene strip uses its own Cycles device and samples.
+still = data(tool("render", output="anim/spinner.png", denoise=False, look="standard", isolated=False, **small))
 assert still["device"]["backend"] == device["backend"], still
 tool("scene_use", name="Sync", create=True)
 tool("strip_add", kind="scene", name="Turntable", channel=1, start=1, scene="Turn")

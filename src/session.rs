@@ -794,7 +794,11 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
             heartbeat(sess);
         }
         if !sess.bridge.is_connected() {
-            ensure(sess)?;
+            let live = sess.bridge.is_live() && top;
+            ensure(sess).map_err(|e| match live {
+                true => format!("This call was not started. {e}"),
+                false => e,
+            })?;
             if !top {
                 keep_by_hand(sess)?; // the batch began before there was a Blender to ask
             }
@@ -1026,7 +1030,7 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
         return Ok(());
     }
     Err(format!(
-        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person's own words fit only one of them, send this again. Otherwise ask them which one they mean, and do not choose for them",
+        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person already said which one, by its name, color or place, send the same call again now and do not ask. Otherwise ask them which one they mean, and do not choose for them",
         groups.join(". ")
     ))
 }
@@ -1114,9 +1118,8 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
         if let Some(v) = d.unfinished() {
             d.finished();
             d.notice.push(format!(
-                "Not known whether this call finished: {} {}. Look at the open scene before repeating it.",
-                v["tool"].as_str().unwrap_or("?"),
-                v["what"].as_str().unwrap_or("")
+                "Not known whether this call finished: {}. Look at the open scene before repeating it.",
+                format!("{} {}", v["tool"].as_str().unwrap_or("?"), v["what"].as_str().unwrap_or("")).trim_end()
             ));
         }
         if !first {
@@ -1829,13 +1832,10 @@ fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<
         let steps = journal
             .iter()
             .filter(|e| e["seq"].as_u64().is_some_and(|s| w[0].0 < s && s <= w[1].0));
-        let (hand, tools): (Vec<&Value>, Vec<&Value>) = 
+        let (hand, tools): (Vec<&Value>, Vec<&Value>) =
             steps.partition(|e| e["tool"] == BY_HAND || reopened(e, journal));
         let full = |e: &Value| {
-            e["tool"] != BY_HAND
-                || e["args"]["names"]
-                    .as_array()
-                    .is_some_and(|n| n.len() >= 50)
+            e["tool"] != BY_HAND || e["args"]["names"].as_array().is_some_and(|n| n.len() >= 50)
         };
         if hand.iter().any(|e| names(e, object) || full(e)) {
             if tools.iter().any(|e| names(e, object)) {
@@ -1941,7 +1941,10 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
             Some(file) => format!("came with {file}, which was opened"),
             None => "was made anew".into(),
         };
-        return Err(format!("{object} {why} after step {}, so there is no earlier state of it. Nothing was changed", saves[at].0));
+        return Err(format!(
+            "{object} {why} after step {}, so there is no earlier state of it. Nothing was changed",
+            saves[at].0
+        ));
     }
     if steps.len() > 1 {
         let base = saves[at].1.clone();
