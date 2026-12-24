@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**683 of 683 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**694 of 694 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -39,7 +39,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 96 tests, 163 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 97 tests, 164 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
@@ -532,20 +532,31 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 <a id="water"></a>
 
-## Rivers, valleys and dams
+## Rivers, lakes, waterfalls and dams
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="water-rain-on-one-side-of-a-ridge-ends-in"></a>Rain on one side of a ridge ends in one river and rain on the other side in the other, along seven lines across the ridge, followed over the finished ground by a separate tracer | linux-cpu: holds | [`water`](../tests/water.py#L146) |
-| <a id="water-rivers-that-find-their-own-way-only-fall-from"></a>Rivers that find their own way only fall from start to end, and no step is steeper than 45 degrees | linux-cpu: 0.000055 (limit: at least 0) | [`water`](../tests/water.py#L169) |
-| <a id="water-with-erosion-on-water-from-every-point-of-the"></a>With erosion on, water from every point of the ground reaches a river, a pond or the edge: a separate tracer finds no hollow that holds it | linux-cpu: 0 | [`water`](../tests/water.py#L137) |
-| <a id="water-adding-a-dam-moves-no-ground-and-the-water"></a>Adding a dam moves no ground, and the water it changes lies inside its own catchment, with one ground point of doubt along the ridge | linux-cpu: 0 | [`water`](../tests/water.py#L208) |
-| <a id="water-raising-a-dam-and-undoing-it-gives-back-every"></a>Raising a dam and undoing it gives back every object exactly | linux-cpu: holds | [`water`](../tests/water.py#L228) |
-| <a id="water-a-dam-too-high-to-hold-its-lake-changes"></a>A dam too high to hold its lake changes nothing and is asked about, and the height it offers instead works | linux-cpu: holds | [`water`](../tests/water.py#L255) |
-| <a id="water-points-of-the-bed-and-banks-moved-by-hand"></a>Points of the bed and banks moved by hand stay where they were when a dam is added and raised | linux-cpu: holds | [`water`](../tests/water.py#L290) |
-| <a id="water-water-check-names-a-hollow-somebody-dug-by-hand"></a>water_check names a hollow somebody dug by hand and says it was sculpted by hand | linux-cpu: holds | [`water`](../tests/water.py#L316) |
+| <a id="water-rain-on-one-side-of-a-ridge-ends-in"></a>Rain on one side of a ridge ends in one river and rain on the other side in the other, along seven lines across the ridge, followed over the finished ground by a separate tracer | linux-cpu: holds | [`water`](../tests/water.py#L145) |
+| <a id="water-rivers-that-find-their-own-way-only-fall-from"></a>Rivers that find their own way only fall from start to end, and no step is steeper than 45 degrees | linux-cpu: 0.000055 (limit: at least 0) | [`water`](../tests/water.py#L168) |
+| <a id="water-with-erosion-on-water-from-every-point-of-the"></a>With erosion on, water from every point of the ground reaches a river, a pond or the edge: a separate tracer finds no hollow that holds it | linux-cpu: 0 | [`water`](../tests/water.py#L136) |
+| <a id="water-adding-a-dam-moves-no-ground-and-the-water"></a>Adding a dam moves no ground, and the water it changes lies inside its own catchment, with one ground point of doubt along the ridge | linux-cpu: 0 | [`water`](../tests/water.py#L207) |
+| <a id="water-raising-a-dam-and-undoing-it-gives-back-every"></a>Raising a dam and undoing it gives back every object exactly | linux-cpu: holds | [`water`](../tests/water.py#L227) |
+| <a id="water-a-dam-too-high-to-hold-its-lake-changes"></a>A dam too high to hold its lake changes nothing and is asked about, and the height it offers instead works | linux-cpu: holds | [`water`](../tests/water.py#L254) |
+| <a id="water-points-of-the-bed-and-banks-moved-by-hand"></a>Points of the bed and banks moved by hand stay where they were when a dam is added and raised | linux-cpu: holds | [`water`](../tests/water.py#L289) |
+| <a id="water-water-check-names-a-hollow-somebody-dug-by-hand"></a>water_check names a hollow somebody dug by hand and says it was sculpted by hand | linux-cpu: holds | [`water`](../tests/water.py#L315) |
 | <a id="water-read-from-the-saved-file-by-plain-blender-both"></a>Read from the saved file by plain Blender, both rivers fall more than 3 m, never climb, and their beds stay under the water | linux-cpu: -0.00062 (limit: at most 0); 7.52 (limit: over 3) | [`water_e2e`](../tests/water_e2e.py#L86) |
 | <a id="water-a-bank-raised-and-a-boulder-placed-in-plain"></a>A bank raised and a boulder placed in plain Blender stay exactly as they were when a dam is added and raised through the server | linux-cpu: holds | [`water_e2e`](../tests/water_e2e.py#L106) |
+| <a id="water-in-rendered-pictures-stripes-on-the-bed-under-water"></a>In rendered pictures, stripes on the bed under water sit where Snell's law puts them, within 6 mm, against a dry control | linux-cpu: 0.00175 (limit: at most 0.006) | [`water_looks`](../tests/water_looks.py#L141) |
+| <a id="water-rendered-water-mirrors-more-at-a-low-angle-as"></a>Rendered water mirrors more at a low angle, as Fresnel's equations say, within 0.012 | linux-cpu: 0.00166 (limit: at most 0.012) | [`water_looks`](../tests/water_looks.py#L156) |
+| <a id="water-a-brook-and-the-pond-it-runs-through-meet"></a>A brook and the pond it runs through meet at the same height, within 0.2 mm, at both mouths | linux-cpu: 0 (limit: under 0.0002) | [`water_looks`](../tests/water_looks.py#L195) |
+| <a id="water-a-lake-that-runs-off-the-ground-ends-straight"></a>A lake that runs off the ground ends straight at its edge, and the land comes up through its shore everywhere else | linux-cpu: 0.117 (limit: over -0.02) | [`water_looks`](../tests/water_looks.py#L227) |
+| <a id="water-a-world-made-before-keeps-its-water-exactly-until"></a>A world made before keeps its water exactly, until somebody asks for the newer look | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L235) |
+| <a id="water-a-waterfall-clears-the-rock-behind-it-at-every"></a>A waterfall clears the rock behind it at every point | linux-cpu: 0.115 (limit: over 0) | [`water_looks`](../tests/water_looks.py#L274) |
+| <a id="water-a-waterfall-too-high-for-its-river-changes-nothing"></a>A waterfall too high for its river changes nothing and is asked about, and the height it offers instead works | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L315) |
+| <a id="water-a-waterfall-reshaped-by-hand-keeps-its-shape-until"></a>A waterfall reshaped by hand keeps its shape until the artist is asked | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L338) |
+| <a id="water-rings-start-where-a-watched-object-goes-through-the"></a>Rings start where a watched object goes through the water, within 45 cm of its path | linux-cpu: 0.263 (limit: under 0.45) | [`water_looks`](../tests/water_looks.py#L409) |
+| <a id="water-rings-leave-an-artist-s-own-modifiers-on-the"></a>Rings leave an artist's own modifiers on the water alone, and stay off once the artist removed them | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L417) |
+| <a id="water-a-waterfall-added-through-the-server-leaves-a-bank"></a>A waterfall added through the server leaves a bank raised and a boulder placed in plain Blender exactly as they were | linux-cpu: holds | [`water_e2e`](../tests/water_e2e.py#L123) |
 
 <a id="layout"></a>
 
@@ -967,10 +978,10 @@ What `run` does for each test, if you prefer to type it yourself.
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-24 01:26 UTC, 3 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
 | `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:32 UTC, 12 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 01:28 UTC, 13 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 03:17 UTC, 155 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
-| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:19 UTC, 77 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
+| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 04:21 UTC, 146 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
+| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:22 UTC, 82 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-23 23:52 UTC, 10 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 03:14 UTC, 72 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 04:33 UTC, 57 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | none |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:01 UTC, 144 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 02:29 UTC, 1 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/counts.log) |
@@ -983,8 +994,8 @@ What `run` does for each test, if you prefer to type it yourself.
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:30 UTC, 15 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-24 00:58 UTC, 105 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:12 UTC, 208 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/e2e.log)<br>2026-12-23 04:00 UTC, 41 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/e2e.log) |
-| `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-24 03:14 UTC, 28 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/editable.log) |
-| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:24 UTC, 373 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
+| `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-24 04:32 UTC, 35 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/editable.log) |
+| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:28 UTC, 406 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
 | `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:34 UTC, 90 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
 | `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-24 01:06 UTC, 50 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
 | `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:50 UTC, 873 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/engines.log) |
@@ -1025,7 +1036,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:31 UTC, 9 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/motion.log) |
 | `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-24 01:00 UTC, 11 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
 | `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-24 01:00 UTC, 2 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
-| `plants` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/plants.py` | 2026-12-24 03:17 UTC, 179 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/plants.log) |
+| `plants` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/plants.py` | 2026-12-24 04:21 UTC, 173 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/plants.log) |
 | `playback_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py` | 2026-12-23 23:52 UTC, 8 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/playback_blender.log) |
 | `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:26 UTC, 2 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
 | `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-24 00:59 UTC, 229 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
@@ -1049,13 +1060,14 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:36 UTC, 155 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-24 01:07 UTC, 1 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:09 UTC, 83 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 03:13 UTC, 5 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 04:32 UTC, 5 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
 | `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 42 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/undo.log) |
 | `undo_opened` | `python3 tests/undo_opened.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 11 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/undo_opened.log) |
 | `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-24 01:06 UTC, 22 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
 | `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:36 UTC, 416 s, commit `ea013799`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
-| `water` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water.py` | 2026-12-24 03:13 UTC, 36 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/water.log) |
-| `water_e2e` | `python3 tests/water_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:18 UTC, 24 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/water_e2e.log) |
+| `water` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water.py` | 2026-12-24 04:32 UTC, 39 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/water.log) |
+| `water_e2e` | `python3 tests/water_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:33 UTC, 31 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/water_e2e.log) |
+| `water_looks` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py` | 2026-12-24 04:32 UTC, 33 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/water_looks.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-24 01:41 UTC, 338 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
-| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-24 03:17 UTC, 239 s, commit `4bac6a98`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
+| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-24 04:23 UTC, 253 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
 | `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:13 UTC, 17 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

@@ -1,0 +1,138 @@
+{
+ "suite": "tests/editable.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
+ "date": "2026-12-24 04:32 UTC",
+ "seconds": 35,
+ "commit": "6eaf47983f0e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "0a2d437706ae3dc2",
+ "product": "1ce03b591190f6a1",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The same request makes no edit the second time",
+   "line": "self.assertEqual((p[\"create\"], p[\"update\"], p[\"remove\"], p[\"conflicts\"]), ([], {}, [], []))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A plant moved by hand keeps its place when its layer is made again",
+   "line": "self.assertEqual(tuple(np.float32(got[self.moved])), self.at)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "tuple(np.float32(got[self.moved]))",
+     "measured": [
+      7.9998,
+      10.3332,
+      -0.0728619
+     ],
+     "is": "==",
+     "limit": [
+      7.9998,
+      10.3332,
+      -0.0728619
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A plant deleted by hand stays deleted when its layer is made again",
+   "line": "self.assertNotIn(self.gone, got)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "A swimming fish is not taken for something that stands on the stream bed",
+   "line": "self.assertEqual({q[\"id\"] for q in p[\"conflicts\"] if q[\"id\"][:3] == \"on:\"}, {\"on:Post\"})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Asking for fewer plants keeps the ones that stay exactly where they were",
+   "line": "self.assertTrue(all(np.array_equal(many[k], v) for k, v in few.items()))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A part with shape keys added by hand gets its new width on screen, and the keys keep their effect",
+   "line": "self.assertGreater(float(np.ptp(now[:, 1])), 1.1 * float(np.ptp(was[:, 1])))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "float(np.ptp(now[:, 1]))",
+     "measured": 1.7744,
+     "is": ">",
+     "limit": 1.6632
+    }
+   ]
+  },
+  {
+   "claim": "Undo never asks again about a part the artist chose to keep",
+   "line": "self.assertEqual(plan(**{way: True})[\"conflicts\"], [], way)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "plan(**{way: True})['conflicts']",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Hand work done after a change stays when that change is undone",
+   "line": "self.assertEqual(tuple(np.float32(got[who])), where)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tuple(np.float32(got[who]))",
+     "measured": [
+      9.87982,
+      11.9804,
+      -0.254422
+     ],
+     "is": "==",
+     "limit": [
+      9.87982,
+      11.9804,
+      -0.254422
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A standing tree is never pushed out by a new one",
+   "line": "self.assertEqual([i for i in was if i not in now], [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[i for i in was if i not in now]",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Holding the ground covers a corner that hangs over a slope",
+   "line": "self.assertLess(np.abs(gap() - before)[before < .25].max(), 0.002)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(gap() - before)[before < 0.25].max()",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  }
+ ]
+}
