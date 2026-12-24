@@ -265,6 +265,7 @@ def op_object_back(args):
     if not isinstance(files, list) or not 1 <= len(files) <= 128:
         raise OpError("saves must list 1 to 128 saved scenes, oldest first")
     paths = [_session_file({"path": f}, True) for f in files]
+    by_hand, mixed = ({i for i in args.get(k, []) if isinstance(i, int)} for k in ("by_hand", "mixed"))
     now = _state(o)
     after, before = _Saved(paths[-1], o.name), None
     try:
@@ -274,7 +275,10 @@ def op_object_back(args):
                 raise OpError(f"no earlier {'state' if what == 'any' else what} of {o.name} is kept: it was made after the save before that. Nothing was changed")
             keys = [k for k in after.state.keys() | before.state.keys() if what in ("any", k[0]) and after.state.get(k) != before.state.get(k)
                     and k in before.state and k in now]
-            if keys:
+            if keys and i in mixed:
+                raise OpError(f"{o.name} was changed by hand and by a tool with no save in between, so the two cannot be told apart. Nothing was changed. "
+                              "Ask what it should be, and set that")
+            if keys and i not in by_hand:  # hand work is the artist's: it is kept, and an earlier change is looked for
                 break
             after.close()
             after, before = before, None

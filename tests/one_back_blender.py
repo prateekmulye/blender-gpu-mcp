@@ -84,6 +84,18 @@ class OneBack(unittest.TestCase):
         self.assertEqual((got["changed_since"], list(got["put_back"])), (["location"], ["scale"]))
         self.assertEqual(tuple(bpy.data.objects["Lamp"].location), (7, 7, 7))
 
+    def test_hand_work_in_a_save_of_its_own_is_never_taken_back(self):
+        self.do("transform", name="Lamp", location=[5, 5, 5], scale=[2, 2, 2])
+        bpy.data.objects["Lamp"].location = (7, 7, 7)
+        self.save()
+        got = self.back("Lamp", by_hand=[1])  # between the second and the third save
+        self.assertEqual((got["changed_since"], list(got["put_back"])), (["location"], ["scale"]))
+        self.assertEqual(tuple(bpy.data.objects["Lamp"].location), (7, 7, 7))
+        was = scene()
+        with self.assertRaisesRegex(ops.OpError, "cannot be told apart"):
+            self.back("Lamp", mixed=[1])
+        self.assertEqual(scene(), was)
+
     def test_paint_light_shape_modifiers_and_motion_come_back(self):
         first = scene()
         def paint(): ops.op_set_material({"name": "Lamp", "base_color": [1, 0, 0, 1], "roughness": 0.9})

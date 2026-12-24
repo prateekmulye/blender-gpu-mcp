@@ -1555,13 +1555,37 @@ fn names(e: &Value, object: &str) -> bool {
     within(&e["args"], object)
 }
 
+/// Not a tool: a journal line saying that the artist changed these objects by hand.
+const BY_HAND: &str = "by_hand";
+
+/// Between which saves this object was changed by hand, and where a tool changed it as
+/// well. A line lists 50 names at most, so a full one could be about any object.
+fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<usize>; 2] {
+    let (mut by_hand, mut mixed) = (Vec::new(), Vec::new());
+    for (i, w) in saves.windows(2).enumerate() {
+        let steps = journal
+            .iter()
+            .filter(|e| e["seq"].as_u64().is_some_and(|s| w[0].0 < s && s <= w[1].0));
+        let (hand, tools): (Vec<&Value>, Vec<&Value>) = steps.partition(|e| e["tool"] == BY_HAND);
+        let full = |e: &Value| e["args"]["names"].as_array().is_some_and(|n| n.len() >= 50);
+        if hand.iter().any(|e| names(e, object) || full(e)) {
+            if tools.iter().any(|e| names(e, object)) {
+                mixed.push(i);
+            } else {
+                by_hand.push(i);
+            }
+        }
+    }
+    [by_hand, mixed]
+}
+
 /// Quick changes are not all saved. Make the saves that are missing after `base`, by
 /// repeating the steps there, so that one change goes back and not several at once.
 /// The scene as it is now is safe in the autosave, and is open again afterwards.
 fn fill_saves(sess: &mut Session, base: &Path, steps: &[Value], object: &str) {
     let risky = |e: &Value| {
         let t = e["tool"].as_str().unwrap_or("");
-        matches!(t, "checkpoint" | PLACED | ROLLBACK)
+        matches!(t, "checkpoint" | BY_HAND | PLACED | ROLLBACK)
             || !FILES_ONLY.contains(&t) && def(t).is_some_and(writes_files)
     };
     let gapless = steps
@@ -1623,9 +1647,10 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
     };
     let ask = |sess: &mut Session, saves: &[(u64, PathBuf)], look: bool| {
         let files: Vec<&PathBuf> = saves.iter().map(|(_, p)| p).collect();
+        let [by_hand, mixed] = hand_work(saves, &journal, object);
         sess.bridge.call(
             "object_back",
-            json!({"name": object, "saves": files, "what": part.unwrap_or("any"), "look": look}),
+            json!({"name": object, "saves": files, "what": part.unwrap_or("any"), "look": look, "by_hand": by_hand, "mixed": mixed}),
             Duration::from_secs(600),
         )
     };
@@ -2259,6 +2284,22 @@ mod tests {
             d3.autosave_seq, 2,
             "nothing from the old session is replayed"
         );
+    }
+
+    #[test]
+    fn hand_work_is_told_apart_from_a_tools_work() {
+        let saves: Vec<(u64, PathBuf)> = [1, 2, 3, 5, 6].map(|s| (s, PathBuf::new())).into();
+        let hand = |seq: u64, names: Vec<String>| json!({"seq": seq, "tool": BY_HAND, "args": {"names": names}});
+        let journal = [
+            json!({"seq": 2, "tool": "transform", "args": {"name": "Lamp"}}),
+            hand(3, vec!["Lamp".into()]),
+            json!({"seq": 4, "tool": "transform", "args": {"name": "Lamp"}}),
+            hand(5, vec!["Lamp".into(), "Cup".into()]),
+            hand(6, (0..50).map(|i| format!("Tree {i}")).collect()),
+        ];
+        assert_eq!(hand_work(&saves, &journal, "Lamp"), [vec![1, 3], vec![2]]);
+        assert_eq!(hand_work(&saves, &journal, "Cup"), [vec![2, 3], vec![]]);
+        assert_eq!(hand_work(&saves, &journal, "Vase"), [vec![3], vec![]]);
     }
 
     #[test]
