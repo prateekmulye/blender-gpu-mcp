@@ -83,6 +83,17 @@ assert again == act, "the same score must give the same flight"
 s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
 s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
 
+# ---- a second dragon that watches and bites the first
+s("dragon_new", name="Rival", detail=0.4, scale=1.5)
+near = [{"t": t, "at": [14, y, 6]} for t, y in ((-1, 30), (0, 26), (3, 14), (6, 2))]
+watch = lambda **k: [{"t": 0, "do": "ahead"}, {"t": 1, "take": 1, "do": "track", **k}]
+s("dragon_new", name="Unflown", detail=0.4)
+s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Unflown"}))
+s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Long", "bone": "wing"}))
+s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch())
+s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=[{"t": 0, "do": "ahead", "follow": {"dragon": "Long"}}])
+s("dragon_act", dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Long", "bone": "spine.4"}))
+
 # ---- water, plants, cuts
 s("add_primitive", kind="plane", name="Lake", size=40, location=[0, 0, W])
 wet = s("water_spray", name="Splash", water_level=W, splashes=[{"t": 11.4, "at": [4, -7.5, W], "drops": 500}, {"t": 6, "seconds": 2, "object": "Long", "bone": "spine.6", "only_below": 1.5, "drops": 800}])

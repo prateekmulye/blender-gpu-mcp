@@ -311,7 +311,9 @@ def fly(score, fps, frames, size=1.0):
         elif do == "swallow":  # chin up, let it run down
             p = body_point((0, -1.05, 2.48)); y_, p_ = 0 * t + k.get("yaw", 0), 0 * t + k.get("pitch", 36); lid = 22; jaw = 1.5 + 1.5 * np.sin(2 * np.pi * 1.4 * t)
         elif do in ("bite", "track"):  # the mouth at a point of the world
-            to = np.asarray(k["at"], float)
+            to = np.asarray(k["at"], float)     # one point, or one for each frame
+            if to.ndim == 2:
+                to = np.concatenate([to, np.repeat(to[-1:], max(0, frames - len(to)), 0)])[:frames]
             way_ = to - (base + A(0, 0, 1.3 * size))
             y0, p0_ = aim(way_)
             y_ = (y0 - yb + 180) % 360 - 180; p_ = p0_ * .9 + 4

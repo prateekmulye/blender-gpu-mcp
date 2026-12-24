@@ -231,7 +231,7 @@ Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not 
 | Tool | What it does |
 |---|---|
 | `dragon_new` | A two-color dragon for close-ups: scales, antlers, mane, a face with lids and a jaw, legs and a skeleton |
-| `dragon_act` | Flies it from a score in seconds: path, swimming, head, bites, blinks, fish that are eaten or caught in the air; reports speed, lean, pull and how close the mouth comes |
+| `dragon_act` | Flies it from a score in seconds: path, swimming, head, bites, blinks, fish that are eaten or caught in the air; its head can watch or bite another dragon as that one moves; reports speed, lean, pull and how close the mouth comes |
 | `dragon_fire` | Flames from the mouth between two moments, with their own light |
 | `mountains_new` | Limestone mountains with trees and mist around a scene that itself stays as it is, and a lake that goes on to the horizon |
 | `mountains_peak` | One great snow mountain far behind |

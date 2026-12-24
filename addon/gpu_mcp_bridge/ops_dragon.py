@@ -534,6 +534,50 @@ def _times(rows, what):
     return [(float(r["t"]), float(r.get("take", 1.0)), r["do"] if what == "swim" else r) for r in rows]
 
 
+_flown = {}     # the last flights worked out for a dragon that another one watches
+
+
+def _flight_of(rig, fps, F, shift):
+    """Where the bones of another dragon are at each frame, from the score it was given. Where that one
+    itself watches a dragon its head is taken straight ahead, so two can watch each other."""
+    if rig is None or KEY not in rig or "score" not in json.loads(rig[KEY]):
+        raise OpError("follow names a dragon that has no flight yet: give that one its dragon_act first, then this one again")
+    text, size = json.loads(rig[KEY])["score"], rig.scale[0]
+    key = (rig.name, json.dumps(text, sort_keys=True), size, fps)
+    if key not in _flown:
+        n = int(round(float(text.get("seconds", 10)) * fps)) + 1
+        head = [{"t": r["t"], "take": r.get("take", 1), "do": "ahead"} if r.get("follow") else r for r in text.get("head") or [{"t": 0, "do": "ahead"}]]
+        score = {"path": [(float(p["t"]), p["at"]) for p in text["path"]], "swim": _times(text.get("swim") or [{"t": 0, "do": "cruise"}], "swim"),
+                 "head": _times(head, "head"), "water": text.get("water_level", 0.0)}
+        if text.get("afloat"):
+            score["afloat"] = [(float(r["t"]), float(r.get("take", 1)), float(r["to"])) for r in text["afloat"]]
+        for old in [k for k in _flown if k[0] == rig.name]:
+            del _flown[old]
+        _flown[key] = dm.fly(score, fps, n, size)["pos"]
+    pos = _flown[key]
+    i = np.clip(np.arange(F) + shift(text), 0, len(pos["head"]) - 1)
+    return {b: v[i] for b, v in pos.items()}
+
+
+def _follow(args, fps, F, start):
+    """Head rows that watch or bite another dragon get that dragon's place at every frame."""
+    rows = []
+    for r in args.get("head") or [{"t": 0, "do": "ahead"}]:
+        f = r.get("follow")
+        if f:
+            if r["do"] not in ("track", "bite"):
+                raise OpError("follow goes with track or bite")
+            other = _flight_of(bpy.data.objects.get(f["dragon"]), fps, F, lambda t: start - int(t.get("frame_start", _scene().frame_start)))
+            b = f.get("bone", "head")
+            if b not in other:
+                raise OpError(f"{f['dragon']} has no bone {b}")
+            r = {**r, "at": other[b] + np.array(f.get("offset", (0, 0, 0)), float)}
+        elif r["do"] in ("track", "bite") and "at" not in r:
+            raise OpError(f"{r['do']} needs at or follow")
+        rows.append(r)
+    return rows
+
+
 def op_dragon_act(args):
     rig = _obj(args.get("dragon"))
     if KEY not in rig or rig.type != "ARMATURE":
@@ -551,7 +595,7 @@ def op_dragon_act(args):
         if r.get("do") not in dm.SWIM:
             raise OpError(f"swim can be {', '.join(dm.SWIM)}; not {r.get('do')}")
     score = {"path": [(float(p["t"]), p["at"]) for p in way], "swim": _times(args.get("swim") or [{"t": 0, "do": "cruise"}], "swim"),
-             "head": _times(args.get("head") or [{"t": 0, "do": "ahead"}], "head"), "blink": args.get("blink", []), "water": args.get("water_level", 0.0)}
+             "head": _times(_follow(args, fps, F, start), "head"), "blink": args.get("blink", []), "water": args.get("water_level", 0.0)}
     if way[0]["t"] > 0 or way[-1]["t"] < seconds:
         raise OpError("the path must cover the whole time, from t 0 to seconds")
     for k in ("afloat", "hold", "eyes"):
