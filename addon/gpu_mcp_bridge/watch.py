@@ -29,7 +29,7 @@ MARK = 3.0        # seconds a box stays
 REST = 8.0        # seconds without a change before the view goes back to the whole scene
 HANDS = 20.0      # seconds the view is left alone after someone turned it
 PICTURE = 10.0    # seconds a finished render is shown
-HEAVY = (2_000_000, 20_000_000)  # triangles that are shown without materials: drawn by the processor, or by a graphics card
+HEAVY = (2_000_000, 150_000_000)  # triangles that are shown without materials: drawn by the processor, or by a graphics card
 CRAWL = 1.0       # seconds for one drawing from which on the view jumps, and is drawn only when it has something new
 LAG = 0.2         # seconds for one drawing that are too long
 MOST = 40         # boxes at once; more changes than this get one box around all
@@ -69,6 +69,7 @@ class _View:
         self.due = time.monotonic()     # when the next step was asked for
         self.frame = 0.0                # seconds the last drawing took
         self.cost, self.drawn = 0.0, 0  # the same for the latest one that was really drawn, and which one that was
+        self.drew = 0.0                 # when it was
         self.said = None                # what the latest drawing told, where each one takes long
         self.slow = 0                   # how many times in a row drawing alone took too long
         self.plain = False              # simple shading, because this computer is too slow for more
@@ -208,8 +209,8 @@ def hold(req):
         _redraw()
     since, draws = v.asked
     long = op.startswith(LONG)
-    if v.frame > 0.2 and not long:
-        return 0  # drawing first would cost more than it shows
+    if v.cost > LAG and not long and now - v.drew < max(1.0, 3 * v.cost):
+        return 0  # drawing every step would cost more than it shows, but the picture never stays behind for long
     if now < v.next:
         return 0.02
     # A window that is hidden or minimized is not drawn: do not wait for it.
@@ -608,6 +609,7 @@ def _draw_marks():
     if not _mine():
         return
     _v.draws += 1
+    _v.drew = time.monotonic()
     now, region = time.monotonic(), bpy.context.region
     if not _v.marks:
         return
