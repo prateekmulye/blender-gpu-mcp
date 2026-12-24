@@ -1,0 +1,45 @@
+{
+ "suite": "tests/picture_e2e.py",
+ "command": "python3 tests/picture_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 03:04 UTC",
+ "seconds": 25,
+ "commit": "eaf6338d2cd4",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "1b4beafacf028594",
+ "product": "18d2002643f18319",
+ "calls": 23,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A correction of the picture changes only pixels inside its circle, in every frame that was compared, while the thing it follows crosses the picture",
+   "line": "assert d.sum() > 300 and not (d & ~ring(at, wide * 1.3)).any(), (f, int(d.sum()))",
+   "times": 3,
+   "checks": [
+    {
+     "what": "d.sum()",
+     "measured": 5083,
+     "is": ">",
+     "limit": 300
+    }
+   ]
+  },
+  {
+   "claim": "A correction of the picture leaves every object where it was",
+   "line": "assert two[\"scene\"] == zero[\"scene\"], \"something in the scene changed\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Taken out after a rename, hand work and a reopened file, a correction of the picture leaves the same pixels as a file that never had it",
+   "line": "assert not any(differs(five, six, f).any() for f in FRAMES), \"something of the correction stayed in the picture\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

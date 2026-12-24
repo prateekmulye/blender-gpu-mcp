@@ -521,6 +521,50 @@ class Scatter(Base):
         self.refused(W.op_scatter, {**args, "name": "B", "mask": {"name": "nope"}}, "no point mask")
         self.assertEqual(len([g for g in bpy.data.node_groups if g.name.startswith("A")]), 1)
 
+    def stones(self, name):
+        """{place on the map: everything about the stone there}"""
+        me = bpy.data.objects[name].data
+        a = me.attributes
+        return {tuple(np.round(v.co[:2], 4)): (round(v.co[2], 4), a["variant"].data[i].value, round(a["grow"].data[i].value, 5), tuple(round(x, 5) for x in a["turn"].data[i].value))
+                for i, v in enumerate(me.vertices)}
+
+    def test_a_changed_rule_leaves_the_other_stones_alone(self):
+        self.terrain(preset="mountains", size=1200, seed=5)
+        args = {"name": "S", "surface": "Land", "objects": ["Rock", "Pine"], "count": 441, "seed": 3, "tilt_deg": 12, "align": 0.5}
+        W.op_scatter(args)
+        old = self.stones("S")
+        heights = sorted(v[0] for v in old.values())
+        water = heights[len(heights) // 5]
+        W.op_scatter({**args, "height": [water, 1e4], "replace": True})
+        new = self.stones("S")
+        fit = {k: v for k, v in old.items() if v[0] > water + 1e-3}
+        kept = sum(new.get(k) == v for k, v in fit.items())
+        print(f"  water raised: {kept} of {len(fit)} stones above it are the same, {len(new)} stones in all")
+        self.assertEqual(kept, len(fit))
+        self.assertEqual(len(new), 441)
+        W.op_scatter({**args, "count": 600, "replace": True})
+        more = self.stones("S")
+        self.assertEqual(sum(more.get(k) == v for k, v in old.items()), 441)
+        W.op_scatter({**args, "count": 200, "replace": True})
+        fewer = self.stones("S")
+        self.assertEqual(sum(old.get(k) == v for k, v in fewer.items()), 200)
+        ops.op_add_primitive({"kind": "cube", "name": "Hut", "size": 60, "location": [0, 0, 0]})
+        W.op_scatter({**args, "avoid": [{"object": "Hut", "distance": 100}], "replace": True})
+        hut = self.stones("S")
+        far = {k: v for k, v in old.items() if math.hypot(max(abs(k[0]) - 30, 0), max(abs(k[1]) - 30, 0)) > 100.1}
+        self.assertLess(len(far), 441)
+        self.assertEqual(sum(hut.get(k) == v for k, v in far.items()), len(far))
+        # With a smallest distance a stone that goes makes room, so only its neighbours may change.
+        args.pop("count")
+        W.op_scatter({**args, "min_distance": 25, "replace": True})
+        old = self.stones("S")
+        W.op_scatter({**args, "min_distance": 25, "height": [water, 1e4], "replace": True})
+        new = self.stones("S")
+        fit = {k: v for k, v in old.items() if v[0] > water + 1e-3}
+        share = sum(new.get(k) == v for k, v in fit.items()) / len(fit)
+        print(f"  with a smallest distance: {share:.1%} of {len(fit)} are the same")
+        self.assertGreater(share, 0.9)
+
     def test_along_a_line(self):
         W.op_prop_new({"name": "Lamp", "kind": "lamp", "lods": 0})
         self.terrain()

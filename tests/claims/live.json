@@ -1,0 +1,10 @@
+[
+ {"claim": "In the open window, what the artist changes by hand is told to the assistant in words, without a picture", "test": "tests/live_hands.py", "line": "check(\"a moved object is told in words\"", "short": "Changes made by hand in the open window reach the assistant in words", "headline": 17},
+ {"claim": "Nothing is reported as done by hand when nobody touched the scene", "test": "tests/live_hands.py", "line": "check(\"nothing is said about hands when nobody touched the scene\""},
+ {"claim": "A step on something the artist changed unseen is refused once and their change stands", "test": "tests/live_hands.py", "line": "check(\"their change stands\""},
+ {"claim": "Undo in the open window takes back the assistant's step and keeps the artist's", "test": "tests/live_hands.py", "line": "check(\"undo takes back only the assistant's step\""},
+ {"claim": "Undo is refused when it would drop work done by hand", "test": "tests/live_hands.py", "line": "check(\"undo is refused when it would drop their work\""},
+ {"claim": "A change waits while the artist drags something", "test": "tests/live_hands.py", "line": "check(\"a change waits\""},
+ {"claim": "The open window stays when the assistant leaves, and the next session goes on in it with the work done in between", "test": "tests/live_hands.py", "line": "check(\"with what was done in between\""},
+ {"claim": "A file saved from the window that follows the work opens with Blender's usual layout", "test": "tests/live_hands.py", "line": "check(\"the saved file opens with Blender's usual layout\""}
+]

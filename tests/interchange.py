@@ -388,6 +388,8 @@ def group_layers():
     out = tool("layers_render", output="exr/seq.exr", frames=[1, 3], split=True, layers=["front", "back"], engine="cycles", samples=2,
                width=64, height=36, color_space="ACES2065-1", codec="dwaa", full_float=True)
     assert out["written"] == 6 and "exr/seq_front_0001.exr" in out["files"] and "exr/seq_back_0003.exr" in out["files"], out
+    moved = witness("diff", a=at("exr/seq_front_0001.exr"), b=at("exr/seq_front_0003.exr"))
+    assert moved["max"] > 0.05, moved  # each file is its own frame, with no physics in the scene to play
     e = witness("exr", path=at("exr/seq_front_0002.exr"))
     assert e["space"] == "lin_ap0_scene" and e["compression"].startswith("dwaa") and e["type"] == "float", e
     assert not any(c.startswith("back.") for c in e["channels"]), e["channels"]

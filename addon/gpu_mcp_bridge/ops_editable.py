@@ -322,14 +322,39 @@ def _book(root):
     return book
 
 
-def _find(wid):
-    """part id -> objects that carry it. More than one means somebody made a copy."""
+def _carriers(wid):
+    """part id -> every object with its mark. More than one means somebody made a copy, and the mark came along."""
     out = {}
     for o in bpy.data.objects:
+        if o.mode == "EDIT":  # Blender hides what the mesh holds until the edit is finished
+            raise OpError(f"{o.name} is open for editing in Blender. Nothing was changed. Finish there first (Tab over the 3D view), then ask again")
         t = o.get(TAG)
         if isinstance(t, str) and t.startswith(wid + "/") and o.library is None:
             out.setdefault(t[len(wid) + 1:], []).append(o)
     return out
+
+
+def _first(got):
+    """The object the others are copies of, when Blender's own numbering says so: X beside X.001 and X.002."""
+    return next((o for o in got if all(q is o or q.name[:-4] == o.name and q.name[-4] == "." and q.name[-3:].isdigit() for q in got)), None)
+
+
+def _find(wid):
+    """part id -> the object that is it. More than one only where nothing tells the copy from the first."""
+    return {k: [_first(got)] if len(got) > 1 and _first(got) else got for k, got in _carriers(wid).items()}
+
+
+def _your_copies(wid):
+    """part id -> the artist's copies of it, which the world never writes. What a copied layer is made of is not named."""
+    out = {k: [o for o in got if o is not _first(got)] for k, got in _carriers(wid).items() if len(got) > 1 and _first(got)}
+    return {k: v for k, v in out.items() if k.rpartition(".")[0] not in out}
+
+
+def _on_top(o, first):
+    """Whether a copy is still where it was made, so that everything in it is drawn twice."""
+    if o.type != "MESH" or first.type != "MESH" or o.matrix_basis != first.matrix_basis or o.parent is not first.parent or len(o.data.vertices) != len(first.data.vertices):
+        return False
+    return np.array_equal(_co(o.data), _co(first.data))
 
 
 def entity(world, part):
@@ -620,9 +645,10 @@ class Plan:
 
 
 def _artists(root, wid, held):
-    """Visible things with a surface that the world did not make."""
+    """Visible things with a surface that the world did not make, copies of its parts among them."""
+    mine = {o for got in _your_copies(wid).values() for o in got}
     sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/set.") for o in c.objects}
-    out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and TAG not in o and o not in held and o not in sets
+    out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and (TAG not in o or o in mine) and o not in held and o not in sets
            and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o]
     return out
 
@@ -763,6 +789,12 @@ def _work(args, force=()):
 
     there = _find(p.wid) if book else {}
     known = book["parts"] if book else {}
+    for ident, mine in (_your_copies(p.wid) if book else {}).items():
+        first = there[ident][0]
+        top, tied = [o.name for o in mine if _on_top(o, first)], [o.name for o in mine if o.data is not None and o.data is first.data]
+        p.notes.append(f"{', '.join(o.name for o in mine)}: copied from {first.name}, so yours. The world never moves or remakes it"
+                       + (f". {', '.join(tied)} shares its shape with the first (a linked copy), so when that shape changes, both change; Object > Relations > Make Single User parts them" if tied else "")
+                       + (f". {', '.join(top)} lies exactly on the first, so it is drawn twice in one place; ask the artist if that was meant" if top else ""))
     ground_o = there.get("ground", [None])[0]
     land_old = _land_now(ground_o, old) if ground_o is not None and old and old["size"] and ground_o.type == "MESH" else None
 
@@ -1303,6 +1335,16 @@ def _ask_about_what_stands(p, root, held, was, new, clash):
         things = sorted(things, key=lambda o: (-(np.ptp(S.tris(o)[0], axis=0).max(initial=0) if S.shows(o) else max(o.dimensions)), o.name))[:MAX_ARTIST]
     if moved is not None and not moved.any() and not ((new.shore < 0) & (was.shore >= 0)).any():
         return
+    for o in (o for got in _your_copies(p.wid).values() for o in got):
+        plants = _stand(o)
+        if plants is None or not len(plants["co"]):
+            continue
+        x, y = (plants["co"] @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world.translation)).T[:2]
+        on = was.inside(x, y)
+        wet = on & (new.at(new.shore, x, y) < 0) & (was.at(was.shore, x, y) >= 0)
+        off = on & ~wet & (np.abs(new.at(new.z, x, y) - was.at(was.z, x, y)) > SETTLE)
+        if wet.any() or off.any():
+            p.notes.append(f"{o.name} stays where it is, so {int(wet.sum())} of its {len(x)} plants would stand in the water and {int(off.sum())} would hang over the ground or sink into it; ask the artist whether to keep that copy")
     for o in things:
         goes = _travels(o)
         if goes is not None:
@@ -2684,7 +2726,7 @@ def _same_camera(args, allowed, make):
                 res["image"] = f"{folder}/{n}.png"
             out.append(res)
     finally:
-        for q, k, v in reversed(was):
+        for q, k, v in was:  # in this order: the file format decides which depths there are
             setattr(q, k, v)
     return {"camera": cam.name, "engine": engine, "options": out}
 
@@ -2749,7 +2791,7 @@ def op_world_state(args):
         have = [c.name for c in bpy.data.collections if c.get(BOOK)]
         raise OpError(f"there is no editable world named {args['world']!r}; there is: {', '.join(have) or 'none'}")
     book = _book(root)
-    there = _find(book["id"])
+    there, mine = _find(book["id"]), _your_copies(book["id"])
     ground = there.get("ground", [None])[0]
     ground = _land_now(ground, book["spec"]) if ground is not None and ground.type == "MESH" and book["spec"]["size"] else None
     canopy = F.canopy_now(book["spec"], there)
@@ -2769,6 +2811,8 @@ def op_world_state(args):
                     row["edited"] = ["look"]
             rows.append(row)
             continue
+        if ident in mine:
+            row["your_copies"] = [{"object": o.name, **({"on_top_of_the_first": True} if _on_top(o, got[0]) else {})} for o in mine[ident]]
         if not got:
             row["deleted_by_hand"] = True
         elif len(got) > 1:

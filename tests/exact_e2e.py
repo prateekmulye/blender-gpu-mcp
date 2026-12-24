@@ -63,7 +63,9 @@ assert r["sure"] and r["points"][0]["target"] == tip, r
 fact["found_at_pixel"] = pixel
 r = tool("exact_find", object="Antenna 2", which="ends")
 assert not r["sure"] and len(r["points"]) == 2, r
-tool("exact_options", show=[p["target"] for p in r["points"]], folder="which", engine="cycles", samples=16)
+asked = tool("exact_options", show=[p["target"] for p in r["points"]], folder="which", engine="cycles", samples=16)
+assert [p["target"] for p in asked["points"]] == [p["target"] for p in r["points"]] and asked["ask"].count("Which one") == 1, asked
+assert sorted(os.listdir(path("options/which"))) == ["1.png", "2.png", "all.png", "sheet.png"] and os.listdir(path("options")) == ["which"], "a picture is missing or was left behind"
 
 # See it first.
 wish = {"id": "tip", "target": tip, "move": {"by": [1, 0, 0], "unit": "mm", "axes_of": "Ship 2"}, "frame": 148}

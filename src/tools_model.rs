@@ -11,6 +11,10 @@ fn step() -> Value {
         "properties":{"op":{"type":"string","enum":["select","extrude","inset","bevel","subdivide","loop_cut","spin","bisect","merge","dissolve","delete","bridge","fill","triangulate","quads","poke","solidify","normals","smooth","mark","duplicate","transform","material","separate"]}}})
 }
 
+fn num(lo: f64, hi: f64, desc: &str) -> Value {
+    json!({"type":"number","minimum":lo,"maximum":hi,"description":desc})
+}
+
 pub fn tools() -> Vec<Tool> {
     let m = |n, d, s| Tool::new("modeling", n, d, s);
     let u = |n, d, s| Tool::new("uv", n, d, s);
@@ -36,6 +40,18 @@ pub fn tools() -> Vec<Tool> {
                      "align":{"type":"string","enum":["LEFT","CENTER","RIGHT","JUSTIFY","FLUSH"]},
                      "align_y":{"type":"string","enum":["TOP","TOP_BASELINE","CENTER","BOTTOM_BASELINE","BOTTOM"]},
                      "location":vec3("Location."),"rotation_deg":vec3("Rotation.")}), &["name","text"])),
+        m("place_many", "Put many copies of one or more objects in rows or a ring in one call, each a little different: 40 houses along a street, chairs around a table, columns, trees in an orchard. Copies are ordinary objects that share the original's mesh, and take its children along. With several objects they are mixed evenly. Each copy stands with its lowest point on the ground.",
+          obj(json!({"objects":{"type":"array","minItems":1,"maxItems":32,"items":name("Object to copy. What is parented to it comes along.")},
+                     "count":{"type":"integer","minimum":1,"maximum":5000,"description":"Copies in all, over all rows."},
+                     "rows":{"type":"integer","minimum":1,"maximum":1000,"description":"Default 1. 40 in 2 rows is 20 and 20."},
+                     "spacing":{"type":"array","minItems":2,"maxItems":2,"items":num(0.001, 10000.0, "Meters."),"description":"Meters from neighbor to neighbor in a row, and from row to row, middle to middle. Default: a little more than the largest object."},
+                     "radius":num(0.001, 100000.0, "A ring this wide around center, instead of rows."),
+                     "facing":{"type":"string","enum":["same","inward","outward"],"description":"Which way fronts (-Y) look: inward is across the street, or to the middle of the ring."},
+                     "center":vec3("Middle of the layout, meters. Default 0, 0, 0."),"heading_deg":num(-360.0, 360.0, "Turns the whole layout. Rows run along X at 0."),
+                     "vary":obj(json!({"move":num(0.0, 10000.0, "Up to this many meters off its place."),"turn_deg":num(0.0, 180.0, "Up to this many degrees."),"size":num(0.0, 0.9, "Share: 0.1 is 90% to 110%.")}), &[]),
+                     "on":name("Mesh to stand on, such as the terrain. Default: height of center."),"seed":{"type":"integer","minimum":0,"maximum":1000000,"description":"Another number gives other differences."},
+                     "name":name("Name of the copies; a number is added."),"collection":name("Collection to put them in. Default: a new one."),
+                     "hide_originals":{"type":"boolean","description":"Hide what was copied, so only the copies show."}}), &["objects","count"])),
         m("convert", "Convert a curve, text or metaball into a mesh (or a mesh/text into a curve).",
           obj(json!({"object":name("Object."),"to":{"type":"string","enum":["mesh","curve"]},"keep_original":{"type":"boolean"}}), &["object"])),
         m("boolean", "Cut, join or intersect with another mesh (exact solver by default), applied, with the cutter hidden. Cleans slivers and reports watertight plus any warnings.",

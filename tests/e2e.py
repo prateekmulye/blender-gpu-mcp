@@ -5,7 +5,7 @@
 Uses only the standard library.
 """
 # proof: {exe} {ws}
-import json, os, subprocess, sys
+import json, os, subprocess, sys, tempfile
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
 os.makedirs(ws, exist_ok=True)
@@ -1007,6 +1007,8 @@ assert "structuredContent" in r, r
 p.stdin.close(); p.wait(timeout=60)
 
 # Isolate bridge request IDs from the rest of the suite for byte-exact size checks.
+# In a folder of its own: here, a busy computer may have left steps to replay, and each one takes an ID.
+ws = tempfile.mkdtemp(prefix="bgmcp-e2e-limits-")
 p = subprocess.Popen([exe, "serve", "--workspace", ws, "--toolsets", "modeling"], stdin=subprocess.PIPE,
                      stdout=subprocess.PIPE, text=True)
 rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "0"}})

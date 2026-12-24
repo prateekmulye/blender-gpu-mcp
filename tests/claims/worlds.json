@@ -159,5 +159,15 @@
   "claim": "A check of 230 objects says that 30 were not measured and names the first ten",
   "test": "tests/scale_blender.py",
   "line": "self.assertEqual(r[\"not_measured\"], 30)"
+ },
+ {
+  "claim": "Raising the lowest height of a scatter keeps every stone that still fits, with its place, size and turn",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(kept, len(fit))"
+ },
+ {
+  "claim": "A scatter asked for more stones keeps all it had",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(sum(more.get(k) == v for k, v in old.items()), 441)"
  }
 ]
