@@ -1,4 +1,4 @@
-"""What stops a release: a silent write to the wrong thing, a lost hand edit, a hidden overrun.
+"""What stops a release: a silent write to the wrong thing, a lost hand edit, a hidden overrun, an old frame passed off as new.
 
     BLENDER_PATH=... python3 tests/release_gate.py target/debug/blender-gpu-mcp OUT_DIR
 
@@ -70,7 +70,7 @@ bpy.ops.object.camera_add(location=(0, -20, 6), rotation=(1.3, 0, 0)); bpy.conte
 """, out="start.blend")
 
 # ------------------------------------------------------------------ 1. never silently the wrong thing
-start("exact,editable,worlds,advanced")
+start("exact,editable,worlds,advanced,render")
 tool("open_blend", path="start.blend")
 tip = next(p for p in tool("exact_find", object="Port whip", which="last")["points"])
 wish = dict(id="tip", target=tip["target"], move={"by": [10, 0, 0], "unit": "mm", "space": "world"})
@@ -97,6 +97,30 @@ before = points("start.blend")
 for gone in ("objects/Port whip/data/splines/0/bezier_points/4", "objects/Port whip/data/splines/1/bezier_points/0", "objects/Port wip"):
     tool("set_props", ok=False, target=gone, props={"co": [0, 0, 9]} if "points" in gone else {"location": [0, 0, 9]})
 assert points(saved("wrong-address.blend")) == before  # an address that is not there is refused, not moved to a neighbour
+
+# An edit to one copy of an even grid. Pushed along by exactly one step, a neighbour stands where that copy stood.
+hand("""
+m = D.meshes.new("Grid"); m.from_pydata([(.5 * (i % 10), .5 * (i // 10), 0) for i in range(100)], [], []); o = D.objects.new("Grid", m); bpy.context.scene.collection.objects.link(o)
+t = D.node_groups.new("Grid", "GeometryNodeTree")
+for way in ("INPUT", "OUTPUT"): t.interface.new_socket("Geometry", in_out=way, socket_type="NodeSocketGeometry")
+a, z, on, rock = (t.nodes.new(k) for k in ("NodeGroupInput", "NodeGroupOutput", "GeometryNodeInstanceOnPoints", "GeometryNodeObjectInfo"))
+rock.inputs["Object"].default_value = D.objects["Rock"]
+for x, y in ((a.outputs[0], on.inputs["Points"]), (rock.outputs["Geometry"], on.inputs["Instance"]), (on.outputs[0], z.inputs[0])): t.links.new(x, y)
+o.modifiers.new("Copies", "NODES").node_group = t
+""", "start.blend", "grid.blend")
+BIG = """
+dg = bpy.context.evaluated_depsgraph_get()
+say = [round(v, 4) for i in dg.object_instances if i.is_instance and i.matrix_world.to_scale().x > 1.5 for v in i.matrix_world.translation]
+"""
+tool("open_blend", path="grid.blend")
+one = tool("exact_find", object="Grid", copies=True, near=[2, 2, 0], within_mm=1)["target"]
+ask = dict(id="big", target=one, set={"size": 2})
+tool("exact_apply", **ask, plan=tool("exact_plan", **ask)["plan"])
+assert hand(BIG, saved("grid-big.blend"))[:2] == [2, 2]
+hand('for v in D.objects["Grid"].data.vertices: v.co.x += .5', "grid-big.blend", "grid-pushed.blend")
+assert hand(BIG, "grid-pushed.blend") in ([], [2.5, 2, 0])  # on the copy itself or on none, also with the server away
+told = tool("open_blend", path="grid-pushed.blend")
+assert hand(BIG, "grid-pushed.blend") or told.get("exact_edits_that_lost_their_place"), told  # and if on none, it is said
 
 # ------------------------------------------------------------------ 2. never lose what a hand did
 HANDS = """
@@ -141,6 +165,36 @@ r = D.objects.new("Belt", D.meshes.new("Belt")); bpy.context.scene.collection.ob
 tool("open_blend", path="belt.blend")
 counted, drawn = tool("world_report")["instances"], hand(COPIES, "belt.blend")
 assert counted == drawn == 1300, (counted, drawn)  # copies made by anybody's nodes are in the count
+
+# ------------------------------------------------------------------ 4. never pass off an old frame as a new one
+# One thing in the shot follows another by a driver, so a key on the empty shows only in the hull, two steps away.
+hand("""
+o, e = D.objects["Hull"], D.objects.new("Pull", None); bpy.context.scene.collection.objects.link(e)
+o.location = (0, 0, 1); L = D.lights.new("Sun", "SUN"); L.energy = 4; s = D.objects.new("Sun", L); s.rotation_euler = (.6, .3, 0); bpy.context.scene.collection.objects.link(s)
+v = o.driver_add("location", 0).driver; v.type = "SUM"; q = v.variables.new(); q.targets[0].id = e; q.targets[0].data_path = "location.x"
+for f in range(1, 7): e.location.x = f * .1; e.keyframe_insert("location", index=0, frame=f)
+for c in e.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
+    for k in c.keyframe_points: k.interpolation = "LINEAR"
+""", "start.blend", "shot.blend")
+FILM = dict(start=1, end=6, width=96, height=60, samples=4, device="cpu", engine="cycles")
+PIXELS = """
+import numpy as np, hashlib
+say = []
+for f in range(1, 7):
+    i = D.images.load(f"%s{f:04d}.png"); v = np.empty(len(i.pixels), np.float32); i.pixels.foreach_get(v); say.append(hashlib.sha256(v.tobytes()).hexdigest()[:16])
+"""
+tool("open_blend", path="shot.blend")
+tool("render_animation", frames="film/old_", reuse=True, **FILM)
+hand("""
+c = D.objects["Pull"].animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0]
+c.keyframe_points[3].co.y = 1.6
+""", "shot.blend", "shot-mine.blend")
+tool("open_blend", path="shot-mine.blend")
+said = tool("render_animation", frames="film/new_", reuse=True, **FILM)
+tool("render_animation", frames="film/full_", **FILM)
+old, new, full = (hand(PIXELS % os.path.join(ws, "film", k), "start.blend") for k in ("old_", "new_", "full_"))
+assert old[3] != full[3] and said["reuse"]["reused"] > 0, said  # the change shows, and something was reused
+assert new == full, (said["reuse"], new, full)  # every frame is what a full render gives
 stop()
-json.dump({"traps": list(traps), "hand": mine, "after": left, "copies": counted}, open(os.path.join(ws, "gate.json"), "w"), indent=1)
+json.dump({"traps": list(traps), "hand": mine, "after": left, "copies": counted, "reuse": said["reuse"]}, open(os.path.join(ws, "gate.json"), "w"), indent=1)
 print("release gate: ok")

@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use crate::tools::{name, obj, Tool};
 
-const TARGET: &str = "What to edit: objects/Cable/data/splines/0/bezier_points/2 (add /handle_left or /handle_right for one handle), objects/Rock/data/vertices/7, objects/Lamp for its place, any other address describe takes, or mark:<name>. exact_find gives addresses of points.";
+const TARGET: &str = "What to edit: objects/Cable/data/splines/0/bezier_points/2 (add /handle_left or /handle_right for one handle), objects/Rock/data/vertices/7, objects/Lamp for its place, any other address describe takes, or mark:<name>. exact_find gives addresses of points, and of single copies in a scatter.";
 
 fn id(what: &str) -> Value {
     json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":what})
@@ -21,6 +21,19 @@ fn frame() -> Value {
     json!({"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Look at the scene in this frame (default the current one)."})
 }
 
+/// A correction of the picture alone.
+fn picture() -> Value {
+    json!({"type":"object","additionalProperties":false,"description":"Correct only the picture inside a soft circle, in the compositor, and leave the scene alone. The circle follows target through the shot, or stays at pixel.","properties":{
+        "exposure":{"type":"number","minimum":-10,"maximum":10,"description":"In stops: 1 is twice as bright."},
+        "saturation":{"type":"number","minimum":0,"maximum":2},
+        "tint":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":4}},
+        "softness":{"type":"number","minimum":0,"maximum":1},
+        "radius_px":{"type":"number","minimum":0.5,"maximum":65536,"description":"In the picture at the size it renders now, like pixel. Default: around all of an object, or 40. It grows and shrinks with the target."},
+        "radius_mm":{"type":"number","minimum":0.000001,"maximum":1e9,"description":"True size around the target instead."},
+        "pixel":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":65536}},
+        "follow":{"type":"boolean","description":"false: only where the target is in this frame."}}})
+}
+
 /// What changes: shared by a plan and by each version in exact_options.
 fn change() -> Value {
     json!({
@@ -32,10 +45,11 @@ fn change() -> Value {
             "axes_of":name("Another object whose axes to use, such as the hull a cable hangs on."),
             "own_units":{"type":"boolean","description":"by is counted in that object's own units, so a hull scaled by 2 doubles it."},
             "camera":name("Camera for space camera (default the scene's).")}},
-        "set":{"type":"object","maxProperties":32,"description":"Settings to give a value, such as {\"radius\":1.5}."},
+        "set":{"type":"object","maxProperties":32,"description":"Settings to give a value, such as {\"radius\":1.5}. For one copy of a scatter: turn (degrees), size, hide."},
         "add":{"type":"object","maxProperties":32,"description":"Numbers to add to what is there, such as {\"tilt\":0.1}."},
         "handles":{"type":"string","enum":["follow","stay"],"description":"Whether the handles of a moved bezier point go with it (default follow)."},
         "neighbours":{"type":"string","enum":["show","pin","refuse"],"description":"Automatic handles beside a moved point bend a little too. show names them (default), pin fixes them where they are, refuse stops."},
+        "picture":picture(),
         "tolerance_mm":{"type":"number","minimum":0.000001,"maximum":1000000,"description":"How far off the stored move may be (default 1% of it)."},
         "keep":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":400},"description":"Objects, addresses or marks that must not change by a bit. A change to one is a conflict."},
         "resolve":{"type":"object","maxProperties":32,"additionalProperties":{"type":"string","maxLength":400},"description":"Answers to conflicts, by their id."}
@@ -74,6 +88,7 @@ pub fn tools() -> Vec<Tool> {
             "object":name("Look only at this object (default everything visible)."),
             "which":{"type":"string","enum":["any","ends","first","last","selected"],"description":"selected is what the artist selected in Blender."},
             "spline":{"type":"integer","minimum":0,"maximum":1000000,"description":"Only this spline of a curve, counted from 0."},
+            "copies":{"type":"boolean","description":"Find one copy of a Geometry Nodes scatter instead of a point, by near or pixel. An edit of it leaves all other copies alone."},
             "near":xyz("A place in the world, in Blender units."),
             "within_mm":{"type":"number","minimum":0.000001,"maximum":1e9,"description":"How far from near (default 1000)."},
             "pixel":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":65536},"description":"[x, y] in the full-size picture, from its top left."},
@@ -81,16 +96,17 @@ pub fn tools() -> Vec<Tool> {
             "camera":camera(),"frame":frame(),
             "limit":{"type":"integer","minimum":1,"maximum":50,"description":"How many to list (default 6)."}}), &[]))
             .read_only().timeout(300),
-        t("exact_plan", "Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {\"id\":\"tip\",\"target\":\"objects/Antenna/data/splines/0/bezier_points/3\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\",\"axes_of\":\"Hull\"}}.",
+        t("exact_plan", "Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. With picture instead of a change, only the picture is corrected (brighter, less colour, a tint) in a soft circle that follows the target, and nothing in the scene moves. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {\"id\":\"tip\",\"target\":\"objects/Antenna/data/splines/0/bezier_points/3\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\",\"axes_of\":\"Hull\"}}.",
           obj(request, &[])).read_only().timeout(300),
         t("exact_apply", "Make one exact edit that was planned, or take it out again (undo) and leave all work done since, also after a rename, a reversed curve, or a file that was saved and reopened. If the thing or anything the plan depends on has changed, nothing is written: the reply says what is different, where the point is now, and what the same wish would do. The same plan sent twice happens once.",
           obj(apply, &["plan"])).timeout(300),
-        t("exact_options", "Close-up pictures for one exact edit. show rings each of up to six points, to ask which one is meant. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {\"id\":\"tip\",\"target\":\"mark:tip\",\"options\":[{\"name\":\"one\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\"}},{\"name\":\"three\",\"move\":{\"by\":[3,0,0],\"unit\":\"mm\"}}]}.",
+        t("exact_options", "Close-up pictures for one exact edit. show makes a numbered close-up of each of up to six candidates, one picture of where they all are, one sheet with everything, and the question to ask once. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {\"id\":\"tip\",\"target\":\"mark:tip\",\"options\":[{\"name\":\"one\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\"}},{\"name\":\"three\",\"move\":{\"by\":[3,0,0],\"unit\":\"mm\"}}]}.",
           obj(json!({
             "show":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"string","minLength":1,"maxLength":400},"description":"Addresses of points to look at."},
             "id":id("The edit, as in exact_plan."),"target":target(),
             "options":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name"],"properties":with(json!({"name":id("Name of this version.")}), json!({
                 "move":{"type":"object","description":"As in exact_plan."},"set":{"type":"object","maxProperties":32},"add":{"type":"object","maxProperties":32},
+                "picture":{"type":"object","description":"As in exact_plan."},
                 "handles":{"type":"string","enum":["follow","stay"]},"neighbours":{"type":"string","enum":["show","pin","refuse"]},"tolerance_mm":{"type":"number","minimum":0.000001,"maximum":1000000},
                 "keep":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":400}},"resolve":{"type":"object","maxProperties":32,"additionalProperties":{"type":"string","maxLength":400}}}))}},
             "camera":camera(),"frame":frame(),

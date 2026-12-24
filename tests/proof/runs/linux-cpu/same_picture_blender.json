@@ -1,0 +1,39 @@
+{
+ "suite": "tests/same_picture_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py",
+ "date": "2026-12-24 03:53 UTC",
+ "seconds": 52,
+ "commit": "cb5a34ad5ed2",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "f9f240e8fc2c9d7c",
+ "product": "5790264267093cd2",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Frames taken over from an earlier render: of 43 kinds of change to a scene, none left a frame that looks different to be reused (Cycles; physics, motion blur, movies and stereo are always rendered again)",
+   "line": "self.assertEqual(unsafe, 0, \"a changed frame would have been reused\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "unsafe",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "One of the reused frames is rendered again, and if it differs, all of them are",
+   "line": "self.assertIn(\"came out different\", r[\"reuse\"][\"why\"])",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact_e2e.py",
  "command": "python3 tests/exact_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 02:26 UTC",
- "seconds": 23,
- "commit": "6fa27a7be4f6",
+ "date": "2026-12-24 03:16 UTC",
+ "seconds": 22,
+ "commit": "3dff5c1ad415",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "8454382e6ba30ed1",
- "product": "d510517de443a219",
+ "tests": "1bcd03e671d5e515",
+ "product": "5790264267093cd2",
  "calls": 27,
  "refused": 4,
  "claims": [
@@ -115,6 +115,31 @@
    "line": "assert \"Comms mast\" in said and \"Nothing was changed\" in said, said",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "When two points could be meant, each gets a numbered close-up and there is one question",
+   "line": "assert [p[\"target\"] for p in asked[\"points\"]] == [p[\"target\"] for p in r[\"points\"]] and asked[\"ask\"].count(\"Which one\") == 1, asked",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[p['target'] for p in asked['points']]",
+     "measured": [
+      "objects/Antenna 2/data/splines/0/bezier_points/0",
+      "objects/Antenna 2/data/splines/0/bezier_points/3"
+     ],
+     "is": "==",
+     "limit": [
+      "objects/Antenna 2/data/splines/0/bezier_points/0",
+      "objects/Antenna 2/data/splines/0/bezier_points/3"
+     ]
+    },
+    {
+     "what": "asked['ask'].count('Which one')",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    }
+   ]
   }
  ]
 }

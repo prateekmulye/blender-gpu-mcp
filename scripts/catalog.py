@@ -2,11 +2,12 @@
 """The tool catalog as one source: cards, docs/CATALOG.md and what every mode lists.
 
     python3 scripts/catalog.py examples CALLS --exe EXE   # pick each tool's example from recorded runs
+    python3 scripts/catalog.py replies CALLS              # src/replies.json: what each tool's answer looks like
     python3 scripts/catalog.py write --exe EXE            # src/cards.json and docs/CATALOG.md
     python3 scripts/catalog.py check --exe EXE            # fail if either is out of date
 
 To record runs: mkdir /tmp/calls; BGMCP_CALLS=/tmp/calls python3 scripts/proof.py run
-Build the server again when src/cards.json changed: the cards are inside it.
+Build the server again when src/cards.json or src/replies.json changed: both are inside it.
 The server has to find Blender to start, but no scene is opened. Standard library only.
 """
 # proof: check --exe {exe}
@@ -21,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CARDS, DOC = ROOT / "src/cards.json", ROOT / "docs/CATALOG.md"
+REPLIES = ROOT / "src/replies.json"
 MAX_EXAMPLE = 700
 # What earlier builds listed with every toolset on, measured from the builds themselves.
 HISTORY = [
@@ -97,6 +99,73 @@ def collect(exe, folder=None):
     return "{\n" + ",\n".join(f"{json.dumps(t)}: {json.dumps(r, ensure_ascii=False)}" for t, r in out.items()) + "\n}\n"
 
 
+def merge(shapes):
+    """One schema that every one of these values fits. Null fits everywhere: many fields are null when there is nothing to say."""
+    types = {t for s in shapes for t in ([s["type"]] if isinstance(s["type"], str) else s["type"])}
+    out = {"type": sorted(types | {"null"})}
+    keys = [set(s["properties"]) for s in shapes if "properties" in s]
+    # Only a record has fields to name. Where the keys differ they may be names of things in the scene.
+    if keys and keys[0] and all(k == keys[0] for k in keys):
+        out["properties"] = {k: merge([s["properties"][k] for s in shapes if "properties" in s]) for k in sorted(keys[0])}
+    items = [i for s in shapes for i in s.get("items", [])]
+    if items:
+        out["items"] = merge(items)
+    return out
+
+
+def answers(folder):
+    """{tool: {suite: [shape of each successful answer]}}, each different shape once."""
+    out = {}
+    for f in sorted(Path(folder).glob("*.jsonl")):
+        for line in f.open(encoding="utf-8"):
+            row = json.loads(line)
+            if row.get("ok") and "shape" in row:
+                seen = out.setdefault(row["tool"], {}).setdefault(f.stem, {})
+                seen[json.dumps(row["shape"], sort_keys=True)] = row["shape"]
+    return {t: {s: list(v.values()) for s, v in by.items()} for t, by in out.items()}
+
+
+def reply(shapes):
+    fields, always = {}, None
+    for s in shapes:
+        named = {k: v for k, v in s.get("properties", {}).items() if re.fullmatch(r"[a-z][a-z0-9_]*", k)}
+        for k, v in named.items():
+            fields.setdefault(k, []).append(v)
+        always = set(named) if always is None else always & set(named)
+    return {"always": sorted(always or ()), "fields": {k: merge(fields[k]) for k in sorted(fields)}}
+
+
+def fits(shape, schema):
+    """The same rule as src/replies.rs, on shapes: may this value stand where the schema says?"""
+    if not {shape["type"]} <= set(schema["type"]):
+        return False
+    props = schema.get("properties", {})
+    return (all(fits(v, props[k]) for k, v in shape.get("properties", {}).items() if k in props)
+            and ("items" not in schema or all(fits(i, schema["items"]) for i in shape.get("items", []))))
+
+
+def replies(folder):
+    """Writes src/replies.json, and says how well it foretells answers of a suite it has not seen."""
+    seen = answers(folder)
+    if not seen:
+        sys.exit("no answers with a shape in there: record a run with this build first")
+    told = total = 0
+    for t, by in seen.items():
+        for suite in by if len(by) > 1 else ():
+            rest = reply([s for other, shapes in by.items() if other != suite for s in shapes])["fields"]
+            for shape in by[suite]:
+                for k, v in shape.get("properties", {}).items():
+                    if k in rest:
+                        total += 1
+                        told += fits(v, rest[k])
+    kept = json.loads(REPLIES.read_text(encoding="utf-8"))
+    made = kept | {t: reply([s for shapes in by.values() for s in shapes]) for t, by in seen.items()}
+    text = ",\n".join(f"{json.dumps(t)}: {json.dumps(made[t], ensure_ascii=False, separators=(',', ':'))}" for t in sorted(made))
+    REPLIES.write_text("{\n" + text + "\n}\n", encoding="utf-8")
+    print(f"wrote {REPLIES.relative_to(ROOT)}: {len(made)} tools, {len(seen)} of them from this run")
+    print(f"a suite's answers, foretold from the other suites only: {told} of {total} fields fit ({told / max(total, 1):.2%})")
+
+
 def modes(exe, all_cards):
     sets = Counter(c["owner"] for c in all_cards)
     rows = [
@@ -153,13 +222,15 @@ def page(exe, runs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["examples", "write", "check"])
+    ap.add_argument("what", choices=["examples", "replies", "write", "check"])
     ap.add_argument("calls", nargs="?")
     ap.add_argument("--exe", default=str(ROOT / "target/debug/blender-gpu-mcp"))
     opt = ap.parse_args()
     exe = str(Path(opt.exe).resolve())
-    if opt.what == "examples" and not opt.calls:
-        sys.exit("examples needs the folder of recorded calls")
+    if opt.what in ("examples", "replies") and not opt.calls:
+        sys.exit(f"{opt.what} needs the folder of recorded calls")
+    if opt.what == "replies":
+        return replies(opt.calls)
     text = collect(exe, opt.calls if opt.what == "examples" else None)
     want = {CARDS: text, DOC: page(exe, json.loads(text))}
     if opt.what == "check":

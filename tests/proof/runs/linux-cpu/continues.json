@@ -1,9 +1,9 @@
 {
  "suite": "tests/continues.py",
  "command": "python3 tests/continues.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 02:01 UTC",
- "seconds": 144,
- "commit": "43cdf0a91f9e",
+ "date": "2026-12-24 02:44 UTC",
+ "seconds": 118,
+ "commit": "53bc7d1beacb",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ed4a2144577ca618",
- "product": "cedebde52860f716",
- "calls": 67,
+ "tests": "52f039f572758ff8",
+ "product": "38f90092d665255e",
+ "calls": 81,
  "refused": 0,
  "claims": [
   {
@@ -34,6 +34,37 @@
    "line": "assert digests(os.path.join(s.ws, \"out\")) == old",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "Layer pictures for compositing (EXR) that were stopped continue with only the missing frames, and equal a render that was never stopped",
+   "line": "assert seen[\"counts\"] == [LAST, LAST] and seen[\"moves\"] > 0.2 and seen[\"worst\"] <= 1e-3, seen",
+   "times": 1,
+   "checks": [
+    {
+     "what": "seen['counts']",
+     "measured": [
+      14,
+      14
+     ],
+     "is": "==",
+     "limit": [
+      14,
+      14
+     ]
+    },
+    {
+     "what": "seen['moves']",
+     "measured": 0.533112,
+     "is": ">",
+     "limit": 0.2
+    },
+    {
+     "what": "seen['worst']",
+     "measured": 0.0,
+     "is": "<=",
+     "limit": 0.001
+    }
+   ]
   },
   {
    "claim": "A set of files stopped between any two of its moves is completed at the next start",

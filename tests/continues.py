@@ -5,7 +5,7 @@
 Parts: frames (stopped in the middle, continued, compared with a render that was never stopped),
 falls (the same with cloth and rigid bodies, where every frame needs the ones before it), replace
 (earlier pictures stay whole until all new ones are ready), orphan (only the server stops),
-sets (stopped after every single move of a set of files). Linux and macOS."""
+layers (EXR layers), sets (stopped after every single move of a set of files). Linux and macOS."""
 # proof: {exe} {ws}
 import hashlib
 import json
@@ -23,25 +23,33 @@ from faults import ROOT, Server, top
 LAST = 14
 PROBE = """
 import bpy, sys, json, glob, numpy as np
-a, b = sys.argv[sys.argv.index('--') + 1:]
+a, b, ext = sys.argv[sys.argv.index('--') + 1:]
 def px(p):
-    i = bpy.data.images.load(p); v = np.empty(i.size[0] * i.size[1] * 4, 'f'); i.pixels.foreach_get(v); bpy.data.images.remove(i); return v
-A, B = sorted(glob.glob(a + '*.png')), sorted(glob.glob(b + '*.png'))
+    
+    if ext == 'exr':  # Blender gives no pixels for a file with many layers: read it directly
+        import OpenImageIO as oiio
+        f = oiio.ImageInput.open(p); names = f.spec().channelnames
+        at = [names.index(next(n for n in names if n.endswith('Combined.' + c))) for c in 'RGB']
+        return np.asarray(f.read_image(0, 0, 0, len(names), 'float'))[..., at]
+    i = bpy.data.images.load(p); v = np.empty(i.size[0] * i.size[1] * 4, 'f'); i.pixels.foreach_get(v)
+    bpy.data.images.remove(i)
+    return v
+A, B = sorted(glob.glob(a + '*.' + ext)), sorted(glob.glob(b + '*.' + ext))
 print('PROBE' + json.dumps({'counts': [len(A), len(B)], 'worst': max(float(abs(px(x) - px(y)).max()) for x, y in zip(A, B)),
                             'moves': float(abs(px(A[0]) - px(A[-1])).max())}))
 """
 
 
-def compare(a, b):
+def compare(a, b, ext="png"):
     script = os.path.join(top, "probe.py")
     open(script, "w").write(PROBE)
-    out = subprocess.run([os.environ["BLENDER_PATH"], "-b", "--factory-startup", "--python-exit-code", "1", "-P", script, "--", a, b],
+    out = subprocess.run([os.environ["BLENDER_PATH"], "-b", "--factory-startup", "--python-exit-code", "1", "-P", script, "--", a, b, ext],
                          capture_output=True, text=True, check=True).stdout
     return json.loads(next(line for line in out.splitlines() if line.startswith("PROBE"))[5:])
 
 
-def digests(folder):
-    return {f: hashlib.sha256(open(os.path.join(folder, f), "rb").read()).hexdigest() for f in sorted(os.listdir(folder)) if f.endswith(".png")}
+def digests(folder, ext=".png"):
+    return {f: hashlib.sha256(open(os.path.join(folder, f), "rb").read()).hexdigest() for f in sorted(os.listdir(folder)) if f.endswith(ext)}
 
 
 def scene(s, falls=False):
@@ -65,9 +73,9 @@ def scene(s, falls=False):
 CALL = {"frames": "out/f_", "start": 1, "end": LAST, "width": 320, "height": 200, "samples": 24, "engine": "cycles", "device": "cpu"}
 
 
-def stop_when(s, ready, stop, **call):
+def stop_when(s, ready, stop, tool="render_animation", instead=None, **call):
     """Start the render, wait until enough frames are finished, then stop it."""
-    t = Thread(target=lambda: s.try_tool("render_animation", **{**CALL, **call}))
+    t = Thread(target=lambda: s.try_tool(tool, **(instead or {**CALL, **call})))
     t.start()
     end = time.time() + 120
     while not ready() and time.time() < end:
@@ -179,6 +187,31 @@ def orphan():
     s.close()
 
 
+def layers():
+    """Layer pictures (EXR) for compositing, stopped in the middle and continued."""
+    call = {"output": "out/f.exr", "frames": [1, LAST], "width": 320, "height": 200, "samples": 24, "engine": "cycles", "device": "cpu"}
+    s = Server("layers", "--toolsets", "all")
+    scene(s, True)
+    s.tool("layers_render", **{**call, "output": "whole/f.exr"})
+    s.tool("transform", name="Sun", move_by=[0, 0, 1])  # a sun's place does not show: only the step is new
+    os.makedirs(os.path.join(s.ws, "out"), exist_ok=True)
+    out = os.path.join(s.ws, "out")
+    stop_when(s, lambda: len([f for f in os.listdir(out) if f.endswith(".exr")]) >= 5, s.kill, tool="layers_render", instead=call)
+    before = digests(out, ".exr")
+    assert 5 <= len(before) < LAST, before
+    s = Server("layers", "--toolsets", "all")
+    r = s.data("layers_render", **call)
+    after = digests(out, ".exr")
+    print(f"layers: stopped after {len(before)} of {LAST} frames, then {r['written']} rendered and {r['kept']} kept")
+    assert (r["kept"], r["written"], len(after)) == (len(before), LAST - len(before), LAST), r
+    assert {f: after[f] for f in before} == before
+    seen = compare(os.path.join(s.ws, "whole/f_"), os.path.join(out, "f_"), "exr")
+    print(f"layers: {seen}")
+    assert seen["counts"] == [LAST, LAST] and seen["moves"] > 0.2 and seen["worst"] <= 1e-3, seen
+    assert sorted(os.listdir(out)) == sorted(after), os.listdir(out)
+    s.close()
+
+
 MOVER = """
 import os, sys
 sys.path.insert(0, sys.argv[1])
@@ -225,7 +258,7 @@ def sets():
     print(f"sets: stopped before each of {len(names)} moves, and the next start completed the set every time")
 
 
-ALL = {"frames": frames, "falls": falls, "replace": replace, "orphan": orphan, "sets": sets}
+ALL = {"frames": frames, "falls": falls, "replace": replace, "orphan": orphan, "layers": layers, "sets": sets}
 if __name__ == "__main__":
     for name in faults.parts or ALL:
         ALL[name]()

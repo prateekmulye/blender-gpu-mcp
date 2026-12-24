@@ -60,7 +60,11 @@ blender-gpu-mcp gives you typed, sandboxed Blender tools. It has no raw Python, 
 - `location` is the object's middle, so a 2 m cube at z 0 is half underground. Pass `on` (`ground` or an object's name) to `add_primitive` or `transform` and the height is set for you.
 - `set_camera` moves the scene's current camera. After `storyboard`, that is a shot camera, so aim shot cameras with `constraint` `TRACK_TO` instead.
 - `render` with `width`/`height` changes the scene's resolution for later renders, and `storyboard` copies the current resolution into its animatic. Video needs even sizes.
-- `set_material` sets every value it doesn't receive back to its default. To give several objects one material, set it once, then `set_props` with `{"target":"objects/B","props":{"active_material":{"ref":"materials/Shared"}}}`.
+- `set_material` and `add_light` with a name that exists change only what you give. To make a lamp half as strong, look up its `energy` with `list_objects` and call `add_light` with its name and the new `energy`; never delete and rebuild it.
+- The artist's left and right are the picture's, not the world's. Give `transform` `in_view: true` and `move_by` as [right, away from the camera, up].
+- To hide something only in the render, use `set_props` with `{"target":"objects/B","props":{"hide_render":true}}`.
+- Many of the same thing in rows or a ring is one `place_many` call, not a loop.
+- To give several objects one material, set it once, then `set_props` with `{"target":"objects/B","props":{"active_material":{"ref":"materials/Shared"}}}`.
 - A world volume renders black in EEVEE. Use a fog box with a volume material (lighting-and-color).
 - `mesh_edit` `subdivide` takes at most 32 cuts per step; add a second step for more.
 

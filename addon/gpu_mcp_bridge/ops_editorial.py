@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import bpy
 
 from . import ops as _ops
+from . import outputs
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _path, _scene
 from .ops_handoff import _Saved
 from .ops_video import IMAGE_EXT, MAX_CHANNEL, MOVIE_EXT, SOUND_EXT, _sed
@@ -1788,7 +1789,7 @@ def op_edit_export(args):
             _write_otio(edit, staged, links, _native_clips(sc))
             made.append((staged, out))
         for a, b in made:
-            os.replace(a, b)
+            outputs.move(a, b)
         if edl:  # a track fewer than last time must not leave its old file behind
             n = len(made) + 1
             while os.path.isfile(stale := _sibling(out, n)):

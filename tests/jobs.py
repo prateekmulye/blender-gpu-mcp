@@ -8,6 +8,7 @@ Parts: render (ask, wait, stop, continue), bake (killed in the middle, found aga
 # proof: {exe} {ws}
 import json
 import os
+import re
 import sys
 import time
 
@@ -46,6 +47,12 @@ def until(what, ready, seconds=120):
             return
         time.sleep(0.05)
     raise AssertionError(f"never happened: {what}")
+
+
+def baked(s):
+    """The frame a running bake is at. A fast computer passes a given frame between two looks, so compare, never match."""
+    at = re.search(r"frame (\d+) of", job(s, "status").get("at", ""))
+    return int(at[1]) if at else 0
 
 
 def result(j):
@@ -111,7 +118,7 @@ def bake():
     s.tool("bake_physics", frames=[1, 60], free=True)
     before = s.names()
     mine = job(s, "start", **call)["job"]
-    until("a third of the bake", lambda: any(f"frame {n} of" in job(s, "status").get("at", "") for n in range(15, 50)))
+    until("a third of the bake", lambda: 15 <= baked(s) < 50)
     s.kill()
     s = serve("bake")
     found = job(s, "status", job=mine)
@@ -196,7 +203,7 @@ def now():
     s.tool("transform", name="Sheet", move_by=[0.25, 0, 0])
     before = s.data("list_objects", limit=50)["objects"]
     job(s, "start", tool="bake_physics", args={"frames": [1, 2000]})
-    until("a bake under way", lambda: "frame 10 of" in job(s, "status").get("at", ""))
+    until("a bake under way", lambda: baked(s) >= 10)
     t = time.time()
     gone = job(s, "stop", now=True)
     after = s.data("list_objects", limit=50)["objects"]
@@ -214,13 +221,19 @@ def two():
     print(f"two: the second app is told: {said}")
     assert "faults" in said and str(a.p.pid) in said, said
     assert "render_animation" in b.tool("guide", topic="render_animation")
+    a.tool("set_camera", location=[0, -8, 3], target=[0, 0, 0])
+    mine = job(a, "start", tool="render_animation", args=CALL)["job"]
+    seen = job(b, "status")  # it may look, but not stop it
+    assert (seen["job"], seen["state"]) == (mine, "running"), seen
+    assert "already working" in b.tool("job", ok=False, action="stop")
+    assert job(a, "stop")["state"] == "stopped"
     a.tool("add_primitive", kind="cube", name="FromA2")
     a.close()
-    assert b.names() == ["FromA", "FromA2"]  # its turn now, with everything the first one did
+    assert b.names() == ["Camera", "FromA", "FromA2"]  # its turn now, with everything the first one did
     b.tool("add_primitive", kind="cube", name="FromB")
     b.close()
     c = serve("two")
-    assert c.names() == ["FromA", "FromA2", "FromB"]
+    assert c.names() == ["Camera", "FromA", "FromA2", "FromB"]
     c.close()
 
 

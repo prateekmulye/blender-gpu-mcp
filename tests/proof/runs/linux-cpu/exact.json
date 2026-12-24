@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 02:26 UTC",
- "seconds": 7,
- "commit": "6fa27a7be4f6",
+ "date": "2026-12-24 03:15 UTC",
+ "seconds": 14,
+ "commit": "3dff5c1ad415",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "0058daa4516fe36d",
- "product": "d510517de443a219",
+ "tests": "42a304765a761200",
+ "product": "25d5cdbce86f0b39",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -44,6 +44,43 @@
    "claim": "A plan still holds when the same file is opened again unchanged",
    "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)",
    "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "When a regular grid of copies is pushed along by one step, mirrored or renumbered, no edit lands on a neighbour, and each says it rests",
+   "line": "self.assertEqual((self.big(o), len(stood(o))), ([], 90 if how == \"row\" else 100), how)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "(self.big(o), len(stood(o)))",
+     "measured": [
+      [],
+      100
+     ],
+     "is": "==",
+     "limit": [
+      [],
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Hiding one copy of a scatter leaves the random number of every other copy as it was",
+   "line": "self.assertEqual({k: v for k, v in was.items() if k in now}, now)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A copy on ground that is animated is refused, also when the ground is back in its place at the end of the shot",
+   "line": "self.no(\"moves during the shot\", X.op_exact_plan, dict(id=\"x\", target=self.find(o, 5), set={\"size\": 2}))",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "When copies keep numbers of their own, an edit stays on its copy after others are deleted",
+   "line": "self.close(big[0], there, 1e-9)",
+   "times": 1,
    "checks": []
   }
  ]

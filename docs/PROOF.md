@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**694 of 694 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**708 of 708 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -32,6 +32,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 - **Other professional programs.** USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried.
 - **The walk set beside 57 recorded people.** The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py.
 - **The nine style matches pictured in TOOLS.md.** Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests.
+- **That a repeated Cycles picture is always the same to the last bit.** The recorded runs repeat exactly. In one other run, 1 of 30 style pictures differed from its repeat in 6 of 173,060 pixels, each by 1 of 255 steps. That step repeated exactly in the 24 further renders made to find the cause, which is not known.
 - **Object tracking and cut-outs on real filmed footage.** Only the camera solve has been tried on real shots: four, of which three pass. The shots for object tracking and cut-outs are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder.
 - **The MCP revision of 2026-07-28.** The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing.
 - **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them.
@@ -39,8 +40,8 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 97 tests, 164 min in total.
-- **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 101 tests, 245 min in total.
+- **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 3 tests, 0 min in total.
 
 <a id="core"></a>
 
@@ -48,12 +49,12 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="core-a-camera-solved-from-tracked-footage-the-test-rendered"></a>A camera solved from tracked footage the test rendered has under 1 pixel of error | linux-cpu: 0.606 (limit: under 1); 24 (limit: at least 20)<br>mac-metal: 0.561 (limit: under 1); 24 (limit: at least 20) | [`e2e`](../tests/e2e.py#L892) |
-| <a id="core-picture-and-sound-of-an-exported-edit-line-up"></a>Picture and sound of an exported edit line up on the exact frame | linux-cpu: 48<br>mac-metal: 48 | [`e2e`](../tests/e2e.py#L978) |
-| <a id="core-a-sculpted-head-becomes-a-low-poly-copy-within"></a>A sculpted head becomes a low-poly copy within its triangle budget | linux-cpu: 800 (limit: at least 600); 800 (limit: at most 900)<br>mac-metal: 800 (limit: at least 600); 800 (limit: at most 900) | [`e2e`](../tests/e2e.py#L350) |
-| <a id="core-a-baked-normal-map-travels-in-the-glb"></a>A baked normal map travels in the GLB | linux-cpu: holds<br>mac-metal: holds | [`e2e`](../tests/e2e.py#L360) |
-| <a id="core-a-failed-mesh-edit-leaves-the-mesh-as-it"></a>A failed mesh edit leaves the mesh as it was | linux-cpu: 110<br>mac-metal: 110 | [`e2e`](../tests/e2e.py#L637) |
-| <a id="core-texel-density-is-even-across-objects-after-unwrapping"></a>Texel density is even across objects after unwrapping | linux-cpu: holds<br>mac-metal: holds | [`e2e`](../tests/e2e.py#L656) |
+| <a id="core-a-camera-solved-from-tracked-footage-the-test-rendered"></a>A camera solved from tracked footage the test rendered has under 1 pixel of error | linux-cpu: 0.606 (limit: under 1); 24 (limit: at least 20) | [`e2e`](../tests/e2e.py#L892) |
+| <a id="core-picture-and-sound-of-an-exported-edit-line-up"></a>Picture and sound of an exported edit line up on the exact frame | linux-cpu: 48 | [`e2e`](../tests/e2e.py#L978) |
+| <a id="core-a-sculpted-head-becomes-a-low-poly-copy-within"></a>A sculpted head becomes a low-poly copy within its triangle budget | linux-cpu: 800 (limit: at least 600); 800 (limit: at most 900) | [`e2e`](../tests/e2e.py#L350) |
+| <a id="core-a-baked-normal-map-travels-in-the-glb"></a>A baked normal map travels in the GLB | linux-cpu: holds | [`e2e`](../tests/e2e.py#L360) |
+| <a id="core-a-failed-mesh-edit-leaves-the-mesh-as-it"></a>A failed mesh edit leaves the mesh as it was | linux-cpu: 110 | [`e2e`](../tests/e2e.py#L637) |
+| <a id="core-texel-density-is-even-across-objects-after-unwrapping"></a>Texel density is even across objects after unwrapping | linux-cpu: holds | [`e2e`](../tests/e2e.py#L656) |
 | <a id="core-the-tool-counts-and-list-sizes-on-these-pages"></a>The tool counts and list sizes on these pages are the server's own | linux-cpu: holds | [`counts`](../scripts/counts.py#L67) |
 | <a id="core-after-blender-crashes-the-next-call-brings-the-scene"></a>After Blender crashes, the next call brings the scene back | linux-cpu: holds<br>mac-metal: holds | [`session_check`](../tests/session_check.py#L91) |
 
@@ -63,7 +64,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="safety-no-tool-reads-or-writes-outside-the-workspace-folder"></a>No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused | linux-cpu: 300 escape attempts refused (limit: at least 100)<br>mac-metal: 271 escape attempts refused (limit: at least 100) | [`safety`](../tests/safety.py#L129) |
+| <a id="safety-no-tool-reads-or-writes-outside-the-workspace-folder"></a>No tool reads or writes outside the workspace folder: parent folders, absolute paths, links and Windows paths are all refused | linux-cpu: 306 escape attempts refused (limit: at least 100)<br>mac-metal: 271 escape attempts refused (limit: at least 100) | [`safety`](../tests/safety.py#L129) |
 | <a id="safety-after-all-those-attempts-the-files-outside-the-workspace"></a>After all those attempts, the files outside the workspace are unchanged | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L130) |
 | <a id="safety-the-server-and-blender-hold-no-connection-to-anything"></a>The server and Blender hold no connection to anything but this computer | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L141) |
 | <a id="safety-blender-s-port-answers-nobody-without-the-token-and"></a>Blender's port answers nobody without the token, and the session survives the attempt | linux-cpu: holds<br>mac-metal: holds | [`safety`](../tests/safety.py#L155) |
@@ -107,7 +108,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | Claim | Measured | Test |
 |---|---|---|
 | <a id="any-model-a-small-model-can-start-with-six-tools-and"></a>A small model can start with six tools and still reach all the others | linux-cpu: holds | [`cargo`](../tests/catalog.rs#L179) |
-| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | linux-cpu: 96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | [`cargo`](../src/find.rs#L410) |
+| <a id="any-model-find-tools-finds-the-right-tool-from-plain-words"></a>find_tools finds the right tool from plain words it was not tuned on | linux-cpu: 97% of the requests it was tuned on (floor 90%) 76% of the unseen requests (floor 75%) | [`cargo`](../src/find.rs#L672) |
 | <a id="any-model-slips-in-arguments-are-fixed-only-when-nothing-is"></a>Slips in arguments are fixed only when nothing is guessed, and the reply says so | linux-cpu: holds | [`cargo`](../src/repair.rs#L459) |
 | <a id="any-model-valid-arguments-are-never-changed"></a>Valid arguments are never changed | linux-cpu: holds | [`cargo`](../src/repair.rs#L383) |
 | <a id="any-model-any-mcp-client-can-read-the-skills-and-roles"></a>Any MCP client can read the skills and roles, not only Claude Code | linux-cpu: holds | [`cargo`](../tests/catalog.rs#L243) |
@@ -122,7 +123,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="any-model-a-loop-cut-goes-all-the-way-around-from"></a>A loop cut goes all the way around from one picked edge | linux-cpu: 14 | [`workspaces`](../tests/workspaces/02_modeling.py#L68) |
 | <a id="any-model-a-follow-path-constraint-moves-the-object-as-soon"></a>A Follow Path constraint moves the object as soon as it is added | linux-cpu: 0 (limit: at most 0.05) | [`workspaces`](../tests/workspaces/07_animation.py#L165) |
 | <a id="any-model-a-mask-can-be-edited-without-any-footage-loaded"></a>A mask can be edited without any footage loaded | linux-cpu: [0.3, 0.331] (must not be [0.2, 0.331]) | [`workspaces`](../tests/workspaces/15_masking.py#L19) |
-| <a id="any-model-every-toolbar-button-and-brush-type-of-blender-5"></a>Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing | linux-cpu: holds | [`coverage`](../scripts/coverage.py#L63) |
+| <a id="any-model-every-toolbar-button-and-brush-type-of-blender-5"></a>Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing | linux-cpu: holds | [`coverage`](../scripts/coverage.py#L64) |
 | <a id="any-model-picking-edges-by-area-picks-edges"></a>Picking edges by area picks edges | linux-cpu: 24 | [`workspaces`](../tests/workspaces/02_modeling.py#L123) |
 | <a id="any-model-in-the-official-mcp-conformance-suite-revision-2025-11"></a>In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce | linux-cpu: 0 | [`mcp_conformance`](../tests/mcp_conformance.py#L94) |
 | <a id="any-model-every-message-the-server-sent-in-the-mcp-conformance"></a>Every message the server sent in the MCP conformance suite follows the official schema | linux-cpu: 29 scenarios (limit: at least 25) | [`mcp_conformance`](../tests/mcp_conformance.py#L102) |
@@ -143,7 +144,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="precision-placing-an-edited-part-again-keeps-one-object-and"></a>Placing an edited part again keeps one object and its material | linux-cpu: holds | [`precise_check`](../tests/precise_check.py#L94) |
 | <a id="precision-a-sculpt-micro-edit-moves-the-surface-by-50"></a>A sculpt micro-edit moves the surface by 50 micrometres, to the nanometre | linux-cpu: 50,000 | [`sculpt_precision`](../tests/sculpt_precision.py#L67) |
 | <a id="precision-a-dry-run-or-a-refused-micro-edit-changes"></a>A dry run or a refused micro-edit changes nothing | linux-cpu: holds | [`sculpt_precision`](../tests/sculpt_precision.py#L51) |
-| <a id="precision-a-flange-with-five-holes-is-built-faster-than"></a>A flange with five holes is built faster than with Blender's own booleans | linux-cpu: 5.16 (limit: under 52) | [`precise_check`](../tests/precise_check.py#L117) |
+| <a id="precision-a-flange-with-five-holes-is-built-faster-than"></a>A flange with five holes is built faster than with Blender's own booleans | linux-cpu: 4.83 (limit: under 54.3) | [`precise_check`](../tests/precise_check.py#L117) |
 | <a id="precision-the-same-script-gives-the-same-glb-byte-for"></a>The same script gives the same GLB, byte for byte | linux-cpu: holds | [`precise_check`](../tests/precise_check.py#L126) |
 
 <a id="handoff"></a>
@@ -444,13 +445,13 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="editable-after-someone-goes-on-working-on-the-file-in"></a>After someone goes on working on the file in plain Blender, a plan with no request would write nothing over their work | linux-cpu: holds | [`editable_e2e`](../tests/editable_e2e.py#L200) |
 | <a id="editable-the-bridge-shows-as-much-in-the-artist-s"></a>The bridge shows as much in the artist's picture after trees are added as before | linux-cpu: 0.0122 (limit: over 0.01); 0.0113 (limit: over 0.0102) | [`editable_e2e`](../tests/editable_e2e.py#L148) |
 | <a id="editable-the-same-request-makes-no-edit-the-second-time"></a>The same request makes no edit the second time | linux-cpu: holds | [`editable`](../tests/editable.py#L182) |
-| <a id="editable-a-plant-moved-by-hand-keeps-its-place-when"></a>A plant moved by hand keeps its place when its layer is made again | linux-cpu: holds | [`editable`](../tests/editable.py#L682) |
-| <a id="editable-a-plant-deleted-by-hand-stays-deleted-when-its"></a>A plant deleted by hand stays deleted when its layer is made again | linux-cpu: holds | [`editable`](../tests/editable.py#L683) |
+| <a id="editable-a-plant-moved-by-hand-keeps-its-place-when"></a>A plant moved by hand keeps its place when its layer is made again | linux-cpu: holds | [`editable`](../tests/editable.py#L799) |
+| <a id="editable-a-plant-deleted-by-hand-stays-deleted-when-its"></a>A plant deleted by hand stays deleted when its layer is made again | linux-cpu: holds | [`editable`](../tests/editable.py#L800) |
 | <a id="editable-a-swimming-fish-is-not-taken-for-something-that"></a>A swimming fish is not taken for something that stands on the stream bed | linux-cpu: holds | [`editable`](../tests/editable.py#L348) |
-| <a id="editable-asking-for-fewer-plants-keeps-the-ones-that-stay"></a>Asking for fewer plants keeps the ones that stay exactly where they were | linux-cpu: holds | [`editable`](../tests/editable.py#L988) |
-| <a id="editable-a-part-with-shape-keys-added-by-hand-gets"></a>A part with shape keys added by hand gets its new width on screen, and the keys keep their effect | linux-cpu: 1.77 (limit: over 1.66) | [`editable`](../tests/editable.py#L896) |
-| <a id="editable-undo-never-asks-again-about-a-part-the-artist"></a>Undo never asks again about a part the artist chose to keep | linux-cpu: holds | [`editable`](../tests/editable.py#L852) |
-| <a id="editable-hand-work-done-after-a-change-stays-when-that"></a>Hand work done after a change stays when that change is undone | linux-cpu: holds | [`editable`](../tests/editable.py#L823) |
+| <a id="editable-asking-for-fewer-plants-keeps-the-ones-that-stay"></a>Asking for fewer plants keeps the ones that stay exactly where they were | linux-cpu: holds | [`editable`](../tests/editable.py#L1105) |
+| <a id="editable-a-part-with-shape-keys-added-by-hand-gets"></a>A part with shape keys added by hand gets its new width on screen, and the keys keep their effect | linux-cpu: 1.77 (limit: over 1.66) | [`editable`](../tests/editable.py#L1013) |
+| <a id="editable-undo-never-asks-again-about-a-part-the-artist"></a>Undo never asks again about a part the artist chose to keep | linux-cpu: holds | [`editable`](../tests/editable.py#L969) |
+| <a id="editable-hand-work-done-after-a-change-stays-when-that"></a>Hand work done after a change stays when that change is undone | linux-cpu: holds | [`editable`](../tests/editable.py#L940) |
 | <a id="editable-without-its-leaves-every-new-tree-is-one-connected"></a>Without its leaves every new tree is one connected thing: no twig floats | linux-cpu: holds | [`plants`](../tests/plants.py#L142) |
 | <a id="editable-every-leaf-and-blossom-sits-on-a-twig-within"></a>Every leaf and blossom sits on a twig, within a hundredth of the tree's height | linux-cpu: 0 | [`plants`](../tests/plants.py#L166) |
 | <a id="editable-more-blossom-changes-no-branch-and-moves-no-blossom"></a>More blossom changes no branch and moves no blossom that was there | linux-cpu: holds | [`plants`](../tests/plants.py#L154) |
@@ -468,7 +469,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="editable-the-tree-a-shot-is-framed-around-is-still"></a>The tree a shot is framed around is still there after the layer is made denser | linux-cpu: holds | [`film_e2e`](../tests/film_e2e.py#L80) |
 | <a id="editable-a-tool-asked-to-move-a-linked-object-refuses"></a>A tool asked to move a linked object refuses, names the file it comes from and says how to override it | linux-cpu: holds | [`film_e2e`](../tests/film_e2e.py#L95) |
 | <a id="editable-when-the-asset-department-publishes-a-new-version-the"></a>When the asset department publishes a new version, the plan says which object changed | linux-cpu: holds | [`film_e2e`](../tests/film_e2e.py#L110) |
-| <a id="editable-a-standing-tree-is-never-pushed-out-by-a"></a>A standing tree is never pushed out by a new one | linux-cpu: holds | [`editable`](../tests/editable.py#L741) |
+| <a id="editable-a-standing-tree-is-never-pushed-out-by-a"></a>A standing tree is never pushed out by a new one | linux-cpu: holds | [`editable`](../tests/editable.py#L858) |
 | <a id="editable-holding-the-ground-covers-a-corner-that-hangs-over"></a>Holding the ground covers a corner that hangs over a slope | linux-cpu: 0 (limit: under 0.002) | [`editable`](../tests/editable.py#L484) |
 | <a id="editable-exporting-a-level-for-a-game-puts-every-tree"></a>Exporting a level for a game puts every tree and stone of the world in the file, each as a node named by its own number | linux-cpu: 49 (limit: over 30) | [`level_e2e`](../tests/level_e2e.py#L102) |
 | <a id="editable-after-the-ai-moves-a-creek-and-adds-trees"></a>After the AI moves a creek and adds trees, a level exported again has the same crates, spawns, trigger, gate, custom properties and animation as before, byte for byte in shape | linux-cpu: holds | [`level_e2e`](../tests/level_e2e.py#L116) |
@@ -491,6 +492,8 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="editable-a-hand-made-material-baked-into-pictures-renders-like"></a>A hand-made material baked into pictures renders like the original | linux-cpu: 47.7 (limit: over 30) | [`hero_e2e`](../tests/hero_e2e.py#L127) |
 | <a id="editable-a-change-that-fails-half-way-leaves-the-material"></a>A change that fails half way leaves the material as it was | linux-cpu: holds | [`look`](../tests/look.py#L310) |
 | <a id="editable-a-change-can-be-kept-to-where-the-artist"></a>A change can be kept to where the artist painted a mask | linux-cpu: 0 (limit: under 0.002) | [`look`](../tests/look.py#L376) |
+| <a id="editable-a-file-saved-while-its-ground-was-open-for"></a>A file saved while its ground was open for editing opens with the edit in it | linux-cpu: holds | [`editable`](../tests/editable.py#L724) |
+| <a id="editable-a-pasted-layer-is-named-as-the-artist-s"></a>A pasted layer is named as the artist's copy, and as lying on the first | linux-cpu: holds | [`editable`](../tests/editable.py#L656) |
 
 <a id="buildings"></a>
 
@@ -529,34 +532,6 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="buildings-taking-the-rooms-out-again-gives-back-exactly-the"></a>Taking the rooms out again gives back exactly the same shell | linux-cpu: holds | [`buildings`](../tests/buildings.py#L597) |
 | <a id="buildings-in-a-furnished-apartment-block-a-market-and-a"></a>In a furnished apartment block, a market and a farmyard every room is reached on foot from the way in | linux-cpu: 10 (limit: at least 5); 130 (limit: at least 100) | [`buildings_e2e`](../tests/buildings_e2e.py#L216) |
 | <a id="buildings-a-chair-moved-in-plain-blender-stays-when-the"></a>A chair moved in plain Blender stays when the saved house is opened again and changed through the server | linux-cpu: 1 | [`buildings_e2e`](../tests/buildings_e2e.py#L197) |
-
-<a id="water"></a>
-
-## Rivers, lakes, waterfalls and dams
-
-| Claim | Measured | Test |
-|---|---|---|
-| <a id="water-rain-on-one-side-of-a-ridge-ends-in"></a>Rain on one side of a ridge ends in one river and rain on the other side in the other, along seven lines across the ridge, followed over the finished ground by a separate tracer | linux-cpu: holds | [`water`](../tests/water.py#L145) |
-| <a id="water-rivers-that-find-their-own-way-only-fall-from"></a>Rivers that find their own way only fall from start to end, and no step is steeper than 45 degrees | linux-cpu: 0.000055 (limit: at least 0) | [`water`](../tests/water.py#L168) |
-| <a id="water-with-erosion-on-water-from-every-point-of-the"></a>With erosion on, water from every point of the ground reaches a river, a pond or the edge: a separate tracer finds no hollow that holds it | linux-cpu: 0 | [`water`](../tests/water.py#L136) |
-| <a id="water-adding-a-dam-moves-no-ground-and-the-water"></a>Adding a dam moves no ground, and the water it changes lies inside its own catchment, with one ground point of doubt along the ridge | linux-cpu: 0 | [`water`](../tests/water.py#L207) |
-| <a id="water-raising-a-dam-and-undoing-it-gives-back-every"></a>Raising a dam and undoing it gives back every object exactly | linux-cpu: holds | [`water`](../tests/water.py#L227) |
-| <a id="water-a-dam-too-high-to-hold-its-lake-changes"></a>A dam too high to hold its lake changes nothing and is asked about, and the height it offers instead works | linux-cpu: holds | [`water`](../tests/water.py#L254) |
-| <a id="water-points-of-the-bed-and-banks-moved-by-hand"></a>Points of the bed and banks moved by hand stay where they were when a dam is added and raised | linux-cpu: holds | [`water`](../tests/water.py#L289) |
-| <a id="water-water-check-names-a-hollow-somebody-dug-by-hand"></a>water_check names a hollow somebody dug by hand and says it was sculpted by hand | linux-cpu: holds | [`water`](../tests/water.py#L315) |
-| <a id="water-read-from-the-saved-file-by-plain-blender-both"></a>Read from the saved file by plain Blender, both rivers fall more than 3 m, never climb, and their beds stay under the water | linux-cpu: -0.00062 (limit: at most 0); 7.52 (limit: over 3) | [`water_e2e`](../tests/water_e2e.py#L86) |
-| <a id="water-a-bank-raised-and-a-boulder-placed-in-plain"></a>A bank raised and a boulder placed in plain Blender stay exactly as they were when a dam is added and raised through the server | linux-cpu: holds | [`water_e2e`](../tests/water_e2e.py#L106) |
-| <a id="water-in-rendered-pictures-stripes-on-the-bed-under-water"></a>In rendered pictures, stripes on the bed under water sit where Snell's law puts them, within 6 mm, against a dry control | linux-cpu: 0.00175 (limit: at most 0.006) | [`water_looks`](../tests/water_looks.py#L141) |
-| <a id="water-rendered-water-mirrors-more-at-a-low-angle-as"></a>Rendered water mirrors more at a low angle, as Fresnel's equations say, within 0.012 | linux-cpu: 0.00166 (limit: at most 0.012) | [`water_looks`](../tests/water_looks.py#L156) |
-| <a id="water-a-brook-and-the-pond-it-runs-through-meet"></a>A brook and the pond it runs through meet at the same height, within 0.2 mm, at both mouths | linux-cpu: 0 (limit: under 0.0002) | [`water_looks`](../tests/water_looks.py#L195) |
-| <a id="water-a-lake-that-runs-off-the-ground-ends-straight"></a>A lake that runs off the ground ends straight at its edge, and the land comes up through its shore everywhere else | linux-cpu: 0.117 (limit: over -0.02) | [`water_looks`](../tests/water_looks.py#L227) |
-| <a id="water-a-world-made-before-keeps-its-water-exactly-until"></a>A world made before keeps its water exactly, until somebody asks for the newer look | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L235) |
-| <a id="water-a-waterfall-clears-the-rock-behind-it-at-every"></a>A waterfall clears the rock behind it at every point | linux-cpu: 0.115 (limit: over 0) | [`water_looks`](../tests/water_looks.py#L274) |
-| <a id="water-a-waterfall-too-high-for-its-river-changes-nothing"></a>A waterfall too high for its river changes nothing and is asked about, and the height it offers instead works | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L315) |
-| <a id="water-a-waterfall-reshaped-by-hand-keeps-its-shape-until"></a>A waterfall reshaped by hand keeps its shape until the artist is asked | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L338) |
-| <a id="water-rings-start-where-a-watched-object-goes-through-the"></a>Rings start where a watched object goes through the water, within 45 cm of its path | linux-cpu: 0.263 (limit: under 0.45) | [`water_looks`](../tests/water_looks.py#L409) |
-| <a id="water-rings-leave-an-artist-s-own-modifiers-on-the"></a>Rings leave an artist's own modifiers on the water alone, and stay off once the artist removed them | linux-cpu: holds | [`water_looks`](../tests/water_looks.py#L417) |
-| <a id="water-a-waterfall-added-through-the-server-leaves-a-bank"></a>A waterfall added through the server leaves a bank raised and a boulder placed in plain Blender exactly as they were | linux-cpu: holds | [`water_e2e`](../tests/water_e2e.py#L123) |
 
 <a id="layout"></a>
 
@@ -643,7 +618,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="footage-mattes-changed-after-the-model-wrote-them-are-refused"></a>Mattes changed after the model wrote them are refused | linux-cpu: holds | [`footage`](../tests/footage.py#L133) |
 | <a id="footage-a-frame-where-the-subject-was-lost-is-named"></a>A frame where the subject was lost is named | linux-cpu: 1 | [`footage`](../tests/footage.py#L141) |
 | <a id="footage-mask-shapes-land-where-the-frame-says-on-wide"></a>Mask shapes land where the frame says, on wide pictures too, and follow a track through a rendered animation | linux-cpu: holds | [`footage`](../tests/footage.py#L184) |
-| <a id="footage-clicked-once-sam-2-1-on-this-machine-overlaps"></a>Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots | linux-cpu: 98.1% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L122) |
+| <a id="footage-clicked-once-sam-2-1-on-this-machine-overlaps"></a>Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots | linux-cpu: 98% (limit: at least 90) | [`cutouts`](../bench/cutouts.py#L122) |
 | <a id="footage-when-an-object-was-hidden-the-answer-says-which"></a>When an object was hidden, the answer says which frames it could not follow | linux-cpu: holds | [`footage`](../tests/footage.py#L285) |
 | <a id="footage-matrices-are-set-the-way-describe-shows-them"></a>Matrices are set the way describe shows them | linux-cpu: 0.000021 (limit: under 0.001) | [`footage`](../tests/footage.py#L254) |
 | <a id="footage-a-click-on-what-to-leave-out-keeps-what"></a>A click on what to leave out keeps what was already right on that frame | linux-cpu: holds | [`footage`](../tests/footage.py#L153) |
@@ -693,7 +668,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="brushes-blender-s-own-brushes-run-along-a-path-with"></a>Blender's own brushes run along a path with nothing on screen | linux-cpu: holds | [`workspaces`](../tests/workspaces/04_sculpting.py#L150) |
 | <a id="brushes-50-brushes-are-compared-with-strokes-recorded-from-a"></a>50 brushes are compared with strokes recorded from a mouse in Blender's window | linux-cpu: 50 brushes (limit: at least 48) | [`brushes`](../tests/brushes.py#L167) |
 | <a id="brushes-40-of-the-50-change-the-surface-by-within"></a>40 of the 50 change the surface by within 10% of what the mouse did | linux-cpu: 40 of 50 brushes | [`brushes`](../tests/brushes.py#L169) |
-| <a id="brushes-draw-clay-strips-crease-sharp-and-pose-strokes-done"></a>Draw, Clay Strips, Crease Sharp and Pose strokes, done ten times, land within 0.5 mm on a 2 m ball | linux-cpu: 0.283 mm (limit: under 0.5) | [`brushes`](../tests/brushes.py#L80) |
+| <a id="brushes-draw-clay-strips-crease-sharp-and-pose-strokes-done"></a>Draw, Clay Strips, Crease Sharp and Pose strokes, done ten times, land within 0.5 mm on a 2 m ball | linux-cpu: 0.245 mm (limit: under 0.5) | [`brushes`](../tests/brushes.py#L80) |
 | <a id="brushes-brushes-that-vary-from-run-to-run-say-so"></a>Brushes that vary from run to run say so in the reply | linux-cpu: holds | [`brushes`](../tests/brushes.py#L85) |
 | <a id="brushes-a-refused-stroke-changes-nothing-even-when-earlier-strokes"></a>A refused stroke changes nothing, even when earlier strokes in the call were fine | linux-cpu: holds | [`brushes`](../tests/brushes.py#L116) |
 | <a id="brushes-masked-parts-of-a-sculpt-stay-put"></a>Masked parts of a sculpt stay put | linux-cpu: 0 (limit: under 0.000071) | [`workspaces`](../tests/workspaces/04_sculpting.py#L208) |
@@ -749,24 +724,26 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="worlds-city-buildings-never-overlap"></a>City buildings never overlap | linux-cpu: 0.04 (limit: over -0.001) | [`worlds`](../tests/worlds.py#L373) |
 | <a id="worlds-every-city-street-can-be-reached-from-every-other"></a>Every city street can be reached from every other | linux-cpu: 1 | [`worlds`](../tests/worlds.py#L376) |
 | <a id="worlds-scattered-instances-stand-on-the-surface-and-obey-the"></a>Scattered instances stand on the surface and obey the distance rules | linux-cpu: 0.000063 (limit: under 0.01) | [`worlds`](../tests/worlds.py#L484) |
-| <a id="worlds-min-distance-holds-for-every-pair-and-packs-to"></a>min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random) | linux-cpu: 0.598 (limit: over 0.57) | [`worlds`](../tests/worlds.py#L506) |
+| <a id="worlds-min-distance-holds-for-every-pair-and-packs-to"></a>min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random) | linux-cpu: 0.608 (limit: over 0.57) | [`worlds`](../tests/worlds.py#L506) |
 | <a id="worlds-count-places-exactly-the-number-asked-for"></a>count places exactly the number asked for | linux-cpu: 1,234 | [`worlds`](../tests/worlds.py#L513) |
-| <a id="worlds-level-of-detail-follows-the-live-camera-and-world"></a>Level of detail follows the live camera, and world_report matches what Blender draws | linux-cpu: holds | [`worlds`](../tests/worlds.py#L562) |
-| <a id="worlds-at-its-switch-distance-a-simpler-level-strays-from"></a>At its switch distance a simpler level strays from the full shape by no more than one pixel | linux-cpu: 0 | [`worlds`](../tests/worlds.py#L666) |
-| <a id="worlds-camera-cull-never-drops-an-instance-whose-origin-is"></a>camera_cull never drops an instance whose origin is in view | linux-cpu: holds | [`worlds`](../tests/worlds.py#L588) |
-| <a id="worlds-one-layer-holds-a-million-instances-with-under-a"></a>One layer holds a million instances with under a million stored triangles | linux-cpu: 544,500 (limit: under 1,000,000) | [`worlds`](../tests/worlds.py#L700) |
-| <a id="worlds-with-a-million-trees-level-of-detail-cuts-the"></a>With a million trees, level of detail cuts the triangles to draw to under a tenth | linux-cpu: 515,062,332 (limit: under 1,607,050,000) | [`worlds`](../tests/worlds.py#L701) |
+| <a id="worlds-level-of-detail-follows-the-live-camera-and-world"></a>Level of detail follows the live camera, and world_report matches what Blender draws | linux-cpu: holds | [`worlds`](../tests/worlds.py#L606) |
+| <a id="worlds-at-its-switch-distance-a-simpler-level-strays-from"></a>At its switch distance a simpler level strays from the full shape by no more than one pixel | linux-cpu: 0 | [`worlds`](../tests/worlds.py#L710) |
+| <a id="worlds-camera-cull-never-drops-an-instance-whose-origin-is"></a>camera_cull never drops an instance whose origin is in view | linux-cpu: holds | [`worlds`](../tests/worlds.py#L632) |
+| <a id="worlds-one-layer-holds-a-million-instances-with-under-a"></a>One layer holds a million instances with under a million stored triangles | linux-cpu: 544,500 (limit: under 1,000,000) | [`worlds`](../tests/worlds.py#L744) |
+| <a id="worlds-with-a-million-trees-level-of-detail-cuts-the"></a>With a million trees, level of detail cuts the triangles to draw to under a tenth | linux-cpu: 512,942,652 (limit: under 1,607,050,000) | [`worlds`](../tests/worlds.py#L745) |
 | <a id="worlds-a-refused-call-leaves-the-scene-as-it-was"></a>A refused call leaves the scene as it was | linux-cpu: holds | [`worlds`](../tests/worlds.py#L92) |
 | <a id="worlds-exported-trees-share-their-meshes-200-trees-2-meshes"></a>Exported trees share their meshes: 200 trees, 2 meshes | linux-cpu: 200; 2 | [`worlds_e2e`](../tests/worlds_e2e.py#L195) |
 | <a id="worlds-plain-colours-of-terrain-roads-buildings-and-trees-reach"></a>Plain colours of terrain, roads, buildings and trees reach the GLB | linux-cpu: 0.151 (limit: under 0.9); 0.394 (limit: under 0.9) | [`worlds_e2e`](../tests/worlds_e2e.py#L201) |
-| <a id="worlds-one-layer-can-hold-5-million-instances"></a>One layer can hold 5 million instances | linux-cpu: 5,000,000 | [`worlds`](../tests/worlds.py#L709) |
-| <a id="worlds-one-city-can-hold-more-than-50-000-buildings"></a>One city can hold more than 50,000 buildings | linux-cpu: 54,300 (limit: over 50,000) | [`worlds`](../tests/worlds.py#L712) |
+| <a id="worlds-one-layer-can-hold-5-million-instances"></a>One layer can hold 5 million instances | linux-cpu: 5,000,000 | [`worlds`](../tests/worlds.py#L753) |
+| <a id="worlds-one-city-can-hold-more-than-50-000-buildings"></a>One city can hold more than 50,000 buildings | linux-cpu: 54,300 (limit: over 50,000) | [`worlds`](../tests/worlds.py#L756) |
 | <a id="worlds-the-report-counts-the-same-copies-as-a-walk"></a>The report counts the same copies as a walk over every one Blender draws, nested ones included | linux-cpu: 1,000 | [`scale_blender`](../tests/scale_blender.py#L119) |
 | <a id="worlds-a-ring-of-1-000-copies-made-with-geometry"></a>A ring of 1,000 copies made with geometry nodes is counted as 1,000, not as none | linux-cpu: 1,000 | [`scale_blender`](../tests/scale_blender.py#L134) |
 | <a id="worlds-copies-that-can-t-be-counted-are-reported-as"></a>Copies that can't be counted are reported as not known, never as zero | linux-cpu: holds | [`scale_blender`](../tests/scale_blender.py#L205) |
-| <a id="worlds-a-million-copies-are-counted-within-ten-seconds"></a>A million copies are counted within ten seconds | linux-cpu: 0.479 (limit: under 10) | [`scale_blender`](../tests/scale_blender.py#L249) |
+| <a id="worlds-a-million-copies-are-counted-within-ten-seconds"></a>A million copies are counted within ten seconds | linux-cpu: 0.241 (limit: under 10) | [`scale_blender`](../tests/scale_blender.py#L249) |
 | <a id="worlds-a-scatter-that-is-asked-for-more-than-its"></a>A scatter that is asked for more than its own limit is refused and leaves the scene as it was | linux-cpu: holds | [`scale_blender`](../tests/scale_blender.py#L269) |
 | <a id="worlds-a-check-of-230-objects-says-that-30-were"></a>A check of 230 objects says that 30 were not measured and names the first ten | linux-cpu: 30 | [`scale_blender`](../tests/scale_blender.py#L318) |
+| <a id="worlds-raising-the-lowest-height-of-a-scatter-keeps-every"></a>Raising the lowest height of a scatter keeps every stone that still fits, with its place, size and turn | linux-cpu: 352 | [`worlds`](../tests/worlds.py#L543) |
+| <a id="worlds-a-scatter-asked-for-more-stones-keeps-all-it"></a>A scatter asked for more stones keeps all it had | linux-cpu: 441 | [`worlds`](../tests/worlds.py#L547) |
 
 <a id="micro"></a>
 
@@ -841,15 +818,15 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="interchange-text-which-blender-s-alembic-writer-drops-is-reported"></a>Text, which Blender's Alembic writer drops, is reported instead of silently lost. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L328) |
 | <a id="interchange-front-layer-over-back-layer-gives-the-picture-rendered"></a>Front layer over back layer gives the picture rendered in one go. | linux-cpu: 0.000089 (limit: under 0.01); 0.105 (limit: over 0.02) | [`interchange`](../tests/interchange.py#L374) |
 | <a id="interchange-light-groups-add-up-to-the-picture"></a>Light groups add up to the picture. | linux-cpu: 0.000044 (limit: under 0.001); 0.0938 (limit: over 0.01) | [`interchange`](../tests/interchange.py#L376) |
-| <a id="interchange-exr-files-are-converted-to-the-color-space-they"></a>EXR files are converted to the color space they name. | linux-cpu: 0.00000019 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L525) |
-| <a id="interchange-aces-conversions-match-matrices-worked-out-from-the-published"></a>ACES conversions match matrices worked out from the published primaries. | linux-cpu: 0.00047 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L433) |
-| <a id="interchange-a-view-baked-by-image-convert-is-the-picture"></a>A view baked by image_convert is the picture Blender writes, for AgX, ACES 2.0 and Filmic. | linux-cpu: 0.000031 (limit: under 0.001) | [`interchange`](../tests/interchange.py#L440) |
-| <a id="interchange-a-65-point-lut-of-an-agx-look-is"></a>A 65-point LUT of an AgX look is on average within 0.3 of an 8-bit step of what Blender writes. | linux-cpu: 0.139 (limit: under 0.3); 1.75 (limit: under 2.5) | [`interchange`](../tests/interchange.py#L467) |
-| <a id="interchange-a-client-s-lut-becomes-a-view-that-a"></a>A client's LUT becomes a view that a fresh Blender applies correctly from the color folder. | linux-cpu: 0.0000077 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L496) |
-| <a id="interchange-a-color-folder-still-works-after-it-is-moved"></a>A color folder still works after it is moved. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L500) |
-| <a id="interchange-a-studio-s-color-config-that-reads-files-outside"></a>A studio's color config that reads files outside the workspace is refused. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L544) |
-| <a id="interchange-a-delivery-opens-on-its-own-after-it-is"></a>A delivery opens on its own after it is copied elsewhere. | linux-cpu: 2 | [`interchange`](../tests/interchange.py#L572) |
-| <a id="interchange-delivery-check-finds-changed-missing-and-extra-files"></a>delivery_check finds changed, missing and extra files. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L582) |
+| <a id="interchange-exr-files-are-converted-to-the-color-space-they"></a>EXR files are converted to the color space they name. | linux-cpu: 0.00000019 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L527) |
+| <a id="interchange-aces-conversions-match-matrices-worked-out-from-the-published"></a>ACES conversions match matrices worked out from the published primaries. | linux-cpu: 0.00047 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L435) |
+| <a id="interchange-a-view-baked-by-image-convert-is-the-picture"></a>A view baked by image_convert is the picture Blender writes, for AgX, ACES 2.0 and Filmic. | linux-cpu: 0.000031 (limit: under 0.001) | [`interchange`](../tests/interchange.py#L442) |
+| <a id="interchange-a-65-point-lut-of-an-agx-look-is"></a>A 65-point LUT of an AgX look is on average within 0.3 of an 8-bit step of what Blender writes. | linux-cpu: 0.139 (limit: under 0.3); 1.75 (limit: under 2.5) | [`interchange`](../tests/interchange.py#L469) |
+| <a id="interchange-a-client-s-lut-becomes-a-view-that-a"></a>A client's LUT becomes a view that a fresh Blender applies correctly from the color folder. | linux-cpu: 0.0000077 (limit: under 0.002) | [`interchange`](../tests/interchange.py#L498) |
+| <a id="interchange-a-color-folder-still-works-after-it-is-moved"></a>A color folder still works after it is moved. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L502) |
+| <a id="interchange-a-studio-s-color-config-that-reads-files-outside"></a>A studio's color config that reads files outside the workspace is refused. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L546) |
+| <a id="interchange-a-delivery-opens-on-its-own-after-it-is"></a>A delivery opens on its own after it is copied elsewhere. | linux-cpu: 2 | [`interchange`](../tests/interchange.py#L574) |
+| <a id="interchange-delivery-check-finds-changed-missing-and-extra-files"></a>delivery_check finds changed, missing and extra files. | linux-cpu: holds | [`interchange`](../tests/interchange.py#L584) |
 
 <a id="editorial"></a>
 
@@ -882,23 +859,33 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="exact-one-millimetre-along-a-turned-hull-that-is-scaled"></a>One millimetre along a turned hull that is scaled 1.25 lands within a thousandth of a millimetre, and no other object or point changes | linux-cpu: 0.00002 (limit: under 0.001) | [`exact_e2e`](../tests/exact_e2e.py#L108) |
-| <a id="exact-looking-at-an-edit-in-numbers-and-in-close"></a>Looking at an edit, in numbers and in close-up pictures, leaves every stored number in the file as it was | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L78) |
-| <a id="exact-after-an-artist-reverses-a-curve-and-renames-it"></a>After an artist reverses a curve and renames it, an old plan writes nothing and says where the point is now | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L87) |
-| <a id="exact-a-plan-sent-twice-moves-the-point-once"></a>A plan sent twice moves the point once | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L96) |
-| <a id="exact-an-edit-is-there-when-the-server-is-killed"></a>An edit is there when the server is killed and comes back, and only the edited object differs | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L109) |
-| <a id="exact-in-a-saved-and-reopened-file-only-the-assistant"></a>In a saved and reopened file only the assistant's millimetre comes out: the artist's own drag of the same point stays | linux-cpu: 0 (limit: under 0.0000003) | [`exact_e2e`](../tests/exact_e2e.py#L133) |
-| <a id="exact-the-notes-that-make-an-edit-removable-stay-out"></a>The notes that make an edit removable stay out of game files | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L139) |
-| <a id="exact-a-setting-is-not-written-to-another-object-that"></a>A setting is not written to another object that took over a name since it was read | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L146) |
-| <a id="exact-a-millimetre-that-can-t-be-stored-a-thousand"></a>A millimetre that can't be stored a thousand kilometres from the origin is refused, with the size of the steps | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L150) |
+| <a id="exact-one-millimetre-along-a-turned-hull-that-is-scaled"></a>One millimetre along a turned hull that is scaled 1.25 lands within a thousandth of a millimetre, and no other object or point changes | linux-cpu: 0.00002 (limit: under 0.001) | [`exact_e2e`](../tests/exact_e2e.py#L110) |
+| <a id="exact-looking-at-an-edit-in-numbers-and-in-close"></a>Looking at an edit, in numbers and in close-up pictures, leaves every stored number in the file as it was | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L80) |
+| <a id="exact-after-an-artist-reverses-a-curve-and-renames-it"></a>After an artist reverses a curve and renames it, an old plan writes nothing and says where the point is now | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L89) |
+| <a id="exact-a-plan-sent-twice-moves-the-point-once"></a>A plan sent twice moves the point once | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L98) |
+| <a id="exact-an-edit-is-there-when-the-server-is-killed"></a>An edit is there when the server is killed and comes back, and only the edited object differs | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L111) |
+| <a id="exact-in-a-saved-and-reopened-file-only-the-assistant"></a>In a saved and reopened file only the assistant's millimetre comes out: the artist's own drag of the same point stays | linux-cpu: 0 (limit: under 0.0000003) | [`exact_e2e`](../tests/exact_e2e.py#L135) |
+| <a id="exact-the-notes-that-make-an-edit-removable-stay-out"></a>The notes that make an edit removable stay out of game files | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L141) |
+| <a id="exact-a-setting-is-not-written-to-another-object-that"></a>A setting is not written to another object that took over a name since it was read | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L148) |
+| <a id="exact-a-millimetre-that-can-t-be-stored-a-thousand"></a>A millimetre that can't be stored a thousand kilometres from the origin is refused, with the size of the steps | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L152) |
 | <a id="exact-a-point-found-in-the-picture-is-the-point"></a>A point found in the picture is the point that was projected there | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L59) |
 | <a id="exact-when-a-description-fits-two-points-the-tool-asks"></a>When a description fits two points, the tool asks instead of choosing | linux-cpu: 2 | [`exact_e2e`](../tests/exact_e2e.py#L65) |
-| <a id="exact-taking-an-edit-out-gives-back-every-stored-bit"></a>Taking an edit out gives back every stored bit of the curve, for automatic, free, aligned and vector handles | linux-cpu: holds | [`exact`](../tests/exact.py#L347) |
-| <a id="exact-an-object-that-shares-its-shape-can-be-given"></a>An object that shares its shape can be given its own copy for an edit, and shares again when the edit is taken out | linux-cpu: holds | [`exact`](../tests/exact.py#L949) |
-| <a id="exact-of-two-cables-that-end-in-the-same-place"></a>Of two cables that end in the same place, the other one is not touched | linux-cpu: holds | [`exact`](../tests/exact.py#L756) |
-| <a id="exact-an-address-read-before-the-artist-worked-on-the"></a>An address read before the artist worked on the file is still held to what it named, after the file was opened again and the server was started again | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L124) |
-| <a id="exact-on-a-body-posed-by-a-rig-a-millimetre"></a>On a body posed by a rig, a millimetre is a millimetre where the point is seen | linux-cpu: holds | [`exact`](../tests/exact.py#L1078) |
-| <a id="exact-a-plan-still-holds-when-the-same-file-is"></a>A plan still holds when the same file is opened again unchanged | linux-cpu: holds | [`exact`](../tests/exact.py#L576) |
+| <a id="exact-taking-an-edit-out-gives-back-every-stored-bit"></a>Taking an edit out gives back every stored bit of the curve, for automatic, free, aligned and vector handles | linux-cpu: holds | [`exact`](../tests/exact.py#L348) |
+| <a id="exact-an-object-that-shares-its-shape-can-be-given"></a>An object that shares its shape can be given its own copy for an edit, and shares again when the edit is taken out | linux-cpu: holds | [`exact`](../tests/exact.py#L950) |
+| <a id="exact-of-two-cables-that-end-in-the-same-place"></a>Of two cables that end in the same place, the other one is not touched | linux-cpu: holds | [`exact`](../tests/exact.py#L757) |
+| <a id="exact-an-address-read-before-the-artist-worked-on-the"></a>An address read before the artist worked on the file is still held to what it named, after the file was opened again and the server was started again | linux-cpu: holds | [`exact_e2e`](../tests/exact_e2e.py#L126) |
+| <a id="exact-on-a-body-posed-by-a-rig-a-millimetre"></a>On a body posed by a rig, a millimetre is a millimetre where the point is seen | linux-cpu: holds | [`exact`](../tests/exact.py#L1079) |
+| <a id="exact-a-plan-still-holds-when-the-same-file-is"></a>A plan still holds when the same file is opened again unchanged | linux-cpu: holds | [`exact`](../tests/exact.py#L577) |
+| <a id="exact-one-stone-of-a-scatter-of-2-000-can"></a>One stone of a scatter of 2,000 can be moved and scaled while every other copy keeps every number | linux-cpu: holds | [`copies_e2e`](../tests/copies_e2e.py#L79) |
+| <a id="exact-the-edit-of-one-stone-is-taken-out-alone"></a>The edit of one stone is taken out alone after a rename, hand work and a reopened file, and the scatter is what it was | linux-cpu: holds | [`copies_e2e`](../tests/copies_e2e.py#L97) |
+| <a id="exact-when-a-regular-grid-of-copies-is-pushed-along"></a>When a regular grid of copies is pushed along by one step, mirrored or renumbered, no edit lands on a neighbour, and each says it rests | linux-cpu: holds | [`exact`](../tests/exact.py#L1422) |
+| <a id="exact-a-correction-of-the-picture-changes-only-pixels-inside"></a>A correction of the picture changes only pixels inside its circle, in every frame that was compared, while the thing it follows crosses the picture | linux-cpu: 5,083 (limit: over 300) | [`picture_e2e`](../tests/picture_e2e.py#L78) |
+| <a id="exact-a-correction-of-the-picture-leaves-every-object-where"></a>A correction of the picture leaves every object where it was | linux-cpu: holds | [`picture_e2e`](../tests/picture_e2e.py#L72) |
+| <a id="exact-taken-out-after-a-rename-hand-work-and-a"></a>Taken out after a rename, hand work and a reopened file, a correction of the picture leaves the same pixels as a file that never had it | linux-cpu: holds | [`picture_e2e`](../tests/picture_e2e.py#L105) |
+| <a id="exact-hiding-one-copy-of-a-scatter-leaves-the-random"></a>Hiding one copy of a scatter leaves the random number of every other copy as it was | linux-cpu: holds | [`exact`](../tests/exact.py#L1577) |
+| <a id="exact-a-copy-on-ground-that-is-animated-is-refused"></a>A copy on ground that is animated is refused, also when the ground is back in its place at the end of the shot | linux-cpu: holds | [`exact`](../tests/exact.py#L1511) |
+| <a id="exact-when-two-points-could-be-meant-each-gets-a"></a>When two points could be meant, each gets a numbered close-up and there is one question | linux-cpu: 1 | [`exact_e2e`](../tests/exact_e2e.py#L67) |
+| <a id="exact-when-copies-keep-numbers-of-their-own-an-edit"></a>When copies keep numbers of their own, an edit stays on its copy after others are deleted | linux-cpu: holds | [`exact`](../tests/exact.py#L1392) |
 
 <a id="reliability"></a>
 
@@ -933,24 +920,41 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="reliability-an-object-the-artist-locked-in-blender-is-not"></a>An object the artist locked in Blender is not moved | linux-cpu: holds | [`faults_blender`](../tests/faults_blender.py#L209) |
 | <a id="reliability-a-picture-in-a-material-can-be-swapped-and"></a>A picture in a material can be swapped, and other objects keep theirs | linux-cpu: holds | [`keys_pictures`](../tests/keys_pictures.py#L244) |
 | <a id="reliability-an-animated-object-is-shown-as-animated-with-the"></a>An animated object is shown as animated, with the frames of its keys | linux-cpu: holds | [`keys_pictures`](../tests/keys_pictures.py#L56) |
-| <a id="reliability-an-image-sequence-stopped-half-way-continues-with-only"></a>An image sequence stopped half way continues with only the missing pictures, and equals one that was never stopped | linux-cpu: 0 (limit: at most 0.00392) | [`continues`](../tests/continues.py#L106) |
-| <a id="reliability-pictures-of-an-earlier-render-stay-untouched-until-every"></a>Pictures of an earlier render stay untouched until every new one is ready | linux-cpu: holds | [`continues`](../tests/continues.py#L153) |
-| <a id="reliability-a-set-of-files-stopped-between-any-two-of"></a>A set of files stopped between any two of its moves is completed at the next start | linux-cpu: holds | [`continues`](../tests/continues.py#L221) |
+| <a id="reliability-an-image-sequence-stopped-half-way-continues-with-only"></a>An image sequence stopped half way continues with only the missing pictures, and equals one that was never stopped | linux-cpu: 0 (limit: at most 0.00392) | [`continues`](../tests/continues.py#L114) |
+| <a id="reliability-pictures-of-an-earlier-render-stay-untouched-until-every"></a>Pictures of an earlier render stay untouched until every new one is ready | linux-cpu: holds | [`continues`](../tests/continues.py#L161) |
+| <a id="reliability-layer-pictures-for-compositing-exr-that-were-stopped-continue"></a>Layer pictures for compositing (EXR) that were stopped continue with only the missing frames, and equal a render that was never stopped | linux-cpu: 0.533 (limit: over 0.2); 0 (limit: at most 0.001) | [`continues`](../tests/continues.py#L210) |
+| <a id="reliability-a-set-of-files-stopped-between-any-two-of"></a>A set of files stopped between any two of its moves is completed at the next start | linux-cpu: holds | [`continues`](../tests/continues.py#L254) |
 | <a id="reliability-physics-nobody-has-played-yet-still-moves-in-a"></a>Physics nobody has played yet still moves in a rendered sequence | linux-cpu: 13.5 (limit: over 8) | [`playback_blender`](../tests/playback_blender.py#L79) |
 | <a id="reliability-rendering-only-the-end-of-a-shot-gives-the"></a>Rendering only the end of a shot gives the same physics as rendering all of it | linux-cpu: 0 (limit: under 0.00392) | [`playback_blender`](../tests/playback_blender.py#L87) |
+| <a id="reliability-frames-taken-over-from-an-earlier-render-of-43"></a>Frames taken over from an earlier render: of 43 kinds of change to a scene, none left a frame that looks different to be reused (Cycles; physics, motion blur, movies and stereo are always rendered again) | linux-cpu: 0 | [`same_picture_blender`](../tests/same_picture_blender.py#L362) |
+| <a id="reliability-one-of-the-reused-frames-is-rendered-again-and"></a>One of the reused frames is rendered again, and if it differs, all of them are | linux-cpu: holds | [`same_picture_blender`](../tests/same_picture_blender.py#L397) |
 | <a id="reliability-undo-brings-back-exactly-the-scene-from-before-each"></a>Undo brings back exactly the scene from before each kind of change, and redo the one after it | linux-cpu: holds | [`undo`](../tests/undo.py#L128) |
 | <a id="reliability-undo-is-exact-in-an-artist-s-file-with"></a>Undo is exact in an artist's file with linked assets, also after it was saved over | linux-cpu: holds | [`undo_opened`](../tests/undo_opened.py#L77) |
 | <a id="reliability-undo-that-is-killed-half-way-leaves-the-scene"></a>Undo that is killed half way leaves the scene whole, either before or after | linux-cpu: [1, 0, 0] (must be one of [[1, 9, 0], [1, 0, 0]]) | [`undo`](../tests/undo.py#L215) |
 | <a id="reliability-restoring-a-save-that-already-holds-the-change-says"></a>Restoring a save that already holds the change says that nothing changed | linux-cpu: holds | [`undo`](../tests/undo.py#L138) |
-| <a id="reliability-a-long-render-answers-how-far-it-is-stops"></a>A long render answers how far it is, stops when asked, and continues with only the missing pictures | linux-cpu: 40 | [`jobs`](../tests/jobs.py#L89) |
-| <a id="reliability-a-bake-killed-half-way-is-found-again-by"></a>A bake killed half way is found again by its id and ends exactly like one that was never stopped | linux-cpu: holds | [`jobs`](../tests/jobs.py#L125) |
-| <a id="reliability-a-render-goes-on-after-the-client-has-left"></a>A render goes on after the client has left, and hands over when the next one comes | linux-cpu: 7 (limit: at most 8); 8 (limit: under 40) | [`jobs`](../tests/jobs.py#L141) |
-| <a id="reliability-stopping-a-job-at-once-leaves-the-scene-as"></a>Stopping a job at once leaves the scene as it was before the job | linux-cpu: holds | [`jobs`](../tests/jobs.py#L204) |
-| <a id="reliability-two-apps-on-one-folder-cannot-overwrite-each-other"></a>Two apps on one folder cannot overwrite each other's scene | linux-cpu: holds | [`jobs`](../tests/jobs.py#L223) |
+| <a id="reliability-a-long-render-answers-how-far-it-is-stops"></a>A long render answers how far it is, stops when asked, and continues with only the missing pictures | linux-cpu: 40 | [`jobs`](../tests/jobs.py#L96) |
+| <a id="reliability-a-bake-killed-half-way-is-found-again-by"></a>A bake killed half way is found again by its id and ends exactly like one that was never stopped | linux-cpu: holds | [`jobs`](../tests/jobs.py#L132) |
+| <a id="reliability-a-render-goes-on-after-the-client-has-left"></a>A render goes on after the client has left, and hands over when the next one comes | linux-cpu: 7 (limit: at most 8); 8 (limit: under 40) | [`jobs`](../tests/jobs.py#L148) |
+| <a id="reliability-stopping-a-job-at-once-leaves-the-scene-as"></a>Stopping a job at once leaves the scene as it was before the job | linux-cpu: holds | [`jobs`](../tests/jobs.py#L211) |
+| <a id="reliability-two-apps-on-one-folder-cannot-overwrite-each-other"></a>Two apps on one folder cannot overwrite each other's scene | linux-cpu: holds | [`jobs`](../tests/jobs.py#L236) |
+| <a id="reliability-changing-one-thing-about-a-lamp-leaves-everything-else"></a>Changing one thing about a lamp leaves everything else about it as it was | linux-cpu: 15; 30 | [`plain_edits`](../tests/plain_edits.py#L35) |
+| <a id="reliability-left-in-the-picture-is-left-from-wherever-the"></a>Left in the picture is left from wherever the camera stands | linux-cpu: 35 (limit: under 44) | [`plain_edits`](../tests/plain_edits.py#L77) |
+| <a id="reliability-one-call-puts-40-varied-houses-in-two-rows"></a>One call puts 40 varied houses in two rows, and each is still an object of its own | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L105) |
+| <a id="reliability-the-reply-says-which-way-a-joint-turns-and"></a>The reply says which way a joint turns, and Blender's bone tips agree | linux-cpu: 0.0569 (limit: over 0.0116) | [`plain_edits`](../tests/plain_edits.py#L159) |
+| <a id="reliability-undo-names-the-earlier-changes-that-still-stand-with"></a>Undo names the earlier changes that still stand, with their old values | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L179) |
+| <a id="reliability-an-object-that-stood-on-the-ground-and-no"></a>An object that stood on the ground and no longer does is named in the reply | linux-cpu: holds | [`plain_edits`](../tests/plain_edits.py#L184) |
+| <a id="reliability-the-receipt-of-a-call-names-exactly-the-files"></a>The receipt of a call names exactly the files that appeared on disk, with their sizes | linux-cpu: holds | [`receipts`](../tests/receipts.py#L56) |
+| <a id="reliability-draft-check-s-error-is-the-same-when-worked"></a>draft_check's error is the same when worked out again from its EXR files by other code | linux-cpu: 0.00036 (limit: under 0.01) | [`draft_quality`](../tests/draft_quality.py#L84) |
+| <a id="reliability-the-noise-of-the-reference-is-not-blamed-on"></a>The noise of the reference is not blamed on the draft | linux-cpu: 0.102 (limit: under 0.518) | [`draft_quality`](../tests/draft_quality.py#L96) |
 | <a id="reliability-a-plan-made-before-names-were-swapped-a-curve"></a>A plan made before names were swapped, a curve was reversed, a point was added or the thing was deleted writes nothing | linux-cpu: holds | [`release_gate`](../tests/release_gate.py#L94) |
 | <a id="reliability-an-address-that-is-not-in-the-file-is"></a>An address that is not in the file is refused, and no neighbor is written instead | linux-cpu: holds | [`release_gate`](../tests/release_gate.py#L99) |
-| <a id="reliability-taking-out-the-assistant-s-edits-leaves-a-moved"></a>Taking out the assistant's edits leaves a moved object, a new roughness and a dragged point as the hand left them | linux-cpu: 0 (limit: under 0.000001); 0 (limit: under 0.000001) | [`release_gate`](../tests/release_gate.py#L124) |
-| <a id="reliability-copies-made-by-a-node-setup-the-tool-didn"></a>Copies made by a node setup the tool didn't make are in the count, and match what Blender draws | linux-cpu: 1,300; 1,300 | [`release_gate`](../tests/release_gate.py#L143) |
+| <a id="reliability-taking-out-the-assistant-s-edits-leaves-a-moved"></a>Taking out the assistant's edits leaves a moved object, a new roughness and a dragged point as the hand left them | linux-cpu: 0 (limit: under 0.000001); 0 (limit: under 0.000001) | [`release_gate`](../tests/release_gate.py#L148) |
+| <a id="reliability-after-a-key-is-moved-that-acts-on-the"></a>After a key is moved that acts on the picture only through a driver, a render that reuses old frames equals a full render | linux-cpu: holds | [`release_gate`](../tests/release_gate.py#L197) |
+| <a id="reliability-copies-made-by-a-node-setup-the-tool-didn"></a>Copies made by a node setup the tool didn't make are in the count, and match what Blender draws | linux-cpu: 1,300; 1,300 | [`release_gate`](../tests/release_gate.py#L167) |
+| <a id="reliability-a-hidden-object-is-set-down-where-asked-also"></a>A hidden object is set down where asked, also right after a file was opened | linux-cpu: holds | [`faults_blender`](../tests/faults_blender.py#L736) |
+| <a id="reliability-when-an-even-grid-is-pushed-along-by-exactly"></a>When an even grid is pushed along by exactly one step, an edit to one copy never lands on its neighbor | linux-cpu: [] (must be one of [[], [2.5, 2, 0]]) | [`release_gate`](../tests/release_gate.py#L121) |
+| <a id="reliability-in-an-open-blender-window-a-change-is-saved"></a>In an open Blender window, a change is saved without first drawing a preview picture, which stops the window | linux-cpu: holds | [`live_check`](../tests/live_check.py#L111) |
+| <a id="reliability-a-file-saved-in-the-middle-of-an-edit"></a>A file saved in the middle of an edit opens in an open Blender window, and work can go on | linux-cpu: holds | [`live_check`](../tests/live_check.py#L137) |
 
 <a id="studio"></a>
 
@@ -964,8 +968,12 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="studio-an-old-plan-is-refused-and-the-shot-keeps"></a>An old plan is refused and the shot keeps its values | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L137) |
 | <a id="studio-hand-keyed-cameras-have-the-same-keys-after-an"></a>Hand-keyed cameras have the same keys after an upgrade | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L149) |
 | <a id="studio-asset-upgrade-undo-goes-back-to-the-old-version"></a>asset_upgrade undo goes back to the old version and keeps later hand changes | linux-cpu: 5 | [`asset_upgrade`](../tests/asset_upgrade.py#L160) |
-| <a id="studio-an-upgrade-that-would-change-the-shot-s-own"></a>An upgrade that would change the shot's own things puts everything back | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L201) |
+| <a id="studio-an-upgrade-that-would-change-the-shot-s-own"></a>An upgrade that would change the shot's own things puts everything back | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L266) |
 | <a id="studio-shot-list-names-the-shots-that-link-an-older"></a>shot_list names the shots that link an older asset version | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L170) |
+| <a id="studio-shots-upgrade-brings-a-new-asset-version-to-several"></a>shots_upgrade brings a new asset version to several published shots and keeps the hand changes of each | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L230) |
+| <a id="studio-shots-upgrade-never-changes-a-shot-version-that-was"></a>shots_upgrade never changes a shot version that was already published | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L226) |
+| <a id="studio-if-one-shot-changed-since-the-report-shots-upgrade"></a>If one shot changed since the report, shots_upgrade publishes none of them | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L220) |
+| <a id="studio-the-open-scene-saved-or-not-is-still-open"></a>The open scene, saved or not, is still open after shots_upgrade | linux-cpu: holds | [`asset_upgrade`](../tests/asset_upgrade.py#L233) |
 
 ## The tests
 
@@ -973,101 +981,105 @@ What `run` does for each test, if you prefer to type it yourself.
 
 | Test | Command | Last recorded run |
 |---|---|---|
-| `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:08 UTC, 63 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
-| `asset_upgrade` | `python3 tests/asset_upgrade.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:54 UTC, 12 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/asset_upgrade.log) |
-| `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-24 01:26 UTC, 3 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
-| `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:32 UTC, 12 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
-| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 01:28 UTC, 13 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 04:21 UTC, 146 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
-| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:22 UTC, 82 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
-| `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-23 23:52 UTC, 10 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 04:33 UTC, 57 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:00 UTC, 52 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
+| `asset_upgrade` | `python3 tests/asset_upgrade.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:26 UTC, 8 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/asset_upgrade.log) |
+| `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-24 03:00 UTC, 3 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
+| `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:00 UTC, 9 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
+| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 03:00 UTC, 11 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
+| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 02:42 UTC, 122 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
+| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:41 UTC, 62 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
+| `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-24 03:00 UTC, 9 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 04:27 UTC, 43 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | none |
-| `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:01 UTC, 144 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/continues.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 02:29 UTC, 1 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-24 02:29 UTC, 0 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
-| `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-24 01:27 UTC, 315 s, commit `ea013799`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
-| `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-24 00:59 UTC, 22 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
-| `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:30 UTC, 21 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
-| `cutouts` | `python3 bench/cutouts.py --exe target/release/blender-gpu-mcp` | 2026-12-23 04:44 UTC, 581 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/cutouts.log) |
-| `dam_break` | `python3 tests/dam_break.py --picture docs/images/dam-break.svg` | 2026-12-24 01:15 UTC, 351 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/dam_break.log) |
-| `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:30 UTC, 15 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
-| `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-24 00:58 UTC, 105 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
-| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:12 UTC, 208 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/e2e.log)<br>2026-12-23 04:00 UTC, 41 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/e2e.log) |
-| `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-24 04:32 UTC, 35 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/editable.log) |
-| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:28 UTC, 406 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
-| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:34 UTC, 90 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
-| `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-24 01:06 UTC, 50 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
-| `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:50 UTC, 873 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/engines.log) |
-| `exact` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/exact.py` | 2026-12-24 02:26 UTC, 7 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/exact.log) |
-| `exact_e2e` | `python3 tests/exact_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:26 UTC, 23 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/exact_e2e.log) |
-| `faults` | `python3 tests/faults.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:59 UTC, 94 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/faults.log) |
-| `faults_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py` | 2026-12-24 01:57 UTC, 6 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/faults_blender.log) |
-| `film_e2e` | `python3 tests/film_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:07 UTC, 324 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/film_e2e.log) |
-| `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:56 UTC, 3 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
-| `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-24 00:56 UTC, 87 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
-| `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-24 00:59 UTC, 178 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
-| `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-24 00:48 UTC, 716 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/footage.log) |
-| `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:07 UTC, 16 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/gpu.log)<br>2026-12-23 03:59 UTC, 19 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/gpu.log) |
-| `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:34 UTC, 146 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
-| `hero_e2e` | `python3 tests/hero_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:03 UTC, 93 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/hero_e2e.log) |
-| `human_motion` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` | 2026-12-24 01:00 UTC, 23 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/human_motion.log) |
-| `impossible` | `python3 tests/impossible.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:28 UTC, 21 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/impossible.log) |
-| `impossible_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py` | 2026-12-24 01:06 UTC, 5 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/impossible_math.log) |
-| `interchange` | `python3 tests/interchange.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:35 UTC, 119 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/interchange.log) |
-| `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:01 UTC, 239 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
-| `keeps` | `python3 tests/keeps.py run target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:30 UTC, 910 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/keeps.log) |
-| `keys_pictures` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py` | 2026-12-24 01:31 UTC, 2 s, commit `4a082624`, [output](../tests/proof/runs/linux-cpu/keys_pictures.log) |
-| `layout` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/layout.py` | 2026-12-24 02:05 UTC, 46 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/layout.log) |
-| `layout_e2e` | `python3 tests/layout_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:05 UTC, 16 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/layout_e2e.log) |
-| `level_e2e` | `python3 tests/level_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:04 UTC, 41 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/level_e2e.log) |
-| `linked` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/linked.py` | 2026-12-24 02:02 UTC, 7 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/linked.log) |
-| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 01:57 UTC, 1 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/live.log) |
-| `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-24 01:07 UTC, 7 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
-| `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-24 01:07 UTC, 1 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
-| `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-24 02:01 UTC, 3 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/look.log) |
-| `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:35 UTC, 49 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/matter.log) |
-| `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-24 01:06 UTC, 164 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
-| `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:55 UTC, 8 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
-| `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-24 01:26 UTC, 2 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/measured.log) |
-| `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-24 01:29 UTC, 121 s, commit `ea013799`, [output](../tests/proof/runs/linux-cpu/micro.log) |
-| `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:31 UTC, 10 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
-| `models` | `python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest` | 2026-12-24 01:33 UTC, 62 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/models.log) |
-| `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:31 UTC, 9 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/motion.log) |
-| `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-24 01:00 UTC, 11 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
-| `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-24 01:00 UTC, 2 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
-| `plants` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/plants.py` | 2026-12-24 04:21 UTC, 173 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/plants.log) |
-| `playback_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py` | 2026-12-23 23:52 UTC, 8 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/playback_blender.log) |
-| `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:26 UTC, 2 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
-| `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-24 00:59 UTC, 229 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
-| `release_gate` | `python3 tests/release_gate.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:27 UTC, 20 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/release_gate.log) |
-| `rig_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py` | 2026-12-24 01:01 UTC, 23 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/rig_blender.log) |
-| `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:31 UTC, 16 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
-| `rigid_check` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py` | 2026-12-24 01:02 UTC, 69 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/rigid_check.log) |
-| `safety` | `python3 tests/safety.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 11 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/safety.log)<br>2026-12-23 04:00 UTC, 4 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/safety.log) |
-| `scale_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py` | 2026-12-24 01:54 UTC, 11 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/scale_blender.log) |
-| `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-24 02:12 UTC, 2 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
-| `scene_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py` | 2026-12-23 23:54 UTC, 2 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/scene_state.log) |
-| `sculpt_precision` | `python3 tests/sculpt_precision.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:05 UTC, 3 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/sculpt_precision.log) |
-| `session_check` | `python3 tests/session_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 26 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/session_check.log)<br>2026-12-23 04:00 UTC, 16 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/session_check.log) |
-| `space_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py` | 2026-12-24 01:54 UTC, 5 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/space_blender.log) |
-| `space_e2e` | `python3 tests/space_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:55 UTC, 78 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/space_e2e.log) |
-| `studio_publish` | `python3 tests/studio_publish.py target/release/blender-gpu-mcp "$(mktemp -d)"/publish` | 2026-12-24 01:10 UTC, 5 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/studio_publish.log) |
-| `style` | `python3 tests/style.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:56 UTC, 341 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/style.log) |
-| `style_calibrate` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py` | 2026-12-24 00:54 UTC, 179 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/style_calibrate.log) |
-| `style_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_math.py` | 2026-12-24 00:54 UTC, 3 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/style_math.log) |
-| `style_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_state.py` | 2026-12-24 01:32 UTC, 33 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/style_state.log) |
-| `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:36 UTC, 155 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/surface.log) |
-| `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-24 01:07 UTC, 1 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
-| `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:09 UTC, 83 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 04:32 UTC, 5 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
-| `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 42 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/undo.log) |
-| `undo_opened` | `python3 tests/undo_opened.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 11 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/undo_opened.log) |
-| `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-24 01:06 UTC, 22 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
-| `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:36 UTC, 416 s, commit `ea013799`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
-| `water` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water.py` | 2026-12-24 04:32 UTC, 39 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/water.log) |
-| `water_e2e` | `python3 tests/water_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:33 UTC, 31 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/water_e2e.log) |
-| `water_looks` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py` | 2026-12-24 04:32 UTC, 33 s, commit `6eaf4798`, [output](../tests/proof/runs/linux-cpu/water_looks.log) |
-| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-24 01:41 UTC, 338 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
-| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-24 04:23 UTC, 253 s, commit `0f6e5ab1`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
-| `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:13 UTC, 17 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |
+| `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:44 UTC, 118 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/continues.log) |
+| `copies_e2e` | `python3 tests/copies_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:17 UTC, 36 s, commit `25cbe863`, [output](../tests/proof/runs/linux-cpu/copies_e2e.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 05:06 UTC, 1 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-24 05:06 UTC, 0 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-24 03:08 UTC, 450 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
+| `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-24 03:01 UTC, 22 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
+| `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:01 UTC, 14 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
+| `cutouts` | `python3 bench/cutouts.py --exe target/release/blender-gpu-mcp` | 2026-12-24 05:05 UTC, 2247 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/cutouts.log) |
+| `dam_break` | `python3 tests/dam_break.py --picture docs/images/dam-break.svg` | 2026-12-24 03:18 UTC, 626 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/dam_break.log) |
+| `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:09 UTC, 9 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
+| `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-24 03:11 UTC, 109 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
+| `draft_quality` | `python3 tests/draft_quality.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:34 UTC, 21 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/draft_quality.log) |
+| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:13 UTC, 136 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
+| `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-24 04:26 UTC, 35 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/editable.log) |
+| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:41 UTC, 735 s, commit `25cbe863`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
+| `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:15 UTC, 92 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
+| `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-24 03:16 UTC, 66 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
+| `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:36 UTC, 1197 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/engines.log) |
+| `exact` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/exact.py` | 2026-12-24 03:15 UTC, 14 s, commit `3dff5c1a`, [output](../tests/proof/runs/linux-cpu/exact.log) |
+| `exact_e2e` | `python3 tests/exact_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:16 UTC, 22 s, commit `3dff5c1a`, [output](../tests/proof/runs/linux-cpu/exact_e2e.log) |
+| `faults` | `python3 tests/faults.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:40 UTC, 69 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/faults.log) |
+| `faults_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py` | 2026-12-24 02:50 UTC, 4 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/faults_blender.log) |
+| `film_e2e` | `python3 tests/film_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:50 UTC, 539 s, commit `cb5a34ad`, [output](../tests/proof/runs/linux-cpu/film_e2e.log) |
+| `fluids` | `python3 tests/fluids.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:18 UTC, 2 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/fluids.log) |
+| `fluids_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py` | 2026-12-24 03:20 UTC, 100 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/fluids_blender.log) |
+| `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-24 03:29 UTC, 523 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
+| `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-24 03:45 UTC, 992 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/footage.log) |
+| `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:37 UTC, 46 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/gpu.log)<br>2026-12-23 03:59 UTC, 19 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/gpu.log) |
+| `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:41 UTC, 266 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
+| `hero_e2e` | `python3 tests/hero_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:00 UTC, 75 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/hero_e2e.log) |
+| `human_motion` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` | 2026-12-24 03:43 UTC, 75 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/human_motion.log) |
+| `impossible` | `python3 tests/impossible.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:44 UTC, 60 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/impossible.log) |
+| `impossible_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py` | 2026-12-24 03:44 UTC, 9 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/impossible_math.log) |
+| `interchange` | `python3 tests/interchange.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:46 UTC, 155 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/interchange.log) |
+| `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:43 UTC, 204 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
+| `keeps` | `python3 tests/keeps.py run target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:01 UTC, 915 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/keeps.log) |
+| `keys_pictures` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py` | 2026-12-24 03:47 UTC, 11 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/keys_pictures.log) |
+| `layout` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/layout.py` | 2026-12-24 03:49 UTC, 119 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/layout.log) |
+| `layout_e2e` | `python3 tests/layout_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:49 UTC, 35 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/layout_e2e.log) |
+| `level_e2e` | `python3 tests/level_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:59 UTC, 32 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/level_e2e.log) |
+| `linked` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/linked.py` | 2026-12-24 03:50 UTC, 19 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/linked.log) |
+| `live` | `python3 tests/live.py target/release/blender-gpu-mcp` | 2026-12-24 04:25 UTC, 2 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/live.log) |
+| `live_check` | `python3 tests/live_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:29 UTC, 46 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/live_check.log) |
+| `localgen_check` | `python3 tests/localgen_check.py` | 2026-12-24 03:50 UTC, 10 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/localgen_check.log) |
+| `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-24 03:50 UTC, 1 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
+| `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-24 03:50 UTC, 13 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/look.log) |
+| `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:52 UTC, 106 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/matter.log) |
+| `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-24 03:57 UTC, 295 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
+| `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:50 UTC, 5 s, commit `cb5a34ad`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
+| `measured` | `python3 tests/measured.py target/release/blender-gpu-mcp` | 2026-12-24 03:57 UTC, 8 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/measured.log) |
+| `micro` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/micro.py` | 2026-12-24 04:00 UTC, 180 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/micro.log) |
+| `micro_e2e` | `python3 tests/micro_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:00 UTC, 10 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/micro_e2e.log) |
+| `models` | `python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest` | 2026-12-24 04:01 UTC, 54 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/models.log) |
+| `motion` | `python3 tests/motion.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:01 UTC, 7 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/motion.log) |
+| `motion_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py` | 2026-12-24 04:01 UTC, 12 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/motion_blender.log) |
+| `motion_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py` | 2026-12-24 04:01 UTC, 2 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/motion_math.log) |
+| `picture_e2e` | `python3 tests/picture_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:18 UTC, 38 s, commit `25cbe863`, [output](../tests/proof/runs/linux-cpu/picture_e2e.log) |
+| `plain_edits` | `python3 tests/plain_edits.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:49 UTC, 2 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/plain_edits.log) |
+| `plants` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/plants.py` | 2026-12-24 04:06 UTC, 286 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/plants.log) |
+| `playback_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py` | 2026-12-24 04:01 UTC, 5 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/playback_blender.log) |
+| `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:01 UTC, 1 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
+| `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-24 04:06 UTC, 285 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
+| `receipts` | `python3 tests/receipts.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:34 UTC, 3 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/receipts.log) |
+| `release_gate` | `python3 tests/release_gate.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:26 UTC, 19 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/release_gate.log) |
+| `rig_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rig_blender.py` | 2026-12-24 04:06 UTC, 33 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/rig_blender.log) |
+| `rigging` | `python3 tests/rigging.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:06 UTC, 16 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/rigging.log) |
+| `rigid_check` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py` | 2026-12-24 04:08 UTC, 142 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/rigid_check.log) |
+| `safety` | `python3 tests/safety.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 03:52 UTC, 10 s, commit `cb5a34ad`, [output](../tests/proof/runs/linux-cpu/safety.log)<br>2026-12-23 04:00 UTC, 4 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/safety.log) |
+| `same_picture_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py` | 2026-12-24 03:53 UTC, 52 s, commit `cb5a34ad`, [output](../tests/proof/runs/linux-cpu/same_picture_blender.log) |
+| `scale_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py` | 2026-12-24 02:49 UTC, 6 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/scale_blender.log) |
+| `scene_check` | `python3 tests/scene_check.py target/release/blender-gpu-mcp` | 2026-12-24 04:06 UTC, 5 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/scene_check.log) |
+| `scene_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py` | 2026-12-24 04:06 UTC, 3 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/scene_state.log) |
+| `sculpt_precision` | `python3 tests/sculpt_precision.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:06 UTC, 3 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/sculpt_precision.log) |
+| `session_check` | `python3 tests/session_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:25 UTC, 15 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/session_check.log)<br>2026-12-23 04:00 UTC, 16 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/session_check.log) |
+| `space_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py` | 2026-12-24 02:37 UTC, 4 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/space_blender.log) |
+| `space_e2e` | `python3 tests/space_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:38 UTC, 50 s, commit `53bc7d1b`, [output](../tests/proof/runs/linux-cpu/space_e2e.log) |
+| `studio_publish` | `python3 tests/studio_publish.py target/release/blender-gpu-mcp "$(mktemp -d)"/publish` | 2026-12-24 04:07 UTC, 8 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/studio_publish.log) |
+| `style` | `python3 tests/style.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:17 UTC, 654 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/style.log) |
+| `style_calibrate` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py` | 2026-12-24 04:15 UTC, 384 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/style_calibrate.log) |
+| `style_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_math.py` | 2026-12-24 04:15 UTC, 4 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/style_math.log) |
+| `style_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_state.py` | 2026-12-24 04:16 UTC, 43 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/style_state.log) |
+| `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:18 UTC, 172 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/surface.log) |
+| `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-24 04:18 UTC, 2 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
+| `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:50 UTC, 82 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/together.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 05:06 UTC, 6 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:25 UTC, 24 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/undo.log) |
+| `undo_opened` | `python3 tests/undo_opened.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 04:25 UTC, 6 s, commit `1c281071`, [output](../tests/proof/runs/linux-cpu/undo_opened.log) |
+| `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-24 04:18 UTC, 27 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
+| `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:58 UTC, 416 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
+| `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-24 04:23 UTC, 276 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
+| `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-24 02:56 UTC, 343 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
+| `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:51 UTC, 16 s, commit `10d88dfa`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

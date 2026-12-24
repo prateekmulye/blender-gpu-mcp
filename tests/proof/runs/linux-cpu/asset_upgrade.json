@@ -1,9 +1,9 @@
 {
  "suite": "tests/asset_upgrade.py",
  "command": "python3 tests/asset_upgrade.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 01:54 UTC",
- "seconds": 12,
- "commit": "43cdf0a91f9e",
+ "date": "2026-12-24 04:26 UTC",
+ "seconds": 8,
+ "commit": "1c281071b08f",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6fc3ce2c9e2076a8",
- "product": "cedebde52860f716",
- "calls": 49,
- "refused": 9,
+ "tests": "a0ec3015123cf03a",
+ "product": "29846c557ecc2da0",
+ "calls": 71,
+ "refused": 18,
  "claims": [
   {
    "claim": "asset_upgrade keeps what was changed in the shot by hand and takes the rest from the new version, axis by axis",
@@ -234,6 +234,169 @@
   {
    "claim": "shot_list names the shots that link an older asset version",
    "line": "assert listed[\"bell\"][\"assets\"] == [{\"name\": \"temple\", \"version\": 1, \"newest\": 2, \"license\": None}] and listed[\"bell\"][\"behind\"], listed",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "shots_upgrade brings a new asset version to several published shots and keeps the hand changes of each",
+   "line": "assert a[\"bell\"] == [1.75, 0, 1.4] and a[\"roof\"] == [0, 0, 3.2] and a[\"paint\"] == start[\"paint\"] and a[\"camera\"] == start[\"camera\"], a",
+   "times": 1,
+   "checks": [
+    {
+     "what": "a['bell']",
+     "measured": [
+      1.75,
+      0.0,
+      1.4
+     ],
+     "is": "==",
+     "limit": [
+      1.75,
+      0,
+      1.4
+     ]
+    },
+    {
+     "what": "a['roof']",
+     "measured": [
+      0.0,
+      0.0,
+      3.2
+     ],
+     "is": "==",
+     "limit": [
+      0,
+      0,
+      3.2
+     ]
+    },
+    {
+     "what": "a['paint']",
+     "measured": [
+      0.1,
+      0.3,
+      0.25,
+      1.0
+     ],
+     "is": "==",
+     "limit": [
+      0.1,
+      0.3,
+      0.25,
+      1.0
+     ]
+    },
+    {
+     "what": "a['camera']",
+     "measured": [
+      [
+       "location",
+       0,
+       [
+        [
+         1.0,
+         2.0
+        ],
+        [
+         24.0,
+         3.5
+        ]
+       ]
+      ],
+      [
+       "location",
+       1,
+       [
+        [
+         1.0,
+         -9.0
+        ],
+        [
+         24.0,
+         -9.0
+        ]
+       ]
+      ],
+      [
+       "location",
+       2,
+       [
+        [
+         1.0,
+         3.0
+        ],
+        [
+         24.0,
+         3.0
+        ]
+       ]
+      ],
+      35.0
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "location",
+       0,
+       [
+        [
+         1.0,
+         2.0
+        ],
+        [
+         24.0,
+         3.5
+        ]
+       ]
+      ],
+      [
+       "location",
+       1,
+       [
+        [
+         1.0,
+         -9.0
+        ],
+        [
+         24.0,
+         -9.0
+        ]
+       ]
+      ],
+      [
+       "location",
+       2,
+       [
+        [
+         1.0,
+         3.0
+        ],
+        [
+         24.0,
+         3.0
+        ]
+       ]
+      ],
+      35.0
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "shots_upgrade never changes a shot version that was already published",
+   "line": "assert {k: after[k] for k in published} == published, \"a published version was changed\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "If one shot changed since the report, shots_upgrade publishes none of them",
+   "line": "assert files() == published, \"an old plan published something\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The open scene, saved or not, is still open after shots_upgrade",
+   "line": "assert {o[\"name\"] for o in tool(\"list_objects\")[\"objects\"]} == {\"Not saved yet\", \"Later\"}",
    "times": 1,
    "checks": []
   }

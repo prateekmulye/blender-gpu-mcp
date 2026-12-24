@@ -194,6 +194,23 @@ def op_rig_bind(args):
     return out
 
 
+def _way(v):
+    """A direction in the world in words: up, -Y, or "-Y and up" when it is halfway."""
+    parts = sorted(zip(map(abs, v), v, "XYZ"), reverse=True)
+    words = [{"Z": "up" if x > 0 else "down"}.get(axis, f"{'+' if x > 0 else '-'}{axis}") for size, x, axis in parts if size > 0.45]
+    return " and ".join(words[:2])
+
+
+def _turning(rig, bones):
+    """Which way a bone's tip goes for a turn of more than 0 degrees, from the rest pose: {what happens: [bones]}."""
+    out, world = {}, rig.matrix_world.to_3x3()
+    for name in bones:
+        rest = (world @ rig.data.bones[name].matrix_local.to_3x3()).normalized()
+        text = f"X moves the tip to {_way(rest.col[2])}, Z to {_way(-rest.col[0])}, Y twists"
+        out.setdefault(text, []).append(name)
+    return out
+
+
 def op_pose_keys(args):
     rig = _armature(_name(args, "armature"))
     if rig.library is not None or (rig.override_library and rig.override_library.is_system_override):
@@ -216,7 +233,8 @@ def op_pose_keys(args):
         fr = _frame(k.get("frame"), f"keys[{i}].frame")
         for bn, t in k["bones"].items():
             if bn not in rig.pose.bones:
-                raise OpError(f"keys[{i}]: no bone named {bn!r}")
+                have = [b.name for b in rig.pose.bones]
+                raise OpError(f"keys[{i}]: no bone named {bn!r}. {rig.name} has {', '.join(have[:60])}{f' and {len(have) - 60} more' if len(have) > 60 else ''}")
             if not isinstance(t, dict) or not t or set(t) - {"rotation_deg", "location", "scale"}:
                 raise OpError(f"keys[{i}].{bn} takes rotation_deg, location and/or scale")
             rot = _vec(t, "rotation_deg", None, -36000, 36000) if "rotation_deg" in t else None
@@ -242,6 +260,9 @@ def op_pose_keys(args):
                     ad.action_slot = slot
             bpy.data.actions.remove(local)
             raise OpError("could not assign a local copy of the active action") from exc
+    before = {f.data_path for f in _fcurves(rig)}
+    fresh = [bn for bn in dict.fromkeys(bn for _, bn, rot, _, _ in plan if rot is not None)
+             if rig.pose.bones[bn].path_from_id("rotation_euler") not in before]
     frames, keyed = set(), {}
     for fr, bn, rot, loc, scl in plan:
         pb = rig.pose.bones[bn]
@@ -263,8 +284,11 @@ def op_pose_keys(args):
     if action_name:
         rig.animation_data.action.name = action_name
     act = rig.animation_data.action
-    return {"armature": rig.name, "action": act.name, "keys": total,
-            "frames": [min(frames), max(frames)], "channels": len(_fcurves(rig))}
+    out = {"armature": rig.name, "action": act.name, "keys": total,
+           "frames": [min(frames), max(frames)], "channels": len(_fcurves(rig))}
+    if fresh:  # said once, when a bone gets its first turn
+        out["positive_turns"] = _turning(rig, fresh[:24])
+    return out
 
 
 # ------------------------------------------------------------- keys on any setting

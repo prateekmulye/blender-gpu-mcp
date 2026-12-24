@@ -1,0 +1,61 @@
+{
+ "suite": "tests/receipts.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 0,
+   "refused": 1
+  },
+  "checkpoint": {
+   "ok": 1,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "job": {
+   "ok": 4,
+   "refused": 1
+  },
+  "list_objects": {
+   "ok": 3,
+   "refused": 0
+  },
+  "precise_export": {
+   "ok": 1,
+   "refused": 0
+  },
+  "precise_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 2,
+   "refused": 2
+  }
+ }
+}

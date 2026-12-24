@@ -8,7 +8,7 @@
   return self._float_to_str(self.smallest_subnormal)
 ...........
 ----------------------------------------------------------------------
-Ran 13 tests in 0.591s
+Ran 13 tests in 0.837s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

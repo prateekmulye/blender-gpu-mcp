@@ -1,9 +1,9 @@
 {
  "suite": "tests/faults_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
- "date": "2026-12-24 01:57 UTC",
- "seconds": 6,
- "commit": "43cdf0a91f9e",
+ "date": "2026-12-24 02:50 UTC",
+ "seconds": 4,
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5b274d5bb51fedf1",
- "product": "cedebde52860f716",
+ "tests": "22478c2dd5f06bb8",
+ "product": "921d3f3cdb6bd967",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -277,6 +277,12 @@
      ]
     }
    ]
+  },
+  {
+   "claim": "A hidden object is set down where asked, also right after a file was opened",
+   "line": "self.assertAlmostEqual(low, 5, 4)",
+   "times": 2,
+   "checks": []
   }
  ]
 }

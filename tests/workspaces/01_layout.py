@@ -176,9 +176,9 @@ def _():
     assert names()
 
 
-gap(W, "Draw notes over the view", "Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead.", "SHARED annotate*")
-gap(W, "Browse and drag assets from Blender's asset library", "Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets.", partly=["asset_publish", "asset_link"])
-gap(W, "Arrange windows, panels and viewport shading", "The tool has no screen. scene_check and render show the scene instead.", partly=["scene_check", "render"])
+gap(W, "Draw notes over the view", "Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead.", "SHARED annotate*", by_hand=True)
+gap(W, "Browse and drag assets from Blender's asset library", "Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets.", partly=["asset_publish", "asset_link"], by_hand=True)
+gap(W, "Arrange windows, panels and viewport shading", "The tool has no screen. scene_check and render show the scene instead.", partly=["scene_check", "render"], by_hand=True)
 seen(W, "Scatter thousands of objects by rule, with no overlaps", "tests/worlds.py", 'self.assertGreater(per, 0.57)', ["scatter"])
 seen(W, "Build cities, roads and terrain", "tests/worlds.py", 'self.assertGreater(self.apart(p, polys[j]), -1e-3, "two buildings overlap")', ["terrain_new", "city_new", "road_new"])
 seen(W, "Keep one shot's layers apart with view layers", "tests/interchange.py", 'assert o["mean"] < 0.01 and 0.02 < o["front_covers"] < 0.5, o', ["view_layers", "layers_render"])
