@@ -1,9 +1,9 @@
 {
  "suite": "tests/one_back_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py",
- "date": "2026-12-24 06:11 UTC",
- "seconds": 2,
- "commit": "5fc7096b963b",
+ "date": "2026-12-24 07:31 UTC",
+ "seconds": 3,
+ "commit": "5627473c37b2",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "1abce2eb7a51cc77",
- "product": "3b26e311dcdf20e3",
+ "tests": "0bd5342fb6f4e90e",
+ "product": "1d6c09167fc9a677",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -51,7 +51,7 @@
   },
   {
    "claim": "Undo of one object after a join is refused whole, so the joined part is never lost unseen",
-   "line": "self.assertIn(\"Cup disappeared in the same change\", str(said.exception))",
+   "line": "self.assertIn(\"Cup disappeared in the same change\", str(told.exception))",
    "times": 1,
    "checks": []
   },
@@ -75,6 +75,12 @@
      ]
     }
    ]
+  },
+  {
+   "claim": "A color the artist mixed by hand in a new material is not lost when that material would be taken off again",
+   "line": "self.assertEqual((got[\"put_back\"], got[\"changed_since\"], lamp.active_material.name), ({}, [\"material New\"], \"New\"))",
+   "times": 1,
+   "checks": []
   }
  ]
 }

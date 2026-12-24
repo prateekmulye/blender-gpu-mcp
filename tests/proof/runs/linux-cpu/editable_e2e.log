@@ -1,81 +1,81 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.5 s: {"ok":true}
-ok  world_plan 2.6 s: {"conflicts":[],"cost":{"triangles_after":102739370,"triangles_before":0},"create":["ground","brook.water","bridge.deck","bridge.frame","bridge.rail_l
-ok  world_apply 1.3 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":102739370,"triangles_before":0},"create":["ground","brook.water","bridge.deck","bridge.frame"
+ok  reset_scene 0.7 s: {"ok":true}
+ok  world_plan 3.9 s: {"conflicts":[],"cost":{"triangles_after":102739370,"triangles_before":0},"create":["ground","brook.water","bridge.deck","bridge.frame","bridge.rail_l
+ok  world_apply 1.4 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":102739370,"triangles_before":0},"create":["ground","brook.water","bridge.deck","bridge.frame"
 ok  save_blend 0.1 s: {"output":"vale/0-made.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 2.1 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (19 s ago, 50 objects). Not repeated, because they only wrote files: va
-ok  world_plan 1.2 s: {"ask":"Stone Lantern stands on ground that would drop 0.13 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
-ok  world_plan 1.3 s: {"ask":"Stone Lantern stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
-ok  world_options 27.8 s: {"camera":"Shot Camera","engine":"cycles","options":[{"image":"options/vale/now.png","name":"now"},{"because":{"bridge.deck":["bridge"],"bridge.frame"
-ok  save_blend 0.2 s: {"output":"vale/2-after-options.blend"}
-ok  world_plan 0.4 s: {"ask":"Stone Lantern stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
-err world_apply 0.3 s: nothing was written; first answer: on:Stone Lantern (Stone Lantern stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets
-ok  world_plan 0.4 s: {"because":{"bridge.deck":["bridge"],"bridge.frame":["bridge"],"bridge.rail_left":["bridge"],"bridge.rail_right":["bridge"],"cherry":["bridge","ground
-ok  world_apply 1.0 s: {"because":{"bridge.deck":["bridge"],"bridge.frame":["bridge"],"bridge.rail_left":["bridge"],"bridge.rail_right":["bridge"],"cherry":["bridge","ground
+ok  open_blend 2.2 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (18 s ago, 50 objects). Not repeated, because they only wrote files: va
+ok  world_plan 1.7 s: {"ask":"Stone Lantern stands on ground that would drop 0.13 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
+ok  world_plan 1.6 s: {"ask":"Stone Lantern stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
+ok  world_options 28.4 s: {"camera":"Shot Camera","engine":"cycles","options":[{"image":"options/vale/now.png","name":"now"},{"because":{"bridge.deck":["bridge"],"bridge.frame"
+ok  save_blend 0.1 s: {"output":"vale/2-after-options.blend"}
+ok  world_plan 0.6 s: {"ask":"Stone Lantern stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
+err world_apply 0.4 s: nothing was written; first answer: on:Stone Lantern (Stone Lantern stands on ground that would rise 0.19 m. hold keeps the ground under it; leave lets
+ok  world_plan 0.6 s: {"because":{"bridge.deck":["bridge"],"bridge.frame":["bridge"],"bridge.rail_left":["bridge"],"bridge.rail_right":["bridge"],"cherry":["bridge","ground
+ok  world_apply 1.2 s: {"because":{"bridge.deck":["bridge"],"bridge.frame":["bridge"],"bridge.rail_left":["bridge"],"bridge.rail_right":["bridge"],"cherry":["bridge","ground
 ok  save_blend 0.1 s: {"output":"vale/3-accepted.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.5 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (28 s ago, 56 objects). Not repeated, because they only wrote files: va
-ok  world_plan 3.2 s: {"ask":"3 new cherry would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it. clear leaves those out; leave plants t
-err world_apply 0.4 s: nothing was written; first answer: view:cherry (3 new cherry would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it
-ok  world_plan 0.5 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
-ok  world_apply 1.7 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
-ok  save_blend 0.1 s: {"output":"vale/5-moved.blend"}
-err world_apply 4.1 s: the scene or the request has changed since this plan was made, so nothing was written. Call world_plan again and look at what is different
+ok  open_blend 2.1 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (34 s ago, 56 objects). Not repeated, because they only wrote files: va
+ok  world_plan 4.5 s: {"ask":"3 new cherry would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it. clear leaves those out; leave plants t
+err world_apply 0.6 s: nothing was written; first answer: view:cherry (3 new cherry would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it
+ok  world_plan 0.8 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
+ok  world_apply 2.5 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
+ok  save_blend 0.2 s: {"output":"vale/5-moved.blend"}
+err world_apply 4.5 s: the scene or the request has changed since this plan was made, so nothing was written. Call world_plan again and look at what is different
 ok  world_apply 0.1 s: {"already_applied":true,"applied_as":3,"revision":3,"world":"Vale"}
-ok  world_plan 3.5 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
-ok  world_apply 1.7 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
-ok  save_blend 0.1 s: {"output":"vale/6-undone.blend"}
-ok  world_plan 0.5 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
-ok  world_apply 1.8 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
-ok  save_blend 0.1 s: {"output":"vale/7-redone.blend"}
+ok  world_plan 3.6 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
+ok  world_apply 1.9 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
+ok  save_blend 0.2 s: {"output":"vale/6-undone.blend"}
+ok  world_plan 0.7 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
+ok  world_apply 2.2 s: {"because":{"brook.water":["brook"],"cherry":["cherry"],"cherry.0":["cherry"],"cherry.1":["cherry"],"cherry.2":["cherry"],"grass":["ground"],"ground":
+ok  save_blend 0.2 s: {"output":"vale/7-redone.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 2.7 s: Continuing the previous session. Resumed the scene from the autosave of step 15 (35 s ago, 56 objects). Not repeated, because they only wrote files: v
-ok  world_plan 0.3 s: {"conflicts":[],"cost":{"triangles_after":153924290,"triangles_before":153924290},"create":[],"notes":[],"plan":"e9c213a37e681d53b37cc41e","remove":[]
-ok  world_state 0.2 s: {"description":{"bridges":[{"from":[-5.6,-3.2],"id":"bridge","rails":true,"rise":1.1,"to":[6.4,-3.2],"width":2.6}],"center":[0,0],"ground":{"base":0,"
-ok  world_own 0.0 s: {"id":"bridge.rail_right","protected":["place","shape"]}
-ok  world_plan 1.3 s: {"ask":"Vale bridge frame: its shape was changed by hand, and this change would make it again. Choose for bridge.frame:shape: keep, take","because":{"
+ok  open_blend 3.0 s: Continuing the previous session. Resumed the scene from the autosave of step 15 (40 s ago, 56 objects). Not repeated, because they only wrote files: v
+ok  world_plan 0.4 s: {"conflicts":[],"cost":{"triangles_after":153924290,"triangles_before":153924290},"create":[],"notes":[],"plan":"e9c213a37e681d53b37cc41e","remove":[]
+ok  world_state 0.3 s: {"description":{"bridges":[{"from":[-5.6,-3.2],"id":"bridge","rails":true,"rise":1.1,"to":[6.4,-3.2],"width":2.6}],"center":[0,0],"ground":{"base":0,"
+ok  world_own 0.1 s: {"id":"bridge.rail_right","protected":["place","shape"]}
+ok  world_plan 1.6 s: {"ask":"Vale bridge frame: its shape was changed by hand, and this change would make it again. Choose for bridge.frame:shape: keep, take","because":{"
 err world_own 0.0 s: Vale has no part 'nothing'; it has: ground, brook.water, bridge.deck, bridge.frame, bridge.rail_left, bridge.rail_right, light.sun, light.sky, cherry.
-err open_blend 0.0 s: vale/not-there.blend does not exist
+err open_blend 0.1 s: vale/not-there.blend does not exist
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 1.6 s: Continuing the previous session. Resumed the scene from the autosave of step 17 (4 s ago, 57 objects). Replayed 1 later step(s): 18 world_own.
-ok  world_plan 1.8 s: {"conflicts":[],"cost":{"triangles_after":72196980,"triangles_before":0},"create":["ground","beck.water","crossing.deck","crossing.frame","crossing.ra
+ok  reset_scene 1.8 s: Continuing the previous session. Resumed the scene from the autosave of step 18 (2 s ago, 57 objects).
+ok  world_plan 2.4 s: {"conflicts":[],"cost":{"triangles_after":72196980,"triangles_before":0},"create":["ground","beck.water","crossing.deck","crossing.frame","crossing.ra
 ok  world_apply 0.7 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":72196980,"triangles_before":0},"create":["ground","beck.water","crossing.deck","crossing.fram
 ok  save_blend 0.1 s: {"output":"moor/0-made.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.2 s: Continuing the previous session. Resumed the scene from the autosave of step 20 (11 s ago, 34 objects). Not repeated, because they only wrote files: m
-ok  world_plan 0.7 s: {"because":{"crossing.deck":["crossing"],"crossing.frame":["crossing"],"crossing.rail_left":["crossing"],"crossing.rail_right":["crossing"],"ground":[
+ok  open_blend 1.1 s: Continuing the previous session. Resumed the scene from the autosave of step 20 (9 s ago, 34 objects). Not repeated, because they only wrote files: mo
+ok  world_plan 0.8 s: {"because":{"crossing.deck":["crossing"],"crossing.frame":["crossing"],"crossing.rail_left":["crossing"],"crossing.rail_right":["crossing"],"ground":[
 ok  world_plan 0.8 s: {"ask":"Stone Lantern stands on ground that would drop 0.05 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
-ok  world_options 17.7 s: {"camera":"Shot Camera","engine":"cycles","options":[{"image":"options/moor/now.png","name":"now"},{"because":{"crossing.deck":["crossing"],"crossing.
+ok  world_options 16.2 s: {"camera":"Shot Camera","engine":"cycles","options":[{"image":"options/moor/now.png","name":"now"},{"because":{"crossing.deck":["crossing"],"crossing.
 ok  save_blend 0.1 s: {"output":"moor/2-after-options.blend"}
-ok  world_plan 0.2 s: {"ask":"Stone Lantern stands on ground that would drop 0.05 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
+ok  world_plan 0.3 s: {"ask":"Stone Lantern stands on ground that would drop 0.05 m. hold keeps the ground under it; leave lets the ground go and does not move your object.
 err world_apply 0.2 s: nothing was written; first answer: on:Stone Lantern (Stone Lantern stands on ground that would drop 0.05 m. hold keeps the ground under it; leave lets
-ok  world_plan 0.2 s: {"because":{"birches":["crossing","ground"],"crossing.deck":["crossing"],"crossing.frame":["crossing"],"crossing.rail_left":["crossing"],"crossing.rai
+ok  world_plan 0.3 s: {"because":{"birches":["crossing","ground"],"crossing.deck":["crossing"],"crossing.frame":["crossing"],"crossing.rail_left":["crossing"],"crossing.rai
 ok  world_apply 0.5 s: {"because":{"birches":["crossing","ground"],"crossing.deck":["crossing"],"crossing.frame":["crossing"],"crossing.rail_left":["crossing"],"crossing.rai
 ok  save_blend 0.1 s: {"output":"moor/3-accepted.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.2 s: Continuing the previous session. Resumed the scene from the autosave of step 25 (20 s ago, 40 objects). Not repeated, because they only wrote files: m
-ok  world_plan 0.7 s: {"ask":"8 new birches would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it. clear leaves those out; leave plants 
-err world_apply 0.2 s: nothing was written; first answer: view:birches (8 new birches would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of 
-ok  world_plan 0.2 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"conflicts":[],"cost":{"triangles
+ok  open_blend 1.2 s: Continuing the previous session. Resumed the scene from the autosave of step 25 (16 s ago, 40 objects). Not repeated, because they only wrote files: m
+ok  world_plan 0.8 s: {"ask":"8 new birches would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of it. clear leaves those out; leave plants 
+err world_apply 0.3 s: nothing was written; first answer: view:birches (8 new birches would stand in the picture of Shot Camera on frame 1; the largest covers up to 100% of 
+ok  world_plan 0.3 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"conflicts":[],"cost":{"triangles
 ok  world_apply 0.6 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"changed":true,"conflicts":[],"co
 ok  save_blend 0.1 s: {"output":"moor/5-moved.blend"}
-err world_apply 2.0 s: the scene or the request has changed since this plan was made, so nothing was written. Call world_plan again and look at what is different
+err world_apply 2.7 s: the scene or the request has changed since this plan was made, so nothing was written. Call world_plan again and look at what is different
 ok  world_apply 0.0 s: {"already_applied":true,"applied_as":3,"revision":3,"world":"Moor"}
-ok  world_plan 0.5 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"conflicts":[],"cost":{"triangles
-ok  world_apply 0.4 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"changed":true,"conflicts":[],"co
+ok  world_plan 0.6 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"conflicts":[],"cost":{"triangles
+ok  world_apply 0.5 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"changed":true,"conflicts":[],"co
 ok  save_blend 0.1 s: {"output":"moor/6-undone.blend"}
-ok  world_plan 0.2 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"conflicts":[],"cost":{"triangles
-ok  world_apply 0.4 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"changed":true,"conflicts":[],"co
+ok  world_plan 0.3 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"conflicts":[],"cost":{"triangles
+ok  world_apply 0.5 s: {"because":{"beck.water":["beck"],"birches":["birches"],"ground":["beck"],"stones":["ground"],"tussocks":["ground"]},"changed":true,"conflicts":[],"co
 ok  save_blend 0.1 s: {"output":"moor/7-redone.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.0 s: Continuing the previous session. Resumed the scene from the autosave of step 33 (16 s ago, 40 objects). Not repeated, because they only wrote files: m
-ok  world_plan 0.1 s: {"conflicts":[],"cost":{"triangles_after":110954102,"triangles_before":110954102},"create":[],"notes":[],"plan":"a4dd82e9350d31dd666420a5","remove":[]
-ok  world_state 0.1 s: {"description":{"bridges":[{"from":[-3.5,-3.5],"id":"crossing","rails":true,"rise":0.5,"to":[-1,7.2],"width":2}],"center":[0,0],"ground":{"base":0,"fe
-ok  world_own 0.0 s: {"id":"crossing.rail_right","protected":["place","shape"]}
-ok  world_plan 0.7 s: {"ask":"Second Lantern stands on ground that would drop 0.03 m. hold keeps the ground under it; leave lets the ground go and does not move your object
+ok  open_blend 1.3 s: Continuing the previous session. Resumed the scene from the autosave of step 33 (17 s ago, 40 objects). Not repeated, because they only wrote files: m
+ok  world_plan 0.2 s: {"conflicts":[],"cost":{"triangles_after":110954102,"triangles_before":110954102},"create":[],"notes":[],"plan":"a4dd82e9350d31dd666420a5","remove":[]
+ok  world_state 0.2 s: {"description":{"bridges":[{"from":[-3.5,-3.5],"id":"crossing","rails":true,"rise":0.5,"to":[-1,7.2],"width":2}],"center":[0,0],"ground":{"base":0,"fe
+ok  world_own 0.1 s: {"id":"crossing.rail_right","protected":["place","shape"]}
+ok  world_plan 1.2 s: {"ask":"Second Lantern stands on ground that would drop 0.03 m. hold keeps the ground under it; leave lets the ground go and does not move your object
 err world_own 0.0 s: Moor has no part 'nothing'; it has: ground, beck.water, crossing.deck, crossing.frame, crossing.rail_left, crossing.rail_right, light.sun, light.sky, 
-err open_blend 0.0 s: moor/not-there.blend does not exist
+err open_blend 0.1 s: moor/not-there.blend does not exist
 [
  {
   "world": "Vale",

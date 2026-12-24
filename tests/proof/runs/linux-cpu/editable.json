@@ -1,9 +1,9 @@
 {
  "suite": "tests/editable.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
- "date": "2026-12-24 06:16 UTC",
- "seconds": 52,
- "commit": "5fc7096b963b",
+ "date": "2026-12-24 06:26 UTC",
+ "seconds": 46,
+ "commit": "457b9a7a4efc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "19faade5ca42fc95",
- "product": "3b26e311dcdf20e3",
+ "tests": "97ae2b17c6e65092",
+ "product": "69d0ff83c33d2637",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -158,6 +158,12 @@
      "limit": []
     }
    ]
+  },
+  {
+   "claim": "After an artist deletes something a world's plants kept away from, copied or grew on, the world can still be changed, and the plan names what rests",
+   "line": "self.assertTrue(any(n in t and layer in t for t in p[\"notes\"]), (n, p[\"notes\"]))",
+   "times": 3,
+   "checks": []
   }
  ]
 }

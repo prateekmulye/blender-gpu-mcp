@@ -8,22 +8,26 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.613  blend            | Read blend: "TMP/tmp87h_gpu5/before.blend"
-.....00:05.336  blend            | Read blend: "TMP/tmp87h_gpu5/between.blend"
-.................00:27.858  render           | Saved: 'TMP/tmp87h_gpu5/options/last/now.png'
-00:28.371  render           | Saved: 'TMP/tmp87h_gpu5/options/last/narrow.png'
-00:28.929  render           | Saved: 'TMP/tmp87h_gpu5/options/last/wide.png'
-....................00:38.314  blend            | Read blend: "TMP/tmp87h_gpu5/deleted.blend"
-.00:38.628  blend            | Read blend: "TMP/tmp87h_gpu5/left-open.blend"
-.00:38.952  blend            | Read blend: "TMP/tmp87h_gpu5/moved/world.blend"
+00:01.808  blend            | Read blend: "TMP/tmphlts_8ac/before.blend"
+.....00:04.997  blend            | Read blend: "TMP/tmphlts_8ac/between.blend"
+.................00:25.408  render           | Saved: 'TMP/tmphlts_8ac/options/last/now.png'
+00:25.986  render           | Saved: 'TMP/tmphlts_8ac/options/last/narrow.png'
+00:26.556  render           | Saved: 'TMP/tmphlts_8ac/options/last/wide.png'
+....................00:34.602  blend            | Read blend: "TMP/tmphlts_8ac/rests.blend"
+00:34.659  blend            | Read blend: "TMP/tmphlts_8ac/rests.blend"
+.00:35.323  blend            | Read blend: "TMP/tmphlts_8ac/deleted.blend"
+.00:35.538  blend            | Read blend: "TMP/tmphlts_8ac/left-open.blend"
+.00:35.821  blend            | Read blend: "TMP/tmphlts_8ac/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 67 tests in 50.560s
+Ran 68 tests in 44.964s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 Info: Saved as "before.blend"
 Info: Saved as "between.blend"
+Info: Saved as "rests.blend"
+Info: Saved as "rests.blend"
 Info: Saved as "deleted.blend"
 Info: Saved as "left-open.blend"
 Info: Saved as "world.blend"

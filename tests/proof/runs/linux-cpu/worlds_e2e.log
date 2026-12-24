@@ -34,11 +34,11 @@ ok  terrain_query: {"bounds":[[-600,-600],[600,600]],"cell_size":4.6875,"flat_sp
 ok  world_report: {"bounds":[[-622.6215,-621.9905,-502.9531],[622.6876,622.9149,162.7828]],"complete":true,"farthest_from_camera":1868.6488,"instances":15645,"instances_drawn":15
 ok  add_light: {"energy":4,"name":"Sun"}
 ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.5,0.65,0.9]],"strength":[1,0.8]},"world":"World"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"world.png","scene_changed":true,"s
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179808
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"world.png","samples":4,"seconds":2
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179810
 ok  delete_object: {"deleted":true,"name":"Forest","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  delete_object: {"deleted":true,"name":"Town Buildings","similar_names_left":["Town Blocks","Town Parks","Town Streets","Town Kerbs"],"type":"MESH","undo":"checkpoint {\"action
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"bare.png","seconds":1.281}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"bare.png","samples":4,"seconds":0.
   forest and buildings change 54% of the picture
 ok  terrain_heightmap: {"bits":16,"black_is":0.074,"meters_per_pixel":4.6875,"north_up":true,"output":"maps/land.png","pixels":257,"white_is":143.4908}
 ok  terrain_query: {"bounds":[[-600,-600],[600,600]],"cell_size":4.6875,"height_range":[0.074,143.4908],"median_slope_deg":11.567,"points":[{"at":[-500,-500,4.4066],"flow":0.2188,
@@ -48,7 +48,7 @@ ok  terrain_query: {"bounds":[[-600,-600],[600,600]],"cell_size":4.6875,"height_
 ok  delete_object: {"deleted":true,"name":"Copy","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  terrain_tiles: {"collection":"Tiles","levels":[{"lod":0,"max_error":0,"triangles":135168},{"lod":1,"max_error":15.9895,"triangles":34816}],"names":"Land x00 y00 LOD0","note":"
 ok  export_model: {"asset":{"budget":{"pass":false,"problems":["169984 triangles, budget 50000 (web)"],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"m
-ok  scatter: {"area_m2":99161.5428,"dropped":{},"instances":200,"layer":"Grove","lod_levels":3,"lod_switch_at_scale_1":{"pine 0":[437.9574,524.6005],"pine 1":[303.0626,456.8
+ok  scatter: {"area_m2":99161.5428,"dropped":{},"instances":200,"layer":"Grove","lod_levels":3,"lod_switch_at_scale_1":{"pine 0":[2627.7445,3147.6027],"pine 1":[1818.3757,27
 ok  scatter_to_objects: {"collection":"Grove Trees","layer_hidden":true,"meshes":2,"objects":200}
 ok  export_model: {"asset":{"budget":{"pass":false,"problems":["650000 triangles, budget 50000 (web)"],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"m
   {'World Bark': [0.074, 0.05, 0.034], 'World Leaves': [0.022, 0.054, 0.02], 'World Road': [0.036, 0.036, 0.038], 'World Paving': [0.301, 0.296, 0.283], 'World Facade 3': [0.394, 0.294, 0.224], 'World Asphalt': [0.04, 0.04, 0.042], 'World Ground': [0.126, 0.151, 0.063]}

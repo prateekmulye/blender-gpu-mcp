@@ -11,7 +11,7 @@ ok  add_primitive: {"bottom":0.5761,"location":[0,0,0.8],"name":"Crate","size":[
 ok  add_primitive: {"bottom":0.35,"location":[1,0,0.5],"name":"Blob","size":[0.3,0.3,0.3],"top":0.65}
 ok  add_primitive: {"bottom":0.01,"location":[2,0,0.16],"name":"Heap","size":[0.3,0.3,0.3],"top":0.31}
 ok  matter: {"behaves":"solid","bounce":0.6,"density":7850,"friction":0.6,"looks_like":"matter steel","mass_kg":{"Ball":109.2},"material":"steel","objects":["Ball"],"organic":false}
-ok  list_objects: {"objects":[{"bottom":-1,"location":[0,0,-0.5],"materials":["matter wood"],"modifiers":[],"name":"Floor","rotation_deg":[0,0,0],"scale":[8,8,1],"top":0,"type":"MESH"},{"b
+ok  list_objects: {"changed_earlier":["Floor: transform {\"scale\":[[1,1,1],[8,8,1]]}"],"changed_earlier_note":"Newest first, from and to. checkpoint with action undo and object puts one o
 ok  matter: {"behaves":"solid","bounce":0.45,"density":650,"friction":0.45,"looks_like":"matter wood","mass_kg":{"Crate":17.55},"material":"wood","objects":["Crate"],"organic":true}
 ok  matter: {"behaves":"soft","looks_like":"matter jelly","material":"jelly","objects":["Blob"],"organic":true}
 ok  matter: {"behaves":"grains","bounce":0.15,"density":2650,"friction":0.65,"looks_like":"matter gravel","material":"gravel","objects":["Heap"],"organic":false}
@@ -24,8 +24,8 @@ ok  matter_bake: {"fingerprint":"001714f760e2b1e5","frames":[1,48],"keyed":true,
 ok  gyroscope: {"airborne":{"falls_at":9.81,"frames":[1,10],"gravity_here":9.81,"off_the_curve_m":0,"verdict":"falls like a real thing"},"felt_down_vs_own_down_deg":{"average":31.8,"mos
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"matter.png","scene_changed":true,"seconds":7
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798084334,"engi
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"matter.png","samples":8,"seconds":4.831,"siz
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798097655,"engi
 ok  matter_info: {"count":5,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.8067]]],"gust":0.3,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":null,"wind":[2,0,0]},"forc
 ok  matter_bake: {"back_to_start":["Ball","Crate","Blob","Heap"]}
 MATTER OK

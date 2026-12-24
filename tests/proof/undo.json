@@ -22,7 +22,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 43,
+   "ok": 44,
    "refused": 0
   },
   "mesh_edit": {
@@ -50,7 +50,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "set_timeline": {

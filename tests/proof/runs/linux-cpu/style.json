@@ -1,9 +1,9 @@
 {
  "suite": "tests/style.py",
  "command": "python3 tests/style.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:17 UTC",
- "seconds": 654,
- "commit": "10d88dfa4ee1",
+ "date": "2026-12-24 08:12 UTC",
+ "seconds": 382,
+ "commit": "245728b9ab73",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "438da62c6ac4c9d7",
- "product": "921d3f3cdb6bd967",
+ "product": "1d6c09167fc9a677",
  "calls": 144,
  "refused": 11,
  "claims": [
@@ -67,9 +67,9 @@
    "checks": [
     {
      "what": "r['closeness']",
-     "measured": 58.7,
+     "measured": 57.9,
      "is": ">=",
-     "limit": 55.3
+     "limit": 56.1
     },
     {
      "what": "r['renders']",
@@ -86,9 +86,9 @@
    "checks": [
     {
      "what": "f['run']",
-     "measured": "c19b5c34b2",
+     "measured": "d8533f1667",
      "is": "==",
-     "limit": "c19b5c34b2"
+     "limit": "d8533f1667"
     }
    ]
   },

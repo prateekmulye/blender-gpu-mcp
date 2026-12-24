@@ -1,41 +1,43 @@
-  26 s ok   nothing is said about hands when nobody touched the scene
-  28 s ok   a moved object is told in words
-  28 s ok   and only once
-  29 s ok   color, removing and adding are told
-  30 s ok   a step on what they changed unseen is refused, and says what changed
-  30 s ok   their change stands
-  52 s ok   also after a pause
-  54 s ok   a step on something else goes on, and tells
-  54 s ok   the earlier saves are still there to go back to
-  54 s ok   undo takes back only the assistant's step
-  55 s ok   redo brings it back
-  55 s ok   undo is refused when it would drop their work
-  56 s ok   also when a later step was taken back first
-  57 s ok   an all-or-nothing batch that fails keeps their work
-  64 s ok   one thing goes back, and hand work from before stays
-  68 s ok   hand work on it that was not seen is told first
-  70 s ok   then it goes back, and hand work from after stays
-  76 s ok   the same setting goes back to what the artist made it
-  77 s ok   and not behind it
-  83 s ok   a modifier they tuned is left alone
-  84 s ok   the artist is dragging
-  84 s ok   reading goes on meanwhile
-  86 s ok   a change waits
-  87 s ok   and is made once they let go
- 108 s ok   with a shape open for editing it is refused in words
- 108 s ok   and the mode is left alone
- 109 s ok   the edited shape is told
- 113 s ok   a shape left open and forgotten is closed with their work in it
- 115 s ok   the saved file opens with Blender's usual layout
- 115 s ok   and the big view is back
- 117 s ok   the window stays when the assistant leaves
- 117 s ok   the next session goes on in the same window
- 118 s ok   with what was done in between
- 120 s ok   and no longer says that the assistant has finished
- 120 s ok   and the view goes on following
- 196 s ok   a window that is busy for more than a minute is waited for, not closed
- 197 s ok   a heavy scene is drawn without materials
- 200 s ok   and with them again once it is light
- 202 s ok   also after the server was killed
- 210 s ok   after Blender died the scene comes back in a new window
+  40 s ok   nothing is said about hands when nobody touched the scene
+  42 s ok   a moved object is told in words
+  42 s ok   and only once
+  43 s ok   color, removing and adding are told
+  44 s ok   a step on what they changed unseen is refused, and says what changed
+  44 s ok   their change stands
+  66 s ok   also after a pause
+  68 s ok   a step on something else goes on, and tells
+  68 s ok   the earlier saves are still there to go back to
+  68 s ok   undo takes back only the assistant's step
+  69 s ok   redo brings it back
+  69 s ok   undo is refused when it would drop their work
+  70 s ok   also when a later step was taken back first
+  72 s ok   an all-or-nothing batch that fails keeps their work
+  81 s ok   one thing goes back, and hand work from before stays
+  84 s ok   hand work on it that was not seen is told first
+  86 s ok   then it goes back, and hand work from after stays
+  93 s ok   the same setting goes back to what the artist made it
+  95 s ok   and not behind it
+ 100 s ok   a modifier they tuned is left alone
+ 101 s ok   the artist is dragging
+ 101 s ok   reading goes on meanwhile
+ 103 s ok   a change waits
+ 104 s ok   and is made once they let go
+ 126 s ok   with a shape open for editing it is refused in words
+ 126 s ok   and the mode is left alone
+ 127 s ok   the edited shape is told
+ 131 s ok   a shape left open and forgotten is closed with their work in it
+ 135 s ok   the saved file opens with Blender's usual layout
+ 135 s ok   and the big view is back
+ 136 s ok   the window stays when the assistant leaves
+ 137 s ok   the next session goes on in the same window
+ 138 s ok   with what was done in between
+ 139 s ok   and no longer says that the assistant has finished
+ 139 s ok   and the view goes on following
+ 216 s ok   a window that is busy for more than a minute is waited for, not closed
+ 217 s ok   a heavy scene is drawn without materials
+ 221 s ok   and with them again once it is light
+ 222 s ok   quick steps in a slow scene are not all drawn
+ 222 s ok   but one is when the picture is a while behind
+ 224 s ok   also after the server was killed
+ 233 s ok   after Blender died the scene comes back in a new window
 all passed

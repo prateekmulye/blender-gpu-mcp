@@ -1,9 +1,9 @@
 {
  "suite": "tests/dam_break.py",
  "command": "python3 tests/dam_break.py --picture docs/images/dam-break.svg",
- "date": "2026-12-24 06:05 UTC",
- "seconds": 558,
- "commit": "5fc7096b963b",
+ "date": "2026-12-24 07:08 UTC",
+ "seconds": 653,
+ "commit": "457b9a7a4efc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "84bf1bda9152b718",
- "product": "3b26e311dcdf20e3",
+ "product": "69d0ff83c33d2637",
  "calls": 0,
  "refused": 0,
  "claims": [
