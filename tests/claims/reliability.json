@@ -94,6 +94,7 @@
  {"claim": "Naming one of several look-alikes by its color deletes that one without a question", "test": "tests/undo.py", "line": "assert take([\"Barrel\"], \"that red barrel\")[0] == 2"},
  {"claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, also when it is sent again", "test": "tests/undo.py", "line": "twice([gone(n) for n in group], asks=True, again=False)"},
  {"claim": "A first delete without the person's words does not let unclear words pass the second time", "test": "tests/undo.py", "line": "assert talk(None, \"take the old barrel away\", \"yes\") == [False, False, True]"},
+ {"claim": "After a question before a delete, only a yes, a place or a size that is new counts as an answer", "test": "tests/undo.py", "line": "assert talk(\"the barrel\", \"take the old barrel away\", \"get rid of the wooden barrel\", \"take the barrel away first\", \"yes, the old one\") == [False] * 4 + [True]"},
  {"claim": "An object search that finds nothing says how many objects the scene has", "test": "tests/plain_edits.py", "line": "assert 'no name fits \"chair\", but the scene has 3 objects, such as Red stool' in said, said"},
  {"claim": "One object can be aimed at another by the name of the part at its front", "test": "tests/plain_edits.py", "line": "assert \"its -x side faces\" in call(\"transform\", name=\"Cart\", point_at=\"Gate\", front=\"Hitch\")[\"faces\"]"}
 ]

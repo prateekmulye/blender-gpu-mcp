@@ -565,7 +565,7 @@ def op_list_objects(args):
     mixed = _look_alikes(objects) if offset == 0 else []
     if mixed:
         page["look_alikes"] = mixed
-        page["look_alikes_note"] = "each line is objects that the same words could mean. If the request fits more than one and does not say which, ask before you change any"
+        page["look_alikes_note"] = "each line is objects that the same words could mean. If the request fits more than one, does not say which and does not mean all, ask before you change any"
     right = _picture_right()
     if right:
         page["picture_note"] = (f"the camera does not look along +Y: right in its picture is world {right}, left is the opposite. "
@@ -1150,6 +1150,10 @@ def _point_at(o, args):
         raise OpError("point_at names the object to point at, not the one that turns")
     front = args.get("front", "-z" if o.type in ("CAMERA", "LIGHT") else "-y")
     front = _front_of(o, front)
+    parts = "front" not in args and o.type not in ("CAMERA", "LIGHT") and _side_of(o, o.children_recursive[:200])[0]
+    if parts:  # a side taken by guess was read as done, and left things 90 degrees off
+        raise OpError(f"front was not given, and {o.name} has parts that tell its sides apart, so nothing was changed. {_tell_sides(o)}Send it again with front set to the part "
+                      f'at its front, for example {{"name": {json.dumps(o.name)}, "point_at": {json.dumps(target.name)}, "front": {json.dumps(next(iter(parts)).name)}}}, or to a side. -y is the usual one when nothing tells')
     tilt = bool(args.get("tilt", front.endswith("z")))
     axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
     carried = (_world(o.parent) @ o.matrix_parent_inverse).to_3x3() if o.parent else mathutils.Matrix.Identity(3)
@@ -1369,6 +1373,10 @@ PLAIN_WORDS = set("""a an the this that it its is s t i m they are re ve ll be b
     silly""".split())
 GOING = set("go goes gone going take taken remove removed delete deleted erase lose drop throw scrap clear vanish disappear".split())
 UNWANTED = r"\b(?:don.?t|do not|no longer|not)\s+(?:really\s+)?(?:want|need|like)\b"
+# After a question these are an answer that the server can't check itself: a yes, a place or a size.
+ANSWERS = (SIDES - HUES - set("first old new gray dark light".split())) | set("""yes yeah yep yup sure correct exactly confirmed front rear closer closest farther farthest leftmost rightmost
+    big bigger biggest small smaller smallest large larger largest little tall taller tallest short shorter shortest tiny huge wide wider widest
+    narrow thin thinner thinnest thick thicker thickest long longest high higher highest low lowest""".split())
 WITH_A_PART = r"\bwith\s+(?:(?:a|an|the|its)\s+)?([^\W\d_]+)\s+[^\W\d_]+\b"
 CROWD = 100  # more look-alikes than this are a crowd, and one out of it was picked on purpose
 
@@ -1389,7 +1397,7 @@ def _tokens(text):
 def _unsettled(said, before, group, mine):
     """Why a person's words don't settle that these of a group are the ones to delete, or None when they do.
 
-    before: their words that were turned down already. Only something new in the words is an answer.
+    before: their words that were turned down already. Only a yes, a place or a size that is new in the words is an answer.
     """
     plain = re.sub(UNWANTED, " ", said.lower())  # "I don't want the red one": it may go. "I don't want it to go": it may not
     text = said.lower() if _tokens(plain) & GOING else plain
@@ -1410,7 +1418,7 @@ def _unsettled(said, before, group, mine):
         return told + f"sounds like one thing, and this would delete {len(mine)}. If they said all, said must hold that too: copy their whole sentence"
     telling = words & (every - shared) | words & HUES
     fits = [o for o in group if telling <= known[o]]
-    new = words - PLAIN_WORDS - shared - several - _tokens(before) if before.strip() else set()
+    new = (words & ANSWERS) - PLAIN_WORDS - shared - _tokens(before) if before.strip() else set()
     unread = sorted(words - PLAIN_WORDS - MANY_WORDS - ANY_WORDS - several - every)
     if set(fits) == set(mine):
         if unread and not new:
@@ -1421,6 +1429,9 @@ def _unsettled(said, before, group, mine):
         return None
     if many and set(mine) < set(fits):
         return told + f"means all {len(fits)} of them. If so, send a delete for each in one batch, all with this said: {', '.join(o.name for o in fits)}"
+    if not (telling or many or new) and unread:
+        return told + (f"fits {_some([o.name for o in fits], ' and ')} by name and color, and the server can't read: {', '.join(unread[:4])}. "
+                       f"If that means {mine[0].name}, ask the person yes or no whether it goes")
     if telling or many or not new:
         return told + f"fits {_some([o.name for o in fits], ' and ') or 'none of them'}"
     return None  # their answer to the question is a place or a size, which only a look can check

@@ -355,9 +355,10 @@ def main():
     for part, way in (("Lantern", 1.5), ("Hitch", -1.5)):
         call("add_primitive", kind="cube", name=part, size=0.2, location=[way * math.cos(turn), way * math.sin(turn) - 8, 0])
     call("run_op", op="object.parent_set", objects=["Cart", "Lantern", "Hitch"], props={"type": "OBJECT", "keep_transform": True})
-    said = call("transform", name="Cart", point_at="Gate")["faces"]
-    assert "Its parts: Hitch on its -x side; Lantern on its x side" in said, said
-    assert '"point_at": "Gate", "front": "x"' in said, said
+    turned = row("Cart")["rotation_deg"]
+    said = refused("transform", name="Cart", point_at="Gate")  # a guess would look done
+    assert "Its parts: Hitch on its -x side; Lantern on its x side" in said and '"point_at": "Gate", "front": "Hitch"' in said, said
+    assert row("Cart")["rotation_deg"] == turned
     assert "front was not given" not in call("transform", name="Cart", point_at="Gate", front="x")["faces"]
     assert "its -x side faces" in call("transform", name="Cart", point_at="Gate", front="Hitch")["faces"]
     lantern, hitch, gate = (row(n).get("world_location", row(n)["location"]) for n in ("Lantern", "Hitch", "Gate"))

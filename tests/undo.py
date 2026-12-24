@@ -344,6 +344,9 @@ def which():
     assert talk("the barrel", "the barrel", "please remove the barrel", "the green barrel", "all of them", "the left one") == [False] * 5 + [True]
     assert talk("take the rusty red barrel out", "take the rusty red barrel out", "yes") == [False, False, True]
     assert talk("the barrel", "the red one") == [False, True]
+    # Another unknown word is no answer either, whatever came before.
+    assert talk("the barrel", "take the old barrel away", "get rid of the wooden barrel", "take the barrel away first", "yes, the old one") == [False] * 4 + [True]
+    assert talk("take the rusty red barrel out", "take the shiny red barrel out", "yes") == [False, False, True]
     assert talk(None, "take the old barrel away", "yes") == [False, False, True]  # a call without words was no question to the person
     assert take(["Barrel"], "the barrel with the red lid")[0] == 2
     # Words for all of them and a call for one: the answer says how to send it, and that goes through.
