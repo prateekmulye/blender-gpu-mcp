@@ -1,0 +1,862 @@
+"""Blender-side proof for exact edits: one point, handle, place or setting is changed by a measured amount, a preview
+that no longer fits is refused, and only that edit comes out again after a rename, a reversal, hand work and a save.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/exact.py -- [TestClass ...]
+"""
+# proof: in-blender
+import json
+import math
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Euler, Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import editable as T
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_exact as X
+from gpu_mcp_bridge import ops_rna as R
+from gpu_mcp_bridge import seen
+
+WAVY = [(0, 0, 0), (.4, .13, .05), (.71, -.2, .31), (1.3, .02, .27), (1.62, .5, -.11), (2.2, .41, .07), (2.31, -.3, .4)]
+
+
+def clean():
+    bpy.ops.wm.read_homefile(use_empty=True)
+    seen.forget()
+    X._PLANS.clear()
+
+
+def curve(name, places, kind="AUTO", at=(0, 0, 0), cyclic=False, type="BEZIER"):
+    c = bpy.data.curves.new(name, "CURVE")
+    c.dimensions, c.bevel_depth, c.resolution_u = "3D", 0.01, 8
+    add_spline(c, places, kind, cyclic, type)
+    o = bpy.data.objects.new(name, c)
+    o.location = at
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    return o
+
+
+def add_spline(c, places, kind="AUTO", cyclic=False, type="BEZIER"):
+    s = c.splines.new(type)
+    pts = s.bezier_points if type == "BEZIER" else s.points
+    pts.add(len(places) - 1)
+    for p, co in zip(pts, places):
+        if type == "BEZIER":
+            p.co, p.handle_left_type, p.handle_right_type = co, kind, kind
+            if kind in ("FREE", "ALIGNED"):
+                p.handle_left, p.handle_right = Vector(co) - Vector((.1, .03, 0)), Vector(co) + Vector((.1, .03, 0))
+        else:
+            p.co = (*co, 1)
+        p.radius, p.tilt = 1 + co[0] / 9, co[1]
+    s.use_cyclic_u = cyclic
+    return s
+
+
+def bits(o):
+    """Every stored number of a shape, by a reader of the test's own."""
+    d, out = o.data, []
+
+    def take(items, name, width, t=np.float32):
+        a = np.empty(len(items) * width, t)
+        items.foreach_get(name, a)
+        out.append(a.tobytes())
+    if isinstance(d, bpy.types.Curve):
+        for s in d.splines:
+            if s.type == "BEZIER":
+                for n in ("co", "handle_left", "handle_right"):
+                    take(s.bezier_points, n, 3)
+                for n in ("handle_left_type", "handle_right_type"):
+                    take(s.bezier_points, n, 1, np.int32)
+                take(s.bezier_points, "radius", 1), take(s.bezier_points, "tilt", 1)
+            else:
+                take(s.points, "co", 4)
+    elif isinstance(d, bpy.types.Lattice):
+        take(d.points, "co_deform", 3)
+    elif isinstance(d, bpy.types.Mesh):
+        take(d.vertices, "co", 3)
+    return out
+
+
+def places(o, s=0):
+    return [tuple(p.co)[:3] for p in (o.data.splines[s].bezier_points if o.data.splines[s].type == "BEZIER" else o.data.splines[s].points)]
+
+
+def hand(name, o, s=0):
+    """What an artist does in edit mode, with Blender's own operator."""
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    if name == "reverse":
+        bpy.ops.curve.select_all(action="SELECT")
+        bpy.ops.curve.switch_direction()
+    elif name == "subdivide":
+        bpy.ops.curve.select_all(action="SELECT")
+        bpy.ops.curve.subdivide()
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def drop_point(o, i):
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.curve.select_all(action="DESELECT")
+    o.data.splines[0].bezier_points[i].select_control_point = True
+    bpy.ops.curve.delete(type="VERT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def do(**args):
+    p = X.op_exact_plan(args)
+    return X.op_exact_apply({**args, "plan": p["plan"]})
+
+
+def at(o, i, s=0):
+    return f"objects/{o.name}/data/splines/{s}/{'bezier_points' if o.data.splines[s].type == 'BEZIER' else 'points'}/{i}"
+
+
+MM = {"by": [1, 0, 0], "unit": "mm"}
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        clean()
+
+    def no(self, words, f, args):
+        with self.assertRaises(ops.OpError) as e:
+            f(args)
+        for w in [words] if isinstance(words, str) else words:
+            self.assertIn(w, str(e.exception))
+        return str(e.exception)
+
+    def close(self, a, b, tol):
+        self.assertLessEqual(max(abs(x - y) for x, y in zip(a, b)), tol, f"{tuple(a)} is not {tuple(b)}")
+
+
+class SettingsWrites(Case):
+    """describe and set_props: the plain way to change a setting."""
+
+    def test_an_address_that_was_read_cannot_write_to_another_point_after_a_reversal(self):
+        o = curve("Cable", WAVY)
+        R.op_describe({"target": at(o, 1)})
+        hand("reverse", o)
+        was = bits(o)
+        said = self.no(["runs the other way", at(o, 5)], R.op_set_props, {"target": at(o, 1), "props": {"radius": 2}})
+        self.assertIn("Nothing was changed", said)
+        self.assertEqual(bits(o), was)
+        R.op_describe({"target": at(o, 5)})
+        R.op_set_props({"target": at(o, 5), "props": {"radius": 2}})
+        self.close(o.data.splines[0].bezier_points[5].co, WAVY[1], 1e-6)
+        self.assertEqual(o.data.splines[0].bezier_points[5].radius, 2)
+
+    def test_a_name_that_went_to_another_object(self):
+        a, b = curve("Cable", WAVY), curve("Spare", WAVY[::-1])
+        R.op_describe({"target": at(a, 1)})
+        a.name = "Main"
+        b.name = "Cable"
+        self.no("Main", R.op_set_props, {"target": at(b, 1), "props": {"radius": 2}})
+        R.op_describe({"target": "objects/Main"})
+        a.name = "Old"
+        b.name = "Main"
+        self.no("Old", R.op_set_props, {"target": "objects/Main", "props": {"hide_render": True}})
+        self.assertFalse(b.hide_render)
+
+    def test_modifiers_in_another_order(self):
+        o = T.box("Box", (1, 1, 1), (0, 0, 0))
+        o.modifiers.new("One", "BEVEL"), o.modifiers.new("Two", "BEVEL")
+        R.op_describe({"target": "objects/Box/modifiers/0"})
+        o.modifiers.move(0, 1)
+        self.no("objects/Box/modifiers/1", R.op_set_props, {"target": "objects/Box/modifiers/0", "props": {"width": .3}})
+
+    def test_expect(self):
+        o = curve("Cable", WAVY)
+        o.data.splines[0].bezier_points[2].radius = 1.7
+        self.no("as expected", R.op_set_props, {"target": at(o, 2), "props": {"radius": 3}, "expect": {"radius": 1}})
+        R.op_set_props({"target": at(o, 2), "props": {"radius": 3}, "expect": {"radius": 1.7}})
+        self.assertEqual(o.data.splines[0].bezier_points[2].radius, 3)
+
+    def test_names_with_dots_and_names_that_are_elsewhere(self):
+        lamp = bpy.data.objects.new("L", bpy.data.lights.new("Bulb", "POINT"))
+        twin = bpy.data.objects.new("M", lamp.data)
+        for o in (lamp, twin):
+            bpy.context.scene.collection.objects.link(o)
+        r = R.op_set_props({"target": "objects/L", "props": {"data.energy": 50, "hide_render": True, "location": [1, 2, 3]}, "expect": {"data.energy": lamp.data.energy}})
+        self.assertEqual((lamp.data.energy, lamp.hide_render, tuple(lamp.location)), (50, True, (1, 2, 3)))
+        self.assertEqual(r["changed"]["data.energy"][1], 50)
+        self.assertIn("M", r["notes"][0])
+        # All or nothing, across the blocks as well.
+        self.no("no setting named 'nonsense'", R.op_set_props, {"target": "objects/L", "props": {"hide_render": False, "data.energy": 7, "data.nonsense": 1}})
+        self.assertEqual((lamp.data.energy, lamp.hide_render), (50, True))
+        self.no("render.fps", R.op_set_props, {"target": "scene", "props": {"fps": 30}})
+        R.op_set_props({"target": "scene", "props": {"render.fps": 30}})
+        self.assertEqual(bpy.context.scene.render.fps, 30)
+        self.no("data.energy", R.op_set_props, {"target": "objects/L", "props": {"energy": 5}})
+        T.box("Box", (1, 1, 1), (0, 0, 0))
+        self.no("objects/Box", R.op_set_props, {"target": "meshes/" + bpy.data.objects["Box"].data.name, "props": {"dimensions": [1, 1, 1]}})
+        with self.assertRaises(ops.OpError):
+            R.op_set_props({"target": "scene", "props": {"render.filepath": "/tmp/x"}})
+
+    def test_reports_what_was_stored(self):
+        o = curve("Cable", WAVY, at=(0, 0, 0))
+        r = R.op_set_props({"target": "objects/Cable", "props": {"location": [8192.001, 0, 0]}})
+        self.assertEqual(np.float32(r["changed"]["location"][1][0]), o.location.x)
+        o.location.x = 8192
+        r = R.op_set_props({"target": "objects/Cable", "props": {"location": [8192.001, 0, 0]}})
+        self.assertAlmostEqual(r["not_exact"]["location"]["off_by"], 0.001 - 0.0009765625, 6)
+
+    def test_a_change_that_cannot_be_stored_is_refused(self):
+        o = curve("Cable", WAVY, at=(1e6, 0, 0))
+        self.no("smaller than the steps", R.op_set_props, {"target": "objects/Cable", "props": {"location": [1000000.001, 0, 0]}})
+        self.assertEqual(o.location.x, 1e6)
+        # The same value again is no lost change.
+        R.op_set_props({"target": "objects/Cable", "props": {"location": [1e6, 0, 0]}})
+
+    def test_part_of_a_move_that_is_lost_is_said(self):
+        curve("Cable", WAVY, at=(1e6, 0, 0))
+        r = R.op_set_props({"target": "objects/Cable", "props": {"location": [1000000.001, 5, 0]}})
+        self.assertIn("location", r["changed"])
+
+    def test_handles_that_move_too_are_named(self):
+        o = curve("Cable", WAVY)
+        r = R.op_set_props({"target": at(o, 3), "props": {"co": [1.3, .1, .27]}})
+        self.assertEqual(r["also"]["handles_placed_again"], [f"splines/0/bezier_points/{i}" for i in (2, 3, 4)])
+
+    def test_small_numbers_never_read_as_zero(self):
+        o = curve("Cable", WAVY)
+        o.location.x = 0.00001234
+        self.assertAlmostEqual(R.op_describe({"target": "objects/Cable"})["values"]["location"][0], 0.0000123, 9)
+        v = R.op_describe({"target": "objects/Cable", "props": ["location"]})["props"]["location"]["value"][0]
+        self.assertEqual(np.float32(v), np.float32(o.location.x))
+
+
+class Moves(Case):
+    def test_a_plan_changes_nothing_and_an_edit_changes_one_point(self):
+        for kind in ("AUTO", "FREE", "ALIGNED", "VECTOR"):
+            clean()
+            o = curve("Cable", WAVY, kind)
+            was, co = bits(o), places(o)
+            p = X.op_exact_plan({"id": "tip", "target": at(o, 3), "move": MM})
+            self.assertEqual(bits(o), was, kind)
+            X.op_exact_apply({"id": "tip", "target": at(o, 3), "move": MM, "plan": p["plan"]})
+            now = places(o)
+            self.close(now[3], (1.301, .02, .27), 2e-7)
+            self.assertEqual(now[:3] + now[4:], co[:3] + co[4:])
+            r = do(undo="tip")
+            self.assertTrue(r["changed"])
+            self.assertEqual(bits(o), was, kind)
+
+    def test_handles_go_along_or_stay(self):
+        o = curve("Cable", WAVY, "FREE")
+        h = o.data.splines[0].bezier_points[3].handle_left.copy()
+        do(id="a", target=at(o, 3), move=MM)
+        self.close(o.data.splines[0].bezier_points[3].handle_left, h + Vector((.001, 0, 0)), 2e-7)
+        do(undo="a")
+        do(id="b", target=at(o, 3), move=MM, handles="stay")
+        self.assertEqual(o.data.splines[0].bezier_points[3].handle_left, h)
+
+    def test_neighbours(self):
+        o = curve("Cable", WAVY, "AUTO")
+        was, s = bits(o), o.data.splines[0]
+        p = X.op_exact_plan({"id": "a", "target": at(o, 3), "move": MM})
+        self.assertEqual(p["also"]["handles_placed_again"], [f"splines/0/bezier_points/{i}" for i in (2, 3, 4)])
+        self.no("bend the curve", X.op_exact_plan, {"id": "a", "target": at(o, 3), "move": MM, "neighbours": "refuse"})
+        self.assertEqual(bits(o), was)
+        hands = [(tuple(q.handle_left), tuple(q.handle_right)) for q in s.bezier_points]
+        do(id="a", target=at(o, 3), move=MM, neighbours="pin")
+        self.assertEqual([hands[i] for i in (0, 1, 2, 4, 5, 6)], [(tuple(s.bezier_points[i].handle_left), tuple(s.bezier_points[i].handle_right)) for i in (0, 1, 2, 4, 5, 6)])
+        do(undo="a")
+        self.assertEqual(bits(o), was)
+
+    def test_a_handle_alone(self):
+        o = curve("Cable", WAVY, "FREE")
+        co, was = places(o), bits(o)
+        do(id="h", target=at(o, 2) + "/handle_right", move={"by": [0, 2, 0], "unit": "mm"})
+        self.assertEqual(places(o), co)
+        self.assertNotEqual(bits(o), was)
+        do(undo="h")
+        self.assertEqual(bits(o), was)
+
+    def test_an_automatic_handle_asks(self):
+        o = curve("Cable", WAVY, "AUTO")
+        ask = {"id": "h", "target": at(o, 2) + "/handle_right", "move": MM}
+        p = X.op_exact_plan(ask)
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["handle"])
+        self.no("first answer", X.op_exact_apply, {**ask, "plan": p["plan"]})
+        was = bits(o)
+        do(**ask, resolve={"handle": "free"})
+        self.assertEqual(o.data.splines[0].bezier_points[2].handle_right_type, "FREE")
+        do(undo="h")
+        self.assertEqual(bits(o), was)
+
+    def test_turned_and_scaled_hulls(self):
+        """The four ships of the release demo: 1 mm along the hull's own X, measured in the world."""
+        for n, (k, turn) in enumerate(((1, (0, 0, 0)), (1.25, (.3, -.8, 1.1)), (.85, (2, .1, -.4)), (1.1, (-1, 2.2, .7)))):
+            clean()
+            hull = T.box(f"Hull {n}", (4, 2, 1), (30, -12, 7))
+            hull.rotation_euler, hull.scale = turn, (k, k, k)
+            o = curve("Antenna", [(0, 0, 0), (.05, 0, .5), (-.03, .02, 1.1), (.01, 0, 1.6)], at=(1, 0, .5))
+            o.parent, o.rotation_euler = hull, (.2, .1, 0)
+            bpy.context.view_layer.update()
+            tip = lambda: o.matrix_world @ o.data.splines[0].bezier_points[-1].co
+            a, others = tip(), places(o)[:-1]
+            r = do(id="tip", target=at(o, 3), move={**MM, "axes_of": hull.name})
+            axis = (hull.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+            self.close(tip() - a, axis * .001, 6e-6)  # the picture is made in 32 bits, 30 m out
+            self.assertLess(r["stored"]["off_by_mm"], .001)
+            self.assertEqual(places(o)[:-1], others)
+            self.assertEqual("scaled" in r["meaning"], k != 1)
+            do(id="tip", move={**MM, "axes_of": hull.name, "own_units": True})
+            self.close(tip() - a, axis * .001 * k, 6e-6)
+            do(undo="tip")
+            self.assertEqual(tip(), a)
+
+    def test_uneven_scale_and_shear(self):
+        base = T.box("Base", (1, 1, 1), (1, 2, 3))
+        base.scale, base.rotation_euler = (2, .5, 1), (.4, .5, .6)
+        o = curve("Wire", WAVY, "FREE")
+        o.parent, o.rotation_euler = base, (.7, -.3, .2)
+        bpy.context.view_layer.update()
+        a = o.matrix_world @ o.data.splines[0].bezier_points[4].co
+        do(id="w", target=at(o, 4), move={"by": [0, 0, 5], "unit": "mm", "space": "world"})
+        self.close(o.matrix_world @ o.data.splines[0].bezier_points[4].co - a, (0, 0, .005), 1e-6)
+
+    def test_move_to_a_place(self):
+        o = curve("Wire", WAVY, "ALIGNED", at=(3, 1, 0))
+        do(id="w", target=at(o, 6), move={"to": [5.5, .7, .4], "unit": "m"})
+        self.close(o.matrix_world @ o.data.splines[0].bezier_points[6].co, (5.5, .7, .4), 1e-6)
+
+    def test_an_object_under_a_parent(self):
+        base = T.box("Base", (1, 1, 1), (1, 2, 3))
+        base.scale, base.rotation_euler = (2, .5, 1), (.4, .5, .6)
+        o = T.box("Lamp", (.1, .1, .1), (0, 0, 0))
+        o.parent, o.location = base, (.2, .3, .4)
+        o.matrix_parent_inverse = Matrix.Rotation(.3, 4, "X")
+        bpy.context.view_layer.update()
+        a, was = o.matrix_world.translation.copy(), o.location.copy()
+        do(id="l", target="objects/Lamp", move={"by": [0, 0, 10], "unit": "mm", "space": "world"})
+        self.close(o.matrix_world.translation - a, (0, 0, .01), 2e-6)
+        do(undo="l")
+        self.assertEqual(o.location, was)
+
+    def test_far_from_the_origin(self):
+        for far, fine in ((0, True), (8192, False), (1e6, False)):
+            clean()
+            o = curve("Cable", WAVY, at=(far, 0, 0))
+            ask = {"id": "o", "target": "objects/Cable", "move": {**MM, "space": "world"}}
+            if fine:
+                do(**ask)
+                self.assertAlmostEqual(o.location.x, .001, 9)
+            else:
+                self.no(["can't be stored", "Nothing was changed"], X.op_exact_plan, ask)
+                self.assertEqual(o.location.x, far)
+            # The point keeps the millimetre, and the plan says when the picture can't show it.
+            r = do(id="p", target=at(o, 3), move=MM)
+            self.assertAlmostEqual(o.data.splines[0].bezier_points[3].co.x, 1.301, 6)
+            self.assertEqual(any("will not be seen right" in n for n in r["notes"]), far > 1000)
+
+    def test_tolerance_can_be_given(self):
+        o = curve("Cable", WAVY, at=(8192, 0, 0))
+        r = do(id="o", target="objects/Cable", move={**MM, "space": "world"}, tolerance_mm=.1)
+        self.assertEqual(r["stored"], {"asked_mm": 1, "stored_mm": .9765625, "off_by_mm": .0234})
+        self.assertEqual(o.location.x, 8192.0009765625)
+
+    def test_needs_a_unit(self):
+        o = curve("Cable", WAVY)
+        self.no("unit", X.op_exact_plan, {"id": "a", "target": at(o, 1), "move": {"by": [1, 0, 0]}})
+
+    def test_scene_units(self):
+        bpy.context.scene.unit_settings.system, bpy.context.scene.unit_settings.scale_length = "METRIC", .01
+        o = curve("Cable", WAVY)
+        r = do(id="a", target=at(o, 3), move=MM)
+        self.assertAlmostEqual(o.data.splines[0].bezier_points[3].co.x, 1.4, 6)
+        self.assertAlmostEqual(r["stored"]["stored_mm"], 1, 4)
+
+    def test_other_shapes(self):
+        m = T.box("Box", (1, 1, 1), (0, 0, 0))
+        l = bpy.data.objects.new("Cage", bpy.data.lattices.new("Cage"))
+        l.data.points_u = l.data.points_v = l.data.points_w = 3
+        bpy.context.scene.collection.objects.link(l)
+        n = curve("Nurbs", WAVY, type="NURBS")
+        for o, target in ((m, "objects/Box/data/vertices/5"), (l, "objects/Cage/data/points/13"), (n, at(n, 2))):
+            was = bits(o)
+            r = do(id="x", target=target, move=MM)
+            self.assertNotEqual(bits(o), was)
+            self.assertLess(r["stored"]["off_by_mm"], .001)
+            do(undo="x")
+            self.assertEqual(bits(o), was, o.name)
+            X.op_exact_mark({"name": "x", "remove": True})
+
+    def test_hair_curves(self):
+        c = bpy.data.hair_curves.new("Fur")
+        c.add_curves([4, 5])
+        c.position_data.foreach_set("vector", np.random.default_rng(1).random(27, np.float32))
+        o = bpy.data.objects.new("Fur", c)
+        bpy.context.scene.collection.objects.link(o)
+        read = lambda: [tuple(p.position) for p in c.points]
+        was = read()
+        do(id="f", target="objects/Fur/data/points/6", move=MM)
+        self.assertEqual([i for i, (a, b) in enumerate(zip(was, read())) if a != b], [6])
+        do(undo="f")
+        self.assertEqual(read(), was)
+
+    def test_settings(self):
+        o = curve("Cable", WAVY)
+        lamp = bpy.data.objects.new("Lamp", bpy.data.lights.new("Bulb", "POINT"))
+        bpy.context.scene.collection.objects.link(lamp)
+        lamp.data.energy = 40
+        do(id="r", target=at(o, 2), set={"radius": 2.5}, add={"tilt": .1})
+        self.assertEqual(o.data.splines[0].bezier_points[2].radius, 2.5)
+        do(id="e", target="lights/Bulb", add={"energy": 10})
+        self.assertEqual(lamp.data.energy, 50)
+        lamp.data.energy = 70  # by hand
+        do(undo="e")
+        self.assertEqual(lamp.data.energy, 60)
+        do(undo="r")
+        self.close([o.data.splines[0].bezier_points[2].radius, o.data.splines[0].bezier_points[2].tilt], [1 + .71 / 9, -.2], 1e-6)
+
+
+class Stale(Case):
+    def plan(self, o, i, **more):
+        ask = {"id": "tip", "target": at(o, i), "move": MM, **more}
+        return {**ask, "plan": X.op_exact_plan(ask)["plan"]}
+
+    def fresh(self, said):
+        """The request a refusal offers."""
+        return json.loads(said[said.index("exact_apply with ") + 17:])
+
+    def test_reversed_and_renamed(self):
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 6)
+        hand("reverse", o)
+        o.name = "Mast"
+        was = bits(o)
+        said = self.no(["stale", "found again as objects/Mast/data/splines/0/bezier_points/0"], X.op_exact_apply, ask)
+        self.assertEqual(bits(o), was)
+        X.op_exact_apply(self.fresh(said))
+        self.close(places(o)[0], Vector(WAVY[6]) + Vector((.001, 0, 0)), 3e-7)
+        self.assertEqual(places(o)[1:], [tuple(Vector(p)) for p in WAVY[5::-1]])
+
+    def test_in_a_file_that_was_worked_on_and_opened_again(self):
+        o, twin = curve("Antenna", WAVY), curve("Twin", WAVY, at=(3, 0, 0))
+        lamp = T.box("Lamp", (1, 1, 1), (2, 2, 2))
+        ask = self.plan(o, 6)
+        place = {"id": "l", "target": "objects/Lamp", "move": MM}
+        place["plan"] = X.op_exact_plan(place)["plan"]
+        hand("reverse", o)
+        o.name, lamp.name = "Mast", "Lantern"
+        with tempfile.TemporaryDirectory() as d:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "a.blend"))
+            bpy.ops.wm.open_mainfile(filepath=os.path.join(d, "a.blend"))
+        said = self.no("found again as objects/Mast/data/splines/0/bezier_points/0", X.op_exact_apply, ask)
+        X.op_exact_apply(self.fresh(said))
+        self.close(places(bpy.data.objects["Mast"])[0], Vector(WAVY[6]) + Vector((.001, 0, 0)), 3e-7)
+        self.no("found again as objects/Lantern", X.op_exact_apply, place)
+
+    def test_two_that_could_be_it_are_named_and_neither_is_written(self):
+        o = curve("Antenna", WAVY)
+        curve("Twin", WAVY)
+        ask = self.plan(o, 6)
+        o.name = "Mast"
+        with tempfile.TemporaryDirectory() as d:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "a.blend"))
+            bpy.ops.wm.open_mainfile(filepath=os.path.join(d, "a.blend"))
+        was = [bits(bpy.data.objects[n]) for n in ("Mast", "Twin")]
+        self.no(["could be any of these now", "Mast", "Twin"], X.op_exact_apply, ask)
+        self.assertEqual([bits(bpy.data.objects[n]) for n in ("Mast", "Twin")], was)
+
+    def test_reversed_alone(self):
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 1)
+        hand("reverse", o)
+        self.no("bezier_points/5", X.op_exact_apply, ask)
+
+    def test_the_name_went_to_another(self):
+        o, b = curve("Antenna", WAVY), curve("Spare", WAVY)
+        ask = self.plan(o, 6)
+        o.name = "Mast"
+        b.name = "Antenna"
+        was = bits(b)
+        self.no("objects/Mast/", X.op_exact_apply, ask)
+        self.assertEqual(bits(b), was)
+
+    def test_something_else_moved(self):
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 6)
+        o.data.splines[0].bezier_points[2].co.z += .1
+        said = self.no(["stale", "the shape of Antenna"], X.op_exact_apply, ask)
+        self.assertNotIn("found again", said)
+
+    def test_hull_turned(self):
+        hull = T.box("Hull", (1, 1, 1), (0, 0, 0))
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 6, move={**MM, "axes_of": "Hull"})
+        hull.rotation_euler.z = 1
+        bpy.context.view_layer.update()
+        self.no("how Hull is turned", X.op_exact_apply, ask)
+
+    def test_the_camera_moved(self):
+        T.camera((0, -9, 2), (1, 0, 0)) if hasattr(T, "camera") else None
+        cam = bpy.context.scene.camera or bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+        if not cam.users_scene:
+            bpy.context.scene.collection.objects.link(cam)
+        bpy.context.scene.camera = cam
+        cam.location, cam.rotation_euler = (0, -9, 2), (1.4, 0, 0)
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 6, move={**MM, "space": "camera"})
+        cam.rotation_euler.z = .2
+        bpy.context.view_layer.update()
+        self.no("the camera", X.op_exact_apply, ask)
+
+    def test_point_deleted(self):
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 2)
+        drop_point(o, 2)
+        was = bits(o)
+        self.no("stale", X.op_exact_apply, ask)
+        self.assertEqual(bits(o), was)
+
+    def test_repeat_does_not_move_twice(self):
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 6)
+        X.op_exact_apply(ask)
+        was = bits(o)
+        r = X.op_exact_apply(ask)
+        self.assertEqual((r["already_applied"], r["changed"]), (True, False))
+        self.assertEqual(bits(o), was)
+
+    def test_without_memory_of_the_plan(self):
+        """After a restart Blender knows no plans; a valid one still applies and a stale one is still refused."""
+        o = curve("Antenna", WAVY)
+        ask = self.plan(o, 6)
+        X._PLANS.clear()
+        seen.forget()
+        X.op_exact_apply(ask)
+        b = curve("Other", WAVY)
+        ask = {"id": "b", "target": at(b, 1), "move": MM}
+        ask["plan"] = X.op_exact_plan(ask)["plan"]
+        X._PLANS.clear()
+        seen.forget()
+        hand("reverse", b)
+        self.no("stale", X.op_exact_apply, ask)
+
+
+class Removal(Case):
+    def cycle(self, path):
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        bpy.ops.wm.open_mainfile(filepath=path)
+        seen.forget()
+        X._PLANS.clear()
+
+    def test_only_the_edit_comes_out_after_hand_work_and_a_reopened_file(self):
+        o = curve("Antenna", WAVY, "FREE")
+        do(id="tip", target=at(o, 6), move=MM)
+        want = [Vector(p) for p in WAVY]
+        with tempfile.TemporaryDirectory() as d:
+            self.cycle(os.path.join(d, "a.blend"))
+            o = bpy.data.objects["Antenna"]
+            # The artist renames it, turns it round, moves another point and drags the very same one 2 cm up.
+            o.name = "Mast"
+            hand("reverse", o)
+            s = o.data.splines[0].bezier_points
+            s[4].co.y += .07
+            want[2].y += .07
+            for n in ("co", "handle_left", "handle_right"):
+                getattr(s[0], n).z += .02
+            want[6].z += .02
+            self.cycle(os.path.join(d, "b.blend"))
+            o = bpy.data.objects["Mast"]
+            r = do(undo="tip")
+            self.assertEqual(r["target"], "objects/Mast/data/splines/0/bezier_points/0")
+            for a, b in zip(places(o)[::-1], want):
+                self.close(a, b, 3e-7)
+
+    def test_handles_after_a_reversal(self):
+        o = curve("Antenna", WAVY, "FREE")
+        was = bits(o)
+        do(id="h", target=at(o, 2) + "/handle_right", move=MM)
+        do(id="t", target=at(o, 2), add={"tilt": .3})
+        hand("reverse", o)
+        do(undo="h")
+        do(undo="t")
+        hand("reverse", o)
+        now = bits(o)
+        self.assertEqual(now[:5], was[:5])
+        self.close(np.frombuffer(now[6], np.float32), np.frombuffer(was[6], np.float32), 1e-6)
+
+    def test_more_points_added(self):
+        o = curve("Antenna", WAVY, "FREE")
+        do(id="tip", target=at(o, 6), move=MM)
+        hand("subdivide", o)
+        do(undo="tip")
+        self.close(places(o)[-1], WAVY[6], 3e-7)
+
+    def test_two_points_in_one_place(self):
+        """Two cables that end at the same plug: the other one is never touched."""
+        o = curve("Loom", WAVY)
+        add_spline(o.data, [(4, 1, 1), (3, 1, 0), WAVY[6]])
+        bpy.context.view_layer.update()
+        do(id="tip", target=at(o, 6), move=MM)
+        self.close(places(o, 1)[2], WAVY[6], 1e-6)
+        hand("reverse", o)
+        do(undo="tip")
+        self.close(places(o)[0], WAVY[6], 3e-7)
+        self.close(places(o, 1)[0], WAVY[6], 1e-6)
+
+    def test_every_point_reshaped_asks(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 3), move=MM)
+        for q in o.data.splines[0].bezier_points:
+            q.co = q.co * 1.1 + Vector((.1, .2, .3))
+        was = bits(o)
+        p = X.op_exact_plan({"undo": "tip"})
+        self.assertEqual(p["conflicts"][0]["id"], "where")
+        self.assertEqual(bits(o), was)
+        do(undo="tip", resolve={"where": at(o, 3)})
+        # The hand stretched the edit's millimetre to 1.1; only the millimetre itself is this edit's part.
+        self.close(places(o)[3], Vector(WAVY[3]) * 1.1 + Vector((.1001, .2, .3)), 3e-7)
+
+    def test_deleted_object(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+        bpy.data.objects.remove(o)
+        self.no("deleted", X.op_exact_plan, {"undo": "tip"})
+        self.assertIn("problem", X.op_exact_plan({})["edits"][0])
+
+    def test_two_edits_come_out_in_any_order(self):
+        for first, second in (("a", "b"), ("b", "a")):
+            clean()
+            o = curve("Antenna", WAVY)
+            was = bits(o)
+            do(id="a", target=at(o, 3), move=MM)
+            do(id="b", target=at(o, 3), move={"by": [0, 2, 0], "unit": "mm"})
+            do(undo=first)
+            want = Vector(WAVY[3]) + (Vector((0, .002, 0)) if first == "a" else Vector((.001, 0, 0)))
+            self.close(places(o)[3], want, 3e-7)
+            do(undo=second)
+            self.close(places(o)[3], WAVY[3], 2.4e-7)
+            if first == "b":
+                self.assertEqual(bits(o), was)
+
+    def test_neighbouring_edits_find_themselves(self):
+        o = curve("Antenna", WAVY, "FREE")
+        was = bits(o)
+        for i in range(7):
+            do(id=f"p{i}", target=at(o, i), move={"by": [0, i + 1, 0], "unit": "mm"})
+        hand("reverse", o)
+        for i in (3, 0, 6, 1, 5, 2, 4):
+            do(undo=f"p{i}")
+        hand("reverse", o)
+        self.close(np.array(places(o)).ravel(), np.array(WAVY).ravel(), 3e-7)
+
+    def test_redo(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+        on = bits(o)
+        do(undo="tip")
+        self.no("already", X.op_exact_plan, {"undo": "tip"})
+        do(redo="tip")
+        self.assertEqual(bits(o), on)
+
+    def test_a_variant_replaces(self):
+        o = curve("Antenna", WAVY)
+        was = bits(o)
+        do(id="tip", target=at(o, 6), move=MM)
+        do(id="tip", move={"by": [3, 0, 0], "unit": "mm"})
+        self.close(places(o)[6], Vector(WAVY[6]) + Vector((.003, 0, 0)), 3e-7)
+        self.assertEqual(len(X.op_exact_plan({})["edits"]), 1)
+        do(undo="tip")
+        self.assertEqual(bits(o), was)
+
+    def test_a_setting_changed_by_hand_stays(self):
+        o = curve("Antenna", WAVY)
+        do(id="r", target=at(o, 1), set={"radius": 3})
+        o.data.splines[0].bezier_points[1].radius = 4
+        r = do(undo="r")
+        self.assertEqual(o.data.splines[0].bezier_points[1].radius, 4)
+        self.assertTrue(any("stays" in n for n in r["notes"]))
+
+
+class Shared(Case):
+    def pair(self):
+        a = curve("A", WAVY)
+        b = bpy.data.objects.new("B", a.data)
+        bpy.context.scene.collection.objects.link(b)
+        bpy.context.view_layer.update()
+        return a, b
+
+    def test_asks_and_gives_its_own(self):
+        a, b = self.pair()
+        ask = {"id": "x", "target": at(a, 2), "move": MM}
+        p = X.op_exact_plan(ask)
+        self.assertEqual(p["conflicts"][0]["id"], "shared")
+        shapes, was = len(bpy.data.curves), bits(b)
+        p = X.op_exact_plan({**ask, "resolve": {"shared": "own"}})
+        self.assertEqual((len(bpy.data.curves), a.data), (shapes, b.data))
+        do(**ask, resolve={"shared": "own"})
+        self.assertNotEqual(a.data, b.data)
+        self.assertEqual(bits(b), was)
+        do(undo="x")
+        self.assertEqual(a.data, b.data)
+        self.assertEqual(bits(a), was)
+        self.assertEqual(len(bpy.data.curves), shapes)
+
+    def test_all(self):
+        a, b = self.pair()
+        do(id="x", target=at(a, 2), move=MM, resolve={"shared": "all"})
+        self.assertEqual(a.data, b.data)
+        self.close(places(b)[2], Vector(WAVY[2]) + Vector((.001, 0, 0)), 3e-7)
+
+
+class Refusals(Case):
+    def test_keys_and_drivers(self):
+        o = curve("Cable", WAVY)
+        o.keyframe_insert("location", frame=1)
+        self.no("keys", X.op_exact_plan, {"id": "o", "target": "objects/Cable", "move": MM})
+        o.data.splines[0].bezier_points[2].keyframe_insert("co", frame=1)
+        self.no("keys", X.op_exact_plan, {"id": "o", "target": at(o, 2), "move": MM})
+        do(id="o", target=at(o, 3), move=MM)
+
+    def test_shape_keys_and_edit_mode(self):
+        o = curve("Cable", WAVY)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode="EDIT")
+        self.no("Edit mode", X.op_exact_plan, {"id": "o", "target": at(o, 2), "move": MM})
+        bpy.ops.object.mode_set(mode="OBJECT")
+        o.shape_key_add(name="Basis")
+        self.no("shape keys", X.op_exact_plan, {"id": "o", "target": at(o, 2), "move": MM})
+
+    def test_linked(self):
+        o = curve("Cable", WAVY)
+        with tempfile.TemporaryDirectory() as d:
+            bpy.data.libraries.write(os.path.join(d, "lib.blend"), {o})
+            clean()
+            with bpy.data.libraries.load(os.path.join(d, "lib.blend"), link=True) as (_a, b):
+                b.objects = ["Cable"]
+            bpy.context.scene.collection.objects.link(b.objects[0])
+            bpy.context.view_layer.update()
+            self.no("linked", X.op_exact_plan, {"id": "o", "target": "objects/Cable/data/splines/0/bezier_points/2", "move": MM})
+
+    def test_locks(self):
+        o = curve("Cable", WAVY)
+        o.lock_location[0] = True
+        self.no("lock", X.op_exact_plan, {"id": "o", "target": "objects/Cable", "move": MM})
+        self.assertEqual(o.location.x, 0)
+
+    def test_keep(self):
+        o = curve("Cable", WAVY)
+        far, near = T.box("Far", (1, 1, 1), (9, 0, 0)), T.box("Rider", (.1, .1, .1), (0, 0, 0))
+        near.parent, near.parent_type, near.parent_vertices = o, "OBJECT", (0, 0, 0)
+        c = near.constraints.new("FOLLOW_PATH")
+        c.target, c.use_fixed_location, c.offset_factor = o, True, .5
+        o.data.use_path = True
+        bpy.context.view_layer.update()
+        ask = {"id": "o", "target": at(o, 3), "move": MM}
+        p = X.op_exact_plan(ask)
+        self.assertIn("Rider", p["also"].get("other_objects", []))
+        p = X.op_exact_plan({**ask, "keep": ["Far", "Rider"]})
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["keep:Rider"])
+        do(**ask, keep=["Far"])
+
+    def test_unknown_words(self):
+        o = curve("Cable", WAVY)
+        self.no("unknown", X.op_exact_plan, {"id": "o", "target": at(o, 3), "move": MM, "by": 1})
+        self.no("not asked", X.op_exact_plan, {"id": "o", "target": at(o, 3), "move": MM, "resolve": {"nonsense": "x"}})
+
+
+class Marks(Case):
+    def test_a_mark_follows_its_point(self):
+        o = curve("Cable", WAVY)
+        X.op_exact_mark({"name": "plug", "target": at(o, 6)})
+        do(id="near", target=at(o, 5), move={"by": [40, 0, 0], "unit": "mm"})
+        hand("reverse", o)
+        o.name = "Loom"
+        do(id="tip", target="mark:plug", move=MM)
+        self.close(places(o)[0], Vector(WAVY[6]) + Vector((.001, 0, 0)), 3e-7)
+        self.assertEqual(X.op_exact_plan({})["marks"], [{"mark": "plug", "target": "objects/Loom/data/splines/0/bezier_points/0"}])
+        X.op_exact_mark({"name": "plug", "remove": True})
+        self.no("no mark", X.op_exact_plan, {"id": "z", "target": "mark:plug", "move": MM})
+
+    def test_the_file_is_clean_when_everything_is_forgotten(self):
+        o = curve("Cable", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+        X.op_exact_mark({"name": "tip", "remove": True})
+        self.assertNotIn("bgmcp_exact", bpy.context.scene)
+
+
+class Finding(Case):
+    def setUp(self):
+        clean()
+        sc = bpy.context.scene
+        cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+        sc.collection.objects.link(cam)
+        sc.camera, cam.location, cam.rotation_euler = cam, (1, -6, .2), (math.pi / 2, 0, 0)
+        sc.render.resolution_x, sc.render.resolution_y = 800, 600
+        self.o = curve("Cable", WAVY)
+
+    def test_ends_and_places(self):
+        r = X.op_exact_find({"object": "Cable", "which": "ends"})
+        self.assertEqual(sorted(p["target"][-1] for p in r["points"]), ["0", "6"])
+        self.assertFalse(r["sure"])
+        r = X.op_exact_find({"object": "Cable", "which": "last"})
+        self.assertTrue(r["sure"])
+        r = X.op_exact_find({"near": [1.29, .02, .27], "within_mm": 50})
+        self.assertEqual((r["points"][0]["target"], r["sure"]), (at(self.o, 3), True))
+
+    def test_pixel(self):
+        from bpy_extras.object_utils import world_to_camera_view
+        for i in range(7):
+            v = world_to_camera_view(bpy.context.scene, bpy.context.scene.camera, Vector(WAVY[i]))
+            r = X.op_exact_find({"pixel": [v.x * 800, (1 - v.y) * 600]})
+            self.assertEqual((r["points"][0]["target"], r["sure"]), (at(self.o, i), True))
+            self.assertLess(r["points"][0]["pixels_away"], .1)
+
+    def test_something_in_front(self):
+        T.box("Wall", (9, .1, 9), (0, -2, 0))
+        bpy.context.view_layer.update()
+        r = X.op_exact_find({"object": "Cable", "which": "last", "camera": "Cam"})
+        self.assertEqual(r["points"][0]["hidden_by"], "Wall")
+        self.assertFalse(r["sure"])
+
+    def test_selected(self):
+        self.o.data.splines[0].bezier_points[4].select_control_point = True
+        for i, p in enumerate(self.o.data.splines[0].bezier_points):
+            p.select_control_point = i == 4
+        r = X.op_exact_find({"which": "selected"})
+        self.assertEqual([p["target"] for p in r["points"]], [at(self.o, 4)])
+
+    def test_screen_size_of_a_move(self):
+        r = X.op_exact_plan({"id": "a", "target": at(self.o, 3), "move": {"by": [100, 0, 0], "unit": "mm"}})
+        from bpy_extras.object_utils import world_to_camera_view as see
+        a, b = (see(bpy.context.scene, bpy.context.scene.camera, Vector(WAVY[3]) + Vector((d, 0, 0))) for d in (0, .1))
+        self.assertAlmostEqual(r["screen"]["moves_pixels"], (b - a).x * 800, 1)
+
+
+class Crowds(Case):
+    def test_only_the_named_ship_changes(self):
+        """Many ships share a hull; one antenna is its own, and nothing else moves by a bit."""
+        hull = T.box("Hull", (4, 2, 1), (0, 0, 0))
+        ships = []
+        for n in range(200):
+            q = bpy.data.objects.new(f"Ship {n}", hull.data)
+            q.location = (n * 7, (n * 37) % 11, 0)
+            bpy.context.scene.collection.objects.link(q)
+            ships.append(q)
+        o = curve("Antenna", WAVY)
+        o.parent = ships[148]
+        bpy.context.view_layer.update()
+        was = {q.name: tuple(map(tuple, q.matrix_world)) for q in ships}
+        r = do(id="tip", target=at(o, 6), move={**MM, "axes_of": "Ship 148"})
+        self.assertEqual(was, {q.name: tuple(map(tuple, q.matrix_world)) for q in ships})
+        self.assertNotIn("other_objects", r.get("also", {}))
+
+
+if __name__ == "__main__":
+    unittest.main(argv=[__file__, *sys.argv[sys.argv.index("--") + 1:]] if "--" in sys.argv else [__file__])

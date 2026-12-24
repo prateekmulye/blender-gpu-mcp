@@ -52,6 +52,7 @@ const FILES_ONLY: &[&str] = &[
     "shot_publish",
     "world_options",
     "look_options",
+    "exact_options",
     "frame_check",
     "review_sheet",
     "cutout",
@@ -1507,7 +1508,11 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     let also: Vec<String> = journal
         .iter()
         .filter(|e| undo && e["seq"].as_u64() > Some(last.after))
-        .filter(|e| e["tool"].as_str().is_some_and(|t| FILES_ONLY.contains(&t) && t.starts_with("render")))
+        .filter(|e| {
+            e["tool"]
+                .as_str()
+                .is_some_and(|t| FILES_ONLY.contains(&t) && t.starts_with("render"))
+        })
         .map(step_label)
         .collect();
     // From here on a crash comes back to this scene: see plan_replay.
@@ -1542,9 +1547,9 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     ))
 }
 
-/// Two tools take back their own change and leave everything done since as it is.
+/// Three tools take back their own change and leave everything done since as it is.
 fn own_undo(what: &str) -> String {
-    ["world_apply", "look_apply"]
+    ["world_apply", "look_apply", "exact_apply"]
         .iter()
         .filter(|t| what.contains(**t))
         .map(|t| format!(". To take back such a change later and keep the work done since, use {t} with undo"))

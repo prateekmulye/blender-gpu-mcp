@@ -321,6 +321,8 @@ mod tests {
             "matter_info",
             "world_plan",
             "look_plan",
+            "exact_find",
+            "exact_plan",
             "world_state",
             "scene_tree",
             "layout_check",
