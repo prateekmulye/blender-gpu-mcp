@@ -1,32 +1,32 @@
-test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out (__main__.Export.test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out (__main__.Export.test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ./addon/gpu_mcp_bridge/ops.py:2258: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
-INFO Draco is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
-INFO MeshOptimizer is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-13:10:09 | INFO: Starting glTF 2.0 export
-13:10:09 | INFO: Extracting primitive: Vale bridge deck
-13:10:09 | INFO: Primitives created: 1
-13:10:09 | INFO: Extracting primitive: Vale ground
-13:10:09 | INFO: Primitives created: 1
-13:10:09 | INFO: Finished glTF 2.0 export in 0.057486772537231445 s
+INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
+14:03:29 | INFO: Starting glTF 2.0 export
+14:03:29 | INFO: Extracting primitive: Vale bridge deck
+14:03:29 | INFO: Primitives created: 1
+14:03:29 | INFO: Extracting primitive: Vale ground
+14:03:29 | INFO: Primitives created: 1
+14:03:29 | INFO: Finished glTF 2.0 export in 0.06234407424926758 s
 
-13:10:11 | INFO: Starting glTF 2.0 export
-13:10:11 | INFO: Extracting primitive: Vale bridge deck
-13:10:11 | INFO: Primitives created: 1
-13:10:11 | INFO: Extracting primitive: Vale ground
-13:10:11 | INFO: Primitives created: 1
-13:10:11 | INFO: Finished glTF 2.0 export in 0.13959002494812012 s
+14:03:30 | INFO: Starting glTF 2.0 export
+14:03:30 | INFO: Extracting primitive: Vale bridge deck
+14:03:30 | INFO: Primitives created: 1
+14:03:30 | INFO: Extracting primitive: Vale ground
+14:03:30 | INFO: Primitives created: 1
+14:03:30 | INFO: Finished glTF 2.0 export in 0.0611574649810791 s
 ok
-test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:09.774  blend            | Read blend: "TMP/tmp81ys48p1/wet.blend"
+test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:06.063  blend            | Read blend: "TMP/tmp9u4o3eib/wet.blend"
 ok
 test_weather_is_never_taken_for_a_change_by_hand (__main__.Hands.test_weather_is_never_taken_for_a_change_by_hand) ... ok
 test_what_is_shaped_and_painted_by_hand_in_the_rain_stays (__main__.Hands.test_what_is_shaped_and_painted_by_hand_in_the_rain_stays) ... ok
@@ -36,26 +36,26 @@ test_a_slider_moved_by_hand_stays (__main__.Rain.test_a_slider_moved_by_hand_sta
 test_clear_weather_takes_it_all_out (__main__.Rain.test_clear_weather_takes_it_all_out) ... ok
 test_nothing_moves_and_undo_gives_the_same_nodes (__main__.Rain.test_nothing_moves_and_undo_gives_the_same_nodes) ... ok
 test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back (__main__.Rain.test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back) ... ok
-test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 00:45.288  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-00:45.851  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-00:47.044  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-00:47.388  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-00:48.324  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-00:48.740  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
+test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 00:27.787  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:28.040  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:28.846  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:29.033  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:29.768  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:29.951  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
 ok
 test_wind_drives_rain_under_the_roof (__main__.Rain.test_wind_drives_rain_under_the_roof) ... ok
 test_a_season_keeps_every_plant_path_and_bridge (__main__.Seasons.test_a_season_keeps_every_plant_path_and_bridge) ... ok
 test_weather_outlives_a_season_and_new_parts_get_it (__main__.Seasons.test_weather_outlives_a_season_and_new_parts_get_it) ... ok
-test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 01:04.369  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-01:05.694  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-01:06.081  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
+test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 00:43.033  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:43.842  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:44.042  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
 ok
-test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 01:08.952  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-01:10.940  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
+test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 00:45.502  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:46.722  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
 ok
-test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 01:12.637  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-01:13.819  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
-01:14.281  render           | Saved: 'TMP/tmp81ys48p1/above.exr'
+test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 00:47.840  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:48.619  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
+00:48.815  render           | Saved: 'TMP/tmp9u4o3eib/above.exr'
 ok
 test_calm_air_moves_nothing (__main__.Wind.test_calm_air_moves_nothing) ... ok
 test_plants_bend_one_way_and_keep_their_feet (__main__.Wind.test_plants_bend_one_way_and_keep_their_feet) ... ok
@@ -63,7 +63,7 @@ test_ripples_run_with_the_wind (__main__.Wind.test_ripples_run_with_the_wind) ..
 test_the_same_frame_is_the_same_wind (__main__.Wind.test_the_same_frame_is_the_same_wind) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 91.246s
+Ran 21 tests in 61.818s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

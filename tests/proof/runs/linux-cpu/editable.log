@@ -1,26 +1,26 @@
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.195  blend            | Read blend: "TMP/tmptpjgm29c/before.blend"
-.....00:04.102  blend            | Read blend: "TMP/tmptpjgm29c/between.blend"
-.................00:23.490  render           | Saved: 'TMP/tmptpjgm29c/options/last/now.png'
-00:24.132  render           | Saved: 'TMP/tmptpjgm29c/options/last/narrow.png'
-00:24.649  render           | Saved: 'TMP/tmptpjgm29c/options/last/wide.png'
-....................00:31.210  blend            | Read blend: "TMP/tmptpjgm29c/rests.blend"
-00:31.263  blend            | Read blend: "TMP/tmptpjgm29c/rests.blend"
-.00:32.116  blend            | Read blend: "TMP/tmptpjgm29c/deleted.blend"
-.00:32.402  blend            | Read blend: "TMP/tmptpjgm29c/left-open.blend"
-.00:32.611  blend            | Read blend: "TMP/tmptpjgm29c/moved/world.blend"
+00:01.269  blend            | Read blend: "TMP/tmpo_a9z89g/before.blend"
+.....00:04.439  blend            | Read blend: "TMP/tmpo_a9z89g/between.blend"
+.................00:22.091  render           | Saved: 'TMP/tmpo_a9z89g/options/last/now.png'
+00:22.524  render           | Saved: 'TMP/tmpo_a9z89g/options/last/narrow.png'
+00:23.167  render           | Saved: 'TMP/tmpo_a9z89g/options/last/wide.png'
+....................00:31.334  blend            | Read blend: "TMP/tmpo_a9z89g/rests.blend"
+00:31.374  blend            | Read blend: "TMP/tmpo_a9z89g/rests.blend"
+.00:32.098  blend            | Read blend: "TMP/tmpo_a9z89g/deleted.blend"
+.00:32.310  blend            | Read blend: "TMP/tmpo_a9z89g/left-open.blend"
+.00:32.599  blend            | Read blend: "TMP/tmpo_a9z89g/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 68 tests in 43.828s
+Ran 68 tests in 41.902s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

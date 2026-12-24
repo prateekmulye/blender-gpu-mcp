@@ -280,4 +280,23 @@ mod tests {
         assert!(validate(&s, &json!({"a":1,"b":[1,2,3]}), "args").is_err());
         assert!(validate(&s, &json!({"a":1,"c":"q"}), "args").is_err());
     }
+
+    #[test]
+    fn a_road_starts_at_a_place_or_at_something_with_a_name() {
+        let tools = crate::tools_editable::tools();
+        let apply = &tools
+            .iter()
+            .find(|t| t.name == "world_apply")
+            .unwrap()
+            .schema;
+        let check = |from: Value| {
+            let args =
+                json!({"world":"Vale","change":{"routes":[{"id":"road","from":from,"to":[1,2]}]}});
+            validate(apply, &args, "args")
+        };
+        check(json!("house")).unwrap();
+        check(json!([3, 4])).unwrap();
+        assert!(check(json!([3])).is_err());
+        assert!(check(json!("")).is_err());
+    }
 }

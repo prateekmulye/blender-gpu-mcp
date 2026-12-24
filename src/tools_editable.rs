@@ -119,7 +119,7 @@ fn description(what: &str) -> Value {
 
 /// A place on a route: a point, or the name of what is there.
 fn stop(what: &str) -> Value {
-    json!({"type":["array","string"],"minItems":2,"maxItems":2,"minLength":1,"maxLength":63,"items":{"type":"number","minimum":-20000,"maximum":20000},
+    json!({"anyOf":[{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000}},{"type":"string","minLength":1,"maxLength":63}],
         "description":format!("{what}: [x, y], or the id of a building, town, pad or earlier route, or the name of an object.")})
 }
 

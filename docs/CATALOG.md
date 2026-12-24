@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 519,679 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 522,342 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -143,8 +143,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "Box"}`
-- **Replies with:** deleted, name, type, undo
+- **Example that ran:** `{"name": "Barrel", "said": "yes"}`
+- **Replies with:** deleted, name, similar_names_left, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back. When several things look alike it needs said, the person's own words, and checks them against names and colors: one goes only if the words fit it alone, several only if the words mean several. The same words again are no answer.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -353,7 +353,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
+- **Example that ran:** `{"path": ""}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -1716,7 +1716,7 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"a": "CrateA", "b": "CrateB", "break_threshold": 5, "type": "fixed"}`
+- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
 - **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1755,7 +1755,7 @@ Make a mesh cloth with a fabric preset (cotton, silk, denim, leather, rubber), s
 - **Needs first:** mesh with enough vertices
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"object": "Banner", "pin_axis": "y", "pin_top": 0.1, "preset": "silk"}`
+- **Example that ran:** `{"object": "Sheet", "preset": "cotton"}`
 - **Replies with:** object, pin_group, pinned, preset, pressure, self_collision
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Falls right through anything without collision.
@@ -2486,7 +2486,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "subject", "wait_s": 1}`
+- **Example that ran:** `{"name": "job0", "wait_s": 60}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -3020,20 +3020,20 @@ Look at what a change to an editable world would do, without touching the scene:
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"change": {}, "world": "Glen"}`
 - **Replies with:** because, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
-- **Limits:** Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed.
+- **Limits:** Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed. In an open window the artist sees it too and may say yes or no there; the next reply tells which.
 
 ### world_apply
 
-Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
+Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
 
 - **Nearby jobs:** `terrain_new` (ground that is made once); `scatter` (one layer on any ground); `checkpoint` (undo everything, not only the world)
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {}, "plan": "d0f4748b834f6a776b861ad4", "world": "Glen"}`
+- **Example that ran:** `{"change": {}, "plan": "af2d650599000406fde9eb8d", "world": "Glen"}`
 - **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
-- **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight.
+- **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
 
 ### world_options
 
@@ -3588,8 +3588,8 @@ Set the scale of a microscopic scene and make its camera, lights, background and
 - **Nearby jobs:** `light_rig` (ordinary sizes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"field_um": 40, "scale_bar": false, "target": [3000, 0, 500], "um_per_unit": 4}`
-- **Replies with:** camera, distance, field, look, materials_switched, scale
+- **Example that ran:** `{"field_um": 30, "look": "sem"}`
+- **Replies with:** camera, distance, field, look, materials_switched, scale, scale_bar
 - **Check with:** `micro_info`
 - **Limits:** Do this first: sizes follow its scale.
 
@@ -3601,7 +3601,7 @@ One detailed cell as a mesh. animal and plant cells hold a nucleus, organelles a
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"cutaway": true, "kind": "animal", "location": [3007, 7, 496], "name": "Cell"}`
+- **Example that ran:** `{"cutaway": true, "kind": "animal", "name": "Cell"}`
 - **Replies with:** body_volume_um3, faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
@@ -3637,8 +3637,8 @@ A virus particle. capsid is an icosahedral shell built by the Caspar-Klug rule f
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"kind": "corona", "location": [3002.6, 3.6, 499.4], "name": "Visitor", "size_um": 4}`
-- **Replies with:** faces, kind, name, parts, scale, size_um, vertices
+- **Example that ran:** `{"h": 1, "k": 1, "kind": "capsid", "name": "Thing"}`
+- **Replies with:** faces, kind, name, parts, scale, size_nm, vertices
 - **Check with:** `micro_info`
 
 ### dna_new
@@ -3920,7 +3920,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"steps": [{"args": {"name": "Absent"}, "tool": "transform"}, {"tool": "list_objects"}], "stop_on_error": false}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing
@@ -3932,8 +3932,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
-- **Replies with:** toolsets
+- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
+- **Replies with:** note, on, turned_off, turned_on
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3943,8 +3943,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
-- **Replies with:** format, logline, title
+- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
+- **Replies with:** format, logline, shots, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint
