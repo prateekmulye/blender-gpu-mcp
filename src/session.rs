@@ -781,7 +781,11 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
             heartbeat(sess);
         }
         if !sess.bridge.is_connected() {
-            ensure(sess)?;
+            let live = sess.bridge.is_live() && top;
+            ensure(sess).map_err(|e| match live {
+                true => format!("This call was not started. {e}"),
+                false => e,
+            })?;
         }
     }
     let before_seq = sess.durable.as_ref().map(|d| d.seq);
@@ -972,7 +976,7 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
         return Ok(());
     }
     Err(format!(
-        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person's own words fit only one of them, send this again. Otherwise ask them which one they mean, and do not choose for them",
+        "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person already said which one, by its name, color or place, send the same call again now and do not ask. Otherwise ask them which one they mean, and do not choose for them",
         groups.join(". ")
     ))
 }

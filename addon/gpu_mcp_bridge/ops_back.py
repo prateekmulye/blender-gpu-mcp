@@ -239,6 +239,17 @@ class _Saved:
             self.twin = None
 
 
+def _wear(o, slots):
+    """Give an object these materials: [(link, material)]."""
+    worn = o.data.materials
+    while len(worn) > len(slots):
+        worn.pop()
+    while len(worn) < len(slots):
+        worn.append(None)
+    for slot, (link, mat) in zip(o.material_slots, slots):
+        slot.link, slot.material = link, mat
+
+
 def _short(v):
     if isinstance(v, float):
         return round(v, 5)
@@ -297,12 +308,18 @@ def op_object_back(args):
         if args.get("look") is True:
             return {"name": o.name, "save": i}
         back, since, left = {}, [], {}
+        slots = [(s.link, s.material) for s in o.material_slots]
+        # A material that would come off, and that was worked on since: nothing else may use it, and then the next save drops it.
+        off = [m.name for _, m in slots if m and m.name not in [n for _, n in before.state["look", "materials"]]]
+        mixed_since = [k for k in (("look", "material " + n) for n in off) if k in after.state and now[k] != after.state[k]]
         # The mesh comes first: it brings its material slots along. Motion comes last: it decides the place.
         for k in sorted(keys, key=lambda k: (k != ("shape", "mesh"), k[0] == "motion", k)):
             if now[k] == before.state[k]:
                 continue
-            if now[k] != after.state.get(k):
-                since.append(k[1])
+            if now[k] != after.state.get(k) or k == ("look", "materials") and mixed_since:
+                since += [m[1] for m in mixed_since] if k == ("look", "materials") and mixed_since else [k[1]]
+                if k == ("look", "materials") and [(s.link, s.material) for s in o.material_slots] != slots:
+                    _wear(o, slots)  # the earlier mesh brought its own along
                 continue
             try:
                 _give_back(o, before.object, k, before.state[k])

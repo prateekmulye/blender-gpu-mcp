@@ -297,6 +297,10 @@ def main():
     got = call("add_primitive", kind="copy", of="Chest", name="Chest 2", location=[3, 0, 0.5])
     assert got["copy_of"] == "Chest" and row("Chest 2")["materials"] == ["Oak"] and near(row("Chest")["location"], [0, 0, 0.5]), got
     assert call("list_objects")["look_alikes"] == ["Chest, Chest 2"]
+    assert "runs_into" not in got, got
+    got = call("add_primitive", kind="copy", of="Chest", name="Chest 9", location=[2.5, 0, 0.5])  # half inside the last copy
+    assert "goes into Chest 2." in got["runs_into"], got
+    call("delete_object", name="Chest 9")
     got = call("transform", name="Chest 2", move_by=[-1, 0, 0], in_view=True)
     assert near(row("Chest 2")["location"], [4, 0, 0.5]) and got["moved_in_picture"] == "1 m left", got
     assert "goes with kind copy" in refused("add_primitive", kind="cube", name="X", of="Chest")
