@@ -280,6 +280,37 @@ class Places(unittest.TestCase):
         ops.op_transform({"name": "Boat", "move_by": [0, 0, 1]})
         self.assertLess((self.world() - was - mathutils.Vector((1, 0, -1))).length, 1e-4)
 
+    def test_a_hidden_object_is_measured_where_it_is(self):
+        """Blender does not refresh what is hidden, nor place it when a file is opened: heights were off by the whole distance."""
+        ops.op_add_primitive({"kind": "cube", "name": "Far", "location": [0, 0, -500]})
+        for name in ("Lamp", "Far"):
+            bpy.data.objects[name].hide_viewport = True
+        self.lamp.hide_viewport = False
+        true = (self.lowest(), self.world())
+        self.lamp.hide_viewport = True
+        with tempfile.TemporaryDirectory() as d:
+            bpy.ops.wm.save_as_mainfile(filepath=d + "/hidden.blend", copy=True)
+            bpy.ops.wm.open_mainfile(filepath=d + "/hidden.blend")
+            self.boat, self.lamp = bpy.data.objects["Boat"], bpy.data.objects["Lamp"]
+        rows = {o["name"]: o for o in ops.op_list_objects({})["objects"]}
+        self.assertAlmostEqual(rows["Far"]["bottom"], -500.5, places=3)
+        self.assertLess((mathutils.Vector(rows["Lamp"]["world_location"]) - true[1]).length, 1e-4)
+        r = ops.op_transform({"name": "Lamp", "bottom": 5})
+        self.assertNotIn("held", r)
+        self.assertAlmostEqual(r["bottom"], 5, places=3)
+        self.assertTrue(self.lamp.hide_viewport)
+        self.lamp.hide_viewport = False
+        self.assertAlmostEqual(self.lowest(), 5, places=3)
+
+    def test_a_move_says_which_way_it_went_in_the_picture(self):
+        """An agent moved a thing right and told the artist left: the camera looked from behind."""
+        ops.op_set_camera({"location": [3, 12, 2], "target": [3, 1, 2]})  # from behind: the world's +x is left
+        self.assertEqual(ops.op_transform({"name": "Boat", "move_by": [0.1, 0, 0]})["moved_in_picture"], "0.1 m left")
+        self.assertEqual(ops.op_transform({"name": "Boat", "move_by": [0, 0.5, 0]})["moved_in_picture"], "0.5 m toward the camera")
+        self.assertEqual(ops.op_transform({"name": "Boat", "move_by": [0, 0, -1]})["moved_in_picture"], "1 m down")
+        self.assertEqual(ops.op_transform({"name": "Lamp", "move_by": [-0.2, 0, 0]})["moved_in_picture"], "0.2 m right")  # inside a turned, scaled parent
+        self.assertNotIn("moved_in_picture", ops.op_transform({"name": "Boat", "rotation_deg": [0, 0, 5]}))
+
     def test_a_held_object_says_what_holds_it(self):
         self.lamp.parent = None
         c = self.lamp.constraints.new("COPY_LOCATION")

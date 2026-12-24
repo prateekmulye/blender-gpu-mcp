@@ -749,7 +749,8 @@ fn prove(path: &std::ffi::OsStr, tool: &str, args: &Value, res: &Result<Outcome,
                 row["odd"] = odd;
             }
         }
-        let _ = writeln!(f, "{row}");
+        // In one write: several servers of one test add to the same file.
+        let _ = f.write_all(format!("{row}\n").as_bytes());
     }
 }
 

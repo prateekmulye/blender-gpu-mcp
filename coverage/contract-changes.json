@@ -26,7 +26,7 @@
  "toolsets": "description: a single tool can be turned on by its name",
  "add_light": "kind is only needed for a new light. The name of a light that exists changes that light, only in what is given, and the reply says from what to what. With another kind it is a second light, as before. It used to add a second light every time",
  "gpu_info": "description shortened",
- "add_primitive": "description shortened",
+ "add_primitive": "description shortened, and it names the tool that copies an object",
  "join_objects": "description shortened",
  "render_sprites": "description shortened",
  "job": "New optional key: the same key with the same request gives the job that exists instead of a second one",

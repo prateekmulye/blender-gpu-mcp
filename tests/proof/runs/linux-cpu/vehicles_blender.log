@@ -1,17 +1,17 @@
-test_body_leans_out_of_bends_and_dips_under_brakes (__main__.Driving.test_body_leans_out_of_bends_and_dips_under_brakes) ... /opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_body_leans_out_of_bends_and_dips_under_brakes (__main__.Driving.test_body_leans_out_of_bends_and_dips_under_brakes) ... /opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ok
 test_inner_wheel_steers_more_and_turns_less (__main__.Driving.test_inner_wheel_steers_more_and_turns_less) ... ok
 test_loop_closes (__main__.Driving.test_loop_closes) ... ok
 test_own_model_facing_any_way (__main__.Driving.test_own_model_facing_any_way) ... ok
 test_refusals (__main__.Driving.test_refusals) ... ok
-test_wheels_follow_rough_ground (__main__.Driving.test_wheels_follow_rough_ground) ... ./addon/gpu_mcp_bridge/ops_worlds.py:643: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_wheels_follow_rough_ground (__main__.Driving.test_wheels_follow_rough_ground) ... ./addon/gpu_mcp_bridge/ops_worlds.py:644: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_wheels_stick_to_a_flat_road (__main__.Driving.test_wheels_stick_to_a_flat_road) ... ok
@@ -20,7 +20,7 @@ test_same_seed_same_traffic (__main__.Traffic.test_same_seed_same_traffic) ... o
 test_traffic_keeps_to_its_side (__main__.Traffic.test_traffic_keeps_to_its_side) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 13.223s
+Ran 10 tests in 13.765s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

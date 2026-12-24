@@ -1,0 +1,26 @@
+{
+ "suite": "tests/receipts.py",
+ "command": "python3 tests/receipts.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 03:38 UTC",
+ "seconds": 3,
+ "commit": "6e3597aaeaa6",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "554f3db0f91460ce",
+ "product": "c2d43ceeb8846e9b",
+ "calls": 20,
+ "refused": 4,
+ "claims": [
+  {
+   "claim": "The receipt of a call names exactly the files that appeared on disk, with their sizes",
+   "line": "assert said == new, (tool, said, new)",
+   "times": 15,
+   "checks": []
+  }
+ ]
+}

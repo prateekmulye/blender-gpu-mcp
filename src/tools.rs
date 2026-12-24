@@ -220,7 +220,7 @@ fn core_tools() -> Vec<Tool> {
         t("list_objects", "List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the offset of the next page.",
           obj(json!({"name":name("Only objects with this in their name."),"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
                      "limit":{"type":"integer","minimum":1,"maximum":500,"default":100}}), &[]), true),
-        t("add_primitive", "Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.",
+        t("add_primitive", "Add a mesh primitive (to copy an object, use place_many). Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.",
           obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey"]},
                      "name":name("Unique object name."),"size":{"type":"number","minimum":0.001,"maximum":1000},
                      "segments":{"type":"integer","minimum":3,"maximum":256},

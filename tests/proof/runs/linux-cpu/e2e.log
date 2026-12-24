@@ -1,13 +1,13 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-tools/list is 25405 bytes
-ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+tools/list is 26885 bytes
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
 ok  reset_scene: {"ok":true}
 ok  import_model: {"imported":["Box","Linked"]}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core","modeling"],"turned_off":[],"turned_on":["mesh_edit","m
 ok  reset_scene: {"ok":true}
 ok  curve_new: {"kind":"bezier","name":"Path","points":2}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
@@ -40,7 +40,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"B
 ok  text_new: {"characters":1,"name":"Label"}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Label_mat"}
 err export_model: over the phone budget, export rejected: 9 materials, budget 8 (phone)
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["mesh_edit","mesh_from_data","curve_new"
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
@@ -98,20 +98,20 @@ err render_sprites: output path is a link or a folder
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":0,"location":[0,0,0.5],"name":"Crate","size":[1,1,1],"top":1}
 ok  add_modifier: {"applied":false,"modifier":"bevel","name":"Crate"}
-ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Crate_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e1b36c","material":"Crate_mat"}
 ok  add_primitive: {"bottom":1.075,"location":[0,0,1.3],"name":"Gem","size":[0.428,0.45,0.45],"top":1.525}
-ok  set_material: {"applied":["base_color","metallic","roughness","emission","dispersion","thin_film_thickness","transmission"],"material"
+ok  set_material: {"applied":["base_color","metallic","roughness","emission","transmission","dispersion","thin_film_thickness"],"base_colo
 ok  shade: {"mode":"smooth","name":"Gem"}
 ok  batch: 0 ok add_light name=Sun
 err batch: 0 ERR transform: no object named 'Nope'. The scene has: Crate, Gem, Sun, Camera
 err batch: a batch cannot contain another batch
-ok  list_objects: {"objects":[{"location":[0,0,0.5],"materials":["Crate_mat"],"modifiers":["BEVEL"],"name":"Crate","rotation_deg":[0,0,0],
+ok  list_objects: {"objects":[{"bottom":0,"location":[0,0,0.5],"materials":["Crate_mat"],"modifiers":["BEVEL"],"name":"Crate","rotation_de
 ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
 err toolsets: unknown toolset(s) ["no_such_set"]; known: core, compact, sculpt, brushes, advanced, precision, modeling, uv, render, vf
-ok  set_timeline: {"fps":12,"frame_end":24,"frame_start":1}
+ok  set_timeline: {"fps":12,"frame":1,"frame_end":24,"frame_start":1}
 ok  keyframe: {"frame":1,"keyed":["location","rotation_deg"],"name":"Gem"}
-ok  keyframe: {"frame":13,"keyed":["location","rotation_deg"],"name":"Gem"}
-ok  keyframe: {"frame":24,"keyed":["location","rotation_deg"],"name":"Gem"}
+ok  keyframe: {"changed":{"location":[[0,0,1.3],[0,0,1.6]],"rotation_deg":[[0,0,0],[0,0,180]]},"frame":13,"keyed":["location","rotatio
+ok  keyframe: {"changed":{"location":[[0,0,1.6],[0,0,1.3]],"rotation_deg":[[0,0,180],[0,0,345]]},"frame":24,"keyed":["location","rotat
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","out
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"convex","coordinates":{"forward":"+Z","unit
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
@@ -119,36 +119,36 @@ ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Floor","size":[50,50,0
 ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Floor.001","note":"Floor already existed, so this is a second object called Floor
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
-ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true,"name":"Floor","similar_names_left":["Floor.001"],"type":"MESH","undo":"checkpoint {\"action\":\"undo\"}
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Walker","size":[1,1,1],"top":0.5}
 ok  keyframe: {"frame":1,"keyed":["location","scale"],"name":"Walker"}
-ok  keyframe: {"frame":2,"keyed":["location","scale"],"name":"Walker"}
-ok  keyframe: {"frame":3,"keyed":["location","scale"],"name":"Walker"}
-ok  set_timeline: {"fps":24,"frame_end":3,"frame_start":1}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  keyframe: {"changed":{"location":[[0,0,0],[10,0,0]]},"frame":2,"keyed":["location","scale"],"name":"Walker","note":"this key joins
+ok  keyframe: {"changed":{"location":[[10,0,0],[20,0,0]],"scale":[[1,1,1],[2,2,2]]},"frame":3,"keyed":["location","scale"],"name":"Wal
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":3,"frame_start":1}
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","core","render"],"turned_off":[],"turned_on":["desc
 ok  set_props: {"set":["use_multiview"],"target":"scene/render"}
 ok  set_props: {"set":["views_format"],"target":"scene/render/image_settings"}
 ok  set_props: {"set":["file_suffix"],"target":"scene/render/views/left"}
 ok  set_props: {"set":["file_suffix"],"target":"scene/render/views/right"}
 ok  describe: {"props":{"color_mode":{"desc":"Choose BW for saving grayscale images, RGB for saving red, green and blue channels, and 
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
 err render_animation: frame output paths collide. Choose distinct view suffixes.
 ok  describe: {"props":{"color_mode":{"desc":"Choose BW for saving grayscale images, RGB for saving red, green and blue channels, and 
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
 ok  set_props: {"set":["use_multiview"],"target":"scene/render"}
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  render_settings: {"fps":24,"frames":[1,3],"look":"None","set":["motion_blur"],"view":"AgX"}
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core","render","video"],"turned_off":[
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  markers: {"markers":[{"camera":"Camera","frame":1,"name":"Cut"}]}
 ok  set_props: {"set":["pixel_aspect_y","use_multiview"],"target":"scene/render"}
@@ -161,9 +161,9 @@ ok  animate: {"curves":1,"frames":[1,3],"keys":2,"path":"hide_render","prop":"hi
 err render_sprites: animated visibility makes excluded object 'Occluder' visible at frame 1
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
 ok  markers: {"markers":[{"camera":"Camera","frame":1,"name":"Cut"}]}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-err gp_new: gp_new is in the grease_pencil toolset. Enable it first: toolsets {"enable":["grease_pencil"]}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["describe","set_props","modifier","const
+err gp_new: gp_new is off. Turn it on first: toolsets {"enable":["gp_new"]}, or everything in its toolset: {"enable":["grease_pencil
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core","grease_pencil"],"turned_off":[],"turned_on":["gp_new",
 ok  reset_scene: {"ok":true}
 ok  gp_new: {"layer":"Ink","material":"Doodle_ink","name":"Doodle","plane":"front"}
 ok  gp_material: {"fill":true,"index":1,"material":"Sun","stroke":true}
@@ -175,25 +175,25 @@ ok  gp_modifier: {"modifier":"smooth","object":"Doodle","type":"GREASE_PENCIL_SM
 ok  gp_info: {"layers":[{"blend_mode":"REGULAR","frames":[{"frame":1,"points":93,"strokes":5},{"frame":5,"points":141,"strokes":6}],"
 err gp_draw: arguments.strokes[0].points needs at least 2 items
 err gp_draw: Doodle has no material 'Nope'; add it with gp_material first
-err gp_draw: arguments.strokes[0].python is not a known argument
+err gp_draw: arguments.strokes[0].python is not a known argument. It takes center, cyclic, end_deg, fill, fill_color, material, opaci
 err gp_frames: layer 'Ink' has no frame 99; frames: [1, 5]
 err gp_draw: Doodle has no material 'Nope'; add it with gp_material first
 err gp_modifier: no object named 'Nope'. The scene has: Doodle
 ok  gp_info: {"layers":[{"blend_mode":"REGULAR","frames":[{"frame":1,"points":93,"strokes":5},{"frame":5,"points":141,"strokes":6}],"
 ok  add_primitive: {"bottom":-1.6,"location":[0,3,-1.5],"name":"Box","size":[0.2,0.2,0.2],"top":-1.4}
 err gp_draw: Box is not a Grease Pencil object
-ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true,"name":"Box","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  set_camera: {"camera":"Camera","projection":"orthographic"}
-ok  set_world: {"world":"World"}
+ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[1,1,1]]},"world":"World"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","out
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/doodle_eevee.png","seconds":0.
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/doodle_eevee.png","samples":4,
 ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
 ok  gp_new: {"layer":"Ink","material":"Outline_ink","name":"Outline","plane":"front"}
 ok  add_primitive: {"bottom":-0.4922,"location":[0,2,0],"name":"Suz","size":[1.3672,0.8516,0.9844],"top":0.4922}
 ok  gp_modifier: {"modifier":"line_art","object":"Outline","type":"LINEART"}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-err gp_info: gp_info is in the grease_pencil toolset. Enable it first: toolsets {"enable":["grease_pencil"]}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["gp_new","gp_material","gp_layer","gp_dr
+err gp_info: gp_info is off. Turn it on first: toolsets {"enable":["gp_info"]}, or everything in its toolset: {"enable":["grease_penc
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core","sculpt"],"turned_off":[],"turned_on":["sculpt_prepare"
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Block","size":[1,1,1],"top":0.5}
 err sculpt_stroke: Block has only 8 vertices; run sculpt_prepare first
@@ -215,9 +215,9 @@ ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"deskt
 err bake_normals: high and low must be different objects
 err bake_normals: arguments.size must be one of 64, 128, 256, 512, 1024, 2048, 4096
 err bake_normals: path "../x.png" is not allowed
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-err describe: describe is in the advanced toolset. Enable it first: toolsets {"enable":["advanced"]}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["sculpt_prepare","sculpt_stroke","sculpt
+err describe: describe is off. Turn it on first: toolsets {"enable":["describe"]}, or everything in its toolset: {"enable":["advanced"
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","core"],"turned_off":[],"turned_on":["describe","se
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Card","size":[2,2,2],"top":1}
 ok  describe: {"items":["GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY","DATA_TRANSFER","MESH_CACHE","MESH_SEQUENCE_CACHE","NORMAL_EDIT","WEIG
@@ -245,9 +245,9 @@ err node_graph: links[0]: no node named 'ghost'
 err node_graph: nodes[0]: 'GeometryNodeImportOBJ' is not a node type allowed in a GeometryNodeTree (describe {"types":"...node"} lists t
 ok  describe: {"items":["em","out"],"n":2,"target":"materials/Glow/node_tree/nodes"}
 err describe: node_groups/Reader: nothing named 'Reader'
-ok  set_camera: {"camera":"Camera","projection":"orthographic"}
-ok  set_world: {"world":"World"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","seconds":0.785}
+ok  set_camera: {"camera":"Camera","changed":{"location":[[0,-6,2],[0,-6,0]],"projection":["perspective","orthographic"],"rotation_deg":
+ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0,0,0]],"strength":[1,0]},"world":"World"}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","samples":2,"scene_c
 ok  modifier: {"applied":false,"modifier":"Bevel","object":"Card","set":["limit_method","segments","width"],"type":"BEVEL"}
 err modifier: Bevel.001.segments must be between 1 and 100 (Blender's normal range; pass beyond_soft true to go further)
 err modifier: type must be a Blender modifier type such as BEVEL, NODES, BOOLEAN; describe {"types":"modifier"} lists all 83
@@ -297,8 +297,8 @@ ok  describe: {"items":[],"n":0,"target":"objects"}
 ok  describe: {"items":[],"n":0,"target":"meshes"}
 ok  describe: {"items":[],"n":0,"target":"pointclouds"}
 ok  import_model: {"imported":["triangle"]}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"triangle","rotation_deg":[0,0,0],"scale":[1,1,1],"
-ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  list_objects: {"objects":[{"bottom":0,"location":[0,0,0],"materials":[],"modifiers":[],"name":"triangle","rotation_deg":[0,0,0],"scale
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 ok  import_model: {"imported":["gaussian"]}
 ok  describe: {"props":{"attributes":{"desc":"Geometry attributes","readonly":true,"type":"collection","value":{"items":["position","r
 ok  import_model: {"imported":["packed"]}
@@ -310,21 +310,21 @@ err import_model: .ply file does not contain a Gaussian splat
 ok  describe: {"items":["gaussian","packed","triangle"],"n":3,"target":"objects"}
 ok  describe: {"items":["triangle"],"n":1,"target":"meshes"}
 ok  describe: {"items":["gaussian","packed"],"n":2,"target":"pointclouds"}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-err armature_new: armature_new is in the animation toolset. Enable it first: toolsets {"enable":["animation"]}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["describe","set_props","modifier","const
+err armature_new: armature_new is off. Turn it on first: toolsets {"enable":["armature_new"]}, or everything in its toolset: {"enable":["a
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core"],"turned_off":[],"turned_on":["d
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Probe","size":[1,1,1],"top":0.5}
 ok  animate: {"curves":1,"frames":[1,11],"keys":2,"path":"location","prop":"location","target":"objects/Probe"}
 ok  animate: {"curves":1,"frames":[1,11],"keys":2,"path":"location","prop":"location","target":"objects/Probe"}
-ok  set_timeline: {"fps":24,"frame_end":11,"frame_start":6}
-ok  list_objects: {"objects":[{"location":[5,0,0],"materials":[],"modifiers":[],"name":"Probe","rotation_deg":[0,0,0],"scale":[1,1,1],"typ
+ok  set_timeline: {"fps":24,"frame":6,"frame_end":11,"frame_start":6,"note":"frame 1 is outside the new range, so the scene went to frame 
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_k
 err shape_key: no vertices are inside the region or vertex group
 ok  describe: {"items":[],"n":0,"target":"shape_keys"}
 ok  modifier: {"applied":false,"modifier":"Wave","object":"Probe","set":[],"type":"WAVE"}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core","vfx"],"turned_off":[],"turned_o
 ok  sim_to_keys: {"frames":[1,3],"shape_keyed":{"Probe":3},"step":1}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["advanced","animation","core"],"turned_off":["rigid_body","rig
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":0.5,"location":[0,0,1],"name":"Limb","size":[1,1,1],"top":1.5}
 ok  set_props: {"set":["scale"],"target":"objects/Limb"}
@@ -336,8 +336,8 @@ err describe: objects/Rig: nothing named 'Rig'
 ok  armature_new: {"bones":["upper","lower"],"name":"Rig"}
 ok  rig_bind: {"armature":"Rig","meshes":{"Limb":{"unweighted_vertices":0,"weighted":{"lower":1728,"upper":1728}}},"weights":"auto"}
 err rig_bind: Limb is already bound to an armature
-err pose_keys: keys[0]: no bone named 'ghost'
-ok  pose_keys: {"action":"Wave","armature":"Rig","channels":3,"frames":[1,40],"keys":3}
+err pose_keys: keys[0]: no bone named 'ghost'. Rig has upper, lower
+ok  pose_keys: {"action":"Wave","armature":"Rig","channels":3,"frames":[1,40],"keys":3,"positive_turns":{"X moves the tip to -Y, Z to -
 ok  shape_key: {"animate_with":{"prop":"value","target":"shape_keys/Key/key_blocks/Bulge"},"keys":["Basis","Bulge"],"moved_vertices":25
 err shape_key: Limb already has a shape key 'Bulge'
 err shape_key: no vertices are inside the region or vertex group
@@ -356,8 +356,8 @@ err fluid: flows[0] does not take bogus
 err fluid: a flow cannot be the domain
 ok  fluid: {"domain":"SmokeBox","effectors":[],"flows":["Burner"],"frames":[1,5],"kind":"gas","resolution":16}
 ok  bake_physics: {"at_last_frame":[{"location":[20,0,0],"object":"Ground","vertices":4,"z_range":[0,0]},{"location":[18,0,3],"object":"Ch
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["mesh_edit","mesh_from_data","curve_new"
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core","render","tracking","uv"],"turned_off":[],"turned_on":[
 ok  add_primitive: {"bottom":-1.0772,"location":[98.4278,6.3538,-0.3901],"name":"Feat0","size":[1.3008,1.1518,1.3741],"top":0.2969}
 ok  add_primitive: {"bottom":-1.3119,"location":[97.079,8.6998,-0.7219],"name":"Feat1","size":[1.2568,1.0994,1.18],"top":-0.1319}
 ok  add_primitive: {"bottom":-0.1899,"location":[102.0188,5.8108,0.4172],"name":"Feat2","size":[1.3612,1.3507,1.2142],"top":1.0243}
@@ -370,9 +370,9 @@ ok  add_primitive: {"bottom":-0.1135,"location":[100.5055,9.2336,0.5459],"name":
 ok  uv_unwrap: {"method":"cube","objects":[{"at_texture_px":1024,"coverage":0.2403,"coverage_method":"summed_triangle_area_estimate","i
 ok  uv_checker: {"checker":true,"objects":["Feat0","Feat1","Feat2","Feat3","Feat4","Feat5","Feat6","Feat7","Feat8"]}
 ok  world_sky: {"kind":"color","world":"World.002"}
-ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  set_camera: {"camera":"Camera","changed":{"lens_mm":[50,35],"location":[[4,-4,3.5],[98.8,-4,0]],"rotation_deg":[[66.1574,0,45],[90,0
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Camera"}
-ok  keyframe: {"frame":24,"keyed":["location"],"name":"Camera"}
+ok  keyframe: {"changed":{"location":[[98.8,-4,0],[101.2,-4,0.3]]},"frame":24,"keyed":["location"],"name":"Camera","note":"this key jo
 ok  render_animation: {"device":"GPU","engine":"eevee","files":["footage/shot_0001.png","footage/shot_0002.png","footage/shot_0003.png","foota
 ok  clip_load: {"clip":"Shot","frames":24,"size":[480,270],"source":"sequence","start_frame":1}
 err clip_load: footage/missing_0001.png does not exist
@@ -389,16 +389,16 @@ err mask: arguments.shapes[0].points needs at least 3 items
 err mask: Shot has no track 'Ghost'
 ok  mask: {"layers":1,"mask":"Follow","points":4}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["mask"],"nodes":4,"source":"render"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","seconds":1.201}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","samples":1,"scene_c
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["over_clip","vignette"],"nodes":8,"source":"render"}
 ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["keying"],"nodes":3,"source":"Shot"}
 err compositor: effects[0]: no mask named 'Nope'
 err compositor: no movie clip named 'Nope'
-ok  compositor: {"compositor":"off"}
-ok  solve_camera: {"cameras":24,"clip":"Shot","dropped_tracks":7,"first_error_px":1.533,"focal_mm":35,"kept_tracks":24,"solve_error_px":0.
+ok  compositor: {"compositor":"off","live_views":0}
+ok  solve_camera: {"cameras":24,"clip":"Shot","dropped_tracks":7,"first_error_px":1.533,"focal_mm":35,"footage":{"fewest_points_in_a_frame
 ok  track_info: {"clip":"Shot","details":[{"end":[0.1086,0.6546],"error":0.34,"frames":[1,24],"markers":24,"start":[0.5052,0.7426],"trac
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["uv_unwrap","uv_info","uv_checker","job"
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core","render","video"],"turned_off":[],"turned_on":["job","r
 ok  storyboard: {"animatic":"Animatic","animatic_frames":[1,24],"frames":[1,24],"scene":"Scene","shots":[{"camera":"Wide cam","frames":[
 err storyboard: shot name 'A' is used twice
 err storyboard: shots[0] does not take zoom
@@ -423,16 +423,16 @@ ok  strip_add: {"channel":10,"frames":[11,21],"name":"Blue","type":"color"}
 ok  transition: {"frames":[7,11],"kind":"wipe","to_start":7,"transition":"Wipe Red>Blue"}
 ok  strip_edit: {"removed":"Red"}
 ok  markers: {"markers":[{"frame":6,"name":"beat"}]}
-ok  render_animation: {"bytes":59269,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"seconds":2.11,"vi
+ok  render_animation: {"bytes":57404,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"scene_changed":tr
 ok  scene_use: {"frames":[1,24],"scene":"Turn","scenes":["Animatic","Scene","Turn"],"size":[160,90]}
-ok  set_timeline: {"fps":24,"frame_end":48,"frame_start":1}
+ok  set_timeline: {"fps":24,"frame":1,"frame_end":48,"frame_start":1}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Spinner","size":[1,1,1],"top":0.5}
 ok  keyframe: {"frame":1,"keyed":["rotation_deg"],"name":"Spinner"}
-ok  keyframe: {"frame":48,"keyed":["rotation_deg"],"name":"Spinner"}
+ok  keyframe: {"changed":{"rotation_deg":[[0,0,0],[0,0,180]]},"frame":48,"keyed":["rotation_deg"],"name":"Spinner","note":"this key jo
 ok  set_camera: {"camera":"Camera.002","projection":"perspective"}
-ok  add_light: {"name":"Rim"}
+ok  add_light: {"energy":200,"name":"Rim"}
 ok  gpu_info: {"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"anim/spinner.png","seconds":0.007}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"anim/spinner.png","samples":1,"scene_ch
 ok  scene_use: {"frames":[1,48],"scene":"Sync","scenes":["Animatic","Scene","Sync","Turn"],"size":[64,64]}
 ok  strip_add: {"channel":1,"frames":[1,49],"name":"Turntable","scene":"Turn","type":"scene"}
 ok  strip_add: {"channel":2,"frames":[13,16],"name":"Flash13","type":"color"}
@@ -440,9 +440,9 @@ ok  strip_add: {"channel":3,"frames":[13,16],"name":"Beep13","source":"audio/cue
 ok  strip_add: {"channel":2,"frames":[37,40],"name":"Flash37","type":"color"}
 ok  strip_add: {"channel":3,"frames":[37,40],"name":"Beep37","source":"audio/cue.wav","type":"sound"}
 err render_animation: Video requires step=1 to preserve timing. Use frames for stepped image sequences.
-ok  render_animation: {"bytes":17277,"codec":"H264","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"seconds":0.26,"video
+ok  render_animation: {"bytes":17277,"codec":"H264","device":"CPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"samples":1,"scene_ch
 ok  scene_use: {"frames":[1,24],"scene":"Scene","scenes":["Animatic","Scene","Sync","Turn"],"size":[480,270]}
-ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"note":"toolsets without arguments lists them all","on":["core"],"turned_off":["job","render_animation","draft_check","
 err export_model: path "../escape.glb" is not allowed
 err export_model: paths must be relative, with forward slashes
 err render: arguments.width must be at most 4096
@@ -618,24 +618,24 @@ wide/single.asset.json
 wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene: Continuing the previous session. Resumed the scene from the autosave of step 334 (1 s ago, 92 objects).
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-mk4eqv8m
+ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale"
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale"
 err mesh_from_data: arguments make the bridge request 1048578 bytes, over the 1 MiB limit. Reduce the input. Nothing was sent.
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale"
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
 ok  import_model: {"imported":["Tile0000éééééééééééééééééééé","Tile0001éééééééééééééééééééé","Tile0002éééééééééééééééééééé","Tile0003ééééé
-ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0],"scale":[1,1,1],"
-ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0],"sc
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
 ok  import_model: {"imported":["Tile0000ééééééééééééééééééééx","Tile0001ééééééééééééééééééééx","Tile0002ééééééééééééééééééééx","Tile0003éé
-ok  list_objects: {"next_offset":100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0]
+ok  list_objects: {"next_offset":100,"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotatio
 ok  list_objects: {"next_offset":600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0099ééééééééééééééééééééx","
 ok  list_objects: {"next_offset":1100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0599éééééééééééééééééééé","
 ok  list_objects: {"next_offset":1600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1099éééééééééééééééééééé","
@@ -652,11 +652,11 @@ ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials"
 ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
 ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
 ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
-ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
 ok  import_model: {"imported":["Tile0000ééééééééééééééééééééx","Tile0001ééééééééééééééééééééx","Tile0002ééééééééééééééééééééx","Tile0003éé
-ok  list_objects: {"next_offset":100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0]
+ok  list_objects: {"next_offset":100,"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotatio
 ok  list_objects: {"next_offset":600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0099ééééééééééééééééééééx","
 ok  list_objects: {"next_offset":1100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0599éééééééééééééééééééé","
 ok  list_objects: {"next_offset":1600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1099éééééééééééééééééééé","
@@ -673,11 +673,11 @@ ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials"
 ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
 ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
 ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
-ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
 err import_model: Blender reply exceeds 1 MiB. Changes may already have been applied. Inspect the scene before retrying.
-ok  list_objects: {"next_offset":100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0]
+ok  list_objects: {"next_offset":100,"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotatio
 ok  list_objects: {"next_offset":600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0099ééééééééééééééééééééx","
 ok  list_objects: {"next_offset":1100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0599éééééééééééééééééééé","
 ok  list_objects: {"next_offset":1600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1099éééééééééééééééééééé","
@@ -694,7 +694,7 @@ ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials"
 ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
 ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
 ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
-ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 err list_objects: arguments.offset must be at least 0
 err list_objects: arguments.limit must be at least 1
 err list_objects: arguments.limit must be at most 500

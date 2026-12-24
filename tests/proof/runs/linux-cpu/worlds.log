@@ -22,22 +22,22 @@ test_refusals (__main__.Scatter.test_refusals) ... ok
 test_rules_hold_for_every_instance (__main__.Scatter.test_rules_hold_for_every_instance) ... ok
 test_slope_rule_exactly (__main__.Scatter.test_slope_rule_exactly) ... ok
 test_stands_on_the_ground_and_leans (__main__.Scatter.test_stands_on_the_ground_and_leans) ... ok
-test_survives_save_and_load (__main__.Scatter.test_survives_save_and_load) ... 02:53.613  blend            | Read blend: "TMP/tmpsiy0ozjz/world.blend"
+test_survives_save_and_load (__main__.Scatter.test_survives_save_and_load) ... 05:45.915  blend            | Read blend: "TMP/tmpj7spllyb/world.blend"
 ok
 test_to_objects_matches_instances (__main__.Scatter.test_to_objects_matches_instances) ... ok
 test_errors_grow_and_are_not_understated (__main__.LevelOfDetail.test_errors_grow_and_are_not_understated) ... ok
 test_refusals (__main__.LevelOfDetail.test_refusals) ... ok
 test_switch_distance_hides_the_switch (__main__.LevelOfDetail.test_switch_distance_hides_the_switch)
-At the distance where a level takes over, its outline differs from the full model by at most a pixel. ... 02:58.843  render           | Saved: 'TMP/tmpsiy0ozjz/o.png'
-02:59.076  render           | Saved: 'TMP/tmpsiy0ozjz/o.png'
-02:59.309  render           | Saved: 'TMP/tmpsiy0ozjz/o.png'
-02:59.581  render           | Saved: 'TMP/tmpsiy0ozjz/o.png'
+At the distance where a level takes over, its outline differs from the full model by at most a pixel. ... 06:00.086  render           | Saved: 'TMP/tmpj7spllyb/o.png'
+06:00.352  render           | Saved: 'TMP/tmpj7spllyb/o.png'
+06:00.714  render           | Saved: 'TMP/tmpj7spllyb/o.png'
+06:01.056  render           | Saved: 'TMP/tmpj7spllyb/o.png'
 ok
 test_a_million_instances (__main__.MassiveScale.test_a_million_instances) ... ok
 test_the_largest_sizes (__main__.MassiveScale.test_the_largest_sizes) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 216.685s
+Ran 31 tests in 435.769s
 
 OK
   slope-area exponent: noise -0.24, eroded -0.62 (rivers: -0.4 to -0.6)
@@ -46,7 +46,7 @@ OK
 Info: Saved as "world.blend"
   LOD1: 780 of 2600 triangles from 39 m, 13 of 5007 pixels differ
   LOD2: 208 of 2600 triangles from 55 m, 20 of 2454 pixels differ
-  1,000,000 trees placed in 4.4 s: 16,070,524,288 triangles at full detail, 515,062,332 with level of detail, 544,500 stored
+  1,000,000 trees placed in 7.8 s: 16,070,524,288 triangles at full detail, 515,062,332 with level of detail, 544,500 stored
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 
 Blender quit

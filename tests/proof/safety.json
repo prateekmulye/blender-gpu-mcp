@@ -37,6 +37,10 @@
    "ok": 0,
    "refused": 6
   },
+  "draft_check": {
+   "ok": 0,
+   "refused": 6
+  },
   "edit_check": {
    "ok": 0,
    "refused": 6
@@ -97,6 +101,10 @@
    "ok": 0,
    "refused": 12
   },
+  "picture_scopes": {
+   "ok": 0,
+   "refused": 6
+  },
   "plate_ingest": {
    "ok": 0,
    "refused": 6
@@ -132,6 +140,14 @@
   "set_props": {
    "ok": 0,
    "refused": 4
+  },
+  "show_picture": {
+   "ok": 0,
+   "refused": 6
+  },
+  "sound_keys": {
+   "ok": 0,
+   "refused": 6
   },
   "strip_add": {
    "ok": 0,
@@ -170,6 +186,10 @@
    "refused": 6
   },
   "usd_info": {
+   "ok": 0,
+   "refused": 6
+  },
+  "vdb_import": {
    "ok": 0,
    "refused": 6
   },

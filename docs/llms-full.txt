@@ -1,7 +1,7 @@
 <!-- Generated from README.md and docs/ by scripts/build-site.sh. Source: https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md -->
 # blender-gpu-mcp
 
-**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 256 typed tools, and [a recorded test run behind each claim](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
+**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 262 typed tools, and [a recorded test run behind each claim](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
 - **Typed tools only.** The model picks from a fixed list of operations with checked, bounded inputs. There is no "run this script" tool.
 - **Your files stay yours.** Every path is held inside one workspace folder. Blender listens on this computer only, behind a 256-bit token. No telemetry.
@@ -14,11 +14,11 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-474 of 474 claims have a recorded run.
+535 of 535 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
-| [No tool reads or writes outside the workspace folder](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 270 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
+| [No tool reads or writes outside the workspace folder](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 300 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
 | [The server and Blender hold no connection to anything but this computer](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#safety-the-server-and-blender-hold-no-connection-to-anything) | holds | `python3 scripts/proof.py run safety` |
 | [After Blender crashes, the next call brings the scene back](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#core-after-blender-crashes-the-next-call-brings-the-scene) | holds | `python3 scripts/proof.py run session_check` |
 | [Five exports load in three.js, with their skins, clips and morph targets](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#engines-five-exports-load-in-three-js-with-their-skins) | 5 of 5 | `python3 scripts/proof.py run engines` |
@@ -39,9 +39,9 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [USD exports match the Blender scene, read with the OpenUSD library](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#interchange-usd-exports-y-up-in-meters-or-z-up) | 0.00141 mm (limit: under 0.1) | `python3 scripts/proof.py run interchange` |
 | [An edit sent out as OpenTimelineIO and read back shows the same picture on every frame](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#editorial-an-edit-written-to-opentimelineio-and-read-back-shows) | holds | `python3 scripts/proof.py run editorial` |
 | [The camera solves to under a pixel on three of four real handheld shots](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#footage-on-three-of-four-real-handheld-shots-the-camera) | 0.951 px (limit: under 1) | `python3 scripts/proof.py run real_footage` |
-| [One click cuts a subject out of the test footage, worst frame against the true shape](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98.1% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
+| [One click cuts a subject out of the test footage, worst frame against the true shape](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
 | [The same set filmed from another camera is caught](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
-| [`find_tools` has the right tool in its first five for plain requests](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 97% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
+| [`find_tools` has the right tool in its first five for plain requests](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 99% of the requests it was tuned on (floor 90%) 83% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
 | [A simulated dam break follows the water heights measured in a laboratory](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
 <!-- proof:end -->
@@ -112,7 +112,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 256 tools (382 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 262 tools (397 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 
@@ -146,7 +146,7 @@ Built for Zibble and shared for anyone making games on a Mac. Blender is a trade
 
 [Back to the README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md) · [Running the server](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md) · [Proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md)
 
-By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 256 tools (382 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 262 tools (397 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -161,8 +161,8 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#bru
 | `reset_scene`, `add_primitive`, `transform`, `delete_object`, `join_objects`, `shade` | Build geometry |
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
-| `add_light`, `set_camera`, `set_world` | Lighting and framing |
-| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip |
+| `add_light`, `set_camera`, `set_world` | Lighting and framing. With the name of a light that exists, `add_light` changes that light and keeps what you do not give |
+| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip. `set_timeline` also goes to a frame, and keeps what you do not give |
 | `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
 | `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
 | `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
@@ -238,6 +238,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `mesh_from_data` | A mesh from computed vertices and faces (up to 200,000 vertices), checked and validated |
 | `curve_new` | Bezier, poly or NURBS curves through points, as tubes or ribbons |
 | `text_new` | 3D text with size, depth, bevel and alignment |
+| `place_many` | Up to 5,000 copies in rows or a ring in one call, each a little different, standing on the ground; every copy stays an object of its own |
 | `convert` | Curves, text and metaballs to meshes, and back |
 | `boolean` | Difference, union or intersect (exact, float or manifold solver), applied, cutter hidden |
 | `mesh_info` | Counts, n-gons, non-manifold and boundary edges, loose vertices, watertight, outward normals, seams, UV maps, bounds |
@@ -261,6 +262,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `armature_new` | A skeleton from a bone list in one call (heads, tails, parents, roll, deform) |
 | `rig_bind` | Skins meshes with automatic (heat), envelope or empty weights and reports weighted vertices per bone and any left unweighted |
 | `pose_keys` | Up to 512 bone poses per call, with interpolation, easing and looping |
+| `edit_keys` | Moves, stretches, copies or deletes keys that already exist, on objects, bones or any setting; refuses to land on other keys |
 | `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
 | `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
 | `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
@@ -277,7 +279,9 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 
 | Tool | What it does |
 |---|---|
+| `job` | Run a long render, bake or simulation in the background: ask how far it is, wait, stop, continue after a disconnect or crash, set a time limit |
 | `render_animation` | Render a timeline or sequencer edit with sound to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or write a PNG/JPEG/EXR/WebP image sequence. Range and nominal integer fps apply to this render only. The video reply includes the scene divisor `fps_base`. The configured rate is `fps / fps_base`, including when `fps` is overridden. Video requires `step=1`. Larger steps sample image sequences only. |
+| `draft_check` | Measure drafts against a clean reference in linear light: error, worst place, brightness, flicker and seconds per frame, and which draft keeps your limits |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |
@@ -520,6 +524,7 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
 | `surface_tile` | A photo or generated swatch to a seamless texture set |
 | `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `show_picture` | A still, numbered pictures or a movie on a new screen or on an object, playing at the right frame. With `replaces`, another file for a picture a material already uses |
 | `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
 | `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
 
@@ -646,7 +651,8 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 - **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
 - **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
-- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. Replies give the object's size, bottom and top.
+- **One change asked for, one change made.** Settings a call does not mention stay as they are, and the reply lists what changed, from what to what. What an artist has locked in Blender is not moved. A test asks every setting tool for one setting at a time and fails when anything else moves ([checked](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#reliability)).
+- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. `bottom` puts an object at a height, and `move_by` moves it by meters in the world, whatever its parent does. Replies give the object's size, bottom and top, and name anything else that decides where it is.
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 
@@ -665,7 +671,7 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
 
-**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model).
+**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#any-model). It looks for the words of the request and, since people often describe what looks wrong rather than name the tool, for what they mean: a table of word meanings (3.8 MB, from the open model potion-base-8M, MIT) is built in, so nothing is sent anywhere. After the best five it names up to seven more. It still misses some requests, and when a list looks wrong, the names in `toolsets` are the way in.
 
 ## Impossible geometry
 
@@ -775,11 +781,13 @@ Blender 5.3 (headless, or your open Blender with the GPU MCP Bridge add-on)
 
 The workspace is the session, so long work does not start over ([design](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/design/0001-live-session.md)):
 
-- **Autosave and resume.** After each change the scene is saved to `.bgmcp/autosave.blend` and the call is added to a journal. If Blender crashes, a call loses it, or Claude Code restarts, the next call loads the autosave, replays the journal steps after it and carries on. If pending edits cannot all be replayed, the request stops and keeps the saved state intact. A fixed tool list may refuse a pending edit. Reopen with the needed tools to retry. `--no-resume` starts from an empty scene.
+- **Autosave and resume.** After each change the scene is saved to `.bgmcp/autosave.blend` and the call is added to a journal. If Blender crashes, a call loses it, or Claude Code restarts, the next call loads the autosave, replays the journal steps after it and carries on. A save is due at the latest every 50 steps. Calls that only write files (renders, exports) are not repeated: the reply names their files and says which are missing. If everything stopped in the middle of a call, the reply names that call and what became of its files, and the scene is as it was before it. If pending edits cannot all be replayed, the request stops and keeps the saved state intact. A fixed tool list may refuse a pending edit. Reopen with the needed tools to retry. `--no-resume` starts from an empty scene.
 - **`project`.** The brief, characters, locations, shots and assets (with status, camera, frames and outputs), decisions and to-dos, plus the latest steps and restore points, in a few hundred tokens. The model reads it at the start instead of guessing.
-- **`checkpoint`.** Named restore points: save, restore, list, delete. `batch` with `atomic: true` attempts to restore the scene on a step failure. Files already written by batch steps remain. If the live connection changes during the batch, inspect the open scene before restoring anything.
+- **`checkpoint`.** Named restore points: save, restore, list, delete. `batch` with `atomic: true` restores the scene when a step fails, also when Blender or the server stops halfway. Files written since a restore point stay on disk, and the reply names them. If the live connection changes during the batch, inspect the open scene before restoring anything.
+- **Long work in the background.** `job` starts a render, bake or simulation and answers at once with an id. `status` and `wait` tell how far it is, `stop` ends it at the next safe point (with `now` it closes Blender, and the scene comes back as it was before the job), and `minutes` sets a time limit. If the client goes away, the job goes on until it is done or a new session needs the folder; it then stops where it can be continued. An app that ends the server's process ends the job too. Either way the next session finds the job by its id, and `continue` picks it up: a picture sequence renders only what is missing, a video or a bake starts again. While a job runs, other calls that need the scene are turned away with its progress.
+- **One session per folder.** A second server on the same workspace does not touch it, and its reply says which app is working there. It takes over as soon as the first one has ended. Some network drives cannot lock a file; there, keep to one app yourself.
 - **Progress.** Renders report each finished frame and batches each step, as MCP `notifications/progress` and in `.preview/status.json` for live panes.
-- **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. All toolsets are on in HTTP mode.
+- **Stdio or HTTP.** Stdio is the default. `serve --http` (port 9877, or `--http-port N`) serves Streamable HTTP at `http://127.0.0.1:9877/mcp` instead, so one Blender session outlives Claude Code restarts and can be shared by several clients (calls run one at a time). It listens on 127.0.0.1 only, checks Host and Origin, and needs the token file as a bearer token; long calls stream their progress over SSE. HTTP clients may never hear that the list of tools changed, so they get the default list plus `run_tool`, and may call every other tool by name. `--toolsets all` lists everything, as earlier builds did.
 
 ```bash
 blender-gpu-mcp token     # once
@@ -981,7 +989,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 256 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 262 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |

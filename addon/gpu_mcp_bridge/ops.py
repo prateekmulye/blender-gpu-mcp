@@ -413,11 +413,25 @@ def _motion(o):
     return out
 
 
+def _world(o):
+    """Where an object is in the world. Blender does not refresh hidden objects, and after opening a file it
+    has not placed them at all, so theirs is worked out from their own numbers and their parents'."""
+    chain = [o]
+    while chain[-1].parent:
+        chain.append(chain[-1].parent)
+    if all(x.visible_get() for x in chain) or any(x.constraints or x.rigid_body or x.parent and x.parent_type != "OBJECT" for x in chain):
+        return o.matrix_world.copy()
+    m = chain[-1].matrix_basis.copy()
+    for x in reversed(chain[:-1]):
+        m = m @ x.matrix_parent_inverse @ x.matrix_basis
+    return m
+
+
 def _ends(o):
     """The world height of its lowest and highest point, or None where its box can't tell exactly."""
     if o.type not in SOLID or not any(o.dimensions):
         return None
-    up = o.matrix_world[2]
+    up = _world(o)[2]
     if sum(abs(v) > 1e-6 for v in up[:3]) > 1:  # leaning: the corners of its box reach further than it does
         return None
     z = [up[0] * c[0] + up[1] * c[1] + up[2] * c[2] + up[3] for c in o.bound_box]
@@ -462,9 +476,10 @@ def op_list_objects(args):
         if shown:
             out[-1]["pictures"] = shown
         if o.parent:  # then location and scale are the parent's measure, not the world's
-            out[-1].update(parent=o.parent.name, world_location=list(o.matrix_world.translation))
+            out[-1].update(parent=o.parent.name, world_location=list(_world(o).translation))
             if o.type in SOLID:
-                box = np.array([o.matrix_world @ mathutils.Vector(c) for c in o.bound_box])
+                m = _world(o)
+                box = np.array([m @ mathutils.Vector(c) for c in o.bound_box])
                 out[-1]["world_size"] = [float(v) for v in np.ptp(box, axis=0)]
     page = {"objects": out}
     if moving:
@@ -595,7 +610,7 @@ def _world_verts(o):
         me.vertices.foreach_get("co", co)
     finally:
         ev.to_mesh_clear()
-    m = np.array(ev.matrix_world)
+    m = np.array(ev.matrix_world if o.visible_get() else _world(o))
     return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
 
 
@@ -633,7 +648,7 @@ def _shift(o, move):
     """Move it by meters in the world, whatever its parent's turn and scale."""
     way = mathutils.Vector(move)
     if o.parent or o.parent_type == "BONE":
-        to_world = (o.matrix_world @ o.matrix_basis.inverted_safe()).to_3x3()
+        to_world = (_world(o) @ o.matrix_basis.inverted_safe()).to_3x3()
         way = to_world.inverted_safe() @ way
     o.location = o.location + way
 
@@ -644,7 +659,7 @@ def _placed(o, args, new=False):
     if not alone:
         bpy.context.view_layer.update()
     pts = _own_verts(o) if alone else _world_verts(o)  # a refresh costs 2 ms in a scene of a thousand
-    start = None if alone else o.matrix_world.translation.copy()
+    start = None if alone else _world(o).translation
     out = {"name": o.name}
     if "on" in args:
         if pts is None:
@@ -681,7 +696,7 @@ def _placed(o, args, new=False):
             pts = pts + move
         if not alone:
             bpy.context.view_layer.update()
-            went = o.matrix_world.translation - start
+            went = _world(o).translation - start
             if (went - mathutils.Vector(move)).length > 1e-3 + 1e-4 * mathutils.Vector(move).length:
                 holds = [c.name for c in o.constraints if c.enabled] or ["a driver, a key or its parent"]
                 out["held"] = f"{o.name} moved {[round(v, 4) for v in went]} and not {[round(float(v), 4) for v in move]}: {', '.join(holds)} decides where it is"
@@ -689,7 +704,7 @@ def _placed(o, args, new=False):
     out["location"] = list(o.location)
     if o.parent:
         out["parent"] = o.parent.name
-        out["world_location"] = list(o.matrix_world.translation)
+        out["world_location"] = list(_world(o).translation)
         out["note"] = (f"location is measured from {o.parent.name}; world_location, size, bottom and top are in the world. "
                        "move_by and bottom work in the world")
     if pts is not None:
@@ -722,6 +737,21 @@ def _from_view(step):
     return list(right * step[0] + away * step[1] + mathutils.Vector((0, 0, step[2])))
 
 
+def _in_picture(o, before):
+    """Which way its place moved as the camera sees it, or None. People say left and mean the picture; the world's x may point the other way."""
+    cam = _scene().camera
+    move = o.location - mathutils.Vector(before)
+    if cam is None or cam == o or o.constraints or move.length < 1e-6:
+        return None
+    if o.parent:
+        if o.parent_type != "OBJECT":
+            return None
+        move = (_world(o.parent) @ o.matrix_parent_inverse).to_3x3() @ move
+    side, up, back = _world(cam).to_3x3().normalized().transposed() @ move
+    ways = ((side, "right", "left"), (up, "up", "down"), (back, "toward the camera", "away from the camera"))
+    return ", ".join(f"{abs(v):.3g} m {plus if v > 0 else minus}" for v, plus, minus in ways if abs(v) > 0.02 * move.length)
+
+
 def op_transform(args):
     o = _obj(_name(args))
     if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
@@ -742,6 +772,9 @@ def op_transform(args):
             setattr(o, path, was[path])
         raise
     out["changed"] = _changes(_said(was), _said(_pose_of(o)))
+    seen = _in_picture(o, was["location"])
+    if seen:
+        out["moved_in_picture"] = seen
     if stood and "bottom" in out:
         gap = out["bottom"] - stood[1]
         if abs(gap) > 0.01:

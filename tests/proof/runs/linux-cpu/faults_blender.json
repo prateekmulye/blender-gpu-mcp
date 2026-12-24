@@ -1,0 +1,301 @@
+{
+ "suite": "tests/faults_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
+ "date": "2026-12-24 03:35 UTC",
+ "seconds": 4,
+ "commit": "6e3597aaeaa6",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "02891952b3760c23",
+ "product": "c2d43ceeb8846e9b",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Animating one bone leaves every key you did not name as it was",
+   "line": "self.assertEqual(handles(fcs[(root, 1)]), before)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "handles(fcs[root, 1])",
+     "measured": [
+      [
+       [
+        1.0,
+        0.0
+       ],
+       "LINEAR",
+       "AUTO",
+       "AUTO_CLAMPED",
+       "AUTO_CLAMPED",
+       [
+        -15.0,
+        0.0
+       ],
+       [
+        17.0,
+        0.0
+       ]
+      ],
+      [
+       [
+        49.0,
+        4.0
+       ],
+       "LINEAR",
+       "AUTO",
+       "AUTO_CLAMPED",
+       "AUTO_CLAMPED",
+       [
+        33.0,
+        4.0
+       ],
+       [
+        65.0,
+        4.0
+       ]
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       [
+        1.0,
+        0.0
+       ],
+       "LINEAR",
+       "AUTO",
+       "AUTO_CLAMPED",
+       "AUTO_CLAMPED",
+       [
+        -15.0,
+        0.0
+       ],
+       [
+        17.0,
+        0.0
+       ]
+      ],
+      [
+       [
+        49.0,
+        4.0
+       ],
+       "LINEAR",
+       "AUTO",
+       "AUTO_CLAMPED",
+       "AUTO_CLAMPED",
+       [
+        33.0,
+        4.0
+       ],
+       [
+        65.0,
+        4.0
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A render that fails leaves your render settings, camera and earlier picture as they were",
+   "line": "self.assertEqual(self.state(), before)",
+   "times": 18,
+   "checks": []
+  },
+  {
+   "claim": "Export sizes are measured in the exported file, copies and negative scales included",
+   "line": "self.assertEqual((stats[\"triangles\"], stats[\"occurrences\"]), (truth[\"triangles\"], truth[\"occurrences\"]))",
+   "times": 3,
+   "checks": [
+    {
+     "what": "(stats['triangles'], stats['occurrences'])",
+     "measured": [
+      24,
+      2
+     ],
+     "is": "==",
+     "limit": [
+      24,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The sea moves at true speed at any frame rate",
+   "line": "self.assertAlmostEqual(t(start + 30) - t(start), 30 / fps, places=4)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "Painting one object leaves the objects that share its mesh alone",
+   "line": "self.assertEqual(self.paint(), {\"A\": \"Old\", \"B\": \"Red\", \"C\": \"Old\"})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "One call puts an object at a height you give, even inside a turned and stretched parent",
+   "line": "self.assertAlmostEqual(self.lowest(), 5, places=3)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "Moving an object by an amount moves it that far in the world, whatever its parent does",
+   "line": "self.assertLess((self.world() - was - mathutils.Vector((1, 0, -2))).length, 1e-4)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(self.world() - was - mathutils.Vector((1, 0, -2))).length",
+     "measured": 4.77768e-07,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "After a move, the reply says which way it went in the picture, also when the camera looks from behind",
+   "line": "self.assertEqual(ops.op_transform({\"name\": \"Boat\", \"move_by\": [0.1, 0, 0]})[\"moved_in_picture\"], \"0.1 m left\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "ops.op_transform({'name': 'Boat', 'move_by': [0.1, 0, 0]})['moved_in_picture']",
+     "measured": "0.1 m left",
+     "is": "==",
+     "limit": "0.1 m left"
+    }
+   ]
+  },
+  {
+   "claim": "Hidden objects are listed where they are, also after a file is opened again",
+   "line": "self.assertAlmostEqual(rows[\"Far\"][\"bottom\"], -500.5, places=3)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "When something else decides where an object is, the reply names it",
+   "line": "self.assertIn(\"Glue\", ops.op_transform({\"name\": \"Lamp\", \"move_by\": [0, 0, 1]})[\"held\"])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Changing one camera setting leaves the others as the artist set them",
+   "line": "self.assertEqual({k for k in was if was[k] != now[k]}, set(changed), (op, args))",
+   "times": 8,
+   "checks": []
+  },
+  {
+   "claim": "A render gives back the sample count and picture size it filled in",
+   "line": "self.assertEqual(read(), (32, 17, 100, 777, False, True, \"BLENDER_WORKBENCH\"))  # what was given stays, in the shape of the scene",
+   "times": 1,
+   "checks": [
+    {
+     "what": "read()",
+     "measured": [
+      32,
+      17,
+      100,
+      777,
+      false,
+      true,
+      "BLENDER_WORKBENCH"
+     ],
+     "is": "==",
+     "limit": [
+      32,
+      17,
+      100,
+      777,
+      false,
+      true,
+      "BLENDER_WORKBENCH"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Changing a material that other objects use changes only the object you name",
+   "line": "self.assertEqual(self.look(\"Pot\"), (\"Bronze\", [0.6, 0.3, 0.1, 1], 1, 0.2))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "self.look('Pot')",
+     "measured": [
+      "Bronze",
+      [
+       0.6,
+       0.3,
+       0.1,
+       1.0
+      ],
+      1.0,
+      0.2
+     ],
+     "is": "==",
+     "limit": [
+      "Bronze",
+      [
+       0.6,
+       0.3,
+       0.1,
+       1
+      ],
+      1,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "An object the artist locked in Blender is not moved",
+   "line": "self.assertEqual((tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)), was)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "(tuple(o.location), tuple(o.rotation_euler), tuple(o.scale))",
+     "measured": [
+      [
+       1.0,
+       2.0,
+       3.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       1.0,
+       2.0,
+       3.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

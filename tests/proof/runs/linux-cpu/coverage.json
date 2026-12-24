@@ -1,18 +1,18 @@
 {
  "suite": "scripts/coverage.py",
  "command": "python3 scripts/coverage.py check",
- "date": "2026-12-23 04:44 UTC",
+ "date": "2026-12-24 03:38 UTC",
  "seconds": 0,
- "commit": "87d6b4c8fa25",
+ "commit": "6e3597aaeaa6",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "148567e5710aae80",
- "product": "408efc6dcf44d7ee",
+ "tests": "203ab8d7e9d66b4d",
+ "product": "c2d43ceeb8846e9b",
  "calls": 0,
  "refused": 0,
  "claims": [

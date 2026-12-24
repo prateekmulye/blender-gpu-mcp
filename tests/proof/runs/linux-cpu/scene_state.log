@@ -23,11 +23,11 @@ test_grades (__main__.SceneTests.test_grades) ... ./tests/scene_state.py:203: De
 ok
 test_lights (__main__.SceneTests.test_lights) ... ok
 test_mixed_stack (__main__.SceneTests.test_mixed_stack) ... ok
-test_movie_reply_reports_configured_frame_rate (__main__.SceneTests.test_movie_reply_reports_configured_frame_rate) ... 00:00.576  cycles           | WARNING CUEW initialization failed: Error opening the library
-00:00.671  render           | Video append frame 1
-00:00.704  render           | Video append frame 2
-00:00.736  render           | Video append frame 1
-00:00.772  render           | Video append frame 2
+test_movie_reply_reports_configured_frame_rate (__main__.SceneTests.test_movie_reply_reports_configured_frame_rate) ... 00:00.729  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:00.909  render           | Video append frame 1
+00:00.982  render           | Video append frame 2
+00:01.059  render           | Video append frame 1
+00:01.125  render           | Video append frame 2
 ok
 test_non_cycles_output_requires_preferences_for_compositor_scene_inputs (__main__.SceneTests.test_non_cycles_output_requires_preferences_for_compositor_scene_inputs) ... ./tests/scene_state.py:146: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.a.compositing_node_group = group
@@ -35,27 +35,27 @@ ok
 test_non_cycles_output_requires_preferences_for_cycles_scene_strips (__main__.SceneTests.test_non_cycles_output_requires_preferences_for_cycles_scene_strips) ... ok
 test_normal_bake_requires_cycles_preferences_before_changing_mesh (__main__.SceneTests.test_normal_bake_requires_cycles_preferences_before_changing_mesh) ... ok
 test_ocean_limits (__main__.SceneTests.test_ocean_limits) ... ok
-test_ocean_playback (__main__.SceneTests.test_ocean_playback) ... INFO Draco is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
-INFO MeshOptimizer is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-04:34:13 | INFO: Starting glTF 2.0 export
-04:34:13 | INFO: Extracting primitive: Sea.001
-04:34:13 | INFO: Primitives created: 1
-04:34:13 | INFO: Finished glTF 2.0 export in 0.02402663230895996 s
+test_ocean_playback (__main__.SceneTests.test_ocean_playback) ... INFO Draco is available, use library at /opt/blender/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /opt/blender/lib/libbf_intern_meshopt_bridge.so
+03:27:17 | INFO: Starting glTF 2.0 export
+03:27:17 | INFO: Extracting primitive: Sea.001
+03:27:17 | INFO: Primitives created: 1
+03:27:17 | INFO: Finished glTF 2.0 export in 0.028772830963134766 s
 
-04:34:13 | INFO: Data are loaded, start creating Blender stuff
-04:34:13 | INFO: Blender create Mesh node Sea.001
-04:34:13 | INFO: glTF import finished in 0.01s
+03:27:17 | INFO: Data are loaded, start creating Blender stuff
+03:27:17 | INFO: Blender create Mesh node Sea.001
+03:27:17 | INFO: glTF import finished in 0.01s
 ok
 test_renumber_checks_all_frames_before_moving (__main__.SceneTests.test_renumber_checks_all_frames_before_moving) ... ok
 test_renumber_leaves_other_frames_alone (__main__.SceneTests.test_renumber_leaves_other_frames_alone) ... ok
 test_scoped_curves (__main__.SceneTests.test_scoped_curves) ... ok
 test_stepped_movie_rejected_before_render_setup (__main__.SceneTests.test_stepped_movie_rejected_before_render_setup) ... ok
-test_world (__main__.SceneTests.test_world) ... 00:01.293  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmp2_g6xqeo/broken.png)
-00:01.332  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmp2_g6xqeo/broken.png)
+test_world (__main__.SceneTests.test_world) ... 00:01.727  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmpnfcjgkfp/broken.png)
+00:01.775  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmpnfcjgkfp/broken.png)
 ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.987s
+Ran 16 tests in 1.327s
 
 OK
 

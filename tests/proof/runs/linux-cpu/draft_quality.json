@@ -1,0 +1,46 @@
+{
+ "suite": "tests/draft_quality.py",
+ "command": "python3 tests/draft_quality.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 03:11 UTC",
+ "seconds": 23,
+ "commit": "e2185c6729b3",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "66c074f7c7a39f6f",
+ "product": "2a43e6733d749c15",
+ "calls": 20,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "draft_check's error is the same when worked out again from its EXR files by other code",
+   "line": "assert abs(mine - rows[i][\"error_percent\"]) < 0.01, (i, mine, rows[i])",
+   "times": 3,
+   "checks": [
+    {
+     "what": "abs(mine - rows[i]['error_percent'])",
+     "measured": 0.000355835,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "The noise of the reference is not blamed on the draft",
+   "line": "assert abs(b - a) < 0.08 * a and abs(b - a) < abs(raw - a), (a, b, raw)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(b - a)",
+     "measured": 0.102,
+     "is": "<",
+     "limit": 0.518418
+    }
+   ]
+  }
+ ]
+}
