@@ -93,7 +93,7 @@ Build 216c84f (sha256 starts 23c96a5c60c5), Linux, headless, Blender 5.3.0. The 
 
 - All of the demo's own checks pass: 0.99993 mm moved, 0.00007 mm off.
 - `bench/readback/every_setting.py` then compared the saved files, about 168,600 values in each. A refused edit left no difference. The approved edit changed the antenna's curve (the tip, its handles and the next point's handles, as the plan says) and the tool's own note on the scene, nothing else.
-- 19 other hand changes between preview and approval, and 16 between approval and undo, made for this check. No wrong object was edited, and every undo that went through took off exactly the tool's own part.
+- 18 other hand changes between preview and approval, and 15 between approval and undo, made for this check. No wrong object was edited, and every undo that went through took off exactly the tool's own part.
 
 What failed, all reported:
 
