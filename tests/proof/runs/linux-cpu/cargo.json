@@ -1,9 +1,9 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-24 18:29 UTC",
- "seconds": 55,
- "commit": "5e5f96e89202",
+ "date": "2026-12-24 18:40 UTC",
+ "seconds": 95,
+ "commit": "d0ab87348fbb",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5731e79cf7864c1a",
- "product": "f3b9c4419d4d2e02",
+ "tests": "76260e794f5d9cf1",
+ "product": "08d34ff856097837",
  "calls": 30,
  "refused": 12,
  "claims": [

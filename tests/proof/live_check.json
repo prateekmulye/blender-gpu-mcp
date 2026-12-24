@@ -25,6 +25,10 @@
    "ok": 1,
    "refused": 0
   },
+  "precise_model": {
+   "ok": 0,
+   "refused": 1
+  },
   "render": {
    "ok": 2,
    "refused": 0
