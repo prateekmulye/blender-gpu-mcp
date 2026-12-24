@@ -307,6 +307,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_signal.py"),
     ),
     (
+        "ops_back.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_back.py"),
+    ),
+    (
         "ops_session.py",
         include_str!("../addon/gpu_mcp_bridge/ops_session.py"),
     ),

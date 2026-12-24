@@ -177,6 +177,40 @@ def says():
     print("says: the reply names what went back, and a restore that changes nothing says so")
 
 
+def one():
+    """One object goes back and the rest stays, also twice in a row, after undo and after a restart."""
+    s = Server("one", "--toolsets", "all")
+    at = lambda name: next(o for o in s.data("list_objects", limit=9)["objects"] if o["name"] == name)
+    s.tool("add_primitive", kind="cube", name="Lamp", location=[0, 0, 1])
+    s.tool("add_primitive", kind="cube", name="Cup", location=[3, 0, 1])
+    s.tool("transform", name="Lamp", location=[1, 0, 1])
+    s.tool("transform", name="Lamp", location=[2, 0, 1])
+    s.tool("transform", name="Cup", location=[9, 9, 9])
+    s.tool("set_material", name="Lamp", material="Red", base_color=[1, 0, 0, 1])
+    before = at("Cup")
+    said = s.tool("checkpoint", action="undo", object="Lamp", part="place")
+    assert at("Lamp")["location"] == [1, 0, 1] and at("Lamp")["materials"] == ["Red"] and at("Cup") == before, said
+    assert "from [2.0,0.0,1.0] to [1.0,0.0,1.0]" in said and "Everything else stays" in said, said
+    s.tool("checkpoint", action="undo", object="Lamp", part="place")  # once more goes further back, not forward again
+    assert at("Lamp")["location"] == [0, 0, 1] and at("Cup") == before
+    assert "of Lamp alone" in s.tool("checkpoint", action="undo")  # and going back can itself be undone
+    assert at("Lamp")["location"] == [1, 0, 1] and at("Cup") == before
+    s.tool("checkpoint", action="redo")
+    assert at("Lamp")["location"] == [0, 0, 1]
+    s.tool("transform", name="Lamp", location=[5, 5, 5])
+    s.tool("checkpoint", action="undo", object="Lamp", part="place")
+    s.kill()
+    s = Server("one", "--toolsets", "all")
+    assert at("Lamp")["location"] == [0, 0, 1] and at("Lamp")["materials"] == ["Red"] and at("Cup") == before
+    was = s.data("list_objects", limit=9)
+    for bad in ({"object": "Nobody"}, {"object": "Lamp", "part": "motion"}, {"part": "place"}):
+        s.tool("checkpoint", ok=False, action="undo", **bad)
+    s.tool("checkpoint", ok=False, action="redo", object="Lamp")
+    assert s.data("list_objects", limit=9) == was
+    s.close()
+    print("one: one object went back twice, the rest stayed, and it held after a kill")
+
+
 def large():
     """A save that takes long is not made after every call: undo repeats the steps since the last one."""
     s = Server("large", "--toolsets", "all")
@@ -222,7 +256,7 @@ def stopped():
     print(f"stopped: 12 undos killed; the scene was whole each time: {outcomes}")
 
 
-ALL = {"exact": exact, "says": says, "large": large, "stopped": stopped}
+ALL = {"exact": exact, "says": says, "one": one, "large": large, "stopped": stopped}
 if __name__ == "__main__":
     for name in faults.parts or ALL:
         ALL[name]()

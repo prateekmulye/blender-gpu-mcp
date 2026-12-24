@@ -60,5 +60,9 @@
  {"claim": "Changing a copy leaves the original alone", "test": "tests/faults_blender.py", "line": "self.assertEqual([tuple(v.co) for v in self.crate.data.vertices], before)"},
  {"claim": "The copy of an animated object moves the same way from its own place", "test": "tests/faults_blender.py", "line": "self.assertAlmostEqual((bpy.data.objects[\"Crate 2\"].location - mathutils.Vector((3, 7, 0.5))).length, 0, places=4)"},
  {"claim": "The list of objects names the ones that are easy to mix up, before anything is moved", "test": "tests/faults_blender.py", "line": "self.assertEqual(page[\"look_alikes\"], [\"Crate, Crate.001\", \"Lamp left, Lamp right\"])"},
- {"claim": "The list of objects says so when left in the picture is not the world's minus x", "test": "tests/plain_edits.py", "line": "assert \"world -X\" in page[\"picture_note\"] and \"look_alikes\" not in page, page"}
+ {"claim": "The list of objects says so when left in the picture is not the world's minus x", "test": "tests/plain_edits.py", "line": "assert \"world -X\" in page[\"picture_note\"] and \"look_alikes\" not in page, page"},
+ {"claim": "One object goes back to where it was, and later work on it and on others stays", "test": "tests/undo.py", "line": "assert at(\"Lamp\")[\"location\"] == [1, 0, 1] and at(\"Lamp\")[\"materials\"] == [\"Red\"] and at(\"Cup\") == before, said"},
+ {"claim": "Putting one object back holds after Blender and the server are killed", "test": "tests/undo.py", "line": "assert at(\"Lamp\")[\"location\"] == [0, 0, 1] and at(\"Lamp\")[\"materials\"] == [\"Red\"] and at(\"Cup\") == before"},
+ {"claim": "What was changed by hand since is kept and named when an object goes back", "test": "tests/one_back_blender.py", "line": "self.assertEqual((got[\"changed_since\"], list(got[\"put_back\"])), ([\"location\"], [\"scale\"]))"},
+ {"claim": "Paint, lamp settings, shape, modifiers, motion and parents of one object come back exactly", "test": "tests/one_back_blender.py", "line": "self.assertEqual(scene(), first)"}
 ]

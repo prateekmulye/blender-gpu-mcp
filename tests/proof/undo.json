@@ -2,7 +2,7 @@
  "suite": "tests/undo.py",
  "tools": {
   "add_primitive": {
-   "ok": 8,
+   "ok": 10,
    "refused": 0
   },
   "batch": {
@@ -10,8 +10,8 @@
    "refused": 1
   },
   "checkpoint": {
-   "ok": 52,
-   "refused": 3
+   "ok": 56,
+   "refused": 7
   },
   "delete_object": {
    "ok": 1,
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 24,
+   "ok": 37,
    "refused": 0
   },
   "mesh_edit": {
@@ -46,7 +46,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "set_timeline": {
@@ -58,7 +58,7 @@
    "refused": 0
   },
   "transform": {
-   "ok": 42,
+   "ok": 46,
    "refused": 0
   }
  }

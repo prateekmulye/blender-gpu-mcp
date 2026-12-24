@@ -264,4 +264,4 @@ run_tool | - | a tool's name from find_tools | - | Only listed with serve --comp
 batch | - | - | - | atomic true puts everything back if one call fails.
 toolsets | find_tools: search all, on or off | - | - | A fixed tool list can't be widened.
 project | checkpoint: the scene itself | - | - | Notes only; it changes nothing in the scene.
-checkpoint | save_blend: a file to keep; precise_tx: only CAD parts | - | list_objects | undo is off while Blender is open in a window; saves take longer for big scenes.
+checkpoint | save_blend: a file to keep; precise_tx: only CAD parts | - | list_objects | undo with object puts back only that object's last change (part narrows it to place, look, shape, settings or motion); what was changed again since stays and is named. undo is off while Blender is open in a window; saves take longer for big scenes.

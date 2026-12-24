@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,950 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,980 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,666 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,752 bytes |
-| `serve --toolsets all` | Everything at once | 262 | 396,783 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,406 bytes |
+| `serve --toolsets all` | Everything at once | 262 | 396,813 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,436 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -3377,7 +3377,7 @@ Run any tool by name. Find the name and its arguments with find_tools first.
 
 ### batch
 
-Run up to 64 calls in order. Nested batches are refused before execution. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.
+Run up to 64 calls in order. No nested batches. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
@@ -3388,7 +3388,7 @@ Run up to 64 calls in order. Nested batches are refused before execution. Stops 
 
 ### toolsets
 
-List toolsets, or enable/disable them. Only enabled toolsets are listed, which keeps your context small. Enable one, or a single tool by its name, before using it.
+List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable one, or a single tool by its name, before using it.
 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
@@ -3410,7 +3410,7 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 
 ### checkpoint
 
-Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. save a named restore point before a risky change, restore it later, list, delete. The server also saves after changes and brings the scene back by itself if Blender crashes or the client restarts.
+Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. undo with object puts one object back and keeps all later work. save a named restore point before a risky change, restore it later, list, delete. After a crash the scene comes back by itself.
 
 - **Nearby jobs:** `save_blend` (a file to keep); `precise_tx` (only CAD parts)
 - **Changes:** nothing in the scene
@@ -3418,5 +3418,5 @@ Go back. undo takes back the last change and says what it was; repeat for earlie
 - **Example that ran:** `{"action": "save", "name": "moved"}`
 - **Replies with:** result
 - **Check with:** `list_objects`
-- **Limits:** undo is off while Blender is open in a window; saves take longer for big scenes.
+- **Limits:** undo with object puts back only that object's last change (part narrows it to place, look, shape, settings or motion); what was changed again since stays and is named. undo is off while Blender is open in a window; saves take longer for big scenes.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file

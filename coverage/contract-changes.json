@@ -21,7 +21,7 @@
  "liquid_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
  "gas_sim": "description: rebuilding one keeps what is not given; an empty list takes out what it listed",
  "anim_info": "description: also gives the frames of every key",
- "checkpoint": "new actions undo and redo",
+ "checkpoint": "new actions undo and redo. undo takes an object, and then only that object goes back and all later work stays; part narrows it to its place, look, shape, settings or motion",
  "list_workspace": "path may be empty or a dot for the workspace itself",
  "toolsets": "description: a single tool can be turned on by its name",
  "add_light": "kind is only needed for a new light. The name of a light that exists changes that light, only in what is given, and the reply says from what to what. With another kind it is a second light, as before. It used to add a second light every time",

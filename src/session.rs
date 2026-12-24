@@ -1291,6 +1291,14 @@ fn point_path(sess: &Session, name: &str) -> PathBuf {
 fn check_checkpoint_args(a: &Value) -> Result<(), String> {
     let action = a["action"].as_str().unwrap_or("list");
     let name = a["name"].as_str().unwrap_or("");
+    if action != "undo" && !a["object"].is_null() {
+        return Err(
+            "object goes with undo: it takes back the last change of that one object".into(),
+        );
+    }
+    if a["object"].is_null() && !a["part"].is_null() {
+        return Err("part needs object: the one that goes back".into());
+    }
     let unnamed = action == "save" && a.get("name").is_none(); // it gets a name of its own
     if !matches!(action, "list" | "undo" | "redo")
         && !unnamed
@@ -1406,6 +1414,9 @@ fn checkpoint(sess: &mut Session, a: &Value) -> Result<Outcome, String> {
                 }
             )
         }
+        "undo" if a["object"].is_string() => {
+            object_back(sess, a["object"].as_str().unwrap(), a["part"].as_str())?
+        }
         "undo" | "redo" => step_back(sess, action == "undo")?,
         "delete" => {
             let d = sess.durable.as_mut().unwrap();
@@ -1463,6 +1474,18 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
                     });
                 }
             }
+            ("checkpoint", Some("object")) => {
+                undid.clear();
+                did.push(Change {
+                    before: was,
+                    after: seq,
+                    what: format!(
+                        "{seq} checkpoint undo of {} alone",
+                        e["args"]["object"].as_str().unwrap_or("one object")
+                    ),
+                    changed: e["changed"].clone(),
+                });
+            }
             // A picture that left its settings behind is not what anyone means by "undo that".
             _ if FILES_ONLY.contains(&tool) => {}
             _ => {
@@ -1490,6 +1513,211 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
 
 /// Take back the last change, or bring back the one undo took. The way back
 /// goes through a saved scene, so it is exact, and it is a step of its own.
+/// The scene as it is now must be in a save before it is changed by going back.
+fn save_now(sess: &mut Session) -> bool {
+    let d = sess.durable.as_mut().unwrap();
+    if d.unsure || d.seq != d.autosave_seq {
+        d.force_autosave = true;
+        autosave(sess);
+    }
+    let d = sess.durable.as_ref().unwrap();
+    !d.unsure && d.seq == d.autosave_seq
+}
+
+/// The saves in which to look for an earlier state of one object, oldest first. What
+/// lies between a state and the step that brought it back was taken back already.
+fn saves_for(
+    mut saves: Vec<(u64, PathBuf)>,
+    journal: &[Value],
+    object: &str,
+) -> Vec<(u64, PathBuf)> {
+    for e in journal {
+        let a = &e["args"];
+        if e["tool"] == "checkpoint" && a["action"] == "object" && a["object"] == object {
+            let (to, at) = (a["to"].as_u64(), e["seq"].as_u64());
+            saves.retain(|(s, _)| Some(*s) <= to || Some(*s) >= at);
+        }
+    }
+    let most = saves.len().saturating_sub(128);
+    saves.split_off(most)
+}
+
+/// A step that names this object.
+fn names(e: &Value, object: &str) -> bool {
+    fn within(v: &Value, object: &str) -> bool {
+        match v {
+            Value::String(s) => s == object,
+            Value::Array(a) => a.iter().any(|v| within(v, object)),
+            Value::Object(m) => m.values().any(|v| within(v, object)),
+            _ => false,
+        }
+    }
+    within(&e["args"], object)
+}
+
+/// Quick changes are not all saved. Make the saves that are missing after `base`, by
+/// repeating the steps there, so that one change goes back and not several at once.
+/// The scene as it is now is safe in the autosave, and is open again afterwards.
+fn fill_saves(sess: &mut Session, base: &Path, steps: &[Value], object: &str) {
+    let risky = |e: &Value| {
+        let t = e["tool"].as_str().unwrap_or("");
+        matches!(t, "checkpoint" | PLACED | ROLLBACK)
+            || !FILES_ONLY.contains(&t) && def(t).is_some_and(writes_files)
+    };
+    let gapless = steps
+        .windows(2)
+        .all(|w| w[0]["seq"].as_u64().map(|s| s + 1) == w[1]["seq"].as_u64());
+    if sess.bridge.is_live() || steps.len() < 2 || !gapless || steps.iter().any(risky) {
+        return; // then they go back together, and the reply says so
+    }
+    let d = sess.durable.as_ref().unwrap();
+    let (dir, here) = (d.dir.join("history"), d.autosave_path());
+    let all = d.last_save_ms * (steps.len() as u64) < 3000;
+    let wait = Duration::from_secs(600);
+    if sess
+        .bridge
+        .call("session_load", json!({"path": base}), wait)
+        .is_ok()
+    {
+        for (i, e) in steps[..steps.len() - 1].iter().enumerate() {
+            let one = [e.clone()];
+            let skip = FILES_ONLY.contains(&e["tool"].as_str().unwrap_or(""));
+            if !skip && replay(sess, &one).1.is_some() {
+                break;
+            }
+            if all || names(e, object) || names(&steps[i + 1], object) {
+                let path = dir.join(format!("{}.blend", e["seq"]));
+                let saved = sess
+                    .bridge
+                    .call("session_save", json!({"path": path}), wait);
+                if saved.is_err() {
+                    break;
+                }
+            }
+        }
+    }
+    if sess
+        .bridge
+        .call("session_load", json!({"path": here}), wait)
+        .is_err()
+    {
+        sess.bridge.close(); // the next call brings the scene back from the same save
+    }
+}
+
+/// Take back the last change of one object, and keep everything else as it is now.
+fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<String, String> {
+    if sess.depth > 1 {
+        return Err("undo cannot run inside a batch".into());
+    }
+    if !save_now(sess) {
+        return Err("undo was not done: the scene as it is now could not be saved first".into());
+    }
+    let journal = sess.durable.as_ref().unwrap().journal(0);
+    let kept = |sess: &Session| {
+        let d = sess.durable.as_ref().unwrap();
+        let mut saves = d.history();
+        saves.retain(|(s, _)| *s < d.autosave_seq);
+        saves.push((d.autosave_seq, d.autosave_path()));
+        saves_for(saves, &journal, object)
+    };
+    let ask = |sess: &mut Session, saves: &[(u64, PathBuf)], look: bool| {
+        let files: Vec<&PathBuf> = saves.iter().map(|(_, p)| p).collect();
+        sess.bridge.call(
+            "object_back",
+            json!({"name": object, "saves": files, "what": part.unwrap_or("any"), "look": look}),
+            Duration::from_secs(600),
+        )
+    };
+    let between = |to: u64, until: u64| -> Vec<Value> {
+        let inside = |e: &&Value| e["seq"].as_u64().is_some_and(|s| to < s && s <= until);
+        journal.iter().filter(inside).cloned().collect()
+    };
+    let mut saves = kept(sess);
+    let at = ask(sess, &saves, true)?["save"].as_u64().unwrap_or(0) as usize;
+    let steps = between(saves[at].0, saves[at + 1].0);
+    if steps.len() > 1 {
+        let base = saves[at].1.clone();
+        fill_saves(sess, &base, &steps, object);
+        saves = kept(sess);
+    }
+    let r = ask(sess, &saves, false)?;
+    let back = r["put_back"].as_object().cloned().unwrap_or_default();
+    let list = |key: &str| {
+        r[key]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let since = list("changed_since");
+    let mut left: Vec<String> = Vec::new();
+    if !since.is_empty() {
+        left.push(format!("Not touched, because it was changed again after that, by hand or otherwise: {since}. Ask before you change it"));
+    }
+    for (k, why) in r["not_put_back"].as_object().into_iter().flatten() {
+        left.push(format!(
+            "Not put back: {k} ({})",
+            why.as_str().unwrap_or("")
+        ));
+    }
+    if back.is_empty() {
+        left.insert(0, format!("Nothing of {object} was put back"));
+        return Err(left.join(". "));
+    }
+    let at = r["save"].as_u64().unwrap_or(0) as usize;
+    let (to, until) = (saves[at].0, saves[at + 1].0);
+    let steps: Vec<String> = between(to, until)
+        .iter()
+        .filter(|e| names(e, object))
+        .map(step_label)
+        .collect();
+    let point = sess.durable.as_ref().unwrap().checkpoint_path("_undo");
+    let saved = sess.bridge.call(
+        "session_save",
+        json!({"path": point}),
+        Duration::from_secs(600),
+    );
+    let d = sess.durable.as_mut().unwrap();
+    if let Err(e) = saved {
+        d.unsure = true; // the next call brings back the save made before this
+        sess.bridge.close();
+        return Err(format!(
+            "undo was not done, and the scene is as it was: {e}"
+        ));
+    }
+    d.record_with(
+        "checkpoint",
+        &json!({"action": "object", "object": object, "to": to, "name": "_undo"}),
+        &r["put_back"],
+    );
+    d.force_autosave = true;
+    let told: Vec<String> = back
+        .iter()
+        .map(|(k, v)| match v.as_array() {
+            Some(v) if v.len() == 2 => format!("{k} from {} to {}", v[0], v[1]),
+            _ => format!("{k} as it was"),
+        })
+        .collect();
+    let mut out = format!(
+        "Put {object} back to how it was at step {to}: {}. Everything else stays as it is now. undo without object takes this back",
+        told.join("; ")
+    );
+    if steps.len() > 1 {
+        out.push_str(&format!(
+            ". No scene was kept in between, so these changes went back together: {}",
+            steps.join(", ")
+        ));
+    }
+    for l in left {
+        out.push_str(". ");
+        out.push_str(&l);
+    }
+    Ok(out)
+}
+
 fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     let word = if undo { "undo" } else { "redo" };
     if sess.depth > 1 {
@@ -1920,11 +2148,13 @@ pub fn tools() -> Vec<Tool> {
                 "id": {"type":"string","minLength":1,"maxLength":40},
                 "full": {"type":"boolean","description":"Untrimmed descriptions."},
             }), &["action"])).op(""),
-        Tool::new("core", "checkpoint", "Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. save a named restore point before a risky change, restore it later, list, delete. The server also saves after changes and brings the scene back by itself if Blender crashes or the client restarts.",
+        Tool::new("core", "checkpoint", "Go back. undo takes back the last change and says what it was; repeat for earlier ones; redo. undo with object puts one object back and keeps all later work. save a named restore point before a risky change, restore it later, list, delete. After a crash the scene comes back by itself.",
             obj(json!({
                 "action": {"type":"string","enum":["undo","redo","save","restore","list","delete"]},
                 "name": {"type":"string","minLength":1,"maxLength":40},
-                "note": short("Why this point matters.", 200),
+                "note": {"type":"string","maxLength":200},
+                "object": {"type":"string","minLength":1,"maxLength":63},
+                "part": {"type":"string","enum":["place","look","shape","settings","motion"]},
             }), &["action"])).op(""),
     ]
 }

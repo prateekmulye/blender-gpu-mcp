@@ -28,7 +28,7 @@ list_workspace: files folder what have I made outputs saved where are my renders
 batch: many steps at once several together in one go all at once twenty
 toolsets: turn on enable which features available capabilities unlock categories
 project: remember notes brief characters story decisions to-do status next time memory plan
-checkpoint: undo redo the last change take it back go back restore point before I broke it revert safe snapshot roll back, I made a mistake, I ruined it, earlier version, yesterday's version, start over from before, I don't like the change
+checkpoint: put one thing back where it was and keep the rest, undo only that object, undo redo the last change take it back go back restore point before I broke it revert safe snapshot roll back, I made a mistake, I ruined it, earlier version, yesterday's version, start over from before, I don't like the change
 gp_new: 2d drawing canvas cartoon flat hand drawn comic anime sketch page
 gp_draw: sketch doodle line stick figure cartoon circle shape hand drawn ink pen brush draw
 gp_material: ink colour fill line colour paint cartoon palette

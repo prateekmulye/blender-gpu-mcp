@@ -17,18 +17,18 @@ ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"
 ok  checkpoint: autosave: step 7 (0 s ago)
 err checkpoint: name: 1 to 40 of a-z, 0-9, _ and -, starting with a letter or digit
 ok  batch: 0 ok transform name=Crate
-ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/still.png","scene_changed":true,"seconds":0.307,"size":[64
+ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/still.png","scene_changed":true,"seconds":0.273,"size":[64
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  list_objects: Continuing the previous session. Resumed the scene from the autosave of step 9 (1 s ago, 3 objects).
 ok  list_objects: {"objects":[{"bottom":0.5,"location":[0,0,1],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":1.5,"type":"MES
 ok  project: Project: Kite [short] A girl and a kite.
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  add_primitive: Continuing the previous session. Resumed the scene from the autosave of step 9 (1 s ago, 3 objects).
+ok  add_primitive: Continuing the previous session. Resumed the scene from the autosave of step 9 (2 s ago, 3 objects).
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#ff0000","material":"Red"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 err list_objects: Replay stopped at 10 add_primitive: add_primitive is outside this session's fixed --tools list. Saved state was preserved.
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  list_objects: Continuing the previous session. Resumed the scene from the autosave of step 9 (2 s ago, 3 objects). Replayed 2 later step(s): 10 add_primitive, 11 se
+ok  list_objects: Continuing the previous session. Resumed the scene from the autosave of step 9 (1 s ago, 3 objects). Replayed 2 later step(s): 10 add_primitive, 11 se
 ok  list_objects: {"objects":[{"bottom":0.5,"location":[0,0,1],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":1.5,"type":"MES
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  batch: Continuing the previous session. Resumed the scene from the autosave of step 11 (1 s ago, 4 objects). This call did not finish: batch. The scene is as
@@ -50,4 +50,4 @@ err list_objects: The session journal could not be read in full. Saved state was
 err add_primitive: The session journal could not be read in full. Saved state was preserved.
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  list_objects: {"objects":[{"bottom":-1,"location":[0,0,0],"materials":["Material"],"modifiers":[],"name":"Cube","rotation_deg":[0,0,0],"scale":[1,1,1],"top":1,"type
-SESSION CHECK PASS in 14.3 s
+SESSION CHECK PASS in 14.0 s

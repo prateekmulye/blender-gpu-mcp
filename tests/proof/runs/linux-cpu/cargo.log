@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.89s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 55 tests
@@ -25,11 +25,11 @@ held_out: 83% of 104 in the first 5
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "clip_use", "world_sky", "transform", "render_settings"]
   missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "render_sprites", "gp_modifier", "custom_props", "biped_new"]
   missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "render"]
-  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["keyframe", "solve_camera", "turntable", "solve_object", "motion_import"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["keyframe", "turntable", "solve_camera", "solve_object", "motion_import"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "garment_new", "surface_material", "set_material", "pattern_grow"]
   missed "bevel the edge of a cube" wants ["run_op"], got ["add_modifier", "mesh_edit", "uv_unwrap", "curve_new", "surface_views"]
-  missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["keyframe", "anim_info", "driver", "control_keys", "sim_to_keys"]
+  missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["keyframe", "anim_info", "driver", "control_keys", "edit_keys"]
   missed "Show me all the movements and parts of this character." wants ["anim_info"], got ["biped_new", "look_at", "crowd_cast", "clip_retarget", "precise_place"]
   missed "Add all final video effects to the clip" wants ["compositor"], got ["strip_add", "plate_ingest", "render_animation", "clip_load", "rig_transfer"]
   missed "Add hair to my character's head" wants ["particles"], got ["biped_new", "brush_stroke", "armature_new", "look_at", "clip_retarget"]
@@ -88,7 +88,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.87s
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.29s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -101,5 +101,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
 

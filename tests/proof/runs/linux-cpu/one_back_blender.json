@@ -1,0 +1,53 @@
+{
+ "suite": "tests/one_back_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py",
+ "date": "2026-12-24 04:18 UTC",
+ "seconds": 1,
+ "commit": "84b16e639b91",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "97e225f5b2c6406c",
+ "product": "fd477ad84cecbc19",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "What was changed by hand since is kept and named when an object goes back",
+   "line": "self.assertEqual((got[\"changed_since\"], list(got[\"put_back\"])), ([\"location\"], [\"scale\"]))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(got['changed_since'], list(got['put_back']))",
+     "measured": [
+      [
+       "location"
+      ],
+      [
+       "scale"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "location"
+      ],
+      [
+       "scale"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Paint, lamp settings, shape, modifiers, motion and parents of one object come back exactly",
+   "line": "self.assertEqual(scene(), first)",
+   "times": 8,
+   "checks": []
+  }
+ ]
+}
