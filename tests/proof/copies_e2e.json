@@ -1,0 +1,49 @@
+{
+ "suite": "tests/copies_e2e.py",
+ "tools": {
+  "exact_apply": {
+   "ok": 2,
+   "refused": 0
+  },
+  "exact_find": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exact_options": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exact_plan": {
+   "ok": 3,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "prop_new": {
+   "ok": 3,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 4,
+   "refused": 0
+  },
+  "scatter": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "terrain_new": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

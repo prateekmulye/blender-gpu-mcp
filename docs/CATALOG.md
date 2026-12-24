@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 285 | 463,020 bytes |
+| `serve --toolsets all` | Everything at once | 285 | 463,439 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -2974,7 +2974,7 @@ Find the point a person means, on a curve, cable, mesh, lattice or hair: the las
 - **Example that ran:** `{"object": "Antenna 2", "which": "ends"}`
 - **Replies with:** ask, found, notes, points, sure
 - **Check with:** `exact_options`
-- **Limits:** Points of the shape itself, not the ones a modifier makes. When sure is false, ask.
+- **Limits:** Points of the shape itself, not the ones a modifier makes; copies finds one copy of a Geometry Nodes scatter. When sure is false, ask.
 
 ### exact_plan
 

@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.23s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.06s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 50 tests
@@ -35,10 +35,10 @@ held_out: 75% of 104
   missed "fix the broken edges on my character's arm" wants ["mesh_edit"], got ["rig_map", "armature_new", "pose_keys", "fracture_bond", "impossible_check"]
   missed "Make the scene look real with smooth motion and good lighting" wants ["render_settings"], got ["solve_camera", "matter_bake", "style_recipe", "scene_tree", "micro_swarm"]
   missed "Add all final video effects to the clip" wants ["compositor"], got ["strip_add", "render_animation", "cutout", "clip_load", "plate_ingest"]
-  missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["garment_new", "motion_info", "mask", "transition", "strip_add"]
+  missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["garment_new", "motion_info", "transition", "mask", "strip_add"]
   missed "Make a video with camera moves between scenes and text on top." wants ["storyboard"], got ["strip_add", "subtitles_import", "handoff_pack", "track_to_empty", "plate_ingest"]
   missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "delivery_pack", "precise_inspect", "cutout", "clip_load"]
-  missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["strip_add", "subtitles_import", "style_brief", "rig_transfer", "exact_apply"]
+  missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["strip_add", "subtitles_import", "style_brief", "exact_apply", "rig_transfer"]
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "show_picture", "handoff_pack", "surface_views", "continuity_check"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["usd_export", "subtitles_export", "pose_library", "sim_to_keys", "save_blend"]
   missed "Show me all the tools I can use now" wants ["toolsets"], got ["set_props", "world_options", "style_measure", "job", "batch"]
@@ -90,7 +90,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.16s
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.50s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -103,5 +103,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
 

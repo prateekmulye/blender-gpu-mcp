@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 01:36 UTC",
- "seconds": 9,
- "commit": "58bad450f878",
+ "date": "2026-12-24 02:09 UTC",
+ "seconds": 5,
+ "commit": "8774b307ad13",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "0058daa4516fe36d",
- "product": "1434da0ed61e4448",
+ "tests": "7bd82815c4c6670a",
+ "product": "93dbe8a718f52b1b",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -44,6 +44,12 @@
    "claim": "A plan still holds when the same file is opened again unchanged",
    "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)",
    "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "When a scatter is renumbered, the edit stays on the copy that stands at its place",
+   "line": "self.close([big[0][k] for k in (3, 7, 11)], there, 1e-9)",
+   "times": 1,
    "checks": []
   }
  ]

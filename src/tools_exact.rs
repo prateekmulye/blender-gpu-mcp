@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use crate::tools::{name, obj, Tool};
 
-const TARGET: &str = "What to edit: objects/Cable/data/splines/0/bezier_points/2 (add /handle_left or /handle_right for one handle), objects/Rock/data/vertices/7, objects/Lamp for its place, any other address describe takes, or mark:<name>. exact_find gives addresses of points.";
+const TARGET: &str = "What to edit: objects/Cable/data/splines/0/bezier_points/2 (add /handle_left or /handle_right for one handle), objects/Rock/data/vertices/7, objects/Lamp for its place, any other address describe takes, or mark:<name>. exact_find gives addresses of points, and of single copies in a scatter.";
 
 fn id(what: &str) -> Value {
     json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":what})
@@ -32,7 +32,7 @@ fn change() -> Value {
             "axes_of":name("Another object whose axes to use, such as the hull a cable hangs on."),
             "own_units":{"type":"boolean","description":"by is counted in that object's own units, so a hull scaled by 2 doubles it."},
             "camera":name("Camera for space camera (default the scene's).")}},
-        "set":{"type":"object","maxProperties":32,"description":"Settings to give a value, such as {\"radius\":1.5}."},
+        "set":{"type":"object","maxProperties":32,"description":"Settings to give a value, such as {\"radius\":1.5}. For one copy of a scatter: turn (degrees), size, hide."},
         "add":{"type":"object","maxProperties":32,"description":"Numbers to add to what is there, such as {\"tilt\":0.1}."},
         "handles":{"type":"string","enum":["follow","stay"],"description":"Whether the handles of a moved bezier point go with it (default follow)."},
         "neighbours":{"type":"string","enum":["show","pin","refuse"],"description":"Automatic handles beside a moved point bend a little too. show names them (default), pin fixes them where they are, refuse stops."},
@@ -74,6 +74,7 @@ pub fn tools() -> Vec<Tool> {
             "object":name("Look only at this object (default everything visible)."),
             "which":{"type":"string","enum":["any","ends","first","last","selected"],"description":"selected is what the artist selected in Blender."},
             "spline":{"type":"integer","minimum":0,"maximum":1000000,"description":"Only this spline of a curve, counted from 0."},
+            "copies":{"type":"boolean","description":"Find one copy of a Geometry Nodes scatter instead of a point, by near or pixel. An edit of it leaves all other copies alone."},
             "near":xyz("A place in the world, in Blender units."),
             "within_mm":{"type":"number","minimum":0.000001,"maximum":1e9,"description":"How far from near (default 1000)."},
             "pixel":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":65536},"description":"[x, y] in the full-size picture, from its top left."},

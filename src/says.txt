@@ -174,9 +174,9 @@ world_state: what did I change by hand, which parts are mine, history of the lan
 look_apply: tweak my own shader nodes, warmer brass, adjustment on top of a hand-made shader, take that adjustment off
 look_plan: what drives this shader input, who else shares my shader
 look_options: two finishes of my shader next to each other
-exact_find: which control point do you mean, the last point of the cable, the tip of the antenna, the point I selected, what is under this pixel, tell apart two points that look alike
+exact_find: which control point do you mean, which single rock of the scatter is this, the last point of the cable, the tip of the antenna, the point I selected, what is under this pixel, tell apart two points that look alike
 exact_plan: nudge one point by a tiny amount and see it first, is one millimetre even possible here, what else would move, list my small edits, dry run of a tiny fix
-exact_apply: move one control point one millimetre to the left, nudge a single vertex, shift only the tip and nothing else, move a bezier handle a hair, take only that little fix out again, remove just your edit and keep mine
+exact_apply: move one control point one millimetre to the left, move or hide just this one rock of the scatter, nudge a single vertex, shift only the tip and nothing else, move a bezier handle a hair, take only that little fix out again, remove just your edit and keep mine
 exact_options: circle the point you mean, close-up of both versions, show me one and three millimetres side by side
 exact_mark: remember this point, bookmark the plug end, give this vertex a name, forget that edit
 world_own: keep my version, do not touch this again, protect my edit, throw away my changes and start this part over, take one tree out to edit it alone
