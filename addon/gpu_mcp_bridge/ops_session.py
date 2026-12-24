@@ -83,7 +83,7 @@ def op_hands(args):
     """For the server, before it changes the scene or goes back to an earlier save."""
     import bpy
     from . import hands
-    return {**hands.status(), "objects": len(bpy.context.scene.objects)}
+    return {**hands.status(args), "objects": len(bpy.context.scene.objects)}
 
 
 def op_ping(args):
