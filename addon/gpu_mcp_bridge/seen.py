@@ -26,6 +26,7 @@ LISTED = 1024  # how many rows of a list that was read are remembered
 SAMPLES = 64
 _SEEN = OrderedDict()
 _ROOTS = {}  # every address in _SEEN -> (kind, name) of the thing it starts from
+_ABSENT = {"things": set(), "sizes": {}}  # remembered things that the open file does not have, and how long the lists were then
 _FILE = {"path": None, "lines": 0}
 PLACES = ("co", "position", "frame", "time")
 
@@ -234,19 +235,38 @@ def _root(k):
     return head, rest.split("/")[0]
 
 
-def missing():
-    """The remembered things that are not in the open file."""
+def _names(kind):
+    """Looking one name up walks the whole list in Blender, so many are looked up in a set."""
+    return {d.name for d in getattr(bpy.data, kind)}
+
+
+def _sizes():
+    return {h: len(getattr(bpy.data, h)) for h in {r[0] for r in _ROOTS.values()} if isinstance(getattr(bpy.data, h, None), bpy.types.bpy_prop_collection)}
+
+
+def missing(anew=False):
+    """The remembered things that are not in the open file. Worked out again only when something was taken away, or with anew."""
     _load()
-    return {r for r in set(_ROOTS.values()) if r[1] and isinstance(getattr(bpy.data, r[0], None), bpy.types.bpy_prop_collection) and r[1] not in getattr(bpy.data, r[0])}
+    now, old = _sizes(), _ABSENT["sizes"]
+    if anew or any(n < old.get(h, n + 1) for h, n in now.items()):
+        names = {h: _names(h) for h in now}
+        _ABSENT["things"] = {r for r in set(_ROOTS.values()) if r[1] and r[0] in names and r[1] not in names[r[0]]}
+    _ABSENT["sizes"] = now
+    return _ABSENT["things"]
 
 
 def made(were):
     """The assistant itself just made a thing under a remembered name, so what was read about an older one says nothing about it."""
-    new = {r for r in were if r[1] in getattr(bpy.data, r[0])}
+    now = _sizes()
+    names = {h: _names(h) for h in {r[0] for r in were} if h in now and now[h] > _ABSENT["sizes"].get(h, 0)}
+    new = {r for r in were if r[1] in names.get(r[0], ())}
+    if not new:
+        return
     alive = {d.session_uid for h in {r[0] for r in new} for d in getattr(bpy.data, h)}
-    for k in [k for k in _SEEN if _root(k) in new] if new else ():
+    for k in [k for k in _SEEN if _ROOTS[k] in new]:
         if not any(s[1] == "id" and s[2] in alive for s in _SEEN[k]["steps"]):
             forget(k)
+    _ABSENT["things"] = _ABSENT["things"] - new
 
 
 def _refuse(k, say):

@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 01:14 UTC",
- "seconds": 3,
- "commit": "bbd687f49840",
+ "date": "2026-12-24 01:36 UTC",
+ "seconds": 9,
+ "commit": "58bad450f878",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "3f704349370c37e5",
- "product": "a9f545d1c049b0bc",
+ "tests": "0058daa4516fe36d",
+ "product": "1434da0ed61e4448",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -32,6 +32,18 @@
    "claim": "Of two cables that end in the same place, the other one is not touched",
    "line": "self.close(places(o, 1)[2], WAVY[6], 1e-6)",
    "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "On a body posed by a rig, a millimetre is a millimetre where the point is seen",
+   "line": "self.close(self.seen_at(o, i) - was, want / 1000, 2e-6)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "A plan still holds when the same file is opened again unchanged",
+   "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)",
+   "times": 3,
    "checks": []
   }
  ]

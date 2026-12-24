@@ -263,6 +263,7 @@ class SettingsWrites(Case):
         clean_ = bpy.ops.wm.read_homefile
         clean_(use_empty=True)
         absent = seen.missing()
+        self.assertEqual(seen.missing(), absent)
         self.assertEqual(absent, {("objects", "Cable")})
         o = curve("Cable", [(p[1], p[0], 5) for p in WAVY])
         seen.made(absent)

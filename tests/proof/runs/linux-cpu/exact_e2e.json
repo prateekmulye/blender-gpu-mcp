@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact_e2e.py",
  "command": "python3 tests/exact_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 01:14 UTC",
- "seconds": 24,
- "commit": "bbd687f49840",
+ "date": "2026-12-24 01:36 UTC",
+ "seconds": 38,
+ "commit": "58bad450f878",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "850e93974e05d744",
- "product": "a9f545d1c049b0bc",
+ "tests": "8454382e6ba30ed1",
+ "product": "1434da0ed61e4448",
  "calls": 27,
- "refused": 3,
+ "refused": 4,
  "claims": [
   {
    "claim": "One millimetre along a turned hull that is scaled 1.25 lands within a thousandth of a millimetre, and no other object or point changes",
@@ -109,6 +109,12 @@
      "limit": 2
     }
    ]
+  },
+  {
+   "claim": "An address read before the artist worked on the file is still held to what it named, after the file was opened again and the server was started again",
+   "line": "assert \"Comms mast\" in said and \"Nothing was changed\" in said, said",
+   "times": 1,
+   "checks": []
   }
  ]
 }

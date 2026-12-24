@@ -68,5 +68,20 @@
   "claim": "Of two cables that end in the same place, the other one is not touched",
   "test": "tests/exact.py",
   "line": "self.close(places(o, 1)[2], WAVY[6], 1e-6)"
+ },
+ {
+  "claim": "An address read before the artist worked on the file is still held to what it named, after the file was opened again and the server was started again",
+  "test": "tests/exact_e2e.py",
+  "line": "assert \"Comms mast\" in said and \"Nothing was changed\" in said, said"
+ },
+ {
+  "claim": "On a body posed by a rig, a millimetre is a millimetre where the point is seen",
+  "test": "tests/exact.py",
+  "line": "self.close(self.seen_at(o, i) - was, want / 1000, 2e-6)"
+ },
+ {
+  "claim": "A plan still holds when the same file is opened again unchanged",
+  "test": "tests/exact.py",
+  "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)"
  }
 ]

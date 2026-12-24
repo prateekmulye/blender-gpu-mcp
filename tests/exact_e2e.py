@@ -119,6 +119,9 @@ start("core,advanced,editable")
 tool("open_blend", path="5-worked.blend")
 listed = tool("exact_plan")["edits"]
 assert [(e["id"], e["target"], e["state"]) for e in listed] == [("tip", new, "in the scene")], listed
+# The address read in the first session, before the artist gave the name to another object.
+said = tool("set_props", ok=False, target=tip, props={"radius": 2})
+assert "Comms mast" in said and "Nothing was changed" in said, said
 plan = tool("exact_plan", undo="tip")
 tool("exact_apply", undo="tip", plan=plan["plan"])
 tool("save_blend", output="6-out.blend")

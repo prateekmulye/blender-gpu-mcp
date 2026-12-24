@@ -1,29 +1,29 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/render
-render: asked while it works, answered in 1 ms: {'at': 'frame 6 (6 of 40)', 'job': 'job-1', 'seconds': 3, 'state': 'running', 'tool': 'render_animation'}
-render: stopped with 6 of 40 pictures: {'at': 'rendered frame 6', 'job': 'job-1', 'result': 'stopped as asked, with 6 of 40 frames finished. They are kept: the same call renders the others', 'seconds': 3, 'state': 'stopped', 'tool': 'render_animation'}
+render: asked while it works, answered in 4 ms: {'at': 'frame 6 (6 of 40)', 'job': 'job-1', 'seconds': 6, 'state': 'running', 'tool': 'render_animation'}
+render: stopped with 6 of 40 pictures: {'at': 'rendered frame 6', 'job': 'job-1', 'result': 'stopped as asked, with 6 of 40 frames finished. They are kept: the same call renders the others', 'seconds': 6, 'state': 'stopped', 'tool': 'render_animation'}
 render: continued, 34 rendered and 6 kept
 ok render
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/bake
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/bake
-bake: killed, and a new session finds {'job': 'job-2', 'next': 'continue runs it again from its start', 'seconds': 1, 'state': 'interrupted', 'tool': 'bake_physics'}
+bake: killed, and a new session finds {'at': 'baking frame 14 of 60', 'job': 'job-2', 'next': 'continue runs it again from its start', 'seconds': 1, 'state': 'interrupted', 'tool': 'bake_physics'}
 bake: never stopped [{'location': [0, 0, 0], 'object': 'Ground', 'vertices': 4, 'z_range': [0, 0]}, {'location': [0, 0, 3], 'object': 'Sheet', 'vertices': 3969, 'z_range': [-6.778, -6.778]}], killed and continued [{'location': [0, 0, 0], 'object': 'Ground', 'vertices': 4, 'z_range': [0, 0]}, {'location': [0, 0, 3], 'object': 'Sheet', 'vertices': 3969, 'z_range': [-6.778, -6.778]}]
 ok bake
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/leave
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/leave
-leave: 3 pictures when the client left, 8 when the next one took over: {'at': 'rendered frame 8', 'job': 'job-1', 'next': 'continue renders only the pictures that are missing, as long as the scene is still the same', 'result': 'stopped as asked, with 8 of 40 frames finished. They are kept: the same call renders the others', 'seconds': 5, 'state': 'stopped', 'tool': 'render_animation'}
+leave: 3 pictures when the client left, 8 when the next one took over: {'at': 'rendered frame 8', 'job': 'job-1', 'next': 'continue renders only the pictures that are missing, as long as the scene is still the same', 'result': 'stopped as asked, with 8 of 40 frames finished. They are kept: the same call renders the others', 'seconds': 9, 'state': 'stopped', 'tool': 'render_animation'}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/leave
 ok leave
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/cancel
-cancel: a ping took 0 ms during the render; taken back after 6 pictures: stopped as asked, with 6 of 40 frames finished. They are kept: the same call renders the others
+cancel: a ping took 1 ms during the render; taken back after 6 pictures: stopped as asked, with 6 of 40 frames finished. They are kept: the same call renders the others
 ok cancel
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/minutes
-minutes: stopped after 60 s with 70 of 400 pictures
+minutes: stopped after 60 s with 45 of 400 pictures
 ok minutes
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/now
 now: stopped in 5.8 s, the scene is as before: True
 ok now
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/two
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/two
-two: the second app is told: Nothing was done: another session is already working in this folder (faults, process 27697), and two at once would overwrite each other's scene. Close that app or its Blender connection and call again, or give this one a folder of its own with --workspace
+two: the second app is told: Nothing was done: another session is already working in this folder (faults, process 12996), and two at once would overwrite each other's scene. Close that app or its Blender connection and call again, or give this one a folder of its own with --workspace
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/two
 ok two

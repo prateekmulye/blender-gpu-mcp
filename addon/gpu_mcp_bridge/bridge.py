@@ -64,7 +64,9 @@ def handle(req, conn=None):
             bpy.context.view_layer.update()
         before, absent = linked.look(), seen.missing()
         result = fn(args)
-        if absent and op not in OPENS:
+        if op in OPENS:
+            seen.missing(anew=True)
+        elif absent:
             seen.made(absent)
         lost = linked.changed(before)
         if lost:

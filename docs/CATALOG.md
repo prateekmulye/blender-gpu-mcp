@@ -2974,7 +2974,7 @@ Find the point a person means, on a curve, cable, mesh, lattice or hair: the las
 - **Example that ran:** `{"object": "Antenna 2", "which": "ends"}`
 - **Replies with:** ask, found, notes, points, sure
 - **Check with:** `exact_options`
-- **Limits:** Points as they are stored, before modifiers. When sure is false, ask.
+- **Limits:** Points of the shape itself, not the ones a modifier makes. When sure is false, ask.
 
 ### exact_plan
 

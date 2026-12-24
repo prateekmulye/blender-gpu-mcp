@@ -270,7 +270,7 @@ world_apply | terrain_new: ground that is made once; scatter: one layer on any g
 world_options | world_plan: words and numbers without pictures; storyboard: several shots | world, camera | - | Pictures only; choose one and pass its plan to world_apply.
 world_state | world_plan: what a change would do; list_objects: everything in the scene | world | - | Looks only.
 world_own | world_apply: change the part instead | world | world_state | Parts given to the artist are never changed again until they are given back.
-exact_find | describe: every value of one item; scene_check: what the camera sees of whole objects | a curve, mesh, lattice or hair | exact_options | Points as they are stored, before modifiers. When sure is false, ask.
+exact_find | describe: every value of one item; scene_check: what the camera sees of whole objects | a curve, mesh, lattice or hair | exact_options | Points of the shape itself, not the ones a modifier makes. When sure is false, ask.
 exact_plan | describe: values without a change; world_plan: a whole world; look_plan: a material | - | - | Looks only. Keyed or driven settings and shapes with shape keys are refused.
 exact_apply | set_props: many settings at once, without a note to take them back; transform: place whole objects; mesh_edit: reshape many points of a mesh; edit_keys: what is animated | plan from exact_plan | exact_plan, exact_options | Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work.
 exact_options | render: the whole picture; look_options: finishes of a material | camera | - | Pictures only; the scene is put back to the bit.
