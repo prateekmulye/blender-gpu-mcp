@@ -1,18 +1,18 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-24 21:17 UTC",
- "seconds": 107,
- "commit": "71d92cb5f5bf",
+ "date": "2026-12-24 22:27 UTC",
+ "seconds": 117,
+ "commit": "e1cc66b3c12e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "debf5f686c22b8b9",
- "product": "43cf9887634954bf",
+ "tests": "fa971d984b4cabbf",
+ "product": "7a407cc1f51c93d7",
  "calls": 30,
  "refused": 12,
  "claims": [

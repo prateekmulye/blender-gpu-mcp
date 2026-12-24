@@ -1,10 +1,38 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling version_check v0.9.5
+   Compiling serde v1.0.230
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling serde_json v1.0.157
+   Compiling syn v3.0.10
+   Compiling libc v0.2.191
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cfg-if v1.0.5
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.42s
-     Running unittests src/main.rs (TMP/tgtj/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
+   Compiling sha2 v0.10.9
+   Compiling getrandom v0.2.17
+   Compiling base64 v0.22.1
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling smallvec v1.16.6
+   Compiling bgmcp-solid v0.4.8 (./crates/solid-core)
+   Compiling bgmcp-solid-lang v0.4.8 (./crates/solid-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.02s
+     Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 70 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (29153): No such process
-kill: (29153): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (31468): No such process
+kill: (31468): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -25,11 +53,12 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 161 in the fir
   missed "grow fur on the creature" wants ["particles"], got ["creature_new", "armature_new", "dragon_new", "pattern_grow", "micro_grow"]
   missed "heavy rain falling" wants ["particles"], got ["rigid_body", "water_check", "wet_surface", "terrain_erode", "lod_make"]
   missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "transform", "space_place"]
+  missed "widen the bridge but keep what I painted" wants ["world_apply", "world_plan"], got ["world_options", "frame_check", "rigid_connect", "fracture_bond", "asset_upgrade"]
   missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "plants_clear", "water_surface", "forces", "terrain_query"]
 measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 82% of 104 in the first 5
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["style_measure", "color_manage", "surface_views", "surface_project", "scene_group"]
-  missed "Put camera on that object and point it there" wants ["set_camera"], got ["solve_object", "exact_find", "space_fly", "ambiguous_object", "show_picture"]
+  missed "Put camera on that object and point it there" wants ["set_camera"], got ["solve_object", "exact_find", "space_fly", "ambiguous_object", "transform"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "sun_glow", "clip_use", "world_sky", "transform"]
   missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "gp_modifier", "render_sprites", "custom_props", "biped_new"]
   missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "time_solid"]
@@ -110,9 +139,9 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.17s
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.16s
 
-     Running tests/catalog.rs (TMP/tgtj/debug/deps/catalog-08cf0741324c456b)
+     Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
 running 7 tests
 test any_client_can_read_the_skills_and_roles ... ok
@@ -123,5 +152,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
 

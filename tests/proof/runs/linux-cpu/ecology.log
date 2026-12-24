@@ -1,0 +1,33 @@
+test_a_cleared_patch_is_bare_and_grows_back (__main__.Clearing.test_a_cleared_patch_is_bare_and_grows_back) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_far_from_the_clearing_nothing_changes (__main__.Clearing.test_far_from_the_clearing_nothing_changes) ... ok
+test_never_more_than_the_most (__main__.Clearing.test_never_more_than_the_most) ... ok
+test_a_layer_taken_away_later_is_no_reason_to_refuse (__main__.Refuses.test_a_layer_taken_away_later_is_no_reason_to_refuse) ... ok
+test_five_hundred_years_of_a_big_wood_take_seconds (__main__.Refuses.test_five_hundred_years_of_a_big_wood_take_seconds) ... ok
+test_it_says_so_when_nothing_is_left_standing (__main__.Refuses.test_it_says_so_when_nothing_is_left_standing) ... ok
+test_it_says_what_it_takes_for_granted (__main__.Refuses.test_it_says_what_it_takes_for_granted) ... ok
+test_what_it_says_when_it_cannot (__main__.Refuses.test_what_it_says_when_it_cannot) ... ok
+test_a_later_year_holds_the_same_trees_grown_older (__main__.Years.test_a_later_year_holds_the_same_trees_grown_older) ... ok
+test_any_year_can_be_opened_first_and_going_back_gives_the_same_wood (__main__.Years.test_any_year_can_be_opened_first_and_going_back_gives_the_same_wood) ... ok
+test_bare_land_fills_and_birches_come_before_oaks (__main__.Years.test_bare_land_fills_and_birches_come_before_oaks) ... ok
+test_no_tree_stands_in_the_water_and_the_count_is_what_stands (__main__.Years.test_no_tree_stands_in_the_water_and_the_count_is_what_stands) ... ok
+test_plants_keep_their_distance_in_every_year (__main__.Years.test_plants_keep_their_distance_in_every_year) ... ok
+test_a_tree_moved_by_hand_stays_there_and_grows_on (__main__.Yours.test_a_tree_moved_by_hand_stays_there_and_grows_on) ... ok
+test_a_tree_taken_out_by_hand_does_not_come_back (__main__.Yours.test_a_tree_taken_out_by_hand_does_not_come_back) ... ok
+test_undo_gives_the_wood_back (__main__.Yours.test_undo_gives_the_wood_back) ... ok
+test_what_is_not_in_the_wood_is_left_alone (__main__.Yours.test_what_is_not_in_the_wood_is_left_alone) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 109.495s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
