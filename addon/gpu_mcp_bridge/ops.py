@@ -511,7 +511,12 @@ def op_list_objects(args):
     objects = _scene().objects
     wanted = _name(args, "name", None)
     if wanted:
-        objects = [o for o in objects if wanted.lower() in o.name.lower()]
+        # Part of a name. With * or ? the whole name, unless a name really holds them.
+        fits = [o for o in objects if wanted.lower() in o.name.lower()]
+        if not fits and re.search(r"[*?]", wanted):
+            like = re.escape(wanted.lower()).replace(r"\*", ".*").replace(r"\?", ".")
+            fits = [o for o in objects if re.fullmatch(like, o.name.lower(), re.S)]
+        objects = fits
     out, pictures, colors, moving = [], {}, {}, False
     for o in islice(objects, offset, offset + limit):
         out.append({
@@ -567,6 +572,11 @@ def op_list_objects(args):
                                 "For left, right, nearer or farther as someone sees it, use transform with move_by and in_view true")
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
+    if not out:  # an empty list alone reads as an empty scene
+        every = _scene().objects
+        page["nothing_note"] = ("the scene has no objects" if not every else
+                                f'no name fits "{wanted}", but the scene has {len(every)} objects, such as {_some([o.name for o in islice(every, 6)], ", ")}. Leave name out to list them' if wanted and not objects else
+                                f"offset {offset} is past the end: there are {len(objects)}")
     return page
 
 

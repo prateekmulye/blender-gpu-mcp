@@ -31,6 +31,17 @@ def main():
     def row(name):
         return next(o for o in call("list_objects", name=name)["objects"] if o["name"] == name)
 
+    # A search that finds nothing says so, because an agent read an empty list as an empty scene.
+    call("reset_scene")
+    assert call("list_objects")["nothing_note"] == "the scene has no objects"
+    for name in ("Red stool", "Stool.001", "Table [old]"):
+        call("add_primitive", kind="cube", name=name)
+    listed = lambda name: [o["name"] for o in call("list_objects", name=name)["objects"]]
+    assert len(listed("*")) == 3 and listed("stool*") == ["Stool.001"] and len(listed("*stool*")) == 2 and listed("table ?old?") == ["Table [old]"]
+    said = call("list_objects", name="chair")["nothing_note"]
+    assert 'no name fits "chair", but the scene has 3 objects, such as Red stool' in said, said
+    assert "past the end: there are 3" in call("list_objects", offset=9)["nothing_note"]
+
     # A lamp that is there is changed, not reset and not doubled.
     call("reset_scene")
     call("add_light", kind="area", name="Lamp", energy=30, color=[1, 0.6, 0.3], location=[1, 2, 3], rotation_deg=[10, 20, 30])
