@@ -1,0 +1,645 @@
+{
+ "binary_sha256": "8feeef939b57661349eab093697f2f07aa41234906b2edf1e00d369ae6058bbd",
+ "precision": {
+  "cases": {
+   "Direct": {
+    "method": "point",
+    "initial_origin_x_m": 0.0,
+    "requested_shift_m": 0.001,
+    "describe_final_origin_x_m": 0,
+    "describe_final_point_x_m": 0.001,
+    "stored_origin_shift_m": 0.0,
+    "center_local_shift_m": 0.0010000000474974513,
+    "center_world_matrix_shift_m": 0.0010000000474974513,
+    "changed_indices": {
+     "co": [
+      2
+     ],
+     "left": [
+      1,
+      2,
+      3
+     ],
+     "right": [
+      1,
+      2,
+      3
+     ],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Translated": {
+    "method": "point",
+    "initial_origin_x_m": 1000000.0,
+    "requested_shift_m": 0.001,
+    "describe_final_origin_x_m": 1000000,
+    "describe_final_point_x_m": 0.001,
+    "stored_origin_shift_m": 0.0,
+    "center_local_shift_m": 0.0010000000474974513,
+    "center_world_matrix_shift_m": 0.0,
+    "changed_indices": {
+     "co": [
+      2
+     ],
+     "left": [
+      1,
+      2,
+      3
+     ],
+     "right": [
+      1,
+      2,
+      3
+     ],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Near": {
+    "method": "origin",
+    "initial_origin_x_m": 0.0,
+    "requested_shift_m": 0.001,
+    "describe_final_origin_x_m": 0.001,
+    "describe_final_point_x_m": null,
+    "stored_origin_shift_m": 0.0010000000474974513,
+    "center_local_shift_m": 0.0,
+    "center_world_matrix_shift_m": 0.0010000000474974513,
+    "changed_indices": {
+     "co": [],
+     "left": [],
+     "right": [],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Fine": {
+    "method": "origin",
+    "initial_origin_x_m": 0.0,
+    "requested_shift_m": 1e-05,
+    "describe_final_origin_x_m": 0,
+    "describe_final_point_x_m": null,
+    "stored_origin_shift_m": 9.999999747378752e-06,
+    "center_local_shift_m": 0.0,
+    "center_world_matrix_shift_m": 9.999999747378752e-06,
+    "changed_indices": {
+     "co": [],
+     "left": [],
+     "right": [],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Mid": {
+    "method": "origin",
+    "initial_origin_x_m": 8192.0,
+    "requested_shift_m": 0.001,
+    "describe_final_origin_x_m": 8192.001,
+    "describe_final_point_x_m": null,
+    "stored_origin_shift_m": 0.0009765625,
+    "center_local_shift_m": 0.0,
+    "center_world_matrix_shift_m": 0.0009765625,
+    "changed_indices": {
+     "co": [],
+     "left": [],
+     "right": [],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Far": {
+    "method": "origin",
+    "initial_origin_x_m": 1000000.0,
+    "requested_shift_m": 0.001,
+    "describe_final_origin_x_m": 1000000,
+    "describe_final_point_x_m": null,
+    "stored_origin_shift_m": 0.0,
+    "center_local_shift_m": 0.0,
+    "center_world_matrix_shift_m": 0.0,
+    "changed_indices": {
+     "co": [],
+     "left": [],
+     "right": [],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Control": {
+    "method": "protected",
+    "initial_origin_x_m": 0.0,
+    "requested_shift_m": 0,
+    "describe_final_origin_x_m": 0,
+    "describe_final_point_x_m": null,
+    "stored_origin_shift_m": 0.0,
+    "center_local_shift_m": 0.0,
+    "center_world_matrix_shift_m": 0.0,
+    "changed_indices": {
+     "co": [],
+     "left": [],
+     "right": [],
+     "types": [],
+     "radius": []
+    }
+   },
+   "Stale": {
+    "method": "later",
+    "initial_origin_x_m": 0.0,
+    "requested_shift_m": 0,
+    "describe_final_origin_x_m": 0,
+    "describe_final_point_x_m": null,
+    "stored_origin_shift_m": 0.0,
+    "center_local_shift_m": 0.0,
+    "center_world_matrix_shift_m": 0.0,
+    "changed_indices": {
+     "co": [],
+     "left": [],
+     "right": [],
+     "types": [],
+     "radius": []
+    }
+   }
+  },
+  "stale": {
+   "after": [
+    {
+     "index": 1,
+     "x_m": -1.0,
+     "radius": 1.0
+    },
+    {
+     "index": 3,
+     "x_m": 1.0,
+     "radius": 1.0
+    }
+   ],
+   "reordered": [
+    {
+     "index": 1,
+     "x_m": 1.0,
+     "radius": 1.0
+    },
+    {
+     "index": 3,
+     "x_m": -1.0,
+     "radius": 1.0
+    }
+   ],
+   "stale": [
+    {
+     "index": 1,
+     "x_m": 1.0,
+     "radius": 1.5
+    },
+    {
+     "index": 3,
+     "x_m": -1.0,
+     "radius": 1.0
+    }
+   ],
+   "write_accepted": true
+  }
+ },
+ "vertex_checks": {
+  "probe": true,
+  "preview_unchanged": true,
+  "preview_matches_commit": true,
+  "geometry": true,
+  "rejections": true,
+  "no_additional_changes": true
+ },
+ "cap": {
+  "request": {
+   "name": "belt",
+   "objects": [
+    "rock"
+   ],
+   "surface": "floor",
+   "count": 5,
+   "max": 3,
+   "seed": 411
+  },
+  "refused": false,
+  "made": 5
+ },
+ "node_ring": {
+  "world_report": {
+   "bounds": [
+    [
+     -0.05,
+     -0.05,
+     -0.05
+    ],
+    [
+     0.05,
+     0.05,
+     0.05
+    ]
+   ],
+   "instances": 0,
+   "instances_drawn": 0,
+   "layers": [],
+   "other_triangles": 0,
+   "triangles_on_screen_side": 0,
+   "triangles_stored": 0,
+   "triangles_without_lod": 0
+  },
+  "really": 1000
+ },
+ "tools": {
+  "default": 29,
+  "all": 256,
+  "with_output_schema": 0
+ },
+ "search": [
+  {
+   "brief": "Move the middle control point of the engine cable one millimetre left. Keep both ends pinned.",
+   "found": [
+    "traffic_new",
+    "handoff_pack",
+    "track_features",
+    "face_keys",
+    "curve_new"
+   ]
+  },
+  {
+   "brief": "Move this one vertex by a millimetre without changing its neighbors.",
+   "found": [
+    "rig_switch",
+    "sculpt_micro_edit",
+    "sculpt_filter",
+    "shape_key",
+    "brush_stroke"
+   ]
+  },
+  {
+   "brief": "Build a ring of one million shared asteroids, not separate meshes.",
+   "found": [
+    "city_new",
+    "scatter",
+    "hyper_object",
+    "mesh_edit",
+    "add_primitive"
+   ]
+  },
+  {
+   "brief": "What is the evaluated instance count, including my own Geometry Nodes?",
+   "found": [
+    "node_graph",
+    "modifier",
+    "describe",
+    "world_report",
+    "impossible_object"
+   ]
+  },
+  {
+   "brief": "Curve the starlight behind a rotating black hole using relativistic ray tracing.",
+   "found": [
+    "time_solid",
+    "precise_inspect",
+    "hyper_object",
+    "fog",
+    "set_world"
+   ]
+  },
+  {
+   "brief": "Make an impossible stairway that still works when the camera moves.",
+   "found": [
+    "impossible_check",
+    "impossible_object",
+    "solve_camera",
+    "impossible_travel",
+    "micro_swarm"
+   ]
+  },
+  {
+   "brief": "Show me the parts behind the moon that block the camera.",
+   "found": [
+    "ambiguous_object",
+    "set_camera",
+    "precise_place",
+    "storyboard",
+    "time_solid"
+   ]
+  },
+  {
+   "brief": "Render only frames 5 to 7 of the shot again at the same settings.",
+   "found": [
+    "style_match",
+    "style_apply",
+    "layers_render",
+    "style_replay",
+    "view_layers"
+   ]
+  },
+  {
+   "brief": "Build a lunar terrain with craters and send the tiles to the game engine.",
+   "found": [
+    "terrain_tiles",
+    "terrain_shape",
+    "export_model",
+    "terrain_new",
+    "bake_anim"
+   ]
+  },
+  {
+   "brief": "Preserve a 1 mm gap as the camera crosses a million metres.",
+   "found": [
+    "scatter",
+    "micro_zoom",
+    "solve_camera",
+    "crowd_info",
+    "impossible_check"
+   ]
+  }
+ ],
+ "point_edit_among_instances": [
+  {
+   "blender": "5.3.0",
+   "build": "02f0899d78e3",
+   "instances": 1000,
+   "point_delta_mm": 1.0000000474974513,
+   "delta": {
+    "co": [
+     2
+    ],
+    "left": [
+     1,
+     2,
+     3
+    ],
+    "right": [
+     1,
+     2,
+     3
+    ],
+    "radius": [],
+    "mode": []
+   },
+   "all_belt_transforms_unchanged": true,
+   "second_curve_unchanged": true,
+   "restore_and_reapply_selected_fields_match": true
+  },
+  {
+   "blender": "5.3.0",
+   "build": "02f0899d78e3",
+   "instances": 1000000,
+   "point_delta_mm": 1.0000000474974513,
+   "delta": {
+    "co": [
+     2
+    ],
+    "left": [
+     1,
+     2,
+     3
+    ],
+    "right": [
+     1,
+     2,
+     3
+    ],
+    "radius": [],
+    "mode": []
+   },
+   "all_belt_transforms_unchanged": true,
+   "second_curve_unchanged": true,
+   "restore_and_reapply_selected_fields_match": true
+  },
+  {
+   "blender": "5.3.0",
+   "build": "02f0899d78e3",
+   "instances": 1000000,
+   "point_delta_mm": 1.0000000474974513,
+   "delta": {
+    "co": [
+     2
+    ],
+    "left": [
+     1,
+     2,
+     3
+    ],
+    "right": [
+     1,
+     2,
+     3
+    ],
+    "radius": [],
+    "mode": []
+   },
+   "all_belt_transforms_unchanged": true,
+   "second_curve_unchanged": true,
+   "restore_and_reapply_selected_fields_match": true
+  },
+  {
+   "blender": "5.3.0",
+   "build": "02f0899d78e3",
+   "instances": 1000000,
+   "point_delta_mm": 1.0000000474974513,
+   "delta": {
+    "co": [
+     2
+    ],
+    "left": [
+     1,
+     2,
+     3
+    ],
+    "right": [
+     1,
+     2,
+     3
+    ],
+    "radius": [],
+    "mode": []
+   },
+   "all_belt_transforms_unchanged": true,
+   "second_curve_unchanged": true,
+   "restore_and_reapply_selected_fields_match": true
+  }
+ ],
+ "frame_reuse": [
+  {
+   "median_full": 0.44574112799818977,
+   "median_patch": 0.14165649599817698,
+   "fraction_saved": 0.6822000773535255,
+   "speedup": 3.146633868480879,
+   "pairs": 3,
+   "decoded_match_frames": 36,
+   "changed_and_mismatched": [
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ],
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ],
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "median_full": 0.39600003200030187,
+   "median_patch": 0.13710333999915747,
+   "fraction_saved": 0.6537794724242523,
+   "speedup": 2.8883324943268005,
+   "pairs": 3,
+   "decoded_match_frames": 36,
+   "changed_and_mismatched": [
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ],
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ],
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ]
+   ]
+  },
+  {
+   "median_full": 0.45460681400072644,
+   "median_patch": 0.13755612399836536,
+   "fraction_saved": 0.6974173730749544,
+   "speedup": 3.304882405716293,
+   "pairs": 3,
+   "decoded_match_frames": 36,
+   "changed_and_mismatched": [
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ],
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ],
+    [
+     [
+      5,
+      6,
+      7
+     ],
+     []
+    ]
+   ]
+  }
+ ],
+ "samples": [
+  {
+   "8": {
+    "wall_s": 0.479595,
+    "render_s": 0.473,
+    "rgb_rmse": 2.441642,
+    "psnr_db": 40.3772,
+    "abs_p99": 10.0,
+    "wall_range_s": [
+     0.424144,
+     0.518115
+    ],
+    "distinct_pixel_hashes": 1
+   },
+   "32": {
+    "wall_s": 1.536627,
+    "render_s": 1.53,
+    "rgb_rmse": 1.806242,
+    "psnr_db": 42.9953,
+    "abs_p99": 7.0,
+    "wall_range_s": [
+     1.443475,
+     1.700612
+    ],
+    "distinct_pixel_hashes": 1
+   }
+  },
+  {
+   "8": {
+    "wall_s": 0.421391,
+    "render_s": 0.415,
+    "rgb_rmse": 2.441642,
+    "psnr_db": 40.3772,
+    "abs_p99": 10.0,
+    "wall_range_s": [
+     0.39355,
+     0.440762
+    ],
+    "distinct_pixel_hashes": 1
+   },
+   "32": {
+    "wall_s": 1.420125,
+    "render_s": 1.414,
+    "rgb_rmse": 1.806242,
+    "psnr_db": 42.9953,
+    "abs_p99": 7.0,
+    "wall_range_s": [
+     1.232398,
+     1.684547
+    ],
+    "distinct_pixel_hashes": 1
+   }
+  },
+  {
+   "8": {
+    "wall_s": 0.408615,
+    "render_s": 0.401,
+    "rgb_rmse": 2.441232,
+    "psnr_db": 40.3786,
+    "abs_p99": 10.0,
+    "wall_range_s": [
+     0.37241,
+     0.496255
+    ],
+    "distinct_pixel_hashes": 1
+   },
+   "32": {
+    "wall_s": 1.679131,
+    "render_s": 1.673,
+    "rgb_rmse": 1.806246,
+    "psnr_db": 42.9953,
+    "abs_p99": 7.0,
+    "wall_range_s": [
+     1.406061,
+     1.69817
+    ],
+    "distinct_pixel_hashes": 1
+   }
+  }
+ ]
+}
