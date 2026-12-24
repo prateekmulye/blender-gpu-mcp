@@ -120,6 +120,7 @@ asset_publish: share prop team version lock release library freeze approved
 asset_link: use shared prop library team version reuse link
 asset_compare: what changed in the new version of a prop, is the newer asset safe for my shot
 asset_upgrade: swap in the newest version of a linked prop, update the temple in this shot but keep my changes, go back to the old asset version
+shots_upgrade: update the temple in all shots of the sequence, roll a new prop version out to every shot, which shots would the new asset change
 shot_list: which shots use this prop, which shots are behind on an old asset, list the shots of the sequence
 shot_publish: lock shot version deliver farm final hand over
 handoff_pack: ai video veo runway kling sora seedance diffusion controlnet reference frames depth edges conditioning generate

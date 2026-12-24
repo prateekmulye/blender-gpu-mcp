@@ -51,6 +51,7 @@
  "asset_publish": "new optional rights: license, author and source",
  "asset_compare": "new tool",
  "asset_upgrade": "new tool",
+ "shots_upgrade": "new tool",
  "shot_list": "new tool",
  "open_blend": "new tool",
  "scene_tree": "new tool",

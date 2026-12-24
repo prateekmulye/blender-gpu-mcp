@@ -50,6 +50,7 @@ const FILES_ONLY: &[&str] = &[
     "save_blend",
     "asset_publish",
     "shot_publish",
+    "shots_upgrade",
     "world_options",
     "look_options",
     "exact_options",

@@ -207,6 +207,11 @@ fn studio_tools() -> Vec<Tool> {
         Tool::new("studio", "asset_upgrade", "Move this shot, and only this shot, to another version of a linked asset, newer or older. Hand changes, cameras and local materials stay. Needs the plan from asset_compare and an answer for each conflict. undo:true goes back, and keeps what was changed by hand since.",
             obj({ let mut v = upgrade(); v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from asset_compare for this same request."});
                   v["undo"] = json!({"type":"boolean","description":"Take back the last upgrade of this asset."}); v }, &["name"])),
+        Tool::new("studio", "shots_upgrade", "Bring another version of an asset to many published shots at once. Without plan it only reports, shot by shot: hand changes that stay, what comes from the asset, and conflicts to ask about. With plan it publishes each shot as its next version. Published versions are never changed, and the open scene stays open.",
+            obj(json!({"asset": name("The asset."), "version": {"type":"integer","minimum":1,"maximum":9999,"description":"The version to move to, newer or older."},
+                "shots": {"type":"array","minItems":1,"maxItems":50,"uniqueItems":true,"items":name("A published shot."),"description":"Only these. Default every shot whose newest version links the asset."},
+                "resolve": {"type":"object","maxProperties":50,"additionalProperties":{"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]}},"description":"Answers to conflicts: {shot: {conflict id: keep or take}}. keep is the shot's value, take is the asset's."},
+                "plan": {"type":"string","minLength":8,"maxLength":128,"description":"The plan value from the report for this same request. Leave out to only look."}}), &["asset","version"])),
         Tool::new("studio", "shot_list", "Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.",
             obj(json!({"asset": name("Only shots that link this asset.")}), &[])).read_only(),
     ]

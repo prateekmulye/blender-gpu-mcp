@@ -38,5 +38,25 @@
   "claim": "shot_list names the shots that link an older asset version",
   "test": "tests/asset_upgrade.py",
   "line": "assert listed[\"bell\"][\"assets\"] == [{\"name\": \"temple\", \"version\": 1, \"newest\": 2, \"license\": None}] and listed[\"bell\"][\"behind\"], listed"
+ },
+ {
+  "claim": "shots_upgrade brings a new asset version to several published shots and keeps the hand changes of each",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert a[\"bell\"] == [1.75, 0, 1.4] and a[\"roof\"] == [0, 0, 3.2] and a[\"paint\"] == start[\"paint\"] and a[\"camera\"] == start[\"camera\"], a"
+ },
+ {
+  "claim": "shots_upgrade never changes a shot version that was already published",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert {k: after[k] for k in published} == published, \"a published version was changed\""
+ },
+ {
+  "claim": "If one shot changed since the report, shots_upgrade publishes none of them",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert files() == published, \"an old plan published something\""
+ },
+ {
+  "claim": "The open scene, saved or not, is still open after shots_upgrade",
+  "test": "tests/asset_upgrade.py",
+  "line": "assert {o[\"name\"] for o in tool(\"list_objects\")[\"objects\"]} == {\"Not saved yet\", \"Later\"}"
  }
 ]
