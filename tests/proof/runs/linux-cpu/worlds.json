@@ -1,18 +1,18 @@
 {
  "suite": "tests/worlds.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/worlds.py",
- "date": "2026-12-24 01:27 UTC",
- "seconds": 299,
- "commit": "ea0137998d8e",
+ "date": "2026-12-24 03:17 UTC",
+ "seconds": 239,
+ "commit": "4bac6a987c10",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "f7cb488425b30349",
- "product": "d10218984cf538fe",
+ "product": "e2c948a31a0f954b",
  "calls": 0,
  "refused": 0,
  "claims": [

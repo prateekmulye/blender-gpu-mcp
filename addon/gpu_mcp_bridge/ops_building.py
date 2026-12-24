@@ -143,6 +143,9 @@ class _Kit:
     """What ops_editable asks of a list that another file adds."""
     rules, name, default = {}, "", {}
 
+    def settle(self, spec):
+        pass
+
     def check(self, k, v, label, item):
         want = self.rules.get(k)
         if want is None:
@@ -388,7 +391,7 @@ def _look(p, old, held, clash):
     rects = {q["id"]: T.corners(q["plan"].plot(), q["at"], q["turn"]) for q in site.lots}
     # --- does it stand on dry land that is there
     names = {q["id"] for q in fresh}
-    dug = bool(old) and any(old[k] != spec[k] for k in ("ponds", "streams"))
+    dug = bool(old) and any(old[k] != spec[k] for k in ("ponds", "streams", "springs", "dams"))
     cut = bool(old) and any(old[k] != spec[k] for k in ("size", "center"))
     for q in site.lots if site.ground else ():
         if not (q["id"] in names or dug or cut):
@@ -397,7 +400,7 @@ def _look(p, old, held, clash):
         half = spec["size"] / 2
         if (q["id"] in names or cut) and (np.abs(c - spec["center"]) > half).any():
             clash(f"edge:{q['id']}", "off_the_ground", f"{q['id']} would stand over the edge of the ground, which reaches {half:g} m from {spec['center']}", ["allow"], [q["id"]])
-        if (q["id"] in names or dug) and (spec["ponds"] or spec["streams"]):
+        if (q["id"] in names or dug) and any(spec[k] for k in ("ponds", "streams", "springs", "dams")):
             u, v = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 1, 9))
             pts = c[0] + (c[1] - c[0]) * u.reshape(-1, 1) + (c[3] - c[0]) * v.reshape(-1, 1)
             shore = M.land(spec, pts[:, 0], pts[:, 1])["shore"]

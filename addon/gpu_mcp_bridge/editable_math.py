@@ -50,7 +50,7 @@ def join(name, kit):
     kit has: default (a dict), places (the keys that hold [x, y]), check(k, v, label, item), whole(item, label, spec),
     lay(spec), which gives None or a function of (x, y, z, path) that shapes dry ground, stamp(spec), what planting must grow
     around, keep_off(spec, x, y, wide, kind, tall), true where a plant may stand, parts(spec), rows of (id, key, make, label), home(id),
-    the collection a part goes in, and look(p, old, held, clash), which asks about what a change would harm. A world without
+    the collection a part goes in, settle(spec), which gives a place to what has none, and look(p, old, held, clash), which asks about what a change would harm. A world without
     any of these items is made exactly as it was before the kit was there."""
     global LISTS
     if name not in KITS:
@@ -242,6 +242,12 @@ def in_parts(f, *arrays, rows=65536):
 
 def _bare(spec, x, y):
     """Ground before water, paths and pads."""
+    z = _raw(spec, x, y)
+    return z + river_math.cut(spec, x, y) if spec["ground"].get("erosion") and spec["size"] else z
+
+
+def _raw(spec, x, y):
+    """Ground as its bumps and hills make it, before any erosion."""
     g = spec["ground"]
     z = np.full(x.shape, float(g["base"]))
     if g["relief"]:
@@ -290,21 +296,34 @@ def waters(spec):
                 level = np.minimum(level, w["level"][0])
         out.append({"id": r["id"], "kind": "stream", "line": line, "s": s, "level": level, "half": r["width"] / 2, "depth": r["depth"],
                     "bank": r["bank"], "ragged": r["ragged"], "key": stream_key(spec["seed"], "edge", r["id"])})
+    if spec["size"] and (spec.get("springs") or spec.get("dams")):
+        return river_math.waters(spec, out)
     return out
 
 
 def shore_of(w, x, y, reach):
     """Signed distance to one water's edge in metres (negative in the water) and its level there."""
+    return _shore(w, x, y, reach)[:2]
+
+
+def _shore(w, x, y, reach):
+    """shore_of, and half the width of the water there."""
+    if w["kind"] == "none":
+        return np.full(x.shape, np.inf), np.full(x.shape, -np.inf), 1.0
+    if w["kind"] == "lake":
+        d = river_math.lake_shore(w, x, y)
+        return np.where(d <= reach, d, np.inf), np.full(x.shape, w["level"][0]), 1.0
     if w["kind"] == "pond":
         dx, dy = x - w["at"][0], y - w["at"][1]
         d = np.hypot(dx, dy)
         a = np.arctan2(dy, dx)
         edge = w["radius"] * (1 + w["ragged"] * 0.6 * noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
-        return np.where(d - edge <= reach, d - edge, np.inf), np.full(x.shape, w["level"][0])
+        return np.where(d - edge <= reach, d - edge, np.inf), np.full(x.shape, w["level"][0]), w["radius"]
     widest = w["half"] * (1 + w["ragged"])
     d, at = to_line(x, y, w["line"], w["s"], reach + widest)
-    half = w["half"] * (1 + w["ragged"] * noise(at / max(w["half"] * 4, 1), np.full(at.shape, 0.5), w["key"]))
-    return d - half, np.interp(at, w["s"], w["level"])
+    wide = w["half"] if w.get("halves") is None else np.interp(at, w["s"], w["halves"])
+    half = wide * (1 + w["ragged"] * noise(at / max(w["half"] * 4, 1), np.full(at.shape, 0.5), w["key"]))
+    return d - half, np.interp(at, w["s"], w["level"]), wide
 
 
 def land(spec, x, y):
@@ -344,18 +363,40 @@ def _land(spec, flow, x, y, laid=()):
         z = z - 0.05 * w
     shore = np.full(len(x), np.inf)
     bed = np.full(len(x), np.inf)
+    top = np.full(len(x), -np.inf)
     for w in flow:
-        d, level = shore_of(w, x, y, 60.0)
+        if w["kind"] in ("lake", "none"):
+            continue
+        d, level, half = _shore(w, x, y, 60.0)
         t = smooth(0, 1, d / max(w["bank"], 1e-6))
         lip = level + np.clip(d, 0, None) * 0.18  # ground leaves the water at a walkable angle
         side = (d >= 0) & (d < w["bank"])
         z[side] = lip[side] + (z[side] - lip[side]) * t[side]
-        half = w["half"] if w["kind"] == "stream" else w["radius"]
-        deep = np.clip(-d / max(half * 0.8, 1e-6), 0, 1)
+        deep = np.clip(-d / np.maximum(half * 0.8, 1e-6), 0, 1)
         bed = np.where(d < 0, np.minimum(bed, level - w["depth"] * (1 - (1 - deep) ** 2)), bed)
         shore = np.minimum(shore, d)
+        top = np.where(d < 0, np.maximum(top, level), top)
+    for w in flow:
+        if w.get("fan"):  # silt where a river enters a pond, never quite up to the surface
+            under = np.isfinite(bed) & (bed < w["level"][-1])
+            up = river_math.fan(w, x[under], y[under])
+            bed[under] += (w["level"][-1] - 0.04 - bed[under]) * np.clip(up, 0, 1) * (bed[under] < w["level"][-1] - 0.04)
     z = np.where(np.isfinite(bed), bed, z)
-    return {"z": z, "shore": np.minimum(shore, 60.0), "path": path * (shore > 0)}
+    runs = top
+    for w in flow:
+        if w["kind"] == "lake":  # its edge is where the ground comes up through it
+            d, wet = river_math.lake_edge(w, x, y, z)
+            shore = np.minimum(shore, d)
+            top = np.where(wet, np.maximum(top, w["level"][0]), top)
+    return {"z": z, "shore": np.minimum(shore, 60.0), "path": path * (shore > 0), "top": top, "runs": runs}
+
+
+def land_grid(spec, x, y):
+    """land for the whole square of ground. Where the land is eroded, no small hollow is left that holds back water."""
+    got = land(spec, x, y)
+    if spec["ground"].get("erosion"):
+        got["z"] = river_math.no_hollows(spec, got, x, y)
+    return got
 
 
 def hold(z, x, y, held, margin):
@@ -509,3 +550,6 @@ def share_for(density, spacing):
     if want > STAND[-1]:
         raise ValueError(f"{density:g} per square metre cannot stand {spacing:g} m apart; the most is {STAND[-1] / spacing ** 2:.3g}, or use spacing {math.sqrt(STAND[-1] / density) * 0.98:.2g}")
     return float(np.interp(want, STAND, TRIED))
+
+
+from . import river_math  # noqa: E402  it needs this file whole

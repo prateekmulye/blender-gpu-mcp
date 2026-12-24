@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 290 tools (474 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 291 tools (478 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -378,6 +378,7 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `world_options` | Renders up to six versions of a change from one camera, beside the scene as it is, and takes each back. |
 | `world_apply` | Makes a change: land, streams, bridges, paths, plants, sun and sky from one description. Only what depends on the change is made again. Also undo and redo of the last change, or part of a proposal without the rest. |
 | `world_state` | Lists every part, what you changed by hand, what is protected, and the history. |
+| `water_check` | Follows water from every point of the ground to where it ends. Names hollows, rivers that run uphill, beds above the water and lakes that leak. |
 | `world_own` | Protects a part, hands it over to you for good, makes it again, or turns one plant of thousands into an object of its own. |
 | `open_blend` | Opens a .blend an artist saved, in place of the open scene. |
 | `exact_find` | Finds the point you mean: the last one, the selected one, the one near a place or under a pixel. Says when more than one fits. |
@@ -387,6 +388,8 @@ In the test suite a million trees take under a million stored triangles. Eroded 
 | `exact_mark` | Gives a point, handle, object or setting a name that still finds it after renames and reversals. |
 
 Each part keeps an id inside the file. Before anything is written, three states are compared: what was last made, what is in the scene now, and what would be made. A part you did not touch follows the change. A part you did touch is kept, or the plan asks one question that names it. The file opens in plain Blender without this add-on.
+
+Water finds its own way: `{"ground":{"relief":22,"erosion":0.7},"springs":[{"id":"beck"}],"dams":[{"id":"dam","height":5}]}` gives valleys, a river that only falls, and a stone dam with a spillway where the valley holds most. `erosion` goes from 0 to 1. A river without `at` starts in the largest valley that is free. A dam changes its own valley only, and one that is too high to hold its lake comes back as a question with the height that fits. This is the shape of water, not a simulation of it: nothing flows over time and rain is the same everywhere.
 
 Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`, `pine` and `bush`, with `age` and `trunk` to shape them. Every leaf is a point on a twig, so branches can be cut in edit mode and stay cut, and the shared leaf or blossom can be edited once for all. `grass`, `flower`, `reed`, `fern`, `moss`, `litter` and `deadwood` cover the ground. `wild` lets the land decide where each kind grows, and `under` keeps a layer beneath the trees of another. `world_state` counts each layer by the kind of place it stands in. A tree in full blossom has about 3 million faces near the camera and about 45,000 far away. Nearness is measured from the scene's camera. A game file gets the far version.
 

@@ -31,6 +31,7 @@ from . import ops
 from . import ops_worlds as W
 from . import plant_build as B
 from . import plant_math as G
+from . import river_math
 from . import shapes as S
 from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
 from .ops_check import SAMPLES, _points, _spread
@@ -182,6 +183,8 @@ def _changed(old, ask, full=False):
                     s["light"][k] = W._num(ask["light"], k, 0, *LIGHT[k][1:])
     for k, v in (ask.get("ground") or {}).items():
         s["ground"][k] = _check("ground", k, v, "ground")
+    if not s["ground"].get("erosion"):
+        s["ground"].pop("erosion", None)  # a world without it reads as it did before there was any
     for key in M.LISTS:
         rows = ask.get(key, [])
         if not isinstance(rows, list) or len(rows) > 64:
@@ -237,7 +240,11 @@ def _changed(old, ask, full=False):
             s["hold"].append({"object": n, "margin": W._num(row, "margin", 1.5, 0.05, 200), "seen": None, "frozen": None})
     if len(s["hold"]) > 64:
         raise OpError("at most 64 objects can be held")
-    return json.loads(M.canon(s))
+    s = json.loads(M.canon(s))
+    for kit in M.KITS.values():
+        if s[kit.name]:
+            kit.settle(s)
+    return s
 
 
 def _whole(key, item, label, s):
@@ -763,7 +770,7 @@ def _work(args, force=()):
     p.spec = spec
 
     # --- can the water go where it is asked to
-    if spec["size"] and (old is None or any(spec[k] != old[k] for k in ("streams", "ponds", "bridges", "ground", "hills", "hold", "seed"))):
+    if spec["size"] and (old is None or any(spec[k] != old[k] for k in ("streams", "ponds", "bridges", "ground", "hills", "hold", "seed", "springs", "dams"))):
         things = []
         for h in spec["hold"]:
             o = held[h["object"]]
@@ -810,7 +817,9 @@ def _work(args, force=()):
         parts.append(Part("ground", "ground", gkey, None, "ground"))
         flow = {w["id"]: w for w in M.waters(spec)}
         for r in spec["ponds"] + spec["streams"]:
-            parts.append(Part(r["id"] + ".water", "mesh", M.digest(base, r, spec["ponds"]), lambda r=r: P.water(flow[r["id"]]), r["id"] + " water"))
+            seen = river_math.seen(flow[r["id"]], flow.values()) if spec["dams"] and "points" in r else None
+            hidden = [] if seen is None or seen.all() else [seen]  # by a lake or the wall that holds it
+            parts.append(Part(r["id"] + ".water", "mesh", M.digest(base, r, spec["ponds"], *hidden), lambda r=r, h=hidden: P.water(flow[r["id"]], *h), r["id"] + " water"))
         for b in spec["bridges"]:
             ends, zs = M.bridge_ends(spec, b)
             memo = {}
@@ -852,7 +861,7 @@ def _work(args, force=()):
         else:
             progress("shaping the ground")
             x, y = _axes(spec)
-            m = _once(M.digest("land", M.VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season")}), lambda: M.land(spec, x, y))
+            m = _once(M.digest("land", M.VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season")}), lambda: M.land_grid(spec, x, y))
             z = m["z"].ravel()
             for h in spec["hold"]:
                 z = M.hold(z, x.ravel(), y.ravel(), p.blobs[h["frozen"]], h["margin"])

@@ -215,6 +215,22 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_look.py"),
     ),
     (
+        "flow_math.py",
+        include_str!("../addon/gpu_mcp_bridge/flow_math.py"),
+    ),
+    (
+        "river_math.py",
+        include_str!("../addon/gpu_mcp_bridge/river_math.py"),
+    ),
+    (
+        "editable_water.py",
+        include_str!("../addon/gpu_mcp_bridge/editable_water.py"),
+    ),
+    (
+        "ops_water.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_water.py"),
+    ),
+    (
         "building_math.py",
         include_str!("../addon/gpu_mcp_bridge/building_math.py"),
     ),

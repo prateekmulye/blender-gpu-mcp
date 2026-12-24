@@ -331,6 +331,7 @@ mod tests {
             "scene_tree",
             "layout_check",
             "building_check",
+            "water_check",
         ];
         for name in reads
             .into_iter()

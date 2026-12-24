@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.41s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.92s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 61 tests
@@ -14,7 +14,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 135
   missed "flatten the surface so I can paint a texture on it" wants ["uv_unwrap"], got ["surface_check", "surface_project", "surface_views", "surface_tile", "show_picture"]
   missed "what is in my scene" wants ["list_objects"], got ["scene_use", "precise_place", "reset_scene", "open_blend", "storyboard"]
   missed "stretch the tower so it is twice as tall" wants ["transform"], got ["edit_keys", "tissue_new", "uv_checker", "surface_morph", "uv_info"]
-  missed "heavy rain falling" wants ["particles"], got ["terrain_erode", "matter_info", "world_report", "wet_surface", "rigid_body"]
+  missed "heavy rain falling" wants ["particles"], got ["terrain_erode", "matter_info", "world_report", "rigid_body", "wet_surface"]
 measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 75% of 104
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["scene_group", "surface_views", "precise_place", "look_apply", "layers_render"]
@@ -42,7 +42,7 @@ held_out: 75% of 104
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "show_picture", "handoff_pack", "surface_views", "continuity_check"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["usd_export", "subtitles_export", "pose_library", "sim_to_keys", "save_blend"]
   missed "Show me all the tools I can use now" wants ["toolsets"], got ["set_props", "world_options", "job", "style_measure", "batch"]
-  missed "Show me what we're working on right now." wants ["project"], got ["strip_split", "style_measure", "world_options", "review_sheet", "exact_apply"]
+  missed "Show me what we're working on right now." wants ["project"], got ["strip_split", "style_measure", "review_sheet", "world_options", "exact_apply"]
 measured: 75% of the unseen requests (floor 75%)
 ok
 test find::tests::says_has_one_line_for_every_tool_and_no_others ... ok
@@ -101,7 +101,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.23s
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.30s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -114,5 +114,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
 
