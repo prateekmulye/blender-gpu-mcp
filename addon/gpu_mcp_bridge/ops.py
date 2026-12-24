@@ -18,6 +18,7 @@ import time
 import bpy
 import mathutils
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 from . import gltf_measure, outputs
 from .outputs import save_image, staged
@@ -705,9 +706,9 @@ def _copy_of(args, name):
     if source.hide_render or source.hide_viewport:
         o.hide_render = o.hide_viewport = False
         out["shown"] = f"{source.name} is hidden and the copy is not"
-    hits = [] if (o.location - was).length < 1e-6 else _runs_into(o)
+    hits = {} if (o.location - was).length < 1e-6 else _runs_into(o)
     if hits:
-        out["runs_into"] = f"its box goes into {', '.join(hits[:4])}" + (f" and {len(hits) - 4} more" if len(hits) > 4 else "") + ". Unless that is meant, move it. At the end of a row, measure from the last one, not from the one that was copied"
+        out["runs_into"] = _said_into(hits) + ". At the end of a row, measure from the last one, not from the one that was copied"
     if (o.location - was).length < 1e-6:
         out["note"] = f"it is in the same place as {source.name}. Move it with transform, for example move_by with in_view"
     elif taken:
@@ -810,26 +811,78 @@ def _inside(o):
         if not all(a[0] <= v <= a[1] for a, v in zip(box, x.location)):
             continue
         its = _sides(x) if _ends(x) else [(v, v) for v in _world(x).translation]
+        if x.type == o.type and _same_box(box, its):
+            continue  # its twin: a copy that was not moved yet, or what it was copied from
         if all(a[0] - 1e-4 <= b[0] and b[1] <= a[1] + 1e-4 for a, b in zip(box, its)):
             out.append(x)
     return out
 
 
+def _same_box(a, b):
+    return all(abs(p - q) <= 1e-3 for x, y in zip(a, b) for p, q in zip(x, y))
+
+
+def _surface(o):
+    """The finished surface in world space, to test against another. None if it has none, or is too heavy to look at after every move."""
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    try:
+        if me is None or not me.polygons or len(me.vertices) > 20_000:
+            return None
+        me.calc_loop_triangles()
+        co, tri = np.empty(len(me.vertices) * 3, "f"), np.empty(len(me.loop_triangles) * 3, "i")
+        me.vertices.foreach_get("co", co)
+        me.loop_triangles.foreach_get("vertices", tri)
+    finally:
+        ev.to_mesh_clear()
+    m = np.array(ev.matrix_world if o.visible_get() else _world(o))
+    return BVHTree.FromPolygons((co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]).tolist(), tri.reshape(-1, 3).tolist())
+
+
+def _holds(tree, point):
+    """Whether a closed surface has this point inside: a ray from it leaves through an odd number of faces."""
+    way, at, crossed = mathutils.Vector((0.3713, 0.2291, 0.8998)).normalized(), mathutils.Vector(point), 0
+    while crossed < 200:
+        hit = tree.ray_cast(at, way)[0]
+        if hit is None:
+            break
+        crossed += 1
+        at = hit + way * 1e-5
+    return crossed % 2 == 1
+
+
 def _runs_into(o):
-    """Things whose bounds the bounds of o go into, by more than a millimeter. What holds it whole, such as a room, is left out."""
+    """Things that o goes into, by more than a millimeter, and whether that was seen on their surfaces or only on their boxes.
+    What holds it whole, such as a room, is left out."""
     objects = _scene().objects
-    if len(objects) > MANY or _ends(o) is None:
-        return []
+    if len(objects) > MANY or o.type not in SOLID or not any(o.dimensions):
+        return {}
     bpy.context.view_layer.update()
-    box, own = _sides(o), {o, *o.children_recursive}
-    out = []
+    box, own, tree, out = _sides(o), {o, *o.children_recursive}, None, {}
     for x in objects:
-        if x in own or x.type not in SOLID or x.hide_render or _ends(x) is None:
+        if x in own or x.type not in SOLID or x.hide_render or not any(x.dimensions):
             continue
         its = _sides(x)
-        if all(min(a[1], b[1]) - max(a[0], b[0]) > 1e-3 for a, b in zip(box, its)) and not all(b[0] <= a[0] and a[1] <= b[1] for a, b in zip(box, its)):
-            out.append(x.name)
+        both = [(max(a[0], b[0]), min(a[1], b[1])) for a, b in zip(box, its)]
+        if any(hi - lo <= 1e-3 for lo, hi in both):
+            continue
+        same = _same_box(box, its)
+        if not same and all(b[0] <= a[0] and a[1] <= b[1] for a, b in zip(box, its)):
+            continue
+        sure = same
+        if not same:  # their boxes meet, and that can be empty space: beside a round thing, or in the middle of a ring
+            tree, other = tree or _surface(o), _surface(x)
+            middle = [(lo + hi) / 2 for lo, hi in both]
+            sure = bool(tree and other)
+            if sure and not tree.overlap(other) and not (_holds(tree, middle) and _holds(other, middle)):
+                continue
+        out[x.name] = sure
     return out
+
+
+def _said_into(met):
+    hits = list(met)
+    return f"{'it' if all(met.values()) else 'its box'} goes into {', '.join(hits[:4])}" + (f" and {len(hits) - 4} more" if len(hits) > 4 else "") + ". Unless that is meant, move it"
 
 
 def _respect_locks(o, was):
@@ -1033,7 +1086,9 @@ def op_transform(args):
         raise OpError(f"{o.name} shares its {'mesh' if o.type == 'MESH' else 'shape'} with {next((x.name for x in bpy.data.objects if x != o and x.data == o.data), 'something else')}, "
                       "so apply would change that too. Nothing was changed. Leave apply out, or make a copy of its own first: add_primitive with kind copy")
     was, stood = _pose_of(o), _stood_on(o, args)
-    inside = _inside(o) if any(k in args for k in ("location", "move_by", "bottom", "on")) else []
+    moves = any(k in args for k in ("location", "move_by", "bottom", "on"))
+    inside, met = (_inside(o), _runs_into(o)) if moves else ([], {})
+    met = [n for n in met if not _same_box(_sides(o), _sides(bpy.data.objects[n]))]  # a copy on top of its twin is not where it belongs
     try:
         _apply_transform_args(o, args)
         out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
@@ -1061,6 +1116,10 @@ def op_transform(args):
         names = [x.name for x in inside]
         out["left_behind"] = (f"{', '.join(names[:4])}{f' and {len(names) - 4} more' if len(names) > 4 else ''} was inside {o.name}, is not attached to it and did not move. "
                               "If it belongs to it, move it by the same amount")
+    if moves and "location" in out["changed"]:
+        hits = {n: sure for n, sure in _runs_into(o).items() if n not in met}
+        if hits:
+            out["runs_into"] = _said_into(hits)
     if args.get("in_view"):
         out["moved_in_world"] = [round(v, 4) for v in args["move_by"]]
     alike = _alike(o.name)
