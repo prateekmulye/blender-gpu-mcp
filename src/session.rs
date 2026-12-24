@@ -33,6 +33,7 @@ const JOURNAL_MAX: u64 = 8 << 20;
 /// Save at the latest when this many steps wait in the journal, so coming back stays quick.
 const SAVE_EVERY: u64 = 50;
 const IDLE_PING_SECS: u64 = 20;
+use crate::bridge::BUSY;
 const MAX_CHECKPOINTS: usize = 30;
 /// Earlier saves kept for undo: at most this many, and at most this many bytes.
 const MAX_HISTORY: usize = 100;
@@ -960,7 +961,7 @@ fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
     }
     let r = sess
         .bridge
-        .call("hands", json!({"noted": true}), Duration::from_secs(60))
+        .call("hands", json!({"noted": true}), BUSY)
         .map_err(|e| format!("This call was not started. {e}"))?;
     if r["by_hand"] == true {
         let d = sess.durable.as_mut().unwrap();
@@ -1131,9 +1132,7 @@ pub fn ensure(sess: &mut Session) -> Result<(), String> {
     }
     let mut kept = "";
     if sess.bridge.is_live() {
-        let open = sess
-            .bridge
-            .call("hands", json!({}), Duration::from_secs(60))?;
+        let open = sess.bridge.call("hands", json!({}), BUSY)?;
         if sess.bridge.adopted {
             let d = sess.durable.as_mut().unwrap();
             let current =
@@ -1445,9 +1444,7 @@ pub fn restore_point(sess: &mut Session, name: &str) -> Result<Value, String> {
 /// Undo a failed all-or-nothing batch. Returns a note on the files it wrote.
 pub fn roll_back(sess: &mut Session, name: &str, to: u64) -> Result<String, String> {
     if sess.bridge.is_live() {
-        let r = sess
-            .bridge
-            .call("hands", json!({}), Duration::from_secs(60))?;
+        let r = sess.bridge.call("hands", json!({}), BUSY)?;
         if r["by_hand"] != false {
             // The artist worked in the open window meanwhile: keep a way back to that.
             save_point(sess, "_before_restore")?;
@@ -2044,7 +2041,7 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     if sess.bridge.is_live()
         && sess
             .bridge
-            .call("hands", json!({}), Duration::from_secs(60))
+            .call("hands", json!({}), BUSY)
             .map_or(true, |r| r["by_hand"] != false)
         || journal
             .iter()

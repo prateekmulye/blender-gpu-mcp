@@ -292,6 +292,24 @@ try:
     check("and no longer says that the assistant has finished", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._v.over") is None)
     check("and the view goes on following", artist("import sys\nw = sys.modules['gpu_mcp_bridge.watch']\nprint('nobody may be listening any more')\nsaid = [bpy.app.timers.is_registered(w._tick), w._v.failed]") == [True, None])
 
+    # Blender can be busy for long, drawing a heavy scene or doing what the artist asked. It used to be closed after 60 seconds.
+    (desk / "part.py").write_text("import time\ntime.sleep(75)")
+    os.replace(desk / "part.py", desk / "job.py")
+    time.sleep(1)
+    s.do("transform", name="House", location=[1, 0, 2])
+    check("a window that is busy for more than a minute is waited for, not closed", pids() == first and s.place("House") == [1, 0, 2] and s.place("Cone") == [9, 9, 0], pids())
+    while not (desk / "done.json").exists():
+        time.sleep(0.1)
+    (desk / "done.json").unlink()
+    look = "import sys\nw = sys.modules['gpu_mcp_bridge.watch']\n"
+    artist(look + "w._v.plain = False\nw.HEAVY = (1, 1)")
+    s.do("transform", name="House", location=[1, 0, 1])
+    check("a heavy scene is drawn without materials", artist(look + "said = w._spot()[3].shading.type") == "SOLID")
+    artist(look + "w.HEAVY = (10 ** 9, 10 ** 9)")
+    s.do("transform", name="House", location=[1, 0, 1.5])
+    check("and with them again once it is light", artist(look + "said = w._spot()[3].shading.type") == "MATERIAL")
+    s.do("transform", name="House", location=[1, 0, 1])
+
     # The server is killed, not closed.
     s.p.send_signal(signal.SIGKILL)
     s.p.wait()
