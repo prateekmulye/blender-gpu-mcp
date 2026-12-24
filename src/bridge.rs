@@ -32,6 +32,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     ),
     ("ops.py", include_str!("../addon/gpu_mcp_bridge/ops.py")),
     (
+        "census.py",
+        include_str!("../addon/gpu_mcp_bridge/census.py"),
+    ),
+    (
         "ops_check.py",
         include_str!("../addon/gpu_mcp_bridge/ops_check.py"),
     ),

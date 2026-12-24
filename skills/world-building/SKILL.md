@@ -55,7 +55,7 @@ Everything follows from numbers and seeds, so you can work without seeing pictur
 
 ## Check
 
-- `world_report`: `instances_drawn`, `triangles_on_screen_side` against `triangles_without_lod`, and a `warning` when the camera's clip distance cuts the world off. Fix that with `camera_lens` with `{"clip":[1,20000]}`.
+- `world_report`: look at `complete` first. A `null` means not known, never zero, and `not_counted` says why. Then `instances_drawn`, `triangles_on_screen_side` against `triangles_without_lod`, and a `warning` when the camera's clip distance cuts the world off. Fix that with `camera_lens` with `{"clip":[1,20000]}`.
 - `render` small. The skyline should read, no trees on roads or roofs, no bald edge at the far side of the terrain. The sky is black below the horizon, so if a dark strip shows past the edge, lower the camera or frame the edge behind high ground.
 
 ## Limits
