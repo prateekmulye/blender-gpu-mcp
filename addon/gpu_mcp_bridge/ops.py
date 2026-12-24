@@ -1302,6 +1302,21 @@ SIDES = set("a b c d left right front back rear top bottom upper lower inner out
 
 
 MANY_WORDS = set("all both every each two three four them these those pair copies duplicates".split())
+ANY_WORDS = {"any", "either", "whichever"}
+HUES = set("red orange yellow green turquoise blue purple pink brown beige black white grey".split())
+# With one of these a sentence can name a thing without meaning it: "not the red one", "the one next to the red one".
+RULES_OUT = set("""not no don dont doesn isn never nothing except excluding without but besides instead rather than other others another
+    else rest leave keep save spare stay stays touch move swap replace paint recolor turn make put bring change rename hide copy
+    next beside behind near nearest closest under beneath below above over between around opposite against after before""".split())
+# Words around a name that say nothing about which one is meant.
+PLAIN_WORDS = set("""a an the this that it its is s t i m we you me my our your one ones thing things object objects of from in on out away off
+    up and to for please can could would will want need just now then so also get got go goes gone rid take taking remove removed
+    removing delete deleted deleting erase drop throw scrap lose clear scene picture here there anymore longer way colored coloured
+    color colour called named has have had must should only let lets hey hi ok okay thanks thank quickly quick simply ugly horrible stupid
+    silly""".split())
+GOING = set("go goes gone going take taken remove removed delete deleted erase lose drop throw scrap clear vanish disappear".split())
+UNWANTED = re.compile(r"\b(?:don.?t|do not|no longer|not)\s+(?:really\s+)?(?:want|need|like)\b")
+CROWD = 100  # more look-alikes than this are a crowd, and one out of it was picked on purpose
 
 
 def _paint_word(o):
@@ -1312,28 +1327,49 @@ def _tokens(text):
     return {str(int(w)) if w.isdigit() else {"gray": "grey"}.get(w, w) for w in re.findall(r"[^\W\d_]+|\d+", text.lower())}
 
 
-def _fits(said, group):
-    """Which of a group a person's words fit, by name and color, and whether they mean more than one."""
-    words = _tokens(said)
+def _unsettled(said, before, group, mine):
+    """Why a person's words don't settle that these of a group are the ones to delete, or None when they do.
+
+    before: their words that were turned down already. Only something new in the words is an answer.
+    """
+    plain = UNWANTED.sub(" ", said.lower())  # "I don't want the red one": it may go. "I don't want it to go": it may not
+    words = _tokens(said if _tokens(plain) & GOING else plain)
     known = {o: _tokens(o.name) | _tokens(_paint_word(o)) for o in group}
-    shared = set.intersection(*known.values())
-    telling = words & (set.union(*known.values()) - shared)
-    many = bool(words & MANY_WORDS) or any(w not in shared and (w[:-1] in shared or w[:-2] in shared) for w in words if w.endswith("s"))
-    return [o for o in group if telling <= known[o]], many
+    every, shared = set.union(*known.values()), set.intersection(*known.values())
+    told = f'. "{said[:80]}" '
+    if words & RULES_OUT - every:
+        return told + "also says what to keep, what else to do, or where it is"
+    several = {w for w in words if w.endswith("s") and w not in every and (w[:-1] in every or w[:-2] in every)}
+    many, any_one = bool(words & MANY_WORDS or several), bool(words & ANY_WORDS)
+    if len(mine) > 1 and (any_one or not many):
+        return told + f"sounds like one thing, and this would delete {len(mine)}"
+    telling = words & (every - shared) | words & HUES
+    fits = [o for o in group if telling <= known[o]]
+    new = words - PLAIN_WORDS - shared - several - _tokens(before) if before else set()
+    unread = sorted(words - PLAIN_WORDS - MANY_WORDS - ANY_WORDS - several - every)
+    if set(fits) == set(mine):
+        return told + f"may mean something else: {', '.join(unread[:4])}" if unread and not new else None
+    if any_one and set(mine) <= set(fits):
+        return None
+    if telling or many or not new:
+        return told + f"fits {_some([o.name for o in fits], ' and ') or 'none of them'}"
+    return None  # their answer to the question is a place or a size, which only a look can check
 
 
-def _doubt(group, deleting):
+def _some(names, between):
+    return between.join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
+
+
+def _doubt(group, deleting, before):
     """Why it is not clear that these are the ones to delete. None when the person's words settle it."""
     going = [o for o in group if o.name in deleting]
     for said in dict.fromkeys(deleting[o.name] for o in going):
-        if not said:
+        if not said.strip():
             return ""
         mine = [o for o in going if deleting[o.name] == said]
-        fits, many = _fits(said, group)
-        if len(mine) > 1 and not many:
-            return f'. "{said[:80]}" sounds like one thing, and this would delete {len(mine)}'
-        if set(fits) != set(mine):
-            return f'. "{said[:80]}" fits {" and ".join(o.name for o in fits) or "none of them"}'
+        why = _unsettled(said, " ".join(before.get(o.name, "") for o in mine), group, mine)
+        if why:
+            return why
     return None
 
 
@@ -1349,22 +1385,32 @@ def op_which_one(args):
             found.setdefault((o.type, same), []).append(o)
         if same and len(words) > 1 and words[-1] not in SIDES:  # Old oak, Young oak: the last word says what it is
             found.setdefault((o.type, None, words[1:]), []).append(o)
-    # More of them are a row or a crowd, and one out of it was picked on purpose.
+    groups = [g for g in found.values() if 2 <= len(g) <= CROWD]
+    # More than four are a row, and for a change that can be seen and undone the one named will do.
+    few = [g for g in groups if len(g) <= 4]
+    if names is None:
+        each = lambda gs: sorted({o.name for g in gs for o in g})
+        return {"names": each(few), "deletable": each(groups)}
+    names, deleting, before = set(names), args.get("deleting") or {}, args.get("before") or {}
+    gone = lambda g: any(o.name in deleting for o in g)
     pairs = []
-    for g in sorted(found.values(), key=len, reverse=True):
-        if 2 <= len(g) <= 4 and (names is None or any(o.name in names for o in g)) and not any(set(g) <= set(p) for p in pairs):
+    for g in sorted(groups, key=len, reverse=True):
+        if (gone(g) or len(g) <= 4 and any(o.name in names for o in g)) and not any(set(g) <= set(p) for p in pairs):
             pairs.append(g)
-    told = {"names": sorted(o.name for g in pairs for o in g)}
-    if names is not None:
-        deleting = args.get("deleting") or {}
-        asks = []
-        for g in pairs:
-            why = _doubt(g, deleting) if any(o.name in deleting for o in g) else None if all(o.name in names for o in g) else ""  # all of them are meant
-            if why is not None:
-                paint = lambda o: _paint_word(o) and _paint_word(o) + ", "
-                asks.append("It could be " + " or ".join(f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) + why)
-                told["judged"] = told.get("judged", False) or bool(why)
-        told["groups"] = asks[:4]
+    told = {"groups": [], "asked": [], "doubted": [], "judged": False}
+    for g in pairs:
+        if gone(g):
+            why = _doubt(g, deleting, before)
+        else:
+            why = None if all(o.name in names for o in g) else ""  # all of them are meant
+        if why is None:
+            continue
+        paint = lambda o: _paint_word(o) and _paint_word(o) + ", "
+        shown = sorted(g, key=lambda o: len(g) > 6 and o.name not in names)  # a list that is cut still shows those the call names
+        told["groups"].append("It could be " + _some([f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in shown], " or ") + why)
+        told["doubted" if gone(g) else "asked"] += [o.name for o in g]
+        told["judged"] |= bool(why)
+    told["groups"] = told["groups"][:4]
     return told
 
 

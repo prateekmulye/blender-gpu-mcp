@@ -92,5 +92,5 @@
  {"claim": "A color sent as text, such as #708090, is that color on the screen", "test": "tests/plain_edits.py", "line": "assert call(\"set_material\", name=\"Knob\", material=\"Slate\", base_color=\"#708090\")[\"base_color_on_screen\"] == \"#708090\""},
  {"claim": "Words that sound like one thing never delete a whole group of look-alikes without a question first", "test": "tests/undo.py", "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them which\" in said, said"},
  {"claim": "Naming one of several look-alikes by its color deletes that one without a question", "test": "tests/undo.py", "line": "assert take([\"Barrel\"], \"that red barrel\")[0] == 2"},
- {"claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, and goes through when it is sent again", "test": "tests/undo.py", "line": "twice([gone(n) for n in group], asks=True)"}
+ {"claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, also when it is sent again", "test": "tests/undo.py", "line": "twice([gone(n) for n in group], asks=True, again=False)"}
 ]

@@ -1,6 +1,6 @@
 //! MCP tools: schemas, workspace path checks, budgets and asset manifests.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -684,6 +684,17 @@ fn secs(n: u64) -> Duration {
     Duration::from_secs(n)
 }
 
+/// Things from before this session that the same words could mean another of.
+#[derive(Default)]
+pub struct Unclear {
+    /// Until it was asked which one, for a change.
+    pub names: BTreeSet<String>,
+    /// For a delete, which always needs the person's words.
+    pub deletable: BTreeSet<String>,
+    /// Their words that did not settle it, by the name they were sent for.
+    pub said: BTreeMap<String, String>,
+}
+
 /// Per-connection state: the Blender bridge and tool selection.
 pub struct Session {
     pub bridge: Bridge,
@@ -706,7 +717,7 @@ pub struct Session {
     pub reached: bool,
     /// Things from before this session that the same words could mean another of, until it was
     /// asked which one. None: not looked yet.
-    pub unclear: Option<BTreeSet<String>>,
+    pub unclear: Option<Unclear>,
     /// What the last call did, in the same words for every tool (session::receipt).
     pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
