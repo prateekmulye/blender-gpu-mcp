@@ -172,6 +172,15 @@ def op_asset_override(args):
     return {"asset": record, "collection": root.name, "armatures": armatures}
 
 
+def _setup(scene):
+    """What must agree between the shots of a sequence."""
+    unit, view, cam = scene.unit_settings, scene.view_settings, scene.camera
+    return {"fps": round(scene.render.fps / scene.render.fps_base, 4), "units": {"system": unit.system, "meters": round(unit.scale_length, 6)},
+            "size": [scene.render.resolution_x, scene.render.resolution_y], "engine": scene.render.engine,
+            "color": {"display": scene.display_settings.display_device, "view": view.view_transform, "look": view.look, "exposure": round(view.exposure, 4)},
+            "camera": None if cam is None else {"name": cam.name, "lens_mm": round(cam.data.lens, 4), "sensor_mm": round(cam.data.sensor_width, 4)}}
+
+
 def op_shot_publish(args):
     target, record = _version_dir("shot", args)
     pins = {}
@@ -197,6 +206,7 @@ def op_shot_publish(args):
         raise OpError("shot publishes cannot use unmanaged compositor file outputs")
     record["assets"] = [pins[blend] for blend in sorted(pins)]
     record["frames"] = [scene.frame_start, scene.frame_end]
+    record["setup"] = _setup(scene)
 
     def write_blend(path):
         # Blender's remap preserves absolute links in saved author files.
