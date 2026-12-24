@@ -527,7 +527,7 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
 
-**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model).
+**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model). It looks for the words of the request and, since people often describe what looks wrong rather than name the tool, for what they mean: a table of word meanings (3.8 MB, from the open model potion-base-8M, MIT) is built in, so nothing is sent anywhere. After the best five it names up to seven more. It still misses some requests, and when a list looks wrong, the names in `toolsets` are the way in.
 
 ## Impossible geometry
 

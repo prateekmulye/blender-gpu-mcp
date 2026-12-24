@@ -15,6 +15,7 @@ mod moving;
 mod repair;
 mod replies;
 mod schema;
+mod sense;
 mod session;
 mod tools;
 mod tools_anim;

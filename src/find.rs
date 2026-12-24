@@ -141,9 +141,12 @@ const EDITS: &[&str] = &[
     "tweak",
 ];
 
-/// Tools that make a new thing. They come after the others for such a request.
+/// Tools that only make a new thing. They come after the others for such a request.
 fn creates(tool: &str) -> bool {
-    tool.starts_with("add_") || tool.ends_with("_new") || tool.ends_with("_make")
+    // This one also changes a light that exists.
+    tool != "add_light" && tool.starts_with("add_")
+        || tool.ends_with("_new")
+        || tool.ends_with("_make")
 }
 
 /// Every three words in a row, common ones too: "what is in my scene".
@@ -384,7 +387,48 @@ fn tool_index() -> &'static Index {
     })
 }
 
-/// Tools for a request, best first. Never lists the finder itself.
+/// Where each tool points in meaning: its name, what it says and what artists call it.
+fn tool_senses() -> &'static [Vec<f32>] {
+    static SENSES: OnceLock<Vec<Vec<f32>>> = OnceLock::new();
+    SENSES.get_or_init(|| {
+        let text = |t: &Tool| {
+            format!(
+                "{}. {} {}",
+                t.name.replace('_', " "),
+                t.description,
+                says(t.name)
+            )
+        };
+        searchable()
+            .iter()
+            .map(|t| crate::sense::of(&text(t)).unwrap_or_default())
+            .collect()
+    })
+}
+
+/// The tools nearest in meaning, best first, with how near.
+fn by_sense(text: &str) -> Vec<(usize, f32)> {
+    let Some(asked) = crate::sense::of(text) else {
+        return Vec::new();
+    };
+    let mut near: Vec<(usize, f32)> = tool_senses()
+        .iter()
+        .enumerate()
+        .map(|(i, t)| (i, crate::sense::alike(&asked, t)))
+        .collect();
+    near.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+    near
+}
+
+/// After the best five, this many more by name only: cheap to read, and one of them is often the one.
+const ALSO: usize = 7;
+
+/// How many of each list count, and how fast a place further down loses weight.
+const PLACES: usize = 40;
+const EASE: f64 = 10.0;
+
+/// Tools for a request, best first. Never lists the finder itself. Two lists are put together by
+/// place: the tools that share words with the request, and those that mean something like it.
 pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     let all = searchable();
     let mut order = tool_index().rank(&query(text));
@@ -398,6 +442,23 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
         *score += 2.0 * phrases(says(name)).intersection(&asked).count() as f64;
         if edits && creates(name) {
             *score *= 0.5;
+        }
+    }
+    order.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+    let mut both: HashMap<usize, f64> = HashMap::new();
+    let places = |i: usize| 1.0 / (EASE + i as f64);
+    for (place, (i, _)) in order.iter().take(PLACES).enumerate() {
+        *both.entry(*i).or_default() += places(place);
+    }
+    for (place, (i, _)) in by_sense(text).iter().take(PLACES).enumerate() {
+        *both.entry(*i).or_default() += places(place);
+    }
+    let mut order: Vec<(usize, f64)> = both.into_iter().collect();
+    if edits {
+        for (i, score) in &mut order {
+            if creates(all[*i].name) {
+                *score *= 0.5;
+            }
         }
     }
     order.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
@@ -558,10 +619,27 @@ pub fn tool() -> Tool {
         .read_only()
 }
 
+/// The start of a description, cut at a word.
+fn glance(text: &str) -> String {
+    let first = first_sentence(text).trim_end_matches(['.', ':']);
+    let mut out = String::new();
+    for w in first.split_whitespace() {
+        if out.len() + w.len() > 56 {
+            return out.trim_end_matches([',', ':', '(']).to_string() + "...";
+        }
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(w);
+    }
+    out
+}
+
 pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
     let task = args["task"].as_str().unwrap_or("");
     let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(5) as usize;
-    let found = tools(task, limit);
+    let mut found = tools(task, limit + ALSO);
+    let also = found.split_off(limit.min(found.len()));
     if found.is_empty() {
         return Err("nothing matches. Describe one action in other words, or call guide for a list of topics".into());
     }
@@ -596,6 +674,14 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
             ),
         );
     }
+    if !also.is_empty() {
+        let short: Vec<String> = also
+            .iter()
+            .map(|t| format!("{} ({})", t.name, glance(t.description)))
+            .collect();
+        text.push_str(&format!("Or one of these: {}\n", short.join("; ")));
+    }
+    let also: Vec<&str> = also.iter().map(|t| t.name).collect();
     let guides: Vec<String> = pages(task, 2).into_iter().map(|p| p.name).collect();
     if !guides.is_empty() {
         text.push_str(&format!("Guide pages: {}\n", guides.join(", ")));
@@ -606,7 +692,7 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
     }
     Ok(Outcome {
         text,
-        structured: json!({"tools": list, "guides": guides, "close_match": !weak}),
+        structured: json!({"tools": list, "also": also, "guides": guides, "close_match": !weak}),
         image_png: None,
     })
 }
@@ -616,7 +702,7 @@ mod tests {
     use super::*;
 
     /// Share of requests whose tool is in the first five.
-    fn recall(set: &str) -> (f64, Vec<String>) {
+    fn recall(set: &str, shown: usize) -> (f64, Vec<String>) {
         let file: Value = serde_json::from_str(include_str!("../tests/find_queries.json")).unwrap();
         let list = file[set].as_array().unwrap();
         let mut missed = Vec::new();
@@ -628,13 +714,17 @@ mod tests {
                 .iter()
                 .map(|v| v.as_str().unwrap())
                 .collect();
-            let got: Vec<&str> = tools(ask, 5).iter().map(|t| t.name).collect();
+            let got: Vec<&str> = tools(ask, shown).iter().map(|t| t.name).collect();
             if !want.iter().any(|w| got.contains(w)) {
                 missed.push(format!("{ask:?} wants {want:?}, got {got:?}"));
             }
         }
         let share = 1.0 - missed.len() as f64 / list.len() as f64;
-        println!("{set}: {:.0}% of {}", share * 100.0, list.len());
+        println!(
+            "{set}: {:.0}% of {} in the first {shown}",
+            share * 100.0,
+            list.len()
+        );
         (share, missed)
     }
 
@@ -643,7 +733,7 @@ mod tests {
         // Floors, so a change can't quietly make search worse. The held-out
         // number is the honest one; docs/PROOF.md has what it measures now.
         for (set, least) in [("tune", 0.9), ("held_out", 0.75)] {
-            let (share, missed) = recall(set);
+            let (share, missed) = recall(set, 5);
             for m in &missed {
                 println!("  missed {m}");
             }
@@ -659,6 +749,21 @@ mod tests {
             );
             assert!(share >= least, "{set}: {share:.2}\n{}", missed.join("\n"));
         }
+    }
+
+    /// Someone who describes what looks wrong, or what they wish for, uses none of a
+    /// tool's words. The right one is then among the names shown.
+    #[test]
+    fn a_problem_in_plain_words_finds_a_tool() {
+        let (first, _) = recall("problems", 5);
+        let (share, missed) = recall("problems", 5 + ALSO);
+        println!(
+            "measured: {:.0}% in the first five, {:.0}% among all names shown",
+            first * 100.0,
+            share * 100.0
+        );
+        assert!(share >= 0.75, "{share:.2}\n{}", missed.join("\n"));
+        assert_eq!(glance("Aim it, then go. More."), "Aim it, then go");
     }
 
     /// An edit of something that exists finds the tool that edits it, however
