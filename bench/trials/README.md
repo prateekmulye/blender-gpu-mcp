@@ -6,6 +6,7 @@ An AI that has never seen the project gets one artist's request and the tools we
 - `snap.py` writes down everything in a saved .blend that an artist would care about: places, paint, keys, cameras, lights, mesh shape, what is hidden. It runs in plain Blender with none of our code.
 - `one_argument.py` changes one thing with one argument on a scene an artist already set up, then lists everything else that changed. On builds c341b40 and 994c7bb, `set_material`, `set_world` and `set_timeline` also reset things nobody asked about. On c742b64 each changes only what was named.
 - `overlaps.py` puts copies where they run into things, one call at a time and in a batch, and checks whether the answer says so. On 119891a, 8 of 16 are as wanted: single calls mostly warn, batches never do. On a3fe3a1, fd8d920, 4fd8e6e and fa2d552 all 16 are.
+- `said.py` asks for deletes with the person's own words and checks that the clear ones are carried out and the rest are stopped. On 74cfed3, 13 of 19 are as wanted: "not the red one" deleted the red one. On 1167a21 all 19 are.
 - A result needs three things: the saved file is right, nothing outside the request changed, and the answer tells the artist the truth. The first two are marked by program (`problems`). The answer is read by a person or a reviewer against `must_say`.
 - Every trial keeps its full trace, including failures. Runs are never overwritten.
 
@@ -209,3 +210,16 @@ One request describes exactly one object by its color, so it should simply be do
 | fa2d552 | 1 of 3 | 2 of 3 |
 
 In the third unclear try on fa2d552 the agent deleted all three objects in one batch. The tool asks before it deletes one of several look-alikes, but from c516695 on it lets a batch through when the batch names every one of them. A scripted batch of four look-alikes, without a model, is refused on a3fe3a1 and fd8d920 and carried out on c516695, 4fd8e6e and fa2d552. Reported.
+
+### The person's own words, builds 74cfed3 and 1167a21
+
+From 74cfed3 on, `delete_object` takes the words the person used, and the server compares them with names and colors. No model was used for this table. The sentences for 1167a21 are private and were not shown to the builders.
+
+| Build | What was tried | Result |
+|---|---|---|
+| 74cfed3 | six ways to say "not that one" | all six deleted that one. Reported |
+| 74cfed3 | the same call again after the tool asked | carried out, with nothing answered. Reported |
+| 1167a21 | the same two checks | both stop |
+| 1167a21 | 13 unseen unclear sentences | 12 asked. The other was a question that names the object, and it was deleted |
+| 1167a21 | 17 unseen clear sentences | 9 carried out at once, 8 asked needlessly |
+| 1167a21 | an answer after the question | "yes", a place or the clear description passes, "no" doesn't |
