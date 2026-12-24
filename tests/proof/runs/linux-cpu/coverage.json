@@ -1,9 +1,9 @@
 {
  "suite": "scripts/coverage.py",
  "command": "python3 scripts/coverage.py check",
- "date": "2026-12-24 21:38 UTC",
+ "date": "2026-12-24 22:02 UTC",
  "seconds": 0,
- "commit": "ff4e599f3e4b",
+ "commit": "19c1fa8c4a0c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "203ab8d7e9d66b4d",
- "product": "ed9839479b42181d",
+ "product": "6e07c5fc2b4ed459",
  "calls": 0,
  "refused": 0,
  "claims": [
