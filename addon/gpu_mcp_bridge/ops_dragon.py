@@ -404,6 +404,10 @@ def op_dragon_new(args):
         m.add(p, fc, 0, w, along=along, across=across, lock=np.full(len(p), (i * .618) % 1))
     mane = m.make(f"{name} Mane", [_hair(f"{name} Mane", _shade((front[0], front[1] * .72, front[2] * .6), .80), _shade((front[0] * 1.15, front[1] * 1.75, front[2] * 4.2), 1.0))], rig)
     rig.scale = (size,) * 3
+    for m in {m for o in (body, mane) for m in o.data.materials}:
+        for n in m.node_tree.nodes:
+            if n.type == "BUMP":        # its height is in world meters: a big dragon needs deeper scales to show any
+                n.inputs["Distance"].default_value *= size
     rig.location = loc
     rig[KEY] = json.dumps({"version": 1, "length": size * 26})
     for b in rig.pose.bones:

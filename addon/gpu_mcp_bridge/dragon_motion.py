@@ -174,10 +174,15 @@ def _travel(score, frames, fps):
     return at, here
 
 
-def frame_of(d, lean=0.0):
-    """Turn that points -Y along d and keeps the back up, leaned over by some degrees."""
+def frame_of(d, lean=0.0, near=None):
+    """Turn that points -Y along d and keeps the back up, leaned over by some degrees.
+    Straight up or down no side is up: `near`, the side of the joint before, then decides, so the body can't flip over."""
     d = unit(d)
-    left = unit(np.cross(np.broadcast_to(Z, d.shape), d))
+    left = np.cross(np.broadcast_to(Z, d.shape), d)
+    if near is not None:
+        near = near - d * np.sum(near * d, -1, keepdims=True)
+        left = left + .5 * near
+    left = unit(left)
     up = np.cross(d, left)
     a = np.radians(np.asarray(lean))[..., None]
     left, up = left * np.cos(a) - up * np.sin(a), up * np.cos(a) + left * np.sin(a)
@@ -248,12 +253,13 @@ def fly(score, fps, frames, size=1.0):
     Gl, pos, L = {}, {}, {}
     R = frame_of(blur(unit(front[:, 1] - back[:, 1]), .06, fps), -lean)
     Gl["root"], pos["root"] = R, chest
-    prev, p0, name = R, chest, None
+    prev, p0, side_ = R, chest, frame_of(unit(front[:, 1] - back[:, 1]))[..., 0]
     for i in range(ds.SPINES):
         n = f"spine.{i + 1}"
         d = unit(back[:, i] - back[:, i + 1])
         wait = ds.STEP * size * i / np.maximum(blur(speed, .5, fps), 2.0 * size)
-        g = frame_of(d, -late(lean, wait, fps))
+        side_ = frame_of(d, near=side_)[..., 0]
+        g = frame_of(d, -late(lean, wait, fps), near=side_)
         Gl[n], pos[n] = g, p0
         p0 = p0 - d * ds.STEP * size
         # bones point to the tail: their own rest turn is the same as the body's
