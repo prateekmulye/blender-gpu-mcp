@@ -113,3 +113,19 @@ Two jobs from the first private set, on e2185c6, seed 733:
 The first try at retiming doesn't count. Our own tests used up the memory and the system stopped the model halfway.
 
 The seconds are not comparable between rows, because other tests used the processor during some of them.
+
+## The same jobs on 79cd65d, 84b16e6 and c10049b, 24 December 2026
+
+Seed 811, one try each. 79cd65d says which way a move went in the picture. 84b16e6 adds a move as the camera sees it, a copy command, and a note that names objects that are easy to mix up. c10049b adds taking back one object's last change.
+
+| Kind of job | Build | Saved file | Calls | Seconds |
+|---|---|---|---|---|
+| move things left in the camera's view | 79cd65d | wrong: moved one of four things, to the right. The tool answered "0.1 m right" and the agent told the artist "left" | 2 | 136 |
+| move things left in the camera's view | 84b16e6 | wrong by one part: all four things went left, but a light inside the lamp, which is a separate object, stayed | 5 | 164 |
+| move one of two similar objects | 79cd65d | wrong: never saw the second one, and left the first hanging 11 cm above the floor | 3 | 251 |
+| move one of two similar objects | 84b16e6 | wrong: read the note, called the request ambiguous, guessed anyway, and left it hanging the same way | 2 | 281 |
+| copy an object twice | 79cd65d | not finished: found the copying tool, then ran into our 25 minute limit | | 1,500 |
+| put one thing back, keep a later change | c10049b | wrong: had the new command in its list, didn't use it, and asked where the thing used to be | 0 | 162 |
+| copy an object twice | c10049b | wrong by one part: two real copies in the right place, but of the wrong object. The request named it by color and the object list shows no colors | 7 | 774 |
+| delete the one object that was clearly described | c10049b | nothing deleted: asked which one. It was described by color. On b7295a8 the agent guessed the color from a material name and was lucky | 1 | 171 |
+| measure two objects and say if they fit | c10049b | right | 1 | 180 |

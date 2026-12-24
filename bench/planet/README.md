@@ -63,6 +63,15 @@ With private files:
 | e825b21, eaf6338, f68796b | edits to single copies in a scatter | two wrong-copy faults on the way. On f68796b, 13 hand changes to the ground and no edit on a wrong copy |
 | eaf6338, f68796b | a correction to part of the picture | circle too big at half size and target behind the camera, both fixed in f68796b. Undo leaves no pixel changed |
 | f68796b | numbered close-ups of 2, 4 and 6 candidates | numbers and targets agree. The question uses the same words for look-alikes |
+| 79cd65d | output schemas | 261 of 261 tools name their fields. Answers from 66 tools on a private scene all fit, but `keyframe`, `optic_material` and `uv_info` give a field that isn't listed |
+| 79cd65d | tool search, the same 36 sentences | 27 in the first five, 31 found at all |
+| 79cd65d | which way a move went in the picture | right for 15 of 15 moves, with cameras in front, behind, rolled and overhead, and for a child of a turned object |
+| 79cd65d | heights of hidden objects after reopening | 7 of 7 objects right |
+| 84b16e6 | copy an object | the copy has its own mesh, shape keys, modifiers, paint, animation and parts. Repainting it left the original alone |
+| 84b16e6 | names that are easy to mix up | in a scene with 68 objects, exactly the 6 planted groups |
+| c10049b | take back one object's last change, later work stays | right in every ordinary case. Three faults reported: a joined object's other half is lost, and two replies claim success when nothing changed |
+| 6b6467f, c10049b | `transform` with `apply` on an object that shares its mesh | refused, but the object keeps the scale, turn and place that were refused |
+| b7295a8, c10049b | `render` with its own size, engine and samples | overwrites the settings saved in the artist's file. Reported |
 | fbb7cd8 | the same close-ups, now with places in words | the words fit where the camera sees all 12 candidates tried. Three grid cases repeated, no wrong copy |
 
 Frame reuse on 1263d14, timed alone on 4 cores: 8 frames, 640 by 360, 6 samples, Cycles, one simple scene. Three pairs for each case, each in a fresh session. This is a first look, not a figure to quote.
