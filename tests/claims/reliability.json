@@ -298,5 +298,15 @@
   "claim": "When an even grid is pushed along by exactly one step, an edit to one copy never lands on its neighbor",
   "test": "tests/release_gate.py",
   "line": "assert hand(BIG, \"grid-pushed.blend\") in ([], [2.5, 2, 0])"
+ },
+ {
+  "claim": "In an open Blender window, a change is saved without first drawing a preview picture, which stops the window",
+  "test": "tests/live_check.py",
+  "line": "assert b\"TEST\" not in f.read(4096), \"a preview picture was drawn for a save nobody looks at\""
+ },
+ {
+  "claim": "A file saved in the middle of an edit opens in an open Blender window, and work can go on",
+  "test": "tests/live_check.py",
+  "line": "assert opened[\"was_open_for_editing\"] == [\"Half done\"], opened"
  }
 ]

@@ -2,15 +2,15 @@
  "suite": "tests/release_gate.py",
  "tools": {
   "exact_apply": {
-   "ok": 2,
+   "ok": 3,
    "refused": 4
   },
   "exact_find": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "exact_plan": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "look_apply": {
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "open_blend": {
-   "ok": 11,
+   "ok": 13,
    "refused": 0
   },
   "render_animation": {
@@ -30,7 +30,7 @@
    "refused": 0
   },
   "save_blend": {
-   "ok": 9,
+   "ok": 10,
    "refused": 0
   },
   "scatter": {
