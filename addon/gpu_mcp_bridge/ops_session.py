@@ -63,7 +63,8 @@ def op_session_load(args):
 def op_open_blend(args):
     """Open an artist's file as it is."""
     src = _path(args, "path", (".blend",), must_exist=True)
-    if not bpy.app.background and bpy.data.is_dirty and not args.get("discard"):
+    from . import hands
+    if not bpy.app.background and bpy.data.is_dirty and hands.ever() and not args.get("discard"):
         raise OpError("the open scene has unsaved work. Save it first, or pass discard to drop it")
     try:
         bpy.ops.wm.open_mainfile(filepath=src, load_ui=False, use_scripts=False)
@@ -76,6 +77,13 @@ def op_open_blend(args):
     rest = [{k: e[k] for k in ("id", "about", "problem", "request") if k in e} for e in op_exact_plan({})["edits"] if e.get("problem") and e["state"] == "in the scene" and "is hidden by the edit" not in e["problem"]]
     return {**({"exact_edits_that_lost_their_place": rest} if rest else {}), "scene": bpy.context.scene.name, "objects": len(bpy.context.scene.objects), "camera": bpy.context.scene.camera.name if bpy.context.scene.camera else None,
             **({"was_open_for_editing": left} if left else {}), "worlds_you_can_edit": [c.name for c in bpy.data.collections if c.get("bgmcp_world")], "missing_linked_files": missing, "missing_images": lost}
+
+
+def op_hands(args):
+    """For the server, before it changes the scene or goes back to an earlier save."""
+    import bpy
+    from . import hands
+    return {**hands.status(), "objects": len(bpy.context.scene.objects)}
 
 
 def op_ping(args):
@@ -98,5 +106,6 @@ OPS = {
     "session_save": op_session_save,
     "session_load": op_session_load,
     "ping": op_ping,
+    "hands": op_hands,
     "open_blend": op_open_blend,
 }

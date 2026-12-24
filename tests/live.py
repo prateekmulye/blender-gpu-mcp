@@ -34,6 +34,7 @@ from gpu_mcp_bridge import live
 exe, ws = sys.argv[-2:]
 assert bpy.app.background and Path(live.token_path()).resolve().is_relative_to(Path(ws).resolve().parent)
 Path(ws).mkdir()
+live.LINGER = 0  # so that this script can stand between two requests
 live.start(0, ws)
 port = live._state["server"].getsockname()[1]
 p = subprocess.Popen([exe, "serve", "--live", "--port", str(port), "--workspace", ws, "--toolsets", "all"],
@@ -68,10 +69,13 @@ def pump_reply():
     raise AssertionError("no reply from the server")
 
 
-def wait_for_job():
+def wait_for_job(op="add_primitive"):
+    """The server first asks what was done by hand, and may save that. Run what comes before `op`."""
     for _ in range(500):
-        if not live._state["jobs"].empty():
+        waiting = list(live._state["jobs"].queue)
+        if waiting and waiting[0][0]["op"] == op:
             return
+        live._state["pump"]()
         time.sleep(0.01)
     raise AssertionError("no live job queued")
 
@@ -117,7 +121,7 @@ try:
     for prefix in ([], [{"tool": "list_workspace"}]):
         cubes = [{"tool": "add_primitive", "args": {"name": f"Item{i}", "kind": "cube"}} for i in range(24)]
         send("batch", stop_on_error=False, steps=prefix + cubes)
-        wait_for_job()
+        wait_for_job("ping" if prefix else "add_primitive")
         live.stop()
         live.start(port, ws)
         reply = pump_reply()

@@ -6,6 +6,9 @@
 The token arrives in the BGMCP_TOKEN environment variable (never on the
 command line, where other processes could read it). The bridge listens on a
 free loopback port and prints "BGMCP_READY <port>" once it is ready.
+
+With --window after DIR (and without --background) the same Blender has a window that
+shows the work as it happens. It stays open when the server has gone.
 """
 
 import os
@@ -18,14 +21,17 @@ from gpu_mcp_bridge import VERSION, bridge  # noqa: E402
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if len(argv) != 2 or argv[0] != "--workspace":
-        print("usage: headless.py -- --workspace DIR", file=sys.stderr)
+    window = argv[2:] == ["--window"]
+    if len(argv) != 2 + window or argv[0] != "--workspace":
+        print("usage: headless.py -- --workspace DIR [--window]", file=sys.stderr)
         sys.exit(2)
     workspace = os.path.realpath(argv[1])
     token = os.environ.pop("BGMCP_TOKEN", "")
     if len(token) < 32:
         print("BGMCP_TOKEN missing or too short", file=sys.stderr)
         sys.exit(2)
+    if window:
+        return show(workspace, token)
     bridge.configure(workspace)
     server = bridge.listen(0)
     print(f"BGMCP_READY {server.getsockname()[1]}", flush=True)
@@ -33,6 +39,22 @@ def main():
         bridge.serve_blocking(server, token, VERSION)
     finally:
         server.close()
+
+
+def show(workspace, token):
+    import signal
+
+    import bpy
+    from gpu_mcp_bridge import live, watch
+
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_IGN)  # the server, which reads our output, may end first
+    view = bpy.context.preferences.view
+    view.show_splash = False
+    bpy.context.preferences.use_preferences_save = False  # these are not the person's own preferences
+    watch.open_view(own=True)
+    port = live.start(0, workspace, token)
+    print(f"BGMCP_READY {port}", flush=True)
 
 
 main()

@@ -361,7 +361,10 @@ def op_gpu_info(args):
 
 
 def op_reset_scene(args):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if bpy.app.background:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+    else:  # an open window: its layout, add-ons and preferences are the person's, and this bridge may be one of the add-ons
+        bpy.ops.wm.read_homefile(use_empty=True, load_ui=False)  # use_factory_startup would replace the layout after all
     scene = _scene()
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0

@@ -7,6 +7,7 @@
 #                                              # exports in three.js, Phaser and Bevy
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py opens its own
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
@@ -44,6 +45,7 @@ echo "policy checks passed"
 if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   python3 tests/live.py target/debug/blender-gpu-mcp
+  python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema

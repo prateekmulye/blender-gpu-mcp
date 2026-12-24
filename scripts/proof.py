@@ -141,7 +141,7 @@ def run_one(name, path, args, exe, who):
         log, ws, out = Path(tmp) / "calls.jsonl", Path(tmp) / "ws", Path(tmp) / "witness.json"
         ws.mkdir()
         rel = path.relative_to(ROOT).as_posix()
-        env = {**os.environ, "BGMCP_PROOF": str(log), "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**os.environ, "BGMCP_PROOF": str(log), "BGMCP_HEADLESS": "1", "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
         if not words:
             env.update(BGMCP_WITNESS_RUN=rel, BGMCP_WITNESS_OUT=str(out), BGMCP_WITNESS=str(ROOT / "scripts" / "witness.py"))
             runner = env["BGMCP_WITNESS"]

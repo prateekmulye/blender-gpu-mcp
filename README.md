@@ -62,7 +62,7 @@ python3 scripts/proof.py page                       # write the proof page again
 ### Not proven yet
 
 - **Most tests on a Mac, and other graphics chips.** On an Apple M5 Pro four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. The rest are recorded on Linux with a processor. NVIDIA, AMD and Intel graphics chips have not been tried.
-- **Blender's own window.** Live mode has a connection test, not a long working session.
+- **A person at the open window.** Working side by side is tested with a script that plays the artist, on a virtual screen without a graphics card.
 - **Windows and Godot.** Not tried.
 - **Maya, Houdini, Nuke, Resolve, Premiere, Avid, Unreal and paid AI video models.** The files are checked with open libraries, not in those programs.
 
