@@ -42,7 +42,7 @@ Blender 5.3 (a window in front of you, or without one where there is no screen)
 
 ### In front of you
 
-The first tool call opens Blender in a window, and every edit happens there while you watch ([design](../design/0002-in-front-of-the-artist.md)). Put the window on a second screen if you like: it opens in the same place next time.
+The first tool call opens Blender in a window, and every edit happens there while you watch ([design](../design/0002-in-front-of-the-artist.md)). On a Mac it comes to the front and the first time fills your biggest screen. Move it where you like: it opens in the same place next time.
 
 - **It follows the work.** The view moves to what each step changes, puts a box around it, draws a line from where a moved thing was, and says in words what is being done. A finished render appears in a corner for ten seconds. When you turn the view yourself, it is yours for 20 seconds. `Back to Previous`, at the top, brings all of Blender's editors back.
 - **Work in it at any time.** What you change by hand is told to the assistant in words with its next reply ("House: location [0,0,1] to [3,1,1]"), taken from Blender's own data, so it needs no picture to notice. Your work wins: a step that names something you changed, which the assistant has not been told about, is refused once with what you changed. While you drag something, or have a shape open for editing, a change waits up to 20 seconds and is then refused.

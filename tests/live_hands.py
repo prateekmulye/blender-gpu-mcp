@@ -244,6 +244,8 @@ try:
     check("the next session goes on in the same window", "still open" in t and pids() == first, (t[:300], pids()))
     check("with what was done in between", "Cone: location" in t and s.place("Cone") == [9, 9, 0], t[:500])
     s.do("transform", name="House", location=[1, 0, 1])
+    time.sleep(1.5)
+    check("and no longer says that the assistant has finished", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._v.over") is None)
 
     # The server is killed, not closed.
     s.p.send_signal(signal.SIGKILL)
