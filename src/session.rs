@@ -801,7 +801,7 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
                 false => e,
             })?;
             if !top {
-                keep_by_hand(sess)?; // the batch began before there was a Blender to ask
+                keep_by_hand(sess, true)?; // the batch began before there was a Blender to ask
             }
         }
     }
@@ -809,7 +809,8 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         || tool == "batch"
         || (tool == "checkpoint" && args["action"] != "list");
     if top && watched && tool != "checkpoint" && sess.bridge.is_connected() {
-        keep_by_hand(sess)?;
+        let changes = tool == "batch" || is_mutating(tool) && !FILES_ONLY.contains(&tool);
+        keep_by_hand(sess, changes)?;
         which_one(sess, tool, &args)?;
     }
     let before_seq = sess.durable.as_ref().map(|d| d.seq);
@@ -962,7 +963,9 @@ pub fn finish(sess: &mut Session) {
 
 /// The artist changed the open scene since the last save: save it as a step of its own before
 /// the assistant changes anything, so undo takes back the assistant's step and nothing else.
-fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
+/// A step that `changes` the scene does not run when that save fails: only the save can bring
+/// the artist's work back, no journal has it.
+fn keep_by_hand(sess: &mut Session, changes: bool) -> Result<(), String> {
     if !sess.bridge.is_live() || sess.durable.is_none() {
         return Ok(());
     }
@@ -975,6 +978,14 @@ fn keep_by_hand(sess: &mut Session) -> Result<(), String> {
         d.record(BY_HAND, &json!({"names": r["names"]}));
         d.force_autosave = true;
         autosave(sess);
+        let d = sess.durable.as_mut().unwrap();
+        if changes && d.force_autosave {
+            let why = d.notice.pop().unwrap_or_default();
+            let why = why.split("; the journal").next().unwrap_or("");
+            return Err(format!(
+                "Not done, nothing was changed: the open scene could not be saved first, so this could not be undone. {why}). Check that the disk has room and the workspace can be written to, then send it again"
+            ));
+        }
     }
     Ok(())
 }
@@ -1974,7 +1985,7 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
     if sess.depth > 1 {
         return Err("undo cannot run inside a batch".into());
     }
-    keep_by_hand(sess)?; // what the artist did since the last save is a step of its own
+    keep_by_hand(sess, true)?; // what the artist did since the last save is a step of its own
     if !save_now(sess) {
         return Err("undo was not done: the scene as it is now could not be saved first".into());
     }
