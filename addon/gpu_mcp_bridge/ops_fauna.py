@@ -27,6 +27,7 @@ ASK = ("kind", "count", "size", "at", "reach", "on", "height", "speed", "rest", 
 
 class _Animals(_Kit):
     name = "animals"
+    plants = False  # nothing grows otherwise because of them
     default = {"kind": None, "count": 6, "size": None, "at": None, "reach": None, "on": None, "height": None, "speed": None, "rest": 8.0, "round": 60.0, "awake": None, "together": False}
     rules = {"kind": "kind", "count": "count", "size": (0.02, 20), "at": "xy", "reach": (0.5, 5000), "on": "places", "height": (0.5, 500), "speed": (0.02, 60), "rest": (1, 600), "round": (8, 600), "awake": "awake", "together": "bool"}
 

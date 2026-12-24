@@ -1,0 +1,37 @@
+[
+ {
+  "claim": "A later year holds the same trees in the same places, grown older",
+  "test": "tests/ecology.py",
+  "line": "self.assertGreater(sum(now[k][2] > was[k][2] for k in same), 0.95 * len(same))"
+ },
+ {
+  "claim": "Going back to an earlier year gives exactly the wood that stood then",
+  "test": "tests/ecology.py",
+  "line": "self.assertEqual({k: stands(k) for k in first}, first)"
+ },
+ {
+  "claim": "A cleared patch is bare in that year and has grown back forty years later",
+  "test": "tests/ecology.py",
+  "line": "self.assertGreater(len(near(stands(\"birches\"), self.AT, self.R)), 0.6 * before)"
+ },
+ {
+  "claim": "Three years after a clearing, a control patch far from it is the same to the last plant",
+  "test": "tests/ecology.py",
+  "line": "self.assertEqual(far(), was)"
+ },
+ {
+  "claim": "Never more plants stand than the most that was set",
+  "test": "tests/ecology.py",
+  "line": "self.assertLessEqual(max(sum(r[\"stand\"].values()) for r in told()[\"years\"]), 300)"
+ },
+ {
+  "claim": "A tree moved by hand stays where it was put and grows on with the years",
+  "test": "tests/ecology.py",
+  "line": "self.assertGreater(now[2], spot[2] * 1.2)"
+ },
+ {
+  "claim": "A tree taken out by hand does not come back in a later year",
+  "test": "tests/ecology.py",
+  "line": "self.assertFalse(set(k) & set(stands(\"birches\")))"
+ }
+]

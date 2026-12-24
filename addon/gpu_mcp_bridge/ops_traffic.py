@@ -27,6 +27,7 @@ E.EXTRA.update({k: ("FLOAT_VECTOR", "vector") for k in (*TABLE, "hub", "shows")}
 
 class _Traffic(_Kit):
     name = "traffic"
+    plants = False  # nothing grows otherwise because of them
     default = {"on": None, "count": 8, "size": 4.3, "speed": None, "round": None, "signals": False, "side": "right"}
     rules = {"on": "names", "count": "count", "size": (0.5, 30), "speed": (0.5, 60), "round": (20, 600), "signals": "bool", "side": "side"}
 

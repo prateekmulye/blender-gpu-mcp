@@ -1591,6 +1591,8 @@ def _layer_then(p, part, root, o, make):
 def _stamp(m):
     """One number per plant for all it was made with, so that one moved by hand can be told from the rest."""
     n = len(m["id"])
+    if not n:
+        return np.zeros(0, np.int32)
     rows = np.concatenate([np.ascontiguousarray(m[k]).reshape(n, -1).view(np.uint32) for k in ("co", "variant", "grow", "turn")], 1).astype(np.uint64)
     h = np.full(n, 0x9E3779B97F4A7C15, np.uint64)
     for c in rows.T:
@@ -1649,6 +1651,9 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
             if got == "follow":
                 co = co.copy()
                 co[:, 2] += d.astype(np.float32)
+    older = M.KITS["ecology"].older(p, ident, made, hand) if "born" in made else None
+    if older is not None:
+        hand = {**hand, "grow": older}
     keep = ~np.isin(made["id"], np.concatenate([hand["gone"], hand["id"]]))
     if len(co):  # a new plant keeps its distance from yours
         for k in np.flatnonzero(keep & ~np.isin(made["id"], hand["there"]) & ("made" not in made)):
@@ -1658,7 +1663,7 @@ def _with_yours(p, ident, made, hand, was, land, gap, clash):
     order = np.argsort(out["id"], kind="stable")
     out = {k: v[order] for k, v in out.items()}
     # Nothing to write if the hand's own changes are all that set the scene apart from what would be made.
-    out["still"] = np.array_equal(out["variant"][np.lexsort(out["co"].T)], hand["sorts"]) and np.array_equal(out["co"][np.lexsort(out["co"].T)], hand["at"][np.lexsort(hand["at"].T)])
+    out["still"] = older is None and np.array_equal(out["variant"][np.lexsort(out["co"].T)], hand["sorts"]) and np.array_equal(out["co"][np.lexsort(out["co"].T)], hand["at"][np.lexsort(hand["at"].T)])
     return {**out, "dropped": made["dropped"], "cleared": made.get("cleared", hand["cleared"]), "all": np.union1d(made.get("all", made["id"]), hand["gone"])}
 
 
@@ -1888,12 +1893,17 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         look["crown"] = F.crown_width(layer)
     deps = [M.VERSION, spec["seed"], look, sorted(q["id"] for q in gone), [[i, np.array(o.matrix_world.translation).round(5).tolist()] for i, o in live],
             [[_outline(p.refs[a["object"]]), a["distance"]] for a in avoid], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
-            [h["seen"] for h in spec["hold"]], *(kit.stamp(spec) for k, kit in M.KITS.items() if spec[k])]
+            [h["seen"] for h in spec["hold"]], *(kit.stamp(spec) for k, kit in M.KITS.items() if spec[k] and getattr(kit, "plants", True))]
     if surface is not None:
         deps += [_outline(surface), spec["size"]]
     else:
         deps += [M.digest(land.z, land.shore, land.path)]
-    deps += F.canopy_key(p, layer)
+    years = M.KITS["ecology"].of(spec, ident)
+    if years:
+        deps += [M.KITS["ecology"].key(p, years)]
+        p.first.pop(ident, None)  # who stands is up to the years, not to who stood before
+    else:
+        deps += F.canopy_key(p, layer)
     rec = known.get(ident)
     o = there.get(ident, [None])[0]
     key = M.digest(deps, p.first.get(ident))
@@ -1907,7 +1917,9 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     # small enough that every plant counts. Grass by the thousand is only a texture and follows the rules alone.
     if p.way not in ("undo", "redo", "back_to"):
         ids = _values(o.data, "id", "value", 1, np.int32) if o is not None else None
-        if ids is not None and (layer["count"] is not None or len(ids) <= COMPOSED):
+        if years:
+            pass
+        elif ids is not None and (layer["count"] is not None or len(ids) <= COMPOSED):
             blob = sorted(set(ids.tolist()) | (set(hand["gone"].tolist()) if hand else set()))
             p.first[ident] = M.digest(blob)
             p.blobs[p.first[ident]] = blob
@@ -1937,14 +1949,16 @@ def _outline_local(o):
     return M.digest(o.instance_collection.name if S.shows(o) else o.data.name, m)
 
 
-def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
+def _places(p, layer, land, surface, gone, live, years=False):
+    """Every place a layer could use, which of them are allowed (ok), and what ruled out the others. With years, the places
+    one plant after another may take, before anything that depends on what else stands there."""
     spec = p.spec
     gap = layer["spacing"]
     if surface is not None:
         tree, lo, hi = _surface(surface)
     else:
         lo, hi = (land.x0, land.y0), (land.x0 + land.size, land.y0 + land.size)
-    share = M.share_for(layer["density"], gap) if layer["count"] is None else 1.0
+    share = M.share_for(layer["density"], gap) if layer["count"] is None and not years else 1.0
     may = None
     if surface is None and layer["shore"]:
         def may(x0, y0, x1, y1):
@@ -1995,7 +2009,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
     if layer["clump"] is not None and layer["clump"] < 1:
         patch = M.fbm(x / (gap * 9), y / (gap * 9), c["key"] + 9, 2)
         cut("clump", patch > _above(layer["clump"]))
-    if F.wild(layer):
+    if F.wild(layer) and not years:
         good, dark, trunk = F.fit(p, land if surface is None else None, layer, x, y, z, nor)
         if layer["under"]:
             cut("canopy", dark > F.SHADED)
@@ -2028,6 +2042,34 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
         for _i, o in live:
             t = o.matrix_world.translation
             cut("near_yours", np.hypot(x - t.x, y - t.y) >= gap * 0.999)
+    return c, ok, grow, z, nor, dropped
+
+
+def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
+    years = M.KITS["ecology"].of(p.spec, layer["id"])
+    if years:
+        c, keep, grow, z, nor, dropped, more = M.KITS["ecology"].stand(p, years, layer, land, gone, live)
+    else:
+        c, keep, grow, z, nor, dropped = _pick(p, layer, land, surface, gone, live, first, clash)
+        more = {}
+    if len(keep) > MAX_PLANTS:
+        raise OpError(f"{layer['id']}: {len(keep)} plants, at most {MAX_PLANTS}")
+    x, y = c["x"], c["y"]
+    keep = keep[np.argsort(c["id"][keep])]
+    i, j, q = c["i"][keep], c["j"][keep], c["k"][keep]
+    grow = grow[keep]
+    u = [None] + [M.rand(c["key"], i, j, q, n) for n in (4, 5)]
+    nor = nor[keep] if nor is not None else land.normal(x[keep], y[keep])
+    align = layer["align"] if layer["align"] is not None else 0.8 if layer["kind"] == "rock" else 0.0
+    turn = W._quats(nor, u[1] * math.tau, align, 0, None)
+    variant = np.searchsorted(np.cumsum(weights) / sum(weights), u[2], side="right").clip(0, len(weights) - 1)
+    pos = np.stack([x[keep], y[keep], z[keep] - (0.02 if layer["ground"] and surface is None else 0) * grow], -1)
+    return {"co": pos.astype(np.float32), "id": c["id"][keep].astype(np.int32), "variant": variant.astype(np.int32), "grow": grow.astype(np.float32), "turn": turn.astype(np.float32), "dropped": dropped, **{k: v[keep] for k, v in more.items()}}
+
+
+def _pick(p, layer, land, surface, gone, live, first, clash):
+    c, ok, grow, z, nor, dropped = _places(p, layer, land, surface, gone, live)
+    x, y, r, gap = c["x"], c["y"], c["rank"], layer["spacing"]
     k = np.flatnonzero(ok)
     late = ~np.isin(c["id"][k], first) if first is not None else np.zeros(len(k), bool)
     order = np.lexsort((c["id"][k], r[k], late))
@@ -2042,18 +2084,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
               ["fewer"], [layer["id"]], fits=len(keep), ruled_out=dropped)
     if want is not None:
         keep = keep[:want]
-    if len(keep) > MAX_PLANTS:
-        raise OpError(f"{layer['id']}: {len(keep)} plants, at most {MAX_PLANTS}")
-    keep = keep[np.argsort(c["id"][keep])]
-    i, j, q = c["i"][keep], c["j"][keep], c["k"][keep]
-    grow = grow[keep]
-    u = [None] + [M.rand(c["key"], i, j, q, n) for n in (4, 5)]
-    nor = nor[keep] if nor is not None else land.normal(x[keep], y[keep])
-    align = layer["align"] if layer["align"] is not None else 0.8 if layer["kind"] == "rock" else 0.0
-    turn = W._quats(nor, u[1] * math.tau, align, 0, None)
-    variant = np.searchsorted(np.cumsum(weights) / sum(weights), u[2], side="right").clip(0, len(weights) - 1)
-    pos = np.stack([x[keep], y[keep], z[keep] - (0.02 if layer["ground"] and surface is None else 0) * grow], -1)
-    return {"co": pos.astype(np.float32), "id": c["id"][keep].astype(np.int32), "variant": variant.astype(np.int32), "grow": grow.astype(np.float32), "turn": turn.astype(np.float32), "dropped": dropped}
+    return c, keep, grow, z, nor, dropped
 
 
 def _above(cover):

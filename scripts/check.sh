@@ -130,6 +130,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py   # what a rendered pond shows against Snell and Fresnel, falls, lakes and rings
   python3 tests/water_e2e.py target/debug/blender-gpu-mcp "$ws/water"   # a dam and a waterfall added after an artist worked on the banks
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/caves.py   # caves and tunnels: no gap between ground and rock, headroom, sculpting kept
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/ecology.py   # woods over the years: the same trees grown older, clearings that grow back, hand edits kept
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/traffic.py   # cars: apart, on their lane, all wheels down, queues at red that clear
   python3 tests/traffic_e2e.py target/debug/blender-gpu-mcp "$ws/traffic"   # cars after an artist reshaped the body and painted it
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/animals.py   # fish and birds: under water, apart, still feet, any frame alone
