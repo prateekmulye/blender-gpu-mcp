@@ -123,6 +123,8 @@ listed = tool("exact_plan")["edits"]
 assert [(e["id"], e["target"], e["state"]) for e in listed] == [("tip", new, "in the scene")], listed
 # The address read in the first session, before the artist gave the name to another object.
 said = tool("set_props", ok=False, target=tip, props={"radius": 2})
+assert "Antenna 1" in said and "nothing was changed" in said, said  # four antennas: which one is asked first
+said = tool("set_props", ok=False, target=tip, props={"radius": 2})
 assert "Comms mast" in said and "Nothing was changed" in said, said
 plan = tool("exact_plan", undo="tip")
 tool("exact_apply", undo="tip", plan=plan["plan"])
@@ -147,6 +149,8 @@ tool("set_props", target="objects/Antenna 3", props={"name": "Antenna 4"})
 said = tool("set_props", ok=False, target="objects/Antenna 4/data/splines/0/bezier_points/1", props={"radius": 2})
 assert "objects/Spare/" in said, said
 r = tool("exact_plan", id="far", target="objects/Ship 1", move={"by": [1, 0, 0], "unit": "mm", "space": "world"})
+said = tool("set_props", ok=False, target="objects/Ship 1", props={"location": [1000000, 0, 0]})
+assert "Ship 2" in said and "nothing was changed" in said, said  # and of four ships
 tool("set_props", target="objects/Ship 1", props={"location": [1000000, 0, 0]})
 said = tool("exact_plan", ok=False, id="far", target="objects/Ship 1", move={"by": [1, 0, 0], "unit": "mm", "space": "world"})
 assert "62.5 mm" in said and "Nothing was changed" in said, said
