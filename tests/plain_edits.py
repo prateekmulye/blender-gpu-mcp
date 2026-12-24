@@ -314,7 +314,14 @@ def main():
         want = [b - a for a, b in zip(row(name)["location"], at)]
         return math.degrees(math.acos(min(1, sum(a * b for a, b in zip(v, want)) / math.dist([0, 0, 0], want))))
 
-    got = call("transform", name="Cannon", point_at="Gate")
+    call("transform", name="Cannon", rotation_deg=[10, 0, 25])
+    got = call("transform", name="Cannon", point_at="Gate")  # level, as a car turns: it keeps the lean it had
+    assert "turned level" in got["faces"] and near(row("Cannon")["rotation_deg"][:2], [10, 0], 1e-3), got
+    x, y = row("Cannon")["rotation_deg"][2], math.degrees(math.atan2(5, -5)) + 90
+    assert abs((x - y + 180) % 360 - 180) < 0.1, (x, y)
+    call("add_primitive", kind="cube", name="Star", size=1, location=[1, 2, 9])
+    assert "straight above" in refused("transform", name="Cannon", point_at="Star")
+    got = call("transform", name="Cannon", point_at="Gate", tilt=True)
     assert "its -y side faces the middle of Gate" in got["faces"] and "degrees up" in got["faces"], got
     assert off("Cannon", [0, -1, 0], [-4, 7, 3]) < 0.1, row("Cannon")
     call("transform", name="Cannon", point_at="Gate", front="z")
@@ -327,8 +334,20 @@ def main():
     call("transform", name="Cannon", rotation_deg=[0, 0, 0])
     for mode in ("QUATERNION", "AXIS_ANGLE"):
         call("set_props", target="objects/Gate", props={"rotation_mode": mode})
-        call("transform", name="Gate", point_at="Cannon", front="x")
+        call("transform", name="Gate", point_at="Cannon", front="x", tilt=True)
         assert off("Gate", [1, 0, 0], [1, 2, 0.5]) < 0.1, (mode, row("Gate"))
+    # Inside a turned and stretched parent, and a light, which tips by itself.
+    call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
+    call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])
+    call("run_op", op="object.parent_set", objects=["Raft", "Mast"], props={"type": "OBJECT", "keep_transform": True})
+    call("transform", name="Mast", point_at="Cannon")
+    call("transform", name="Mast", point_at="Cannon", tilt=True)
+    call("add_primitive", kind="cone", name="Oar", size=1, location=[0, 0, 1])
+    call("set_props", target="objects/Oar", props={"parent": {"ref": "objects/Raft"}})  # this one takes on the stretch
+    assert "turned level" in call("transform", name="Oar", point_at="Cannon")["faces"]
+    call("add_light", name="Spot", kind="spot", location=[0, 0, 6])
+    assert "degrees down" in call("transform", name="Spot", point_at="Cannon")["faces"]
+    assert off("Spot", [0, 0, -1], [1, 2, 0.5]) < 0.1, row("Spot")
     for frame, turn in ((1, 0), (20, 360)):  # a full turn, on a model that came with quaternions
         call("keyframe", name="Gate", frame=frame, rotation_deg=[0, 0, turn])
     call("set_props", target="scene", props={"frame_current": 5})

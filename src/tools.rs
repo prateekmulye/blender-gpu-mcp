@@ -232,7 +232,7 @@ fn core_tools() -> Vec<Tool> {
                      "in_view":{"type":"boolean","description":"move_by as the camera sees it: x right, y away, z up."},
                      "bottom":{"type":"number","minimum":-10000,"maximum":10000,"description":"Put its lowest point at this world height."},
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Replaces the scale it has."),"resize_by":vec3("Times its size now. [1,1,1.2] is 20% taller."),
-                     "point_at":name("Turn it to face this object."),"front":{"enum":["x","-x","y","-y","z","-z"],"description":"Its side that faces it (-y)."},"apply":{"type":"boolean"},
+                     "point_at":name("Turn it to face this."),"front":{"enum":["x","-x","y","-y","z","-z"],"description":"Side that faces it (-y)."},"tilt":{"type":"boolean"},"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
         t("delete_object", "Delete an object.", obj(json!({"name":name("Object name.")}), &["name"]), false),
         t("join_objects", "Join mesh objects into one.",

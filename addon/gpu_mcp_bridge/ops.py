@@ -1085,27 +1085,54 @@ FRONTS = {"x": "X", "-x": "-X", "y": "Y", "-y": "-Y", "z": "Z", "-z": "-Z"}
 
 
 def _point_at(o, args):
-    """Turn it so that one of its sides faces the middle of another object. Its top stays up as far as that allows."""
+    """Turn it so that one of its sides faces the middle of another object. What stands or floats turns level, as a car
+    would; cameras, lights and a top or bottom side tip toward it, and so does anything with tilt."""
     target = _obj(_name(args, "point_at"))
     if target == o:
         raise OpError("point_at names the object to point at, not the one that turns")
     front = args.get("front", "-z" if o.type in ("CAMERA", "LIGHT") else "-y")
     if front not in FRONTS:
         raise OpError(f"front must be one of {', '.join(FRONTS)}")
-    bpy.context.view_layer.update()
+    tilt = bool(args.get("tilt", front.endswith("z")))
+    axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
+    carried = (_world(o.parent) @ o.matrix_parent_inverse).to_3x3() if o.parent else mathutils.Matrix.Identity(3)
+    if abs(carried.normalized().determinant()) < 1e-6:
+        raise OpError(f"{o.parent.name}, which carries {o.name}, is squashed flat, so {o.name} can't be pointed. Nothing was changed")
+    carried *= 1 / carried.col[0].length  # only directions matter, and a tiny parent would not invert
+    above = carried.normalized().to_quaternion().to_matrix()
+    order = "XYZ" if o.rotation_mode in TURNS_BY else o.rotation_mode
+
+    def side():
+        bpy.context.view_layer.update()
+        return (_world(o).to_3x3().normalized() @ axis).normalized()
+
+    now = side()
     aim = _middle(target) - _world(o).translation
     if aim.length < 1e-6:
         raise OpError(f"{o.name} is in the middle of {target.name}, so there is no direction to point. Nothing was changed")
-    want = aim.to_track_quat(FRONTS[front], "Y" if front.endswith("z") else "Z")
-    above = _world(o.parent).to_3x3().normalized() @ o.matrix_parent_inverse.to_3x3().normalized() if o.parent else mathutils.Matrix.Identity(3)
-    _set_turn(o, (above.inverted() @ want.to_matrix()).to_euler("XYZ" if o.rotation_mode in TURNS_BY else o.rotation_mode))
-    bpy.context.view_layer.update()
-    axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
-    off = math.degrees((_world(o).to_3x3().normalized() @ axis).angle(aim))
+    rise = math.degrees(math.asin(max(-1, min(1, aim.normalized().z))))
+    if tilt:
+        want = aim.to_track_quat(FRONTS[front], "Y" if front.endswith("z") else "Z").to_matrix()
+        toward = aim.normalized()
+    else:
+        if abs(rise) > 89.9 or abs(now.z) > 0.999:
+            raise OpError(f"{'its ' + front + ' side looks straight up or down' if abs(now.z) > 0.999 else target.name + ' is straight above or below it'}, "
+                          "so a level turn can't face it. Give tilt true to tip it, or another front. Nothing was changed")
+        want = mathutils.Matrix.Rotation(math.atan2(aim.y, aim.x) - math.atan2(now.y, now.x), 3, "Z") @ above @ _turn(o).to_matrix()
+        flat = aim.xy.normalized() * now.xy.length
+        toward = mathutils.Vector((flat.x, flat.y, now.z))
+    local = above.inverted() @ want
+    # A stretched parent bends directions, so correct for it. Otherwise this turns nothing.
+    local = (local @ axis).rotation_difference(carried.inverted() @ toward).to_matrix() @ local
+    _set_turn(o, local.to_euler(order))
+    off = math.degrees(side().angle(toward))
     if off > 0.1:
         raise OpError(f"something else decides how {o.name} is turned (a constraint, for example), so it can't be pointed this way. Nothing was changed")
-    rise = math.degrees(math.asin(max(-1, min(1, aim.normalized().z))))
-    return f"its {front} side faces the middle of {target.name}" + (f", {abs(rise):.3g} degrees {'up' if rise > 0 else 'down'}" if abs(rise) > 0.5 else "") + ". If another side is its front, give front"
+    said = f"its {front} side faces the middle of {target.name}"
+    if abs(rise) > 0.5:
+        way = f"{abs(rise):.3g} degrees {'up' if rise > 0 else 'down'}"
+        said += f", {way}" if tilt else f". It turned level, and the middle is {way} from it. tilt true tips it that way too"
+    return said + ". If another side is its front, give front"
 
 
 def _middle(x):
@@ -1120,8 +1147,8 @@ def op_transform(args):
         raise OpError("give scale (the scale it ends up with) or resize_by (times its size now), not both")
     if "point_at" in args and any(k in args for k in ("on", "bottom", "move_by", "rotation_deg")):
         raise OpError("point_at goes alone or with location. Place it first, then point it in a second call")
-    if "front" in args and "point_at" not in args:
-        raise OpError("front goes with point_at")
+    if ("front" in args or "tilt" in args) and "point_at" not in args:
+        raise OpError("front and tilt go with point_at")
     if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
         raise OpError("give one of on, bottom and move_by")
     if "move_by" in args and "location" in args:
