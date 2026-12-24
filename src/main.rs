@@ -17,6 +17,7 @@ mod moving;
 mod repair;
 mod schema;
 mod session;
+mod space;
 mod tools;
 mod tools_anim;
 mod tools_brush;
