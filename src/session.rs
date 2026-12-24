@@ -865,13 +865,8 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
                 && (args["dry_run"].as_bool() == Some(true)
                     || out.structured["vertex_moves"].as_u64() == Some(0)))
     });
-    if let Some(name) = res
-        .as_ref()
-        .ok()
-        .and_then(|o| o.structured["name"].as_str())
-        .filter(|_| mutating)
-    {
-        sess.settled.insert(name.into());
+    if tool == "open_blend" && res.is_ok() {
+        sess.unclear = None; // another scene, with things of its own
     }
     let Some(d) = sess.durable.as_mut() else {
         return res;
@@ -992,30 +987,35 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
                 .and_then(|t| t.split('/').next()),
         );
     }
-    names.retain(|n| !sess.settled.contains(*n));
-    if names.is_empty() {
-        return Ok(());
+    let mut look = |args: Value| {
+        sess.bridge
+            .call("which_one", args, Duration::from_secs(60))
+            .map_err(|e| format!("This call was not started. {e}"))
+    };
+    let strings = |v: &Value| -> Vec<String> {
+        let all = v.as_array().into_iter().flatten();
+        all.filter_map(|v| v.as_str().map(String::from)).collect()
+    };
+    let mut unclear = match sess.unclear.take() {
+        Some(u) => u,
+        None => strings(&look(json!({}))?["names"]).into_iter().collect(),
+    };
+    names.retain(|n| unclear.contains(*n));
+    let mut groups = Vec::new();
+    if !names.is_empty() {
+        let r = look(json!({"names": names}))?;
+        groups = strings(&r["groups"]);
+        for n in names
+            .iter()
+            .map(|n| n.to_string())
+            .chain(strings(&r["names"]))
+        {
+            unclear.remove(&n);
+        }
     }
-    let r = sess
-        .bridge
-        .call(
-            "which_one",
-            json!({"names": names}),
-            Duration::from_secs(60),
-        )
-        .map_err(|e| format!("This call was not started. {e}"))?;
-    sess.settled.extend(names.iter().map(|n| n.to_string()));
-    let groups: Vec<&str> = r["groups"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
+    sess.unclear = Some(unclear);
     if groups.is_empty() {
         return Ok(());
-    }
-    for n in r["names"].as_array().into_iter().flatten() {
-        sess.settled.insert(n.as_str().unwrap_or("").into());
     }
     Err(format!(
         "Not done yet, nothing was changed: more than one thing here could be meant. {}. If the person's own words fit only one of them, send this again. Otherwise ask them which one they mean, and do not choose for them",

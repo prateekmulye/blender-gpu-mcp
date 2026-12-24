@@ -230,7 +230,7 @@ def which():
     was = s.data("list_objects", limit=9)
     s.tool("transform", name="House roof", location=[6, 0, 0.5])  # a roof is no door
     said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
-    assert "Lamp right (at 3, 0, 0.5) or Lamp left (at 0, 1, 0.5)" in said and "ask them which" in said, said
+    assert "Lamp left (at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
     assert s.data("list_objects", limit=9) == was
     s.tool("transform", name="Lamp right", location=[3, 1, 0.5])
     s.tool("transform", name="Lamp left", location=[0, 2, 0.5])

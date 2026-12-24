@@ -167,6 +167,12 @@ try:
     t = s.no("transform", name="Post", location=[0, 0, 0.5])
     check("a step on what they changed unseen is refused, and says what changed", "Not done" in t and "Post: location" in t, t)
     check("their change stands", s.place("Post") == [4, 4, 0.5], s.place("Post"))
+    # After a pause the server first asks whether Blender is still there. That must not make it forget their change.
+    s.do("transform", name="Post", location=[0, 3, 0.5])
+    artist(MOVE.format("Post", (4, 3, 0.5)))
+    time.sleep(21)  # IDLE_PING_SECS in src/session.rs
+    t = s.no("transform", name="Post", location=[0, 0, 0.5])
+    check("also after a pause", "Post: location" in t and s.place("Post") == [4, 3, 0.5], t)
     s.do("transform", name="Post", location=[0, 2, 0.5])
     artist(MOVE.format("Post", (5, 5, 0.5)))
     t = s.do("transform", name="House", location=[1, 1, 1])
@@ -188,6 +194,45 @@ try:
     artist(MOVE.format("Post", (7, 7, 0.5)))
     s.no("batch", atomic=True, steps=[{"tool": "add_primitive", "args": {"kind": "cube", "name": "Lost", "size": 1}}, {"tool": "transform", "args": {"name": "Nope", "location": [0, 0, 0]}}])
     check("an all-or-nothing batch that fails keeps their work", s.place("Post") == [7, 7, 0.5] and s.place("Lost") is None, before)
+
+    # One thing goes back to before the assistant's change, and hand work on it stays: done before, after and between.
+    def lamp():
+        return artist("o = bpy.data.objects['Lamp']; said = [[round(v, 3) for v in o.location], [round(v, 3) for v in o.scale], [round(m.width, 3) for m in o.modifiers]]")
+
+    def saved(tool, **args):
+        time.sleep(1.2)  # quick changes are saved together, and then they can only go back together
+        return s.do(tool, **args)
+
+    saved("add_primitive", kind="cube", name="Lamp", location=[0, -5, 1])
+    artist(MOVE.format("Lamp", (1, -5, 1)))
+    s.no("transform", name="Lamp", scale=[2, 2, 2])
+    saved("transform", name="Lamp", scale=[2, 2, 2])
+    saved("transform", name="House", location=[3, 2, 1])
+    t = saved("checkpoint", action="undo", object="Lamp")
+    check("one thing goes back, and hand work from before stays", lamp() == [[1, -5, 1], [1, 1, 1], []] and s.place("House") == [3, 2, 1], (t, lamp()))
+    saved("transform", name="Lamp", scale=[3, 3, 3])
+    time.sleep(1.2)
+    artist(MOVE.format("Lamp", (5, -5, 1)))
+    t = s.no("checkpoint", action="undo", object="Lamp")
+    check("hand work on it that was not seen is told first", "Lamp: location" in t and lamp() == [[5, -5, 1], [3, 3, 3], []], t)
+    t = s.do("checkpoint", action="undo", object="Lamp")
+    check("then it goes back, and hand work from after stays", lamp() == [[5, -5, 1], [1, 1, 1], []], (t, lamp()))
+    saved("transform", name="Lamp", location=[6, -5, 1])
+    time.sleep(1.2)
+    artist(MOVE.format("Lamp", (7, -5, 1)))
+    s.do("list_objects")
+    saved("transform", name="Lamp", location=[8, -5, 1])
+    t = saved("checkpoint", action="undo", object="Lamp")
+    check("the same setting goes back to what the artist made it", lamp()[0] == [7, -5, 1], (t, lamp()))
+    t = s.no("checkpoint", action="undo", object="Lamp")
+    check("and not behind it", "changed again after that" in t and lamp()[0] == [7, -5, 1], t)
+    saved("add_modifier", name="Lamp", kind="bevel")
+    time.sleep(1.2)
+    artist("bpy.data.objects['Lamp'].modifiers[0].width = 0.33")
+    s.do("list_objects")
+    saved("transform", name="House", location=[3, 3, 1])
+    t = s.no("checkpoint", action="undo", object="Lamp")
+    check("a modifier they tuned is left alone", "modifiers" in t and lamp()[2] == [0.33], (t, lamp()))
 
     # In the middle of a gesture the assistant waits.
     artist("v = view()\nkey('MOUSEMOVE', 'NOTHING')")

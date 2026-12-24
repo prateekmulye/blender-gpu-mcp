@@ -1026,21 +1026,20 @@ SIDES = set("a b c d left right front back rear top bottom upper lower inner out
 
 
 def op_which_one(args):
-    """For the server, before a change to things it did not make: which of them could be mistaken for another?"""
-    names = args.get("names")
-    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+    """For the server, before a change: things that the same words could mean another of. All of them, or those with these names."""
+    names, found = args.get("names"), {}
+    if names is not None and not (isinstance(names, list) and all(isinstance(n, str) for n in names)):
         raise OpError("names must list names")
-    objects, groups, told = _scene().objects, [], set()
-    for name in names[:256]:
-        o = objects.get(name)
-        if o is None or name in told:
-            continue
-        mine = _words(name)
-        alike = [x for x in map(objects.get, _alike(name)) if x.type == o.type and set(_words(x.name)) ^ set(mine) <= SIDES]
-        if 0 < len(alike) < 4:  # more of them are a row or a crowd, and a number out of it was picked on purpose
-            told |= {name, *(x.name for x in alike)}
-            groups.append("It could be " + " or ".join(f"{x.name} (at {', '.join(f'{v:.3g}' for v in _world(x).translation)})" for x in (o, *alike)))
-    return {"groups": groups[:4], "names": sorted(told)}
+    for o in _scene().objects:
+        same = tuple(w for w in _words(o.name) if w not in SIDES)
+        if same:
+            found.setdefault((o.type, same), []).append(o)
+    # More of them are a row or a crowd, and one out of it was picked on purpose.
+    pairs = [g for g in found.values() if 2 <= len(g) <= 4 and (names is None or any(o.name in names for o in g))]
+    told = {"names": sorted(o.name for g in pairs for o in g)}
+    if names is not None:
+        told["groups"] = ["It could be " + " or ".join(f"{o.name} (at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]
+    return told
 
 
 def op_delete(args):

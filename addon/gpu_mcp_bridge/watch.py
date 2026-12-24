@@ -40,6 +40,8 @@ DOING = {
     "upgrade": "Upgrading",
 }
 WHITE, SOFT, GOOD, BUSY, BAD = (1, 1, 1, 1), (1, 1, 1, 0.62), (0.35, 0.86, 0.5, 1), (1, 0.72, 0.2, 1), (1, 0.36, 0.32, 1)
+LONG = ("render", "bake", "sim")  # these can freeze the window for a while, so they are always announced first
+ENDED = {"failed": " (did not work)", "kept": " (not done, your work was kept)"}
 
 _v = None  # the open live view, or None
 
@@ -141,7 +143,12 @@ def _whole():
     if not solid:
         return Vector((0, 0, 0)), 3.0
     usual = sorted(m[1] for m in solid)[len(solid) // 2]
-    return _around([(m[0], m[1]) for m in solid if m[1] <= 25 * usual])
+    balls = sorted(((m[0], m[1]) for m in solid if m[1] <= 25 * usual), key=lambda b: b[1])
+    for _ in range(3):
+        if len(balls) < 2 or balls[-1][1] <= 2 * _around(balls[:-1])[1]:
+            break
+        balls.pop()
+    return _around(balls)
 
 
 def _look_at(ball, region, space, nearest=0.0):
@@ -165,7 +172,9 @@ def _words(op, args):
     names = next((args[k] for k in ("name", "object", "objects", "target", "output") if args.get(k)), "")
     if isinstance(names, list):
         names = _list([n for n in names if isinstance(n, str)])
-    return " ".join(said), names if isinstance(names, str) else ""
+    if not isinstance(names, str):
+        names = ""
+    return " ".join(said), os.path.basename(names) if names == args.get("output") else names
 
 
 def _list(names):
@@ -188,12 +197,13 @@ def hold(req):
             return 0  # nothing will be seen to change, so nothing is worth waiting for
         _redraw()
     since, draws = v.asked
-    if v.frame > 0.2:
+    long = op.startswith(LONG)
+    if v.frame > 0.2 and not long:
         return 0  # drawing first would cost more than it shows
     if now < v.next:
         return 0.02
     # A window that is hidden or minimized is not drawn: do not wait for it.
-    return 0.01 if v.draws == draws and now - since < 0.25 else 0
+    return 0.01 if v.draws == draws and now - since < (1 if long else 0.25) else 0
 
 
 def end(req, reply, call, took):
@@ -222,7 +232,7 @@ def _show(v, op, reply, call):
     scene, step, now = bpy.context.scene, v.steps[-1], time.monotonic()
     if _spot():
         _light(_spot()[3])
-    step[1] = "done" if reply.get("ok") else "failed"
+    step[1] = "done" if reply.get("ok") else "kept" if "the artist" in str(reply.get("error")) else "failed"
     if hands._only_reads(op) and reply.get("ok"):
         step[1] = "read"
     objs = scene.objects
@@ -600,17 +610,17 @@ def _draw_words():
         _text(x + 36 * k, y, 32 * k, WHITE, "The assistant has finished. You can go on by hand.", room)
     elif v.steps:
         words, state, names = v.steps[-1]
-        color = {"busy": BUSY, "failed": BAD}.get(state, GOOD)
+        color = {"busy": BUSY, "kept": BUSY, "failed": BAD}.get(state, GOOD)
         pulse = 1 + 0.25 * math.sin(now * 6) if state == "busy" else 1
         _dot(x + 9 * k, y + 11 * k, 9 * k * pulse, color)
-        _text(x + 36 * k, y, 32 * k, WHITE, words + (f": {names}" if names else "") + (" (did not work)" if state == "failed" else ""), room)
+        _text(x + 36 * k, y, 32 * k, WHITE, words + (f": {names}" if names else "") + ENDED.get(state, ""), room)
     else:
         _dot(x + 9 * k, y + 11 * k, 9 * k, SOFT)
         _text(x + 36 * k, y, 32 * k, WHITE, "Waiting for the first step", room)
     y += 62 * k
     for words, state, names in reversed(old):
-        _dot(x + 9 * k, y + 7 * k, 5 * k, {"failed": BAD, "read": SOFT}.get(state, GOOD))
-        _text(x + 36 * k, y, 21 * k, SOFT, words + (f": {names}" if names else "") + (" (did not work)" if state == "failed" else ""), room)
+        _dot(x + 9 * k, y + 7 * k, 5 * k, {"failed": BAD, "kept": BUSY, "read": SOFT}.get(state, GOOD))
+        _text(x + 36 * k, y, 21 * k, SOFT, words + (f": {names}" if names else "") + ENDED.get(state, ""), room)
         y += line
     bars = [r for r in bpy.context.area.regions if r.type in ("HEADER", "TOOL_HEADER") and r.height > 1 and region.y < r.y < region.y + region.height]
     top = min([region.height] + [r.y - region.y for r in bars]) - pad - 24 * k
@@ -622,7 +632,7 @@ def _draw_words():
     if v.failed:
         _text(pad, top - line, 20 * k, BAD, "The live view has stopped following. The work goes on.")
     elif left > 0 and not v.over:
-        _text(pad, top - line, 20 * k, SOFT, f"You moved the view. Following again in {math.ceil(left)} s")
+        _text(pad, top - line, 20 * k, SOFT, f"Your hand is on it. Following again in {math.ceil(left)} s")
     pad -= side
     if v.picture:
         tex, w, h, _, name = v.picture

@@ -703,8 +703,9 @@ pub struct Session {
     pub depth: u32,
     /// The current call got as far as Blender.
     pub reached: bool,
-    /// Objects it is clear about which one is meant: made or changed in this session, or asked about.
-    pub settled: BTreeSet<String>,
+    /// Things from before this session that the same words could mean another of, until it was
+    /// asked which one. None: not looked yet.
+    pub unclear: Option<BTreeSet<String>>,
     /// What the last call did, in the same words for every tool (session::receipt).
     pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
@@ -747,7 +748,7 @@ impl Session {
             wants_folder: None,
             depth: 0,
             reached: false,
-            settled: BTreeSet::new(),
+            unclear: None,
             receipt: Value::Null,
             precise: None,
         }
