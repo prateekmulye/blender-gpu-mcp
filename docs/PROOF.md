@@ -39,7 +39,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 94 tests, 166 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 88 tests, 157 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
@@ -949,14 +949,14 @@ What `run` does for each test, if you prefer to type it yourself.
 | Test | Command | Last recorded run |
 |---|---|---|
 | `asset_auditor` | `python3 tests/asset_auditor.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:08 UTC, 63 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/asset_auditor.log) |
-| `asset_upgrade` | `python3 tests/asset_upgrade.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:54 UTC, 12 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/asset_upgrade.log) |
-| `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-24 01:26 UTC, 3 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
-| `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:32 UTC, 12 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
-| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 01:28 UTC, 13 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 01:39 UTC, 99 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
-| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:07 UTC, 27 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
+| `asset_upgrade` | `python3 tests/asset_upgrade.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:16 UTC, 6 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/asset_upgrade.log) |
+| `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-24 01:07 UTC, 3 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
+| `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:16 UTC, 11 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
+| `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 01:05 UTC, 14 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
+| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 02:42 UTC, 122 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
+| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:41 UTC, 62 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-23 23:52 UTC, 10 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 02:28 UTC, 76 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 02:41 UTC, 56 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | none |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:01 UTC, 144 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 02:29 UTC, 1 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/counts.log) |
@@ -1034,10 +1034,10 @@ What `run` does for each test, if you prefer to type it yourself.
 | `style_state` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/style_state.py` | 2026-12-24 01:32 UTC, 33 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/style_state.log) |
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:36 UTC, 155 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-24 01:07 UTC, 1 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
-| `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:09 UTC, 83 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 02:29 UTC, 6 s, commit `6fa27a7b`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
-| `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 42 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/undo.log) |
-| `undo_opened` | `python3 tests/undo_opened.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:57 UTC, 11 s, commit `43cdf0a9`, [output](../tests/proof/runs/linux-cpu/undo_opened.log) |
+| `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:36 UTC, 91 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/together.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 02:41 UTC, 4 s, commit `dcdce01d`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:08 UTC, 28 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/undo.log) |
+| `undo_opened` | `python3 tests/undo_opened.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:01 UTC, 6 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/undo_opened.log) |
 | `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-24 01:06 UTC, 22 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |
 | `video_features` | `python3 tests/video_features.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:36 UTC, 416 s, commit `ea013799`, [output](../tests/proof/runs/linux-cpu/video_features.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-24 01:41 UTC, 338 s, commit `58bad450`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
