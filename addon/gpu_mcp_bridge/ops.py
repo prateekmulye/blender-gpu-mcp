@@ -498,7 +498,7 @@ def op_list_objects(args):
             "name": o.name,
             "type": o.type,
             "location": list(o.location),
-            "rotation_deg": [math.degrees(a) for a in o.rotation_euler],
+            "rotation_deg": [math.degrees(a) for a in _turn(o)],
             "scale": list(o.scale),
             "materials": [s.material.name for s in getattr(o, "material_slots", []) if s.material],
             "modifiers": [m.type for m in getattr(o, "modifiers", [])],
@@ -715,11 +715,34 @@ def _move_keys(o, by):
             f.update()
 
 
+# Which of its numbers Blender turns an object by. The others are ignored, and imported models use quaternions.
+TURNS_BY = {"QUATERNION": "rotation_quaternion", "AXIS_ANGLE": "rotation_axis_angle"}
+
+
+def _turn(o):
+    """How it is turned, as the angles a person reads, whatever it turns by."""
+    if o.rotation_mode == "QUATERNION":
+        return o.rotation_quaternion.to_euler("XYZ")
+    if o.rotation_mode == "AXIS_ANGLE":
+        angle, *axis = o.rotation_axis_angle
+        return mathutils.Matrix.Rotation(angle, 3, axis if any(axis) else (0, 1, 0)).to_euler("XYZ")
+    return o.rotation_euler
+
+
+def _set_turn(o, angles):
+    """Turn it to these angles, in the numbers it turns by."""
+    o.rotation_euler = angles
+    if o.rotation_mode in TURNS_BY:
+        q = mathutils.Euler(angles, "XYZ").to_quaternion()
+        o.rotation_quaternion = q
+        o.rotation_axis_angle = (q.angle, *q.axis)
+
+
 def _apply_transform_args(o, args):
     if "location" in args:
         o.location = _vec(args, "location", None)
     if "rotation_deg" in args:
-        o.rotation_euler = [math.radians(a) for a in _vec(args, "rotation_deg", None, -3600, 3600)]
+        _set_turn(o, [math.radians(a) for a in _vec(args, "rotation_deg", None, -3600, 3600)])
     if "scale" in args:
         o.scale = _vec(args, "scale", None, 0.0001, 1000)
 
@@ -738,7 +761,14 @@ def _locked(o):
 
 
 def _pose_of(o):
-    return {path: tuple(getattr(o, path)) for path, _ in LOCKS}
+    own = TURNS_BY.get(o.rotation_mode, "rotation_euler")
+    return {"location": tuple(o.location), "rotation_euler": tuple(_turn(o)), "scale": tuple(o.scale), "turn": (o.rotation_mode, own, tuple(getattr(o, own)))}
+
+
+def _put_pose(o, was):
+    mode, own, turn = was["turn"]
+    o.location, o.scale, o.rotation_mode = was["location"], was["scale"], mode
+    setattr(o, own, turn)
 
 
 def _said(pose):
@@ -871,11 +901,11 @@ def _said_into(met):
 
 def _respect_locks(o, was):
     """An artist's lock holds for tools too. Refuses, with everything back, when a locked number changed."""
+    now = _pose_of(o)
     moved = [f"{path.split('_')[0]} {axis}" for path, lock in LOCKS
-             for axis, on, a, b in zip("xyz", getattr(o, lock), was[path], getattr(o, path)) if on and abs(a - b) > 1e-5]
+             for axis, on, a, b in zip("xyz", getattr(o, lock), was[path], now[path]) if on and abs(a - b) > 1e-5]
     if moved:
-        for path, _ in LOCKS:
-            setattr(o, path, was[path])
+        _put_pose(o, was)
         raise OpError(f"{o.name} has {', '.join(moved)} locked in Blender, usually so that nobody moves it by accident. Nothing was changed. "
                       f"Ask before unlocking. To unlock: set_props with target objects/{o.name} and props such as {{\"lock_location\": [false, false, false]}}")
 
@@ -1068,7 +1098,7 @@ def _point_at(o, args):
         raise OpError(f"{o.name} is in the middle of {target.name}, so there is no direction to point. Nothing was changed")
     want = aim.to_track_quat(FRONTS[front], "Y" if front.endswith("z") else "Z")
     above = _world(o.parent).to_3x3().normalized() @ o.matrix_parent_inverse.to_3x3().normalized() if o.parent else mathutils.Matrix.Identity(3)
-    o.rotation_euler = (above.inverted() @ want.to_matrix()).to_euler(o.rotation_mode)
+    _set_turn(o, (above.inverted() @ want.to_matrix()).to_euler("XYZ" if o.rotation_mode in TURNS_BY else o.rotation_mode))
     bpy.context.view_layer.update()
     axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
     off = math.degrees((_world(o).to_3x3().normalized() @ axis).angle(aim))
@@ -1086,18 +1116,6 @@ def _middle(x):
 
 def op_transform(args):
     o = _obj(_name(args))
-    mode = o.rotation_mode
-    if mode not in ("QUATERNION", "AXIS_ANGLE"):
-        return _transform(o, args)
-    # Imported models turn by quaternions, and Blender then ignores the angles. It converts them when the mode changes.
-    o.rotation_mode = "XYZ"
-    try:
-        return _transform(o, args)
-    finally:
-        o.rotation_mode = mode
-
-
-def _transform(o, args):
     if "scale" in args and "resize_by" in args:
         raise OpError("give scale (the scale it ends up with) or resize_by (times its size now), not both")
     if "point_at" in args and any(k in args for k in ("on", "bottom", "move_by", "rotation_deg")):
@@ -1134,8 +1152,7 @@ def _transform(o, args):
         out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
         _respect_locks(o, was)
     except OpError:
-        for path, _ in LOCKS:
-            setattr(o, path, was[path])
+        _put_pose(o, was)
         raise
     out["changed"] = _changes(_said(was), _said(_pose_of(o)))
     if faces:
@@ -1155,7 +1172,7 @@ def _transform(o, args):
             out["warning"] = (f"it stood on {stood[0]}, and its lowest point is now {abs(gap):.3g} m {'above' if gap > 0 else 'below'} that. "
                               f"If that was not the wish, transform with bottom {round(stood[1], 4):g} puts it back down. bottom is its lowest point, not its middle")
     if args.get("apply"):
-        baked = max(map(abs, o.rotation_euler)) > 1e-6 or max(abs(v - 1) for v in o.scale) > 1e-6
+        baked = max(map(abs, _turn(o))) > 1e-6 or max(abs(v - 1) for v in o.scale) > 1e-6
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         if baked:
@@ -1484,24 +1501,23 @@ def _change_light(o, args):
         raise OpError(f"{o.name} already exists: {_light_values(d)}. Give what to change (energy, color, location or rotation_deg), or a new name for another light")
     energy = _num(args, "energy", 0, 0, 1e6) if "energy" in args else None
     color = _vec(args, "color", None, 0, 1) if "color" in args else None
-    was, before = _pose_of(o), _light_values(d) | {"location": list(o.location), "rotation_deg": [math.degrees(a) for a in o.rotation_euler]}
+    was, before = _pose_of(o), _light_values(d) | {"location": list(o.location), "rotation_deg": [math.degrees(a) for a in _turn(o)]}
     try:
         _apply_transform_args(o, args)
         _respect_locks(o, was)
     except OpError:
-        for path, _ in LOCKS:
-            setattr(o, path, was[path])
+        _put_pose(o, was)
         raise
     if energy is not None:
         d.energy = energy
     if color is not None:
         d.color = color
-    after = _light_values(d) | {"location": list(o.location), "rotation_deg": [math.degrees(a) for a in o.rotation_euler]}
+    after = _light_values(d) | {"location": list(o.location), "rotation_deg": [math.degrees(a) for a in _turn(o)]}
     out = {"name": o.name, "existed": True, "changed": _changes(before, after), "note": f"{o.name} was already here and was changed. For another light, use a new name"}
     others = _users(lambda x: x is not o and x.data is d)
     if others and (energy is not None or color is not None):
         out["also_changed"] = others
-    keyed = [n for n, path, on in (("energy", "energy", d), ("color", "color", d), ("location", "location", o), ("rotation_deg", "rotation_euler", o))
+    keyed = [n for n, path, on in (("energy", "energy", d), ("color", "color", d), ("location", "location", o), ("rotation_deg", TURNS_BY.get(o.rotation_mode, "rotation_euler"), o))
              if n in args and any(f.data_path == path for f in _fcurves(on))]
     if keyed:
         out["keyed"] = f"{', '.join(keyed)} of {o.name} is animated, so the next frame change puts it back on its keys. Change them with edit_keys"
@@ -1538,7 +1554,7 @@ def op_add_light(args):
 def _look_at(cam, target):
     from mathutils import Vector
     direction = Vector(target) - cam.location
-    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    _set_turn(cam, direction.to_track_quat("-Z", "Y").to_euler())
 
 
 def _changes(before, after):
@@ -1613,7 +1629,7 @@ def op_set_camera(args):
     if place is not None and (mathutils.Vector(now["location"]) - mathutils.Vector(place)).length > 1e-3:
         out["held"] = f"{', '.join(c.name for c in cam.constraints) or 'something else'} decides where {cam.name} is, so it did not go to {place}"
     from .ops_anim import _fcurves
-    keyed = {f.data_path for f in _fcurves(cam)} & {"location" if place is not None else "", "rotation_euler" if target is not None else ""}
+    keyed = {f.data_path for f in _fcurves(cam)} & {"location" if place is not None else "", TURNS_BY.get(cam.rotation_mode, "rotation_euler") if target is not None else ""}
     if keyed:
         out["keyed"] = f"{cam.name} is animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
     if place is not None and target is None:
@@ -2224,16 +2240,25 @@ def op_keyframe(args):
     frame = _int(args, "frame", 1, 0, 100000)
     keyed, paths = [], set()
     before = {}
-    for key, path in (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale")):
+    moving = {f.data_path for f in _fcurves(o.animation_data)} if o.animation_data and o.animation_data.action else set()
+    was, turn = _pose_of(o), TURNS_BY.get(o.rotation_mode, "rotation_euler")
+    if turn != "rotation_euler" and "rotation_deg" in args and turn not in moving:
+        angles = tuple(_turn(o))
+        o.rotation_mode, o.rotation_euler, turn = "XYZ", angles, "rotation_euler"  # angles can hold a full turn, quaternions can't
+    every = (("location", "location"), ("rotation_deg", turn), ("scale", "scale"))
+    for key, path in every:
         curves = {f.array_index: f for f in _fcurves(o.animation_data) if f.data_path == path} if key in args and o.animation_data and o.animation_data.action else {}
         if curves:  # where its motion had it at this frame
-            v = [curves[i].evaluate(frame) if i in curves else getattr(o, path)[i] for i in range(3)]
+            v = [curves[i].evaluate(frame) if i in curves else a for i, a in enumerate(getattr(o, path))]
+            if path == "rotation_quaternion":
+                v = mathutils.Quaternion(v).normalized().to_euler("XYZ")
+            elif path == "rotation_axis_angle":
+                v = mathutils.Matrix.Rotation(v[0], 3, v[1:] if any(v[1:]) else (0, 1, 0)).to_euler("XYZ")
             before[key] = [math.degrees(a) for a in v] if key == "rotation_deg" else v
     if any(getattr(o, lock)[i] for _, lock in LOCKS for i in range(3)):
-        was = _pose_of(o)
         _apply_transform_args(o, args)
         _respect_locks(o, was)
-    for key, path in (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale")):
+    for key, path in every:
         if key in args:
             _apply_transform_args(o, {key: args[key]})
             o.keyframe_insert(data_path=path, frame=frame)
@@ -2242,8 +2267,6 @@ def op_keyframe(args):
     held = not keyed
     if held:
         # As pressing I in Blender: the pose it has now, on what already moves or else on everything.
-        moving = {f.data_path for f in _fcurves(o.animation_data)} if o.animation_data and o.animation_data.action else set()
-        every = (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale"))
         for key, path in [k for k in every if k[1] in moving] or every:
             o.keyframe_insert(data_path=path, frame=frame)
             keyed.append(key)

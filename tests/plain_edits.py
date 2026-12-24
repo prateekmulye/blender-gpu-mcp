@@ -321,8 +321,19 @@ def main():
     assert off("Cannon", [0, 0, 1], [-4, 7, 3]) < 0.1, row("Cannon")
     call("set_props", target="objects/Cannon", props={"rotation_mode": "QUATERNION"})  # as imported models have it
     call("transform", name="Cannon", rotation_deg=[0, 0, 90])
-    call("set_props", target="objects/Cannon", props={"rotation_mode": "XYZ"})
     assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), row("Cannon")
+    wide = call("list_objects")
+    call("set_props", target="objects/Cannon", props={"rotation_mode": "XYZ"})  # Blender converts what really turned it
+    assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), (wide, row("Cannon"))
+    call("transform", name="Cannon", rotation_deg=[0, 0, 0])
+    for mode in ("QUATERNION", "AXIS_ANGLE"):
+        call("set_props", target="objects/Gate", props={"rotation_mode": mode})
+        call("transform", name="Gate", point_at="Cannon", front="x")
+        assert off("Gate", [1, 0, 0], [1, 2, 0.5]) < 0.1, (mode, row("Gate"))
+    for frame, turn in ((1, 0), (20, 360)):  # a full turn, on a model that came with quaternions
+        call("keyframe", name="Gate", frame=frame, rotation_deg=[0, 0, turn])
+    call("set_props", target="scene", props={"frame_current": 5})
+    assert 60 < row("Gate")["rotation_deg"][2] < 90, row("Gate")
     assert "Place it first" in refused("transform", name="Cannon", point_at="Gate", move_by=[1, 0, 0])
 
     # A row on a shelf: whatever goes into something else is named, also when it was moved there, and in a batch.
