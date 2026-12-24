@@ -57,7 +57,7 @@ NUM = {
     "hills": {"at": "xy", "radius": (0.5, 10000), "height": (-3000, 3000)},
     "pads": {"at": "xy", "radius": (0.1, 5000), "blend": (0.05, 5000), "level": (-5000, 5000)},
     "paths": {"points": "line", "width": (0.2, 100)},
-    "ponds": {"at": "xy", "radius": (0.5, 5000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": (-5000, 5000), "ragged": (0, 0.6), "on": "layer", "length": (0.5, 10000), "turn": (-360, 360)},
+    "ponds": {"at": "xy", "radius": (0.5, 5000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": (-5000, 5000), "ragged": (0, 0.6), "on": "layer", "length": (0.5, 10000), "turn": (-360, 360), "coves": (0, 1), "fine": "xy"},
     "streams": {"points": "line", "width": (0.2, 2000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": "levels", "ragged": (0, 0.6)},
     "bridges": {"from": "xy", "to": "xy", "width": (0.4, 60), "rise": (0, 100), "rails": "bool"},
     "layers": {"kind": "kind", "objects": "names", "weights": "weights", "surface": "name", "density": (1e-6, 1000), "count": (1, MAX_PLANTS), "spacing": (0.03, 1000),
@@ -251,14 +251,14 @@ def _changed(old, ask, full=False):
     for p in s["ponds"]:
         if p["id"] not in before and "on" not in p:  # a new pond on a stream is a wide place in it
             p["on"] = M.stream_through(s, p)
-            if p["on"] and "water" not in s:  # one water for both, or the place where they meet shows
-                s["water"] = {"look": L.VERSION}
+        if p["id"] not in before and p["on"] and "water" not in s:  # one water for both, or the place where they meet shows
+            s["water"] = {"look": L.VERSION}
         if p.get("on") is None:
             p.pop("on", None)
         elif not any(r["id"] == p["on"] for r in s["streams"]):
             raise OpError(f"ponds[{p['id']}].on: there is no stream {p['on']!r}; a river from springs ends in a pond, so leave on out there")
         elif M.stream_through(s, p, p["on"]) is None:
-            raise OpError(f"ponds[{p['id']}] is not on the stream {p['on']!r}: it must flow through the pond and come out again")
+            raise OpError(f"ponds[{p['id']}] is not on the stream {p['on']!r}: it must flow into the pond")
     if s["falls"] and not (s.get("water") or {}).get("look"):
         if "water" in ask:
             raise OpError("a waterfall needs water look 1")
@@ -445,7 +445,7 @@ def _ground_paint(me):
     return "as made" if a is not None and b is not None and np.array_equal(a, b) else M.digest(a) if a is not None else "gone"
 
 
-EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color"), "flow": ("FLOAT_VECTOR", "vector"), "foam": ("FLOAT", "value"), "across": ("FLOAT", "value")}
+EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color"), "flow": ("FLOAT_VECTOR", "vector"), "foam": ("FLOAT", "value"), "across": ("FLOAT", "value"), "frame": ("FLOAT", "value"), "force": ("FLOAT", "value")}
 MOSS = {"spring": (0.055, 0.1, 0.018), "summer": (0.045, 0.085, 0.016), "autumn": (0.13, 0.085, 0.02), "winter": (0.72, 0.77, 0.84)}  # what lies on top of stones
 LAYER_ATTRS = (("id", "value", 1, np.int32), ("variant", "value", 1, np.int32), ("grow", "value", 1), ("turn", "value", 4))
 
@@ -961,6 +961,8 @@ def _work(args, force=()):
     for k, kit in M.KITS.items():
         if spec[k] or old and old[k]:
             kit.look(p, old, held, clash)
+    if old and L.of(spec) and not L.of(old) and any(old[k] for k in ("ponds", "streams", "springs", "dams")):
+        p.notes.append("the water of this world gets the newer look, which you can see into. Changes made by hand to its old water material stay on that material and are not carried over")
 
     # --- layers
     p.canopy = []
@@ -1260,7 +1262,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", "depth", "run", "flow", *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", *EXTRA, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -2444,6 +2446,9 @@ def _commit(p, summary, show=None):
                     sc.world = p.root.get("sky before")
                     p.drop.append(("worlds", old))
         F.finish(p, book, _find(p.wid))
+        for kit in M.KITS.values():
+            if hasattr(kit, "finish"):
+                kit.finish(p, _find(p.wid))
         if p.book is not None:
             here = {"spec": p.book["spec"], "first": p.book["first"]}
             if p.way == "undo":

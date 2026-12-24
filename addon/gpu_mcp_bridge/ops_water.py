@@ -10,6 +10,7 @@ from . import editable_math as M
 from . import editable_parts as P
 from . import editable_water as L
 from . import water_looks as K
+from . import water_rings as T
 from . import ops_editable as E
 from . import fall_math as F
 from . import river_math as R
@@ -202,10 +203,78 @@ class _Falls(_Kit):
                 p.notes.append(f"{i}: {f['height']:g} m high on {f['river']}. The river runs level in a cut for {f['gorge']:.0f} m below it, until the valley has come down as far")
 
 
-SPRINGS, DAMS, FALLS = _Springs(), _Dams(), _Falls()
+class _Rings(_Kit):
+    name = "rings"
+    default = {"object": None, "frames": None, "drops": None, "strength": 1.0}
+    rules = {"object": None, "frames": None, "drops": None, "strength": (0.05, 20)}
+
+    def check(self, k, v, label, item):
+        if k == "object":
+            item["drops"] = None  # named again, it is watched again
+            return None if v is None else _name({k: v}, k)
+        if k == "frames":
+            if item["object"]:
+                item["drops"] = None
+            if v is None:
+                return None
+            if not isinstance(v, list) or len(v) != 2 or any(isinstance(q, bool) or not isinstance(q, int) for q in v) or not 0 <= v[0] < v[1] <= 1_000_000:
+                raise OpError(f"{label}.frames must be [first, last]")
+            return v
+        if k == "drops":
+            if v is None:
+                return None
+            if not isinstance(v, list) or not 1 <= len(v) <= T.MOST:
+                raise OpError(f"{label}.drops lists 1 to {T.MOST} touches, each [x, y, frame, how hard]")
+            item["object"] = None
+            out = []
+            for q in v:
+                if not isinstance(q, list) or len(q) not in (3, 4):
+                    raise OpError(f"{label}.drops: each touch is [x, y, frame, how hard]")
+                q = [*q, 0.5][:4]
+                out.append([self._num(q[0], -20000, 20000, label + ".drops x"), self._num(q[1], -20000, 20000, label + ".drops y"), self._num(q[2], -1e6, 1e6, label + ".drops frame"), self._num(q[3], 0.01, 5, label + ".drops how hard")])
+            return out
+        return super().check(k, v, label, item)
+
+    def whole(self, item, label, spec):
+        if not spec["size"]:
+            raise OpError(f"{label} needs ground: give the world a size")
+        if item["object"] is None and item["drops"] is None:
+            raise OpError(f"{label} needs an object to watch, or drops, a list of [x, y, frame, how hard]")
+
+    def settle(self, spec):
+        for r in spec["rings"]:
+            if r["drops"] is None:
+                r["drops"], r["found"] = T.watch(spec, r["object"], r["frames"])
+            elif not r["object"]:
+                r.pop("found", None)
+
+    def parts(self, spec):
+        return [(f"{r['id']}.touches", M.digest("touches", r["drops"], r["strength"], *(w["level"] for w in M.waters(spec) if w["kind"] != "none")), lambda r=r: T.carrier(spec, r), f"{r['id']} touches") for r in spec["rings"] if r["drops"]]
+
+    def home(self, spec, ident):
+        return T.HOME if any(ident == f"{r['id']}.touches" for r in spec["rings"]) else None
+
+    def look(self, p, old, held, clash):
+        flow = M.waters(p.spec)
+        for r in p.spec["rings"]:
+            if old and r in old.get("rings", ()):
+                continue
+            d = np.array(r["drops"], float).reshape(-1, 4)
+            wet = int(np.isfinite(T.level_at(flow, d[:, 0], d[:, 1])).sum())
+            if r["object"]:
+                p.notes.append(f"{r['id']}: {r['object']} touches the water {r['found']} times" + (f"; the {T.MOST} strongest are used" if r["found"] > T.MOST else "") + ". If its movement changes, name the object again and it is watched again")
+            if wet < len(d) or not len(d):
+                p.notes.append(f"{r['id']}: {len(d) - wet} of {len(d)} touches are not on water" if len(d) else f"{r['id']}: no rings, because nothing touches the water")
+
+    def finish(self, p, there):
+        T.fit(p, there, [f"{w['id']}.{'lake' if w['kind'] == 'lake' else 'water'}" for w in M.waters(p.spec) if w["kind"] != "none"])
+
+
+SPRINGS, DAMS, FALLS, RINGS = _Springs(), _Dams(), _Falls(), _Rings()
 M.join("springs", SPRINGS)
 M.join("dams", DAMS)
 M.join("falls", FALLS)
+M.join("rings", RINGS)
 E.NUM["ground"]["erosion"] = (0, 1)
 
 

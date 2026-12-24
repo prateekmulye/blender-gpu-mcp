@@ -29,12 +29,13 @@ def _beyond(q, x, y):
         dx, dy = x - q["at"][0], y - q["at"][1]
         if q.get("long"):
             dx, dy = M._round(q, dx, dy)
-        return np.hypot(dx, dy) - _rim(q, np.arctan2(dy, dx)) * 1.06
+        return np.hypot(dx, dy) - M.pond_edge(q, np.arctan2(dy, dx)) * _skirted(q)
     return M.shore_of(q, x, y, 1e4)[0] - _skirt(q)
 
 
-def _rim(w, a):
-    return w["radius"] * (1 + w["ragged"] * 0.6 * M.noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
+def _skirted(w):
+    """How far a pond's surface reaches under its bank, as a share of its radius."""
+    return 1 + 0.06 * min(1.0, 12 / w["radius"])
 
 
 def _dress(out, spec, flow, rough=0.0):
@@ -48,25 +49,83 @@ def _dress(out, spec, flow, rough=0.0):
     return out
 
 
-def pond(w, spec, soup):
-    far = w["radius"] * w.get("long", 1)
-    n = max(96, min(480, int(math.tau * max(far, w["radius"]) / 0.25)))
-    rings = np.concatenate([np.linspace(0, 0.88, max(6, min(64, int(far / 0.25))))[1:], [0.91, 0.94, 0.97, 1.0, 1.03, 1.06]])
-    a = np.arange(n) * math.tau / n
-    edge = _rim(w, a)
-    x, y = np.outer(rings, np.cos(a) * edge), np.outer(rings, np.sin(a) * edge)
-    if w.get("long"):
-        c, d = math.cos(w["turn"]), math.sin(w["turn"])
-        x, y = x * w["long"] * c - y * d, x * w["long"] * d + y * c
-    co = np.vstack([[[0, 0, 0]], np.stack([x, y, 0 * x], -1).reshape(-1, 3)])
+def _disc(soup, co, n, rings):
+    """Faces for a middle point and rings of n points around it."""
     i = np.arange(n)
     soup.add(co, np.stack([0 * i, 1 + i, 1 + (i + 1) % n], -1))
-    r, i = (v.ravel() for v in np.meshgrid(np.arange(len(rings) - 1), i, indexing="ij"))
+    r, i = (v.ravel() for v in np.meshgrid(np.arange(rings - 1), i, indexing="ij"))
     q = (i + 1) % n
     soup.loops.append((1 + np.stack([r * n + i, (r + 1) * n + i, (r + 1) * n + q, r * n + q], -1)).ravel())
     soup.sizes.append(np.full(len(r), 4))
     soup.slot.append(np.zeros(len(r), int))
     soup.tint.append(np.ones((len(r), 3)))
+    return soup
+
+
+def _cut_off(w, spec):
+    """Whether the edge of the ground runs through a pond."""
+    a = np.arange(96) * math.tau / 96
+    x, y = np.cos(a) * w["radius"] * w.get("long", 1), np.sin(a) * w["radius"]
+    c, s = math.cos(w.get("turn", 0.0)), math.sin(w.get("turn", 0.0))
+    x, y = w["at"][0] + x * c - y * s, w["at"][1] + x * s + y * c
+    return bool((np.maximum(abs(x - spec["center"][0]), abs(y - spec["center"][1])) > spec["size"] / 2).any())
+
+
+def _wide_pond(w, spec):
+    """The surface of a pond too large for even points, or one that the edge of the ground cuts off: rings around the place that
+    matters most (fine), a hand apart there and wider further out. The outer ring lies on the shore, or straight along the cut."""
+    mid = np.array(w.get("fine") or w["at"], float)
+    n = 560
+    a = np.arange(n) * math.tau / n
+    way = np.stack([np.cos(a), np.sin(a)], -1)
+    lo, hi = (np.array([c + k * spec["size"] / 2 for c in spec["center"]]) for k in (-1, 1))
+    with np.errstate(divide="ignore"):
+        cut = np.where(way > 0, (hi - mid) / way, np.where(way < 0, (lo - mid) / way, np.inf)).min(1)
+    if _beyond(w, *mid[:, None])[0] >= 0 or cut.min() <= 0:
+        mid = np.array(w["at"], float)
+        cut = np.where(way > 0, (hi - mid) / np.where(way > 0, way, 1), np.where(way < 0, (lo - mid) / np.where(way < 0, way, 1), np.inf)).min(1)
+    step = 0.25
+    far = np.arange(1, int(2.5 * w["radius"] * max(w.get("long", 1), 1) / step) + 2) * step
+    off = _beyond(w, *(mid + way[:, None] * far[None, :, None]).reshape(-1, 2).T).reshape(n, -1)
+    k = np.argmax(off >= 0, 1)
+    a0, a1 = far[k] - step, far[k].copy()
+    for _ in range(24):
+        half = (a0 + a1) / 2
+        out = _beyond(w, *(mid + way * half[:, None]).T) >= 0
+        a0, a1 = np.where(out, a0, half), np.where(out, half, a1)
+    edge = np.minimum(a1, cut)
+    rings, r, gap = [], 0.0, 0.16
+    while r < edge.max():
+        gap = 0.16 if r < 14 else min(gap * 1.045, 1.2)
+        r += gap
+        rings.append(r)
+    rings = np.array(rings)
+    inner = int((rings <= 14).sum()) if rings[-1] > 17.5 else len(rings)
+    core = np.minimum(rings[inner - 1], 0.8 * edge) if inner < len(rings) else edge  # every ray changes its spacing at the same ring
+    reach = core * (rings[:inner] / rings[inner - 1])[:, None]
+    if inner < len(rings):
+        reach = np.vstack([reach, core + (edge - core) * ((rings[inner:] - rings[inner - 1]) / (rings[-1] - rings[inner - 1]))[:, None]])
+    at = np.array([*w["at"], w["level"][0]])
+    xy = mid - at[:2] + way[None] * reach[..., None]
+    co = np.vstack([[[*(mid - at[:2]), 0]], np.concatenate([xy, np.zeros((*reach.shape, 1))], -1).reshape(-1, 3)])
+    return co, n, len(rings)
+
+
+def pond(w, spec, soup):
+    far = w["radius"] * w.get("long", 1)
+    if w.get("fine") or _cut_off(w, spec):
+        co, n, rings = _wide_pond(w, spec)
+        return _dress(_disc(soup, co, n, rings).done(True, (*w["at"], w["level"][0])), spec, np.zeros((len(co), 2)))
+    n = max(96, min(480, int(math.tau * max(far, w["radius"]) / 0.25)))
+    rings = np.concatenate([np.linspace(0, 0.88, max(6, min(64, int(far / 0.25))))[1:], [0.91, 0.94, 0.97, 1.0, 1.03, 1.06]])
+    a = np.arange(n) * math.tau / n
+    edge = M.pond_edge(w, a)
+    x, y = np.outer(rings, np.cos(a) * edge), np.outer(rings, np.sin(a) * edge)
+    if w.get("long"):
+        c, d = math.cos(w["turn"]), math.sin(w["turn"])
+        x, y = x * w["long"] * c - y * d, x * w["long"] * d + y * c
+    co = np.vstack([[[0, 0, 0]], np.stack([x, y, 0 * x], -1).reshape(-1, 3)])
+    _disc(soup, co, n, len(rings))
     return _dress(soup.done(True, (*w["at"], w["level"][0])), spec, np.zeros((len(co), 2)))
 
 

@@ -231,6 +231,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/fall_math.py"),
     ),
     (
+        "water_rings.py",
+        include_str!("../addon/gpu_mcp_bridge/water_rings.py"),
+    ),
+    (
         "water_looks.py",
         include_str!("../addon/gpu_mcp_bridge/water_looks.py"),
     ),

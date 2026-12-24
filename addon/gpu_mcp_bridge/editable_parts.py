@@ -71,7 +71,7 @@ def water(w, seen=None, spec=None, flow=()):
     if w["kind"] == "pond":
         rings = np.array([0, 0.35, 0.6, 0.8, 0.92, 1.0, 1.06])
         a = np.arange(96) * math.tau / 96
-        edge = w["radius"] * (1 + w["ragged"] * 0.6 * M.noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
+        edge = M.pond_edge(w, a)
         x, y = np.outer(rings[1:], np.cos(a) * edge), np.outer(rings[1:], np.sin(a) * edge)
         co = np.vstack([[[0, 0, 0]], np.stack([x, y, 0 * x], -1).reshape(-1, 3)])
         n = len(a)

@@ -50,7 +50,7 @@ def join(name, kit):
     kit has: default (a dict), places (the keys that hold [x, y]), check(k, v, label, item), whole(item, label, spec),
     lay(spec), which gives None or a function of (x, y, z, path) that shapes dry ground, stamp(spec), what planting must grow
     around, keep_off(spec, x, y, wide, kind, tall), true where a plant may stand, parts(spec), rows of (id, key, make, label), home(id),
-    the collection a part goes in, settle(spec), which gives a place to what has none, and look(p, old, held, clash), which asks about what a change would harm. A world without
+    the collection a part goes in, settle(spec), which gives a place to what has none, finish(p, there), if there is more to do once everything is written, and look(p, old, held, clash), which asks about what a change would harm. A world without
     any of these items is made exactly as it was before the kit was there."""
     global LISTS
     if name not in KITS:
@@ -296,7 +296,7 @@ def stream_through(spec, p, only=None):
     for r in (r for r in spec["streams"] if only in (None, r["id"])):
         line, _ = curve(r["points"], max(0.2, r["width"] * 0.2))
         d = in_pond(p, line)
-        if d.min() < p["radius"] * 0.7 and min(d[0], d[-1]) > p["radius"]:
+        if d.min() < p["radius"] * 0.7 and d[0] > p["radius"] and (d[-1] > p["radius"] or only is not None):  # named, it may also end there
             return r["id"]
     return None
 
@@ -324,6 +324,7 @@ def waters(spec):
              "ragged": p["ragged"], "key": stream_key(spec["seed"], "edge", p["id"]), "level": np.array([level, level])}
         if p.get("on"):
             w["on"] = p["on"]
+        w.update({k: p[k] for k in ("coves", "fine") if p.get(k)})
         if p.get("length"):
             w["long"], w["turn"] = p["length"] / 2 / p["radius"], math.radians(p.get("turn") or 0.0)
         ponds[p["id"]] = w
@@ -332,9 +333,9 @@ def waters(spec):
         line, s, level = falls[r["id"]]
         for w in ponds.values():
             if w.get("on") == r["id"]:
-                wet = np.flatnonzero(in_pond(w, line) < w["radius"])
-                still = w["level"][0]
-                level = np.concatenate([np.maximum(level[:wet[0]], still), np.full(wet[-1] + 1 - wet[0], still), np.minimum(level[wet[-1] + 1:], still)])
+                wet = np.flatnonzero((in_pond(w, line) < w["radius"]) | (shore_of(w, *line.T, r["width"] + 1.0)[0] < r["width"] * 0.7 + 0.4))
+                still = w["level"][0]  # level from where its first bank touches the shore, and it comes down to that, not over a step
+                level = np.concatenate([np.maximum(np.minimum(level[:wet[0]], still + (s[wet[0]] - s[:wet[0]]) * 0.12), still), np.full(wet[-1] + 1 - wet[0], still), np.minimum(level[wet[-1] + 1:], still)])
                 continue
             if in_pond(w, line[-1:])[0] < w["radius"]:
                 level = np.maximum(level, w["level"][0])
@@ -359,6 +360,18 @@ def shore_of(w, x, y, reach):
     return _shore(w, x, y, reach)[:2]
 
 
+def pond_edge(w, a):
+    """The radius of a pond's edge at every angle, as if it were round. coves adds bays and points of land of a few metres and more."""
+    k = w["ragged"] * 0.6 * noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"])
+    if w.get("coves"):
+        far = w["radius"] * (1 + (w.get("long", 1) - 1) / 2)
+        for size, high in ((22, 0.1), (9, 0.045), (3.5, 0.015)):  # metres from bay to bay, and how deep a bay is for its size
+            if far > size:
+                f = far / size
+                k = k + w["coves"] * high * min(1.0, 30 / far) * noise(np.cos(a) * f + 7 + size, np.sin(a) * f + 7, w["key"])
+    return w["radius"] * (1 + k)
+
+
 def _shore(w, x, y, reach):
     """shore_of, and half the width of the water there."""
     if w["kind"] == "none":
@@ -372,7 +385,7 @@ def _shore(w, x, y, reach):
             dx, dy = _round(w, dx, dy)
         d = np.hypot(dx, dy)
         a = np.arctan2(dy, dx)
-        edge = w["radius"] * (1 + w["ragged"] * 0.6 * noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
+        edge = pond_edge(w, a)
         off = d - edge
         if w.get("long"):  # metres again, not the stretched measure
             off = off * np.where(d > 1e-6, d / np.maximum(np.hypot(dx / w["long"], dy), 1e-9), 1)
@@ -454,7 +467,7 @@ def _land(spec, flow, x, y, laid=()):
 
 def land_key(spec):
     """Everything the height of the land depends on."""
-    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water")})
+    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water", "rings")})
 
 
 def land_grid(spec, x, y):
