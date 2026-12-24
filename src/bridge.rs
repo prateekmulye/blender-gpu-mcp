@@ -231,6 +231,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/river_math.py"),
     ),
     (
+        "editable_weather.py",
+        include_str!("../addon/gpu_mcp_bridge/editable_weather.py"),
+    ),
+    (
         "editable_water.py",
         include_str!("../addon/gpu_mcp_bridge/editable_water.py"),
     ),
