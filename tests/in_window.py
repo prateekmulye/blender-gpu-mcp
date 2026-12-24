@@ -20,6 +20,9 @@ import sys
 import tempfile
 import time
 
+# The software Vulkan driver (lavapipe) keeps about 240 memory maps per redraw, also in a Blender without the add-on, and
+# Linux ends the program at 65,530: after about 270 changes. OpenGL keeps none.
+DRAWN = ["--gpu-backend", "opengl"]
 exe, args = os.path.abspath(os.environ["BGMCP_EXE"]), sys.argv[1:]
 ws = os.path.abspath(args[args.index("--workspace") + 1])
 os.makedirs(ws, exist_ok=True)
@@ -49,7 +52,7 @@ else:
         port = s.getsockname()[1]
     up = f"import sys; sys.path.insert(0, {os.path.dirname(bridge)!r}); from gpu_mcp_bridge import live; live.start({port}, {ws!r}); print('WINDOW UP', flush=True)"
     with open(log, "w") as f:
-        window = subprocess.Popen([os.environ["BLENDER_PATH"], "--factory-startup", "--python-expr", up], env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT)
+        window = subprocess.Popen([os.environ["BLENDER_PATH"], "--factory-startup", *DRAWN, "--python-expr", up], env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT)
     pid = window.pid
     with open(note, "w") as f:
         json.dump({"pid": pid, "port": port}, f)
