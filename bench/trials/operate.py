@@ -8,6 +8,7 @@ BL = os.environ.get('BLENDER_PATH', '/opt/blender53/blender')
 KIT = pathlib.Path(os.environ.get('KIT', '/opt/kit/Blender_Artist_Checks'))
 URL = os.environ.get('LLM', 'http://127.0.0.1:8080/v1')
 TURNS = int(os.environ.get('TURNS', 18))
+HELD = H / os.environ.get('HELD', 'held')  # which private set
 
 
 def blender(*a, check=True):
@@ -156,12 +157,12 @@ def main():
         brief = (base / 'prompt.txt').read_text().strip()
         special = None
     else:
-        sys.path.insert(0, str(H / 'held'))
+        sys.path.insert(0, str(HELD))
         import cases
 
         brief, check, writes, say, special = cases.C[case]
         scene.mkdir()
-        blender('-P', H / 'held/scene.py', '--', seed, out / 'start.blend')
+        blender('-P', HELD / 'scene.py', '--', seed, out / 'start.blend')
         s = Srv(exe, scene, mode, lambda o: 0)
         s.call('blender_status', {})
         s.close()
@@ -176,25 +177,21 @@ def main():
         assert ok and cases.EXPECT in t, 'the scene did not load: ' + t[:300]
     M = [dict(role='system', content=s.ins), dict(role='user', content=brief)]
     if suite == 'held' and case in cases.HISTORY:  # a case can start after an earlier request, which really runs first
-        ask, tool, a, done = cases.HISTORY[case]
-        c = dict(
-            id='call_0',
-            type='function',
-            function=(
-                dict(name=tool, arguments=json.dumps(a))
-                if mode == 'default'
-                else dict(name='run_tool', arguments=json.dumps(dict(tool=tool, args=a)))
-            ),
-        )
-        ok, t = s.call(c['function']['name'], json.loads(c['function']['arguments']))
-        assert ok, t
-        M[1:] = [
-            dict(role='user', content=ask),
-            dict(role='assistant', content='', tool_calls=[c]),
-            dict(role='tool', tool_call_id='call_0', content=t),
-            dict(role='assistant', content=done),
-            dict(role='user', content=brief),
-        ]
+        past = cases.HISTORY[case]
+        told = []
+        for ask, tool, a, done in past if isinstance(past, list) else [past]:
+            told.append(dict(role='user', content=ask))
+            for step, args in tool if isinstance(tool, list) else [(tool, a)]:
+                f = dict(name=step, arguments=json.dumps(args))
+                if mode != 'default':
+                    f = dict(name='run_tool', arguments=json.dumps(dict(tool=step, args=args)))
+                ok, t = s.call(f['name'], json.loads(f['arguments']))
+                assert ok, t
+                k = f'call_{len(told)}'
+                told.append(dict(role='assistant', content='', tool_calls=[dict(id=k, type='function', function=f)]))
+                told.append(dict(role='tool', tool_call_id=k, content=t))
+            told.append(dict(role='assistant', content=done))
+        M[1:1] = told
     trace(dict(kind='start of the trial'))
     t0 = time.time()
     end = 'turns'

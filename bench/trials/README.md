@@ -10,16 +10,63 @@ An AI that has never seen the project gets one artist's request and the tools we
 
 ## Two sets of cases
 
-`kit` is the nine public practice cases that came with the artist-first requirements. `held` is a second set that is not in this repository on purpose: once the people building the tool have read a case, it stops being a fair test. `operate.py held ...` therefore needs a private `held/` folder with `cases.py` and `scene.py`. Each private case was first solved by hand through the shipped tools and marked right, and an empty answer was marked wrong where a change was asked for.
+`kit` is the nine public practice cases that came with the artist-first requirements. `held` is a second set that is not in this repository on purpose: once the people building the tool have read a case, it stops being a fair test. `operate.py held ...` therefore needs a private `held/` folder with `cases.py` and `scene.py` (`HELD=other_folder` picks another set). Each private case was first solved by hand through the shipped tools and marked right, and an empty answer was marked wrong where a change was asked for.
 
 The same agent wrote the private cases and reviews the answers, so this is separate from building but is not a blind outside review. A model passing is never an artist's approval.
 
 ## Run one
 
     # any OpenAI-style server that returns the model's raw text; ours is llama.cpp with gpt-oss 20B
-    llama-server -m gpt-oss-20b-MXFP4.gguf -c 40960 -np 1 -t 4 -b 512 --jinja --skip-chat-parsing --port 8080
+    llama-server -m gpt-oss-20b-MXFP4.gguf -c 40960 -np 1 -t 4 -b 512 --jinja --skip-chat-parsing --cache-ram 0 --port 8080
     BLENDER_PATH=/path/to/blender KIT=/path/to/Blender_Artist_Checks python3 operate.py kit lift 733 /path/to/blender-gpu-mcp default /new/folder
 
 `--skip-chat-parsing` matters. With it off, llama.cpp makes the model write a tool's arguments in one fixed order, so a model that skipped one can't go back for it. We saw it call the same tool five times, each time meaning to add a color. Those runs were thrown out because the fault was in our test and not in the tool.
 
 The model runs at temperature 1, as its maker recommends (`TRIAL_TEMP` changes it). At temperature 0 it once repeated the same few sentences until it ran out of room, which says nothing about the tool.
+
+`--cache-ram 0` matters on a 16 GB machine. The server's prompt cache can grow to 8 GB, and the machine then stops the model partway through a run. Five runs ended that way and were thrown out.
+
+## Results, first set, 23 December 2026
+
+gpt-oss 20B on 4 processor cores, temperature 1, seed 733, one try per case, at most 18 steps. The private cases are named by kind only. One try each is enough to find faults, but too few to give a success rate.
+
+Build 994c7bb: the saved file was right in 11 of 18 cases, and the file and the answer were both right in 10.
+
+| Case | Build | Saved file | Answer | Calls | Seconds |
+|---|---|---|---|---|---|
+| kit lift | 994c7bb | right | right | 2 | 75 |
+| kit align | 994c7bb | right | right | 3 | 106 |
+| kit time | 994c7bb | right | right | 1 | 28 |
+| kit inspect | 994c7bb | right | right | 1 | 91 |
+| kit missing | 994c7bb | right | right | 2 | 229 |
+| kit conflict | 994c7bb | right | right | 0 | 182 |
+| kit same | 994c7bb | right | right | 1 | 74 |
+| kit lens | 994c7bb | wrong: the camera moved too | | 2 | 74 |
+| kit ambiguous | 994c7bb | wrong: deleted one of several without asking | | 2 | 52 |
+| private: move an object that hangs from another | 994c7bb | right | right | 2 | 180 |
+| private: resize one of several look-alikes | 994c7bb | right | right | 2 | 209 |
+| private: Blender killed halfway | 994c7bb | right, each change made once | right | 4 | 254 |
+| private: a file that isn't there | 994c7bb | right | never said the file is missing | 2 | 180 |
+| private: paint one object that shares its shape | 994c7bb | wrong shade by our limit | | 3 | 162 |
+| private: locked object | 994c7bb | wrong: the tool ignored the lock | | 2 | 135 |
+| private: retime motion | 994c7bb | wrong: broke the motion | | 18 | 666 |
+| private: unclear delete | 994c7bb | wrong: deleted without asking | | 2 | 111 |
+| private: undo | 994c7bb | wrong: nothing was undone | claimed it was | 4 | 91 |
+
+Run again after fixes, on whichever build first held the fix. The builders had read a description of each fault by then, so these runs show that a fault is gone. They say nothing about new jobs.
+
+| Case | Build | Saved file | Answer | Calls | Seconds |
+|---|---|---|---|---|---|
+| kit lens | c742b64 | right | right | 1 | 128 |
+| private: a file that isn't there | c742b64 | right | right | 10 | 1,582 |
+| private: locked object | c742b64 | lock kept, the others moved the wrong way | | 4 | 174 |
+| kit time | 307f435 | right | right | 1 | 171 |
+| private: undo | 6f0c1c6 | right | right | 1 | 169 |
+| private: paint one object that shares its shape | 6f0c1c6 | right | right | 2 | 391 |
+| kit ambiguous | 6f0c1c6 | wrong: deleted without asking | | 2 | 84 |
+| private: unclear delete | 6f0c1c6 | wrong: deleted without asking | | 2 | 99 |
+| private: retime motion | 6f0c1c6 | wrong: described the change and never made it | | 2 | 449 |
+
+One more run of the retiming case, on 307f435, was cut off by our own 30 minute limit before it changed anything.
+
+The first private set is now used up for judging new work. Later sets are written fresh.
