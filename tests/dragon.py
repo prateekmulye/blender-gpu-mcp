@@ -105,6 +105,10 @@ s("camera_shots", ok=False, shots=shots)
 assert s("camera_shots", shots=shots, replace=True) == cut
 s("camera_shots", ok=False, shots=[{**shots[0], "name": "Lost", "look": [{"at": [{"object": "Long", "bone": "wing"}]}]}])
 
+s("add_light", name="Sunny", kind="sun", rotation_deg=[60, 0, 0])
+assert abs(s("sun_glow", light="Sunny")["toward"][2] - .5) < .01
+s("sun_glow", ok=False, light="Long")
+
 # the scene really shows it: the head is where the camera looks, on both sides of the cut
 s("render_animation", frames="reel/shot_", format="png", start=119, end=122, engine="cycles", samples=4, width=320, height=180)
 names = sorted(os.listdir(os.path.join(ws, "reel")))

@@ -94,6 +94,43 @@ def _aim(shot, t, places):
     return dm.track(t, [(float(k.get("t", 0)), _num(k, "take", 1.0, 0, 600), k) for k in look], one)
 
 
+def _black(cam, col, when, start, fps):
+    """A dark card right in front of the lens from one moment on: the film goes black there."""
+    name = f"{cam.name} Black"
+    old = bpy.data.objects.get(name)
+    if old and old.get("bgmcp_shot"):
+        bpy.data.objects.remove(old)
+    if when is None:
+        return
+    d = cam.data.clip_start * 2
+    w = d * 40 / cam.data.lens
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(-w, -w, -d), (w, -w, -d), (w, w, -d), (-w, w, -d)], [], [(0, 1, 2, 3)])
+    m = bpy.data.materials.get("Film Black")
+    if m is None:
+        m = bpy.data.materials.new("Film Black")
+        if not m.node_tree:
+            m.use_nodes = True
+        t = m.node_tree
+        t.nodes.clear()
+        e, out = t.nodes.new("ShaderNodeEmission"), t.nodes.new("ShaderNodeOutputMaterial")
+        e.inputs[0].default_value = (0, 0, 0, 1)
+        t.links.new(e.outputs[0], out.inputs[0])
+        m.diffuse_color = (0, 0, 0, 1)
+    me.materials.append(m)
+    card = bpy.data.objects.new(name, me)
+    card["bgmcp_shot"] = True
+    card.color = (0, 0, 0, 1)
+    card.parent = cam
+    card.visible_shadow = card.visible_diffuse = card.visible_glossy = card.visible_transmission = False
+    col.objects.link(card)
+    at = start + int(round(float(when) * fps))
+    for hide, f in ((True, at - 1), (False, at)):
+        card.hide_render = card.hide_viewport = hide
+        card.keyframe_insert("hide_render", frame=f)
+        card.keyframe_insert("hide_viewport", frame=f)
+
+
 def op_camera_shots(args):
     scene = _scene()
     fps = scene.render.fps / scene.render.fps_base
@@ -164,6 +201,7 @@ def op_camera_shots(args):
         R = np.array([q[:] for q in turn])
         _key(o, f"{n} Move", {**{("location", j): eye[i0:i1, j] for j in range(3)}, **{("rotation_quaternion", j): R[:, j] for j in range(4)}},
              np.arange(i0, i1) + f0 + start)
+        _black(o, col, s.get("black_from"), start, fps)
         cut = start + int(round(a * fps))
         for m in [m for m in scene.timeline_markers if m.camera == o or (m.frame == cut and m.camera)]:
             scene.timeline_markers.remove(m)
@@ -181,4 +219,78 @@ def op_camera_shots(args):
     return {"shots": made, "frame_end": scene.frame_end}
 
 
-OPS = {"camera_shots": op_camera_shots}
+def op_sun_glow(args):
+    """A sun one can look at, with a soft glow, where a sun lamp shines from. The sky and the light stay as they are."""
+    scene = _scene()
+    lamp = _obj(args.get("light"))
+    if lamp.type != "LIGHT" or lamp.data.type != "SUN":
+        raise OpError(f"{lamp.name} is not a sun lamp")
+    name = _name({"name": args.get("name") or "Sun Glow"})
+    old = bpy.data.objects.get(name)
+    if old and not (args.get("replace") and old.get("bgmcp_sun")):
+        raise OpError(f"an object named {name} already exists" + ("" if args.get("replace") else "; replace makes it again"))
+    if old:
+        bpy.data.objects.remove(old)
+    far = _num(args, "distance", 9000, 10, 1e6)
+    core, wide = _num(args, "size_deg", 1.1, .05, 40), _num(args, "glow_deg", 16.0, .1, 80)
+    power = _num(args, "strength", 18.0, 0, 10000)
+    color = [float(x) for x in (args.get("color") or [1, .82, .55, 1])]
+    r = far * float(np.tan(np.radians(max(wide, core * 1.2))))
+    k = 64
+    a = np.linspace(0, 2 * np.pi, k, endpoint=False)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(0, 0, 0)] + [(r * np.cos(x), r * np.sin(x), 0) for x in a], [], [(0, i + 1, (i + 1) % k + 1) for i in range(k)])
+    d = me.attributes.new("out", "FLOAT", "POINT")
+    d.data.foreach_set("value", np.r_[0.0, np.ones(k)].astype("f"))
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    if not m.node_tree:
+        m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+
+    def n(kind, ins=None, **kw):
+        q = t.nodes.new(kind)
+        for key, v in kw.items():
+            setattr(q, key, v)
+        for key, v in (ins or {}).items():
+            if hasattr(v, "is_output"):
+                t.links.new(v, q.inputs[key])
+            else:
+                q.inputs[key].default_value = v
+        return q
+
+    def f(op, x, y=0.0):
+        return n("ShaderNodeMath", {0: x, 1: y}, operation=op).outputs[0]
+    out = n("ShaderNodeAttribute", attribute_name="out").outputs["Fac"]
+    edge = float(np.tan(np.radians(core)) / np.tan(np.radians(max(wide, core * 1.2))))
+    disc = f("SUBTRACT", 1.0, n("ShaderNodeMapRange", {0: out, 1: edge * .86, 2: edge, 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0])
+    fade = f("MAXIMUM", f("SUBTRACT", 1.0, out), 0.0)
+    halo = f("ADD", f("MULTIPLY", f("POWER", fade, 3.0), .035), f("MULTIPLY", f("POWER", fade, 14.0), .14))
+    e = n("ShaderNodeEmission", {0: color, 1: f("MULTIPLY", f("ADD", disc, halo), power)}).outputs[0]
+    n("ShaderNodeOutputMaterial", {0: n("ShaderNodeAddShader", {0: e, 1: n("ShaderNodeBsdfTransparent").outputs[0]}).outputs[0]})
+    if hasattr(m, "surface_render_method"):
+        m.surface_render_method = "BLENDED"
+    me.materials.append(m)
+    ob = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(ob)
+    ob["bgmcp_sun"] = True
+    way = (lamp.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
+    mid = Vector(_vec(args, "seen_from", [0, 0, 0]))
+    ob.location = mid + way * far
+    ob.rotation_mode = "QUATERNION"
+    ob.rotation_quaternion = way.to_track_quat("Z", "Y")
+    ob.visible_shadow = ob.visible_diffuse = False
+    if args.get("from_t") is not None or args.get("to_t") is not None:
+        fps = scene.render.fps / scene.render.fps_base
+        start = _int(args, "frame_start", scene.frame_start, -100000, 1000000)
+        for hide, when in ((True, -1e6), (False, args.get("from_t")), (True, args.get("to_t"))):
+            if when is None:
+                continue
+            at = max(-100000, start + int(round(float(when) * fps)))
+            ob.hide_render = ob.hide_viewport = hide
+            ob.keyframe_insert("hide_render", frame=at); ob.keyframe_insert("hide_viewport", frame=at)
+    bpy.context.view_layer.update()
+    return {"sun": name, "toward": [round(x, 3) for x in way], "distance_m": far, "note": "cameras need to see that far: camera_lens clip_end"}
+
+
+OPS = {"camera_shots": op_camera_shots, "sun_glow": op_sun_glow}

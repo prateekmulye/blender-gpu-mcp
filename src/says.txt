@@ -163,6 +163,7 @@ mountains_peak: big Japanese mountain, Mount Fuji, snow capped volcano far in th
 mountains_cave: cave, lair, den, a home the dragon comes out of, cavern in the rock
 water_spray: splash, droplets, spray, drips, water dripping off, fish jumps out of the water, something falls in the pond
 plants_clear: remove the grass inside the pond, plants growing through the water, clear grass under the lake
+sun_glow: visible sun in the sky, sun disc, chasing the sun, glow around the sun, sunset ball
 camera_shots: cut between cameras, several shots, camera follows the dragon, chase cam, film edit in the scene, camera shake, reel
 terrain_new: make a landscape, mountains, hills, desert, canyon, island, volcano, moon surface, ground from a heightmap
 terrain_erode: weather the terrain, carve valleys, add rain erosion, rockslides, make mountains look natural

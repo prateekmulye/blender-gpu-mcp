@@ -101,6 +101,7 @@ mountains_peak | terrain_new: a mountain one can climb | mountains_new | scene_c
 mountains_cave | terrain_shape: hollows in terrain | mountains_new | scene_check | -
 water_spray | liquid_sim: pouring and filling; water_surface: waves and wakes; impact_debris: dust and chips | animated objects or known times | scene_check | Drops do not push the water back.
 plants_clear | scatter: make a layer again with other rules; delete_object: the whole layer | the surface above them | list_objects | Save a checkpoint first; use only_count to see how many.
+sun_glow | world_sky: a whole new sky with its own sun; add_light: light itself | a sun lamp | scene_check | It gives no light of its own.
 camera_shots | set_camera: one still camera; camera_lens: lens and focus of one camera; storyboard: plan before there is a scene | finished movement | frame_check, anim_info | Follows what moves now: call again with replace when that changes.
 precise_model | mesh_edit: change a mesh in the scene; add_primitive: rough shapes | - | precise_inspect | Its own language: precise_inspect explains topics.
 precise_inspect | mesh_info: Blender meshes | precise_model | - | -
