@@ -211,15 +211,20 @@ def fly(score, fps, frames, size=1.0):
     way = here[:, None] - s[None] * size
     line = at(way)
     along = unit(np.gradient(line, axis=1) * -1)                       # toward the head
-    left = unit(np.cross(np.broadcast_to(Z, along.shape), along))
+    # where the body stands on end, left turns over at once: the waves fade out there instead of jumping
+    left = np.cross(np.broadcast_to(Z, along.shape), along)
+    left /= np.maximum(np.linalg.norm(left, axis=2, keepdims=True), .42)
     up = np.cross(along, left)
+    quick = np.minimum(1, 17 / np.maximum(speed / size, 1e-6))         # smaller waves at speed, or they become a tremble
+    k = 2 * int(fps * .4) + 1
+    quick = np.convolve(np.pad(quick, k // 2, mode="edge"), np.hanning(k + 2)[1:-1] / np.hanning(k + 2)[1:-1].sum(), "valid")
     grow = .22 + .78 * ds.smooth(s, -neck_len, 6.0) + .30 * ds.smooth(s, 8, back_len)
     wave = np.zeros_like(line)
     for k, (axis, slip, shift) in enumerate(((left, 1.12, 0.0), (up, 1.18, 1.1))):
         turn = np.cumsum(speed / size * slip / WAVE[k] + par["rate"] * (1 - .25 * k)) / fps
         ph = 2 * np.pi * (turn[:, None] - s[None] / WAVE[k]) + shift
         calm = late2(par[("side", "up")[k]], np.maximum(s, 0) / np.maximum(np.mean(speed) / size, 1), fps)  # a change runs down the body
-        wave += axis * (calm * grow * np.sin(ph))[..., None] * size
+        wave += axis * (calm * quick[:, None] * grow * np.sin(ph))[..., None] * size
     line = line + wave
     bob = afloat * (.05 * np.sin(2 * np.pi * .21 * t) + .03 * np.sin(2 * np.pi * .34 * t + 1)) * size
     line[..., 2] += bob[:, None]

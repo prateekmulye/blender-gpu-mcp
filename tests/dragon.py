@@ -84,7 +84,7 @@ s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
 s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
 
 # ---- a second dragon that watches and bites the first
-s("dragon_new", name="Rival", detail=0.4, scale=1.5)
+s("dragon_new", name="Rival", detail=0.4, length=39)
 near = [{"t": t, "at": [14, y, 6]} for t, y in ((-1, 30), (0, 26), (3, 14), (6, 2))]
 watch = lambda **k: [{"t": 0, "do": "ahead"}, {"t": 1, "take": 1, "do": "track", **k}]
 s("dragon_new", name="Unflown", detail=0.4)

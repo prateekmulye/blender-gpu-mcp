@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,941 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,680 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,817 bytes |
-| `serve --toolsets all` | Everything at once | 304 | 515,856 bytes |
+| `serve --toolsets all` | Everything at once | 304 | 516,361 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,397 bytes |
 
 | Toolset | Tools of its own |
