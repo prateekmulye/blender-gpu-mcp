@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.76s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.03s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 69 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (22354): No such process
-kill: (22354): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (25314): No such process
+kill: (25314): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -20,9 +20,8 @@ ok
 test find::tests::edits_find_the_tool_that_edits ... ok
 test find::tests::every_tool_is_found_by_its_own_name ... ok
 test find::tests::plain_requests_find_their_tool ... tune: 98% of 161 in the first 5
-  missed "heavy rain falling" wants ["particles"], got ["rigid_body", "water_check", "terrain_erode", "wet_surface", "lod_make"]
+  missed "heavy rain falling" wants ["particles"], got ["rigid_body", "water_check", "wet_surface", "terrain_erode", "lod_make"]
   missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "space_place", "track_features"]
-  missed "widen the bridge but keep what I painted" wants ["world_apply", "world_plan"], got ["world_options", "frame_check", "rigid_connect", "fracture_bond", "asset_upgrade"]
   missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "water_surface", "forces", "terrain_query", "foot_lock"]
 measured: 98% of the requests it was tuned on (floor 90%)
 held_out: 81% of 104 in the first 5
@@ -40,7 +39,7 @@ held_out: 81% of 104 in the first 5
   missed "Check if my 3D model is safe and ready to use" wants ["mesh_info"], got ["solve_camera", "cutout_load", "solve_object", "asset_compare", "layout_check"]
   missed "Add all final video effects to the clip" wants ["compositor"], got ["strip_add", "plate_ingest", "render_animation", "clip_load", "rig_transfer"]
   missed "Add hair to my character's head" wants ["particles"], got ["biped_new", "armature_new", "brush_stroke", "look_at", "clip_retarget"]
-  missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["transition", "motion_info", "strip_add", "scene_check", "mask"]
+  missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["transition", "motion_info", "strip_add", "mask", "scene_check"]
   missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "plate_ingest", "clip_load", "keyframe", "nla_strip"]
   missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["style_brief", "strip_add", "handoff_pack", "rig_transfer", "edit_check"]
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "clip_load", "plate_ingest", "show_picture", "handoff_pack"]
@@ -108,7 +107,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.53s
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 83.71s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -121,5 +120,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
 
