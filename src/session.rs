@@ -1507,7 +1507,11 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     let also: Vec<String> = journal
         .iter()
         .filter(|e| undo && e["seq"].as_u64() > Some(last.after))
-        .filter(|e| e["tool"].as_str().is_some_and(|t| FILES_ONLY.contains(&t) && t.starts_with("render")))
+        .filter(|e| {
+            e["tool"]
+                .as_str()
+                .is_some_and(|t| FILES_ONLY.contains(&t) && t.starts_with("render"))
+        })
         .map(step_label)
         .collect();
     // From here on a crash comes back to this scene: see plan_replay.
@@ -1515,7 +1519,7 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     d.force_autosave = true;
     let left = if undo { did.len() - 1 } else { undid.len() - 1 };
     Ok(format!(
-        "{} {what}. The scene is back at {}{}{}. {}{}",
+        "{} {what}. The scene is back at {}{}{}. {}{}{}",
         if undo { "Took back" } else { "Brought back" },
         if undo {
             "how it was before that change".to_string()
@@ -1538,13 +1542,14 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
             (false, 0) => "Nothing more to redo".into(),
             (false, n) => format!("{n} more to redo"),
         },
-        format!("{}{}", own_undo(&what), files_note(&files))
+        own_undo(&what),
+        files_note(&files)
     ))
 }
 
-/// Two tools take back their own change and leave everything done since as it is.
+/// These tools take back their own change and leave everything done since as it is.
 fn own_undo(what: &str) -> String {
-    ["world_apply", "look_apply"]
+    ["world_apply", "look_apply", "asset_upgrade"]
         .iter()
         .filter(|t| what.contains(**t))
         .map(|t| format!(". To take back such a change later and keep the work done since, use {t} with undo"))
