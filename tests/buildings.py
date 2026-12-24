@@ -20,6 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
 from gpu_mcp_bridge import ops
 from gpu_mcp_bridge import ops_editable as E
+from gpu_mcp_bridge import editable_plants as F
 
 TMP = tempfile.TemporaryDirectory()
 ops.WORKSPACE = str(Path(TMP.name).resolve())
@@ -236,6 +237,27 @@ class Temple(Fresh):
         a = part("temple.base")
         b = co(a, False)
         self.assertFalse(((np.abs(u) < b[:, 0].max()) & (v > b[:, 1].min()) & (v < b[:, 1].max())).any())
+        swap({"layers": [{"id": "trees", "kind": "broadleaf", "density": 0.03, "spacing": 4, "size": 8}]})
+        t = co(part("trees"))
+        u, v = (t[:, 0] - 4) * c - (t[:, 1] - 6) * s, (t[:, 0] - 4) * s + (t[:, 1] - 6) * c
+        off = np.hypot(np.maximum(np.abs(u) - b[:, 0].max(), 0), np.maximum(np.maximum(b[:, 1].min() - v, v - b[:, 1].max()), 0))
+        self.assertGreater(len(t), 60)
+        self.assertGreater(off.min(), 2.6)  # the crown of the smallest tree, not only its trunk, stays out of the walls
+        swap({"layers": [{"id": "trees", "remove": True}]})
+        for kind in ("oak", "maple", "birch", "blossom", "pine", "bush"):
+            size = 2 if kind == "bush" else 8
+            swap({"layers": [{"id": kind, "kind": kind, "density": 0.05, "spacing": 2.5, "size": size}]})
+            o = part(kind)
+            t, n = co(o), len(o.data.vertices)
+            which, grow = np.empty(n, np.int32), np.empty(n, np.float32)
+            o.data.attributes["variant"].data.foreach_get("value", which)
+            o.data.attributes["grow"].data.foreach_get("value", grow)
+            reach = np.array([F.crown_of_mesh(part(f"{kind}.{i}"))[0] for i in range(which.max() + 1)])
+            u, v = (t[:, 0] - 4) * c - (t[:, 1] - 6) * s, (t[:, 0] - 4) * s + (t[:, 1] - 6) * c
+            off = np.hypot(np.maximum(np.abs(u) - b[:, 0].max(), 0), np.maximum(np.maximum(b[:, 1].min() - v, v - b[:, 1].max()), 0))
+            self.assertGreater(n, 200)
+            self.assertGreater((off - reach[which] * grow).min(), 0, kind)  # no leaf of any tree reaches the walls
+            swap({"layers": [{"id": kind, "remove": True}]})
         plan = call("world_plan", world="World", change={"ponds": [{"id": "pond", "at": [4, 6], "radius": 9}]})
         kinds = {c["kind"] for c in plan["conflicts"]}
         self.assertIn("water", " ".join(c["id"] + " " + c["kind"] for c in plan["conflicts"]), kinds)

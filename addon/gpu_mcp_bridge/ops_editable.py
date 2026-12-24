@@ -1821,7 +1821,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
             cut("bridge", d > b["width"] / 2 + 0.15 + wide)
         for name, kit in M.KITS.items():
             if spec[name]:
-                cut(name, kit.keep_off(spec, x, y, wide))
+                cut(name, kit.keep_off(spec, x, y, wide, layer["kind"], grow * (layer["size"] or M.SIZES.get(layer["kind"], 0))))
         for h in spec["hold"]:
             k = np.flatnonzero(ok)
             near = np.zeros(len(ok), bool)
@@ -1910,7 +1910,7 @@ def _base(part):
         return {"shape": "as made", "paint": "as made", "place": _place_at(part.at)}
     if part.kind == "lamp":
         return {"place": M.digest(part.made["set"], "", "XYZ"), "look": M.digest(part.made["look"])}
-    return {"shape": M.digest(part.made["co"].ravel(), part.made["loops"], part.made["sizes"]), "place": _place_at(part.made["at"], part.made.get("turn", 0.0))}
+    return {"shape": M.digest(part.made["co"].ravel(), part.made["loops"], part.made["sizes"]), "place": _place_at(part.made["at"], part.made.get("yaw", 0.0))}
 
 
 def _pose(at, turn):
@@ -2135,8 +2135,8 @@ def _put(p, part, o):
             me.materials.append(_material(p, role))
         o = _new_object(p, part, me, _home(p, part))
         o.location = part.made["at"]
-        if part.made.get("turn"):
-            o.rotation_euler = (0, 0, part.made["turn"])
+        if part.made.get("yaw"):
+            o.rotation_euler = (0, 0, part.made["yaw"])
         if part.made.get("helper"):  # there for a game or a solver, never for the picture
             o.hide_render, o.display_type = True, "WIRE"
         return o
@@ -2192,7 +2192,7 @@ def _put(p, part, o):
     if "place" in part.write or "carry" in part.write:
         was, parent = o.matrix_basis.copy(), o.parent
         back(lambda: (setattr(o, "parent", parent), setattr(o, "matrix_basis", was)))
-        at, turn = mathutils.Vector(part.made["at"]), part.made.get("turn", 0.0)
+        at, turn = mathutils.Vector(part.made["at"]), part.made.get("yaw", 0.0)
         rec = p.book["parts"][part.id]
         if "carry" in part.write and (turn or rec.get("turn")):
             o.matrix_basis = _pose(at, turn) @ _pose(rec["at"], rec.get("turn", 0.0)).inverted() @ was
@@ -2363,8 +2363,8 @@ def _commit(p, summary, show=None):
                     rec["wrote"] = _now(o, "mesh")["shape"]
                 if part.kind == "mesh":
                     rec["at"] = part.made["at"]
-                    if part.made.get("turn") or "turn" in rec:
-                        rec["turn"] = part.made.get("turn", 0.0)
+                    if part.made.get("yaw") or "turn" in rec:
+                        rec["turn"] = part.made.get("yaw", 0.0)
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and ("new" in part.write or "shape" in part.write):
                         if "new" in part.write or _same_tint(o.data, part.made):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))

@@ -14,6 +14,7 @@ import numpy as np
 
 from . import building_looks, building_math as B, building_parts as Q, editable_math as M, ops_editable as E, ops_worlds as W, shapes as S, town_math as T, town_parts as F
 from .ops import OpError, _name, _scene
+from .plant_math import SPECIES
 
 MAKER = 1  # raise when the same description would give other meshes
 MAX_BAYS = 480  # bays times storeys of one building
@@ -153,8 +154,8 @@ class _Kit:
     def stamp(self, spec):
         return [[i, np.round(c, 4).tolist()] for i, c in T.footprints(spec)[0]] if self.speaks(spec) else None
 
-    def keep_off(self, spec, x, y, wide):
-        return T.keep_off(spec, x, y, np.broadcast_to(wide, x.shape)) if self.speaks(spec) else np.ones(len(x), bool)
+    def keep_off(self, spec, x, y, wide, kind=None, tall=0.0):
+        return T.keep_off(spec, x, y, np.broadcast_to(wide, x.shape), np.broadcast_to(CROWN.get(kind, 0.0) * tall, x.shape)) if self.speaks(spec) else np.ones(len(x), bool)
 
     def parts(self, spec):
         return _parts(spec) if self.speaks(spec) else []
@@ -165,6 +166,9 @@ class _Kit:
     def look(self, p, old, held, clash):
         if self is next(k for k in (BUILDINGS, TOWNS) if p.spec[k.name] or old and old[k.name]):
             _look(p, old, held, clash)
+
+
+CROWN = {k: 1.1 * v["wide"] for k, v in SPECIES.items()}  # half width of a plant for each metre of its height, with the leaves that stick out
 
 
 class _Buildings(_Kit):
@@ -211,7 +215,7 @@ def _wrap(deg):
 
 def _made(kit, at, turn, helper=False):
     m = kit.done(at=at)
-    m["turn"] = turn
+    m["yaw"] = turn
     if helper:
         m["helper"] = True
     return m
@@ -325,7 +329,7 @@ def _faces(o):
 def _fan(made):
     """Triangles in the world of a part that has been made but is not in the scene yet."""
     co = made["co"].astype(float)
-    x, y = T.turned(co[:, 0], co[:, 1], math.degrees(made.get("turn", 0.0)))
+    x, y = T.turned(co[:, 0], co[:, 1], math.degrees(made.get("yaw", 0.0)))
     co = np.column_stack([x, y, co[:, 2]]) + made["at"]
     n = made["sizes"]
     start = np.concatenate([[0], np.cumsum(n)[:-1]])

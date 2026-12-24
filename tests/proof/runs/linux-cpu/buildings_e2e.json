@@ -1,9 +1,9 @@
 {
  "suite": "tests/buildings_e2e.py",
  "command": "python3 tests/buildings_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 23:10 UTC",
- "seconds": 16,
- "commit": "03409bb85813",
+ "date": "2026-12-23 23:51 UTC",
+ "seconds": 22,
+ "commit": "de88287ae518",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "cfb2ea08c4f95273",
- "product": "0f8dcf37e94c40a0",
+ "tests": "6f1c7b242defa3e0",
+ "product": "71cb311e7161d2da",
  "calls": 35,
- "refused": 1,
+ "refused": 3,
  "claims": [
   {
    "claim": "A temple goes from three to five bays through the server, and the five gaps between its front posts are equal to a millimetre, measured by a separate reader in the saved file",

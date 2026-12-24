@@ -49,7 +49,7 @@ def join(name, kit):
 
     kit has: default (a dict), places (the keys that hold [x, y]), check(k, v, label, item), whole(item, label, spec),
     lay(spec), which gives None or a function of (x, y, z, path) that shapes dry ground, stamp(spec), what planting must grow
-    around, keep_off(spec, x, y, wide), true where a plant may stand, parts(spec), rows of (id, key, make, label), home(id),
+    around, keep_off(spec, x, y, wide, kind, tall), true where a plant may stand, parts(spec), rows of (id, key, make, label), home(id),
     the collection a part goes in, and look(p, old, held, clash), which asks about what a change would harm. A world without
     any of these items is made exactly as it was before the kit was there."""
     global LISTS

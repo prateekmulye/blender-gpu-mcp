@@ -1,0 +1,117 @@
+{
+ "suite": "tests/jobs.py",
+ "command": "python3 tests/jobs.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 23:54 UTC",
+ "seconds": 174,
+ "commit": "ff5a72b9bdf0",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8a326d15863fa2db",
+ "product": "1da7da4c17a16237",
+ "calls": 513,
+ "refused": 7,
+ "claims": [
+  {
+   "claim": "A long render answers how far it is, stops when asked, and continues with only the missing pictures",
+   "line": "assert (r[\"kept\"], r[\"written\"]) == (kept, LAST - kept) and len(pictures(s)) == LAST, done",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(r['kept'], r['written'])",
+     "measured": [
+      6,
+      34
+     ],
+     "is": "==",
+     "limit": [
+      6,
+      34
+     ]
+    },
+    {
+     "what": "len(pictures(s))",
+     "measured": 40,
+     "is": "==",
+     "limit": 40
+    }
+   ]
+  },
+  {
+   "claim": "A bake killed half way is found again by its id and ends exactly like one that was never stopped",
+   "line": "assert done[\"state\"] == \"done\" and a == b, (a, b)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "done['state']",
+     "measured": "done",
+     "is": "==",
+     "limit": "done"
+    }
+   ]
+  },
+  {
+   "claim": "A render goes on after the client has left, and hands over when the next one comes",
+   "line": "assert found[\"state\"] == \"stopped\" and n + 4 <= kept < LAST, found",
+   "times": 1,
+   "checks": [
+    {
+     "what": "found['state']",
+     "measured": "stopped",
+     "is": "==",
+     "limit": "stopped"
+    },
+    {
+     "what": "n + 4",
+     "measured": 7,
+     "is": "<=",
+     "limit": 8
+    },
+    {
+     "what": "kept",
+     "measured": 8,
+     "is": "<",
+     "limit": 40
+    }
+   ]
+  },
+  {
+   "claim": "Stopping a job at once leaves the scene as it was before the job",
+   "line": "assert gone[\"state\"] == \"stopped\" and after == before, (gone, before, after)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "gone['state']",
+     "measured": "stopped",
+     "is": "==",
+     "limit": "stopped"
+    }
+   ]
+  },
+  {
+   "claim": "Two apps on one folder cannot overwrite each other's scene",
+   "line": "assert c.names() == [\"FromA\", \"FromA2\", \"FromB\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "c.names()",
+     "measured": [
+      "FromA",
+      "FromA2",
+      "FromB"
+     ],
+     "is": "==",
+     "limit": [
+      "FromA",
+      "FromA2",
+      "FromB"
+     ]
+    }
+   ]
+  }
+ ]
+}
