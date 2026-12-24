@@ -1,0 +1,49 @@
+{
+ "suite": "tests/release_gate.py",
+ "tools": {
+  "exact_apply": {
+   "ok": 2,
+   "refused": 4
+  },
+  "exact_find": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exact_plan": {
+   "ok": 3,
+   "refused": 0
+  },
+  "look_apply": {
+   "ok": 2,
+   "refused": 0
+  },
+  "look_plan": {
+   "ok": 2,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 11,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 3,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 9,
+   "refused": 0
+  },
+  "scatter": {
+   "ok": 1,
+   "refused": 1
+  },
+  "set_props": {
+   "ok": 0,
+   "refused": 3
+  },
+  "world_report": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

@@ -77,7 +77,8 @@ def _asset(name, version):
             raise ValueError("manifest or .blend checksum mismatch")
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise OpError(f"invalid asset publish: {exc}") from exc
-    return blend, {**required, "blend": record["blend"], "collection": collection}
+    rights = {"rights": record["rights"]} if isinstance(record.get("rights"), dict) else {}
+    return blend, {**required, "blend": record["blend"], "collection": collection, **rights}
 
 
 def _external_paths():
@@ -91,6 +92,10 @@ def op_asset_publish(args):
     target, record = _version_dir("asset", args)
     if bpy.data.libraries or _external_paths():
         raise OpError("asset publishes require a self-contained authoring file; pack media and remove links")
+    if args.get("rights"):
+        record["rights"] = {k: str(args["rights"][k])[:240] for k in ("license", "author", "source") if args["rights"].get(k)}
+        if not record["rights"].get("license"):
+            raise OpError("rights needs a license, for example CC0, CC BY 4.0, or in-house")
     collection_name = _name(args, "collection", required=False)
     wrapper = collection_name is None
     if wrapper:
@@ -173,6 +178,15 @@ def op_asset_override(args):
     return {"asset": record, "collection": root.name, "armatures": armatures}
 
 
+def _setup(scene):
+    """What must agree between the shots of a sequence."""
+    unit, view, cam = scene.unit_settings, scene.view_settings, scene.camera
+    return {"fps": round(scene.render.fps / scene.render.fps_base, 4), "units": {"system": unit.system, "meters": round(unit.scale_length, 6)},
+            "size": [scene.render.resolution_x, scene.render.resolution_y], "engine": scene.render.engine,
+            "color": {"display": scene.display_settings.display_device, "view": view.view_transform, "look": view.look, "exposure": round(view.exposure, 4)},
+            "camera": None if cam is None else {"name": cam.name, "lens_mm": round(cam.data.lens, 4), "sensor_mm": round(cam.data.sensor_width, 4)}}
+
+
 def op_shot_publish(args):
     target, record = _version_dir("shot", args)
     pins = {}
@@ -198,6 +212,7 @@ def op_shot_publish(args):
         raise OpError("shot publishes cannot use unmanaged compositor file outputs")
     record["assets"] = [pins[blend] for blend in sorted(pins)]
     record["frames"] = [scene.frame_start, scene.frame_end]
+    record["setup"] = _setup(scene)
 
     def write_blend(path):
         # Blender's remap preserves absolute links in saved author files.

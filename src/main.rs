@@ -2,6 +2,8 @@
 //!
 //! No network beyond 127.0.0.1, no telemetry, no raw Python.
 
+#![recursion_limit = "256"]
+
 mod bridge;
 mod card;
 mod config;
@@ -17,17 +19,22 @@ mod replies;
 mod schema;
 mod sense;
 mod session;
+mod space;
 mod tools;
 mod tools_anim;
 mod tools_brush;
+mod tools_building;
 mod tools_crowd;
 mod tools_destruct;
+mod tools_editable;
 mod tools_editorial;
+mod tools_exact;
 mod tools_fluids;
 mod tools_gp;
 mod tools_handoff;
 mod tools_impossible;
 mod tools_interchange;
+mod tools_layout;
 mod tools_matter;
 mod tools_micro;
 mod tools_model;
@@ -37,6 +44,7 @@ mod tools_render;
 mod tools_rig;
 mod tools_rna;
 mod tools_sculpt;
+mod tools_space;
 mod tools_style;
 mod tools_surface;
 mod tools_track;
@@ -52,10 +60,14 @@ use std::process::ExitCode;
 const USAGE: &str = "blender-gpu-mcp: local Blender MCP server for game assets
 
 USAGE:
-  blender-gpu-mcp serve [--workspace DIR] [--blender PATH] [--live [--port N]] [--http [--http-port N]]
-      Speak MCP on stdin/stdout. Headless by default: starts Blender in the
-      background on the first tool call. --live connects to the GPU MCP Bridge
+  blender-gpu-mcp serve [--workspace DIR] [--blender PATH] [--headless] [--live [--port N]] [--http [--http-port N]]
+      Speak MCP on stdin/stdout. The first tool call opens Blender, and every edit
+      happens there in front of you. When Blender is already open on this
+      workspace with the GPU MCP Bridge running, that one is used. Without a
+      screen Blender runs in the background. --live connects to the GPU MCP Bridge
       add-on in an open Blender instead (default port 9876).
+      --headless      no window, also on a computer with a screen (or set
+                      BGMCP_HEADLESS=1).
       --toolsets a,b  start with these toolsets on (or all); default core only,
                       the model enables more with the toolsets tool.
       --tools a,b     list and allow only these tool names from any group.
@@ -89,6 +101,7 @@ struct Opts {
     workspace: Option<PathBuf>,
     blender: Option<String>,
     live: bool,
+    headless: bool,
     port: u16,
     resume: bool,
     http: Option<u16>,
@@ -99,6 +112,7 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
         workspace: None,
         blender: None,
         live: false,
+        headless: false,
         port: 9876,
         toolsets: vec![],
         tools: None,
@@ -124,6 +138,7 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
                 i += 1;
             }
             "--live" => o.live = true,
+            "--headless" => o.headless = true,
             "--structured" => o.structured = true,
             "--compact" => o.compact = true,
             "--no-resume" => o.resume = false,
@@ -233,7 +248,13 @@ fn run() -> Result<(), String> {
                     ws
                 }
             };
-            let mut br = bridge::Bridge::new(bridge::Mode::Headless { blender: b }, ws);
+            let mut br = bridge::Bridge::new(
+                bridge::Mode::Headless {
+                    blender: b,
+                    window: false,
+                },
+                ws,
+            );
             let st = br.call(
                 "status",
                 serde_json::json!({}),
@@ -263,7 +284,10 @@ fn run() -> Result<(), String> {
                 if (ma, mi) < (4, 2) {
                     return Err("Blender 4.2 or newer is required (5.3 recommended)".into());
                 }
-                bridge::Mode::Headless { blender: b }
+                bridge::Mode::Headless {
+                    blender: b,
+                    window: !o.headless && config::has_screen(),
+                }
             };
             eprintln!(
                 "blender-gpu-mcp {}: workspace {}",

@@ -30,6 +30,7 @@ Every professional task is in one of five groups. Only the first two count as pr
 | Untested | 1 | A tool exists, but this test computer cannot run it. |
 | Missing | 7 | Not possible, with the reason. Most are off on purpose. |
 
+<<<<<<< HEAD
 ## Where it works
 
 Blender can run in the background, with nothing on screen, or with its window open while an artist works in it.
@@ -61,6 +62,8 @@ Blender can run in the background, with nothing on screen, or with its window op
 | Physics and hair | 10 | 6 | 0 | 1 | 0 | 1 |
 | **All** | **251** | **44** | **1** | **6** | **6** | **1** |
 
+=======
+>>>>>>> 41e3510
 ## By workspace
 
 | Workspace | Proven | In a pull request | Missing | Proven share |
@@ -106,10 +109,17 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Measure sizes and distances (`add_primitive`, `mesh_info`; tests/workspaces.py)
 - [x] Pick things to work on by rule or name instead of pointing (`add_primitive`, `mesh_edit`, `mesh_info`; tests/workspaces.py)
 - [x] Publish an asset and reuse it by version (`add_primitive`, `run_op`, `save_blend`, `asset_publish`, `asset_link`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Scatter thousands of objects by rule, with no overlaps (`scatter`; tests/worlds.py; not tried in a window)
 - [x] Build cities, roads and terrain (`terrain_new`, `city_new`, `road_new`; tests/worlds.py; not tried in a window)
 - [x] Keep one shot's layers apart with view layers (`view_layers`, `layers_render`; tests/interchange.py; not tried in a window)
 - [x] Bring in and write USD and Alembic scenes (`usd_export`, `usd_import`, `alembic_export`, `alembic_import`; tests/interchange.py; not tried in a window)
+=======
+- [x] Scatter thousands of objects by rule, with no overlaps (`scatter`; tests/worlds.py)
+- [x] Build cities, roads and terrain (`terrain_new`, `city_new`, `road_new`; tests/worlds.py)
+- [x] Keep one shot's layers apart with view layers (`view_layers`, `layers_render`; tests/interchange.py)
+- [x] Bring in and write USD and Alembic scenes (`usd_export`, `usd_import`, `alembic_export`, `alembic_import`; tests/interchange.py)
+>>>>>>> 41e3510
 - [ ] **Missing:** Draw notes over the view. Notes are for people pointing at things on screen. An AI model writes notes with the project tool instead.
 - [ ] **Partial:** Browse and drag assets from Blender's asset library. Asset operators load other .blend files, so they are off. asset_publish and asset_link cover a studio's own assets. (`asset_publish`, `asset_link`)
 - [ ] **Partial:** Arrange windows, panels and viewport shading. The tool has no screen. scene_check and render show the scene instead. (`scene_check`, `render`)
@@ -233,10 +243,17 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Paint in layers with opacity and blending (`run_op`, `paint_canvas`, `brush_stroke`, `set_props`, `set_camera`, `set_world`, `render`; tests/workspaces.py; put together)
 - [x] Paint with a texture and a shaped brush (`run_op`, `paint_canvas`, `brush_stroke`; tests/workspaces.py; put together)
 - [x] Paint one stroke across several UDIM tiles (`add_primitive`, `uv_unwrap`, `udim_layout`, `paint_canvas`, `brush_stroke`; tests/workspaces.py)
+<<<<<<< HEAD
 - [x] Paint and smear vertex colour with a brush (`run_op`, `brush_stroke`; tests/workspaces.py; put together; **fails in an open window**: the smear carries less colour along: 0.91 of the way back to white, and it should be under 0.90)
 - [x] Paint a model by projecting pictures from an image model (`surface_views`, `surface_project`; tests/surface.py; not tried in a window)
 - [x] Add wear, dirt and growth in layers (`surface_material`; tests/surface.py; not tried in a window)
 - [x] Bake every map a game engine needs (`surface_bake`; tests/surface.py; not tried in a window)
+=======
+- [x] Paint and smear vertex colour with a brush (`run_op`, `brush_stroke`; tests/workspaces.py; put together)
+- [x] Paint a model by projecting pictures from an image model (`surface_views`, `surface_project`; tests/surface.py)
+- [x] Add wear, dirt and growth in layers (`surface_material`; tests/surface.py)
+- [x] Bake every map a game engine needs (`surface_bake`; tests/surface.py)
+>>>>>>> 41e3510
 
 ### Shading
 
@@ -251,7 +268,11 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Fill a space with fog or smoke shading (`add_primitive`, `node_graph`, `run_op`, `set_props`, `set_camera`, `set_world`, `render`; tests/workspaces.py; put together)
 - [x] Animate a material (`add_primitive`, `set_material`, `animate`, `set_props`; tests/workspaces.py; put together)
 - [x] Show a picture or numbered pictures on a surface (`show_picture`, `set_camera`, `set_props`, `render`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Ready-made layered materials: rust, moss, snow, dust (`surface_material`; tests/surface.py; not tried in a window)
+=======
+- [x] Ready-made layered materials: rust, moss, snow, dust (`surface_material`; tests/surface.py)
+>>>>>>> 41e3510
 - [ ] **Missing:** Write shaders in code (OSL). Off on purpose: script nodes run code.
 
 ### Animation
@@ -285,6 +306,7 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Make a finished motion slower or faster, and move it in time (`add_primitive`, `keyframe`, `set_props`, `edit_keys`; tests/workspaces.py; put together)
 - [x] Delete or copy some keys of a motion and keep the rest (`add_primitive`, `keyframe`, `edit_keys`, `set_props`; tests/workspaces.py; put together)
 - [x] Go to one frame and leave the range as it is (`set_timeline`; tests/workspaces.py)
+<<<<<<< HEAD
 - [x] Move keys with sound (`sound_keys`; tests/effects_blender.py; not tried in a window)
 - [x] Animate crowds, herds and flocks (`crowd_cast`, `crowd_new`; tests/crowd_blender.py; not tried in a window)
 - [x] Bring motion capture onto a character (`motion_import`; tests/motion.py; not tried in a window)
@@ -292,6 +314,15 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py; not tried in a window)
 - [x] Walk a character along a path without sliding feet (`walk_path`; tests/motion.py; not tried in a window)
 - [x] Make a character look at something with eyes, head and body (`look_at`; tests/motion.py; not tried in a window)
+=======
+- [x] Move keys with sound (`sound_keys`; tests/effects_blender.py)
+- [x] Animate crowds, herds and flocks (`crowd_cast`, `crowd_new`; tests/crowd_blender.py)
+- [x] Bring motion capture onto a character (`motion_import`; tests/motion.py)
+- [x] Walk and run cycles with planted feet (`gait_cycle`; tests/motion.py)
+- [x] Lip sync and facial expressions (`lip_sync`, `face_keys`; tests/motion.py)
+- [x] Walk a character along a path without sliding feet (`walk_path`; tests/motion.py)
+- [x] Make a character look at something with eyes, head and body (`look_at`; tests/motion.py)
+>>>>>>> 41e3510
 
 ### Rendering
 
@@ -306,8 +337,13 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Hide things from the camera, shadows or reflections (`add_primitive`, `set_camera`, `light_rig`, `set_props`; tests/workspaces.py; put together)
 - [x] Turntable of a model (`add_primitive`, `set_camera`, `light_rig`, `turntable`, `set_props`; tests/workspaces.py; put together)
 - [x] Two-eye (stereo) rendering (`add_primitive`, `set_camera`, `light_rig`, `set_props`, `render`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Render view layers for compositing in one call (`layers_render`; tests/interchange.py; not tried in a window)
 - [x] Studio colour: ACES, OCIO and lookup tables (`color_manage`, `lut_export`; tests/interchange.py; not tried in a window)
+=======
+- [x] Render view layers for compositing in one call (`layers_render`; tests/interchange.py)
+- [x] Studio colour: ACES, OCIO and lookup tables (`color_manage`, `lut_export`; tests/interchange.py)
+>>>>>>> 41e3510
 - [ ] **Missing:** Send a render to a farm or another computer. The tool has no network code on purpose.
 
 ### Compositing
@@ -315,10 +351,17 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Finish a picture: glow, colour, vignette, lens, blur, sharpen, denoise (`add_primitive`, `set_camera`, `light_rig`, `compositor`, `render`; tests/workspaces.py)
 - [x] Build a compositing graph node by node (`add_primitive`, `set_camera`, `light_rig`, `render`, `compositor`, `node_graph`; tests/workspaces.py; put together)
 - [x] Group compositing nodes and reuse them (`node_graph`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Key a green screen (`compositor`; tests/e2e.py; not tried in a window)
 - [x] Put a render over filmed footage (`compositor`, `clip_load`; tests/e2e.py; not tried in a window)
 - [x] Cut out with a mask (`compositor`, `mask`; tests/e2e.py; not tried in a window)
 - [x] Put together separate render layers and passes (`layers_render`; tests/interchange.py; not tried in a window)
+=======
+- [x] Key a green screen (`compositor`; tests/e2e.py)
+- [x] Put a render over filmed footage (`compositor`, `clip_load`; tests/e2e.py)
+- [x] Cut out with a mask (`compositor`, `mask`; tests/e2e.py)
+- [x] Put together separate render layers and passes (`layers_render`; tests/interchange.py)
+>>>>>>> 41e3510
 - [ ] **Missing:** Write files from inside a compositing graph. Off on purpose: the render tools write the files, and only inside the project folder.
 
 ### Geometry Nodes
@@ -329,7 +372,11 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Repeat a step many times inside a node tree (`add_primitive`, `run_op`; tests/workspaces.py; put together)
 - [x] Give each copy of a node effect its own settings, and animate them (`add_primitive`, `node_graph`, `modifier`, `animate`, `set_props`; tests/workspaces.py; put together)
 - [x] Bake a node effect into plain geometry (`add_primitive`, `modifier`, `convert`, `mesh_info`; tests/workspaces.py)
+<<<<<<< HEAD
 - [x] Use every geometry node Blender has, except the seven that read files (`node_graph`; tests/blender_parts.py; put together; not tried in a window)
+=======
+- [x] Use every geometry node Blender has, except the seven that read files (`node_graph`; tests/blender_parts.py; put together)
+>>>>>>> 41e3510
 - [ ] **Missing:** Read files from a node tree. Off on purpose: the import nodes would read outside the project folder.
 
 ### Scripting
@@ -392,16 +439,25 @@ Blender can run in the background, with nothing on screen, or with its window op
 
 ### Motion Tracking
 
+<<<<<<< HEAD
 - [x] Load filmed footage (`clip_load`; tests/e2e.py; not tried in a window)
 - [x] Find and follow points in footage (`track_features`, `track_info`; tests/e2e.py; not tried in a window)
 - [x] Throw out bad tracks (`clean_tracks`; tests/e2e.py; not tried in a window)
 - [x] Work out how the real camera moved (`solve_camera`; tests/e2e.py; not tried in a window)
 - [x] Pin an object to a tracked point (`track_to_empty`; tests/e2e.py; not tried in a window)
+=======
+- [x] Load filmed footage (`clip_load`; tests/e2e.py)
+- [x] Find and follow points in footage (`track_features`, `track_info`; tests/e2e.py)
+- [x] Throw out bad tracks (`clean_tracks`; tests/e2e.py)
+- [x] Work out how the real camera moved (`solve_camera`; tests/e2e.py)
+- [x] Pin an object to a tracked point (`track_to_empty`; tests/e2e.py)
+>>>>>>> 41e3510
 - [x] Place, move and lock markers by hand (`add_primitive`, `uv_unwrap`, `uv_checker`, `world_sky`, `set_camera`, `keyframe`, `render_animation`, `clip_load`, `track_features`, `set_props`; tests/workspaces.py; put together)
 - [x] Track a flat surface to replace a screen or sign (`clip_load`, `track_features`, `run_op`; tests/workspaces.py; put together)
 - [x] Fix lens distortion (`clip_load`, `set_props`, `node_graph`; tests/workspaces.py; put together)
 - [x] Steady shaky footage (`clip_load`, `track_features`, `run_op`, `set_props`; tests/workspaces.py; put together)
 - [x] Match a scene to the camera: floor, scale and direction (`clip_load`, `track_features`, `solve_camera`, `run_op`, `set_props`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Follow a moving object's position and turning in footage (`track_features`, `solve_object`; tests/footage.py; not tried in a window)
 - [x] Follow a moving object while the camera moves too (`track_features`, `solve_camera`, `solve_object`; tests/footage.py; not tried in a window)
 - [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py; not tried in a window)
@@ -410,13 +466,29 @@ Blender can run in the background, with nothing on screen, or with its window op
 
 - [x] Draw circles, boxes and free shapes, add and subtract (`mask`; tests/e2e.py; not tried in a window)
 - [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/footage.py; not tried in a window)
+=======
+- [x] Follow a moving object's position and turning in footage (`track_features`, `solve_object`; tests/footage.py)
+- [x] Follow a moving object while the camera moves too (`track_features`, `solve_camera`, `solve_object`; tests/footage.py)
+- [x] Bring in the motion of filmed people from a capture file (BVH or FBX) (`motion_import`; tests/motion_blender.py)
+
+### Masking
+
+- [x] Draw circles, boxes and free shapes, add and subtract (`mask`; tests/e2e.py)
+- [x] Make a mask follow a tracked point (`mask`, `track_features`; tests/footage.py)
+>>>>>>> 41e3510
 - [x] Move, turn and scale mask points (`mask`, `run_op`; tests/workspaces.py; put together)
 - [x] Soften edges and set how curves bend (`mask`, `set_props`, `run_op`; tests/workspaces.py; put together)
 - [x] Animate a mask's shape over time (`mask`, `run_op`, `set_props`; tests/workspaces.py; put together)
 - [x] Order, blend and hide mask layers (`mask`, `set_props`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Cut a subject out of footage by itself (AI roto) (`cutout`, `cutout_load`; bench/cutouts.py; not tried in a window)
 - [x] Turn a cut-out into an outline that can be edited by hand (`cutout_load`, `compositor`; tests/footage.py; not tried in a window)
 - [x] Put CG behind a filmed subject (`cutout_load`, `compositor`; tests/footage.py; not tried in a window)
+=======
+- [x] Cut a subject out of footage by itself (AI roto) (`cutout`, `cutout_load`; bench/cutouts.py)
+- [x] Turn a cut-out into an outline that can be edited by hand (`cutout_load`, `compositor`; tests/footage.py)
+- [x] Put CG behind a filmed subject (`cutout_load`, `compositor`; tests/footage.py)
+>>>>>>> 41e3510
 
 ### Physics and hair
 
@@ -434,8 +506,13 @@ Blender can run in the background, with nothing on screen, or with its window op
 - [x] Comb, puff, pinch, smooth, pull and slide hair with a brush (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py; put together)
 - [x] Cut hair and let it grow with a brush (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py; put together)
 - [x] Brush only the hair you picked (`add_primitive`, `uv_unwrap`, `run_op`, `brush_stroke`; tests/workspaces.py; put together)
+<<<<<<< HEAD
 - [x] Water, fog, wet looks and light through water (`water_surface`, `fog`, `wet_surface`, `caustics`, `optic_material`; tests/fluids_blender.py; not tried in a window)
 - [x] Break things apart (`fracture`, `fracture_bond`, `destruct_bake`; tests/destruct_blender.py; not tried in a window)
+=======
+- [x] Water, fog, wet looks and light through water (`water_surface`, `fog`, `wet_surface`, `caustics`, `optic_material`; tests/fluids_blender.py)
+- [x] Break things apart (`fracture`, `fracture_bond`, `destruct_bake`; tests/destruct_blender.py)
+>>>>>>> 41e3510
 - [ ] **Partial:** Groom the old particle hair with a brush, and draw or pen curves freehand. Blender's newer hair is brushed instead, and curves are made from points with curve_new. The old particle hair and the freehand pens need a moving mouse. (`curve_new`)
 - [ ] **Untested:** Smoke, fire and liquids inside this proof run. The fluid tool exists, but the Blender used here cannot simulate fluids. It is checked in the full app only. (`gas_sim`)
 

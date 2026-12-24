@@ -1,0 +1,132 @@
+test_a_peak_between_the_corners (__main__.Arrange.test_a_peak_between_the_corners) ... ok
+test_in_line_and_evenly_spaced (__main__.Arrange.test_in_line_and_evenly_spaced) ... ok
+test_leaning_with_the_surface (__main__.Arrange.test_leaning_with_the_surface) ... ok
+test_preview_and_refusals_write_nothing (__main__.Arrange.test_preview_and_refusals_write_nothing) ... 00:01.134  cycles           | WARNING CUEW initialization failed: Error opening the library
+ok
+test_the_origin_moves_and_the_mesh_does_not (__main__.Arrange.test_the_origin_moves_and_the_mesh_does_not) ... ok
+test_under_a_roof_and_on_a_wall (__main__.Arrange.test_under_a_roof_and_on_a_wall) ... ok
+test_upright_on_a_tilted_surface (__main__.Arrange.test_upright_on_a_tilted_surface) ... ok
+test_a_floating_prop_is_caught (__main__.Framing.test_a_floating_prop_is_caught) ... 00:01.318  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:02.006  render           | Saved: 'TMP/tmpx7r6goi6.exr'
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+ok
+test_a_good_shot_is_clear (__main__.Framing.test_a_good_shot_is_clear) ... 00:02.961  render           | Saved: 'TMP/tmpjmi3lp8w.exr'
+00:03.782  render           | Saved: 'TMP/tmph4flvfqt.exr'
+ok
+test_a_layout_to_hold_to (__main__.Framing.test_a_layout_to_hold_to) ... 00:04.747  render           | Saved: 'TMP/tmpjddh8lgc.exr'
+00:05.932  render           | Saved: 'TMP/tmp00wao1hv.exr'
+00:06.907  render           | Saved: 'TMP/tmphvu97bt8.exr'
+00:07.938  render           | Saved: 'TMP/tmpiyba_cre.exr'
+00:09.014  render           | Saved: 'TMP/tmpo7d4m91p.exr'
+00:10.286  render           | Saved: 'TMP/tmpdlzpet4k.exr'
+00:11.430  render           | Saved: 'TMP/tmpck_4dqfj.exr'
+ok
+test_a_partly_transparent_veil (__main__.Framing.test_a_partly_transparent_veil) ... 00:12.715  render           | Saved: 'TMP/tmp9rdo3r2n.exr'
+ok
+test_clipping_cut_off_and_behind (__main__.Framing.test_clipping_cut_off_and_behind) ... 00:13.224  render           | Saved: 'TMP/tmp9bygmlya.exr'
+00:13.835  render           | Saved: 'TMP/tmp8fmdm89m.exr'
+ok
+test_glass_is_not_a_wall (__main__.Framing.test_glass_is_not_a_wall) ... 00:14.469  render           | Saved: 'TMP/tmpvkpyectl.exr'
+ok
+test_leaves_with_holes (__main__.Framing.test_leaves_with_holes)
+A card with an alpha pattern hides only where the pattern is. ... 00:15.182  render           | Saved: 'TMP/tmpsxaxad8t.exr'
+ok
+test_numbers_against_geometry (__main__.Framing.test_numbers_against_geometry)
+A flat board square to the lens: size, share and distance follow from similar triangles. ... 00:16.502  render           | Saved: 'TMP/tmp2ab9nino.exr'
+00:18.025  render           | Saved: 'TMP/tmp83s2s__h.exr'
+ok
+test_shifted_and_flat_lenses (__main__.Framing.test_shifted_and_flat_lenses) ... 00:18.967  render           | Saved: 'TMP/tmplvt7i589.exr'
+00:19.527  render           | Saved: 'TMP/tmppndd6jol.exr'
+00:20.151  render           | Saved: 'TMP/tmpy_lhg31w.exr'
+ok
+test_three_faults_told_apart_from_two_cameras (__main__.Framing.test_three_faults_told_apart_from_two_cameras) ... 00:21.140  render           | Saved: 'TMP/tmpv6omysyo.exr'
+00:22.300  render           | Saved: 'TMP/tmp1g663uxb.exr'
+ok
+test_what_the_shot_needs_and_when_it_fails (__main__.Framing.test_what_the_shot_needs_and_when_it_fails) ... 00:23.494  render           | Saved: 'TMP/tmpsvzs7286.exr'
+00:24.554  render           | Saved: 'TMP/tmprwyybtke.exr'
+00:25.762  render           | Saved: 'TMP/tmp95k1pz60.exr'
+00:27.034  render           | Saved: 'TMP/tmptrgb3jmd.exr'
+ok
+test_a_backdrop_wider_than_the_ground (__main__.Layout.test_a_backdrop_wider_than_the_ground) ... ok
+test_a_blocked_stair (__main__.Layout.test_a_blocked_stair) ... ok
+test_a_hole_in_the_bridge (__main__.Layout.test_a_hole_in_the_bridge) ... ok
+test_a_leaf_is_not_the_ground_of_a_post (__main__.Layout.test_a_leaf_is_not_the_ground_of_a_post) ... ok
+test_a_stone_five_centimetres_up (__main__.Layout.test_a_stone_five_centimetres_up) ... ok
+test_asking_about_one_thing_gives_what_asking_about_all_gives (__main__.Layout.test_asking_about_one_thing_gives_what_asking_about_all_gives)
+Forty blocks thrown at random: for every one, the short way and the long way agree. ... ok
+test_beams_and_joints_you_meant (__main__.Layout.test_beams_and_joints_you_meant) ... ok
+test_checks_change_nothing (__main__.Layout.test_checks_change_nothing) ... ok
+test_depth_of_scattered_pieces_is_that_of_the_deepest_one (__main__.Layout.test_depth_of_scattered_pieces_is_that_of_the_deepest_one)
+Two stones 16 m apart in one mesh, sunk 10 and 70 cm: 0.7 m, not 16. ... ok
+test_distances_and_containers (__main__.Layout.test_distances_and_containers) ... ok
+test_fog_is_not_a_wall (__main__.Layout.test_fog_is_not_a_wall) ... ok
+test_one_bad_copy_among_hundreds (__main__.Layout.test_one_bad_copy_among_hundreds) ... ok
+test_things_that_hold_each_other_are_one (__main__.Layout.test_things_that_hold_each_other_are_one) ... ok
+test_whole_inside_and_sunk (__main__.Layout.test_whole_inside_and_sunk) ... ok
+test_a_tail_that_does_not_come_round (__main__.Review.test_a_tail_that_does_not_come_round) ... 00:33.159  render           | Saved: 'TMP/bgmcp-review-x5g65jss/Cam-clay.png'
+00:33.337  render           | Saved: 'TMP/bgmcp-review-x5g65jss/strip-00001.png'
+00:33.509  render           | Saved: 'TMP/bgmcp-review-x5g65jss/strip-00009.png'
+00:33.693  render           | Saved: 'TMP/bgmcp-review-x5g65jss/strip-00016.png'
+00:33.876  render           | Saved: 'TMP/bgmcp-review-x5g65jss/strip-00024.png'
+00:34.439  render           | Saved: 'TMP/bgmcp-review-f5ijsr_v/Cam-clay.png'
+00:34.859  render           | Saved: 'TMP/bgmcp-review-f5ijsr_v/strip-00001.png'
+00:35.371  render           | Saved: 'TMP/bgmcp-review-f5ijsr_v/strip-00009.png'
+00:35.799  render           | Saved: 'TMP/bgmcp-review-f5ijsr_v/strip-00016.png'
+00:36.262  render           | Saved: 'TMP/bgmcp-review-f5ijsr_v/strip-00024.png'
+ok
+test_before_and_after (__main__.Review.test_before_and_after) ... 00:38.089  render           | Saved: 'TMP/bgmcp-review-7nwe4yya/Cam-picture.png'
+00:39.748  render           | Saved: 'TMP/bgmcp-review-prhwo1of/Cam-picture.png'
+00:40.969  render           | Saved: 'TMP/bgmcp-review-dtp58z21/Cam-picture.png'
+ok
+test_faults_are_named_and_the_rest_is_not (__main__.Review.test_faults_are_named_and_the_rest_is_not) ... 00:41.146  cycles           | WARNING Image file textures/gone.png does not exist.
+00:41.147  cycles           | ERROR Failed to load 1 image files
+00:42.361  render           | Saved: 'TMP/bgmcp-review-i77qyb5g/Cam-picture.png'
+00:42.377  cycles           | WARNING Image file textures/gone.png does not exist.
+00:42.378  cycles           | ERROR Failed to load 1 image files
+00:43.557  render           | Saved: 'TMP/bgmcp-review-i77qyb5g/Cam-clay.png'
+00:43.586  cycles           | WARNING Image file textures/gone.png does not exist.
+00:43.588  cycles           | ERROR Failed to load 1 image files
+00:43.917  render           | Saved: 'TMP/bgmcp-review-i77qyb5g/Cam-wire.png'
+00:43.936  cycles           | WARNING Image file textures/gone.png does not exist.
+00:43.942  cycles           | ERROR Failed to load 1 image files
+00:44.206  render           | Saved: 'TMP/bgmcp-review-i77qyb5g/Cam-normals.png'
+00:44.224  cycles           | WARNING Image file textures/gone.png does not exist.
+00:44.224  cycles           | ERROR Failed to load 1 image files
+00:44.416  render           | Saved: 'TMP/bgmcp-review-i77qyb5g/Cam-uv.png'
+ok
+test_fog_does_not_cover_the_clay (__main__.Review.test_fog_does_not_cover_the_clay) ... 00:44.817  render           | Saved: 'TMP/bgmcp-review-50m3j2ix/Cam-clay.png'
+00:45.121  render           | Saved: 'TMP/bgmcp-review-dpk_zqp6/Cam-clay.png'
+ok
+test_pieces_merged_into_one_mesh_are_judged_alone (__main__.Review.test_pieces_merged_into_one_mesh_are_judged_alone)
+Overlapping planks are no fault, nor is the inner skin of a hollow ball. One plank turned over is. ... ok
+test_refusals (__main__.Review.test_refusals) ... 00:45.324  render           | Saved: 'TMP/bgmcp-review-9io0wqt0/Cam-picture.png'
+00:45.412  render           | Saved: 'TMP/bgmcp-review-9io0wqt0/Cam-clay.png'
+00:45.424  render           | Saved: 'TMP/bgmcp-review-9io0wqt0/Cam-wire.png'
+00:45.438  render           | Saved: 'TMP/bgmcp-review-9io0wqt0/Cam-normals.png'
+00:45.453  render           | Saved: 'TMP/bgmcp-review-9io0wqt0/Cam-uv.png'
+ok
+test_the_stand_in_says_so (__main__.Review.test_the_stand_in_says_so) ... 00:45.748  render           | Saved: 'TMP/bgmcp-review-uj927mqw/Cam-viewport.png'
+ok
+test_a_hidden_nested_instance_is_found (__main__.Tree.test_a_hidden_nested_instance_is_found) ... ok
+test_bones_and_back (__main__.Tree.test_bones_and_back) ... ok
+test_isolating_one_view_layer_keeps_the_other (__main__.Tree.test_isolating_one_view_layer_keeps_the_other) ... ok
+test_keys_play_the_same_after_reparenting (__main__.Tree.test_keys_play_the_same_after_reparenting) ... ok
+test_refusals_leave_everything_as_it_was (__main__.Tree.test_refusals_leave_everything_as_it_was) ... ok
+test_reparent_keeps_the_world_matrix (__main__.Tree.test_reparent_keeps_the_world_matrix) ... ok
+test_shared_data_sizes_and_reasons (__main__.Tree.test_shared_data_sizes_and_reasons) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 45.146s
+
+OK
+{"layout": "passed", "tests": 46}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

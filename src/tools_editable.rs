@@ -1,0 +1,186 @@
+//! Editable toolset: worlds built from a short description that can be built
+//! again after an artist has worked on them. A plan compares what was made last
+//! time, what is in the scene now and what would be made next, part by part, so
+//! hand edits are found without anyone declaring them. Nothing is written until
+//! every conflict has an answer.
+
+use serde_json::{json, Value};
+
+use crate::tools::{name, obj, rel, PathArg, Tool};
+
+/// `null` clears an optional value.
+fn opt(mut v: Value) -> Value {
+    if let Some(t) = v.get("type").cloned() {
+        v["type"] = json!([t, "null"]);
+    }
+    v
+}
+
+fn num(lo: f64, hi: f64, what: &str) -> Value {
+    json!({"type":"number","minimum":lo,"maximum":hi,"description":what})
+}
+
+fn xy(what: &str) -> Value {
+    json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":what})
+}
+
+fn line(what: &str) -> Value {
+    json!({"type":"array","minItems":2,"maxItems":128,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000}},"description":what})
+}
+
+/// A list of things with an id. Every one takes shift, times and remove.
+fn list(what: &str, mut props: Value) -> Value {
+    let p = props
+        .as_object_mut()
+        .expect("list takes an object of properties");
+    p.insert(
+        "id".into(),
+        json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"}),
+    );
+    p.insert("shift".into(), json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000}}));
+    p.insert("times".into(), json!({"type":"object","maxProperties":12,"additionalProperties":{"type":"number","exclusiveMinimum":0,"maximum":1000}}));
+    p.insert("remove".into(), json!({"type":"boolean"}));
+    json!({"type":"array","maxItems":64,"description":what,"items":{"type":"object","properties":props,"required":["id"],"additionalProperties":false}})
+}
+
+fn layers() -> Value {
+    let mut props = json!({
+            "kind":{"type":["string","null"],"enum":["pine","broadleaf","bush","grass","rock","flower","reed","blossom","oak","maple","birch","fern","litter","moss","deadwood",null],"description":"Ready made. blossom is a cherry tree, litter is fallen leaves or petals. Give this or objects."},
+            "objects":{"type":["array","null"],"minItems":1,"maxItems":32,"items":name("Object to copy.")},
+            "weights":{"type":["array","null"],"minItems":1,"maxItems":32,"items":{"type":"number","minimum":0,"maximum":1000000},"description":"How common each object is."},
+            "surface":{"type":["string","null"],"minLength":1,"maxLength":63,"description":"Your own object to plant on (default the ground)."},
+            "density":opt(num(0.000001,1000.0,"How many per square metre.")),"count":{"type":["integer","null"],"minimum":1,"maximum":2000000,"description":"An exact number, instead of density."},
+            "spacing":num(0.03,1000.0,"Least distance between two."),
+            "shore":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] metres from the water's edge; negative is in the water."},
+            "slope":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] degrees."},
+            "height":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":"[min, max] height."},
+            "avoid":{"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{"object":name("Object."),"distance":num(0.0,1000.0,"Metres (default 0.5).")},"required":["object"]}},
+            "clear":{"type":"array","maxItems":32,"items":{"type":"object","additionalProperties":false,"properties":{"at":xy("Middle."),"radius":num(0.0,20000.0,"Metres.")},"required":["at","radius"]},"description":"Circles to keep empty."},
+            "clump":opt(num(0.05,1.0,"Grow in patches that cover this share of the land.")),
+            "scale":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0.001,"maximum":1000}},
+            "align":opt(num(0.0,1.0,"0 upright, 1 square to the slope.")),"size":opt(num(0.02,200.0,"Height of a ready-made kind in metres.")),
+            "bloom":num(0.0,4.0,"How many blossoms, 1 is full bloom. More only adds."),"ground":{"type":"boolean","description":"Set the foot of an object on the ground, wherever its origin is."},
+            "off_path":{"type":"boolean"}});
+    let growth = json!({
+            "wild":num(0.0,1.0,"How far the land decides where a kind grows: how wet, warm, steep and shaded it is there. Trees then also leave each other's crowns room. 1 for a natural wood; density is then what the best places carry."),
+            "under":{"type":["string","null"],"pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Id of a layer of trees: grow only beneath their crowns. litter is then what those trees drop."},
+            "age":opt(num(0.0,1.0,"Trees: 0 slender and young, 1 broad and old.")),"trunk":opt(num(0.0,0.8,"Trees: share of the height without branches, to walk or look under.")),
+            "look":{"type":"integer","minimum":0,"maximum":1,"description":"Which version of the plants. A world keeps the one it was made with; 1 gives an older world the newer, finer plants."}
+    });
+    if let (Some(p), Value::Object(g)) = (props.as_object_mut(), growth) {
+        p.extend(g);
+    }
+    list("Plants and stones, each a set of light copies.", props)
+}
+
+fn description(what: &str) -> Value {
+    let level = json!({"type":["number","null"],"minimum":-5000,"maximum":5000,"description":"Height (default from the land)."});
+    json!({"type":"object","additionalProperties":false,"description":what,"properties":{
+        "seed":{"type":"integer","minimum":0,"maximum":1000000},
+        "season":{"type":"string","enum":["spring","summer","autumn","winter"]},
+        "light":{"type":["object","null"],"additionalProperties":false,"description":"Sun and matching sky. Left alone if you never mention it.","properties":{
+            "elevation":num(-5.0,90.0,"Degrees above the horizon; 5 is sunset."),"direction":num(-360.0,360.0,"Where the sun stands, degrees from +Y towards +X."),"strength":num(0.0,100.0,"3.5 is a clear day."),
+            "warmth":num(0.0,1.0,"0 white, 1 orange."),"haze":num(0.0,10.0,"Dust in the air."),"sky":{"type":"boolean","description":"Set the scene's sky too."}}},
+        "size":num(4.0,16000.0,"Side of the square of ground in metres. Leave out to plant on your own surfaces only."),
+        "resolution":{"type":"integer","enum":[129,257,513,1025],"description":"Ground points along a side."},
+        "center":xy("Middle of the ground."),
+        "ground":{"type":"object","additionalProperties":false,"properties":{
+            "relief":num(0.0,2000.0,"Height of the bumps in metres."),"feature_size":num(1.0,20000.0,"Width of a typical bump."),
+            "ridge":num(0.0,1.0,"0 round, 1 sharp ridges."),"base":num(-5000.0,5000.0,"Mean height.")}},
+        "buildings":{"type":"array","maxItems":64,"description":"Buildings, each with an id and what building_make takes.","items":{"type":"object","required":["id"]}},
+        "towns":{"type":"array","maxItems":64,"description":"Small towns, each with an id and what town_make takes.","items":{"type":"object","required":["id"]}},
+        "hills":list("Hills, or hollows with a negative height.", json!({"at":xy("Top."),"radius":num(0.5,10000.0,"Foot to top."),"height":num(-3000.0,3000.0,"Metres.")})),
+        "pads":list("Level places to build on.", json!({"at":xy("Middle."),"radius":num(0.1,5000.0,"Level part."),"blend":num(0.05,5000.0,"Width of the slope around it."),"level":level})),
+        "paths":list("Trodden paths.", json!({"points":line("Places it passes through."),"width":num(0.2,100.0,"Metres.")})),
+        "ponds":list("Ponds.", json!({"at":xy("Middle."),"radius":num(0.5,5000.0,"Metres."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of the bank."),"level":level,"ragged":num(0.0,0.6,"How uneven the edge is.")})),
+        "streams":list("Streams and rivers, from source to mouth.", json!({"points":line("Places it flows through, source first."),"width":num(0.2,2000.0,"Metres."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of each bank."),
+            "level":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-5000,"maximum":5000},"description":"[at the source, at the mouth] (default follows the land down)."},"ragged":num(0.0,0.6,"How uneven the edges are.")})),
+        "bridges":list("Timber footbridges.", json!({"from":xy("One end, on dry ground."),"to":xy("Other end."),"width":num(0.4,60.0,"Metres."),"rise":opt(num(0.0,100.0,"Height of the arch (default from the length).")),"rails":{"type":"boolean"}})),
+        "layers":layers(),
+        "hold":{"type":"array","maxItems":64,"description":"Your own objects whose ground must not move, such as a bridge you modelled.","items":{"type":"object","additionalProperties":false,
+            "properties":{"object":name("Object."),"margin":num(0.05,200.0,"Metres over which the ground eases back (default 1.5)."),"remove":{"type":"boolean"}},"required":["object"]}}
+    }})
+}
+
+pub fn tools() -> Vec<Tool> {
+    let t = |n, d, s| Tool::new("editable", n, d, s);
+    let request = json!({
+        "world":{"type":"string","minLength":1,"maxLength":40,"description":"Name of the world (a collection)."},
+        "change":description("What to make, or for a world that is there only what is different. Things in lists have an id you choose, and the same id changes the same thing; what you leave out stays as it is. Anything in a list also takes shift ([x, y] metres from where it is), times (multiply numbers it has now, such as {\"width\":1.2} for 20% wider) and remove (true takes it out)."),
+        "start_over":{"type":"boolean","description":"change is the whole new description, not a difference. Hand edits are still kept or asked about."},
+        "without":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":80},"description":"Parts of the change to turn down, by id or setting, such as [\"light\"]."},
+        "leave":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":80},"description":"Parts or objects this change must not write, such as [\"bridge.rail_left\"]."},
+        "only_selected":{"type":"boolean","description":"Write only parts selected in Blender."},
+        "undo":{"type":"boolean","description":"Take back the last change. Hand edits made since stay."},
+        "redo":{"type":"boolean","description":"Make the last undone change again."},
+        "back_to":{"type":"integer","minimum":0,"description":"Go back to this revision."},
+        "resolve":{"type":"object","maxProperties":200,"additionalProperties":{"type":"string","enum":["keep","take","carry","hold","leave","allow","fewer","follow","clear"]},"description":"Answers to conflicts, by their id. keep is the artist's version, take is the new one."}
+    });
+    let mut apply = request.clone();
+    let mut request = request;
+    // The full schema is long, so it is given once. Blender checks every value of both.
+    request["change"] =
+        json!({"type":"object","maxProperties":16,"description":"The same as for world_apply."});
+    apply["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from world_plan for this same request. Needed for undo, redo, back_to, shift and times."});
+    let ids = |what: &str| json!({"type":"array","maxItems":16,"items":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"},"description":what});
+    let look_request = json!({
+        "object":name("Object that wears the material."),
+        "material":name("Which material, if it has several."),
+        "adjust":{"type":"array","maxItems":16,"description":"Changes, each to one input. For a change that is there give its id and only what is different.","items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{
+            "id":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Your name for it; the artist sees it on the node."},
+            "input":{"type":"string","minLength":1,"maxLength":64,"description":"Input to change, such as Base Color, Roughness, Metallic or Emission Strength."},
+            "node":{"type":"string","minLength":1,"maxLength":63,"description":"Name or label of the node, if several have that input."},
+            "tint":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1},"description":"Color to multiply by."},
+            "brightness":num(0.0,10.0,"Times as bright (a color)."),"saturation":num(0.0,2.0,"0 grey, 1 as it is (a color)."),
+            "times":num(-100.0,100.0,"Multiply (a number)."),"add":num(-1000.0,1000.0,"Then add (a number)."),"amount":num(0.0,1.0,"How much of the change, 1 is all."),
+            "where":{"type":["object","null"],"additionalProperties":false,"description":"Only there. Give on or attribute.","properties":{"on":{"type":"string","enum":["crevices","edges","up"]},"size":num(0.0001,100.0,"Reach of crevices and edges in metres."),"attribute":{"type":"string","minLength":1,"maxLength":63,"description":"A mask painted on the mesh."},"invert":{"type":"boolean"}}}}}},
+        "remove":ids("Changes to take out."),
+        "without":ids("Parts of this change to turn down."),
+        "only_selected":{"type":"boolean","description":"Refuse unless the object is selected in Blender."},
+        "undo":{"type":"boolean","description":"Take back the last change. What was done by hand since stays."},
+        "redo":{"type":"boolean","description":"Make the last undone change again."},
+        "resolve":{"type":"object","maxProperties":100,"additionalProperties":{"type":"string","enum":["keep","take","all","own"]},"description":"Answers to conflicts, by their id. keep is the artist's, take is the new one; own gives this object a copy of a shared material."}
+    });
+    vec![
+        t("world_plan", "Look at what a change to an editable world would do, without touching the scene: parts made, updated and removed, plants added, removed and left alone, and conflicts with anything changed by hand. A conflict says what is wrong, where, which answers there are and, where it can, a smaller change that fits (instead). Example of a change: {\"streams\":[{\"id\":\"brook\",\"shift\":[-2,0]}],\"layers\":[{\"id\":\"cherry\",\"times\":{\"bloom\":2}}],\"bridges\":[{\"id\":\"bridge\",\"times\":{\"width\":1.2}}]}. Then call world_apply with the same request and the plan value.",
+          obj(request, &["world"]))
+            .read_only().timeout(900),
+        t("world_apply", "Make a natural world you can keep editing (ground, hills, streams, ponds, paths, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {\"world\":\"Vale\",\"change\":{\"seed\":4,\"size\":80,\"streams\":[{\"id\":\"brook\",\"points\":[[5,40],[0,0],[-6,-40]]}],\"bridges\":[{\"id\":\"bridge\",\"from\":[-6,2],\"to\":[7,2]}],\"layers\":[{\"id\":\"cherry\",\"kind\":\"blossom\",\"density\":0.015,\"spacing\":5,\"shore\":[3,60]},{\"id\":\"grass\",\"kind\":\"grass\",\"density\":10,\"spacing\":0.2}]}}.",
+          obj(apply, &["world"]))
+            .timeout(900),
+        t("world_options", "Show up to six versions of a change side by side before choosing: each is made, rendered from the same camera with the same settings as the scene as it is now, and taken back, so the scene does not change. Each comes with its plan value, conflicts and triangle count. To accept one, call world_apply with its change and plan; to accept part of it, add without and plan again. Example: {\"world\":\"Vale\",\"options\":[{\"name\":\"slim\",\"change\":{\"bridges\":[{\"id\":\"bridge\",\"width\":1.4}]}},{\"name\":\"wide\",\"change\":{\"bridges\":[{\"id\":\"bridge\",\"width\":2.4}]}}]}.",
+          obj(json!({"world":name("Editable world."),
+                     "options":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name","change"],"properties":{
+                        "name":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"},"change":{"type":"object","maxProperties":16,"description":"The same as for world_apply."},
+                        "without":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":80}},"leave":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":80}},
+                        "resolve":{"type":"object","maxProperties":200,"additionalProperties":{"type":"string","maxLength":16}}}}},
+                     "camera":name("Camera (default the scene's)."),"folder":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Pictures go to options/<folder>/ (default last)."},
+                     "engine":{"type":"string","enum":["eevee","cycles","workbench"]},"width":{"type":"integer","minimum":64,"maximum":2048},"samples":{"type":"integer","minimum":1,"maximum":1024}}), &["world","options"]))
+            .timeout(3600),
+        t("world_state", "Read an editable world: its description, every part with the objects that carry it, what was changed by hand, what is protected, plants placed, shared and drawn, and the revisions to go back to.",
+          obj(json!({"world":name("Editable world.")}), &["world"]))
+            .read_only(),
+        t("world_own", "Say who owns a part of an editable world. protect: ask before it is ever made again. release: stop asking. detach: it is yours, the world forgets it (give object to pick one of two copies). reset: throw away the hand edits and make it again. promote: take one plant out of a layer as an object of its own, by instance id or the one near a place; the rest stay where they are.",
+          obj(json!({"world":name("Editable world."),"action":{"type":"string","enum":["protect","release","detach","reset","promote"]},
+                     "id":{"type":"string","maxLength":80,"description":"Part, such as bridge.deck, ground or cherry (from world_state)."},
+                     "part":{"type":"string","enum":["shape","place","paint"],"description":"Only this side of it."},
+                     "object":name("The copy to detach."),"instance":{"type":"integer","minimum":0},"near":xy("The plant nearest to this place.")}), &["world","action"]))
+            .timeout(900),
+        t("look_plan", "See what look_apply would do to a hand-made material, without touching it: which input, what feeds it, which other objects wear it, and conflicts with sliders moved by hand. With only object it lists the inputs, what feeds them, and the changes already there. Then call look_apply with the same request and the plan value. Example: {\"object\":\"Lantern\",\"adjust\":[{\"id\":\"warmer\",\"input\":\"Base Color\",\"tint\":[1,0.7,0.4],\"amount\":0.5}]}.",
+          obj({ let mut v = look_request.clone(); v["adjust"] = json!({"type":"array","maxItems":16,"items":{"type":"object"},"description":"The same as for look_apply."}); v }, &["object"]))
+            .read_only(),
+        t("look_apply", "Adjust a hand-made material without rewriting it: warmer, darker, rougher, worn in the crevices. Each change is one labelled node in front of one input, with sliders the artist can move, and none of the artist's own nodes is written. The same id changes the same node later; remove takes it out and joins the wire again. Undo gives back the node setup as it was and keeps what was done by hand since.",
+          obj({ let mut v = look_request; v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from look_plan for this same request."}); v }, &["object","plan"])),
+        t("look_options", "Render up to six finishes of a hand-made material next to the scene as it is, before choosing. Each is made on a copy and thrown away, and comes with its plan value for look_apply. Example: {\"object\":\"Lantern\",\"options\":[{\"name\":\"warm\",\"adjust\":[{\"id\":\"tone\",\"input\":\"Base Color\",\"tint\":[1,0.7,0.4]}]},{\"name\":\"dull\",\"adjust\":[{\"id\":\"tone\",\"input\":\"Roughness\",\"times\":1.5}]}]}.",
+          obj(json!({"object":name("Object that wears the material."),"material":name("Which material, if it has several."),
+                     "options":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name"],"properties":{
+                        "name":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$"},"adjust":{"type":"array","maxItems":16,"items":{"type":"object"},"description":"The same as for look_apply."},
+                        "remove":ids("Changes to take out."),"without":ids("Changes to turn down."),"resolve":{"type":"object","maxProperties":100,"additionalProperties":{"type":"string","maxLength":16}}}}},
+                     "camera":name("Camera (default the scene's)."),"folder":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Pictures go to options/<folder>/ (default last)."},
+                     "engine":{"type":"string","enum":["eevee","cycles","workbench"]},"width":{"type":"integer","minimum":64,"maximum":2048},"samples":{"type":"integer","minimum":1,"maximum":1024}}), &["object","options"]))
+            .timeout(3600),
+        t("open_blend", "Open a .blend from the workspace, such as one an artist worked on in Blender, in place of the scene that is open. Everything in it stays as it is; scripts inside it are not run. The file itself changes only if you save over it. In an open Blender window with unsaved work it refuses unless discard is true.",
+          obj(json!({"path":rel(".blend file."),"discard":{"type":"boolean","description":"Drop unsaved work in the open Blender window."}}), &["path"]))
+            .paths(&[PathArg { key: "path", exts: &[".blend"], output: false }]).timeout(300),
+    ]
+}

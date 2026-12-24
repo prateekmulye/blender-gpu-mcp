@@ -123,6 +123,10 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
+    ("editable", "Worlds that stay editable: streams, bridges, trees and flowers from a short description, changed later in one line while everything an artist moved, reshaped, painted or animated by hand stays. Also adjusts hand-made materials, and moves single points exactly."),
+    ("buildings", "Buildings and small towns by rules: temples, houses, workshops, market squares, villages and farms from one short line, changed later while hand edits stay, and a check that walks to every door."),
+    ("space", "Planets and beyond at true size: exact positions from a nanometer to light years, nested places (star, planet, port, ship), orbits, the shot's origin kept near the camera, flights from orbit to the ground."),
+    ("layout", "Layout and framing: what hangs from what, placing things on surfaces and in line, what floats, collides or blocks a path, what each camera sees of the things that matter, and review sheets."),
     ("interchange", "Studio file exchange: USD and Alembic in and out, shot files that reference assets, a measured check against the scene, view layers and light groups to EXR, color management (OpenColorIO, ACES, LUTs), checked delivery folders."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
@@ -160,6 +164,11 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_handoff::tools());
     v.extend(crate::tools_impossible::tools());
     v.extend(crate::tools_worlds::tools());
+    v.extend(crate::tools_editable::tools());
+    v.extend(crate::tools_exact::tools());
+    v.extend(crate::tools_building::tools());
+    v.extend(crate::tools_layout::tools());
+    v.extend(crate::tools_space::tools());
     v.extend(crate::tools_interchange::tools());
     v.extend(crate::tools_micro::tools());
     v.extend(studio_tools());
@@ -175,14 +184,36 @@ fn studio_tools() -> Vec<Tool> {
             "version": {"type":"integer","minimum":1,"maximum":9999}
         })
     };
+    let upgrade = || {
+        let mut v = reference();
+        v["version"]["description"] = json!("The version to move to.");
+        v["from_version"] = json!({"type":"integer","minimum":1,"maximum":9999,"description":"Only when the shot links two versions."});
+        v["resolve"] = json!({"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]},"description":"Answers to conflicts, by their id. keep is this shot's value, take is the asset's."});
+        v
+    };
     let mut asset = reference();
     asset["collection"] =
         name("Local Blender collection. Default publishes the active scene's collection tree.");
+    let words = |d: &str| json!({"type":"string","minLength":1,"maxLength":240,"description":d});
+    asset["rights"] = json!({"type":"object","additionalProperties":false,"required":["license"],"properties":{
+        "license": words("For example CC0, CC BY 4.0, in-house."), "author": words("Who made it."), "source": words("Where it came from.")},
+        "description":"Who may use it. Goes into every shot that links it; shot_list names assets without it."});
     vec![
         Tool::new("studio", "asset_publish", "Publish a write-once Blender collection version from a self-contained authoring file. Pack media before publishing.", obj(asset, &["name","version"])),
         Tool::new("studio", "asset_link", "Link an exact published asset version into the active scene after checking its manifest and Blender file hash.", obj(reference(), &["name","version"])),
         Tool::new("studio", "asset_override", "Create or reuse an editable linked rig hierarchy from a verified studio asset already linked in the active scene. Replaces its linked scene root and returns local armature names for pose_keys. The published asset remains linked and unchanged.", obj(reference(), &["name","version"])),
         Tool::new("studio", "shot_publish", "Save a write-once Blender shot version and record exact shared asset pins and file checksums. Pack media before publishing.", obj(reference(), &["name","version"])),
+        Tool::new("studio", "asset_compare", "See what another version of a linked asset would do to this shot, without touching it: hand changes that stay, values that come from the new version, parts added or gone, and conflicts where both sides changed the same thing. Compared by axis. Gives the plan value for asset_upgrade.", obj(upgrade(), &["name","version"])).read_only(),
+        Tool::new("studio", "asset_upgrade", "Move this shot, and only this shot, to another version of a linked asset, newer or older. Hand changes, cameras and local materials stay. Needs the plan from asset_compare and an answer for each conflict. undo:true goes back, and keeps what was changed by hand since.",
+            obj({ let mut v = upgrade(); v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from asset_compare for this same request."});
+                  v["undo"] = json!({"type":"boolean","description":"Take back the last upgrade of this asset."}); v }, &["name"])),
+        Tool::new("studio", "shots_upgrade", "Bring another version of an asset to many published shots at once. Without plan it only reports, shot by shot: hand changes that stay, what comes from the asset, and conflicts to ask about. With plan it publishes each shot as its next version. Published versions are never changed, and the open scene stays open.",
+            obj(json!({"asset": name("The asset."), "version": {"type":"integer","minimum":1,"maximum":9999,"description":"The version to move to, newer or older."},
+                "shots": {"type":"array","minItems":1,"maxItems":50,"uniqueItems":true,"items":name("A published shot."),"description":"Only these. Default every shot whose newest version links the asset."},
+                "resolve": {"type":"object","maxProperties":50,"additionalProperties":{"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]}},"description":"Answers to conflicts: {shot: {conflict id: keep or take}}. keep is the shot's value, take is the asset's."},
+                "plan": {"type":"string","minLength":8,"maxLength":128,"description":"The plan value from the report for this same request. Leave out to only look."}}), &["asset","version"])),
+        Tool::new("studio", "shot_list", "Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.",
+            obj(json!({"asset": name("Only shots that link this asset.")}), &[])).read_only(),
     ]
 }
 
@@ -672,6 +703,8 @@ pub struct Session {
     pub depth: u32,
     /// The current call got as far as Blender.
     pub reached: bool,
+    /// Objects it is clear about which one is meant: made or changed in this session, or asked about.
+    pub settled: BTreeSet<String>,
     /// What the last call did, in the same words for every tool (session::receipt).
     pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
@@ -714,6 +747,7 @@ impl Session {
             wants_folder: None,
             depth: 0,
             reached: false,
+            settled: BTreeSet::new(),
             receipt: Value::Null,
             precise: None,
         }
@@ -922,6 +956,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "find_tools" => return crate::find::run(sess, &args),
         "job" => return Err("job cannot run inside another call".into()),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        t if t.starts_with("space_") => return crate::tools_space::run(sess, tool, &args),
         t if t.starts_with("precise_") => return crate::tools_precise::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
         "render_animation"
@@ -1197,8 +1232,26 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
                     a.insert(p.key.into(), json!(abs));
                 }
             }
-            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s))?;
-            let r = relativize(&ws, r);
+            // A tool with return_image writes a small copy for the model to look at.
+            let shown = (a.remove("return_image") == Some(json!(true))).then(|| preview_path(&ws));
+            if let Some(p) = &shown {
+                a.insert("preview".into(), json!(p));
+            }
+            let r = bridge.call(def.op, Value::Object(a), secs(def.timeout_s));
+            let picture = shown.map(|p| {
+                let b = fs::read(&p);
+                let _ = fs::remove_file(&p);
+                b
+            });
+            let mut r = relativize(&ws, r?);
+            if let Some(b) = picture {
+                if let Some(o) = r.as_object_mut() {
+                    o.remove("preview");
+                }
+                let mut out = simple(r);
+                out.image_png = Some(b.map_err(|e| format!("preview: {e}"))?);
+                return Ok(out);
+            }
             if tool == "render_animation" {
                 if let Some(divisor) = r.get("fps_base").cloned() {
                     let mut compacted = compact(r);

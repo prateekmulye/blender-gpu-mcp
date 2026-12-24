@@ -1,0 +1,45 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Ground","size":[40,40,0],"top":0}
+ok  add_primitive: {"bottom":0,"location":[-1.5,4,1.5],"name":"Post L","size":[0.3,0.3,3],"top":3}
+ok  add_primitive: {"bottom":0,"location":[1.5,4,1.5],"name":"Post R","size":[0.3,0.3,3],"top":3}
+ok  add_primitive: {"bottom":2.9,"location":[0,4,3.1],"name":"Lintel","size":[4,0.4,0.4],"top":3.3}
+ok  add_primitive: {"bottom":0,"location":[5,14,3],"name":"Falls","size":[3,0.5,6],"top":6}
+ok  add_primitive: {"bottom":0.05,"location":[-3,0,0.3],"name":"Stone","size":[0.5,0.5,0.5],"top":0.55}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  add_light: {"name":"Sun"}
+ok  scene_group: {"changed":[{"moved_m":0,"name":"Post L","now_under":"Lintel","was_under":null},{"moved_m":0,"name":"Post R","now_under":"Lintel","was_under":null}],"frame":1}
+ok  scene_group: {"added":["Lintel","Post L","Post R"],"also_in":{"Lintel":["Scene Collection"],"Post L":["Scene Collection"],"Post R":["Scene Collection"]},"collection":"Gate"}
+ok  scene_tree: {"collections":[{"name":"Gate","objects":3}],"found":3,"objects":[{"children":2,"collections":["Gate","Scene Collection"],"name":"Lintel","size_m":[4,0.4,0.4],"
+err scene_group: Post L hangs from Lintel, so Lintel cannot hang from it too
+ok  layout_check: {"allowed_intersections":2,"count":{"floating":1},"measured":{"copies":0,"frame":1,"objects":6,"tolerance_m":0.01},"ok":false,"problems":[{"above":"Ground","at"
+ok  arrange: {"preview":true,"stands":{"Stone":{"deepest_in_surface_m":0,"largest_gap_m":0,"leans_deg":0,"slope_deg":0}},"would_change":[{"by":[0,0,-0.05],"moved_m":0.05,"na
+ok  layout_check: {"count":{"floating":1},"measured":{"copies":0,"frame":1,"objects":6,"tolerance_m":0.01},"ok":false,"problems":[{"above":"Ground","at":[-3.25,-0.25,0.05],"dista
+ok  arrange: {"changed":[{"by":[0,0,-0.05],"moved_m":0.05,"name":"Stone"}],"stands":{"Stone":{"deepest_in_surface_m":0,"largest_gap_m":0,"leans_deg":0,"slope_deg":0}}}
+ok  layout_check: {"allowed_intersections":2,"count":{},"measured":{"copies":0,"frame":1,"objects":6,"tolerance_m":0.01},"ok":true,"problems":[]}
+ok  layout_check: {"allowed_intersections":2,"count":{},"measured":{"copies":0,"frame":1,"objects":6,"tolerance_m":0.01},"ok":true,"paths":[{"clear":true,"length_m":16,"path":"th
+ok  add_primitive: {"bottom":0,"location":[0.2,4,0.5],"name":"Crate","size":[1,1,1],"top":1}
+ok  layout_check: {"allowed_intersections":2,"count":{"blocked":2},"measured":{"copies":0,"frame":1,"objects":7,"tolerance_m":0.01},"ok":false,"paths":[{"clear":false,"length_m":
+ok  delete_object: {"deleted":true,"name":"Crate","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  frame_check: {"measured_at":[384,216],"ok":true,"picture_size":[1920,1080],"pictures":[{"camera":"Camera","frame":1,"landmarks":[{"box_percent":[35.4,39.4,55.5,68.5],"distan
+ok  transform: {"bottom":0,"location":[-60,0,0.25],"name":"Stone","size":[0.5,0.5,0.5],"top":0.5}
+ok  set_props: {"changed":{"hide_render":[false,true]},"set":["hide_render"],"target":"objects/Falls"}
+ok  add_primitive: {"bottom":0,"location":[0,1,2],"name":"Wall","size":[8,0.2,4],"top":4}
+ok  frame_check: {"measured_at":[384,216],"ok":false,"picture_size":[1920,1080],"pictures":[{"camera":"Camera","frame":1,"landmarks":[{"box_percent":[35.4,39.4,55.5,68.5],"dista
+err frame_check: path "../out.json" is not allowed
+err frame_check: layout/none.json does not exist
+ok  delete_object: {"deleted":true,"name":"Wall","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  set_props: {"changed":{"hide_render":[true,false]},"set":["hide_render"],"target":"objects/Falls"}
+ok  transform: {"bottom":0,"location":[-3,0,0.25],"name":"Stone","size":[0.5,0.5,0.5],"top":0.5}
+ok  frame_check: {"measured_at":[384,216],"ok":true,"picture_size":[1920,1080],"pictures":[{"camera":"Camera","frame":1,"landmarks":[{"box_percent":[35.4,39.4,55.5,68.5],"distan
+ok  review_sheet: {"evidence":"offscreen renders; no viewport was open to photograph","folder":"review/court","found":[],"frame":1,"ok":true,"sheet":"review/court/sheet.png","she
+ok  review_sheet: {"compared":[{"box_percent":[0,0,100,100],"camera":"Camera","changed_share":0,"mean_difference":0}],"evidence":"offscreen renders; no viewport was open to photo
+err review_sheet: name has characters that are not allowed
+err review_sheet: no review called 'never' in this workspace
+ok  checkpoint: saved checkpoint before at step 26
+ok  arrange: {"changed":[{"by":[0,0,0],"moved_m":0,"name":"Stone"},{"by":[0,-14,0],"moved_m":14,"name":"Falls"}]}
+ok  scene_tree: {"found":1,"objects":[{"collections":["Scene Collection"],"name":"Falls","size_m":[3,0.5,6],"type":"MESH","world_location":[5,0,3]}],"objects_in_scene":8,"units
+ok  checkpoint: restored before (8 objects). Taken back: 27 arrange align {"action":"align","axes":["y"],"objects":["Stone","Falls"]}
+ok  scene_tree: {"found":1,"objects":[{"collections":["Scene Collection"],"name":"Falls","size_m":[3,0.5,6],"type":"MESH","world_location":[5,14,3]}],"objects_in_scene":8,"unit
+window: {'evidence': "Blender's own viewport for the viewport tiles, offscreen renders for the rest", 'same_view': True, 'views': 1, 'contrast': 0.10000821948051453}
+{"layout_e2e": "passed", "calls": 44}

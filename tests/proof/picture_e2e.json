@@ -1,0 +1,49 @@
+{
+ "suite": "tests/picture_e2e.py",
+ "tools": {
+  "compositor": {
+   "ok": 3,
+   "refused": 0
+  },
+  "exact_apply": {
+   "ok": 2,
+   "refused": 0
+  },
+  "exact_options": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exact_plan": {
+   "ok": 3,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "prop_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 5,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 2,
+   "refused": 0
+  },
+  "terrain_new": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

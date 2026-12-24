@@ -1,0 +1,87 @@
+{
+ "suite": "tests/exact.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
+ "date": "2026-12-24 03:03 UTC",
+ "seconds": 10,
+ "commit": "eaf6338d2cd4",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "42a304765a761200",
+ "product": "18d2002643f18319",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Taking an edit out gives back every stored bit of the curve, for automatic, free, aligned and vector handles",
+   "line": "self.assertEqual(bits(o), was, kind)",
+   "times": 8,
+   "checks": []
+  },
+  {
+   "claim": "An object that shares its shape can be given its own copy for an edit, and shares again when the edit is taken out",
+   "line": "self.assertEqual(a.data, b.data)",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "Of two cables that end in the same place, the other one is not touched",
+   "line": "self.close(places(o, 1)[2], WAVY[6], 1e-6)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "On a body posed by a rig, a millimetre is a millimetre where the point is seen",
+   "line": "self.close(self.seen_at(o, i) - was, want / 1000, 2e-6)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "A plan still holds when the same file is opened again unchanged",
+   "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "When a regular grid of copies is pushed along by one step, mirrored or renumbered, no edit lands on a neighbour, and each says it rests",
+   "line": "self.assertEqual((self.big(o), len(stood(o))), ([], 90 if how == \"row\" else 100), how)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "(self.big(o), len(stood(o)))",
+     "measured": [
+      [],
+      100
+     ],
+     "is": "==",
+     "limit": [
+      [],
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Hiding one copy of a scatter leaves the random number of every other copy as it was",
+   "line": "self.assertEqual({k: v for k, v in was.items() if k in now}, now)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A copy on ground that is animated is refused, also when the ground is back in its place at the end of the shot",
+   "line": "self.no(\"moves during the shot\", X.op_exact_plan, dict(id=\"x\", target=self.find(o, 5), set={\"size\": 2}))",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "When copies keep numbers of their own, an edit stays on its copy after others are deleted",
+   "line": "self.close(big[0], there, 1e-9)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "suite": "tests/space_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py",
+ "date": "2026-12-24 02:37 UTC",
+ "seconds": 4,
+ "commit": "53bc7d1beacb",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "080610a7221e8fc8",
+ "product": "38f90092d665255e",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The ground of an Earth-sized planet is true to a hundredth of a millimeter within 1 km of where people stand",
+   "line": "self.assertLess(near, 1e-5)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "near",
+     "measured": 6.40569e-09,
+     "is": "<",
+     "limit": 1e-05
+    }
+   ]
+  },
+  {
+   "claim": "A write based on an old reading of the scene changes nothing",
+   "line": "self.assertEqual(tuple(bpy.data.objects[\"Port\"].location), (1, 2, 3))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tuple(bpy.data.objects['Port'].location)",
+     "measured": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "is": "==",
+     "limit": [
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Without the toolset, a move of 1 mm at 1,000 km is refused instead of reported as done",
+   "line": "self.assertEqual(o.location.x, 1e6)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "o.location.x",
+     "measured": 1000000.0,
+     "is": "==",
+     "limit": 1000000.0
+    }
+   ]
+  },
+  {
+   "claim": "Without the toolset, a move of 1 mm at 8,192 m is reported with the distance really stored",
+   "line": "self.assertEqual(go()[\"moved_by_measured\"][0], 0.0009765625)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "go()['moved_by_measured'][0]",
+     "measured": 0.000976562,
+     "is": "==",
+     "limit": 0.000976562
+    }
+   ]
+  }
+ ]
+}

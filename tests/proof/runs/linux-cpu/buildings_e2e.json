@@ -1,0 +1,181 @@
+{
+ "suite": "tests/buildings_e2e.py",
+ "command": "python3 tests/buildings_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 02:41 UTC",
+ "seconds": 62,
+ "commit": "dcdce01d1fa8",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "cc37cab2af547edb",
+ "product": "37da87a5ae0777de",
+ "calls": 69,
+ "refused": 4,
+ "claims": [
+  {
+   "claim": "A temple goes from three to five bays through the server, and the five gaps between its front posts are equal to a millimetre, measured by a separate reader in the saved file",
+   "line": "assert after[\"uneven_m\"] < 0.001, after[\"bay_gaps_m\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "after['uneven_m']",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Going from three to five bays leaves a hung lantern, a repainted post and a moved chair exactly as the artist left them",
+   "line": "assert mine in kept, f\"{mine} changed\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "The front row of roof tiles follows the curved eave: its height over the timber varies by less than 12 cm along the front",
+   "line": "assert high - low < 0.12, f\"the tiles leave the eave: {low} to {high} m\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "high - low",
+     "measured": 0.075,
+     "is": "<",
+     "limit": 0.12
+    }
+   ]
+  },
+  {
+   "claim": "After two bays are added, rays through every front bay meet that bay's own window or door first",
+   "line": "assert all(q and q.split()[-1].rstrip(\"12\") in (\"window\", \"door\", \"leaf\") for q in names), (bay, names)",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "Undoing the two added bays gives back every object, and redoing gives the same five bays",
+   "line": "assert read(\"3-undone.blend\")[\"objects\"] == before[\"objects\"], \"undo left something behind\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A workshop made by the same rules has barn doors that swing to 90 degrees, and a crate in their way is named",
+   "line": "assert not check[\"ok\"] and any(\"Crate\" in json.dumps(p) for p in check[\"problems\"]), check",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "In a farmyard, a market and a block of flats every door is reached on foot from the way in",
+   "line": "assert check[\"ok\"] and not check[\"walk\"][\"not_reached\"], check",
+   "times": 6,
+   "checks": []
+  },
+  {
+   "claim": "Something hanging in the air in a town is reported by name",
+   "line": "assert [p[\"about\"] for p in check[\"problems\"] if p[\"kind\"] == \"unsupported\"] == [\"Lost barrel\"], check[\"problems\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[p['about'] for p in check['problems'] if p['kind'] == 'unsupported']",
+     "measured": [
+      "Lost barrel"
+     ],
+     "is": "==",
+     "limit": [
+      "Lost barrel"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Every request that built these buildings and towns is shorter than 120 characters",
+   "line": "assert longest < 120, longest",
+   "times": 1,
+   "checks": [
+    {
+     "what": "longest",
+     "measured": 85,
+     "is": "<",
+     "limit": 120
+    }
+   ]
+  },
+  {
+   "claim": "A refused or conflicting building request changes nothing in the scene",
+   "line": "assert read(\"6-after-refusals.blend\")[\"objects\"] == last[\"objects\"], \"a refused request changed the scene\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Inside a batch, a building request that wrote nothing says so, and a fault the building check found is named",
+   "line": "assert \"nothing was written\" in said and \"Lost barrel\" in said, said",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Adding a box named like a house points to the tool that makes a whole one",
+   "line": "assert \"building_make\" in tool(\"add_primitive\", kind=\"cube\", name=\"House 1\", size=1, location=[200, 0, 0.5])[\"tip\"]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A house in a town can be changed by the name its parts carry in the scene, such as market.3",
+   "line": "assert one[\"changed\"] and one[\"house\"] == \"market.3\" and one[\"lots\"][\"3\"] == \"shop\" and all(i.startswith(\"market.3\") for i in one[\"updated\"]), one",
+   "times": 1,
+   "checks": [
+    {
+     "what": "one['house']",
+     "measured": "market.3",
+     "is": "==",
+     "limit": "market.3"
+    },
+    {
+     "what": "one['lots']['3']",
+     "measured": "shop",
+     "is": "==",
+     "limit": "shop"
+    }
+   ]
+  },
+  {
+   "claim": "In a furnished apartment block, a market and a farmyard every room is reached on foot from the way in",
+   "line": "assert min(fact[\"rooms_reached\"].values()) >= 5 and fact[\"rooms_reached\"][\"apartments\"] >= 100, fact[\"rooms_reached\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min(fact['rooms_reached'].values())",
+     "measured": 10,
+     "is": ">=",
+     "limit": 5
+    },
+    {
+     "what": "fact['rooms_reached']['apartments']",
+     "measured": 130,
+     "is": ">=",
+     "limit": 100
+    }
+   ]
+  },
+  {
+   "claim": "A chair moved in plain Blender stays when the saved house is opened again and changed through the server",
+   "line": "assert len(then[\"moved\"]) == 1 and now[\"objects\"][then[\"moved\"][0]] == then[\"objects\"][then[\"moved\"][0]], \"the chair moved\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(then['moved'])",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    },
+    {
+     "what": "now['objects'][then['moved'][0]]",
+     "measured": "1a1afd52cbe0a8d7db10",
+     "is": "==",
+     "limit": "1a1afd52cbe0a8d7db10"
+    }
+   ]
+  }
+ ]
+}

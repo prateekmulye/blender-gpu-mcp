@@ -1,7 +1,7 @@
 [
  {
-  "what": "Blender's own window and live mode.",
-  "why": "All runs used Blender without a window. Live mode has a test for the connection, not for a long working session."
+  "what": "A person at the open window.",
+  "why": "Most runs used Blender without a window. Working side by side in the open window is tested with a script that plays the artist, on a virtual screen without a graphics card. No artist has spent a long session in it."
  },
  {
   "what": "Other computers and graphics chips.",

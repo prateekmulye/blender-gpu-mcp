@@ -583,7 +583,8 @@ def op_compositor(args):
     live = {}
     if "live" in args or effects in (None, [], False):
         live = {"live_views": _live_compositor("ALWAYS")} if args.get("live") else {"live_views": 0 * _live_compositor("DISABLED")}
-    return {**_compositor(args, effects, sc), **live}
+    from .ops_exact import keep_corrections
+    return {**keep_corrections(lambda: _compositor(args, effects, sc)), **live}
 
 
 def _compositor(args, effects, sc):

@@ -198,6 +198,32 @@ def main():
     assert "it stood on Crate" in got["warning"] and "below" in got["warning"], got
     call("transform", name="Vase", on="Crate")
 
+    # A plain move off what carried it is named too, but not one onto something else.
+    top = row("Crate")["top"]
+    got = call("transform", name="Vase", location=[8, 0, top + 0.3])
+    assert "it stood on Crate" in got["warning"], got
+    call("add_primitive", kind="cube", name="Shelf", size=1, location=[8, 0, 2.5])
+    call("transform", name="Vase", on="Shelf")
+    got = call("transform", name="Vase", location=[1, 0, top + (row("Vase")["top"] - row("Vase")["bottom"]) / 2])
+    assert "warning" not in got, got
+
+    # What lies inside a thing without being attached stays behind when it is moved, and the reply says so.
+    call("add_primitive", kind="cylinder", name="Lantern", size=1, location=[-5, 0, 0.5])
+    call("add_light", kind="point", name="Glow", energy=5, location=[-5, 0, 0.5])
+    got = call("transform", name="Lantern", move_by=[1, 0, 0])
+    assert "Glow was inside Lantern" in got["left_behind"] and "did not move" in got["left_behind"], got
+    got = call("transform", name="Glow", move_by=[1, 0, 0])
+    assert "left_behind" not in got, got
+    got = call("transform", name="Crate", move_by=[0, 0.1, 0])
+    assert "left_behind" not in got, got
+
+    # Refused as a whole: scale and place stay as they were when apply cannot be done.
+    call("place_many", objects=["Lantern"], count=2, name="Row")
+    twin = next(o["name"] for o in call("list_objects")["objects"] if o["name"].startswith("Row"))
+    was = row(twin)
+    assert "shares its mesh" in refused("transform", name=twin, scale=[3, 3, 3], location=[0, 0, 9], apply=True)
+    assert row(twin) == was
+
     # A key over motion that exists says what the motion had there.
     call("keyframe", name="Vase", frame=1, location=[0, 0, 5])
     call("keyframe", name="Vase", frame=11, location=[10, 0, 5])

@@ -1,0 +1,33 @@
+{
+ "suite": "tests/hero_e2e.py",
+ "tools": {
+  "export_model": {
+   "ok": 2,
+   "refused": 0
+  },
+  "look_apply": {
+   "ok": 5,
+   "refused": 1
+  },
+  "look_options": {
+   "ok": 1,
+   "refused": 0
+  },
+  "look_plan": {
+   "ok": 9,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 3,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 7,
+   "refused": 0
+  },
+  "surface_bake": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

@@ -1,0 +1,485 @@
+{
+ "suite": "tests/scale_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py",
+ "date": "2026-12-24 02:38 UTC",
+ "seconds": 6,
+ "commit": "53bc7d1beacb",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "78dbcce1931972b4",
+ "product": "38f90092d665255e",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The report counts the same copies as a walk over every one Blender draws, nested ones included",
+   "line": "self.assertEqual(r[\"instances\"], copies, r)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "r['instances']",
+     "measured": 1000,
+     "is": "==",
+     "limit": 1000
+    }
+   ]
+  },
+  {
+   "claim": "A ring of 1,000 copies made with geometry nodes is counted as 1,000, not as none",
+   "line": "self.assertEqual(r[\"instances\"], 1000)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['instances']",
+     "measured": 1000,
+     "is": "==",
+     "limit": 1000
+    }
+   ]
+  },
+  {
+   "claim": "Copies that can't be counted are reported as not known, never as zero",
+   "line": "self.assertIsNone(r[\"instances\"])",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "A million copies are counted within ten seconds",
+   "line": "self.assertLess(took, 10)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "took",
+     "measured": 0.227969,
+     "is": "<",
+     "limit": 10
+    }
+   ]
+  },
+  {
+   "claim": "A scatter that is asked for more than its own limit is refused and leaves the scene as it was",
+   "line": "self.assertEqual(self.everything(), before, \"a refused call left something behind\")",
+   "times": 6,
+   "checks": [
+    {
+     "what": "self.everything()",
+     "measured": [
+      [
+       [
+        "Floor",
+        4,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L2",
+        2,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L2.00.0",
+        8,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L3",
+        3,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L3.00.0",
+        8,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "Rock",
+        8,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          -5.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ]
+      ],
+      [
+       "Floor",
+       "L2",
+       "L3",
+       "Rock"
+      ],
+      [
+       "L2",
+       "L3"
+      ],
+      [
+       "L2 Set",
+       "L3 Set"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       [
+        "Floor",
+        4,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L2",
+        2,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L2.00.0",
+        8,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L3",
+        3,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "L3.00.0",
+        8,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ],
+       [
+        "Rock",
+        8,
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          1.0,
+          -5.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ]
+      ],
+      [
+       "Floor",
+       "L2",
+       "L3",
+       "Rock"
+      ],
+      [
+       "L2",
+       "L3"
+      ],
+      [
+       "L2 Set",
+       "L3 Set"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A check of 230 objects says that 30 were not measured and names the first ten",
+   "line": "self.assertEqual(r[\"not_measured\"], 30)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['not_measured']",
+     "measured": 30,
+     "is": "==",
+     "limit": 30
+    }
+   ]
+  }
+ ]
+}

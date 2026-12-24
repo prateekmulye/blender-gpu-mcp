@@ -22,7 +22,7 @@ import numpy as np
 
 from . import outputs
 
-REVISION = 1  # raise it when this file or the way pictures are rendered changes
+REVISION = 2  # raise it when this file or the way pictures are rendered changes
 MAX_INSTANCES = 50_000
 MAX_KNOWN = 50_000  # pictures remembered per workspace
 
@@ -195,11 +195,12 @@ class Walk:
             if data is None:
                 self.put("no shape")
                 return
-            key = (data.as_pointer(), "shape")
-            if key in self.seen and not made:
-                self.put("again", self.seen[key])
-                return
-            self.seen[key] = len(self.seen)
+            if not made:  # one made here is gone right after, and the next may get its place in memory
+                key = (data.as_pointer(), "shape")
+                if key in self.seen:
+                    self.put("again", self.seen[key])
+                    return
+                self.seen[key] = len(self.seen)
             for p in data.bl_rna.properties:
                 if p.identifier not in SKIP | ARRAYS | {"materials"} and p.type not in {"COLLECTION", "POINTER"}:
                     v = getattr(data, p.identifier)

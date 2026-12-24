@@ -1,0 +1,287 @@
+[
+ {
+  "claim": "Showing two versions of a bridge from the artist's camera leaves every object, plant and sky in the file as it was",
+  "test": "tests/editable_e2e.py",
+  "line": "assert untouched[\"objects\"] == artist[\"objects\"] and untouched[\"plants\"] == artist[\"plants\"] and untouched[\"sky\"] == artist[\"sky\"], \"showing options changed the scene\""
+ },
+ {
+  "claim": "Part of a proposal can be accepted and the rest refused: the wider bridge is built and its new light is not",
+  "test": "tests/editable_e2e.py",
+  "line": "assert accepted[\"sky\"] == artist[\"sky\"]"
+ },
+ {
+  "claim": "Paint by hand stays on a bridge that is made wider",
+  "test": "tests/editable_e2e.py",
+  "line": "assert accepted[\"objects\"][deck][\"materials\"] == artist[\"objects\"][deck][\"materials\"], \"the paint was lost\""
+ },
+ {
+  "claim": "Undo takes back only the last AI change: every object reads the same as before it, hand edits included",
+  "test": "tests/editable_e2e.py",
+  "line": "assert not differ and set(undone[\"objects\"]) == set(railing[\"objects\"]) and undone[\"plants\"] == railing[\"plants\"], differ"
+ },
+ {
+  "claim": "Redo gives exactly the result it gave the first time",
+  "test": "tests/editable_e2e.py",
+  "line": "assert not differ and redone[\"plants\"] == moved[\"plants\"], differ"
+ },
+ {
+  "claim": "After someone goes on working on the file in plain Blender, a plan with no request would write nothing over their work",
+  "test": "tests/editable_e2e.py",
+  "line": "assert not plan[\"update\"] and not plan[\"create\"] and not plan[\"conflicts\"], \"the second artist's work would be written over\""
+ },
+ {
+  "claim": "The bridge shows as much in the artist's picture after trees are added as before",
+  "test": "tests/editable_e2e.py",
+  "line": "assert view[0] > 0.01 and view[2] > 0.8 * view[1], f\"the bridge is hidden {view}\""
+ },
+ {
+  "claim": "The same request makes no edit the second time",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual((p[\"create\"], p[\"update\"], p[\"remove\"], p[\"conflicts\"]), ([], {}, [], []))"
+ },
+ {
+  "claim": "A plant moved by hand keeps its place when its layer is made again",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(tuple(np.float32(got[self.moved])), self.at)"
+ },
+ {
+  "claim": "A plant deleted by hand stays deleted when its layer is made again",
+  "test": "tests/editable.py",
+  "line": "self.assertNotIn(self.gone, got)"
+ },
+ {
+  "claim": "A swimming fish is not taken for something that stands on the stream bed",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual({q[\"id\"] for q in p[\"conflicts\"] if q[\"id\"][:3] == \"on:\"}, {\"on:Post\"})"
+ },
+ {
+  "claim": "Asking for fewer plants keeps the ones that stay exactly where they were",
+  "test": "tests/editable.py",
+  "line": "self.assertTrue(all(np.array_equal(many[k], v) for k, v in few.items()))"
+ },
+ {
+  "claim": "A part with shape keys added by hand gets its new width on screen, and the keys keep their effect",
+  "test": "tests/editable.py",
+  "line": "self.assertGreater(float(np.ptp(now[:, 1])), 1.1 * float(np.ptp(was[:, 1])))"
+ },
+ {
+  "claim": "Undo never asks again about a part the artist chose to keep",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(plan(**{way: True})[\"conflicts\"], [], way)"
+ },
+ {
+  "claim": "Hand work done after a change stays when that change is undone",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(tuple(np.float32(got[who])), where)"
+ },
+ {
+  "claim": "Without its leaves every new tree is one connected thing: no twig floats",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(loose, [], kind)"
+ },
+ {
+  "claim": "Every leaf and blossom sits on a twig, within a hundredth of the tree's height",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(int(off.sum()), 0, kind)"
+ },
+ {
+  "claim": "More blossom changes no branch and moves no blossom that was there",
+  "test": "tests/plants.py",
+  "line": "np.testing.assert_array_equal(a[\"branch\"], b[\"branch\"][at])"
+ },
+ {
+  "claim": "The same seed gives the same plant, to the last bit, in another session of Blender",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(got[0], got[1])"
+ },
+ {
+  "claim": "A branch cut by hand stays cut when the tree blossoms more",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(set(attr(o, \"number\").tolist()) & (gone[\"wood\"] | gone[\"leaves\"]), set())"
+ },
+ {
+  "claim": "A tree that would hide the shot is asked about first, and the way out it offers works",
+  "test": "tests/plants.py",
+  "line": "self.assertEqual(E.op_world_plan({\"world\": \"Vale\", \"change\": instead})[\"conflicts\"], [])"
+ },
+ {
+  "claim": "When the water rises, the reeds move out with its edge",
+  "test": "tests/plants.py",
+  "line": "self.assertGreater(away[1], away[0] + 3)"
+ },
+ {
+  "claim": "When the water rises, there is less dry grass",
+  "test": "tests/plants.py",
+  "line": "self.assertLess(b, 0.97 * a)"
+ },
+ {
+  "claim": "When the water rises, the trees far from it stay where they were",
+  "test": "tests/plants.py",
+  "line": "self.assertGreaterEqual(same, 0.97 * max(len(kept[0]), len(kept[1])))"
+ },
+ {
+  "claim": "Grown crowns leave each other room, across kinds of tree",
+  "test": "tests/plants.py",
+  "line": "self.assertGreaterEqual(float((d - (1 - (sa + sb) / 2) * (ra[:, None] + rb[None])).min()), -1e-4)"
+ },
+ {
+  "claim": "In a film shot, a world is changed around linked shrines, an animated crane with a library override and a moving camera: links, overrides, keys, places and frame range read the same afterwards",
+  "test": "tests/film_e2e.py",
+  "line": "assert a[k] == b[k], (k, a[k], b[k])"
+ },
+ {
+  "claim": "Changing a shot never writes to the asset files it links to",
+  "test": "tests/film_e2e.py",
+  "line": "assert files() == owned, \"an asset file was written\""
+ },
+ {
+  "claim": "The ground under two linked shrines stays exactly where it was when the stream beside them moves",
+  "test": "tests/film_e2e.py",
+  "line": "assert after[\"stands\"] == shot[\"stands\"] and after[\"world\"] != shot[\"world\"], (shot[\"stands\"], after[\"stands\"])"
+ },
+ {
+  "claim": "A linked shrine stays in view on every checked frame of a moving camera after trees are added",
+  "test": "tests/film_e2e.py",
+  "line": "assert all(b > .8 * a for a, b in fact[\"shrine_share_of_picture\"].values()), fact[\"shrine_share_of_picture\"]"
+ },
+ {
+  "claim": "The tree a shot is framed around is still there after the layer is made denser",
+  "test": "tests/film_e2e.py",
+  "line": "assert after[\"plants\"][\"Glen cherry\"].get(key[0]) == key[1], \"the tree the shot is framed around is gone\""
+ },
+ {
+  "claim": "A tool asked to move a linked object refuses, names the file it comes from and says how to override it",
+  "test": "tests/film_e2e.py",
+  "line": "assert \"shrine.blend\" in said and \"library override\" in said, said"
+ },
+ {
+  "claim": "When the asset department publishes a new version, the plan says which object changed",
+  "test": "tests/film_e2e.py",
+  "line": "assert any(\"Shrine Main was moved or changed\" in q for q in plan[\"notes\"]), plan[\"notes\"]"
+ },
+ {
+  "claim": "A standing tree is never pushed out by a new one",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual([i for i in was if i not in now], [])"
+ },
+ {
+  "claim": "Holding the ground covers a corner that hangs over a slope",
+  "test": "tests/editable.py",
+  "line": "self.assertLess(np.abs(gap() - before)[before < .25].max(), 0.002)"
+ },
+ {
+  "claim": "Exporting a level for a game puts every tree and stone of the world in the file, each as a node named by its own number",
+  "test": "tests/level_e2e.py",
+  "line": "assert stats[\"plants\"] == {f\"{W} oaks\": len(plants(one, \"oaks\")), f\"{W} stones\": len(plants(one, \"stones\"))} and len(plants(one, \"oaks\")) > 30, stats"
+ },
+ {
+  "claim": "After the AI moves a creek and adds trees, a level exported again has the same crates, spawns, trigger, gate, custom properties and animation as before, byte for byte in shape",
+  "test": "tests/level_e2e.py",
+  "line": "assert by_hand(two) == by_hand(one) and two[\"clips\"] == one[\"clips\"], \"the gameplay is not the same\""
+ },
+ {
+  "claim": "After undo, the exported game file is byte for byte the first one",
+  "test": "tests/level_e2e.py",
+  "line": "assert back[\"sha\"] == one[\"sha\"], \"after undo the export is another file\""
+ },
+ {
+  "claim": "Trees that stay keep their name and place in the game file from one export to the next",
+  "test": "tests/level_e2e.py",
+  "line": "assert not moved, moved"
+ },
+ {
+  "claim": "Plants too dense for a game file are named in the answer instead of missing without a word",
+  "test": "tests/level_e2e.py",
+  "line": "assert list(r[\"asset\"][\"stats\"][\"left_out\"]) == [f\"{W} grass\"] and \"grass is not in the file\" in drive.said, drive.said"
+ },
+ {
+  "claim": "An export says which materials would come out white in a game",
+  "test": "tests/level_e2e.py",
+  "line": "assert \"Marble comes out white\" in drive.said and drive.said.count(\"comes out white\") == 1, drive.said"
+ },
+ {
+  "claim": "In three.js the ground under every gameplay object is where it was before the creek moved",
+  "test": "tests/level_e2e.py",
+  "line": "assert max(gap.values()) < .01, gap"
+ },
+ {
+  "claim": "Both versions of the level pass the Khronos validator without errors",
+  "test": "tests/level_e2e.py",
+  "line": "assert first[\"errors\"] == second[\"errors\"] == 0, (first[\"messages\"], second[\"messages\"])"
+ },
+ {
+  "claim": "An AI changes the look of a hand-made material and none of the artist's nodes, wires or drivers is written",
+  "test": "tests/hero_e2e.py",
+  "line": "assert own(two, B) == own(zero, \"Old Brass\"), \"a node of the artist was written\""
+ },
+ {
+  "claim": "Two looks of a material are shown from the same camera and the file stays as it was",
+  "test": "tests/hero_e2e.py",
+  "line": "assert one == zero, \"showing options changed the file\""
+ },
+ {
+  "claim": "One part of a look is accepted and the other turned down",
+  "test": "tests/hero_e2e.py",
+  "line": "assert list(two[\"materials\"][B][\"added\"]) == [\"warmer\"], \"the part that was turned down is there\""
+ },
+ {
+  "claim": "Another object that wears the same material keeps its look unless the artist says otherwise",
+  "test": "tests/hero_e2e.py",
+  "line": "assert two[\"objects\"][\"Old Key\"] == zero[\"objects\"][\"Old Key\"] and two[\"materials\"][\"Old Brass\"][\"nodes\"] == zero[\"materials\"][\"Old Brass\"][\"nodes\"] and not two[\"materials\"][\"Old Brass\"][\"added\"], \"the key changed\""
+ },
+ {
+  "claim": "What the artist recolored, painted and dented after the AI's turn is all there after its next one",
+  "test": "tests/hero_e2e.py",
+  "line": "assert own(four, B) == own(three, B) != own(zero, \"Old Brass\"), \"the artist's latest nodes were not kept\""
+ },
+ {
+  "claim": "After undo the picture is the same to the last pixel",
+  "test": "tests/hero_e2e.py",
+  "line": "assert five[\"pixels\"] == three[\"pixels\"], \"after undo the picture is another one\""
+ },
+ {
+  "claim": "Taking every change out leaves the artist's node setup and no leftovers",
+  "test": "tests/hero_e2e.py",
+  "line": "assert own(seven, B) == own(three, B) and not seven[\"groups\"] and not seven[\"materials\"][B][\"added\"], \"taking everything out left something\""
+ },
+ {
+  "claim": "A slider the artist moved is asked about, not overwritten",
+  "test": "tests/hero_e2e.py",
+  "line": "assert [c[\"id\"] for c in ask[\"conflicts\"]] == [\"warmer:amount\"], ask[\"conflicts\"]"
+ },
+ {
+  "claim": "An export says when a hand-made material will look different in a game",
+  "test": "tests/hero_e2e.py",
+  "line": "assert any(w.startswith(f\"{B} has another colour in the file\") for w in r[\"warnings\"]) and any(w.startswith(f\"{B} loses its roughness and metallic\") for w in r[\"warnings\"]), r[\"warnings\"]"
+ },
+ {
+  "claim": "Baked for a game, a lantern keeps its glass and flame",
+  "test": "tests/hero_e2e.py",
+  "line": "assert bake[\"kept\"] == [\"Smoked Glass\", \"Flame\"], bake"
+ },
+ {
+  "claim": "A hand-made material baked into pictures renders like the original",
+  "test": "tests/hero_e2e.py",
+  "line": "assert fact[\"baked_against_nodes_psnr_db\"] > 30, \"the baked lantern looks like another one\""
+ },
+ {
+  "claim": "A change that fails half way leaves the material as it was",
+  "test": "tests/look.py",
+  "line": "self.assertEqual((nodes(self.m), self.m[K.BOOK], self.m.name), (before, book, \"Brass by hand\"))"
+ },
+ {
+  "claim": "A change can be kept to where the artist painted a mask",
+  "test": "tests/look.py",
+  "line": "self.assertLess(max(abs(x - y) for x, y in zip(one, self.shot(\"b\"))), .002)"
+ },
+ {
+  "claim": "A file saved while its ground was open for editing opens with the edit in it",
+  "test": "tests/editable.py",
+  "line": "self.assertAlmostEqual(ground.data.vertices[70].co.z, high, 6)"
+ },
+ {
+  "claim": "A pasted layer is named as the artist's copy, and as lying on the first",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(rows[\"flowers\"][\"your_copies\"], [{\"object\": twin.name, \"on_top_of_the_first\": True}])"
+ }
+]
