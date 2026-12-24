@@ -80,6 +80,8 @@ far = json.loads(json.dumps(score))
 far["fish"][1]["leap"]["at"] = [1.2, -12, W + 2.0]
 assert "out of reach" in s("dragon_act", **far)["fish"][1]["note"]
 again = s("dragon_act", **score)
+keys = s("anim_info", object="Leaper")["object"]["shape_keys"]        # new keys start fully on: a whole fish would come out bitten
+assert all(keys[k] == 0 for k in ("Bite 1", "Bite 2", "Bite 3")), keys
 assert again == act, "the same score must give the same flight"
 s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
 s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")

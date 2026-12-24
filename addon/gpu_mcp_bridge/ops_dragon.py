@@ -786,6 +786,8 @@ def _flames(name, size, reach, wide):
     field = f("SUBTRACT", f("ADD", 1.0, f("MULTIPLY", f("SUBTRACT", big, .5), f("ADD", 1.6, f("MULTIPLY", along, 2.6)))), rad)
     on = f("MULTIPLY", ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .5)), prop("front"), f("SUBTRACT", prop("front"), .16)),
            ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .4)), prop("tail"), f("ADD", prop("tail"), .16)))
+    # torn off by the same noise before the sides and the end of the mesh it burns in, or a flat cut shows
+    on = f("MULTIPLY", on, f("MULTIPLY", ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .7)), 1.0, .66), ramp(rad, 1.75, 1.15)))
     body = f("MULTIPLY", ramp(field, .08, .34), on)
     heat = f("MULTIPLY", f("MULTIPLY", ramp(field, .0, 1.0), f("SUBTRACT", 1.15, f("MULTIPLY", along, .55))), on)
     c = n("ShaderNodeValToRGB", {0: heat})
@@ -820,7 +822,7 @@ def op_dragon_fire(args):
     size = rig.scale[0]
     n, k = 16, 28
     u = np.linspace(0, 1, n)
-    p, faces, _ = ds.tube(np.stack([0 * u, .15 - u * reach * 1.08, 0 * u], 1), (.16 + (wide - .16) * u ** .85) * 1.9 + .1, k)
+    p, faces, _ = ds.tube(np.stack([0 * u, .15 - u * reach * 1.25, 0 * u], 1), (.16 + (wide - .16) * (1.25 * u) ** .85) * 1.9 + .1, k)
     me = bpy.data.meshes.new(name)
     me.from_pydata(p.tolist(), [], [list(map(int, q)) for q in faces])
     me.materials.append(_flames(name, size, reach, wide))
