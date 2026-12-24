@@ -358,11 +358,11 @@ def stairs(p, st):
             k.prism(poly, u, u + 0.035, "board", paint)
         k.prism(soffit, x + 0.03, x + w - 0.03, "lime", LIME)
     z = f + m * rise
-    k.block(0, full, turn, deep, z - 0.16, z - 0.03, "lime", LIME)
+    k.block(0, full, turn + 0.022, deep, z - 0.16, z - 0.03, "lime", LIME)
     n = max(2, round((deep - turn) / 0.16))
     for i in range(n):
         k.block(0, full, turn - (0.025 if i == 0 else 0) + (deep - turn) * i / n + 0.001, turn + (deep - turn) * (i + 1) / n - 0.001, z - 0.03, z, "oak", _shade(tone, p.seed, "landing", st, i, spread=0.25))
-    k.block(0, full, turn - 0.0, turn + 0.02, z - 0.2, z - 0.03, "board", paint)
+    k.block(0, full, turn + 0.004, turn + 0.022, z - 0.2, z - 0.031, "board", paint)  # behind the riser, not in one plane with it
     ia, ib = w - 0.02, full - w + 0.02
     mid = full / 2
     _post(k, ia, 0.0, 0.0, f + rise + 0.98, c)
