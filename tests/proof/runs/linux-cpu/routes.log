@@ -28,7 +28,7 @@ test_over_hills_never_steeper_than_asked (__main__.Way.test_over_hills_never_ste
 test_says_where_it_cannot_go_and_what_would_do (__main__.Way.test_says_where_it_cannot_go_and_what_would_do) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 49.146s
+Ran 18 tests in 47.728s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
