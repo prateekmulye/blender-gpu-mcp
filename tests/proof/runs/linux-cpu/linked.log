@@ -1,19 +1,19 @@
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.../addon/gpu_mcp_bridge/ops.py:1320: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+.../addon/gpu_mcp_bridge/ops.py:1545: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-......00:09.593  blend            | Read blend: "TMP/tmpsiavd9ul/shot.blend"
+......00:13.576  blend            | Read blend: "TMP/tmpp8qcyktk/shot.blend"
 ...
 ----------------------------------------------------------------------
-Ran 11 tests in 10.674s
+Ran 11 tests in 14.327s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
@@ -27,6 +27,6 @@ Info: Saved as "shrine.blend"
 Info: Saved as "shrine.blend"
 Info: Saved as "shot.blend"
 Info: Saved as "shrine.blend"
-Info: Read library: 'TMP/tmpsiavd9ul/assets/shrine.blend', '//assets/shrine.blend', parent '<direct>'
+Info: Read library: 'TMP/tmpp8qcyktk/assets/shrine.blend', '//assets/shrine.blend', parent '<direct>'
 Info: Saved as "shrine.blend"
 Info: Saved as "shrine.blend"

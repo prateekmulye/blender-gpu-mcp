@@ -1,9 +1,9 @@
 {
  "suite": "bench/models.py",
  "command": "python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest",
- "date": "2026-12-24 09:32 UTC",
+ "date": "2026-12-24 12:38 UTC",
  "seconds": 58,
- "commit": "c14970c40a85",
+ "commit": "6d33672be5e5",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "61f727e556a29ccd",
- "product": "266b9c2caf55b474",
+ "product": "0d053c45844ddac5",
  "calls": 326,
  "refused": 4,
  "claims": [

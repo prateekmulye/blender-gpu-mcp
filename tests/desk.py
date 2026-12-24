@@ -111,7 +111,8 @@ class Desk:
         self.env.update(HOME=str(self.top), XDG_CONFIG_HOME=str(self.top / "config"))
         (self.desk / "artist.py").write_text(HANDS % str(self.desk))
         self.start = self.desk / "blender"
-        self.start.write_text(f'#!/bin/sh\nexec "{BLENDER}" --enable-event-simulate --factory-startup --python "{self.desk}/artist.py" "$@"\n')
+        drawn = "--gpu-backend opengl " if sys.platform == "linux" else ""  # software Vulkan crashes Blender after a while, see in_window.py
+        self.start.write_text(f'#!/bin/sh\nexec "{BLENDER}" {drawn}--enable-event-simulate --factory-startup --python "{self.desk}/artist.py" "$@"\n')
         self.start.chmod(0o755)
 
     def server(self, *more):

@@ -6,6 +6,7 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE/says
 says: a batch as an agent wrote it: 0 ok checkpoint saved checkpoint step-11 at step 11
 1 ok transform name=Crate
   runs_into: it goes into Cube. Unless that is meant, move it
+  moved_in_picture: 0.895 m up, 0.445 m toward the camera
 (arguments corrected: arguments.steps[0].params: named args; arguments.steps[0].type: named tool; arguments.steps[1].params: named args; arguments.steps[1].type: named tool)
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/says
 says: the reply names what went back, and a restore that changes nothing says so
@@ -15,11 +16,62 @@ one: one object went back twice, the rest stayed, and it held after a kill
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/which
 which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/reopened
 reopened: the place went back, and the size and shape the artist gave it in their own file stayed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/large
-large: 6 of 12 moves taken back from 2 saves; the last undo took 0.03 s
+large: 6 of 12 moves taken back from 2 saves; the last undo took 0.05 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
@@ -44,5 +96,5 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
-stopped: 12 undos killed; the scene was whole each time: {'before': 1, 'after': 11}
+stopped: 12 undos killed; the scene was whole each time: {'before': 3, 'after': 9}
 UNDO OK

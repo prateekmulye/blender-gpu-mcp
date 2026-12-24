@@ -1,3 +1,3 @@
 gpu_info: {"backend": "CPU", "device": "CPU", "gpus": [], "note": "no GPU backend available, using CPU"}
-1280x720, 4 samples: first 11.7 s, then 11.9 s on {"backend": "CPU", "device": "CPU", "gpus": [], "note": "no GPU backend available, using CPU"}
+1280x720, 4 samples: first 6.3 s, then 5.9 s on {"backend": "CPU", "device": "CPU", "gpus": [], "note": "no GPU backend available, using CPU"}
 GPU PASS

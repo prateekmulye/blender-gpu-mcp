@@ -4,6 +4,16 @@
 
 use serde_json::Value;
 
+/// The one type a value must have. A color may be sent as text, "#ff8800", which
+/// repair.rs turns into the list of numbers that everything after it works with.
+pub fn kind(schema: &Value) -> &str {
+    match &schema["type"] {
+        Value::String(t) => t,
+        Value::Array(t) if t.len() == 2 && t[0] == "array" && t[1] == "string" => "array",
+        _ => "any",
+    }
+}
+
 pub fn validate(schema: &Value, value: &Value, path: &str) -> Result<(), String> {
     if let Some(choices) = schema.get("anyOf").and_then(Value::as_array) {
         let mut errors = Vec::new();
@@ -23,7 +33,7 @@ pub fn validate(schema: &Value, value: &Value, path: &str) -> Result<(), String>
             return Err(format!("{path} must be one of {}", list.join(", ")));
         }
     }
-    let ty = schema.get("type").and_then(Value::as_str).unwrap_or("any");
+    let ty = kind(schema);
     match ty {
         "object" => {
             let obj = value
