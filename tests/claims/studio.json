@@ -37,6 +37,6 @@
  {
   "claim": "shot_list names the shots that link an older asset version",
   "test": "tests/asset_upgrade.py",
-  "line": "assert listed[\"bell\"][\"assets\"] == [{\"name\": \"temple\", \"version\": 1, \"newest\": 2}] and listed[\"bell\"][\"behind\"], listed"
+  "line": "assert listed[\"bell\"][\"assets\"] == [{\"name\": \"temple\", \"version\": 1, \"newest\": 2, \"license\": None}] and listed[\"bell\"][\"behind\"], listed"
  }
 ]
