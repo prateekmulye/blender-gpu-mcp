@@ -40,7 +40,7 @@ DOING = {
     "edit": "Editing", "export": "Exporting", "import": "Importing", "join": "Joining", "layout": "Laying out", "make": "Making",
     "new": "Making", "paint": "Painting", "place": "Placing", "plan": "Planning", "remove": "Removing", "render": "Rendering",
     "reset": "Clearing", "scatter": "Scattering", "sculpt": "Sculpting", "set": "Setting", "sim": "Simulating", "transform": "Moving",
-    "upgrade": "Upgrading",
+    "upgrade": "Upgrading", "open": "Opening", "save": "Saving", "clear": "Clearing", "act": "Animating", "animate": "Animating",
 }
 WHITE, SOFT, GOOD, BUSY, BAD = (1, 1, 1, 1), (1, 1, 1, 0.62), (0.35, 0.86, 0.5, 1), (1, 0.72, 0.2, 1), (1, 0.36, 0.32, 1)
 LONG = ("render", "bake", "sim")  # these can freeze the window for a while, so they are always announced first
@@ -170,18 +170,21 @@ def _look_at(ball, region, space, nearest=0.0):
 
 def _words(op, args):
     parts = op.split("_")
-    if parts[0] in DOING:
+    if hands._only_reads(op):
+        said = ["Looking at", *([p for p in parts if p not in ("list", "info", "describe", "check", "get")] or ["the scene"])]
+    elif parts[0] in DOING:
         said = [DOING[parts[0]], *parts[1:]]
     elif parts[-1] in DOING:
         said = [DOING[parts[-1]], *parts[:-1]]
     else:
-        said = [parts[0].capitalize(), *parts[1:]]
-    names = next((args[k] for k in ("name", "object", "objects", "target", "output") if args.get(k)), "")
+        said = ["Working on", *parts]
+    names = next((args[k] for k in ("name", "object", "objects", "target", "output", "world", "dragon", "plants", "ground", "light", "path") if args.get(k)), "")
     if isinstance(names, list):
         names = _list([n for n in names if isinstance(n, str)])
     if not isinstance(names, str):
         names = ""
-    return " ".join(said), os.path.basename(names) if names == args.get("output") else names
+    said = ["file" if s == "blend" else s for s in said]
+    return " ".join(said), os.path.basename(names) if names in (args.get("output"), args.get("path")) else names
 
 
 def _list(names):
