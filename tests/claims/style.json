@@ -1,0 +1,92 @@
+[
+ {
+  "claim": "applying a recipe twice gives the same picture as applying it once",
+  "test": "tests/style.py",
+  "line": "assert photo(\"twice.png\") == one, \"applying twice must equal applying once\""
+ },
+ {
+  "claim": "clearing a style gives the plain picture back, pixel for pixel",
+  "test": "tests/style.py",
+  "line": "assert photo(\"cleared.png\") == plain, \"clearing must give the plain picture back\""
+ },
+ {
+  "claim": "clearing a style restores every readable Blender setting, for all nine looks, on a scene with its own compositor, hidden lights and shared materials",
+  "test": "tests/style_state.py",
+  "line": "assert not left, (look, len(left), left[:12])"
+ },
+ {
+  "claim": "one style put straight over another equals that style on a clean scene",
+  "test": "tests/style_state.py",
+  "line": "assert not diff(fresh, dump()), (a, \"then\", b, diff(fresh, dump())[:8])"
+ },
+ {
+  "claim": "a restored revision gives the old picture back, pixel for pixel",
+  "test": "tests/style.py",
+  "line": "assert photo(\"back.png\") == one, \"a restored revision must give the old picture back\""
+ },
+ {
+  "claim": "a refused edit leaves the recipe unchanged",
+  "test": "tests/style.py",
+  "line": "assert tool(\"style_info\", recipe=\"ink-day\")[\"id\"] == a[\"id\"], \"a refused edit must not change the recipe\""
+ },
+ {
+  "claim": "a small and a large render of a cartoon recipe measure at least 80% alike",
+  "test": "tests/style.py",
+  "line": "assert size[\"closeness\"] >= 80, size"
+ },
+ {
+  "claim": "a small and a large render measure at least 75% alike for each of the nine looks",
+  "test": "tests/style_calibrate.py",
+  "line": "assert min(size) >= 75, size"
+ },
+ {
+  "claim": "given a picture of one scene, the ruler finds the same look among pictures of other scenes at least 3 times in 4 (chance is 1 in 9)",
+  "test": "tests/style_calibrate.py",
+  "line": "assert hits >= 0.75 * tries, (hits, tries)"
+ },
+ {
+  "claim": "style_match recognises a cartoon reference of another scene and moves at least 20 points closer within 30 renders",
+  "test": "tests/style.py",
+  "line": "assert r[\"closeness\"] >= r[\"before\"] + 20 and r[\"renders\"] <= 30 and not r[\"reached\"] and r[\"falls_short\"], r"
+ },
+ {
+  "claim": "the same match in a different Blender process takes the same steps, down to the pixel hash",
+  "test": "tests/style.py",
+  "line": "assert f[\"run\"] == r[\"run\"] and other == steps, \"every step of a run must repeat, down to the pixel hash\""
+ },
+ {
+  "claim": "style_replay renders logged steps again with no pixel different",
+  "test": "tests/style.py",
+  "line": "assert again[\"same_scene\"] and again[\"identical\"] == 3 and again[\"largest_difference\"] == 0, again"
+ },
+ {
+  "claim": "style_replay says when the scene has changed since the run",
+  "test": "tests/style.py",
+  "line": "assert not moved[\"same_scene\"] and moved[\"notes\"] and moved[\"identical\"] == 0, \"a changed scene must be reported\""
+ },
+ {
+  "claim": "adjust limits a match to the chosen groups",
+  "test": "tests/style.py",
+  "line": "assert not [k for k in set(was) | set(now) if was.get(k) != now.get(k) and not k.startswith((\"grade.\", \"tones.\"))], (was, now)"
+ },
+ {
+  "claim": "motion.hold 1, 2 and 3 are read back from rendered frames as 1, 2 and 3",
+  "test": "tests/style.py",
+  "line": "assert m[\"hold\"] == hold and m[\"frames\"] == 24, m"
+ },
+ {
+  "claim": "the backdrop is read behind the subject, not from the ground along the bottom edge",
+  "test": "tests/style_math.py",
+  "line": "assert np.allclose(back[\"top\"], sky, atol=.02) and np.allclose(back[\"bottom\"], sky, atol=.05), back"
+ },
+ {
+  "claim": "the search takes the same steps each time",
+  "test": "tests/style_math.py",
+  "line": "assert all((a == b).all() for a, b in zip(log, log2)), \"two searches must take the same steps\""
+ },
+ {
+  "claim": "style_brief writes the same prompt each time",
+  "test": "tests/style.py",
+  "line": "assert again[\"prompt\"] == brief[\"prompt\"] and \"start_frame\" not in again, again"
+ }
+]

@@ -1,4 +1,6 @@
 """Blender-only fixtures. Run with blender -b --factory-startup --python-exit-code 1 -P tests/scene_state.py."""
+from contextlib import redirect_stderr
+from io import StringIO
 import sys
 import tempfile
 import unittest
@@ -8,7 +10,7 @@ import bpy
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
-from gpu_mcp_bridge import ops, ops_handoff as handoff, ops_render as render, ops_vfx as vfx
+from gpu_mcp_bridge import ops, ops_handoff as handoff, ops_render as render, ops_sculpt as sculpt, ops_vfx as vfx
 
 
 def positions(o, frame):
@@ -44,26 +46,129 @@ class SceneTests(unittest.TestCase):
                          {"depth_0001.png": b"\x02", "depth_0002.png": b"\x03",
                           "depth_0003.png": b"\x04", "depth_0005.png": b"\x05"})
 
-    def test_gpu_request_fails_without_cycles_preferences(self):
+    def test_cycles_requests_fail_without_cycles_preferences(self):
         addons = bpy.context.preferences.addons
         self.addCleanup(bpy.ops.preferences.addon_enable, module="cycles")
-        # Remove only the preference entry so the registered Cycles engine and RNA remain.
+        # Blender still has the Cycles engine and RNA in this state, but an actual
+        # render crashes when the native renderer looks up the preferences entry.
         addons.remove(addons["cycles"])
         self.a.cycles.device = "GPU"
+        self.a.render.engine = "BLENDER_WORKBENCH"
+        self.a.render.resolution_x = 512
+        output = Path(ops.WORKSPACE, "crash.png")
+        for mode in ("gpu", "auto", "cpu"):
+            with self.subTest(device=mode):
+                with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+                    ops.op_gpu_info({"prefer": mode})
+                with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+                    ops.op_render({"device": mode, "output": str(output),
+                                   "width": 16, "height": 16, "samples": 1})
+                self.assertEqual(self.a.cycles.device, "GPU")
+                self.assertFalse(output.exists())
 
-        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
-            ops.op_gpu_info({"prefer": "gpu"})
-        self.assertEqual(self.a.cycles.device, "GPU")
+        ops.op_add_primitive({"kind": "cube", "name": "Sprite"})
+        sprite = Path(ops.WORKSPACE, "sprite.png")
+        before = tuple(self.a.objects)
+        stderr = StringIO()
+        with redirect_stderr(stderr):
+            with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+                ops.op_render_sprites({"output": str(sprite), "frame_size": 16})
+        self.assertNotIn('key "cycles" not found', stderr.getvalue())
+        self.assertEqual(tuple(self.a.objects), before)
+        self.assertFalse(sprite.exists())
 
-        output = Path(ops.WORKSPACE, "strict.exr")
+        default_passes = Path(ops.WORKSPACE, "crash.exr")
         with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
-            render.op_render_passes({"device": "gpu", "passes": ["z"], "output": str(output)})
+            render.op_render_passes({"passes": ["z"], "output": str(default_passes)})
+        self.assertFalse(default_passes.exists())
+        self.assertEqual(self.a.render.engine, "BLENDER_WORKBENCH")
+        self.assertEqual(self.a.render.resolution_x, 512)
+
+    def test_non_cycles_output_requires_preferences_for_cycles_scene_strips(self):
+        source = self.b
+        source.render.engine = "CYCLES"
+        cuts = self.a.sequence_editor_create()
+        cuts.strips.new_scene("Source", source, 1, 1)
+        self.a.render.use_sequencer = True
+        self.a.render.engine = "BLENDER_WORKBENCH"
+        self.a.render.resolution_x = 512
+
+        addons = bpy.context.preferences.addons
+        self.addCleanup(bpy.ops.preferences.addon_enable, module="cycles")
+        addons.remove(addons["cycles"])
+        output = Path(ops.WORKSPACE, "nested.png")
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            ops.op_render({"engine": "workbench", "output": str(output), "width": 16, "height": 16})
+        self.assertEqual(self.a.render.resolution_x, 512)
         self.assertFalse(output.exists())
 
-        self.assertEqual(ops.op_gpu_info({"prefer": "auto"}),
-                         {"device": "CPU", "backend": "CPU", "gpus": [],
-                          "note": "Cycles add-on preferences unavailable"})
-        self.assertEqual(self.a.cycles.device, "CPU")
+        passes = Path(ops.WORKSPACE, "nested.exr")
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            render.op_render_passes({"engine": "workbench", "passes": ["z"], "output": str(passes)})
+        self.assertFalse(passes.exists())
+
+    def test_animation_checks_scene_strips_that_can_unmute_at_later_frames(self):
+        source = self.b
+        source.render.engine = "CYCLES"
+        middle = bpy.data.scenes.new("Nested edit")
+        middle.sequence_editor_create().strips.new_scene("Leaf render", source, 1, 1)
+        strip = self.a.sequence_editor_create().strips.new_scene("Nested edit", middle, 1, 1)
+        strip.scene_input = "SEQUENCER"
+        strip.mute = True
+        self.assertTrue(strip.keyframe_insert(data_path="mute", frame=1))
+        strip.mute = False
+        self.assertTrue(strip.keyframe_insert(data_path="mute", frame=2))
+        self.a.render.use_sequencer = True
+        self.a.frame_set(1)
+        self.assertTrue(strip.mute)
+
+        addons = bpy.context.preferences.addons
+        self.addCleanup(bpy.ops.preferences.addon_enable, module="cycles")
+        addons.remove(addons["cycles"])
+        output = Path(ops.WORKSPACE, "animated-")
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            render.op_render_animation({"engine": "workbench", "frames": str(output),
+                                         "start": 1, "end": 2, "width": 16, "height": 16})
+        self.assertFalse(any(output.parent.glob("animated-*")))
+        self.assertTrue(strip.mute)
+        self.assertEqual(self.a.frame_current, 1)
+
+    def test_non_cycles_output_requires_preferences_for_compositor_scene_inputs(self):
+        source = self.b
+        source.render.engine = "CYCLES"
+        group = bpy.data.node_groups.new("Render Layers source", "CompositorNodeTree")
+        group.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        layer = group.nodes.new("CompositorNodeRLayers")
+        layer.scene = source
+        output_node = group.nodes.new("NodeGroupOutput")
+        group.links.new(layer.outputs["Image"], output_node.inputs["Image"])
+        self.a.compositing_node_group = group
+        self.a.render.use_compositing = True
+        self.a.render.use_sequencer = False
+        self.a.render.resolution_x = 512
+
+        addons = bpy.context.preferences.addons
+        self.addCleanup(bpy.ops.preferences.addon_enable, module="cycles")
+        addons.remove(addons["cycles"])
+        output = Path(ops.WORKSPACE, "composite.png")
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            ops.op_render({"engine": "eevee", "output": str(output), "width": 16, "height": 16})
+        self.assertEqual(self.a.render.resolution_x, 512)
+        self.assertFalse(output.exists())
+
+    def test_normal_bake_requires_cycles_preferences_before_changing_mesh(self):
+        ops.op_add_primitive({"kind": "cube", "name": "High"})
+        ops.op_add_primitive({"kind": "cube", "name": "Low"})
+        low = self.a.objects["Low"]
+        before = (len(low.data.uv_layers), len(low.data.materials))
+        addons = bpy.context.preferences.addons
+        self.addCleanup(bpy.ops.preferences.addon_enable, module="cycles")
+        addons.remove(addons["cycles"])
+        output = Path(ops.WORKSPACE, "normal.png")
+        with self.assertRaisesRegex(ops.OpError, "Cycles add-on preferences unavailable"):
+            sculpt.op_bake_normals({"high": "High", "low": "Low", "size": 64, "output": str(output)})
+        self.assertEqual((len(low.data.uv_layers), len(low.data.materials)), before)
+        self.assertFalse(output.exists())
 
     def test_stepped_movie_rejected_before_render_setup(self):
         movie = Path(ops.WORKSPACE, "silent.mp4")

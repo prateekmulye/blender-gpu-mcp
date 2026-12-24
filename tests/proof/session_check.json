@@ -1,0 +1,45 @@
+{
+ "suite": "tests/session_check.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 107,
+   "refused": 3
+  },
+  "batch": {
+   "ok": 3,
+   "refused": 1
+  },
+  "checkpoint": {
+   "ok": 3,
+   "refused": 1
+  },
+  "delete_object": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 14,
+   "refused": 7
+  },
+  "project": {
+   "ok": 4,
+   "refused": 0
+  },
+  "render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 1
+  }
+ }
+}

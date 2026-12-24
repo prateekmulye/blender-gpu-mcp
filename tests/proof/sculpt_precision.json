@@ -1,0 +1,25 @@
+{
+ "suite": "tests/sculpt_precision.py",
+ "tools": {
+  "batch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 2,
+   "refused": 0
+  },
+  "sculpt_micro_edit": {
+   "ok": 4,
+   "refused": 7
+  },
+  "sculpt_probe": {
+   "ok": 1,
+   "refused": 1
+  },
+  "toolsets": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

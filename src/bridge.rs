@@ -32,12 +32,36 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     ),
     ("ops.py", include_str!("../addon/gpu_mcp_bridge/ops.py")),
     (
+        "ops_check.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_check.py"),
+    ),
+    (
         "ops_gp.py",
         include_str!("../addon/gpu_mcp_bridge/ops_gp.py"),
     ),
     (
         "ops_sculpt.py",
         include_str!("../addon/gpu_mcp_bridge/ops_sculpt.py"),
+    ),
+    (
+        "brush_math.py",
+        include_str!("../addon/gpu_mcp_bridge/brush_math.py"),
+    ),
+    (
+        "ops_brush.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush.py"),
+    ),
+    (
+        "ops_brush_own.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_own.py"),
+    ),
+    (
+        "ops_brush_shape.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_shape.py"),
+    ),
+    (
+        "ops_brush_canvas.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_brush_canvas.py"),
     ),
     (
         "ops_rna.py",
@@ -63,6 +87,11 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_vfx.py",
         include_str!("../addon/gpu_mcp_bridge/ops_vfx.py"),
     ),
+    ("rigid.py", include_str!("../addon/gpu_mcp_bridge/rigid.py")),
+    (
+        "ops_cutout.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_cutout.py"),
+    ),
     (
         "ops_track.py",
         include_str!("../addon/gpu_mcp_bridge/ops_track.py"),
@@ -72,13 +101,145 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_video.py"),
     ),
     (
+        "ops_editorial.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_editorial.py"),
+    ),
+    (
+        "ops_subtitles.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_subtitles.py"),
+    ),
+    (
         "ops_handoff.py",
         include_str!("../addon/gpu_mcp_bridge/ops_handoff.py"),
+    ),
+    (
+        "impossible_math.py",
+        include_str!("../addon/gpu_mcp_bridge/impossible_math.py"),
+    ),
+    (
+        "ops_impossible.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_impossible.py"),
+    ),
+    (
+        "motion_math.py",
+        include_str!("../addon/gpu_mcp_bridge/motion_math.py"),
+    ),
+    (
+        "motion_human.py",
+        include_str!("../addon/gpu_mcp_bridge/motion_human.py"),
+    ),
+    (
+        "ops_motion.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_motion.py"),
+    ),
+    (
+        "ops_gaze.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_gaze.py"),
+    ),
+    (
+        "ops_human.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_human.py"),
+    ),
+    (
+        "ops_face.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_face.py"),
+    ),
+    (
+        "crowd_math.py",
+        include_str!("../addon/gpu_mcp_bridge/crowd_math.py"),
+    ),
+    (
+        "ops_creature.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_creature.py"),
+    ),
+    (
+        "ops_crowd.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_crowd.py"),
+    ),
+    (
+        "ops_worlds.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_worlds.py"),
+    ),
+    (
+        "ops_interchange.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_interchange.py"),
+    ),
+    (
+        "ops_color.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_color.py"),
+    ),
+    (
+        "fracture_math.py",
+        include_str!("../addon/gpu_mcp_bridge/fracture_math.py"),
+    ),
+    (
+        "ops_destruct.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_destruct.py"),
+    ),
+    (
+        "ops_micro.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_micro.py"),
+    ),
+    (
+        "water_math.py",
+        include_str!("../addon/gpu_mcp_bridge/water_math.py"),
+    ),
+    (
+        "ops_fluids.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_fluids.py"),
+    ),
+    (
+        "liquid_math.py",
+        include_str!("../addon/gpu_mcp_bridge/liquid_math.py"),
+    ),
+    (
+        "ops_fluidsim.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_fluidsim.py"),
+    ),
+    (
+        "ops_drive.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_drive.py"),
+    ),
+    (
+        "ops_rig.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_rig.py"),
     ),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
     (
         "ops_studio.py",
         include_str!("../addon/gpu_mcp_bridge/ops_studio.py"),
+    ),
+    (
+        "surface_math.py",
+        include_str!("../addon/gpu_mcp_bridge/surface_math.py"),
+    ),
+    (
+        "ops_surface.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_surface.py"),
+    ),
+    (
+        "style_data.py",
+        include_str!("../addon/gpu_mcp_bridge/style_data.py"),
+    ),
+    (
+        "style_math.py",
+        include_str!("../addon/gpu_mcp_bridge/style_math.py"),
+    ),
+    (
+        "ops_style.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_style.py"),
+    ),
+    (
+        "matter_math.py",
+        include_str!("../addon/gpu_mcp_bridge/matter_math.py"),
+    ),
+    (
+        "matter_table.py",
+        include_str!("../addon/gpu_mcp_bridge/matter_table.py"),
+    ),
+    (
+        "ops_matter.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_matter.py"),
     ),
     (
         "ops_session.py",
@@ -138,8 +299,10 @@ pub fn install_bridge() -> Result<PathBuf, String> {
             .map(|b| sha256_hex(&b) == sha256_hex(body.as_bytes()))
             .unwrap_or(false);
         if !ok {
-            let _ = fs::remove_file(&p);
-            fs::write(&p, body).map_err(|e| format!("cannot write {}: {e}", p.display()))?;
+            // Written beside it and moved into place: another server may be starting from the same cache.
+            let part = pkg.join(format!("{name}.{}.part", std::process::id()));
+            fs::write(&part, body).map_err(|e| format!("cannot write {}: {e}", part.display()))?;
+            fs::rename(&part, &p).map_err(|e| format!("cannot write {}: {e}", p.display()))?;
             let back = fs::read(&p).map_err(|e| e.to_string())?;
             if sha256_hex(&back) != sha256_hex(body.as_bytes()) {
                 return Err(format!("bridge file {} failed verification", p.display()));

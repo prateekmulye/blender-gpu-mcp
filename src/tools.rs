@@ -93,33 +93,70 @@ impl Tool {
 
 pub const TOOLSETS: &[(&str, &str)] = &[
     ("core", "Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite export."),
+    ("compact", "One generic caller, for models with little context: find a tool with find_tools, then run it by name. On by itself with serve --compact."),
     ("sculpt", "Sculpting: voxel/quad remesh, brush strokes with symmetry, procedural detail, game low-poly copies and normal-map baking."),
+    ("brushes", "Blender's own brushes along a path: sculpt, texture, vertex and weight paint, hair and Grease Pencil; box, lasso and line masks and trims; paint layers, UDIM tiles, UV brushes."),
     ("advanced", "All of Blender, type-checked: inspect and set any setting, any modifier or constraint, any node graph (shader, geometry, compositor), allowlisted operators."),
+    ("precision", "Precision hard-surface/CAD modeling in the server (milliseconds, no Blender start): exact booleans, bevels, shells, hole patterns, revolve, sweeps, lint, instant previews, STEP/3MF/STL export, then place in Blender."),
     ("modeling", "Modeling: select by rule and run batched edit steps (extrude, inset, bevel, loop cut, spin, bisect, bridge, boolean...), meshes from data, curves, text, mesh health."),
     ("uv", "UV editing: unwrap (smart, angle based, conformal, cube, cylinder, sphere, lightmap), seams, packing, texel density, checker preview."),
     ("render", "Rendering and compositing: animation to MP4/WebM/ProRes or image sequences, render passes to multilayer EXR, camera lens and depth of field, light rigs, sky/HDRI worlds, render settings, compositor effects."),
     ("vfx", "Physics and effects: rigid bodies and joints, particles and hair, force fields, cloth, soft bodies, collisions, smoke/fire/liquid, ocean, baking, simulations to keys and shape keys for engines."),
-    ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, masks that follow tracks (composite with the render toolset)."),
+    ("surface", "Surfaces: layered procedural materials with wear, dirt and growth, baking any material to engine textures, tiling pictures, and painting a mesh with images from a diffusion model (control views out, multi-view projection in, measured check)."),
+    ("destruct", "Destruction: fracture solids into real pieces, bonds that carry a load and snap above it, crumbling, impacts and blasts, simulate to keys, debris and dust where things hit or tear."),
+    ("fluids", "Liquids, gases and light: water that reacts to bodies, pouring and splashing, smoke and fire, fog, wet surfaces and puddles, caustics, and substances with measured reflection and refraction."),
+    ("style", "Styles: a look as a saved recipe that repeats exactly (photoreal, cel, comic, painterly, watercolor, clay, technical, ink, noir or your own), measured closeness to reference pictures, and a loop that matches them step by step."),
+    ("matter", "Natural motion: say what things are made of (metal, stone, flesh, cloth, hair, plants, sand...) and simulate all of it together under shared gravity, wind, spin and water, with real physical values; a gyroscope that measures g-force and checks jumps."),
+    ("tracking", "Motion tracking and masking: footage as clips, feature tracking, tracks to empties, camera solving, moving objects followed in 3D, automatic cut-outs of a subject (a free model on your own machine), masks that follow tracks (composite with the render toolset)."),
     ("video", "Video editing and storyboarding: scenes, sequencer strips (movie, image, sound, scene, colour, text, adjustment), trims, splits, fades, transitions, markers, storyboards and animatics."),
+    ("editorial", "Edits to and from Premiere, DaVinci Resolve, Avid and others: timeline files (OTIO, EDL) out and in, checked frame by frame, and subtitle files (SRT, WebVTT)."),
     ("animation", "Rigging and animation: armatures, automatic skin weights, bone keys, keys on any setting, shape keys, NLA strips, baking for games, turntables."),
+    ("impossible", "Impossible geometry: Penrose loops and endless stairs that survive a moving camera, objects that change shape in a mirror, 4D polytopes, sphere eversion, portals, and a check that measures each illusion."),
+    ("motion", "Character motion and faces: BVH/FBX motion capture, retargeting, walk/run cycles, foot locking, clip edits and reuse, facial controls, lip sync from audio, a ready character."),
+    ("crowds", "Crowds, herds and flocks: people and animals that avoid each other, walls and threats and vary their clips, ready animals, close-up characters taken from a crowd."),
+    ("micro", "Microscopic worlds: cells, tissue, dividing embryos, viruses, DNA, crystals and atoms, snowflakes, fibres and cloth, neurons and vessels, reaction-diffusion patterns, swarms, microscope looks, endless zooms."),
+    ("rigging", "Character rigging: a full control rig in one step, posing by control name, IK/FK switching, clips onto controls and back, Rigify, drivers without formulas, custom properties, a pose library."),
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
+    ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
+    ("interchange", "Studio file exchange: USD and Alembic in and out, shot files that reference assets, a measured check against the scene, view layers and light groups to EXR, color management (OpenColorIO, ACES, LUTs), checked delivery folders."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
 ];
+
+/// Every tool definition, built once: per-call lookups must not rebuild ~110 JSON schemas.
+pub fn tool_defs() -> &'static [Tool] {
+    static DEFS: std::sync::OnceLock<Vec<Tool>> = std::sync::OnceLock::new();
+    DEFS.get_or_init(all_tools)
+}
 
 /// Every tool, in every toolset.
 pub fn all_tools() -> Vec<Tool> {
     let mut v = core_tools();
     v.extend(crate::tools_gp::tools());
     v.extend(crate::tools_sculpt::tools());
+    v.extend(crate::tools_brush::tools());
     v.extend(crate::tools_rna::tools());
     v.extend(crate::tools_anim::tools());
     v.extend(crate::tools_model::tools());
+    v.extend(crate::tools_motion::tools());
+    v.extend(crate::tools_crowd::tools());
+    v.extend(crate::tools_precise::tools());
     v.extend(crate::tools_render::tools());
+    v.extend(crate::tools_rig::tools());
     v.extend(crate::tools_vfx::tools());
+    v.extend(crate::tools_surface::tools());
+    v.extend(crate::tools_destruct::tools());
+    v.extend(crate::tools_fluids::tools());
+    v.extend(crate::tools_style::tools());
+    v.extend(crate::tools_matter::tools());
     v.extend(crate::tools_track::tools());
     v.extend(crate::tools_video::tools());
+    v.extend(crate::tools_editorial::tools());
     v.extend(crate::tools_handoff::tools());
+    v.extend(crate::tools_impossible::tools());
+    v.extend(crate::tools_worlds::tools());
+    v.extend(crate::tools_interchange::tools());
+    v.extend(crate::tools_micro::tools());
     v.extend(studio_tools());
     v.extend(session_tools());
     v.extend(crate::session::tools());
@@ -139,12 +176,18 @@ fn studio_tools() -> Vec<Tool> {
     vec![
         Tool::new("studio", "asset_publish", "Publish a write-once Blender collection version from a self-contained authoring file. Pack media before publishing.", obj(asset, &["name","version"])),
         Tool::new("studio", "asset_link", "Link an exact published asset version into the active scene after checking its manifest and Blender file hash.", obj(reference(), &["name","version"])),
+        Tool::new("studio", "asset_override", "Create or reuse an editable linked rig hierarchy from a verified studio asset already linked in the active scene. Replaces its linked scene root and returns local armature names for pose_keys. The published asset remains linked and unchanged.", obj(reference(), &["name","version"])),
         Tool::new("studio", "shot_publish", "Save a write-once Blender shot version and record exact shared asset pins and file checksums. Pack media before publishing.", obj(reference(), &["name","version"])),
     ]
 }
 
 fn session_tools() -> Vec<Tool> {
     vec![
+        crate::guide::tool(),
+        crate::find::tool(),
+        Tool::new("compact", "run_tool", "Run any tool by name. Find the name and its arguments with find_tools first.",
+            obj(json!({"tool":{"type":"string","minLength":1,"maxLength":64,"description":"Tool name, for example add_primitive."},
+                       "args":{"type":"object","description":"That tool's arguments."}}), &["tool"])).op(""),
         Tool::new("core", "batch", "Run up to 64 calls in order. Nested batches are refused before execution. Stops on connection failure and by default on any step error. Atomic mode attempts to restore the scene after a step fails.",
             obj(json!({"atomic":{"type":"boolean","description":"All or nothing: roll the scene back if a step fails."},"steps":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["tool"],
                 "properties":{"tool":{"type":"string","minLength":1,"maxLength":64},"args":{"type":"object"}}}},
@@ -176,9 +219,11 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey"]},
                      "name":name("Unique object name."),"size":{"type":"number","minimum":0.001,"maximum":1000},
                      "segments":{"type":"integer","minimum":3,"maximum":256},
-                     "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Euler rotation in degrees."),"scale":vec3("Scale factors.")}), &["kind","name"]), false),
-        t("transform", "Move, rotate or scale an object. apply bakes rotation and scale into the mesh.",
-          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"}}), &["name"]), false),
+                     "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Euler rotation in degrees."),"scale":vec3("Scale factors."),
+                     "on":name("Stand it on this: ground, or an object's name. Sets the height; leave location out for the middle.")}), &["kind","name"]), false),
+        t("transform", "Move, rotate or scale an object, or stand it on another. location is the object's middle unless its origin was moved. apply bakes rotation and scale into the mesh.",
+          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
+                     "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
         t("delete_object", "Delete an object.", obj(json!({"name":name("Object name.")}), &["name"]), false),
         t("join_objects", "Join mesh objects into one (fewer draw calls in game engines).",
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
@@ -214,6 +259,10 @@ fn core_tools() -> Vec<Tool> {
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
                      "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),
                      "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
+        t("scene_check", "What a render would show, in words and numbers, for models that cannot see pictures: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.",
+          obj(json!({"subject":name("The object the shot is about. Checked for being cut off, hidden or tiny."),
+                     "frame":{"type":"integer","minimum":-100000,"maximum":110000,"description":"Default: the current frame."},
+                     "picture":{"type":"boolean","description":"Measure brightness with a quick 192 px render (default true)."}}), &[]), true),
         t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game. Increase margin for extra space around the subject.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
@@ -610,11 +659,25 @@ pub struct Session {
     pub bridge: Bridge,
     pub enabled: BTreeSet<String>,
     pub fixed_tools: Option<BTreeSet<String>>,
+    /// Every tool can be called, but only COMPACT_TOOLS are listed.
+    pub compact: bool,
     /// Journal, autosave and project notes in the workspace (None: off).
     pub durable: Option<crate::session::Durable>,
     /// Nesting of calls (a batch step is depth 1).
     pub depth: u32,
+    /// Precision modeling scene (created on first use, lives in the server).
+    pub precise: Option<Box<sculta_core::Scene>>,
 }
+
+/// What a small model sees with --compact. The rest is one find_tools away.
+pub const COMPACT_TOOLS: &[&str] = &[
+    "find_tools",
+    "run_tool",
+    "guide",
+    "list_objects",
+    "scene_check",
+    "render",
+];
 
 impl Session {
     pub fn new(
@@ -635,20 +698,25 @@ impl Session {
             bridge,
             enabled,
             fixed_tools,
+            compact: false,
             durable: None,
             depth: 0,
+            precise: None,
         }
     }
 
-    fn allows(&self, tool: &Tool) -> bool {
+    pub fn allows(&self, tool: &Tool) -> bool {
         match &self.fixed_tools {
             Some(names) => names.contains(tool.name),
-            None => self.enabled.contains(tool.toolset),
+            None => self.compact || self.enabled.contains(tool.toolset),
         }
     }
 
     pub fn listed(&self) -> Vec<Tool> {
-        all_tools().into_iter().filter(|t| self.allows(t)).collect()
+        all_tools()
+            .into_iter()
+            .filter(|t| self.allows(t) && (!self.compact || COMPACT_TOOLS.contains(&t.name)))
+            .collect()
     }
 }
 
@@ -712,13 +780,76 @@ pub fn call(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, Stri
     crate::session::call(sess, tool, args)
 }
 
+pub fn unknown_tool(tool: &str) -> String {
+    let all = all_tools();
+    let mut near: Vec<&str> = crate::repair::closest(tool, all.iter().map(|t| t.name));
+    let found = crate::find::tools(&tool.replace(['_', '-', '.'], " "), 3);
+    near.extend(found.iter().map(|t| t.name));
+    let mut seen = BTreeSet::new();
+    near.retain(|n| seen.insert(*n));
+    near.truncate(4);
+    if near.is_empty() {
+        format!("unknown tool {tool}. Search with find_tools")
+    } else {
+        format!(
+            "unknown tool {tool}. Closest: {}. Search with find_tools",
+            near.join(", ")
+        )
+    }
+}
+
+/// The tool a request really means, with arguments that fit it: opens
+/// `run_tool` and fixes harmless argument slips. Returns what was fixed.
+pub(crate) fn prepare(
+    sess: &Session,
+    tool: &str,
+    args: Value,
+) -> Result<(String, Value, Vec<String>), String> {
+    let mut args = if args.is_null() { json!({}) } else { args };
+    let mut name = tool.to_string();
+    let mut notes = Vec::new();
+    if tool == "run_tool" {
+        let def = validate_access(sess, tool)?;
+        if let Some(o) = args.as_object_mut() {
+            // Small models often put the arguments beside the tool name.
+            let mut stray = Map::new();
+            if !o.contains_key("args") {
+                stray = std::mem::take(o);
+                for k in ["tool", "tool_name", "arguments", "parameters", "params"] {
+                    if let Some(v) = stray.remove(k) {
+                        o.insert(k.into(), v);
+                    }
+                }
+            }
+            if !stray.is_empty() {
+                notes.push("arguments belong inside args".into());
+                o.insert("args".into(), Value::Object(stray));
+            }
+        }
+        let (mut a, more) = crate::repair::repair(tool, &def.schema, args)?;
+        notes.extend(more);
+        name = a["tool"].as_str().unwrap_or("").to_string();
+        if name == "run_tool" {
+            return Err("run_tool cannot run itself".into());
+        }
+        args = a["args"].take();
+        if args.is_null() {
+            args = json!({});
+        }
+    }
+    let def = validate_access(sess, &name)?;
+    let (args, more) = crate::repair::repair(&name, &def.schema, args)?;
+    notes.extend(more);
+    Ok((name, args, notes))
+}
+
 /// Run a tool as is: validation and dispatch only.
-pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<Tool, String> {
-    let def = all_tools()
-        .into_iter()
+fn validate_access(sess: &Session, tool: &str) -> Result<&'static Tool, String> {
+    let def = tool_defs()
+        .iter()
         .find(|t| t.name == tool)
-        .ok_or_else(|| format!("unknown tool {tool}"))?;
-    if !sess.allows(&def) {
+        .ok_or_else(|| unknown_tool(tool))?;
+    if !sess.allows(def) {
         if sess.fixed_tools.is_some() {
             return Err(format!(
                 "{tool} is outside this session's fixed --tools list"
@@ -729,6 +860,15 @@ pub(crate) fn validate_call(sess: &Session, tool: &str, args: &Value) -> Result<
             def.toolset, def.toolset
         ));
     }
+    Ok(def)
+}
+
+pub(crate) fn validate_call(
+    sess: &Session,
+    tool: &str,
+    args: &Value,
+) -> Result<&'static Tool, String> {
+    let def = validate_access(sess, tool)?;
     schema::validate(&def.schema, args, "arguments")?;
     Ok(def)
 }
@@ -739,7 +879,10 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
     match tool {
         "batch" => return run_batch(sess, &args),
         "toolsets" => return toolsets(sess, &args),
+        "guide" => return crate::guide::run(&args),
+        "find_tools" => return crate::find::run(sess, &args),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        t if t.starts_with("precise_") => return crate::tools_precise::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
         "render_animation"
             if args.get("video").is_some() && args["step"].as_u64().unwrap_or(1) > 1 =>
@@ -1040,13 +1183,17 @@ fn run_batch(sess: &mut Session, args: &Value) -> Result<Outcome, String> {
         .unwrap_or(true);
     let atomic = args.get("atomic").and_then(Value::as_bool).unwrap_or(false);
     let steps = args["steps"].as_array().cloned().unwrap_or_default();
-    if steps.iter().any(|s| s["tool"] == "batch") {
+    let is_batch = |s: &Value| {
+        s["tool"] == "batch" || (s["tool"] == "run_tool" && s["args"]["tool"] == "batch")
+    };
+    if steps.iter().any(is_batch) {
         return Err("a batch cannot contain another batch".into());
     }
     if atomic
         && steps
             .iter()
-            .any(|s| matches!(s["tool"].as_str(), Some("asset_publish" | "shot_publish")))
+            .flat_map(|s| [&s["tool"], &s["args"]["tool"]])
+            .any(|t| matches!(t.as_str(), Some("asset_publish" | "shot_publish")))
     {
         return Err("publish tools cannot run in a scene-rollback batch".into());
     }
@@ -1119,6 +1266,12 @@ fn short_summary(v: &Value) -> String {
                 Value::Number(n) => parts.push(format!("{k}={n}")),
                 _ => {}
             }
+        }
+    }
+    // Health warnings (mesh_info, boolean, export_model) must reach the model even in a batch.
+    if let Some(Value::Array(ws)) = v.get("warnings") {
+        for w in ws.iter().filter_map(Value::as_str) {
+            parts.push(format!("WARNING: {w}"));
         }
     }
     parts.join(" ")

@@ -18,11 +18,13 @@ files or run scripts, and operators that touch files, preferences, add-ons,
 scripts or the window manager.
 """
 
+import contextlib
 import math
 
 import bpy
+import mathutils
 
-from .ops import OpError, _name, _obj
+from .ops import OpError, _choice, _name, _obj
 
 # bpy.data collections an address may start from. No texts, libraries,
 # screens, window managers, workspaces, sounds or cache files.
@@ -45,6 +47,7 @@ MAX_SEGMENTS = 16
 MAX_STRING = 4096
 MAX_ARRAY = 4096
 MAX_LIST = 300
+MAX_ROWS = 5000  # items of a list whose settings are read at once
 
 TREE_BASES = {
     "ShaderNodeTree": "ShaderNode",
@@ -106,7 +109,24 @@ OP_KEEP = {"action.bake_keys", "graph.bake_keys", "nla.bake", "anim.channels_bak
 OP_FILE_PROPS = {"filepath", "directory", "filename", "files", "relative_path", "filter_glob"}
 MODES = ("OBJECT", "EDIT", "SCULPT", "POSE", "VERTEX_PAINT", "WEIGHT_PAINT", "TEXTURE_PAINT",
          "PARTICLE_EDIT", "PAINT_GREASE_PENCIL", "EDIT_GREASE_PENCIL", "SCULPT_GREASE_PENCIL",
-         "WEIGHT_GREASE_PENCIL", "VERTEX_GREASE_PENCIL")
+         "WEIGHT_GREASE_PENCIL", "VERTEX_GREASE_PENCIL", "SCULPT_CURVES")
+# Select everything or nothing in EDIT mode, by object type.
+SELECT_ALL = {"MESH": "mesh", "CURVE": "curve", "SURFACE": "curve", "CURVES": "curves", "META": "mball", "LATTICE": "lattice",
+              "ARMATURE": "armature", "GREASEPENCIL": "grease_pencil", "POINTCLOUD": "pointcloud", "FONT": None}
+# The editor an operator belongs to. Blender keeps a window with editor areas
+# even in the background, so these operators run without anything on screen.
+EDITORS = {"action": "DOPESHEET_EDITOR", "marker": "DOPESHEET_EDITOR", "anim": "DOPESHEET_EDITOR", "graph": "GRAPH_EDITOR",
+           "nla": "NLA_EDITOR", "sequencer": "SEQUENCE_EDITOR", "clip": "CLIP_EDITOR", "mask": "CLIP_EDITOR",
+           "uv": "UV", "node": "NODE_EDITOR"}
+# These crash Blender when no real window is drawn. Found by running every
+# operator (tests/operator_sweep.py), not by guessing.
+OP_CRASHES = {
+    "mask.move_to_layer", "node.join_named", "paint.vertex_paint", "particle.brush_edit",
+    "particle.select_linked_pick", "sequencer.effect_strip_add", "sequencer.mask_strip_add",
+    "sequencer.movieclip_strip_add", "sequencer.scene_strip_add", "sequencer.scene_strip_add_new",
+    "uv.select_circle", "uv.stitch", "view3d.object_mode_pie_or_toggle", "view3d.select",
+    "view3d.select_box",
+}
 
 
 # ------------------------------------------------------------- addressing
@@ -145,12 +165,18 @@ def _resolve(addr):
         cur = bpy.context.scene
     elif head in ROOTS:
         cur = getattr(bpy.data, head)
+    elif isinstance(head, str) and head in bpy.data.objects:  # "Ball" can only mean objects/Ball
+        return _resolve(["objects", *segs])
     else:
         raise OpError(f"target must start with scene or one of: {', '.join(ROOTS)}")
     for s in segs[1:]:
         if isinstance(cur, bpy.types.bpy_prop_collection):
-            if isinstance(s, str) and s.lstrip("-").isdigit() and s not in cur:
-                s = int(s)
+            if isinstance(s, str) and s.lstrip("-").isdigit():
+                try:
+                    named = s in cur
+                except TypeError:  # points, splines and other lists without names
+                    named = False
+                s = s if named else int(s)
             try:
                 cur = cur[s]
             except (KeyError, IndexError, TypeError):
@@ -317,7 +343,7 @@ def _convert(p, v, label):
             return set(v)
         if not isinstance(v, str):
             raise OpError(f"{label} must be a name")
-        if items and v not in items:
+        if len(items) > 1 and v not in items:  # a list Blender makes while running shows one name here; setting it checks it
             raise OpError(f"{label} must be one of: {', '.join(sorted(items)[:60])}")
         return v
     if t == "STRING":
@@ -338,7 +364,9 @@ def _convert(p, v, label):
             raise OpError(f"{label} is too large to set here")
         conv = [_scalar(p, x, label) for x in flat]
         if len(dims) > 1:
-            return [conv[i * dims[1]:(i + 1) * dims[1]] for i in range(dims[0])]
+            rows = [conv[i * dims[1]:(i + 1) * dims[1]] for i in range(dims[0])]
+            # Blender reads plain lists column by column; a Matrix keeps the rows that describe shows.
+            return mathutils.Matrix(rows) if p.type == "FLOAT" and p.subtype == "MATRIX" else rows
         return conv
     return _scalar(p, v, label)
 
@@ -369,6 +397,8 @@ def _scalar(p, x, label):
 
 def _snapshot(owner, key):
     v = getattr(owner, key)
+    if isinstance(v, mathutils.Matrix):
+        return v.copy()
     if hasattr(v, "__len__") and not isinstance(v, (str, set, bpy.types.ID)) and not hasattr(v, "bl_rna"):
         try:
             return [list(r) if hasattr(r, "__len__") else r for r in v]
@@ -441,6 +471,26 @@ def _type_list(kind, filt):
     return items
 
 
+def _columns(label, items, want):
+    """The same settings of every item in a list, such as the position of each vertex."""
+    if not isinstance(want, list) or len(want) > 16:
+        raise OpError("props of a whole list takes up to 16 setting names")
+    rows = list(items[:MAX_ROWS])
+    out = {"target": label, "n": len(items), "values": {}}
+    for name in want:
+        col = []
+        for x in rows:
+            p = next((p for p in _props(x) if p.identifier == name), None) if not col or type(x) is not kind else p
+            kind = type(x)
+            if p is None:
+                raise OpError(f"no setting named {name!r} on {x.bl_rna.identifier}")
+            col.append(_value(x, p))
+        out["values"][name] = col
+    if len(items) > MAX_ROWS:
+        out["note"] = f"first {MAX_ROWS} of {len(items)}"
+    return out
+
+
 def op_describe(args):
     if "types" in args:
         kind = args["types"]
@@ -474,6 +524,9 @@ def op_describe(args):
             bpy.data.node_groups.remove(tree)
     target = _resolve(args.get("target", ""))
     if isinstance(target, bpy.types.bpy_prop_collection):
+        want = args.get("props")
+        if want:
+            return _columns(args["target"], target, want)
         items = [getattr(i, "name", None) or str(n) for n, i in enumerate(target)]
         return {"target": args["target"], "n": len(items), "items": items[:MAX_LIST]}
     if not hasattr(target, "bl_rna"):
@@ -620,6 +673,10 @@ def op_constraint(args):
     except Exception:
         owner.constraints.remove(c)
         raise
+    aim = getattr(c, "target", None)
+    if aim is not None:
+        bpy.context.view_layer.update()  # a path is only measured once something asks and it is then
+        aim.update_tag()  # refreshed; without this, Follow Path does nothing
     return {"object": o.name, "bone": bone, "constraint": c.name, "set": set_}
 
 
@@ -942,12 +999,68 @@ def _op_props(op_id, props):
     return out
 
 
+@contextlib.contextmanager
+def _editor(op_id, data, active, kind=None):
+    """Context overrides that put an operator inside its editor, showing data."""
+    wm = bpy.context.window_manager
+    win = wm.windows[0] if wm.windows else None
+    if win is None or not win.screen.areas:
+        yield None
+        return
+    area = max(win.screen.areas, key=lambda a: a.width * a.height)
+    before = area.ui_type
+    if kind is None and isinstance(data, bpy.types.Mask | bpy.types.MovieClip):
+        kind = "CLIP_EDITOR"  # moving a mask or a marker is done where it is shown
+    kind = kind or EDITORS.get(op_id.split(".")[0], "VIEW_3D")
+    scene = bpy.context.scene
+    masking = op_id.startswith("mask.") or isinstance(data, bpy.types.Mask)
+    if kind == "CLIP_EDITOR" and masking and not len(bpy.data.movieclips):
+        kind = "IMAGE_EDITOR"  # the clip editor shows no mask without footage
+    try:
+        if isinstance(data, bpy.types.ShaderNodeTree | bpy.types.CompositorNodeTree | bpy.types.GeometryNodeTree | bpy.types.TextureNodeTree):
+            area.ui_type = data.bl_idname
+        elif kind == "NODE_EDITOR":
+            area.ui_type = "ShaderNodeTree"
+        elif kind == "UV":
+            area.ui_type = "UV"
+        else:
+            area.type = kind
+        space = area.spaces.active
+        if kind == "NODE_EDITOR":
+            space.pin = True
+            mat = active.active_material if active is not None else None
+            space.node_tree = data if data is not None else (mat.node_tree if mat else None)
+        elif kind == "CLIP_EDITOR":
+            clips, masks = bpy.data.movieclips, bpy.data.masks
+            space.clip = data if isinstance(data, bpy.types.MovieClip) else (clips[0] if len(clips) else None)
+            space.mode = "MASK" if masking else "TRACKING"
+            if space.mode == "MASK":
+                space.mask = data if isinstance(data, bpy.types.Mask) else (masks[0] if len(masks) else None)
+        elif kind == "IMAGE_EDITOR":
+            space.mode = "MASK"
+            space.mask = data if isinstance(data, bpy.types.Mask) else (bpy.data.masks[0] if len(bpy.data.masks) else None)
+        elif kind == "UV" and isinstance(data, bpy.types.Image):
+            space.image = data
+        elif kind == "SEQUENCE_EDITOR":
+            win.workspace.sequencer_scene = scene
+        elif kind == "DOPESHEET_EDITOR" and active is not None and active.type == "GREASEPENCIL":
+            space.mode = "GPENCIL"
+        region = next((r for r in area.regions if r.type == "WINDOW"), None)
+        yield {"window": win, "screen": win.screen, "area": area, "region": region}
+    finally:
+        area.ui_type = before
+
+
 def op_run_op(args):
     _BEYOND_SOFT[0] = bool(args.get("beyond_soft"))
     op_id = args.get("op")
     ok, why = _op_allowed(op_id)
     if not ok:
         raise OpError(why)
+    if op_id in OP_CRASHES:
+        raise OpError(f"{op_id} only works with Blender's window open; it is off here because it crashes without one")
+    data = _resolve(args["data"]) if args.get("data") else None
+    kind = _choice(args, "editor", None, tuple(sorted({*EDITORS.values(), "VIEW_3D"}))) if args.get("editor") else None
     props = _op_props(op_id, args.get("props"))
     names = args.get("objects") or []
     if not isinstance(names, list) or len(names) > 256:
@@ -957,19 +1070,22 @@ def op_run_op(args):
     mode = args.get("mode", "OBJECT")
     if mode not in MODES:
         raise OpError(f"mode must be one of: {', '.join(MODES)}")
+    if mode == "EDIT_GREASE_PENCIL":
+        mode = "EDIT"  # Blender reports the first name but only takes the second
     if mode != "OBJECT" and active is None:
         raise OpError(f"{mode} mode needs an object; list it in objects")
     sel = args.get("select")
     if sel not in (None, "all", "none"):
         raise OpError("select must be all or none")
-    vl = bpy.context.view_layer
+    vl, scene = bpy.context.view_layer, bpy.context.scene
     # Back up mesh data so a failed edit leaves meshes untouched.
     backups = {}
     for o in objs:
         if o.type == "MESH" and o.data.users == 1:
             backups[o.name] = o.data.copy()
-    prev_sel = [o for o in vl.objects if o.select_get()]
-    prev_active = vl.objects.active
+    prev_sel = {o.name for o in vl.objects if o.select_get()}
+    prev_active = vl.objects.active.name if vl.objects.active else ""
+    active_name = active.name if active is not None else ""
     try:
         if objs:
             for o in vl.objects:
@@ -981,15 +1097,20 @@ def op_run_op(args):
             bpy.ops.object.mode_set(mode="OBJECT")
         if mode != "OBJECT":
             bpy.ops.object.mode_set(mode=mode)
-            if sel and mode == "EDIT" and active.type == "MESH":
-                bpy.ops.mesh.select_all(action="SELECT" if sel == "all" else "DESELECT")
+            if sel and mode == "EDIT" and SELECT_ALL.get(active.type):
+                getattr(bpy.ops, SELECT_ALL[active.type]).select_all(action="SELECT" if sel == "all" else "DESELECT")
+            # In the background there is no undo history until something makes
+            # one, and sculpt and paint operators crash without it.
+            bpy.ops.ed.undo_push(message="run_op")
         fn = _op_fn(op_id)
-        ctx = {"object": active, "active_object": active,
-               "selected_objects": objs or prev_sel, "selected_editable_objects": objs or prev_sel}
-        with bpy.context.temp_override(**{k: v for k, v in ctx.items() if v is not None}):
-            if not fn.poll():
-                raise OpError(f"{op_id} cannot run here (wrong mode, object type or selection, or it needs an editor window)")
-            result = fn("EXEC_DEFAULT", **props)
+        # No made-up context: the selection above is real, so a step that makes
+        # new objects (duplicate and move) hands them to the next step.
+        result = fn("EXEC_DEFAULT", **props) if data is None and kind is None and fn.poll() else None
+        if result is None:
+            with _editor(op_id, data, active, kind) as editor, bpy.context.temp_override(**(editor or {})):
+                if not fn.poll():
+                    raise OpError(f"{op_id} cannot run here (wrong mode, object type or selection)")
+                result = fn("EXEC_DEFAULT", **props)
         if bpy.context.mode != "OBJECT":
             bpy.ops.object.mode_set(mode="OBJECT")
         if "FINISHED" not in result:
@@ -1003,11 +1124,11 @@ def op_run_op(args):
         for name, data in backups.items():
             o = bpy.data.objects.get(name)
             if o is not None and o.type == "MESH":
-                old = o.data
+                old, was = o.data, o.data.name  # the name is gone once the mesh is
                 o.data = data
                 if old.users == 0:
                     bpy.data.meshes.remove(old)
-                data.name = old.name if old.name in bpy.data.meshes else data.name
+                data.name = was
         backups.clear()
         msg = str(e).replace("Error: ", "").strip()
         raise OpError(msg if isinstance(e, OpError) else f"{op_id} failed: {msg[:400]}")
@@ -1015,12 +1136,14 @@ def op_run_op(args):
         for d in backups.values():
             if d.users == 0:
                 bpy.data.meshes.remove(d)
-        for o in vl.objects:
-            o.select_set(o in prev_sel)
-        if prev_active is not None and prev_active.name in vl.objects:
-            vl.objects.active = prev_active
+        # The operator may have deleted objects or moved to a new scene.
+        if bpy.context.scene == scene:
+            for o in vl.objects:
+                o.select_set(o.name in prev_sel)
+            if prev_active in vl.objects:
+                vl.objects.active = vl.objects[prev_active]
     out = {"op": op_id, "result": "FINISHED"}
-    if active is not None and active.type == "MESH":
+    if active_name in bpy.data.objects and active.type == "MESH":
         me = active.data
         out["mesh"] = {"object": active.name, "verts": len(me.vertices), "faces": len(me.polygons)}
     return out

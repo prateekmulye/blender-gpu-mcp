@@ -1,0 +1,69 @@
+{
+ "suite": "tests/studio_publish.py",
+ "tools": {
+  "add_light": {
+   "ok": 2,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "armature_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "asset_link": {
+   "ok": 6,
+   "refused": 2
+  },
+  "asset_override": {
+   "ok": 3,
+   "refused": 3
+  },
+  "asset_publish": {
+   "ok": 4,
+   "refused": 2
+  },
+  "batch": {
+   "ok": 0,
+   "refused": 1
+  },
+  "list_objects": {
+   "ok": 2,
+   "refused": 0
+  },
+  "pose_keys": {
+   "ok": 2,
+   "refused": 2
+  },
+  "render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 8,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 0,
+   "refused": 3
+  },
+  "set_camera": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 2,
+   "refused": 0
+  },
+  "shot_publish": {
+   "ok": 4,
+   "refused": 2
+  }
+ }
+}

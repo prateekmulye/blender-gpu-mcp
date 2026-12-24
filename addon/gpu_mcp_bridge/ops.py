@@ -15,6 +15,7 @@ import time
 
 import bpy
 import mathutils
+import numpy as np
 
 WORKSPACE = None  # set by bridge.configure()
 PROGRESS = None  # set by the bridge while a request runs: sends a progress line
@@ -126,7 +127,9 @@ def _path(args, key, exts, must_exist=False):
 def _obj(name):
     o = bpy.data.objects.get(name)
     if o is None:
-        raise OpError(f"no object named {name!r}")
+        have = [x.name for x in islice(_scene().objects, 12)]
+        more = len(_scene().objects) - len(have)
+        raise OpError(f"no object named {name!r}. The scene has: {', '.join(have) or 'nothing'}{f' and {more} more' if more else ''}")
     return o
 
 
@@ -147,6 +150,42 @@ def _eevee_id():
         if cand in ids:
             return cand
     return None
+
+
+def mesh_health(me):
+    """Topology of a mesh as engines will see it: after triangulation, not only Blender's polygons.
+
+    An n-gon can look manifold to Blender and still triangulate into zero-area slivers
+    (for example around two coincident vertices left by a boolean), which breaks
+    watertightness in the exported file. Returns the counts and plain-language warnings.
+    """
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    try:
+        non_manifold = sum(1 for e in bm.edges if not e.is_manifold)
+        vol = bm.calc_volume(signed=True) if non_manifold == 0 and bm.faces else None
+    finally:
+        bm.free()
+    me.calc_loop_triangles()
+    co = np.zeros(len(me.vertices) * 3, "f")
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    diag2 = float(((co.max(axis=0) - co.min(axis=0)) ** 2).sum()) if len(co) else 0.0
+    area = np.zeros(len(me.loop_triangles), "f")
+    me.loop_triangles.foreach_get("area", area)
+    degenerate = int((area <= 1e-12 * (diag2 or 1.0)).sum())
+    outward = None if vol is None else vol > 0
+    warnings = []
+    if non_manifold:
+        warnings.append(f"not watertight: {non_manifold} non-manifold or open edges")
+    if degenerate:
+        warnings.append(f"{degenerate} zero-area triangles after triangulation: exported files will not be "
+                        "watertight (clean them with boolean clean, or mesh_edit merge then dissolve)")
+    if outward is False:
+        warnings.append("normals point inward: flip with mesh_edit normals (how outside)")
+    return {"watertight": non_manifold == 0 and degenerate == 0, "non_manifold_edges": non_manifold,
+            "degenerate_triangles": degenerate, "normals_outward": outward, "warnings": warnings}
 
 
 def _mesh_stats(objs, mesh_types=("MESH",), *, bounds_only=False):
@@ -250,19 +289,22 @@ def _mesh_objects(names=None):
 
 # ---------------------------------------------------------------- GPU
 
+def _cycles_preferences(required=True):
+    addon = bpy.context.preferences.addons.get("cycles")
+    prefs = addon.preferences if addon is not None else None
+    if prefs is None and required:
+        # Even CPU rendering requires Cycles preferences in Blender's native renderer.
+        raise OpError("Cycles add-on preferences unavailable")
+    return prefs
+
+
 def setup_device(prefer="auto"):
     """Pick the fastest Cycles device: Metal on Apple Silicon, then OptiX, CUDA, HIP, oneAPI."""
+    prefs = _cycles_preferences()
     scene = _scene()
     if prefer == "cpu":
         scene.cycles.device = "CPU"
         return {"device": "CPU", "backend": "CPU", "gpus": []}
-    try:
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-    except KeyError:
-        if prefer == "gpu":
-            raise OpError("Cycles add-on preferences unavailable")
-        scene.cycles.device = "CPU"
-        return {"device": "CPU", "backend": "CPU", "gpus": [], "note": "Cycles add-on preferences unavailable"}
     order = ["METAL"] if sys.platform == "darwin" else ["OPTIX", "CUDA", "HIP", "ONEAPI"]
     for backend in order:
         try:
@@ -357,6 +399,7 @@ def op_list_objects(args):
 def op_add_primitive(args):
     kind = _choice(args, "kind", "cube", PRIMITIVES)
     name = _name(args)
+    taken = name in bpy.data.objects
     size = _num(args, "size", 1.0, 0.001, 1000)
     loc = _vec(args, "location", [0, 0, 0])
     seg = _int(args, "segments", 32, 3, 256)
@@ -382,7 +425,14 @@ def op_add_primitive(args):
     o.name = name
     o.data.name = name
     _apply_transform_args(o, args)
-    return {"name": o.name}
+    try:
+        out = _placed(o, args, new=True)
+        if taken:
+            out["note"] = f"{name} already existed, so this is a second object called {o.name}. Use transform to change {name}"
+        return out
+    except OpError:
+        bpy.data.objects.remove(o, do_unlink=True)
+        raise
 
 
 def _apply_transform_args(o, args):
@@ -394,18 +444,96 @@ def _apply_transform_args(o, args):
         o.scale = _vec(args, "scale", None, 0.0001, 1000)
 
 
+SOLID = ("MESH", "CURVE", "SURFACE", "META", "FONT")
+
+
+def _world_verts(o):
+    """The finished surface's points in world space, or None if it has none."""
+    if o.type not in SOLID:
+        return None
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    try:
+        if me is None or not me.vertices:
+            return None
+        co = np.empty(len(me.vertices) * 3, "f")
+        me.vertices.foreach_get("co", co)
+    finally:
+        ev.to_mesh_clear()
+    m = np.array(ev.matrix_world)
+    return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+
+
+def _surface_below(target, x, y, top):
+    """Height of the target's highest surface point at x, y, or None."""
+    ev = target.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    inv = ev.matrix_world.inverted_safe()
+    start = inv @ mathutils.Vector((x, y, top + 1))
+    way = (inv.to_3x3() @ mathutils.Vector((0, 0, -1))).normalized()
+    hit, where, _, _ = ev.ray_cast(start, way)
+    return (ev.matrix_world @ where).z if hit else None
+
+
+def _placed(o, args, new=False):
+    """Set the object down if `on` asks for it, and say where it ended up."""
+    bpy.context.view_layer.update()
+    pts = _world_verts(o)
+    out = {"name": o.name}
+    if "on" in args:
+        if pts is None:
+            raise OpError(f"{o.name} has no surface, so it cannot stand on anything")
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+        mid, move = (lo + hi) / 2, np.zeros(3)
+        floor = 0.0
+        if args["on"] != "ground":
+            target = _obj(args["on"])
+            base = _world_verts(target) if target.type == "MESH" else None
+            if target is o or base is None:
+                raise OpError(f"on must be \"ground\" or another mesh object, not {target.name}")
+            tlo, thi = base.min(axis=0), base.max(axis=0)
+            floor = _surface_below(target, mid[0], mid[1], thi[2])
+            if floor is None or new and "location" not in args:
+                if "location" in args:
+                    raise OpError(f"location is not above {target.name}, which spans x {tlo[0]:.2f} to {thi[0]:.2f} and "
+                                  f"y {tlo[1]:.2f} to {thi[1]:.2f}. Leave location out to use its middle")
+                move[:2] = ((tlo + thi) / 2 - mid)[:2]
+                floor = _surface_below(target, mid[0] + move[0], mid[1] + move[1], thi[2])
+                if floor is None:
+                    raise OpError(f"{target.name} has no surface at its middle. Give a location above it")
+        move[2] = floor - lo[2]
+        world = o.matrix_world.copy()
+        world.translation += mathutils.Vector(move)
+        o.matrix_world = world
+        pts = pts + move
+        out["on"] = args["on"]
+    out["location"] = list(o.location)
+    if pts is not None:
+        lo, hi = pts.min(axis=0), pts.max(axis=0)
+        out["size"] = [float(v) for v in hi - lo]
+        out["bottom"], out["top"] = float(lo[2]), float(hi[2])
+    return out
+
+
 def op_transform(args):
     o = _obj(_name(args))
+    was = o.location.copy(), o.rotation_euler.copy(), o.scale.copy()
     _apply_transform_args(o, args)
+    if "on" in args:  # may refuse, so before anything is baked into the mesh
+        try:
+            _placed(o, args)
+        except OpError:
+            o.location, o.rotation_euler, o.scale = was
+            raise
     if args.get("apply"):
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    return {"name": o.name, "location": list(o.location)}
+    return _placed(o, args)
 
 
 def _select_only(objs):
     for x in bpy.context.view_layer.objects:
-        x.select_set(False)
+        if x is not None:  # stale entry of an object removed earlier in this request
+            x.select_set(False)
     for o in objs:
         o.select_set(True)
     if objs:
@@ -414,7 +542,18 @@ def _select_only(objs):
 
 def op_delete(args):
     o = _obj(_name(args))
-    bpy.data.objects.remove(o, do_unlink=True)
+    name = o.name
+    if o.rigid_body or o.rigid_body_constraint:
+        # Removing the data directly leaves the played physics world pointing at freed
+        # memory: broken positions, then a crash. The operator detaches it first,
+        # but not with use_global=True, which crashes the same way.
+        with bpy.context.temp_override(selected_objects=[o], active_object=o, object=o):
+            bpy.ops.object.delete(confirm=False)
+    o = bpy.data.objects.get(name)
+    if o is not None:  # no physics, or not in this scene
+        bpy.data.objects.remove(o, do_unlink=True)
+    # Drop the stale view-layer entry now, or the next selection change sees None.
+    bpy.context.view_layer.update()
     return {"deleted": True}
 
 
@@ -678,22 +817,85 @@ def _render_format(fmt, file_format, media_type="IMAGE"):
     fmt.file_format = file_format
 
 
-def _configure_render(args):
+def _sequencer_strips(scene):
+    editor = scene.sequence_editor
+    if editor is None:
+        return ()
+    return editor.strips_all if hasattr(editor, "strips_all") else editor.sequences_all
+
+
+def _compositor_scene_inputs(scene):
+    if not scene.render.use_compositing:
+        return
+    tree = getattr(scene, "compositing_node_group", None) or getattr(scene, "node_tree", None)
+    pending = [tree] if tree else []
+    seen = set()
+    while pending:
+        tree = pending.pop()
+        if tree in seen:
+            continue
+        seen.add(tree)
+        for node in tree.nodes:
+            if node.mute:
+                continue
+            if node.type == "R_LAYERS" and node.scene:
+                yield node.scene
+            elif node.type == "GROUP" and node.node_tree:
+                pending.append(node.node_tree)
+
+
+def _require_render_input_cycles_preferences(scene, use_sequencer, override_strip_engines, across_frames):
+    """Scene strips and Render Layers nodes can render with another scene's engine."""
+    if _cycles_preferences(required=False) is not None:
+        return
+    overrides = {scene}
+    if override_strip_engines:
+        overrides.update(strip.scene for strip in _sequencer_strips(scene) if strip.type == "SCENE")
+
+    for target in _compositor_scene_inputs(scene):
+        if target not in overrides and target.render.engine == "CYCLES":
+            _cycles_preferences()
+
+    seen = set()
+    pending = [scene] if use_sequencer and scene.render.use_sequencer else []
+    while pending:
+        source = pending.pop()
+        if source in seen:
+            continue
+        seen.add(source)
+        for strip in _sequencer_strips(source):
+            if strip.type != "SCENE" or strip.scene is None or (strip.mute and not across_frames):
+                continue
+            target = strip.scene
+            sequence_input = (strip.scene_input == "SEQUENCER" if hasattr(strip, "scene_input")
+                              else getattr(strip, "use_sequence", False))
+            # Sequence input and mute can change at a later render frame.
+            if sequence_input or across_frames:
+                pending.append(target)
+            if (not sequence_input or across_frames) and target not in overrides and target.render.engine == "CYCLES":
+                _cycles_preferences()
+
+
+def _configure_render(args, *, use_sequencer=True, override_strip_engines=False, across_frames=False):
     scene = _scene()
     engine = _choice(args, "engine", "cycles", ("cycles", "eevee", "workbench"))
+    width = _int(args, "width", 1024, 16, MAX_RES)
+    height = _int(args, "height", 1024, 16, MAX_RES)
+    device = {"device": "CPU", "backend": "n/a", "gpus": []}
+    if engine == "cycles":
+        device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
+    else:
+        _require_render_input_cycles_preferences(scene, use_sequencer, override_strip_engines, across_frames)
     r = scene.render
-    r.resolution_x = _int(args, "width", 1024, 16, MAX_RES)
-    r.resolution_y = _int(args, "height", 1024, 16, MAX_RES)
+    r.resolution_x, r.resolution_y = width, height
     r.resolution_percentage = 100
     comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
     alpha_out = bool(args.get("transparent", False)) or bool(comp is not None and comp.get("bgmcp_alpha_out"))
     r.film_transparent = alpha_out or bool(comp is not None and comp.get("bgmcp_film_transparent"))
     _render_format(r.image_settings, "PNG")
     r.image_settings.color_mode = "RGBA" if alpha_out else "RGB"
-    device = {"device": "CPU", "backend": "n/a", "gpus": []}
     if engine == "cycles":
         r.engine = "CYCLES"
-        device = setup_device(_choice(args, "device", "auto", ("auto", "gpu", "cpu")))
         c = scene.cycles
         c.samples = _int(args, "samples", 64, 1, 4096)
         c.use_adaptive_sampling = True
@@ -799,6 +1001,8 @@ def op_render_sprites(args):
     r = scene.render
     prev_cam, frame, subframe = scene.camera, scene.frame_current, scene.frame_subframe
     cuts = [(m, m.camera) for m in scene.timeline_markers if m.camera]
+    # Cycles RNA enum callbacks need preferences even when merely read.
+    cycles_settings = getattr(scene, "cycles", None) if _cycles_preferences(required=False) else None
     settings = [
         (r, "engine resolution_x resolution_y resolution_percentage film_transparent filepath use_persistent_data use_sequencer"),
         (r, "pixel_aspect_x pixel_aspect_y use_border use_multiview use_motion_blur"),
@@ -809,7 +1013,7 @@ def op_render_sprites(args):
         (r.image_settings, "color_mode color_depth"),
         (scene.view_settings, "view_transform look"),
         (getattr(scene, "eevee", None), "taa_render_samples"),
-        (getattr(scene, "cycles", None), "device samples use_adaptive_sampling use_denoising denoiser denoising_use_gpu"),
+        (cycles_settings, "device samples use_adaptive_sampling use_denoising denoiser denoising_use_gpu"),
     ]
     saved = [(o, k, getattr(o, k)) for o, keys in settings for k in keys.split() if hasattr(o, k)]
     # A camera of our own: the scene camera may be parented (turntable), keyed or
@@ -826,7 +1030,7 @@ def op_render_sprites(args):
         for marker, _ in cuts:
             marker.camera = None
         scene.camera = cam
-        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True))
+        engine, device = _configure_render(dict(args, width=size, height=size, transparent=True), use_sequencer=False, across_frames=True)
         r.use_persistent_data = True  # reuse the Cycles scene across frames
         r.use_sequencer = False
         r.pixel_aspect_x = r.pixel_aspect_y = 1.0
@@ -970,8 +1174,15 @@ def op_export_gltf(args):
         tagged.append((o, o.get("collider")))
         if collider != "none":
             o["collider"] = collider
-    _select_only(objs)
+    # Game engines get the skeleton, not an animator's control bones beside it.
+    controls = any(o.type == "ARMATURE" and any("bgmcp_control" in b for b in o.data.bones) for o in objs)
+    # Blender can't select a hidden object, so a named one (a level of detail, say) would be left out without a word.
+    hidden = [(o, o.hide_viewport, o.hide_get()) for o in objs if names and (o.hide_viewport or o.hide_get())]
+    for o, _, _ in hidden:
+        o.hide_viewport = False
+        o.hide_set(False)
     try:
+        _select_only(objs)
         bpy.ops.export_scene.gltf(
             filepath=out,
             export_format="GLB" if out.lower().endswith(".glb") else "GLTF_SEPARATE",
@@ -981,7 +1192,9 @@ def op_export_gltf(args):
             export_cameras=bool(args.get("cameras", False)),
             export_lights=bool(args.get("lights", False)),
             export_animations=anims,
+            export_anim_single_armature=not any("bgmcp_agent" in o for o in objs),  # a crowd character brings only its own path
             export_extras=True,
+            export_def_bones=controls,
             **images,
             export_keep_originals=False,
             export_texture_dir="",
@@ -990,6 +1203,9 @@ def op_export_gltf(args):
             export_tangents=_uses_normal_map(objs),
         )
     finally:
+        for o, viewport, eye in hidden:
+            o.hide_set(eye)
+            o.hide_viewport = viewport
         for o, old in tagged:
             if old is None:
                 o.pop("collider", None)
@@ -1011,7 +1227,22 @@ def op_export_gltf(args):
     stats["textures"] = textures
     stats["materials"] = len(doc.get("materials", []))
     stats["triangles"] = _triangle_count(doc, mesh_nodes)
-    return {"output": out, "stats": stats, "collider": collider}
+    # Check what was written: evaluated meshes (modifiers applied), as triangles.
+    warnings = []
+    deps = bpy.context.evaluated_depsgraph_get()
+    for o in geometry:
+        if o.type != "MESH":
+            continue
+        ev = o.evaluated_get(deps)
+        me = ev.to_mesh()
+        try:
+            warnings += [f"{o.name}: {w}" for w in mesh_health(me)["warnings"]]
+        finally:
+            ev.to_mesh_clear()
+    out_doc = {"output": out, "stats": stats, "collider": collider}
+    if warnings:
+        out_doc["warnings"] = warnings
+    return out_doc
 
 
 def op_keyframe(args):
@@ -1092,8 +1323,12 @@ OPS = {
     "set_timeline": op_set_timeline,
 }
 
-from . import ops_anim, ops_gp, ops_handoff, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_track, ops_uv, ops_vfx, ops_video  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_cutout, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
 
+OPS.update(ops_brush.OPS)
+OPS.update(ops_brush_canvas.OPS)
+OPS.update(ops_brush_shape.OPS)
+OPS.update(ops_check.OPS)
 OPS.update(ops_gp.OPS)
 OPS.update(ops_sculpt.OPS)
 OPS.update(ops_rna.OPS)
@@ -1103,7 +1338,43 @@ OPS.update(ops_uv.OPS)
 OPS.update(ops_render.OPS)
 OPS.update(ops_vfx.OPS)
 OPS.update(ops_track.OPS)
+OPS.update(ops_cutout.OPS)
 OPS.update(ops_video.OPS)
+OPS.update(ops_editorial.OPS)
+OPS.update(ops_subtitles.OPS)
 OPS.update(ops_handoff.OPS)
+OPS.update(ops_impossible.OPS)
+OPS.update(ops_interchange.OPS)
+OPS.update(ops_color.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_studio.OPS)
+
+from . import ops_drive, ops_face, ops_gaze, ops_human, ops_motion, ops_rig  # noqa: E402
+
+OPS.update(ops_motion.OPS)
+OPS.update(ops_face.OPS)
+
+from . import ops_creature, ops_crowd  # noqa: E402
+
+OPS.update({**ops_creature.OPS, **ops_crowd.OPS})
+OPS.update(ops_worlds.OPS)
+OPS.update(ops_surface.OPS)
+
+from . import ops_destruct  # noqa: E402
+
+OPS.update(ops_destruct.OPS)
+OPS.update(ops_micro.OPS)
+OPS.update(ops_human.OPS)
+OPS.update(ops_gaze.OPS)
+
+from . import ops_fluids, ops_fluidsim  # noqa: E402
+
+OPS.update(ops_fluids.OPS)
+OPS.update(ops_fluidsim.OPS)
+OPS.update(ops_style.OPS)
+
+from . import ops_matter  # noqa: E402
+
+OPS.update(ops_matter.OPS)
+OPS.update(ops_drive.OPS)
+OPS.update(ops_rig.OPS)

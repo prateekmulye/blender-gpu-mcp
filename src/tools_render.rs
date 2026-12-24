@@ -24,8 +24,8 @@ fn col(desc: &str) -> Value {
 }
 
 fn effect() -> Value {
-    json!({"type":"object","required":["effect"],"description":"One compositor effect, applied in order. glare (type bloom/streaks/fog_glow/ghosts/simple_star/sun_beams, threshold, strength 0-1, size 0-1), exposure (value stops), contrast (brightness, contrast), hue_sat (hue 0-1, saturation 0-2, value 0-2), color_balance (lift/gamma/gain as RGB 0-2), vignette (strength 0-1, size, softness 0-1), lens (distortion, dispersion), blur (size px), sharpen (amount 0-1), denoise, tint (color RGB, amount 0-1), mask (mask name, invert: cut out with a mask), keying (color: green/blue screen key), over_clip (clip: put the render over footage). Unknown keys are refused.",
-           "properties":{"effect":{"type":"string","enum":["glare","exposure","contrast","hue_sat","color_balance","vignette","lens","blur","sharpen","denoise","tint","mask","keying","over_clip"]}}})
+    json!({"type":"object","required":["effect"],"description":"One compositor effect, applied in order. glare (type bloom/streaks/fog_glow/ghosts/simple_star/sun_beams, threshold, strength 0-1, size 0-1), exposure (value stops), contrast (brightness, contrast), hue_sat (hue 0-1, saturation 0-2, value 0-2), color_balance (lift/gamma/gain as RGB 0-2), vignette (strength 0-1, size, softness 0-1), lens (distortion, dispersion), blur (size px), sharpen (amount 0-1), denoise, tint (color RGB, amount 0-1), mask (mask name, invert: cut out with a mask), keying (color: green/blue screen key), over_clip (clip: put the render over footage), cutout (cutout name, invert: keep only a subject cut out with cutout_load), in_front (cutout name: put the filmed subject back over the picture so far; use it after over_clip to place the render behind them). Unknown keys are refused.",
+           "properties":{"effect":{"type":"string","enum":["glare","exposure","contrast","hue_sat","color_balance","vignette","lens","blur","sharpen","denoise","tint","mask","keying","over_clip","cutout","in_front"]}}})
 }
 
 pub fn tools() -> Vec<Tool> {

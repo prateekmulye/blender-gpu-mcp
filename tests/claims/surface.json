@@ -1,0 +1,127 @@
+[
+ {
+  "claim": "surface_bake reproduces known colour, roughness, metallic, normal and glow values to about one 8-bit step",
+  "test": "tests/surface.py",
+  "line": "assert near(mid(\"base_color\"), [srgb(0.2), srgb(0.5), srgb(0.05)], 0.005), mid(\"base_color\")"
+ },
+ {
+  "claim": "a mask amount runs from nothing (0) to everything (1) for noise, edges, cavity, up and low",
+  "test": "tests/surface.py",
+  "line": "assert got == [0, 1], (by, got)"
+ },
+ {
+  "claim": "snow and dust land only on faces that look up",
+  "test": "tests/surface.py",
+  "line": "assert is_red(a[0][\"current\"][128][128]) and not any(is_red(c) for r in a[1][\"current\"] for c in r)"
+ },
+ {
+  "claim": "edge wear stays at the outside edges",
+  "test": "tests/surface.py",
+  "line": "assert is_red(row[1]) and is_red(row[-2]) and not any(map(is_red, row[len(row) // 5:-len(row) // 5])), row[::8]"
+ },
+ {
+  "claim": "dirt collects in inside corners and not at outside edges",
+  "test": "tests/surface.py",
+  "line": "assert ends[\"cavity\"] == [True, False], ends"
+ },
+ {
+  "claim": "grow spreads a layer over time",
+  "test": "tests/surface.py",
+  "line": "assert grown[0] < 0.1 and grown[0] < grown[1] < grown[2] and grown[2] > 0.3, grown"
+ },
+ {
+  "claim": "evolve changes a pattern a little per frame and a lot over a second",
+  "test": "tests/surface.py",
+  "line": "assert small > big + 6 and big < 25, (small, big)  # a little per frame, a lot over a second"
+ },
+ {
+  "claim": "micro adds fine relief below the pattern's own size",
+  "test": "tests/surface.py",
+  "line": "assert fine[1] > 1.5 * fine[0], fine"
+ },
+ {
+  "claim": "a baked material looks like the procedural one it came from",
+  "test": "tests/surface.py",
+  "line": "assert same > 28, same"
+ },
+ {
+  "claim": "an exported GLB carries base colour, metallic-roughness, normal, occlusion and emission textures",
+  "test": "tests/surface.py",
+  "line": "assert {\"baseColorTexture\", \"metallicRoughnessTexture\"} <= set(pbr) and {\"normalTexture\", \"occlusionTexture\", \"emissiveTexture\"} <= set(m), m"
+ },
+ {
+  "claim": "a detailed mesh's material bakes onto a simpler mesh",
+  "test": "tests/surface.py",
+  "line": "assert share(read_png(b[\"textures\"][\"base_color\"]), is_red) > 0.95"
+ },
+ {
+  "claim": "surface_bake refuses overlapping UVs",
+  "test": "tests/surface.py",
+  "line": "tool(\"surface_bake\", ok=False, says=\"overlaps itself\", object=\"Fold\")"
+ },
+ {
+  "claim": "the render settings are put back after every bake and view",
+  "test": "tests/surface.py",
+  "line": "assert not changed, changed"
+ },
+ {
+  "claim": "surface_tile removes the seam of a picture that does not tile",
+  "test": "tests/surface.py",
+  "line": "assert t[\"seam_before\"] > 1.5 and t[\"seamless\"], t"
+ },
+ {
+  "claim": "pictures from six sides reproduce the object from cameras that were never used",
+  "test": "tests/surface.py",
+  "line": "assert min(held) > 26, held"
+ },
+ {
+  "claim": "a sheet and single pictures give the same coverage",
+  "test": "tests/surface.py",
+  "line": "assert abs(s[\"painted\"] - r[\"painted\"]) < 0.002, (s, r)"
+ },
+ {
+  "claim": "surface_check fails when a picture is on the wrong side",
+  "test": "tests/surface.py",
+  "line": "assert not tool(\"surface_check\", pack=\"head\")[\"pass\"]"
+ },
+ {
+  "claim": "views with different exposure are matched",
+  "test": "tests/surface.py",
+  "line": "assert d[\"after_match\"] < d[\"before_match\"] * 0.45, d"
+ },
+ {
+  "claim": "a surface hidden behind another in a picture is not painted by it",
+  "test": "tests/surface.py",
+  "line": "assert all(c[2] > 0.5 and c[0] < 0.4 for c in patch), patch[0]"
+ },
+ {
+  "claim": "fill keeps paint that is already there",
+  "test": "tests/surface.py",
+  "line": "assert moved < 0.004, moved"
+ },
+ {
+  "claim": "surface_project refuses a mesh that changed since the pictures were made",
+  "test": "tests/surface.py",
+  "line": "tool(\"surface_project\", ok=False, says=\"changed shape\", pack=\"head\", images=pics)"
+ },
+ {
+  "claim": "colour matching holds back when views show different designs instead of different exposure",
+  "test": "tests/surface_math.py",
+  "line": "self.assertLess(np.abs(np.log(k)).max(), 0.3 * np.log(1 / 0.3))"
+ },
+ {
+  "claim": "fine detail does not ghost when views are slightly misaligned",
+  "test": "tests/surface_math.py",
+  "line": "def test_two_band_blend_keeps_detail_of_misaligned_views(self):"
+ },
+ {
+  "claim": "localpaint only talks to this machine unless told otherwise",
+  "test": "tests/localpaint_check.py",
+  "line": "([\"--workflow\", depth, \"--comfy-url\", \"http://192.168.1.5:8188\", \"--tag\", \"d\"], \"not on this machine\", \"loopback only by default\"),"
+ },
+ {
+  "claim": "localpaint sends the pack's own control picture and returns the surface_project call",
+  "test": "tests/localpaint_check.py",
+  "line": "check(r[\"next\"] == [{\"tool\": \"surface_project\", \"args\": {\"pack\": \"crate\", \"sheet\": \"gen/crate_a_sheet.png\"}}], \"sheet: next call\")"
+ }
+]

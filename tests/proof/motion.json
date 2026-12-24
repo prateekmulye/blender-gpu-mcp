@@ -1,0 +1,81 @@
+{
+ "suite": "tests/motion.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 3,
+   "refused": 1
+  },
+  "clip_edit": {
+   "ok": 1,
+   "refused": 1
+  },
+  "clip_retarget": {
+   "ok": 1,
+   "refused": 1
+  },
+  "clip_use": {
+   "ok": 2,
+   "refused": 1
+  },
+  "delete_object": {
+   "ok": 5,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "face_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "face_setup": {
+   "ok": 1,
+   "refused": 0
+  },
+  "foot_lock": {
+   "ok": 1,
+   "refused": 1
+  },
+  "gait_cycle": {
+   "ok": 3,
+   "refused": 1
+  },
+  "lip_sync": {
+   "ok": 1,
+   "refused": 2
+  },
+  "look_at": {
+   "ok": 1,
+   "refused": 2
+  },
+  "motion_import": {
+   "ok": 1,
+   "refused": 3
+  },
+  "motion_info": {
+   "ok": 2,
+   "refused": 1
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_map": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "walk_path": {
+   "ok": 1,
+   "refused": 2
+  }
+ }
+}

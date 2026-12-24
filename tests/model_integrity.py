@@ -162,5 +162,42 @@ class ModelIntegrity(unittest.TestCase):
                 self.assertEqual(info["coverage"], 1.0)
 
 
+    def test_delete_then_select(self):
+        # Removing an object left a stale view-layer entry; the next tool that changed
+        # the selection failed with "'NoneType' object has no attribute 'select_set'".
+        ops.op_add_primitive({"kind": "cube", "name": "Gone"})
+        ops.op_delete({"name": "Gone"})
+        ops.op_transform({"name": "Box", "scale": [2, 1, 1], "apply": True})
+        self.assertEqual(tuple(self.box.scale), (1.0, 1.0, 1.0))
+
+    def _table(self, clean):
+        ops.op_add_primitive({"kind": "cube", "name": "Top", "location": [0, 0, 0.94], "scale": [2.4, 1.4, 0.12]})
+        for i, (x, y) in enumerate([(1.04, 0.54), (-1.04, 0.54), (1.04, -0.54), (-1.04, -0.54)]):
+            ops.op_add_primitive({"kind": "cube", "name": f"Leg{i}", "location": [x, y, 0.44], "scale": [0.12, 0.12, 0.88]})
+            out = ops_model.op_boolean({"object": "Top", "cutter": f"Leg{i}", "operation": "union", "clean": clean})
+            ops.op_delete({"name": f"Leg{i}"})
+        return out, ops_model.op_mesh_info({"object": "Top"})
+
+    def test_boolean_slivers(self):
+        # Legs touching the top leave coincident vertices that triangulate into zero-area
+        # slivers: Blender called the mesh watertight, the exported GLB was not.
+        out, info = self._table(clean=False)
+        self.assertGreater(info["degenerate_triangles"], 0)
+        self.assertFalse(info["watertight"])
+        self.assertIn("warnings", out)
+        ops.op_reset_scene({})
+        out, info = self._table(clean=True)
+        self.assertGreater(out["cleaned"], 0)
+        self.assertTrue(out["watertight"])
+        self.assertNotIn("warnings", out)
+        self.assertEqual(info["degenerate_triangles"], 0)
+        self.assertTrue(info["watertight"] and info["normals_outward"])
+
+    def test_inward_normals_warn(self):
+        self.edit(dict(op="select", by="all", mode="face"), dict(op="normals", how="inside"))
+        info = ops_model.op_mesh_info({"object": "Box"})
+        self.assertFalse(info["normals_outward"])
+        self.assertTrue(any("inward" in w for w in info["warnings"]))
+
 if not unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ModelIntegrity)).wasSuccessful():
     raise AssertionError("Blender model integrity regressions")

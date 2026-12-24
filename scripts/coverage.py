@@ -1,0 +1,159 @@
+"""How much of Blender does the tool reach? Counts it, and fails when the map is wrong.
+
+    python3 scripts/coverage.py check    # needs no Blender; part of scripts/check.sh
+    python3 scripts/coverage.py write    # rewrites docs/COVERAGE.md
+
+The counts come from files that runs in real Blender wrote:
+  coverage/blender.json    what Blender says it has         scripts/blender_survey.py
+  coverage/tasks.json      what a professional does         tests/workspaces.py
+  coverage/parts.json      every node, modifier and strip   tests/blender_parts.py
+  coverage/operators.json  every operator, tried once       tests/operator_sweep.py
+
+`check` fails when a toolbar button or brush of Blender is on no task, when a
+button is claimed as both done and missing, when a task passed without
+measuring anything, when the tasks changed since the last run, when a line that
+proves a task is gone, or when docs/COVERAGE.md says something else.
+Standard library only.
+"""
+import fnmatch, hashlib, json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOC = ROOT / "docs" / "COVERAGE.md"
+STATES = ("proven", "in a pull request", "missing")
+MEASURES = re.compile(r"\bassert\b|\bnear\(|\bchanges\(")
+
+
+def load(name):
+    return json.loads((ROOT / "coverage" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def source_hash():
+    h = hashlib.sha256()
+    for f in sorted((ROOT / "tests" / "workspaces").glob("*.py")):
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def unmeasured():
+    """Tasks whose body checks nothing: running without an error is not proof."""
+    for f in sorted((ROOT / "tests" / "workspaces").glob("*.py")):
+        blocks = re.split(r"^(?=@task\(|def |gap\(|later\(|seen\(|for )", f.read_text(encoding="utf-8"), flags=re.M)
+        for head, body in zip(blocks, blocks[1:]):
+            if head.startswith("@task(") and not MEASURES.search(body):
+                yield f"{f.name}: {head.splitlines()[0]}"
+
+
+def reach(rows, names):
+    """name -> the best state any task gives it, and the problems found."""
+    got, bad = {}, []
+    for r in rows:
+        for want in r["covers"]:
+            hits = fnmatch.filter(names, want)
+            if not hits:
+                bad.append(f"\"{r['task']}\" names {want}, which Blender does not have")
+            for h in hits:
+                got.setdefault(h, set()).add(r["state"])
+    for name in names:
+        if name not in got:
+            bad.append(f"{name} is on no task")
+        elif {"proven", "missing"} <= got[name]:
+            bad.append(f"{name} is both proven and missing")
+    return {n: min(s, key=STATES.index) for n, s in got.items()}, bad
+
+
+def count(values):
+    values = list(values)
+    return [sum(v == s for v in values) for s in STATES] + [len(values)]
+
+
+def gather():
+    has, tasks, parts, ops = load("blender"), load("tasks"), load("parts"), load("operators")
+    rows, bad = tasks["tasks"], []
+    if tasks["source"] != source_hash():
+        bad.append("the tasks changed since tests/workspaces.py last ran in full")
+    bad += [f"{m} measures nothing" for m in unmeasured()]
+    ledger = set()
+    for f in (ROOT / "tests" / "proof").glob("*.json"):
+        ledger |= {t for t, n in json.loads(f.read_text())["tools"].items() if n["ok"]}
+    for r in rows:
+        if r["state"] not in STATES:
+            bad.append(f"\"{r['task']}\" is {r['state']}")
+        if r["state"] == "proven":
+            bad += [f"\"{r['task']}\" uses {t}, which is not in the proof ledger" for t in r["tools"] if t not in ledger]
+            if "line" in r and r["line"] not in (ROOT / r["test"]).read_text(encoding="utf-8"):
+                bad.append(f"\"{r['task']}\" points at a line that is not in {r['test']}")
+        if r["state"] == "missing" and not r.get("why"):
+            bad.append(f"\"{r['task']}\" gives no reason")
+    names = has["tools"] + [f"brush {b}" for b in has["brushes"]]
+    state, more = reach(rows, names)
+    return has, rows, parts, ops, state, bad + more
+
+
+def share(row):
+    return f"{100 * row[0] / row[3]:.0f}%" if row[3] else "-"
+
+
+def document(has, rows, parts, ops, state):
+    areas = {}
+    for r in rows:
+        areas.setdefault(r["workspace"], []).append(r)
+    total = count(r["state"] for r in rows)
+    tools, brushes = count(state[t] for t in has["tools"]), count(state[f"brush {b}"] for b in has["brushes"])
+    usable = sum(p["usable"] for p in parts.values())
+    built = sum(p["of"] for p in parts.values())
+    ran = ops["counts"]
+    out = [f"""# What the tool covers in Blender {has['blender']}
+
+This page is written by `scripts/coverage.py` from runs in real Blender. Do not edit it by hand:
+`scripts/check.sh` fails if it says anything the runs do not.
+
+| | Proven | In an open pull request | Missing | Total | Proven share |
+|---|---|---|---|---|---|
+| Professional tasks, by workspace (below) | {total[0]} | {total[1]} | {total[2]} | {total[3]} | {share(total)} |
+| Blender's own toolbar buttons | {tools[0]} | {tools[1]} | {tools[2]} | {tools[3]} | {share(tools)} |
+| Blender's own brush types | {brushes[0]} | {brushes[1]} | {brushes[2]} | {brushes[3]} | {share(brushes)} |
+| Nodes, modifiers, constraints, strips and object types | {usable} | 0 | {built - usable} | {built} | {100 * usable / built:.0f}% |
+
+- The list of buttons, brushes, nodes and operators was read from Blender, not typed by hand. The list of professional
+  tasks was written by us, so its share depends on what we thought to list. The other three rows do not.
+- A task is proven when a test does it through the server and measures the result in Blender.
+- A toolbar button counts when a tool reaches the same result. The tool does not press the button.
+- Blender {has['blender']} has {has['operators']:,} operators. {has['operators_allowed']:,} are open to the tool; the rest touch files, scripts, settings or
+  windows. Tried once each on a small test scene, {ran.get('works', 0):,} worked, {ran.get('idle', 0):,} had nothing to do there, {ran.get('error', 0):,} gave an error,
+  and {ran.get('refused', 0):,} did not fit the scene or are refused because they crash Blender when nothing is on screen.
+
+## By workspace
+
+| Workspace | Proven | In a pull request | Missing | Proven share |
+|---|---|---|---|---|"""]
+    for area, rs in areas.items():
+        c = count(r["state"] for r in rs)
+        out.append(f"| {area} | {c[0]} | {c[1]} | {c[2]} | {share(c)} |")
+    for area, rs in areas.items():
+        out.append(f"\n### {area}\n")
+        for r in sorted(rs, key=lambda r: STATES.index(r["state"])):
+            if r["state"] == "proven":
+                out.append(f"- [x] {r['task']} ({', '.join(f'`{t}`' for t in r['tools'])}; {r['test']})")
+            elif r["state"] == "missing":
+                out.append(f"- [ ] **Missing:** {r['task']}. {r['why']}")
+            else:
+                out.append(f"- [ ] In pull request #{r['pr']}: {r['task']} (`{r['tools'][0]}`)")
+    lost = [n.removeprefix("brush ") for n in state if state[n] == "missing"]
+    out.append(f"\n## Every button and brush that is missing ({len(lost)})\n\n" + ", ".join(sorted(lost)) + "\n")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else "check"
+    has, rows, parts, ops, state, bad = gather()
+    if not bad:
+        text = document(has, rows, parts, ops, state)
+        if what == "write":
+            DOC.write_text(text, encoding="utf-8")
+        elif not DOC.exists() or DOC.read_text(encoding="utf-8") != text:
+            bad.append("docs/COVERAGE.md is out of date: run scripts/coverage.py write")
+    if bad:
+        sys.exit("COVERAGE FAIL\n  " + "\n  ".join(bad))
+    c, t = count(r["state"] for r in rows), count(state[x] for x in has["tools"])
+    print(f"COVERAGE PASS: {c[0]} of {c[3]} professional tasks proven ({c[1]} more in pull requests), {t[0]} of {t[3]} toolbar buttons")

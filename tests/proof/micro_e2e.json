@@ -1,0 +1,89 @@
+{
+ "suite": "tests/micro_e2e.py",
+ "tools": {
+  "branch_new": {
+   "ok": 1,
+   "refused": 1
+  },
+  "cell_divide": {
+   "ok": 1,
+   "refused": 1
+  },
+  "cell_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "crystal_lattice": {
+   "ok": 1,
+   "refused": 1
+  },
+  "crystal_new": {
+   "ok": 2,
+   "refused": 1
+  },
+  "dna_new": {
+   "ok": 1,
+   "refused": 1
+  },
+  "export_model": {
+   "ok": 10,
+   "refused": 0
+  },
+  "fibre_new": {
+   "ok": 1,
+   "refused": 1
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "micro_grow": {
+   "ok": 1,
+   "refused": 1
+  },
+  "micro_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "micro_stage": {
+   "ok": 16,
+   "refused": 0
+  },
+  "micro_swarm": {
+   "ok": 1,
+   "refused": 1
+  },
+  "micro_zoom": {
+   "ok": 1,
+   "refused": 1
+  },
+  "pattern_grow": {
+   "ok": 1,
+   "refused": 1
+  },
+  "render": {
+   "ok": 4,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 12,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 1,
+   "refused": 0
+  },
+  "snowflake_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "tissue_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "virus_new": {
+   "ok": 1,
+   "refused": 1
+  }
+ }
+}

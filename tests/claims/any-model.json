@@ -1,0 +1,20 @@
+[
+ {"claim": "A small model can start with six tools and still reach all the others", "test": "tests/catalog.rs", "line": "fn compact_mode_lists_little_and_reaches_everything()"},
+ {"claim": "find_tools finds the right tool from plain words it was not tuned on", "test": "src/find.rs", "line": "\"held_out\""},
+ {"claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so", "test": "src/repair.rs", "line": "fn guesses_are_refused_with_directions()"},
+ {"claim": "Valid arguments are never changed", "test": "src/repair.rs", "line": "fn valid_arguments_are_never_touched()"},
+ {"claim": "Any MCP client can read the skills and roles, not only Claude Code", "test": "tests/catalog.rs", "line": "fn any_client_can_read_the_skills_and_roles()"},
+ {"claim": "scene_check measures how much of the picture an object fills", "test": "tests/scene_check.py", "line": "# Orthographic width 10 m and a 2 m box: exactly 20% of the picture."},
+ {"claim": "scene_check names what hides an object", "test": "tests/scene_check.py", "line": "assert o[\"Box\"][\"hidden_by\"] == [\"Wall\"]"},
+ {"claim": "scene_check changes nothing in the scene", "test": "tests/scene_check.py", "line": "assert tool(\"list_objects\") == before, \"the check moved something\""},
+ {"claim": "Standing an object on another is exact, on flat, turned and curved tops", "test": "tests/scene_check.py", "line": "near(got[\"bottom\"], 4, 0.02)"},
+ {"claim": "One refusal names every problem in the arguments", "test": "src/repair.rs", "line": "fn one_reply_names_every_problem()"},
+ {"claim": "Deleting joints and bodies from a played simulation does not crash Blender", "test": "tests/measured.py", "line": "for gone in (\"J0\", \"J4\", \"P8\", \"J2\", \"P3\"):"},
+ {"claim": "A measurement right after a move sees the move", "test": "tests/scene_check.py", "line": "[\"bounds_max\"] == [0.5, 0.5, 3.5]"},
+ {"claim": "Each benchmark job accepts a correct answer and rejects doing nothing", "test": "bench/models.py", "line": "for steps, want in ((ANSWERS[name], True), (ALSO.get(name), True), ([], False)):"},
+ {"claim": "A loop cut goes all the way around from one picked edge", "test": "tests/workspaces/02_modeling.py", "line": "assert info(\"Cube\")[\"faces\"] == 14, info(\"Cube\")"},
+ {"claim": "A Follow Path constraint moves the object as soon as it is added", "test": "tests/workspaces/07_animation.py", "line": "near([row[3] for row in m[:3]], [10, 0, 0], 0.05)"},
+ {"claim": "A mask can be edited without any footage loaded", "test": "tests/workspaces/15_masking.py", "line": "assert val(at, \"co\") != before, step"},
+ {"claim": "Every toolbar button and brush type of Blender 5.3 is on the coverage map, as proven, in a pull request or missing", "test": "scripts/coverage.py", "line": "is on no task"},
+ {"claim": "Picking edges by area picks edges", "test": "tests/workspaces/02_modeling.py", "line": "\"boundary_edges\"] == before + 8"}
+]

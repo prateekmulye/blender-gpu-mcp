@@ -1,0 +1,69 @@
+{
+ "suite": "tests/live.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 2,
+   "refused": 3
+  },
+  "anim_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 5
+  },
+  "blender_status": {
+   "ok": 1,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gp_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gp_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gpu_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 2,
+   "refused": 1
+  },
+  "list_workspace": {
+   "ok": 2,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "physics_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "track_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 0,
+   "refused": 1
+  },
+  "uv_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "vse_info": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

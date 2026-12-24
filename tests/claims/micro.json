@@ -1,0 +1,247 @@
+[
+ {
+  "claim": "The scale bar and the field of view are right to 0.1 percent, from 2 nm to 7.3 mm",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual((max(bar) - min(bar)) * field / size, 1, delta=1e-3)"
+ },
+ {
+  "claim": "focus_depth_um is the depth that stays sharp, by the thin-lens formula on the camera's settings",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(blur(cam.dof.focus_distance + 1) * 400, 1, delta=0.01)"
+ },
+ {
+  "claim": "Switching the look changes no shape and no stored colour",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue((points(obj()) == shape).all() and (tints(obj()) == colour).all())"
+ },
+ {
+  "claim": "The electron-microscope look renders without colour",
+  "test": "tests/micro.py",
+  "line": "self.assertLess(np.ptp(px, axis=2).max(), 0.02)"
+ },
+ {
+  "claim": "In brightfield, layers darken each other by multiplying, as on a slide",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(got[1] / got[0], got[2] / got[1], delta=0.03)"
+ },
+ {
+  "claim": "A red blood cell has the published volume (94 µm3)",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(shell_volumes(obj()).sum() * UM ** 3, 94, delta=2)"
+ },
+ {
+  "claim": "A red blood cell has the published surface area (135 µm2)",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(area, 135, delta=3)"
+ },
+ {
+  "claim": "The organelles of animal and plant cells never cut each other (three seeds of each)",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(crossings(obj(n)), set(), n)"
+ },
+ {
+  "claim": "Tissue cells fill the asked shape: sharp cells without a gap add up to its volume within 3 percent",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(v.sum() * UM ** 3 / (60 * 1000), 1, delta=0.03)"
+ },
+ {
+  "claim": "Neighbouring tissue cells never touch: they keep their gap",
+  "test": "tests/micro.py",
+  "line": "self.assertGreater(near * UM, 0.35)"
+ },
+ {
+  "claim": "Every tissue cell holds one nucleus",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(len(homes), 40)"
+ },
+ {
+  "claim": "Tissue goes up to 3,000 cells",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual((r[\"cells\"], len(shell_volumes(obj()))), (3000, 6000))"
+ },
+ {
+  "claim": "A dividing embryo keeps its volume within 2 percent, checked every fourth frame over four generations",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(v / want, 1, delta=0.02, msg=f)"
+ },
+ {
+  "claim": "The number of cells doubles with each generation",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(n, 2 ** (min((f - 1) // 32, 3) + 1), f)"
+ },
+ {
+  "claim": "No wall shows inside a clear cell before it has split",
+  "test": "tests/micro.py",
+  "line": "self.assertFalse(flat.any(), f\"a wall across the cell at frame {f}\")"
+ },
+ {
+  "claim": "Daughter cells do not overlap when division ends",
+  "test": "tests/micro.py",
+  "line": "self.assertGreater(np.linalg.norm(a - b), 2 * r * 0.99)"
+ },
+ {
+  "claim": "A virus shell follows Caspar and Klug: 12 five-fold and 10(T-1) six-fold groups, for seven shells up to T=28",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual((five.sum(), (~five).sum()), (12 * 5, 10 * (T - 1) * 6))"
+ },
+ {
+  "claim": "A virus shell keeps the rotations of an icosahedron",
+  "test": "tests/micro.py",
+  "line": "self.assertLess(gap.max(), 1e-3 * np.abs(c).max(), (ax, turn))"
+ },
+ {
+  "claim": "DNA rises 0.34 nm per base pair",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(np.ptp(mid[:, 2]) / 63, 0.34, delta=0.001)"
+ },
+ {
+  "claim": "DNA turns once per 10.5 base pairs",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(63 / ((ang[-1] - ang[0]) / math.tau), 10.5, delta=0.01)"
+ },
+ {
+  "claim": "DNA is right-handed",
+  "test": "tests/micro.py",
+  "line": "self.assertGreater((ang[-1] - ang[0]) * (mid[-1, 2] - mid[0, 2]), 0)  # right-handed"
+ },
+ {
+  "claim": "The bases of a DNA strand spell the given sequence, and each meets its partner",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(sorted(spans[i]), sorted((letter, M.PAIR[letter])), i)"
+ },
+ {
+  "claim": "Eight minerals have their textbook angles between faces, within 0.15 degrees",
+  "test": "tests/micro.py",
+  "line": "self.has(got, w)"
+ },
+ {
+  "claim": "All 14 minerals are closed, convex solids",
+  "test": "tests/micro.py",
+  "line": "self.assertLess(np.linalg.norm(total), 1e-4, mineral)"
+ },
+ {
+  "claim": "Crystals on a mesh sit on its surface",
+  "test": "tests/micro.py",
+  "line": "self.assertLess(np.abs(np.linalg.norm(tips.mean(1), axis=1) - 5).max(), 0.05)"
+ },
+ {
+  "claim": "Eleven atomic structures have their published nearest-neighbour distance, within 0.012 Å",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(first, bond, delta=0.012, msg=s)"
+ },
+ {
+  "claim": "Eleven atomic structures have the right number of neighbours per atom",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual((d < first * 1.04).sum(1).max(), near, s)"
+ },
+ {
+  "claim": "All six arms of a snowflake are equal, in every preset",
+  "test": "tests/micro.py",
+  "line": "self.assertLessEqual(len(key(turned) - near), 0, k)"
+ },
+ {
+  "claim": "A snowflake is one closed piece",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(shell_ids(o).max(), 0, \"one piece\")"
+ },
+ {
+  "claim": "Woven threads cross without touching, in every pattern",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(crossings(o), set(), p)"
+ },
+ {
+  "claim": "Knitted rows loop over and under each other",
+  "test": "tests/micro.py",
+  "line": "self.assertIn(\"+--+\" * 2, signs)"
+ },
+ {
+  "claim": "Vessels follow Murray's law at each fork: the cubes of the widths add up within 2 percent",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual((after ** 3 + sum(r ** 3 for r in here)) / before ** 3, 1, delta=0.02)"
+ },
+ {
+  "claim": "Every branch of a branching tree is joined to the rest",
+  "test": "tests/micro.py",
+  "line": "self.assertLessEqual(roots, {\"vessel\": 1, \"coral\": 1, \"mycelium\": 9, \"neuron\": 7}[kind], kind)"
+ },
+ {
+  "claim": "Pattern diffusion makes and loses nothing, on any of the tested meshes",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(float(u.sum(dtype=float)) / total, 1, delta=1e-4, msg=o.name)"
+ },
+ {
+  "claim": "Every pattern preset stays alive and fills between 5 and 95 percent",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue(0.05 < cover < 0.95, (p, cover))"
+ },
+ {
+  "claim": "A pattern grows on a mesh you already have, by the asked height",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(moved.max(), 2, delta=0.01)"
+ },
+ {
+  "claim": "An animated pattern ends like the still one",
+  "test": "tests/micro.py",
+  "line": "self.assertLess(np.abs(points(obj(\"moving\"), True) - points(obj(\"still\"))).max(), 0.02)"
+ },
+ {
+  "claim": "Growth only adds, and ends as exactly the full object",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue(np.allclose(points(o, True), whole, atol=1e-6), op)"
+ },
+ {
+  "claim": "No part flies outside the finished shape while it grows",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue((p >= lo).all() and (p <= hi).all(), f\"{op}: a part flew off at frame {f}\")"
+ },
+ {
+  "claim": "Brownian motion follows Einstein's law: mean squared distance is 6 D t, within 10 percent",
+  "test": "tests/micro.py",
+  "line": "self.assertAlmostEqual(((p[i] - p[0]) ** 2).sum(1).mean() / (6 * D * t), 1, delta=0.1)"
+ },
+ {
+  "claim": "Flow is fastest in the middle by Poiseuille's law",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue(np.allclose(v, 60 * (1 - (r / 30) ** 2), atol=0.5))"
+ },
+ {
+  "claim": "Copies in a swarm never overlap on a keyed frame",
+  "test": "tests/micro.py",
+  "line": "self.assertGreaterEqual(min(self.nearest(x) for x in p), 3.98)"
+ },
+ {
+  "claim": "A zoom magnifies by the same factor on every frame",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue(np.allclose(ratio, 1000 ** (5 / 60), rtol=1e-3))"
+ },
+ {
+  "claim": "The target stays in the middle of the picture during a zoom",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue(abs(x.x - 0.5) < 2e-3 and abs(x.y - 0.5) < 2e-3)"
+ },
+ {
+  "claim": "A refused request leaves the scene as it was, for 52 bad requests",
+  "test": "tests/micro.py",
+  "line": "self.assertEqual(before, scene_state(), f\"{op} {args} changed the scene before refusing\")"
+ },
+ {
+  "claim": "The same seed gives the same cell",
+  "test": "tests/micro.py",
+  "line": "self.assertTrue((points(obj(\"a\")) == points(obj(\"b\"))).all())"
+ },
+ {
+  "claim": "GLB exports carry the colours of micro objects",
+  "test": "tests/micro_e2e.py",
+  "line": "assert r > 4 * g and r > 3 * b, f\"a garnet leaves as a red GLB, got {exports['crystal_new']}\""
+ },
+ {
+  "claim": "A dividing embryo exports to GLB with its shape changes and motion",
+  "test": "tests/micro_e2e.py",
+  "line": "assert {\"weights\", \"translation\", \"scale\"} <= paths, paths"
+ },
+ {
+  "claim": "In a GLB the parent cells leave as their daughters appear, so the embryo plays right in an engine",
+  "test": "tests/micro_e2e.py",
+  "line": "assert abs(seen - (2 if when < 1 else 4)) < 1e-3, f\"{seen} cells at {when} s\""
+ }
+]

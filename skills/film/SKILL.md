@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Idea or shot list: $ARGUMENTS
 
-Load film-pipeline first and follow its stages. Use the agents for their parts: **story-director** (story and shot list), **cinematographer** (previs, look, frames), **shot-critic** (review after previs and after hero frames).
+Load film-pipeline first and follow its stages. If the user hasn't settled what, style and deliverable, run `/bgmcp:studio` instead. Use the agents for their parts: **story-director** (story and shot list), **screenwriter** (pages), **performance-director** and **action-director** (acting sheets, fights), **layout-artist** and **cinematographer** (cameras, look, frames), **character-animator**, **lighting-artist**, **editor**, **ai-video-supervisor** (hero frames, packs, prompts) and **shot-critic** (review after previs and after hero frames). Enable each agent's toolsets before you hand it work.
 
 1. `blender_status` to learn the workspace path. If `shotlist.json` exists there, offer to continue from it.
 2. Story and shot list: run the steps of `/bgmcp:shotlist`. **Stop and show the user** the logline, beat sheet, runtime and shot table. Wait for approval or changes.

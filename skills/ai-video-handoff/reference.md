@@ -26,6 +26,18 @@ Checked 13 December 2026 from the providers' own documentation. Limits change of
 
 ## Cost habits
 
+- Try `scripts/localgen.py` (LTX-2.5 on the Mac, or ComfyUI) first; pay only for shots the open model can't hold.
 - Render `draft` packs while blocking. They cost nothing and the first paid generation only happens on an approved shot.
 - Generate the shortest clip the shot needs, at the lowest resolution that will be kept, then upscale the keepers.
 - Run `continuity_check` before any second attempt: if structure held but colour drifted, fix colour in the compositor instead of paying again.
+
+## Layering and relighting over Blender renders
+
+Image models that help a Blender-planned shot without replacing it. Check licences before use; generation on a paid service still needs the user's yes.
+
+| Model | What it does for the pipeline | Licence and notes | Source |
+|---|---|---|---|
+| Qwen-Image-Layered (Qwen, released 19 December 2025) | Decomposes one image into N RGBA layers (background, characters, props), exportable as PSD or PPTX, so a generated hero frame can be split and re-composited over the Blender plate | Apache 2.0; diffusers pipeline; runs locally on a large GPU | [GitHub](https://github.com/QwenLM/Qwen-Image-Layered), [paper arXiv 2512.15603](https://arxiv.org/abs/2512.15603) |
+| IC-Light | Relights a subject from a text description or from a background image, to match a character frame to the Blender set's light | Repository Apache 2.0; its bundled BRIA RMBG background remover is non-commercial, so swap in an open remover such as BiRefNet | [GitHub](https://github.com/lllyasviel/IC-Light) |
+
+Workflow: render the Blender plate and the `depth`/`edges` controls → generate or restyle the hero frame → split it with a layering model → relight the character layer to the plate → composite in Blender (`compositor` `over_clip` or image strips) → use the composite as `beauty_start` for the video model. Keep the Blender camera as the truth and run `continuity_check` on the returned clip.

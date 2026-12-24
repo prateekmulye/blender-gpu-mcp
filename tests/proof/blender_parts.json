@@ -1,0 +1,97 @@
+{
+ "suite": "tests/blender_parts.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "armature_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "clip_load": {
+   "ok": 1,
+   "refused": 0
+  },
+  "constraint": {
+   "ok": 29,
+   "refused": 0
+  },
+  "curve_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "gp_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 2,
+   "refused": 0
+  },
+  "mask": {
+   "ok": 1,
+   "refused": 0
+  },
+  "modifier": {
+   "ok": 82,
+   "refused": 32
+  },
+  "node_graph": {
+   "ok": 557,
+   "refused": 9
+  },
+  "particles": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 2,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 11,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 17,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 51,
+   "refused": 0
+  },
+  "strip_edit": {
+   "ok": 11,
+   "refused": 0
+  },
+  "text_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transition": {
+   "ok": 3,
+   "refused": 0
+  },
+  "vse_info": {
+   "ok": 15,
+   "refused": 0
+  }
+ }
+}

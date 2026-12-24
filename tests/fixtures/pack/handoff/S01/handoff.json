@@ -1,0 +1,127 @@
+{
+ "schema": "bgmcp.handoff/1",
+ "shot": "S01",
+ "tier": "draft",
+ "camera": "Camera",
+ "frames": [
+  1,
+  48
+ ],
+ "fps": 24.0,
+ "duration_s": 2.0,
+ "width": 960,
+ "height": 540,
+ "aspect": 1.7778,
+ "sequence": true,
+ "depth": {
+  "near_m": 4.5051,
+  "far_m": 18.4734,
+  "encoding": "16-bit PNG, inverse depth normalized: 1 = near, 0 = far or background"
+ },
+ "normal": {
+  "encoding": "camera space, RGB = (x right, y up, z toward camera) * 0.5 + 0.5; background black"
+ },
+ "prompt_facts": {
+  "camera_move": "steady push in (3.00 m)",
+  "lens": "35 mm",
+  "seconds": 1.958,
+  "aspect": "1.78:1"
+ },
+ "blender": "5.3.1",
+ "files": [
+  {
+   "path": "handoff/S01/beauty_start.png",
+   "kind": "beauty",
+   "bytes": 332806,
+   "sha256": "5319832b25ee14d7be494f23439f64c8c7322335b8074f4ed79b8834ccb89d2f",
+   "frame": 1
+  },
+  {
+   "path": "handoff/S01/beauty_end.png",
+   "kind": "beauty",
+   "bytes": 341404,
+   "sha256": "14f11c042e4226345585046a971b96e521bb929144bd43fa78c02e41b48e4031",
+   "frame": 48
+  },
+  {
+   "path": "handoff/S01/beauty.mp4",
+   "kind": "beauty_video",
+   "bytes": 39654,
+   "sha256": "39d8068396eb2fbaaae55042642905d872653b35ca545197e653c8051d6a3956",
+   "frames": 48
+  },
+  {
+   "path": "handoff/S01/depth_start.png",
+   "kind": "depth",
+   "bytes": 16990,
+   "sha256": "d8b6d9604ffa4598144c1170476c9dd356cc314938455050e1b12a6ff594d065",
+   "frame": 1,
+   "encoding": "inverse_depth_16bit"
+  },
+  {
+   "path": "handoff/S01/normal_start.png",
+   "kind": "normal",
+   "bytes": 17105,
+   "sha256": "a03fb1d93f7a9f3284021802d416b574a2d22e28c8d14dcfd842f2a83c411c01",
+   "frame": 1,
+   "encoding": "camera_space_opengl"
+  },
+  {
+   "path": "handoff/S01/edges_start.png",
+   "kind": "edges",
+   "bytes": 8429,
+   "sha256": "91738d6e8493cdb199e38ad09d8fed5ac30e32d557b340b1a2f9f74007d31337",
+   "frame": 1
+  },
+  {
+   "path": "handoff/S01/depth_end.png",
+   "kind": "depth",
+   "bytes": 27001,
+   "sha256": "b80008fa8508aa48545797f8b7c0996342d6957dfe291721a8495a2905707277",
+   "frame": 48,
+   "encoding": "inverse_depth_16bit"
+  },
+  {
+   "path": "handoff/S01/normal_end.png",
+   "kind": "normal",
+   "bytes": 17954,
+   "sha256": "517cb5e84027ed010d9320123703c177f370971c37a7688ac99c529170812f71",
+   "frame": 48,
+   "encoding": "camera_space_opengl"
+  },
+  {
+   "path": "handoff/S01/edges_end.png",
+   "kind": "edges",
+   "bytes": 9142,
+   "sha256": "e5d7b47da99171cb19e81c280c5e6eb85bcd239e2c6b98db3e9c2a3113255b03",
+   "frame": 48
+  },
+  {
+   "path": "handoff/S01/depth.mp4",
+   "kind": "depth_video",
+   "bytes": 43809,
+   "sha256": "15866ffa9bf92e35fc11c537262eec03deeb408b9eb9a71114c4f3916ad6d2f4",
+   "frames": 48
+  },
+  {
+   "path": "handoff/S01/normal.mp4",
+   "kind": "normal_video",
+   "bytes": 58680,
+   "sha256": "9b4cfe68b7d3dbfa76a57f2ea75ef0101f01649352b68cbb5c019d259938947e",
+   "frames": 48
+  },
+  {
+   "path": "handoff/S01/edges.mp4",
+   "kind": "edges_video",
+   "bytes": 40562,
+   "sha256": "f2642fe8c69e79e6f35e61a49398bd32050498854cac3edc6040782c8ed758f7",
+   "frames": 48
+  },
+  {
+   "path": "handoff/S01/camera.json",
+   "kind": "camera_json",
+   "bytes": 21274,
+   "sha256": "7d6454e2c44d3d8ade3933a2351f75aeaad7effa5b4c7c7b37e8ed515b122969"
+  }
+ ]
+}

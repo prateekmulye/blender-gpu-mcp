@@ -4,21 +4,39 @@
 
 mod bridge;
 mod config;
+mod find;
+mod guide;
 mod http;
 mod mcp;
+mod repair;
 mod schema;
 mod session;
 mod tools;
 mod tools_anim;
+mod tools_brush;
+mod tools_crowd;
+mod tools_destruct;
+mod tools_editorial;
+mod tools_fluids;
 mod tools_gp;
 mod tools_handoff;
+mod tools_impossible;
+mod tools_interchange;
+mod tools_matter;
+mod tools_micro;
 mod tools_model;
+mod tools_motion;
+mod tools_precise;
 mod tools_render;
+mod tools_rig;
 mod tools_rna;
 mod tools_sculpt;
+mod tools_style;
+mod tools_surface;
 mod tools_track;
 mod tools_vfx;
 mod tools_video;
+mod tools_worlds;
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -36,6 +54,9 @@ USAGE:
       --tools a,b     list and allow only these tool names from any group.
                       Fixed for the session. No implicit core tools. Cannot
                       include toolsets or be combined with --toolsets.
+      --compact       for models with little context: list 6 tools and reach all
+                      the others through find_tools and run_tool. Cannot be
+                      combined with --tools or --toolsets.
       --structured    also send structuredContent (may repeat result data).
       --http          serve MCP over Streamable HTTP at http://127.0.0.1:N/mcp
                       (default 9877) instead of stdio, so the Blender session
@@ -57,6 +78,7 @@ struct Opts {
     toolsets: Vec<String>,
     tools: Option<BTreeSet<String>>,
     structured: bool,
+    compact: bool,
     workspace: Option<PathBuf>,
     blender: Option<String>,
     live: bool,
@@ -74,6 +96,7 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
         toolsets: vec![],
         tools: None,
         structured: false,
+        compact: false,
         resume: true,
         http: None,
     };
@@ -95,6 +118,7 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
             }
             "--live" => o.live = true,
             "--structured" => o.structured = true,
+            "--compact" => o.compact = true,
             "--no-resume" => o.resume = false,
             "--http" => o.http = Some(o.http.unwrap_or(9877)),
             "--http-port" => {
@@ -136,6 +160,9 @@ fn parse(cmd: &str, args: &[String]) -> Result<Opts, String> {
     }
     if o.tools.is_some() && !o.toolsets.is_empty() {
         return Err("cannot combine --tools and --toolsets".into());
+    }
+    if o.compact && (o.tools.is_some() || !o.toolsets.is_empty()) {
+        return Err("cannot combine --compact with --tools or --toolsets".into());
     }
     Ok(o)
 }
@@ -220,6 +247,7 @@ fn run() -> Result<(), String> {
             let mut br = bridge::Bridge::new(mode, ws);
             br.resumes = !live;
             let mut sess = tools::Session::new(br, &toolsets, o.tools);
+            sess.compact = o.compact;
             sess.durable = Some(durable);
             match o.http {
                 Some(port) => {

@@ -1,0 +1,92 @@
+{
+ "group": "check",
+ "people": 28,
+ "scores": {
+  "hip": 0.88,
+  "knee": 1.22,
+  "ankle": 1.22,
+  "shoulder": 0.72,
+  "elbow": 0.96,
+  "hips_yaw": 0.8,
+  "hips_roll": 0.72,
+  "chest_yaw": 0.72,
+  "chest_roll": 0.93,
+  "head_yaw": 0.69,
+  "head_roll": 0.74,
+  "body rise": 1.15,
+  "ankle height": 1.4
+ },
+ "range": {
+  "hip": [
+   47.1,
+   52.8
+  ],
+  "knee": [
+   63.2,
+   59.8
+  ],
+  "ankle": [
+   31.8,
+   29.6
+  ],
+  "shoulder": [
+   30.6,
+   29.9
+  ],
+  "elbow": [
+   29.9,
+   33.4
+  ],
+  "hips_yaw": [
+   15.4,
+   13.8
+  ],
+  "hips_roll": [
+   8.1,
+   6.7
+  ],
+  "chest_yaw": [
+   7.9,
+   7.1
+  ],
+  "chest_roll": [
+   5.0,
+   5.2
+  ],
+  "head_yaw": [
+   3.6,
+   2.7
+  ],
+  "head_roll": [
+   3.7,
+   3.7
+  ],
+  "body rise": [
+   3.9,
+   3.3
+  ],
+  "ankle height": [
+   14.0,
+   17.8
+  ]
+ },
+ "seconds": [
+  1.046,
+  1.035
+ ],
+ "stance": [
+  0.592,
+  0.601
+ ],
+ "force": {
+  "one foot, people": [
+   1.17,
+   0.69,
+   1.19
+  ],
+  "both feet, walk": [
+   0.68,
+   1.31
+  ]
+ }
+}

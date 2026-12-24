@@ -1,0 +1,253 @@
+# What artists say when they need each tool, one line per tool. find_tools
+# searches these words with the tool's own name, description and arguments.
+# Add a line for every new tool (a unit test checks), and write the things
+# people would call it, not the words its schema already has.
+blender_status: version installed working connected health alive running ready which blender
+gpu_info: graphics card metal nvidia cuda amd hardware speed faster device acceleration
+reset_scene: blank empty new file start over fresh begin again wipe clear everything clean slate
+list_objects: what is in my scene how many objects where are they inventory contents positions names see what exists
+add_primitive: put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object
+transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower stand onto on top of rest sit
+delete_object: remove get rid throw away erase trash discard take out clear
+join_objects: combine merge parts single mesh together one object unite
+shade: smooth faceted flat shading polished normals low poly look
+set_material: glass metal gold silver chrome copper wood plastic rubber skin wax marble stone ceramic frosted shiny matte glossy reflective glowing neon see-through transparent color paint red blue green texture look iridescent soap bubble
+add_modifier: rounded edges soften bevel duplicate copies row repeat pattern mirror symmetrical thicken fewer polygons smoother stairs fence
+add_light: lamp spotlight bulb sun glow illuminate brighten warm cold ceiling candle torch street light window light shadow
+set_camera: view angle point aim look at from above below behind front close up wide shot framing camera position
+scene_check: does it look right is anything floating hidden cut off too dark out of frame overlapping review critique problems without seeing check my shot composition blind
+set_world: background colour ambient sky void black white backdrop environment
+import_model: bring in load open downloaded file asset fbx obj stl scan splat chair from the internet
+render: picture photo still image snapshot look see show me preview what does it look like take a photograph
+render_sprites: 2d game pixel sheet character directions isometric top down eight sides phaser atlas
+export_model: game engine website web three.js unity unreal godot bevy glb gltf send deliver ship
+keyframe: animate move over time slide from to seconds motion bounce travel fly position
+set_timeline: frame rate length duration how long seconds fps 24 frames per second start end
+save_blend: save keep copy my work disk file backup
+list_workspace: files folder what have I made outputs saved where are my renders
+batch: many steps at once several together in one go all at once twenty
+toolsets: turn on enable which features available capabilities unlock categories
+project: remember notes brief characters story decisions to-do status next time memory plan
+checkpoint: undo go back restore point before I broke it revert safe snapshot roll back
+gp_new: 2d drawing canvas cartoon flat hand drawn comic anime sketch page
+gp_draw: sketch doodle line stick figure cartoon circle shape hand drawn ink pen brush draw
+gp_material: ink colour fill line colour paint cartoon palette
+gp_layer: layer on top behind opacity transparent ink separate onion
+gp_frames: frame by frame flipbook in-between next drawing change each frame hand drawn animation hold duplicate drawing
+gp_modifier: wobble ink outline boil rough jitter thicker lines draw itself on toon line art contour
+gp_info: drawings strokes how many layers check drawing
+sculpt_prepare: ready for sculpting clay even mesh remesh dense retopology topology resolution
+sculpt_stroke: carve shape clay push pull nose cheeks face muscles smooth inflate pinch crease mould organic
+sculpt_detail: pores wrinkles bumps scales bark rock rough surface skin detail cracks texture relief
+brush_stroke: clay strips snake hook pose cloth comb hair cut grow trim haircut paint texture picture vertex colour weights skin erase drawing airbrush smear blur clone stamp mask brush
+brush_shape: cut off slice lasso box select region mask hide part trim chop straight line gradient weights
+sculpt_filter: change colour of whole sculpt tint hue contrast mask by colour
+paint_canvas: new texture blank image paint layer opacity stencil texture painting save painted picture
+udim_layout: udim tiles several textures high resolution film asset split uv 1001 1002
+uv_brush: move uvs by hand drag nudge tear seam open pinch relax uv
+brush_info: which brushes are there list brush settings options
+sculpt_lowpoly: reduce polygons lighter optimise game ready decimate fewer triangles phone lod
+bake_normals: keep high detail on low resolution model normal map bake fake detail
+mesh_edit: extrude pull out faces edges vertices inset window loop cut bevel hole panel hard surface pull up walls model by hand
+mesh_from_data: points list vertices faces formula equation custom shape coordinates mathematical generated
+curve_new: pipe tube wire cable rope path road rail vine tentacle curved line spiral spline
+text_new: letters words title lettering sign logo type font 3d writing caption name
+convert: turn into real geometry mesh curve apply freeze text to mesh
+boolean: cut hole through subtract carve out combine shapes merge solid drill window opening intersect slice
+mesh_info: check watertight 3d printing manifold holes problems polygon count triangles healthy errors
+uv_unwrap: unfold flatten texture layout seams texturing map image onto lightmap
+uv_info: overlap texel density stretched islands check texture layout
+uv_checker: stretched distorted squares checkerboard grid test texture
+armature_new: skeleton bones joints spine legs arms rig character creature dog biped quadruped puppet
+rig_bind: attach mesh to bones skin weights follow skeleton deform bind character
+pose_keys: bend elbow knee wave arm head turn walk run jump pose gesture acting character animation kick punch sit nod
+animate: change over time fade light flicker colour setting pulse any property dimming animate value blink
+shape_key: smile sad happy expression face mouth blink eyelids morph facial emotion talk lips phoneme squash
+nla_strip: repeat walk cycle loop blend between actions clips layer animations run then combine animation times
+bake_anim: freeze constraints ik into keys for the game engine
+turntable: spin around orbit circle product showcase 360 rotate rotating fly around statue
+anim_info: which animations actions bones exist check animation
+render_animation: video movie mp4 film clip whole sequence export prores webm gif watch play all frames
+render_passes: depth normal layers nuke after effects compositing exr separate mist cryptomatte ambient occlusion
+camera_lens: blurry background bokeh depth of field focus zoom wide angle telephoto fisheye tilted aperture focal
+light_rig: portrait three point studio lighting product photo beauty rim setup lights for me
+world_sky: sunset sunrise golden hour night stars clouds sky hdri daylight dusk dawn space weather overcast
+render_settings: brighter darker exposure motion blur streaks contrast quality noise speed up fps bounces
+compositor: glow bloom vignette darken corners color grade film look green screen background replace blur sharpen chromatic lens flare tint cinematic noise
+rigid_body: fall tumble pile up crash collide smash dominoes drop knock over bounce heavy ball wall collapse gravity stack topple
+rigid_connect: hinge door chain beads string rope bridge joined pendulum swing wheel spring breakable attach link
+particles: rain snow sparks dust confetti fireworks leaves smoke puffs fur hair grass scatter rocks trees swarm bubbles debris spray stars
+force_field: wind gust tornado vortex swirl magnet push pull attract blow turbulence breeze
+cloth: flag cape curtain dress shirt fabric tablecloth drape hanging silk banner sail blanket flutter flag waving in the wind
+soft_body: jelly wobble squash bouncy rubber squishy gelatin toy slime flesh jiggle
+collision: falls through passes through intersects stop solid hit obstacle fabric lands drapes over
+fluid: water smoke fire flames campfire explosion liquid pour splash steam chimney burn fog lava honey river
+ocean: sea waves water storm beach boat foam lake
+bake_physics: calculate simulation cache run the physics simulate
+sim_to_keys: save simulation as animation engine play back physics game keyframes
+particles_to_objects: make real copies freeze scattered rocks export instances
+physics_info: which objects have physics check simulation
+clip_load: footage phone video background plate film shot live action load movie
+track_features: follow points stabilise moving footage motion tracking match move car
+clean_tracks: bad tracks jitter noisy points remove tracking errors
+track_info: tracking error check points quality
+track_to_empty: stick attach cg object to moving footage follow label sign
+solve_object: follow a moving thing car box phone hand held object in footage stick cg onto it turning position rotation object tracking
+cutout: cut person subject out of video remove background by itself automatic roto rotoscope segment ai matte isolate actor
+cutout_load: bring in finished cut out mattes check roto result edit outline from ai
+solve_camera: work out real camera moved footage match move reconstruct 3d camera matchmove
+mask: cut around matte rotoscope roto hide blot out cover microphone actor garbage hand drawn isolate
+scene_use: another scene switch new scene separate second
+strip_add: music sound song voice audio subtitles caption put clip in the edit logo overlay picture title video editing timeline
+strip_edit: trim shorten volume louder quieter fade opacity reverse move clip off the start colour correct speed
+strip_split: cut in two chop razor split shot at
+transition: fade dissolve cross wipe between clips scenes next smooth change
+vse_info: what is in the edit strips list check cut
+markers: mark moment beat chorus switch camera cut label time note
+storyboard: plan shots animatic panels previs sequence before animating script boards
+describe: what settings options values does this have inspect read property list possible
+set_props: change setting no tool of its own custom property tweak parameter anything else advanced
+modifier: geometry nodes twist bend taper wave displace lattice screw skin wireframe build shrinkwrap duplicate array remesh explode
+constraint: always look at follow path copy limit parent track attach ik eyes follow aim keep on the floor
+node_graph: procedural shader nodes marble geometry nodes scatter noise custom material effect network setup generator
+run_op: operator command menu any other blender action
+asset_publish: share prop team version lock release library freeze approved
+asset_link: use shared prop library team version reuse link
+shot_publish: lock shot version deliver farm final hand over
+handoff_pack: ai video veo runway kling sora seedance diffusion controlnet reference frames depth edges conditioning generate
+plate_ingest: generated video ai clip came back import result bring back
+continuity_check: does ai video still match drift compare consistent same scene
+biped_new: make a person, stand-in character, mannequin, human figure, dummy with a rig and face
+rig_map: which bone is which, bone names, skeleton not recognised, fix bone mapping
+control_rig: build a full rig with controls, IK legs and arms, animator controls, make this skeleton easy to pose
+control_keys: put the hand on the door handle, pose the character by hand, crouch, step, point, keyframe the rig controls
+rig_switch: change arm from FK to IK without popping, hand follows the head or chest, turn the control rig off
+rig_transfer: edit mocap by hand, put the walk on the controls, bake the rig back to a clip
+rig_info: which controls does this rig have, list handles and sliders
+rigify_rig: Rigify, rig a horse, dog, cat, wolf, bird or shark, generate an animal rig
+driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key
+custom_props: add my own data to an object, health, item id, slider on a rig, metadata for the game engine, glTF extras
+pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets
+motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
+clip_retarget: put this animation on another character, transfer motion between skeletons
+gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle
+walk_path: walk over there, go around the table, walk to the door and stop, follow a route, start and stop walking
+look_at: look at the camera, glance around, eye contact, watch the ball, eyes follow something, blink naturally
+foot_lock: feet are sliding, skating, floating, plant the feet on the ground
+clip_edit: loop this animation, mirror it, speed it up, slow it down, trim it, walk on the spot
+clip_use: play the walk, repeat the animation, blend from walk to run, make them walk forward
+motion_info: list animations, how long is the clip, check for foot sliding
+face_setup: give the face controls, facial rig, blendshapes, ARKit shape keys
+face_keys: smile, look sad, angry or surprised, raise eyebrows, blink, facial expression
+lip_sync: make the character talk, move the mouth to this audio, voice, dialogue
+creature_new: make an animal, deer, horse, dog, cow, bird, seagull, fish, with walk and gallop
+crowd_cast: choose who is in the crowd, extras, different clothes and colors, many people from one character
+crowd_new: crowd of people walking, busy street, herd of animals, flock of birds, school of fish, stampede, run from danger
+crowd_info: how many people in the crowd, do they bump into each other, who is closest to the camera
+crowd_promote: close-up of one person in the crowd, make a crowd member a real character
+terrain_new: make a landscape, mountains, hills, desert, canyon, island, volcano, moon surface, ground from a heightmap
+terrain_erode: weather the terrain, carve valleys, add rain erosion, rockslides, make mountains look natural
+terrain_shape: add a hill, ridge, river, lake bed, crater or flat building pad at a place
+terrain_query: how high or steep is the ground here, find the peaks, find a flat spot to build
+terrain_heightmap: export a heightmap or mask for Unity, Unreal or Godot
+terrain_tiles: split the terrain into chunks with level of detail for a game engine
+road_new: build a road or highway across the land, winding mountain pass, connect two places
+city_new: build a city, town, village streets, skyline, skyscrapers, suburb, industrial area
+prop_new: make a tree, pine, bush, grass, rock or street lamp
+lod_make: make low detail copies of a model for far away, LOD
+scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
+scatter_to_objects: turn scattered instances into real objects to export or move by hand
+world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
+surface_material: give it a material, make it look like rusty metal, wood, stone, brick, skin or lava, add wear, dirt, moss or snow, make rust spread
+surface_bake: bake the material to textures, make image maps for a game engine, bake a high poly onto a low poly
+surface_tile: make this photo a seamless tile, turn a picture into a repeating texture, get a normal map from a photo
+surface_views: render depth, normal and edge pictures from all sides for an image model, get control images for texturing
+surface_project: paint the mesh with these AI pictures, project images onto the model, texture it with a diffusion model, fill in the missing spots
+surface_check: check whether the painted texture matches the pictures, score the projection
+usd_export: export to USD, USDZ, send to Maya, Houdini, Unreal, save as usd
+usd_import: open a USD file, import usdz, bring in a client's set
+usd_info: what is in this USD file, inspect usd, units, up axis, variants
+usd_compose: build a shot from assets, reference assets, USD layers, variants, shot file
+alembic_export: export alembic, abc cache, bake the animation to a cache
+alembic_import: import alembic, load an abc cache
+exchange_check: did the export come out right, compare the file with the scene, verify the export
+view_layers: render layers, split foreground and background, holdout, light groups, passes for comp, AOVs
+layers_render: render EXR for comp, multilayer EXR, ACEScg render, separate lights
+color_manage: change the view transform, use ACES, AgX, exposure, working color space
+color_info: which color spaces are there, list views and looks, OCIO config
+image_convert: convert color space, log to linear, apply a LUT, DPX to EXR, make dailies
+lut_export: make a LUT, cube file for Resolve or Premiere, save the look
+color_config: use the client's LUT in Blender, custom OCIO config, CDL grade, show look
+delivery_pack: package the files for the client, turnover, send to another studio
+delivery_check: is this delivery complete, verify checksums, check what I received
+fracture: break, shatter, smash, crack, split into pieces, broken glass, brick wall to bricks, wood splinters
+fracture_bond: hold broken pieces together, glue, breakable joints, mortar, make the wall stand until it is hit
+crumble: fall apart slowly, disintegrate, collapse bit by bit, erode, turn to rubble, crumbling column
+strike: hit it with a ball, wrecking ball, bullet, cannonball, throw at the wall, explode, blast, bomb
+destruct_bake: run the destruction, simulate the collapse, bake the pieces to keyframes
+impact_debris: debris, rubble chips, flying bits, dust cloud where it hits, smoke of a collapse
+destruct_info: what is broken, how many pieces, how strong are the bonds, list destruction
+micro_stage: microscope camera scale bar magnification micrometer electron microscope SEM fluorescence glowing stain slide look
+cell_new: biology blood cell bacteria germ amoeba plankton nucleus mitochondria organelles cutaway plant leaf cell
+tissue_new: skin flesh muscle cells packed together organ epithelium cork honeycomb foam bubbles
+cell_divide: mitosis embryo egg splitting multiplying fertilized division baby developing life begins
+virus_new: covid coronavirus flu germ pathogen spikes phage capsid nanoparticle
+dna_new: gene genetic code double helix strand genome letters unzip replicate
+crystal_new: gem gemstone quartz amethyst geode mineral salt sugar diamond cave crystals facets cluster
+crystal_lattice: atoms molecules chemistry structure ball and stick atomic bonds carbon ice metal
+snowflake_new: snow winter ice frost flake christmas
+fibre_new: cloth fabric textile thread wool sweater knitting cotton weaving rope hair strand paper macro close up
+branch_new: brain neuron nerve synapse dendrites blood vessels veins arteries roots lightning coral fungus
+pattern_grow: animal skin markings leopard zebra spots stripes alien texture brain coral turing organic growth
+micro_grow: grow appear form over time crystallize freeze build up dissolve shrink disappear
+micro_swarm: crowd of particles floating drifting bloodstream blood flow swimming bacteria dust jitter many copies
+micro_zoom: powers of ten endless infinite zoom in dive into closer and closer shrink down
+micro_info: how big is it real size microns what micro objects are there
+
+# impossible
+impossible_object: escher penrose triangle optical illusion paradox endless infinite staircase never ending stairs loop tribar waterfall cannot exist
+impossible_travel: ball climbs forever goes round the endless stairs keeps walking up never arrives marble runs along the illusion
+impossible_check: does the trick still work is the illusion broken can you see the seam gap verify measure paradox
+ambiguous_object: mirror shows a different shape round in reality square in reflection two faced trick sugihara cylinder
+hyper_object: fourth dimension 4d hypercube tesseract rotating inside itself higher dimensional polytope linked rings
+hyper_slice: four dimensional visitor passing through our world solid appears from nothing grows changes and vanishes cross section flatland
+time_solid: past present and future at once frozen motion trail block universe spacetime sculpture time as a shape long exposure body
+surface_morph: turn a sphere inside out eversion soap film twist minimal surface bend without stretching
+portal_pair: doorway to another place teleport gate see through to a different world bigger inside than outside wormhole
+portal_send: walk through the portal character steps in one door and comes out the other teleport object cross
+
+# precision, sculpt micro-edits, linked rigs
+precise_model: mechanical part bracket flange gear plate enclosure bolt nut shaft exact dimensions millimeter engineering cad holes chamfer fillet housing machine
+precise_inspect: measure the part volume hole sizes is the bracket solid overlaps between parts engineering facts
+precise_tx: undo the last cad change go back to the earlier version of the part start the mechanical design over
+precise_export: step file for the machine shop stl for 3d printing 3mf technical drawing blueprint manufacture
+precise_place: bring the machined part into the blender scene show the bracket put cad parts in the scene
+sculpt_probe: which point on the face is nearest find the exact spot on the skin vertex anchor before a tiny edit
+sculpt_micro_edit: nudge the eyelid lip corner by a fraction of a millimeter tiny subtle likeness correction fine tune the face
+asset_override: animate a linked character pose a rig that comes from the published library make the shared asset editable in this shot
+optic_material: make it water, glass, ice, crystal, diamond, oil, milk, a mirror, gold, silver, chrome, liquid look, see-through, soap bubble colors
+wet_surface: wet street, after the rain, puddles, damp stone, soaked, shiny wet road, dry out
+caustics: light patterns on the pool floor, light through a glass, focused sunlight, shimmering light under water
+fog: mist, haze, low clouds, foggy morning, steam in a room, light beams, god rays, visibility, smog
+water_surface: pool, pond, lake, ripples, waves, wake, something falls in the water, floating boat, wading, bobbing, puddle that reacts
+liquid_sim: pour water, fill a glass, splash, spill, waterfall, honey, milk, juice, flood, liquid hits an object, jump into water, tap running
+gas_sim: smoke, chimney, steam, hot drink, campfire, flames, torch, burning, explosion, blast, fireball, dry ice
+fluids_info: what water, fog, wet things and caustics are in the scene
+style_recipe: make it look like a cartoon, anime, oil painting, watercolor, claymation, comic, blueprint or film noir, save this look, edit the style, copy the look of these pictures
+style_apply: put the style on the scene, use my saved look here, take the style off again, give every shot the same look
+style_measure: how close is this to the reference picture, compare the look of two pictures, what does this picture look like, is it animated on twos
+style_match: match this reference image, make my render look like this picture, keep adjusting until it looks the same
+style_replay: run the match again and check it comes out the same, prove the result is repeatable
+style_brief: write a prompt for an image or video model in this style, get a start frame in my style
+style_info: which styles are there, show my saved looks, which settings can I change
+edit_export: send my cut to premiere resolve avid davinci otio edl timeline export sequence conform turnover editor
+edit_import: open premiere resolve avid timeline bring in the edit cut from editor otio edl load sequence relink media
+edit_info: what is in this edl otio timeline file which clips missing media reels before importing
+edit_check: does the timeline file match my edit compare cut changed frame accurate verify edl otio
+subtitles_import: load srt vtt captions subtitle file closed captions translation onto video
+subtitles_export: save captions subtitles srt vtt file youtube closed captions from text reading speed
+forces: change gravity, moon or mars gravity, weightless in space, make it windy with gusts, spinning space station, how high is the water so things float
+matter: make it behave like steel, wood, rubber, jelly, flesh, cloth, hair, grass or sand, what is it made of, give it real weight and friction
+matter_bake: simulate how everything moves for real, let it fall, drape, swing, sway, spill and settle, bake the natural motion
+gyroscope: how many g does it feel, does this jump look real or floaty, keep the camera level, tilt the drink the way it should
+matter_info: which materials are there, how stiff and heavy is wood, what is set up in this scene

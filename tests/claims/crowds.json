@@ -1,0 +1,177 @@
+[
+  {
+    "claim": "Hooves hold the ground within 0.1 mm in walk, trot and gallop",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(np.abs(P - P[0]).max(), 1e-4, (clip, foot))"
+  },
+  {
+    "claim": "Wings beat up and down, fish tails side to side, and the clips loop",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertEqual(int(np.argmax(sweep.max(0))), axis, name)  # wings beat up and down, tails side to side"
+  },
+  {
+    "claim": "Pose copies are the character exactly as Blender shows it",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(np.abs(V + shift[-1] - C).max(), 1e-5)"
+  },
+  {
+    "claim": "Thinned copies stay within 1 cm of the full body",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(max(tree.find_nearest(v)[3] for v in V.tolist()), 0.01)"
+  },
+  {
+    "claim": "crowd_cast leaves the originals and the scene as they were",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertEqual(before[\"objects\"], [o for o in after[\"objects\"] if not o[0].startswith(\"One.\")])"
+  },
+  {
+    "claim": "In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertEqual(hits, 0)"
+  },
+  {
+    "claim": "Nobody walks through an obstacle",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertFalse(inside.any(), f)"
+  },
+  {
+    "claim": "Two opposite streams get past each other",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(np.median(far), 8)"
+  },
+  {
+    "claim": "Planted feet of crowd copies move about a centimeter a frame at most in the median",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(np.median(slide), 0.012)  # one of 64 poses is 2 cm of a step; the body moves about 5 cm"
+  },
+  {
+    "claim": "Nobody jumps or snaps when changing gait",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(worst, 0.40)  # the swinging foot of a brisk walk does 0.3 m in a frame"
+  },
+  {
+    "claim": "People do not walk in step",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(min(poses), 45)  # of 70 people"
+  },
+  {
+    "claim": "Any frame renders alone with the same result",
+    "test": "tests/crowd_blender.py",
+    "line": "np.testing.assert_array_equal(M, self.seen[199][0])"
+  },
+  {
+    "claim": "The same seed gives the same crowd, another seed another one",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertEqual(np.array_equal(M, self.seen[149][0]) and pose == self.seen[149][1], same)"
+  },
+  {
+    "claim": "A group goes after a leader",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(P[1, 0] - P[0, 0], 15)"
+  },
+  {
+    "claim": "A herd runs from a threat",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(near(self.fled), 3)"
+  },
+  {
+    "claim": "Hooves follow the terrain",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(abs(np.median(gap)), 0.04)"
+  },
+  {
+    "claim": "Nobody climbs ground that is too steep, even when fleeing",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(self.fled[..., 1, 3].max(), 14.6)"
+  },
+  {
+    "claim": "Birds fly around a tower",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertFalse(np.any(np.all(np.abs(V - [0, 0, 10]) < [2.99, 2.99, 19.99], -1)), f)"
+  },
+  {
+    "claim": "Birds point where they fly",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(np.percentile(np.sum(v * nose[1:-1], -1), 5), math.cos(math.radians(12)))"
+  },
+  {
+    "claim": "Birds lean into turns",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(np.mean(np.sign(left[hard]) == -np.sign(rate[hard])), 0.95)"
+  },
+  {
+    "claim": "Bounds hold a flock",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess((np.abs(P - [0, 80, 20]) - [25, 25, 12]).max(), 1.5)"
+  },
+  {
+    "claim": "5000 people keep apart",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(min(tree.find_n(p, 2)[1][2] for p in P), 0.8)  # meters between middles"
+  },
+  {
+    "claim": "Colors vary per agent and stay when a close-up character takes over, in a real render",
+    "test": "tests/crowd_blender.py",
+    "line": "np.testing.assert_array_equal(np.argmax(full, 1), picks)"
+  },
+  {
+    "claim": "A close-up character follows its agent within 6 cm",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(max(off), 0.06, i)"
+  },
+  {
+    "claim": "Planted feet of a close-up character move less than 0.2 mm a frame in the median, turns included",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(np.median(slip), 0.0002, i)  # the body turns over the foot, the foot stays put"
+  },
+  {
+    "claim": "Refused calls change nothing",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertEqual(state(), before, (tool, args))"
+  },
+  {
+    "claim": "Each agent takes the allowed velocity closest to the one it wants",
+    "test": "tests/crowd_math.py",
+    "line": "self.assertLess(np.linalg.norm(v[0] - want[0]), np.linalg.norm(all_v[ok] - want[0], axis=-1).min() + 1e-6)"
+  },
+  {
+    "claim": "The way around a wall is the shortest within 8 percent",
+    "test": "tests/crowd_math.py",
+    "line": "self.assertAlmostEqual(got / min(corner), 1, delta=0.08)"
+  },
+  {
+    "claim": "Steps cover exactly the ground walked",
+    "test": "tests/crowd_math.py",
+    "line": "np.testing.assert_allclose(turned * 1.4 * size, moved[1:].sum(0), rtol=1e-9)"
+  },
+  {
+    "claim": "A close-up character exports to GLB with its skin and its own path, and no other clip",
+    "test": "tests/crowds.py",
+    "line": "assert g[\"skins\"] and [a[\"name\"] for a in g[\"animations\"]] == [f\"Hero{hero}Path\"] and len(g[\"animations\"][0][\"channels\"]) > 20, \"the character must bring its own path and no other clip\""
+  },
+  {
+    "claim": "People pick up speed no faster than about 1 m/s each second, and frightened animals no faster than about 6",
+    "test": "tests/crowd_math.py",
+    "line": "self.assertLess(np.diff(calm, axis=0).max() / DT, 1.05)"
+  },
+  {
+    "claim": "Forty people who all cross the same middle get through, with five different seeds",
+    "test": "tests/crowd_math.py",
+    "line": "self.assertLess(np.linalg.norm(out[-1] + P, axis=-1).max(), 1.0, seed)"
+  },
+  {
+    "claim": "A walking crowd with a route is already on its way on the first frame",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertGreater(np.median(speed[0]), 1.0)"
+  },
+  {
+    "claim": "Soles stay within about a centimeter of the floor while people change between standing and walking speeds",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(np.abs(low[n + k * steps:n + (k + 1) * steps]).max(), 0.012, (a, b))"
+  },
+  {
+    "claim": "The lighter copies keep the character's surface within 2 cm in every pose, with no skin stretched between a hand and a thigh",
+    "test": "tests/crowd_blender.py",
+    "line": "self.assertLess(max(tree.find_nearest(V[list(p.vertices)].mean(0))[3] for p in thin[k].data.polygons), 0.02, k)"
+  }
+]

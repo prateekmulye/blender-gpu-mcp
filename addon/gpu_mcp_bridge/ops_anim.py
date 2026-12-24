@@ -191,6 +191,14 @@ def op_rig_bind(args):
 
 def op_pose_keys(args):
     rig = _armature(_name(args, "armature"))
+    if rig.library is not None or (rig.override_library and rig.override_library.is_system_override):
+        raise OpError("pose_keys requires an editable local armature")
+    ad = rig.animation_data
+    action = ad.action if ad else None
+    linked = action is not None and action.library is not None
+    if linked and not args.get("copy_linked_action"):
+        raise OpError("active action is linked; set copy_linked_action to make a local copy")
+    action_name = _name(args, "action", required=False)
     keys = args.get("keys")
     if not isinstance(keys, list) or not 1 <= len(keys) <= 512:
         raise OpError("keys must list 1 to 512 poses")
@@ -213,6 +221,22 @@ def op_pose_keys(args):
             total += 1
     if total > MAX_KEYS:
         raise OpError(f"at most {MAX_KEYS} bone keys per call")
+    if linked:
+        slot = getattr(ad, "action_slot", None)
+        local = action.copy()
+        try:
+            ad.action = local
+            if ad.action != local:
+                raise OpError("Blender refused the copied action")
+            if slot is not None:
+                ad.action_slot = next(s for s in local.slots if s.identifier == slot.identifier)
+        except (AttributeError, RuntimeError, StopIteration, TypeError) as exc:
+            if ad.action == local:
+                ad.action = action
+                if slot is not None:
+                    ad.action_slot = slot
+            bpy.data.actions.remove(local)
+            raise OpError("could not assign a local copy of the active action") from exc
     frames = set()
     for fr, bn, rot, loc, scl in plan:
         pb = rig.pose.bones[bn]
@@ -228,8 +252,8 @@ def op_pose_keys(args):
             pb.keyframe_insert("scale", frame=fr)
         frames.add(fr)
     _style(_fcurves(rig), frames, interp, easing, cycle)
-    if args.get("action"):
-        rig.animation_data.action.name = _name(args, "action")
+    if action_name:
+        rig.animation_data.action.name = action_name
     act = rig.animation_data.action
     return {"armature": rig.name, "action": act.name, "keys": total,
             "frames": [min(frames), max(frames)], "channels": len(_fcurves(rig))}
@@ -243,6 +267,8 @@ def op_animate(args):
     if not hasattr(owner, "bl_rna") or isinstance(owner, bpy.types.bpy_prop_collection):
         raise OpError("target must be a single item")
     prop = args.get("prop")
+    if isinstance(prop, str) and prop not in owner.bl_rna.properties and hasattr(owner, "keys") and prop in owner.keys():
+        return _animate_custom(owner, prop, args)
     if not isinstance(prop, str) or prop not in owner.bl_rna.properties:
         raise OpError(f"{args.get('target')} has no setting {prop!r}")
     p = owner.bl_rna.properties[prop]
@@ -286,6 +312,37 @@ def op_animate(args):
     fcs = _fcurves(idb, path)
     if index is not None:
         fcs = [f for f in fcs if f.array_index == index]
+    _style(fcs, {fr for fr, _ in plan}, interp, easing, cycle)
+    return {"target": args["target"], "prop": prop, "path": path, "keys": len(plan),
+            "frames": [min(f for f, _ in plan), max(f for f, _ in plan)], "curves": len(fcs)}
+
+
+def _animate_custom(owner, prop, args):
+    """Key a custom property, such as a rig slider, inside its own limits."""
+    from .ops_drive import prop_path
+    path, _, tail = prop_path(owner, prop, "target")
+    old = owner[prop]
+    if hasattr(old, "__len__"):
+        raise OpError(f"{prop} is a list; only single numbers can be keyed")
+    ui = owner.id_properties_ui(prop).as_dict() if not isinstance(old, bool) else {}
+    keys = args.get("keys")
+    if not isinstance(keys, list) or not 1 <= len(keys) <= MAX_KEYS:
+        raise OpError(f"keys must list 1 to {MAX_KEYS} [frame, value] pairs")
+    interp, easing, cycle = _check_style(args)
+    plan = []
+    for i, k in enumerate(keys):
+        if not isinstance(k, list) or len(k) != 2:
+            raise OpError(f"keys[{i}] must be [frame, value]")
+        v = k[1]
+        if isinstance(old, bool) != isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or (isinstance(old, int) and v != int(v)):
+            raise OpError(f"keys[{i}][1] does not fit {prop}, which is {type(old).__name__}")
+        if not ui.get("min", -math.inf) <= v <= ui.get("max", math.inf):
+            raise OpError(f"keys[{i}][1] must be between {ui['min']} and {ui['max']}")
+        plan.append((_frame(k[0], f"keys[{i}][0]"), type(old)(v)))
+    for fr, v in plan:
+        owner[prop] = v
+        owner.keyframe_insert(tail, frame=fr)
+    fcs = _fcurves(owner.id_data, path)
     _style(fcs, {fr for fr, _ in plan}, interp, easing, cycle)
     return {"target": args["target"], "prop": prop, "path": path, "keys": len(plan),
             "frames": [min(f for f, _ in plan), max(f for f, _ in plan)], "curves": len(fcs)}

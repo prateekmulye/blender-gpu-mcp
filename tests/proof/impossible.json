@@ -1,0 +1,141 @@
+{
+ "suite": "tests/impossible.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 13,
+   "refused": 0
+  },
+  "ambiguous_object": {
+   "ok": 3,
+   "refused": 3
+  },
+  "anim_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "animate": {
+   "ok": 2,
+   "refused": 0
+  },
+  "armature_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "camera_lens": {
+   "ok": 1,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 7,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "handoff_pack": {
+   "ok": 7,
+   "refused": 0
+  },
+  "hyper_object": {
+   "ok": 4,
+   "refused": 1
+  },
+  "hyper_slice": {
+   "ok": 2,
+   "refused": 2
+  },
+  "impossible_check": {
+   "ok": 11,
+   "refused": 1
+  },
+  "impossible_object": {
+   "ok": 9,
+   "refused": 5
+  },
+  "impossible_travel": {
+   "ok": 5,
+   "refused": 2
+  },
+  "keyframe": {
+   "ok": 8,
+   "refused": 0
+  },
+  "mesh_edit": {
+   "ok": 4,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "portal_pair": {
+   "ok": 2,
+   "refused": 0
+  },
+  "portal_send": {
+   "ok": 3,
+   "refused": 2
+  },
+  "pose_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_settings": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 9,
+   "refused": 0
+  },
+  "rig_bind": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 8,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 4,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 5,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 4,
+   "refused": 0
+  },
+  "surface_morph": {
+   "ok": 2,
+   "refused": 0
+  },
+  "time_solid": {
+   "ok": 1,
+   "refused": 2
+  },
+  "toolsets": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

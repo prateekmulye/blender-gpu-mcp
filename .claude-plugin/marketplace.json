@@ -10,7 +10,7 @@
       "name": "bgmcp",
       "source": "./",
       "description": "Film and game studio skills, commands and agents for the blender-gpu-mcp server.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }

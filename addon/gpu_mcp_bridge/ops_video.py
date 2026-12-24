@@ -30,7 +30,17 @@ MODIFIERS = {
     "white_balance": ("WHITE_BALANCE", {}),
     "tonemap": ("TONEMAP", {"key": ("key", 0, 1), "gamma": ("gamma", 0.001, 3)}),
     "hue_correct": ("HUE_CORRECT", {}),
+    "curves": ("CURVES", {}),
+    "mask": ("MASK", {}),
+    "compositor": ("COMPOSITOR", {}),
+    "sound_equalizer": ("SOUND_EQUALIZER", {}),
+    "pitch": ("PITCH", {"semitones": ("semitones", -12, 12), "cents": ("cents", -100, 100)}),
+    "echo": ("ECHO", {"delay": ("delay", 0, 10), "feedback": ("feedback", 0, 1), "mix": ("mix", 0, 1)}),
 }
+# Effect strips and how many strips each one works on.
+EFFECTS = {"glow": 1, "blur": 1, "speed": 1, "alpha_over": 2, "alpha_under": 2, "add": 2, "subtract": 2, "multiply": 2,
+           "color_mix": 2, "compositor": 2, "multicam": 0}
+EFFECT_TYPES = {"blur": "GAUSSIAN_BLUR", "color_mix": "COLORMIX"}
 
 
 def _sed(scene=None):
@@ -94,7 +104,15 @@ TEXT_ALIGN = {"left": "LEFT", "center": "CENTER", "right": "RIGHT"}
 
 
 def op_strip_add(args):
-    kind = _choice(args, "kind", None, ("movie", "image", "sound", "scene", "color", "text", "adjustment", "clip", "mask"))
+    kind = _choice(args, "kind", None, ("movie", "image", "sound", "scene", "color", "text", "adjustment", "clip", "mask", "meta", *EFFECTS))
+    inputs = args.get("inputs", [])
+    if not isinstance(inputs, list) or len(inputs) > 64 or (inputs and kind != "meta" and kind not in EFFECTS):
+        raise OpError("inputs lists the strips an effect or a meta strip works on")
+    inputs = [_strip(i) for i in inputs]
+    if kind in EFFECTS and len(inputs) != EFFECTS[kind] and not (kind == "compositor" and len(inputs) < 2):
+        raise OpError(f"{kind} works on {EFFECTS[kind]} strip(s): name them in inputs")
+    if kind == "meta" and not inputs:
+        raise OpError("name the strips to group in inputs")
     sed = _sed()
     name = _name(args, "name")
     if sed.strips_all.get(name):
@@ -164,6 +182,15 @@ def op_strip_add(args):
         if mask is None:
             raise OpError("no such mask")
         s = st.new_mask(name=name, mask=mask, channel=ch, frame_start=start)
+    elif kind == "meta":
+        s = st.new_meta(name=name, channel=ch, frame_start=min(i.left_handle for i in inputs))
+        for i in inputs:
+            if i.name not in s.strips:  # Blender brings strips joined by a transition along together
+                i.move_to_meta(s)
+        s.right_handle = max(i.right_handle for i in s.strips)  # a new group is one frame long until told otherwise
+    elif kind in EFFECTS:
+        s = st.new_effect(name=name, type=EFFECT_TYPES.get(kind, kind.upper()), channel=ch, frame_start=start, length=length or 48,
+                          **{f"input{n + 1}": i for n, i in enumerate(inputs)})
     else:
         etype = {"color": "COLOR", "text": "TEXT", "adjustment": "ADJUSTMENT"}[kind]
         plan = {}
@@ -300,7 +327,7 @@ def op_strip_edit(args):
         for m in list(s.modifiers):
             s.modifiers.remove(m)
         for i, (mtype, vals) in enumerate(mplan):
-            m = s.modifiers.new(name=f"{mtype.lower()}.{i}", type=mtype)
+            m = _sound_modifier(s, mtype) if s.type == "SOUND" else s.modifiers.new(name=f"{mtype.lower()}.{i}", type=mtype)
             for k, v in vals.items():
                 setattr(m, k, v)
     if fade_in:
@@ -309,6 +336,25 @@ def op_strip_edit(args):
         _fade(s, fade_out, False)
     _fit_scene(args)
     return _summary(s)
+
+
+def _sound_modifier(s, mtype):
+    """Blender 5.3 only adds these through the editor's own operator."""
+    from .ops_rna import _editor
+    op = "sequencer.strip_modifier_add"
+    ed, before = _sed(), [(x, x.select) for x in _sed().strips_all]
+    for x, _ in before:
+        x.select = x == s
+    ed.active_strip = s
+    try:
+        with _editor(op, None, None) as ctx, bpy.context.temp_override(**(ctx or {})):
+            bpy.ops.sequencer.strip_modifier_add(type=mtype)
+    except (RuntimeError, TypeError) as e:
+        raise OpError(f"{s.name} is a sound: it takes sound_equalizer, pitch or echo ({str(e).strip()[:120]})")
+    finally:
+        for x, was in before:
+            x.select = was
+    return s.modifiers[-1]
 
 
 def op_strip_split(args):

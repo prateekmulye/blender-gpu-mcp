@@ -1,0 +1,61 @@
+{
+ "suite": "tests/precise_check.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 6,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 2,
+   "refused": 0
+  },
+  "boolean": {
+   "ok": 5,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 2,
+   "refused": 0
+  },
+  "precise_export": {
+   "ok": 3,
+   "refused": 1
+  },
+  "precise_inspect": {
+   "ok": 1,
+   "refused": 1
+  },
+  "precise_model": {
+   "ok": 8,
+   "refused": 0
+  },
+  "precise_place": {
+   "ok": 2,
+   "refused": 0
+  },
+  "precise_tx": {
+   "ok": 5,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

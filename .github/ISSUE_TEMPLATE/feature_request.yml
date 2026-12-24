@@ -1,0 +1,22 @@
+name: Feature request
+description: A Blender area, tool or workflow you want the server to cover
+labels: [enhancement]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to make?
+      description: The asset, shot or pipeline step, and where it goes next (game engine, video model, renderer).
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I understand the server will not add a tool that runs arbitrary Python or reaches the network.
+          required: true

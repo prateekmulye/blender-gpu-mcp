@@ -1,0 +1,57 @@
+{
+ "suite": "tests/crowds.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "creature_new": {
+   "ok": 2,
+   "refused": 1
+  },
+  "crowd_cast": {
+   "ok": 3,
+   "refused": 3
+  },
+  "crowd_info": {
+   "ok": 3,
+   "refused": 2
+  },
+  "crowd_new": {
+   "ok": 4,
+   "refused": 3
+  },
+  "crowd_promote": {
+   "ok": 1,
+   "refused": 3
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_settings": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

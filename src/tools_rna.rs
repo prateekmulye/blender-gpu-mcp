@@ -42,7 +42,7 @@ fn link() -> Value {
 pub fn tools() -> Vec<Tool> {
     let t = |n, d, s| Tool::new("advanced", n, d, s);
     vec![
-        t("describe", "Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).",
+        t("describe", "Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).",
           obj(json!({"target":target(ADDR),"props":{"type":"array","maxItems":128,"items":{"type":"string","maxLength":96}},
                      "detail":{"type":"boolean","description":"Include type, range, enum options and description for every setting."},
                      "types":{"type":"string","maxLength":64},"filter":{"type":"string","maxLength":64,"description":"Substring filter for types."},
@@ -66,12 +66,14 @@ pub fn tools() -> Vec<Tool> {
                                   "items":{"type":"object"}},
                      "nodes":{"type":"array","maxItems":512,"items":node_spec()},
                      "links":{"type":"array","maxItems":1024,"items":link()},
-                     "unlink":{"type":"array","maxItems":256,"items":{"type":"object"}},
+                     "unlink":{"type":"array","maxItems":256,"description":"Cut what goes into an input: {to: [node, input]}.","items":{"type":"object"}},
                      "beyond_soft":soft()}), &["tree"])).timeout(600),
-        t("run_op", "Run one of Blender's operators (mesh, object, uv, curve, armature, pose, anim, sculpt, paint, particle, rigidbody, ptcache, sequencer, clip, mask, node, transform, ...), e.g. mesh.bevel, mesh.extrude_region_move, uv.smart_project. objects are selected (first is active); mode enters EDIT/SCULPT/POSE/... for the call and returns to object mode. Meshes are restored if it fails. File, script, preference and window operators are refused.",
+        t("run_op", "Run one of Blender's operators (mesh, object, uv, curve, armature, pose, anim, sculpt, paint, particle, rigidbody, ptcache, sequencer, clip, mask, node, transform, ...), e.g. mesh.bevel, mesh.extrude_region_move, uv.smart_project. objects are selected (first is active); mode enters EDIT/SCULPT/POSE/... for the call and returns to object mode. Meshes are restored if it fails. Operators of the graph, dope sheet, NLA, UV, video, clip, mask and node editors work too, with nothing on screen. File, script, preference and window operators are refused.",
           obj(json!({"op":{"type":"string","minLength":3,"maxLength":96},"props":props("Operator settings; macro steps take an object, e.g. {\"TRANSFORM_OT_translate\":{\"value\":[0,0,1]}}."),
                      "objects":{"type":"array","maxItems":256,"items":name("Object.")},
-                     "mode":{"type":"string","enum":["OBJECT","EDIT","SCULPT","POSE","VERTEX_PAINT","WEIGHT_PAINT","TEXTURE_PAINT","PARTICLE_EDIT","PAINT_GREASE_PENCIL","EDIT_GREASE_PENCIL","SCULPT_GREASE_PENCIL","WEIGHT_GREASE_PENCIL","VERTEX_GREASE_PENCIL"]},
+                     "mode":{"type":"string","enum":["OBJECT","EDIT","SCULPT","POSE","VERTEX_PAINT","WEIGHT_PAINT","TEXTURE_PAINT","PARTICLE_EDIT","PAINT_GREASE_PENCIL","EDIT_GREASE_PENCIL","SCULPT_GREASE_PENCIL","WEIGHT_GREASE_PENCIL","VERTEX_GREASE_PENCIL","SCULPT_CURVES"]},
+                     "editor":{"type":"string","enum":["VIEW_3D","UV","GRAPH_EDITOR","DOPESHEET_EDITOR","NLA_EDITOR","NODE_EDITOR","CLIP_EDITOR","SEQUENCE_EDITOR"],"description":"Run it in this editor, for operators several editors share: transform.rotate in UV turns UVs. Usually found by itself."},
+                     "data":{"type":"string","maxLength":256,"description":"What the operator's editor should show: movieclips/<name>, masks/<name>, images/<name>, or a node tree such as materials/<name>/node_tree or node_groups/<name>."},
                      "select":{"type":"string","enum":["all","none"],"description":"EDIT mode: select everything or nothing first."},
                      "beyond_soft":soft()}), &["op"])).timeout(900),
     ]

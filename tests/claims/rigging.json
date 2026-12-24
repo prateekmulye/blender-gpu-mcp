@@ -1,0 +1,147 @@
+[
+  {
+    "claim": "Building a control rig moves the rest pose by less than 0.05 mm",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(moved[0], 0.05)"
+  },
+  {
+    "claim": "Removing a control rig leaves the skeleton, its bone groups, drivers and constraints as they were",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertEqual([(c.name, c.is_visible) for c in man.rig.data.collections_all], groups)"
+  },
+  {
+    "claim": "Hands and feet arrive within half a millimeter of the place asked for",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(max(misses), 5e-4)"
+  },
+  {
+    "claim": "Knees bend forward when a foot is placed",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertGreater(knee.dot(front), 0.1 * leg, \"knees bend forward\")"
+  },
+  {
+    "claim": "A hand told only where to go gets an elbow that points down or back",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertGreater(-elbow.dot(front) - elbow.dot(UP), 0, \"elbows point down or back\")"
+  },
+  {
+    "claim": "Feet stay planted while the body crouches",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(slide, 5e-4)"
+  },
+  {
+    "claim": "Foot roll lifts the heel with the ball of the foot on the ground",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess((man.head(f\"toe.{s}\") - ball).length, 5e-4, \"the ball stays down\")"
+  },
+  {
+    "claim": "The fist slider closes the fingers towards the palm on both hands",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(down.normalized().z, 0, \"fingers close towards the palm, which faces down\")"
+  },
+  {
+    "claim": "Knees and elbows stop at their human limits",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(bend(\"upper_leg.L\", \"lower_leg.L\", \"foot.L\"), -JOINT_LIMITS[\"lower_leg\"][0][0] + 1)"
+  },
+  {
+    "claim": "A placed hand cannot turn further than a wrist goes",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(math.degrees(wrist), JOINT_LIMITS[\"hand\"][0][1] + 5)"
+  },
+  {
+    "claim": "Both eyes aim at the look target within a degree",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(off, 1)"
+  },
+  {
+    "claim": "A refused rigging call changes nothing",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertEqual(state(), before)"
+  },
+  {
+    "claim": "Clips copied onto the controls stay within 1 mm and half a degree, with IK or FK",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(mm, 1)"
+  },
+  {
+    "claim": "A clip baked back from the controls stays within 1 mm of the original",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(max(g[0] for g in gaps), 1)"
+  },
+  {
+    "claim": "Controls baked to a clip play on a rig of another size",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(math.degrees(turn(man).angle(turn(other))), 1)"
+  },
+  {
+    "claim": "A change laid over a walk leaves the legs walking",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(apart(was, now, legs)[0], 1e-3, \"the legs keep walking\")"
+  },
+  {
+    "claim": "Switching between IK and FK moves the body by less than half a millimeter",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(worst, 0.5)"
+  },
+  {
+    "claim": "A hand set to follow the chest rides along with it",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess((a.translation - b.translation).length, 5e-4, \"the hand rides along with the chest\")"
+  },
+  {
+    "claim": "Plain clips play on a rigged character exactly as on a bare one",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(apart(*seen)[0], 0.01)"
+  },
+  {
+    "claim": "Control bones are left out of the exported GLB",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertFalse([n for n in nodes if n.startswith((\"c_\", \"m_\"))])"
+  },
+  {
+    "claim": "Custom properties arrive in the GLB as extras",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertEqual(nodes[\"Crate\"][\"extras\"], {\"health\": 80, \"kind\": \"loot\"})"
+  },
+  {
+    "claim": "A driver follows a distance through its points",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertAlmostEqual(shown(door).scale.x, want, 4)"
+  },
+  {
+    "claim": "Drivers never hold a formula",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertFalse(any(f.driver.type == \"SCRIPTED\""
+  },
+  {
+    "claim": "Drivers that would drive themselves are refused",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertIn(word, self.refused(\"driver\", target=\"objects/Door\", **args))"
+  },
+  {
+    "claim": "Custom properties are kept in the .blend file with their limits",
+    "test": "tests/rig_blender.py",
+    "line": "got, \"kept in the file\")"
+  },
+  {
+    "claim": "A mirrored pose is a true mirror image within half a millimeter",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertLess(worst, 0.5, \"left and right swap exactly\")"
+  },
+  {
+    "claim": "Poses move by the size of the character",
+    "test": "tests/rig_blender.py",
+    "line": "self.assertAlmostEqual(big.rig.pose.bones[big.role[\"hips\"]].location.length, 0.4, 3)"
+  },
+  {
+    "claim": "A Rigify hand follows its control",
+    "test": "tests/rig_blender.py",
+    "line": "\"the hand follows its control\")"
+  },
+  {
+    "claim": "Rigging files stay inside the project folder",
+    "test": "tests/rigging.py",
+    "line": "s(\"pose_library\", ok=False, action=\"import\", import_from=\"/etc/passwd\")"
+  }
+]

@@ -1,0 +1,117 @@
+{
+ "suite": "bench/models.py",
+ "tools": {
+  "add_light": {
+   "ok": 2,
+   "refused": 0
+  },
+  "add_modifier": {
+   "ok": 2,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 74,
+   "refused": 0
+  },
+  "bake_physics": {
+   "ok": 2,
+   "refused": 2
+  },
+  "boolean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "cloth": {
+   "ok": 1,
+   "refused": 0
+  },
+  "collision": {
+   "ok": 1,
+   "refused": 0
+  },
+  "convert": {
+   "ok": 1,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 1,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 26,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "find_tools": {
+   "ok": 35,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 4,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 24,
+   "refused": 0
+  },
+  "mesh_edit": {
+   "ok": 2,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 33,
+   "refused": 2
+  },
+  "ocean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render_sprites": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 41,
+   "refused": 0
+  },
+  "rigid_body": {
+   "ok": 2,
+   "refused": 0
+  },
+  "run_tool": {
+   "ok": 35,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 25,
+   "refused": 0
+  },
+  "text_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 3,
+   "refused": 0
+  },
+  "turntable": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

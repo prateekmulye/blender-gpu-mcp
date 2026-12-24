@@ -21,7 +21,7 @@ Enable: `toolsets {"enable":["vfx","render","advanced"]}`.
 **Fire and smoke.** A domain box around the effect, a flow mesh as the source:
 `fluid` with `{"domain":"SmokeDomain","kind":"gas","resolution":96,"frames":[1,120],"noise":true,"flows":[{"object":"Burner","kind":"both","fuel":1.2,"temperature":2}]}`, then `bake_physics` with `{"frames":[1,120]}`. Use resolution 64 to preview, 128-256 for finals. Mantaflow needs the full Blender app (it aborts inside the `bpy` module).
 
-**Destruction.** Split a wall into pieces (`mesh_edit` `separate`, or several cubes), `rigid_body` all pieces, join neighbours with `rigid_connect` `fixed` and a `break_threshold`, hit it with an active body or a `force_field`. Then `bake_physics`.
+**Destruction.** Enable `destruct` and load the destruction skill: pieces, breakable bonds, impacts, and debris and dust from the recorded hits.
 
 **Debris and sparks.** `particles` emitter with high `velocity`, short `lifetime` (10-30), `gravity` 1, `render` `object` with a small chunk mesh. Sparks: tiny emissive spheres plus `glare` `streaks`.
 

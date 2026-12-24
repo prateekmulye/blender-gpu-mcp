@@ -1,0 +1,257 @@
+{
+ "suite": "tests/together.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 8,
+   "refused": 0
+  },
+  "biped_new": {
+   "ok": 3,
+   "refused": 0
+  },
+  "boolean": {
+   "ok": 1,
+   "refused": 0
+  },
+  "brush_stroke": {
+   "ok": 1,
+   "refused": 0
+  },
+  "cell_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "city_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "clip_use": {
+   "ok": 2,
+   "refused": 0
+  },
+  "control_keys": {
+   "ok": 1,
+   "refused": 0
+  },
+  "control_rig": {
+   "ok": 1,
+   "refused": 0
+  },
+  "crowd_cast": {
+   "ok": 1,
+   "refused": 0
+  },
+  "crowd_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "crowd_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "destruct_bake": {
+   "ok": 1,
+   "refused": 0
+  },
+  "destruct_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "edit_check": {
+   "ok": 1,
+   "refused": 0
+  },
+  "edit_export": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exchange_check": {
+   "ok": 1,
+   "refused": 0
+  },
+  "fluids_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "fracture": {
+   "ok": 1,
+   "refused": 0
+  },
+  "fracture_bond": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gait_cycle": {
+   "ok": 2,
+   "refused": 0
+  },
+  "handoff_pack": {
+   "ok": 1,
+   "refused": 0
+  },
+  "impossible_check": {
+   "ok": 3,
+   "refused": 0
+  },
+  "impossible_object": {
+   "ok": 1,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 3,
+   "refused": 0
+  },
+  "matter": {
+   "ok": 2,
+   "refused": 0
+  },
+  "matter_bake": {
+   "ok": 1,
+   "refused": 0
+  },
+  "matter_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 9,
+   "refused": 0
+  },
+  "micro_info": {
+   "ok": 4,
+   "refused": 0
+  },
+  "micro_stage": {
+   "ok": 1,
+   "refused": 0
+  },
+  "motion_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "portal_pair": {
+   "ok": 1,
+   "refused": 0
+  },
+  "portal_send": {
+   "ok": 2,
+   "refused": 0
+  },
+  "precise_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "prop_new": {
+   "ok": 2,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rig_info": {
+   "ok": 3,
+   "refused": 0
+  },
+  "rig_transfer": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rigid_body": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scatter": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scene_check": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 3,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strike": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 1,
+   "refused": 0
+  },
+  "style_apply": {
+   "ok": 2,
+   "refused": 0
+  },
+  "style_recipe": {
+   "ok": 1,
+   "refused": 0
+  },
+  "surface_material": {
+   "ok": 3,
+   "refused": 0
+  },
+  "terrain_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "terrain_shape": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 1,
+   "refused": 0
+  },
+  "usd_export": {
+   "ok": 1,
+   "refused": 0
+  },
+  "virus_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "water_surface": {
+   "ok": 1,
+   "refused": 0
+  },
+  "wet_surface": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_report": {
+   "ok": 3,
+   "refused": 0
+  },
+  "world_sky": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

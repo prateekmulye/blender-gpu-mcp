@@ -1,0 +1,57 @@
+{
+ "suite": "tests/scene_check.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 12,
+   "refused": 1
+  },
+  "animate": {
+   "ok": 1,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 2,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 3,
+   "refused": 0
+  },
+  "guide": {
+   "ok": 1,
+   "refused": 0
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 4,
+   "refused": 0
+  },
+  "mesh_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 2,
+   "refused": 0
+  },
+  "scene_check": {
+   "ok": 14,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 4,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 11,
+   "refused": 5
+  }
+ }
+}

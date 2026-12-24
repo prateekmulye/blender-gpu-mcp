@@ -1,0 +1,57 @@
+{
+ "suite": "tests/destruct.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 3,
+   "refused": 0
+  },
+  "crumble": {
+   "ok": 1,
+   "refused": 1
+  },
+  "delete_object": {
+   "ok": 2,
+   "refused": 0
+  },
+  "destruct_bake": {
+   "ok": 3,
+   "refused": 3
+  },
+  "destruct_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "fracture": {
+   "ok": 4,
+   "refused": 2
+  },
+  "fracture_bond": {
+   "ok": 1,
+   "refused": 1
+  },
+  "impact_debris": {
+   "ok": 2,
+   "refused": 2
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "rigid_body": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strike": {
+   "ok": 1,
+   "refused": 2
+  }
+ }
+}

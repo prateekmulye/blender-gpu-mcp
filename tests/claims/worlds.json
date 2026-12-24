@@ -1,0 +1,132 @@
+[
+ {
+  "claim": "The same seed and arguments give exactly the same terrain, for every preset",
+  "test": "tests/worlds.py",
+  "line": "self.assertTrue(np.array_equal(a, heights(\"Land\")))"
+ },
+ {
+  "claim": "Eroded land drains: water has a way down from every point of the terrain",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess((fill - t.h).max(), np.ptp(t.h) * 1e-6)"
+ },
+ {
+  "claim": "Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65",
+  "test": "tests/worlds.py",
+  "line": "self.assertTrue(-0.65 < after < -0.35, after)"
+ },
+ {
+  "claim": "Rain erosion accounts for all the soil it moves",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(res[\"rain\"][\"balance_error\"], 1e-9)"
+ },
+ {
+  "claim": "Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(steep, 0.005)"
+ },
+ {
+  "claim": "A river's water surface never runs uphill",
+  "test": "tests/worlds.py",
+  "line": "self.assertLessEqual(np.diff(z).max(), 0)"
+ },
+ {
+  "claim": "A saved heightmap comes back within one step of 16 bits",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(err, np.ptp(h0) / 65535 * 1.1)"
+ },
+ {
+  "claim": "Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(max(gaps), res[\"skirt\"])"
+ },
+ {
+  "claim": "A road never climbs faster than max_grade (within 0.1 percentage points)",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess((np.abs(np.diff(mid[:, 2])) / run).max() * 100, grade + 0.1)"
+ },
+ {
+  "claim": "The ground never pokes through a road",
+  "test": "tests/worlds.py",
+  "line": "self.assertGreater(min(clear), 0, \"the ground pokes through the road\")"
+ },
+ {
+  "claim": "route moves less than half the soil of a straight road over the same mountains",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(moved[True], moved[False] * 0.5)"
+ },
+ {
+  "claim": "City buildings never overlap",
+  "test": "tests/worlds.py",
+  "line": "self.assertGreater(self.apart(p, polys[j]), -1e-3, \"two buildings overlap\")"
+ },
+ {
+  "claim": "Every city street can be reached from every other",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(self.street_pieces(blocks), 1, \"every street can be reached from every other\")"
+ },
+ {
+  "claim": "Scattered instances stand on the surface and obey the distance rules",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(dist, 0.01, \"an instance floats\")"
+ },
+ {
+  "claim": "min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random)",
+  "test": "tests/worlds.py",
+  "line": "self.assertGreater(per, 0.57)"
+ },
+ {
+  "claim": "count places exactly the number asked for",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(len(a), 1234)"
+ },
+ {
+  "claim": "Level of detail follows the live camera, and world_report matches what Blender draws",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual([real.get(str(k), 0) for k in range(4)], rep[\"by_lod\"], \"the report matches what Blender draws\")"
+ },
+ {
+  "claim": "At its switch distance a simpler level strays from the full shape by no more than one pixel",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(int(stray.sum()), 0)"
+ },
+ {
+  "claim": "camera_cull never drops an instance whose origin is in view",
+  "test": "tests/worlds.py",
+  "line": "self.assertFalse(q.w > 0 and abs(q.x) <= q.w * 1.02 and abs(q.y) <= q.w * 1.02, \"a visible instance was dropped\")"
+ },
+ {
+  "claim": "One layer holds a million instances with under a million stored triangles",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(rep[\"triangles_stored\"], 1_000_000)"
+ },
+ {
+  "claim": "With a million trees, level of detail cuts the triangles to draw to under a tenth",
+  "test": "tests/worlds.py",
+  "line": "self.assertLess(rep[\"triangles_on_screen_side\"], rep[\"triangles_without_lod\"] / 10)"
+ },
+ {
+  "claim": "A refused call leaves the scene as it was",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(before, after, \"a refused call changed the scene\")"
+ },
+ {
+  "claim": "Exported trees share their meshes: 200 trees, 2 meshes",
+  "test": "tests/worlds_e2e.py",
+  "line": "assert sum(\"mesh\" in node for node in doc[\"nodes\"]) == 200 and len(doc[\"meshes\"]) == 2, (len(doc[\"nodes\"]), len(doc[\"meshes\"]))"
+ },
+ {
+  "claim": "Plain colours of terrain, roads, buildings and trees reach the GLB",
+  "test": "tests/worlds_e2e.py",
+  "line": "assert max(seen[\"World Ground\"]) < 0.9 and max(max(v) for k, v in seen.items() if k.startswith(\"World Facade\")) < 0.9, seen"
+ },
+ {
+  "claim": "One layer can hold 5 million instances",
+  "test": "tests/worlds.py",
+  "line": "self.assertEqual(res[\"instances\"], 5_000_000)"
+ },
+ {
+  "claim": "One city can hold more than 50,000 buildings",
+  "test": "tests/worlds.py",
+  "line": "self.assertGreater(city[\"buildings\"], 50_000)"
+ }
+]

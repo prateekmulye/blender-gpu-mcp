@@ -1,0 +1,93 @@
+{
+ "suite": "tests/editorial.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 6,
+   "refused": 0
+  },
+  "edit_check": {
+   "ok": 2,
+   "refused": 0
+  },
+  "edit_export": {
+   "ok": 22,
+   "refused": 3
+  },
+  "edit_import": {
+   "ok": 24,
+   "refused": 3
+  },
+  "edit_info": {
+   "ok": 1,
+   "refused": 5
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "markers": {
+   "ok": 3,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 41,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 1,
+   "refused": 0
+  },
+  "scene_use": {
+   "ok": 28,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 40,
+   "refused": 0
+  },
+  "set_timeline": {
+   "ok": 2,
+   "refused": 0
+  },
+  "storyboard": {
+   "ok": 1,
+   "refused": 0
+  },
+  "strip_add": {
+   "ok": 52,
+   "refused": 0
+  },
+  "strip_edit": {
+   "ok": 47,
+   "refused": 0
+  },
+  "strip_split": {
+   "ok": 3,
+   "refused": 0
+  },
+  "subtitles_export": {
+   "ok": 7,
+   "refused": 0
+  },
+  "subtitles_import": {
+   "ok": 7,
+   "refused": 2
+  },
+  "transition": {
+   "ok": 4,
+   "refused": 0
+  },
+  "vse_info": {
+   "ok": 16,
+   "refused": 0
+  }
+ }
+}

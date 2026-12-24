@@ -8,6 +8,7 @@ plate_ingest and continuity_check: the pack's own beauty video (must pass and
 reuse the Blender camera) and a render from a different camera (must fail).
 Uses only the standard library.
 """
+# proof: {exe} {ws}
 import hashlib, json, os, shutil, subprocess, sys
 
 exe, ws = sys.argv[1], os.path.abspath(sys.argv[2])
