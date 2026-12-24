@@ -744,19 +744,19 @@ def _flames(name, size, reach, wide):
     radius = f("ADD", .16, f("MULTIPLY", f("POWER", f("MAXIMUM", along, 0.0), .85), wide - .16))
     rad = f("DIVIDE", f("SQRT", f("ADD", f("MULTIPLY", x, x), f("MULTIPLY", z, z))), radius)
     slow = f("ADD", y, f("MULTIPLY", age, reach * .95))          # the gas streams outward
-    big = n("ShaderNodeTexNoise", {"Vector": n("ShaderNodeCombineXYZ", {0: x, 1: f("MULTIPLY", slow, .55), 2: z}).outputs[0], "W": f("MULTIPLY", age, .9), "Scale": .75, "Detail": 7.0, "Roughness": .62, "Distortion": .9}, noise_dimensions="4D").outputs[0]
+    big = n("ShaderNodeTexNoise", {"Vector": n("ShaderNodeCombineXYZ", {0: x, 1: f("MULTIPLY", slow, .55), 2: z}).outputs[0], "W": f("MULTIPLY", age, .9), "Scale": .95, "Detail": 9.0, "Roughness": .66, "Distortion": .7}, noise_dimensions="4D").outputs[0]
     field = f("SUBTRACT", f("ADD", 1.0, f("MULTIPLY", f("SUBTRACT", big, .5), f("ADD", 1.6, f("MULTIPLY", along, 2.6)))), rad)
     on = f("MULTIPLY", ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .5)), prop("front"), f("SUBTRACT", prop("front"), .16)),
            ramp(f("ADD", along, f("MULTIPLY", f("SUBTRACT", big, .5), .4)), prop("tail"), f("ADD", prop("tail"), .16)))
-    body = f("MULTIPLY", ramp(field, .06, .42), on)
+    body = f("MULTIPLY", ramp(field, .08, .34), on)
     heat = f("MULTIPLY", f("MULTIPLY", ramp(field, .0, 1.0), f("SUBTRACT", 1.15, f("MULTIPLY", along, .55))), on)
     c = n("ShaderNodeValToRGB", {0: heat})
     e = c.color_ramp.elements
     e[0].position, e[0].color = 0.0, (.10, .008, .002, 1)
     e[1].position, e[1].color = 1.0, (1.0, .78, .38, 1)
-    for at, k in ((.22, (.55, .045, .004, 1)), (.45, (1.0, .20, .015, 1)), (.70, (1.0, .46, .08, 1))):
+    for at, k in ((.22, (.80, .06, .004, 1)), (.45, (1.0, .24, .02, 1)), (.70, (1.0, .46, .08, 1))):
         q = e.new(at); q.color = k
-    power = f("ADD", .5, f("MULTIPLY", f("POWER", heat, 1.7), 4.5))
+    power = f("ADD", .55, f("MULTIPLY", f("POWER", heat, 1.9), 11.0))
     thick = f("MULTIPLY", body, 4.2 / (size * .8))
     glow = n("ShaderNodeEmission", {0: c.outputs[0], 1: f("MULTIPLY", thick, power)}).outputs[0]
     soot = n("ShaderNodeVolumeAbsorption", {0: (.10, .07, .05, 1), 1: thick}).outputs[0]
