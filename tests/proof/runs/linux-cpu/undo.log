@@ -9,7 +9,7 @@ says: a batch as an agent wrote it: 0 ok checkpoint saved checkpoint step-11 at 
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/says
 says: the reply names what went back, and a restore that changes nothing says so
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/large
-large: 6 of 12 moves taken back from 2 saves; the last undo took 0.05 s
+large: 6 of 12 moves taken back from 2 saves; the last undo took 0.03 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
@@ -34,5 +34,5 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/stopped
-stopped: 12 undos killed; the scene was whole each time: {'before': 3, 'after': 9}
+stopped: 12 undos killed; the scene was whole each time: {'before': 1, 'after': 11}
 UNDO OK

@@ -135,7 +135,7 @@ def _spot(target):
         return _marked(target[5:])
     copy = one_copy.read(target)
     if copy:
-        return one_copy.find(_obj(copy[0]), copy[1], target)
+        return one_copy.find(_obj(copy[0]), copy[1], target, copy[2])
     passed = []
     if not isinstance(target, str):
         raise OpError("target must be an address such as objects/Cable/data/splines/0/bezier_points/2 (exact_find gives one) or mark:<name>")
@@ -240,7 +240,7 @@ def _again(note, what, answer=None):
         place, who = note["copy"]["landed"] if note.get("state") == "in" else note["copy"]["place"], note["copy"].get("who")
         if place is None:
             got = one_copy.rows(root)
-            if got is not None and who is not None and (got[3] == who).any():
+            if got is not None and who is not None and ((got[3] == who).any() or one_copy.stands(got, note["copy"]["place"])):
                 raise OpError(f"{what}: the copy of {root.name} that it hid is there again, because the scatter was changed. Find it with exact_find and give exact_plan the same request with its address")
             raise OpError(f"{what}: this copy of {root.name} is hidden by the edit. undo brings it back")
         return one_copy.find(root, place, what, who, note["copy"].get("follow", 0.0)), None
@@ -1077,12 +1077,17 @@ def _track(args, want, given):
         spot.refresh()
         at = _middle(spot)[0]
         x, y, z = _project(cam, at)
+        if z < cam.data.clip_start:
+            return x, y, 0.0, 1.0, None
         right = np.array(cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized(), float)[:3, 0]
         per = math.hypot(*(a - b for a, b in zip(_project(cam, at + right * 0.01 * max(z, 1e-6))[:2], (x, y)))) / (0.01 * max(z, 1e-6))  # pixels for one unit at this depth
-        return x, y, z, per, _hidden(cam, at, spot.obj or spot.item, isinstance(spot, one_copy.Copy))
+        hid = _hidden(cam, at, spot.obj or spot.item, isinstance(spot, one_copy.Copy))
+        if spot.pts is None and hid == getattr(spot.item, "name", None):
+            hid = None  # its middle is inside it, and its own front is what is seen
+        return x, y, z, per, hid
     x, y, z, per, hid = look()
     if z <= 0:
-        raise OpError(f"{spot.address} is behind {given.name} in this frame. Give a frame where it is seen")
+        raise OpError(f"{spot.address} is behind {given.name} or right at it in this frame, so it can't be seen. Give a frame where it is seen")
     if real is None:
         size = _middle(spot)[1] if "radius_px" not in want else None
         real = 1.4 * size if size else _num(want, "radius_px", 40, 0.5, 65536) / per  # around all of an object, with room for the soft edge
@@ -1229,9 +1234,12 @@ def _picture_tried(p, args, resolve, shoot, commit):
         w, h = r.resolution_x * r.resolution_percentage / 100, r.resolution_y * r.resolution_percentage / 100
         yy, xx = np.mgrid[:int(h), :int(w)]
         inside = int((((xx + .5 - x * w) ** 2 + (yy + .5 - y * h) ** 2) < (wide * w) ** 2).sum())
-        p.also["picture"] = {"circle_at": [round(x * w, 1), round((1 - y) * h, 1)], "radius_px": round(wide * w, 1), "pixels": inside, "of": int(w) * int(h), "outside": "every other pixel keeps its value"}
+        p.also["picture"] = {"circle_at": [round(x * w, 1), round((1 - y) * h, 1)], "radius_px": round(wide * w, 1), "in_a_picture_of": [int(w), int(h)], "pixels": inside, "outside": "pixels more than one pixel outside the circle keep their value"}
         moving = len(track) > 1 and any(v != track[min(track)] for v in track.values())
         p.also["picture"]["follows"] = f"the target in frames {min(track)}-{max(track)}" if moving else "stays in one place"
+        wides = [q * w for c, q in track.values() if c[0] > -8]
+        if wides and max(wides) - min(wides) > 0.5:
+            p.also["picture"]["follows"] += f", and grows with it: the radius goes from {min(wides):.1f} to {max(wides):.1f} pixels"
         if cam:
             seen_there = _under(cam, (x, y), wide)
             p.also["picture"]["shows"] = seen_there[:12]
@@ -1423,10 +1431,10 @@ def _copy_tried(p, args, resolve, shoot, commit):
                 one_copy.give(mod, **one_copy.NEUTRAL)
             first = one_copy.rows(o) if mod is not None else start
             place = note["copy"]["place"] if note else [float(v) for v in asked.row[12:15]]
-            whose = (note["copy"].get("who"), note["copy"].get("follow", 0.0)) if note else (None, 0.0)
+            whose = (note["copy"].get("who"), note["copy"].get("follow", 0.0)) if note else (asked.who, 0.0)
             if asked is not None and note and one_copy.at(o, place, first, *whose) is None:  # it lost its copy, and is given one again
                 p.notes.append(f"the copy it was about is not at its place any more. The edit is attached to the one at {asked.address.rpartition(':')[2]}")
-                place, whose = [float(v) for v in asked.row[12:15]], (None, 0.0)
+                place, whose = [float(v) for v in asked.row[12:15]], (asked.who, 0.0)
             p.spot = one_copy.find(o, place, f"edit {p.id}" if note else args["target"], *whose)
             if asked is not None and note and asked.k != p.spot.k:
                 raise OpError(f"{p.id} is about {note['called']} already. Give an edit of something else an id of its own")
@@ -1457,7 +1465,7 @@ def _copy_tried(p, args, resolve, shoot, commit):
             return [round(math.degrees(x), 5) for x in v] if k == "Turn" else v
         p.rows = [{"rel": 0, "field": {"Move": "move", "Turn": "turn", "Size": "size", "Hide": "hide"}[k], "how": "copy", "before": show(k, (held or one_copy.NEUTRAL)[k]), "after": show(k, new[k])}
                   for k in (new or {}) if new[k] != (held or one_copy.NEUTRAL)[k]]
-        p.parts = {f"the scatter of {o.name}": digest(*start[:2]) if start else "none", "where the object stands": digest(_matrix(o)), "the modifiers": json.dumps([[m.name, m.show_viewport] for m in o.modifiers if m != mod or had]),
+        p.parts = {f"the scatter of {o.name}": digest(*start[:2], start[3]) if start else "none", "where the object stands": digest(_matrix(o)), "the modifiers": json.dumps([[m.name, m.show_viewport] for m in o.modifiers if m != mod or had]),
                    "the sliders of this edit": json.dumps(held), f"the edit {p.id}": json.dumps(note and [note["state"], ours, len(note["plans"])]), "which copy it is": [round(float(v), 9) for v in place]}
         move = args.get("move") or {}
         if move.get("axes_of"):
@@ -1465,14 +1473,14 @@ def _copy_tried(p, args, resolve, shoot, commit):
         if cam is not None and (args.get("camera") or move.get("space") == "camera"):
             p.parts["the camera"] = digest(cam.name, _matrix(cam), [cam.data.type, cam.data.lens, cam.data.ortho_scale])
         p.digest = digest(json.dumps({k: args.get(k) for k in sorted(FIELDS)}, sort_keys=True), p.parts)
-        p.empty = not p.rows and (stood is None or p.way == "undo" or stood["Place"] == place)
+        p.empty = not p.rows and (stood is None or p.way == "undo" or (stood["Place"], stood["Number"]) == (place, p.who))
         if p.way == "change" and args.get("move"):
             row = {"how": "move", "field": "location", "before": p.spot.get(0, "location"), "after": _f32(np.array(p.spot.get(0, "location")) + np.array(new["Move"]))}
             rows, p.rows = p.rows, [row]
             try:
                 _lost(p, args)
             finally:
-                p.rows, p.empty = rows, not rows and (stood is None or stood["Place"] == place)
+                p.rows, p.empty = rows, not rows and (stood is None or (stood["Place"], stood["Number"]) == (place, p.who))
         if p.way != "undo" and not new["Hide"]:
             p.screen = _screen(p.spot, p.world if p.world is not None else np.zeros(3), cam)
         if p.empty or p.conflicts and not shoot:
@@ -1816,6 +1824,8 @@ def _brief(p):
     res["conflicts"], res["notes"] = p.conflicts, p.notes
     if p.conflicts:
         res["ask"] = "Nothing is written until each conflict has an answer in resolve: " + "; ".join(f"{c['id']}: {' or '.join(c['choices'])}" for c in p.conflicts)
+        if any(c["id"] == "where" for c in p.conflicts):
+            res["ask"] += ". exact_options with show and those addresses makes one numbered picture of them to ask with"
     return res
 
 
@@ -1938,7 +1948,7 @@ def _stale(want, args):
             return base + f"{which['say']} {', '.join(which['choices'])}"
         ask["target"] = spot.address
     elif named and "/copies/" in old["called"]:
-        ask["target"] = one_copy.address(root, old["sub"][1:])
+        ask["target"] = old["called"] if one_copy.read(old["called"]) and old["called"].startswith(f"objects/{root.name}/") else one_copy.address(root, old["sub"][1:])
     elif named:
         ask["target"] = Spot(root, old["sub"]).address
     if named:
@@ -2159,11 +2169,25 @@ def _ray(cam, x, y):
     return m.translation, (m.to_3x3() @ at).normalized()
 
 
+def _unrendered(o):
+    return o.hide_render or bool(o.users_collection) and all(c.hide_render for c in o.users_collection)
+
+
 def _hit(origin, way, far=1e9):
-    ok, at, _n, _i, o, m = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), origin, way, distance=far)
-    if not ok:
+    """The first thing a render shows along a line of sight."""
+    for _ in range(64):  # past guides and stand-ins that only the viewport shows
+        ok, at, _n, _i, o, m = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), origin, way, distance=far)
+        if not ok:
+            return None
+        o = o.original
+        if not _unrendered(o) or (m.translation - o.matrix_world.translation).length > 1e-6:  # its copies can be rendered all the same
+            break
+        gone = (at - origin).length + max(1e-5, at.length * 1e-6)
+        origin, far = origin + way * gone, far - gone
+        if far <= 0:
+            return None
+    else:
         return None
-    o = o.original
     return {"at": at, "object": o, "matrix": m, "copy": (m.translation - o.matrix_world.translation).length > 1e-6 or not np.allclose(np.array(m), np.array(o.matrix_world), atol=1e-5)}
 
 
@@ -2255,7 +2279,7 @@ def _found_copies(args):
     out = sorted((q for q in out if q[0] <= most), key=lambda q: q[0])[:limit]
     rows = []
     for far, o, got, j, world in out:
-        row = {"target": one_copy.address(o, got[0][j, 12:15]), "is": f"one of {len(got[0])} copies on {o.name}, showing {one_copy.Copy(o, j, got).shows}", "at": [round(v, 6) for v in world.tolist()]}
+        row = {"target": one_copy.address(o, got[0][j, 12:15], got[3][j]), "is": f"one of {len(got[0])} copies on {o.name}, showing {one_copy.Copy(o, j, got).shows}", "at": [round(v, 6) for v in world.tolist()]}
         if near is not None:
             row["mm_away"] = float(f"{far * 1000:.4g}")
         if cam:
@@ -2266,11 +2290,11 @@ def _found_copies(args):
             row["pixels_away"] = round(far, 2)
         rows.append(row)
     sure = bool(rows) and (direct is not None or hit is None and (len(out) == 1 or out[1][0] > max(out[0][0] * 3, most * 0.35)))
-    res = {"found": len(rows), "sure": sure, "copies": rows, "notes": ["an address names the place the copy stands at, so a scatter that is changed makes it stale instead of wrong"] if rows else []}
+    res = {"found": len(rows), "sure": sure, "copies": rows, "notes": ["an address names the place and the number of the copy, so a scatter that is changed makes it stale instead of wrong"] if rows else []}
     if sure:
         res["target"] = rows[0]["target"]
     else:
-        res["ask"] = f"{len(rows)} copies fit. Show them with exact_options (show) and ask which one is meant" if rows else "no copy fits. Look wider (within_pixels, within_mm)"
+        res["ask"] = f"{len(rows)} copies fit. Show them with exact_options (show: their targets), which makes one numbered picture and the question to ask" if rows else "no copy fits. Look wider (within_pixels, within_mm)"
     return res
 
 
@@ -2392,7 +2416,7 @@ def _found(args):
     if sure:
         res["target"] = plain[0][1]["target"]
     elif out:
-        res["ask"] = f"{len(plain) or len(rows)} points fit{'' if plain else ', all hidden from this camera'}. Show them with exact_options (show) and ask which one is meant"
+        res["ask"] = f"{len(plain) or len(rows)} points fit{'' if plain else ', all hidden from this camera'}. Show them with exact_options (show: their targets), which makes one numbered picture and the question to ask"
     else:
         res["ask"] = "no point fits. Look wider (within_pixels, within_mm) or name the object"
     return res
@@ -2460,23 +2484,62 @@ def _close_up(cam, at, wide):
     return o
 
 
-def _ringed(path):
-    """Draw a ring around the middle of a picture."""
-    im = bpy.data.images.load(path)
+DIGITS = {"1": "010110010010111", "2": "110001010100111", "3": "110001010001110", "4": "101101111001001", "5": "111100110001110", "6": "011100110101010"}
+
+
+def _loaded(path):
+    im = bpy.data.images.load(path, check_existing=False)
     try:
         w, h = im.size
         a = np.empty(w * h * im.channels, np.float32)
         im.pixels.foreach_get(a)
-        a = a.reshape(h, w, im.channels)
-        yy, xx = np.mgrid[:h, :w]
-        far, r = np.hypot(xx - w / 2, yy - h / 2), min(w, h) * 0.12
-        a[np.abs(far - r) < max(1.5, h / 200)] = [1, 0.35, 0, 1][:im.channels]
-        a[np.abs(far - r - max(2, h / 130)) < max(0.8, h / 400)] = [0, 0, 0, 1][:im.channels]
-        im.pixels.foreach_set(a.ravel())
-        im.file_format = "PNG"
+        return np.dstack([a.reshape(h, w, im.channels)[..., :3], np.ones((h, w), np.float32)])
+    finally:
+        bpy.data.images.remove(im)
+
+
+def _saved(a, path):
+    im = bpy.data.images.new("bgmcp marks", a.shape[1], a.shape[0], alpha=True)
+    try:
+        im.pixels.foreach_set(a.astype(np.float32).ravel())
+        im.file_format, im.filepath_raw = "PNG", path
         im.save()
     finally:
         bpy.data.images.remove(im)
+
+
+def _stamp(a, x, y, number, main=True):
+    """A ring around a place, counted from the bottom left, and its number beside it on a dark plate."""
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[:h, :w]
+    far, r = np.hypot(xx + .5 - x, yy + .5 - y), min(w, h) * (0.12 if main else 0.05)
+    line = max(1.5, h / 200) * (1 if main else 0.7)
+    a[np.abs(far - r - line * 1.6) < line * 0.6] = [0, 0, 0, 1]
+    a[np.abs(far - r) < line] = [1, 0.35, 0, 1] if main else [1, 1, 1, 1]
+    k = max(3, round(h / (45 if main else 80)))  # one dot of the number
+    wide, tall = 5 * k, 7 * k
+    left = int(x + r * 0.75 + 2 * line)
+    left = left if left + wide <= w else int(x - r * 0.75 - 2 * line - wide)
+    low = int(y + r * 0.75 + 2 * line)
+    low = low if low + tall <= h else int(y - r * 0.75 - 2 * line - tall)
+    left, low = min(max(left, 0), max(w - wide, 0)), min(max(low, 0), max(h - tall, 0))
+    a[low:low + tall, left:left + wide] = [0.03, 0.03, 0.03, 1]
+    for n, dot in enumerate(DIGITS[str(number)]):
+        if dot == "1":
+            top, side = low + tall - k * (n // 3 + 2), left + k * (n % 3 + 1)
+            a[top:top + k, side:side + k] = [1, 0.75, 0.2, 1] if main else [1, 1, 1, 1]
+
+
+def _sheet(pictures):
+    """All of them side by side, at most three in a row, so that one picture goes with the question."""
+    h, w = pictures[0].shape[:2]
+    across, gap = min(3, len(pictures)), 6
+    down = -(-len(pictures) // across)
+    out = np.ones((down * (h + gap) - gap, across * (w + gap) - gap, 4), np.float32)
+    for n, a in enumerate(pictures):
+        top, left = (down - 1 - n // across) * (h + gap), (n % across) * (w + gap)
+        out[top:top + h, left:left + w] = a
+    return out
 
 
 def op_exact_options(args):
@@ -2564,29 +2627,76 @@ def _throw(o):
         bpy.data.cameras.remove(data)
 
 
+def _named(s):
+    """What a person calls the thing at an address."""
+    if isinstance(s, one_copy.Copy):
+        return f"a copy of {s.shows} in {s.obj.name}"
+    if s.pts is None or s.obj is None:
+        return s.address
+    side = {"handle_left": "the left handle of ", "handle_right": "the right handle of "}.get(s.field(s.side), "") if s.side else ""
+    return f"{side}{_says(s.obj, s.pts, s.i)} of {s.obj.name}"
+
+
 def _show(show, cam, args, look):
+    """A numbered picture of each candidate, one of where they all are, and the question to ask beside them."""
+    if len(set(show)) != len(show):
+        raise OpError("the same address is in show twice")
     spots = [_spot(s) for s in show]
     places = [_place(s) for s in spots]
     if any(q is None for q in places):
         raise OpError("only things with a place can be shown")
-    gaps = [np.linalg.norm(a - b) for n, a in enumerate(places) for b in places[n + 1:]]
-    wide = _num(args, "close_up_mm", float(np.clip(max(gaps, default=0.1) * 1500, 20, 1e6)), 0.01, 1e7) / 1000
-    out, folder = [], _ident(args.get("folder", "last"), "folder")
+    places = [np.array(q, float) for q in places]
+    r, folder = bpy.context.scene.render, _ident(args.get("folder", "last"), "folder")
+    full = r.resolution_x * r.resolution_percentage / 100, r.resolution_y * r.resolution_percentage / 100
+    home = os.path.join(ops.WORKSPACE, "options", folder)
+    os.makedirs(home, exist_ok=True)
+
+    def take(view, name):
+        """The picture from a camera, and where each candidate is in it, as parts of its width and height from the bottom left."""
+        there = [(x / full[0], 1 - y / full[1]) if z > 0 and 0 <= x <= full[0] and 0 <= y <= full[1] else None for x, y, z in (_project(view, at) for at in places)]
+        spare = f"{folder[:28]}-tmp"
+        _same_camera({**look, "folder": spare, "options": [{"name": "point"}], "camera": view.name}, set(), lambda row, shoot: {})
+        made = os.path.join(ops.WORKSPACE, "options", spare, "now.png")
+        a = _loaded(made)
+        os.remove(made)
+        os.rmdir(os.path.dirname(made))
+        return a, there
+
+    def draw(a, there, main, name):
+        h, w = a.shape[:2]
+        for n in sorted(range(len(places)), key=lambda n: n in main):  # the one that is meant is drawn last, on top
+            if there[n] is not None:
+                _stamp(a, there[n][0] * w, there[n][1] * h, n + 1, n in main)
+        _saved(a, os.path.join(home, name))
+        return a
+    out, sheet, question, notes = [], [], [], []
     for n, (s, at) in enumerate(zip(spots, places)):
+        # As wide as it takes to see the nearest other candidate too.
+        gap = min((float(np.linalg.norm(at - b)) for m, b in enumerate(places) if m != n), default=0.1)
+        wide = _num(args, "close_up_mm", float(np.clip(gap * 3000, 20, 1e6)), 0.01, 1e7) / 1000
+        same = [m + 1 for m, b in enumerate(places) if m != n and np.linalg.norm(at - b) < wide / 400]
+        if same and same[0] > n + 1:
+            notes.append(f"{n + 1} and {', '.join(map(str, same))} are at the same place in the picture, so a picture can't tell them apart. Say what each one is")
         near = _close_up(cam, at, wide)
         try:
-            # One picture at a time: the closer camera is another one for each.
-            _same_camera({**look, "folder": f"{folder}-{n + 1}"[:32], "options": [{"name": "point"}], "camera": near.name}, set(), lambda row, shoot: {})
+            a, there = take(near, n)
         finally:
             _throw(near)
-        path = f"options/{folder}-{n + 1}"[:40] + "/now.png"
-        _ringed(os.path.join(ops.WORKSPACE, path))
-        row = {"number": n + 1, "target": s.address, "image": path}
+        sheet.append(draw(a, there, {n}, f"{n + 1}.png"))
+        row = {"number": n + 1, "target": s.address, "is": _named(s), "image": f"options/{folder}/{n + 1}.png", "close_up_mm": round(wide * 1000, 3)}
         hid = _hidden(cam, at, s.obj, isinstance(s, one_copy.Copy))
         if hid:
             row["hidden_by"] = hid
+        question.append(f"{n + 1}: {row['is']}" + (f", behind {hid} from here" if hid else ""))
         out.append(row)
-    return {"camera": cam.name, "close_up_mm": round(wide * 1000, 3), "points": out, "ask": "Each picture has a ring around one point. Ask which one is meant", "scene_changed": False}
+    a, there = take(cam, "all")
+    away = [n + 1 for n, q in enumerate(there) if q is None]
+    if away:
+        notes.append(f"{', '.join(map(str, away))} {'is' if len(away) == 1 else 'are'} outside the picture of {cam.name}")
+    draw(a, there, set(), "all.png")
+    _saved(_sheet([a, *sheet]), os.path.join(home, "sheet.png"))
+    return {"camera": cam.name, "sheet": f"options/{folder}/sheet.png", "all": f"options/{folder}/all.png", "points": out, "notes": notes,
+            "ask": f"Show the sheet and ask once: Which one do you mean? {'; '.join(question)}. Then use the target with that number", "scene_changed": False}
 
 
 OPS = {"exact_find": op_exact_find, "exact_plan": op_exact_plan, "exact_apply": op_exact_apply, "exact_options": op_exact_options, "exact_mark": op_exact_mark}
