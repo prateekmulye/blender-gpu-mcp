@@ -1315,7 +1315,7 @@ PLAIN_WORDS = set("""a an the this that it its is s t i m we you me my our your 
     color colour called named has have had must should only let lets hey hi ok okay thanks thank quickly quick simply ugly horrible stupid
     silly""".split())
 GOING = set("go goes gone going take taken remove removed delete deleted erase lose drop throw scrap clear vanish disappear".split())
-UNWANTED = re.compile(r"\b(?:don.?t|do not|no longer|not)\s+(?:really\s+)?(?:want|need|like)\b")
+UNWANTED = r"\b(?:don.?t|do not|no longer|not)\s+(?:really\s+)?(?:want|need|like)\b"
 CROWD = 100  # more look-alikes than this are a crowd, and one out of it was picked on purpose
 
 
@@ -1332,7 +1332,7 @@ def _unsettled(said, before, group, mine):
 
     before: their words that were turned down already. Only something new in the words is an answer.
     """
-    plain = UNWANTED.sub(" ", said.lower())  # "I don't want the red one": it may go. "I don't want it to go": it may not
+    plain = re.sub(UNWANTED, " ", said.lower())  # "I don't want the red one": it may go. "I don't want it to go": it may not
     words = _tokens(said if _tokens(plain) & GOING else plain)
     known = {o: _tokens(o.name) | _tokens(_paint_word(o)) for o in group}
     every, shared = set.union(*known.values()), set.intersection(*known.values())
