@@ -422,7 +422,7 @@ For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positi
 
 | Tool | What it does |
 | --- | --- |
-| `space_place` | A star, planet, port, ship or antenna tip: nested places with orbits, spins, latitude and longitude. Lengths such as `"1 mm"`, `"384400 km"`, `"1.2 au"`, `"4 ly"`. `move_by` is exact at any distance. |
+| `space_place` | A star, planet, port, ship or antenna tip: nested places with orbits, spins, latitude and longitude. Lengths such as `"1 mm"`, `"384400 km"`, `"1.2 au"`, `"4 ly"`. `move_by` is exact at any distance for the place itself. |
 | `space_origin` | Brings a place to Blender's origin, or changes the origin during a shot, between two frames and outside the shutter. |
 | `space_fly` | A camera or a whole place through stops, from orbit to the ground, looking at one point. |
 | `space_body` | The surface of a planet at true size, fine where the camera lands, and flat rings. |
@@ -430,7 +430,7 @@ For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positi
 
 Objects hang from a place and keep their own numbers and keys, so your work on them is not rewritten when the origin moves. A place you move by hand in Blender keeps that move: its true position follows. Keys you changed on a place itself are never written over without asking.
 
-Limits: turns are double precision, so a place light years from the one it shares with another is exact in position only where they are near each other. Flights are straight from stop to stop. Planets are smooth balls. A simulation must be baked after the origin is chosen. A picture as background does not turn with a spinning planet. ([proof](PROOF.md#space))
+Limits: a place is exact to a nanometer, but the objects in it keep Blender's own precision, in steps of about 0.03 mm at 300 m from the middle of their place. Give a part that needs finer moves its own place. Turns are double precision, so a place light years from the one it shares with another is exact in position only where they are near each other. Flights are straight from stop to stop. Planets are smooth balls. A simulation must be baked after the origin is chosen. A picture as background does not turn with a spinning planet. ([proof](PROOF.md#space))
 
 ### surface
 

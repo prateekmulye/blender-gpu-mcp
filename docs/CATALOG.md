@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 282 | 456,367 bytes |
+| `serve --toolsets all` | Everything at once | 282 | 456,455 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -2849,7 +2849,7 @@ A labelled sheet to judge the work by, from fixed cameras: finished, clay, wire,
 
 ### space_place
 
-Make or change a place in a scene of any size, exact to a nanometer: a star, a planet, a port, a ship, an antenna tip. A place sits in another and moves with it; objects given to it keep their own numbers inside it. Lengths are meters, or text such as "1 mm", "384400 km", "1.2 au", "4 ly". What you leave out stays. Then call space_origin on the place the camera is near. Example: {"name":"Port","in":"Planet","ground":{"latitude":12,"longitude":40},"objects":["Quay","Ship"]}.
+Make or change a place in a scene of any size, exact to a nanometer: a star, a planet, a port, a ship, an antenna tip. A place sits in another and moves with it; objects given to it keep their own numbers inside it, in Blender's precision (0.03 mm steps at 300 m), so give what needs less its own place. Lengths are meters, or text such as "1 mm", "384400 km", "1.2 au", "4 ly". What you leave out stays. Then call space_origin on the place the camera is near. Example: {"name":"Port","in":"Planet","ground":{"latitude":12,"longitude":40},"objects":["Quay","Ship"]}.
 
 - **Nearby jobs:** `transform` (things within a few kilometers); `keyframe` (motion inside a place)
 - **Changes:** the scene
@@ -2857,7 +2857,7 @@ Make or change a place in a scene of any size, exact to a nanometer: a star, a p
 - **Example that ran:** `{"name": "Star", "radius": "696000 km"}`
 - **Replies with:** at_m, from_origin, in, made, marker, place, radius, smallest_step_in_blender
 - **Check with:** `space_info`, `space_origin`
-- **Limits:** Objects keep their own numbers inside the place. Blender only shows it exactly once space_origin is near.
+- **Limits:** Only the place itself is exact to a nanometer: objects keep their own numbers inside it, in Blender's precision (0.03 mm steps at 300 m). Blender only shows it exactly once space_origin is near.
 
 ### space_origin
 
