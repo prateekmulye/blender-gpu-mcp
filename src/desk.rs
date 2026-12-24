@@ -34,13 +34,18 @@ struct Job {
     said: String,
     started: u64,
     ended: u64,
+    /// What it did (session::receipt).
+    receipt: Value,
+    /// The caller's own name for this request, so asking twice does the work once.
+    key: String,
     stopping: bool,
 }
 
 impl Job {
     fn to_json(&self) -> Value {
         json!({"id": self.id, "tool": self.tool, "args": self.args, "state": self.state, "at": self.at,
-               "said": self.said, "started": self.started, "ended": self.ended})
+               "said": self.said, "started": self.started, "ended": self.ended,
+               "receipt": self.receipt, "key": self.key, "version": tools::VERSION})
     }
 
     fn from_json(v: &Value) -> Option<Job> {
@@ -54,6 +59,8 @@ impl Job {
             said: text("said"),
             started: v["started"].as_u64()?,
             ended: v["ended"].as_u64().unwrap_or(0),
+            receipt: v["receipt"].clone(),
+            key: text("key"),
             stopping: false,
         })
     }
@@ -79,6 +86,9 @@ impl Job {
         }
         if !self.said.is_empty() {
             v["result"] = json!(self.said);
+        }
+        if !self.receipt.is_null() && !self.running() {
+            v["receipt"] = self.receipt.clone();
         }
         v
     }
@@ -257,14 +267,15 @@ impl Desk {
         match action {
             "start" => {
                 let tool = args["tool"].as_str().ok_or("start needs tool and args")?;
-                self.start(tool, args["args"].clone(), args["minutes"].as_u64())
+                let key = args["key"].as_str().unwrap_or("");
+                self.start(tool, args["args"].clone(), args["minutes"].as_u64(), key)
             }
             "continue" => {
                 let job = self.pick(args)?;
                 if job.running() {
                     return Ok(tools::simple(job.told()));
                 }
-                self.start(&job.tool, job.args, args["minutes"].as_u64())
+                self.run(&job.tool, job.args, args["minutes"].as_u64(), &job.key)
             }
             "stop" => {
                 let job = self.pick(args)?;
@@ -286,6 +297,31 @@ impl Desk {
         tool: &str,
         args: Value,
         minutes: Option<u64>,
+        key: &str,
+    ) -> Result<tools::Outcome, String> {
+        if !key.is_empty() {
+            let jobs = hold(&self.jobs).clone();
+            if let Some(job) = jobs.iter().rev().find(|j| j.key == key) {
+                if job.tool != tool || job.args != args {
+                    return Err(format!(
+                        "Nothing was done: the key {key} already belongs to {} ({}), which asked for something else. Give a new request a new key",
+                        job.id, job.tool
+                    ));
+                }
+                let mut v = job.told();
+                v["again"] = json!("this key was used before, so nothing was started twice");
+                return Ok(tools::simple(v));
+            }
+        }
+        self.run(tool, args, minutes, key)
+    }
+
+    fn run(
+        self: &Arc<Self>,
+        tool: &str,
+        args: Value,
+        minutes: Option<u64>,
+        key: &str,
     ) -> Result<tools::Outcome, String> {
         if let Some(job) = self.now_running() {
             // Asked twice, for example because the first answer got lost: the same job.
@@ -319,6 +355,8 @@ impl Desk {
             said: String::new(),
             started: session::now(),
             ended: 0,
+            receipt: Value::Null,
+            key: key.into(),
             stopping: false,
         };
         jobs.push(job.clone());
@@ -367,10 +405,14 @@ impl Desk {
                 desk.write(&jobs);
             }
         }));
+        sess.receipt = Value::Null;
         // A job that breaks must not leave the scene taken for good.
         let run = || tools::call(&mut sess, &job.tool, job.args.clone());
-        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run))
-            .unwrap_or_else(|_| Err("the server hit an internal error in this job".into()));
+        let res =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)).unwrap_or_else(|_| {
+                sess.depth = 0;
+                Err("the server hit an internal error in this job".into())
+            });
         sess.bridge.progress = None;
         let halted = self.halt.asked();
         self.halt.clear(&self.ws);
@@ -390,6 +432,7 @@ impl Desk {
         if let Some(j) = jobs.iter_mut().find(|j| j.id == job.id) {
             j.state = state.into();
             j.ended = session::now();
+            j.receipt = sess.receipt.clone();
             j.said = match res {
                 Ok(o) => o.text,
                 Err(e) => e,
@@ -478,7 +521,9 @@ fn look(jobs: &dyn Fn() -> Vec<Job>, args: &Value) -> Result<tools::Outcome, Str
             .rev()
             .map(|j| {
                 let mut v = j.told();
-                v.as_object_mut().unwrap().remove("result");
+                let row = v.as_object_mut().unwrap();
+                row.remove("result");
+                row.remove("receipt");
                 v
             })
             .collect();
@@ -527,6 +572,7 @@ pub fn definition() -> Tool {
             "job": {"type":"string","minLength":1,"maxLength":20,"description":"Job id. Without it: the running or latest one."},
             "seconds": {"type":"integer","minimum":1,"maximum":MAX_WAIT,"description":"How long wait waits at most (25)."},
             "minutes": {"type":"integer","minimum":1,"maximum":10080,"description":"Stop the job when it has run this long."},
+            "key": {"type":"string","minLength":1,"maxLength":80,"description":"start: your own name for this request. Asked again with the same key, it gives that job and starts nothing twice."},
             "now": {"type":"boolean","description":"stop: close Blender at once. The scene comes back as it was before the job."},
         }), &["action"])).op("")
 }

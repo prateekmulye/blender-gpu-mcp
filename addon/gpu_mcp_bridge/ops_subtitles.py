@@ -14,6 +14,7 @@ from fractions import Fraction
 
 import bpy
 
+from . import outputs
 from .ops import OpError, _choice, _int, _num, _path, _scene
 from .ops_editorial import _scene_fps, _which_scene
 from .ops_video import MAX_CHANNEL, MAX_FRAME, _sed
@@ -206,7 +207,7 @@ def op_subtitles_export(args):
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(("WEBVTT\n\n" if vtt else "") + "\n".join(blocks))
         os.chmod(staged, 0o644)
-        os.replace(staged, out)
+        outputs.move(staged, out)
     finally:
         if os.path.exists(staged):
             os.remove(staged)

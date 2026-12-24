@@ -18,6 +18,7 @@ from contextlib import contextmanager
 STAGE = ".bgmcp-render-"
 STAGES = (STAGE, ".bgmcp-export-", ".bgmcp-frames-")
 STALE_SECONDS = 86400
+WROTE = []  # what this call has put in its final place, for the receipt
 
 
 def _workspace():
@@ -60,6 +61,28 @@ def _keep_old(path, kept):
     return kept
 
 
+def move(a, b):
+    """Put one finished file in its final place."""
+    os.replace(a, b)
+    WROTE.append(b)
+
+
+def note(path):
+    """A file, or a folder of files, that Blender itself has finished."""
+    WROTE.extend(_files(path) if os.path.isdir(path) else [path])
+
+
+def wrote():
+    """The files of this call that are still there: [path in the workspace, bytes]."""
+    root = _workspace()
+    out = {}
+    for path in WROTE:
+        rel = os.path.relpath(os.path.realpath(path), root).replace(os.sep, "/")
+        if not rel.startswith("..") and not any(p.startswith(".bgmcp") for p in rel.split("/")) and os.path.isfile(path):
+            out[rel] = os.path.getsize(path)
+    return [[k, v] for k, v in out.items()]
+
+
 def commit(moves, spare):
     """Move finished files into place, in this order. `spare` is a hidden folder for the ones they replace."""
     for a, _ in moves:
@@ -79,6 +102,8 @@ def commit(moves, spare):
             else:
                 os.remove(b)
         raise
+    else:
+        WROTE.extend(b for _, b in moves)
     finally:
         if note:
             os.remove(note)

@@ -48,7 +48,13 @@ pub fn validate(schema: &Value, value: &Value, path: &str) -> Result<(), String>
                     .or_else(|| schema.get("additionalProperties"))
                 {
                     Some(Value::Bool(false)) => {
-                        return Err(format!("{path}.{k} is not a known argument"));
+                        let mut said = format!("{path}.{k} is not a known argument");
+                        // At the top the caller adds the tool's whole list; further in, this is the only place that knows.
+                        if let Some(p) = props.filter(|p| path != "arguments" && !p.is_empty()) {
+                            let takes: Vec<&str> = p.keys().map(String::as_str).take(40).collect();
+                            said += &format!(". It takes {}", takes.join(", "));
+                        }
+                        return Err(said);
                     }
                     Some(sub) => validate(sub, v, &format!("{path}.{k}"))?,
                     None => {}

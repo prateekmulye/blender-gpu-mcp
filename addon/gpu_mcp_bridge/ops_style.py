@@ -27,6 +27,7 @@ import mathutils
 import numpy as np
 
 from . import ops as _ops
+from . import outputs
 from . import style_data as sd
 from . import style_math as sm
 from .ops import OpError, _choice, _configure_render, _fcurves, _guard_output_path, _int, _name, _num, _obj, _render_format, _scene
@@ -85,7 +86,7 @@ def _write_json(path, data):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
         f.write("\n")
-    os.replace(tmp, path)
+    outputs.move(tmp, path)
 
 
 def _load(name):
@@ -1204,7 +1205,7 @@ def op_style_match(args):
                 "size": list(size), "subject": subject, "before": _pixel_id(before), "ruler": sm.SCALE, **_where()}
         run = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:10]
         folder = _folder(name, "match", run, create=True)
-        os.replace(tmp, os.path.join(folder, "before.png"))
+        outputs.move(tmp, os.path.join(folder, "before.png"))
         done = os.path.join(folder, "result.json")
         if os.path.isfile(done) and not args.get("fresh"):
             with open(done, encoding="utf-8") as f:

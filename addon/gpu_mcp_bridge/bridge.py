@@ -18,7 +18,7 @@ import traceback
 
 import bpy
 
-from . import ops
+from . import ops, outputs
 
 PROTOCOL = 1
 MAX_LINE = 1 << 20  # 1 MiB
@@ -45,6 +45,14 @@ def handle(req, conn=None):
     if conn is not None:
         ops.PROGRESS = lambda msg: send(conn, {"id": rid, "progress": msg})
         ops.ASKER_GONE = lambda: _halted(conn)
+    outputs.WROTE.clear()
+    out = _answer(rid, req)
+    if outputs.WROTE:
+        out["wrote"] = outputs.wrote()
+    return out
+
+
+def _answer(rid, req):
     try:
         if not isinstance(req, dict):
             raise ops.OpError("request must be an object")

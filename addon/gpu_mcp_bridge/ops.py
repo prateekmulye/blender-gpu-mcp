@@ -9,6 +9,7 @@ same arguments first; these checks are the second line.
 from itertools import islice
 import math
 import os
+import re
 import sys
 import tempfile
 import time
@@ -17,7 +18,7 @@ import bpy
 import mathutils
 import numpy as np
 
-from . import gltf_measure
+from . import gltf_measure, outputs
 from .outputs import save_image, staged
 from .playback import Playback
 from .render_scope import Scope
@@ -412,6 +413,17 @@ def _motion(o):
     return out
 
 
+def _ends(o):
+    """The world height of its lowest and highest point, or None where its box can't tell exactly."""
+    if o.type not in SOLID or not any(o.dimensions):
+        return None
+    up = o.matrix_world[2]
+    if sum(abs(v) > 1e-6 for v in up[:3]) > 1:  # leaning: the corners of its box reach further than it does
+        return None
+    z = [up[0] * c[0] + up[1] * c[1] + up[2] * c[2] + up[3] for c in o.bound_box]
+    return round(min(z), 4), round(max(z), 4)
+
+
 def op_list_objects(args):
     offset = _int(args, "offset", 0, 0, 2_147_483_647)
     limit = _int(args, "limit", 100, 1, 500)
@@ -430,6 +442,16 @@ def op_list_objects(args):
             "materials": [s.material.name for s in getattr(o, "material_slots", []) if s.material],
             "modifiers": [m.type for m in getattr(o, "modifiers", [])],
         })
+        if o.type == "LIGHT":
+            out[-1]["light"] = _light_values(o.data)
+        elif o.type == "CAMERA":
+            out[-1]["camera"] = {"lens_mm": o.data.lens, "in_use": o == _scene().camera}
+        ends = _ends(o)
+        if ends:
+            out[-1]["bottom"], out[-1]["top"] = ends
+        hidden = [where for where, off in (("render", o.hide_render), ("viewport", o.hide_viewport or o.hide_get())) if off]
+        if hidden:
+            out[-1]["hidden_in"] = hidden
         locked = _locked(o)
         if locked:
             out[-1]["locked"] = locked
@@ -484,7 +506,8 @@ def op_add_primitive(args):
     try:
         out = _placed(o, args, new=True)
         if taken:
-            out["note"] = f"{name} already existed, so this is a second object called {o.name}. Use transform to change {name}"
+            out["note"] = (f"{name} already existed, so this is a second object called {o.name}, made new and not copied. Use transform to change {name}, "
+                           "place_many for true copies of it, or delete_object to take this one out")
         return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -515,6 +538,34 @@ def _locked(o):
 
 def _pose_of(o):
     return {path: tuple(getattr(o, path)) for path, _ in LOCKS}
+
+
+def _said(pose):
+    """A pose in the words of the arguments."""
+    return {"location": list(pose["location"]), "rotation_deg": [math.degrees(a) for a in pose["rotation_euler"]], "scale": list(pose["scale"])}
+
+
+def _stood_on(o, args):
+    """(what, height) that carries it before a change: the ground, or in a small scene the object under it."""
+    if "on" in args or not any(k in args for k in ("location", "rotation_deg", "scale", "bottom")):
+        return None  # move_by says itself how far up it goes
+    ends = None if o.parent or o.constraints else _ends(o)
+    if ends is None:
+        return None
+    if abs(ends[0]) <= 0.01:
+        return "the ground", 0.0
+    objects = _scene().objects
+    if len(objects) > 300 or not any(k in args for k in ("rotation_deg", "scale", "bottom")):
+        return None  # looking at every object for each of a thousand moves would cost seconds
+    def sides(x):
+        c = [x.matrix_world @ mathutils.Vector(p) for p in x.bound_box]
+        return [(min(v[i] for v in c), max(v[i] for v in c)) for i in (0, 1)]
+    mine = sides(o)
+    for x in objects:
+        its = _ends(x) if x != o and not x.hide_render else None
+        if its and abs(its[1] - ends[0]) <= 0.01 and all(a[0] < b[1] and b[0] < a[1] for a, b in zip(mine, sides(x))):
+            return x.name, its[1]
+    return None
 
 
 def _respect_locks(o, was):
@@ -656,13 +707,32 @@ def reads_scene(op, args):
     return o is None or not _stands_alone(o)
 
 
+def _from_view(step):
+    """[right in the picture, away from the camera, up] as a move in the world. Right and away stay level, so nothing leaves the ground."""
+    cam = _scene().camera
+    if cam is None:
+        raise OpError("in_view needs a camera. Place one with set_camera, or leave in_view out and use the world's x, y, z")
+    bpy.context.view_layer.update()
+    turn = cam.matrix_world.to_3x3().normalized()
+    away = -turn.col[2]
+    if math.hypot(away.x, away.y) < 0.1:  # looking straight down or up: away is the top of the picture
+        away = turn.col[1] * (1 if away.z < 0 else -1)
+    away = mathutils.Vector((away.x, away.y, 0)).normalized()
+    right = mathutils.Vector((away.y, -away.x, 0))
+    return list(right * step[0] + away * step[1] + mathutils.Vector((0, 0, step[2])))
+
+
 def op_transform(args):
     o = _obj(_name(args))
     if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
         raise OpError("give one of on, bottom and move_by")
     if "move_by" in args and "location" in args:
         raise OpError("give location (where it ends up) or move_by (how far it goes), not both")
-    was = _pose_of(o)
+    if args.get("in_view"):
+        if "move_by" not in args:
+            raise OpError("in_view goes with move_by: x is right in the picture, y is away from the camera, z is up")
+        args = args | {"move_by": _from_view(_vec(args, "move_by", None))}
+    was, stood = _pose_of(o), _stood_on(o, args)
     try:
         _apply_transform_args(o, args)
         out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
@@ -671,12 +741,23 @@ def op_transform(args):
         for path, _ in LOCKS:
             setattr(o, path, was[path])
         raise
+    out["changed"] = _changes(_said(was), _said(_pose_of(o)))
+    if stood and "bottom" in out:
+        gap = out["bottom"] - stood[1]
+        if abs(gap) > 0.01:
+            out["warning"] = (f"it stood on {stood[0]}, and its lowest point is now {abs(gap):.3g} m {'above' if gap > 0 else 'below'} that. "
+                              f"If that was not the wish, transform with bottom {round(stood[1], 4):g} puts it back down. bottom is its lowest point, not its middle")
     if args.get("apply"):
         baked = max(map(abs, o.rotation_euler)) > 1e-6 or max(abs(v - 1) for v in o.scale) > 1e-6
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         if baked:
             out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1"
+    if args.get("in_view"):
+        out["moved_in_world"] = [round(v, 4) for v in args["move_by"]]
+    alike = _alike(o.name)
+    if alike:
+        out["similar_names"] = alike[:4]
     from .ops_anim import _fcurves
     if any(k in args for k in ("location", "move_by", "bottom", "on")) and any(f.data_path == "location" for f in _fcurves(o)):
         out["keyed"] = f"{o.name}'s place is animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
@@ -691,6 +772,18 @@ def _select_only(objs):
         o.select_set(True)
     if objs:
         bpy.context.view_layer.objects.active = objs[0]
+
+
+def _alike(name):
+    """Other objects a person could mean by the same words: Crate.001 for Crate, Lamp left for Lamp right."""
+    def words(n):
+        return [w for w in re.split(r"[\W\d_]+", n.lower()) if w]
+    mine, out = words(name), []
+    for o in _scene().objects:
+        its = words(o.name)
+        if o.name != name and mine and len(its) == len(mine) and sum(a != b for a, b in zip(mine, its)) <= (len(mine) > 1):
+            out.append(o.name)
+    return out
 
 
 def op_delete(args):
@@ -712,6 +805,7 @@ def op_delete(args):
     # Two objects may fit what was asked. Say which one went, and what is left that sounds like it.
     out = {"deleted": True, "name": name, "type": kind, "undo": 'checkpoint {"action":"undo"} brings it back'}
     similar = [x.name for x in _scene().objects if stem and stem in x.name.lower()]
+    similar += [n for n in _alike(name) if n not in similar]
     if similar:
         out["similar_names_left"] = similar[:12]
     if loose:
@@ -856,6 +950,8 @@ def op_set_material(args):
         out["base_color_on_screen"] = "#" + "".join(f"{round(min(max(c, 0), 1) * 255):02x}" for c in srgb)
     if existed:
         out["changed"] = _changes(before, after)
+        if not want and slot and slot.material == mat:
+            out["warning"] = f"nothing was changed: {o.name} already had {mat.name}, and no setting was given. Give one, such as base_color or roughness"
     if held:
         out["held"] = "; ".join(held) + ": the number is set but does not show until that link is removed (node_graph)"
     shown = _pictures(mat) if existed else {}
@@ -931,10 +1027,54 @@ def _add_modifier(o, args):
     return {"name": o.name, "modifier": kind, "applied": bool(args.get("apply"))}
 
 
+def _light_values(d):
+    """A light's own settings, under the names add_light takes. A sun is measured in W/m2, the others in W."""
+    return {"kind": d.type.lower(), "energy": d.energy, "color": list(d.color)}
+
+
+def _change_light(o, args):
+    """Change a light that exists: only what is given, and say from what to what."""
+    from .ops_anim import _fcurves
+    d = o.data
+    if not set(args) - {"name", "kind"}:
+        raise OpError(f"{o.name} already exists: {_light_values(d)}. Give what to change (energy, color, location or rotation_deg), or a new name for another light")
+    energy = _num(args, "energy", 0, 0, 1e6) if "energy" in args else None
+    color = _vec(args, "color", None, 0, 1) if "color" in args else None
+    was, before = _pose_of(o), _light_values(d) | {"location": list(o.location), "rotation_deg": [math.degrees(a) for a in o.rotation_euler]}
+    try:
+        _apply_transform_args(o, args)
+        _respect_locks(o, was)
+    except OpError:
+        for path, _ in LOCKS:
+            setattr(o, path, was[path])
+        raise
+    if energy is not None:
+        d.energy = energy
+    if color is not None:
+        d.color = color
+    after = _light_values(d) | {"location": list(o.location), "rotation_deg": [math.degrees(a) for a in o.rotation_euler]}
+    out = {"name": o.name, "existed": True, "changed": _changes(before, after), "note": f"{o.name} was already here and was changed. For another light, use a new name"}
+    others = _users(lambda x: x is not o and x.data is d)
+    if others and (energy is not None or color is not None):
+        out["also_changed"] = others
+    keyed = [n for n, path, on in (("energy", "energy", d), ("color", "color", d), ("location", "location", o), ("rotation_deg", "rotation_euler", o))
+             if n in args and any(f.data_path == path for f in _fcurves(on))]
+    if keyed:
+        out["keyed"] = f"{', '.join(keyed)} of {o.name} is animated, so the next frame change puts it back on its keys. Change them with edit_keys"
+    return out
+
+
 def op_add_light(args):
-    kind = _choice(args, "kind", "sun", LIGHTS)
+    """A light that exists is changed, never reset or doubled, unless another kind is asked for."""
     name = _name(args)
-    taken = name in bpy.data.objects
+    old = bpy.data.objects.get(name)
+    here = old is not None and old.type == "LIGHT" and old.name in _scene().objects
+    if here and args.get("kind", old.data.type.lower()) == old.data.type.lower():
+        return _change_light(old, args)
+    if "kind" not in args:
+        lights = [o.name for o in _scene().objects if o.type == "LIGHT"]
+        raise OpError(f"there is no light called {name}. Lights here: {', '.join(lights[:12]) or 'none'}. To add one, give its kind: {', '.join(LIGHTS)}")
+    kind = _choice(args, "kind", None, LIGHTS)
     data = bpy.data.lights.new(name, kind.upper())
     data.energy = _num(args, "energy", 3.0 if kind == "sun" else 500.0, 0, 1e6)
     data.color = _vec(args, "color", [1, 1, 1], 0, 1)
@@ -942,12 +1082,12 @@ def op_add_light(args):
     _scene().collection.objects.link(o)
     o.location = _vec(args, "location", [4, -4, 6])
     o.rotation_euler = [math.radians(a) for a in _vec(args, "rotation_deg", [45, 0, 45], -3600, 3600)]
-    out = {"name": o.name}
-    if taken:
-        out["note"] = f"{name} already existed, so this is a second light called {o.name}. To change {name}, use set_props with target lights/<its light data>, or transform"
-        old = bpy.data.objects[name]
-        if old.type == "LIGHT":
-            out["note"] = f"{name} already existed, so this is a second light called {o.name}. To change {name}, delete this one and use set_props with target lights/{old.data.name}, or transform to move it"
+    out = {"name": o.name, "energy": data.energy}
+    if here:
+        out["note"] = (f"{name} is a {old.data.type.lower()} light and stays as it was, so this is a second light called {o.name}. "
+                       f"To turn {name} itself into a {kind}, delete {o.name} and use set_props with target lights/{old.data.name} and props {{\"type\": \"{kind.upper()}\"}}")
+    elif old is not None:
+        out["note"] = f"{name} was taken by something else, so this light is called {o.name}"
     return out
 
 
@@ -1611,6 +1751,12 @@ def op_keyframe(args):
     o = _obj(_name(args))
     frame = _int(args, "frame", 1, 0, 100000)
     keyed, paths = [], set()
+    before = {}
+    for key, path in (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale")):
+        curves = {f.array_index: f for f in _fcurves(o.animation_data) if f.data_path == path} if key in args and o.animation_data and o.animation_data.action else {}
+        if curves:  # where its motion had it at this frame
+            v = [curves[i].evaluate(frame) if i in curves else getattr(o, path)[i] for i in range(3)]
+            before[key] = [math.degrees(a) for a in v] if key == "rotation_deg" else v
     if any(getattr(o, lock)[i] for _, lock in LOCKS for i in range(3)):
         was = _pose_of(o)
         _apply_transform_args(o, args)
@@ -1640,6 +1786,9 @@ def op_keyframe(args):
                 if abs(kp.co[0] - frame) < 1e-4:
                     kp.interpolation = interp
     out = {"name": o.name, "frame": frame, "keyed": keyed}
+    if before:
+        now = _said(_pose_of(o))
+        out["changed"] = _changes(before, {k: now[k] for k in before})
     if held:
         out["pose"] = f"no place, turn or size was given, so this keys the pose it has now, at scene frame {_scene().frame_current}"
     others = sorted({round(k.co[0], 3) for f in _fcurves(o.animation_data) if f.data_path in paths for k in f.keyframe_points} - {float(frame)})
@@ -1691,6 +1840,7 @@ def op_set_timeline(args):
 def op_save_blend(args):
     out = _path(args, "output", (".blend",))
     bpy.ops.wm.save_as_mainfile(filepath=out, copy=True, compress=True)
+    outputs.note(out)
     return {"output": out}
 
 
@@ -1776,9 +1926,9 @@ from . import ops_vehicle  # noqa: E402
 
 OPS.update(ops_vehicle.OPS)
 
-from . import ops_garment, ops_keys, ops_marks, ops_picture, ops_signal  # noqa: E402
+from . import ops_budget, ops_copies, ops_garment, ops_keys, ops_marks, ops_picture, ops_signal  # noqa: E402
 
-for _m in (ops_garment, ops_keys, ops_marks, ops_picture, ops_signal):
+for _m in (ops_budget, ops_copies, ops_garment, ops_keys, ops_marks, ops_picture, ops_signal):
     OPS.update(_m.OPS)
 OPS.update(ops_drive.OPS)
 OPS.update(ops_rig.OPS)

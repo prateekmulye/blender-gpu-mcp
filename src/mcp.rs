@@ -7,7 +7,7 @@ use std::sync::Arc;
 use serde_json::{json, Value};
 
 use crate::desk::Desk;
-use crate::{guide, tools};
+use crate::{guide, replies, tools};
 
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REQUEST: usize = 4 << 20;
@@ -88,10 +88,16 @@ pub fn handle(
         "resources/list" => Ok(guide::resources()),
         "resources/templates/list" => Ok(json!({"resourceTemplates": []})),
         "resources/read" => guide::resource(&params),
-        "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| json!({
-            "name": t.name, "description": t.description, "inputSchema": t.schema,
-            "annotations": {"readOnlyHint": t.read_only, "destructiveHint": !t.read_only, "openWorldHint": false},
-        })).collect::<Vec<_>>()})),
+        "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| {
+            let mut one = json!({
+                "name": t.name, "description": t.description, "inputSchema": t.schema,
+                "annotations": {"readOnlyHint": t.read_only, "destructiveHint": !t.read_only, "openWorldHint": false},
+            });
+            if structured {
+                one["outputSchema"] = replies::schema(t.name);
+            }
+            one
+        }).collect::<Vec<_>>()})),
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
@@ -125,7 +131,18 @@ pub fn handle(
                 if sess.enabled != before {
                     *changed = true;
                 }
-                return Some(reply(&id, res, structured));
+                let mut out = reply(&id, res, structured);
+                if structured {
+                    // Clients that don't know these pass over them, and a model never pays for them.
+                    out["result"]["_meta"] = json!({ RECEIPT: sess.receipt });
+                    // A refusal has none, and must not get an empty one.
+                    let answer = out["result"].get_mut("structuredContent");
+                    let odd = answer.map_or(Value::Null, |a| replies::split(name, a));
+                    if !odd.is_null() {
+                        out["result"]["_meta"][replies::UNEXPECTED] = odd;
+                    }
+                }
+                return Some(out);
             }
         }
         _ => Err((-32601, format!("method not found: {method}"))),
@@ -138,6 +155,9 @@ pub fn handle(
     })
 }
 
+/// Where a program finds what a call did (with --structured).
+pub const RECEIPT: &str = "blender-gpu-mcp/receipt";
+
 /// The answer to a tool call.
 pub fn reply(id: &Value, res: Result<tools::Outcome, String>, structured: bool) -> Value {
     let result = match res {
@@ -147,12 +167,7 @@ pub fn reply(id: &Value, res: Result<tools::Outcome, String>, structured: bool) 
                 content.push(tools::image_content(&png));
             }
             if structured {
-                let sc = if out.structured.is_object() {
-                    out.structured
-                } else {
-                    json!({"result": out.structured})
-                };
-                json!({"content": content, "structuredContent": sc, "isError": false})
+                json!({"content": content, "structuredContent": replies::whole(out.structured), "isError": false})
             } else {
                 // Text only by default: structuredContent may repeat the same data.
                 json!({"content": content, "isError": false})

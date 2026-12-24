@@ -77,6 +77,10 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
   python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py   # reused frames are really unchanged
+  python3 tests/plain_edits.py target/debug/blender-gpu-mcp "$ws/plain"   # small edits in plain words change that thing and nothing else
+  python3 tests/receipts.py target/debug/blender-gpu-mcp "$ws/receipts"   # what every call says it did, against the disk
+  python3 tests/draft_quality.py target/debug/blender-gpu-mcp "$ws/draft"   # how far a draft is from the finished picture, worked out twice
   if [[ "$(uname)" == Linux ]]; then
     python3 tests/whole_files.py run target/debug/blender-gpu-mcp "$ws/whole-files"   # no half-written file where you would look (about 20 minutes)
   fi

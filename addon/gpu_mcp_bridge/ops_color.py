@@ -16,6 +16,7 @@ import bpy
 import numpy as np
 
 from . import ops as _ops
+from . import outputs
 from . import frame_jobs
 from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _vec
 from .ops_handoff import _Saved
@@ -643,7 +644,7 @@ def _write_image(path, rgb, alpha, depth, tag):
         f = oiio.ImageOutput.create(tmp)
         if not f or not f.open(tmp, spec) or not f.write_image(np.ascontiguousarray(px, dtype=np.float32)) or not f.close():
             raise OpError(f"cannot write {_rel(path)}: {(f.geterror() if f else oiio.geterror())[:200]}")
-        os.replace(tmp, path)
+        outputs.move(tmp, path)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
@@ -813,7 +814,7 @@ def op_lut_export(args):
             against = "OpenColorIO"
             want = np.clip(_apply(ocio, _viewing(cfg, ocio, linear, display, view, look, exposure, gamma), px), 0, 1)
         d = np.abs(got - want) * 255
-        os.replace(tmp, out)
+        outputs.move(tmp, out)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
@@ -911,12 +912,14 @@ def op_color_config(args):
         for part in ("ocio", ".blender_project"):
             shutil.rmtree(os.path.join(folder, part), ignore_errors=True)
             os.rename(os.path.join(tmp, part), os.path.join(folder, part))
+            outputs.note(os.path.join(folder, part))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     r = {"folder": _rel(folder), "config": _rel(os.path.join(folder, "ocio", "config.ocio")), "views": views, "looks": looks, "valid": True}
     if scene:
         blend = os.path.join(folder, scene)
         bpy.ops.wm.save_as_mainfile(filepath=blend, copy=True, relative_remap=True, check_existing=False)
+        outputs.note(blend)
         r["scene"] = _rel(blend)
     return r
 

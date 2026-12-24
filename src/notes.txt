@@ -8,13 +8,13 @@ gpu_info | blender_status: version and features | - | - | It also selects the de
 reset_scene | checkpoint: go back to an earlier state; delete_object: remove one thing; scene_use: start another scene beside this one | - | list_objects | Removes everything. Save a checkpoint first.
 list_objects | describe: every setting of one thing; scene_check: what the camera sees; mesh_info: one mesh's geometry | - | - | Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
 add_primitive | mesh_from_data: exact own shape; precise_model: machined parts; curve_new: pipes and rails; prop_new: plants, rocks, lamps | - | scene_check, list_objects | The name must be free.
-transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked.
+transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
 delete_object | set_props: only hide it (hide_render); edit_keys: remove its motion | object | list_objects | Save a checkpoint first; only a restore brings it back.
 join_objects | set_props: group them with a parent and keep them apart; boolean: one solid without inner walls | mesh objects | mesh_info | Parts can't be edited one by one afterwards. Keep them apart while the design may change.
 shade | modifier: rounder shape, not only shading; sculpt_prepare: a denser mesh | mesh object | render | Changes how light falls, not the shape.
 set_material | surface_material: rust, wood, layers, wear; optic_material: glass and liquids by real numbers; show_picture: a picture or screen; node_graph: own shader | object | render, list_objects | A material name that exists changes everything that uses it; also_changed lists what.
 add_modifier | modifier: any other modifier or setting; mesh_edit: only some edges or faces; boolean: cut with another object | mesh object | mesh_info, describe | Stays editable unless apply is true.
-add_light | light_rig: light a subject in one step; world_sky: daylight or HDRI; set_world: even background light | - | scene_check, render | Power is in watts, and a sun's is watts per square meter.
+add_light | light_rig: light a subject in one step; world_sky: daylight or HDRI; set_world: even background light | - | scene_check, render | Power is in watts, and a sun's is watts per square meter. The name of a light that exists changes that light and leaves the rest of it alone. Turn it into another kind with set_props.
 set_camera | camera_lens: zoom, blur, focus; turntable: orbit; keyframe: moving camera | - | scene_check, render | Aims once; it does not follow. For that use constraint TRACK_TO.
 set_world | world_sky: sky, sunset or HDRI; fog: haze in the air | - | render | One flat color.
 import_model | usd_import: USD; alembic_import: baked animation; vdb_import: smoke; motion_import: motion capture; asset_link: a published studio asset | file in the workspace | list_objects, mesh_info | Check the size: units differ between programs.
@@ -68,6 +68,7 @@ mesh_edit | precise_model: exact parts from a script; sculpt_stroke: soft shapes
 mesh_from_data | add_primitive: simple shapes; curve_new: tubes; text_new: letters | - | mesh_info | About 1 MiB a call.
 curve_new | precise_model: exact sweeps; road_new: roads | - | render | -
 text_new | strip_add: text over a video; gp_draw: hand-drawn letters | - | render | One built-in font. Convert before exporting.
+place_many | scatter: thousands over a surface or along a road; city_new: a whole city; add_modifier: an array that stays one object | an object to copy | list_objects, scene_check | At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.
 convert | modifier: keep it editable | object | mesh_info | The curve or text can't be edited as such afterwards.
 boolean | precise_model: many exact cuts; modifier: a cut that stays editable; fracture: break apart | two closed meshes | mesh_info | An open mesh gives a bad cut: check watertight first.
 mesh_info | precise_inspect: CAD parts; uv_info: UV maps; scene_check: how it sits in the scene | mesh object | - | -
@@ -100,6 +101,7 @@ precise_export | export_model: game engines | precise_model | precise_inspect | 
 precise_place | precise_model: place true does it in one call | precise_model | mesh_info | Replaces objects with the same names.
 job | batch: several quick calls in one; render_animation: a short sequence you can wait for | - | - | A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
 render_animation | job: a render longer than a minute; render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first.
+draft_check | render_animation: the shot itself; style_measure: how close a look is | camera and lights | - | Times are one measurement each on this computer. An EEVEE draft differs in look too, not only in noise.
 render_passes | layers_render: many layers and frames; handoff_pack: for AI video | camera | - | -
 camera_lens | set_camera: place and aim | camera | scene_check, render | -
 light_rig | add_light: one light; world_sky: outdoors | subject | render, picture_scopes | A new rig replaces the last.

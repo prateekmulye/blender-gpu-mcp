@@ -4,6 +4,7 @@
 //! artists use for things the tools call something else.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 use serde_json::{json, Value};
 
@@ -74,68 +75,242 @@ fn words(text: &str) -> Vec<String> {
     all
 }
 
+/// Limits an artist puts on a change. What follows is about what must not
+/// happen, so it says little about which tool does the work.
+const KEEPS: &[&str] = &[
+    "keep", "keeping", "without", "not", "don", "never", "leave", "leaving", "preserve", "except",
+    "but",
+];
+
+/// Numbers and units: they say how much, not what.
+const COUNTS: &[&str] = &[
+    "half",
+    "millimeter",
+    "centimeter",
+    "meter",
+    "kilometer",
+    "mm",
+    "cm",
+    "km",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "hundred",
+    "thousand",
+    "million",
+    "twice",
+];
+
+/// A request that starts with one of these is about something that exists.
+const EDITS: &[&str] = &[
+    "adjust",
+    "bend",
+    "change",
+    "delete",
+    "edit",
+    "fix",
+    "lower",
+    "move",
+    "nudge",
+    "pull",
+    "push",
+    "raise",
+    "remove",
+    "rename",
+    "replace",
+    "rotate",
+    "shift",
+    "shorten",
+    "straighten",
+    "tweak",
+];
+
+/// Tools that make a new thing. They come after the others for such a request.
+fn creates(tool: &str) -> bool {
+    tool.starts_with("add_") || tool.ends_with("_new") || tool.ends_with("_make")
+}
+
+/// Every three words in a row, common ones too: "what is in my scene".
+fn phrases(text: &str) -> HashSet<String> {
+    let all: Vec<String> = text
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(american)
+        .collect();
+    all.windows(3)
+        .filter(|w| w.iter().any(|x| !STOP.contains(&x.as_str())))
+        .map(|w| w.join(" "))
+        .collect()
+}
+
+/// British spellings, so that both find the same tools.
+fn american(w: &str) -> String {
+    let w = w.replace("metre", "meter").replace("grey", "gray");
+    match w.as_str() {
+        "colour" | "colours" | "coloured" => w.replace("colour", "color"),
+        "centre" | "centred" => "center".into(),
+        _ => w,
+    }
+}
+
+fn put(q: &mut Vec<(String, f64)>, term: String, weight: f64) {
+    match q.iter_mut().find(|(t, _)| *t == term) {
+        Some((_, old)) => *old = old.max(weight),
+        None => q.push((term, weight)),
+    }
+}
+
 /// Query terms with weights: the words themselves, then their other names.
-fn query(text: &str) -> HashMap<String, f64> {
-    let mut q: HashMap<String, f64> = HashMap::new();
-    for w in words(text) {
-        let base = stem(&w);
-        for (say, means) in SAME {
-            if *say == w || stem(say) == base {
-                for m in words(means) {
-                    let e = q.entry(stem(&m)).or_insert(0.0);
-                    *e = e.max(0.6);
+fn query(text: &str) -> Vec<(String, f64)> {
+    let mut q: Vec<(String, f64)> = Vec::new();
+    let lower = text.to_lowercase();
+    for part in lower.split(['.', ',', ';', '!', '?', '\n']) {
+        let mut weight = 1.0;
+        for w in part
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+        {
+            if KEEPS.contains(&w) {
+                weight = 0.3;
+                continue;
+            }
+            if STOP.contains(&w) {
+                continue;
+            }
+            let w = american(w);
+            let small = COUNTS.contains(&stem(&w).as_str())
+                || COUNTS.contains(&w.as_str())
+                || w.chars().all(|c| c.is_ascii_digit());
+            let weight = if small { weight * 0.2 } else { weight };
+            let base = stem(&w);
+            for (say, means) in SAME {
+                if *say == w || stem(say) == base {
+                    for m in words(means) {
+                        put(&mut q, stem(&m), 0.6 * weight);
+                    }
                 }
             }
+            put(&mut q, base, weight);
         }
-        q.insert(base, 1.0);
+    }
+    if q.is_empty() {
+        for w in words(text) {
+            put(&mut q, stem(&w), 1.0);
+        }
     }
     q
 }
 
+/// The parts of a tool's help, how much a word in each counts, and how much a
+/// long text there is held against it.
+const FIELDS: [(f64, f64); 5] = [
+    (4.0, 0.2), // name
+    (3.0, 0.3), // says.txt
+    (2.0, 0.5), // first sentence
+    (1.0, 0.7), // the rest of the description
+    (0.5, 0.9), // arguments
+];
+/// Below this share of a request, what was found is only the nearest thing.
+const WEAK: f64 = 0.25;
+const NAME: usize = 0;
+const SAID: usize = 1;
+const FIRST: usize = 2;
+const REST: usize = 3;
+const ARGS: usize = 4;
+
 #[derive(Default)]
 struct Doc {
-    /// Term -> weighted count.
-    terms: HashMap<String, f64>,
-    len: f64,
+    fields: [HashMap<String, f64>; 5],
+    len: [f64; 5],
+    /// Two words in a row, from everything but the arguments.
+    pairs: HashSet<(String, String)>,
 }
 
 impl Doc {
-    fn add(&mut self, text: &str, weight: f64) {
-        for w in words(text) {
-            *self.terms.entry(stem(&w)).or_insert(0.0) += weight;
-            self.len += weight;
+    fn add(&mut self, field: usize, text: &str) {
+        let list: Vec<String> = words(text).iter().map(|w| stem(&american(w))).collect();
+        if field != ARGS {
+            self.pairs
+                .extend(list.windows(2).map(|w| (w[0].clone(), w[1].clone())));
         }
+        self.len[field] += list.len() as f64;
+        for w in list {
+            *self.fields[field].entry(w).or_insert(0.0) += 1.0;
+        }
+    }
+
+    fn has(&self, term: &str) -> bool {
+        self.fields.iter().any(|f| f.contains_key(term))
+    }
+
+    /// Whether the word is in what the tool says it is for, not only in an argument.
+    fn is_about(&self, term: &str) -> bool {
+        self.fields[..ARGS].iter().any(|f| f.contains_key(term))
     }
 }
 
-fn rank(docs: &[Doc], q: &HashMap<String, f64>) -> Vec<(usize, f64)> {
-    let n = docs.len() as f64;
-    let mean = docs.iter().map(|d| d.len).sum::<f64>() / n.max(1.0);
-    let mut out: Vec<(usize, f64)> = docs
-        .iter()
-        .enumerate()
-        .map(|(i, d)| {
-            let mut score = 0.0;
-            for (term, weight) in q {
-                let Some(tf) = d.terms.get(term) else {
-                    continue;
-                };
-                let df = docs.iter().filter(|d| d.terms.contains_key(term)).count() as f64;
-                let idf = (1.0 + (n - df + 0.5) / (df + 0.5)).ln();
-                score += weight * idf * tf * 2.2 / (tf + 1.2 * (0.4 + 0.6 * d.len / mean));
-            }
-            (i, score)
-        })
-        .filter(|(_, s)| *s > 0.0)
-        .collect();
-    // Ties keep catalog order, so results never change between runs.
-    out.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
-    out
+struct Index {
+    docs: Vec<Doc>,
+    mean: [f64; 5],
+}
+
+impl Index {
+    fn new(docs: Vec<Doc>) -> Self {
+        let n = docs.len().max(1) as f64;
+        let mean =
+            std::array::from_fn(|f| (docs.iter().map(|d| d.len[f]).sum::<f64>() / n).max(1.0));
+        Index { docs, mean }
+    }
+
+    fn rarity(&self, term: &str) -> f64 {
+        let n = self.docs.len() as f64;
+        let df = self.docs.iter().filter(|d| d.has(term)).count() as f64;
+        (1.0 + (n - df + 0.5) / (df + 0.5)).ln()
+    }
+
+    fn rank(&self, q: &[(String, f64)]) -> Vec<(usize, f64)> {
+        let terms: Vec<(&String, f64)> = q.iter().map(|(t, w)| (t, w * self.rarity(t))).collect();
+        let mut out: Vec<(usize, f64)> = self
+            .docs
+            .iter()
+            .enumerate()
+            .map(|(i, d)| {
+                let mut score = 0.0;
+                for (term, value) in &terms {
+                    let tf: f64 = (0..FIELDS.len())
+                        .filter_map(|f| {
+                            let (weight, length) = FIELDS[f];
+                            let n = d.fields[f].get(*term)?;
+                            Some(weight * n / (1.0 - length + length * d.len[f] / self.mean[f]))
+                        })
+                        .sum();
+                    score += value * tf / (tf + 1.5);
+                }
+                for w in terms.windows(2) {
+                    if d.pairs.contains(&(w[0].0.clone(), w[1].0.clone())) {
+                        score += 0.5 * w[0].1.min(w[1].1);
+                    }
+                }
+                (i, score)
+            })
+            .filter(|(_, s)| *s > 0.0)
+            .collect();
+        // Ties keep catalog order, so results never change between runs.
+        out.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+        out
+    }
 }
 
 fn add_schema(doc: &mut Doc, schema: &Value) {
     if let Some(d) = schema.get("description").and_then(Value::as_str) {
-        doc.add(d, 0.7);
+        doc.add(ARGS, d);
     }
     for e in schema
         .get("enum")
@@ -143,7 +318,7 @@ fn add_schema(doc: &mut Doc, schema: &Value) {
         .into_iter()
         .flatten()
     {
-        doc.add(e.as_str().unwrap_or(""), 0.8);
+        doc.add(ARGS, e.as_str().unwrap_or(""));
     }
     for (k, v) in schema
         .get("properties")
@@ -151,7 +326,7 @@ fn add_schema(doc: &mut Doc, schema: &Value) {
         .into_iter()
         .flatten()
     {
-        doc.add(k, 0.7);
+        doc.add(ARGS, k);
         add_schema(doc, v);
     }
     for key in ["items", "additionalProperties"] {
@@ -169,25 +344,53 @@ fn add_schema(doc: &mut Doc, schema: &Value) {
     }
 }
 
-/// Tools for a request, best first. Never lists the finder itself.
-pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
-    let all: Vec<Tool> = all_tools()
+fn searchable() -> Vec<Tool> {
+    all_tools()
         .into_iter()
         .filter(|t| !matches!(t.name, "find_tools" | "run_tool" | "guide"))
-        .collect();
-    let docs: Vec<Doc> = all
-        .iter()
-        .map(|t| {
+        .collect()
+}
+
+fn tool_index() -> &'static Index {
+    static INDEX: OnceLock<Index> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let all = searchable();
+        let docs = all.iter().map(|t| {
             let mut d = Doc::default();
-            d.add(t.name, 4.0);
-            d.add(first_sentence(t.description), 2.0);
-            d.add(t.description, 1.0);
-            d.add(says(t.name), 4.0);
+            let first: String = first_sentence(t.description).into();
+            d.add(NAME, t.name);
+            d.add(SAID, says(t.name));
+            d.add(FIRST, &first);
+            d.add(
+                REST,
+                t.description
+                    .strip_prefix(first.as_str())
+                    .unwrap_or(t.description),
+            );
             add_schema(&mut d, &t.schema);
             d
-        })
-        .collect();
-    let mut order = rank(&docs, &query(text));
+        });
+        Index::new(docs.collect())
+    })
+}
+
+/// Tools for a request, best first. Never lists the finder itself.
+pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
+    let all = searchable();
+    let mut order = tool_index().rank(&query(text));
+    let edits = text
+        .split_whitespace()
+        .next()
+        .is_some_and(|w| EDITS.contains(&w.to_lowercase().as_str()));
+    let asked = phrases(text);
+    for (i, score) in &mut order {
+        let name = all[*i].name;
+        *score += 2.0 * phrases(says(name)).intersection(&asked).count() as f64;
+        if edits && creates(name) {
+            *score *= 0.5;
+        }
+    }
+    order.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
     // A tool asked for by its own name comes first, whatever else mentions it.
     let asked = text.trim().to_lowercase().replace([' ', '-'], "_");
     order.sort_by_key(|(i, _)| all[*i].name != asked);
@@ -199,18 +402,62 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
         .collect()
 }
 
-pub fn pages(text: &str, limit: usize) -> Vec<Page> {
-    let all = crate::guide::pages();
-    let docs: Vec<Doc> = all
-        .iter()
-        .map(|p| {
-            let mut d = Doc::default();
-            d.add(&p.name, 4.0);
-            d.add(&p.about, 1.5);
-            d
+/// How much of a request the best of these tools is about, from 0 to 1, and
+/// the words that none of them is about.
+fn covered(text: &str, found: &[Tool]) -> (f64, Vec<String>) {
+    let index = tool_index();
+    let names = searchable();
+    let q = query(text);
+    let own: Vec<(String, String, f64)> = text
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .filter_map(|w| {
+            let term = stem(&american(w));
+            let weight = q.iter().find(|(t, _)| *t == term)?.1;
+            Some((w.to_string(), term.clone(), weight * index.rarity(&term)))
         })
         .collect();
-    let order = rank(&docs, &query(text));
+    let all: f64 = own.iter().map(|w| w.2).sum();
+    let near: Vec<&Doc> = names
+        .iter()
+        .zip(&index.docs)
+        .filter(|(t, _)| found.iter().any(|f| f.name == t.name))
+        .map(|(_, d)| d)
+        .collect();
+    let about = |d: &Doc, term: &str| {
+        d.is_about(term)
+            || SAME.iter().any(|(say, means)| {
+                stem(say) == *term && words(means).iter().any(|m| d.is_about(&stem(m)))
+            })
+    };
+    let best = near
+        .iter()
+        .map(|d| {
+            own.iter()
+                .filter(|w| about(d, &w.1))
+                .map(|w| w.2)
+                .sum::<f64>()
+        })
+        .fold(0.0, f64::max);
+    let mut lost: Vec<String> = Vec::new();
+    for (w, term, value) in &own {
+        if *value > 2.0 && !near.iter().any(|d| about(d, term)) && !lost.contains(w) {
+            lost.push(w.clone());
+        }
+    }
+    (best / all.max(1e-9), lost)
+}
+
+pub fn pages(text: &str, limit: usize) -> Vec<Page> {
+    let all = crate::guide::pages();
+    let docs = all.iter().map(|p| {
+        let mut d = Doc::default();
+        d.add(NAME, &p.name);
+        d.add(FIRST, &p.about);
+        d
+    });
+    let order = Index::new(docs.collect()).rank(&query(text));
     let mut slots: Vec<Option<Page>> = all.into_iter().map(Some).collect();
     order
         .into_iter()
@@ -261,6 +508,10 @@ fn kind(s: &Value, depth: u32) -> String {
         }
         "object" if depth < 3 && s.get("properties").is_some() => {
             format!("{{{}}}", fields(s, depth + 1))
+        }
+        // Any name may be a key, such as a bone's: say what goes under it.
+        "object" if depth < 3 && s.get("additionalProperties").is_some_and(Value::is_object) => {
+            format!("{{NAME: {}}}", kind(&s["additionalProperties"], depth))
         }
         other => other.to_string(),
     }
@@ -324,6 +575,17 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
         }
         list.push(json!({"tool": t.name, "toolset": t.toolset, "enabled": on, "args": args}));
     }
+    let (share, lost) = covered(task, &found);
+    let weak = share < WEAK && lost.len() > 1;
+    if weak {
+        text.insert_str(
+            0,
+            &format!(
+                "No close match. None of these is about: {}. Read what they do before using one, and if none fits, tell the artist this isn't built in.\n",
+                lost.join(", ")
+            ),
+        );
+    }
     let guides: Vec<String> = pages(task, 2).into_iter().map(|p| p.name).collect();
     if !guides.is_empty() {
         text.push_str(&format!("Guide pages: {}\n", guides.join(", ")));
@@ -334,7 +596,7 @@ pub fn run(sess: &Session, args: &Value) -> Result<Outcome, String> {
     }
     Ok(Outcome {
         text,
-        structured: json!({"tools": list, "guides": guides}),
+        structured: json!({"tools": list, "guides": guides, "close_match": !weak}),
         image_png: None,
     })
 }
@@ -386,6 +648,83 @@ mod tests {
                 least * 100.0
             );
             assert!(share >= least, "{set}: {share:.2}\n{}", missed.join("\n"));
+        }
+    }
+
+    /// An edit of something that exists finds the tool that edits it, however
+    /// it is said, and never a tool that makes a new thing first.
+    #[test]
+    fn edits_find_the_tool_that_edits() {
+        for (ask, want) in [
+            (
+                "Move the middle control point of the engine cable one millimetre left.",
+                "set_props",
+            ),
+            (
+                "nudge the second handle of the rope curve up by 2 cm",
+                "set_props",
+            ),
+            (
+                "shift the end point of the power line a little to the right",
+                "set_props",
+            ),
+            (
+                "pull the third bezier point of the hose toward the camera",
+                "set_props",
+            ),
+            (
+                "Render only frames 5 to 7 of the shot again at the same settings.",
+                "render_animation",
+            ),
+            (
+                "redo frames 20-30, keep the rest of the shot",
+                "render_animation",
+            ),
+            (
+                "What is the evaluated instance count, including my own Geometry Nodes?",
+                "world_report",
+            ),
+            (
+                "Build a ring of one million shared asteroids, not separate meshes.",
+                "scatter",
+            ),
+            (
+                "Move this one vertex by a millimetre without changing its neighbors.",
+                "sculpt_micro_edit",
+            ),
+        ] {
+            let got: Vec<&str> = tools(ask, 5).iter().map(|t| t.name).collect();
+            assert!(got.contains(&want), "{ask}: {got:?}");
+            assert!(want == "scatter" || !creates(got[0]), "{ask}: {got:?}");
+        }
+    }
+
+    /// A request nothing here can do says so. Real requests, those never used
+    /// for tuning included, are very rarely told the same by mistake.
+    #[test]
+    fn a_request_nothing_fits_is_said() {
+        let weak = |ask: &str| {
+            let (share, lost) = covered(ask, &tools(ask, 5));
+            share < WEAK && lost.len() > 1
+        };
+        for ask in [
+            "Curve the starlight behind a rotating black hole using relativistic ray tracing.",
+            "order a pizza for the crew",
+            "book a flight to Tokyo",
+            "train a neural network on my photos",
+            "translate the script into French",
+        ] {
+            assert!(weak(ask), "{ask}");
+        }
+        let file: Value = serde_json::from_str(include_str!("../tests/find_queries.json")).unwrap();
+        for set in ["tune", "held_out"] {
+            let rows = file[set].as_array().unwrap();
+            let wrong = rows.iter().filter(|r| weak(r[0].as_str().unwrap())).count();
+            println!(
+                "told that nothing fits by mistake, {set}: {wrong} of {}",
+                rows.len()
+            );
+            assert!(wrong * 50 <= rows.len());
         }
     }
 

@@ -1,6 +1,6 @@
 {
  "render": "new optional isolated: put every render setting back afterwards. Settings you do not give are used for the picture and then put back on the scene; what you give stays, as before",
- "render_animation": "new optional isolated. Settings you do not give are put back on the scene afterwards. An interrupted sequence continues when the same call is made again",
+ "render_animation": "new optional isolated. Settings you do not give are put back on the scene afterwards. An interrupted sequence continues when the same call is made again. New optional reuse: frames of earlier reuse renders are taken over when nothing the renderer sees has changed",
  "render_passes": "new optional isolated. Settings you do not give are put back on the scene afterwards",
  "export_model": "description: vertices, copies and bounds are now read from the exported file",
  "ocean": "description: speed 1 is real time at any frame rate; an ocean that exists keeps what is not given",
@@ -10,8 +10,8 @@
  "guide": "topic also takes a tool's name and gives its card",
  "edit_keys": "new tool",
  "show_picture": "new tool; optional replaces swaps one picture of a material",
- "transform": "new optional move_by and bottom, both in the world; the reply names the parent, the world position, and what holds or animates the object; refuses to move what the artist locked",
- "list_objects": "new optional name filter; objects with a parent also get world_location and world_size; locked names what the artist locked, pictures the files its materials use; animated gives the frames its keys span",
+ "transform": "new optional move_by and bottom, both in the world; the reply names the parent, the world position, and what holds or animates the object; refuses to move what the artist locked. New optional in_view: move_by is then right, away and up as the camera sees it. The reply names objects that fit the same words",
+ "list_objects": "new optional name filter; objects with a parent also get world_location and world_size; locked names what the artist locked, pictures the files its materials use; animated gives the frames its keys span. Also gives the kind, energy and color of lights, the lens of cameras, and what is hidden in the render or the viewport",
  "set_camera": "description: what is not given stays. It used to go back to defaults; the reply lists what changed",
  "set_world": "description: what is not given stays; the reply lists what changed",
  "fog": "visibility_m is only needed for new fog; fog that exists keeps what is not given; ground_layer_m 0 is even fog",
@@ -23,5 +23,13 @@
  "anim_info": "description: also gives the frames of every key",
  "checkpoint": "new actions undo and redo",
  "list_workspace": "path may be empty or a dot for the workspace itself",
- "toolsets": "description: a single tool can be turned on by its name"
+ "toolsets": "description: a single tool can be turned on by its name",
+ "add_light": "kind is only needed for a new light. The name of a light that exists changes that light, only in what is given, and the reply says from what to what. With another kind it is a second light, as before. It used to add a second light every time",
+ "gpu_info": "description shortened",
+ "add_primitive": "description shortened",
+ "join_objects": "description shortened",
+ "render_sprites": "description shortened",
+ "job": "New optional key: the same key with the same request gives the job that exists instead of a second one",
+ "place_many": "new tool",
+ "draft_check": "new tool"
 }

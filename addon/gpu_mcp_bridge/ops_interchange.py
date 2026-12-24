@@ -26,6 +26,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 from . import ops as _ops
+from . import outputs
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
 from .ops_handoff import _Saved, _fps, _sha256
 from .outputs import staged
@@ -125,7 +126,7 @@ class _Stage:
             raise OpError(f"{clash[0]} exists with different content; export to another folder, or pass overwrite")
         for src, dst in side + [(self.path, self.out)]:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            os.replace(src, dst)
+            outputs.move(src, dst)
         return sorted(d for _s, d in side)
 
 
@@ -732,7 +733,7 @@ def op_usd_compose(args):
         if out.endswith(".usd"):  # the extension that may hold text or binary: keep it readable
             Sdf.Layer.FindOrOpen(tmp).Export(out, args={"format": "usda"})
         else:
-            os.replace(tmp, out)
+            outputs.move(tmp, out)
     finally:
         st = None
         if os.path.exists(tmp):
@@ -1205,6 +1206,7 @@ def op_delivery_pack(args):
         n = 1 + max([int(m.group(1)) for m in (re.fullmatch(r"v(\d{3,})", d) for d in os.listdir(home)) if m], default=0)
         final = os.path.join(home, f"v{n:03d}")
         os.rename(tmp, final)
+        outputs.note(final)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         if not os.listdir(home):

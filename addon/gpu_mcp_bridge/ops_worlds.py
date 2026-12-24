@@ -20,6 +20,7 @@ import mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
+from . import outputs
 from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene, _vec, progress
 
 RESOLUTIONS = (129, 257, 513, 1025, 2049)
@@ -1218,7 +1219,7 @@ def _write_png16(path, a):
         with open(tmp, "wb") as f:
             f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", a.shape[1], a.shape[0], 16, 0, 0, 0, 0))
                     + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
-        os.replace(tmp, path)
+        outputs.move(tmp, path)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
