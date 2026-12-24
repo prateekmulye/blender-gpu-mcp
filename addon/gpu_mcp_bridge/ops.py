@@ -505,6 +505,23 @@ def _ends(o):
     return round(min(z), 4), round(max(z), 4)
 
 
+def _like(pattern, name):
+    """Whether the whole name fits a pattern with * and ?. Not a regular expression: ten stars could keep one busy for hours."""
+    p = n = 0
+    star = back = None
+    while n < len(name):
+        if p < len(pattern) and pattern[p] == "*":
+            star, back, p = p, n, p + 1
+        elif p < len(pattern) and pattern[p] in ("?", name[n]):
+            p, n = p + 1, n + 1
+        elif star is None:
+            return False
+        else:  # the last star takes one letter more
+            back += 1
+            p, n = star + 1, back
+    return not pattern[p:].strip("*")
+
+
 def op_list_objects(args):
     offset = _int(args, "offset", 0, 0, 2_147_483_647)
     limit = _int(args, "limit", 100, 1, 500)
@@ -514,8 +531,7 @@ def op_list_objects(args):
         # Part of a name. With * or ? the whole name, unless a name really holds them.
         fits = [o for o in objects if wanted.lower() in o.name.lower()]
         if not fits and re.search(r"[*?]", wanted):
-            like = re.escape(wanted.lower()).replace(r"\*", ".*").replace(r"\?", ".")
-            fits = [o for o in objects if re.fullmatch(like, o.name.lower(), re.S)]
+            fits = [o for o in objects if _like(wanted.lower(), o.name.lower())]
         objects = fits
     out, pictures, colors, moving = [], {}, {}, False
     for o in islice(objects, offset, offset + limit):
@@ -1217,12 +1233,14 @@ def _side_of(o, parts):
     real = lambda v: mathutils.Vector([a * abs(b) for a, b in zip(v, grown)])  # along its own sides, in its real size
     box = [real(c) for c in o.bound_box]
     size = [max(c[i] for c in box) - min(c[i] for c in box) for i in range(3)]
+    half = [max(size[i], max(size[:2]) / 20, 1e-6) / 2 for i in (0, 1)]  # a sheet has no thickness to take shares of
     middle, back = sum(box, mathutils.Vector()) / 8, _world(o).inverted_safe()
     out = {}
     for c in parts:
         at = real(back @ _middle(c)) - middle
-        i = 0 if abs(at.x) > abs(at.y) else 1
-        if abs(at[i]) > max(size[i], 1e-6) / 4:  # else it sits near the middle and tells nothing
+        at = [at[k] / half[k] for k in (0, 1)]
+        i = 0 if abs(at[0]) > abs(at[1]) else 1
+        if abs(at[i]) > 0.5:  # else it sits near the middle and tells nothing
             out[c] = ("-" if at[i] < 0 else "") + "xy"[i], abs(at[1 - i]) > 0.8 * abs(at[i])
     return out, size
 
@@ -1235,6 +1253,8 @@ def _front_of(o, front):
         return side
     if part is None or part == o:
         raise OpError(f"front must be one of {', '.join(FRONTS)}, or the name of a part of it. {_tell_sides(o)}Nothing was changed")
+    if part not in o.children_recursive:
+        raise OpError(f"{front} is not a part of {o.name}: it would stay behind when {o.name} turns, so it can't say which side is the front. {_tell_sides(o)}Nothing was changed")
     side, corner = _side_of(o, [part])[0].get(part, (None, False))
     if side is None or corner:
         raise OpError(f"{front} sits {'at a corner' if corner else 'near the middle'} of {o.name}, so it doesn't say which side is the front. Give front as x, -x, y or -y. Nothing was changed")

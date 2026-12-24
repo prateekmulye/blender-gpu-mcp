@@ -987,8 +987,22 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     let mut names: Vec<&str> = Vec::new();
     let mut deleting = serde_json::Map::new();
     let steps = args["steps"].as_array().filter(|_| tool == "batch");
-    let own = [json!({"tool": tool, "args": args})];
-    for step in steps.map_or(&own[..], |s| s) {
+    let mut own = steps.map_or_else(|| vec![json!({"tool": tool, "args": args})], Vec::clone);
+    // Judge what each step will really do: its slips are mended and its run_tool is opened only
+    // when it runs, and a delete spelled another way went through without the question. A tool
+    // that an earlier step switches on counts too. What can't be mended will not run either.
+    let reach = std::mem::replace(&mut sess.reach_all, true);
+    for step in &mut own {
+        let name = step["tool"].as_str().unwrap_or("");
+        if let Ok((name, args, _)) = tools::prepare(sess, name, step["args"].clone()) {
+            *step = json!({"tool": name, "args": args});
+        }
+    }
+    sess.reach_all = reach;
+    if steps.is_some() && own.iter().any(|s| s["tool"] == "batch") {
+        return Err("a batch cannot contain another batch".into());
+    }
+    for step in &own {
         let t = step["tool"].as_str().unwrap_or("");
         if !is_mutating(t) || t == "add_primitive" || t.ends_with("_options") {
             continue; // a new thing, a copy, or pictures to choose from: the original stays as it is

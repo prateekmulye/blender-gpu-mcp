@@ -9,6 +9,7 @@ what Blender reports afterwards, or with where things land in the picture. Stand
 import math
 import os
 import struct
+import time
 
 from faults import Server
 
@@ -38,6 +39,11 @@ def main():
         call("add_primitive", kind="cube", name=name)
     listed = lambda name: [o["name"] for o in call("list_objects", name=name)["objects"]]
     assert len(listed("*")) == 3 and listed("stool*") == ["Stool.001"] and len(listed("*stool*")) == 2 and listed("table ?old?") == ["Table [old]"]
+    assert listed("*ab?e*") == listed("t**]") == ["Table [old]"] and not listed("table ?old") and not listed("?") and not listed("*stool?")
+    call("add_primitive", kind="cube", name="a" * 60)  # many stars once kept the search busy for minutes
+    began = time.time()
+    assert listed("*a" * 20 + "*b") == [] and time.time() - began < 5, time.time() - began
+    call("delete_object", name="a" * 60)
     said = call("list_objects", name="chair")["nothing_note"]
     assert 'no name fits "chair", but the scene has 3 objects, such as Red stool' in said, said
     assert "past the end: there are 3" in call("list_objects", offset=9)["nothing_note"]
@@ -365,9 +371,16 @@ def main():
     assert math.dist(hitch, gate) < math.dist(lantern, gate) - 2, (hitch, lantern)
     assert "or the name of a part" in refused("transform", name="Cart", point_at="Gate", front="Bow")
     call("add_primitive", kind="cube", name="Seat", size=0.2, location=[0, -8, 1])
+    assert "Seat is not a part of Cart" in refused("transform", name="Cart", point_at="Gate", front="Seat")
+    call("run_op", op="object.parent_set", objects=["Cart", "Seat"], props={"type": "OBJECT", "keep_transform": True})
     assert "near the middle" in refused("transform", name="Cart", point_at="Gate", front="Seat")
     for way in ("X", "+x"):
         assert "its x side faces" in call("transform", name="Cart", point_at="Gate", front=way)["faces"]
+    # A door in the long side of a cart, toward one end: it says that side, though it is further from the middle along the cart.
+    call("transform", name="Cart", rotation_deg=[0, 0, 0])
+    call("add_primitive", kind="cube", name="Door", size=0.2, location=[1, -7.5, 0])
+    call("run_op", op="object.parent_set", objects=["Cart", "Door"], props={"type": "OBJECT", "keep_transform": True})
+    assert "its y side faces" in call("transform", name="Cart", point_at="Gate", front="Door")["faces"]
     # A turn that tips over what stood upright says so. An agent had called such a boat aimed.
     call("transform", name="Cart", rotation_deg=[0, 0, 0])
     assert "tipped" not in call("transform", name="Cart", rotation_deg=[0, 0, 141.6])

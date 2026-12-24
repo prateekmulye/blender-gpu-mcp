@@ -281,7 +281,7 @@ def which():
         good, text = s.try_tool(tool, **args)
         assert good != asks, text
         if asks:
-            assert "nothing was changed" in text and s.data("list_objects", limit=50) == was, text
+            assert ("nothing was changed" in text or "cannot contain another batch" in text) and s.data("list_objects", limit=50) == was, text
             assert s.try_tool(tool, **args)[0] == again
         assert (s.data("list_objects", limit=50) != was) == (again or not asks)
         if again or not asks:
@@ -306,6 +306,16 @@ def which():
             twice([gone(n) for n in later], asks=True, again=False, first=[up(n) for n in group])
     twice([gone(f"Crate.{n:03}") for n in range(6)], asks=True, again=False)  # a longer row too
     twice([gone("Crate.003")], asks=True, again=False)
+    # However the step is spelled: its slips are mended and run_tool is opened before the question is weighed, not after.
+    one, inside = "Crate.003", lambda tool, args: {"tool": "run_tool", "args": {"tool": tool, "args": args}}
+    for step in ({"tool": "delete_object", "args": {"object": one}}, {"delete_object": {"object_name": one}}, {"action": "delete_object", "object": one},
+                 inside("delete_object", {"object": one}), inside("run_op", {"op": "object.delete", "objects": [one]})):
+        twice([step], asks=True, again=False)
+        twice({"tool": "batch", "args": {"steps": [step]}}, asks=True, again=False, tool="run_tool")
+    twice([inside("join_objects", {"names": list(barrels[:2]), "into": "Barrel"})], asks=True)
+    twice([{"tool": "transform", "args": {"object": "Barrel", "move_by": [0, 0, 1]}}], asks=True)
+    twice([{"tool": "run_tool", "args": {"tool_name": "batch", "args": {"steps": [gone(one)]}}}], asks=True, again=False)
+    twice([{"tool": "delete_object", "args": {"object": one, "said": "crate 3"}}], asks=False)
     twice([gone("Crate.003") | {"args": {"name": "Crate.003", "said": "crate 3"}}], asks=False)
     twice([{"tool": "add_light", "args": {"name": f"Bulb {i}", "energy": 50}} for i in (1, 2)], asks=False)
     twice([up("Barrel"), up("Barrel.001"), gone("Barrel.002")], asks=True, again=False)  # moves beside a delete excuse nothing
