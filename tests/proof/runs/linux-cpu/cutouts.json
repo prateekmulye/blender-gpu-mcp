@@ -1,9 +1,9 @@
 {
  "suite": "bench/cutouts.py",
  "command": "python3 bench/cutouts.py --exe target/release/blender-gpu-mcp",
- "date": "2026-12-24 05:05 UTC",
- "seconds": 2247,
- "commit": "1c281071b08f",
+ "date": "2026-12-24 20:26 UTC",
+ "seconds": 4686,
+ "commit": "eb756b639e17",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5605256d4450910f",
- "product": "29846c557ecc2da0",
- "calls": 255,
- "refused": 3,
+ "tests": "86b99d015f6ab74a",
+ "product": "04224533928bcbd9",
+ "calls": 261,
+ "refused": 1259,
  "claims": [
   {
    "claim": "Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots",

@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 524,275 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 528,479 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -2486,7 +2486,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "job0", "wait_s": 60}`
+- **Example that ran:** `{"name": "subject", "wait_s": 1}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -3006,7 +3006,7 @@ What the world costs for the scene camera now: source objects, instances (scatte
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{}`
-- **Replies with:** bounds, complete, farthest_from_camera, how_to_read, instances, instances_drawn, layers, not_counted, other_instancers, other_triangles, other_triangles_counted, source_objects, triangles_on_screen_side, triangles_on_screen_side_counted, triangles_stored, triangles_stored_counted, triangles_without_lod, triangles_without_lod_counted
+- **Replies with:** bounds, complete, farthest_from_camera, instances, instances_drawn, layers, other_triangles, source_objects, triangles_on_screen_side, triangles_stored, triangles_without_lod
 - **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
@@ -3024,14 +3024,14 @@ Look at what a change to an editable world would do, without touching the scene:
 
 ### world_apply
 
-Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, caves, tunnels, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
+Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, caves, tunnels, bridges, trees, flowers, grass, rocks, whole plant communities, fish that swim, birds that fly and land, cars that drive on the roads), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
 
 - **Nearby jobs:** `terrain_new` (ground that is made once); `scatter` (one layer on any ground); `checkpoint` (undo everything, not only the world)
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {}, "plan": "af2d650599000406fde9eb8d", "world": "Glen"}`
-- **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
+- **Example that ran:** `{"change": {"season": "autumn"}, "world": "Vale"}`
+- **Replies with:** because, changed, conflicts, cost, create, notes, plan, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
 - **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
 
@@ -3230,7 +3230,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
-- **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
+- **Replies with:** buildings, doors, indoors, ok, problems, standing_checked, walk, world
 - **Limits:** Looks only. Goes indoors only where a building has rooms.
 
 ## layout
@@ -3834,7 +3834,7 @@ See what another version of a linked asset would do to this shot, without touchi
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"name": "temple", "version": 2}`
-- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, next, plan, removed, to
+- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, plan, removed, to
 - **Limits:** Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
 
 ### asset_upgrade
