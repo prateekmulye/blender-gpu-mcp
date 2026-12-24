@@ -285,6 +285,46 @@ def main():
     call("set_material", name="black", material="black paint", emission_color=[0, 1, 0, 1], emission_strength=5)
     assert row("blue")["color"] == "light grey" and row("black")["color"] == "glowing green", (row("blue"), row("black"))
 
+    # Taller is a wish about its size now, whatever scale it has.
+    call("reset_scene")
+    call("add_primitive", kind="cube", name="Tower", size=1, scale=[7, 7, 7], location=[0, 0, 3.5])
+    got = call("transform", name="Tower", resize_by=[1, 1, 1.2])
+    assert near(got["size"], [7, 7, 8.4]) and abs(got["bottom"]) < 1e-3 and "size_change" not in got, got
+    got = call("transform", name="Tower", scale=[1, 1, 1.2])
+    assert "z 0.143" in got["size_change"] and "use resize_by" in got["size_change"], got
+    was = call("transform", name="Tower", rotation_deg=[90, 0, 0], scale=[2, 3, 4])["size"]
+    got = call("transform", name="Tower", resize_by=[1, 1, 2])  # lying down, up is another of its own sides
+    assert near(got["size"], [was[0], was[1], was[2] * 2]), (was, got)
+    call("transform", name="Tower", rotation_deg=[0, 0, 30])
+    assert "is turned" in refused("transform", name="Tower", resize_by=[2, 1, 1])
+    call("transform", name="Tower", resize_by=[2, 2, 1])
+    assert "not both" in refused("transform", name="Tower", scale=[1, 1, 1], resize_by=[1, 1, 1])
+
+    # One thing points at another, whatever holds it.
+    call("reset_scene")
+    call("add_primitive", kind="cone", name="Cannon", size=1, location=[1, 2, 0.5])
+    call("add_primitive", kind="cube", name="Gate", size=1, location=[-4, 7, 3])
+
+    def off(name, side, at):
+        x, y, z = (math.radians(a) for a in row(name)["rotation_deg"])
+        v = side
+        v = [v[0], v[1] * math.cos(x) - v[2] * math.sin(x), v[1] * math.sin(x) + v[2] * math.cos(x)]
+        v = [v[0] * math.cos(y) + v[2] * math.sin(y), v[1], -v[0] * math.sin(y) + v[2] * math.cos(y)]
+        v = [v[0] * math.cos(z) - v[1] * math.sin(z), v[0] * math.sin(z) + v[1] * math.cos(z), v[2]]
+        want = [b - a for a, b in zip(row(name)["location"], at)]
+        return math.degrees(math.acos(min(1, sum(a * b for a, b in zip(v, want)) / math.dist([0, 0, 0], want))))
+
+    got = call("transform", name="Cannon", point_at="Gate")
+    assert "its -y side faces the middle of Gate" in got["faces"] and "degrees up" in got["faces"], got
+    assert off("Cannon", [0, -1, 0], [-4, 7, 3]) < 0.1, row("Cannon")
+    call("transform", name="Cannon", point_at="Gate", front="z")
+    assert off("Cannon", [0, 0, 1], [-4, 7, 3]) < 0.1, row("Cannon")
+    call("set_props", target="objects/Cannon", props={"rotation_mode": "QUATERNION"})  # as imported models have it
+    call("transform", name="Cannon", rotation_deg=[0, 0, 90])
+    call("set_props", target="objects/Cannon", props={"rotation_mode": "XYZ"})
+    assert near(row("Cannon")["rotation_deg"], [0, 0, 90]), row("Cannon")
+    assert "Place it first" in refused("transform", name="Cannon", point_at="Gate", move_by=[1, 0, 0])
+
     # A row on a shelf: whatever goes into something else is named, also when it was moved there, and in a batch.
     call("reset_scene")
     for i in range(4):

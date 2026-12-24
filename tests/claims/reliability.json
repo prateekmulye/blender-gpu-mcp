@@ -75,5 +75,7 @@
  {"claim": "A copy that lands inside something else says so", "test": "tests/plain_edits.py", "line": "assert \"goes into Chest 2.\" in got[\"runs_into\"], got"},
  {"claim": "A color the artist mixed by hand in a new material is not lost when that material would be taken off again", "test": "tests/one_back_blender.py", "line": "self.assertEqual((got[\"put_back\"], got[\"changed_since\"], lamp.active_material.name), ({}, [\"material New\"], \"New\"))"},
  {"claim": "Something moved into another object is named, and boxes that meet over empty space are not", "test": "tests/plain_edits.py", "line": "assert \"goes into Ring.\" in got[\"runs_into\"], got"},
- {"claim": "A warning about a step is passed on when the step ran in a batch", "test": "tests/plain_edits.py", "line": "assert said.splitlines()[1].startswith(\"  runs_into: it goes into Jar 4.\") and said.splitlines()[2].startswith(\"1 ok transform\"), said"}
+ {"claim": "A warning about a step is passed on when the step ran in a batch", "test": "tests/plain_edits.py", "line": "assert said.splitlines()[1].startswith(\"  runs_into: it goes into Jar 4.\") and said.splitlines()[2].startswith(\"1 ok transform\"), said"},
+ {"claim": "Making something 20 percent taller works from the size it has, whatever its scale was", "test": "tests/plain_edits.py", "line": "assert near(got[\"size\"], [7, 7, 8.4]) and abs(got[\"bottom\"]) < 1e-3 and \"size_change\" not in got, got"},
+ {"claim": "One object points at another to within 0.1 degrees", "test": "tests/plain_edits.py", "line": "assert off(\"Cannon\", [0, -1, 0], [-4, 7, 3]) < 0.1, row(\"Cannon\")"}
 ]

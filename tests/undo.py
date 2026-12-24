@@ -248,6 +248,9 @@ def which():
     said = s.tool("batch", ok=False, steps=[{"tool": "set_material", "args": {"name": "Lamp left", "material": "Red"}}])
     assert "Lamp left" in said and "did not finish" not in said, said
     s.close()
+    s = Server("which", "--toolsets", "all")  # all of them are meant, so there is nothing to ask
+    s.tool("batch", steps=[{"tool": "transform", "args": {"name": n, "move_by": [0, 0, 1]}} for n in ("Lamp left", "Lamp right")])
+    s.close()
     print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 
 

@@ -748,7 +748,7 @@ def _said(pose):
 
 def _stood_on(o, args):
     """(what, height) that carries it before a change: the ground, or in a small scene the object under it."""
-    if "on" in args or not any(k in args for k in ("location", "rotation_deg", "scale", "bottom")):
+    if "on" in args or not any(k in args for k in ("location", "rotation_deg", "scale", "resize_by", "bottom")):
         return None  # move_by says itself how far up it goes
     ends = None if o.parent or o.constraints else _ends(o)
     if ends is None:
@@ -1002,7 +1002,7 @@ def _placed(o, args, new=False):
 
 def reads_scene(op, args):
     """False when this call neither reads nor builds on anything Blender works out later."""
-    if op != "transform" or args.get("on") or args.get("apply"):
+    if op != "transform" or any(args.get(k) for k in ("on", "apply", "resize_by", "point_at")):
         return True
     o = bpy.data.objects.get(args["name"]) if isinstance(args.get("name"), str) else None
     return o is None or not _stands_alone(o)
@@ -1038,8 +1038,72 @@ def _in_picture(o, before):
     return ", ".join(f"{abs(v):.3g} m {plus if v > 0 else minus}" for v, plus, minus in ways if abs(v) > 0.02 * move.length)
 
 
+def _resize(o, by):
+    """Times its size now, along the world's x, y and z, whatever scale and turn it has."""
+    if min(by) < 0.0001:
+        raise OpError("resize_by needs numbers above 0: 1 keeps a direction, 1.2 makes it 20 percent longer")
+    bpy.context.view_layer.update()
+    turn = _world(o).to_3x3().normalized()
+    own = turn.inverted() @ mathutils.Matrix.Diagonal(by) @ turn  # the same stretch along its own axes
+    if any(abs(own[i][j]) > 1e-3 * max(by) for i in range(3) for j in range(3) if i != j):
+        raise OpError(f"{o.name} is turned, so its own sides do not run along the world's x, y and z, and stretching it that way would skew it. Nothing was changed. "
+                      "Give x and y the same number, or use scale, which works along its own sides")
+    o.scale = [o.scale[i] * own[i][i] for i in range(3)]
+
+
+FRONTS = {"x": "X", "-x": "-X", "y": "Y", "-y": "-Y", "z": "Z", "-z": "-Z"}
+
+
+def _point_at(o, args):
+    """Turn it so that one of its sides faces the middle of another object. Its top stays up as far as that allows."""
+    target = _obj(_name(args, "point_at"))
+    if target == o:
+        raise OpError("point_at names the object to point at, not the one that turns")
+    front = args.get("front", "-z" if o.type in ("CAMERA", "LIGHT") else "-y")
+    if front not in FRONTS:
+        raise OpError(f"front must be one of {', '.join(FRONTS)}")
+    bpy.context.view_layer.update()
+    aim = _middle(target) - _world(o).translation
+    if aim.length < 1e-6:
+        raise OpError(f"{o.name} is in the middle of {target.name}, so there is no direction to point. Nothing was changed")
+    want = aim.to_track_quat(FRONTS[front], "Y" if front.endswith("z") else "Z")
+    above = _world(o.parent).to_3x3().normalized() @ o.matrix_parent_inverse.to_3x3().normalized() if o.parent else mathutils.Matrix.Identity(3)
+    o.rotation_euler = (above.inverted() @ want.to_matrix()).to_euler(o.rotation_mode)
+    bpy.context.view_layer.update()
+    axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
+    off = math.degrees((_world(o).to_3x3().normalized() @ axis).angle(aim))
+    if off > 0.1:
+        raise OpError(f"something else decides how {o.name} is turned (a constraint, for example), so it can't be pointed this way. Nothing was changed")
+    rise = math.degrees(math.asin(max(-1, min(1, aim.normalized().z))))
+    return f"its {front} side faces the middle of {target.name}" + (f", {abs(rise):.3g} degrees {'up' if rise > 0 else 'down'}" if abs(rise) > 0.5 else "") + ". If another side is its front, give front"
+
+
+def _middle(x):
+    if x.type not in SOLID:
+        return _world(x).translation.copy()
+    return mathutils.Vector([(lo + hi) / 2 for lo, hi in _sides(x)])
+
+
 def op_transform(args):
     o = _obj(_name(args))
+    mode = o.rotation_mode
+    if mode not in ("QUATERNION", "AXIS_ANGLE"):
+        return _transform(o, args)
+    # Imported models turn by quaternions, and Blender then ignores the angles. It converts them when the mode changes.
+    o.rotation_mode = "XYZ"
+    try:
+        return _transform(o, args)
+    finally:
+        o.rotation_mode = mode
+
+
+def _transform(o, args):
+    if "scale" in args and "resize_by" in args:
+        raise OpError("give scale (the scale it ends up with) or resize_by (times its size now), not both")
+    if "point_at" in args and any(k in args for k in ("on", "bottom", "move_by", "rotation_deg")):
+        raise OpError("point_at goes alone or with location. Place it first, then point it in a second call")
+    if "front" in args and "point_at" not in args:
+        raise OpError("front goes with point_at")
     if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
         raise OpError("give one of on, bottom and move_by")
     if "move_by" in args and "location" in args:
@@ -1055,8 +1119,18 @@ def op_transform(args):
     moves = any(k in args for k in ("location", "move_by", "bottom", "on"))
     inside, met = (_inside(o), _runs_into(o)) if moves else ([], {})
     met = [n for n in met if not _same_box(_sides(o), _sides(bpy.data.objects[n]))]  # a copy on top of its twin is not where it belongs
+    had = faces = None
+    if "scale" in args and o.type in SOLID and max(abs(v - 1) for v in was["scale"]) > 0.01:
+        bpy.context.view_layer.update()
+        had = _sides(o)
     try:
         _apply_transform_args(o, args)
+        if "resize_by" in args:
+            _resize(o, _vec(args, "resize_by", None, -10000, 10000))
+            if stood and not any(k in args for k in ("location", "bottom", "on", "move_by")):
+                args = args | {"bottom": stood[1]}  # taller means up, not down into the floor
+        if "point_at" in args:
+            faces = _point_at(o, args)
         out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
         _respect_locks(o, was)
     except OpError:
@@ -1064,6 +1138,14 @@ def op_transform(args):
             setattr(o, path, was[path])
         raise
     out["changed"] = _changes(_said(was), _said(_pose_of(o)))
+    if faces:
+        out["faces"] = faces
+    if had and "scale" in out["changed"] and "rotation_deg" not in args:
+        bpy.context.view_layer.update()
+        now = _sides(o)
+        times = ", ".join(f"{axis} {(b[1] - b[0]) / (a[1] - a[0]):.3g}" for axis, a, b in zip("xyz", had, now) if a[1] - a[0] > 1e-6)
+        out["size_change"] = (f"scale replaced the scale it had ({', '.join(f'{v:.4g}' for v in was['scale'])}), so its size is now this many times what it was: {times}. "
+                              "If you meant times its size, undo this and use resize_by")
     seen = _in_picture(o, was["location"])
     if seen:
         out["moved_in_picture"] = seen
@@ -1143,6 +1225,7 @@ def op_which_one(args):
     told = {"names": sorted(o.name for g in pairs for o in g)}
     if names is not None:
         paint = lambda o: next((c + ", " for s in getattr(o, "material_slots", []) if s.material and (c := _mat_color(s.material))), "")
+        pairs = [g for g in pairs if not all(o.name in names for o in g)]  # all of them are meant
         told["groups"] = ["It could be " + " or ".join(f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]
     return told
 
