@@ -61,6 +61,7 @@ s("mountains_cave", ok=False, name="Home 2", at=[100, 40, 12], facing=[0, 0])
 # ---- the dragon: carries a fish, lands on the water, drinks, catches one that leaps
 s("dragon_new", name="Long", detail=0.4)
 s("dragon_new", ok=False, name="Long")
+s("dragon_new", ok=False, name="Far", detail=0.25, air_of="Hills nobody made")
 s("dragon_act", ok=False, dragon="Meadow", path=[{"t": 0, "at": [0, 0, 5]}, {"t": 3, "at": [0, -9, 5]}])
 s("dragon_act", ok=False, dragon="Long", seconds=5, path=[{"t": 0, "at": [0, 0, 5]}, {"t": 3, "at": [0, -9, 5]}])
 W = 0.5
@@ -87,7 +88,7 @@ s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
 s("dragon_new", name="Rival", detail=0.4, length=39)
 near = [{"t": t, "at": [14, y, 6]} for t, y in ((-1, 30), (0, 26), (3, 14), (6, 2))]
 watch = lambda **k: [{"t": 0, "do": "ahead"}, {"t": 1, "take": 1, "do": "track", **k}]
-s("dragon_new", name="Unflown", detail=0.4)
+s("dragon_new", name="Unflown", detail=0.4, air_of="Mountains")
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Unflown"}))
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Long", "bone": "wing"}))
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch())

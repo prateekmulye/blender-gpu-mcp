@@ -464,13 +464,14 @@ def fly(score, fps, frames, size=1.0):
     chains += [(n, 3, ("",) if n.endswith("mid") else (".L", ".R"), (.86, .60, .40), 2.0, .5, .30) for n in ds.CHAINS]
     for name, count, sides, stiff, hertz, damp, flutter in chains:
         for sd in sides:
-            m, prev = (-1 if sd == ".R" else 1), Gl["head"]
+            m, prev = (-1 if sd == ".R" else 1), Gl[rest[f"{name}.1{sd}"][2]]     # the skull, or the jaw for the beard
+            hold = prev
             for i in range(1, count + 1):
                 n = f"{name}.{i}{sd}"
                 h, tl, p = rest[n]
                 d = unit(tl - h)
                 keep = stiff[i - 1]
-                want = np.einsum("fij,j->fi", Gl["head"], d)
+                want = np.einsum("fij,j->fi", hold, d)
                 q = len(name) + i * .9
                 flow = unit(wind + 1e-6) + flutter * np.stack([np.sin(2 * np.pi * .7 * t - q + m), 0 * t, np.sin(2 * np.pi * .55 * t - q * 1.3)], 1)
                 want = unit(want * keep + (1 - keep) * (push * flow + (1 - push) * (A(0, 0, -.8) + .5 * want)))

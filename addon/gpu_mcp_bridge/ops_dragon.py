@@ -271,6 +271,22 @@ def _body(step, head_step):
     return (v, f), (hv, hf)
 
 
+def _in_air(mat, air):
+    """Puts the mist and haze of the mountains between the camera and this material, so that it fades as they do."""
+    from .ops_mountains import _air, _haze
+    nt = mat.node_tree
+    end = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+    link = end.inputs["Surface"].links[0]
+    q = nt.nodes.new("ShaderNodeGroup")
+    q.node_tree = _haze(air[0])
+    q.location = end.location
+    end.location.x += 220
+    _air(q, *air[1:])
+    came = link.from_socket
+    nt.links.new(came, q.inputs["Shader"])
+    nt.links.new(q.outputs[0], end.inputs["Surface"])
+
+
 def op_dragon_new(args):
     name = _name({"name": args.get("name") or "Dragon"})
     size = _num(args, "length", 26, 0.1, 1000) / 26
@@ -281,6 +297,11 @@ def op_dragon_new(args):
     for n in (name, f"{name} Body", f"{name} Mane"):
         if n in bpy.data.objects:
             raise OpError(f"an object named {n} already exists")
+    air = None
+    if args.get("air_of"):
+        from .ops_mountains import _air_of
+        air = _air_of(args["air_of"])
+        air[3] = 9000.0                          # as the great peak: something this large is seen from afar
     scene = _scene()
     col = bpy.data.collections.new(name)
     scene.collection.children.link(col)
@@ -398,7 +419,7 @@ def op_dragon_new(args):
             b = [f"{bone}.{k}" + ("" if not side else ".L" if side > 0 else ".R") for k in (1, 2, 3)]
             w = ds.chain_weights(along, np.array([.10, .40, .70, 1.0]), b)
             hold = ds.smooth(along, .02, .22)
-            w = {**{k: x * hold for k, x in w.items()}, "head": 1 - hold}
+            w = {**{k: x * hold for k, x in w.items()}, "jaw" if bone.startswith("beard") else "head": 1 - hold}
         else:
             w = bone
         m.add(p, fc, 0, w, along=along, across=across, lock=np.full(len(p), (i * .618) % 1))
@@ -408,6 +429,8 @@ def op_dragon_new(args):
         for n in m.node_tree.nodes:
             if n.type == "BUMP":        # its height is in world meters: a big dragon needs deeper scales to show any
                 n.inputs["Distance"].default_value *= size
+        if air:
+            _in_air(m, air)
     rig.location = loc
     rig[KEY] = json.dumps({"version": 1, "length": size * 26})
     for b in rig.pose.bones:
@@ -420,34 +443,47 @@ def op_dragon_new(args):
 # ------------------------------------------------------------------- fish
 
 def _fish_mesh(name, long_, col):
-    """A flying fish: slim, blue above and silver below, with long side fins. Faces -Y."""
+    """A flying fish: a full round body, a forked tail, and long side fins spread on their rays. Faces -Y."""
     m = _Mesh()
-    n, k = 34, 18
-    u = np.linspace(0, 1, n)
-    hi = .100 * np.sin(np.pi * np.clip(u, .012, .985) ** .62) ** .75 * (1 - .55 * u) + .010
-    wide = hi * .72
+    n, k = 60, 28
+    u = np.linspace(0, 1, n) ** 1.25
+    at = [0, .02, .06, .14, .28, .42, .58, .74, .88, .95, 1]
+
+    def soft(v):
+        c = ds.bend([A(x, y, 0) for x, y in zip(at, v)], 200)
+        return np.interp(u, c[:, 0], c[:, 1])
+    hi, wide = soft([.004, .026, .050, .077, .096, .097, .080, .055, .033, .030, .034]), soft([.004, .022, .041, .062, .074, .073, .058, .038, .020, .013, .006])
+    y = u - .45
     q = np.arange(k) / k * 2 * np.pi
-    co = np.stack([np.outer(wide, np.sin(q)), np.repeat((u - .45)[:, None], k, 1), np.outer(hi, np.cos(q)) + .008 * np.sin(np.pi * u)[:, None]], -1).reshape(-1, 3)
+    co = np.stack([np.outer(wide, np.sin(q)), np.repeat(y[:, None], k, 1), np.outer(hi, np.cos(q))], -1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(n - 1), np.arange(k), indexing="ij")
     f = np.stack([i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j], -1).reshape(-1, 4)[:, ::-1].tolist()
     f += [list(range(k)), [(n - 1) * k + x for x in range(k)][::-1]]
     m.add(co, f, 0, "fish", low=-np.outer(np.ones(n), np.cos(q)).ravel(), at=np.repeat(u, k))
 
-    def fin(corner, mat, a, b):
-        g1, g2 = 9, 6
-        s_, t_ = (x.ravel() for x in np.meshgrid(np.linspace(0, 1, g1), np.linspace(0, 1, g2), indexing="ij"))
-        c = [np.asarray(x, float) for x in corner]
-        p = (c[0] * (1 - t_)[:, None] + c[1] * t_[:, None]) * (1 - s_)[:, None] + (c[2] * (1 - t_)[:, None] + c[3] * t_[:, None]) * s_[:, None]
-        m.add(p, ds.grid_faces(g1, g2), mat, "fish", low=np.zeros(len(p)), at=s_)
+    def fin(root, tips, rays, bow=0.0, side=1):
+        """A skin between a short root and a rounded outline; every other row stands up a little, as rays do."""
+        g1, g2 = 14, rays * 4 + 1
+        s_, t_ = np.meshgrid(np.linspace(0, 1, g1), np.linspace(0, 1, g2), indexing="ij")
+        a, b = (np.asarray(x, float) for x in root)
+        edge = ds.bend([np.asarray(x, float) for x in tips], g2)
+        base = a * (1 - t_[..., None]) + b * t_[..., None]
+        p = base + (edge[None] - base) * s_[..., None]
+        out = np.cross(b - a, edge[g2 // 2] - a)
+        out /= np.linalg.norm(out)
+        p += out * (bow * np.sin(np.pi * s_) + .0035 * np.cos(2 * np.pi * rays * t_) * np.sin(np.pi * np.clip(s_, .03, .97)))[..., None]
+        p = (p * A(side, 1, 1)).reshape(-1, 3)
+        m.add(p, ds.grid_faces(g1, g2), 1, "fish", low=np.zeros(len(p)), at=s_.ravel())
     for x in (1, -1):
-        fin([(x * .05, -.22, .0), (x * .055, -.10, -.02), (x * .44, -.04, .13), (x * .30, .12, .09)], 1, 0, 0)   # flying fins
-        fin([(x * .03, .16, -.04), (x * .03, .22, -.04), (x * .15, .25, -.07), (x * .10, .31, -.06)], 1, 0, 0)
-    fin([(0, .50, .012), (0, .54, 0), (0, .70, .15), (0, .60, .10)], 1, 0, 0)
-    fin([(0, .50, -.012), (0, .54, 0), (0, .75, -.20), (0, .62, -.12)], 1, 0, 0)
-    fin([(0, .10, .07), (0, .26, .05), (0, .20, .15), (0, .30, .11)], 1, 0, 0)
+        fin([(.058, -.235, .030), (.062, -.150, -.022)], [(.40, -.115, .130), (.47, -.030, .135), (.455, .060, .120), (.36, .120, .090), (.22, .110, .045), (.10, .030, -.005)], 9, .022, x)
+        fin([(.040, .130, -.060), (.036, .185, -.055)], [(.13, .215, -.105), (.150, .255, -.100), (.10, .275, -.080), (.045, .240, -.058)], 5, .006, x)
+    for up, long1 in ((1, .185), (-1, .235)):                        # the forked tail, longer below
+        fin([(0, .525, .030 * up), (0, .545, 0)], [(0, .640, long1 * .72 * up), (0, .725, long1 * up), (0, .715, long1 * .80 * up), (0, .640, long1 * .36 * up), (0, .605, 0)], 6)
+    fin([(0, .120, .083), (0, .300, .052)], [(0, .180, .165), (0, .230, .160), (0, .300, .110), (0, .350, .078)], 6)
+    fin([(0, .200, -.074), (0, .330, -.046)], [(0, .255, -.125), (0, .300, -.120), (0, .345, -.090), (0, .365, -.066)], 5)
     for x in (1, -1):
-        c = A(x * .046, -.375, .018)
-        p, fc, d = _ball(c, .021, 20, 12)
+        c = A(x * .040, -.374, .016)
+        p, fc, d = _ball(c, .020, 20, 12)
         m.add(p, fc, 2, "fish", low=np.zeros(len(p)), at=np.zeros(len(p)))
     return m
 
@@ -494,8 +530,10 @@ def _fish_new(name, long_, top, collection):
         q[gone, 0] *= .55
         q[gone, 2] *= .75
         if i:
-            q[(np.abs(co[:, 0]) > .078)] = [0, at + .05, 0]
+            q[(np.abs(co[:, 0]) > .078) & (y < .13)] = [0, at + .05, 0]
         k.data.foreach_set("co", (q * long_).astype("f").ravel())
+    for k in ob.data.shape_keys.key_blocks[1:]:
+        k.value = 0                              # Blender adds them fully on
     ob.rotation_mode = "QUATERNION"
     return ob
 

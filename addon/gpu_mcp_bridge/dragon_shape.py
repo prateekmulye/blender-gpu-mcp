@@ -59,7 +59,7 @@ def bones():
         last = f"spine.{i + 1}"
     for n, path, _ in MANE:
         if n.endswith("mid"):
-            out += [(f"{n}.{k + 1}", path[k], path[k + 1], "head" if k == 0 else f"{n}.{k}") for k in range(3)]
+            out += [(f"{n}.{k + 1}", path[k], path[k + 1], ("jaw" if n.startswith("beard") else "head") if k == 0 else f"{n}.{k}") for k in range(3)]
     side = [("lid", EYE, EYE + HS * A(.03, -.09, 0), "head"), ("lowlid", EYE, EYE + HS * A(.03, -.08, 0), "head"),
             ("eye", EYE, EYE + HS * A(.10, -.05, 0), "head"),
             ("ear", head_point(.17, .02, .06), head_point(.36, -.26, .10), "head"),
@@ -217,6 +217,7 @@ def _head(s):
     e(0, .72, .085, (.020, .20, .020), .04)             # bridge of the nose
     s.limb(h(.120, .42, .030), h(.135, .16, .01), .022 * HS, .034 * HS, .05)    # cheekbone
     e(.124, .385, .098, (.056, .068, .054), .022, 0, True)  # eye socket
+    s.limb(h(.084, .47, .140), h(.098, .28, .168), .026 * HS, .036 * HS, .03)  # closes the gap the socket cuts between brow and skull
     e(.078, .975, .086, (.016, .028, .015), .012, 0, True)  # nostril
 
 
@@ -448,6 +449,8 @@ def locks(seed=4):
                 q = c[0] + (c - c[0]) * long_
                 wave = np.sin(u * rng.uniform(4.5, 7.5) + rng.uniform(0, 6.28)) * u * rng.uniform(.03, .065) * HS
                 q = q + root * (1 - .5 * u) + fan * u ** 1.4 + wave * unit3(rng.normal(0, 1, 3) * A(1, .2, 1))
+                if n.startswith("beard"):                    # it grows under the chin, never into the mouth
+                    q[:, 2] = np.minimum(q[:, 2], HEAD[2] - .082 * HS)
                 if side:
                     q = q * A(side, 1, 1)
                 out.append((q, rng.uniform(.015, .030) * HS, .45, n, side))
