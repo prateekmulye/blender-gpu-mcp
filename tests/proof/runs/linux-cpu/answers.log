@@ -1,12 +1,12 @@
 test_hand_work_on_it_brings_a_question_first (__main__.Back.test_hand_work_on_it_brings_a_question_first) ... ./addon/gpu_mcp_bridge/hands.py:92: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(thing, p.identifier)
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
@@ -29,7 +29,7 @@ test_a_plan_without_a_change_is_not_offered (__main__.Stale.test_a_plan_without_
 test_a_scene_that_changed_since_asks_again (__main__.Stale.test_a_scene_that_changed_since_asks_again) ... ok
 test_an_applied_plan_is_not_offered_any_more (__main__.Stale.test_an_applied_plan_is_not_offered_any_more) ... ok
 test_an_open_shape_is_left_open (__main__.Stale.test_an_open_shape_is_left_open) ... ok
-test_another_file_takes_the_proposal_away (__main__.Stale.test_another_file_takes_the_proposal_away) ... 00:08.699  blend            | Read blend: "TMP/tmp7qs4v5s6/other.blend"
+test_another_file_takes_the_proposal_away (__main__.Stale.test_another_file_takes_the_proposal_away) ... 00:05.711  blend            | Read blend: "TMP/tmptbjk7hfg/other.blend"
 ok
 test_a_change_that_is_no_part_stays_when_every_part_is_left_out (__main__.Yes.test_a_change_that_is_no_part_stays_when_every_part_is_left_out) ... ok
 test_a_part_left_out_can_be_taken_in_again (__main__.Yes.test_a_part_left_out_can_be_taken_in_again) ... ok
@@ -42,7 +42,7 @@ test_what_the_assistant_left_out_stays_out (__main__.Yes.test_what_the_assistant
 test_yes_keeps_selection_and_active_object (__main__.Yes.test_yes_keeps_selection_and_active_object) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 11.992s
+Ran 29 tests in 7.711s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -20,13 +20,13 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
 ok
 test_skirt_swings_and_keeps_its_length (__main__.Garments.test_skirt_swings_and_keeps_its_length) ... ok
 test_effects_see_every_render_layer_in_its_place (__main__.Live.test_effects_see_every_render_layer_in_its_place)
-A red card in front of a green one, each on its own layer, must look as if rendered together. ... ./addon/gpu_mcp_bridge/ops.py:1545: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+A red card in front of a green one, each on its own layer, must look as if rendered together. ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:21.714  cycles           | WARNING CUEW initialization failed: Error opening the library
-./addon/gpu_mcp_bridge/ops.py:2014: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:30.059  cycles           | WARNING CUEW initialization failed: Error opening the library
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:21.815  render           | Saved: 'TMP/tmpzmyyihfi/.bgmcp-render-ts9fm4j7/one.png'
-./addon/gpu_mcp_bridge/ops.py:2080: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f0a3b0a5230>
+00:30.227  render           | Saved: 'TMP/tmpurp0dyx0/.bgmcp-render-uaq0nmhq/one.png'
+./addon/gpu_mcp_bridge/ops.py:2201: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f8292f098b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
@@ -35,10 +35,10 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
   old = sc.compositing_node_group
 ./addon/gpu_mcp_bridge/ops_render.py:549: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   sc.compositing_node_group = group
-./addon/gpu_mcp_bridge/ops.py:2014: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:22.322  render           | Saved: 'TMP/tmpzmyyihfi/.bgmcp-render-rxf7z22i/two.png'
-./addon/gpu_mcp_bridge/ops.py:2080: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f0a3b170d30>
+00:30.505  render           | Saved: 'TMP/tmpurp0dyx0/.bgmcp-render-shoan7p2/two.png'
+./addon/gpu_mcp_bridge/ops.py:2201: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f8292f0a430>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
@@ -52,7 +52,7 @@ ok
 test_a_ball_leaves_a_groove_of_its_own_shape (__main__.Marks.test_a_ball_leaves_a_groove_of_its_own_shape) ... ok
 test_marks_appear_when_touched_and_any_frame_shows_alone (__main__.Marks.test_marks_appear_when_touched_and_any_frame_shows_alone) ... ok
 test_nothing_touching_is_an_error_and_changes_nothing (__main__.Marks.test_nothing_touching_is_an_error_and_changes_nothing) ... ok
-test_wet_marks_dry_and_change_the_material (__main__.Marks.test_wet_marks_dry_and_change_the_material) ... ./addon/gpu_mcp_bridge/ops.py:1545: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_wet_marks_dry_and_change_the_material (__main__.Marks.test_wet_marks_dry_and_change_the_material) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_a_grey_ramp_reads_as_what_it_is (__main__.Scopes.test_a_grey_ramp_reads_as_what_it_is) ... ok
@@ -62,29 +62,29 @@ test_a_band_hears_only_itself (__main__.Sound.test_a_band_hears_only_itself) ...
 test_beats_and_tempo (__main__.Sound.test_beats_and_tempo) ... ok
 test_refusals (__main__.Sound.test_refusals) ... ok
 test_a_broken_file_is_refused (__main__.Volumes.test_a_broken_file_is_refused) ... ok
-test_sequence_plays_and_renders (__main__.Volumes.test_sequence_plays_and_renders) ... ./addon/gpu_mcp_bridge/ops.py:1824: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+test_sequence_plays_and_renders (__main__.Volumes.test_sequence_plays_and_renders) ... ./addon/gpu_mcp_bridge/ops.py:1945: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   if not world.use_nodes:
-00:27.842  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
-./addon/gpu_mcp_bridge/ops.py:2014: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:39.859  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:30.833  render           | Saved: 'TMP/tmpzmyyihfi/.bgmcp-render-6gqv06hn/puff5.png'
-./addon/gpu_mcp_bridge/ops.py:2080: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f0a3affabb0>
+00:44.471  render           | Saved: 'TMP/tmpurp0dyx0/.bgmcp-render-9xsfdstm/puff5.png'
+./addon/gpu_mcp_bridge/ops.py:2201: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f82926fc3b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:2014: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:33.236  render           | Saved: 'TMP/tmpzmyyihfi/.bgmcp-render-l3_4q2u6/puff7.png'
-./addon/gpu_mcp_bridge/ops.py:2080: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f0a3affab30>
+00:48.569  render           | Saved: 'TMP/tmpurp0dyx0/.bgmcp-render-gameir0q/puff7.png'
+./addon/gpu_mcp_bridge/ops.py:2201: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f82926fc330>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:2014: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:35.877  render           | Saved: 'TMP/tmpzmyyihfi/.bgmcp-render-9r384fmv/puff9.png'
-./addon/gpu_mcp_bridge/ops.py:2080: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f0a3affacb0>
+00:51.958  render           | Saved: 'TMP/tmpurp0dyx0/.bgmcp-render-i4uixrfk/puff9.png'
+./addon/gpu_mcp_bridge/ops.py:2201: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f82926fc4b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
@@ -92,7 +92,7 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 35.038s
+Ran 23 tests in 51.188s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
