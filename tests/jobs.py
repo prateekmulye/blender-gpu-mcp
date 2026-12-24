@@ -189,10 +189,10 @@ def cancel():
 def minutes():
     s = serve("minutes")
     scene(s)
-    slow = {**CALL, "end": 400, "samples": 64}
+    slow = {**CALL, "end": 2000, "samples": 64}
     job(s, "start", tool="render_animation", args=slow, minutes=1)
     done = finished(s)
-    print(f"minutes: {done['state']} after {done['seconds']} s with {len(pictures(s))} of 400 pictures")
+    print(f"minutes: {done['state']} after {done['seconds']} s with {len(pictures(s))} of 2000 pictures")
     assert done["state"] == "stopped" and 59 <= done["seconds"] <= 75, done
     s.close()
 
