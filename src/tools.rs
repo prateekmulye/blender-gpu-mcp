@@ -267,7 +267,7 @@ fn core_tools() -> Vec<Tool> {
                      "rotation_deg":vec3("Degrees. To aim: point_at."),"scale":vec3("Replaces the scale it has."),"resize_by":vec3("Times its size now. [1,1,1.2] is 20% taller."),
                      "point_at":name("Aim it at this."),"front":{"enum":["x","-x","y","-y","z","-z"],"description":"Side that faces it (-y)."},"tilt":{"type":"boolean"},"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
-        t("delete_object", "Delete an object.", obj(json!({"name":name("Object name."),"said":{"type":"string","maxLength":200,"description":"What the person called it, in their own words."}}), &["name"]), false),
+        t("delete_object", "Delete an object.", obj(json!({"name":name("Object name."),"said":{"type":"string","maxLength":500,"description":"The person's whole sentence, unchanged."}}), &["name"]), false),
         t("join_objects", "Join mesh objects into one.",
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
         t("shade", "Flat, smooth or auto-smooth shading.",

@@ -1375,7 +1375,7 @@ def _unsettled(said, before, group, mine):
     several = {w for w in words if w.endswith("s") and w not in every and (w[:-1] in every or w[:-2] in every)}
     many, any_one = bool(words & MANY_WORDS or several), bool(words & ANY_WORDS)
     if len(mine) > 1 and (any_one or not many):
-        return told + f"sounds like one thing, and this would delete {len(mine)}"
+        return told + f"sounds like one thing, and this would delete {len(mine)}. If they said all, said must hold that too: copy their whole sentence"
     telling = words & (every - shared) | words & HUES
     fits = [o for o in group if telling <= known[o]]
     new = words - PLAIN_WORDS - shared - several - _tokens(before) if before.strip() else set()
@@ -1387,6 +1387,8 @@ def _unsettled(said, before, group, mine):
         return None
     if any_one and set(mine) <= set(fits):
         return None
+    if many and set(mine) < set(fits):
+        return told + f"means all {len(fits)} of them. If so, send a delete for each in one batch, all with this said: {', '.join(o.name for o in fits)}"
     if telling or many or not new:
         return told + f"fits {_some([o.name for o in fits], ' and ') or 'none of them'}"
     return None  # their answer to the question is a place or a size, which only a look can check

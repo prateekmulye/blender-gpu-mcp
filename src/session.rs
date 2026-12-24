@@ -1088,7 +1088,7 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
     }
     if r["doubted"].as_array().is_some_and(|d| !d.is_empty()) {
         return Err(format!(
-            "Not done, nothing was changed: several things here sound alike. {groups}. Send delete_object for each one with said set to the person's own words for it, copied and not improved. If their words fit more than is to go, ask them which, and do not choose for them"
+            "Not done, nothing was changed: several things here sound alike. {groups}. Send delete_object for each one with said set to the person's whole sentence, copied and not improved. If their words fit more than is to go, ask them which, and do not choose for them"
         ));
     }
     Err(format!(

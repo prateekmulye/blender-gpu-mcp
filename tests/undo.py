@@ -346,6 +346,14 @@ def which():
     assert talk("the barrel", "the red one") == [False, True]
     assert talk(None, "take the old barrel away", "yes") == [False, False, True]  # a call without words was no question to the person
     assert take(["Barrel"], "the barrel with the red lid")[0] == 2
+    # Words for all of them and a call for one: the answer says how to send it, and that goes through.
+    s = Server("which", "--toolsets", "all")
+    said = s.tool("delete_object", ok=False, name="Barrel", said="all the barrels")
+    assert "means all 3 of them" in said and "in one batch, all with this said: Barrel, Barrel.001, Barrel.002" in said, said
+    s.tool("batch", steps=[{"tool": "delete_object", "args": {"name": n, "said": "all the barrels"}} for n in barrels], atomic=True)
+    s.tool("checkpoint", action="undo")
+    s.close()
+    assert "copy their whole sentence" in take(barrels, "barrel")[1]
     said = take(["Barrel"], "the rusty red barrel")[1]
     assert "fits only Barrel, but the server can't read: rusty" in said and "yes or no" in said, said
     s = Server("which", "--toolsets", "all")  # two wear red somewhere, so "with a red lid" could be either
