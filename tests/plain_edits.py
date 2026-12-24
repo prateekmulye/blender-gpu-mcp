@@ -266,6 +266,10 @@ def main():
     for o in call("list_objects")["objects"]:
         assert o.get("color") == (None if o["name"] == "bare" else o["name"]), o
 
+    call("node_graph", tree="materials/red paint", nodes=[{"name": "Pick", "type": "ShaderNodeRGB"}], links=[{"from": ["Pick", 0], "to": ["Principled BSDF", "Base Color"]}])
+    call("set_material", name="black", material="black paint", emission_color=[0, 1, 0, 1], emission_strength=5)
+    assert row("red")["color"] == "light grey" and row("black")["color"] == "glowing green", (row("red"), row("black"))
+
     # What was moved long ago can be put back, and the list says so.
     assert "changed_earlier" not in call("list_objects")
     call("transform", name="blue", location=[6, 5, 0])

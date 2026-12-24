@@ -426,9 +426,23 @@ def _mat_color(mat):
     for kind, name in (("BSDF_PRINCIPLED", "Base Color"), ("BSDF_DIFFUSE", "Color"), ("EMISSION", "Color"), ("BSDF_GLASS", "Color")):
         node = next((n for n in mat.node_tree.nodes if n.type == kind), None)
         if node:
-            i = node.inputs[name]
-            return None if i.is_linked else _color_word(i.default_value)
+            glow, power = node.inputs.get("Emission Color"), node.inputs.get("Emission Strength")
+            base = _plain_color(node.inputs[name])
+            if glow and power and not power.is_linked:
+                light = _plain_color(glow)
+                most = max(light[:3]) * power.default_value if light else 0
+                if most > 0.05 and (base is None or most > max(base[:3])):  # what glows hides what is under it
+                    return "glowing " + _color_word([c / max(light[:3]) for c in light[:3]])
+            return base and _color_word(base)
     return None
+
+
+def _plain_color(socket):
+    """The one color of an input, or None when a picture or other nodes make it."""
+    if not socket.is_linked:
+        return tuple(socket.default_value)
+    n = socket.links[0].from_node
+    return tuple(n.outputs[0].default_value) if n.type == "RGB" else None
 
 
 def _motion(o):
@@ -1060,6 +1074,7 @@ def _alike(name):
 
 # Words that tell one of a pair from the other. House roof and House door are two things, Lamp left and Lamp right are easily mixed up.
 SIDES = set("a b c d left right front back rear top bottom upper lower inner outer middle center north south east west near far first second third one two three "
+            "l r fl fr bl br rl rr lf rf lb rb lh rh "
             "old new small big large tall short long wide thin thick little tiny huge red green blue yellow white black brown grey gray orange purple pink dark light".split())
 
 
@@ -1069,11 +1084,17 @@ def op_which_one(args):
     if names is not None and not (isinstance(names, list) and all(isinstance(n, str) for n in names)):
         raise OpError("names must list names")
     for o in _scene().objects:
-        same = tuple(w for w in _words(o.name) if w not in SIDES)
+        words = _words(o.name)
+        same = tuple(w for w in words if w not in SIDES)
         if same:
             found.setdefault((o.type, same), []).append(o)
+        if same and len(words) > 1 and words[-1] not in SIDES:  # Old oak, Young oak: the last word says what it is
+            found.setdefault((o.type, None, words[1:]), []).append(o)
     # More of them are a row or a crowd, and one out of it was picked on purpose.
-    pairs = [g for g in found.values() if 2 <= len(g) <= 4 and (names is None or any(o.name in names for o in g))]
+    pairs = []
+    for g in sorted(found.values(), key=len, reverse=True):
+        if 2 <= len(g) <= 4 and (names is None or any(o.name in names for o in g)) and not any(set(g) <= set(p) for p in pairs):
+            pairs.append(g)
     told = {"names": sorted(o.name for g in pairs for o in g)}
     if names is not None:
         told["groups"] = ["It could be " + " or ".join(f"{o.name} (at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in g) for g in pairs[:4]]

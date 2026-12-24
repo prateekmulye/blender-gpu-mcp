@@ -1706,7 +1706,7 @@ fn earlier(journal: &[Value]) -> Vec<(String, String)> {
     let (mut out, mut back) = (Vec::<(String, String)>::new(), Vec::new());
     for e in journal.iter().rev() {
         let (seq, a) = (e["seq"].as_u64().unwrap_or(0), &e["args"]);
-        if replaces(e, "") {
+        if replaces(e, "") && !reopened(e, journal) {
             break; // another scene
         }
         if e["tool"] == "checkpoint" && a["action"] == "object" {
@@ -1807,6 +1807,17 @@ fn replaces(e: &Value, object: &str) -> bool {
     }
 }
 
+/// The artist worked on a copy that was saved here, and it was opened again: the things in
+/// it are the same ones, and what differs in them is work by hand.
+fn reopened(e: &Value, journal: &[Value]) -> bool {
+    e["tool"] == "open_blend"
+        && journal.iter().any(|s| {
+            s["tool"] == "save_blend"
+                && s["args"]["output"] == e["args"]["path"]
+                && s["seq"].as_u64() < e["seq"].as_u64()
+        })
+}
+
 /// Between which saves this object was changed by hand, and where a tool changed it as
 /// well. A line lists 50 names at most, so a full one could be about any object.
 fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<usize>; 2] {
@@ -1815,8 +1826,14 @@ fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<
         let steps = journal
             .iter()
             .filter(|e| e["seq"].as_u64().is_some_and(|s| w[0].0 < s && s <= w[1].0));
-        let (hand, tools): (Vec<&Value>, Vec<&Value>) = steps.partition(|e| e["tool"] == BY_HAND);
-        let full = |e: &Value| e["args"]["names"].as_array().is_some_and(|n| n.len() >= 50);
+        let (hand, tools): (Vec<&Value>, Vec<&Value>) = 
+            steps.partition(|e| e["tool"] == BY_HAND || reopened(e, journal));
+        let full = |e: &Value| {
+            e["tool"] != BY_HAND
+                || e["args"]["names"]
+                    .as_array()
+                    .is_some_and(|n| n.len() >= 50)
+        };
         if hand.iter().any(|e| names(e, object) || full(e)) {
             if tools.iter().any(|e| names(e, object)) {
                 mixed.push(i);
@@ -1912,8 +1929,15 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
     let at = ask(sess, &saves, true)?["save"].as_u64().unwrap_or(0) as usize;
     let steps = between(saves[at].0, saves[at + 1].0);
     // The one before it had the same name and was another thing.
-    if steps.iter().any(|e| replaces(e, object)) {
-        return Err(format!("{object} was made anew after step {}, so there is no earlier state of it. Nothing was changed", saves[at].0));
+    if let Some(e) = steps
+        .iter()
+        .find(|e| replaces(e, object) && !reopened(e, &journal))
+    {
+        let why = match e["args"]["path"].as_str() {
+            Some(file) => format!("came with {file}, which was opened"),
+            None => "was made anew".into(),
+        };
+        return Err(format!("{object} {why} after step {}, so there is no earlier state of it. Nothing was changed", saves[at].0));
     }
     if steps.len() > 1 {
         let base = saves[at].1.clone();
@@ -2583,6 +2607,14 @@ mod tests {
         assert_eq!(hand_work(&saves, &journal, "Lamp"), [vec![1, 3], vec![2]]);
         assert_eq!(hand_work(&saves, &journal, "Cup"), [vec![2, 3], vec![]]);
         assert_eq!(hand_work(&saves, &journal, "Vase"), [vec![3], vec![]]);
+        // A copy saved here and opened again is the same scene with work by hand in it. Another file is not.
+        let copy = [
+            json!({"seq": 2, "tool": "save_blend", "args": {"output": "mine.blend"}}),
+            json!({"seq": 3, "tool": "open_blend", "args": {"path": "mine.blend"}}),
+            json!({"seq": 5, "tool": "open_blend", "args": {"path": "other.blend"}}),
+        ];
+        assert_eq!(hand_work(&saves, &copy, "Lamp"), [vec![1], vec![]]);
+        assert!(reopened(&copy[1], &copy) && !reopened(&copy[2], &copy));
     }
 
     #[test]

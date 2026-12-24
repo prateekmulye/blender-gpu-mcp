@@ -222,13 +222,15 @@ def one():
 def which():
     """A thing from before this session that the same words could mean another of: asked once, and nothing is changed."""
     s = Server("which", "--toolsets", "all")
-    for i, n in enumerate(("Lamp left", "Lamp right", "House roof", "House door")):
+    for i, n in enumerate(("Lamp left", "Lamp right", "House roof", "House door", "Old oak", "Young oak", "leg_L", "leg_R")):
         s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 0, 0.5])
     s.tool("transform", name="Lamp left", location=[0, 1, 0.5])  # made here, so it is clear
     s.close()
     s = Server("which", "--toolsets", "all")
     was = s.data("list_objects", limit=9)
     s.tool("transform", name="House roof", location=[6, 0, 0.5])  # a roof is no door
+    for name, other in (("Young oak", "Old oak"), ("leg_R", "leg_L")):
+        assert other in s.tool("delete_object", ok=False, name=name)
     said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
     assert "Lamp left (at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
     assert s.data("list_objects", limit=9) == was
@@ -239,7 +241,7 @@ def which():
     said = s.tool("batch", ok=False, steps=[{"tool": "set_material", "args": {"name": "Lamp left", "material": "Red"}}])
     assert "Lamp left" in said and "did not finish" not in said, said
     s.close()
-    print("which: asked once about two lamps, never about a roof and a door, and nothing was changed before the answer")
+    print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 
 
 def large():
