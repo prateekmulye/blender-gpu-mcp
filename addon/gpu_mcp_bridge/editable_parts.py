@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 from . import editable_math as M
+from . import water_looks as L
 
 
 class Soup:
@@ -59,13 +60,18 @@ class Soup:
 
 # ---------------------------------------------------------------- water
 
-def water(w):
-    """The surface of a stream or pond, reaching a little under its banks. Point attribute depth: 0 at the edge."""
+def water(w, seen=None, spec=None, flow=()):
+    """The surface of a stream or pond, reaching a little under its banks. Point attribute depth: 0 at the edge.
+    seen says which places along a stream show it, where a lake or a dam hides part of it. spec and flow: for water you can look into."""
     s = Soup(["water"])
+    if spec is not None and L.of(spec):
+        if w["kind"] == "pond":
+            return L.pond(w, spec, s)
+        return L.stream(w, spec, s, seen, [q for q in flow if q["kind"] in ("pond", "stream") and (q["id"] == w.get("into") or q.get("on") == w["id"])])
     if w["kind"] == "pond":
         rings = np.array([0, 0.35, 0.6, 0.8, 0.92, 1.0, 1.06])
         a = np.arange(96) * math.tau / 96
-        edge = w["radius"] * (1 + w["ragged"] * 0.6 * M.noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
+        edge = M.pond_edge(w, a)
         x, y = np.outer(rings[1:], np.cos(a) * edge), np.outer(rings[1:], np.sin(a) * edge)
         co = np.vstack([[[0, 0, 0]], np.stack([x, y, 0 * x], -1).reshape(-1, 3)])
         n = len(a)
@@ -84,13 +90,16 @@ def water(w):
     d = np.gradient(line, axis=0)
     d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]
     side = np.stack([-d[:, 1], d[:, 0]], -1)
-    half = w["half"] * (1 + w["ragged"] * M.noise(at / max(w["half"] * 4, 1), np.full(len(at), 0.5), w["key"]))
+    half = w.get("halves", w["half"]) * (1 + w["ragged"] * M.noise(at / max(w["half"] * 4, 1), np.full(len(at), 0.5), w["key"]))
     over = np.array([-1.0, -0.75, -0.4, 0, 0.4, 0.75, 1.0])
     reach = half + min(0.3, w["bank"] * 0.25)
     xy = line[:, None] + side[:, None] * (over[None] * reach[:, None])[..., None]
     co = np.concatenate([xy, np.repeat(w["level"][:, None, None], len(over), 1)], -1).reshape(-1, 3)
     m = len(over)
-    r, i = np.meshgrid(np.arange(len(line) - 1), np.arange(m - 1), indexing="ij")
+    pieces = np.arange(len(line) - 1)
+    if seen is not None:
+        pieces = pieces[seen[:-1] | seen[1:]]
+    r, i = np.meshgrid(pieces, np.arange(m - 1), indexing="ij")
     s.add(co, np.stack([(r + 1) * m + i, r * m + i, r * m + i + 1, (r + 1) * m + i + 1], -1).reshape(-1, 4))
     out = s.done(True)
     out["depth"] = np.tile(np.clip(1.05 - np.abs(over), 0, 1), len(line)).astype(np.float32) * w["depth"]

@@ -13,6 +13,7 @@ test_city_plans (__main__.RoadsAndCities.test_city_plans) ... ok
 test_city_then_road (__main__.RoadsAndCities.test_city_then_road) ... ok
 test_roads_keep_their_grade_and_sit_on_the_ground (__main__.RoadsAndCities.test_roads_keep_their_grade_and_sit_on_the_ground) ... ok
 test_route_moves_less_ground (__main__.RoadsAndCities.test_route_moves_less_ground) ... ok
+test_a_changed_rule_leaves_the_other_stones_alone (__main__.Scatter.test_a_changed_rule_leaves_the_other_stones_alone) ... ok
 test_along_a_line (__main__.Scatter.test_along_a_line) ... ok
 test_camera_cull_never_drops_what_is_in_view (__main__.Scatter.test_camera_cull_never_drops_what_is_in_view) ... ok
 test_count_repeat_and_masks (__main__.Scatter.test_count_repeat_and_masks) ... ok
@@ -22,31 +23,33 @@ test_refusals (__main__.Scatter.test_refusals) ... ok
 test_rules_hold_for_every_instance (__main__.Scatter.test_rules_hold_for_every_instance) ... ok
 test_slope_rule_exactly (__main__.Scatter.test_slope_rule_exactly) ... ok
 test_stands_on_the_ground_and_leans (__main__.Scatter.test_stands_on_the_ground_and_leans) ... ok
-test_survives_save_and_load (__main__.Scatter.test_survives_save_and_load) ... 04:05.064  blend            | Read blend: "TMP/tmpw_hh76ta/world.blend"
+test_survives_save_and_load (__main__.Scatter.test_survives_save_and_load) ... 02:43.289  blend            | Read blend: "TMP/tmp6ofndp82/world.blend"
 ok
 test_to_objects_matches_instances (__main__.Scatter.test_to_objects_matches_instances) ... ok
 test_errors_grow_and_are_not_understated (__main__.LevelOfDetail.test_errors_grow_and_are_not_understated) ... ok
 test_refusals (__main__.LevelOfDetail.test_refusals) ... ok
 test_switch_distance_hides_the_switch (__main__.LevelOfDetail.test_switch_distance_hides_the_switch)
-At the distance where a level takes over, its outline differs from the full model by at most a pixel. ... 04:12.827  render           | Saved: 'TMP/tmpw_hh76ta/o.png'
-04:13.240  render           | Saved: 'TMP/tmpw_hh76ta/o.png'
-04:13.595  render           | Saved: 'TMP/tmpw_hh76ta/o.png'
-04:13.897  render           | Saved: 'TMP/tmpw_hh76ta/o.png'
+At the distance where a level takes over, its outline differs from the full model by at most a pixel. ... 02:47.548  render           | Saved: 'TMP/tmp6ofndp82/o.png'
+02:47.718  render           | Saved: 'TMP/tmp6ofndp82/o.png'
+02:47.879  render           | Saved: 'TMP/tmp6ofndp82/o.png'
+02:48.041  render           | Saved: 'TMP/tmp6ofndp82/o.png'
 ok
 test_a_million_instances (__main__.MassiveScale.test_a_million_instances) ... ok
 test_the_largest_sizes (__main__.MassiveScale.test_the_largest_sizes) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 297.232s
+Ran 32 tests in 202.189s
 
 OK
   slope-area exponent: noise -0.24, eroded -0.62 (rivers: -0.4 to -0.6)
   earth moved: straight 9053930 m3, routed 1043881 m3
-  packing 0.60 of a possible 0.70
+  water raised: 352 of 352 stones above it are the same, 441 stones in all
+  with a smallest distance: 97.7% of 1031 are the same
+  packing 0.61 of a possible 0.70
 Info: Saved as "world.blend"
   LOD1: 780 of 2600 triangles from 39 m, 13 of 5007 pixels differ
   LOD2: 208 of 2600 triangles from 55 m, 20 of 2454 pixels differ
-  1,000,000 trees placed in 4.7 s: 16,070,524,288 triangles at full detail, 515,062,332 with level of detail, 544,500 stored
+  1,000,000 trees placed in 4.8 s: 16,070,524,288 triangles at full detail, 512,942,652 with level of detail, 544,500 stored
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 
 Blender quit

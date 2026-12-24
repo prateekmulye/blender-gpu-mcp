@@ -1959,9 +1959,12 @@ OPS.update(ops_editable.OPS)
 OPS.update(ops_look.OPS)
 OPS.update(ops_exact.OPS)
 
+from . import ops_water  # noqa: E402  before buildings, so that a list of them reads the water first
+
 from . import ops_building  # noqa: E402
 
 OPS.update(ops_building.OPS)
+OPS.update(ops_water.OPS)
 
 from . import ops_space  # noqa: E402
 

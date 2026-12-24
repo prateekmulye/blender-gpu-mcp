@@ -1,0 +1,133 @@
+{
+ "suite": "tests/water_looks.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py",
+ "date": "2026-12-24 04:54 UTC",
+ "seconds": 29,
+ "commit": "ea94342a0cb8",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "54158b19bab4b1aa",
+ "product": "e3dd17c2b1bf7a6e",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "In rendered pictures, stripes on the bed under water sit where Snell's law puts them, within 6 mm, against a dry control",
+   "line": "self.assertAlmostEqual(at, want, delta=0.006)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "at, off from want",
+     "measured": 0.00174638,
+     "is": "<=",
+     "limit": 0.006
+    }
+   ]
+  },
+  {
+   "claim": "Rendered water mirrors more at a low angle, as Fresnel's equations say, within 0.012",
+   "line": "self.assertAlmostEqual(got[-1], real, delta=0.012)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "got[-1], off from real",
+     "measured": 0.00165555,
+     "is": "<=",
+     "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "A brook and the pond it runs through meet at the same height, within 0.2 mm, at both mouths",
+   "line": "self.assertLess(np.abs(meet[:, 2] - level).max(), 2e-4)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(meet[:, 2] - level).max()",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.0002
+    }
+   ]
+  },
+  {
+   "claim": "A lake that runs off the ground ends straight at its edge, and the land comes up through its shore everywhere else",
+   "line": "self.assertGreater((read(g, shore[:, 0], shore[:, 1]) - shore[:, 2]).min(), -0.02)  # all round, the land comes up through it",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(read(g, shore[:, 0], shore[:, 1]) - shore[:, 2]).min()",
+     "measured": 0.116761,
+     "is": ">",
+     "limit": -0.02
+    }
+   ]
+  },
+  {
+   "claim": "A world made before keeps its water exactly, until somebody asks for the newer look",
+   "line": "self.assertEqual({k: print_of(part(k)) for k in was}, was)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A waterfall clears the rock behind it at every point",
+   "line": "self.assertGreater((c[:, 2] - read(g, c[:, 0], c[:, 1]))[c[:, 2] > below].min(), 0)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "(c[:, 2] - read(g, c[:, 0], c[:, 1]))[c[:, 2] > below].min()",
+     "measured": 0.11519,
+     "is": ">",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "A waterfall too high for its river changes nothing and is asked about, and the height it offers instead works",
+   "line": "self.assertEqual((c[\"kind\"], everything()), (\"too_high\", before))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A waterfall reshaped by hand keeps its shape until the artist is asked",
+   "line": "self.assertEqual(print_of(part(\"force.water\")), shape)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Rings start where a watched object goes through the water, within 45 cm of its path",
+   "line": "self.assertLess(np.hypot(*(path[int(f)][:2] - q[:2])), 0.45)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "np.hypot(*path[int(f)][:2] - q[:2])",
+     "measured": 0.263114,
+     "is": "<",
+     "limit": 0.45
+    }
+   ]
+  },
+  {
+   "claim": "Rings leave an artist's own modifiers on the water alone, and stay off once the artist removed them",
+   "line": "self.assertEqual([m.name for m in part(\"tarn.water\").modifiers], [\"Mine\"])",
+   "times": 2,
+   "checks": [
+    {
+     "what": "[m.name for m in part('tarn.water').modifiers]",
+     "measured": [
+      "Mine"
+     ],
+     "is": "==",
+     "limit": [
+      "Mine"
+     ]
+    }
+   ]
+  }
+ ]
+}
