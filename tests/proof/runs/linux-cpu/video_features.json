@@ -1,9 +1,9 @@
 {
  "suite": "tests/video_features.py",
  "command": "python3 tests/video_features.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 00:31 UTC",
- "seconds": 570,
- "commit": "d2bc18d8eb0a",
+ "date": "2026-12-24 01:36 UTC",
+ "seconds": 416,
+ "commit": "ea0137998d8e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "4202c9d57bfaab94",
- "product": "fb53afba53296dc3",
+ "product": "d10218984cf538fe",
  "calls": 845,
  "refused": 0,
  "claims": [

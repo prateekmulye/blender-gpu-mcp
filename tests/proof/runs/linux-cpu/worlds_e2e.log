@@ -38,7 +38,7 @@ ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU b
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179807
 ok  delete_object: {"deleted":true,"name":"Forest","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  delete_object: {"deleted":true,"name":"Town Buildings","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"bare.png","seconds":0.81}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"bare.png","seconds":0.581}
   forest and buildings change 54% of the picture
 ok  terrain_heightmap: {"bits":16,"black_is":0.074,"meters_per_pixel":4.6875,"north_up":true,"output":"maps/land.png","pixels":257,"white_is":143.4908}
 ok  terrain_query: {"bounds":[[-600,-600],[600,600]],"cell_size":4.6875,"height_range":[0.074,143.4908],"median_slope_deg":11.567,"points":[{"at":[-500,-500,4.4066],"flow":0.2188,
