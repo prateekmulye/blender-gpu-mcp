@@ -7,6 +7,7 @@ import math
 import numpy as np
 
 from . import editable_math as M
+from . import fall_math as F
 
 VERSION = 1
 OVER = np.array([-1.0, -0.93, -0.84, -0.72, -0.55, -0.35, -0.12, 0.12, 0.35, 0.55, 0.72, 0.84, 0.93, 1.0])
@@ -36,12 +37,13 @@ def _rim(w, a):
     return w["radius"] * (1 + w["ragged"] * 0.6 * M.noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
 
 
-def _dress(out, spec, flow):
+def _dress(out, spec, flow, rough=0.0):
     at = np.array(out["at"], float)
     co = out["co"].astype(float) + at
     bed = M.land(spec, co[:, 0], co[:, 1])["z"]
     out["depth"] = np.clip(co[:, 2] - bed, 0, None).astype(np.float32)
     out["flow"] = np.column_stack([flow, np.zeros(len(flow))]).astype(np.float32)
+    out["foam"] = np.maximum(rough, F.white(M.waters(spec), *co.T)).astype(np.float32)
     out["mats"] = ["water.1"]
     return out
 
@@ -76,9 +78,16 @@ def stream(w, spec, soup, seen, still):
     side = np.stack([-d[:, 1], d[:, 0]], -1)
     half = w.get("halves", w["half"]) * (1 + w["ragged"] * M.noise(at / max(w["half"] * 4, 1), np.full(len(at), 0.5), w["key"]))
     reach = half + _skirt(w)
+    for f in w.get("falls", ()):  # at the lip nothing may hang over beside the falling water
+        cell = spec["size"] / (spec["resolution"] - 1)
+        reach = np.where(at < f["s"] + 0.01, half - 0.03 * half + (reach - 0.97 * half) * M.smooth(1.5 * cell, 4 * cell, f["s"] - at), reach)
     xy = line[:, None] + side[:, None] * (OVER[None] * reach[:, None])[..., None]
     z = np.repeat(w["level"][:, None], m, 1)
-    fall = np.clip(-np.gradient(w["level"], at), 0, 1)
+    drop = np.clip(-np.diff(w["level"]), 0, None)
+    steps = [int(np.searchsorted(at, f["s"] - 1e-6)) for f in w.get("falls", ())]
+    drop[steps] = 0  # falling water is a part of its own
+    drop = drop / np.maximum(np.diff(at), 1e-9)
+    fall = np.clip((np.append(drop, drop[-1]) + np.append(drop[0], drop)) / 2, 0, 1)
     pace = (0.25 + 1.6 * np.sqrt(fall))[:, None] * np.clip(1.15 - OVER[None] ** 2, 0.15, 1)  # slower at the banks
     where = np.arange(z.size).reshape(z.shape)
     for q in still:
@@ -104,6 +113,7 @@ def stream(w, spec, soup, seen, still):
     pieces = np.arange(len(line) - 1)
     if seen is not None:
         pieces = pieces[seen[:-1] | seen[1:]]
+    pieces = np.setdiff1d(pieces, steps)
     r, i = (v.ravel() for v in np.meshgrid(pieces, np.arange(m - 1), indexing="ij"))
     f = where.ravel()[np.stack([(r + 1) * m + i + 1, r * m + i + 1, r * m + i, (r + 1) * m + i], -1)]
     if still:
@@ -118,9 +128,120 @@ def stream(w, spec, soup, seen, still):
     soup.sizes.append(sizes)
     soup.slot.append(np.zeros(len(sizes), int))
     soup.tint.append(np.ones((len(sizes), 3)))
-    out = _dress(soup.done(True), spec, (d[:, None] * pace[..., None]).reshape(-1, 2)[used])
+    out = _dress(soup.done(True), spec, (d[:, None] * pace[..., None]).reshape(-1, 2)[used], np.repeat(0.8 * M.smooth(0.1, 0.35, fall), m)[used])
     out["run"] = np.repeat(at, m)[used].astype(np.float32)
     return out
+
+
+def falling(f, spec, soup):
+    """The water of a fall: two thin sheets, one a little in front of the other. Attributes: run, seconds it has been falling; across."""
+    at = np.array([*f["at"], f["lip"]])
+    base, run, across = 0, [], []
+    for sheet in (0, 1):
+        co, time, over = F.curtain(f, spec, sheet)
+        rows, many = time.shape
+        i, j = (v.ravel() for v in np.meshgrid(np.arange(rows - 1), np.arange(many - 1), indexing="ij"))
+        soup.co.append(co.reshape(-1, 3) - at)
+        soup.loops.append((base + np.stack([i * many + j, (i + 1) * many + j, (i + 1) * many + j + 1, i * many + j + 1], -1)).ravel())
+        soup.sizes.append(np.full(len(i), 4))
+        soup.slot.append(np.zeros(len(i), int))
+        soup.tint.append(np.ones((len(i), 3)))
+        base += co.size // 3
+        run.append(time.ravel())
+        across.append(np.tile(over * f["half"] + 91.7 * sheet, rows))
+    out = soup.done(True, [round(float(v), 4) for v in at])
+    out["run"], out["across"], out["mats"] = np.concatenate(run).astype(np.float32), np.concatenate(across).astype(np.float32), ["fall.1"]
+    return out
+
+
+def mist(f, soup):
+    """A cloud over the pool: a round shape filled with fog that thins to nothing at its edge."""
+    high = 0.75 * f["height"] + 0.4
+    size = np.array([1.1 * f["pool"] + 0.35 * f["height"], 1.25 * f["half"] + 0.35 * f["height"], high]) * (0.6 + 0.8 * f["mist"])
+    u, v = np.linspace(0, math.pi, 9)[1:-1], np.arange(16) * math.tau / 16
+    ring = np.stack([np.outer(np.sin(u), np.cos(v)), np.outer(np.sin(u), np.sin(v)), np.outer(np.cos(u), 0 * v + 1)], -1).reshape(-1, 3)
+    co = np.vstack([[[0, 0, 1]], ring, [[0, 0, -1]]]) * size
+    c, s = f["way"]
+    co[:, :2] = np.column_stack([co[:, 0] * c - co[:, 1] * s, co[:, 0] * s + co[:, 1] * c])
+    i = np.arange(16)
+    q = (i + 1) % 16
+    soup.add(co, np.concatenate([np.stack([0 * i, 1 + i, 1 + q], -1), np.stack([0 * i + len(co) - 1, len(co) - 17 + q, len(co) - 17 + i], -1)]))
+    r, i = (k.ravel() for k in np.meshgrid(np.arange(6), i, indexing="ij"))
+    q = (i + 1) % 16
+    soup.loops.append((1 + np.stack([r * 16 + i, (r + 1) * 16 + i, (r + 1) * 16 + q, r * 16 + q], -1)).ravel())
+    soup.sizes.append(np.full(len(r), 4))
+    soup.slot.append(np.zeros(len(r), int))
+    soup.tint.append(np.ones((len(r), 3)))
+    out = soup.done(True, [round(float(v), 4) for v in (*(f["land"] + f["way"] * 0.2 * f["pool"]), f["low"] + 0.45 * high)])
+    out["mats"] = ["mist.1"]
+    return out
+
+
+class _Net:
+    """Short names for building a material: nodes, sums and labelled numbers an artist can find."""
+
+    def __init__(self, m):
+        from . import ops_worlds as W
+        self.W, (self.nt, spare) = W, W._nodes(m)
+        self.out = next(n for n in self.nt.nodes if n.type == "OUTPUT_MATERIAL")
+        self.nt.nodes.remove(spare)
+
+    def node(self, kind, inputs=None, label=None, **props):
+        n = self.W._node(self.nt, kind, inputs, **props)
+        if label:
+            n.label = n.name = label
+        return n
+
+    def math(self, op, a, b=None, c=None):
+        return self.W._math(self.nt, op, a, b, c)
+
+    def knob(self, label, value):
+        n = self.node("ShaderNodeValue", label=label)
+        n.outputs[0].default_value = value
+        return n.outputs[0]
+
+    def attr(self, name):
+        return self.node("ShaderNodeAttribute", attribute_name=name).outputs["Fac"]
+
+    def seconds(self, label):
+        frame = self.node("ShaderNodeValue", label="Frame")
+        frame.outputs[0].driver_add("default_value").driver.expression = "frame"
+        return self.math("MULTIPLY", frame.outputs[0], self.knob(label, 1 / 24))
+
+
+def white_water(m):
+    """Falling water: clear and whole at the lip, torn into white strands as it speeds up. The strands really fall: each point knows how long it has been in the air."""
+    n = _Net(m)
+    run, across = n.attr("run"), n.attr("across")
+    left = n.math("SUBTRACT", run, n.seconds("Falling speed"))  # when this water went over the lip
+    place = n.node("ShaderNodeCombineXYZ", {0: n.math("MULTIPLY", across, 5.0), 1: n.math("MULTIPLY", left, 4.0), 2: 0.0}).outputs[0]
+    fine = n.node("ShaderNodeCombineXYZ", {0: n.math("MULTIPLY", across, 22.0), 1: n.math("MULTIPLY", left, 11.0), 2: 3.0}).outputs[0]
+    big = n.node("ShaderNodeTexNoise", {"Vector": place, "Scale": 1.0, "Detail": 3.0}).outputs[0]
+    small = n.node("ShaderNodeTexNoise", {"Vector": fine, "Scale": 1.0, "Detail": 2.0}).outputs[0]
+    strands = n.math("ADD", n.math("MULTIPLY", big, 0.65), n.math("MULTIPLY", small, 0.35))
+    torn = n.math("MINIMUM", n.math("MULTIPLY", run, n.knob("How soon it turns white", 2.6)), 1.0)
+    white = n.node("ShaderNodeMapRange", {0: n.math("ADD", strands, n.math("MULTIPLY", torn, 0.22)), 1: 0.5, 2: 0.72, 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0]
+    bump = n.node("ShaderNodeBump", {"Height": strands, "Strength": 0.5, "Distance": 0.08}).outputs[0]
+    foam = n.node("ShaderNodeMixShader", {0: 0.45, 1: n.node("ShaderNodeBsdfDiffuse", {"Color": (0.82, 0.88, 0.9, 1), "Normal": bump}, label="Colour of the white water").outputs[0],
+                                          2: n.node("ShaderNodeBsdfTranslucent", {"Color": (0.82, 0.88, 0.9, 1)}).outputs[0]}).outputs[0]
+    gloss = n.node("ShaderNodeBsdfAnisotropic", {"Color": (1, 1, 1, 1), "Roughness": 0.08, "Normal": bump}).outputs[0]
+    clear = n.node("ShaderNodeMixShader", {0: n.node("ShaderNodeFresnel", {"IOR": 1.333, "Normal": bump}).outputs[0], 1: n.node("ShaderNodeBsdfTransparent", {"Color": (0.86, 0.94, 0.95, 1)}).outputs[0], 2: gloss}).outputs[0]
+    n.nt.links.new(n.node("ShaderNodeMixShader", {0: n.math("MULTIPLY", white, 0.92), 1: clear, 2: foam}).outputs[0], n.out.inputs["Surface"])
+
+
+def mist_look(m):
+    """Spray hanging in the air, thickest low in the middle and drifting."""
+    n = _Net(m)
+    at = n.node("ShaderNodeTexCoord").outputs["Generated"]
+    off = n.node("ShaderNodeVectorMath", {0: at, 1: (0.5, 0.5, 0.4)}, operation="SUBTRACT").outputs[0]
+    far = n.math("MULTIPLY", n.node("ShaderNodeVectorMath", {0: off}, operation="LENGTH").outputs["Value"], 2.0)
+    body = n.math("POWER", n.math("MAXIMUM", n.math("SUBTRACT", 1.0, n.math("MULTIPLY", far, far)), 0.0), 2.0)
+    time = n.seconds("Drift speed")
+    drift = n.node("ShaderNodeVectorMath", {0: n.node("ShaderNodeNewGeometry").outputs["Position"], 1: n.node("ShaderNodeCombineXYZ", {2: n.math("MULTIPLY", time, -0.35)}).outputs[0]}, operation="ADD").outputs[0]
+    puffs = n.node("ShaderNodeTexNoise", {"Vector": drift, "W": n.math("MULTIPLY", time, 0.15), "Scale": 1.1, "Detail": 3.0}, noise_dimensions="4D").outputs[0]
+    puffs = n.math("MAXIMUM", n.math("MULTIPLY", n.math("SUBTRACT", puffs, 0.3), 2.5), 0.0)
+    dense = n.math("MULTIPLY", n.math("MULTIPLY", body, puffs), n.knob("Thickness of the mist", 0.35))
+    n.nt.links.new(n.node("ShaderNodeVolumeScatter", {"Color": (0.96, 0.98, 1, 1), "Density": dense, "Anisotropy": 0.35}).outputs[0], n.out.inputs["Volume"])
 
 
 def clear_water(m):
@@ -150,13 +271,15 @@ def clear_water(m):
     geo = node("ShaderNodeNewGeometry")
     flow = node("ShaderNodeAttribute", attribute_name="flow").outputs["Vector"]
     # Ripples ride the current in two turns that take over from each other, so the pattern never stretches.
-    heights = []
+    heights, rides = [], []
     for turn in (0.0, 0.5):
         phase = math_("FRACT", math_("ADD", math_("MULTIPLY", time, 0.4), turn))
         back = node("ShaderNodeVectorMath", {0: flow, "Scale": math_("MULTIPLY", math_("SUBTRACT", phase, 0.5), -2.5)}, operation="SCALE").outputs[0]
         at = node("ShaderNodeVectorMath", {0: node("ShaderNodeVectorMath", {0: geo.outputs["Position"], 1: back}, operation="ADD").outputs[0], 1: (turn * 37, 0, 0)}, operation="ADD").outputs[0]
         ripple = node("ShaderNodeTexNoise", {"Vector": at, "W": math_("MULTIPLY", time, 0.25), "Scale": 2.2, "Detail": 3.0, "Distortion": 0.6}, noise_dimensions="4D").outputs[0]
-        heights.append((ripple, math_("SUBTRACT", 1.0, math_("ABSOLUTE", math_("SUBTRACT", math_("MULTIPLY", phase, 2.0), 1.0)))))
+        weight = math_("SUBTRACT", 1.0, math_("ABSOLUTE", math_("SUBTRACT", math_("MULTIPLY", phase, 2.0), 1.0)))
+        heights.append((ripple, weight))
+        rides.append((at, weight))
     height = math_("ADD", *(math_("MULTIPLY", h, w) for h, w in heights))
     nor = node("ShaderNodeBump", {"Height": height, "Strength": waves, "Distance": 0.05}).outputs[0]
     # The way light goes down to the bed and up to the eye through the water, by Snell's law.
@@ -172,6 +295,13 @@ def clear_water(m):
     under = node("ShaderNodeMixShader", {0: cloud, 1: bent, 2: silt}).outputs[0]
     mirror = node("ShaderNodeBsdfAnisotropic", {"Color": (1, 1, 1, 1), "Roughness": 0.03, "Normal": nor}).outputs[0]
     seen = node("ShaderNodeMixShader", {0: node("ShaderNodeFresnel", {"IOR": ior, "Normal": nor}).outputs[0], 1: under, 2: mirror}).outputs[0]
+    # Foam rides the same two turns of the current; it is thick where the water is churned and breaks into flecks further on.
+    flecks = math_("ADD", *(math_("MULTIPLY", node("ShaderNodeTexNoise", {"Vector": at, "W": math_("MULTIPLY", time, 0.4), "Scale": 5.5, "Detail": 5.0, "Roughness": 0.65, "Distortion": 0.8}, noise_dimensions="4D").outputs[0], w) for at, w in rides))
+    churn = math_("MULTIPLY", node("ShaderNodeAttribute", attribute_name="foam").outputs["Fac"], knob("Foam", 1.0))
+    white = node("ShaderNodeMapRange", {0: math_("ADD", flecks, math_("MULTIPLY", churn, 0.5)), 1: 0.66, 2: 0.9, 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0]
+    white = math_("MULTIPLY", white, math_("MINIMUM", math_("MULTIPLY", churn, 6.0), 1.0))
+    suds = node("ShaderNodeBsdfDiffuse", {"Color": (0.8, 0.86, 0.88, 1), "Normal": node("ShaderNodeBump", {"Height": flecks, "Strength": 0.7, "Distance": 0.06}).outputs[0]}, label="Colour of the foam").outputs[0]
+    seen = node("ShaderNodeMixShader", {0: white, 1: seen, 2: suds}).outputs[0]
     # Sun and sky reach the bed straight through the surface: bent light would need far more samples than a picture has.
     path = node("ShaderNodeLightPath")
     straight = node("ShaderNodeBsdfTransparent", {"Color": colour}).outputs[0]

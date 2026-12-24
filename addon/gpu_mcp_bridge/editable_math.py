@@ -345,7 +345,7 @@ def waters(spec):
                     "bank": r["bank"], "ragged": r["ragged"], "key": stream_key(spec["seed"], "edge", r["id"])})
     if spec["size"] and (spec.get("springs") or spec.get("dams")):
         return river_math.waters(spec, out)
-    return out
+    return fall_math.cut(spec, out)
 
 
 def _round(w, dx, dy):
@@ -377,7 +377,7 @@ def _shore(w, x, y, reach):
         if w.get("long"):  # metres again, not the stretched measure
             off = off * np.where(d > 1e-6, d / np.maximum(np.hypot(dx / w["long"], dy), 1e-9), 1)
         return np.where(off <= reach, off, np.inf), np.full(x.shape, w["level"][0]), w["radius"]
-    widest = w["half"] * (1 + w["ragged"])
+    widest = max(w["half"], float(np.max(w.get("halves", 0)))) * (1 + w["ragged"])
     d, at = to_line(x, y, w["line"], w["s"], reach + widest)
     wide = w["half"] if w.get("halves") is None else np.interp(at, w["s"], w["halves"])
     half = wide * (1 + w["ragged"] * noise(at / max(w["half"] * 4, 1), np.full(at.shape, 0.5), w["key"]))
@@ -439,6 +439,9 @@ def _land(spec, flow, x, y, laid=()):
             under = np.isfinite(bed) & (bed < w["level"][-1])
             up = river_math.fan(w, x[under], y[under])
             bed[under] += (w["level"][-1] - 0.04 - bed[under]) * np.clip(up, 0, 1) * (bed[under] < w["level"][-1] - 0.04)
+    for w in flow:
+        if w.get("falls"):
+            bed = fall_math.pool(w, x, y, bed)
     z = np.where(np.isfinite(bed), bed, z)
     runs = top
     for w in flow:
@@ -615,4 +618,4 @@ def share_for(density, spacing):
     return float(np.interp(want, STAND, TRIED))
 
 
-from . import river_math  # noqa: E402  it needs this file whole
+from . import fall_math, river_math  # noqa: E402  they need this file whole

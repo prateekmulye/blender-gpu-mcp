@@ -11,6 +11,7 @@ from . import editable_parts as P
 from . import editable_water as L
 from . import water_looks as K
 from . import ops_editable as E
+from . import fall_math as F
 from . import river_math as R
 from .flow_math import _accumulate, _flood, _outlets, _receivers
 from .ops import OpError, _name
@@ -155,9 +156,56 @@ class _Dams(_Kit):
                     clash(f"meets:{i}:{pond['id']}", "meets_pond", f"the lake behind {i} would reach the pond {pond['id']}, and the two stand at different heights", ["allow"], [i, pond["id"]])
 
 
-SPRINGS, DAMS = _Springs(), _Dams()
+class _Falls(_Kit):
+    name = "falls"
+    default = {"at": None, "height": 3.0, "mist": 0.5}
+    rules = {"at": "xy", "height": (0.3, 300), "mist": (0, 1)}
+
+    def settle(self, spec):
+        flow = M.waters({**spec, "falls": [f for f in spec["falls"] if f["at"] is not None]})
+        for f in spec["falls"]:
+            if f["at"] is None:
+                at = F.place(spec, flow, f["height"], [q["at"] for q in spec["falls"] if q["at"] is not None])
+                if at is None:
+                    raise OpError(f"falls[{f['id']}]: there is no stream or river for it")
+                f["at"] = [round(float(v), 3) for v in at]
+                flow = M.waters({**spec, "falls": [q for q in spec["falls"] if q["at"] is not None]})
+
+    def home(self, spec, ident):
+        own = ident.split(".")[0]
+        return own if any(own == f["id"] for f in spec["falls"]) else None
+
+    def parts(self, spec):
+        out = []
+        for f in F.all_of(M.waters(spec)):
+            i, base = f["id"], [M.VERSION, K.VERSION, f["at"], f["way"], f["lip"], f["low"], f["half"]]
+            out.append((f"{i}.water", M.digest(*base, M.land_key(spec)), lambda f=f: K.falling(f, spec, P.Soup(["water"])), f"{i} falling water"))
+            if f["mist"]:
+                out.append((f"{i}.mist", M.digest(*base, f["pool"], f["mist"]), lambda f=f: K.mist(f, P.Soup(["water"])), f"{i} mist"))
+        return out
+
+    def look(self, p, old, held, clash):
+        flow = M.waters(p.spec)
+        done = {f["id"]: f for w in flow for f in w.get("falls", ())}
+        for want in p.spec["falls"]:
+            i, f = want["id"], done.get(want["id"])
+            was = old and next((q for q in old.get("falls", ()) if q["id"] == i), None)
+            if was == want:
+                continue
+            if f is None:
+                clash(f"fall:{i}", "no_river", f"the waterfall {i} has no stream or river at ({want['at'][0]:.1f}, {want['at'][1]:.1f})", ["allow"], [i])
+            elif f["height"] < want["height"] - 1e-6:
+                most = math.floor(f["most"] * 20) / 20
+                more = {"tallest_m": most, "instead": {"falls": [{"id": i, "at": want["at"], "height": most}]}} if most >= 0.3 else {}
+                clash(f"fall:{i}", "too_high", f"the river {f['river']} comes down only {f['most']:.2f} m from there to where it ends, so the waterfall '{i}' cannot be {want['height']:g} m high" + (f"; {most:g} m fits" if more else ""), ["allow"], [i], at=[round(float(v), 2) for v in want["at"]], **more)
+            else:
+                p.notes.append(f"{i}: {f['height']:g} m high on {f['river']}. The river runs level in a cut for {f['gorge']:.0f} m below it, until the valley has come down as far")
+
+
+SPRINGS, DAMS, FALLS = _Springs(), _Dams(), _Falls()
 M.join("springs", SPRINGS)
 M.join("dams", DAMS)
+M.join("falls", FALLS)
 E.NUM["ground"]["erosion"] = (0, 1)
 
 
@@ -305,10 +353,25 @@ def _reason(f, cells):
     return None
 
 
+def _falling(f, w, q, line, level, near, down, problems):
+    """One waterfall as it is in the scene: from the river above, over the rock, into the river below."""
+    row = {"id": q["id"], "on": w["id"], "asked_m": q["height"]}
+    co = f.mesh(q["id"] + ".water")
+    if co is None or not (~down).any() or not down.any():
+        return {**row, "gone": True}
+    above, below = float(level[~down][near[~down].argmin()]), float(level[down][near[down].argmin()])
+    rock = f.land.at(f.land.z, co[:, 0], co[:, 1])
+    row.update(height_m=round(above - below, 2), gap_above_m=round(above - float(co[:, 2].max()), 3), gap_below_m=round(float(co[:, 2].min()) - below, 3), points_in_rock=int((rock > co[:, 2] + 0.01)[co[:, 2] > below].sum()))
+    for bad, what in ((abs(row["gap_above_m"]) > 0.05, "does not start at the river above"), (row["gap_below_m"] > 0.02, "stops above the river below"), (row["points_in_rock"], "runs into the rock")):
+        if bad:
+            problems.append({"kind": "broken_fall", "about": q["id"], "say": f"the waterfall {q['id']} {what}", "at": [round(float(v), 2) for v in q["at"]]})
+    return row
+
+
 def op_water_check(args):
     world = _world(args)
     f = Flow(world)
-    problems, rivers, dams, sinks = [], [], [], []
+    problems, rivers, dams, falls, sinks = [], [], [], [], []
     flow = {w["id"]: w for w in M.waters(f.spec)}
     area = _accumulate(f.down) * f.cell ** 2
     for ident, (w, line, level, s, half) in f.rows.items():
@@ -320,6 +383,12 @@ def op_water_check(args):
         inside = f.land.inside(line[:, 0], line[:, 1])
         bed = f.land.at(f.land.z, line[:, 0], line[:, 1])
         out = inside & shows & (bed > level - 0.01)
+        for q in (q for q in w.get("falls", ()) if q["height"]):
+            near = np.hypot(*(line - q["at"]).T)
+            down = (line - q["at"]) @ q["way"] > 0
+            steep &= ~((near[:-1] < 0.3) & (near[1:] < 0.3))
+            out &= ~(down & (near < 3 * f.land.cell))  # behind the falling water
+            falls.append(_falling(f, w, q, line, level, near, down, problems))
         end = int(np.flatnonzero(inside)[-1]) if inside.any() else 0
         c = [f.cell_at(*q) for q in line[max(0, end - 12):end + 1]]
         row = {"id": ident, "length_m": round(float(s[-1]), 1), "falls_m": round(float(level[0] - level[-1]), 2), "runs_uphill": int(up.sum()), "jumps": int(steep.sum()), "bed_above_water": int(out.sum()),
@@ -366,7 +435,7 @@ def op_water_check(args):
     if plain:
         problems.append({"kind": "unexplained_sink", "about": "ground", "at": plain[0]["at"],
                          "say": f"{len(plain)} hollows where water would stand and nothing says why, the deepest {plain[0]['deep_m']} m at ({plain[0]['at'][0]}, {plain[0]['at'][1]}). ground.erosion drains them; a pond fills one"})
-    out = {"world": world, "ok": not problems, "rivers": rivers, "dams": dams, "ponds": [w["id"] for w in flow.values() if w["kind"] == "pond"], "sinks": sinks[:40], "unexplained_sinks": len(plain), "problems": problems[:40]}
+    out = {"world": world, "ok": not problems, "rivers": rivers, "falls": falls, "dams": dams, "ponds": [w["id"] for w in flow.values() if w["kind"] == "pond"], "sinks": sinks[:40], "unexplained_sinks": len(plain), "problems": problems[:40]}
     if args.get("from"):
         rows = args["from"]
         if not isinstance(rows, list) or not 1 <= len(rows) <= 32:

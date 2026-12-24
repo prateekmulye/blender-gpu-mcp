@@ -259,6 +259,10 @@ def _changed(old, ask, full=False):
             raise OpError(f"ponds[{p['id']}].on: there is no stream {p['on']!r}; a river from springs ends in a pond, so leave on out there")
         elif M.stream_through(s, p, p["on"]) is None:
             raise OpError(f"ponds[{p['id']}] is not on the stream {p['on']!r}: it must flow through the pond and come out again")
+    if s["falls"] and not (s.get("water") or {}).get("look"):
+        if "water" in ask:
+            raise OpError("a waterfall needs water look 1")
+        s["water"] = {"look": L.VERSION}
     if not (s.get("water") or {}).get("look") and not (old or {}).get("water"):
         s.pop("water", None)  # as it was described before there was a choice
     s = json.loads(M.canon(s))
@@ -441,7 +445,7 @@ def _ground_paint(me):
     return "as made" if a is not None and b is not None and np.array_equal(a, b) else M.digest(a) if a is not None else "gone"
 
 
-EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color"), "flow": ("FLOAT_VECTOR", "vector")}
+EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color"), "flow": ("FLOAT_VECTOR", "vector"), "foam": ("FLOAT", "value"), "across": ("FLOAT", "value")}
 MOSS = {"spring": (0.055, 0.1, 0.018), "summer": (0.045, 0.085, 0.016), "autumn": (0.13, 0.085, 0.02), "winter": (0.72, 0.77, 0.84)}  # what lies on top of stones
 LAYER_ATTRS = (("id", "value", 1, np.int32), ("variant", "value", 1, np.int32), ("grow", "value", 1), ("turn", "value", 4))
 
@@ -791,7 +795,7 @@ def _work(args, force=()):
     p.spec = spec
 
     # --- can the water go where it is asked to
-    if spec["size"] and (old is None or any(spec[k] != old[k] for k in ("streams", "ponds", "bridges", "ground", "hills", "hold", "seed", "springs", "dams"))):
+    if spec["size"] and (old is None or any(spec[k] != old[k] for k in ("streams", "ponds", "bridges", "ground", "hills", "hold", "seed", "springs", "dams", "falls"))):
         things = []
         for h in spec["hold"]:
             o = held[h["object"]]
@@ -2050,7 +2054,7 @@ def _stone_look(m):
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
 
 
-MATERIALS = {"ground": _ground_look, "water": _water_look, "water.1": L.clear_water, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _stone_look,
+MATERIALS = {"ground": _ground_look, "water": _water_look, "water.1": L.clear_water, "fall.1": L.white_water, "mist.1": L.mist_look, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _stone_look,
              **B.LOOKS, "bark": _tinted(0.9, 9.0, 0.5, 1.5, 0.02), "leaf": _tinted(0.6, 3.0, 0.75, 1.25, 0, None, 0.3), "petal": _tinted(0.6, 3.0, 0.9, 1.08, 0, None, 0.4)}
 
 

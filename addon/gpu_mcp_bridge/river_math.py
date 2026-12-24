@@ -14,6 +14,7 @@ import math
 import numpy as np
 
 from . import editable_math as M
+from . import fall_math
 from .flow_math import D8, _flood, _outlets, _receivers, _accumulate
 
 GRID = 257
@@ -294,7 +295,7 @@ def start(spec, taken):
     used = np.zeros(f.n * f.n + 1, bool)
     for r in taken:
         used[f.way(f.cell_at(*r["at"]))] = True
-    for w in M.waters({**spec, "springs": [], "dams": []}):  # a river ends where it comes to water
+    for w in M.waters({**spec, "springs": [], "dams": [], "falls": []}):  # a river ends where it comes to water
         used[:-1] |= M.shore_of(w, f.x.ravel(), f.y.ravel(), 1.0)[0] < f.cell
     root = np.flatnonzero(~used[:-1] & (used[f.down] | (f.down < 0)))
     up = np.argsort(f.down, kind="stable")
@@ -369,7 +370,7 @@ def _wall(spec, f, z, d, w):
 def _cut_land(spec, flow):
     """The land with the beds of its rivers and ponds in it, on the grid: what a lake lies on."""
     f = field(spec)
-    parts = [_shape_of(spec), *(spec[k] for k in ("resolution", "pads", "bridges", "ponds", "streams", "springs"))]
+    parts = [_shape_of(spec), *(spec[k] for k in ("resolution", "pads", "bridges", "ponds", "streams", "springs")), spec.get("falls")]
     plain = {**spec, "paths": []}
     return _once("cut", parts, lambda: M.in_parts(lambda a, b: {"z": M._land(plain, flow, a, b)["z"]}, f.x.ravel(), f.y.ravel())["z"].reshape(f.n, f.n))
 
@@ -544,10 +545,10 @@ def lake_edge(w, x, y, z):
 
 def waters(spec, have):
     """Ponds and drawn streams with the rivers from springs and the lakes behind dams."""
-    parts = [_shape_of(spec), *(spec[k] for k in ("resolution", "ponds", "streams", "springs", "dams", "pads", "bridges"))]
+    parts = [_shape_of(spec), *(spec[k] for k in ("resolution", "ponds", "streams", "springs", "dams", "pads", "bridges")), spec.get("falls")]
 
     def make():
-        found = {"w": have + _once("rivers", parts[:5], lambda: rivers(spec, have))}
+        found = {"w": fall_math.cut(spec, have + _once("rivers", parts[:5], lambda: rivers(spec, have)))}
         found["w"] = found["w"] + dams(spec, found["w"])
         return found
     return list(_once("waters", parts, make)["w"])
