@@ -1139,8 +1139,7 @@ def _point_at(o, args):
     if target == o:
         raise OpError("point_at names the object to point at, not the one that turns")
     front = args.get("front", "-z" if o.type in ("CAMERA", "LIGHT") else "-y")
-    if front not in FRONTS:
-        raise OpError(f"front must be one of {', '.join(FRONTS)}")
+    front = _front_of(o, front)
     tilt = bool(args.get("tilt", front.endswith("z")))
     axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
     carried = (_world(o.parent) @ o.matrix_parent_inverse).to_3x3() if o.parent else mathutils.Matrix.Identity(3)
@@ -1182,22 +1181,45 @@ def _point_at(o, args):
         said += f", {way}" if tilt else f". It turned level, and the middle is {way} from it. tilt true tips it that way too"
     if "front" in args or o.type in ("CAMERA", "LIGHT"):
         return said
-    return said + f". front was not given, so this took {front} for its front. {_tell_sides(o)}If another side is its front, send it again with front"
+    return (said + f". front was not given, so this took {front} for its front. {_tell_sides(o)}If the person named another front, don't work out an angle: "
+            f'send this again with front set to that side or to the name of the part there, for example {{"name": {json.dumps(o.name)}, "point_at": {json.dumps(target.name)}, "front": "x"}}')
 
 
-def _tell_sides(o):
-    """In words: what tells the sides of a thing apart, so that its front can be named. Its parts, else its length."""
+def _side_of(o, parts):
+    """For each part, how far out it sits along x and y of the thing, in shares of the thing's half size there. And that size."""
     grown = _world(o).to_scale()
     real = lambda v: mathutils.Vector([a * abs(b) for a, b in zip(v, grown)])  # along its own sides, in its real size
     box = [real(c) for c in o.bound_box]
     size = [max(c[i] for c in box) - min(c[i] for c in box) for i in range(3)]
     middle, back = sum(box, mathutils.Vector()) / 8, _world(o).inverted_safe()
-    sides = {}
-    for c in o.children_recursive[:200]:
+    out = {}
+    for c in parts:
         at = real(back @ _middle(c)) - middle
         i = 0 if abs(at.x) > abs(at.y) else 1
-        if abs(at[i]) > max(size[i], 1e-6) / 4:
-            sides.setdefault(("-" if at[i] < 0 else "") + "xy"[i], []).append(c.name)
+        if abs(at[i]) > max(size[i], 1e-6) / 4:  # else it sits near the middle and tells nothing
+            out[c] = ("-" if at[i] < 0 else "") + "xy"[i], abs(at[1 - i]) > 0.8 * abs(at[i])
+    return out, size
+
+
+def _front_of(o, front):
+    """The side a call means by front: an axis, or the name of the part that sits there."""
+    if front in FRONTS:
+        return front
+    part = bpy.data.objects.get(front)
+    if part is None or part == o:
+        raise OpError(f"front must be one of {', '.join(FRONTS)}, or the name of a part of it. {_tell_sides(o)}Nothing was changed")
+    side, corner = _side_of(o, [part])[0].get(part, (None, False))
+    if side is None or corner:
+        raise OpError(f"{front} sits {'at a corner' if corner else 'near the middle'} of {o.name}, so it doesn't say which side is the front. Give front as x, -x, y or -y. Nothing was changed")
+    return side
+
+
+def _tell_sides(o):
+    """In words: what tells the sides of a thing apart, so that its front can be named. Its parts, else its length."""
+    found, size = _side_of(o, o.children_recursive[:200])
+    sides = {}
+    for c, (side, _) in found.items():
+        sides.setdefault(side, []).append(c.name)
     if sides:
         return "Its parts: " + "; ".join(f"{_some(names, ', ')} on its {side} side" for side, names in sorted(sides.items())) + ". "
     i = 0 if size[0] > size[1] else 1

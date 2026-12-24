@@ -346,7 +346,14 @@ def main():
     call("run_op", op="object.parent_set", objects=["Cart", "Lantern", "Hitch"], props={"type": "OBJECT", "keep_transform": True})
     said = call("transform", name="Cart", point_at="Gate")["faces"]
     assert "Its parts: Hitch on its -x side; Lantern on its x side" in said, said
+    assert '"point_at": "Gate", "front": "x"' in said, said
     assert "front was not given" not in call("transform", name="Cart", point_at="Gate", front="x")["faces"]
+    assert "its -x side faces" in call("transform", name="Cart", point_at="Gate", front="Hitch")["faces"]
+    lantern, hitch, gate = (row(n).get("world_location", row(n)["location"]) for n in ("Lantern", "Hitch", "Gate"))
+    assert math.dist(hitch, gate) < math.dist(lantern, gate) - 2, (hitch, lantern)
+    assert "or the name of a part" in refused("transform", name="Cart", point_at="Gate", front="Bow")
+    call("add_primitive", kind="cube", name="Seat", size=0.2, location=[0, -8, 1])
+    assert "near the middle" in refused("transform", name="Cart", point_at="Gate", front="Seat")
     call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
     # Inside a turned and stretched parent, and a light, which tips by itself.
     call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])
