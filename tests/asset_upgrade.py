@@ -74,7 +74,9 @@ for v in (1, 2):
     tool("add_primitive", name="Bell", kind="uv_sphere", size=.5, segments=12, location=[0, 0, 2 if v == 1 else 1.7])
     tool("set_material", name="Roof", material="Tile", base_color=[.5, .1, .05, 1])
     tool("add_primitive", name="Banner" if v == 1 else "Finial", kind="cube", size=.3, location=[1, 0, 2.5])
-    tool("asset_publish", name="temple", version=v)
+    if v == 2:
+        tool("asset_publish", name="temple", version=v, rights={"author": "Asset department"}, error="license")
+    tool("asset_publish", name="temple", version=v, **({"rights": {"license": "in-house", "author": "Asset department"}} if v == 2 else {}))
 
 for shot, lens in (("arrival", 35), ("bell", 70)):
     tool("reset_scene")
@@ -165,7 +167,8 @@ tool("open_blend", path="upgraded.blend")
 tool("shot_publish", name="arrival", version=2)
 listed = {s["shot"]: s for s in tool("shot_list")["shots"]}
 assert listed["arrival"]["version"] == 2 and not listed["arrival"]["behind"], listed
-assert listed["bell"]["assets"] == [{"name": "temple", "version": 1, "newest": 2}] and listed["bell"]["behind"], listed
+assert listed["bell"]["assets"] == [{"name": "temple", "version": 1, "newest": 2, "license": None}] and listed["bell"]["behind"], listed
+assert listed["arrival"]["assets"][0]["license"] == "in-house" and listed["arrival"]["license_missing"] == [] and listed["bell"]["license_missing"] == ["temple"], listed
 assert listed["bell"]["setup"]["camera"]["lens_mm"] == 70 and listed["bell"]["setup"]["fps"] == 24, listed
 assert open(os.path.join(ws, "bell.blend"), "rb").read() == other, "the other shot was written"
 

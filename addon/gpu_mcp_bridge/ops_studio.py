@@ -76,7 +76,8 @@ def _asset(name, version):
             raise ValueError("manifest or .blend checksum mismatch")
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         raise OpError(f"invalid asset publish: {exc}") from exc
-    return blend, {**required, "blend": record["blend"], "collection": collection}
+    rights = {"rights": record["rights"]} if isinstance(record.get("rights"), dict) else {}
+    return blend, {**required, "blend": record["blend"], "collection": collection, **rights}
 
 
 def _external_paths():
@@ -90,6 +91,10 @@ def op_asset_publish(args):
     target, record = _version_dir("asset", args)
     if bpy.data.libraries or _external_paths():
         raise OpError("asset publishes require a self-contained authoring file; pack media and remove links")
+    if args.get("rights"):
+        record["rights"] = {k: str(args["rights"][k])[:240] for k in ("license", "author", "source") if args["rights"].get(k)}
+        if not record["rights"].get("license"):
+            raise OpError("rights needs a license, for example CC0, CC BY 4.0, or in-house")
     collection_name = _name(args, "collection", required=False)
     wrapper = collection_name is None
     if wrapper:

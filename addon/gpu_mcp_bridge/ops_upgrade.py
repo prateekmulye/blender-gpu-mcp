@@ -360,10 +360,10 @@ def op_shot_list(args):
         if not have:
             continue
         r = json.loads((d / f"v{have[-1]:04d}" / "publish.json").read_text(encoding="utf-8"))
-        pins = [{"name": a["name"], "version": a["version"], **({"newest": newest[a["name"]]} if newest.get(a["name"], 0) > a["version"] else {})} for a in r["assets"]]
+        pins = [{"name": a["name"], "version": a["version"], **({"newest": newest[a["name"]]} if newest.get(a["name"], 0) > a["version"] else {}), "license": a.get("rights", {}).get("license")} for a in r["assets"]]
         if want and not any(a["name"] == want for a in pins):
             continue
-        shots.append({"shot": d.name, "version": have[-1], "frames": r["frames"], **({"setup": r["setup"]} if "setup" in r else {}), "assets": pins, "behind": any("newest" in a for a in pins)})
+        shots.append({"shot": d.name, "version": have[-1], "frames": r["frames"], **({"setup": r["setup"]} if "setup" in r else {}), "assets": pins, "behind": any("newest" in a for a in pins), "license_missing": sorted({a["name"] for a in pins if not a["license"]})})
     return {"shots": shots[:200], **({"left_out": len(shots) - 200} if len(shots) > 200 else {})}
 
 
