@@ -16,7 +16,7 @@ import mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
-from . import ops, water_math
+from . import ops, outputs, water_math
 from .ops import OpError, _choice, _int, _name, _num, _obj, _scene, _vec, progress
 from .ops_anim import _channelbag
 from .ops_vfx import MAX_KEY_SAMPLES, _cache_root, _check_keys, _frames, _names
@@ -898,7 +898,7 @@ def op_water_surface(args):
                 progress(f"water frame {f} of {b}")
         if fh:
             fh.close()
-            os.replace(path + ".part", path)
+            outputs.move(path + ".part", path)
     except Exception:
         if fh:
             fh.close()

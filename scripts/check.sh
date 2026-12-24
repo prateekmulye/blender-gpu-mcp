@@ -72,13 +72,17 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/keeps.py run target/debug/blender-gpu-mcp "$ws/keeps"   # one setting asked for, one setting changed (about 10 minutes)
   python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
-  python3 tests/release_gate.py target/debug/blender-gpu-mcp "$ws/gate"   # no silent wrong target, lost hand edit or hidden overrun
+  python3 tests/release_gate.py target/debug/blender-gpu-mcp "$ws/gate"   # no silent wrong target, lost hand edit, hidden overrun or old frame passed off as new
   python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
   python3 tests/jobs.py target/debug/blender-gpu-mcp "$ws/jobs"   # long work in the background, two apps on one folder
   python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
   python3 tests/undo_opened.py target/debug/blender-gpu-mcp "$ws/undo_opened"   # the same in a file an artist made, with linked assets
   python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py   # reused frames are really unchanged
+  python3 tests/plain_edits.py target/debug/blender-gpu-mcp "$ws/plain"   # small edits in plain words change that thing and nothing else
+  python3 tests/receipts.py target/debug/blender-gpu-mcp "$ws/receipts"   # what every call says it did, against the disk
+  python3 tests/draft_quality.py target/debug/blender-gpu-mcp "$ws/draft"   # how far a draft is from the finished picture, worked out twice
   if [[ "$(uname)" == Linux ]]; then
     python3 tests/whole_files.py run target/debug/blender-gpu-mcp "$ws/whole-files"   # no half-written file where you would look (about 20 minutes)
   fi

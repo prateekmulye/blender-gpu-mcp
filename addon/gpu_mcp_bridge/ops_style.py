@@ -27,11 +27,13 @@ import mathutils
 import numpy as np
 
 from . import ops as _ops
+from . import outputs
 from . import style_data as sd
 from . import style_math as sm
 from .ops import OpError, _choice, _configure_render, _fcurves, _guard_output_path, _int, _name, _num, _obj, _render_format, _scene
 from .ops_handoff import _load_pixels, _save_pixels, _Saved, _sha256
 from .ops_render import _kelvin
+from .outputs import staged
 
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp")
 OF = "bgmcp_style_of"          # styled copy -> the original datablock
@@ -84,7 +86,7 @@ def _write_json(path, data):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
         f.write("\n")
-    os.replace(tmp, path)
+    outputs.move(tmp, path)
 
 
 def _load(name):
@@ -950,9 +952,10 @@ def _shoot(sc, path, size, samples, seed, engine="cycles", device="auto"):
         sc.cycles.use_adaptive_sampling = False
     _render_format(r.image_settings, "PNG")
     r.image_settings.color_mode, r.image_settings.color_depth = "RGB", "8"
-    r.filepath = path
     try:
-        bpy.ops.render.render(write_still=True)
+        with staged(path) as part:
+            r.filepath = part
+            bpy.ops.render.render(write_still=True)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     return _load_pixels(path)[..., :3]
@@ -1202,7 +1205,7 @@ def op_style_match(args):
                 "size": list(size), "subject": subject, "before": _pixel_id(before), "ruler": sm.SCALE, **_where()}
         run = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:10]
         folder = _folder(name, "match", run, create=True)
-        os.replace(tmp, os.path.join(folder, "before.png"))
+        outputs.move(tmp, os.path.join(folder, "before.png"))
         done = os.path.join(folder, "result.json")
         if os.path.isfile(done) and not args.get("fresh"):
             with open(done, encoding="utf-8") as f:
@@ -1246,8 +1249,7 @@ def _open_colors(v, groups, fixed):
 
 
 def _match_loop(sc, folder, plan, starts, want, goal, limit, groups, fixed, seed, subject, samples, engine, device, before, pics, spread):
-    log = open(os.path.join(folder, "steps.jsonl"), "w", encoding="utf-8")
-    count, best, seen = 0, None, {}
+    count, best, seen, log = 0, None, {}, []
     first = sm.report(sm.fingerprint(before), want)
     goal_gap = -math.log2(goal / 100.0)
 
@@ -1266,8 +1268,7 @@ def _match_loop(sc, folder, plan, starts, want, goal, limit, groups, fixed, seed
         fp = sm.fingerprint(px)
         gap = sm.total(sm.gaps(fp, want))
         c = round(100 * sm.closeness(gap), 2)
-        log.write(json.dumps({"step": count, "what": what, "closeness": c, "pixels": _pixel_id(px), "size": list(size), "id": rid, "values": sd.nest(values)}) + "\n")
-        log.flush()
+        log.append(json.dumps({"step": count, "what": what, "closeness": c, "pixels": _pixel_id(px), "size": list(size), "id": rid, "values": sd.nest(values)}) + "\n")
         seen[rid] = (gap, sm.residual(fp, want), fp, px)
         if best is None or gap < best[0]:
             best = (gap, values, count, fp, px)
@@ -1305,8 +1306,8 @@ def _match_loop(sc, folder, plan, starts, want, goal, limit, groups, fixed, seed
         why = "target" if best[0] <= goal_gap else why
     except _Limit:
         why = "limit"
-    finally:
-        log.close()
+    with staged(os.path.join(folder, "steps.jsonl")) as part, open(part, "w", encoding="utf-8") as f:
+        f.writelines(log)
     gap, values, step, fp, px = best
     rep = sm.report(fp, want)
     _save_pixels(os.path.join(folder, "sheet.png"), _sheet([pics[0], before, px]))

@@ -17,7 +17,7 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#bru
 | `reset_scene`, `add_primitive`, `transform`, `delete_object`, `join_objects`, `shade` | Build geometry |
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
-| `add_light`, `set_camera`, `set_world` | Lighting and framing |
+| `add_light`, `set_camera`, `set_world` | Lighting and framing. With the name of a light that exists, `add_light` changes that light and keeps what you do not give |
 | `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip. `set_timeline` also goes to a frame, and keeps what you do not give |
 | `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
 | `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
@@ -94,6 +94,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `mesh_from_data` | A mesh from computed vertices and faces (up to 200,000 vertices), checked and validated |
 | `curve_new` | Bezier, poly or NURBS curves through points, as tubes or ribbons |
 | `text_new` | 3D text with size, depth, bevel and alignment |
+| `place_many` | Up to 5,000 copies in rows or a ring in one call, each a little different, standing on the ground; every copy stays an object of its own |
 | `convert` | Curves, text and metaballs to meshes, and back |
 | `boolean` | Difference, union or intersect (exact, float or manifold solver), applied, cutter hidden |
 | `mesh_info` | Counts, n-gons, non-manifold and boundary edges, loose vertices, watertight, outward normals, seams, UV maps, bounds |
@@ -136,6 +137,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 |---|---|
 | `job` | Run a long render, bake or simulation in the background: ask how far it is, wait, stop, continue after a disconnect or crash, set a time limit |
 | `render_animation` | Render a timeline or sequencer edit with sound to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or write a PNG/JPEG/EXR/WebP image sequence. Range and nominal integer fps apply to this render only. The video reply includes the scene divisor `fps_base`. The configured rate is `fps / fps_base`, including when `fps` is overridden. Video requires `step=1`. Larger steps sample image sequences only. |
+| `draft_check` | Measure drafts against a clean reference in linear light: error, worst place, brightness, flicker and seconds per frame, and which draft keeps your limits |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
 | `light_rig` | Three-point, studio, rim or outdoor lighting aimed at a subject, sized to it, with a colour temperature; a new rig replaces the old one |

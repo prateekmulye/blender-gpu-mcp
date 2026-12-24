@@ -1,4 +1,4 @@
-"""What stops a release: a silent write to the wrong thing, a lost hand edit, a hidden overrun.
+"""What stops a release: a silent write to the wrong thing, a lost hand edit, a hidden overrun, an old frame passed off as new.
 
     BLENDER_PATH=... python3 tests/release_gate.py target/debug/blender-gpu-mcp OUT_DIR
 
@@ -70,7 +70,7 @@ bpy.ops.object.camera_add(location=(0, -20, 6), rotation=(1.3, 0, 0)); bpy.conte
 """, out="start.blend")
 
 # ------------------------------------------------------------------ 1. never silently the wrong thing
-start("exact,editable,worlds,advanced")
+start("exact,editable,worlds,advanced,render")
 tool("open_blend", path="start.blend")
 tip = next(p for p in tool("exact_find", object="Port whip", which="last")["points"])
 wish = dict(id="tip", target=tip["target"], move={"by": [10, 0, 0], "unit": "mm", "space": "world"})
@@ -141,6 +141,36 @@ r = D.objects.new("Belt", D.meshes.new("Belt")); bpy.context.scene.collection.ob
 tool("open_blend", path="belt.blend")
 counted, drawn = tool("world_report")["instances"], hand(COPIES, "belt.blend")
 assert counted == drawn == 1300, (counted, drawn)  # copies made by anybody's nodes are in the count
+
+# ------------------------------------------------------------------ 4. never pass off an old frame as a new one
+# One thing in the shot follows another by a driver, so a key on the empty shows only in the hull, two steps away.
+hand("""
+o, e = D.objects["Hull"], D.objects.new("Pull", None); bpy.context.scene.collection.objects.link(e)
+o.location = (0, 0, 1); L = D.lights.new("Sun", "SUN"); L.energy = 4; s = D.objects.new("Sun", L); s.rotation_euler = (.6, .3, 0); bpy.context.scene.collection.objects.link(s)
+v = o.driver_add("location", 0).driver; v.type = "SUM"; q = v.variables.new(); q.targets[0].id = e; q.targets[0].data_path = "location.x"
+for f in range(1, 7): e.location.x = f * .1; e.keyframe_insert("location", index=0, frame=f)
+for c in e.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
+    for k in c.keyframe_points: k.interpolation = "LINEAR"
+""", "start.blend", "shot.blend")
+FILM = dict(start=1, end=6, width=96, height=60, samples=4, device="cpu", engine="cycles")
+PIXELS = """
+import numpy as np, hashlib
+say = []
+for f in range(1, 7):
+    i = D.images.load(f"%s{f:04d}.png"); v = np.empty(len(i.pixels), np.float32); i.pixels.foreach_get(v); say.append(hashlib.sha256(v.tobytes()).hexdigest()[:16])
+"""
+tool("open_blend", path="shot.blend")
+tool("render_animation", frames="film/old_", reuse=True, **FILM)
+hand("""
+c = D.objects["Pull"].animation_data.action.layers[0].strips[0].channelbags[0].fcurves[0]
+c.keyframe_points[3].co.y = 1.6
+""", "shot.blend", "shot-mine.blend")
+tool("open_blend", path="shot-mine.blend")
+said = tool("render_animation", frames="film/new_", reuse=True, **FILM)
+tool("render_animation", frames="film/full_", **FILM)
+old, new, full = (hand(PIXELS % os.path.join(ws, "film", k), "start.blend") for k in ("old_", "new_", "full_"))
+assert old[3] != full[3] and said["reuse"]["reused"] > 0, said  # the change shows, and something was reused
+assert new == full, (said["reuse"], new, full)  # every frame is what a full render gives
 stop()
-json.dump({"traps": list(traps), "hand": mine, "after": left, "copies": counted}, open(os.path.join(ws, "gate.json"), "w"), indent=1)
+json.dump({"traps": list(traps), "hand": mine, "after": left, "copies": counted, "reuse": said["reuse"]}, open(os.path.join(ws, "gate.json"), "w"), indent=1)
 print("release gate: ok")

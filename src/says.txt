@@ -5,15 +5,15 @@
 blender_status: version installed working connected health alive running ready which blender
 gpu_info: graphics card metal nvidia cuda amd hardware speed faster device acceleration
 reset_scene: blank empty new file start over fresh begin again wipe clear everything clean slate
-list_objects: which picture image file texture does this use is it locked what is in my scene how many objects where are they inventory contents positions names see what exists
+list_objects: which picture image file texture does this use is it locked what is in my scene how many objects where are they inventory contents positions names see what exists which objects and colors, how bright is each lamp, light strength, camera lens, what is hidden
 add_primitive: put place create box ball sphere block cylinder tube cone ring donut floor ground plane wall suzanne monkey basic shape object
-transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower stand onto on top of rest sit
+transform: move rotate turn tilt spin resize bigger smaller taller stretch shrink position place shift slide nudge left right up down lift raise lower stand onto on top of rest sit twice as tall, twice as big, half the size, put it on top of, move it left, right, nearer or farther in the shot, as the camera sees it
 delete_object: remove get rid throw away erase trash discard take out clear
 join_objects: combine merge parts single mesh together one object unite
 shade: smooth faceted flat shading polished normals low poly look
 set_material: glass metal gold silver chrome copper wood plastic rubber skin wax marble stone ceramic frosted shiny matte glossy reflective glowing neon see-through transparent color paint red blue green texture look iridescent soap bubble
 add_modifier: rounded edges soften bevel duplicate copies row repeat pattern mirror symmetrical thicken fewer polygons smoother stairs fence
-add_light: lamp spotlight bulb sun glow illuminate brighten warm cold ceiling candle torch street light window light shadow
+add_light: lamp spotlight bulb sun glow illuminate brighten warm cold ceiling candle torch street light window light shadow, make the lamp brighter, dimmer, softer, warmer, half as strong, reduce or change the light strength, color of a light that exists
 set_camera: view angle point aim look at from above below behind front close up wide shot framing camera position
 scene_check: does it look right is anything floating hidden cut off too dark out of frame overlapping review critique problems without seeing check my shot composition blind
 set_world: background colour ambient sky void black white backdrop environment
@@ -69,7 +69,7 @@ nla_strip: repeat walk cycle loop blend between actions clips layer animations r
 bake_anim: freeze constraints ik into keys for the game engine
 turntable: spin around orbit circle product showcase 360 rotate rotating fly around statue
 anim_info: keyframes keys on an object animated already when does it move which animations actions bones exist check animation
-render_animation: video movie mp4 film clip whole sequence export prores webm gif watch play all frames
+render_animation: video movie mp4 film clip whole sequence export prores webm gif watch play all frames render only some frames again, part of the shot, a few frames, rerender the frames that changed
 render_passes: depth normal layers nuke after effects compositing exr separate mist cryptomatte ambient occlusion
 camera_lens: blurry background bokeh depth of field focus zoom wide angle telephoto fisheye tilted aperture focal
 light_rig: portrait three point studio lighting product photo beauty rim setup lights for me
@@ -82,7 +82,7 @@ particles: rain snow sparks dust confetti fireworks leaves smoke puffs fur hair 
 force_field: wind gust tornado vortex swirl magnet push pull attract blow turbulence breeze
 cloth: flag cape curtain dress shirt fabric tablecloth drape hanging silk banner sail blanket flutter flag waving in the wind
 contact_marks: footprints in snow or sand, tyre tracks in mud, wet footsteps, trail left behind, paint where it touches
-garment_new: put clothes on the character, outfit, trousers, jeans, skirt, cloak, cape for a hero, dress someone
+garment_new: put clothes on the character, outfit, trousers, jeans, skirt, cloak, cape for a hero, dress someone, coat, jacket, shirt, dress or clothes that move with the body
 soft_body: jelly wobble squash bouncy rubber squishy gelatin toy slime flesh jiggle
 collision: falls through passes through intersects stop solid hit obstacle fabric lands drapes over
 fluid: water smoke fire flames campfire explosion liquid pour splash steam chimney burn fog lava honey river
@@ -111,7 +111,7 @@ markers: mark moment beat chorus switch camera cut label time note
 picture_scopes: histogram, waveform, vectorscope, is the picture overexposed, colour cast, skin tone line, check the grade
 storyboard: plan shots animatic panels previs sequence before animating script boards
 describe: what settings options values does this have inspect read property list possible
-set_props: change setting no tool of its own custom property tweak parameter anything else advanced
+set_props: change setting no tool of its own custom property tweak parameter anything else advanced move one control point or handle of a curve, cable, rope, wire, hose, power line, path or spline that exists, one bezier point, middle point, end point, tip, hide an object only from the render, keep it visible in the viewport, not in the final picture
 modifier: geometry nodes twist bend taper wave displace lattice screw skin wireframe build shrinkwrap duplicate array remesh explode
 constraint: always look at follow path copy limit parent track attach ik eyes follow aim keep on the floor
 node_graph: procedural shader nodes marble geometry nodes scatter noise custom material effect network setup generator
@@ -125,7 +125,7 @@ shot_publish: lock shot version deliver farm final hand over
 handoff_pack: ai video veo runway kling sora seedance diffusion controlnet reference frames depth edges conditioning generate
 plate_ingest: generated video ai clip came back import result bring back
 continuity_check: does ai video still match drift compare consistent same scene
-biped_new: make a person, stand-in character, mannequin, human figure, dummy with a rig and face
+biped_new: make a person, stand-in character, mannequin, human figure, dummy with a rig and face, human character with a head, body, arms and legs, man, woman, child, walking person
 rig_map: which bone is which, bone names, skeleton not recognised, fix bone mapping
 control_rig: build a full rig with controls, IK legs and arms, animator controls, make this skeleton easy to pose
 control_keys: put the hand on the door handle, pose the character by hand, crouch, step, point, keyframe the rig controls
@@ -139,7 +139,7 @@ custom_props: add my own data to an object, health, item id, slider on a rig, me
 pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets
 motion_import: import mocap, motion capture, load a BVH or FBX animation, Mixamo dance
 clip_retarget: put this animation on another character, transfer motion between skeletons
-gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle
+gait_cycle: make the character walk, run, jog, sneak, march, stand and breathe, walk cycle, person walking or running, woman walking
 walk_path: walk over there, go around the table, walk to the door and stop, follow a route, start and stop walking
 look_at: look at the camera, glance around, eye contact, watch the ball, eyes follow something, blink naturally
 foot_lock: feet are sliding, skating, floating, plant the feet on the ground
@@ -169,9 +169,9 @@ space_origin: things shake jitter or flicker far from the origin, floating origi
 space_fly: fly the camera from orbit down to the surface, zoom from space to the ground, descend, land, take off
 space_body: make the ground of a planet, round world, moon surface, saturn rings, real size sphere
 space_info: how far is the planet, true distances, does rounding show in the picture, which place is this object in
-scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
+scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies, asteroid belt, ring of rocks around a planet, shared copies not separate meshes, instances, stars, debris field
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
-world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera
+world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera evaluated instances from geometry nodes, how many copies
 world_apply: make a valley, garden, meadow, forest, river landscape or park with a stream, bridge, cherry trees and grass that I can still change later; move the river, more flowers, make it autumn; realistic cherry, oak, maple or birch tree, natural wood with ferns, moss and fallen leaves; undo or redo the last change
 world_plan: what would change if I move the river, preview before changing, will it break my own work, clash with my edits
 world_options: show me two versions of the bridge so I can choose, compare options side by side, try a wider and a narrower one, alternatives before deciding
@@ -218,9 +218,9 @@ lut_export: make a LUT, cube file for Resolve or Premiere, save the look
 color_config: use the client's LUT in Blender, custom OCIO config, CDL grade, show look
 delivery_pack: package the files for the client, turnover, send to another studio
 delivery_check: is this delivery complete, verify checksums, check what I received
-fracture: break, shatter, smash, crack, split into pieces, broken glass, brick wall to bricks, wood splinters
+fracture: break, shatter, smash, crack, split into pieces, broken glass, brick wall to bricks, wood splinters, wall that breaks apart, collapses, falls into pieces
 fracture_bond: hold broken pieces together, glue, breakable joints, mortar, make the wall stand until it is hit
-crumble: fall apart slowly, disintegrate, collapse bit by bit, erode, turn to rubble, crumbling column
+crumble: fall apart slowly, disintegrate, collapse bit by bit, erode, turn to rubble, crumbling column, wall collapses and falls, tower comes down, building falls apart
 strike: hit it with a ball, wrecking ball, bullet, cannonball, throw at the wall, explode, blast, bomb
 destruct_bake: run the destruction, simulate the collapse, bake the pieces to keyframes
 impact_debris: debris, rubble chips, flying bits, dust cloud where it hits, smoke of a collapse
@@ -261,7 +261,7 @@ precise_tx: undo a cad edit go back to the earlier version of the part start the
 precise_export: step file for the machine shop stl for 3d printing 3mf technical drawing blueprint manufacture
 precise_place: bring the machined part into the blender scene show the bracket put cad parts in the scene
 sculpt_probe: which point on the face is nearest find the exact spot on the skin vertex anchor before a tiny edit
-sculpt_micro_edit: nudge the eyelid lip corner by a fraction of a millimeter tiny subtle likeness correction fine tune the face
+sculpt_micro_edit: nudge the eyelid lip corner by a fraction of a millimeter tiny subtle likeness correction fine tune the face, move one vertex by an exact amount, a single point of a mesh, leave its neighbors alone
 asset_override: animate a linked character pose a rig that comes from the published library make the shared asset editable in this shot
 optic_material: make it water, glass, ice, crystal, diamond, oil, milk, a mirror, gold, silver, chrome, liquid look, see-through, soap bubble colors
 wet_surface: wet street, after the rain, puddles, damp stone, soaked, shiny wet road, dry out
@@ -286,10 +286,12 @@ subtitles_import: load srt vtt captions subtitle file closed captions translatio
 subtitles_export: save captions subtitles srt vtt file youtube closed captions from text reading speed
 forces: change gravity, moon or mars gravity, weightless in space, make it windy with gusts, spinning space station, how high is the water so things float
 matter: make it behave like steel, wood, rubber, jelly, flesh, cloth, hair, grass or sand, what is it made of, give it real weight and friction
-vehicle_rig: rig a car, make a car, van or truck, set up wheels and suspension
+vehicle_rig: rig a car, make a car, van or truck, set up wheels and suspension, cart, wagon, carriage with rolling wheels
 vehicle_drive: drive the car along the road, car chase, wheels turn and steer, truck over a hill, park
 traffic_new: traffic in the city, cars on the street, busy highway, rush hour
 matter_bake: simulate how everything moves for real, let it fall, drape, swing, sway, spill and settle, bake the natural motion
 gyroscope: how many g does it feel, does this jump look real or floaty, keep the camera level, tilt the drink the way it should
 matter_info: which materials are there, how stiff and heavy is wood, what is set up in this scene
 job: background long running progress how far percent wait stop abort cancel resume continue rejoin time limit overnight
+place_many: many copies of a thing, 40 houses in two rows, repeat, duplicate, clone, a row of trees, line of columns, chairs around a table, grid of crates, fence posts, street of houses with small differences, ring, orchard, crowd of props
+draft_check: how good is the draft, is the preview good enough, how many samples do I need, how noisy, quality loss, faster render without losing quality, compare render settings, render budget, how long will the shot take to render

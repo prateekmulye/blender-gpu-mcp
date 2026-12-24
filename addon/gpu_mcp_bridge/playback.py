@@ -41,8 +41,7 @@ class Playback:
     def to(self, frame):
         """Leave the scene at this frame, with its physics played. Returns the frame it was played from, or None."""
         if self.start is None or frame <= self.start:
-            if self.start is not None:
-                self.sc.frame_set(frame)
+            self.sc.frame_set(frame)
             return None
         first = self.start if self.at is None or frame < self.at else self.at + 1
         for f in range(first, frame + 1):

@@ -62,7 +62,9 @@ class Watch:
                     continue
                 if mask & IS_DIR:
                     # A folder Blender made itself was not watched yet: what is in it was written in place.
-                    if mask & CREATE and path not in self.at.values():
+                    if mask & MOVED_IN:
+                        self.whole.update(os.path.relpath(os.path.join(d, f), self.root) for d, _, fs in os.walk(path) for f in fs)
+                    elif path not in self.at.values():
                         self.direct.update(os.path.relpath(os.path.join(d, f), self.root) for d, _, fs in os.walk(path) for f in fs)
                 elif mask & MOVED_IN:
                     self.whole.add(rel)
@@ -77,7 +79,7 @@ class Watch:
 def install():
     script = sys.argv[max(i for i, a in enumerate(sys.argv) if a == "--python") + 1]
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(script))))
-    from gpu_mcp_bridge import bridge, ops  # noqa: F401 - importing the bridge gathers every operation
+    from gpu_mcp_bridge import bridge, ops, outputs  # noqa: F401 - importing the bridge gathers every operation
     now = []
     mkdir = os.mkdir
 
@@ -99,8 +101,11 @@ def install():
                 w = now.pop()
                 w.close()
                 if w.direct or w.whole:
+                    said = {path for path, _ in outputs.wrote()}
+                    there = {f for f in w.direct | w.whole if os.path.isfile(os.path.join(w.root, f))}
                     with open(os.environ["WHOLE_OUT"], "a") as f:
-                        f.write(json.dumps({"op": name, "direct": sorted(w.direct)[:12], "whole": len(w.whole)}) + "\n")
+                        f.write(json.dumps({"op": name, "direct": sorted(w.direct)[:12], "whole": len(w.whole), "unsaid": sorted(there - said)[:12],
+                                            "made_up": sorted(said - there)[:12]}) + "\n")
         return run
 
     for name in list(ops.OPS):
@@ -109,16 +114,20 @@ def install():
 
 def report(path):
     allowed = json.loads((ROOT / "coverage" / "whole-files.json").read_text())
-    writers, bad = set(), {}
+    writers, bad, wrong = set(), {}, {}
     for line in open(path):
         r = json.loads(line)
         writers.add(r["op"])
         if r["direct"]:
             bad.setdefault(r["op"], set()).update(r["direct"])
+        for f in r["unsaid"] + r["made_up"]:
+            wrong.setdefault(r["op"], set()).add(f)
+    for op in sorted(wrong):
+        print(f"  the receipt of {op} is wrong about: {', '.join(sorted(wrong[op])[:5])}")
     print(f"{len(writers)} tools wrote files, {len(bad)} of them in place: {', '.join(sorted(bad)) or 'none'}")
     for op in sorted(set(bad) - set(allowed)):
         print(f"  {op}: {', '.join(sorted(bad[op])[:5])}")
-    return writers, sorted(set(bad) - set(allowed)), sorted(op for op in allowed if op in writers and op not in bad)
+    return writers, sorted(wrong), sorted(set(bad) - set(allowed)), sorted(op for op in allowed if op in writers and op not in bad)
 
 
 def run(exe, ws, *suites):
@@ -138,9 +147,10 @@ def run(exe, ws, *suites):
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         codes = list(pool.map(one, suites or SUITES))
     (ws / "all.jsonl").write_text("".join((ws / f"{s}.jsonl").read_text() for s in suites or SUITES if (ws / f"{s}.jsonl").exists()))
-    writers, bad, stale = report(ws / "all.jsonl")
+    writers, wrong, bad, stale = report(ws / "all.jsonl")
     assert not any(codes), "a suite failed while it was watched"
     assert suites or len(writers) >= FEWEST, f"only {len(writers)} tools wrote a file"
+    assert wrong == [], f"a receipt names other files than the disk saw: {wrong}"
     assert bad == [], f"these write a file in its final place: {bad}"
     assert stale == [], f"explained in coverage/whole-files.json, but they move finished files in now: {stale}"
     print("WHOLE FILES OK")

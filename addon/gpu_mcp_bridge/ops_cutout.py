@@ -20,6 +20,7 @@ import bpy
 import numpy as np
 
 from . import ops as _ops
+from . import outputs
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _scene, _vec, progress
 from .ops_track import _clip, _gray, _sequence_files, mask_space
 from .outputs import save_image
@@ -195,7 +196,7 @@ def op_cutout(args):
     path = os.path.join(_folder(name, create=True), "job.json")
     with open(path + ".part", "w") as f:
         json.dump(job, f, indent=1)
-    os.replace(path + ".part", path)
+    outputs.move(path + ".part", path)
     out = {"cutout": name, "clip": c.name, "frames": [a, b], "hints_on_frames": [p["frame"] for p in prompts], "edges": job["edges"], "job": path}
     if _helper():
         out["next"] = "the helper is running and will do this now: call cutout_load, which waits for it"

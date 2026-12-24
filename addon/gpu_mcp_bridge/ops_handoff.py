@@ -31,6 +31,7 @@ from bpy_extras.object_utils import world_to_camera_view
 
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene
 from . import ops as _ops
+from . import outputs
 from .outputs import bundle, save_image, staged
 from .playback import Playback
 
@@ -766,7 +767,7 @@ def _renumber(folder, prefix, frames):
     if frames[0] == 0:
         moves.reverse()
     for src, dst in moves:
-        os.replace(src, dst)
+        outputs.move(src, dst)
 
 
 # ---------------------------------------------------------------- plate_ingest

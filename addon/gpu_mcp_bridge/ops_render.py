@@ -158,7 +158,7 @@ def _render_animation(args):
                 bpy.ops.render.render(animation=True)
                 _wrote(part, "video")
         else:
-            files, kept, kept_frames = frame_jobs.render(sc, args, paths, prefix)
+            files, kept, kept_frames, reuse = frame_jobs.render(sc, args, paths, prefix)
     except RuntimeError as e:
         raise OpError(f"render failed: {str(e)[:300]}")
     finally:
@@ -177,6 +177,9 @@ def _render_animation(args):
                 "bytes": os.path.getsize(out), "engine": engine, "device": device["device"], "seconds": secs}
     result = {"frames": n, "files": files[:20], "written": len(files),
               "engine": engine, "device": device["device"], "seconds": secs}
+    if reuse:
+        result["reuse"] = reuse
+        result["files"] = [p for f, p in paths if os.path.isfile(p)][:20]
     if kept:
         result["kept"], result["kept_files"] = kept_frames, kept[:20]
         result["note"] = (f"{kept_frames} frames were finished by the same call before and are unchanged, so they were not rendered again"
