@@ -614,6 +614,9 @@ def _value_rows(ask, spot):
             if isinstance(v, mathutils.Matrix):
                 v = [list(r) for r in v]
             asked[k] = v
+            if "rotation_mode" in asked and any("rotation_" in q and q != "rotation_mode" for q in asked):
+                raise OpError("rotation_mode decides which numbers turn it. Change it in an edit of its own, then turn it")
+            ops_rna._turns(target, {k: v}, spot.address)
             rows.append({"rel": 0, "field": k, "how": "add" if way == "add" else "set", "to": v})
     return rows, asked
 

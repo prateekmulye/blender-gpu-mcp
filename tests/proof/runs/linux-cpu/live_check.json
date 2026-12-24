@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_check.py",
  "command": "python3 tests/live_check.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 18:15 UTC",
- "seconds": 36,
- "commit": "a0fc10918d62",
+ "date": "2026-12-24 18:56 UTC",
+ "seconds": 28,
+ "commit": "d0ab87348fbb",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,16 +11,33 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5c566e4fbdbbd924",
- "product": "3c0494ce48edec78",
- "calls": 18,
- "refused": 2,
+ "tests": "10ac8199d84a79a1",
+ "product": "08d34ff856097837",
+ "calls": 24,
+ "refused": 4,
  "claims": [
   {
    "claim": "In an open Blender window, a change is saved without first drawing a preview picture, which stops the window",
    "line": "assert b\"TEST\" not in f.read(4096), \"a preview picture was drawn for a save nobody looks at\"",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "In a Blender that the artist opened, the assistant's first delete can be undone, and it is not made when the scene can't be saved first",
+   "line": "assert \"Vase\" in s.objects(), \"the first delete in the artist's own Blender could not be undone\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "'Vase'",
+     "measured": "Vase",
+     "is": "in",
+     "limit": [
+      "Camera",
+      "Light",
+      "Vase"
+     ]
+    }
+   ]
   },
   {
    "claim": "A file saved in the middle of an edit opens in an open Blender window, and work can go on",
