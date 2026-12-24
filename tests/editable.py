@@ -659,6 +659,45 @@ class Identity(Base):
         self.assertNotEqual(len(E.entity("Vale", "flowers").data.vertices), n)
         self.assertTrue(np.array_equal(mine, coords(twin)))
 
+    def test_a_copy_is_told_what_happens_under_it(self):
+        """A copy of a part carries the mark of the world, and still counts as something the artist put down."""
+        flowers = E.entity("Vale", "flowers")
+        twin = flowers.copy()
+        twin.data = flowers.data.copy()
+        bpy.context.scene.collection.objects.link(twin)
+        stone = E.entity("Vale", "bridge.deck")
+        step = stone.copy()
+        step.data = stone.data.copy()
+        step.name = stone.name + ".001"
+        bpy.context.scene.collection.objects.link(step)
+        step.scale = (.03, .1, 1)
+        step.location = (0, 0, 0)
+        bpy.context.view_layer.update()
+        low = np.array([step.matrix_world @ mathutils.Vector(c) for c in step.bound_box])
+        step.location = (3.0 - low[:, 0].mean(), -6 - low[:, 1].mean(), float(ground_under("Vale", 3.0, -6)) - low[:, 2].min() - .02)
+        bpy.context.view_layer.update()
+        ch = {"streams": [{"id": "brook", "times": {"width": 1.6}}]}
+        at = coords(twin)
+        there = ground_under("Vale", at[:, 0], at[:, 1])
+        p = plan(change=ch)
+        asked = {c["id"] for c in p["conflicts"]}
+        self.assertIn("on:" + step.name, asked)
+        said = next(n for n in p["notes"] if twin.name in n and "plants" in n)
+        answer = {c["id"]: "leave" for c in p["conflicts"]}
+        apply(change=ch, resolve=answer)
+        self.assertTrue(np.array_equal(at, coords(twin)))
+        ground = E.entity("Vale", "ground")
+        shore = nums(ground.data.attributes["shore"].data, "value", len(ground.data.vertices)).reshape(129, 129)
+        cell = 48 / 128
+        near = shore[np.round((at[:, 1] + 24) / cell).astype(int), np.round((at[:, 0] + 24) / cell).astype(int)]
+        now = ground_under("Vale", at[:, 0], at[:, 1])
+        wet = int((near < 0).sum())
+        self.assertGreater(wet, 10)
+        n = [int(w) for w in said.split() if w.isdigit()]
+        self.assertEqual(n[1], len(at))
+        self.assertLess(abs(n[0] - wet), max(4, .15 * wet), said)  # read between grid points there, at the nearest one here
+        self.assertGreater(float(np.abs(now - there).max()), .1)
+
     def test_ground_left_open_for_editing(self):
         """A file saved in Edit Mode opens with nothing lost; in a running Blender the artist is asked to finish first."""
         from gpu_mcp_bridge import ops_session

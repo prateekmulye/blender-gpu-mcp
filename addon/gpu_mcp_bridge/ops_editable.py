@@ -611,9 +611,10 @@ class Plan:
 
 
 def _artists(root, wid, held):
-    """Visible things with a surface that the world did not make."""
+    """Visible things with a surface that the world did not make, copies of its parts among them."""
+    mine = {o for got in _your_copies(wid).values() for o in got}
     sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/set.") for o in c.objects}
-    out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and TAG not in o and o not in held and o not in sets
+    out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and (TAG not in o or o in mine) and o not in held and o not in sets
            and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o]
     return out
 
@@ -1293,6 +1294,16 @@ def _ask_about_what_stands(p, root, held, was, new, clash):
         things = sorted(things, key=lambda o: (-(np.ptp(S.tris(o)[0], axis=0).max(initial=0) if S.shows(o) else max(o.dimensions)), o.name))[:MAX_ARTIST]
     if moved is not None and not moved.any() and not ((new.shore < 0) & (was.shore >= 0)).any():
         return
+    for o in (o for got in _your_copies(p.wid).values() for o in got):
+        plants = _stand(o)
+        if plants is None or not len(plants["co"]):
+            continue
+        x, y = (plants["co"] @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world.translation)).T[:2]
+        on = was.inside(x, y)
+        wet = on & (new.at(new.shore, x, y) < 0) & (was.at(was.shore, x, y) >= 0)
+        off = on & ~wet & (np.abs(new.at(new.z, x, y) - was.at(was.z, x, y)) > SETTLE)
+        if wet.any() or off.any():
+            p.notes.append(f"{o.name} stays where it is, so {int(wet.sum())} of its {len(x)} plants would stand in the water and {int(off.sum())} would hang over the ground or sink into it; ask the artist whether to keep that copy")
     for o in things:
         goes = _travels(o)
         if goes is not None:
