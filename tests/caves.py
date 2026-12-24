@@ -305,8 +305,23 @@ class Around(unittest.TestCase):
         m = np.array(o.matrix_world)
         co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
         self.assertGreater(len(co), 200)
-        mouth = np.array(state("den")["mouths"][0]["at"])
-        self.assertGreater(float(np.hypot(*(co[:, :2] - mouth[:2]).T).min()), CAVE["width"] / 2)
+        way = np.array(state("den")["way"])
+        d = (way[1] - way[0])[:2] / np.linalg.norm((way[1] - way[0])[:2])
+        rel = co[:, :2] - way[0][:2]
+        ahead = (rel @ d > -6) & (rel @ d < 0.3)
+        self.assertGreater(float(np.abs(rel[ahead] @ [-d[1], d[0]]).min()), CAVE["width"] / 2)
+
+    def test_plants_grow_on_the_hill_right_above_the_mouth(self):
+        fresh(caves=[CAVE], layers=[{"id": "turf", "kind": "grass", "density": 8, "spacing": 0.25}])
+        o = E.entity("Vale", "turf")
+        co = np.empty(len(o.data.vertices) * 3)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3) + np.array(o.matrix_world.translation)
+        way = np.array(state("den")["way"])
+        d = (way[1] - way[0])[:2] / np.linalg.norm((way[1] - way[0])[:2])
+        rel = co[:, :2] - way[0][:2]
+        on, off = rel @ d, np.abs(rel @ [-d[1], d[0]])
+        self.assertGreater(int(((on > 0.8) & (on < 2.8) & (off < 2)).sum()), 20)
 
     def test_the_finest_ground_stays_quick_and_light(self):
         fresh(resolution=1025)

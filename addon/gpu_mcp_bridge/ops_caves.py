@@ -61,8 +61,9 @@ class _Caves(_Kit):
             for face, way in q["mouths"]:
                 k = q["s"] <= face + 2 if way > 0 else q["s"] >= face - 2
                 need = C.flat(spec, q["c"]) + np.broadcast_to(wide, x.shape)
-                d, _ = M.to_line(x, y, q["line"][k], q["s"][k], float(need.max(initial=0)) + 0.1)
-                ok &= d > need
+                d, at = M.to_line(x, y, q["line"][k], q["s"][k], float(need.max(initial=0)) + 0.1)
+                over = (at - face) * way  # past the mouth it is the hill again, but a tree's foot needs earth
+                ok &= (d > need) | (over > 0.3 + np.minimum(np.broadcast_to(wide, x.shape), 1.5))
         return ok
 
     def home(self, spec, ident):
@@ -102,7 +103,7 @@ class _Caves(_Kit):
             if any(h[1] is None for h in holes):
                 raise OpError(f"caves[{c['id']}]: the ground could not be opened cleanly there; move its mouth a little or raise resolution")
             p.openings[c["id"]] = np.concatenate([h[0] for h in holes])
-            part.key = M.digest(part.key, *(np.round(h[2], 5) for h in holes), np.round(q["z"], 5), np.round(q["line"], 5), q["ends"])
+            part.key = M.digest(part.key, *(np.round(h[2], 5) for h in holes), np.round(q["z"], 5), np.round(q["line"], 5), q["ends"], p.spec["season"], p.spec["seed"])
             part.make = lambda q=q: _rock(p.spec, q, p.land, _colours(p.spec, p.land))
 
     def finish(self, p, there):
@@ -160,11 +161,15 @@ def _rock(spec, q, land, colour):
     face = np.zeros(len(co))
     np.add.at(face, got["loops"], np.repeat(up[:, 2], got["sizes"]))
     lies = face / np.maximum(np.bincount(got["loops"], minlength=len(co)), 1)
-    dirt, stone = np.array([0.15, 0.115, 0.08]), np.array([0.25, 0.205, 0.16])
+    dirt, stone = np.array([0.15, 0.115, 0.08]), np.array([0.22, 0.18, 0.14])
+    edge = co[got["rim"] == 1]
+    bare = land.at(land.slope, edge[:, 0], edge[:, 1]) > 40
+    if bare.any():  # the rock is what the bare earth beside it is made of
+        stone = np.median(colour(edge[bare, 0], edge[bare, 1]), axis=0)
     wave = co[:, 2] / (0.16 * max(q["c"]["width"], 1.0)) + 1.5 * M.noise(co[:, 0] * 0.12, co[:, 1] * 0.12, M.stream_key(spec["seed"], "strata"))
     band = 0.5 + 0.5 * M.noise(wave * 2.0, np.full(len(co), 0.5), M.stream_key(spec["seed"], q["c"]["id"], "band"))
     flat = M.smooth(0.55, 0.85, lies)[:, None]
-    tint = stone * (0.55 + 0.9 * band[:, None]) * (1 - flat) + dirt * flat
+    tint = stone * (0.6 + 0.8 * band[:, None]) * (1 - flat) + dirt * flat
     rim = got["rim"][:, None]
     tint = tint * (1 - rim) + colour(co[:, 0], co[:, 1]) * rim
     return {"co": (co - at).astype(np.float32), "loops": got["loops"].astype(np.int32), "sizes": got["sizes"].astype(np.int32), "slot": np.zeros(n, np.int32), "tint": tint.astype(np.float32), "by": "vertex",

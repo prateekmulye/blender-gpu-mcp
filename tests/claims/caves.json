@@ -37,7 +37,7 @@
  {
   "claim": "Bushes keep out of the mouth",
   "test": "tests/caves.py",
-  "line": "self.assertGreater(float(np.hypot(*(co[:, :2] - mouth[:2]).T).min()), CAVE[\"width\"] / 2)"
+  "line": "self.assertGreater(float(np.abs(rel[ahead] @ [-d[1], d[0]]).min()), CAVE[\"width\"] / 2)"
  },
  {
   "claim": "The same holds in the saved file, read in plain Blender without the add-on",

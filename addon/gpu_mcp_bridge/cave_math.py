@@ -290,7 +290,7 @@ def build(spec, q, land):
             p = ring + (spread - ring) * t
             bump = M.noise((p[:, 0] * 1.1 + p[:, 1] * 1.3) / max(c["width"] * 0.16, 0.3), p[:, 2] / max(c["width"] * 0.12, 0.3), M.stream_key(seed, c["id"], "face"))
             high_up = np.clip((p[:, 2] - eye[2]) / (0.4 * c["height"]) + 0.9, 0, 1)  # the floor stays level
-            p = p + ahead * (bump * 0.16 * c["width"] / 2 * c["rough"] * 4 * t * (1 - t) * high_up)[:, None]
+            p = p + ahead * (bump * 0.16 * c["width"] / 2 * c["rough"] * 16 * (t * (1 - t)) ** 2 * high_up)[:, None]
             sheet.append(p)
             edge_of.append(np.full(n, M.smooth(0.25, 1.0, t)))
             now = np.arange(total, total + n)
