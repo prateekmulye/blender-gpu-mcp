@@ -1,0 +1,6 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/draft
+draft 1: 8.725% said, 8.725% worked out here
+draft 2: 3.943% said, 3.943% worked out here
+draft 3: 4.829% said, 4.829% worked out here
+error of 8 samples: 8.678% against 4096 samples, 8.78% against 64, 9.196% if the reference's noise stayed in
+OK

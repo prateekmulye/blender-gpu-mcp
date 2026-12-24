@@ -1,0 +1,41 @@
+{
+ "suite": "tests/draft_quality.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 1,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 4,
+   "refused": 0
+  },
+  "draft_check": {
+   "ok": 6,
+   "refused": 2
+  },
+  "keyframe": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_world": {
+   "ok": 2,
+   "refused": 0
+  }
+ }
+}

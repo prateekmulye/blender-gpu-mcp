@@ -1,18 +1,18 @@
 {
  "suite": "tests/buildings.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/buildings.py",
- "date": "2026-12-24 02:21 UTC",
- "seconds": 134,
- "commit": "fac79f7eca3b",
+ "date": "2026-12-24 02:39 UTC",
+ "seconds": 208,
+ "commit": "53bc7d1beacb",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "331d352b0c552e57",
- "product": "c43bb91c10077838",
+ "product": "38f90092d665255e",
  "calls": 0,
  "refused": 0,
  "claims": [
