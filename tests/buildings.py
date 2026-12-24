@@ -396,6 +396,9 @@ class Towns(Fresh):
         for a, b in itertools.combinations(rects, 2):
             self.assertEqual(overlap(rects[a], rects[b]), 0.0, (a, b))
 
+    def test_a_village_market(self):
+        self.sound("market", "village", 10)
+
     def test_courtyard_keeps_a_moved_chair(self):
         self.sound("courtyard", "farm", 3)
         chair = part("town.chair1")
@@ -446,6 +449,165 @@ class Towns(Fresh):
         self.assertEqual(r["lots"]["3"], "barn")
         self.assertNotIn("4", r["lots"])
         self.assertEqual({k: print_of(bpy.data.objects[k]) for k in others}, others)
+
+
+class Rooms(Fresh):
+    """Rooms and furniture inside, measured from the meshes that are there."""
+    LIES = ("rug", "cushion")  # flat things others may stand on or over
+
+    def home(self, **a):
+        r = call("building_make", id="home", **{"at": [0, 0], "inside": "furnished", **a})
+        self.assertTrue(r["changed"], r)
+        return r
+
+    def pieces(self):
+        """Every piece of furniture: its room, its kind and the box round it."""
+        out = {}
+        for o in bpy.data.objects:
+            t = o.get(E.TAG, "").split("/")[-1].split(".")
+            kind = t[-1].rstrip("0123456789")
+            if len(t) == 5 and t[1] == "inside" and kind not in ("floor", "wall", "door", "leaf"):
+                p = co(o)
+                out[".".join(t[2:])] = (f"{t[2]}.{t[3]}", kind, p.min(0), p.max(0))
+        return out
+
+    def floors(self):
+        out = {}
+        for o in bpy.data.objects:
+            t = o.get(E.TAG, "").split("/")[-1].split(".")
+            if len(t) == 5 and t[1] == "inside" and t[4] == "floor":
+                p = co(o)
+                out[f"{t[2]}.{t[3]}"] = (p.min(0), p.max(0))
+        return out
+
+    def test_every_style_has_rooms_one_can_walk_through(self):
+        most = 0
+        for style in ("house", "cottage", "townhouse", "shop", "workshop", "temple", "pagoda", "teahouse", "barn", "shed", "apartment"):
+            with self.subTest(style):
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                made = self.home(style=style)
+                floors, pieces = self.floors(), self.pieces()
+                self.assertEqual(set(floors), set(made["rooms"]))
+                self.assertGreater(len(pieces), 2)
+                for name, (room, kind, lo, hi) in pieces.items():
+                    a, b = floors[room]
+                    self.assertTrue((lo[:2] > a[:2] - 0.06).all() and (hi[:2] < b[:2] + 0.06).all(), f"{name} reaches through a wall")
+                    if kind != "lamp":
+                        self.assertLess(abs(lo[2] - (a[2] + 0.025)), 0.03, f"{name} does not stand on its floor")
+                for (n, (r, k, lo, hi)), (m, (q, j, lo2, hi2)) in itertools.combinations(pieces.items(), 2):
+                    if r != q or {k, j} & {*self.LIES, "lamp"} or "chair" in (k, j) and {k, j} & {"table", "small_table", "desk"}:
+                        continue
+                    into = np.minimum(hi, hi2) - np.maximum(lo, lo2)
+                    self.assertFalse((into > 0.05).all(), f"{n} stands in {m}")
+                c = call("building_check")
+                self.assertEqual(c["problems"], [])
+                self.assertEqual(set(c["indoors"]["home"]["rooms"]), set(made["rooms"]))
+                most = max(most, len(made["rooms"]))
+        self.assertGreaterEqual(most, 40)
+
+    def test_upper_rooms_are_reached_by_the_stairs(self):
+        self.home(style="house", storeys=3)
+        far = call("building_check")["indoors"]["home"]["rooms"]
+        by = {n: min(v for k, v in far.items() if k.startswith(n)) for n in "123"}
+        # A flight is two metres and more of walking for each floor.
+        self.assertGreater(by["2"], by["1"] + 2)
+        self.assertGreater(by["3"], by["2"] + 2)
+        o = part("home.inside.1.stairs")
+        p = co(o)
+        box("a trunk on the stairs", (p[:, 0].min() + 0.5, p[:, 1].min() + 0.6, p[:, 2].min() + 1.0), (0.9, 0.5, 0.9))
+        r = call("building_check")
+        said = [q for q in r["problems"] if q["kind"] == "stairs_blocked"]
+        self.assertEqual([q["by"] for q in said], ["a trunk on the stairs"])
+        self.assertEqual({k[0] for k in r["indoors"]["home"]["not_reached"]}, {"2", "3"})
+
+    def test_what_blocks_a_room_is_named(self):
+        self.home(style="house")
+        door = part("home.inside.2.0_0_to_1_0.door")
+        p = co(door)
+        mid = (p.min(0) + p.max(0)) / 2
+        box("a heavy chest", (mid[0], mid[1], p[:, 2].min() + 0.6), (1.1, 1.1, 1.1))
+        r = call("building_check")
+        kinds = {q["kind"]: q for q in r["problems"]}
+        self.assertIn("a heavy chest", kinds["room_not_reached"]["near"])
+        self.assertIn("a heavy chest", [q.get("by") for q in r["problems"] if q["kind"] == "door_blocked"])
+        self.assertEqual(r["indoors"]["home"]["not_reached"], ["2.1_0"])
+
+    def chair(self):
+        o = next(o for o in bpy.data.objects if o.get(E.TAG, "").split(".")[-1] == "chair1")
+        o.location.x += 0.3
+        o.rotation_euler.z += 0.4
+        bpy.context.view_layer.update()
+        return o, o[E.TAG].split("/")[-1]
+
+    def test_a_moved_chair_stays(self):
+        self.home(style="house")
+        chair, name = self.chair()
+        was, called = pose(chair), chair.name
+        for change in ({"lit": 0.6}, {"cover": "thatch"}, {"colors": {"wall": "#aa8866"}}, {"openings": {"left.1.0": "blank"}}, {"ajar": 40}):
+            r = call("building_make", id="home", **change)
+            self.assertTrue(r["changed"], (change, r))
+            self.assertEqual(pose(part(name)), was, change)
+        # Wider bays lay its room out anew, and fewer rooms would take it away: both are asked, and nothing is written until then.
+        everything_was = {o.name: print_of(o) for o in bpy.data.objects if o.type == "MESH"}
+        for change in ({"bay": 2.9}, {"inside": "rooms"}, {"inside": "none"}):
+            r = call("building_make", id="home", **change)
+            self.assertFalse(r["changed"], change)
+            self.assertEqual([c["about"][0] for c in r["conflicts"]], [name])
+        self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == "MESH"}, everything_was)
+        ask = call("building_make", id="home", bay=2.9)["conflicts"][0]["id"]
+        self.assertTrue(call("building_make", id="home", bay=2.9, resolve={ask: "keep"})["changed"])
+        self.assertEqual(pose(part(name)), was)
+        ask = call("building_make", id="home", inside="rooms")["conflicts"][0]["id"]
+        self.assertTrue(call("building_make", id="home", inside="rooms", resolve={ask: "keep"})["changed"])
+        self.assertEqual(pose(bpy.data.objects[called]), was)
+        self.assertEqual(self.pieces(), {})
+
+    def test_a_chair_in_the_air_is_found(self):
+        self.home(style="house")
+        chair, name = self.chair()
+        chair.location.z += 0.5
+        bpy.context.view_layer.update()
+        self.assertEqual([q["about"] for q in call("building_check")["problems"] if q["kind"] == "unsupported"], [name])
+
+    def test_a_room_changes_its_use(self):
+        made = self.home(style="house")
+        room = next(k for k, v in made["rooms"].items() if v == "small_bedroom")
+        others = {k: v for k, v in self.pieces().items() if v[0] != room}
+        r = call("building_make", id="home", rooms={room: "bath"})
+        self.assertEqual(r["rooms"][room], "bath")
+        now = self.pieces()
+        self.assertIn("tub", {v[1] for v in now.values() if v[0] == room})
+        self.assertNotIn("single_bed", {v[1] for v in now.values()})
+        for k, v in others.items():
+            np.testing.assert_array_equal(v[2], now[k][2], k)
+        self.assertEqual(call("building_make", id="home", rooms={room: None})["rooms"][room], "small_bedroom")
+        with self.assertRaisesRegex(ops.OpError, "kitchen"):
+            call("building_make", id="home", rooms={room: "ballroom"})
+        with self.assertRaisesRegex(ops.OpError, "9.9_9"):
+            call("building_make", id="home", rooms={"9.9_9": "study"})
+        with self.assertRaisesRegex(ops.OpError, "open walls"):
+            call("building_make", id="stand", style="stall", at=[30, 0], inside="rooms")
+
+    def test_a_shell_stays_the_same_when_rooms_come_and_go(self):
+        call("building_make", id="home", style="workshop", at=[0, 0])
+        was = {o.name: print_of(o) for o in bpy.data.objects if o.type == "MESH"}
+        call("building_make", id="home", inside="furnished")
+        self.assertGreater(len(self.pieces()), 5)
+        call("building_make", id="home", inside="none")
+        self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == "MESH"}, was)
+
+    def test_apartments_market_and_courtyard(self):
+        for layout, look, least in (("apartments", "old_town", 100), ("market", "old_town", 80), ("courtyard", "farm", 6)):
+            with self.subTest(layout):
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                call("world_apply", world="World", change=LAND | {"size": 130})
+                call("town_make", id="town", at=[0, 0], layout=layout, look=look, inside="furnished")
+                r = call("building_check")
+                self.assertEqual(r["problems"], [])
+                self.assertEqual(r["walk"]["not_reached"], [])
+                got = r["indoors"]
+                n = int(got.split()[1]) if isinstance(got, str) else sum(len(v["rooms"]) for v in got.values())
+                self.assertGreaterEqual(n, least)
 
 
 if __name__ == "__main__":

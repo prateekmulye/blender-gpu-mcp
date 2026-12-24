@@ -8,9 +8,9 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:643: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-......................
+...............................
 ----------------------------------------------------------------------
-Ran 22 tests in 50.714s
+Ran 31 tests in 133.558s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

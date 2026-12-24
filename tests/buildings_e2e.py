@@ -176,7 +176,48 @@ said = rpc("tools/call", {"name": "batch", "arguments": {"steps": [{"tool": "bui
 assert "nothing was written" in said and "Lost barrel" in said, said
 tool("delete_object", name="Lost barrel")
 
-# 9. A picture.
+# 9. Indoors. A furnished house in a new scene, and one chair moved by an artist in their own Blender.
+tool("reset_scene")
+home = make("building_make", id="home", style="house", at=[0, 0], inside="furnished")
+assert len(home["rooms"]) == 6 and set(home["rooms"].values()) >= {"kitchen", "living", "bedroom"}, home
+tool("save_blend", output="7-home.blend")
+stop()
+alone("indoors", "7-home.blend", "8-chair.blend")
+alone("list", "8-chair.blend", "8.json")
+start()
+tool("open_blend", path="8-chair.blend")
+assert make("building_make", id="home", lit=0.7)["changed"]
+assert make("building_make", id="home", rooms={"1.-1_0": "study"})["rooms"]["1.-1_0"] == "study"
+asked = make("building_make", id="home", bay=2.9)
+assert not asked["changed"] and len(asked["conflicts"]) == 1, asked
+assert make("building_make", id="home", bay=2.9, resolve={asked["conflicts"][0]["id"]: "keep"})["changed"]
+tool("save_blend", output="9-changed.blend")
+alone("list", "9-changed.blend", "9.json")
+then, now = (json.load(open(os.path.join(ws, q))) for q in ("8.json", "9.json"))
+assert len(then["moved"]) == 1 and now["objects"][then["moved"][0]] == then["objects"][then["moved"][0]], "the chair moved"
+check = tool("building_check", id="home")
+assert set(check["indoors"]["home"]["rooms"]) == set(home["rooms"]), check
+fact["home_metres_to_each_room"] = check["indoors"]["home"]["rooms"]
+tool("add_primitive", kind="cube", name="Big crate", size=1.2, location=[0, -1.2, 1.0])
+said = tool("building_check", id="home")
+assert "not_reached" in said["indoors"]["home"] or any("Big crate" in json.dumps(p) for p in said["problems"]), said
+
+# 10. The three layouts again with rooms: from the way in to every front door, and from there to every room.
+fact["rooms_reached"] = {}
+for ident, layout in (("flats", "apartments"), ("market", "market"), ("farm", "courtyard")):
+    tool("reset_scene")
+    make("town_make", id=ident, layout=layout)
+    town = make("town_make", id=ident, inside="furnished")
+    assert town["changed"], town
+    check = tool("building_check", id=ident)
+    assert check["ok"] and not check["walk"]["not_reached"], check
+    rooms = check["indoors"]
+    fact["rooms_reached"][layout] = int(rooms.split()[1]) if isinstance(rooms, str) else sum(len(q["rooms"]) for q in rooms.values())
+assert min(fact["rooms_reached"].values()) >= 5 and fact["rooms_reached"]["apartments"] >= 100, fact["rooms_reached"]
+
+# 11. A picture.
+tool("reset_scene")
+make("building_make", id="temple", style="temple", at=[0, 0], bays=5)
 tool("set_camera", location=[-15, -23, 6.5], target=[0, 0, 3.6], lens_mm=35)
 tool("add_light", kind="sun", name="Sun", energy=3, rotation_deg=[50, 0, -35])
 tool("render", output="temple.png", width=640, height=400, samples=8, engine="cycles")

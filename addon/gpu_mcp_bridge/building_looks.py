@@ -80,6 +80,74 @@ def _masonry(long, tall, joint, uneven, bump):
     return make
 
 
+def _oak(upright):
+    """Planed wood indoors: grain along x, or up a piece that stands, with a little polish."""
+    def make(m):
+        nt, bsdf = W._nodes(m)
+        at = W._node(nt, "ShaderNodeTexCoord").outputs["Object"]
+        grain = _noise(nt, W._node(nt, "ShaderNodeMapping", {"Vector": at, "Scale": (17.0, 17.0, 0.8) if upright else (0.8, 17.0, 17.0)}).outputs[0], 2.0, 8.0, 0.65)
+        broad = _noise(nt, at, 1.3, 3.0)
+        _finish(nt, bsdf, W._math(nt, "MULTIPLY", _range(nt, grain, 0.3, 0.7, 0.62, 1.34), _range(nt, broad, 0.3, 0.7, 0.86, 1.14)), _range(nt, grain, 0.3, 0.7, 0.36, 0.52))
+        _bump(nt, bsdf, grain, 0.16, 0.003)
+    return make
+
+
+def _fabric(m):
+    """Woven cloth and wool, with a soft edge to its light."""
+    nt, bsdf = W._nodes(m)
+    at = W._node(nt, "ShaderNodeTexCoord").outputs["Object"]
+    fine, broad = _noise(nt, at, 160.0, 2.0), _noise(nt, at, 4.0, 4.0)
+    _finish(nt, bsdf, W._math(nt, "MULTIPLY", _range(nt, fine, 0.3, 0.7, 0.8, 1.2), _range(nt, broad, 0.3, 0.7, 0.88, 1.1)), 0.95)
+    bsdf.inputs["Sheen Weight"].default_value = 0.25
+    _bump(nt, bsdf, W._math(nt, "ADD", W._math(nt, "MULTIPLY", fine, 0.12), broad), 0.4, 0.012)
+
+
+def _shine(rough):
+    def make(m):
+        nt, bsdf = W._nodes(m)
+        n = _noise(nt, W._node(nt, "ShaderNodeTexCoord").outputs["Object"], 6.0, 4.0)
+        _finish(nt, bsdf, _range(nt, n, 0.3, 0.7, 0.9, 1.08), rough)
+    return make
+
+
+def _lime(m):
+    """Limewash indoors, where no rain runs down it."""
+    nt, bsdf = W._nodes(m)
+    pos = W._node(nt, "ShaderNodeNewGeometry").outputs["Position"]
+    broad, fine = _noise(nt, pos, 0.9, 5.0), _noise(nt, pos, 12.0, 6.0, 0.7)
+    _finish(nt, bsdf, W._math(nt, "MULTIPLY", _range(nt, broad, 0.3, 0.7, 0.93, 1.05), _range(nt, fine, 0.3, 0.7, 0.96, 1.03)), 0.9)
+    _bump(nt, bsdf, W._math(nt, "ADD", W._math(nt, "MULTIPLY", fine, 0.4), broad), 0.25, 0.012)
+
+
+def _bulb(m):
+    """A lamp that lights its room, in the colour it was given."""
+    nt, bsdf = W._nodes(m)
+    colour = W._node(nt, "ShaderNodeAttribute", attribute_name="tint").outputs["Color"]
+    nt.links.new(colour, bsdf.inputs["Base Color"])
+    nt.links.new(colour, bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 260.0
+
+
+def _shade(m):
+    """A lampshade with its lamp lit, bright enough to light what is near it."""
+    nt, bsdf = W._nodes(m)
+    colour = W._node(nt, "ShaderNodeAttribute", attribute_name="tint").outputs["Color"]
+    nt.links.new(colour, bsdf.inputs["Base Color"])
+    nt.links.new(colour, bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 9.0
+
+
+def _paper(m):
+    """Paper in a frame: it lets daylight through but nothing can be seen behind it."""
+    nt, bsdf = W._nodes(m)
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    fibre = _noise(nt, W._node(nt, "ShaderNodeTexCoord").outputs["Object"], 14.0, 6.0, 0.7)
+    _finish(nt, bsdf, _range(nt, fibre, 0.3, 0.7, 0.9, 1.08), 0.9)
+    through = W._node(nt, "ShaderNodeBsdfTranslucent", {"Color": (0.86, 0.76, 0.58, 1)})
+    mix = W._node(nt, "ShaderNodeMixShader", {0: 0.6, 1: bsdf.outputs[0], 2: through.outputs[0]})
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
 def _tile(m):
     nt, bsdf = W._nodes(m)
     pos = W._node(nt, "ShaderNodeNewGeometry").outputs["Position"]
@@ -152,4 +220,5 @@ def _paving(m):
 
 
 MATERIALS = {"timber": _wood(0.62, 0.18, False), "timber_upright": _wood(0.62, 0.18, True), "board": _wood(0.78, 0.3, False), "board_upright": _wood(0.78, 0.3, True), "wall": _plaster, "masonry": _masonry(0.62, 0.29, 0.012, 0.035, 0.025), "brick": _masonry(0.235, 0.075, 0.007, 0.006, 0.01),
-             "tile": _tile, "straw": _straw, "cloth": _cloth, "gilt": _metal, "glass": _glass, "glow": _glow, "paving": _paving}
+             "tile": _tile, "straw": _straw, "cloth": _cloth, "gilt": _metal, "glass": _glass, "glow": _glow, "paving": _paving,
+             "oak": _oak(False), "oak_upright": _oak(True), "fabric": _fabric, "glaze": _shine(0.16), "enamel": _shine(0.3), "paper": _paper, "lime": _lime, "bulb": _bulb, "shade": _shade}

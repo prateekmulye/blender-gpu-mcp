@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**620 of 620 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**632 of 632 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -39,7 +39,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 88 tests, 155 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 88 tests, 158 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 4 tests, 1 min in total.
 
 <a id="core"></a>
@@ -506,17 +506,29 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="buildings-a-workshop-made-by-the-same-rules-has-barn"></a>A workshop made by the same rules has barn doors that swing to 90 degrees, and a crate in their way is named | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L126) |
 | <a id="buildings-in-a-farmyard-a-market-and-a-block-of"></a>In a farmyard, a market and a block of flats every door is reached on foot from the way in | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L136) |
 | <a id="buildings-something-hanging-in-the-air-in-a-town-is"></a>Something hanging in the air in a town is reported by name | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L140) |
-| <a id="buildings-every-request-that-built-these-buildings-and-towns-is"></a>Every request that built these buildings and towns is shorter than 120 characters | linux-cpu: 85 (limit: under 120) | [`buildings_e2e`](../tests/buildings_e2e.py#L185) |
+| <a id="buildings-every-request-that-built-these-buildings-and-towns-is"></a>Every request that built these buildings and towns is shorter than 120 characters | linux-cpu: 85 (limit: under 120) | [`buildings_e2e`](../tests/buildings_e2e.py#L226) |
 | <a id="buildings-a-refused-or-conflicting-building-request-changes-nothing-in"></a>A refused or conflicting building request changes nothing in the scene | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L162) |
 | <a id="buildings-all-twelve-building-styles-pass-the-building-check"></a>All twelve building styles pass the building check | linux-cpu: holds | [`buildings`](../tests/buildings.py#L287) |
 | <a id="buildings-two-buildings-in-one-place-are-asked-about-before"></a>Two buildings in one place are asked about before anything is made | linux-cpu: holds | [`buildings`](../tests/buildings.py#L354) |
 | <a id="buildings-digging-a-pond-under-a-standing-building-is-asked"></a>Digging a pond under a standing building is asked about | linux-cpu: "water:temple footing_in_water" | [`buildings`](../tests/buildings.py#L263) |
-| <a id="buildings-growing-a-street-from-six-to-eleven-houses-moves"></a>Growing a street from six to eleven houses moves none of the first six | linux-cpu: holds | [`buildings`](../tests/buildings.py#L440) |
-| <a id="buildings-changing-one-lot-of-a-street-leaves-its-neighbours"></a>Changing one lot of a street leaves its neighbours as they were | linux-cpu: holds | [`buildings`](../tests/buildings.py#L448) |
-| <a id="buildings-a-wall-across-the-way-into-a-town-is"></a>A wall across the way into a town is found: the houses behind it are listed as not reached | linux-cpu: holds | [`buildings`](../tests/buildings.py#L431) |
+| <a id="buildings-growing-a-street-from-six-to-eleven-houses-moves"></a>Growing a street from six to eleven houses moves none of the first six | linux-cpu: holds | [`buildings`](../tests/buildings.py#L443) |
+| <a id="buildings-changing-one-lot-of-a-street-leaves-its-neighbours"></a>Changing one lot of a street leaves its neighbours as they were | linux-cpu: holds | [`buildings`](../tests/buildings.py#L451) |
+| <a id="buildings-a-wall-across-the-way-into-a-town-is"></a>A wall across the way into a town is found: the houses behind it are listed as not reached | linux-cpu: holds | [`buildings`](../tests/buildings.py#L434) |
 | <a id="buildings-inside-a-batch-a-building-request-that-wrote-nothing"></a>Inside a batch, a building request that wrote nothing says so, and a fault the building check found is named | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L176) |
 | <a id="buildings-adding-a-box-named-like-a-house-points-to"></a>Adding a box named like a house points to the tool that makes a whole one | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L165) |
 | <a id="buildings-a-house-in-a-town-can-be-changed-by"></a>A house in a town can be changed by the name its parts carry in the scene, such as market.3 | linux-cpu: holds | [`buildings_e2e`](../tests/buildings_e2e.py#L170) |
+| <a id="buildings-a-furnished-building-has-a-floor-in-every-room"></a>A furnished building has a floor in every room it names, in 11 styles, and the building check walks from the front door to each of those rooms | linux-cpu: holds | [`buildings`](../tests/buildings.py#L504) |
+| <a id="buildings-furniture-stays-inside-its-room-measured-from-its-mesh"></a>Furniture stays inside its room, measured from its mesh | linux-cpu: holds | [`buildings`](../tests/buildings.py#L494) |
+| <a id="buildings-pieces-of-furniture-do-not-stand-in-each-other"></a>Pieces of furniture do not stand in each other | linux-cpu: holds | [`buildings`](../tests/buildings.py#L501) |
+| <a id="buildings-a-trunk-left-on-the-stairs-is-named-and"></a>A trunk left on the stairs is named, and every room above it counts as not reached | linux-cpu: holds | [`buildings`](../tests/buildings.py#L521) |
+| <a id="buildings-a-chest-in-an-inside-doorway-is-named-with"></a>A chest in an inside doorway is named, with the room it shuts off | linux-cpu: a heavy chest (must be one of [World home inside 2 1_0 chair1, a heavy chest]) | [`buildings`](../tests/buildings.py#L531) |
+| <a id="buildings-a-chair-moved-by-hand-stays-through-changes-of"></a>A chair moved by hand stays through changes of light, roof, colour, windows and doors | linux-cpu: holds | [`buildings`](../tests/buildings.py#L549) |
+| <a id="buildings-a-change-that-would-lay-out-the-room-of"></a>A change that would lay out the room of a moved chair anew writes nothing until it is answered | linux-cpu: holds | [`buildings`](../tests/buildings.py#L556) |
+| <a id="buildings-a-chair-that-hangs-in-the-air-indoors-is"></a>A chair that hangs in the air indoors is found | linux-cpu: holds | [`buildings`](../tests/buildings.py#L570) |
+| <a id="buildings-one-room-changes-its-use-and-the-furniture-of"></a>One room changes its use and the furniture of the others stays | linux-cpu: holds | [`buildings`](../tests/buildings.py#L582) |
+| <a id="buildings-taking-the-rooms-out-again-gives-back-exactly-the"></a>Taking the rooms out again gives back exactly the same shell | linux-cpu: holds | [`buildings`](../tests/buildings.py#L597) |
+| <a id="buildings-in-a-furnished-apartment-block-a-market-and-a"></a>In a furnished apartment block, a market and a farmyard every room is reached on foot from the way in | linux-cpu: 10 (limit: at least 5); 130 (limit: at least 100) | [`buildings_e2e`](../tests/buildings_e2e.py#L216) |
+| <a id="buildings-a-chair-moved-in-plain-blender-stays-when-the"></a>A chair moved in plain Blender stays when the saved house is opened again and changed through the server | linux-cpu: 1 | [`buildings_e2e`](../tests/buildings_e2e.py#L197) |
 
 <a id="layout"></a>
 
@@ -883,10 +895,10 @@ What `run` does for each test, if you prefer to type it yourself.
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-24 01:07 UTC, 3 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
 | `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:16 UTC, 11 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-24 01:05 UTC, 14 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 01:31 UTC, 51 s, commit `4a082624`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
-| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:31 UTC, 18 s, commit `4a082624`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
+| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-24 02:21 UTC, 134 s, commit `fac79f7e`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
+| `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 02:20 UTC, 68 s, commit `fac79f7e`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-23 23:52 UTC, 10 s, commit `ff5a72b9`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 01:31 UTC, 54 s, commit `4a082624`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-24 02:20 UTC, 62 s, commit `fac79f7e`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
 | `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | none |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:15 UTC, 159 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-24 01:17 UTC, 0 s, commit `f3a41322`, [output](../tests/proof/runs/linux-cpu/counts.log) |
@@ -959,7 +971,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:21 UTC, 221 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-24 01:07 UTC, 1 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:36 UTC, 91 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 01:31 UTC, 4 s, commit `4a082624`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-24 02:20 UTC, 4 s, commit `fac79f7e`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
 | `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 01:08 UTC, 28 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/undo.log) |
 | `undo_opened` | `python3 tests/undo_opened.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-24 00:01 UTC, 6 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/undo_opened.log) |
 | `vehicles_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/vehicles_blender.py` | 2026-12-24 01:06 UTC, 22 s, commit `d2bc18d8`, [output](../tests/proof/runs/linux-cpu/vehicles_blender.log) |

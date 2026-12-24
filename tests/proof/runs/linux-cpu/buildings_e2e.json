@@ -1,9 +1,9 @@
 {
  "suite": "tests/buildings_e2e.py",
  "command": "python3 tests/buildings_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 01:31 UTC",
- "seconds": 18,
- "commit": "4a0826249bd2",
+ "date": "2026-12-24 02:20 UTC",
+ "seconds": 68,
+ "commit": "fac79f7eca3b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "488110dfc19cba95",
- "product": "2ac37492c00bf442",
- "calls": 43,
+ "tests": "cc37cab2af547edb",
+ "product": "c43bb91c10077838",
+ "calls": 69,
  "refused": 4,
  "claims": [
   {
@@ -69,7 +69,7 @@
   {
    "claim": "In a farmyard, a market and a block of flats every door is reached on foot from the way in",
    "line": "assert check[\"ok\"] and not check[\"walk\"][\"not_reached\"], check",
-   "times": 3,
+   "times": 6,
    "checks": []
   },
   {
@@ -136,6 +136,44 @@
      "measured": "shop",
      "is": "==",
      "limit": "shop"
+    }
+   ]
+  },
+  {
+   "claim": "In a furnished apartment block, a market and a farmyard every room is reached on foot from the way in",
+   "line": "assert min(fact[\"rooms_reached\"].values()) >= 5 and fact[\"rooms_reached\"][\"apartments\"] >= 100, fact[\"rooms_reached\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min(fact['rooms_reached'].values())",
+     "measured": 10,
+     "is": ">=",
+     "limit": 5
+    },
+    {
+     "what": "fact['rooms_reached']['apartments']",
+     "measured": 130,
+     "is": ">=",
+     "limit": 100
+    }
+   ]
+  },
+  {
+   "claim": "A chair moved in plain Blender stays when the saved house is opened again and changed through the server",
+   "line": "assert len(then[\"moved\"]) == 1 and now[\"objects\"][then[\"moved\"][0]] == then[\"objects\"][then[\"moved\"][0]], \"the chair moved\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(then['moved'])",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    },
+    {
+     "what": "now['objects'][then['moved'][0]]",
+     "measured": "1a1afd52cbe0a8d7db10",
+     "is": "==",
+     "limit": "1a1afd52cbe0a8d7db10"
     }
    ]
   }
