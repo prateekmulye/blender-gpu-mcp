@@ -239,6 +239,8 @@ def _changed(old, ask, full=False):
                 if not places:
                     raise OpError(f"{label} has no place to shift")
                 for k in places:
+                    if item[k] is None and k == "at":
+                        raise OpError(f"{label} has no place of its own to shift; give at")
                     if isinstance(item[k], str) or k == "to" and key == "routes" and item[k] is None:
                         continue  # a route that ends at something goes on ending there
                     item[k] = [[a + dx, b + dy] for a, b in item[k]] if k == "points" else [item[k][0] + dx, item[k][1] + dy]
@@ -1092,6 +1094,10 @@ def _work(args, force=()):
     for layer in F.in_order(spec["layers"]):
         _layer_parts(p, layer, land, there, known, clash, resolve, force)
         F.stand(p, layer, there)
+
+    for k, kit in M.KITS.items():
+        if hasattr(kit, "after") and spec[k]:
+            kit.after(p, old, there, clash)
 
     # --- everything that is a plain mesh or a layer: three-way comparison
     passed = set(p.step.get("passed", [])) if p.way in ("undo", "redo") else set()  # what the change itself did not write
@@ -2215,6 +2221,10 @@ def _mesh(p, part):
     _paint_mesh(me, m)
     if "uv" in m:
         B.write(me, m)
+    if "edges" in m:
+        me.edges.add(len(m["edges"]))
+        me.edges.foreach_set("vertices", m["edges"].ravel())
+        me.update()
     return me
 
 
@@ -2245,6 +2255,11 @@ def _home(p, part):
     if part.kind == "copy" or (part.id.rpartition(".")[0] in {x["id"] for x in p.spec["layers"]}):
         layer = part.id.rpartition(".")[0]
         return _set_of(p, f"{p.wid}/set.{layer}", f"{p.world} {layer} set")
+    aside = next((h for h in (kit.aside(p.spec, part.id) for kit in M.KITS.values() if hasattr(kit, "aside")) if h), None)
+    if aside:
+        c = _set_of(p, f"{p.wid}/set.{aside}", f"{p.world} {aside} set")
+        c.use_fake_user = True  # nothing in the scene shows it, and a file only keeps what is used
+        return c
     name = next((h for h in (kit.home(p.spec, part.id) for kit in M.KITS.values()) if h), None)
     if name:
         tag = f"{p.wid}/in.{name}"
@@ -2349,7 +2364,7 @@ def _put(p, part, o):
             back(lambda: setattr(o, "data", me))
             o.data = new
             p.drop.append(("meshes", me))
-        elif _same_faces(me, part.made):  # same build, other sizes: paint, groups and UVs stay
+        elif _same_faces(me, part.made) and "edges" not in part.made:  # same build, other sizes: paint, groups and UVs stay
             fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {})}
             tints = {k: _values(me, k, *a, np.int32 if G.POINT.get(k, "F")[0] == "INT" else np.float32) for k, a in fields.items() if me.attributes.get(k)}
 
@@ -2754,6 +2769,8 @@ def _copies(at, tris, span):
 
 
 def _tris(o):
+    if "bgmcp_herd" in o:
+        return int(o["bgmcp_herd"])
     if "bgmcp_drawn" in o and F.leaves_of(o):
         return [int(v) for v in o["bgmcp_drawn"]]
     return int(np.maximum(_faces(o.data)[1] - 2, 0).sum()) if o.type == "MESH" else S.count(o)
@@ -2986,6 +3003,7 @@ def op_world_state(args):
     if "routes" in told:  # what was asked for; where they run is measured below
         told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked", "met")} for r in told["routes"]]
     more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}
+    more.update({k: kit.state_of(book["spec"], there) for k, kit in M.KITS.items() if hasattr(kit, "state_of") and book["spec"][k]})
     return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **more, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
 

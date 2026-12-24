@@ -2604,6 +2604,7 @@ from . import ops_water  # noqa: E402  before buildings, so that a list of them 
 from . import ops_building  # noqa: E402
 from . import ops_caves  # noqa: E402,F401  before roads, which may run up to a cave
 from . import ops_routes  # noqa: E402,F401  last of the lists, because a route goes round everything the others make
+from . import ops_fauna  # noqa: E402,F401  after everything that stands still, because animals keep clear of all of it
 
 OPS.update(ops_building.OPS)
 OPS.update(ops_water.OPS)
