@@ -3,72 +3,72 @@ ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Box","size":[2,2,2],"top":1}
 ok  describe: {"nested":["image_settings","ffmpeg","motion_blur_shutter_curve","views[2]","stereo_views[2]","bake"],"target":"scene/render","type":"RenderSettings",
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Known","nodes":11,"objects":["Box"],"replaced":false}
-ok  surface_bake: {"coverage":0.6719,"emission_strength":4,"new_uv":true,"object":"Box","seconds":1.06,"size":128,"textures":{"base_color":"textures/known/base_color.pn
+ok  surface_bake: {"coverage":0.6719,"emission_strength":4,"new_uv":true,"object":"Box","seconds":0.69,"size":128,"textures":{"base_color":"textures/known/base_color.pn
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":36,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.48,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.22,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":36,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.36,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.16,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":46,"note":"edge wear needs Cycles; bake it with surface_bake for EEVEE and game en
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.21,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":46,"note":"edge wear needs Cycles; bake it with surface_bake for EEVEE and game en
 ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.29,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
-ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":46,"note":"edge wear needs Cycles; bake it with surface_bake for EEVEE and game en
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.28,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":40,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.14,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.42,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":40,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.19,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.3,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bake
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":40,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.21,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.17,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":40,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.16,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.11,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":39,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.15,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.11,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":39,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.26,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
+ok  surface_bake: {"coverage":0.6719,"new_uv":false,"object":"Box","seconds":0.11,"size":64,"textures":{"base_color":"textures/amount/base_color.png"},"uv":"Surface Bak
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":35,"objects":["Box"],"replaced":true}
-ok  surface_views: {"controls":["current"],"folder":"surface/up","object":"Box","pack":"up","seconds":0.93,"size":256,"views":[{"view":1,"words":"top view, from above"},
+ok  surface_views: {"controls":["current"],"folder":"surface/up","object":"Box","pack":"up","seconds":0.48,"size":256,"views":[{"view":1,"words":"top view, from above"},
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":41,"note":"edge wear needs Cycles; bake it with surface_bake for EEVEE and game en
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/edges","object":"Box","pack":"edges","seconds":1.74,"size":256,"views":[{"view":1,"words":"front view
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/edges","object":"Box","pack":"edges","seconds":1.44,"size":256,"views":[{"view":1,"words":"front view
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Step","size":[2,1,1],"top":0.5}
 ok  add_primitive: {"bottom":0.25,"location":[-0.5,0,0.75],"name":"Riser","size":[1,1,1],"top":1.25}
 ok  boolean: {"applied":true,"cleaned":0,"faces":[6,14],"object":"Step","operation":"union","watertight":true}
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Corner","nodes":35,"objects":["Step"],"replaced":false}
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/cavity","object":"Step","pack":"cavity","seconds":0.94,"size":256,"views":[{"view":1,"words":"top vie
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/cavity","object":"Step","pack":"cavity","seconds":0.9,"size":256,"views":[{"view":1,"words":"top view
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Corner","nodes":41,"note":"edge wear needs Cycles; bake it with surface_bake for EEVEE and game e
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/edges","object":"Step","pack":"edges","seconds":0.81,"size":256,"views":[{"view":1,"words":"top view,
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/edges","object":"Step","pack":"edges","seconds":1.64,"size":256,"views":[{"view":1,"words":"top view,
 inside corner, outside edge: {'cavity': [True, False], 'edges': [True, True]}
 ok  delete_object: {"deleted":true,"name":"Step","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  set_timeline: {"fps":24,"frame":1,"frame_end":25,"frame_start":1}
 ok  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Known","nodes":36,"objects":["Box"],"replaced":true}
 ok  set_props: {"changed":{},"set":["frame_current"],"target":"scene"}
-ok  surface_views: {"controls":["current"],"folder":"surface/grow","object":"Box","pack":"grow","seconds":0.66,"size":256,"views":[{"view":1,"words":"front view"}]}
+ok  surface_views: {"controls":["current"],"folder":"surface/grow","object":"Box","pack":"grow","seconds":0.37,"size":256,"views":[{"view":1,"words":"front view"}]}
 ok  set_props: {"changed":{"frame_current":[1,13]},"set":["frame_current"],"target":"scene"}
-ok  surface_views: {"controls":["current"],"folder":"surface/grow","object":"Box","pack":"grow","seconds":0.86,"size":256,"views":[{"view":1,"words":"front view"}]}
+ok  surface_views: {"controls":["current"],"folder":"surface/grow","object":"Box","pack":"grow","seconds":0.53,"size":256,"views":[{"view":1,"words":"front view"}]}
 ok  set_props: {"changed":{"frame_current":[13,25]},"set":["frame_current"],"target":"scene"}
-ok  surface_views: {"controls":["current"],"folder":"surface/grow","object":"Box","pack":"grow","seconds":0.81,"size":256,"views":[{"view":1,"words":"front view"}]}
+ok  surface_views: {"controls":["current"],"folder":"surface/grow","object":"Box","pack":"grow","seconds":0.48,"size":256,"views":[{"view":1,"words":"front view"}]}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Known","nodes":13,"objects":["Box"],"replaced":true}
 ok  set_props: {"changed":{"frame_current":[25,1]},"set":["frame_current"],"target":"scene"}
 ok  surface_views: {"controls":["current","mask"],"folder":"surface/evolve","object":"Box","pack":"evolve","seconds":1.06,"size":256,"views":[{"view":1,"words":"front vi
 ok  set_props: {"changed":{"frame_current":[1,2]},"set":["frame_current"],"target":"scene"}
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/evolve","object":"Box","pack":"evolve","seconds":0.76,"size":256,"views":[{"view":1,"words":"front vi
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/evolve","object":"Box","pack":"evolve","seconds":0.78,"size":256,"views":[{"view":1,"words":"front vi
 ok  set_props: {"changed":{"frame_current":[2,25]},"set":["frame_current"],"target":"scene"}
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/evolve","object":"Box","pack":"evolve","seconds":0.96,"size":256,"views":[{"view":1,"words":"front vi
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/evolve","object":"Box","pack":"evolve","seconds":0.98,"size":256,"views":[{"view":1,"words":"front vi
 ok  set_props: {"changed":{"frame_current":[25,1]},"set":["frame_current"],"target":"scene"}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Known","nodes":13,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.668,"height_range_m":[0,0.0012],"new_uv":false,"object":"Box","seconds":0.42,"size":256,"textures":{"height":"textures/micro/height.png"
+ok  surface_bake: {"coverage":0.668,"height_range_m":[0,0.0012],"new_uv":false,"object":"Box","seconds":0.33,"size":256,"textures":{"height":"textures/micro/height.png"
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Known","nodes":21,"objects":["Box"],"replaced":true}
-ok  surface_bake: {"coverage":0.668,"height_range_m":[-0.0001,0.0013],"new_uv":false,"object":"Box","seconds":0.61,"size":256,"textures":{"height":"textures/micro/heigh
+ok  surface_bake: {"coverage":0.668,"height_range_m":[-0.0001,0.0013],"new_uv":false,"object":"Box","seconds":0.48,"size":256,"textures":{"height":"textures/micro/heigh
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Ring","size":[2.5,2.5,0.5],"top":0.25}
 ok  surface_material: {"amount_nodes":["L1 amount","L2 amount"],"layers":3,"material":"Mix","nodes":116,"objects":["Ring"],"replaced":false}
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/mix","object":"Ring","pack":"mix","seconds":1.57,"size":256,"views":[{"view":1,"words":"front right v
-ok  surface_bake: {"coverage":0.3646,"emission_strength":7.9998,"material":"ring baked","new_uv":true,"object":"Ring","seconds":32.17,"size":1024,"textures":{"base_colo
-ok  surface_views: {"controls":["current"],"folder":"surface/mix","object":"Ring","pack":"mix","seconds":0.4,"size":256,"views":[{"view":1,"words":"front right view, sli
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/mix","object":"Ring","pack":"mix","seconds":1.22,"size":256,"views":[{"view":1,"words":"front right v
+ok  surface_bake: {"coverage":0.3646,"emission_strength":7.9998,"material":"ring baked","new_uv":true,"object":"Ring","seconds":30.11,"size":1024,"textures":{"base_colo
+ok  surface_views: {"controls":["current"],"folder":"surface/mix","object":"Ring","pack":"mix","seconds":0.78,"size":256,"views":[{"view":1,"words":"front right view, sl
 baked against procedural: 48.9 dB
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
 ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"High","size":[2,2,2],"top":1}
 ok  shade: {"mode":"smooth","name":"High"}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Red","nodes":8,"objects":["High"],"replaced":false}
 ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Low","size":[1.9021,2,2],"top":1}
-ok  surface_bake: {"coverage":0.5711,"material":"low baked","new_uv":true,"object":"Low","seconds":1.06,"size":128,"textures":{"base_color":"textures/low/base_color.png
+ok  surface_bake: {"coverage":0.5711,"material":"low baked","new_uv":true,"object":"Low","seconds":0.86,"size":128,"textures":{"base_color":"textures/low/base_color.png
 ok  mesh_from_data: {"faces":2,"name":"Fold","repaired":false,"verts":6}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Red","nodes":8,"objects":["Fold"],"replaced":true}
 ok  uv_unwrap: {"method":"cube","objects":[{"at_texture_px":1024,"coverage":1.992,"coverage_method":"summed_triangle_area_estimate","islands":1,"layer":"UVMap","obje
@@ -89,21 +89,21 @@ ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.9844,"location":[0,0,0],"name":"Head","size":[2.7344,1.7031,1.9688],"top":0.9844}
 ok  add_modifier: {"applied":true,"modifier":"subdivision","name":"Head"}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Truth","nodes":12,"objects":["Head"],"replaced":false}
-ok  surface_views: {"controls":["current","mask"],"folder":"surface/unused","object":"Head","pack":"unused","seconds":1.36,"size":256,"views":[{"view":1,"words":"front r
-ok  surface_views: {"controls":["current","depth","mask"],"folder":"surface/head","object":"Head","pack":"head","seconds":11.41,"sheet_grid":[3,2],"sheets":["sheet_curre
+ok  surface_views: {"controls":["current","mask"],"folder":"surface/unused","object":"Head","pack":"unused","seconds":1.63,"size":256,"views":[{"view":1,"words":"front r
+ok  surface_views: {"controls":["current","depth","mask"],"folder":"surface/head","object":"Head","pack":"head","seconds":13.74,"sheet_grid":[3,2],"sheets":["sheet_curre
 err surface_project: pass either images or sheet
 err surface_project: nothing is projected yet, so there is nothing to fill; use mode replace
 ok  transform: {"bottom":-0.1067,"changed":{"location":[[0,0,0],[3,-2,1]],"rotation_deg":[[0,0,0],[20,0,70]]},"location":[3,-2,1],"name":"Head","size":[1.847,2.5046,
-ok  surface_project: {"guessed":0.0545,"material":"head projected","new_uv":true,"object":"Head","painted":0.9455,"seconds":4.21,"size":1024,"texture":"surface/head/base_c
+ok  surface_project: {"guessed":0.0545,"material":"head projected","new_uv":true,"object":"Head","painted":0.9455,"seconds":7.19,"size":1024,"texture":"surface/head/base_c
 ok  transform: {"bottom":-0.9705,"changed":{"location":[[3,-2,1],[0,0,0]],"rotation_deg":[[20,0,70],[0,0,0]]},"location":[0,0,0],"name":"Head","size":[2.6519,1.6006,
-ok  surface_views: {"controls":["current"],"folder":"surface/unused","object":"Head","pack":"unused","seconds":0.67,"size":256,"views":[{"view":1,"words":"front right vi
+ok  surface_views: {"controls":["current"],"folder":"surface/unused","object":"Head","pack":"unused","seconds":0.72,"size":256,"views":[{"view":1,"words":"front right vi
 unused cameras: [47.0, 43.1] dB
 ok  surface_check: {"limits":{"min_psnr":24,"min_ssim":0.8},"object":"Head","pack":"head","pass":true,"texture_painted":0.9347,"views":[{"psnr":44.75,"ssim":1,"verdict":
-ok  surface_project: {"guessed":0.0545,"material":"head projected","new_uv":false,"object":"Head","painted":0.9455,"seconds":4.95,"size":1024,"texture":"surface/head/base_
+ok  surface_project: {"guessed":0.0545,"material":"head projected","new_uv":false,"object":"Head","painted":0.9455,"seconds":5.75,"size":1024,"texture":"surface/head/base_
 ok  surface_check: {"limits":{"min_psnr":24,"min_ssim":0.8},"object":"Head","pack":"head","pass":true,"texture_painted":0.9347,"views":[{"psnr":44.75,"ssim":1,"verdict":
-ok  surface_project: {"guessed":0.0564,"material":"head projected","new_uv":false,"object":"Head","painted":0.9436,"seconds":2.38,"size":512,"texture":"surface/head/base_c
+ok  surface_project: {"guessed":0.0564,"material":"head projected","new_uv":false,"object":"Head","painted":0.9436,"seconds":2.53,"size":512,"texture":"surface/head/base_c
 ok  surface_check: {"limits":{"min_psnr":24,"min_ssim":0.8},"note":"view 6 lost the most. If the pictures disagree with each other, generate them as one sheet, or raise 
-ok  surface_project: {"guessed":0.0564,"material":"head projected","new_uv":false,"object":"Head","painted":0.9436,"seconds":1.67,"size":512,"texture":"surface/head/base_c
+ok  surface_project: {"guessed":0.0564,"material":"head projected","new_uv":false,"object":"Head","painted":0.9436,"seconds":2.33,"size":512,"texture":"surface/head/base_c
 ok  surface_project: {"guessed":0.0564,"material":"head projected","new_uv":false,"object":"Head","painted":0.9436,"seconds":1.99,"size":512,"texture":"surface/head/base_c
 err surface_project: images[0] is 200x100; it must be square like the 512x512 view it was made from
 err surface_project: the sheet is 512x512, but its 3x2 grid of square views needs an aspect of 3:2
@@ -115,7 +115,7 @@ err surface_project: Head has changed shape since surface_views (edited, or pose
 ok  add_primitive: {"bottom":-0.9844,"location":[0,0,0],"name":"Idol","size":[2.7344,1.7031,1.9688],"top":0.9844}
 ok  add_modifier: {"applied":false,"modifier":"subdivision","name":"Idol"}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Grain","nodes":12,"objects":["Idol"],"replaced":false}
-ok  surface_views: {"controls":["current"],"folder":"surface/idol","object":"Idol","pack":"idol","seconds":2.01,"sheet_grid":[2,2],"sheets":["sheet_current.png"],"size":
+ok  surface_views: {"controls":["current"],"folder":"surface/idol","object":"Idol","pack":"idol","seconds":2.35,"sheet_grid":[2,2],"sheets":["sheet_current.png"],"size":
 ok  surface_project: {"guessed":0.2875,"material":"idol projected","new_uv":true,"note":"29% of the surface was seen by no picture and got a smooth guess. Render more view
 ok  surface_check: {"limits":{"min_psnr":24,"min_ssim":0.8},"object":"Idol","pack":"idol","pass":true,"texture_painted":0.7089,"views":[{"psnr":30.7,"ssim":0.9724,"verdi
 ok  delete_object: {"deleted":true,"name":"Idol","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
@@ -124,13 +124,13 @@ ok  add_primitive: {"bottom":-0.35,"location":[0,-1.2,0],"name":"Ball","size":[0
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Blue","nodes":8,"objects":["Plate"],"replaced":false}
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Red","nodes":8,"objects":["Ball"],"replaced":false}
 ok  join_objects: {"name":"Both"}
-ok  surface_views: {"controls":["current"],"folder":"surface/both","object":"Both","pack":"both","seconds":4.05,"size":512,"views":[{"view":1,"words":"front view"},{"vie
+ok  surface_views: {"controls":["current"],"folder":"surface/both","object":"Both","pack":"both","seconds":4.35,"size":512,"views":[{"view":1,"words":"front view"},{"vie
 ok  surface_project: {"guessed":0.6541,"material":"both projected","new_uv":true,"note":"65% of the surface was seen by no picture and got a smooth guess. Render more view
-ok  surface_views: {"controls":["current"],"folder":"surface/both_side","object":"Both","pack":"both_side","seconds":0.38,"size":256,"views":[{"view":1,"words":"front ri
-ok  surface_views: {"controls":["current","missing"],"folder":"surface/both","object":"Both","pack":"both","seconds":5.24,"size":512,"views":[{"view":1,"words":"front vi
+ok  surface_views: {"controls":["current"],"folder":"surface/both_side","object":"Both","pack":"both_side","seconds":0.24,"size":256,"views":[{"view":1,"words":"front ri
+ok  surface_views: {"controls":["current","missing"],"folder":"surface/both","object":"Both","pack":"both","seconds":7.76,"size":512,"views":[{"view":1,"words":"front vi
 ok  surface_project: {"guessed":0.1334,"material":"both projected","new_uv":false,"newly_painted":0.5207,"note":"13% of the surface was seen by no picture and got a smooth
 ok  surface_check: {"limits":{"min_psnr":24,"min_ssim":0.8},"object":"Both","pack":"both","pass":true,"texture_painted":0.9017,"views":[{"psnr":93.67,"ssim":1,"verdict":
 ok  surface_material: {"amount_nodes":[],"layers":1,"material":"Shell","nodes":21,"objects":["Both"],"replaced":false}
 ok  surface_project: {"guessed":0.1385,"material":"Shell","new_uv":false,"note":"14% of the surface was seen by no picture and got a smooth guess. Render more views with c
-ok  surface_bake: {"coverage":0.6386,"material":"Both baked","new_uv":false,"object":"Both","seconds":2.86,"size":256,"textures":{"base_color":"textures/Both/base_color
+ok  surface_bake: {"coverage":0.6386,"material":"Both baked","new_uv":false,"object":"Both","seconds":3.85,"size":256,"textures":{"base_color":"textures/Both/base_color
 surface e2e passed (all)

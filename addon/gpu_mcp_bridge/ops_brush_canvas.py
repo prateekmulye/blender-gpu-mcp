@@ -449,7 +449,7 @@ def op_brush_info(args):
                     rows[p.identifier] = {"value": v}
         word = args.get("find")
         if word:
-            rows = {k: v for k, v in rows.items() if str(word).lower() in k}
+            rows = {k: v for k, v in rows.items() if str(word).lower().strip("*") in k}
         return {"mode": kind, "brush": name.strip(), "type": ob._facts(kind, name)[0].lower(), "strength": round(b.strength, 3), "settings": rows}
     finally:
         bpy.data.brushes.remove(b)

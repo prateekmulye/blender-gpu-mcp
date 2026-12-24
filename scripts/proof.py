@@ -83,7 +83,14 @@ def test_files(name, path):
         return [*(ROOT / "src").glob("**/*.rs"), ROOT / "tests" / "catalog.rs"]
     folder, tests, text = path.with_suffix(""), ROOT / "tests", path.read_text(encoding="utf-8")
     known = {p for p, _args in suites().values()}
-    helpers = [p for p in tests.glob("**/*.py") if p not in known and (f'"{p.name}"' in text and (p.parent == tests or p.parent.name in text) or p.parent == tests and re.search(rf"^(from|import) {p.stem}\b", text, re.M))]
+    helpers = []
+    every = [p for p in tests.glob("**/*.py") if p not in known]
+    for name in {p.name for p in every if p.stem in text}:
+        same = [p for p in every if p.name == name]
+        far = [p for p in same if f'"{name}"' in text and (p.parent == tests or p.parent.name in text) or p.parent == tests and re.search(rf"^(from|import) {p.stem}\b", text, re.M)]
+        # several folders have a hands.py: the one whose folder is written right before it is meant, if there is one
+        near = [p for p in far if re.search(rf'"{re.escape(p.parent.name)}"\s*[,/]\s*"{re.escape(name)}"', text)]
+        helpers += near or far
     return list({path, *folder.glob("*.py"), *helpers})
 
 

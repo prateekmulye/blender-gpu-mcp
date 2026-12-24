@@ -504,7 +504,7 @@ def _space(cfg, name, key):
 
 def op_color_info(args):
     cfg, _ocio, _own = _config(args)
-    find = str(args.get("find", "")).lower()
+    find = str(args.get("find", "")).lower().strip("*")
     names = [n for n in cfg.getColorSpaceNames() if find in n.lower()]
     looks = [n for n in cfg.getLookNames() if find in n.lower()]
     r = {"displays": {d: list(cfg.getViews(d)) for d in cfg.getDisplays()}, "looks": looks[:120], "color_spaces": names[:200]}

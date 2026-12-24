@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.86s
-     Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.25s
+     Running unittests src/main.rs (TMP/tgtj/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 70 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (22131): No such process
-kill: (22131): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (27032): No such process
+kill: (27032): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -24,7 +24,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 161 in the fir
   missed "add glow around bright lights" wants ["compositor"], got ["sun_glow", "add_light", "caustics", "micro_stage", "list_objects"]
   missed "grow fur on the creature" wants ["particles"], got ["creature_new", "armature_new", "dragon_new", "pattern_grow", "micro_grow"]
   missed "heavy rain falling" wants ["particles"], got ["rigid_body", "water_check", "wet_surface", "terrain_erode", "lod_make"]
-  missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "space_place", "transform"]
+  missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "transform", "space_place"]
   missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "plants_clear", "water_surface", "forces", "terrain_query"]
 measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 82% of 104 in the first 5
@@ -110,9 +110,9 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 85.86s
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.41s
 
-     Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
+     Running tests/catalog.rs (TMP/tgtj/debug/deps/catalog-08cf0741324c456b)
 
 running 7 tests
 test any_client_can_read_the_skills_and_roles ... ok
@@ -123,5 +123,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
 

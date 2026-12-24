@@ -273,6 +273,28 @@ class Yours(unittest.TestCase):
         torn = open_edges(ground(), rock())
         self.assertEqual(len(torn), 0, torn[:4])
 
+    def test_the_rock_follows_a_rim_pulled_sideways(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        co = np.empty(len(o.data.vertices) * 3, np.float32)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        mouth = np.array(state("den")["mouths"][0]["at"])
+        co[:, 1] += 0.2 * np.exp(-((co[:, :2] - mouth[:2]) ** 2).sum(1) / 9)
+        o.data.vertices.foreach_set("co", co.ravel())
+        o.data.update()
+        change(light={"elevation": 30})
+        torn = open_edges(ground(), rock())
+        self.assertEqual(len(torn), 0, torn[:4])
+
+    def test_a_mark_of_the_artist_is_left_alone(self):
+        for name in ("cave_open", "bgmcp_cave_open"):
+            fresh()
+            me = ground().data
+            me.attributes.new(name, "BOOLEAN", "FACE").data[7].value = True
+            change(light={"elevation": 30})
+            self.assertTrue(ground().data.attributes[name].data[7].value)
+
     def test_taking_it_out_leaves_the_ground_as_it_was(self):
         fresh()
         was = digest(ground())
@@ -331,6 +353,22 @@ class Refused(unittest.TestCase):
         fresh(ponds=[{"id": "tarn", "at": [-36, 3], "radius": 5}])
         self.assertEqual([c["kind"] for c in plan(caves=[CAVE])["conflicts"]], ["mouth_in_water"])
 
+    def test_a_tunnel_too_steep_to_walk(self):
+        fresh(ground={"relief": 0}, hills=[{"id": "a", "at": [0, 0], "radius": 22, "height": 45}, {"id": "b", "at": [36, 0], "radius": 26, "height": 45}])
+        got = plan(caves=[{"id": "bore", "from": [-18, 0], "to": [26, 0], "width": 3, "height": 2.4, "through": True}])["conflicts"]
+        self.assertEqual([c["kind"] for c in got], ["too_steep"], got)
+
+    def test_a_house_where_the_way_in_would_be_dug(self):
+        fresh(buildings=[{"id": "hut", "at": [-34, 3]}])
+        got = plan(caves=[CAVE])["conflicts"]
+        self.assertEqual([c["kind"] for c in got], ["building_in_way"])
+        self.assertIn("hut", got[0]["what"] if "what" in got[0] else str(got[0]))
+
+    def test_a_short_bent_cave_with_a_wide_room_is_asked_about(self):
+        fresh()
+        got = plan(caves=[{"id": "den", "from": [-34, 3], "via": [[-29, 6]], "to": [-24, 1], "width": 4, "height": 3, "room": 60}])["conflicts"]
+        self.assertEqual([c["id"] for c in got], ["cave:den"])  # one question, and no error
+
     def test_two_caves_that_meet(self):
         fresh(caves=[TUNNEL])
         got = plan(caves=[{"id": "den", "from": [3, -36], "to": [-1, 20], "width": 5, "height": 3}])["conflicts"]
@@ -374,6 +412,25 @@ class Around(unittest.TestCase):
         rel = co[:, :2] - way[0][:2]
         on, off = rel @ d, np.abs(rel @ [-d[1], d[0]])
         self.assertGreater(int(((on > 0.8) & (on < 2.8) & (off < 2)).sum()), 20)
+
+    def test_a_road_or_a_path_runs_up_to_the_mouth(self):
+        for kind in ("trail", "gravel"):
+            fresh(caves=[CAVE])
+            x, y, z = state("den")["way"][0]
+            above = state("den")["rock_above_m"]
+            change(routes=[{"id": "lane", "kind": kind, "from": [x - 18, y], "to": [x - 1, y], "grade": 0.2}])
+            self.assertEqual(state("den")["rock_above_m"], above, kind)  # the hill over the mouth was not dug away for it
+            self.assertEqual(open_edges(ground(), rock()), [], kind)
+            _at, seen = walk("den", tree(*(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("Vale", "lane", "den")) or o in (ground(), rock()))))
+            feet = [f[0][2] for _q, f, _r in seen if f[0]]
+            self.assertEqual(len(feet), len(seen), kind)
+            self.assertLess(float(np.abs(np.diff(feet)).max()), 0.2, kind)  # no step on the way in
+
+    def test_a_road_that_would_cut_the_mouth_away_is_asked_about(self):
+        fresh(caves=[CAVE])
+        x, y, _z = state("den")["way"][0]
+        got = plan(routes=[{"id": "lane", "kind": "gravel", "from": [x + 0.5, y - 14], "to": [x + 0.5, y + 14]}])["conflicts"]
+        self.assertTrue(got)
 
     def test_the_finest_ground_stays_quick_and_light(self):
         fresh(resolution=1025)

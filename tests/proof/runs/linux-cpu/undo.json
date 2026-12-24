@@ -1,20 +1,20 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 15:18 UTC",
- "seconds": 89,
- "commit": "cb3e7c4c2206",
+ "date": "2026-12-24 17:33 UTC",
+ "seconds": 204,
+ "commit": "e6134c0188f1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "f2affcabffd99302",
- "product": "52786fc16796d825",
- "calls": 419,
- "refused": 69,
+ "tests": "25e3505fb872b748",
+ "product": "3654df5ddae88f5d",
+ "calls": 494,
+ "refused": 116,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -133,7 +133,7 @@
   },
   {
    "claim": "Words that sound like one thing never delete a whole group of look-alikes without a question first",
-   "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them which\" in said, said",
+   "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them, and do not choose\" in said, said",
    "times": 1,
    "checks": [
     {
@@ -162,6 +162,58 @@
    "line": "twice([gone(n) for n in group], asks=True, again=False)",
    "times": 3,
    "checks": []
+  },
+  {
+   "claim": "A first delete without the person's words does not let unclear words pass the second time",
+   "line": "assert talk(None, \"take the old barrel away\", \"yes\") == [False, False, True]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "talk(None, 'take the old barrel away', 'yes')",
+     "measured": [
+      false,
+      false,
+      true
+     ],
+     "is": "==",
+     "limit": [
+      false,
+      false,
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A delete of one of several look-alikes is asked about however its batch step is spelled or wrapped",
+   "line": "twice({\"tool\": \"batch\", \"args\": {\"steps\": [step]}}, asks=True, again=False, tool=\"run_tool\")",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "After a question before a delete, only words that name one thing by its name or color, or a new yes, place or size, count as an answer",
+   "line": "assert talk(\"the barrel\", \"take the old barrel away\", \"get rid of the wooden barrel\", \"take the barrel away first\", \"yes, the old one\") == [False] * 4 + [True]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "talk('the barrel', 'take the old barrel away', 'get rid of the wooden barrel', 'take the barrel away first', 'yes, the old one')",
+     "measured": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "is": "==",
+     "limit": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    }
+   ]
   }
  ]
 }

@@ -9,11 +9,13 @@ import numpy as np
 
 from . import editable_math as M
 from . import river_math as R
+from . import town_math as T
 
 VERSION = 1
 SHELL = 0.5  # metres of ground that must lie above a roof
 AROUND = 72  # points round one ring of rock
 DARK = 0.6  # how far the walls of the roughest rock stand back, as a share of half the width
+STEEP = 0.5  # the most a floor may climb, as with fall
 
 
 def cell(spec):
@@ -23,6 +25,25 @@ def cell(spec):
 def before(spec):
     """The same world before its caves and before roads, which may run to a cave."""
     return {**spec, "caves": [], "routes": [], "layers": [], "hold": []}
+
+
+
+def built_on(spec, q):
+    """The buildings and squares on whose ground the way in would be dug."""
+    if not (spec["buildings"] or spec["towns"]):
+        return []
+    lots, level, hit = T.footprints(spec)[0], flat(spec, q["c"]), []
+    for name, c in lots:
+        a, b = c[1] - c[0], c[3] - c[0]
+        u, v = np.meshgrid(np.linspace(0, 1, max(2, int(np.hypot(*a) / 0.5) + 1)), np.linspace(0, 1, max(2, int(np.hypot(*b) / 0.5) + 1)))
+        p = c[0] + u.reshape(-1, 1) * a + v.reshape(-1, 1) * b
+        for face, way in q["mouths"]:
+            k = q["s"] <= face + 2 if way > 0 else q["s"] >= face - 2
+            d, at = M.to_line(p[:, 0], p[:, 1], q["line"][k], q["s"][k], level + 1)
+            if ((d < level) & (at < face if way > 0 else at > face)).any():
+                hit.append(name)
+                break
+    return hit
 
 
 def flat(spec, c):
@@ -91,7 +112,8 @@ def _round(c, line, s):
         tight = _bent(line, s, gap) * need > 1
         if not tight.any():
             return line, s
-        k = np.convolve(tight, np.ones(2 * int(need.max() / gap) + 1), "same") > 0
+        far = int(need.max() / gap)
+        k = np.convolve(tight, np.ones(2 * far + 1))[far:far + len(line)] > 0  # not "same", which is longer than the line when the window is
         k[[0, -1]] = False
         mid = np.zeros_like(line)
         mid[1:-1] = (line[:-2] + line[2:]) / 2
@@ -143,6 +165,9 @@ def _one(spec, c):
         ends = (a["s"], s[-1] - back["s"])
         if ends[1] - ends[0] < c["width"]:
             return {**out, "why": {"low": 0.0, "at": line[len(line) // 2].tolist()}}
+        steep = abs(back["floor"] - a["floor"]) / (ends[1] - ends[0])
+        if steep > STEEP:
+            return {**out, "why": {"steep": round(float(steep), 2), "at": line[len(line) // 2].tolist()}}
         t = np.clip((s - ends[0]) / (ends[1] - ends[0]), 0, 1)
         z = a["floor"] + (back["floor"] - a["floor"]) * t
         out["mouths"] = [(ends[0], 1), (ends[1], -1)]
@@ -197,6 +222,21 @@ def lay(spec):
     return shape
 
 
+def behind(spec, ends, x, y):
+    """Which places lie in the hill behind a mouth that a road or path leads to. It stops there and must not dig the hill away."""
+    out = np.zeros(len(x), bool)
+    if not spec.get("caves"):
+        return out
+    for q in found(spec).values():
+        for face, way in q["mouths"]:
+            near = flat(spec, q["c"]) + 3
+            d, at = M.to_line(*np.asarray(ends, float).T, q["line"], q["s"], near)
+            if ((d < near) & ((at - face) * way <= 0) & ((at - face) * way > -near)).any():
+                d, at = M.to_line(x, y, q["line"], q["s"], near + 12)
+                out |= np.isfinite(d) & ((at - face) * way > 0) & ((at - face) * way < 14)
+    return out
+
+
 # ---------------------------------------------------------------- the hole in the ground
 
 def _window(land, q, at, reach):
@@ -207,7 +247,7 @@ def _window(land, q, at, reach):
     return int(i[0]), int(i[1]), int(j[0]), int(j[1])
 
 
-def opening(spec, q, mouth, land):
+def opening(spec, q, mouth, land, slid=None):
     """Which faces of the ground lie across a mouth, and the points around them in order: numbers and places.
     A face is numbered by its row and column in the grid, as the ground's mesh has them."""
     face, way = mouth
@@ -246,6 +286,8 @@ def opening(spec, q, mouth, land):
     loop = np.array(loop)
     row, col = loop // land.n, loop % land.n
     co = np.column_stack([t[col] + spec["center"][0], t[row] + spec["center"][1], land.z[row, col]])
+    if slid is not None:  # points of the ground that were pulled sideways by hand
+        co[:, :2] += slid[loop]
     return faces, loop, co
 
 
@@ -281,7 +323,7 @@ def rough(c, seed, s, z, high, arch):
     return v * DARK * w * c["rough"] * np.clip(arch[:, 1] / 0.08, 0, 1)
 
 
-def build(spec, q, land):
+def build(spec, q, land, slid=None):
     """The rock of one cave, from the rim of each hole inwards. Returns points, faces, which are floor, and the marked faces of the ground."""
     c, seed = q["c"], spec["seed"]
     a, b = q["ends"]
@@ -326,7 +368,7 @@ def build(spec, q, land):
     total, marked = len(co[0]), []
     edge_of = [np.zeros(total)]
     for (face, way), first in zip(q["mouths"], (0, (m - 1) * n)):
-        hole, loop, rim = opening(spec, q, (face, way), land)
+        hole, loop, rim = opening(spec, q, (face, way), land, slid)
         marked.append(hole)
         if rim is None:
             return None
