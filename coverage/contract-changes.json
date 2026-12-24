@@ -72,5 +72,7 @@
  "space_fly": "new tool",
  "space_body": "new tool",
  "space_info": "new tool",
- "missing_files": "new tool"
+ "missing_files": "new tool",
+  "creature_new": "colors also take text such as #708090",
+  "crowd_cast": "colors also take text such as #708090"
 }
