@@ -90,7 +90,10 @@
  {"claim": "One object points at another to within 0.1 degrees", "test": "tests/plain_edits.py", "line": "assert off(\"Cannon\", [0, -1, 0], [-4, 7, 3]) < 0.1, row(\"Cannon\")"},
  {"claim": "Objects that turn by quaternions, as imported models do, really turn when asked", "test": "tests/plain_edits.py", "line": "assert near(row(\"Cannon\")[\"rotation_deg\"], [0, 0, 90]), (\"really turned\", row(\"Cannon\"))"},
  {"claim": "A color sent as text, such as #708090, is that color on the screen", "test": "tests/plain_edits.py", "line": "assert call(\"set_material\", name=\"Knob\", material=\"Slate\", base_color=\"#708090\")[\"base_color_on_screen\"] == \"#708090\""},
- {"claim": "Words that sound like one thing never delete a whole group of look-alikes without a question first", "test": "tests/undo.py", "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them which\" in said, said"},
+ {"claim": "Words that sound like one thing never delete a whole group of look-alikes without a question first", "test": "tests/undo.py", "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them, and do not choose\" in said, said"},
  {"claim": "Naming one of several look-alikes by its color deletes that one without a question", "test": "tests/undo.py", "line": "assert take([\"Barrel\"], \"that red barrel\")[0] == 2"},
- {"claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, also when it is sent again", "test": "tests/undo.py", "line": "twice([gone(n) for n in group], asks=True, again=False)"}
+ {"claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, also when it is sent again", "test": "tests/undo.py", "line": "twice([gone(n) for n in group], asks=True, again=False)"},
+ {"claim": "A first delete without the person's words does not let unclear words pass the second time", "test": "tests/undo.py", "line": "assert talk(None, \"take the old barrel away\", \"yes\") == [False, False, True]"},
+ {"claim": "An object search that finds nothing says how many objects the scene has", "test": "tests/plain_edits.py", "line": "assert 'no name fits \"chair\", but the scene has 3 objects, such as Red stool' in said, said"},
+ {"claim": "One object can be aimed at another by the name of the part at its front", "test": "tests/plain_edits.py", "line": "assert \"its -x side faces\" in call(\"transform\", name=\"Cart\", point_at=\"Gate\", front=\"Hitch\")[\"faces\"]"}
 ]
