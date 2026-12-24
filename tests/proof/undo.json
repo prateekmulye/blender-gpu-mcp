@@ -10,7 +10,7 @@
    "refused": 1
   },
   "checkpoint": {
-   "ok": 51,
+   "ok": 49,
    "refused": 3
   },
   "delete_object": {
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 23,
+   "ok": 25,
    "refused": 0
   },
   "mesh_edit": {

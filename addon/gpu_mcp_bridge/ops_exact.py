@@ -1,0 +1,1846 @@
+"""One exact edit that can be looked at first, refused, and taken back alone later.
+
+An edit is a note on one thing: a control point, a handle, a mesh or lattice point, the place of an object, or any
+setting. The plan makes the change, measures everything it does, and puts every bit back. Applying it checks that
+nothing it depends on has changed, writes, and reads back what Blender stored. The note stays in the .blend with a
+link to the object itself (not its name) and a memory of the point (not its number), so it can be taken out after a
+rename, a reversal, a save and any amount of work by hand. No eval, no exec, no network.
+"""
+
+import json
+import math
+import os
+from collections import OrderedDict
+
+import bpy
+import mathutils
+import numpy as np
+
+from . import ops, ops_rna, points, seen
+from .editable_math import digest
+from .ops import OpError, _choice, _int, _name, _num, _obj, _pose_of, _respect_locks
+from .ops_editable import _curves, _ident, _same_camera
+
+BOOK = "bgmcp_exact"
+MOST = 200
+TO_METRES = {"um": 1e-6, "mm": 1e-3, "cm": 1e-2, "m": 1.0}
+SPACES = ("object", "world", "parent", "camera")
+SURFACE = 2_000_000  # points of a finished surface that are compared
+WATCHED = 64  # other objects that are compared before and after
+_PLANS = OrderedDict()  # plans made in this session, to find their target again when it moved
+
+
+def _short(v):
+    return f"{v:.4g}"
+
+
+def _f32(v):
+    return [float(np.float32(x)) for x in v]
+
+
+def _shown(v):
+    return [points.exact(x) for x in v] if isinstance(v, (list, tuple)) else points.exact(v) if isinstance(v, float) else v
+
+
+# ---------------------------------------------------------------- what an edit is about
+
+class Spot:
+    """The one thing an edit writes, however it was named."""
+
+    def __init__(self, root, sub, obj=None, pts=None, i=None, side=None, way=1):
+        self.root, self.sub, self.obj, self.pts, self.i, self.side, self.way = root, sub, obj, pts, i, side, way
+        self.bend = None  # what a step in the stored numbers becomes in the world, when modifiers such as a rig turn it on the way
+        if pts is not None:
+            self.bezier = hasattr(self.item, "handle_left")
+            self.place = side or ("co" if pts.kind in ("curve", "mesh") else "co_deform" if pts.kind == "lattice" else "position")
+        else:
+            self.held, self.bezier = ops_rna._walk(root, sub, self.label_of(root, sub)), False
+            self.place = "location" if isinstance(self.item, bpy.types.Object) else None
+
+    @property
+    def item(self):
+        """Looked up every time: Blender moves the points of a mesh or of hair to another place in memory when it draws them."""
+        return self.held if self.pts is None else self.pts.item(self.i)
+
+    @staticmethod
+    def label_of(root, sub):
+        head = "scene" if root == bpy.context.scene else f"{ops_rna._root_of(root)}/{root.name}"
+        return "/".join([head, *map(str, sub)])
+
+    @property
+    def address(self):
+        if self.pts is None:
+            return self.label_of(self.root, self.sub)
+        head = f"objects/{self.obj.name}/data" if self.obj else self.label_of(self.pts.data, [])
+        return f"{head}/{self.pts.address(self.i)}{'/' + self.field(self.side) if self.side else ''}"
+
+    def at(self, rel):
+        """The point rel places along the spline, counted the way it ran when the edit was made."""
+        if not rel:
+            return self.item
+        j = self.pts.step(self.i, rel * self.way)
+        return None if j is None else self.pts.item(j)
+
+    def field(self, name):
+        """A left handle is the right one after the spline is reversed."""
+        if self.way > 0 or not name.startswith("handle_"):
+            return name
+        return name.replace("left", "@").replace("right", "left").replace("@", "right")
+
+    def get(self, rel, name):
+        item = self.at(rel)
+        if item is None:
+            return None
+        v = getattr(item, self.field(name))
+        if isinstance(v, (str, bool, int)) or v is None:
+            return v
+        if isinstance(v, float):
+            return -v if name == "tilt" and self.way < 0 else v
+        v = [list(r) if hasattr(r, "__len__") else r for r in v]
+        return v[:3] if name == "co" else v
+
+    def put(self, rel, name, v):
+        item = self.at(rel)
+        if item is None:
+            return
+        name = self.field(name)
+        if name == "tilt" and self.way < 0:
+            v = -v
+        if name == "co" and len(item.co) == 4:
+            v = [*v, item.co[3]]
+        setattr(item, name, v)
+
+    def tell(self):
+        """Blender only notices some of these writes when it is told."""
+        if self.pts is not None:
+            if self.pts.kind == "mesh":
+                self.pts.data.update()
+            self.pts.data.update_tag()
+        elif isinstance(self.root, bpy.types.ID):
+            self.root.update_tag()
+        bpy.context.view_layer.update()
+
+    def refresh(self):
+        if self.pts is not None:
+            self.pts = points.Points(self.pts.data)
+
+
+def _users(data):
+    return [o for o in bpy.data.objects if o.data == data]
+
+
+def _spot(target):
+    """Resolve an address or mark:<name>. A numbered address that was read earlier is held to what it was then."""
+    if isinstance(target, str) and target.startswith("mark:"):
+        return _marked(target[5:])
+    passed = []
+    if not isinstance(target, str):
+        raise OpError("target must be an address such as objects/Cable/data/splines/0/bezier_points/2 (exact_find gives one) or mark:<name>")
+    side = None
+    if target.endswith(("/handle_left", "/handle_right")):
+        target, side = target.rsplit("/", 1)
+    item = ops_rna._resolve(target, passed)
+    seen.check(target, passed)
+    if isinstance(item, bpy.types.bpy_prop_collection) or not hasattr(item, "bl_rna"):
+        raise OpError(f"{target} is a list or a plain value; name one item, such as objects/Cable/data/splines/0/bezier_points/2")
+    root, sub, obj = bpy.context.scene, [], None
+    for coll, seg, v in passed:
+        if isinstance(v, bpy.types.ID) and not v.is_embedded_data:
+            root, sub = v, []
+            if isinstance(v, bpy.types.Object):
+                obj = v
+        else:
+            sub.append(seg)
+    spot = points.read(target, root)
+    if spot is None:
+        if side:
+            raise OpError(f"{target} has no handles")
+        return Spot(root, sub)
+    if obj is None or obj.data != root:
+        mine = _users(root)
+        obj = mine[0] if mine else None
+    pts = points.Points(root)
+    out = Spot(root, sub, obj, pts, pts.index(*spot[:2]), side)
+    if side and not out.bezier:
+        raise OpError(f"{target} is not a bezier point, so it has no handles")
+    return out
+
+
+# ---------------------------------------------------------------- the notes in the file
+
+def _books():
+    now = bpy.context.scene
+    return [now, *[s for s in bpy.data.scenes if s != now]]
+
+
+def _entries(kind):
+    """name -> (scene, stored group) for notes or marks in every scene, this one first."""
+    out = {}
+    for s in _books():
+        book = s.get(BOOK)
+        if book is not None and kind in book:
+            for k in book[kind].keys():
+                out.setdefault(k, (s, book[kind][k]))
+    return out
+
+
+def _load(entry):
+    s, g = entry
+    note = json.loads(g["json"])
+    note["root"] = s if note.get("in_scene") else g.get("root")
+    note["was"] = g.get("was")
+    note["scene"] = s
+    return note
+
+
+def _save(kind, name, note):
+    s = note.pop("scene", None) or bpy.context.scene
+    root, was = note.pop("root"), note.pop("was", None)
+    note["in_scene"] = root == s
+    if BOOK not in s:
+        s[BOOK] = {}
+    if kind not in s[BOOK]:
+        s[BOOK][kind] = {}
+    group = {"json": json.dumps(note)}
+    if root is not None and root != s:
+        group["root"] = root
+    if was is not None:
+        group["was"] = was
+    s[BOOK][kind][name] = group
+
+
+def _drop(kind, name):
+    for s in _books():
+        book = s.get(BOOK)
+        if book is not None and kind in book and name in book[kind]:
+            del book[kind][name]
+            if not len(book[kind]):
+                del book[kind]
+            if not len(book):
+                del s[BOOK]
+
+
+def _gone(root):
+    return root is None or isinstance(root, bpy.types.Object) and not root.users_scene
+
+
+def _again(note, what, answer=None):
+    """(Spot, None) for the thing a note or mark is about, wherever it is now, or (None, a conflict that asks)."""
+    root = note["root"]
+    if _gone(root):
+        raise OpError(f"{what}: {note['called']} was deleted, so there is nothing left to change")
+    sig = note.get("sig")
+    if sig is None:
+        try:
+            return Spot(root, note["sub"]), None
+        except OpError:
+            raise OpError(f"{what}: {note['called']} is not there any more. It was deleted or renamed inside {root.name}")
+    if not isinstance(root, bpy.types.Object) or not points.supported(root.data):
+        raise OpError(f"{what}: {root.name} is not the kind of shape it was")
+    pts = points.Points(root.data)
+    head = f"objects/{root.name}/data/"
+    if answer is not None:
+        spot = points.read(answer, root.data) if isinstance(answer, str) and answer.startswith(head) else None
+        if spot is None:
+            raise OpError(f"where must be the address of a point on {root.name}, such as {head}{pts.address(0)}")
+        ops_rna._resolve(answer)
+        return Spot(root.data, [], root, pts, pts.index(*spot[:2]), note.get("side")), None
+    i, way, maybe = pts.find(sig)
+    if i is not None:
+        return Spot(root.data, [], root, pts, i, note.get("side"), way), None
+    if not maybe:
+        raise OpError(f"{what}: the point it was about is not on {root.name} any more, or everything around it changed. "
+                      "Find it again with exact_find and give its address")
+    choices = [head + pts.address(j) for j in maybe]
+    return None, {"id": "where", "say": f"{root.name} was reshaped, and {what} could be about {'any of these points' if len(maybe) > 1 else 'this point, but nothing near it is where it was'}. Which one is it?",
+                  "choices": choices}
+
+
+def _marked(name, answer=None):
+    e = _entries("marks").get(name)
+    if e is None:
+        raise OpError(f"there is no mark {name!r}. The file has: {', '.join(_entries('marks')) or 'none'}")
+    spot, ask = _again(_load(e), f"mark {name}", answer)
+    if ask:
+        raise OpError(f"{ask['say']} {', '.join(ask['choices'])}. Set the mark again with exact_mark")
+    return spot
+
+
+# ---------------------------------------------------------------- directions and lengths
+
+def _matrix(o):
+    return np.array(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world, float)
+
+
+def _axes(m, label):
+    long = np.linalg.norm(m[:3, :3], axis=0)
+    if not np.isfinite(m).all() or long.min() < 1e-12:
+        raise OpError(f"{label} is scaled to nothing along one axis, so it has no direction there")
+    return m[:3, :3] / long, long
+
+
+BENDS = {"ARMATURE", "CAST", "CORRECTIVE_SMOOTH", "CURVE", "DISPLACE", "HOOK", "LAPLACIANDEFORM", "LAPLACIANSMOOTH", "LATTICE", "MESH_DEFORM", "SHRINKWRAP",
+         "SIMPLE_DEFORM", "SMOOTH", "SURFACE_DEFORM", "WARP", "WAVE"}
+
+
+def _benders(o):
+    return [m for m in o.modifiers if m.show_viewport and m.type in BENDS] if o is not None and o.type == "MESH" else []
+
+
+def _posed(o, only=None):
+    """Where the stored points of a mesh are seen in the world, once a rig, a hook or another bending modifier has moved them, or
+    None when nothing bends it. Modifiers that make other points are switched off for the look. only: one point."""
+    if not _benders(o):
+        return None
+    off = [m for m in o.modifiers if m.show_viewport and m.type not in BENDS]
+    try:
+        for m in off:
+            m.show_viewport = False
+        if off:
+            bpy.context.view_layer.update()
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me, m = ev.data, np.array(ev.matrix_world, float)
+        if len(me.vertices) != len(o.data.vertices):
+            return None
+        if only is not None:
+            return m[:3, :3] @ np.array(me.vertices[only].co, float) + m[:3, 3]
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        return co.reshape(-1, 3).astype(float) @ m[:3, :3].T + m[:3, 3]
+    finally:
+        for m in off:
+            m.show_viewport = True
+        if off:
+            bpy.context.view_layer.update()
+
+
+def _find_bend(p, spot, step):
+    """Measure what the modifiers make of a step at this point, by taking three small ones and putting the point back."""
+    at = _posed(spot.obj, spot.i) if spot.pts is not None and spot.pts.kind == "mesh" else None
+    if at is None:
+        bent = [m.name for m in spot.obj.modifiers if m.show_viewport and m.type in BENDS] if spot.pts is not None and spot.pts.kind != "mesh" and spot.obj else []
+        if bent:
+            p.notes.append(f"{', '.join(bent)} bends {spot.obj.name} after its points are stored. The move is measured before that, so what is seen can go another way")
+        return
+    raw, co, plain = Raw(spot), np.array(spot.get(0, "co"), float), _carrier(spot)
+    h = float(max(np.abs(step).max(), 1e-3 * max(spot.obj.dimensions), 64 * np.spacing(np.float32(np.abs(co).max()))))
+    cols = []
+    try:
+        for k in range(3):
+            to = _f32(co + h * np.eye(3)[k])
+            spot.put(0, "co", to)
+            spot.tell()
+            cols.append((_posed(spot.obj, spot.i) - at) / (to[k] - co[k]))
+    finally:
+        raw.give(spot, [])
+        spot.refresh()
+    bend = np.array(cols).T
+    if np.allclose(bend, plain, rtol=0, atol=1e-3 * np.abs(plain).max()):
+        return
+    names = ", ".join(m.name for m in _benders(spot.obj))
+    if not np.isfinite(bend).all() or np.linalg.cond(bend) > 1e4:
+        p.notes.append(f"{names} holds this point where it is seen, so the move is measured in the stored shape, before that")
+        return
+    spot.bend = bend
+    p.notes.append(f"{names} bends {spot.obj.name} after its points are stored. The move is measured where the point is seen in this frame; in another pose it goes along with the body")
+
+
+def _carrier(spot):
+    """The matrix that turns a step in the stored numbers into a step in the world."""
+    if spot.bend is not None:
+        return spot.bend
+    if spot.pts is not None:
+        return _matrix(spot.obj)[:3, :3] if spot.obj else np.eye(3)
+    o = spot.item
+    m = np.eye(3)
+    if o.parent is not None:
+        # What Blender puts in front of location: the parent (or its bone, or its vertices) as it stands now.
+        own = np.array(o.matrix_basis, float)[:3, :3]
+        if abs(np.linalg.det(own)) < 1e-18:
+            raise OpError(f"{o.name} is scaled to nothing, so its place in its parent can't be worked out")
+        m = np.array(o.matrix_parent_inverse, float)[:3, :3]
+        local = np.array(o.matrix_local, float)[:3, :3]
+        front = local @ np.linalg.inv(own)
+        if o.parent_type == "OBJECT":
+            m = _matrix(o.parent)[:3, :3] @ m
+        else:
+            m = _matrix(o.parent)[:3, :3] @ front
+    return m
+
+
+def _wish(ask, spot):
+    """The step in stored numbers that a move means, the step in the world, and the meaning in words."""
+    move = ask["move"]
+    if not isinstance(move, dict) or set(move) - {"by", "to", "unit", "space", "axes_of", "own_units", "camera"} or ("by" in move) == ("to" in move):
+        raise OpError("move is {\"by\": [x, y, z], \"unit\": \"mm\"} with space and axes_of if you need them, or {\"to\": [x, y, z], \"unit\": \"m\", \"space\": \"world\"}")
+    if spot.place is None:
+        raise OpError(f"{spot.address} has no place to move. Use set or add for its settings")
+    if spot.pts is not None and spot.obj is None and move.get("space", "object") != "object":
+        raise OpError(f"no object in the scene wears {spot.pts.data.name}, so only space object has a meaning")
+    v = np.array(ops._vec(move, "by" if "by" in move else "to", None, -1e9, 1e9))
+    unit = move.get("unit")
+    if unit not in TO_METRES:
+        raise OpError(f"say the unit of the move: {', '.join(TO_METRES)}")
+    us = bpy.context.scene.unit_settings
+    per = TO_METRES[unit] / (us.scale_length if us.system != "NONE" else 1.0)
+    space = _choice(move, "space", "world" if "to" in move else "object", SPACES)
+    m = _carrier(spot)
+    if abs(np.linalg.det(m / max(np.abs(m).max(), 1e-300))) < 1e-15:
+        raise OpError(f"{spot.obj.name if spot.obj else spot.address} is squashed flat, so a move in the world has no single meaning in it")
+    if "to" in move:
+        if space not in ("world", "object") or "axes_of" in move or move.get("own_units"):
+            raise OpError("a move to a place takes space world, or object for the shape's own coordinates")
+        now = np.array(spot.get(0, spot.place), float)
+        goal = v * per
+        if space == "world":
+            if spot.bend is not None:
+                goal = now + np.linalg.solve(m, goal - _place(spot))
+            elif spot.pts is not None:
+                whole = _matrix(spot.obj)
+                goal = np.linalg.solve(m, goal - whole[:3, 3])
+            else:
+                goal = now + np.linalg.solve(m, goal - _matrix(spot.item)[:3, 3])
+        step = goal - now
+        return step, m @ step, f"to {', '.join(_short(x) for x in v)} {unit} in {'the world' if space == 'world' else 'the coordinates of the shape itself'}"
+    who = None
+    if "axes_of" in move:
+        if space != "object":
+            raise OpError("axes_of goes with space object")
+        who = _obj(_name(move, "axes_of"))
+    elif space == "object":
+        who = spot.obj if spot.pts is not None else spot.item
+    elif space == "parent":
+        who = (spot.obj if spot.pts is not None else spot.item).parent
+        if who is None:
+            raise OpError(f"{spot.obj.name if spot.obj else spot.item.name} has no parent")
+    elif space == "camera":
+        who = _camera(move)
+    if who is None:
+        turn, long, name = np.eye(3), np.ones(3), "the world"
+    else:
+        turn, long = _axes(_matrix(who), who.name)
+        name = who.name
+    if move.get("own_units"):
+        if space == "camera":
+            raise OpError("own_units is for an object's axes, not a camera's")
+        v = v * long
+    world = turn @ (v * per)
+    size = np.linalg.norm(world) / per
+    along = [a for a, x in zip("XYZ", v) if x]
+    words = (f"{_short(size)} {unit} measured in the world, along the {' and '.join(along) or 'X'} {'axes' if len(along) > 1 else 'axis'} of {name}")
+    if space == "camera":
+        words += " (X right, Y up, Z towards the camera)"
+    if who is not None and space != "camera" and not np.allclose(long, 1, atol=1e-6):
+        mine = np.linalg.norm(v / long)
+        words += f". {name} is scaled, so in its own units that is {_short(mine)} {unit}"
+        if not move.get("own_units"):
+            words += ". For the same number in its own units instead, add own_units"
+    return np.linalg.solve(m, world), world, words
+
+
+# ---------------------------------------------------------------- the rows of an edit
+
+def _value_rows(ask, spot):
+    rows, asked = [], {}
+    target = spot.item
+    props = target.bl_rna.properties
+    for way in ("set", "add"):
+        want = ask.get(way) or {}
+        if not isinstance(want, dict) or len(want) > 32:
+            raise OpError(f"{way} is an object of up to 32 setting: value")
+        for k, v in want.items():
+            p = props.get(k)
+            if p is None or k == "rna_type":
+                raise OpError(f"{spot.address} has no setting named {k!r}")
+            if k in asked:
+                raise OpError(f"{k} is given twice")
+            if p.type in ("POINTER", "COLLECTION") or p.type == "ENUM" and p.is_enum_flag:
+                raise OpError(f"{k} is a link or a list. Use set_props for it")
+            if spot.pts is not None and (k == spot.place or k.startswith("handle_") and not k.endswith("_type")):
+                raise OpError(f"{k} is a place. Use move for it")
+            now = spot.get(0, k)
+            if way == "add":
+                a, b = ops_rna._numbers(now), ops_rna._numbers(v)
+                if p.type not in ("FLOAT", "INT") or a is None or b is None or len(a) != len(b):
+                    raise OpError(f"add needs a number for {k}, or a list as long as its own")
+                v = [x + y for x, y in zip(a, b)]
+                v = v if isinstance(now, list) else v[0]
+                v = v if p.type == "FLOAT" else [int(x) for x in v] if isinstance(v, list) else int(v)
+            v = ops_rna._convert(p, v, f"{spot.address}.{k}")
+            if isinstance(v, mathutils.Matrix):
+                v = [list(r) for r in v]
+            asked[k] = v
+            rows.append({"rel": 0, "field": k, "how": "add" if way == "add" else "set", "to": v})
+    return rows, asked
+
+
+def _move_rows(ask, spot, step, conflicts, resolve):
+    """Every number a move writes: the point, the handles that go with it, and types that must change first."""
+    rows = []
+    policy = _choice(ask, "handles", "follow", ("follow", "stay"))
+    near = _choice(ask, "neighbours", "show", ("show", "pin", "refuse"))
+
+    def types(rel, to):
+        for h in ("handle_left_type", "handle_right_type"):
+            if spot.get(rel, h) != to:
+                rows.append({"rel": rel, "field": h, "how": "set", "to": to})
+    if not spot.bezier:
+        if "handles" in ask or near != "show":
+            raise OpError("handles and neighbours are for points of bezier curves")
+        return [{"rel": 0, "field": spot.place, "how": "move", "by": step.tolist()}], policy, near
+    kinds = {h: spot.get(0, h + "_type") for h in ("handle_left", "handle_right")}
+    if spot.side:
+        if "handles" in ask or near != "show":
+            raise OpError("handles and neighbours are for moving a point, not a handle")
+        side = spot.side
+        if kinds[side] in points.AUTOMATIC:
+            got = resolve.get("handle")
+            if got is None:
+                conflicts.append({"id": "handle", "say": f"Blender places this handle itself ({kinds[side].lower()}), so a move would be undone at once. free moves it alone, aligned keeps the curve smooth and turns the handle on the other side with it",
+                                  "choices": ["free", "aligned"]})
+                return [], policy, near
+            types(0, _choice(resolve, "handle", None, ("free", "aligned")).upper())
+        rows.append({"rel": 0, "field": side, "how": "move", "by": step.tolist()})
+        return rows, policy, near
+    if near == "pin":
+        for rel in (-1, 0, 1):
+            if spot.at(rel) is not None and ({spot.get(rel, "handle_left_type"), spot.get(rel, "handle_right_type")} & points.AUTOMATIC):
+                types(rel, "FREE")
+        kinds = dict.fromkeys(kinds, "FREE") if set(kinds.values()) & points.AUTOMATIC else kinds
+    if policy == "stay" and set(kinds.values()) & points.AUTOMATIC:
+        raise OpError("the handles of this point are automatic: Blender places them again when the point moves, so they can't stay. Use neighbours pin to turn them into fixed ones first, or handles follow")
+    rows.append({"rel": 0, "field": "co", "how": "move", "by": step.tolist()})
+    if policy == "follow":
+        rows += [{"rel": 0, "field": h, "how": "move", "by": step.tolist()} for h, k in kinds.items() if k not in points.AUTOMATIC]
+    return rows, policy, near
+
+
+def _around(spot):
+    """The handles that Blender may place again when this point changes, as stored now."""
+    if not spot.bezier:
+        return {}
+    return {(rel, h): spot.get(rel, h) for rel in (-1, 0, 1) if spot.at(rel) is not None for h in ("handle_left", "handle_right")}
+
+
+def _write(spot, rows):
+    """Write rows (each with before and after), then read back. Blender re-aligns handles while numbers change, so
+    the types go first, the point next, and the fixed handles last."""
+    order = {"handle_left_type": 0, "handle_right_type": 0, "co": 1}
+    for r in sorted(rows, key=lambda r: order.get(r["field"], 2)):
+        spot.put(r["rel"], r["field"], r["after"])
+    for r in rows:  # aligning rounds a handle a little, so it gets its own numbers last
+        if r["field"] in ("handle_left", "handle_right") and _near(spot.get(r["rel"], r["field"]), r["after"]):
+            _lay(spot, r["rel"], r["field"], r["after"])
+    if spot.pts is not None:
+        spot.refresh()
+
+
+class Raw:
+    """Every stored number an edit could touch, so that a try can be taken back to the bit."""
+
+    def __init__(self, spot):
+        self.spot, self.rows = spot, []
+        if spot.pts is not None and spot.pts.kind == "curve":
+            for s in spot.pts.data.splines:
+                pts = s.bezier_points if s.type == "BEZIER" else s.points
+                names = [("handle_left_type", 1, np.int32), ("handle_right_type", 1, np.int32), ("co", 3, np.float32), ("handle_left", 3, np.float32),
+                         ("handle_right", 3, np.float32)] if s.type == "BEZIER" else [("co", 4, np.float32)]
+                self.rows.append((pts, [(n, w, t) for n, w, t in [*names, ("radius", 1, np.float32), ("tilt", 1, np.float32)]]))
+        elif spot.pts is not None:
+            self.rows.append((spot.pts.data.vertices if spot.pts.kind == "mesh" else spot.pts.data.points, [(spot.place, 3, np.float32)]))
+        self.was = self.take()
+
+    def take(self):
+        out = []
+        for pts, names in self.rows:
+            for n, w, t in names:
+                a = np.empty(len(pts) * w, t)
+                pts.foreach_get(n, a)
+                out.append(a)
+        return out
+
+    def give(self, spot, rows):
+        """Put everything back and make sure of it."""
+        for r in rows:
+            if spot.pts is None or r["field"] not in ("co", "handle_left", "handle_right", "handle_left_type", "handle_right_type"):
+                spot.put(r["rel"], r["field"], r["before"])
+        n = 0
+        for pts, names in self.rows:
+            for name, _w, _t in names:
+                pts.foreach_set(name, self.was[n])
+                n += 1
+        spot.tell()
+        if any(a.tobytes() != b.tobytes() for a, b in zip(self.was, self.take())) or any(spot.get(r["rel"], r["field"]) != r["before"] for r in rows):
+            raise OpError(f"{spot.address} could not be put back exactly after a try. Go back to a checkpoint and report this")
+
+
+# ---------------------------------------------------------------- measuring
+
+def _surface(o):
+    """The finished surface in the world, or None."""
+    if o is None or o.type not in ops.SOLID:
+        return None
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    try:
+        if me is None or len(me.vertices) > SURFACE:
+            return None
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+    finally:
+        ev.to_mesh_clear()
+    m = np.array(ev.matrix_world, float)
+    return co.reshape(-1, 3).astype(float) @ m[:3, :3].T + m[:3, 3]
+
+
+def _print_of(o):
+    """Everything another object shows: where it stands, its surface, and the copies it carries."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = o.evaluated_get(dg)
+    parts = [np.array(ev.matrix_world, np.float32)]
+    s = _surface(o)
+    if s is not None:
+        parts.append(s)
+    c = _copies(o)
+    if c is not None:
+        parts.append(c)
+    return digest(*parts)
+
+
+def _copies(o):
+    """The matrices of the copies an object carries, one row each, or None."""
+    if o is None or not any(m.type == "NODES" for m in o.modifiers):
+        return None
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    whole = ev.evaluated_geometry()  # the points below are gone when this is
+    copies = whole.instances_pointcloud()
+    if copies is None or "instance_transform" not in copies.attributes:
+        return None
+    a = np.empty(len(copies.points) * 16, np.float32)
+    copies.attributes["instance_transform"].data.foreach_get("value", a)
+    return a.reshape(-1, 16)
+
+
+def _touched(spot):
+    """Names of the objects Blender worked out again after a change."""
+    names = set()
+
+    def note(_scene, dg):
+        for u in dg.updates:
+            if isinstance(u.id, bpy.types.Object) and (u.is_updated_geometry or u.is_updated_transform):
+                names.add(u.id.name)
+    note = bpy.app.handlers.persistent(note)
+    bpy.app.handlers.depsgraph_update_post.append(note)
+    try:
+        spot.tell()
+    finally:
+        bpy.app.handlers.depsgraph_update_post.remove(note)
+    return names
+
+
+def _camera(args):
+    cam = _obj(_name(args, "camera")) if args.get("camera") else bpy.context.scene.camera
+    if cam is None or cam.type != "CAMERA":
+        raise OpError("give a camera, or set one for the scene first")
+    return cam
+
+
+def _project(cam, at):
+    """(x, y in pixels from the top left, depth) of a place in the world."""
+    from bpy_extras.object_utils import world_to_camera_view
+    r = bpy.context.scene.render
+    u = world_to_camera_view(bpy.context.scene, cam, mathutils.Vector(at))
+    k = r.resolution_percentage / 100
+    return u.x * r.resolution_x * k, (1 - u.y) * r.resolution_y * k, u.z
+
+
+def _place(spot):
+    """Where the thing is in the world, or None for a setting."""
+    if spot.place is None:
+        return None
+    if spot.pts is None:
+        return _matrix(spot.item)[:3, 3]
+    if spot.obj is None:
+        return None
+    seen_at = _posed(spot.obj, spot.i) if spot.pts.kind == "mesh" else None
+    if seen_at is not None:
+        return seen_at
+    m = _matrix(spot.obj)
+    return m[:3, :3] @ np.array(spot.get(0, spot.place), float) + m[:3, 3]
+
+
+def _screen(spot, world, cam):
+    at = _place(spot)
+    if at is None or cam is None:
+        return None
+    x, y, z = _project(cam, at)
+    out = {"camera": cam.name, "frame": bpy.context.scene.frame_current, "at": [round(x, 1), round(y, 1)]}
+    r, k = bpy.context.scene.render, bpy.context.scene.render.resolution_percentage / 100
+    if z <= 0 or not (0 <= x <= r.resolution_x * k and 0 <= y <= r.resolution_y * k):
+        out["in_picture"] = False
+        return out
+    long = np.linalg.norm(world)
+    if long:
+        # A tiny step is lost in the projection's own rounding, so a longer one is measured and scaled down.
+        far = max(1.0, z * 0.001 / long)
+        x2, y2, _z = _project(cam, at + world * far)
+        out["moves_pixels"] = float(f"{math.hypot(x2 - x, y2 - y) / far:.3g}")
+    return out
+
+
+# ---------------------------------------------------------------- planning
+
+class Plan:
+    pass
+
+
+def _editable(spot, conflicts, resolve):
+    """Refuse what would not last, and ask when the shape is shared."""
+    o, data = spot.obj, spot.pts.data if spot.pts is not None else None
+    for idb in (o, data, spot.root):
+        if idb is not None and idb.library is not None:
+            raise OpError(f"{idb.name} is linked from another file, so a change here would be lost. Change it there, or make a library override of it first")
+    if data is None:
+        if isinstance(spot.item, bpy.types.Object) and spot.item.mode != "OBJECT":
+            raise OpError(f"{spot.item.name} is in {spot.item.mode.replace('_', ' ').title()} mode. Leave it first")
+        return
+    for q in _users(data):
+        if q.mode != "OBJECT":
+            raise OpError(f"{q.name} is open in {q.mode.replace('_', ' ').title()} mode, and Blender would write over a change made now. Leave that mode first")
+    if getattr(data, "shape_keys", None) is not None and spot.place != "co_deform" or spot.place == "co_deform" and data.shape_keys is not None:
+        raise OpError(f"{data.name} has shape keys, and those decide where its points are. This does not edit shape keys yet: use shape_key or sculpting on the key you mean")
+    others = [q.name for q in _users(data) if q != o]
+    if others and o is not None:
+        got = resolve.get("shared")
+        if got is None:
+            conflicts.append({"id": "shared", "say": f"{o.name} shares its shape with {', '.join(others[:6])}{f' and {len(others) - 6} more' if len(others) > 6 else ''}. all changes every one of them, own gives {o.name} a copy of its own first",
+                              "choices": ["all", "own"]})
+        elif got not in ("all", "own"):
+            raise OpError("shared: choose all or own")
+
+
+def _animated(spot, rows):
+    idb = spot.pts.data if spot.pts is not None else spot.item.id_data
+    a = getattr(idb, "animation_data", None)
+    if a is None:
+        return
+    acts = [x for x in [a.action, *(s.action for t in a.nla_tracks for s in t.strips)] if x]
+    paths = {c.data_path for x in acts for c in _curves(x)} | {d.data_path for d in a.drivers}
+    for r in rows if paths else ():
+        item = spot.at(r["rel"])
+        try:
+            path = item.path_from_id(spot.field(r["field"]))
+        except (ValueError, AttributeError):
+            continue
+        if path in paths:
+            raise OpError(f"{r['field']} of {spot.address} has keys or a driver, which would put it back at the next frame. Change those with edit_keys, keyframe or driver tools instead")
+
+
+FIELDS = {"id", "target", "move", "set", "add", "handles", "neighbours", "tolerance_mm", "keep", "frame", "camera", "resolve", "undo", "redo"}
+
+
+def _work(args, shoot=None, commit=False):
+    """Everything about an edit: found, tried, measured and put back. With commit, left in place when nothing is wrong."""
+    unknown = set(args) - FIELDS - {"plan"}
+    if unknown:
+        raise OpError(f"unknown: {', '.join(sorted(unknown))}. An edit takes {', '.join(sorted(FIELDS))}")
+    sc = bpy.context.scene
+    was = (sc.frame_current, sc.frame_subframe)
+    if args.get("frame") is not None:
+        sc.frame_set(_int(args, "frame", None, -1048574, 1048574))
+    try:
+        return _tried(args, shoot, commit)
+    finally:
+        if (sc.frame_current, sc.frame_subframe) != was:
+            sc.frame_set(was[0], subframe=was[1])
+
+
+def _tried(args, shoot, commit):
+    p = Plan()
+    p.notes, p.conflicts, p.also, resolve = [], [], {}, args.get("resolve") or {}
+    if not isinstance(resolve, dict) or len(resolve) > 32:
+        raise OpError("resolve is an object of conflict id: choice")
+    ways = [k for k in ("undo", "redo") if args.get(k)]
+    p.way = ways[0] if ways else "change"
+    p.meaning = p.world = p.old = None
+    if ways:
+        if len(ways) > 1 or set(args) - {"undo", "redo", "resolve", "plan", "camera", "frame"}:
+            raise OpError("undo and redo each go alone, with the id of the edit")
+        p.id = _ident(args[p.way], p.way)
+        _take_back(p, resolve)
+    else:
+        p.id = _ident(args.get("id"), "an edit")
+        _new_rows(p, args, resolve)
+    spot = p.spot
+    if spot is None:  # it has to be asked which point is meant
+        p.rows, p.digest, p.stored, p.screen, p.copy = [], digest(p.conflicts, args.get("resolve")), None, None, None
+        return p
+    if p.rows:
+        _editable(spot, p.conflicts, resolve)
+        _animated(spot, p.rows)
+    known = {c["id"] for c in p.conflicts} | {"shared", "handle", "where", "surface"} | {k for k in resolve if k.startswith(("keep:", "value:"))}
+    if set(resolve) - known:
+        raise OpError(f"resolve answers {', '.join(sorted(set(resolve) - known))}, which was not asked")
+    p.keep = _kept(args)
+    cam = _camera(args) if args.get("camera") else bpy.context.scene.camera
+    p.copy = None
+    p.parts = _state(p, args, cam)
+    p.digest = digest(json.dumps({k: args.get(k) for k in sorted(FIELDS)}, sort_keys=True), p.parts)
+    _measure(p, args, cam, resolve, shoot, commit)
+    return p
+
+
+def _state(p, args, cam):
+    """What the plan depends on, piece by piece, so that a stale plan can say what is different."""
+    spot, out = p.spot, {}
+    if spot.pts is not None:
+        out[f"the shape of {spot.obj.name if spot.obj else spot.pts.data.name}"] = digest(*Raw(spot).was, [[s.type, s.use_cyclic_u, s.order_u, s.use_endpoint_u] for s in spot.pts.data.splines] if spot.pts.kind == "curve" else 0, sorted(o.name_full for o in _users(spot.pts.data) if o != spot.obj))  # names last when the file is opened again
+        out["which point it is"] = f"{spot.pts.address(spot.i)} {spot.side}"
+    else:
+        out[f"the settings of {spot.address}"] = digest(json.dumps([spot.get(0, r["field"]) for r in p.rows], default=str), spot.address)
+    if p.world is not None:
+        move = args["move"]
+        out["where the object stands"] = digest(_carrier(spot), _place(spot) if _place(spot) is not None else 0)
+        if move.get("axes_of"):
+            out[f"how {move['axes_of']} is turned"] = digest(_matrix(_obj(move["axes_of"]))[:3, :3])
+    if cam is not None and (args.get("camera") or (args.get("move") or {}).get("space") == "camera"):
+        c = cam.data
+        out["the camera"] = digest(cam.name, _matrix(cam), [c.type, c.lens, c.ortho_scale, c.shift_x, c.shift_y, c.sensor_width])
+    note = _entries("notes").get(p.id)
+    note = json.loads(note[1]["json"]) if note else None
+    out[f"the edit {p.id}"] = json.dumps(note and [note["state"], note["rows"], len(note["plans"])])
+    return out
+
+
+def _new_rows(p, args, resolve):
+    if not any(args.get(k) for k in ("move", "set", "add")):
+        raise OpError("say what to change: move, set or add")
+    old = _entries("notes").get(p.id)
+    p.old = _load(old) if old else None
+    p.sent = p.old["plans"] if p.old else []
+    if p.old and p.old["state"] != "in":
+        p.old = None  # taken out, so the id is free again
+    if p.old:
+        spot, ask = _again(p.old, f"edit {p.id}", resolve.get("where"))
+        if ask:
+            p.spot = None
+            p.conflicts.append(ask)
+            return
+        if args.get("target"):
+            other = _spot(args["target"])
+            if other.address != spot.address:
+                raise OpError(f"{p.id} is about {spot.address} already. Give an edit of something else an id of its own")
+    else:
+        spot = _spot(args.get("target"))
+    p.spot = spot
+    rows, p.asked = _value_rows(args, spot)
+    step = None
+    if args.get("move"):
+        if spot.pts is not None and isinstance(args["move"], dict) and not args["move"].get("own_units") and not ("to" in args["move"] and args["move"].get("space") == "object"):
+            step = _wish(args, spot)[0]  # says what is wrong with the request before anything is tried
+            _find_bend(p, spot, step)
+        step, p.world, p.meaning = _wish(args, spot)
+        more, _policy, _near = _move_rows(args, spot, step, p.conflicts, resolve)
+        rows += more
+    elif "handles" in args or "neighbours" in args:
+        raise OpError("handles and neighbours go with move")
+    p.step = step
+    for r in rows:
+        r["before"] = spot.get(r["rel"], r["field"])
+        r["after"] = _f32(np.array(r["before"], float) + r.pop("by")) if r["how"] == "move" else r.pop("to")
+        r["base"] = r["before"]
+    if p.old:
+        _instead(p, rows, resolve)
+    p.rows = rows
+
+
+def _instead(p, rows, resolve):
+    """The same id again is another version of the same edit: it counts from where things were before the first one."""
+    spot = p.spot
+    for q in p.old["rows"]:
+        now = spot.get(q["rel"], q["field"])
+        r = next((r for r in rows if (r["rel"], r["field"]) == (q["rel"], q["field"])), None)
+        if q["how"] in ("move", "add"):
+            start = q["before"] if now == q["after"] else _less(now, q["after"], q["before"])
+        elif now != q["after"]:
+            got = resolve.get(f"value:{q['field']}")
+            if r is not None and got is None:
+                p.conflicts.append({"id": f"value:{q['field']}", "say": f"{q['field']} was set to {_shown(now)} by hand since {p.id} made it {_shown(q['after'])}", "choices": ["keep", "take"]})
+            if r is not None and got == "keep":
+                rows.remove(r)
+            if r is None or got != "take":
+                continue
+            start = q["before"]
+        else:
+            start = q["before"]
+        if r is None:
+            r = {"rel": q["rel"], "field": q["field"], "how": q["how"], "before": now, "after": start}
+            rows.append(r)
+        elif q["how"] in ("move", "add") and r["how"] == q["how"]:
+            by = np.array(ops_rna._numbers(r["after"])) - np.array(ops_rna._numbers(r["before"]))
+            if r["how"] == "move":
+                by = np.array(p.step)
+            new = np.array(ops_rna._numbers(start)) + by
+            r["after"] = _like(new.tolist(), now)
+        r["base"] = start
+    p.notes.append(f"{p.id} is there already. This version replaces it and counts from how things were before it")
+
+
+def _like(flat, v):
+    """Numbers in the shape and precision of v."""
+    if isinstance(v, bool) or isinstance(v, str):
+        return v
+    if isinstance(v, int):
+        return round(flat[0])
+    if isinstance(v, float):
+        return float(np.float32(flat[0]))
+    return [round(a) if isinstance(b, int) else float(np.float32(a)) for a, b in zip(flat, v)] if not (v and isinstance(v[0], list)) else \
+        [[float(np.float32(x)) for x in flat[n * len(v[0]):(n + 1) * len(v[0])]] for n in range(len(v))]
+
+
+def _less(now, after, before):
+    a, b, c = (np.array(ops_rna._numbers(x), float) for x in (now, after, before))
+    return _like((a - b + c).tolist(), now)
+
+
+def _take_back(p, resolve):
+    """Rows that take one edit out (or put it in again) and leave everything done since."""
+    e = _entries("notes").get(p.id)
+    if e is None:
+        raise OpError(f"there is no edit {p.id!r} in this file. It has: {', '.join(_entries('notes')) or 'none'}")
+    p.old = note = _load(e)
+    p.rows, p.asked, p.step = [], {}, None
+    if (note["state"] == "in") != (p.way == "undo"):
+        raise OpError(f"{p.id} is {'in the scene' if note['state'] == 'in' else 'taken out'} already, so there is nothing to {p.way}")
+    p.spot, ask = _again(note, f"edit {p.id}", resolve.get("where"))
+    if ask:
+        p.conflicts.append(ask)
+        return
+    a, b = ("after", "before") if p.way == "undo" else ("before", "after")
+    clean = True
+    for q in note["rows"]:
+        now = p.spot.get(q["rel"], q["field"])
+        if now is None:
+            p.notes.append(f"a neighbour of the point was deleted by hand, so its {q['field']} stays gone")
+            clean = False
+            continue
+        if now == q[a]:
+            to = q[b]
+        elif q["how"] in ("move", "add"):
+            to = _less(now, q[a], q[b])
+            clean = False
+            p.notes.append(f"{q['field']} was changed since. That stays, and only this edit's own part is {'taken off' if p.way == 'undo' else 'added'}")
+        else:
+            clean = False
+            p.notes.append(f"{q['field']} was set to {_shown(now)} since, and stays")
+            continue
+        if to != now:
+            p.rows.append({"rel": q["rel"], "field": q["field"], "how": q["how"], "before": now, "after": to, "base": to})
+    p.around = note.get("around", []) if clean else []
+    p.notes = list(dict.fromkeys(p.notes))
+
+
+def _kept(args):
+    want = args.get("keep") or []
+    if not isinstance(want, list) or len(want) > 64 or not all(isinstance(w, str) for w in want):
+        raise OpError("keep is a list of up to 64 object names, addresses or mark:<name>")
+    out = {}
+    for w in want:
+        if "/" not in w and not w.startswith("mark:"):
+            out[w] = _obj(w)
+        else:
+            out[w] = _spot(w)
+    return out
+
+
+def _kept_now(q):
+    if isinstance(q, bpy.types.Object):
+        return _print_of(q)
+    q.refresh()
+    if q.pts is None:
+        return digest(json.dumps({x.identifier: ops_rna._value(q.item, x, ops_rna._exact) for x in ops_rna._props(q.item)}, default=str))
+    names = ["co", "handle_left", "handle_right", "handle_left_type", "handle_right_type", "radius", "tilt"]
+    return digest(json.dumps([q.get(0, n) for n in names if hasattr(q.item, n)] + [q.get(0, q.place)]))
+
+
+def _measure(p, args, cam, resolve, shoot, commit):
+    """Make the change, look at what it did, and put it back unless it is meant to stay."""
+    spot = p.spot
+    p.stored, p.screen = None, _screen(spot, p.world if p.world is not None else np.zeros(3), cam) if spot.place else None
+    p.empty, p.around_new = all(r["before"] == r["after"] for r in p.rows), []
+    p.others_were = _others(p) if commit else {}
+    own = resolve.get("shared") == "own" and spot.pts is not None and len(_users(spot.pts.data)) > 1 and p.rows
+    _lost(p, args)
+    if p.empty or p.conflicts and not shoot:
+        return
+    if own:  # the copy is made for the try too, so the others are never touched
+        first = spot.pts.data
+        p.copy = first.copy()
+        spot.obj.data = p.copy
+        spot.pts = points.Points(p.copy)
+        spot.root = p.copy
+    raw, around, pose = Raw(spot), _around(spot), _pose_of(spot.item) if spot.place == "location" else None
+    surface, copies, kept = _surface(spot.obj), _copies(spot.obj), {k: _kept_now(q) for k, q in p.keep.items()}
+    hands = points.handles(spot.pts.data) if spot.pts is not None and spot.pts.kind == "curve" else None
+    start = spot.pts.co.copy() if spot.pts is not None else None
+    world_was = _place(spot)
+    done = False
+    try:
+        _write(spot, p.rows)
+        if p.way != "change":
+            _put_handles_back(p)
+        touched = _touched(spot)
+        if pose:
+            _respect_locks(spot.item, pose)
+        for r in p.rows:
+            got = spot.get(r["rel"], r["field"])
+            if got != r["after"] and not _near(got, r["after"]):
+                raise OpError(f"{r['field']} of {spot.address} stays {_shown(got)} when it is set to {_shown(r['after'])}. Something in Blender holds it, so nothing was changed")
+            r["after"] = got
+        if start is not None:
+            moved = [i for i in np.nonzero((start != spot.pts.co).any(axis=1))[0].tolist() if i != spot.i]
+            if moved:
+                raise OpError(f"other points moved too ({', '.join(spot.pts.address(i) for i in moved[:6])}), so nothing was changed")
+        p.around_new = [[rel, h, v, spot.get(rel, h)] for (rel, h), v in around.items() if spot.get(rel, h) != v and not any((r["rel"], r["field"]) == (rel, h) for r in p.rows)]
+        if hands is not None:
+            again = points.recalculated(hands, points.handles(spot.pts.data))
+            fixed = {spot.pts.step(spot.i, r["rel"] * spot.way) if r["rel"] else spot.i for r in p.rows if r["field"] in ("handle_left", "handle_right")}
+            again = [i for i in again if i not in fixed or p.around_new and i != spot.i]
+            if again:
+                p.also["handles_placed_again"] = [spot.pts.address(i) for i in again[:12]]
+                if args.get("neighbours") == "refuse" and [i for i in again if i != spot.i]:
+                    raise OpError(f"this would bend the curve at {', '.join(spot.pts.address(i) for i in again if i != spot.i)} too, because their handles are automatic. "
+                                  "neighbours pin turns those handles into fixed ones first; neighbours show lets them move")
+        _compare(p, spot, surface, copies, world_was, resolve)
+        for k, q in p.keep.items():
+            if _kept_now(q) != kept[k]:
+                got = resolve.get(f"keep:{k}")
+                if got is None:
+                    p.conflicts.append({"id": f"keep:{k}", "say": f"{k} would change too, and you asked to keep it", "choices": ["allow"]})
+                elif got != "allow":
+                    raise OpError(f"keep:{k}: the only answer is allow. Otherwise make a smaller edit")
+        others = sorted(n for n in touched if n in bpy.data.objects and bpy.data.objects[n] != (spot.obj or spot.item))
+        after = {n: _print_of(bpy.data.objects[n]) for n in others[:WATCHED]}
+        if shoot:
+            shoot()
+        done = commit and not p.conflicts
+        if done and p.way == "change" and own:
+            p.first = first
+    finally:
+        if not done:
+            raw.give(spot, p.rows)
+            spot.refresh()  # a try must not be what is remembered about the point
+            if own:
+                spot.obj.data = first
+                bpy.data.batch_remove([p.copy])
+                p.copy = None
+                spot.pts = points.Points(first)
+                spot.root = first
+                bpy.context.view_layer.update()
+    if not done:
+        changed = [n for n in after if _print_of(bpy.data.objects[n]) != after[n]]
+        if changed:
+            p.also["other_objects"] = changed[:20]
+        if len(others) > WATCHED:
+            p.also["not_compared"] = f"{len(others) - WATCHED} more objects were worked out again by Blender and not compared"
+
+
+def _others(p):
+    """Where the points of other notes and marks on this shape are, before one of their neighbours moves."""
+    out = {}
+    if p.spot.pts is not None and p.spot.obj is not None:
+        for kind in ("notes", "marks"):
+            for k, e in _entries(kind).items():
+                n = _load(e)
+                if n.get("sig") is not None and n["root"] == p.spot.obj and (kind, k) != ("notes", p.id):
+                    i, way, _maybe = p.spot.pts.find(n["sig"])
+                    if i is not None:
+                        out[kind, k] = (i, way)
+    return out
+
+
+def _near(a, b):
+    x, y = ops_rna._numbers(a), ops_rna._numbers(b)
+    return x is not None and y is not None and len(x) == len(y) and all(abs(i - j) <= max(1e-9, 5e-7 * max(map(abs, y))) for i, j in zip(x, y))
+
+
+def _put_handles_back(p):
+    """After an undo Blender has placed the automatic handles again. Where nobody touched them they get their old bits."""
+    side = 2 if p.way == "undo" else 3
+    rows = []
+    for row in p.around:
+        now = p.spot.get(row[0], row[1])
+        if now is not None and _near(now, row[side]) and now != row[side]:
+            rows.append(row)
+    for row in rows:
+        _lay(p.spot, row[0], row[1], row[side])
+
+
+def _lay(spot, rel, name, v):
+    """Write a handle without Blender working out the ones around it."""
+    j = spot.pts.step(spot.i, rel * spot.way)
+    s = spot.pts.line_of(j)
+    pts = spot.pts.data.splines[s].bezier_points
+    a = np.empty(len(pts) * 3, np.float32)
+    pts.foreach_get(spot.field(name), a)
+    k = j - spot.pts.lines[s][0]
+    a[k * 3:k * 3 + 3] = v
+    pts.foreach_set(spot.field(name), a)
+
+
+def _lost(p, args):
+    """Refuse a change that the stored numbers can't hold."""
+    row = next((r for r in p.rows if r["how"] == "move" and r["field"] == p.spot.place), None)
+    if p.world is not None and row is not None:
+        m = _carrier(p.spot)
+        got = m @ (np.array(row["after"], float) - np.array(row.get("base", row["before"]), float))
+        off = float(np.linalg.norm(got - p.world))
+        size = float(np.linalg.norm(p.world))
+        us = bpy.context.scene.unit_settings
+        metres = us.scale_length if us.system != "NONE" else 1.0
+        most = _num(args, "tolerance_mm", None, 1e-6, 1e6) / 1000 / metres if args.get("tolerance_mm") is not None else max(1e-9, size * 0.01)
+        p.stored = {"asked_mm": float(f"{size * metres * 1000:.7g}"), "stored_mm": float(f"{np.linalg.norm(got) * metres * 1000:.7g}"), "off_by_mm": float(f"{off * metres * 1000:.3g}")}
+        if off > most:
+            co = np.array(row["before"], float)
+            step = float(np.spacing(np.float32(np.abs(co).max()))) * metres * 1000
+            what = "nothing would happen" if not np.any(got) else f"it would become {_short(p.stored['stored_mm'])} mm"
+            help_ = "Move the shape's own points instead of the whole object, or bring the scene closer to its origin" if p.spot.place == "location" else \
+                "Bring the shape's points closer to the object's own origin first"
+            raise OpError(f"{_short(p.stored['asked_mm'])} mm can't be stored here: this far from zero Blender's numbers go in steps of {_short(step)} mm, so {what}. {help_}. Nothing was changed")
+        if size and p.way == "change":
+            at = _place(p.spot)
+            if at is not None and p.spot.pts is not None:
+                step = float(np.spacing(np.float32(np.abs(at).max())))
+                if step > 0.2 * size:
+                    p.notes.append(f"{p.spot.obj.name} stands so far from the world's origin that Blender draws it in steps of {_short(step * metres * 1000)} mm. The move is stored right in the shape but will not be seen right. Bring the scene closer to its origin")
+    for r in p.rows:
+        k = r["field"]
+        if p.way != "change" or r["how"] not in ("set", "add") or _shown(r["before"]) == r["after"] or p.spot.at(r["rel"]).bl_rna.properties[k].type != "FLOAT":
+            continue
+        a, b = ops_rna._numbers(r["after"]), ops_rna._numbers(r["before"])
+        c = _f32(a)
+        gap, move = max(abs(x - y) for x, y in zip(a, c)), max(abs(x - y) for x, y in zip(a, b))
+        if gap > 0.01 * move:
+            raise OpError(f"{k} is {_shown(r['before'])}, and Blender can't store a change this small there: it would become {_shown(_like(c, r['before']))}. Nothing was changed")
+        r["after"] = _like(c, r["before"])
+    p.empty = all(r["before"] == r["after"] for r in p.rows)
+
+
+def _compare(p, spot, surface, copies, world_was, resolve):
+    if copies is not None:
+        c = _copies(spot.obj)
+        if c is None or len(c) != len(copies):
+            p.also["copies"] = f"{0 if c is None else len(c)} copies stand on it instead of {len(copies)}"
+        else:
+            p.also["copies"] = {"changed": int((c != copies).any(axis=1).sum()), "of": len(c)}
+    now = _surface(spot.obj)
+    if surface is not None and now is not None:
+        if len(surface) != len(now):
+            p.also["surface"] = f"the finished surface has {len(now)} points instead of {len(surface)}"
+        elif len(now):
+            far = np.linalg.norm(now - surface, axis=1)
+            most = float(far.max())
+            p.also["surface"] = {"points_moved": int((far > 0).sum()), "of": len(now), "most_mm": float(f"{most * 1000:.4g}")}
+            if most == 0 and p.world is not None:
+                p.notes.append("the finished surface does not change: a modifier or a constraint hides this edit")
+            asked = float(np.linalg.norm(p.world)) if p.world is not None and p.way == "change" else 0
+            if asked and most > 2 * asked:
+                say = f"the surface moves up to {_short(most * 1000)} mm for a move of {_short(asked * 1000)} mm" + (", because a tube turns about its own length when its path bends" if spot.pts is not None and spot.pts.kind == "curve" else "")
+                if most <= 5 * asked or resolve.get("surface") == "allow":
+                    p.notes.append(say)
+                elif "surface" in resolve:
+                    raise OpError("surface: the only answer is allow. Otherwise move the point another way, or give its neighbours fixed handles")
+                else:
+                    p.conflicts.append({"id": "surface", "say": say + ". Look at it with exact_options first", "choices": ["allow"]})
+    if spot.bend is not None and p.world is not None and world_was is not None:
+        got = _place(spot) - world_was
+        if np.linalg.norm(got - p.world) > max(1e-6, 0.02 * np.linalg.norm(p.world)):
+            p.notes.append(f"where it is seen, the point lands {_short(float(np.linalg.norm(got - p.world)) * 1000)} mm beside what was asked: the modifiers do not bend evenly here")
+    if spot.place == "location" and p.world is not None and world_was is not None:
+        got = _place(spot) - world_was
+        if np.linalg.norm(got - p.world) > max(1e-6, 0.05 * np.linalg.norm(p.world)) + float(np.spacing(np.float32(np.abs(world_was).max()))):
+            p.notes.append(f"in the world it moves {_short(float(np.linalg.norm(got)) * 1000)} mm, not {_short(float(np.linalg.norm(p.world)) * 1000)} mm: a constraint or the animation of its parent holds it")
+
+
+def _frames(p):
+    sc = bpy.context.scene
+    return {"from": sc.frame_start, "to": sc.frame_end, "why": "the edit is the same in every frame, so each one that shows it changes. Its shadow and reflection can change others too"}
+
+
+def _brief(p):
+    res = {"id": p.id, "do": p.way, "target": p.spot.address if p.spot else None, "plan": p.digest}
+    if p.meaning:
+        res["meaning"] = p.meaning
+    res["changes"] = [{"what": r["field"] if not r["rel"] else f"{r['field']} of the point {'before' if r['rel'] < 0 else 'after'}", "from": _shown(r["before"]), "to": _shown(r["after"])} for r in p.rows if r["before"] != r["after"]]
+    if p.stored and p.way == "change":
+        res["stored"] = p.stored
+    if p.also:
+        res["also"] = p.also
+    if p.screen:
+        res["screen"] = p.screen
+    if res["changes"]:
+        res["frames"] = _frames(p)
+    res["conflicts"], res["notes"] = p.conflicts, p.notes
+    if p.conflicts:
+        res["ask"] = "Nothing is written until each conflict has an answer in resolve: " + "; ".join(f"{c['id']}: {' or '.join(c['choices'])}" for c in p.conflicts)
+    return res
+
+
+# ---------------------------------------------------------------- tools
+
+def _listed():
+    out = []
+    for k, e in _entries("notes").items():
+        n = _load(e)
+        row = {"id": k, "state": "in the scene" if n["state"] == "in" else "taken out", "about": n["called"], "meaning": n.get("meaning")}
+        try:
+            spot, ask = _again(n, k)
+            row["target"] = spot.address if spot else ask["choices"]
+        except OpError as err:
+            row["target"], row["problem"] = None, str(err)
+        out.append({a: b for a, b in row.items() if b is not None or a == "target"})
+    marks = []
+    for k in _entries("marks"):
+        try:
+            marks.append({"mark": k, "target": _marked(k).address})
+        except OpError as err:
+            marks.append({"mark": k, "target": None, "problem": str(err)})
+    return {"edits": out, "marks": marks}
+
+
+def op_exact_plan(args):
+    if not args:
+        return _listed()
+    p = _work({k: v for k, v in args.items() if k != "plan"})
+    _keep_plan(p, args)
+    return {**_brief(p), "scene_changed": False}
+
+
+def _keep_plan(p, args):
+    if p.spot is not None:
+        _PLANS[p.digest] = {"args": {k: v for k, v in args.items() if k != "plan"}, "parts": p.parts, "side": p.spot.side, "uid": (p.spot.obj or p.spot.root).session_uid,
+                            "sig": p.spot.pts.sign(p.spot.i) if p.spot.pts is not None else None, "sub": p.spot.sub, "called": p.spot.address, "body": _body(p.spot.obj or p.spot.root)}
+        while len(_PLANS) > 256:
+            _PLANS.popitem(last=False)
+
+
+def _body(root):
+    """What tells one object from another like it when its name is gone."""
+    if not isinstance(root, bpy.types.Object):
+        return [root.name]
+    return [root.type, root.parent.name if root.parent else None, [list(r) for r in root.matrix_basis]]
+
+
+def _alike(old):
+    """The things in a file that was opened again that could be the one a plan was about."""
+    kind = old["called"].split("/")[0]
+    pool = [q for q in (getattr(bpy.data, kind) if kind in ops_rna.ROOTS else [bpy.context.scene]) if not _gone(q)]
+    if old["sig"] is None:
+        name = old["called"].split("/")[1:2]
+        same = [q for q in pool if _body(q) == old["body"]]
+        return [q for q in same if [q.name] == name] or same
+    out, looked, total = [], {}, 0
+    for q in pool:
+        if not isinstance(q, bpy.types.Object) or not points.supported(q.data):
+            continue
+        if q.data not in looked:
+            pts = points.Points(q.data)
+            total += len(pts)
+            if total > points.MOST_POINTS:
+                break
+            i, _way, maybe = pts.find(old["sig"])
+            here = i is not None or any((pts.co[j] == np.array(old["sig"]["co"], np.float32)).all() for j in maybe)
+            looked[q.data] = here
+        if looked[q.data]:
+            out.append(q)
+    return [q for q in out if _body(q) == old["body"]] or out
+
+
+def _another(p, want):
+    """True when a twin took the name since the plan was made: the same shape in the same place, but not the thing that was shown."""
+    old = _PLANS.get(want)
+    root = p.spot and (p.spot.obj or p.spot.root)
+    return bool(old and root and root.session_uid != old["uid"] and any(q.session_uid == old["uid"] for name in ops_rna.ROOTS for q in getattr(bpy.data, name)))
+
+
+def _stale(want, args):
+    """The plan no longer fits. Say what is different, find the target again, and show what the same wish would do now."""
+    old = _PLANS.get(want)
+    base = "nothing was written: this plan is stale. "
+    if old is None:
+        return base + "The scene or the request has changed since it was made, or Blender was started again. Call exact_plan again and look at what is different"
+    if {k: v for k, v in args.items() if k != "plan"} != old["args"]:
+        return base + "The request is not the one the plan was made for. Call exact_plan with the new request"
+    root = next((q for name in ops_rna.ROOTS for q in getattr(bpy.data, name) if q.session_uid == old["uid"]), None)
+    if root is None:  # another file was opened, or this one again: every number Blender gives a thing is new then
+        same = _alike(old)
+        if len(same) > 1:
+            return base + f"{old['called']} could be any of these now: {', '.join(q.name for q in same[:8])}. Call exact_plan again with the one that is meant"
+        root = same[0] if same else None
+    if root is None:
+        return base + f"{old['called']} is not there any more"
+    ask = dict(old["args"])
+    named = "target" in ask and not str(ask["target"]).startswith("mark:")
+    if named and old["sig"] is not None:
+        try:
+            spot, which = _again({"root": root, "sig": old["sig"], "side": old["side"], "called": old["called"]}, "the plan")
+        except OpError as e:
+            return base + str(e)
+        if which:
+            return base + f"{which['say']} {', '.join(which['choices'])}"
+        ask["target"] = spot.address
+    elif named:
+        ask["target"] = Spot(root, old["sub"]).address
+    if named:
+        seen.forget(ask["target"].removesuffix("/handle_left").removesuffix("/handle_right"))
+    try:
+        p = _work(ask)
+    except OpError as e:
+        return base + f"The same wish can't be done now: {e}"
+    _keep_plan(p, ask)
+    new = p.parts
+    # A renamed object has the same parts under another name, so they are compared by their order too.
+    diff = [k for k in new if new[k] not in old["parts"].values()]
+    renamed = old["called"].split("/")[1:2] != p.spot.address.split("/")[1:2]
+    if renamed:
+        diff.append(f"the name, which is {(p.spot.obj or p.spot.root).name} now")
+    b = _brief(p)
+    fresh = {k: b[k] for k in ("target", "plan", "changes", "also", "screen", "conflicts") if b.get(k)}
+    return base + f"Different now: {', '.join(diff) or 'the scene'}. " + (f"The target was found again as {ask['target']}. " if ask.get("target") and ask["target"] != old["args"].get("target") else "") + \
+        f"The same wish would now do this: {json.dumps(fresh)}. Show it, and if it is still wanted call exact_apply with {json.dumps({**ask, 'plan': p.digest})}"
+
+
+def op_exact_apply(args):
+    want = args.get("plan")
+    if not isinstance(want, str) or not want:
+        raise OpError("call exact_plan with the same request first and pass its plan value")
+    for k, e in _entries("notes").items():
+        n = json.loads(e[1]["json"])
+        if want in n["plans"]:
+            return {"id": k, "already_applied": True, "changed": False, "state": "in the scene" if n["state"] == "in" else "taken out"}
+    ask = {k: v for k, v in args.items() if k != "plan"}
+    try:
+        p = _work(ask)
+    except OpError:
+        if want in _PLANS and ask == _PLANS[want]["args"]:
+            raise OpError(_stale(want, ask))
+        raise
+    if p.digest != want or _another(p, want):
+        raise OpError(_stale(want, ask))
+    if p.conflicts:
+        raise OpError("nothing was written; first answer: " + "; ".join(f"{c['id']} ({c['say']}) choices: {', '.join(c['choices'])}" for c in p.conflicts[:6]))
+    res = _brief(p)
+    if p.empty and p.way == "change":
+        return {**res, "changed": False, "notes": [*p.notes, "it is like this already"]}
+    if len(_entries("notes")) >= MOST and p.old is None:
+        raise OpError(f"the file holds {MOST} edits already. Forget old ones with exact_mark")
+    q = _work(ask, commit=True)
+    _record(q, args, want)
+    seen.forget(q.spot.address)
+    return {**res, "notes": list(dict.fromkeys([*res["notes"], *q.notes])), "changed": True}
+
+
+def _turn(note, rows=()):
+    """Say a note the way the spline runs now that it was reversed: left is right, before is after, and tilt is counted the other way."""
+    flip = {"handle_left": "handle_right", "handle_right": "handle_left", "handle_left_type": "handle_right_type", "handle_right_type": "handle_left_type"}
+    for q in [*note.get("rows", []), *rows]:
+        q["rel"], q["field"] = -q["rel"], flip.get(q["field"], q["field"])
+        if q["field"] == "tilt":
+            for k in ("before", "after", "base"):
+                if k in q:
+                    q[k] = -q[k]
+    note["around"] = [[-a, flip[h], b, c] for a, h, b, c in note.get("around", [])]
+    note["side"] = flip.get(note.get("side"))
+
+
+def _record(p, args, plan):
+    spot, old = p.spot, p.old
+    for (kind, k), (i, way) in p.others_were.items():
+        if way < 0:
+            n = _load(_entries(kind)[k])
+            _turn(n)
+            _save(kind, k, n)
+    if spot.way < 0:
+        turned = {"side": spot.side, "around": p.around_new}
+        _turn(turned, p.rows)
+        if old:
+            _turn(old)
+        spot.way, spot.side, p.around_new = 1, turned["side"], turned["around"]
+    if p.way != "change":
+        note = old
+        note["state"] = "out" if p.way == "undo" else "in"
+        note["plans"] = [*note["plans"], plan][-40:]
+        were = [dict(q) for q in note["rows"]]
+        changed = {(r["rel"], r["field"]): r for r in p.rows}
+        for q in note["rows"]:
+            r = changed.get((q["rel"], q["field"]))
+            if r is not None:
+                q["after" if p.way == "undo" else "before"], q["before" if p.way == "undo" else "after"] = r["before"], r["after"]
+        _follow_on(p, note, were)
+        if p.way == "undo" and note.get("was") is not None:
+            _give_back(p, note)
+    else:
+        rows = []
+        for r in p.rows:
+            rows.append({"rel": r["rel"], "field": r["field"], "how": r["how"], "before": r.get("base", r["before"]), "after": r["after"]})
+        if old:
+            have = {(r["rel"], r["field"]) for r in rows}
+            rows += [q for q in old["rows"] if (q["rel"], q["field"]) not in have]
+            rows = [r for r in rows if r["before"] != r["after"]]
+        note = {"state": "in", "rows": rows, "plans": [*p.sent, plan][-40:], "meaning": p.meaning or ", ".join(f"{k} {_shown(v)}" for k, v in p.asked.items()),
+                "asked": {k: v for k, v in args.items() if k not in ("plan", "resolve")}, "called": spot.address, "side": spot.side, "sub": spot.sub,
+                "root": spot.obj if spot.pts is not None and spot.obj else spot.root, "scene": old["scene"] if old else None,
+                "was": getattr(p, "first", None) or (old["was"] if old else None), "around": [] if old else p.around_new}
+    if spot.pts is not None:
+        spot.refresh()
+        note["sig"] = spot.pts.sign(spot.i)
+    _save("notes", p.id, note)
+    _sign_the_rest(p)
+
+
+def _sign_the_rest(p):
+    """Other notes and marks on this shape remember the point next to them, which this edit just moved."""
+    if p.spot.pts is None or p.spot.obj is None:
+        return
+    for kind in ("notes", "marks"):
+        for k, e in _entries(kind).items():
+            n = _load(e)
+            if n.get("sig") is None or n["root"] != p.spot.obj or kind == "notes" and k == p.id:
+                continue
+            i, _way = p.others_were.get((kind, k), (None, 1))
+            if i is not None:
+                n["sig"] = p.spot.pts.sign(i)
+                _save(kind, k, n)
+
+
+def _follow_on(p, note, rows):
+    """A later edit of the same number started from this one's result (rows, as they were). It starts from what is there now."""
+    a, b = ("after", "before") if p.way == "undo" else ("before", "after")
+    wrote = {(r["rel"], r["field"]): r for r in p.rows}
+    for k, e in _entries("notes").items():
+        n = _load(e)
+        if k == p.id or n["state"] != "in" or n["root"] != note["root"] or n["sub"] != note["sub"]:
+            continue
+        if n.get("sig") is not None and p.others_were.get(("notes", k), (None,))[0] != p.spot.i:
+            continue
+        hit = False
+        for q in n["rows"]:
+            for r in rows:
+                if (q["rel"], q["field"]) != (r["rel"], r["field"]):
+                    continue
+                if q["before"] == r[a]:
+                    q["before"], hit = r[b], True
+                w = wrote.get((r["rel"], r["field"]))
+                if w is not None and q["after"] == w["before"]:
+                    q["after"], hit = w["after"], True
+        if hit:
+            _save("notes", k, n)
+
+
+def _give_back(p, note):
+    """An edit that gave an object its own copy of a shared shape: when the copy is the same again, share again."""
+    o, first = p.spot.obj, note["was"]
+    mine = [k for k, e in _entries("notes").items() if k != p.id and _load(e)["root"] == o and _load(e)["state"] == "in" and _load(e).get("sig")]
+    if p.spot.pts.data == first:
+        return
+    if mine:
+        p.notes.append(f"{o.name} keeps its own copy of the shape, because {', '.join(mine[:6])} changed it too")
+        return
+    a = Raw(p.spot).was
+    b = Raw(Spot(first, [], None, points.Points(first), 0)).was if len(points.Points(first)) == len(p.spot.pts) else None
+    if b is None or len(a) != len(b) or any(x.tobytes() != y.tobytes() for x, y in zip(a, b)):
+        p.notes.append(f"{o.name} was reshaped since, so it keeps its own copy of the shape")
+        return
+    p.notes.append(f"{o.name} shares its shape with {', '.join(q.name for q in _users(first)[:6]) or first.name} again")
+    copy = p.spot.pts.data
+    o.data = first
+    if copy.users == 0:
+        bpy.data.batch_remove([copy])
+    p.spot.pts = points.Points(first)
+    p.spot.root = first
+    note["was"] = None
+
+
+def op_exact_mark(args):
+    """Name a thing in the file, so that it can be found after any change by hand."""
+    name = _ident(args.get("name"), "a mark")
+    if args.get("remove"):
+        if name in _entries("marks"):
+            _drop("marks", name)
+            return {"mark": name, "removed": True}
+        if name in _entries("notes"):
+            state = json.loads(_entries("notes")[name][1]["json"])["state"]
+            _drop("notes", name)
+            return {"edit": name, "forgotten": True, "notes": ["its change stays in the scene and can't be taken back by itself any more"] if state == "in" else []}
+        raise OpError(f"there is no mark or edit {name!r}")
+    if len(_entries("marks")) >= MOST:
+        raise OpError(f"the file holds {MOST} marks already")
+    spot = _spot(args.get("target"))
+    if spot.root == bpy.context.scene and not spot.sub:
+        raise OpError("mark something inside the scene, not the scene itself")
+    old = _entries("marks").get(name)
+    _save("marks", name, {"called": spot.address, "side": spot.side, "sub": spot.sub, "sig": spot.pts.sign(spot.i) if spot.pts is not None else None,
+                          "root": spot.obj if spot.pts is not None and spot.obj else spot.root, "scene": _load(old)["scene"] if old else None})
+    return {"mark": name, "target": spot.address, "use_as": f"mark:{name}"}
+
+
+# ---------------------------------------------------------------- finding
+
+def _ray(cam, x, y):
+    """Origin and direction in the world of the line of sight through a pixel."""
+    sc, r = bpy.context.scene, bpy.context.scene.render
+    k = r.resolution_percentage / 100
+    u, v = x / (r.resolution_x * k), 1 - y / (r.resolution_y * k)
+    a, b, _c, d = cam.data.view_frame(scene=sc)  # top right, bottom right, bottom left, top left
+    at = d + (a - d) * u + (b - a) * (1 - v)
+    m = cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized()
+    if cam.data.type == "ORTHO":
+        return m @ mathutils.Vector((at.x, at.y, 0)), (m.to_3x3() @ mathutils.Vector((0, 0, -1))).normalized()
+    return m.translation, (m.to_3x3() @ at).normalized()
+
+
+def _hit(origin, way, far=1e9):
+    ok, at, _n, _i, o, m = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), origin, way, distance=far)
+    if not ok:
+        return None
+    o = o.original
+    return {"at": at, "object": o, "copy": (m.translation - o.matrix_world.translation).length > 1e-6 or not np.allclose(np.array(m), np.array(o.matrix_world), atol=1e-5)}
+
+
+def _hidden(cam, at, o):
+    """The object that stands in front of a place, seen from a camera."""
+    m = cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
+    at = mathutils.Vector(at)
+    if cam.data.type == "ORTHO":
+        way = (m.to_3x3() @ mathutils.Vector((0, 0, -1))).normalized()
+        origin = at - way * max(0.0, (at - m.translation).dot(way))
+    else:
+        origin = m.translation
+        way = (at - origin).normalized()
+    far = (at - origin).length
+    h = _hit(origin, way, max(0.0, far - max(1e-5, far * 1e-6)))
+    if h is None or h["object"] == o and o.type != "MESH":  # a control point is inside its own tube
+        return None
+    return h["object"].name
+
+
+def _says(o, pts, i):
+    if pts.lines is None:
+        return "corner of the lattice cage" if pts.kind == "lattice" else "mesh point"
+    s = pts.line_of(i)
+    first, n, cyclic = pts.lines[s]
+    k = i - first
+    which = "the only point" if n == 1 else f"point {k + 1} of {n}" if cyclic or 0 < k < n - 1 else "first point, an open end" if k == 0 else "last point, an open end"
+    return which + (f" of spline {s + 1} of {len(pts.lines)}" if len(pts.lines) > 1 else "")
+
+
+def _made_by(o):
+    """Why what you see on an object is not its own points."""
+    mods = [m.name for m in o.modifiers if m.show_render and m.type not in ("ARMATURE", "HOOK")]
+    return f"modifiers change what you see: {', '.join(mods[:6])}" if mods else None
+
+
+def op_exact_find(args):
+    """Points that a description could mean, each with an address, and whether only one fits."""
+    unknown = set(args) - {"object", "which", "near", "within_mm", "pixel", "within_pixels", "camera", "frame", "spline", "limit"}
+    if unknown:
+        raise OpError(f"unknown: {', '.join(sorted(unknown))}")
+    sc = bpy.context.scene
+    was = (sc.frame_current, sc.frame_subframe)
+    if args.get("frame") is not None:
+        sc.frame_set(_int(args, "frame", None, -1048574, 1048574))
+    try:
+        return _found(args)
+    finally:
+        if (sc.frame_current, sc.frame_subframe) != was:
+            sc.frame_set(was[0], subframe=was[1])
+
+
+def _found(args):
+    limit = _int(args, "limit", 6, 1, 50)
+    which = _choice(args, "which", "any", ("any", "ends", "first", "last", "selected"))
+    near, pixel = args.get("near"), args.get("pixel")
+    if near is not None and pixel is not None:
+        raise OpError("give near or pixel, not both")
+    if near is None and pixel is None and which == "any":
+        raise OpError("say which point: which (ends, first, last, selected), near (a place in the world) or pixel (a place in the picture)")
+    notes, cam, hit = [], None, None
+    if pixel is not None or args.get("camera"):
+        cam = _camera(args)
+    if args.get("object"):
+        pool = [_obj(_name(args, "object"))]
+        if not points.supported(pool[0].data):
+            raise OpError(f"{pool[0].name} has no points of its own. Its place is the address objects/{pool[0].name}")
+    else:
+        pool = [o for o in bpy.context.view_layer.objects if o is not None and o.visible_get() and points.supported(o.data)]
+    if pixel is not None:
+        x, y = ops._vec(args, "pixel", None, 0, 65536, 2)
+        hit = _hit(*_ray(cam, x, y))
+    rows, total = [], 0
+    for o in pool:
+        if o.mode == "EDIT":
+            o.update_from_editmode()
+        pts = points.Points(o.data)
+        total += len(pts)
+        if total > points.MOST_POINTS:
+            raise OpError(f"more than {points.MOST_POINTS:,} points to look through. Name the object")
+        if not len(pts):
+            continue
+        pick = np.ones(len(pts), bool)
+        if which in ("ends", "first", "last"):
+            if pts.lines is None:
+                if args.get("object"):
+                    raise OpError(f"{o.name} is a {pts.kind}, whose points have no first, last or ends. Use near, pixel or selected")
+                continue
+            pick[:] = False
+            for first, n, cyclic in pts.lines:
+                if n and not cyclic:
+                    pick[[q for q, w in ((first, "first"), (first + n - 1, "last")) if which in ("ends", w)]] = True
+        elif which == "selected":
+            pick = _selected(o, pts)
+        if args.get("spline") is not None:
+            if pts.lines is None:
+                raise OpError(f"{o.name} has no splines")
+            k = _int(args, "spline", None, 0, len(pts.lines) - 1)
+            keep = np.zeros(len(pts), bool)
+            keep[pts.lines[k][0]:pts.lines[k][0] + pts.lines[k][1]] = True
+            pick &= keep
+        at = np.nonzero(pick)[0]
+        if not len(at):
+            continue
+        m = _matrix(o)
+        posed = _posed(o) if o.mode != "EDIT" else None
+        world = posed[at] if posed is not None else pts.co[at].astype(float) @ m[:3, :3].T + m[:3, 3]
+        if near is not None:
+            far = np.linalg.norm(world - np.array(ops._vec(args, "near", None, -1e9, 1e9)), axis=1)
+        elif pixel is not None:
+            far = _pixels(cam, world, x, y)
+        else:
+            far = np.zeros(len(at))
+        for q in np.argsort(far, kind="stable")[:limit * 4].tolist():
+            if np.isfinite(far[q]):
+                rows.append((float(far[q]), o, pts, int(at[q]), world[q]))
+    rows.sort(key=lambda r: r[0])
+    reach = None
+    if near is not None:
+        reach = _num(args, "within_mm", 1000.0, 1e-6, 1e9) / 1000
+    elif pixel is not None:
+        reach = _num(args, "within_pixels", 12.0, 0.1, 10000)
+    if reach is not None:
+        rows = [r for r in rows if r[0] <= reach]
+    out, plain = [], []
+    for far, o, pts, i, world in rows[:max(limit * 3, 24) if cam else limit]:
+        address = f"objects/{o.name}/data/{pts.address(i)}"
+        row = {"target": address, "is": _says(o, pts, i), "at": [round(v, 6) for v in world.tolist()]}
+        if near is not None:
+            row["mm_away"] = float(f"{far * 1000:.4g}")
+        if cam:
+            px = _project(cam, world)
+            row["pixel"] = [round(px[0], 1), round(px[1], 1)]
+            if pixel is not None:
+                row["pixels_away"] = round(far, 2)
+            r, k = bpy.context.scene.render, bpy.context.scene.render.resolution_percentage / 100
+            if px[2] <= 0 or not (0 <= px[0] <= r.resolution_x * k and 0 <= px[1] <= r.resolution_y * k):
+                row["in_picture"] = False
+            hid = _hidden(cam, world, o)
+            if hid:
+                row["hidden_by"] = hid
+        if len(_users(o.data)) > 1:
+            row["shared_with"] = [q.name for q in _users(o.data) if q != o][:6]
+        why = _made_by(o)
+        if why:
+            row["note"] = why
+        out.append(row)
+        if "hidden_by" not in row:
+            plain.append((far, row))
+        passed = []
+        ops_rna._resolve(address, passed)
+        seen.remember(address, passed)
+    out.sort(key=lambda r: "hidden_by" in r)
+    out = out[:limit]
+    # One answer only when it is clearly the nearest of those in sight.
+    sure = len(plain) == 1 or len(plain) > 1 and reach is not None and plain[1][0] > max(plain[0][0] * 3, reach * 0.35)
+    res = {"found": len(rows), "sure": bool(sure), "points": out, "notes": notes}
+    if hit is not None:
+        res["surface"] = {"object": hit["object"].name, "at": [round(v, 6) for v in hit["at"]]}
+        if hit["copy"]:
+            res["surface"]["copy"] = True
+            notes.append(f"what is seen there is a copy of {hit['object'].name}, made by a scatter, an array or Geometry Nodes. Changing {hit['object'].name} changes every copy. "
+                         "To change one, take it out first (world_own promote for a plant of an editable world)")
+    if pixel is not None:
+        notes.append("a pixel is not a point of a shape: these are the points nearest to it in the picture. To correct only the picture, use a mask in the compositor instead")
+    if sure:
+        res["target"] = plain[0][1]["target"]
+    elif out:
+        res["ask"] = f"{len(plain) or len(rows)} points fit{'' if plain else ', all hidden from this camera'}. Show them with exact_options (show) and ask which one is meant"
+    else:
+        res["ask"] = "no point fits. Look wider (within_pixels, within_mm) or name the object"
+    return res
+
+
+def _pixels(cam, world, x, y):
+    """Distance in the picture of many places at once. Behind the camera is infinitely far."""
+    r, c = bpy.context.scene.render, cam.data
+    k = r.resolution_percentage / 100
+    m = np.linalg.inv(np.array(cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized(), float))
+    local = world @ m[:3, :3].T + m[:3, 3]
+    a, b, _q, d = [np.array(v, float) for v in c.view_frame(scene=bpy.context.scene)]
+    z = -local[:, 2]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s = np.ones(len(z)) if c.type == "ORTHO" else -a[2] / z
+        u, v = (local[:, 0] * s - d[0]) / (a[0] - d[0]), (local[:, 1] * s - b[1]) / (a[1] - b[1])
+        far = np.hypot(u * r.resolution_x * k - x, (1 - v) * r.resolution_y * k - y)
+    far[~(z > 0)] = np.inf
+    return far
+
+
+def _selected(o, pts):
+    out = np.zeros(len(pts), bool)
+    if pts.kind == "curve":
+        for (first, n, _c), s in zip(pts.lines, o.data.splines):
+            items, name = (s.bezier_points, "select_control_point") if s.type == "BEZIER" else (s.points, "select")
+            a = np.zeros(n, bool)
+            items.foreach_get(name, a)
+            out[first:first + n] = a
+    elif pts.kind == "hair":
+        a = o.data.attributes.get(".selection")
+        if a is not None and a.domain == "POINT":
+            a.data.foreach_get("value", out)
+    else:
+        (o.data.vertices if pts.kind == "mesh" else o.data.points).foreach_get("select", out)
+    return out
+
+
+# ---------------------------------------------------------------- pictures
+
+def _close_up(cam, at, wide):
+    """A camera at the same place that looks at one spot through a longer lens, so what hides what stays true."""
+    c, sc = cam.data.copy(), bpy.context.scene
+    c.animation_data_clear()  # a render goes to the frame again, and keys would put the lens of the first camera back
+    o = bpy.data.objects.new("bgmcp close-up", c)
+    sc.collection.objects.link(o)
+    m = cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized()
+    at = mathutils.Vector(at)
+    c.shift_x = c.shift_y = 0
+    if c.type == "ORTHO":
+        off = m.inverted() @ at
+        o.matrix_world = mathutils.Matrix.Translation(m.to_3x3() @ mathutils.Vector((off.x, off.y, 0))) @ m
+        c.ortho_scale = wide
+    else:
+        way = at - m.translation
+        turn = (m.to_3x3() @ mathutils.Vector((0, 0, -1))).rotation_difference(way)
+        o.matrix_world = mathutils.Matrix.LocRotScale(m.translation, turn @ m.to_quaternion(), None)
+        lens = c.lens
+        size = c.sensor_height if c.sensor_fit == "VERTICAL" else c.sensor_width
+        c.type = "PERSP"
+        c.lens = min(max(size * way.length / wide, 1), 1e6)
+        c.dof.aperture_fstop = min(max(c.dof.aperture_fstop * c.lens / lens, 0.1), 1e6)  # the same opening, so the same blur
+        c.clip_start = min(c.clip_start, max(way.length * 0.01, 1e-4))
+    bpy.context.view_layer.update()
+    return o
+
+
+def _ringed(path):
+    """Draw a ring around the middle of a picture."""
+    im = bpy.data.images.load(path)
+    try:
+        w, h = im.size
+        a = np.empty(w * h * im.channels, np.float32)
+        im.pixels.foreach_get(a)
+        a = a.reshape(h, w, im.channels)
+        yy, xx = np.mgrid[:h, :w]
+        far, r = np.hypot(xx - w / 2, yy - h / 2), min(w, h) * 0.12
+        a[np.abs(far - r) < max(1.5, h / 200)] = [1, 0.35, 0, 1][:im.channels]
+        a[np.abs(far - r - max(2, h / 130)) < max(0.8, h / 400)] = [0, 0, 0, 1][:im.channels]
+        im.pixels.foreach_set(a.ravel())
+        im.file_format = "PNG"
+        im.save()
+    finally:
+        bpy.data.images.remove(im)
+
+
+def op_exact_options(args):
+    """Close-up pictures: the points that could be meant, or versions of an edit next to the scene as it is."""
+    unknown = set(args) - {"show", "options", "camera", "frame", "close_up_mm", "folder", "engine", "width", "samples", "id", "target"}
+    if unknown:
+        raise OpError(f"unknown: {', '.join(sorted(unknown))}")
+    show, rows = args.get("show"), args.get("options")
+    if (show is None) == (rows is None):
+        raise OpError("give show (addresses to look at) or options (versions of an edit)")
+    if show is not None and (not isinstance(show, list) or not 1 <= len(show) <= 6):
+        raise OpError("show is a list of 1 to 6 addresses")
+    sc, was = bpy.context.scene, (bpy.context.scene.frame_current, bpy.context.scene.frame_subframe)
+    if args.get("frame") is not None:
+        sc.frame_set(_int(args, "frame", None, -1048574, 1048574))
+    cam, near = _camera(args), None
+    look = {k: args[k] for k in ("folder", "engine", "width", "samples") if k in args}
+    look.setdefault("width", 480)
+    try:
+        if show is not None:
+            return _show(show, cam, args, look)
+        base = {k: args[k] for k in ("id", "target", "camera", "frame") if k in args}
+        spot = None
+        try:
+            spot = _spot(args["target"]) if args.get("target") else _again(_load(_entries("notes")[args["id"]]), args["id"])[0]
+        except KeyError:
+            raise OpError("give the target of the edit")
+        at = _place(spot) if spot else None
+        if at is None and spot is not None and isinstance(spot.root, bpy.types.Object):
+            at = _matrix(spot.root)[:3, 3]
+        if at is None:
+            wide = None
+        else:
+            moves = [np.linalg.norm(np.array(ops._vec(r["move"], "by", None, -1e9, 1e9))) * TO_METRES.get(r["move"].get("unit"), 0) for r in rows if isinstance(r, dict) and isinstance(r.get("move"), dict) and "by" in r["move"]] if isinstance(rows, list) else []
+            wide = _num(args, "close_up_mm", min(max([20 * m * 1000 for m in moves] + [20.0]), 1e6), 0.01, 1e7) / 1000
+            near = _close_up(cam, at, wide)
+
+        def make(row, shoot):
+            p = _work({**base, **row}, shoot=shoot)
+            _keep_plan(p, {**base, **row})
+            b = _brief(p)
+            drawn = not p.empty and p.spot is not None
+            return {k: b[k] for k in ("plan", "changes", "stored", "also", "conflicts", "ask", "notes") if b.get(k)} | ({"image": True} if drawn else {})
+        res = _same_camera({**look, "options": rows, "camera": (near or cam).name}, {"move", "set", "add", "handles", "neighbours", "keep", "resolve", "tolerance_mm"}, make)
+        res["camera"] = cam.name
+        if near:
+            res["close_up_mm"] = round(wide * 1000, 3)
+        return {"target": spot.address if spot else None, "frame": sc.frame_current, **res, "scene_changed": False}
+    finally:
+        _throw(near)
+        if (sc.frame_current, sc.frame_subframe) != was:
+            sc.frame_set(was[0], subframe=was[1])
+
+
+def _throw(o):
+    if o is not None:
+        data = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.cameras.remove(data)
+
+
+def _show(show, cam, args, look):
+    spots = [_spot(s) for s in show]
+    places = [_place(s) for s in spots]
+    if any(q is None for q in places):
+        raise OpError("only things with a place can be shown")
+    gaps = [np.linalg.norm(a - b) for n, a in enumerate(places) for b in places[n + 1:]]
+    wide = _num(args, "close_up_mm", float(np.clip(max(gaps, default=0.1) * 1500, 20, 1e6)), 0.01, 1e7) / 1000
+    out, folder = [], _ident(args.get("folder", "last"), "folder")
+    for n, (s, at) in enumerate(zip(spots, places)):
+        near = _close_up(cam, at, wide)
+        try:
+            # One picture at a time: the closer camera is another one for each.
+            _same_camera({**look, "folder": f"{folder}-{n + 1}"[:32], "options": [{"name": "point"}], "camera": near.name}, set(), lambda row, shoot: {})
+        finally:
+            _throw(near)
+        path = f"options/{folder}-{n + 1}"[:40] + "/now.png"
+        _ringed(os.path.join(ops.WORKSPACE, path))
+        row = {"number": n + 1, "target": s.address, "image": path}
+        hid = _hidden(cam, at, s.obj)
+        if hid:
+            row["hidden_by"] = hid
+        out.append(row)
+    return {"camera": cam.name, "close_up_mm": round(wide * 1000, 3), "points": out, "ask": "Each picture has a ring around one point. Ask which one is meant", "scene_changed": False}
+
+
+OPS = {"exact_find": op_exact_find, "exact_plan": op_exact_plan, "exact_apply": op_exact_apply, "exact_options": op_exact_options, "exact_mark": op_exact_mark}

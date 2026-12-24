@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-640 of 640 claims have a recorded run.
+634 of 634 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -111,7 +111,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 285 tools (460 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 285 tools (463 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 

@@ -150,6 +150,8 @@ def with_plants(op, arrays, read):
                     names = names + made
             for m in bpy.data.materials:  # what undo needs is no business of a game
                 notes += [(m, k, m[k]) for k in m.keys() if k.startswith("bgmcp_looks")] if not m.library else []
+            for s in bpy.data.scenes:
+                notes += [(s, "bgmcp_exact", s["bgmcp_exact"].to_dict())] if "bgmcp_exact" in s and not s.library else []
             for m, k, _v in notes:
                 del m[k]
                 m.update_tag()  # the exporter reads the evaluated copy

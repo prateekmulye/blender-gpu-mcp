@@ -1780,10 +1780,12 @@ OPS.update(ops_worlds.OPS)
 OPS["export_gltf"] = standing.with_plants(op_export_gltf, ops_worlds._layer_arrays, _read_export)
 
 from . import ops_editable  # noqa: E402
+from . import ops_exact  # noqa: E402
 from . import ops_look  # noqa: E402
 
 OPS.update(ops_editable.OPS)
 OPS.update(ops_look.OPS)
+OPS.update(ops_exact.OPS)
 
 from . import ops_building  # noqa: E402
 

@@ -123,7 +123,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("studio", "Publish immutable shared Blender collections and shot versions. Link explicit asset versions."),
     ("handoff", "Two-way AI video handoff: conditioning packs out (frames, depth, normals, edges, pose, exact camera), generated plates in, measured continuity check. No network: generation happens in the tool you choose."),
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
-    ("editable", "Worlds that stay editable: streams, bridges, trees and flowers from a short description, changed later in one line while everything an artist moved, reshaped, painted or animated by hand stays. Also adjusts hand-made materials without rewriting their nodes."),
+    ("editable", "Worlds that stay editable: streams, bridges, trees and flowers from a short description, changed later in one line while everything an artist moved, reshaped, painted or animated by hand stays. Also adjusts hand-made materials, and moves single points exactly."),
     ("buildings", "Buildings and small towns by rules: temples, houses, workshops, market squares, villages and farms from one short line, changed later while hand edits stay, and a check that walks to every door."),
     ("space", "Planets and beyond at true size: exact positions from a nanometer to light years, nested places (star, planet, port, ship), orbits, the shot's origin kept near the camera, flights from orbit to the ground."),
     ("layout", "Layout and framing: what hangs from what, placing things on surfaces and in line, what floats, collides or blocks a path, what each camera sees of the things that matter, and review sheets."),
@@ -165,6 +165,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_impossible::tools());
     v.extend(crate::tools_worlds::tools());
     v.extend(crate::tools_editable::tools());
+    v.extend(crate::tools_exact::tools());
     v.extend(crate::tools_building::tools());
     v.extend(crate::tools_layout::tools());
     v.extend(crate::tools_space::tools());

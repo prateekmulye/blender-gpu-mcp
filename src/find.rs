@@ -175,6 +175,13 @@ fn add_schema(doc: &mut Doc, schema: &Value) {
 const JOBS: &[&[&str]] = &[
     &["world_apply", "world_plan", "world_options"],
     &["look_apply", "look_plan", "look_options"],
+    &[
+        "exact_apply",
+        "exact_plan",
+        "exact_find",
+        "exact_options",
+        "exact_mark",
+    ],
 ];
 
 fn job(tool: &str) -> Option<&'static [&'static str]> {

@@ -2582,7 +2582,12 @@ def _same_camera(args, allowed, make):
     rows = args.get("options")
     if not isinstance(rows, list) or not 1 <= len(rows) <= 6 or any(not isinstance(q, dict) or set(q) - {"name", *allowed} for q in rows):
         raise OpError(f"options must list 1 to 6 of {{name, {', '.join(sorted(allowed))}}}")
-    names = [_ident(q.get("name"), "each option") for q in rows]
+    for q in rows:
+        try:
+            _ident(q.get("name"), "")
+        except OpError:
+            raise OpError(f"each option needs a name of 1 to 32 letters, digits, _ or -, because its picture is saved under it. {q.get('name')!r:.60} is not one")
+    names = [q["name"] for q in rows]
     if len(set(names)) != len(names) or "now" in names:
         raise OpError("each option needs a name of its own, and now is taken by the scene as it is")
     sc = _scene()

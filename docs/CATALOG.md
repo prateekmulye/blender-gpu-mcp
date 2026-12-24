@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 285 | 459,697 bytes |
+| `serve --toolsets all` | Everything at once | 285 | 463,020 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -40,7 +40,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [handoff](#handoff) | 3 |
 | [impossible](#impossible) | 10 |
 | [worlds](#worlds) | 13 |
-| [editable](#editable) | 9 |
+| [editable](#editable) | 14 |
 | [buildings](#buildings) | 3 |
 | [layout](#layout) | 6 |
 | [space](#space) | 5 |
@@ -639,7 +639,7 @@ List Blender's brushes by mode, or one brush's settings with their ranges and ch
 
 ### describe
 
-Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).
+Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op). Numbers asked for by name come with every digit Blender keeps, and an address that was read is held to what it named then.
 
 - **Nearby jobs:** `list_objects` (overview); `anim_info` (motion); `mesh_info` (geometry)
 - **Changes:** nothing in the scene
@@ -650,7 +650,7 @@ Inspect anything in Blender: a target's settings and values; with props or detai
 
 ### set_props
 
-Set any of Blender's settings on an addressed target, all or nothing, checked against Blender's types, ranges and enum names. File paths and driver expressions cannot be set.
+Set any of Blender's settings on an addressed target, all or nothing, checked against Blender's types, ranges and enum names. The reply lists what changed, what was not stored exactly, and which handles moved along. An address read earlier that names something else now (after a rename or a reversed curve) is refused. File paths and driver expressions cannot be set.
 
 - **Nearby jobs:** `set_material` (materials); `transform` (placing); `animate` (over time)
 - **Needs first:** target address from describe
@@ -2964,6 +2964,67 @@ Open a .blend from the workspace, such as one an artist worked on in Blender, in
 - **Replies with:** camera, missing_images, missing_linked_files, objects, scene, worlds_you_can_edit
 - **Check with:** `list_objects`, `world_state`
 - **Limits:** Replaces the open scene. Save a checkpoint first.
+
+### exact_find
+
+Find the point a person means, on a curve, cable, mesh, lattice or hair: the last point, the selected one, the one near a place, or the one under a pixel of the camera picture. Each comes with its address, its place, whether something hides it, and sure, which is false when more than one fits: then show them with exact_options and ask which one. Example: {"object":"Antenna","which":"last"}.
+
+- **Nearby jobs:** `describe` (every value of one item); `scene_check` (what the camera sees of whole objects)
+- **Needs first:** a curve, mesh, lattice or hair
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"object": "Antenna 2", "which": "ends"}`
+- **Replies with:** ask, found, notes, points, sure
+- **Check with:** `exact_options`
+- **Limits:** Points of the shape itself, not the ones a modifier makes. When sure is false, ask.
+
+### exact_plan
+
+Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {"id":"tip","target":"objects/Antenna/data/splines/0/bezier_points/3","move":{"by":[1,0,0],"unit":"mm","axes_of":"Hull"}}.
+
+- **Nearby jobs:** `describe` (values without a change); `world_plan` (a whole world); `look_plan` (a material)
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"add": {"radius": 0.1}, "id": "p", "target": "mark:plug"}`
+- **Replies with:** also, changes, conflicts, do, frames, id, notes, plan, scene_changed, screen, target
+- **Limits:** Looks only. Keyed or driven settings and shapes with shape keys are refused.
+
+### exact_apply
+
+Make one exact edit that was planned, or take it out again (undo) and leave all work done since, also after a rename, a reversed curve, or a file that was saved and reopened. If the thing or anything the plan depends on has changed, nothing is written: the reply says what is different, where the point is now, and what the same wish would do. The same plan sent twice happens once.
+
+- **Nearby jobs:** `set_props` (many settings at once, without a note to take them back); `transform` (place whole objects); `mesh_edit` (reshape many points of a mesh); `edit_keys` (what is animated)
+- **Needs first:** plan from exact_plan
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"plan": "db75c9d853806cea3864d6ae", "undo": "tip"}`
+- **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
+- **Check with:** `exact_plan`, `exact_options`
+- **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work.
+
+### exact_options
+
+Close-up pictures for one exact edit. show rings each of up to six points, to ask which one is meant. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {"id":"tip","target":"mark:tip","options":[{"name":"one","move":{"by":[1,0,0],"unit":"mm"}},{"name":"three","move":{"by":[3,0,0],"unit":"mm"}}]}.
+
+- **Nearby jobs:** `render` (the whole picture); `look_options` (finishes of a material)
+- **Needs first:** camera
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"engine": "cycles", "folder": "which", "samples": 16, "show": ["objects/Antenna 2/data/splines/0/bezier_points/0", "objects/Antenna 2/data/splines/0/bezier_points/3"]}`
+- **Replies with:** ask, camera, close_up_mm, points, scene_changed
+- **Limits:** Pictures only; the scene is put back to the bit.
+
+### exact_mark
+
+Name a point, handle, object or setting, so that mark:<name> still finds it after renames, reversals and added points. The name is kept in the .blend. remove takes a mark away, or forgets an edit and leaves its change in the scene for good.
+
+- **Nearby jobs:** `set_props` (rename a whole object)
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"name": "plug", "target": "objects/Comms mast/data/splines/0/bezier_points/0"}`
+- **Replies with:** mark, target, use_as
+- **Check with:** `exact_plan`
+- **Limits:** A mark is lost when its point is deleted. A name inside the file, not a tag on the shape.
 
 ## buildings
 

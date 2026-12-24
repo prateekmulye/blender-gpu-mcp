@@ -42,13 +42,13 @@ fn link() -> Value {
 pub fn tools() -> Vec<Tool> {
     let t = |n, d, s| Tool::new("advanced", n, d, s);
     vec![
-        t("describe", "Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).",
+        t("describe", "Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op). Numbers asked for by name come with every digit Blender keeps, and an address that was read is held to what it named then.",
           obj(json!({"target":target(ADDR),"props":{"type":"array","maxItems":128,"items":{"type":"string","maxLength":96}},
                      "detail":{"type":"boolean","description":"Include type, range, enum options and description for every setting."},
                      "types":{"type":"string","maxLength":64},"filter":{"type":"string","maxLength":64,"description":"Substring filter for types."},
                      "node":{"type":"string","maxLength":96},"op":{"type":"string","maxLength":96}}), &[])).read_only(),
-        t("set_props", "Set any of Blender's settings on an addressed target, all or nothing, checked against Blender's types, ranges and enum names. File paths and driver expressions cannot be set.",
-          obj(json!({"target":target(ADDR),"props":props(VALUES),"beyond_soft":soft()}), &["target","props"])),
+        t("set_props", "Set any of Blender's settings on an addressed target, all or nothing, checked against Blender's types, ranges and enum names. The reply lists what changed, what was not stored exactly, and which handles moved along. An address read earlier that names something else now (after a rename or a reversed curve) is refused. File paths and driver expressions cannot be set.",
+          obj(json!({"target":target(ADDR),"props":props(&format!("{VALUES} A name with dots steps into a block of the target: data.energy, render.fps.")),"expect":{"type":"object","maxProperties":128,"description":"Only write if these settings still have these values."},"beyond_soft":soft()}), &["target","props"])),
         t("modifier", "Add any of Blender's modifiers (BEVEL, BOOLEAN, NODES, SKIN, REMESH, SHRINKWRAP, CLOTH, FLUID, OCEAN, ...) with settings; NODES takes a node_group ref and named inputs. Removed again if anything fails. apply bakes it.",
           obj(json!({"object":name("Object."),"type":{"type":"string","minLength":2,"maxLength":48},"name":{"type":"string","minLength":1,"maxLength":63},
                      "props":props(VALUES),"inputs":props("NODES only: group input name to value, or {\"attribute\":\"name\"}."),
