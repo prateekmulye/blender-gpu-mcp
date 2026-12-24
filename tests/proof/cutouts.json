@@ -17,13 +17,17 @@
    "ok": 8,
    "refused": 0
   },
+  "color_manage": {
+   "ok": 3,
+   "refused": 0
+  },
   "cutout": {
    "ok": 9,
    "refused": 0
   },
   "cutout_load": {
-   "ok": 35,
-   "refused": 3
+   "ok": 41,
+   "refused": 1259
   },
   "keyframe": {
    "ok": 10,
@@ -31,10 +35,6 @@
   },
   "node_graph": {
    "ok": 12,
-   "refused": 0
-  },
-  "render": {
-   "ok": 3,
    "refused": 0
   },
   "render_animation": {

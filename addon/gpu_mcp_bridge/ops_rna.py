@@ -26,7 +26,7 @@ import mathutils
 import numpy as np
 
 from . import points, seen
-from .ops import OpError, _choice, _name, _obj, _pose_of, _respect_locks
+from .ops import TURNS_BY, OpError, _choice, _name, _obj, _pose_of, _respect_locks
 
 # bpy.data collections an address may start from. No texts, libraries,
 # screens, window managers, workspaces, sounds or cache files.
@@ -445,6 +445,20 @@ def _nearby(owner, k):
     return None
 
 
+def _turns(target, props, label):
+    """Refuse a rotation Blender would store and ignore: a thing turns by one kind of numbers, and rotation_mode says which."""
+    mode = props.get("rotation_mode", getattr(target, "rotation_mode", None))
+    if mode is None or not isinstance(target, (bpy.types.Object, bpy.types.PoseBone)):
+        return
+    live = TURNS_BY.get(mode, "rotation_euler") if isinstance(mode, str) else ""
+    for pre in ("", "delta_"):
+        idle = [k for k in (f"{pre}rotation_euler", f"{pre}rotation_quaternion", f"{pre}rotation_axis_angle") if k in props and k != pre + live]
+        if idle and pre + live not in props:
+            other = "transform with rotation_deg, which turns it whatever its mode is, or " if isinstance(target, bpy.types.Object) and not pre else ""
+            way = f"set_props with {pre + live}" if pre + live in target.bl_rna.properties else "rotation_mode XYZ first"
+            raise OpError(f"{label}: Blender ignores {idle[0]} here, because rotation_mode is {mode}. Use {other}{way}. Nothing was changed")
+
+
 def _apply_props(owner, props, label):
     """Validate every value first, then set in order; undo on any failure."""
     if not isinstance(props, dict):
@@ -453,7 +467,8 @@ def _apply_props(owner, props, label):
         raise OpError("set at most 128 properties per call")
     rna = owner.bl_rna.properties
     plan = []
-    for k, v in props.items():
+    _turns(owner, props, label)
+    for k, v in sorted(props.items(), key=lambda q: q[0] != "rotation_mode"):  # a new mode works out the numbers of a rotation again
         if k not in rna or k == "rna_type":
             close = [p.identifier for p in owner.bl_rna.properties if k.lower() in p.identifier.lower()][:8]
             near = _nearby(owner, k)

@@ -65,8 +65,8 @@ def proven():
 
 
 def pick(folder, known):
-    """The clearest call that ran for each tool: short, but with something in it."""
-    best = {}
+    """The clearest call that ran for each tool: short, but with something in it, and about the same thing as the tool before it."""
+    ran = {}
     for f in sorted(Path(folder).glob("*.jsonl")):
         for line in f.read_text(encoding="utf-8").splitlines():
             c = json.loads(line)
@@ -74,10 +74,16 @@ def pick(folder, known):
             if not c["ok"] or c["tool"] not in known or len(text) > MAX_EXAMPLE or "/tmp" in text:
                 continue
             thin = len(c["args"]) < min(2, len(known[c["tool"]]["args"]))
-            rank = (thin, len(text), text)
-            if c["tool"] not in best or rank < best[c["tool"]][0]:
-                best[c["tool"]] = (rank, {"example": c["args"], "gives": c["gives"]})
-    return {t: b for t, (_r, b) in best.items()}
+            ran.setdefault(c["tool"], {})[thin, len(text), text] = {"example": c["args"], "gives": c["gives"]}
+    best = {t: calls[min(calls)] for t, calls in ran.items()}
+    out = dict(best)
+    for t, calls in ran.items():
+        # an example that opens "job0" is no use after one that made "subject"
+        before = best.get(known[t]["needs"], {}).get("example", {}).get("name")
+        same = [r for r, c in calls.items() if before is not None and c["example"].get("name") == before]
+        if same:
+            out[t] = calls[min(same)]
+    return out
 
 
 def collect(exe, folder=None):
