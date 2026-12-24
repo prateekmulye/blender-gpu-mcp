@@ -11,6 +11,7 @@ the add-on's button puts it in a window of its own, for a second screen.
 import json
 import math
 import os
+import re
 import time
 
 import blf
@@ -28,6 +29,8 @@ MARK = 3.0        # seconds a box stays
 REST = 8.0        # seconds without a change before the view goes back to the whole scene
 HANDS = 20.0      # seconds the view is left alone after someone turned it
 PICTURE = 10.0    # seconds a finished render is shown
+HEAVY = (2_000_000, 20_000_000)  # triangles that are shown without materials: drawn by the processor, or by a graphics card
+CRAWL = 1.0       # seconds for one drawing from which on the view jumps, and is drawn only when it has something new
 LAG = 0.2         # seconds for one drawing that are too long
 MOST = 40         # boxes at once; more changes than this get one box around all
 SAMPLE = 400      # objects measured for one change
@@ -37,7 +40,7 @@ DOING = {
     "edit": "Editing", "export": "Exporting", "import": "Importing", "join": "Joining", "layout": "Laying out", "make": "Making",
     "new": "Making", "paint": "Painting", "place": "Placing", "plan": "Planning", "remove": "Removing", "render": "Rendering",
     "reset": "Clearing", "scatter": "Scattering", "sculpt": "Sculpting", "set": "Setting", "sim": "Simulating", "transform": "Moving",
-    "upgrade": "Upgrading",
+    "upgrade": "Upgrading", "open": "Opening", "save": "Saving", "clear": "Clearing", "act": "Animating", "animate": "Animating",
 }
 WHITE, SOFT, GOOD, BUSY, BAD = (1, 1, 1, 1), (1, 1, 1, 0.62), (0.35, 0.86, 0.5, 1), (1, 0.72, 0.2, 1), (1, 0.36, 0.32, 1)
 LONG = ("render", "bake", "sim")  # these can freeze the window for a while, so they are always announced first
@@ -65,8 +68,11 @@ class _View:
         self.failed = None
         self.due = time.monotonic()     # when the next step was asked for
         self.frame = 0.0                # seconds the last drawing took
+        self.cost, self.drawn = 0.0, 0  # the same for the latest one that was really drawn, and which one that was
+        self.said = None                # what the latest drawing told, where each one takes long
         self.slow = 0                   # how many times in a row drawing alone took too long
         self.plain = False              # simple shading, because this computer is too slow for more
+        self.simple = None              # the shading that suits the weight of the scene
         self.spent = 0.0                # seconds that requests took since the last step
         self.refill = False             # the layout was put back for a save
         self.staged = None              # how often it had been drawn when it got its layout
@@ -164,18 +170,21 @@ def _look_at(ball, region, space, nearest=0.0):
 
 def _words(op, args):
     parts = op.split("_")
-    if parts[0] in DOING:
+    if hands._only_reads(op):
+        said = ["Looking at", *([p for p in parts if p not in ("list", "info", "describe", "check", "get")] or ["the scene"])]
+    elif parts[0] in DOING:
         said = [DOING[parts[0]], *parts[1:]]
     elif parts[-1] in DOING:
         said = [DOING[parts[-1]], *parts[:-1]]
     else:
-        said = [parts[0].capitalize(), *parts[1:]]
-    names = next((args[k] for k in ("name", "object", "objects", "target", "output") if args.get(k)), "")
+        said = ["Working on", *parts]
+    names = next((args[k] for k in ("name", "object", "objects", "target", "output", "world", "dragon", "plants", "ground", "light", "path") if args.get(k)), "")
     if isinstance(names, list):
         names = _list([n for n in names if isinstance(n, str)])
     if not isinstance(names, str):
         names = ""
-    return " ".join(said), os.path.basename(names) if names == args.get("output") else names
+    said = ["file" if s == "blend" else s for s in said]
+    return " ".join(said), os.path.basename(names) if names in (args.get("output"), args.get("path")) else names
 
 
 def _list(names):
@@ -217,6 +226,8 @@ def end(req, reply, call, took):
     if op == "session_load" or op in hands.WHOLE:
         v.wrote = None  # a view that jumps with the file was not turned by anyone
     try:
+        if isinstance(op, str) and not hands._only_reads(op) and op not in ("ping", "hands", "session_save"):
+            _weigh(v)
         if op == "session_load":
             v.where.clear()
             _overview(v)
@@ -227,6 +238,27 @@ def end(req, reply, call, took):
     except Exception as e:  # noqa: BLE001 - keep building, stop showing
         v.failed = f"{type(e).__name__}: {e}"
         print("live view stopped:", v.failed, flush=True)
+
+
+def _weigh(v):
+    """Materials and shadows are left out before a heavy scene is drawn with them: one such drawing can take minutes."""
+    spot = _spot()
+    if spot is None or v.plain:
+        return
+    most = HEAVY[0 if re.search("llvmpipe|softpipe|swrast|software", gpu.platform.renderer_get(), re.I) else 1]
+    size, drawn = {}, 0  # Blender's own count leaves out what is scattered
+    for i in bpy.context.evaluated_depsgraph_get().object_instances:
+        if i.object.type == "MESH":
+            m = i.object.data
+            key = m.as_pointer()
+            if key not in size:
+                size[key] = len(m.loops) - 2 * len(m.polygons)
+            drawn += size[key]
+            if drawn > most:
+                break
+    want = "SOLID" if drawn > most else "MATERIAL"
+    if v.simple != want and spot[3].shading.type in ("SOLID", "MATERIAL"):
+        spot[3].shading.type = v.simple = want
 
 
 def _show(v, op, reply, call):
@@ -370,6 +402,9 @@ def _step(v):
     dt, v.ticked = min(now - v.ticked, 0.1), now
     spot = _spot()
     v.frame, v.spent = max(0.0, now - v.due - v.spent), 0.0  # what came later than asked and was not the assistant's work: Blender was drawing
+    if v.draws != v.drawn:
+        v.drawn, v.cost = v.draws, v.frame
+    crawl = v.cost > CRAWL
     # Reflections and shadows are worth nothing when the picture stutters.
     v.slow = 0 if v.frame < LAG else v.slow + 1
     if v.slow >= 4 and not v.plain and spot is not None:
@@ -401,7 +436,7 @@ def _step(v):
     v.marks = [m for m in v.marks if m[0] > now]
     if v.picture and v.picture[3] < now:
         v.picture = None
-    if v.changed and now - v.changed > REST:
+    if v.changed and now - v.changed > REST + (3 * v.cost if crawl else 0):
         v.changed = 0.0
         if not v.through:
             _overview(v)
@@ -409,7 +444,7 @@ def _step(v):
     if v.own:
         if v.refill:
             v.refill = False
-            _stage(spot[0], v.plain)
+            _stage(spot[0], v.plain or v.simple == "SOLID")
             return 0.1
         bpy.context.preferences.view.use_save_prompt = hands.ever()
         _keep_company(v, now)
@@ -421,12 +456,18 @@ def _step(v):
             r3 = space.region_3d
             v.now, v.wrote = (r3.view_location.copy(), r3.view_rotation.copy(), r3.view_distance), have
         elif v.goal:
-            part = 1 - math.exp(-dt * 3.5)
+            part = 1 if crawl else 1 - math.exp(-dt * 3.5)
             middle, turn, far = v.now
             v.now = (middle.lerp(v.goal[0], part), turn, math.exp(math.log(far) + (math.log(v.goal[1]) - math.log(far)) * part))
             if (v.now[0] - v.goal[0]).length < 1e-3 * v.goal[1] and abs(v.now[2] / v.goal[1] - 1) < 1e-3:
                 v.goal = None
             v.wrote = _set(space, v.now)
+    if crawl:
+        said = (v.over, len(v.marks), v.picture is None, [tuple(s) for s in v.steps])
+        if said != v.said:
+            v.said = said
+            spot[1].tag_redraw()
+        return 0.2
     moving = v.goal or v.marks or v.picture or any(s[1] == "busy" for s in v.steps)
     if moving or now % 1 < 0.25:
         spot[1].tag_redraw()
