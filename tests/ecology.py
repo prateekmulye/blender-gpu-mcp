@@ -3,6 +3,7 @@
     blender -b --factory-startup --python-exit-code 1 --python tests/ecology.py -- [TestCase]
 
 What stands is read from the scene, not from what the tool says about it."""
+# proof: in-blender
 
 import sys
 import tempfile

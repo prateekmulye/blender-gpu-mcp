@@ -1,18 +1,18 @@
 {
  "suite": "tests/real_footage.py",
  "command": "python3 tests/real_footage.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 20:11 UTC",
- "seconds": 447,
- "commit": "eb756b639e17",
+ "date": "2026-12-24 21:47 UTC",
+ "seconds": 341,
+ "commit": "71d92cb5f5bf",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "cd44ccf9f6dda691",
- "product": "04224533928bcbd9",
+ "product": "43cf9887634954bf",
  "calls": 736,
  "refused": 0,
  "claims": [
@@ -36,7 +36,7 @@
    "checks": [
     {
      "what": "got['worst_mm']",
-     "measured": 45.6159,
+     "measured": 45.6745,
      "is": "<",
      "limit": 50
     }

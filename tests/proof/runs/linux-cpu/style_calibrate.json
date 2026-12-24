@@ -1,18 +1,18 @@
 {
  "suite": "tests/style_calibrate.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py",
- "date": "2026-12-24 18:50 UTC",
- "seconds": 322,
- "commit": "9edbfdfa53aa",
+ "date": "2026-12-24 21:51 UTC",
+ "seconds": 184,
+ "commit": "71d92cb5f5bf",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "d0432dbd0e75173a",
- "product": "694ee088d298298a",
+ "product": "43cf9887634954bf",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -23,7 +23,7 @@
    "checks": [
     {
      "what": "min(size)",
-     "measured": 87.4431,
+     "measured": 87.4462,
      "is": ">=",
      "limit": 75
     }
