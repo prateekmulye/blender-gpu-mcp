@@ -1,0 +1,52 @@
+[
+ {
+  "claim": "No two cars touch at any of 144 moments of a round, measured between their drawn meshes",
+  "test": "tests/traffic.py",
+  "line": "self.assertEqual(touching(drawn(f), self.tri), [], f)"
+ },
+ {
+  "claim": "All four wheels of every car stand on the road or on the deck of an arched bridge within 5 cm",
+  "test": "tests/traffic.py",
+  "line": "case.assertLess(abs(max(h.z for h in hits if h is not None) - p[2]), 0.05, (f, p))"
+ },
+ {
+  "claim": "Cars keep to their side of the road",
+  "test": "tests/traffic.py",
+  "line": "self.assertGreater(off[0] * go[1] - off[1] * go[0], 0)"
+ },
+ {
+  "claim": "Wheels roll and do not slip",
+  "test": "tests/traffic.py",
+  "line": "self.assertLess(np.linalg.norm(b[k][low] - a[k][low], axis=1).max(), 0.45 * go)  # the lowest points hardly move"
+ },
+ {
+  "claim": "With traffic lights a queue forms at red and clears: every car arrives",
+  "test": "tests/traffic.py",
+  "line": "self.assertEqual(got[\"arrive\"], got[\"count\"])  # none is stuck"
+ },
+ {
+  "claim": "Nobody drives through a red light, also where two crossings lie close together",
+  "test": "tests/traffic.py",
+  "line": "self.assertEqual(got[\"ran_a_red_light\"], 0)"
+ },
+ {
+  "claim": "A frame with cars opened alone is exactly the frame seen when playing in a row",
+  "test": "tests/traffic.py",
+  "line": "np.testing.assert_array_equal(v, rows[f][k])"
+ },
+ {
+  "claim": "A road that is moved takes its cars along",
+  "test": "tests/traffic.py",
+  "line": "self.assertLess(abs(tree.ray_cast((p[0], p[1], p[2] + 1.5), (0, 0, -1))[0].z - p[2]), 0.06)"
+ },
+ {
+  "claim": "Where not all cars find room there are fewer, and the plan says how many",
+  "test": "tests/traffic.py",
+  "line": "self.assertIn(f\"{n} of 120\", \" \".join(got[\"notes\"]))"
+ },
+ {
+  "claim": "A car body reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves no car",
+  "test": "tests/traffic_e2e.py",
+  "line": "assert fact[\"moved_by_the_change_m\"] < 1e-3 and kept[\"roof\"] == before[\"roof\"], fact"
+ }
+]

@@ -2221,6 +2221,8 @@ def _mesh(p, part):
     _paint_mesh(me, m)
     if "uv" in m:
         B.write(me, m)
+    if "crease" in m:
+        me.set_sharp_from_angle(angle=math.radians(m["crease"]))
     if "edges" in m:
         me.edges.add(len(m["edges"]))
         me.edges.foreach_set("vertices", m["edges"].ravel())

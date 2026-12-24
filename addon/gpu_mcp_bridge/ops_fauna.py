@@ -694,33 +694,46 @@ def _setting(m, name):
 
 def _wear(p, o, body, a):
     """Put the modifier on a group's ways, or set it to the group's time."""
-    each = len(o.data.vertices)
-    own = E._values(o.data, "own", "vector", 3)
-    part = next((q for q in p.parts if q.id == f"{a['id']}.ways"), None)
-    if part is not None and part.made is not None and "new" in part.write + ["new"] and len(part.made["co"]) == each and part.made.get("each"):
-        each = part.made["each"]
-    else:
-        each = int(o.get("bgmcp_each", 0)) or each
-    if own is None:
+    if E._values(o.data, "own", "vector", 3) is None:
         return
-    group = _group(p, a["kind"])
+    each = each_of(p, o, f"{a['id']}.ways")
     round_, wakes, awake = _clock(a)
     size = a["size"] or A.SIZES[a["kind"]]
-    want = {"Body": body, "Points in a way": int(each), "Round": float(round_), "Wakes at": float(wakes), "Awake for": float(awake), "Size": float(size)}
-    m = next((m for m in o.modifiers if m.type == "NODES" and m.node_group is not None and str(m.node_group.get(E.TAG, "")).startswith(f"{p.wid}/animals.")), None)
+    fit(p, o, _group(p, a["kind"]), {"Body": body, "Points in a way": each, "Round": float(round_), "Wakes at": float(wakes), "Awake for": float(awake), "Size": float(size)}, "Animals")
+    note(p, o, each, body)
+
+
+def each_of(p, o, ident):
+    """How many points each way of a group has."""
+    each = len(o.data.vertices)
+    part = next((q for q in p.parts if q.id == ident), None)
+    if part is not None and part.made is not None and len(part.made["co"]) == each and part.made.get("each"):
+        return int(part.made["each"])
+    return int(o.get("bgmcp_each", 0)) or each
+
+
+def fit(p, o, group, want, name):
+    """Give an object the modifier with this group, and set its inputs."""
+    family = str(group[E.TAG]).rpartition("/")[2].split(".")[0]
+    m = next((m for m in o.modifiers if m.type == "NODES" and m.node_group is not None and str(m.node_group.get(E.TAG, "")).startswith(f"{p.wid}/{family}.")), None)
     if m is None:
-        m = o.modifiers.new("Animals", "NODES")
+        m = o.modifiers.new(name, "NODES")
         p.back.append(lambda: o.modifiers.remove(m))
         m.node_group = group
     elif m.node_group != group:
         was_group = m.node_group
         p.back.append(lambda: setattr(m, "node_group", was_group))
         m.node_group = group
-    for name, value in want.items():
-        was = _setting(m, name)
+    for key, value in want.items():
+        was = _setting(m, key)
         if was != value:
-            plant_build.put(m, name, value)
-            p.back.append(lambda name=name, was=was: plant_build.put(m, name, was))
+            plant_build.put(m, key, value)
+            p.back.append(lambda key=key, was=was: plant_build.put(m, key, was))
+    o.update_tag()
+
+
+def note(p, o, each, body):
+    """Remember how many points a way has and how many triangles all of them draw."""
     drawn = int(each and len(o.data.vertices) // each) * (sum(max(q.loop_total - 2, 0) for q in body.data.polygons) if body is not None and body.type == "MESH" else 0)
     for k, v in (("bgmcp_each", int(each)), ("bgmcp_herd", drawn)):
         was = o.get(k)

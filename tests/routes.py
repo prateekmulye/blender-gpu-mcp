@@ -210,6 +210,25 @@ class Water(unittest.TestCase):
         self.assertGreater(len(gaps), 100)
         self.assertGreater(min(gaps), 0)
 
+    def test_a_brook_that_runs_higher_than_the_far_bank_stays_under_the_deck(self):
+        fresh(seed=30, size=140, ground={"relief": 12, "feature_size": 60}, routes=[{"id": "road", "from": [-70, -7.8], "to": [31.1, 70], "kind": "paved", "width": 5.5}],
+              streams=[{"id": "brook", "points": [[11.53, 70], [12.07, 0], [-8.72, -70]], "width": 4}])
+        bridge = state("road")["bridges"][0]
+        a, b = np.array(bridge["from"]), np.array(bridge["to"])
+        e, long = (b - a) / math.dist(a, b), math.dist(a, b)
+        under = tree(*[o for o in bpy.data.objects if o.type == "MESH" and (o == E.entity("Vale", "ground") or str(o.get(E.TAG, "")).endswith(".water"))])
+        deck, gaps = tree(*parts("road.bridge1.", ".deck")), []
+        for t in np.arange(0.5, long - 0.4, 0.4):
+            for off in (-2.5, -1, 0, 1, 2.5):
+                x, y = a + e * t + np.array([-e[1], e[0]]) * off
+                low = deck.ray_cast((x, y, -500), (0, 0, 1))[0]
+                if low is not None:
+                    gaps.append(low.z - under.ray_cast((x, y, 500), (0, 0, -1))[0].z)
+        self.assertGreater(len(gaps), 100)
+        self.assertGreater(min(gaps), 0)
+        way, t = walk("road")
+        self.assertLess(steepest(way, t), state("road")["steepest"] + 0.03)  # and how steep that makes it is told
+
     def test_goes_over_a_bridge_that_is_there(self):
         fresh(**RIVER, bridges=[{"id": "old", "from": [-7, 38], "to": [12, 38], "width": 2}],
               routes=[{"id": "trail", "from": [-50, -10], "to": [50, -10], "via": ["old"]}])
@@ -370,6 +389,63 @@ class Odd(unittest.TestCase):
         self.assertLess(steepest(w, t, 8), 0.125)
         self.assertAlmostEqual(state("road")["ground_faces_m"], 1500 / 128, places=1)
 
+
+
+class Corner(unittest.TestCase):
+    ROADS = [{"id": "main", "from": [-56, -3], "to": [56, 5], "kind": "paved", "width": 6.5}, {"id": "side", "from": [4, -56], "to": [-4, 56], "kind": "paved", "width": 6}]
+
+    def test_a_road_that_lies_wholly_on_an_earlier_one_is_no_error(self):
+        flat = {"ground": {"relief": 0}, "routes": [{"id": "wide", "from": [-56, 0], "to": [56, 0], "kind": "paved", "width": 11}, {"id": "thin", "from": [-56, 0], "to": [56, 0], "kind": "gravel", "width": 3.4}]}
+        got = fresh(**flat)
+        self.assertTrue(any("thin" in n and "wide" in n for n in got["notes"]), got["notes"])  # it is said that nothing of it shows
+        self.assertEqual({r["id"] for r in call("world_state", world="Vale")["routes"]}, {"wide", "thin"})
+        change(routes=[{"id": "thin", "from": [-56, 30], "to": [56, 30]}])
+        self.assertGreater(len(E.entity("Vale", "thin.surface").data.polygons), 50)
+
+    def test_a_road_of_two_points_can_be_asked_about(self):
+        fresh(ground={"relief": 0}, routes=[{"id": "drive", "from": [0, 0], "to": [6.2, 0], "kind": "gravel", "width": 3}])
+        self.assertLess(state("drive")["length_m"], 7)
+
+    def meeting(self, half):
+        """Where the two roads cross, which way each runs there, and the four corners between their edges."""
+        a, b = line_of("main"), line_of("side")
+        a, b = (np.column_stack([np.interp(np.arange(0, len(p) - 1, 0.05), np.arange(len(p)), p[:, c]) for c in (0, 1)]) for p in (a, b))
+        d = np.hypot(*(a[:, None] - b[None]).T).T
+        i, j = np.unravel_index(d.argmin(), d.shape)
+        da, db = ((p[min(k + 20, len(p) - 1)] - p[max(k - 20, 0)]) for p, k in ((a, i), (b, j)))
+        da, db = da / np.hypot(*da), db / np.hypot(*db)
+        skew = abs(da[0] * db[1] - da[1] * db[0])
+        return a[i], da, db, [(a[i] + (u * da * half[1] + v * db * half[0]) / skew, (u * da + v * db) / np.hypot(*(u * da + v * db))) for u in (1, -1) for v in (1, -1)]
+
+    def test_corners_are_rounded_so_that_a_car_can_turn(self):
+        fresh(ground={"relief": 3, "feature_size": 60}, routes=self.ROADS)
+        paved, ground = tree(*parts("", ".surface")), tree(E.entity("Vale", "ground"))
+        for corner, out in self.meeting((3.25, 3.0))[3]:
+            for far in (0.2, 0.5, 0.8):
+                p = corner + out * far
+                top, earth = paved.ray_cast((*p, 500), (0, 0, -1))[0], ground.ray_cast((*p, 500), (0, 0, -1))[0]
+                self.assertIsNotNone(top, f"no road {far} m past the corner")
+                self.assertGreater(top.z, earth.z)
+
+    def test_no_kerb_runs_across_the_mouth_of_a_road(self):
+        fresh(ground={"relief": 3, "feature_size": 60}, routes=self.ROADS)
+        paved = tree(*parts("", ".surface"))
+        mid, da, db, _ = self.meeting((3.25, 3.0))
+        for side in (1, -1):
+            for k in np.linspace(-2.2, 2.2, 11):
+                z = [paved.ray_cast((*(mid + side * db * f + da * k), 500), (0, 0, -1))[0].z for f in np.linspace(2.4, 5.6, 65)]
+                self.assertLess(np.abs(np.diff(z)).max(), 0.025)
+
+    def test_a_road_that_ends_at_another_has_two_round_corners(self):
+        fresh(ground={"relief": 3, "feature_size": 60}, routes=[self.ROADS[0], {**self.ROADS[1], "from": "main", "via": []}])
+        paved = tree(*parts("", ".surface"))
+        mid, da, db, corners = self.meeting((3.25, 3.0))
+        for c, out in corners:
+            if out @ db > 0:
+                self.assertIsNotNone(paved.ray_cast((*(c + out * 0.5), 500), (0, 0, -1))[0])
+        far = np.array([-da[1], da[0]]) * (-1 if -da[1] * db[0] + da[0] * db[1] > 0 else 1)
+        z = [paved.ray_cast((*(mid + far * f), 500), (0, 0, -1))[0] for f in (2.9, 3.25, 3.32, 3.36)]
+        self.assertGreater(max(h.z for h in z if h) - z[0].z, 0.05)  # the kerb on the far side goes on
 
 
 class Gone(unittest.TestCase):

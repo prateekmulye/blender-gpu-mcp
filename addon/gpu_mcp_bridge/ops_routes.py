@@ -347,7 +347,8 @@ class _Routes(_Kit):
         ok = np.ones(len(x), bool)
         wide, tall = np.broadcast_to(wide, x.shape), np.broadcast_to(tall, x.shape)
         crown = B.CROWN.get(kind, 0.0) * tall
-        for q in R.found(spec).values():
+        ways = R.found(spec)
+        for q in [*ways.values(), *({**q, "r": ways[q["of"][1]]["r"]} for q in R.bed(spec))]:
             r = q["r"]
             head = 2.4 if r["kind"] == "trail" else 4.5
             # branches begin at about a quarter of a tree's height, a pine's near the ground; where that is over one's head they may reach across
@@ -364,11 +365,15 @@ class _Routes(_Kit):
     def parts(self, spec):
         out, seed = [], spec["seed"]
         ways = R.found(spec)
+        turns = R.corners(spec)
         for n, q in enumerate(ways.values()):
             r = q["r"]
             if r["kind"] != "trail":
-                key = M.digest("road", R.VERSION, seed, r["kind"], r["width"], q["line"], np.round(q["z"], 4), q["spans"], q["sink"], [[w["line"].tolist(), w["half"]] for w in list(ways.values())[:n]])
-                out.append((f"{r['id']}.surface", key, lambda q=q, over=list(ways.values())[:n]: surface(q, over, seed), f"{r['id']} surface"))
+                mine = [c for c in turns if r["id"] in c["legs"]]
+                gaps = [(ways[(set(c["legs"]) - {r["id"]}).pop()], c) for c in mine]
+                key = M.digest("road", R.VERSION, seed, r["kind"], r["width"], q["line"], np.round(q["z"], 4), q["spans"], q["sink"], [[w["line"].tolist(), w["half"], np.round(w["z"], 4).tolist()] for w in list(ways.values())[:n]],
+                               *([[w["line"].tolist(), w["half"], c["arc"].tolist(), np.round(c["arc_z"], 4).tolist(), np.round(c["z"], 4).tolist()] for w, c in gaps]))
+                out.append((f"{r['id']}.surface", key, lambda q=q, over=list(ways.values())[:n], gaps=gaps: surface(q, over, seed, gaps), f"{r['id']} surface"))
             for b in q["bridges"]:
                 b = {**b, "rails": r["rails"]}
                 memo = {}
@@ -393,6 +398,9 @@ class _Routes(_Kit):
                 if before and before["line"] and before["line"] != r["line"] and before["asked"] == r["asked"]:
                     why = R.fits(spec, before, _blocked(spec, r)) or self._astray(before, _legs(spec, r))
                     p.notes.append(f"{r['id']} goes another way now, because {why or 'the land there changed'}")
+                under = R.hidden(spec, r["id"])
+                if under and not (before and before["line"] == r["line"] and before["width"] == r["width"]):
+                    p.notes.append(f"nothing of {r['id']} can be seen: it lies wholly on {' and '.join(under)}. Give it another way with from, to or via")
                 continue
             if before and before["asked"] == r["asked"] and not before["line"]:
                 continue  # said already
@@ -429,8 +437,8 @@ class _Routes(_Kit):
                 continue
             dz = np.abs(np.diff(q["z"])) / np.maximum(np.diff(q["s"]), 1e-9)
             deep = (q["z"] - q["was"])[~q["on"]]
-            rows.append({"id": r["id"], "from": r["from"], "to": r["to"], "length_m": round(float(q["s"][-1]), 1), "steepest": round(float(dz.max()), 3), "climbs_m": round(float(np.maximum(np.diff(q["z"]), 0).sum()), 1),
-                         "ground_faces_m": round(R.ground_cell(spec), 2), "tightest_bend_m": round(min(float(R.radius(q["line"]).min()), 9999.0), 1), "deepest_cut_m": round(float(max(-deep.min(initial=0), 0)), 2), "highest_bank_m": round(float(max(deep.max(initial=0), 0)), 2),
+            rows.append({"id": r["id"], "from": r["from"], "to": r["to"], "length_m": round(float(q["s"][-1]), 1), "steepest": round(max([float(dz.max()), *(b["steepest"] for b in q["bridges"])]), 3), "climbs_m": round(float(np.maximum(np.diff(q["z"]), 0).sum()), 1),
+                         "ground_faces_m": round(R.ground_cell(spec), 2), "tightest_bend_m": round(min(float(R.radius(q["line"]).min(initial=9999.0)), 9999.0), 1), "deepest_cut_m": round(float(max(-deep.min(initial=0), 0)), 2), "highest_bank_m": round(float(max(deep.max(initial=0), 0)), 2),
                          "bridges": [{"id": b["id"], "from": [round(v, 2) for v in b["from"]], "to": [round(v, 2) for v in b["to"]], "length_m": round(math.dist(b["from"], b["to"]), 1)} for b in q["bridges"]],
                          "passes": [[round(v, 1) for v in q["line"][i].tolist()] for i in np.linspace(0, len(q["line"]) - 1, 9).astype(int)], **gone})
         return rows
@@ -446,43 +454,104 @@ M.join("routes", ROUTES)
 
 # ---------------------------------------------------------------- what a road is made of
 
-def surface(q, over, seed):
+def surface(q, over, seed, gaps=()):
     """The top of a road: a little higher in the middle, with its sides let into the ground, and kerbs along a paved one."""
     r, half = q["r"], q["half"]
     k = Q.Kit()
     at = np.array([*q["line"][0], q["z"][0]])
     paved = r["kind"] == "paved"
     tint = np.array([0.2, 0.19, 0.175]) if paved else np.array([0.21, 0.175, 0.13])
+    deep = -0.33 - 2 * q["sink"]
     for a, b in R._stretches(q):
         line, z = q["line"][a:b + 1], q["z"][a:b + 1]
         s = q["s"][a:b + 1]
-        way = np.gradient(line, s, axis=0)
-        way /= np.maximum(np.hypot(*way.T), 1e-9)[:, None]
-        side = np.column_stack([-way[:, 1], way[:, 0]])
-        free = np.ones(len(line), bool)
-        for w in over:  # an earlier road goes first; this one stops at its edge
-            if w["r"]["kind"] != "trail":
-                d, _ = M.to_line(line[:, 0], line[:, 1], w["line"], w["s"], w["half"] + 1)
-                free &= d > w["half"] - 0.25
+        over = [w for w in over if w["r"]["kind"] != "trail" and (w["line"].min(0) - w["half"] - half < line.max(0)).all() and (line.min(0) < w["line"].max(0) + w["half"] + half).all()]
+        if over:  # more points where they meet, so that it ends right at the other's edge
+            t = np.arange(s[0], s[-1], 0.2)
+            p = R._at(line, s, t)
+            t = t[np.min([M.to_line(p[:, 0], p[:, 1], w["line"], w["s"], 3 * (w["half"] + half) + 1)[0] for w in over], 0) < np.inf]
+            t = np.r_[s, t[np.abs(t[:, None] - s).min(1) > 0.05]] if len(t) else s
+            t.sort()
+            line, z, s = R._at(line, s, t), np.interp(t, s, z), t
+        side = R._left(line, s)
+        free, under = np.ones(len(line), bool), np.zeros((len(line), 7))
+        off = np.array([-half, -half, -half * 0.5, 0, half * 0.5, half, half])
+        rim_z = {-1: z, 1: z}
+        high = np.repeat(z[:, None], 7, 1)
+        if over:
+            v = (line[:, None] + side[:, None] * off[None, :, None]).reshape(-1, 2)
+            high = R.meet(q, over, *v.T, high.ravel()).reshape(-1, 7)
+            rim_z = {-1: high[:, 0], 1: high[:, 6]}
+        for w in over:  # an earlier road goes first; this one goes under its edge and stops
+            v = (line[:, None] + side[:, None] * off[None, :, None]).reshape(-1, 2)
+            d = M.to_line(v[:, 0], v[:, 1], w["line"], w["s"], w["half"] + 1)[0].reshape(-1, 7)
+            free &= d.max(1) > w["half"] - 0.25
+            under = np.where(d < w["half"] - 0.02, 0.012, under)
         cuts = np.flatnonzero(np.diff(np.concatenate([[0], free.astype(int), [0]])))
         for u, v in zip(cuts[::2], cuts[1::2]):
             if v - u < 2:
                 continue
             n = v - u
-            off = np.array([-half, -half, -half * 0.5, 0, half * 0.5, half, half])
-            deep = -0.33 - 2 * q["sink"]
             lift = np.array([deep, 0, 0.75 * 0.02 * half, 0.02 * half, 0.75 * 0.02 * half, 0, deep])
             co = np.empty((n, 7, 3))
             co[..., :2] = line[u:v, None] + side[u:v, None] * off[None, :, None]
-            co[..., 2] = z[u:v, None] + lift
+            co[..., 2] = high[u:v] + lift - under[u:v]
             i, j = np.meshgrid(np.arange(n - 1), np.arange(6), indexing="ij")
             f = np.stack([i * 7 + j, (i + 1) * 7 + j, (i + 1) * 7 + j + 1, i * 7 + j + 1], -1).reshape(-1, 4)
             wear = 0.92 + 0.16 * M.rand(M.stream_key(seed, r["id"], "wear"), a + u + i.ravel(), j.ravel())
             k.add(co.reshape(-1, 3) - at, f, slot=k.m("paving" if paved else "gravel"), tint=tint * wear[:, None], smooth=True)
             if paved:
                 for sgn in (-1, 1):
-                    _kerb(k, line[u:v] + side[u:v] * sgn * (half + 0.07), z[u:v], at, seed, (r["id"], sgn, int(a + u)))
-    return k.done(at=at.tolist())
+                    rim = line[u:v] + side[u:v] * sgn * (half + 0.07)
+                    for i, j in _kerbed(rim, s[u:v], sgn, r["id"], gaps):
+                        _kerb(k, R._at(rim, s[u:v], np.r_[i, s[u:v][(s[u:v] > i) & (s[u:v] < j)], j]), np.interp(np.r_[i, s[u:v][(s[u:v] > i) & (s[u:v] < j)], j], s[u:v], rim_z[sgn][u:v]), at, seed, (r["id"], sgn, int(a + u), *([round(i, 2)] if gaps else [])))
+    for w, c in gaps:
+        if c["b"] == r["id"]:
+            _turn(k, c, at, paved, tint, deep, seed)
+    if not k.co:  # all of it lies on an earlier road
+        return {"co": np.zeros((0, 3), np.float32), "loops": np.zeros(0, np.int32), "sizes": np.zeros(0, np.int32), "slot": np.zeros(0, np.int32), "tint": np.zeros((0, 3), np.float32), "mats": [], "smooth": False, "at": at.tolist()}
+    return {**k.done(at=at.tolist()), "crease": 40.0}  # its top stays flat to the light right up to its edge
+
+
+def _kerbed(rim, s, side, ident, gaps):
+    """The stretches of an edge that have a kerb: not in the mouth of another road and not where a round corner begins."""
+    t = np.unique(np.r_[s, np.arange(s[0], s[-1], 0.1)])
+    p, free = R._at(rim, s, t), np.ones(len(t), bool)
+    for w, c in gaps:
+        d, on = M.to_line(p[:, 0], p[:, 1], w["line"], w["s"], w["half"] + 1)
+        free &= ~((d < w["half"]) & (on > 1e-6) & (on < w["s"][-1] - 1e-6))
+        mine, lo, hi = c["legs"][ident]
+        if mine == side:
+            free &= (t < lo) | (t > hi)
+    cuts = np.flatnonzero(np.diff(np.r_[0, free.astype(int), 0]))
+    return [(float(t[i]), float(t[j - 1])) for i, j in zip(cuts[::2], cuts[1::2]) if j - i > 2]
+
+
+def _turn(k, c, at, paved, tint, deep, seed):
+    """A round corner: from under the edges of both roads out to its arc, with its side let into the ground and the kerb led round."""
+    inner, arc, n = c["inner"], c["arc"], len(c["arc"])
+    out = arc - inner
+    far = np.hypot(*out.T)[:, None]
+    mid = out[n // 2] / max(np.hypot(*out[n // 2]), 1e-9)
+    out = np.where(far > 1e-3, out / np.maximum(far, 1e-9), mid)
+    rows = [np.column_stack([inner - 0.06 * out, c["z"]])]
+    for f in (0.34, 0.67, 1.0):
+        rows.append(np.column_stack([inner + (arc - inner) * f, c["z"] + (c["arc_z"] - c["z"]) * f]))
+    rows.append(rows[-1] + [0, 0, deep])
+    co = np.stack(rows, 1).reshape(-1, 3) - at
+    i, j = (v.ravel() for v in np.meshgrid(np.arange(n - 1), np.arange(4), indexing="ij"))
+    f = np.stack([i * 5 + j, (i + 1) * 5 + j, (i + 1) * 5 + j + 1, i * 5 + j + 1], -1)
+    e, g = inner[-1] - inner[0], mid
+    if e[0] * g[1] - e[1] * g[0] < 0:
+        f = f[:, ::-1]
+    wear = 0.92 + 0.16 * M.rand(M.stream_key(seed, c["a"], c["b"], "wear"), i, j)
+    k.add(co, f, slot=k.m("paving" if paved else "gravel"), tint=tint * wear[:, None], smooth=True)
+    if paved:
+        t = np.gradient(arc, axis=0)
+        t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]
+        side = np.column_stack([-t[:, 1], t[:, 0]])
+        side *= np.sign((side[n // 2] @ mid) or 1)
+        _kerb(k, arc + side * 0.07, c["arc_z"], at, seed, (c["a"], c["b"], round(float(arc[0, 0]), 2)))
 
 
 def _kerb(k, line, z, at, seed, name):
