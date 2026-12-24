@@ -423,12 +423,12 @@ fn by_sense(text: &str) -> Vec<(usize, f32)> {
 /// After the best five, this many more by name only: cheap to read, and one of them is often the one.
 const ALSO: usize = 7;
 
-/// How many of each list count, and how fast a place further down loses weight.
+/// How many of each list count.
 const PLACES: usize = 40;
-const EASE: f64 = 10.0;
 
-/// Tools for a request, best first. Never lists the finder itself. Two lists are put together by
-/// place: the tools that share words with the request, and those that mean something like it.
+/// Tools for a request, best first. Never lists the finder itself. Two lists are added
+/// up, each from 0 to 1: the tools that share words with the request, and those that mean
+/// something like it. A clear match of words stays on top that way.
 pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     let all = searchable();
     let mut order = tool_index().rank(&query(text));
@@ -446,12 +446,15 @@ pub fn tools(text: &str, limit: usize) -> Vec<Tool> {
     }
     order.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
     let mut both: HashMap<usize, f64> = HashMap::new();
-    let places = |i: usize| 1.0 / (EASE + i as f64);
-    for (place, (i, _)) in order.iter().take(PLACES).enumerate() {
-        *both.entry(*i).or_default() += places(place);
+    let most = order.first().map_or(1.0, |o| o.1).max(1e-9);
+    for (i, score) in order.iter().take(PLACES) {
+        *both.entry(*i).or_default() += score / most;
     }
-    for (place, (i, _)) in by_sense(text).iter().take(PLACES).enumerate() {
-        *both.entry(*i).or_default() += places(place);
+    let near = by_sense(text);
+    let most = near.first().map_or(1.0, |n| f64::from(n.1));
+    let least = near.get(PLACES).map_or(0.0, |n| f64::from(n.1));
+    for (i, like) in near.iter().take(PLACES) {
+        *both.entry(*i).or_default() += (f64::from(*like) - least) / (most - least).max(1e-9);
     }
     let mut order: Vec<(usize, f64)> = both.into_iter().collect();
     if edits {

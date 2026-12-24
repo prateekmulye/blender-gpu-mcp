@@ -114,7 +114,7 @@ storyboard: plan shots animatic panels previs sequence before animating script b
 describe: what settings options values does this have inspect read property list possible
 set_props: change setting no tool of its own custom property tweak parameter anything else advanced move one control point or handle of a curve, cable, rope, wire, hose, power line, path or spline that exists, one bezier point, middle point, end point, tip, hide an object only from the render, keep it visible in the viewport, not in the final picture
 modifier: geometry nodes twist bend taper wave displace lattice screw skin wireframe build shrinkwrap duplicate array remesh explode
-constraint: always look at follow path copy limit parent track attach ik eyes follow aim keep on the floor
+constraint: always look at follow path copy limit parent track attach ik eyes follow aim keep on the floor, camera stays on something that moves, keep pointing at it, follow, stick to, attach to, carried along
 node_graph: procedural shader nodes marble geometry nodes scatter noise custom material effect network setup generator
 run_op: operator command menu any other blender action
 asset_publish: share prop team version lock release library freeze approved
@@ -131,7 +131,7 @@ rig_switch: change arm from FK to IK without popping, hand follows the head or c
 rig_transfer: edit mocap by hand, put the walk on the controls, bake the rig back to a clip
 rig_info: which controls does this rig have, list handles and sliders
 rigify_rig: Rigify, rig a horse, dog, cat, wolf, bird or shark, generate an animal rig
-driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key
+driver: make one value control another, link the wheel turn to the car, door opens when someone is near, set driven key, one switch for many things, several lights on and off together, one slider controls a whole group, linked settings
 sound_keys: react to music, pulse with the bass, lights flash on the beat, audio visualizer, equalizer bars, find the tempo
 custom_props: add my own data to an object, health, item id, slider on a rig, metadata for the game engine, glTF extras
 pose_library: save this pose, reuse a hand shape, fist, pointing, mirror a pose, pose assets
