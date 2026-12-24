@@ -13,6 +13,7 @@ import math
 
 import numpy as np
 
+from . import cave_math as C
 from . import editable_math as M
 from . import river_math as R
 
@@ -559,6 +560,7 @@ def lay(spec):
                 e, t = M.to_line(x, y, line, s, reach)
                 k = e < d
                 d[k], at[k] = e[k], t[k]
+            d[C.behind(spec, [q["line"][0], q["line"][-1]], x, y)] = np.inf
             near = np.flatnonzero(d < reach)
             if not len(near):
                 continue

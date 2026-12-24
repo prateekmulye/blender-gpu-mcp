@@ -1,0 +1,51 @@
+test_a_road_or_a_path_runs_up_to_the_mouth (__main__.Around.test_a_road_or_a_path_runs_up_to_the_mouth) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_a_road_that_would_cut_the_mouth_away_is_asked_about (__main__.Around.test_a_road_that_would_cut_the_mouth_away_is_asked_about) ... ok
+test_plants_grow_on_the_hill_right_above_the_mouth (__main__.Around.test_plants_grow_on_the_hill_right_above_the_mouth) ... ok
+test_plants_keep_out_of_the_mouth (__main__.Around.test_plants_keep_out_of_the_mouth) ... ok
+test_the_finest_ground_stays_quick_and_light (__main__.Around.test_the_finest_ground_stays_quick_and_light) ... ok
+test_daylight_only_comes_from_the_mouth (__main__.Cave.test_daylight_only_comes_from_the_mouth) ... ok
+test_ground_and_rock_share_every_edge (__main__.Cave.test_ground_and_rock_share_every_edge) ... ok
+test_it_is_as_wide_as_asked (__main__.Cave.test_it_is_as_wide_as_asked) ... ok
+test_one_can_walk_in_without_a_step (__main__.Cave.test_one_can_walk_in_without_a_step) ... ok
+test_state_says_what_was_measured (__main__.Cave.test_state_says_what_was_measured) ... ok
+test_the_rock_faces_the_one_who_stands_in_it (__main__.Cave.test_the_rock_faces_the_one_who_stands_in_it) ... ok
+test_the_roof_is_as_high_as_asked (__main__.Cave.test_the_roof_is_as_high_as_asked) ... ok
+test_there_is_a_hole_without_the_rock (__main__.Cave.test_there_is_a_hole_without_the_rock) ... ok
+test_a_ground_too_coarse_for_it (__main__.Refused.test_a_ground_too_coarse_for_it) ... ok
+test_a_house_where_the_way_in_would_be_dug (__main__.Refused.test_a_house_where_the_way_in_would_be_dug) ... ok
+test_a_mouth_in_the_water (__main__.Refused.test_a_mouth_in_the_water) ... ok
+test_a_short_bent_cave_with_a_wide_room_is_asked_about (__main__.Refused.test_a_short_bent_cave_with_a_wide_room_is_asked_about) ... ok
+test_a_tunnel_too_steep_to_walk (__main__.Refused.test_a_tunnel_too_steep_to_walk) ... ok
+test_leaving_it_undug_is_a_choice (__main__.Refused.test_leaving_it_undug_is_a_choice) ... ok
+test_no_hillside_to_enter (__main__.Refused.test_no_hillside_to_enter) ... ok
+test_too_little_rock_above (__main__.Refused.test_too_little_rock_above) ... ok
+test_two_caves_that_meet (__main__.Refused.test_two_caves_that_meet) ... ok
+test_a_bend_and_a_chamber (__main__.Tunnel.test_a_bend_and_a_chamber) ... ok
+test_every_direction_and_grid_is_whole (__main__.Tunnel.test_every_direction_and_grid_is_whole) ... ok
+test_it_goes_right_through (__main__.Tunnel.test_it_goes_right_through) ... ok
+test_a_sharp_turn_is_rounded_and_never_folds_the_rock (__main__.Turns.test_a_sharp_turn_is_rounded_and_never_folds_the_rock) ... ok
+test_a_turn_with_no_room_is_asked_about (__main__.Turns.test_a_turn_with_no_room_is_asked_about) ... ok
+test_a_carved_cave_keeps_its_carving (__main__.Yours.test_a_carved_cave_keeps_its_carving) ... ok
+test_a_mark_of_the_artist_is_left_alone (__main__.Yours.test_a_mark_of_the_artist_is_left_alone) ... ok
+test_sculpting_stays_and_the_rim_follows_it (__main__.Yours.test_sculpting_stays_and_the_rim_follows_it) ... ok
+test_shift_moves_its_turns_too (__main__.Yours.test_shift_moves_its_turns_too) ... ok
+test_taking_it_out_leaves_the_ground_as_it_was (__main__.Yours.test_taking_it_out_leaves_the_ground_as_it_was) ... ok
+test_the_hill_moves_and_the_cave_goes_with_it (__main__.Yours.test_the_hill_moves_and_the_cave_goes_with_it) ... ok
+test_the_rock_follows_a_rim_pulled_sideways (__main__.Yours.test_the_rock_follows_a_rim_pulled_sideways) ... ok
+test_undo_and_redo (__main__.Yours.test_undo_and_redo) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 73.295s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

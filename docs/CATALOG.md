@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 522,342 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 524,275 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -1716,7 +1716,7 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"a": "CrateA", "b": "CrateB", "break_threshold": 5, "type": "fixed"}`
+- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
 - **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1755,7 +1755,7 @@ Make a mesh cloth with a fabric preset (cotton, silk, denim, leather, rubber), s
 - **Needs first:** mesh with enough vertices
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"object": "Banner", "pin_axis": "y", "pin_top": 0.1, "preset": "silk"}`
+- **Example that ran:** `{"object": "Sheet", "preset": "cotton"}`
 - **Replies with:** object, pin_group, pinned, preset, pressure, self_collision
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Falls right through anything without collision.
@@ -3006,7 +3006,7 @@ What the world costs for the scene camera now: source objects, instances (scatte
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{}`
-- **Replies with:** bounds, complete, farthest_from_camera, how_to_read, instances, instances_drawn, layers, not_counted, other_instancers, other_triangles, other_triangles_counted, source_objects, triangles_on_screen_side, triangles_on_screen_side_counted, triangles_stored, triangles_stored_counted, triangles_without_lod, triangles_without_lod_counted
+- **Replies with:** bounds, complete, farthest_from_camera, instances, instances_drawn, layers, other_triangles, source_objects, triangles_on_screen_side, triangles_stored, triangles_without_lod
 - **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
@@ -3024,13 +3024,13 @@ Look at what a change to an editable world would do, without touching the scene:
 
 ### world_apply
 
-Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
+Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, caves, tunnels, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
 
 - **Nearby jobs:** `terrain_new` (ground that is made once); `scatter` (one layer on any ground); `checkpoint` (undo everything, not only the world)
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {}, "plan": "d0f4748b834f6a776b861ad4", "world": "Glen"}`
+- **Example that ran:** `{"change": {}, "plan": "fad3cbb6d10da6140a914774", "world": "Glen"}`
 - **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
 - **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
@@ -3230,7 +3230,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
-- **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
+- **Replies with:** buildings, doors, indoors, ok, problems, standing_checked, walk, world
 - **Limits:** Looks only. Goes indoors only where a building has rooms.
 
 ## layout
@@ -3588,8 +3588,8 @@ Set the scale of a microscopic scene and make its camera, lights, background and
 - **Nearby jobs:** `light_rig` (ordinary sizes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"field_um": 40, "scale_bar": false, "target": [3000, 0, 500], "um_per_unit": 4}`
-- **Replies with:** camera, distance, field, look, materials_switched, scale
+- **Example that ran:** `{"field_um": 30, "look": "sem"}`
+- **Replies with:** camera, distance, field, look, materials_switched, scale, scale_bar
 - **Check with:** `micro_info`
 - **Limits:** Do this first: sizes follow its scale.
 
@@ -3601,7 +3601,7 @@ One detailed cell as a mesh. animal and plant cells hold a nucleus, organelles a
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"cutaway": true, "kind": "animal", "location": [3007, 7, 496], "name": "Cell"}`
+- **Example that ran:** `{"cutaway": true, "kind": "animal", "name": "Cell"}`
 - **Replies with:** body_volume_um3, faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
@@ -3637,8 +3637,8 @@ A virus particle. capsid is an icosahedral shell built by the Caspar-Klug rule f
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"kind": "corona", "location": [3002.6, 3.6, 499.4], "name": "Visitor", "size_um": 4}`
-- **Replies with:** faces, kind, name, parts, scale, size_um, vertices
+- **Example that ran:** `{"h": 1, "k": 1, "kind": "capsid", "name": "Thing"}`
+- **Replies with:** faces, kind, name, parts, scale, size_nm, vertices
 - **Check with:** `micro_info`
 
 ### dna_new
@@ -3834,7 +3834,7 @@ See what another version of a linked asset would do to this shot, without touchi
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"name": "temple", "version": 2}`
-- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, next, plan, removed, to
+- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, plan, removed, to
 - **Limits:** Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
 
 ### asset_upgrade
@@ -3920,7 +3920,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"atomic": true, "steps": [{"args": {"move_by": [0, 0, 1], "object": "Barrel"}, "tool": "transform"}]}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing

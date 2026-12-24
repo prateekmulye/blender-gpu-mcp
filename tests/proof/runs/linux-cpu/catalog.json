@@ -1,9 +1,9 @@
 {
  "suite": "scripts/catalog.py",
  "command": "python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp",
- "date": "2026-12-24 18:58 UTC",
+ "date": "2026-12-24 22:20 UTC",
  "seconds": 1,
- "commit": "d0ab87348fbb",
+ "commit": "71d92cb5f5bf",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "76bcc6c7b4170002",
- "product": "08d34ff856097837",
+ "tests": "7104e4eb529f026e",
+ "product": "43cf9887634954bf",
  "calls": 1,
  "refused": 0,
  "claims": []

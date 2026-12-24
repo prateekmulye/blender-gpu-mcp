@@ -53,6 +53,8 @@ assert set(schemas) == set(cards), set(schemas) ^ set(cards)
 for t, c in cards.items():
     assert set(c["args"]) == set(schemas[t]["inputSchema"].get("properties", {})), t
     assert schemas[t]["annotations"]["readOnlyHint"] <= (not c["changes_scene"]), t
+made, opened = (cards[t]["example"]["name"] for t in ("cutout", "cutout_load"))
+assert made == opened, f"the example of cutout makes {made}, the one of cutout_load opens {opened}"
 print(f"{len(cards)} cards match what the server lists")
 
 # 2. A wrong call to each tool is refused before Blender starts, and the refusal names what was wrong.

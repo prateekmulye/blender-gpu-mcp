@@ -311,6 +311,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_building.py"),
     ),
     (
+        "cave_math.py",
+        include_str!("../addon/gpu_mcp_bridge/cave_math.py"),
+    ),
+    (
+        "ops_caves.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_caves.py"),
+    ),
+    (
         "route_math.py",
         include_str!("../addon/gpu_mcp_bridge/route_math.py"),
     ),

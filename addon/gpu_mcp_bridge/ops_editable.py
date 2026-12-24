@@ -242,7 +242,7 @@ def _changed(old, ask, full=False):
                     if isinstance(item[k], str) or k == "to" and key == "routes" and item[k] is None:
                         continue  # a route that ends at something goes on ending there
                     item[k] = [[a + dx, b + dy] for a, b in item[k]] if k == "points" else [item[k][0] + dx, item[k][1] + dy]
-                if key == "routes":
+                if "via" in item:
                     item["via"] = [v if isinstance(v, str) else [v[0] + dx, v[1] + dy] for v in item["via"]]
             for k, f in (row.get("times") or {}).items():
                 if isinstance(f, bool) or not isinstance(f, (int, float)) or not 0 < f <= 1000:
@@ -1382,7 +1382,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "bgmcp_cave_open", "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 

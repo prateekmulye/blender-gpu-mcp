@@ -1,55 +1,55 @@
-test_focused_light_adds_up (__main__.Caustics.test_focused_light_adds_up) ... 00:01.693  render           | Saved: 'TMP/tmp2dvgk24d/shot.exr'
-00:10.434  render           | Saved: 'TMP/tmp2dvgk24d/shot.exr'
-00:11.046  render           | Saved: 'TMP/tmp2dvgk24d/shot.exr'
-00:51.186  render           | Saved: 'TMP/tmp2dvgk24d/shot.exr'
+test_focused_light_adds_up (__main__.Caustics.test_focused_light_adds_up) ... 00:01.473  render           | Saved: 'TMP/tmpkn09zivg/shot.exr'
+00:07.999  render           | Saved: 'TMP/tmpkn09zivg/shot.exr'
+00:08.338  render           | Saved: 'TMP/tmpkn09zivg/shot.exr'
+00:50.145  render           | Saved: 'TMP/tmpkn09zivg/shot.exr'
 ok
 test_refusals (__main__.Caustics.test_refusals) ... ok
 test_does_not_take_over_objects (__main__.Fog.test_does_not_take_over_objects) ... ok
-test_drift_and_scene_wind (__main__.Fog.test_drift_and_scene_wind) ... 00:57.970  render           | Saved: 'TMP/tmpnxzhc1r3/shot.exr'
-01:04.004  render           | Saved: 'TMP/tmpnxzhc1r3/shot.exr'
+test_drift_and_scene_wind (__main__.Fog.test_drift_and_scene_wind) ... 00:58.797  render           | Saved: 'TMP/tmpihgh_obp/shot.exr'
+01:07.703  render           | Saved: 'TMP/tmpihgh_obp/shot.exr'
 ok
-test_ground_layer (__main__.Fog.test_ground_layer) ... 01:06.346  render           | Saved: 'TMP/tmpy2g15l7d/shot.exr'
+test_ground_layer (__main__.Fog.test_ground_layer) ... 01:10.959  render           | Saved: 'TMP/tmpmflmbqrl/shot.exr'
 ok
-test_ground_shows_through_the_bottom (__main__.Fog.test_ground_shows_through_the_bottom) ... 01:06.507  render           | Saved: 'TMP/tmp9rac_ip3/shot.exr'
+test_ground_shows_through_the_bottom (__main__.Fog.test_ground_shows_through_the_bottom) ... 01:11.111  render           | Saved: 'TMP/tmpi1u4tz3u/shot.exr'
 ok
-test_patches_keep_the_average (__main__.Fog.test_patches_keep_the_average) ... 01:16.991  render           | Saved: 'TMP/tmpc9dzc02d/shot.exr'
+test_patches_keep_the_average (__main__.Fog.test_patches_keep_the_average) ... 01:23.722  render           | Saved: 'TMP/tmpmdyxxsax/shot.exr'
 ok
-test_visibility (__main__.Fog.test_visibility) ... 01:17.339  render           | Saved: 'TMP/tmpyi6b6d9p/shot.exr'
-01:17.498  render           | Saved: 'TMP/tmpyi6b6d9p/shot.exr'
-01:17.716  render           | Saved: 'TMP/tmpyi6b6d9p/shot.exr'
-01:17.883  render           | Saved: 'TMP/tmpyi6b6d9p/shot.exr'
+test_visibility (__main__.Fog.test_visibility) ... 01:23.908  render           | Saved: 'TMP/tmpnls1g2ks/shot.exr'
+01:24.078  render           | Saved: 'TMP/tmpnls1g2ks/shot.exr'
+01:24.308  render           | Saved: 'TMP/tmpnls1g2ks/shot.exr'
+01:24.547  render           | Saved: 'TMP/tmpnls1g2ks/shot.exr'
 ok
-test_bending_angle (__main__.Optics.test_bending_angle) ... 01:18.198  render           | Saved: 'TMP/tmppz6qfj_2/shot.exr'
-01:18.406  render           | Saved: 'TMP/tmppz6qfj_2/shot.exr'
-01:18.643  render           | Saved: 'TMP/tmppz6qfj_2/shot.exr'
-01:18.920  render           | Saved: 'TMP/tmppz6qfj_2/shot.exr'
+test_bending_angle (__main__.Optics.test_bending_angle) ... 01:24.894  render           | Saved: 'TMP/tmpc28ml5y7/shot.exr'
+01:25.128  render           | Saved: 'TMP/tmpc28ml5y7/shot.exr'
+01:25.454  render           | Saved: 'TMP/tmpc28ml5y7/shot.exr'
+01:25.837  render           | Saved: 'TMP/tmpc28ml5y7/shot.exr'
 ok
-test_depth_color (__main__.Optics.test_depth_color) ... 01:19.199  render           | Saved: 'TMP/tmpgi2moxhd/shot.exr'
-01:19.376  render           | Saved: 'TMP/tmpgi2moxhd/shot.exr'
+test_depth_color (__main__.Optics.test_depth_color) ... 01:26.178  render           | Saved: 'TMP/tmpnwc0cyuc/shot.exr'
+01:26.324  render           | Saved: 'TMP/tmpnwc0cyuc/shot.exr'
 ok
-test_mirror_angle (__main__.Optics.test_mirror_angle) ... 01:19.504  render           | Saved: 'TMP/tmpsbhedtwy/shot.exr'
-01:19.552  render           | Saved: 'TMP/tmpsbhedtwy/shot.exr'
+test_mirror_angle (__main__.Optics.test_mirror_angle) ... 01:26.544  render           | Saved: 'TMP/tmphyn3t08l/shot.exr'
+01:26.628  render           | Saved: 'TMP/tmphyn3t08l/shot.exr'
 ok
-test_mirror_share_of_clear_substances (__main__.Optics.test_mirror_share_of_clear_substances) ... 01:19.726  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:19.825  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:19.932  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.083  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.298  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.414  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.566  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.667  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.840  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:20.954  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:21.034  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
-01:21.143  render           | Saved: 'TMP/tmpqbpf8yug/shot.exr'
+test_mirror_share_of_clear_substances (__main__.Optics.test_mirror_share_of_clear_substances) ... 01:26.890  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.048  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.115  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.250  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.459  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.557  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.625  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.692  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:27.885  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:28.020  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:28.108  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
+01:28.215  render           | Saved: 'TMP/tmpz4ur4v3s/shot.exr'
 ok
-test_mirror_share_of_metals (__main__.Optics.test_mirror_share_of_metals) ... 01:21.302  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
-01:21.403  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
-01:21.550  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
-01:21.701  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
-01:21.852  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
-01:21.988  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
-01:22.051  render           | Saved: 'TMP/tmp8vvohy_h/shot.exr'
+test_mirror_share_of_metals (__main__.Optics.test_mirror_share_of_metals) ... 01:28.440  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
+01:28.547  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
+01:28.656  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
+01:28.756  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
+01:28.811  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
+01:28.872  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
+01:28.933  render           | Saved: 'TMP/tmpxrwoof6g/shot.exr'
 ok
 test_open_meshes_and_wrong_options_are_refused (__main__.Optics.test_open_meshes_and_wrong_options_are_refused) ... ok
 test_characters_and_moving_meshes (__main__.Water.test_characters_and_moving_meshes) ... ok
@@ -63,25 +63,25 @@ test_repeats_exactly (__main__.Water.test_repeats_exactly) ... ok
 test_waves_too_steep_to_stand_break (__main__.Water.test_waves_too_steep_to_stand_break) ... ok
 test_waves_travel_at_the_right_speed (__main__.Water.test_waves_travel_at_the_right_speed) ... ok
 test_wind_waves (__main__.Water.test_wind_waves) ... ok
-test_dries_out_and_comes_back (__main__.Wet.test_dries_out_and_comes_back) ... 01:51.288  render           | Saved: 'TMP/tmpmu3dh7p6/shot.exr'
-01:51.354  render           | Saved: 'TMP/tmpmu3dh7p6/shot.exr'
-01:51.426  render           | Saved: 'TMP/tmpmu3dh7p6/shot.exr'
+test_dries_out_and_comes_back (__main__.Wet.test_dries_out_and_comes_back) ... 01:54.097  render           | Saved: 'TMP/tmp85bl551d/shot.exr'
+01:54.178  render           | Saved: 'TMP/tmp85bl551d/shot.exr'
+01:54.251  render           | Saved: 'TMP/tmp85bl551d/shot.exr'
 ok
-test_puddle_share (__main__.Wet.test_puddle_share) ... 01:51.890  render           | Saved: 'TMP/tmpqm44fsoz/shot.exr'
-01:52.173  render           | Saved: 'TMP/tmpqm44fsoz/shot.exr'
-01:52.539  render           | Saved: 'TMP/tmpqm44fsoz/shot.exr'
-01:52.587  render           | Saved: 'TMP/tmpqm44fsoz/shot.exr'
+test_puddle_share (__main__.Wet.test_puddle_share) ... 01:54.550  render           | Saved: 'TMP/tmp6jry9ezc/shot.exr'
+01:54.985  render           | Saved: 'TMP/tmp6jry9ezc/shot.exr'
+01:55.413  render           | Saved: 'TMP/tmp6jry9ezc/shot.exr'
+01:55.472  render           | Saved: 'TMP/tmp6jry9ezc/shot.exr'
 ok
-test_wet_color (__main__.Wet.test_wet_color) ... 01:52.891  render           | Saved: 'TMP/tmp3wxgzhe9/shot.exr'
-01:53.020  render           | Saved: 'TMP/tmp3wxgzhe9/shot.exr'
-01:53.231  render           | Saved: 'TMP/tmp3wxgzhe9/shot.exr'
-01:53.310  render           | Saved: 'TMP/tmp3wxgzhe9/shot.exr'
-01:53.445  render           | Saved: 'TMP/tmp3wxgzhe9/shot.exr'
-01:53.546  render           | Saved: 'TMP/tmp3wxgzhe9/shot.exr'
+test_wet_color (__main__.Wet.test_wet_color) ... 01:55.728  render           | Saved: 'TMP/tmp_unq_ajc/shot.exr'
+01:55.815  render           | Saved: 'TMP/tmp_unq_ajc/shot.exr'
+01:55.950  render           | Saved: 'TMP/tmp_unq_ajc/shot.exr'
+01:56.021  render           | Saved: 'TMP/tmp_unq_ajc/shot.exr'
+01:56.184  render           | Saved: 'TMP/tmp_unq_ajc/shot.exr'
+01:56.272  render           | Saved: 'TMP/tmp_unq_ajc/shot.exr'
 ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 112.612s
+Ran 28 tests in 115.484s
 
 OK
 FLUIDS OK
