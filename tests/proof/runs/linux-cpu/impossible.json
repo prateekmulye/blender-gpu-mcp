@@ -1,9 +1,9 @@
 {
  "suite": "tests/impossible.py",
  "command": "python3 tests/impossible.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 04:33 UTC",
- "seconds": 10,
- "commit": "87d6b4c8fa25",
+ "date": "2026-12-24 06:27 UTC",
+ "seconds": 19,
+ "commit": "6f5e8965709f",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "3b129c07eca1312f",
- "product": "408efc6dcf44d7ee",
- "calls": 131,
- "refused": 18,
+ "tests": "608c665845372505",
+ "product": "677057177e3693d8",
+ "calls": 135,
+ "refused": 20,
  "claims": [
   {
    "claim": "An impossible object holds to a hundredth of a pixel from its camera, and the check notices when the camera leaves",

@@ -42,8 +42,8 @@
    "refused": 1
   },
   "hyper_slice": {
-   "ok": 2,
-   "refused": 2
+   "ok": 3,
+   "refused": 4
   },
   "impossible_check": {
    "ok": 11,
@@ -86,7 +86,7 @@
    "refused": 0
   },
   "render_animation": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "render_settings": {
@@ -94,7 +94,7 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 9,
+   "ok": 10,
    "refused": 0
   },
   "rig_bind": {
@@ -102,7 +102,7 @@
    "refused": 0
   },
   "set_camera": {
-   "ok": 8,
+   "ok": 9,
    "refused": 0
   },
   "set_material": {

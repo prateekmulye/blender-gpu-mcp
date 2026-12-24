@@ -107,8 +107,14 @@ ok  surface_morph: {"frames":[1,24],"kind":"catenoid_helicoid","largest_stretch"
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_un
 ok  hyper_slice: {"appears_at_frame":7,"content_4d":1,"content_4d_textbook":1,"content_error":0,"frames":[1,25],"gone_after_frame":19,"kind":"tesseract","largest_volum
 ok  hyper_slice: {"appears_at_frame":2,"content_4d":4.1926,"content_4d_textbook":4.1926,"content_error":0,"frames":[1,25],"gone_after_frame":24,"kind":"120-cell","larg
+ok  reset_scene: {"ok":true}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  hyper_slice: {"appears_at_frame":4,"content_4d":1,"content_4d_textbook":1,"content_error":0,"frames":[1,25],"gone_after_frame":22,"kind":"tesseract","largest_volum
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["impossible/held_1.png","impossible/held_5.png","impossible/held_9.png","impossible/held_13.png","impossibl
+err hyper_slice: the frames in moves must go up
+err hyper_slice: progress in moves must be from 0 to 1
 err hyper_slice: our space never meets the shape for these w values; the shape reaches from -1 to 1
-err hyper_slice: an object named 'Visitor' already exists
+err hyper_slice: an object named 'Held' already exists
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Mover","size":[0.5,0.5,0.5],"top":0.25}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Mover"}
@@ -124,7 +130,7 @@ ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
 ok  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":0.618}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","seconds":1.194}
 ok  reset_scene: {"ok":true}
 ok  set_world: {"world":"World"}
 ok  add_primitive: {"bottom":-0.3,"location":[20.3,-2.5,0.2],"name":"Far","size":[1,1,1],"top":0.7}
@@ -132,7 +138,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"F
 ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1.2,1.2,1.2],"top":1.1}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Far2_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":0.278}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","seconds":0.459}
 portal and direct view differ in 0.00% of pixels
 ok  portal_pair: {"name":"Room","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Walker","size":[0.5,0.5,0.5],"top":0.25}

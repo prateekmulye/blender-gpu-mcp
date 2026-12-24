@@ -12,8 +12,9 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 python3 -m py_compile addon/gpu_mcp_bridge/*.py
 
+# With pipefail, `grep -q` after a pipe can stop early, kill the writer and give the wrong answer, so these read to the end.
 # Policy: no network clients, no telemetry, no arbitrary code execution.
-if cargo tree --locked -e normal --prefix none | grep -Eiq '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)'; then
+if cargo tree --locked -e normal --prefix none | grep -Ei '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)'; then
   echo "FAIL: an HTTP or telemetry crate is in the dependency tree" >&2; exit 1
 fi
 if grep -En '^\s*(import|from)\s+(urllib|http|requests|ftplib|smtplib|xmlrpc)' addon/gpu_mcp_bridge/*.py; then
@@ -35,7 +36,7 @@ python3 tests/localpaint_check.py   # local image-model helper against a fake Co
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 # A merge can drop a line below without a conflict. Every suite with claims must be run here.
 for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
-  grep -v "^ *#" "$0" | grep -q -- " $suite" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
+  grep -v "^ *#" "$0" | grep -- " $suite" >/dev/null || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
 done
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
 echo "policy checks passed"
