@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 285 tools (463 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 280 tools (450 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -402,13 +402,15 @@ An exact edit is about one control point, handle, vertex, object or setting. Ble
 
 | Tool | What it does |
 |---|---|
-| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours. Send the same id with one setting to change it. |
+| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours, and rooms with furniture inside. Send the same id with one setting to change it. |
 | `town_make` | A street, crossroads, market square, farmyard or block of flats on uneven ground, with varied buildings, stalls, benches, lamps and fences. More houses leave the first ones in place. |
-| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, and names what hangs in the air or stands out of line. |
+| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, goes through every room and up the stairs where there are rooms, and names what hangs in the air or stands out of line. |
 
 A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buildings live inside an editable world, so `world_plan`, `world_state`, `world_own`, undo and the questions about handwork work on them too, and other parts of a world can stand beside them. A building can join the end of a bridge or the side of another one.
 
-`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: buildings are shells without rooms or furniture inside, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
+`{"id":"home","inside":"furnished"}` puts rooms into a house: walls, doors that turn, floors, ceilings with their beams, stairs from floor to floor, a fireplace under the chimney and furniture by what each room is for. `"inside":"rooms"` leaves the furniture out. The reply names every room and its use, `{"rooms":{"1.1_0":"study"}}` changes one, and `left_out` says which pieces found no place. In a town `inside` does it for every building with walls. Each piece is an object of its own. A chair moved by hand stays where it is; if a change lays its room out anew, you are asked first.
+
+`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: rooms follow the bays and their uses follow rules of thumb, not a building code, cupboards and drawers do not open, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
 
 ### layout
 

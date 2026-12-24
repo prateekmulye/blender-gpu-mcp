@@ -58,6 +58,7 @@ RULES = {
     "curve": (0, 0.7), "lift": (0, 3), "cover": COVERS, "walls": INFILLS, "door": DOORS, "window": WINDOWS, "glazed": (0, 1), "porch": PORCHES, "porch_depth": (0.6, 6), "inset": (-0.8, 3),
     "chimney": "bool", "lit": (0, 1), "ajar": (0, 110), "openings": "openings", "colors": "colors", "at": "xy", "turn": (-360, 360), "toward": "xy", "join": "join",
     "level": (-5000, 5000), "collision": "bool", "detail": ("full", "light"),
+    "inside": ("none", "rooms", "furnished"), "rooms": "rooms",
 }
 DEFAULTS = {k: None for k in RULES} | {"style": "house", "turn": 0.0, "lit": 0.0, "ajar": 0.0, "openings": [], "detail": "full"}
 
@@ -99,6 +100,12 @@ class Plan:
         self.stack = 1.05 if s["brackets"] else 0.0  # brackets lift the roof off the wall
         self.plate = self.floor + self.storeys * self.high + self.stack
         self.door_bay = self._door_bay()
+        self.inside = None
+        if b.get("inside") in ("rooms", "furnished"):
+            from .room_math import Inside
+            self.inside = Inside(self)
+        elif b.get("rooms"):
+            raise ValueError("rooms says what rooms are used for; set inside to rooms or furnished as well")
 
     def half(self, storey):
         """Half the width and half the depth of a storey (0 is the ground floor)."""
@@ -126,6 +133,12 @@ class Plan:
         s = self.s
         if s["walls"] == "open":
             return "open"
+        if self.inside and not (storey == 0 and side == "front" and k == self.door_bay):  # no window behind the stair or the chimney
+            _h, _o, x, ks = self.side(side, storey)
+            i = ks.index(k)
+            mid = (x[i] + x[i + 1]) / 2
+            if self.inside.hides(side, storey, mid - 0.6, mid + 0.6):
+                return "blank"
         if storey == 0 and side == "front" and k == self.door_bay:
             return "door"
         if s["walls"] == "lattice":

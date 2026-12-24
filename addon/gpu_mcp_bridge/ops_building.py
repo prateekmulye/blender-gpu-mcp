@@ -12,7 +12,7 @@ import bpy
 import mathutils
 import numpy as np
 
-from . import building_looks, building_math as B, building_parts as Q, editable_math as M, ops_editable as E, ops_worlds as W, shapes as S, town_math as T, town_parts as F
+from . import building_looks, building_math as B, building_parts as Q, editable_math as M, ops_editable as E, ops_worlds as W, room_math as R, shapes as S, town_math as T, town_parts as F
 from .ops import OpError, _name, _scene
 from .plant_math import SPECIES
 
@@ -95,6 +95,11 @@ def _setting(want, k, v, label, item):
                     raise OpError(f"{label}.{bay} must be one of: {', '.join(B.KINDS)}")
                 now[bay] = r["kind"]
         return [{"bay": a, "kind": b} for a, b in sorted(now.items())]
+    if want == "rooms":
+        if not isinstance(v, dict) or len(v) > 200 or any(use is not None and use not in R.USES for use in v.values()):
+            raise OpError(f'{label} maps a room to {", ".join(R.USES)}, like {{"1.0_0": "kitchen"}}; null gives a room back to the rules')
+        now = {**(item.get("rooms") or {}), **v}
+        return {a: now[a] for a in sorted(now) if now[a] is not None} or None
     if want == "styles":
         if not isinstance(v, list) or not 1 <= len(v) <= 12 or any(q not in B.STYLES for q in v):
             raise OpError(f"{label} must list 1 to 12 of: {', '.join(B.STYLES)}")
@@ -177,7 +182,10 @@ class _Buildings(_Kit):
     def whole(self, item, label, spec):
         if item["at"] is None and item["join"] is None:
             raise OpError(f"{label} needs at ([x, y], the middle of the building) or join (a socket)")
-        s = B.Plan(item, spec["seed"])
+        try:
+            s = B.Plan(item, spec["seed"])
+        except ValueError as e:
+            raise OpError(f"{label}.inside: {e}") from None
         if s.nx * s.ny * s.storeys > MAX_BAYS:
             raise OpError(f"{label} has {s.nx} x {s.ny} bays on {s.storeys} storeys; at most {MAX_BAYS} together")
         if item["join"]:
@@ -193,6 +201,11 @@ class _Towns(_Kit):
     def whole(self, item, label, spec):
         if item["at"] is None:
             raise OpError(f"{label} needs at ([x, y], the middle of the town)")
+        if item["inside"] or any(o.get("inside") for o in item["lots"]):
+            try:
+                T.site({**spec, "layers": [], "buildings": [], "towns": [item]})
+            except ValueError as e:
+                raise OpError(f"{label}.inside: {e}") from None
 
 
 BUILDINGS, TOWNS = _Buildings(), _Towns()
@@ -234,6 +247,7 @@ def _merged(rows):
         k.co.append(np.column_stack([x, y, co[:, 2]]) + at)
         k.loops.append(np.concatenate(one.loops) + k.n)
         k.sizes += one.sizes
+        k.flags += one.flags
         k.slot.append(slots[np.concatenate(one.slot)])
         k.tint += one.tint
         k.n += len(co)
@@ -243,8 +257,10 @@ def _merged(rows):
 def _group(name):
     """Which of a light building's few meshes a part goes into."""
     last = name.split(".")[-1]
-    if last.startswith("leaf") or name == "collision":
-        return name
+    if last.startswith("leaf") or name == "collision" or name.startswith("inside.") and last.rstrip("0123456789") in R.THINGS:
+        return name  # what opens or can be moved stays a thing of its own
+    if name.startswith("inside."):
+        return "inside"
     if last in ("window", "door"):
         return "openings"
     return "roof" if name.startswith(("roof", "gable", "chimney", "porch_roof")) else "body"
@@ -257,6 +273,8 @@ def _parts(spec):
         plan, at, turn, level, ident = q["plan"], q["at"], q["turn"], q["level"], q["id"]
         # Where it came from does not matter to its meshes, only what it is and where it stands.
         what = {k: v for k, v in plan.b.items() if k not in ("at", "toward", "join", "level", "turn")}
+        if not plan.inside:  # a shell is the same thing as before there were rooms
+            what = {k: v for k, v in what.items() if k not in ("inside", "rooms")}
         key = M.digest("building", MAKER, spec["seed"], what, at, turn, level)
         rows = Q.parts(plan)
         if not plan.full:
@@ -515,9 +533,18 @@ def _leaf_way(q, name):
     if len(bits) != 4 or not bits[3].startswith("leaf"):
         return None
     p = q["plan"]
+    if bits[0] == "inside":
+        w = _inner_door(q, name)
+        return w and w["hand"]
     ks = p.side(bits[0], int(bits[1]) - 1)[3]
     h = p.opening(bits[0], int(bits[1]) - 1, ks.index(int(bits[2]))) if int(bits[2]) in ks else None
     return Q.leaves(h)[int(bits[3][4:]) - 1][2] if h and h["kind"] == "door" else None
+
+
+def _inner_door(q, name):
+    """The wall between two rooms that a part such as inside.1.0_0_to_1_0.leaf1 belongs to, if it has a door."""
+    _in, st, pair, _part = name.split(".")
+    return next((w for w in q["plan"].inside.walls if w["st"] == int(st) - 1 and w["name"] == pair and w["door"] is not None), None) if q["plan"].inside else None
 
 
 class _Around:
@@ -609,8 +636,11 @@ def op_building_check(args):
             foot = np.array(_sockets(some[0])["landing"][:2])
             start = foot + (foot - np.array(some[0]["at"])) / max(np.hypot(*(foot - np.array(some[0]["at"]))), 1e-6) * 4
         walks.append(_walk(np.asarray(start, float), some, around, index, land, lo, hi, say, r))
+    indoors = {q["id"]: _indoors(q, around, index, say) for q in lots if q["plan"].inside}
+    if len(indoors) > 3 and not any("not_reached" in v for v in indoors.values()):
+        indoors = f"all {sum(len(v['rooms']) for v in indoors.values())} rooms of {len(indoors)} buildings reached from their front doors"
     loose = _loose(around, land, spec, wid, say)
-    res = {"world": root.name, "buildings": len(lots), "ok": not problems, "problems": problems[:40], "walk": walks[0] if len(walks) == 1 else walks,
+    res = {"world": root.name, "buildings": len(lots), "ok": not problems, "problems": problems[:40], "walk": walks[0] if len(walks) == 1 else walks, **({"indoors": indoors} if indoors else {}),
            "doors": {k: v for k, v in doors.items() if v < 90} or f"all {len(doors)} leaves open to 90 degrees", "standing_checked": loose, **_warn([f"{x['about']}: {x['say']}" for x in problems])}
     if note:
         res["note"] = note
@@ -655,8 +685,9 @@ def _swing(q, name, there, around, index, say):
     hinge = np.array(o.matrix_world.translation)
     bay = name.rpartition(".")[0]
     side, st, _k = bay.split(".")
-    own = {index.get(f"{q['id']}.{n}") for n in (name, f"{bay}.door", f"{side}.{st}.wall", f"{side}.{st}.timbers", "openings", "body", *(f"{bay}.leaf{i}" for i in (1, 2)))}
-    shut = _wrap(q["turn"] + B.TURN[side])
+    inner = _inner_door(q, name) if side == "inside" else None
+    own = {index.get(f"{q['id']}.{n}") for n in (name, f"{bay}.door", *((f"{bay}.wall", "inside") if inner else (f"{side}.{st}.wall", f"{side}.{st}.timbers", "openings", "body")), *(f"{bay}.leaf{i}" for i in (1, 2)))}
+    shut = _wrap(q["turn"] + (inner["turn"] if inner else B.TURN[side]))
     now = math.degrees((o.matrix_world.to_euler().z - shut) * way)
     now = (now + 180) % 360 - 180
     near = [i for i, b in enumerate(around.box) if i not in own and _meet((hinge - [3.4, 3.4, 0.1], hinge + [3.4, 3.4, 3.4]), b)]
@@ -684,7 +715,7 @@ def _clear(q, around, index, there, say):
                 own = {index.get(n) for n in (f"{name}.window", f"{name}.door", f"{name}.leaf1", f"{name}.leaf2", f"{q['id']}.openings")}
                 z = q["level"] + p.floor + st * p.high
                 a = B.TURN[side]
-                deep = p.thick + 0.5
+                deep = p.thick + (0.5 if h["kind"] == "door" else 0.25)
                 out = 0.55 if h["kind"] == "door" else 0.35
                 hit = set()
                 for u in (-0.3, 0.0, 0.3):
@@ -695,10 +726,106 @@ def _clear(q, around, index, there, say):
                             x2, y2 = T.turned(x1, y1, q["turn"])
                             ends.append((q["at"][0] + x2, q["at"][1] + y2, z + h["lo"] + v * (h["hi"] - h["lo"])))
                         got = around.crossing(*ends, but=own)
-                        if got is not None:
+                        eaves = v > 0.8 and (around.parts[got] or "").startswith(f"{q['id']}.roof") if got is not None else False  # its own low eaves may shade the top
+                        if got is not None and not (h["kind"] == "window" and (eaves or _low(around.parts[got], h["lo"]))):
                             hit.add(around.names[got])
                 if hit:
                     say("opening_blocked", name, f"the {h['kind']} has {', '.join(sorted(hit)[:3])} across it", by=sorted(hit)[:6])
+
+
+def _low(part, lo):
+    """A piece of furniture that belongs under a window: what stands on it may be seen through the window."""
+    kind = (part or "").split(".")[-1].rstrip("0123456789")
+    return kind in R.THINGS and part.split(".")[-4:-3] == ["inside"] and R.THINGS[kind][2] <= lo + 0.03
+
+
+PACE, SLIM, FELT = 0.12, 0.22, (0.28, 0.75, 1.2, 1.65)  # indoors: metres between places, half width of a walker, heights it is felt at
+
+
+def _indoors(q, around, index, say):
+    """Walk from the front door through every room on every floor. Doors are pushed open; anything else that stands in the way counts."""
+    p, inside = q["plan"], q["plan"].inside
+    n = len(q["id"]) + 1
+    lo, hi = T.corners((-p.w / 2 - 1, -p.d / 2 - 1, p.w / 2 + 1, p.d / 2 + 1), q["at"], q["turn"]).min(0), T.corners((-p.w / 2 - 1, -p.d / 2 - 1, p.w / 2 + 1, p.d / 2 + 1), q["at"], q["turn"]).max(0)
+    box = (np.array([*lo, q["level"]]), np.array([*hi, q["level"] + p.plate + 4]))
+    solid = [i for i, b in enumerate(around.box) if _meet(b, box) and not (around.parts[i] or "").split(".")[-1].startswith("leaf")]
+
+    def tree(but=()):
+        rows = [i for i in solid if i not in but]
+        return _tree(np.concatenate([around.tris[i] for i in rows])), np.concatenate([np.full(len(around.tris[i]), i) for i in rows])
+
+    def world(x, y):
+        dx, dy = T.turned(x, y, q["turn"])
+        return q["at"][0] + dx, q["at"][1] + dy
+
+    def felt(find, who, x, y, z, heights=FELT):
+        a, b = world(x, y)
+        for h in heights:
+            got = find((a, b, z + h), SLIM)
+            if got[0] is not None:
+                return int(who[got[2]])
+        return -1
+    all_, who = tree()
+    reached, lost, begin = {}, [], 0.0
+    for st, rooms in enumerate(inside.levels):
+        z = q["level"] + p.floor + st * p.high + R.FLOOR
+        if st and begin is not None:  # up the stairs, feeling for what stands on them or hangs over them
+            own = {index.get(f"{q['id']}.{m}") for m in (f"inside.{st}.stairs", "inside")}
+            t, of = tree(own)
+            path = inside.stair.path()
+            hit = next((h for x, y, up in path if (h := felt(t.find_nearest, of, x, y, z - p.high + up, (0.45, 0.9, 1.35, 1.7))) >= 0), None)
+            if hit is not None:
+                say("stairs_blocked", f"{q['id']}.inside.{st}.stairs", f"{around.names[hit]} is in the way on the stairs from floor {st} to floor {st + 1}", by=around.names[hit])
+                begin = None
+            else:
+                begin += sum(math.dist(a, b) for a, b in zip(path, path[1:]))
+        if begin is None:
+            lost += [r.key for r in rooms]
+            continue
+        x0, y0, x1, y1 = inside.inner[st]
+        xs, ys = np.arange(x0 + 0.06, x1, PACE), np.arange(y0 + 0.06, y1, PACE)
+        stop = np.array([[felt(all_.find_nearest, who, x, y, z) for y in ys] for x in xs])
+        free = stop < 0
+        _room, at = inside.first(st)
+        d = np.hypot(xs[:, None] - at[0], ys[None] - at[1])
+        d[~free] = np.inf
+        far = np.full(free.shape, np.inf)
+        first = np.unravel_index(d.argmin(), d.shape)
+        if d[first] <= 0.6:
+            far[first] = begin
+            heap = [(begin, *(int(v) for v in first))]
+            while heap:
+                c, i, j = heapq.heappop(heap)
+                if c > far[i, j]:
+                    continue
+                for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+                    u, v = i + a, j + b
+                    if 0 <= u < len(xs) and 0 <= v < len(ys) and free[u, v] and free[i, v] and free[u, j] and c + PACE * math.hypot(a, b) < far[u, v] - 1e-9:
+                        far[u, v] = c + PACE * math.hypot(a, b)
+                        heapq.heappush(heap, (far[u, v], u, v))
+        for r in rooms:
+            a, b, c, e = r.rect
+            mine = np.ix_((xs > a + 0.3) & (xs < c - 0.3), (ys > b + 0.3) & (ys < e - 0.3))
+            best = far[mine].min() if far[mine].size else np.inf
+            if np.isfinite(best):
+                reached[r.key] = round(float(best), 1)
+                continue
+            lost.append(r.key)
+            near = set()
+            for w, way in r.doors[:1]:
+                m = np.array([w["at"], w["door"]] if w["way"] == "x" else [w["door"], w["at"]])
+                close = np.hypot(xs[:, None] - m[0], ys[None] - m[1]) < 1.0
+                near |= {around.names[int(i)] for i in np.unique(stop[close & (stop >= 0)]) if around.parts[int(i)] is None or around.parts[int(i)][n:].split(".")[-1].rstrip("0123456789") in R.THINGS}
+            say("room_not_reached", f"{q['id']}.{r.key}", f"the {r.use.replace('_', ' ')} cannot be walked to from the front door" + (f"; near its door stand {', '.join(sorted(near)[:4])}" if near else ""), near=sorted(near)[:6])
+        if inside.stair and st < p.storeys - 1:  # the foot of the next flight
+            s = inside.stair
+            d = np.hypot(xs[:, None] - (s.x0 + s.wide / 2), ys[None] - (s.y0 - 0.3))
+            d[~np.isfinite(far)] = np.inf
+            i = np.unravel_index(d.argmin(), d.shape)
+            begin = float(far[i] + d[i]) if d[i] < 0.6 else None
+            if begin is None:
+                say("stairs_blocked", f"{q['id']}.inside.{st + 1}.stairs", f"the foot of the stairs on floor {st + 1} cannot be walked to")
+    return {"rooms": reached, **({"not_reached": lost} if lost else {})}
 
 
 def _walk(start, lots, around, index, land, lo, hi, say, r):
@@ -804,7 +931,7 @@ def _loose(around, land, spec, wid, say):
     for i, (name, part) in enumerate(zip(around.names, around.parts)):
         if part is not None:
             own = _owner(spec, part)
-            if own is None or not any(part.split(".")[-1].rstrip("0123456789") == k for k in F.MAKE):
+            if own is None or part.split(".")[-1].rstrip("0123456789") not in (R.THINGS if ".inside." in part else F.MAKE):
                 continue
         elif around.objects[i].animation_data and around.objects[i].animation_data.action:
             continue
@@ -906,6 +1033,11 @@ def _short(args, key, rules):
         if key == "buildings":
             q = lots[0]
             out.update(bays=[q["plan"].nx, q["plan"].ny], size_m=[round(q["plan"].w, 2), round(q["plan"].d, 2), round(max([q["plan"].plate + 0.0] + [float(f.top()) for _n, f in q["plan"].roofs()]), 2)], at=list(q["at"]), level=q["level"], sockets=_sockets(q))
+            if q["plan"].inside:
+                rooms = q["plan"].inside.rooms()
+                out["rooms"] = {r.key: r.use for r in rooms}
+                if q["plan"].b["inside"] == "furnished":
+                    out["left_out"] = {r.key: r.left_out for r in rooms if r.left_out}
         else:
             out["lots"] = {q["id"].rpartition(".")[2]: q["plan"].b["style"] for q in lots}
     return out

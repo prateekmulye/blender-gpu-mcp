@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 285 | 463,439 bytes |
+| `serve --toolsets all` | Everything at once | 280 | 449,944 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -3030,7 +3030,7 @@ Name a point, handle, object or setting, so that mark:<name> still finds it afte
 
 ### building_make
 
-Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {"id":"temple","style":"temple","at":[0,0],"bays":3}, later {"id":"temple","bays":5}.
+Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof, and inside it, if asked, rooms with furniture. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {"id":"temple","style":"temple","at":[0,0],"bays":3}, later {"id":"temple","bays":5}. Furnish a house: {"id":"home","inside":"furnished"}.
 
 - **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
@@ -3038,7 +3038,7 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Example that ran:** `{"bays": 5, "id": "temple"}`
 - **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
 - **Check with:** `building_check`, `render`
-- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
+- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Rooms and furniture only when inside is set. Rectangular buildings only.
 
 ### town_make
 
@@ -3054,7 +3054,7 @@ Make or change a small town, village, market square, farm or block of flats: str
 
 ### building_check
 
-Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {"id":"town"}.
+Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, goes through every room and up the stairs of buildings with rooms, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {"id":"town"}.
 
 - **Nearby jobs:** `layout_check` (any objects, not only buildings); `scene_check` (what the camera sees)
 - **Needs first:** building or town
@@ -3062,7 +3062,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
 - **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
-- **Limits:** Looks only. Walks outdoors to each door, not through rooms.
+- **Limits:** Looks only. Goes indoors only where a building has rooms.
 
 ## layout
 

@@ -227,6 +227,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/building_looks.py"),
     ),
     (
+        "room_math.py",
+        include_str!("../addon/gpu_mcp_bridge/room_math.py"),
+    ),
+    (
+        "room_parts.py",
+        include_str!("../addon/gpu_mcp_bridge/room_parts.py"),
+    ),
+    (
         "building_parts.py",
         include_str!("../addon/gpu_mcp_bridge/building_parts.py"),
     ),
