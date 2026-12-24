@@ -93,6 +93,15 @@ crowd_cast | crowd_new: a cast exists already | characters with clips | crowd_in
 crowd_new | scatter: things that stand still; micro_swarm: tiny copies; traffic_new: cars | crowd_cast | crowd_info | -
 crowd_info | world_report: cost of the scene | crowd | - | -
 crowd_promote | biped_new: a new character | crowd | crowd_info | -
+dragon_new | creature_new: horses, birds and fish for groups; biped_new: people | - | scene_check | Its skeleton is its own: dragon_act moves it, or pose it by hand with pose_keys.
+dragon_act | walk_path: people on a path; keyframe: anything else | dragon_new | anim_info, scene_check | Writes the whole flight again; keys you changed by hand on that dragon are replaced.
+dragon_fire | gas_sim: fire that is simulated and meets things | dragon_act | scene_check | -
+mountains_new | terrain_new: land one can walk on | the ground mesh of the scene | scene_check, world_report | Only a backdrop: nothing on it can be edited by rule later, only by hand.
+mountains_peak | terrain_new: a mountain one can climb | mountains_new | scene_check | Camera clipping must reach it: camera_lens.
+mountains_cave | terrain_shape: hollows in terrain | mountains_new | scene_check | -
+water_spray | liquid_sim: pouring and filling; water_surface: waves and wakes; impact_debris: dust and chips | animated objects or known times | scene_check | Drops do not push the water back.
+plants_clear | scatter: make a layer again with other rules; delete_object: the whole layer | the surface above them | list_objects | Save a checkpoint first; use only_count to see how many.
+camera_shots | set_camera: one still camera; camera_lens: lens and focus of one camera; storyboard: plan before there is a scene | finished movement | frame_check, anim_info | Follows what moves now: call again with replace when that changes.
 precise_model | mesh_edit: change a mesh in the scene; add_primitive: rough shapes | - | precise_inspect | Its own language: precise_inspect explains topics.
 precise_inspect | mesh_info: Blender meshes | precise_model | - | -
 precise_tx | checkpoint: the whole scene | precise_model | precise_inspect | Only CAD parts, not the rest of the scene.

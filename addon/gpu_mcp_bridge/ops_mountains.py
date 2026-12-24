@@ -335,6 +335,8 @@ def op_mountains_new(args):
     mist = _num(args, "mist", 1.0, 0, 10)
     clear = _num(args, "clear_distance", 2600, 50, 1e6)
     lake = args.get("lake")
+    if lake:
+        lake = {"length": 900.0, "width": 420.0, "bend": 0.0, **lake}
     if name in bpy.data.collections:
         raise OpError(f"{name} exists already; move its mountains by hand or choose another name")
     ring, mid = _edge_loop(ground)
@@ -535,7 +537,7 @@ def _air_of(name):
 
 def op_mountains_peak(args):
     """One great snow mountain far behind the others."""
-    name = _name(args)
+    name = _name({"name": args.get("name") or "Snow Mountain"})
     if name in bpy.data.objects:
         raise OpError(f"an object named {name} already exists")
     height = _num(args, "height", 1500, 10, 1e5)
@@ -559,7 +561,7 @@ def op_mountains_peak(args):
 def op_mountains_cave(args):
     """A rock tower with a cave: the opening lies at `at`, looks along `facing`, and runs back into the rock."""
     import openvdb
-    name = _name(args)
+    name = _name({"name": args.get("name") or "Cave"})
     if name in bpy.data.objects:
         raise OpError(f"an object named {name} already exists")
     at = np.array(_vec(args, "at", [0, 0, 0]), float)

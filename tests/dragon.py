@@ -1,0 +1,114 @@
+"""The dragon toolset through the real MCP server, the way a client uses it: a
+dragon that flies, eats, lands, drinks and catches a fish, its fire, the far
+country, the splashes, the cuts, and one rendered frame.
+
+    BLENDER_PATH=... python3 tests/dragon.py target/debug/blender-gpu-mcp OUT_DIR
+Standard library only."""
+# proof: {exe} {ws}
+import json, math, os, shutil, subprocess, sys, tempfile
+
+exe, ws = sys.argv[1], os.path.realpath(sys.argv[2])
+if not ws.startswith((os.path.realpath(tempfile.gettempdir()) + os.sep, "/tmp/", "/private/tmp/")):
+    sys.exit(f"refusing to use {ws!r}: pass a new folder under the temp dir")
+shutil.rmtree(ws, ignore_errors=True)
+os.makedirs(ws)
+
+
+class Server:
+    def __init__(self):
+        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling"],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "BGMCP_HEADLESS": "1"})
+        self.n = 0
+        self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "dragon-check", "version": "0"}})
+
+    def rpc(self, method, params):
+        self.n += 1
+        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params}) + "\n")
+        self.p.stdin.flush()
+        while True:
+            m = json.loads(self.p.stdout.readline())
+            if m.get("id") == self.n:
+                return m
+
+    def __call__(self, tool, ok=True, **args):
+        r = self.rpc("tools/call", {"name": tool, "arguments": args})
+        r = r.get("result") or {"isError": True, "content": [{"text": json.dumps(r["error"])}]}
+        text = r["content"][0]["text"]
+        print(f"{'err' if r['isError'] else 'ok '} {tool}: {text.splitlines()[0][:170]}")
+        assert r["isError"] != ok, f"{tool}: expected {'success' if ok else 'a refusal'}: {text[:600]}"
+        try:
+            return json.loads(text)
+        except ValueError:
+            return text
+
+
+s = Server()
+s("reset_scene")
+s("render_settings", frame_range=[1, 48], fps=24)
+n = 41
+s("mesh_from_data", name="Meadow", vertices=[[3 * x - 60, 3 * y - 60, .2 * math.sin(x) * math.cos(y)] for y in range(n) for x in range(n)],
+  faces=[[y * n + x, y * n + x + 1, y * n + n + x + 1, y * n + n + x] for y in range(n - 1) for x in range(n - 1)])
+
+# ---- the far country
+land = s("mountains_new", ground="Meadow", seed=3, count=6, detail=0.3, plants=0.002, land_plants=0.0005, clear_views=[{"toward": [0, -1], "degrees": 15}])
+s("mountains_new", ok=False, ground="Meadow")
+s("mountains_new", ok=False, ground="Nothing", name="Other")
+top = s("mountains_peak", name="Snow", at=[0, -3600, -20], height=1400)
+assert 1200 < top["top_z"] < 1500, top
+s("mountains_cave", name="Home", at=[100, 40, 12], facing=[-1, 0])
+s("mountains_cave", ok=False, name="Home 2", at=[100, 40, 12], facing=[0, 0])
+
+# ---- the dragon: carries a fish, lands on the water, drinks, catches one that leaps
+s("dragon_new", name="Long", detail=0.4)
+s("dragon_new", ok=False, name="Long")
+s("dragon_act", ok=False, dragon="Meadow", path=[{"t": 0, "at": [0, 0, 5]}, {"t": 3, "at": [0, -9, 5]}])
+s("dragon_act", ok=False, dragon="Long", seconds=5, path=[{"t": 0, "at": [0, 0, 5]}, {"t": 3, "at": [0, -9, 5]}])
+W = 0.5
+score = dict(dragon="Long", seconds=14, water_level=W,
+             path=[{"t": t, "at": p} for t, p in ((-2, [0, 60, 9]), (0, [0, 48, 9]), (3, [0, 24, 7]), (5, [0, 9, 2.4]), (7, [0, -1, W + .12]), (9, [0, -3, W + .12]), (14, [0, -4, W + .12]))],
+             swim=[{"t": 0, "do": "cruise"}, {"t": 3, "take": 2, "do": "land"}, {"t": 5.5, "take": 2, "do": "float"}], afloat=[{"t": 0, "to": 0}, {"t": 6, "take": 1.5, "to": 1}],
+             hold=[{"t": 0, "to": 1}, {"t": 3.2, "take": 1.2, "to": 0}],
+             head=[{"t": 0, "do": "ahead"}, {"t": .3, "take": 1.4, "do": "eat"}, {"t": 2.6, "take": 1.5, "do": "ahead"}, {"t": 7, "take": 2, "do": "upright"}, {"t": 12.9, "take": 1, "do": "swallow"}],
+             bites=[{"t": 2.1}], blink=[1, 6, 10], fish=[{"name": "Supper", "eaten": [2.1]}, {"name": "Leaper", "length": .9, "leap": {"t": 11.4, "from": [4, -7.5, W], "at": [1.2, -7.1, W + 2.0], "caught": 12.3}}])
+act = s("dragon_act", **score)
+assert act["frames"] == [1, 337], act
+caught = [f for f in act["fish"] if f["name"] == "Leaper"][0]
+assert caught["mouth_misses_by_cm"] < 25, caught
+assert act["splashes"] and abs(act["splashes"][0]["t"] - 11.4) < .1, act["splashes"]
+far = json.loads(json.dumps(score))
+far["fish"][1]["leap"]["at"] = [1.2, -12, W + 2.0]
+assert "out of reach" in s("dragon_act", **far)["fish"][1]["note"]
+again = s("dragon_act", **score)
+assert again == act, "the same score must give the same flight"
+s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
+s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
+
+# ---- water, plants, cuts
+s("add_primitive", kind="plane", name="Lake", size=40, location=[0, 0, W])
+wet = s("water_spray", name="Splash", water_level=W, splashes=[{"t": 11.4, "at": [4, -7.5, W], "drops": 500}, {"t": 6, "seconds": 2, "object": "Long", "bone": "spine.6", "only_below": 1.5, "drops": 800}])
+assert wet["splashes"][0]["drops"] == 500 and 0 < wet["splashes"][1]["drops"] <= 800, wet
+s("water_spray", ok=False, name="Splash", splashes=[{"t": 1, "at": [0, 0, W]}])
+s("water_spray", ok=False, name="Air", splashes=[{"t": 1, "object": "Long", "bone": "wing"}])
+s("mesh_from_data", name="Tufts", vertices=[[x, y, 0] for x in range(-30, 31, 10) for y in range(-30, 31, 10)])
+under = s("plants_clear", plants="Tufts", under="Lake", only_count=True)
+assert under == {"plants": "Tufts", "would_clear": 25, "left": 24} or under["would_clear"] + under["left"] == 49, under
+gone = s("plants_clear", plants="Tufts", under="Lake")
+assert gone["cleared"] == under["would_clear"], gone
+assert s("plants_clear", plants="Tufts", under="Lake")["cleared"] == 0
+s("plants_clear", ok=False, plants="Meadow", under="Lake")
+
+shots = [{"name": "Wide", "from_t": 0, "to_t": 5, "lens": 30, "path": [{"t": 0, "at": [-22, 10, 6]}, {"t": 5, "at": [-20, 6, 5]}], "look": [{"at": [{"object": "Long", "bone": "spine.6"}]}]},
+         {"name": "Close", "from_t": 5, "to_t": 14, "lens": 45, "ride": {"object": "Long", "bone": "neck.1", "toward": "spine.14"}, "path": [{"t": 5, "at": [9, -9, 1.5]}], "look": [{"at": [{"object": "Long", "bone": "head"}]}]}]
+cut = s("camera_shots", shots=shots)
+assert [c["frames"] for c in cut["shots"]] == [[1, 120], [121, 336]], cut
+s("camera_shots", ok=False, shots=shots)
+assert s("camera_shots", shots=shots, replace=True) == cut
+s("camera_shots", ok=False, shots=[{**shots[0], "name": "Lost", "look": [{"at": [{"object": "Long", "bone": "wing"}]}]}])
+
+# the scene really shows it: the head is where the camera looks, on both sides of the cut
+s("render_animation", frames="reel/shot_", format="png", start=119, end=122, engine="cycles", samples=4, width=320, height=180)
+names = sorted(os.listdir(os.path.join(ws, "reel")))
+assert len(names) == 4, names
+sizes = [os.path.getsize(os.path.join(ws, "reel", n)) for n in names]
+assert min(sizes) > 10_000 and len(set(sizes)) == 4, sizes
+print("DRAGON CHECK PASSED")

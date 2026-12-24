@@ -272,7 +272,7 @@ def _body(step, head_step):
 
 
 def op_dragon_new(args):
-    name = _name(args)
+    name = _name({"name": args.get("name") or "Dragon"})
     size = _num(args, "length", 26, 0.1, 1000) / 26
     back = _vec(args, "color", [0.012, 0.085, 0.13, 1], 0, 1, 4)
     front = _vec(args, "second_color", [0.82, 0.40, 0.09, 1], 0, 1, 4)
@@ -650,7 +650,9 @@ def op_dragon_act(args):
             on = dm.ease((t - b) / .07) * ((1 - dm.ease((t - bites[i + 1]) / .07)) if i + 1 < min(3, len(bites)) else 1)
             keys[(f'key_blocks["Bite {i + 1}"].value', 0)] = on
         _key(ob.data.shape_keys, f"{n} Bend", keys, frames)
-        made.append({"name": n, **({"mouth_misses_by_cm": round(100 * r["_miss"], 1)} if "_miss" in r else {})})
+        off = r.pop("_miss", None)
+        made.append({"name": n, **({"mouth_misses_by_cm": round(100 * off, 1)} if off is not None else {}),
+                     **({"note": "out of reach: catch it nearer to the chest, or let the path come closer"} if (off or 0) > .15 * max(size, .05) else {})})
     rig[KEY] = json.dumps({**json.loads(rig[KEY]), "score": args})
     if scene.frame_end < frames[-1]:
         scene.frame_end = int(frames[-1])
