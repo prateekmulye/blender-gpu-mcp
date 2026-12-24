@@ -1,9 +1,9 @@
 {
  "suite": "tests/same_picture_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py",
- "date": "2026-12-24 05:57 UTC",
- "seconds": 44,
- "commit": "ad6719400edd",
+ "date": "2026-12-24 06:15 UTC",
+ "seconds": 46,
+ "commit": "5fc7096b963b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6b954a8551d87d35",
- "product": "bcc1d012280ebb84",
+ "tests": "f9f240e8fc2c9d7c",
+ "product": "3b26e311dcdf20e3",
  "calls": 0,
  "refused": 0,
  "claims": [

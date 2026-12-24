@@ -848,6 +848,18 @@ def _constant(mats, socket):
     return vals.pop() if len(vals) == 1 else None
 
 
+def _as_they_are(mats):
+    """Glass, lamps and see-through parts that are the same all over: a game file carries them as they are, and one
+    baked material for the whole mesh would turn them into painted plaster."""
+    out = []
+    for m in mats:
+        q = _principled(m, "the mesh")[0].inputs
+        lit = q["Emission Strength"].default_value > 0 and max(q["Emission Color"].default_value[:3]) > 0
+        if not any(s.is_linked for s in q) and (q["Transmission Weight"].default_value > 0 or q["Alpha"].default_value < 1 or lit):
+            out.append(m)
+    return out if len(out) < len(mats) else []
+
+
 def op_surface_bake(args):
     o = _mesh(_name(args, "object"))
     src_name = _name(args, "from_object", required=False)
@@ -946,12 +958,27 @@ def op_surface_bake(args):
         result["emission_strength"] = round(glow, 4)
     if height_range:
         result["height_range_m"] = [float(f"{v:.6g}") for v in height_range]
+    asis = _as_they_are(mats) if apply and src is None else []
+    mats = [m for m in mats if m not in asis]
     lost = [k for k, s in SOCKETS.items() if any(_principled(m, "")[0].inputs[s].is_linked for m in mats)]
     if apply:
+        mixed = [k for k, s in SOCKETS.items() if k not in lost and _constant(mats, s) is None]
+        if mixed:
+            notes.append(f"{', '.join(mixed)} differ between the materials, and one baked material can't hold that, so they are left out")
+        if "emission" not in maps and any(q["Emission Strength"].is_linked or q["Emission Strength"].default_value > 0 and (q["Emission Color"].is_linked or max(q["Emission Color"].default_value[:3]) > 0)
+                                          for q in (_principled(m, "")[0].inputs for m in mats)):
+            notes.append("the glow is left out; add emission to maps to keep it")
         mat = _baked_material(f"{name} baked", images, uv, mats, glow, "alpha" in raw)
+        wears = [s.material for s in o.material_slots]
+        slot = np.empty(len(o.data.polygons), dtype=np.int32)
+        o.data.polygons.foreach_get("material_index", slot)
         o.data.materials.clear()
-        o.data.materials.append(mat)
-        o.data.polygons.foreach_set("material_index", np.zeros(len(o.data.polygons), dtype=np.int32))
+        for m in (mat, *asis):
+            o.data.materials.append(m)
+        to = np.array([asis.index(m) + 1 if m in asis else 0 for m in wears], dtype=np.int32)
+        o.data.polygons.foreach_set("material_index", to[np.clip(slot, 0, len(to) - 1)])
+        if asis:
+            result["kept"] = [m.name for m in asis]
         o.data.update()
         o.data.uv_layers[uv].active_render = True
         result["material"] = mat.name

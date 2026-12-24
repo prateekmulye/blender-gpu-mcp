@@ -1,0 +1,51 @@
+{
+ "suite": "tests/layout_e2e.py",
+ "command": "python3 tests/layout_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 07:32 UTC",
+ "seconds": 15,
+ "commit": "5627473c37b2",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "d4a1264f176353aa",
+ "product": "1d6c09167fc9a677",
+ "calls": 37,
+ "refused": 5,
+ "claims": [
+  {
+   "claim": "Three landmarks lost in three ways are told apart through the server, against a layout kept earlier",
+   "line": "assert status == {\"Lintel\": \"hidden\", \"Falls\": \"not_rendered\", \"Stone\": \"out_of_frame\"}, status",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "In an open Blender window the review photographs the real viewport and leaves the artist's view as it was",
+   "line": "assert window[\"same_view\"] is True and window[\"views\"] > 0 and window[\"contrast\"] > 0.01, window",
+   "times": 1,
+   "checks": [
+    {
+     "what": "window['same_view']",
+     "measured": true,
+     "is": "is",
+     "limit": true
+    },
+    {
+     "what": "window['views']",
+     "measured": 1,
+     "is": ">",
+     "limit": 0
+    },
+    {
+     "what": "window['contrast']",
+     "measured": 0.100008,
+     "is": ">",
+     "limit": 0.01
+    }
+   ]
+  }
+ ]
+}

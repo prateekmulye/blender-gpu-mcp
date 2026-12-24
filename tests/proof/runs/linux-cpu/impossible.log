@@ -34,13 +34,13 @@ ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.893,1
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.893,14.083],"files":6,"frames":[1,2],"lens":"50 mm","manifest":"handoff/Safe/handoff.json","s
 ok  add_primitive: {"bottom":-0.15,"location":[0,0,0],"name":"Bead","size":[0.3,0.3,0.3],"top":0.15}
 ok  impossible_travel: {"actor":"Bead","always_climbs":false,"first":[-0.6293,0.3515,0],"frames":[1,24],"join_switches":2,"laps":1,"last":[-0.6293,0.0879,0],"loops_seamlessl
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{},"set":["frame_current"],"target":"scene"}
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.835,12.95],"files":2,"frames":[1,2],"lens":"50 mm","manifest":"handoff/Travel1/handoff.json",
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{"frame_current":[1,8]},"set":["frame_current"],"target":"scene"}
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.835,12.95],"files":2,"frames":[1,2],"lens":"50 mm","manifest":"handoff/Travel8/handoff.json",
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{"frame_current":[8,16]},"set":["frame_current"],"target":"scene"}
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.835,12.95],"files":2,"frames":[1,2],"lens":"50 mm","manifest":"handoff/Travel16/handoff.json"
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{"frame_current":[16,24]},"set":["frame_current"],"target":"scene"}
 ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[8.835,12.95],"files":2,"frames":[1,2],"lens":"50 mm","manifest":"handoff/Travel24/handoff.json"
 ok  reset_scene: {"ok":true}
 ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.05,0.05,0.07]]},"world":"World"}
@@ -85,7 +85,7 @@ ok  ambiguous_object: {"from_camera":"circle","in_mirror":"diamond","mirror":"Tr
 ok  impossible_check: {"frames_checked":1,"notes":[],"object":"Trick","seen_from_camera":"circle","verdict":"holds","worst_error_px":0.0001,"worst_frame":1}
 ok  animate: {"curves":1,"frames":[1,9],"keys":2,"path":"rotation_euler","prop":"rotation_euler","target":"objects/Trick"}
 ok  impossible_check: {"frames_checked":9,"notes":["the camera or the object is not as it was solved; delete the object and build it again"],"object":"Trick","seen_from_cam
-ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  set_props: {"changed":{},"set":["frame_current"],"target":"scene"}
 ok  impossible_check: {"frames_checked":1,"notes":[],"object":"Trick","seen_from_camera":"circle","verdict":"holds","worst_error_px":0.0001,"worst_frame":1}
 ok  mesh_edit: {"faces":760,"object":"Trick","steps":["0 select: 760v 760f sel 1","1 transform: 760v 760f"],"verts":760}
 ok  impossible_check: {"frames_checked":1,"notes":["the camera or the object is not as it was solved; delete the object and build it again"],"object":"Trick","seen_from_cam
@@ -107,8 +107,14 @@ ok  surface_morph: {"frames":[1,24],"kind":"catenoid_helicoid","largest_stretch"
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_un
 ok  hyper_slice: {"appears_at_frame":7,"content_4d":1,"content_4d_textbook":1,"content_error":0,"frames":[1,25],"gone_after_frame":19,"kind":"tesseract","largest_volum
 ok  hyper_slice: {"appears_at_frame":2,"content_4d":4.1926,"content_4d_textbook":4.1926,"content_error":0,"frames":[1,25],"gone_after_frame":24,"kind":"120-cell","larg
+ok  reset_scene: {"ok":true}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  hyper_slice: {"appears_at_frame":4,"content_4d":1,"content_4d_textbook":1,"content_error":0,"frames":[1,25],"gone_after_frame":22,"kind":"tesseract","largest_volum
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["impossible/held_1.png","impossible/held_5.png","impossible/held_9.png","impossible/held_13.png","impossibl
+err hyper_slice: the frames in moves must go up
+err hyper_slice: progress in moves must be from 0 to 1
 err hyper_slice: our space never meets the shape for these w values; the shape reaches from -1 to 1
-err hyper_slice: an object named 'Visitor' already exists
+err hyper_slice: an object named 'Held' already exists
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Mover","size":[0.5,0.5,0.5],"top":0.25}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Mover"}

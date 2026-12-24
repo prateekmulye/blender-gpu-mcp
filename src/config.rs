@@ -56,6 +56,21 @@ pub fn default_workspace() -> PathBuf {
     home().join("BlenderAssets")
 }
 
+/// Whether a window can be opened here, and nobody asked for none.
+pub fn has_screen() -> bool {
+    let set = |k: &str| env::var_os(k).is_some_and(|v| !v.is_empty());
+    if env::var_os("BGMCP_HEADLESS").is_some_and(|v| !v.is_empty() && v != "0") {
+        return false;
+    }
+    if cfg!(windows) {
+        true
+    } else if cfg!(target_os = "macos") {
+        !set("SSH_CONNECTION")
+    } else {
+        set("DISPLAY") || set("WAYLAND_DISPLAY")
+    }
+}
+
 pub fn random_token() -> String {
     let mut b = [0u8; 32];
     getrandom::getrandom(&mut b).expect("OS random number generator unavailable");

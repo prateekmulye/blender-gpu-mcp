@@ -7,13 +7,14 @@
 #                                              # exports in three.js, Phaser and Bevy
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py opens its own
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 python3 -m py_compile addon/gpu_mcp_bridge/*.py
 
 # Policy: no network clients, no telemetry, no arbitrary code execution.
-if cargo tree --locked -e normal --prefix none | grep -Eiq '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)'; then
+if cargo tree --locked -e normal --prefix none | grep -Ei '^(reqwest|hyper|ureq|curl|isahc|surf|attohttpc|sentry|opentelemetry)' >/dev/null; then
   echo "FAIL: an HTTP or telemetry crate is in the dependency tree" >&2; exit 1
 fi
 if grep -En '^\s*(import|from)\s+(urllib|http|requests|ftplib|smtplib|xmlrpc)' addon/gpu_mcp_bridge/*.py; then
@@ -34,9 +35,9 @@ python3 scripts/counts.py --check   # the numbers in the docs are the server's o
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 # A merge can drop a line below without a conflict. Every suite with claims must be run here.
-lines=$(grep -v "^ *#" "$0")   # not a pipe into grep -q: it stops reading early, and pipefail calls that a miss
+lines=$(grep -v "^ *#" "$0")
 for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
-  grep -q -- " $suite" <<<"$lines" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
+  [[ "$lines" == *" $suite"* ]] || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
 done
 python3 scripts/catalog.py check --exe target/debug/blender-gpu-mcp   # the catalog page says what the server says
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
@@ -45,6 +46,7 @@ echo "policy checks passed"
 if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   python3 tests/live.py target/debug/blender-gpu-mcp
+  python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema
@@ -74,9 +76,11 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/keeps.py run target/debug/blender-gpu-mcp "$ws/keeps"   # one setting asked for, one setting changed (about 10 minutes)
   python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
+  python3 tests/release_gate.py target/debug/blender-gpu-mcp "$ws/gate"   # no silent wrong target, lost hand edit, hidden overrun or old frame passed off as new
   python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
   python3 tests/jobs.py target/debug/blender-gpu-mcp "$ws/jobs"   # long work in the background, two apps on one folder
   python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
+  python3 tests/undo_opened.py target/debug/blender-gpu-mcp "$ws/undo_opened"   # the same in a file an artist made, with linked assets
   python3 tests/continues.py target/debug/blender-gpu-mcp "$ws/continues"   # long renders and sets of files, stopped and picked up
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py   # physics nobody played yet
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/same_picture_blender.py   # reused frames are really unchanged
@@ -113,6 +117,29 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py   # needs numpy, which Blender ships
   python3 tests/impossible.py target/debug/blender-gpu-mcp "$ws/impossible-e2e"
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/worlds.py
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/editable.py   # worlds that keep hand edits
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/plants.py   # trees that hold up close, and plants that choose their places
+  python3 tests/editable_e2e.py target/debug/blender-gpu-mcp "$ws/editable"   # an artist and an AI take turns on two scenes
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/buildings.py   # a temple from three to five bays, towns walked door to door
+  python3 tests/buildings_e2e.py target/debug/blender-gpu-mcp "$ws/buildings"   # the same through the server, saved, reopened and rendered
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water.py   # valleys, rivers and dams: every drop is followed to where it ends
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py   # what a rendered pond shows against Snell and Fresnel, falls, lakes and rings
+  python3 tests/water_e2e.py target/debug/blender-gpu-mcp "$ws/water"   # a dam and a waterfall added after an artist worked on the banks
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/look.py   # changes in front of a hand-made material
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/exact.py   # one point by a millimetre, and out again alone
+  python3 tests/exact_e2e.py target/debug/blender-gpu-mcp "$ws/exact"   # an antenna tip on one of four ships, reversed, renamed, saved and reopened
+  python3 tests/copies_e2e.py target/debug/blender-gpu-mcp "$ws/copies"   # one stone out of two thousand
+  python3 tests/picture_e2e.py target/debug/blender-gpu-mcp "$ws/picture"   # the picture inside a circle, and nothing else
+  python3 tests/film_e2e.py target/debug/blender-gpu-mcp "$ws/film"   # a shot from four departments
+  python3 tests/level_e2e.py target/debug/blender-gpu-mcp "$ws/level"   # a game level exported again after the world changed; needs Node
+  python3 tests/hero_e2e.py target/debug/blender-gpu-mcp "$ws/hero"   # a hero object whose material was made by hand
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/layout.py   # parents, placing, what cameras see, review sheets
+  python3 tests/live_check.py target/debug/blender-gpu-mcp "$ws/window"   # an open Blender window; needs a display or xvfb-run
+  python3 tests/layout_e2e.py target/debug/blender-gpu-mcp "$ws/layout"   # a courtyard broken in known ways; needs a display or xvfb-run
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py   # copies counted against a walk of every one, limits that hold
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py   # the ground of a planet, stale writes, moves that would be lost
+  python3 tests/space_e2e.py target/debug/blender-gpu-mcp "$ws/space"   # from orbit to an antenna, 1 mm at four light years, no popping
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP
   python3 tests/interchange.py target/debug/blender-gpu-mcp "$ws/interchange"   # USD, Alembic, layers, color, read by a second program
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"
@@ -133,6 +160,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/style.py target/debug/blender-gpu-mcp "$ws/style"   # recipes, matching, exact replay, held poses
   python3 tests/matter.py target/debug/blender-gpu-mcp "$ws/matter"   # materials, forces, bake, gyroscope over MCP
   python3 tests/studio_publish.py target/debug/blender-gpu-mcp "$ws/studio-publish"
+  python3 tests/asset_upgrade.py target/debug/blender-gpu-mcp "$ws/asset-upgrade"   # a new asset version in one shot of two, hand changes kept
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 --python tests/micro.py   # measures cells, crystals, growth and motion
   python3 tests/micro_e2e.py target/debug/blender-gpu-mcp "$ws/micro"
   python3 tests/together.py target/debug/blender-gpu-mcp "$ws/together"   # one scene that needs most toolsets at once

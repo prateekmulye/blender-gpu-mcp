@@ -1,0 +1,177 @@
+{
+ "suite": "tests/buildings.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/buildings.py",
+ "date": "2026-12-24 07:40 UTC",
+ "seconds": 198,
+ "commit": "457b9a7a4efc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "331d352b0c552e57",
+ "product": "69d0ff83c33d2637",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "All twelve building styles pass the building check",
+   "line": "self.assertTrue(r[\"ok\"], (s, r[\"problems\"]))",
+   "times": 12,
+   "checks": []
+  },
+  {
+   "claim": "Two buildings in one place are asked about before anything is made",
+   "line": "self.assertEqual([c[\"kind\"] for c in r[\"conflicts\"]], [\"buildings_overlap\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[c['kind'] for c in r['conflicts']]",
+     "measured": [
+      "buildings_overlap"
+     ],
+     "is": "==",
+     "limit": [
+      "buildings_overlap"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Digging a pond under a standing building is asked about",
+   "line": "self.assertIn(\"water\", \" \".join(c[\"id\"] + \" \" + c[\"kind\"] for c in plan[\"conflicts\"]), kinds)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "'water'",
+     "measured": "water",
+     "is": "in",
+     "limit": "water:temple footing_in_water"
+    }
+   ]
+  },
+  {
+   "claim": "Growing a street from six to eleven houses moves none of the first six",
+   "line": "self.assertEqual(where, [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "where",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Changing one lot of a street leaves its neighbours as they were",
+   "line": "self.assertEqual({k: print_of(bpy.data.objects[k]) for k in others}, others)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A wall across the way into a town is found: the houses behind it are listed as not reached",
+   "line": "self.assertEqual(sorted(r[\"walk\"][\"not_reached\"]), [\"town.1\", \"town.2\", \"town.3\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "sorted(r['walk']['not_reached'])",
+     "measured": [
+      "town.1",
+      "town.2",
+      "town.3"
+     ],
+     "is": "==",
+     "limit": [
+      "town.1",
+      "town.2",
+      "town.3"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A furnished building has a floor in every room it names, in 11 styles, and the building check walks from the front door to each of those rooms",
+   "line": "self.assertEqual(set(c[\"indoors\"][\"home\"][\"rooms\"]), set(made[\"rooms\"]))",
+   "times": 11,
+   "checks": []
+  },
+  {
+   "claim": "Furniture stays inside its room, measured from its mesh",
+   "line": "self.assertTrue((lo[:2] > a[:2] - 0.06).all() and (hi[:2] < b[:2] + 0.06).all(), f\"{name} reaches through a wall\")",
+   "times": 395,
+   "checks": []
+  },
+  {
+   "claim": "Pieces of furniture do not stand in each other",
+   "line": "self.assertFalse((into > 0.05).all(), f\"{n} stands in {m}\")",
+   "times": 552,
+   "checks": []
+  },
+  {
+   "claim": "A trunk left on the stairs is named, and every room above it counts as not reached",
+   "line": "self.assertEqual({k[0] for k in r[\"indoors\"][\"home\"][\"not_reached\"]}, {\"2\", \"3\"})",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A chest in an inside doorway is named, with the room it shuts off",
+   "line": "self.assertIn(\"a heavy chest\", kinds[\"room_not_reached\"][\"near\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "'a heavy chest'",
+     "measured": "a heavy chest",
+     "is": "in",
+     "limit": [
+      "World home inside 2 1_0 chair1",
+      "a heavy chest"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A chair moved by hand stays through changes of light, roof, colour, windows and doors",
+   "line": "self.assertEqual(pose(part(name)), was, change)",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "A change that would lay out the room of a moved chair anew writes nothing until it is answered",
+   "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, everything_was)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A chair that hangs in the air indoors is found",
+   "line": "self.assertEqual([q[\"about\"] for q in call(\"building_check\")[\"problems\"] if q[\"kind\"] == \"unsupported\"], [name])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[q['about'] for q in call('building_check')['problems'] if q['kind'] == 'unsupported']",
+     "measured": [
+      "home.inside.2.-1_0.chair1"
+     ],
+     "is": "==",
+     "limit": [
+      "home.inside.2.-1_0.chair1"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "One room changes its use and the furniture of the others stays",
+   "line": "np.testing.assert_array_equal(v[2], now[k][2], k)",
+   "times": 24,
+   "checks": []
+  },
+  {
+   "claim": "Taking the rooms out again gives back exactly the same shell",
+   "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, was)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -96,7 +96,7 @@ How you work:
 2. Build with primitives and `mesh_edit` steps (extrude, inset, bevel, loop cuts), `boolean` for cut-outs, `curve_new` and `text_new` where curves read better.
 3. Check health with `mesh_info` (watertight, non-manifold, normals) after each stage.
 4. Unwrap with `uv_unwrap`, check with `uv_info` and `uv_checker`; consistent texel density across the asset.
-5. Export with `export_model` and a `budget`; fix what it reports. Publish to the library with `asset_publish` when shared across shots.
+5. Export with `export_model` and a `budget`; fix what it reports. Publish to the library with `asset_publish` when shared across shots. `asset_publish` without `collection` publishes everything in the scene, so put each piece in its own collection and name it in the call.
 
 Newer tools: Parts with exact dimensions (brackets, housings, flanges) go through `precise_model`, then `precise_place`.
 

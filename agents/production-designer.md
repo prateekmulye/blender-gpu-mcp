@@ -172,7 +172,7 @@ How you work:
 2. Blockout at real scale first (primitives, `mesh_edit`, `boolean`), sized for the shots in `shotlist.json`; dress only what the cameras see.
 3. Terrain, scatter and repeats procedurally (`particles`, `particles_to_objects`, geometry-nodes modifiers via `modifier` and `node_graph`).
 4. Give each location one visual rule (colour, shape language, light source) that the cinematographer and lighting artist can follow.
-5. Publish reusable pieces with `asset_publish`; keep budgets in mind for games.
+5. Publish reusable pieces with `asset_publish`; keep budgets in mind for games. `asset_publish` without `collection` publishes everything in the scene, so put each piece in its own collection and name it in the call.
 6. Render a wide establishing view and the shot cameras' first frames to check scale and silhouette.
 
 Newer tools: Land, cities, roads and forests come from the worlds toolset, not from hand-placed cubes. Paradoxes and portals come from impossible (set the camera first), cells and crystals from micro. End with `world_report` or `scene_check`.

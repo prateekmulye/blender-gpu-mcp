@@ -34,6 +34,7 @@ from gpu_mcp_bridge import live
 exe, ws = sys.argv[-2:]
 assert bpy.app.background and Path(live.token_path()).resolve().is_relative_to(Path(ws).resolve().parent)
 Path(ws).mkdir()
+live.LINGER = 0  # so that this script can stand between two requests
 live.start(0, ws)
 port = live._state["server"].getsockname()[1]
 p = subprocess.Popen([exe, "serve", "--live", "--port", str(port), "--workspace", ws, "--toolsets", "all"],
@@ -68,24 +69,15 @@ def pump_reply():
     raise AssertionError("no reply from the server")
 
 
-def wait_for_job():
+def wait_for_job(op="add_primitive"):
+    """The server first asks what was done by hand, and may save that. Run what comes before `op`."""
     for _ in range(500):
-        if not live._state["jobs"].empty():
+        waiting = list(live._state["jobs"].queue)
+        if waiting and waiting[0][0]["op"] == op:
             return
+        live._state["pump"]()
         time.sleep(0.01)
     raise AssertionError("no live job queued")
-
-
-def wait_for_op(op):
-    """Answer what the server asks first, then leave this one waiting."""
-    for _ in range(500):
-        jobs = list(live._state["jobs"].queue)
-        if any(j[0]["op"] == op for j in jobs):
-            return
-        if jobs:
-            live._state["pump"]()
-        time.sleep(0.01)
-    raise AssertionError(f"no {op} queued")
 
 
 def inventory():
@@ -129,7 +121,7 @@ try:
     for prefix in ([], [{"tool": "list_workspace"}]):
         cubes = [{"tool": "add_primitive", "args": {"name": f"Item{i}", "kind": "cube"}} for i in range(24)]
         send("batch", stop_on_error=False, steps=prefix + cubes)
-        wait_for_op("add_primitive")
+        wait_for_job("add_primitive")
         live.stop()
         live.start(port, ws)
         reply = pump_reply()
@@ -143,8 +135,7 @@ try:
         assert len(text.splitlines()) == len(prefix) + 2 and f"{len(prefix)} ERR add_primitive" in text, text
     # Cut off while it still connects, before the first step: the answer says that it never began.
     send("batch", stop_on_error=False, steps=[{"tool": "add_primitive", "args": {"name": "Never", "kind": "cube"}}])
-    wait_for_job()
-    assert live._state["jobs"].queue[0][0]["op"] == "ping"
+    wait_for_job("ping")
     live.stop()
     live.start(port, ws)
     reply = pump_reply()

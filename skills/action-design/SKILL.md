@@ -28,6 +28,8 @@ Choreograph from above first, as stunt teams do. Block the set with primitives a
 
 `set_camera` with `{"location":[0,0,25],"target":[0,0,0],"projection":"orthographic","ortho_scale":20}`
 
+This moves the scene's current camera. If shot cameras exist already (after `storyboard`), save a `checkpoint` first and undo to it once the map is rendered, or a shot keeps the top view.
+
 `render` the top view with `"return_image":true` and mark each fighter's path in the brief (A1 → A2 ...). Fix the **180-degree line** for each phase: the axis between the two fighters. Cross it only on a visible move (a fighter circling, the camera tracking round) so screen direction stays clear.
 
 ## 3. Stuntvis blocking

@@ -1,0 +1,89 @@
+{
+ "suite": "tests/editable_e2e.py",
+ "command": "python3 tests/editable_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 08:25 UTC",
+ "seconds": 449,
+ "commit": "245728b9ab73",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "275126e110ba398f",
+ "product": "1d6c09167fc9a677",
+ "calls": 60,
+ "refused": 10,
+ "claims": [
+  {
+   "claim": "Showing two versions of a bridge from the artist's camera leaves every object, plant and sky in the file as it was",
+   "line": "assert untouched[\"objects\"] == artist[\"objects\"] and untouched[\"plants\"] == artist[\"plants\"] and untouched[\"sky\"] == artist[\"sky\"], \"showing options changed the scene\"",
+   "times": 2,
+   "checks": [
+    {
+     "what": "untouched['sky']",
+     "measured": "Vale sky",
+     "is": "==",
+     "limit": "Vale sky"
+    }
+   ]
+  },
+  {
+   "claim": "Part of a proposal can be accepted and the rest refused: the wider bridge is built and its new light is not",
+   "line": "assert accepted[\"sky\"] == artist[\"sky\"]",
+   "times": 2,
+   "checks": [
+    {
+     "what": "accepted['sky']",
+     "measured": "Vale sky",
+     "is": "==",
+     "limit": "Vale sky"
+    }
+   ]
+  },
+  {
+   "claim": "Paint by hand stays on a bridge that is made wider",
+   "line": "assert accepted[\"objects\"][deck][\"materials\"] == artist[\"objects\"][deck][\"materials\"], \"the paint was lost\"",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "Undo takes back only the last AI change: every object reads the same as before it, hand edits included",
+   "line": "assert not differ and set(undone[\"objects\"]) == set(railing[\"objects\"]) and undone[\"plants\"] == railing[\"plants\"], differ",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "Redo gives exactly the result it gave the first time",
+   "line": "assert not differ and redone[\"plants\"] == moved[\"plants\"], differ",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "After someone goes on working on the file in plain Blender, a plan with no request would write nothing over their work",
+   "line": "assert not plan[\"update\"] and not plan[\"create\"] and not plan[\"conflicts\"], \"the second artist's work would be written over\"",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "The bridge shows as much in the artist's picture after trees are added as before",
+   "line": "assert view[0] > 0.01 and view[2] > 0.8 * view[1], f\"the bridge is hidden {view}\"",
+   "times": 2,
+   "checks": [
+    {
+     "what": "view[0]",
+     "measured": 0.0122,
+     "is": ">",
+     "limit": 0.01
+    },
+    {
+     "what": "view[2]",
+     "measured": 0.0113,
+     "is": ">",
+     "limit": 0.01024
+    }
+   ]
+  }
+ ]
+}

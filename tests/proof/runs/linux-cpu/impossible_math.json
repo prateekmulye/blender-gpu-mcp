@@ -1,18 +1,18 @@
 {
  "suite": "tests/impossible_math.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py",
- "date": "2026-12-24 03:19 UTC",
+ "date": "2026-12-24 09:31 UTC",
  "seconds": 3,
- "commit": "e2185c6729b3",
+ "commit": "c14970c40a85",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "18e07069d309ac5e",
- "product": "2a43e6733d749c15",
+ "product": "266b9c2caf55b474",
  "calls": 0,
  "refused": 0,
  "claims": []

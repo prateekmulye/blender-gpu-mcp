@@ -1,6 +1,6 @@
 test_a_cape_lies_on_the_back_of_a_dressed_body (__main__.Garments.test_a_cape_lies_on_the_back_of_a_dressed_body) ... ./addon/gpu_mcp_bridge/ops_face.py:381: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_worlds.py:644: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_a_character_stored_lying_down_in_centimeters_gets_the_same_clothes (__main__.Garments.test_a_character_stored_lying_down_in_centimeters_gets_the_same_clothes) ... ok
@@ -9,24 +9,24 @@ test_hems_are_clean_and_where_asked (__main__.Garments.test_hems_are_clean_and_w
 test_refusals (__main__.Garments.test_refusals) ... ok
 test_shirt_goes_over_trousers (__main__.Garments.test_shirt_goes_over_trousers) ... ok
 test_shoulders_stay_smooth_when_the_arms_come_down (__main__.Garments.test_shoulders_stay_smooth_when_the_arms_come_down) ... ok
-test_skin_never_shows_through_clothes_while_walking (__main__.Garments.test_skin_never_shows_through_clothes_while_walking) ... /opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_skin_never_shows_through_clothes_while_walking (__main__.Garments.test_skin_never_shows_through_clothes_while_walking) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/blender/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ok
 test_skirt_swings_and_keeps_its_length (__main__.Garments.test_skirt_swings_and_keeps_its_length) ... ok
 test_effects_see_every_render_layer_in_its_place (__main__.Live.test_effects_see_every_render_layer_in_its_place)
-A red card in front of a green one, each on its own layer, must look as if rendered together. ... ./addon/gpu_mcp_bridge/ops.py:1198: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+A red card in front of a green one, each on its own layer, must look as if rendered together. ... ./addon/gpu_mcp_bridge/ops.py:1253: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:22.386  cycles           | WARNING CUEW initialization failed: Error opening the library
-./addon/gpu_mcp_bridge/ops.py:1662: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:20.770  cycles           | WARNING CUEW initialization failed: Error opening the library
+./addon/gpu_mcp_bridge/ops.py:1717: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:22.546  render           | Saved: 'TMP/tmpgych7kiv/.bgmcp-render-oki2gz5v/one.png'
-./addon/gpu_mcp_bridge/ops.py:1728: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5c0b3684b0>
+00:20.947  render           | Saved: 'TMP/tmpt6lq84_7/.bgmcp-render-b5spomti/one.png'
+./addon/gpu_mcp_bridge/ops.py:1783: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f63b31a1230>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
@@ -35,10 +35,10 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
   old = sc.compositing_node_group
 ./addon/gpu_mcp_bridge/ops_render.py:549: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   sc.compositing_node_group = group
-./addon/gpu_mcp_bridge/ops.py:1662: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1717: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:22.687  render           | Saved: 'TMP/tmpgych7kiv/.bgmcp-render-gqzqgb4_/two.png'
-./addon/gpu_mcp_bridge/ops.py:1728: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5c0b36b0b0>
+00:21.310  render           | Saved: 'TMP/tmpt6lq84_7/.bgmcp-render-a2l4djmz/two.png'
+./addon/gpu_mcp_bridge/ops.py:1783: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f63b31a24b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
@@ -52,7 +52,7 @@ ok
 test_a_ball_leaves_a_groove_of_its_own_shape (__main__.Marks.test_a_ball_leaves_a_groove_of_its_own_shape) ... ok
 test_marks_appear_when_touched_and_any_frame_shows_alone (__main__.Marks.test_marks_appear_when_touched_and_any_frame_shows_alone) ... ok
 test_nothing_touching_is_an_error_and_changes_nothing (__main__.Marks.test_nothing_touching_is_an_error_and_changes_nothing) ... ok
-test_wet_marks_dry_and_change_the_material (__main__.Marks.test_wet_marks_dry_and_change_the_material) ... ./addon/gpu_mcp_bridge/ops.py:1198: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_wet_marks_dry_and_change_the_material (__main__.Marks.test_wet_marks_dry_and_change_the_material) ... ./addon/gpu_mcp_bridge/ops.py:1253: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_a_grey_ramp_reads_as_what_it_is (__main__.Scopes.test_a_grey_ramp_reads_as_what_it_is) ... ok
@@ -62,29 +62,29 @@ test_a_band_hears_only_itself (__main__.Sound.test_a_band_hears_only_itself) ...
 test_beats_and_tempo (__main__.Sound.test_beats_and_tempo) ... ok
 test_refusals (__main__.Sound.test_refusals) ... ok
 test_a_broken_file_is_refused (__main__.Volumes.test_a_broken_file_is_refused) ... ok
-test_sequence_plays_and_renders (__main__.Volumes.test_sequence_plays_and_renders) ... ./addon/gpu_mcp_bridge/ops.py:1472: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+test_sequence_plays_and_renders (__main__.Volumes.test_sequence_plays_and_renders) ... ./addon/gpu_mcp_bridge/ops.py:1527: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   if not world.use_nodes:
-00:29.012  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
-./addon/gpu_mcp_bridge/ops.py:1662: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:27.723  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+./addon/gpu_mcp_bridge/ops.py:1717: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:32.587  render           | Saved: 'TMP/tmpgych7kiv/.bgmcp-render-0wuuvuz6/puff5.png'
-./addon/gpu_mcp_bridge/ops.py:1728: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5c0b2f8930>
+00:31.007  render           | Saved: 'TMP/tmpt6lq84_7/.bgmcp-render-6uot09tu/puff5.png'
+./addon/gpu_mcp_bridge/ops.py:1783: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f63b35610b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:1662: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1717: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:36.257  render           | Saved: 'TMP/tmpgych7kiv/.bgmcp-render-rgg38abt/puff7.png'
-./addon/gpu_mcp_bridge/ops.py:1728: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5c0b2f88b0>
+00:34.511  render           | Saved: 'TMP/tmpt6lq84_7/.bgmcp-render-bis078kg/puff7.png'
+./addon/gpu_mcp_bridge/ops.py:1783: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f63b3561030>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-./addon/gpu_mcp_bridge/ops.py:1662: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:1717: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:39.907  render           | Saved: 'TMP/tmpgych7kiv/.bgmcp-render-1fys4yfp/puff9.png'
-./addon/gpu_mcp_bridge/ops.py:1728: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f5c0b2f8a30>
+00:38.162  render           | Saved: 'TMP/tmpt6lq84_7/.bgmcp-render-cnl4h0z0/puff9.png'
+./addon/gpu_mcp_bridge/ops.py:1783: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f63b35611b0>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
@@ -92,7 +92,7 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 39.379s
+Ran 23 tests in 37.558s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -1,58 +1,61 @@
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-cutouts-sc257rpt
-waiting for cutout jobs in TMP/bgmcp-cutouts-sc257rpt (Ctrl+C stops)
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-cutouts-n8u9qhf7
+waiting for cutout jobs in TMP/bgmcp-cutouts-n8u9qhf7 (Ctrl+C stops)
 job0: started
 [transformers] `memory_attention_rope_theta` is deprecated and will be removed in v5.0. Use `rope_parameters['rope_theta']` instead.
 
 Loading weights:   0%|          | 0/517 [00:00<?, ?it/s]
-Loading weights:  92%|█████████▏| 478/517 [00:00<00:00, 4518.63it/s]
-Loading weights: 100%|██████████| 517/517 [00:00<00:00, 4814.84it/s]
-job0: 10 of 24 frames, 203 s
-job0: 20 of 24 frames, 388 s
-job0: 24 mattes in 447.1 s. Next: cutout_load {"name": "job0"}
-{"job": "crate, locked camera", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9924, "overlap_worst": 0.9843, "worst_frame": 1, "alpha_error": 0.0011, "edge_error": 0.0269, "seconds_per_frame": 18.63, "tool_said_look_at": []}
+Loading weights:  36%|███▋      | 188/517 [00:00<00:00, 1879.59it/s]
+Loading weights:  73%|███████▎  | 379/517 [00:00<00:00, 1864.64it/s]
+Loading weights: 100%|██████████| 517/517 [00:00<00:00, 2174.11it/s]
+job0: 10 of 24 frames, 116 s
+job0: 20 of 24 frames, 255 s
+job0: 24 mattes in 308.1 s. Next: cutout_load {"name": "job0"}
+{"job": "crate, locked camera", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9924, "overlap_worst": 0.9843, "worst_frame": 1, "alpha_error": 0.0011, "edge_error": 0.0269, "seconds_per_frame": 12.84, "tool_said_look_at": []}
 job1: started
-job1: 10 of 24 frames, 181 s
-job1: 20 of 24 frames, 446 s
-job1: 24 mattes in 487.5 s. Next: cutout_load {"name": "job1"}
-{"job": "crate, moving camera", "hint": {"points": [[0.41, 0.45]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9919, "overlap_worst": 0.9885, "worst_frame": 13, "alpha_error": 0.00101, "edge_error": 0.0276, "seconds_per_frame": 20.31, "tool_said_look_at": []}
+job1: 10 of 24 frames, 99 s
+job1: 20 of 24 frames, 221 s
+job1: 24 mattes in 269.8 s. Next: cutout_load {"name": "job1"}
+{"job": "crate, moving camera", "hint": {"points": [[0.41, 0.45]]}, "edges": "soft", "frames": 24, "overlap_mean": 0.9919, "overlap_worst": 0.9885, "worst_frame": 13, "alpha_error": 0.00101, "edge_error": 0.0276, "seconds_per_frame": 11.24, "tool_said_look_at": []}
 job2: started
-job2: 10 of 40 frames, 92 s
-job2: 20 of 40 frames, 204 s
-job2: 30 of 40 frames, 325 s
-job2: 40 of 40 frames, 438 s
-job2: 40 mattes in 438.0 s. Next: cutout_load {"name": "job2"}
-{"job": "head passing behind a pole", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 40, "overlap_mean": 0.9854, "overlap_worst": 0.9802, "worst_frame": 20, "alpha_error": 0.00155, "edge_error": 0.0429, "seconds_per_frame": 10.95, "tool_said_look_at": []}
+job2: 10 of 40 frames, 130 s
+job2: 20 of 40 frames, 267 s
+job2: 30 of 40 frames, 404 s
+job2: 40 of 40 frames, 549 s
+job2: 40 mattes in 548.7 s. Next: cutout_load {"name": "job2"}
+{"job": "head passing behind a pole", "hint": {"points": [[0.3, 0.5]]}, "edges": "soft", "frames": 40, "overlap_mean": 0.9854, "overlap_worst": 0.9802, "worst_frame": 20, "alpha_error": 0.00155, "edge_error": 0.0429, "seconds_per_frame": 13.72, "tool_said_look_at": []}
 job3: started
-job3: 10 of 12 frames, 111 s
-job3: 12 mattes in 133.1 s. Next: cutout_load {"name": "job3"}
-{"job": "head, hard edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "hard", "frames": 12, "overlap_mean": 0.9859, "overlap_worst": 0.9835, "worst_frame": 2, "alpha_error": 0.00199, "edge_error": 0.0575, "seconds_per_frame": 11.09, "tool_said_look_at": []}
+job3: 10 of 12 frames, 103 s
+job3: 12 mattes in 126.8 s. Next: cutout_load {"name": "job3"}
+{"job": "head, hard edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "hard", "frames": 12, "overlap_mean": 0.9859, "overlap_worst": 0.9835, "worst_frame": 2, "alpha_error": 0.00199, "edge_error": 0.0575, "seconds_per_frame": 10.57, "tool_said_look_at": []}
 job4: started
 
 Loading weights:   0%|          | 0/258 [00:00<?, ?it/s]
-Loading weights:  59%|█████▉    | 153/258 [00:00<00:00, 1525.60it/s]
-Loading weights: 100%|██████████| 258/258 [00:00<00:00, 2470.08it/s]
-TMP/w/cut/lib/python3.13/site-packages/transformers/image_processing_backends.py:135: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppress
+Loading weights:  39%|███▉      | 101/258 [00:00<00:00, 972.88it/s]
+Loading weights: 100%|██████████| 258/258 [00:00<00:00, 1727.75it/s]
+TMP/cutenv/lib/python3.13/site-packages/transformers/image_processing_backends.py:135: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppres
   image = torch.from_numpy(image)
-job4: 10 of 12 frames, 120 s
-job4: 12 mattes in 144.7 s. Next: cutout_load {"name": "job4"}
-{"job": "head, fine edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "fine", "frames": 12, "overlap_mean": 0.9857, "overlap_worst": 0.9829, "worst_frame": 2, "alpha_error": 0.0011, "edge_error": 0.0307, "seconds_per_frame": 12.06, "tool_said_look_at": []}
+job4: 10 of 12 frames, 148 s
+job4: 12 mattes in 187.7 s. Next: cutout_load {"name": "job4"}
+{"job": "head, fine edges", "hint": {"points": [[0.3, 0.5]]}, "edges": "fine", "frames": 12, "overlap_mean": 0.9857, "overlap_worst": 0.9829, "worst_frame": 2, "alpha_error": 0.0011, "edge_error": 0.0307, "seconds_per_frame": 15.64, "tool_said_look_at": []}
 job5: started
 
 Loading weights:   0%|          | 0/978 [00:00<?, ?it/s]
-Loading weights:  60%|██████    | 591/978 [00:00<00:00, 5816.14it/s]
-Loading weights: 100%|██████████| 978/978 [00:00<00:00, 3867.76it/s]
+Loading weights:  12%|█▏        | 119/978 [00:00<00:00, 1187.29it/s]
+Loading weights:  24%|██▍       | 238/978 [00:00<00:00, 1175.42it/s]
+Loading weights:  73%|███████▎  | 718/978 [00:00<00:00, 2818.25it/s]
+Loading weights: 100%|██████████| 978/978 [00:00<00:00, 2254.20it/s]
 job5: 'orange cube' is at [111.9, 98.4, 211.3, 193.4] (score 0.885)
-job5: 6 mattes in 68.2 s. Next: cutout_load {"name": "job5"}
-{"job": "crate, found by words", "hint": {"words": "orange cube"}, "edges": "soft", "frames": 6, "overlap_mean": 0.9915, "overlap_worst": 0.9885, "worst_frame": 1, "alpha_error": 0.00089, "edge_error": 0.0295, "seconds_per_frame": 11.37, "tool_said_look_at": []}
+job5: 6 mattes in 77.5 s. Next: cutout_load {"name": "job5"}
+{"job": "crate, found by words", "hint": {"words": "orange cube"}, "edges": "soft", "frames": 6, "overlap_mean": 0.9915, "overlap_worst": 0.9885, "worst_frame": 1, "alpha_error": 0.00089, "edge_error": 0.0295, "seconds_per_frame": 12.92, "tool_said_look_at": []}
 job6: started
 job6: 'monkey head on the left' is at [61.1, 99.6, 193.1, 210.6] (score 0.631)
-job6: 6 mattes in 96.2 s. Next: cutout_load {"name": "job6"}
-{"job": "head, found by words", "hint": {"words": "monkey head on the left"}, "edges": "soft", "frames": 6, "overlap_mean": 0.912, "overlap_worst": 0.826, "worst_frame": 2, "alpha_error": 0.00681, "edge_error": 0.0846, "seconds_per_frame": 16.03, "tool_said_look_at": []}
+job6: 6 mattes in 93.7 s. Next: cutout_load {"name": "job6"}
+{"job": "head, found by words", "hint": {"words": "monkey head on the left"}, "edges": "soft", "frames": 6, "overlap_mean": 0.912, "overlap_worst": 0.826, "worst_frame": 2, "alpha_error": 0.00681, "edge_error": 0.0846, "seconds_per_frame": 15.62, "tool_said_look_at": []}
 job7: started
 job7: 'monkey head on the left' is at [61.1, 99.6, 193.1, 210.6] (score 0.631)
-job7: 6 mattes in 96.8 s. Next: cutout_load {"name": "job7"}
+job7: 6 mattes in 84.5 s. Next: cutout_load {"name": "job7"}
 job7: started
 job7: 'monkey head on the left' is at [61.1, 99.6, 193.1, 210.6] (score 0.631)
-job7: 6 mattes in 69.0 s. Next: cutout_load {"name": "job7"}
-{"job": "head, found by words, one click to repair", "hint": {"words": "monkey head on the left", "repair": {"frame": 1, "avoid": [[0.256, 0.344]]}}, "edges": "soft", "frames": 6, "overlap_mean": 0.9834, "overlap_worst": 0.9816, "worst_frame": 4, "alpha_error": 0.00178, "edge_error": 0.0456, "seconds_per_frame": 11.5, "tool_said_look_at": []}
+job7: 6 mattes in 82.1 s. Next: cutout_load {"name": "job7"}
+{"job": "head, found by words, one click to repair", "hint": {"words": "monkey head on the left", "repair": {"frame": 1, "avoid": [[0.256, 0.344]]}}, "edges": "soft", "frames": 6, "overlap_mean": 0.9834, "overlap_worst": 0.9816, "worst_frame": 4, "alpha_error": 0.00178, "edge_error": 0.0456, "seconds_per_frame": 13.68, "tool_said_look_at": []}
 cutouts: every job kept its overlap with the truth

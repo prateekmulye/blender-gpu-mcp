@@ -8,7 +8,7 @@ gpu_info | blender_status: version and features | - | - | It also selects the de
 reset_scene | checkpoint: go back to an earlier state; delete_object: remove one thing; scene_use: start another scene beside this one | - | list_objects | Removes everything. Save a checkpoint first.
 list_objects | describe: every setting of one thing; scene_check: what the camera sees; mesh_info: one mesh's geometry | - | - | Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses. look_alikes names objects that the same words could mean; picture_note says when left in the picture is not -x.
 add_primitive | place_many: many copies in rows or a ring; mesh_from_data: exact own shape; precise_model: machined parts; curve_new: pipes and rails; prop_new: plants, rocks, lamps | - | scene_check, list_objects | kind copy with of makes one true copy of any object, with its own mesh, the same materials and everything parented to it. The name must be free.
-transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
+transform | set_props: shape or data settings; edit_keys: motion that is already keyed; keyframe: a move over time | object | list_objects, scene_check | location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
 delete_object | set_props: only hide it (hide_render); edit_keys: remove its motion | object | list_objects | Save a checkpoint first; only a restore brings it back.
 join_objects | set_props: group them with a parent and keep them apart; boolean: one solid without inner walls | mesh objects | mesh_info | Parts can't be edited one by one afterwards. Keep them apart while the design may change.
 shade | modifier: rounder shape, not only shading; sculpt_prepare: a denser mesh | mesh object | render | Changes how light falls, not the shape.
@@ -19,7 +19,7 @@ set_camera | camera_lens: zoom, blur, focus; turntable: orbit; keyframe: moving 
 set_world | world_sky: sky, sunset or HDRI; fog: haze in the air | - | render | One flat color.
 import_model | usd_import: USD; alembic_import: baked animation; vdb_import: smoke; motion_import: motion capture; asset_link: a published studio asset | file in the workspace | list_objects, mesh_info | Check the size: units differ between programs.
 render | render_animation: movie; render_passes: depth and masks; render_sprites: game sprites; scene_check: check framing without a picture | camera, light | picture_scopes, scene_check | Black picture: no light. Slow: fewer samples or the eevee engine. Size and samples not given come from the scene; the engine is cycles unless given. What is given is for this picture only; render_settings changes the scene.
-scene_check | render: see it; world_report: cost of a big world; mesh_info: one mesh | camera | - | Measures boxes and samples, so a thin gap can be missed.
+scene_check | render: see it; world_report: cost of a big world; mesh_info: one mesh | camera | - | Measures boxes and samples, so a thin gap can be missed. In a big scene left_out names what was not measured.
 render_sprites | render: one picture; export_model: the 3D model itself | objects | - | Never overwrites unless told to. No motion blur. Stops if animated visibility shows an object that is not listed.
 export_model | usd_export: film tools; alembic_export: baked geometry; precise_export: CAD and 3D printing | objects | - | Procedural looks don't travel: run surface_bake first. Simulations: sim_to_keys first.
 keyframe | edit_keys: retime motion that exists; animate: any other setting; pose_keys: bones; walk_path: walking | object | anim_info | Only location, rotation and scale.
@@ -68,7 +68,6 @@ mesh_edit | precise_model: exact parts from a script; sculpt_stroke: soft shapes
 mesh_from_data | add_primitive: simple shapes; curve_new: tubes; text_new: letters | - | mesh_info | About 1 MiB a call.
 curve_new | precise_model: exact sweeps; road_new: roads | - | render | -
 text_new | strip_add: text over a video; gp_draw: hand-drawn letters | - | render | One built-in font. Convert before exporting.
-place_many | add_primitive: one copy with its own mesh (kind copy); scatter: thousands over a surface or along a road; city_new: a whole city; add_modifier: an array that stays one object | an object to copy | list_objects, scene_check | At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.
 convert | modifier: keep it editable | object | mesh_info | The curve or text can't be edited as such afterwards.
 boolean | precise_model: many exact cuts; modifier: a cut that stays editable; fracture: break apart | two closed meshes | mesh_info | An open mesh gives a bad cut: check watertight first.
 mesh_info | precise_inspect: CAD parts; uv_info: UV maps; scene_check: how it sits in the scene | mesh object | - | -
@@ -218,9 +217,9 @@ road_new | curve_new: any strip | terrain_new | terrain_query | -
 city_new | scatter: your own buildings | - | world_report | On a terrain it levels the land around it.
 prop_new | import_model: your own; add_primitive: simple shapes | - | world_report | -
 lod_make | sculpt_lowpoly: one low-poly copy | mesh object | world_report | -
-scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit.
+scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit. With replace and a changed rule or count, the copies that still fit stay as they are.
 scatter_to_objects | particles_to_objects: particles | scatter | list_objects | -
-world_report | scene_check: framing; mesh_info: one mesh | camera | - | -
+world_report | scene_check: framing; mesh_info: one mesh | camera | - | null means not known, never zero; not_counted says why.
 usd_export | export_model: game engines; alembic_export: only baked shapes | objects | exchange_check | -
 usd_import | import_model: glTF, FBX, OBJ | USD file | exchange_check | -
 usd_info | usd_import: bring it in | USD file | - | -
@@ -257,6 +256,10 @@ micro_info | world_report: big worlds | - | - | -
 asset_publish | save_blend: an ordinary copy; shot_publish: a whole shot | a scene with only the asset | asset_link | A version can never be overwritten.
 asset_link | import_model: other file types | asset_publish | list_objects | Read-only until asset_override.
 asset_override | asset_link: only show it | asset_link | list_objects | -
+asset_compare | shot_list: which shots are behind at all; asset_link: the asset is not in the shot yet | asset_link | - | Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
+asset_upgrade | asset_link: the first time | plan from asset_compare | asset_compare, render | undo goes back one upgrade and keeps later hand changes. Works on one shot at a time.
+shots_upgrade | asset_upgrade: only the shot that is open | published shots that link the asset; the plan from its own report | shot_list, open_blend | Published versions are never changed; each shot gets its next version. To go back, send the older asset version. Not in a Blender window somebody works in.
+shot_list | list_workspace: files; project: plans and notes | shot_publish | - | Reads published shots only, not open work.
 shot_publish | save_blend: an ordinary copy | shot | - | A version can never be overwritten.
 guide | find_tools: which tool; describe: Blender's own settings | - | - | A tool's name gives its card, a topic gives a page.
 find_tools | guide: how to do a whole job | - | - | One action per search, in everyday words.
@@ -265,3 +268,33 @@ batch | - | - | - | atomic true puts everything back if one call fails.
 toolsets | find_tools: search all, on or off | - | - | A fixed tool list can't be widened.
 project | checkpoint: the scene itself | - | - | Notes only; it changes nothing in the scene.
 checkpoint | save_blend: a file to keep; precise_tx: only CAD parts | - | list_objects | undo with object puts back only that object's last change (part narrows it to place, look, shape, settings or motion); what was changed again since stays and is named. undo is off while Blender is open in a window; saves take longer for big scenes.
+world_plan | world_state: what is there now, without a change; scatter: one layer on any ground | - | - | Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed.
+world_apply | terrain_new: ground that is made once; scatter: one layer on any ground; checkpoint: undo everything, not only the world | plan from world_plan | world_state, layout_check, render | undo takes back only its own last change and keeps work done by hand. Bridges are straight.
+world_options | world_plan: words and numbers without pictures; storyboard: several shots | world, camera | - | Pictures only; choose one and pass its plan to world_apply.
+world_state | world_plan: what a change would do; list_objects: everything in the scene | world | - | Looks only.
+water_check | world_state: what the parts are and who changed them; terrain_erode: ground outside an editable world | world | - | Looks only. It follows the ground and water as they are, but does not simulate moving water.
+world_own | world_apply: change the part instead | world | world_state | Parts given to the artist are never changed again until they are given back.
+exact_find | describe: every value of one item; scene_check: what the camera sees of whole objects | a curve, mesh, lattice or hair | exact_options | Points of the shape itself, not the ones a modifier makes; copies finds one copy of a Geometry Nodes scatter. When sure is false, ask.
+exact_plan | describe: values without a change; world_plan: a whole world; look_plan: a material; compositor: the whole picture | - | - | Looks only. Keyed or driven settings and shapes with shape keys are refused.
+exact_apply | set_props: many settings at once, without a note to take them back; transform: place whole objects; mesh_edit: reshape many points of a mesh; edit_keys: what is animated | plan from exact_plan | exact_plan, exact_options | Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work. A picture correction follows the path its target had then: plan it again after the target or the camera moves.
+exact_options | render: the whole picture; look_options: finishes of a material | camera | - | Pictures only; the scene is put back to the bit.
+exact_mark | set_props: rename a whole object | - | exact_plan | A mark is lost when its point is deleted. A name inside the file, not a tag on the shape.
+look_plan | describe: every value of one node; look_options: see it first | hand-made material | - | Looks only. Colors and numbers, not normals or animated inputs.
+look_apply | set_material: a new or simple material; node_graph: build nodes; surface_material: a ready-made surface | plan from look_plan | look_plan, render | undo takes back only its own last change. Game files need surface_bake first.
+look_options | render: the scene as it is; style_apply: the look of a whole picture | hand-made material, camera | - | Pictures only; made on a copy.
+open_blend | import_model: bring a model into this scene; asset_link: use a published asset; scene_use: another scene of this file | .blend in the workspace | list_objects, world_state | Replaces the open scene. Save a checkpoint first.
+scene_tree | list_objects: sizes and places as numbers; describe: every setting of one object | - | - | Looks only.
+scene_group | arrange: places; join_objects: one mesh | objects | scene_tree | Nothing moves when a parent changes.
+arrange | transform: one object by numbers; scatter: many copies | objects | layout_check | Locked objects and linked data are refused.
+layout_check | scene_check: what the camera sees; mesh_info: faults inside one mesh | objects | - | Looks only.
+frame_check | scene_check: one camera in words; solve_camera: match a photo | camera | - | Looks only.
+review_sheet | render: one picture; world_options: versions of a change | objects | - | Pictures only.
+building_make | town_make: streets with many buildings; prop_new: a single prop; precise_model: exact machined parts; world_apply: the land around it | - | building_check, render | A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Rooms and furniture only when inside is set. Rectangular buildings only.
+town_make | building_make: one building, or one lot by its own settings; world_apply: hills, streams and plants | - | building_check, render | Small towns, not cities. More houses leave the ones there are in place.
+building_check | layout_check: any objects, not only buildings; scene_check: what the camera sees | building or town | - | Looks only. Goes indoors only where a building has rooms.
+space_place | transform: things within a few kilometers; keyframe: motion inside a place | - | space_info, space_origin | Only the place itself is exact to a nanometer: objects keep their own numbers inside it, in Blender's precision (0.03 mm steps at 300 m). Blender only shows it exactly once space_origin is near.
+space_origin | space_place: move one place; set_camera: only look elsewhere | place | space_info, render | Loose objects, simulations and hand-changed keys stop it until you say what to do.
+space_fly | set_camera: a still view; keyframe: a camera move within a scene; turntable: circle one object | place | space_info, render | Flies straight from stop to stop and says when that goes through a planet.
+space_body | add_primitive: a ball seen from outside; terrain_new: hills and valleys | place with a radius | space_info, render | Smooth, without mountains: add a terrain_new at the place for those.
+space_info | world_report: cost of a big world; scene_check: what the camera sees; list_objects: Blender's own numbers | place | - | Looks only.
+place_many | add_primitive: one copy with its own mesh (kind copy); scatter: thousands over a surface or along a road; city_new: a whole city; add_modifier: an array that stays one object | an object to copy | list_objects, scene_check | At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.

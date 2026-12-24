@@ -183,7 +183,15 @@ def mesh_health(me):
     diag2 = float(((co.max(axis=0) - co.min(axis=0)) ** 2).sum()) if len(co) else 0.0
     area = np.zeros(len(me.loop_triangles), "f")
     me.loop_triangles.foreach_get("area", area)
-    degenerate = int((area <= 1e-12 * (diag2 or 1.0)).sum())
+    # Small for the whole mesh is not enough: a tiny part beside a huge one has honest small
+    # triangles. A bad one is also a sliver for its own size, or too small for float positions.
+    tri = np.zeros(len(me.loop_triangles) * 3, "i")
+    me.loop_triangles.foreach_get("vertices", tri)
+    corner = co[tri.reshape(-1, 3)].astype("d")
+    edge2 = ((corner - np.roll(corner, 1, axis=1)) ** 2).sum(axis=2).max(axis=1)
+    float_step = 2.4e-7 * float(np.abs(co).max()) if len(co) else 0.0
+    sliver = (area <= 1e-3 * edge2) | (edge2 <= float_step ** 2)
+    degenerate = int(((area <= 1e-12 * (diag2 or 1.0)) & sliver).sum())
     outward = None if vol is None else vol > 0
     warnings = []
     if non_manifold:
@@ -197,6 +205,15 @@ def mesh_health(me):
             "degenerate_triangles": degenerate, "normals_outward": outward, "warnings": warnings}
 
 
+def _world(o):
+    """Where an object really is. Blender leaves hidden things out when it works places out, so for them
+    matrix_world is old after a move and empty after a file is opened."""
+    o = o.original
+    if not o.hide_viewport and o.visible_get() or o.constraints or o.parent and o.parent_type != "OBJECT":
+        return o.matrix_world
+    return _world(o.parent) @ o.matrix_parent_inverse @ o.matrix_basis if o.parent else o.matrix_basis.copy()
+
+
 def _mesh_stats(objs, mesh_types=("MESH",), *, bounds_only=False):
     deps = bpy.context.evaluated_depsgraph_get()
     verts = 0
@@ -205,11 +222,11 @@ def _mesh_stats(objs, mesh_types=("MESH",), *, bounds_only=False):
     for o in objs:
         if o.type not in mesh_types and o.type not in BOUNDED_TYPES:
             continue  # lights, cameras and empties have no drawable size
-        ev = o.evaluated_get(deps)
+        ev, place = o.evaluated_get(deps), _world(o)
         if bounds_only or o.type not in mesh_types:
             # Framing needs only the evaluated box, not every triangle in every pose.
             for c in ev.bound_box:
-                w = ev.matrix_world @ mathutils.Vector(c)
+                w = place @ mathutils.Vector(c)
                 for i in range(3):
                     lo[i] = min(lo[i], w[i])
                     hi[i] = max(hi[i], w[i])
@@ -217,9 +234,8 @@ def _mesh_stats(objs, mesh_types=("MESH",), *, bounds_only=False):
         m = ev.to_mesh()
         try:
             verts += len(m.vertices)
-            mw = ev.matrix_world
             for v in m.vertices:
-                w = mw @ v.co
+                w = place @ v.co
                 for i in range(3):
                     lo[i] = min(lo[i], w[i])
                     hi[i] = max(hi[i], w[i])
@@ -355,7 +371,10 @@ def op_gpu_info(args):
 
 
 def op_reset_scene(args):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if bpy.app.background:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+    else:  # an open window: its layout, add-ons and preferences are the person's, and this bridge may be one of the add-ons
+        bpy.ops.wm.read_homefile(use_empty=True, load_ui=False)  # use_factory_startup would replace the layout after all
     scene = _scene()
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
@@ -587,6 +606,9 @@ def _picture_right():
     return str([round(v, 2) for v in way])
 
 
+_BUILDING = r"(?i)(house|temple|cottage|barn|shop|stall|pagoda|workshop|building)"
+
+
 def op_add_primitive(args):
     kind = _choice(args, "kind", "cube", (*PRIMITIVES, "copy"))
     name = _name(args)
@@ -629,6 +651,8 @@ def op_add_primitive(args):
             meant = [x.name for x in _scene().objects if x != o and _words(x.name) and set(_words(x.name)) == set(_words(name)) - COPY_WORDS]
             if meant:
                 out["note"] = f"this is a new {kind}, not a copy of {meant[0]}. For a true copy: delete_object {o.name}, then add_primitive with kind copy and of {meant[0]}"
+        if re.search(_BUILDING, name):
+            out["tip"] = "a building made of boxes is hard to change. building_make makes a whole house, temple, stall or shop from one line, and town_make a market or village. find_tools shows both"
         return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -933,11 +957,12 @@ def _world_verts(o):
 def _surface_below(target, x, y, top):
     """Height of the target's highest surface point at x, y, or None."""
     ev = target.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    inv = ev.matrix_world.inverted_safe()
+    world = _world(target)
+    inv = world.inverted_safe()
     start = inv @ mathutils.Vector((x, y, top + 1))
     way = (inv.to_3x3() @ mathutils.Vector((0, 0, -1))).normalized()
     hit, where, _, _ = ev.ray_cast(start, way)
-    return (ev.matrix_world @ where).z if hit else None
+    return (world @ where).z if hit else None
 
 
 def _stands_alone(o):
@@ -969,13 +994,28 @@ def _shift(o, move):
     o.location = o.location + way
 
 
+def _survives(o, at, move, out):
+    """Far from its origin Blender rounds places to coarse steps. Refuse a move that would be lost, and measure one that is bent."""
+    held = np.float32(at + move).astype(float) - np.float32(at).astype(float)
+    lost = float(np.linalg.norm(held - move) / np.linalg.norm(move))
+    if lost <= 0.01:
+        return
+    step = float(np.spacing(np.float32(np.abs(at).max())))
+    far = f"{o.name} is {np.linalg.norm(at):,.0f} m from Blender's origin, where places are kept in steps of {step * 1000:.3g} mm"
+    if lost > 0.5:
+        raise OpError(f"{far}, so a move of {np.linalg.norm(move) * 1000:.3g} mm would be lost. Nothing was changed. "
+                      "The space toolset keeps exact positions at any distance: space_place puts the object in a place, space_origin brings that place to the origin")
+    out["moved_by_measured"] = [float(v) for v in held]
+    out["precision"] = far + ". Use the space toolset for exact moves there"
+
+
 def _placed(o, args, new=False):
     """Set the object down if `on`, `bottom` or `move_by` asks for it, and say where it ended up."""
     alone = "on" not in args and _stands_alone(o)
     if not alone:
         bpy.context.view_layer.update()
     pts = _own_verts(o) if alone else _world_verts(o)  # a refresh costs 2 ms in a scene of a thousand
-    start = None if alone else _world(o).translation
+    start = None if alone else _world(o).translation.copy()
     out = {"name": o.name}
     if "on" in args:
         if pts is None:
@@ -1007,6 +1047,8 @@ def _placed(o, args, new=False):
     else:
         move = np.array(_vec(args, "move_by", [0, 0, 0]), float)
     if move.any():
+        if "move_by" in args:
+            _survives(o, np.array(o.location if alone else start, float), move, out)
         _shift(o, move)
         if pts is not None:
             pts = pts + move
@@ -2359,9 +2401,20 @@ def op_set_timeline(args):
     return out
 
 
+def save_copy(path, **how):
+    """Save a copy without the small picture of the scene that Blender draws first when a window is open. In a big
+    scene that picture takes far longer than the save, and the window stands still for it."""
+    files = bpy.context.preferences.filepaths
+    was, files.file_preview_type = files.file_preview_type, "NONE"
+    try:
+        bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, **how)
+    finally:
+        files.file_preview_type = was
+
+
 def op_save_blend(args):
     out = _path(args, "output", (".blend",))
-    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True, compress=True)
+    save_copy(out, compress=True)
     outputs.note(out)
     return {"output": out}
 
@@ -2391,7 +2444,7 @@ OPS = {
     "which_one": op_which_one,
 }
 
-from . import ops_anim, ops_back, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_cutout, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_uv, ops_vfx, ops_video, ops_worlds  # noqa: E402  (they need the helpers above)
+from . import ops_anim, ops_back, ops_brush, ops_brush_canvas, ops_brush_shape, ops_check, ops_color, ops_editorial, ops_cutout, ops_gp, ops_handoff, ops_impossible, ops_interchange, ops_micro, ops_model, ops_render, ops_rna, ops_sculpt, ops_session, ops_studio, ops_surface, ops_style, ops_subtitles, ops_track, ops_upgrade, ops_uv, ops_vfx, ops_video, ops_worlds, standing  # noqa: E402  (they need the helpers above)
 
 OPS.update(ops_brush.OPS)
 OPS.update(ops_brush_canvas.OPS)
@@ -2417,6 +2470,7 @@ OPS.update(ops_color.OPS)
 OPS.update(ops_session.OPS)
 OPS.update(ops_back.OPS)
 OPS.update(ops_studio.OPS)
+OPS.update(ops_upgrade.OPS)
 
 from . import ops_drive, ops_face, ops_gaze, ops_human, ops_motion, ops_rig  # noqa: E402
 
@@ -2427,6 +2481,31 @@ from . import ops_creature, ops_crowd  # noqa: E402
 
 OPS.update({**ops_creature.OPS, **ops_crowd.OPS})
 OPS.update(ops_worlds.OPS)
+OPS["export_gltf"] = standing.with_plants(op_export_gltf, ops_worlds._layer_arrays, _read_export)
+
+from . import ops_editable  # noqa: E402
+from . import ops_exact  # noqa: E402
+from . import ops_look  # noqa: E402
+
+OPS.update(ops_editable.OPS)
+OPS.update(ops_look.OPS)
+OPS.update(ops_exact.OPS)
+
+from . import ops_water  # noqa: E402  before buildings, so that a list of them reads the water first
+
+from . import ops_building  # noqa: E402
+
+OPS.update(ops_building.OPS)
+OPS.update(ops_water.OPS)
+
+from . import ops_space  # noqa: E402
+
+OPS.update(ops_space.OPS)
+
+from . import ops_framing, ops_layout, ops_review, ops_tree  # noqa: E402
+
+for _m in (ops_tree, ops_layout, ops_framing, ops_review):
+    OPS.update(_m.OPS)
 OPS.update(ops_surface.OPS)
 
 from . import ops_destruct  # noqa: E402

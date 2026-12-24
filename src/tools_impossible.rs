@@ -72,6 +72,7 @@ pub fn tools() -> Vec<Tool> {
                      "size":num(0.01,1000.0,"Diameter in meters of the whole shape (default 2)."),"location":vec3("Center."),
                      "frames":frames("[start, end] (default the scene range)."),
                      "w":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-1.5,"maximum":1.5},"description":"Where our space cuts it at the start and end, along the fourth direction (default -1 to 1: from nothing to nothing)."},
+                     "moves":{"type":"array","minItems":2,"maxItems":64,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"description":"Timing of the pass as [frame, progress] pairs with rising frames and progress 0 to 1 along w: the same progress twice holds the shape still, going down sends it back. Each stretch starts and stops gently (default: one steady speed)."},
                      "tilt_deg":num(-180.0,180.0,"Turn the shape in 4D before it passes, so it does not arrive flat on (default 0)."),
                      "turns_xw":num(-100.0,100.0,"Also turn it in the x-w plane while it passes (default 0)."),"turns_yz":num(-100.0,100.0,"Turns in the y-z plane."),
                      "thickness":num(0.0,0.3,"Edge bar radius as a share of the radius (default 0.02, 0 for none)."),

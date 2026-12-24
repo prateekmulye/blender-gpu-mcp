@@ -1,0 +1,157 @@
+[
+ {
+  "claim": "A temple goes from three to five bays through the server, and the five gaps between its front posts are equal to a millimetre, measured by a separate reader in the saved file",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert after[\"uneven_m\"] < 0.001, after[\"bay_gaps_m\"]"
+ },
+ {
+  "claim": "Going from three to five bays leaves a hung lantern, a repainted post and a moved chair exactly as the artist left them",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert mine in kept, f\"{mine} changed\""
+ },
+ {
+  "claim": "The front row of roof tiles follows the curved eave: its height over the timber varies by less than 12 cm along the front",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert high - low < 0.12, f\"the tiles leave the eave: {low} to {high} m\""
+ },
+ {
+  "claim": "After two bays are added, rays through every front bay meet that bay's own window or door first",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert all(q and q.split()[-1].rstrip(\"12\") in (\"window\", \"door\", \"leaf\") for q in names), (bay, names)"
+ },
+ {
+  "claim": "Undoing the two added bays gives back every object, and redoing gives the same five bays",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert read(\"3-undone.blend\")[\"objects\"] == before[\"objects\"], \"undo left something behind\""
+ },
+ {
+  "claim": "A workshop made by the same rules has barn doors that swing to 90 degrees, and a crate in their way is named",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert not check[\"ok\"] and any(\"Crate\" in json.dumps(p) for p in check[\"problems\"]), check"
+ },
+ {
+  "claim": "In a farmyard, a market and a block of flats every door is reached on foot from the way in",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert check[\"ok\"] and not check[\"walk\"][\"not_reached\"], check"
+ },
+ {
+  "claim": "Something hanging in the air in a town is reported by name",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert [p[\"about\"] for p in check[\"problems\"] if p[\"kind\"] == \"unsupported\"] == [\"Lost barrel\"], check[\"problems\"]"
+ },
+ {
+  "claim": "Every request that built these buildings and towns is shorter than 120 characters",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert longest < 120, longest"
+ },
+ {
+  "claim": "A refused or conflicting building request changes nothing in the scene",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert read(\"6-after-refusals.blend\")[\"objects\"] == last[\"objects\"], \"a refused request changed the scene\""
+ },
+ {
+  "claim": "All twelve building styles pass the building check",
+  "test": "tests/buildings.py",
+  "line": "self.assertTrue(r[\"ok\"], (s, r[\"problems\"]))"
+ },
+ {
+  "claim": "Two buildings in one place are asked about before anything is made",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual([c[\"kind\"] for c in r[\"conflicts\"]], [\"buildings_overlap\"])"
+ },
+ {
+  "claim": "Digging a pond under a standing building is asked about",
+  "test": "tests/buildings.py",
+  "line": "self.assertIn(\"water\", \" \".join(c[\"id\"] + \" \" + c[\"kind\"] for c in plan[\"conflicts\"]), kinds)"
+ },
+ {
+  "claim": "Growing a street from six to eleven houses moves none of the first six",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual(where, [])"
+ },
+ {
+  "claim": "Changing one lot of a street leaves its neighbours as they were",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({k: print_of(bpy.data.objects[k]) for k in others}, others)"
+ },
+ {
+  "claim": "A wall across the way into a town is found: the houses behind it are listed as not reached",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual(sorted(r[\"walk\"][\"not_reached\"]), [\"town.1\", \"town.2\", \"town.3\"])"
+ },
+ {
+  "claim": "Inside a batch, a building request that wrote nothing says so, and a fault the building check found is named",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert \"nothing was written\" in said and \"Lost barrel\" in said, said"
+ },
+ {
+  "claim": "Adding a box named like a house points to the tool that makes a whole one",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert \"building_make\" in tool(\"add_primitive\", kind=\"cube\", name=\"House 1\", size=1, location=[200, 0, 0.5])[\"tip\"]"
+ },
+ {
+  "claim": "A house in a town can be changed by the name its parts carry in the scene, such as market.3",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert one[\"changed\"] and one[\"house\"] == \"market.3\" and one[\"lots\"][\"3\"] == \"shop\" and all(i.startswith(\"market.3\") for i in one[\"updated\"]), one"
+ },
+ {
+  "claim": "A furnished building has a floor in every room it names, in 11 styles, and the building check walks from the front door to each of those rooms",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual(set(c[\"indoors\"][\"home\"][\"rooms\"]), set(made[\"rooms\"]))"
+ },
+ {
+  "claim": "Furniture stays inside its room, measured from its mesh",
+  "test": "tests/buildings.py",
+  "line": "self.assertTrue((lo[:2] > a[:2] - 0.06).all() and (hi[:2] < b[:2] + 0.06).all(), f\"{name} reaches through a wall\")"
+ },
+ {
+  "claim": "Pieces of furniture do not stand in each other",
+  "test": "tests/buildings.py",
+  "line": "self.assertFalse((into > 0.05).all(), f\"{n} stands in {m}\")"
+ },
+ {
+  "claim": "A trunk left on the stairs is named, and every room above it counts as not reached",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({k[0] for k in r[\"indoors\"][\"home\"][\"not_reached\"]}, {\"2\", \"3\"})"
+ },
+ {
+  "claim": "A chest in an inside doorway is named, with the room it shuts off",
+  "test": "tests/buildings.py",
+  "line": "self.assertIn(\"a heavy chest\", kinds[\"room_not_reached\"][\"near\"])"
+ },
+ {
+  "claim": "A chair moved by hand stays through changes of light, roof, colour, windows and doors",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual(pose(part(name)), was, change)"
+ },
+ {
+  "claim": "A change that would lay out the room of a moved chair anew writes nothing until it is answered",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, everything_was)"
+ },
+ {
+  "claim": "A chair that hangs in the air indoors is found",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual([q[\"about\"] for q in call(\"building_check\")[\"problems\"] if q[\"kind\"] == \"unsupported\"], [name])"
+ },
+ {
+  "claim": "One room changes its use and the furniture of the others stays",
+  "test": "tests/buildings.py",
+  "line": "np.testing.assert_array_equal(v[2], now[k][2], k)"
+ },
+ {
+  "claim": "Taking the rooms out again gives back exactly the same shell",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, was)"
+ },
+ {
+  "claim": "In a furnished apartment block, a market and a farmyard every room is reached on foot from the way in",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert min(fact[\"rooms_reached\"].values()) >= 5 and fact[\"rooms_reached\"][\"apartments\"] >= 100, fact[\"rooms_reached\"]"
+ },
+ {
+  "claim": "A chair moved in plain Blender stays when the saved house is opened again and changed through the server",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert len(then[\"moved\"]) == 1 and now[\"objects\"][then[\"moved\"][0]] == then[\"objects\"][then[\"moved\"][0]], \"the chair moved\""
+ }
+]

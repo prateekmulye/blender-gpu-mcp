@@ -12,10 +12,12 @@ use crate::{guide, replies, tools};
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REQUEST: usize = 4 << 20;
 
-const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the workspace folder only (relative paths). \
+const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Start every job with find_tools and the request in plain words, because most tools are not listed: \
+houses, towns, landscapes, trees, animals, people, cars and effects each have a tool that makes them whole. Never stack boxes to make one. \
+Work in the workspace folder only (relative paths). \
 Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
 Look at the scene before you ask the person anything: names, colors and places often settle it. If a request still fits more than one object, ask before you change or delete any. \
-Use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
+For simple shapes use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
 The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
@@ -338,6 +340,17 @@ mod tests {
             "style_info",
             "edit_check",
             "matter_info",
+            "world_plan",
+            "look_plan",
+            "exact_find",
+            "exact_plan",
+            "asset_compare",
+            "shot_list",
+            "world_state",
+            "scene_tree",
+            "layout_check",
+            "building_check",
+            "water_check",
         ];
         for name in reads
             .into_iter()
