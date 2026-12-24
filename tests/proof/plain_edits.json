@@ -30,7 +30,7 @@
    "refused": 0
   },
   "keyframe": {
-   "ok": 6,
+   "ok": 7,
    "refused": 0
   },
   "list_objects": {
@@ -86,7 +86,7 @@
    "refused": 0
   },
   "set_props": {
-   "ok": 15,
+   "ok": 17,
    "refused": 0
   },
   "set_timeline": {
@@ -94,8 +94,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 82,
-   "refused": 7
+   "ok": 85,
+   "refused": 8
   },
   "uv_info": {
    "ok": 1,

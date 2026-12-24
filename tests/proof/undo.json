@@ -6,11 +6,11 @@
    "refused": 0
   },
   "batch": {
-   "ok": 3,
+   "ok": 4,
    "refused": 2
   },
   "checkpoint": {
-   "ok": 57,
+   "ok": 56,
    "refused": 9
   },
   "delete_object": {
@@ -62,7 +62,7 @@
    "refused": 0
   },
   "transform": {
-   "ok": 54,
+   "ok": 56,
    "refused": 1
   }
  }

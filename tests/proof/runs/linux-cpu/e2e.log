@@ -1,5 +1,5 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-tools/list is 26954 bytes
+tools/list is 26997 bytes
 ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BGMCP_FINGERPRINT","BLENDER_
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
@@ -618,7 +618,7 @@ wide/single.asset.json
 wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-6p4i_2if
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-ijoazpl4
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
