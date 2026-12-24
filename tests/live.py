@@ -136,6 +136,11 @@ try:
         text = reply["content"][0]["text"]
         assert inventory() == before, (inventory() - before, text)
         assert reply["isError"] and text.endswith("stopped") and "uncertain" in text, text
+        if prefix:  # reconnecting comes first, with what is not known about the call before
+            told, text = text.split("\n0 ok list_workspace\n", 1)
+            text = "0 ok list_workspace\n" + text
+            assert "Not known whether this call finished: batch. " in told and "Reconnected to the open Blender" in told, told
+        assert len(text.splitlines()) == len(prefix) + 2 and f"{len(prefix)} ERR add_primitive" in text, text
     # Cut off while it still connects, before the first step: the answer says that it never began.
     send("batch", stop_on_error=False, steps=[{"tool": "add_primitive", "args": {"name": "Never", "kind": "cube"}}])
     wait_for_job()
@@ -144,10 +149,7 @@ try:
     live.start(port, ws)
     reply = pump_reply()
     text = reply["content"][0]["text"]
-    assert reply["isError"] and text.startswith("This call was not started.") and inventory() == before, text
-        assert len(text.splitlines()) == len(prefix) + 2 and f"{len(prefix)} ERR add_primitive" in text, text
-        if prefix:
-            assert text.startswith("0 ok list_workspace\n"), text
+    assert reply["isError"] and "This call was not started. " in text and inventory() == before, text
     listener = live._state["thread"]
     live.stop()
     listener.join(3)
