@@ -52,6 +52,8 @@ The first tool call opens Blender in a window, and every edit happens there whil
 
 Limits: a render or bake keeps the window still until it is done. What you did by hand since the assistant's last step is not in its save yet: if Blender crashes then, only Blender's own autosave may have it. On a computer that draws slowly the view changes to simple shading.
 
+A very heavy scene is shown in plain shading, and the view then jumps instead of gliding. When the window is busy for long, the assistant waits up to five minutes and never closes it.
+
 **Without a window**: `--headless`, or `BGMCP_HEADLESS=1` in the environment, for tests, servers and long batches. A computer without a screen, or reached over SSH, works this way by itself.
 
 In both, Blender starts with `--factory-startup --disable-autoexec`, so your startup scripts and add-ons never run. The bridge script is embedded in the binary and re-verified by SHA-256 before every start.

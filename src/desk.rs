@@ -483,7 +483,7 @@ impl Desk {
         }
         let mut sess = hold(&self.sess);
         crate::session::finish(&mut sess);
-        sess.bridge.leave();
+        sess.bridge.close();
     }
 }
 

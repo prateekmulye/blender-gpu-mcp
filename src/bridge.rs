@@ -457,6 +457,7 @@ fn last_place(ws: &Path) -> Vec<String> {
 }
 
 const MAX_LINE: usize = 1 << 20;
+const NO_ANSWER: &str = "no answer from Blender";
 
 fn encode_line(msg: &Value) -> Result<Vec<u8>, String> {
     let mut line = serde_json::to_vec(msg).map_err(|e| e.to_string())?;
@@ -573,6 +574,10 @@ struct Conn {
     last_used: Instant,
 }
 
+/// How long an open window may draw, or do what the artist asked of it, before a call gives up.
+/// Nothing can be answered meanwhile, and a heavy scene can take minutes without a graphics card.
+pub const BUSY: Duration = Duration::from_secs(300);
+
 /// Receives progress messages Blender sends while a long operation runs.
 pub type ProgressSink = Box<dyn FnMut(&str) + Send>;
 
@@ -656,13 +661,23 @@ impl Bridge {
     }
 
     /// The window an earlier session left open, with the scene and the artist's work in it.
-    fn left_open(&self, script: &Path, token: &str) -> Option<Conn> {
+    fn left_open(&self, script: &Path, token: &str) -> Result<Option<Conn>, String> {
         let note = self.open_note();
-        let port = u16::try_from(note["port"].as_u64()?).ok()?;
-        let same = fs::canonicalize(script.parent()?).ok()? == Path::new(note["code"].as_str()?);
-        (note["own"] == true && same)
-            .then(|| knock(port, token, Duration::from_secs(5)).ok())
-            .flatten()
+        let port = note["port"].as_u64().and_then(|p| u16::try_from(p).ok());
+        let code = script.parent().and_then(|p| fs::canonicalize(p).ok());
+        let same = code.is_some() && code.as_deref() == note["code"].as_str().map(Path::new);
+        let Some(port) = port.filter(|_| note["own"] == true && same) else {
+            return Ok(None);
+        };
+        match knock(port, token, BUSY) {
+            Ok(conn) => Ok(Some(conn)),
+            // Something still listens there: starting a second window would leave the artist's work behind.
+            Err(e) if e.contains(NO_ANSWER) => Err(format!(
+                "Blender's window is open but has been busy for {} s, drawing or doing what the artist asked. Nothing was started and nothing in it was changed. Try again later. If it hangs, the person can close that window",
+                BUSY.as_secs()
+            )),
+            Err(_) => Ok(None),
+        }
     }
 
     /// Before the first call: when the artist has this workspace open in a Blender with the
@@ -720,12 +735,13 @@ impl Bridge {
     /// Heartbeat: check that Blender still answers. Drops a dead connection
     /// (without restarting anything) so the next call reconnects cleanly.
     pub fn ping(&mut self) -> bool {
+        let live = self.is_live();
         let ok = match self.conn.as_mut() {
             None => return false,
             Some(c) => c
                 .round_trip(
                     &encode_line(&json!({"id": 0, "op": "ping", "args": {}})).expect("ping fits"),
-                    Duration::from_secs(10),
+                    if live { BUSY } else { Duration::from_secs(10) },
                     &mut None,
                     Some(0),
                 )
@@ -768,7 +784,11 @@ impl Bridge {
                     config::random_token()
                 };
                 self.adopted = false;
-                if let Some(conn) = window.then(|| self.left_open(&script, &token)).flatten() {
+                if let Some(conn) = if *window {
+                    self.left_open(&script, &token)?
+                } else {
+                    None
+                } {
                     self.adopted = true;
                     self.start_with(conn);
                     return Ok(());
@@ -890,6 +910,9 @@ impl Bridge {
                     .cloned()
                     .collect();
                 self.close();
+                if self.is_live() && e.contains(NO_ANSWER) {
+                    return Err(format!("{e}. Its window is still open and was left alone, with everything in it. It may be drawing a heavy scene. The next call goes on there, from the last finished step."));
+                }
                 let next = if self.resumes {
                     "This call was not applied. On the next call Blender restarts and the scene comes back from the last autosave."
                 } else if self.is_live() {
@@ -905,18 +928,14 @@ impl Bridge {
         }
     }
 
-    /// The session ends. An open window stays, so that whoever watched can go on looking at
-    /// the result and work on it. The next session's window takes its place.
-    pub fn leave(&mut self) {
-        if matches!(self.mode, Mode::Headless { window: true, .. }) {
-            if let Some(c) = self.conn.as_mut() {
-                c.child = None;
+    /// Ends the connection, and a Blender in the background with it. An open window stays: whoever
+    /// watched can go on working in it, it may only be busy, and the next connection goes on there.
+    pub fn close(&mut self) {
+        if self.is_live() {
+            if let Some(mut child) = self.conn.as_mut().and_then(|c| c.child.take()) {
+                thread::spawn(move || child.wait());
             }
         }
-        self.close();
-    }
-
-    pub fn close(&mut self) {
         if let Some(mut c) = self.conn.take() {
             if let Ok(line) = encode_line(&json!({"id": 0, "op": "shutdown"})) {
                 let _ = c.stream.write_all(&line);
@@ -962,7 +981,7 @@ fn knock(port: u16, token: &str, patience: Duration) -> Result<Conn, String> {
 
 impl Drop for Bridge {
     fn drop(&mut self) {
-        self.leave();
+        self.close();
     }
 }
 
@@ -982,7 +1001,7 @@ impl Conn {
             let n = (&mut self.reader)
                 .take(MAX_LINE as u64 + 1)
                 .read_until(b'\n', &mut buf)
-                .map_err(|e| format!("no answer from Blender: {e}"))?;
+                .map_err(|e| format!("{NO_ANSWER}: {e}"))?;
             if n == 0 {
                 return Err("Blender closed the connection".into());
             }
@@ -1027,6 +1046,41 @@ mod tests {
             .unwrap_err();
         assert!(error.contains("1 MiB"), "{error}");
         assert!(bridge.conn.is_none());
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn an_open_window_that_does_not_answer_is_left_open() {
+        for window in [true, false] {
+            let busy = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let stream = TcpStream::connect(busy.local_addr().unwrap()).unwrap();
+            let child = Command::new("sleep").arg("30").spawn().unwrap();
+            let pid = child.id().to_string();
+            let mut bridge = Bridge::new(
+                Mode::Headless {
+                    blender: PathBuf::new(),
+                    window,
+                },
+                PathBuf::new(),
+            );
+            bridge.start_with(Conn {
+                reader: BufReader::new(stream.try_clone().unwrap()),
+                stream,
+                child: Some(child),
+                log: Arc::default(),
+                next_id: 1,
+                blender_version: String::new(),
+                last_used: Instant::now(),
+            });
+            let error = bridge
+                .call("status", json!({}), Duration::from_millis(100))
+                .unwrap_err();
+            let runs = || Command::new("kill").args(["-0", &pid]).status().unwrap();
+            assert_eq!(runs().success(), window, "{error}");
+            assert_eq!(error.contains("left alone"), window, "{error}");
+            assert!(!bridge.is_connected());
+            let _ = Command::new("kill").arg(&pid).status();
+        }
     }
 
     #[test]
