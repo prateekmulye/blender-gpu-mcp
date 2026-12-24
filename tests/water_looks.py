@@ -287,6 +287,18 @@ class Falls(World):
                     self.back()
                     self.assertEqual(everything(), before)
 
+    def test_it_can_be_cut_exactly_where_the_river_has_a_point(self):
+        self.make(HILLS, seed=4)
+        r = points(part("river.water"))
+        run = attr(part("river.water"), "run")
+        rows = np.unique(run)
+        for at in rows[[len(rows) // 3, len(rows) // 2, len(rows) // 2 + 1]]:
+            self.change(falls=[{"id": "force", "at": r[run == at][:, :2].mean(0).tolist(), "height": 2}])
+            got = call("water_check")
+            self.assertTrue(got["ok"], got["problems"])
+            self.assertAlmostEqual(got["falls"][0]["height_m"], 2, delta=0.05)
+            self.back()
+
     def test_one_that_is_too_high_is_asked_about(self):
         self.make(HILLS)
         before = everything()

@@ -41,7 +41,7 @@ def _step(spec, w, f, flow):
     high = min(f["height"], most)
     if high < 0.1:
         return w, {"id": f["id"], "river": w["id"], "most": max(most, 0.0), "height": 0.0, "off": off}
-    here = np.sort(np.append(s, [s0, s0 + 0.02]))
+    here = np.sort(np.append(s[(np.abs(s - s0) > 0.1) | (s == s[0]) | (s == s[-1])], [s0, s0 + 0.02]))  # not two rows on top of each other
     line = np.stack([np.interp(here, s, w["line"][:, c]) for c in (0, 1)], -1)
     level = np.interp(here, s, w["level"])
     low = lip - high

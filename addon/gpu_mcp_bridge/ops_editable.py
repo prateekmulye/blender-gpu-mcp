@@ -1159,7 +1159,7 @@ def _reasons(p, old):
             changed |= {i for i in a.keys() | b.keys() if a.get(i) != b.get(i)}
     else:
         return
-    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges", *M.KITS) for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold"}
+    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges", *M.KITS) if k != "rings" for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold"}
     for i in p.create + list(p.update):
         own = i.split(".")[0]
         if i == "ground":

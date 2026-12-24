@@ -422,13 +422,13 @@ def _reason(f, cells):
     return None
 
 
-def _falling(f, w, q, line, level, near, down, problems):
+def _falling(f, w, q, level, lip, there, problems):
     """One waterfall as it is in the scene: from the river above, over the rock, into the river below."""
     row = {"id": q["id"], "on": w["id"], "asked_m": q["height"]}
     co = f.mesh(q["id"] + ".water")
-    if co is None or not (~down).any() or not down.any():
+    if co is None or not there:
         return {**row, "gone": True}
-    above, below = float(level[~down][near[~down].argmin()]), float(level[down][near[down].argmin()])
+    above, below = float(level[lip]), float(level[lip + 1])
     rock = f.land.at(f.land.z, co[:, 0], co[:, 1])
     row.update(height_m=round(above - below, 2), gap_above_m=round(above - float(co[:, 2].max()), 3), gap_below_m=round(float(co[:, 2].min()) - below, 3), points_in_rock=int((rock > co[:, 2] + 0.01)[co[:, 2] > below].sum()))
     for bad, what in ((abs(row["gap_above_m"]) > 0.05, "does not start at the river above"), (row["gap_below_m"] > 0.02, "stops above the river below"), (row["points_in_rock"], "runs into the rock")):
@@ -454,10 +454,11 @@ def op_water_check(args):
         out = inside & shows & (bed > level - 0.01)
         for q in (q for q in w.get("falls", ()) if q["height"]):
             near = np.hypot(*(line - q["at"]).T)
-            down = (line - q["at"]) @ q["way"] > 0
-            steep &= ~((near[:-1] < 0.3) & (near[1:] < 0.3))
+            lip = int(np.where(near[:-1] < 0.5, -step, -np.inf).argmax())  # where it drops, beside the place the fall was cut
+            down = np.arange(len(level)) > lip
+            steep[lip] &= not near[lip] < 0.5
             out &= ~(down & (near < 3 * f.land.cell))  # behind the falling water
-            falls.append(_falling(f, w, q, line, level, near, down, problems))
+            falls.append(_falling(f, w, q, level, lip, near[lip] < 0.5, problems))
         end = int(np.flatnonzero(inside)[-1]) if inside.any() else 0
         c = [f.cell_at(*q) for q in line[max(0, end - 12):end + 1]]
         row = {"id": ident, "length_m": round(float(s[-1]), 1), "falls_m": round(float(level[0] - level[-1]), 2), "runs_uphill": int(up.sum()), "jumps": int(steep.sum()), "bed_above_water": int(out.sum()),

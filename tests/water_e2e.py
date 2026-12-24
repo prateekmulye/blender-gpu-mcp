@@ -1,4 +1,4 @@
-"""Rivers, erosion and dams through the server: a dam is added and raised after an artist worked on the banks in plain Blender.
+"""Rivers, erosion, dams, a waterfall and rings through the server, added after an artist worked on the banks in plain Blender.
 
     BLENDER_PATH=... python3 tests/water_e2e.py target/debug/blender-gpu-mcp OUT_DIR
 
@@ -104,7 +104,7 @@ tool("save_blend", output="2-dam.blend")
 after = read("2-dam.blend")
 assert after["ground"] == before["ground"], "the dam moved ground"
 assert (after["bank_z"], after["boulder"]) == (before["bank_z"], before["boulder"]), "hand work changed"
-for name in ("beck.water", "tarn.water"):
+for name in ("river.water", "tarn.water"):  # the dammed beck itself now stops at its lake
     assert after["objects"][name] == before["objects"][name], name
 asked = change(dams=[{"id": "dam", "height": 60}])
 assert asked["conflicts"][0]["kind"] == "lake_runs_out", asked
@@ -113,10 +113,21 @@ assert not change(**asked["conflicts"][0]["instead"]).get("conflicts")
 assert tool("water_check", world="Vale")["ok"]
 tool("world_apply", world="Vale", undo=True, plan=tool("world_plan", world="Vale", undo=True)["plan"])
 
-# 4. A picture, and the way back.
+# 4. A waterfall in the other river, and rings where a stone drops into the pond. Read again without the add-on.
+change(falls=[{"id": "force", "at": after["halfway"]["river.water"], "height": 3}], rings=[{"id": "splash", "drops": [[60, 40, 10, 1.0]]}])
+wet = tool("water_check", world="Vale")
+assert wet["ok"] and abs(wet["falls"][0]["height_m"] - 3) < 0.05, wet
+tool("save_blend", output="4-fall.blend")
+fallen = read("4-fall.blend")
+assert fallen["steepest_drop_m"]["river.water"] > 2.8 and "tarn.water" in fallen["rings_on"], fallen
+assert (fallen["bank_z"], fallen["boulder"]) == (before["bank_z"], before["boulder"]), "the fall changed hand work"
+assert fallen["objects"]["beck.water"] == after["objects"]["beck.water"], "the other river changed"
+fact["fall"] = wet["falls"][0]
+
+# 5. A picture, and the way back.
 tool("set_camera", location=[0, -190, 130], target=[0, 0, 0], lens_mm=35)
 tool("render", output="dam.png", engine="cycles", samples=16, width=640, height=400)
-for _ in range(2):
+for _ in range(3):
     tool("world_apply", world="Vale", undo=True, plan=tool("world_plan", world="Vale", undo=True)["plan"])
 tool("save_blend", output="3-undone.blend")
 assert read("3-undone.blend")["objects"] == before["objects"], "undo left something behind"

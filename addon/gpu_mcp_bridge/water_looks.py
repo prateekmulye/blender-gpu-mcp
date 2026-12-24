@@ -49,6 +49,16 @@ def _dress(out, spec, flow, rough=0.0):
     return out
 
 
+def _rapids(w, fall, xy):
+    """How white a river is where it runs down steeply. It gathers over a few metres, thins out after, and lies in patches."""
+    steep, keep = M.smooth(0.1, 0.4, fall), np.exp(-np.diff(w["s"], prepend=0.0) / (1.5 * w["half"]))
+    for i in range(1, len(steep)):
+        steep[i] += (steep[i - 1] - steep[i]) * keep[i]
+    size = 0.7 * w["half"]
+    patch = M.noise(np.repeat(w["s"], len(OVER)) / (2.5 * size), np.tile(OVER * w["half"], len(steep)) / size, w["key"] + 5).reshape(xy.shape[:2])
+    return 0.55 * steep[:, None] * np.clip(0.9 + 0.8 * patch, 0.2, 1.4)
+
+
 def _disc(soup, co, n, rings):
     """Faces for a middle point and rings of n points around it."""
     i = np.arange(n)
@@ -187,7 +197,7 @@ def stream(w, spec, soup, seen, still):
     soup.sizes.append(sizes)
     soup.slot.append(np.zeros(len(sizes), int))
     soup.tint.append(np.ones((len(sizes), 3)))
-    out = _dress(soup.done(True), spec, (d[:, None] * pace[..., None]).reshape(-1, 2)[used], np.repeat(0.8 * M.smooth(0.1, 0.35, fall), m)[used])
+    out = _dress(soup.done(True), spec, (d[:, None] * pace[..., None]).reshape(-1, 2)[used], _rapids(w, fall, xy).ravel()[used])
     out["run"] = np.repeat(at, m)[used].astype(np.float32)
     return out
 
