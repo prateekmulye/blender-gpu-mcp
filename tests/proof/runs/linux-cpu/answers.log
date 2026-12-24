@@ -25,7 +25,7 @@ test_a_plan_without_a_change_is_not_offered (__main__.Stale.test_a_plan_without_
 test_a_scene_that_changed_since_asks_again (__main__.Stale.test_a_scene_that_changed_since_asks_again) ... ok
 test_an_applied_plan_is_not_offered_any_more (__main__.Stale.test_an_applied_plan_is_not_offered_any_more) ... ok
 test_an_open_shape_is_left_open (__main__.Stale.test_an_open_shape_is_left_open) ... ok
-test_another_file_takes_the_proposal_away (__main__.Stale.test_another_file_takes_the_proposal_away) ... 00:05.995  blend            | Read blend: "TMP/tmp9e2b6na3/other.blend"
+test_another_file_takes_the_proposal_away (__main__.Stale.test_another_file_takes_the_proposal_away) ... 00:04.860  blend            | Read blend: "TMP/tmpgai1aten/other.blend"
 ok
 test_a_part_left_out_can_be_taken_in_again (__main__.Yes.test_a_part_left_out_can_be_taken_in_again) ... ok
 test_a_proposal_waits_and_yes_makes_it (__main__.Yes.test_a_proposal_waits_and_yes_makes_it) ... ok
@@ -36,7 +36,7 @@ test_the_panel_says_what_will_change_in_plain_words (__main__.Yes.test_the_panel
 test_yes_keeps_selection_and_active_object (__main__.Yes.test_yes_keeps_selection_and_active_object) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.101s
+Ran 23 tests in 6.253s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

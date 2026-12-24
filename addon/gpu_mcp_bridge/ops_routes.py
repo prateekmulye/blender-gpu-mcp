@@ -56,7 +56,11 @@ def _object(name):
     return o if o is not None and E.TAG not in o and o.name in E._scene().objects and (o.type in S.SURFACES or S.shows(o)) else None
 
 
-def _end(spec, r, name, other):
+class _Gone(OpError):
+    """What a route goes to is not there."""
+
+
+def _end(spec, r, name):
     """Places where a route may begin or end at something: {goals, way (out from it), tail}."""
     lead = max(R.bend_of(r) * 0.5, r["width"])
     site = T.site(spec) if spec["buildings"] or spec["towns"] else None
@@ -74,7 +78,7 @@ def _end(spec, r, name, other):
     for i, q in enumerate(spec["routes"]):
         if q["id"] == name:
             if q is r or i > spec["routes"].index(r):
-                raise OpError(f"routes[{r['id']}] can only join a route that comes before it in the list")
+                raise _Gone(f"routes[{r['id']}] can only join a route that comes before it in the list")
             if not q.get("line"):
                 raise _Lost(f"{r['id']} cannot join {name}: {name} has no way itself")
             off = [i for i in range(len(q["line"])) if not any(a <= i <= b for a, b, _w in q["spans"])]
@@ -95,14 +99,19 @@ def _end(spec, r, name, other):
         if out:
             return {"goals": out}
     have = [q["id"] for k in ("buildings", "towns", "pads", "routes") for q in spec[k] if q is not r]
-    raise OpError(f"routes[{r['id']}]: there is no {name!r} to go to. Give [x, y], the name of an object of yours, or one of: {', '.join(have) or 'nothing yet'}")
+    raise _Gone(f"routes[{r['id']}]: there is no {name!r} to go to. Give [x, y], the name of an object of yours, or one of: {', '.join(have) or 'nothing yet'}")
 
 
 def _legs(spec, r):
     """The stretches of a route, one between every two places it must pass."""
-    ends = {}
+    ends, met = {}, r["met"] or {}
     for k in ("from", "to"):
-        ends[k] = {"goals": [r[k]]} if isinstance(r[k], list) else _end(spec, r, r[k], None)
+        try:
+            ends[k] = {"goals": [r[k]]} if isinstance(r[k], list) else _end(spec, r, r[k])
+        except _Gone:
+            if k not in met:
+                raise
+            ends[k] = {"goals": [met[k]]}  # it was there when the route was asked for: the route still goes to that place
     stops = []
     for v in r["via"]:
         if isinstance(v, list):
@@ -110,6 +119,8 @@ def _legs(spec, r):
             continue
         b = next((q for q in spec["bridges"] if q["id"] == v), None)
         if b is None:
+            if v in met.get("via", ()):
+                continue
             raise OpError(f"routes[{r['id']}].via: there is no bridge {v!r} in this world; it has: {', '.join(q['id'] for q in spec['bridges']) or 'none'}")
         stops.append({"bridge": v, "ends": [np.array(b["from"], float), np.array(b["to"], float)]})
     a, z = (np.array(ends[k]["goals"], float) for k in ("from", "to"))
@@ -131,6 +142,20 @@ def _legs(spec, r):
     if first:
         legs[0]["head"] = first
     return legs
+
+
+def _gone(spec, r):
+    """The names a route was asked to go to or over that are not there any more."""
+    out = [v for v in r["via"] if isinstance(v, str) and all(b["id"] != v for b in spec["bridges"])]
+    for k in ("from", "to"):
+        try:
+            if isinstance(r[k], str):
+                _end(spec, r, r[k])
+        except _Gone:
+            out.append(r[k])
+        except _Lost:
+            pass
+    return sorted(set(out))
 
 
 # ---------------------------------------------------------------- what stands in the way
@@ -207,11 +232,13 @@ class _Lost(Exception):
 class _Routes(_Kit):
     name = "routes"
     default = {"from": None, "to": None, "via": [], "width": 1.6, "kind": "trail", "grade": None, "bend": None, "dig": None, "longest_bridge": 40.0, "clear": 0.3, "rails": True,
-               "line": None, "spans": None, "asked": None}
+               "line": None, "spans": None, "asked": None, "met": None}
     rules = {"from": "place", "to": "place", "via": "stops", "width": (0.4, 60), "kind": "kind", "grade": (0.01, 1), "bend": (0.5, 1000), "dig": (0.05, 100), "longest_bridge": (0, 400), "clear": (0, 100), "rails": "bool"}
 
     def check(self, k, v, label, item):
         want = self.rules.get(k)
+        if item.get("met") and k in item["met"]:  # named again, so it has to be there
+            item["met"] = {q: x for q, x in item["met"].items() if q != k}
         if v is None or want not in ("place", "stops", "kind", "bool"):
             return super().check(k, v, label, item)
         if want == "kind":
@@ -259,10 +286,29 @@ class _Routes(_Kit):
             except _Lost:
                 r.update({"asked": asked, "line": None, "spans": None})
                 continue
+            except _Gone:
+                if r["line"] or r["asked"] != asked:
+                    raise
+                continue  # it had no way before either
             if r["line"] and r["asked"] == asked and not (R.fits(spec, r, blocked) or self._astray(r, legs)):
                 continue
             got = None if R.wet(spec, r, blocked) else self._solve(spec, r, legs, blocked)
             r.update({"asked": asked, "line": None, "spans": None, **(got or {})})
+        for r in spec["routes"]:
+            self._remember(spec, r)
+
+    @staticmethod
+    def _remember(spec, r):
+        """Where the things a route names were, for when they are gone."""
+        met = {"via": [v for v in r["via"] if isinstance(v, str)]}
+        for k, i in (("from", 0), ("to", -1)):
+            if isinstance(r[k], str):
+                at = (r["met"] or {}).get(k)
+                if r["line"] and (at is None or r[k] not in _gone(spec, r)):
+                    at = r["line"][i]
+                if at is not None:
+                    met[k] = at
+        r["met"] = met if any(met.values()) else None
 
     @staticmethod
     def _solve(spec, r, legs, blocked, steepest=None):
@@ -330,6 +376,10 @@ class _Routes(_Kit):
         spec, was = p.spec, {r["id"]: r for r in (old or {}).get("routes", [])}
         for r in spec["routes"]:
             before = was.get(r["id"])
+            gone = _gone(spec, r)
+            if gone:
+                one = len(gone) == 1
+                p.notes.append(f"{r['id']} was asked to go by {', '.join(gone)}, which {'is' if one else 'are'} not there any more; it {'keeps its ends where they were' if r['line'] else 'has no way'}. Give it another from, to or via to change that")
             if r["line"]:
                 if before and before["line"] and before["line"] != r["line"] and before["asked"] == r["asked"]:
                     why = R.fits(spec, before, _blocked(spec, r)) or self._astray(before, _legs(spec, r))
@@ -363,16 +413,17 @@ class _Routes(_Kit):
         rows = []
         ways = R.found(spec)
         for r in spec["routes"]:
-            q = ways.get(r["id"])
+            q, gone = ways.get(r["id"]), _gone(spec, r)
+            gone = {"gone": gone} if gone else {}
             if q is None:
-                rows.append({"id": r["id"], "way": None})
+                rows.append({"id": r["id"], "way": None, **gone})
                 continue
             dz = np.abs(np.diff(q["z"])) / np.maximum(np.diff(q["s"]), 1e-9)
             deep = (q["z"] - q["was"])[~q["on"]]
             rows.append({"id": r["id"], "from": r["from"], "to": r["to"], "length_m": round(float(q["s"][-1]), 1), "steepest": round(float(dz.max()), 3), "climbs_m": round(float(np.maximum(np.diff(q["z"]), 0).sum()), 1),
                          "ground_faces_m": round(R.ground_cell(spec), 2), "tightest_bend_m": round(min(float(R.radius(q["line"]).min()), 9999.0), 1), "deepest_cut_m": round(float(max(-deep.min(initial=0), 0)), 2), "highest_bank_m": round(float(max(deep.max(initial=0), 0)), 2),
                          "bridges": [{"id": b["id"], "from": [round(v, 2) for v in b["from"]], "to": [round(v, 2) for v in b["to"]], "length_m": round(math.dist(b["from"], b["to"]), 1)} for b in q["bridges"]],
-                         "passes": [[round(v, 1) for v in q["line"][i].tolist()] for i in np.linspace(0, len(q["line"]) - 1, 9).astype(int)]})
+                         "passes": [[round(v, 1) for v in q["line"][i].tolist()] for i in np.linspace(0, len(q["line"]) - 1, 9).astype(int)], **gone})
         return rows
 
 

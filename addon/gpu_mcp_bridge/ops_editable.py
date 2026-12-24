@@ -2969,7 +2969,7 @@ def op_world_state(args):
         rows.append(row)
     told = {k: v for k, v in book["spec"].items() if v not in (None, [])}
     if "routes" in told:  # what was asked for; where they run is measured below
-        told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked")} for r in told["routes"]]
+        told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked", "met")} for r in told["routes"]]
     more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}
     return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **more, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
