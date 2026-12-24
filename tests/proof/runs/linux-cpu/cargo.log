@@ -1,28 +1,32 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.43s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.71s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
-running 42 tests
+running 50 tests
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
+test card::tests::a_card_answers_the_questions_an_agent_has ... ok
+test card::tests::every_tool_has_one_note_and_every_name_in_it_exists ... ok
 test find::tests::every_tool_is_found_by_its_own_name ... ok
-test find::tests::plain_requests_find_their_tool ... tune: 97% of 135
+test find::tests::plain_requests_find_their_tool ... tune: 96% of 135
   missed "put the lamp on top of the box" wants ["transform"], got ["scene_group", "add_primitive", "scene_tree", "prop_new", "strip_add"]
   missed "add glow around bright lights" wants ["compositor"], got ["add_light", "micro_stage", "caustics", "strip_add", "mask"]
+  missed "flatten the surface so I can paint a texture on it" wants ["uv_unwrap"], got ["surface_check", "surface_project", "surface_views", "surface_tile", "show_picture"]
   missed "what is in my scene" wants ["list_objects"], got ["scene_use", "precise_place", "reset_scene", "open_blend", "storyboard"]
+  missed "stretch the tower so it is twice as tall" wants ["transform"], got ["edit_keys", "tissue_new", "uv_checker", "surface_morph", "uv_info"]
   missed "heavy rain falling" wants ["particles"], got ["terrain_erode", "world_report", "matter_info", "wet_surface", "rigid_body"]
-measured: 97% of the requests it was tuned on (floor 90%)
+measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 75% of 104
-  missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["scene_group", "precise_place", "look_apply", "surface_views", "layers_render"]
-  missed "Make a cube 1 meter tall and point up." wants ["add_primitive"], got ["uv_unwrap", "lut_export", "scatter", "sculpt_probe", "tissue_new"]
+  missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["scene_group", "precise_place", "surface_views", "look_apply", "layers_render"]
+  missed "Make a cube 1 meter tall and point up." wants ["add_primitive"], got ["uv_unwrap", "lut_export", "scatter", "sculpt_probe", "motion_import"]
   missed "Make the surface look smooth and even" wants ["shade"], got ["surface_tile", "sculpt_stroke", "surface_project", "sculpt_prepare", "mesh_edit"]
-  missed "Put camera on that object and point it there" wants ["set_camera"], got ["control_keys", "style_apply", "color_info", "layout_check", "time_solid"]
-  missed "Show me all the files in this folder" wants ["list_workspace"], got ["color_config", "lut_export", "surface_views", "scene_tree", "edit_check"]
+  missed "Put camera on that object and point it there" wants ["set_camera"], got ["control_keys", "color_info", "style_apply", "layout_check", "time_solid"]
+  missed "Show me all the files in this folder" wants ["list_workspace"], got ["color_config", "lut_export", "show_picture", "surface_views", "scene_tree"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["render_settings", "clip_use", "add_light", "gait_cycle", "world_sky"]
   missed "Make my drawing look real with shadows and details" wants ["gp_info"], got ["scatter_to_objects", "matter", "add_light", "tissue_new", "scatter"]
-  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["biped_new", "render_sprites", "control_keys", "asset_link", "shot_publish"]
+  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["biped_new", "render_sprites", "control_keys", "sim_to_keys", "asset_link"]
   missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "run_op", "scene_group", "world_options", "rig_info"]
-  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["solve_camera", "alembic_export", "style_recipe", "crumble", "track_features"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["solve_camera", "crumble", "alembic_export", "style_recipe", "track_features"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["control_keys", "armature_new", "pose_keys", "gait_cycle", "mesh_edit"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "garment_new", "rig_bind", "look_plan", "pattern_grow"]
   missed "bevel the edge of a cube" wants ["run_op"], got ["add_modifier", "mesh_edit", "uv_unwrap", "describe", "lut_export"]
@@ -34,10 +38,10 @@ held_out: 75% of 104
   missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["garment_new", "mask", "motion_info", "transition", "strip_add"]
   missed "Make a video with camera moves between scenes and text on top." wants ["storyboard"], got ["strip_add", "subtitles_import", "handoff_pack", "track_to_empty", "plate_ingest"]
   missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "delivery_pack", "precise_inspect", "cutout", "clip_load"]
-  missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["strip_add", "subtitles_import", "style_brief", "clip_edit", "rig_transfer"]
-  missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "handoff_pack", "surface_views", "style_brief", "continuity_check"]
+  missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["strip_add", "subtitles_import", "style_brief", "rig_transfer", "clip_edit"]
+  missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "show_picture", "handoff_pack", "surface_views", "style_brief"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["usd_export", "subtitles_export", "pose_library", "sim_to_keys", "save_blend"]
-  missed "Show me all the tools I can use now" wants ["toolsets"], got ["set_props", "world_options", "style_measure", "batch", "scene_group"]
+  missed "Show me all the tools I can use now" wants ["toolsets"], got ["set_props", "world_options", "style_measure", "job", "batch"]
   missed "Show me what we're working on right now." wants ["project"], got ["style_measure", "strip_split", "world_options", "review_sheet", "scene_check"]
 measured: 75% of the unseen requests (floor 75%)
 ok
@@ -49,8 +53,11 @@ test guide::tests::long_pages_can_be_read_to_the_end ... ok
 test guide::tests::names_used_inside_the_pages_resolve ... ok
 test guide::tests::prompts_carry_the_request ... ok
 test http::tests::auth_origin_and_streaming ... ok
+test lock::tests::a_folder_has_one_session_at_a_time ... ok
 test mcp::tests::live_startup_inspects_the_open_scene ... ok
 test mcp::tests::tool_hints_account_for_device_changes_and_destructive_steps ... ok
+test moving::tests::a_lost_file_is_named_and_nothing_else_is_touched ... ok
+test moving::tests::stopped_after_any_move_the_next_start_completes_the_set ... ok
 test repair::tests::common_slips_are_fixed_and_reported ... ok
 test repair::tests::guesses_are_refused_with_directions ... ok
 test repair::tests::one_reply_names_every_problem ... ok
@@ -62,9 +69,12 @@ test schema::tests::pose_keys_validate_each_named_bone ... ok
 test schema::tests::render_passes_must_be_unique ... ok
 test schema::tests::settings_and_goal_check_boolean_and_numeric_alternatives ... ok
 test session::tests::checkpoint_names_are_checked ... ok
+test session::tests::every_listed_tool_exists_once ... ok
 test session::tests::journal_survives_restarts_and_no_resume_drops_autosave ... ok
 test session::tests::mutating_classification ... ok
 test session::tests::project_round_trip_without_blender ... ok
+test tools::tests::a_dot_is_the_workspace ... ok
+test tools::tests::a_single_tool_can_be_turned_on ... ok
 test tools::tests::budgets_flag_heavy_models ... ok
 test tools::tests::compact_rounds_float_noise ... ok
 test tools::tests::every_tool_belongs_to_a_known_toolset ... ok
@@ -80,7 +90,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 77.35s
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.26s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -93,5 +103,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
 

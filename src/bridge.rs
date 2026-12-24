@@ -304,6 +304,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_studio.py"),
     ),
     (
+        "ops_upgrade.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_upgrade.py"),
+    ),
+    (
         "surface_math.py",
         include_str!("../addon/gpu_mcp_bridge/surface_math.py"),
     ),

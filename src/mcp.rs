@@ -323,6 +323,8 @@ mod tests {
             "look_plan",
             "exact_find",
             "exact_plan",
+            "asset_compare",
+            "shot_list",
             "world_state",
             "scene_tree",
             "layout_check",
