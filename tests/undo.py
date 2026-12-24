@@ -230,6 +230,7 @@ def which():
     s = Server("which", "--toolsets", "all")
     for i, n in enumerate(("Lamp left", "Lamp right", "House roof", "House door", "Old oak", "Young oak", "leg_L", "leg_R")):
         s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 0, 0.5])
+    s.tool("set_material", name="Lamp left", material="Paint", base_color=[0.8, 0.02, 0.02, 1])
     s.tool("transform", name="Lamp left", location=[0, 1, 0.5])  # made here, so it is clear
     s.close()
     s = Server("which", "--toolsets", "all")
@@ -238,7 +239,7 @@ def which():
     for name, other in (("Young oak", "Old oak"), ("leg_R", "leg_L")):
         assert other in s.tool("delete_object", ok=False, name=name)
     said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
-    assert "Lamp left (at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
+    assert "Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
     assert s.data("list_objects", limit=9) == was
     s.tool("transform", name="Lamp right", location=[3, 1, 0.5])
     s.tool("transform", name="Lamp left", location=[0, 2, 0.5])
