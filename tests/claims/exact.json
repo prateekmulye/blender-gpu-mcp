@@ -83,5 +83,20 @@
   "claim": "A plan still holds when the same file is opened again unchanged",
   "test": "tests/exact.py",
   "line": "self.assertTrue(X.op_exact_apply(ask)[\"changed\"], kind)"
+ },
+ {
+  "claim": "One stone of a scatter of 2,000 can be moved and scaled while every other copy keeps every number",
+  "test": "tests/copies_e2e.py",
+  "line": "assert changed(zero, two) == [which], \"another stone changed\""
+ },
+ {
+  "claim": "The edit of one stone is taken out alone after a rename, hand work and a reopened file, and the scatter is what it was",
+  "test": "tests/copies_e2e.py",
+  "line": "assert changed(zero, four, now=\"Boulders\") == [], \"the scatter is not what it was\""
+ },
+ {
+  "claim": "When a scatter is renumbered, the edit stays on the copy that stands at its place",
+  "test": "tests/exact.py",
+  "line": "self.close([big[0][k] for k in (3, 7, 11)], there, 1e-9)"
  }
 ]

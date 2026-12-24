@@ -1,71 +1,73 @@
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-...................................................00:02.653  blend            | Read blend: "TMP/tmpcb3o1bth/a.blend"
-00:02.662  blend            | Read blend: "TMP/tmpcb3o1bth/b.blend"
+...................................00:01.786  blend            | Read blend: "TMP/tmped6qw3wh/a.blend"
+..............................00:02.783  blend            | Read blend: "TMP/tmpvzasg_ai/a.blend"
+00:02.803  blend            | Read blend: "TMP/tmpvzasg_ai/b.blend"
 ............../addon/gpu_mcp_bridge/seen.py:63: DeprecationWarning: 'PointLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(item, p.identifier)
 ./addon/gpu_mcp_bridge/ops_rna.py:438: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   and has(getattr(owner, p.identifier, None))]
 ../addon/gpu_mcp_bridge/ops_rna.py:258: DeprecationWarning: 'PointLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(owner, p.identifier, None)
-00:03.052  blend            | Read blend: "TMP/tmpk0zjq5jl/a.blend"
-....00:03.120  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.141  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.163  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.184  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.205  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.225  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.245  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.267  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.292  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.336  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.372  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.404  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.440  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.472  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.510  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.554  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.584  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.605  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.628  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.670  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.721  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.743  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.764  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.785  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.806  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.826  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.846  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-00:03.865  blend            | Read blend: "TMP/tmpotb4hwvg/a.blend"
-...00:04.014  blend            | Read blend: "TMP/tmpjxrdsgvf/a.blend"
-00:04.072  blend            | Read blend: "TMP/tmp2a3mfnd8/a.blend"
-00:04.137  blend            | Read blend: "TMP/tmpybeoza7s/a.blend"
-00:04.233  blend            | Read blend: "TMP/tmphbq_tx00/a.blend"
-.00:04.329  blend            | Read blend: "TMP/tmphz2u2pwc/a.blend"
-00:04.379  blend            | Read blend: "TMP/tmp1x1jgbh4/a.blend"
-00:04.427  blend            | Read blend: "TMP/tmpl9pihx9k/a.blend"
-00:04.478  blend            | Read blend: "TMP/tmpsl_huyql/a.blend"
-00:04.530  blend            | Read blend: "TMP/tmplximqubm/a.blend"
-00:04.581  blend            | Read blend: "TMP/tmp0wr82nhs/a.blend"
-00:04.632  blend            | Read blend: "TMP/tmpp1eee0t_/a.blend"
-00:04.682  blend            | Read blend: "TMP/tmpj2e9fymd/a.blend"
-..00:04.729  blend            | Read blend: "TMP/tmpx01e90z7/a.blend"
-.........00:04.896  blend            | Read blend: "TMP/tmp3m490hv5/a.blend"
-00:04.941  blend            | Read blend: "TMP/tmp39cyq5x1/a.blend"
-00:04.986  blend            | Read blend: "TMP/tmpv6arwyv0/a.blend"
-.00:05.030  blend            | Read blend: "TMP/tmp7drrvl6i/a.blend"
+00:03.140  blend            | Read blend: "TMP/tmpttmr715h/a.blend"
+....00:03.192  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.210  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.227  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.244  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.262  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.279  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.297  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.315  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.333  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.351  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.369  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.388  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.407  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.425  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.443  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.464  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.486  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.508  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.529  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.548  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.564  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.582  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.599  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.616  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.639  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.657  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.675  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+00:03.696  blend            | Read blend: "TMP/tmp9i4qrawt/a.blend"
+...00:03.795  blend            | Read blend: "TMP/tmpy61qg8bo/a.blend"
+00:03.843  blend            | Read blend: "TMP/tmp2oem13jc/a.blend"
+00:03.893  blend            | Read blend: "TMP/tmpspyakjcb/a.blend"
+00:03.943  blend            | Read blend: "TMP/tmpofqa0yqa/a.blend"
+.00:03.994  blend            | Read blend: "TMP/tmpqa_7xhx0/a.blend"
+00:04.044  blend            | Read blend: "TMP/tmptxl99ykp/a.blend"
+00:04.094  blend            | Read blend: "TMP/tmpqfuts3du/a.blend"
+00:04.143  blend            | Read blend: "TMP/tmpo1y6zf22/a.blend"
+00:04.188  blend            | Read blend: "TMP/tmpo4zbbgm9/a.blend"
+00:04.234  blend            | Read blend: "TMP/tmpelwpk9o8/a.blend"
+00:04.281  blend            | Read blend: "TMP/tmp9f0qx1dy/a.blend"
+00:04.331  blend            | Read blend: "TMP/tmpr_jg9xjz/a.blend"
+..00:04.380  blend            | Read blend: "TMP/tmp1wi4ohdh/a.blend"
+.........00:04.537  blend            | Read blend: "TMP/tmpmeqh71d1/a.blend"
+00:04.564  blend            | Read blend: "TMP/tmptgg5_4d4/a.blend"
+00:04.591  blend            | Read blend: "TMP/tmprwtwnihb/a.blend"
+.00:04.611  blend            | Read blend: "TMP/tmpk6so8ybj/a.blend"
 ..
 ----------------------------------------------------------------------
-Ran 87 tests in 4.115s
+Ran 101 tests in 3.916s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: Saved as "a.blend"
 Info: Saved as "a.blend"
 Info: Saved as "b.blend"
 Info: Saved as "a.blend"

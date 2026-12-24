@@ -1269,5 +1269,218 @@ class Crowds(Case):
         self.assertEqual(r["also"]["copies"], {"changed": 1, "of": 300})
 
 
+def scattered(name="Belt", n=300, scale=(1, 1, 1), at=(0, 0, 0), shift=0.0):
+    """n rocks on the points of a mesh, each turned its own way."""
+    m = bpy.data.meshes.new(name)
+    m.from_pydata([(i * .5 + shift, math.sin(i), .1 * (i % 7)) for i in range(n)], [], [])
+    o = bpy.data.objects.new(name, m)
+    o.scale, o.location, o.rotation_euler = scale, at, (.2, .5, 1.1)
+    bpy.context.scene.collection.objects.link(o)
+    rock = T.box("Rock", (.1, .1, .1), (0, 0, -90))
+    t = bpy.data.node_groups.new(name, "GeometryNodeTree")
+    for way in ("INPUT", "OUTPUT"):
+        t.interface.new_socket("Geometry", in_out=way, socket_type="NodeSocketGeometry")
+    a, z, on, of, any_ = (t.nodes.new(k) for k in ("NodeGroupInput", "NodeGroupOutput", "GeometryNodeInstanceOnPoints", "GeometryNodeObjectInfo", "FunctionNodeRandomValue"))
+    any_.data_type = "FLOAT_VECTOR"
+    of.inputs["Object"].default_value = rock
+    for x, y in ((a.outputs[0], on.inputs["Points"]), (of.outputs["Geometry"], on.inputs["Instance"]), ([q for q in any_.outputs if q.enabled][0], on.inputs["Rotation"]), (on.outputs[0], z.inputs[0])):
+        t.links.new(x, y)
+    o.modifiers.new(name, "NODES").node_group = t
+    bpy.context.view_layer.update()
+    return o
+
+
+def stood(o):
+    """Where every copy is in the world, by another reader than the tool's own: what Blender hands to a render."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    return [tuple(v for r in i.matrix_world for v in r) for i in dg.object_instances if i.is_instance and i.parent and i.parent.original == o]
+
+
+class OneCopy(Case):
+    def find(self, o, i):
+        r = X.op_exact_find({"object": o.name, "copies": True, "near": [stood(o)[i][k] for k in (3, 7, 11)], "within_mm": 1})
+        self.assertTrue(r["sure"], r)
+        return r["target"]
+
+    def only(self, was, now, i):
+        self.assertEqual(len(was), len(now))
+        self.assertEqual([k for k in range(len(was)) if was[k] != now[k]], [i])
+
+    def test_one_rock_moves_a_millimetre_and_no_other_changes(self):
+        o = scattered(scale=(2, .5, 3), at=(4, 5, 6))
+        was = stood(o)
+        r = do(id="rock", target=self.find(o, 148), move={"by": [1, 0, 0], "unit": "mm", "space": "world"})
+        now = stood(o)
+        self.only(was, now, 148)
+        self.assertEqual(r["also"]["copies"], {"changed": 1, "of": 300})
+        step = np.array(now[148]).reshape(4, 4)[:3, 3] - np.array(was[148]).reshape(4, 4)[:3, 3]
+        self.close(step, (.001, 0, 0), 1.6e-5)  # one step of Blender's numbers, 150 m from the origin
+        self.assertLess(r["stored"]["off_by_mm"], .01)
+
+    def test_a_plan_leaves_nothing_behind(self):
+        o = scattered()
+        was, mods = stood(o), len(o.modifiers)
+        X.op_exact_plan(dict(id="rock", target=self.find(o, 7), set={"size": 3}))
+        self.assertEqual((stood(o), len(o.modifiers), len(bpy.data.node_groups)), (was, mods, 1))
+
+    def test_turn_size_and_hide(self):
+        o = scattered()
+        was = stood(o)
+        a = self.find(o, 20)
+        do(id="rock", target=a, set={"turn": [0, 0, 90], "size": 2})
+        m, w = Matrix(np.array(stood(o)[20]).reshape(4, 4)), Matrix(np.array(was[20]).reshape(4, 4))
+        self.close([v for r in m for v in r], [v for r in w @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Scale(2, 4) for v in r], 2e-6)
+        do(id="gone", target=self.find(o, 21), set={"hide": True})
+        self.assertEqual(len(stood(o)), 299)
+        self.assertEqual([q for k, q in enumerate(stood(o)) if k != 20], [q for k, q in enumerate(was) if k not in (20, 21)])
+        do(undo="gone")
+        do(undo="rock")
+        self.assertEqual(stood(o), was)
+        self.assertEqual(len(o.modifiers), 1)
+
+    def test_another_version_counts_from_the_start(self):
+        o = scattered()
+        was = stood(o)
+        a = self.find(o, 9)
+        do(id="rock", target=a, move={"by": [1, 0, 0], "unit": "cm", "space": "world"})
+        do(id="rock", move={"by": [0, 0, 3], "unit": "cm", "space": "world"})
+        got = np.array(stood(o)[9]) - np.array(was[9])
+        self.close((got[3], got[7], got[11]), (0, 0, .03), 2e-6)
+        self.no("already", X.op_exact_plan, dict(id="other", target=self.find(o, 9), set={"size": 2}))
+        self.no("something else", X.op_exact_plan, dict(id="rock", target=self.find(o, 10), set={"size": 2}))
+        do(undo="rock")
+        self.assertEqual(stood(o), was)
+        do(redo="rock")
+        self.close(np.array(stood(o)[9]) - np.array(was[9]), got, 1e-9)
+
+    def test_a_changed_scatter_is_never_hit_in_the_wrong_place(self):
+        o = scattered()
+        a = self.find(o, 148)
+        ask = {"id": "rock", "target": a, "set": {"size": 4}}
+        p = X.op_exact_plan(ask)
+        o.data.vertices[148].co.x += .3
+        o.data.update()
+        self.no("no copy of Belt stands at that place", X.op_exact_apply, {**ask, "plan": p["plan"]})
+        self.no("nearest one now is", X.op_exact_plan, ask)
+        do(id="rock", target=self.find(o, 148), set={"size": 4})
+        o.data.vertices[148].co.x += .3
+        o.data.update()
+        bpy.context.view_layer.update()
+        self.assertLess(max(math.sqrt(q[0] ** 2 + q[4] ** 2 + q[8] ** 2) for q in stood(o)), 1.001)
+        self.assertIn("no copy", X.op_exact_plan({})["edits"][0]["problem"])
+        do(undo="rock")
+        self.assertEqual(len(o.modifiers), 1)
+
+    def test_fewer_points_renumber_the_copies_and_the_edit_stays_on_its_own(self):
+        o = scattered()
+        do(id="rock", target=self.find(o, 148), set={"size": 4})
+        there = [stood(o)[148][k] for k in (3, 7, 11)]
+        m = bpy.data.meshes.new("Fewer")
+        m.from_pydata([v.co.copy() for v in o.data.vertices][100:], [], [])
+        o.data = m
+        bpy.context.view_layer.update()
+        big = [q for q in stood(o) if math.sqrt(q[0] ** 2 + q[4] ** 2 + q[8] ** 2) > 3]
+        self.assertEqual(len(big), 1)
+        self.close([big[0][k] for k in (3, 7, 11)], there, 1e-9)
+
+    def test_after_a_rename_a_save_and_hand_work_only_the_edit_goes(self):
+        o = scattered()
+        was = stood(o)
+        do(id="rock", target=self.find(o, 30), move={"by": [5, 0, 0], "unit": "cm", "space": "world"})
+        o.name, o.modifiers[1].name = "Ring", "Mine now"
+        o.location.z += 1
+        with tempfile.TemporaryDirectory() as d:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "a.blend"))
+            bpy.ops.wm.open_mainfile(filepath=os.path.join(d, "a.blend"))
+        o = bpy.data.objects["Ring"]
+        self.assertEqual(X.op_exact_plan({})["edits"][0]["state"], "in the scene")
+        do(undo="rock")
+        want = [(*q[:11], q[11] + 1, *q[12:]) for q in was]
+        self.close([v for q in stood(o) for v in q], [v for q in want for v in q], 1e-5)
+        self.assertEqual(len(o.modifiers), 1)
+
+    def test_sliders_moved_by_hand_stay(self):
+        o = scattered()
+        was = stood(o)
+        do(id="rock", target=self.find(o, 30), move={"by": [5, 0, 0], "unit": "cm", "space": "world"}, set={"size": 2})
+        X.one_copy.give(o.modifiers[1], Turn=[0, 0, 1.0])
+        self.assertEqual(X.op_exact_plan(dict(id="rock", set={"size": 3}))["conflicts"][0]["id"], "by_hand")
+        do(undo="rock")
+        self.only(was, stood(o), 30)
+        self.close(X.one_copy.held(o.modifiers[1])["Turn"], (0, 0, 1), 1e-7)
+        self.close([stood(o)[30][k] for k in (3, 7, 11)], [was[30][k] for k in (3, 7, 11)], 1e-7)
+        o.modifiers.remove(o.modifiers[1])
+        bpy.context.view_layer.update()
+        self.assertEqual(stood(o), was)
+
+    def test_a_modifier_deleted_by_hand_is_said(self):
+        o = scattered()
+        do(id="rock", target=self.find(o, 30), set={"size": 2})
+        o.modifiers.remove(o.modifiers[1])
+        self.assertIn("deleted by hand", " ".join(do(undo="rock")["notes"]))
+
+    def test_what_can_not_be_done_is_refused(self):
+        o = scattered()
+        a = self.find(o, 5)
+        self.no("handles", X.op_exact_plan, dict(id="x", target=a, move=MM, handles="stay"))
+        self.no("no settings of its own", X.op_exact_plan, dict(id="x", target=a, set={"radius": 2}))
+        self.no("say what to change", X.op_exact_plan, dict(id="x", target=a))
+        self.no("not the address of a copy", X.op_exact_plan, dict(id="x", target="objects/Belt/copies/at:1,2", set={"size": 2}))
+        twin = o.data.vertices[6]
+        twin.co = o.data.vertices[5].co
+        o.data.update()
+        bpy.context.view_layer.update()
+        self.no("2 copies", X.op_exact_plan, dict(id="x", target=a, set={"size": 2}))
+        box = T.box("Plain", (1, 1, 1), (0, 0, 0))
+        self.no("no copies", X.op_exact_find, {"object": box.name, "copies": True, "near": [0, 0, 0]})
+
+    def test_a_scatter_that_flows_is_refused_and_one_that_stands_is_not(self):
+        o = scattered()
+        a = self.find(o, 5)
+        t = o.modifiers[0].node_group
+        now, move = t.nodes.new("GeometryNodeInputSceneTime"), t.nodes.new("GeometryNodeTranslateInstances")
+        on = next(n for n in t.nodes if n.bl_idname == "GeometryNodeInstanceOnPoints")
+        out = next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput")
+        t.links.new(on.outputs[0], move.inputs[0])
+        t.links.new(move.outputs[0], out.inputs[0])
+        bpy.context.view_layer.update()
+        X.op_exact_plan(dict(id="x", target=a, set={"size": 2}))
+        t.links.new(now.outputs["Seconds"], move.inputs["Translation"])
+        bpy.context.view_layer.update()
+        self.no("moves during the shot", X.op_exact_plan, dict(id="x", target=self.find(o, 5), set={"size": 2}))
+
+    def test_a_mark_goes_along(self):
+        o = scattered()
+        X.op_exact_mark({"name": "mine", "target": self.find(o, 60)})
+        was = stood(o)
+        do(id="rock", target="mark:mine", move={"by": [5, 0, 0], "unit": "cm", "space": "world"})
+        self.only(was, stood(o), 60)
+        do(id="rock", target="mark:mine", move={"by": [7, 0, 0], "unit": "cm", "space": "world"})
+        self.assertEqual(X.op_exact_plan({})["marks"][0]["target"], X.op_exact_plan({})["edits"][0]["target"])
+        do(undo="rock")
+        self.assertEqual(X.op_exact_plan({})["marks"][0]["target"], self.find(o, 60))
+        self.assertEqual(stood(o), was)
+
+    def test_the_rock_under_a_pixel(self):
+        o = scattered(n=12)
+        cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+        bpy.context.scene.collection.objects.link(cam)
+        bpy.context.scene.camera = cam
+        at = Vector([stood(o)[4][k] for k in (3, 7, 11)])
+        cam.location = at + Vector((0, 0, 3))
+        bpy.context.view_layer.update()
+        x, y, _z = X._project(cam, at + Vector((.03, .02, 0)))
+        r = X.op_exact_find({"copies": True, "pixel": [x, y]})
+        self.assertTrue(r["sure"] and r["copies"][0]["under_the_pixel"], r)
+        was = stood(o)
+        do(id="rock", target=r["target"], set={"size": 1.5})
+        self.only(was, stood(o), 4)
+
+    def test_keep_and_a_modifier_behind_the_scatter(self):
+        o = scattered()
+        p = X.op_exact_plan(dict(id="rock", target=self.find(o, 3), set={"size": 2}, keep=[self.find(o, 4), "Belt"]))
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["keep:Belt"])
+
+
 if __name__ == "__main__":
     unittest.main(argv=[__file__, *sys.argv[sys.argv.index("--") + 1:]] if "--" in sys.argv else [__file__])

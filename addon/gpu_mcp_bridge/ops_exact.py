@@ -16,7 +16,7 @@ import bpy
 import mathutils
 import numpy as np
 
-from . import ops, ops_rna, points, seen
+from . import one_copy, ops, ops_rna, points, seen
 from .editable_math import digest
 from .ops import OpError, _choice, _int, _name, _num, _obj, _pose_of, _respect_locks
 from .ops_editable import _curves, _ident, _same_camera
@@ -133,6 +133,9 @@ def _spot(target):
     """Resolve an address or mark:<name>. A numbered address that was read earlier is held to what it was then."""
     if isinstance(target, str) and target.startswith("mark:"):
         return _marked(target[5:])
+    copy = one_copy.read(target)
+    if copy:
+        return one_copy.find(_obj(copy[0]), copy[1], target)
     passed = []
     if not isinstance(target, str):
         raise OpError("target must be an address such as objects/Cable/data/splines/0/bezier_points/2 (exact_find gives one) or mark:<name>")
@@ -229,6 +232,11 @@ def _again(note, what, answer=None):
     root = note["root"]
     if _gone(root):
         raise OpError(f"{what}: {note['called']} was deleted, so there is nothing left to change")
+    if note.get("copy"):
+        place = note["copy"]["landed"] if note.get("state") == "in" else note["copy"]["place"]
+        if place is None:
+            raise OpError(f"{what}: this copy of {root.name} is hidden by the edit. undo brings it back")
+        return one_copy.find(root, place, what), None
     sig = note.get("sig")
     if sig is None:
         try:
@@ -351,6 +359,8 @@ def _carrier(spot):
         return spot.bend
     if spot.pts is not None:
         return _matrix(spot.obj)[:3, :3] if spot.obj else np.eye(3)
+    if isinstance(spot, one_copy.Copy):
+        return _matrix(spot.obj)[:3, :3]
     o = spot.item
     m = np.eye(3)
     if o.parent is not None:
@@ -399,7 +409,7 @@ def _wish(ask, spot):
                 whole = _matrix(spot.obj)
                 goal = np.linalg.solve(m, goal - whole[:3, 3])
             else:
-                goal = now + np.linalg.solve(m, goal - _matrix(spot.item)[:3, 3])
+                goal = now + np.linalg.solve(m, goal - _place(spot))
         step = goal - now
         return step, m @ step, f"to {', '.join(_short(x) for x in v)} {unit} in {'the world' if space == 'world' else 'the coordinates of the shape itself'}"
     who = None
@@ -417,6 +427,8 @@ def _wish(ask, spot):
         who = _camera(move)
     if who is None:
         turn, long, name = np.eye(3), np.ones(3), "the world"
+    elif space == "object" and "axes_of" not in move and isinstance(spot, one_copy.Copy):
+        (turn, long), name = _axes(spot.matrix(), "the copy"), "the copy"
     else:
         turn, long = _axes(_matrix(who), who.name)
         name = who.name
@@ -658,6 +670,8 @@ def _place(spot):
     """Where the thing is in the world, or None for a setting."""
     if spot.place is None:
         return None
+    if isinstance(spot, one_copy.Copy):
+        return spot.matrix()[:3, 3]
     if spot.pts is None:
         return _matrix(spot.item)[:3, 3]
     if spot.obj is None:
@@ -767,9 +781,13 @@ def _tried(args, shoot, commit):
         if len(ways) > 1 or set(args) - {"undo", "redo", "resolve", "plan", "camera", "frame"}:
             raise OpError("undo and redo each go alone, with the id of the edit")
         p.id = _ident(args[p.way], p.way)
+        if _of_copy(p.id):
+            return _copy_tried(p, args, resolve, shoot, commit)
         _take_back(p, resolve)
     else:
         p.id = _ident(args.get("id"), "an edit")
+        if _about_copy(args.get("target")) or not args.get("target") and _of_copy(p.id, "in"):
+            return _copy_tried(p, args, resolve, shoot, commit)
         _new_rows(p, args, resolve)
     spot = p.spot
     if spot is None:  # it has to be asked which point is meant
@@ -940,6 +958,231 @@ def _take_back(p, resolve):
     p.notes = list(dict.fromkeys(p.notes))
 
 
+# ---------------------------------------------------------------- one copy of a scatter
+
+def _of_copy(ident, state=None):
+    e = _entries("notes").get(ident)
+    n = json.loads(e[1]["json"]) if e else {}
+    return bool(n.get("copy")) and state in (None, n["state"])
+
+
+def _about_copy(target):
+    if isinstance(target, str) and target.startswith("mark:"):
+        e = _entries("marks").get(target[5:])
+        return bool(e and json.loads(e[1]["json"]).get("copy"))
+    return one_copy.read(target) is not None
+
+
+def _copy_wish(args):
+    """What set asks of a copy, as the sliders of its modifier."""
+    want, out = args.get("set") or {}, {}
+    if args.get("add"):
+        raise OpError("a copy takes move, and set with turn, size or hide. add is for settings")
+    if "handles" in args or "neighbours" in args:
+        raise OpError("handles and neighbours are for points of bezier curves")
+    if not isinstance(want, dict) or set(want) - {"turn", "size", "hide"}:
+        raise OpError("a copy has no settings of its own. set takes turn ([x, y, z] in degrees about its own axes), size (a factor, or one for each axis) and hide (true)")
+    if "turn" in want:
+        out["Turn"] = [math.radians(v) for v in ops._vec(want, "turn", None, -36000, 36000)]
+    if "size" in want:
+        out["Size"] = [_num(want, "size", None, 1e-6, 1e6)] * 3 if isinstance(want["size"], (int, float)) and not isinstance(want["size"], bool) else ops._vec(want, "size", None, 1e-6, 1e6)
+    if "hide" in want:
+        if not isinstance(want["hide"], bool):
+            raise OpError("hide is true or false")
+        out["Hide"] = want["hide"]
+    if not out and not args.get("move"):
+        raise OpError("say what to change: move, or set with turn, size or hide")
+    return out
+
+
+def _same_values(a, b):
+    return all(a[k] == b[k] if k == "Hide" else np.array_equal(np.array(a[k], np.float32), np.array(b[k], np.float32)) for k in b)
+
+
+def _copy_tried(p, args, resolve, shoot, commit):
+    """The same steps as for a point: try it on the modifier, measure every copy, and take the modifier away again."""
+    e = _entries("notes").get(p.id)
+    note = _load(e) if e else None
+    p.sent, p.old, p.copy, p.rows, p.asked, p.around_new, p.others_were = note["plans"] if note else [], note, None, [], {}, [], {}
+    p.stored = p.screen = p.step = None
+    wish = _copy_wish(args) if p.way == "change" else {}
+    if p.way != "change" and (note["state"] == "in") != (p.way == "undo"):
+        raise OpError(f"{p.id} is {'in the scene' if note['state'] == 'in' else 'taken out'} already, so there is nothing to {p.way}")
+    if p.way == "change" and note and note["state"] != "in":
+        note = p.old = None
+    if note is not None and _gone(note["root"]):
+        raise OpError(f"edit {p.id}: {note['called']} was deleted, so there is nothing left to change")
+    asked = _spot(args["target"]) if args.get("target") else None
+    o = note["root"] if note else asked.obj
+    if asked is not None and note and asked.obj != o:
+        raise OpError(f"{p.id} is about {note['called']} already. Give an edit of something else an id of its own")
+    for idb in (o, o.data):
+        if idb is not None and idb.library is not None:
+            raise OpError(f"{idb.name} is linked from another file, so a change here would be lost. Change it there, or make a library override of it first")
+    if o.mode != "OBJECT":
+        raise OpError(f"{o.name} is in {o.mode.replace('_', ' ').title()} mode. Leave it first")
+    if set(resolve) - {"by_hand"} - {k for k in resolve if k.startswith("keep:")}:
+        raise OpError(f"resolve answers {', '.join(sorted(set(resolve) - {'by_hand'}))}, which was not asked")
+    cam, kept = _camera(args) if args.get("camera") else bpy.context.scene.camera, _kept(args)
+    mod = one_copy.modifier(o, note["copy"]["place"]) if note else None
+    held = one_copy.held(mod) if mod else None
+    ours = note["copy"]["values"] if note else None
+    if p.way == "undo" and mod is None:
+        p.notes.append("its modifier was deleted by hand already, so the scene stays as it is")
+    if held is not None and not _same_values(held, ours):
+        if p.way == "undo":
+            p.notes.append("the sliders of this edit were changed by hand since. That stays, and only this edit's own part is taken off")
+        elif resolve.get("by_hand") not in (None, "replace"):
+            raise OpError("by_hand: the only answer is replace. Otherwise change the sliders of its modifier")
+        elif resolve.get("by_hand") is None:
+            p.conflicts.append({"id": "by_hand", "say": f"the sliders of {mod.name} were changed by hand since. replace sets them to this version", "choices": ["replace"]})
+    start = one_copy.rows(o)
+    if note is None:
+        for k, e in _entries("notes").items():
+            n = _load(e)
+            if n.get("copy") and n["state"] == "in" and n["root"] == o and n["copy"]["landed"] and np.array_equal(np.array(n["copy"]["landed"], np.float32), asked.row[12:15]):
+                raise OpError(f"{k} is about this copy already. Use that id for another version of it")
+    had, done, first = mod is not None, False, None
+    try:
+        if p.way == "undo":
+            place, first = note["copy"]["place"], start
+            if asked is None and mod is None:
+                p.spot, p.rows = _CopyGone(o, place), []
+                new = None
+            else:
+                new = {k: one_copy.NEUTRAL[k] if _same_values({k: held[k]}, {k: ours[k]}) else _less(held[k], ours[k], one_copy.NEUTRAL[k]) if k == "Move" else held[k] for k in held}
+                p.spot = _CopyGone(o, place)
+        else:
+            if mod is not None:  # another version counts from how things were before the first one
+                one_copy.give(mod, **one_copy.NEUTRAL)
+            first = one_copy.rows(o) if mod is not None else start
+            place = note["copy"]["place"] if note else [float(v) for v in asked.row[12:15]]
+            p.spot = one_copy.find(o, place, f"edit {p.id}" if note else args["target"])
+            if asked is not None and note and not any(np.array_equal(asked.row[12:15], np.array(v, np.float32)) for v in (place, note["copy"]["landed"]) if v):
+                raise OpError(f"{p.id} is about {note['called']} already. Give an edit of something else an id of its own")
+            if p.way == "redo":
+                new = ours
+            else:
+                new = {**one_copy.NEUTRAL, **wish}
+                if args.get("move"):
+                    p.step, p.world, p.meaning = _wish(args, p.spot)
+                    new["Move"] = _f32(p.step)
+            if one_copy.wanders(o, place):
+                raise OpError(f"this copy of {o.name} moves during the shot, so it can't be told apart by the place it stands at. Change the scatter's own points instead")
+        p.asked = {k.lower(): v for k, v in (args.get("set") or {}).items()} if p.way == "change" else {}
+        far = note["copy"]["reach"] if note else one_copy.reach(o, p.spot.k, first[0])
+        p.values = new
+
+        def show(k, v):
+            return [round(math.degrees(x), 5) for x in v] if k == "Turn" else v
+        p.rows = [{"rel": 0, "field": {"Move": "move", "Turn": "turn", "Size": "size", "Hide": "hide"}[k], "how": "copy", "before": show(k, (held or one_copy.NEUTRAL)[k]), "after": show(k, new[k])}
+                  for k in (new or {}) if new[k] != (held or one_copy.NEUTRAL)[k]]
+        p.parts = {f"the scatter of {o.name}": digest(*start[:2]) if start else "none", "where the object stands": digest(_matrix(o)), "the modifiers": json.dumps([[m.name, m.show_viewport] for m in o.modifiers if m != mod or had]),
+                   "the sliders of this edit": json.dumps(held), f"the edit {p.id}": json.dumps(note and [note["state"], ours, len(note["plans"])]), "which copy it is": [round(float(v), 9) for v in place]}
+        move = args.get("move") or {}
+        if move.get("axes_of"):
+            p.parts[f"how {move['axes_of']} is turned"] = digest(_matrix(_obj(move["axes_of"]))[:3, :3])
+        if cam is not None and (args.get("camera") or move.get("space") == "camera"):
+            p.parts["the camera"] = digest(cam.name, _matrix(cam), [cam.data.type, cam.data.lens, cam.data.ortho_scale])
+        p.digest = digest(json.dumps({k: args.get(k) for k in sorted(FIELDS)}, sort_keys=True), p.parts)
+        p.empty = not p.rows
+        if p.way == "change" and args.get("move"):
+            row = {"how": "move", "field": "location", "before": p.spot.get(0, "location"), "after": _f32(np.array(p.spot.get(0, "location")) + np.array(new["Move"]))}
+            rows, p.rows = p.rows, [row]
+            try:
+                _lost(p, args)
+            finally:
+                p.rows, p.empty = rows, not rows
+        if p.way != "undo" and not new["Hide"]:
+            p.screen = _screen(p.spot, p.world if p.world is not None else np.zeros(3), cam)
+        if p.empty or p.conflicts and not shoot:
+            return p
+        was = {k: _kept_now(q) for k, q in kept.items()}
+        k = getattr(p.spot, "k", None)
+        if mod is None:
+            mod = one_copy.add(o, p.id, place, far)
+        one_copy.give(mod, **new)
+        now = one_copy.rows(o)
+        _copy_compare(p, o, first, now, k, new)
+        for name, q in kept.items():
+            if _kept_now(q) != was[name] and resolve.get(f"keep:{name}") != "allow":
+                p.conflicts.append({"id": f"keep:{name}", "say": f"{name} would change too, and you asked to keep it", "choices": ["allow"]})
+        if shoot:
+            shoot()
+        done = commit and not p.conflicts
+        if done:
+            p.landed = None if new["Hide"] or k is None else [float(v) for v in now[0][k, 12:15]]
+            p.reach, p.first_place = far, [float(v) for v in place]
+            if p.way == "undo" and _same_values(new, one_copy.NEUTRAL):
+                one_copy.drop(mod)
+        return p
+    finally:
+        if not done:
+            left = mod if had else next((m for m in o.modifiers if m == mod), None) if mod else None
+            if had:
+                if not _same_values(one_copy.held(mod), held):
+                    one_copy.give(mod, **held)
+            elif left is not None:
+                one_copy.drop(left)
+            back = one_copy.rows(o)
+            if (back is None) != (start is None) or start is not None and any(a.tobytes() != b.tobytes() for a, b in zip(start[:2], back[:2])):
+                raise OpError(f"the copies of {o.name} could not be put back exactly after a try. Go back to a checkpoint and report this")
+
+
+class _CopyGone:
+    """The thing an undo is about: its copy may be hidden, or the scatter may be another one by now."""
+    pts = side = None
+    place = None
+
+    def __init__(self, o, place):
+        self.obj = self.root = self.item = o
+        self.address, self.sub = one_copy.address(o, place), ["one copy", *map(float, place)]
+
+
+def _copy_compare(p, o, first, now, k, new):
+    """Every copy before and after. Only the one that was asked for may differ."""
+    if p.way == "undo":
+        if first is not None and now is not None and len(first[0]) == len(now[0]):
+            hit = (first[0] != now[0]).any(axis=1)
+            p.also["copies"] = {"changed": int(hit.sum()), "of": len(now[0])}
+            if not hit.any():
+                p.notes.append("nothing in the picture changes: the scatter was changed since, and this edit had no copy left to act on")
+        elif now is not None:
+            p.also["copies"] = {"back": len(now[0]) - (len(first[0]) if first else 0), "of": len(now[0])}
+        return
+    a, b = first[0], now[0] if now is not None else np.empty((0, 16), np.float32)
+    rest = np.delete(a, k, 0)
+    others = b if new["Hide"] else np.delete(b, k, 0) if len(b) == len(a) else None
+    if others is None or len(rest) != len(others) or rest.tobytes() != others.tobytes():
+        raise OpError("other copies would change too, so nothing was changed. A modifier behind the scatter works on the copies together: put it before the scatter, or change the scatter itself")
+    p.also["copies"] = {"changed": 1, "of": len(a)}
+    if p.world is not None and not new["Hide"]:
+        m = _matrix(o)[:3, :3]
+        got = m @ (b[k, 12:15].astype(float) - a[k, 12:15].astype(float))
+        if np.linalg.norm(got - p.world) > max(1e-6, 0.02 * np.linalg.norm(p.world)):
+            p.notes.append(f"in the world the copy moves {_short(float(np.linalg.norm(got)) * 1000)} mm, not {_short(float(np.linalg.norm(p.world)) * 1000)} mm")
+
+
+def _copy_record(p, args, plan):
+    spot, note = p.spot, p.old
+    if p.way == "change":
+        note = {"state": "in", "rows": [], "meaning": p.meaning or ", ".join(f"{k} {_shown(v)}" for k, v in p.asked.items()), "asked": {k: v for k, v in args.items() if k not in ("plan", "resolve")},
+                "called": spot.address, "side": None, "sub": spot.sub, "root": spot.obj, "scene": note["scene"] if note else None, "was": None, "around": [],
+                "copy": {"place": p.first_place, "reach": p.reach, "values": p.values}, "plans": p.sent}
+    before = [p.first_place] if p.way != "undo" else []
+    before += [p.old["copy"]["landed"]] if p.old and p.old["copy"].get("landed") else []
+    note["state"] = "out" if p.way == "undo" else "in"
+    note["plans"] = [*note["plans"], plan][-40:]
+    note["copy"]["landed"] = p.landed if p.way != "undo" else note["copy"].get("landed")
+    after = note["copy"]["place"] if p.way == "undo" else p.landed
+    _save("notes", p.id, note)
+    for k, e in _entries("marks").items():  # a mark on this copy goes along with it
+        n = _load(e)
+        if n.get("copy") and n["root"] == spot.obj and after and any(np.array_equal(np.array(n["copy"]["place"], np.float32), np.array(b, np.float32)) for b in before):
+            n["copy"]["place"] = after
+            _save("marks", k, n)
+
+
 def _kept(args):
     want = args.get("keep") or []
     if not isinstance(want, list) or len(want) > 64 or not all(isinstance(w, str) for w in want):
@@ -956,6 +1199,10 @@ def _kept(args):
 def _kept_now(q):
     if isinstance(q, bpy.types.Object):
         return _print_of(q)
+    if isinstance(q, one_copy.Copy):
+        got = one_copy.rows(q.obj)
+        k = one_copy.at(q.obj, q.sub[1:], got) if got else None
+        return digest(got[0][k]) if k is not None else "gone"
     q.refresh()
     if q.pts is None:
         return digest(json.dumps({x.identifier: ops_rna._value(q.item, x, ops_rna._exact) for x in ops_rna._props(q.item)}, default=str))
@@ -1104,7 +1351,7 @@ def _lost(p, args):
             co = np.array(row["before"], float)
             step = float(np.spacing(np.float32(np.abs(co).max()))) * metres * 1000
             what = "nothing would happen" if not np.any(got) else f"it would become {_short(p.stored['stored_mm'])} mm"
-            help_ = "Move the shape's own points instead of the whole object, or bring the scene closer to its origin" if p.spot.place == "location" else \
+            help_ = "Bring the scatter closer to its object's own origin" if isinstance(p.spot, one_copy.Copy) else "Move the shape's own points instead of the whole object, or bring the scene closer to its origin" if p.spot.place == "location" else \
                 "Bring the shape's points closer to the object's own origin first"
             raise OpError(f"{_short(p.stored['asked_mm'])} mm can't be stored here: this far from zero Blender's numbers go in steps of {_short(step)} mm, so {what}. {help_}. Nothing was changed")
         if size and p.way == "change":
@@ -1289,6 +1536,8 @@ def _stale(want, args):
         if which:
             return base + f"{which['say']} {', '.join(which['choices'])}"
         ask["target"] = spot.address
+    elif named and "/copies/" in old["called"]:
+        ask["target"] = one_copy.address(root, old["sub"][1:])
     elif named:
         ask["target"] = Spot(root, old["sub"]).address
     if named:
@@ -1335,7 +1584,7 @@ def op_exact_apply(args):
     if len(_entries("notes")) >= MOST and p.old is None:
         raise OpError(f"the file holds {MOST} edits already. Forget old ones with exact_mark")
     q = _work(ask, commit=True)
-    _record(q, args, want)
+    (_copy_record if hasattr(q, "values") else _record)(q, args, want)
     seen.forget(q.spot.address)
     return {**res, "notes": list(dict.fromkeys([*res["notes"], *q.notes])), "changed": True}
 
@@ -1480,7 +1729,8 @@ def op_exact_mark(args):
         raise OpError("mark something inside the scene, not the scene itself")
     old = _entries("marks").get(name)
     _save("marks", name, {"called": spot.address, "side": spot.side, "sub": spot.sub, "sig": spot.pts.sign(spot.i) if spot.pts is not None else None,
-                          "root": spot.obj if spot.pts is not None and spot.obj else spot.root, "scene": _load(old)["scene"] if old else None})
+                          "root": spot.obj if spot.pts is not None and spot.obj else spot.root, "scene": _load(old)["scene"] if old else None,
+                          **({"copy": {"place": spot.sub[1:]}} if isinstance(spot, one_copy.Copy) else {})})
     return {"mark": name, "target": spot.address, "use_as": f"mark:{name}"}
 
 
@@ -1504,10 +1754,10 @@ def _hit(origin, way, far=1e9):
     if not ok:
         return None
     o = o.original
-    return {"at": at, "object": o, "copy": (m.translation - o.matrix_world.translation).length > 1e-6 or not np.allclose(np.array(m), np.array(o.matrix_world), atol=1e-5)}
+    return {"at": at, "object": o, "matrix": m, "copy": (m.translation - o.matrix_world.translation).length > 1e-6 or not np.allclose(np.array(m), np.array(o.matrix_world), atol=1e-5)}
 
 
-def _hidden(cam, at, o):
+def _hidden(cam, at, o, copy=False):
     """The object that stands in front of a place, seen from a camera."""
     m = cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
     at = mathutils.Vector(at)
@@ -1519,6 +1769,8 @@ def _hidden(cam, at, o):
         way = (at - origin).normalized()
     far = (at - origin).length
     h = _hit(origin, way, max(0.0, far - max(1e-5, far * 1e-6)))
+    if copy and h is not None and (h["matrix"].translation - at).length < max(1e-5, at.length * 1e-6):
+        return None  # the middle of a copy is inside the copy itself
     if h is None or h["object"] == o and o.type != "MESH":  # a control point is inside its own tube
         return None
     return h["object"].name
@@ -1542,7 +1794,7 @@ def _made_by(o):
 
 def op_exact_find(args):
     """Points that a description could mean, each with an address, and whether only one fits."""
-    unknown = set(args) - {"object", "which", "near", "within_mm", "pixel", "within_pixels", "camera", "frame", "spline", "limit"}
+    unknown = set(args) - {"object", "which", "near", "within_mm", "pixel", "within_pixels", "camera", "frame", "spline", "limit", "copies"}
     if unknown:
         raise OpError(f"unknown: {', '.join(sorted(unknown))}")
     sc = bpy.context.scene
@@ -1556,7 +1808,65 @@ def op_exact_find(args):
             sc.frame_set(was[0], subframe=was[1])
 
 
+def _found_copies(args):
+    """Copies of a scatter near a place or under a pixel, each with an address that says where it stands."""
+    if set(args) & {"which", "spline"}:
+        raise OpError("copies goes with near or pixel. which and spline are for points")
+    near, pixel, limit = args.get("near"), args.get("pixel"), _int(args, "limit", 6, 1, 50)
+    if (near is None) == (pixel is None):
+        raise OpError("say which copy: near (a place in the world) or pixel (a place in the picture)")
+    cam = _camera(args) if pixel is not None or args.get("camera") else None
+    pool = [_obj(_name(args, "object"))] if args.get("object") else [o for o in bpy.context.view_layer.objects if o is not None and o.visible_get()]
+    have = [(o, got) for o in pool for got in [one_copy.rows(o)] if got]
+    if not have:
+        raise OpError(f"{pool[0].name if args.get('object') else 'nothing in the scene'} carries {'no ' if args.get('object') else ''}copies made by Geometry Nodes. Linked duplicates are objects of their own: use objects/<name>")
+    hit, x, y = None, 0, 0
+    if pixel is not None:
+        x, y = ops._vec(args, "pixel", None, 0, 65536, 2)
+        hit = _hit(*_ray(cam, x, y))
+    out, direct = [], None
+    for o, got in have:
+        m = _matrix(o)
+        world = got[0][:, 12:15].astype(float) @ m[:3, :3].T + m[:3, 3]
+        far = _pixels(cam, world, x, y) if pixel is not None else np.linalg.norm(world - np.array(ops._vec(args, "near", None, -1e9, 1e9)), axis=1)
+        if hit is not None and hit["copy"]:  # what is seen there is the copy, however far its middle is from the pixel
+            gap = np.linalg.norm(world - np.array(hit["matrix"], float)[:3, 3], axis=1)
+            j = int(gap.argmin())
+            if gap[j] <= max(1e-5, 128 * float(np.spacing(np.float32(np.abs(world[j]).max())))) and (direct is None or gap[j] < direct[0]):
+                direct = (float(gap[j]), o, j)
+        for j in np.argsort(far, kind="stable")[:limit].tolist():
+            if np.isfinite(far[j]):
+                out.append((float(far[j]), o, got, j, world[j]))
+    most = _num(args, "within_pixels", 12.0, 0.1, 10000) if pixel is not None else _num(args, "within_mm", 1000.0, 1e-6, 1e9) / 1000
+    if direct is not None:
+        got = next(g for o, g in have if o == direct[1])
+        m = _matrix(direct[1])
+        out = [q for q in out if (q[1], q[3]) != direct[1:]] + [(-1.0, direct[1], got, direct[2], m[:3, :3] @ got[0][direct[2], 12:15].astype(float) + m[:3, 3])]
+    out = sorted((q for q in out if q[0] <= most), key=lambda q: q[0])[:limit]
+    rows = []
+    for far, o, got, j, world in out:
+        row = {"target": one_copy.address(o, got[0][j, 12:15]), "is": f"one of {len(got[0])} copies on {o.name}, showing {one_copy.Copy(o, j, got).shows}", "at": [round(v, 6) for v in world.tolist()]}
+        if near is not None:
+            row["mm_away"] = float(f"{far * 1000:.4g}")
+        if cam:
+            row["pixel"] = [round(v, 1) for v in _project(cam, world)[:2]]
+        if far == -1:
+            row["under_the_pixel"] = True
+        elif pixel is not None:
+            row["pixels_away"] = round(far, 2)
+        rows.append(row)
+    sure = bool(rows) and (direct is not None or hit is None and (len(out) == 1 or out[1][0] > max(out[0][0] * 3, most * 0.35)))
+    res = {"found": len(rows), "sure": sure, "copies": rows, "notes": ["an address names the place the copy stands at, so a scatter that is changed makes it stale instead of wrong"] if rows else []}
+    if sure:
+        res["target"] = rows[0]["target"]
+    else:
+        res["ask"] = f"{len(rows)} copies fit. Show them with exact_options (show) and ask which one is meant" if rows else "no copy fits. Look wider (within_pixels, within_mm)"
+    return res
+
+
 def _found(args):
+    if args.get("copies"):
+        return _found_copies(args)
     limit = _int(args, "limit", 6, 1, 50)
     which = _choice(args, "which", "any", ("any", "ends", "first", "last", "selected"))
     near, pixel = args.get("near"), args.get("pixel")
@@ -1666,7 +1976,7 @@ def _found(args):
         if hit["copy"]:
             res["surface"]["copy"] = True
             notes.append(f"what is seen there is a copy of {hit['object'].name}, made by a scatter, an array or Geometry Nodes. Changing {hit['object'].name} changes every copy. "
-                         "To change one, take it out first (world_own promote for a plant of an editable world)")
+                         "To change only that one, call this again with copies true and use the address it gives (world_own promote for a plant of an editable world)")
     if pixel is not None:
         notes.append("a pixel is not a point of a shape: these are the points nearest to it in the picture. To correct only the picture, use a mask in the compositor instead")
     if sure:
@@ -1836,7 +2146,7 @@ def _show(show, cam, args, look):
         path = f"options/{folder}-{n + 1}"[:40] + "/now.png"
         _ringed(os.path.join(ops.WORKSPACE, path))
         row = {"number": n + 1, "target": s.address, "image": path}
-        hid = _hidden(cam, at, s.obj)
+        hid = _hidden(cam, at, s.obj, isinstance(s, one_copy.Copy))
         if hid:
             row["hidden_by"] = hid
         out.append(row)
