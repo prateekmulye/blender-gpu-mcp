@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 18:25 UTC",
- "seconds": 20,
- "commit": "80504e37e77d",
+ "date": "2026-12-24 18:31 UTC",
+ "seconds": 17,
+ "commit": "37cb8d89eed5",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
