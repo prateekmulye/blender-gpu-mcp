@@ -1,0 +1,26 @@
+{
+ "suite": "tests/blind_trials.py",
+ "command": "python3 tests/blind_trials.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 00:16 UTC",
+ "seconds": 11,
+ "commit": "d2bc18d8eb0a",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "4de7da750a0573c4",
+ "product": "fb53afba53296dc3",
+ "calls": 31,
+ "refused": 1,
+ "claims": [
+  {
+   "claim": "Two people who review the same saved scene see the same pixels",
+   "line": "\"two reviews of one file saw different pictures\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

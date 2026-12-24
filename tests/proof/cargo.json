@@ -18,8 +18,8 @@
    "refused": 0
   },
   "list_workspace": {
-   "ok": 4,
-   "refused": 1
+   "ok": 10,
+   "refused": 5
   },
   "project": {
    "ok": 7,
@@ -30,7 +30,7 @@
    "refused": 1
   },
   "toolsets": {
-   "ok": 1,
+   "ok": 5,
    "refused": 0
   }
  }
