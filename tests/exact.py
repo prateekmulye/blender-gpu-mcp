@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector
@@ -1476,10 +1477,385 @@ class OneCopy(Case):
         do(id="rock", target=r["target"], set={"size": 1.5})
         self.only(was, stood(o), 4)
 
+    def test_animated_ground_is_refused_and_ground_that_stays_put_is_not(self):
+        o = scattered(n=30)
+        sc = bpy.context.scene
+        sc.frame_start, sc.frame_end = 1, 40
+        o.shape_key_add(name="Basis")
+        up = o.shape_key_add(name="Up")
+        for p in up.data:
+            p.co.z += 2
+        for f, v in ((1, 0), (20, 1), (40, 0)):  # back at the end, so the two ends alone look still
+            up.value = v
+            up.keyframe_insert("value", frame=f)
+        sc.frame_set(1)
+        self.no("moves during the shot", X.op_exact_plan, dict(id="x", target=self.find(o, 5), set={"size": 2}))
+        self.assertEqual((sc.frame_current, len(o.modifiers)), (1, 1))
+        for p, q in zip(up.data, o.data.vertices):
+            p.co = q.co
+        o.data.update()
+        free = T.box("Free", (1, 1, 1), (0, 0, 9))
+        free.keyframe_insert("location", frame=1)
+        sc.frame_set(1)
+        do(id="x", target=self.find(o, 5), set={"size": 2})
+        free.location.x += 1  # a pose without a key somewhere else is not lost
+        r = X.op_exact_plan(dict(id="y", target=self.find(o, 6), set={"size": 2}))
+        self.assertIn("not keyed", " ".join(r["notes"]))
+        self.assertAlmostEqual(free.location.x, 1, 6)
+
+    def test_hiding_one_leaves_the_random_colour_of_the_others(self):
+        def chance(o):
+            return {tuple(round(v, 4) for r in i.matrix_world for v in r): i.random_id for i in bpy.context.evaluated_depsgraph_get().object_instances if i.is_instance and i.parent and i.parent.original == o}
+        o = scattered(n=35)
+        was = chance(o)
+        do(id="big", target=self.find(o, 7), set={"size": 1.5})
+        self.assertEqual(sorted(chance(o).values()), sorted(was.values()))
+        do(undo="big")
+        do(id="gone", target=self.find(o, 4), set={"hide": True})
+        now = chance(o)
+        self.assertEqual(len(now), 34)
+        self.assertEqual({k: v for k, v in was.items() if k in now}, now)
+        do(undo="gone")
+        self.assertEqual(chance(o), was)
+
+    def test_nudged_ground_keeps_the_edit_and_a_far_push_asks(self):
+        o = scattered(n=60)
+        was = stood(o)
+        do(id="rock", target=self.find(o, 9), move={"by": [0, 0, 5], "unit": "cm", "space": "world"})
+        for v in o.data.vertices:  # less than a quarter of the way to the next one
+            v.co.z += .02
+        o.data.update()
+        bpy.context.view_layer.update()
+        base = stood(o)
+        m = o.matrix_world.to_3x3()
+        self.close([base[9][k] - was[9][k] for k in (3, 7, 11)], m @ Vector((0, 0, .02)) + Vector((0, 0, .05)), 1e-5)
+        self.close([base[8][k] - was[8][k] for k in (3, 7, 11)], m @ Vector((0, 0, .02)), 1e-5)
+        self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
+        o.data.vertices[9].co.z += 1
+        o.data.update()
+        bpy.context.view_layer.update()
+        row = X.op_exact_plan({})["edits"][0]
+        self.assertIn("attach", row["problem"])
+        with tempfile.TemporaryDirectory() as d:
+            from gpu_mcp_bridge import ops_session as S
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "pushed.blend"))
+            ops.WORKSPACE, before = d, ops.WORKSPACE
+            try:
+                said = S.op_open_blend({"path": os.path.join(d, "pushed.blend"), "discard": True})
+            finally:
+                ops.WORKSPACE = before
+        self.assertEqual([e["id"] for e in said["exact_edits_that_lost_their_place"]], ["rock"])
+        o = bpy.data.objects["Belt"]
+        a = self.find(o, 9)
+        loose = stood(o)
+        r = do(target=a, **row["request"])
+        self.assertIn("attached", " ".join(r["notes"]))
+        self.only(loose, stood(o), 9)
+        self.assertEqual(len(o.modifiers), 2)
+        do(undo="rock")
+        self.assertEqual(stood(o), loose)
+        self.assertEqual(len(o.modifiers), 1)
+
+    def test_renumbered_and_nudged_never_takes_another_copy(self):
+        o = scattered(n=60)
+        do(id="rock", target=self.find(o, 9), set={"size": 3})
+        drop = bmesh.new()
+        drop.from_mesh(o.data)
+        drop.verts.ensure_lookup_table()
+        bmesh.ops.delete(drop, geom=[drop.verts[2]], context="VERTS")
+        drop.to_mesh(o.data)
+        drop.free()
+        for v in o.data.vertices:
+            v.co.z += .02
+        o.data.update()
+        bpy.context.view_layer.update()
+        sizes = [np.linalg.norm(np.array(q).reshape(4, 4)[:3, 0]) for q in stood(o)]
+        self.assertLess(max(sizes), 1.01)  # the number belongs to another copy now, and that one stands too far away
+        self.assertIn("problem", X.op_exact_plan({})["edits"][0])
+
     def test_keep_and_a_modifier_behind_the_scatter(self):
         o = scattered()
         p = X.op_exact_plan(dict(id="rock", target=self.find(o, 3), set={"size": 2}, keep=[self.find(o, 4), "Belt"]))
         self.assertEqual([c["id"] for c in p["conflicts"]], ["keep:Belt"])
+
+
+def shot(frames=5):
+    """A lit wall, a ball that crosses in front of it, a post that hides it for a while, and a camera."""
+    sc = bpy.context.scene
+    r = sc.render
+    r.engine, sc.cycles.samples, sc.cycles.use_denoising, r.threads_mode = "CYCLES", 2, False, "AUTO"
+    r.resolution_x, r.resolution_y, r.resolution_percentage, r.use_persistent_data = 160, 90, 100, False
+    r.image_settings.file_format, r.image_settings.color_depth = "OPEN_EXR", "32"
+    sc.frame_start, sc.frame_end = 1, frames
+    m = bpy.data.materials.new("Red")
+    m.use_nodes = True
+    m.node_tree.nodes.clear()
+    glow, out = m.node_tree.nodes.new("ShaderNodeEmission"), m.node_tree.nodes.new("ShaderNodeOutputMaterial")
+    glow.inputs[0].default_value = (.6, .2, .1, 1)
+    m.node_tree.links.new(glow.outputs[0], out.inputs[0])
+    made = {}
+    for name, size, at in (("Wall", (20, .1, 12), (0, 4, 0)), ("Ball", (.5, .5, .5), (-1.5, 0, 0)), ("Post", (.7, .1, 4), (0, -1, 0))):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=at) if name != "Ball" else bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=at)
+        o = made[name] = bpy.context.object
+        o.name, o.scale = name, size
+        o.data.materials.append(m)
+    ball = made["Ball"]
+    for f, x in ((1, -1.5), (frames, 1.5)):
+        ball.location.x = x
+        ball.keyframe_insert("location", frame=f)
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+    sc.collection.objects.link(cam)
+    cam.location, cam.rotation_euler, sc.camera = (0, -10, 0), (math.pi / 2, 0, 0), cam
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    return ball
+
+
+def picture(folder, f=1):
+    """The finished picture of a frame as numbers, rows from the top."""
+    sc = bpy.context.scene
+    sc.frame_set(f)
+    sc.render.filepath = os.path.join(folder, "p.exr")
+    bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(sc.render.filepath, check_existing=False)
+    im.colorspace_settings.name = "Non-Color"
+    a = np.empty(len(im.pixels), np.float32)
+    im.pixels.foreach_get(a)
+    w, h = im.size
+    bpy.data.images.remove(im)
+    return a.reshape(h, w, 4)[::-1].copy()
+
+
+class PictureOnly(Case):
+    def setUp(self):
+        super().setUp()
+        self.dir = tempfile.mkdtemp()
+        self.ball = shot()
+
+    def world(self):
+        """Everything in the scene, by its own numbers."""
+        return [(o.name, [v for r in o.matrix_world for v in r], bits(o) if o.type == "MESH" else None, [q.name for q in o.modifiers]) for o in bpy.data.objects]
+
+    def differs(self, a, b):
+        return (a != b).any(axis=2)
+
+    def inside(self, x, y, r):
+        yy, xx = np.mgrid[:90, :160]
+        return (xx + .5 - x) ** 2 + (yy + .5 - y) ** 2 < (r + 1) ** 2
+
+    def test_only_the_circle_changes_in_every_frame_and_it_comes_out_alone(self):
+        was = {f: picture(self.dir, f) for f in (1, 2, 5)}
+        bpy.context.scene.frame_set(1)
+        scene = self.world()
+        p = X.op_exact_plan(dict(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9}))
+        self.assertIsNone(bpy.context.scene.compositing_node_group)
+        self.assertIn("only the picture", p["changes"] if isinstance(p["changes"], str) else json.dumps(p))
+        r = do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        self.assertEqual(self.world(), scene)
+        self.assertEqual(r["also"]["picture"]["follows"], "the target in frames 1-5")
+        for f in was:
+            bpy.context.scene.frame_set(f)
+            x, y, _z = X._project(bpy.context.scene.camera, self.ball.matrix_world.translation)
+            now = picture(self.dir, f)
+            d = self.differs(was[f], now)
+            self.assertGreater(d.sum(), 100, f)
+            self.assertFalse((d & ~self.inside(x, y, 9)).any(), f)
+            self.close(now[int(y), int(x), :3] / was[f][int(y), int(x), :3], (2, 2, 2), 1e-5)
+        bpy.context.scene.frame_set(1)
+        do(undo="lift")
+        self.assertIsNone(bpy.context.scene.compositing_node_group)
+        self.assertEqual([t.name for t in bpy.data.node_groups], [])
+        self.assertEqual(len([a for a in bpy.data.actions if a.name != self.ball.animation_data.action.name]), 0)
+        for f in was:
+            self.assertFalse(self.differs(was[f], picture(self.dir, f)).any(), f)
+        bpy.context.scene.frame_set(1)
+        do(redo="lift")
+        self.assertTrue(self.differs(was[1], picture(self.dir, 1)).any())
+
+    def test_the_place_is_right_with_a_shifted_wide_lens_and_a_part_size_picture(self):
+        sc = bpy.context.scene
+        sc.camera.data.shift_x, sc.camera.data.shift_y, sc.camera.data.lens = .1, -.05, 28
+        sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 320, 180, 50
+        was = picture(self.dir)
+        x, y, _z = X._project(sc.camera, self.ball.matrix_world.translation)
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 6, "softness": 0})
+        d = self.differs(was, picture(self.dir))
+        yy, xx = np.nonzero(d)
+        self.close((xx.mean() + .5, yy.mean() + .5), (x, y), .6)
+        self.assertLess(abs(d.sum() - math.pi * 36), 12)
+
+    def test_an_object_is_circled_around_its_middle_and_whole(self):
+        for v in self.ball.data.vertices:
+            v.co.z += 1  # its origin is at its foot now
+        self.ball.data.update()
+        bpy.context.view_layer.update()
+        was = picture(self.dir)
+        r = do(id="lift", target="objects/Ball", picture={"exposure": 1, "softness": 0})
+        x, y, _z = X._project(bpy.context.scene.camera, self.ball.matrix_world.translation + Vector((0, 0, .5)))
+        d = self.differs(was, picture(self.dir))
+        yy, xx = np.nonzero(d)
+        self.close((xx.mean() + .5, yy.mean() + .5), (x, y), .6)
+        ball = .5 * 160 / 36 * 50 / 10
+        self.assertTrue(1.2 * ball < r["also"]["picture"]["radius_px"] < 1.8 * ball, r["also"])
+        self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
+
+    def test_the_rest_of_the_compositor_stays(self):
+        sc = bpy.context.scene
+        t = bpy.data.node_groups.new("Artist", "CompositorNodeTree")
+        t.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        a, b, c = (t.nodes.new(k) for k in ("CompositorNodeRLayers", "CompositorNodeExposure", "NodeGroupOutput"))
+        b.inputs["Exposure"].default_value = .5
+        t.links.new(a.outputs["Image"], b.inputs["Image"])
+        t.links.new(b.outputs[0], c.inputs[0])
+        sc.compositing_node_group = t
+        was, shape = picture(self.dir), X.picture_fix.shape(sc)
+        do(id="warm", target="objects/Ball", picture={"tint": [1, .8, .6], "radius_px": 8})
+        do(id="grey", picture={"saturation": 0, "pixel": [120, 20], "radius_px": 10})
+        both = picture(self.dir)
+        self.assertTrue(self.differs(was, both)[20, 120])
+        self.assertAlmostEqual(both[20, 120, 0], both[20, 120, 2], 4)
+        do(undo="warm")  # the one that was put in first comes out, and the other stays
+        d = self.differs(was, picture(self.dir))
+        self.assertTrue(d[20, 120])
+        self.assertFalse((d & ~self.inside(120, 20, 10)).any())
+        b.inputs["Exposure"].default_value = .25  # hand work since
+        do(undo="grey")
+        self.assertEqual(X.picture_fix.shape(sc), shape)
+        self.assertEqual(b.inputs["Exposure"].default_value, .25)
+
+    def test_another_version_replaces_and_a_hand_changed_slider_asks(self):
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        do(id="lift", target="objects/Ball", picture={"exposure": .5, "radius_px": 9})
+        sc = bpy.context.scene
+        self.assertEqual(len([n for n in sc.compositing_node_group.nodes if n.get(X.picture_fix.MADE)]), 1)
+        node = X.picture_fix.node_of(sc, "lift")
+        self.assertEqual(node.inputs["Exposure"].default_value, .5)
+        node.inputs["Exposure"].default_value = .7
+        p = X.op_exact_plan({"undo": "lift"})
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["by_hand"])
+        self.no("by_hand", X.op_exact_apply, {"plan": p["plan"], "undo": "lift"})
+        self.assertAlmostEqual(X.picture_fix.node_of(sc, "lift").inputs["Exposure"].default_value, .7, 6)
+        do(undo="lift", resolve={"by_hand": "remove"})
+        self.assertIsNone(sc.compositing_node_group)
+
+    def test_saved_renamed_and_opened_again(self):
+        was = picture(self.dir)
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        t = bpy.context.scene.compositing_node_group
+        t.name = "comp v2"
+        X.picture_fix.node_of(bpy.context.scene, "lift").name = "keep this"
+        self.ball.name = "Hero ball"
+        f = os.path.join(self.dir, "s.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=f)
+        bpy.ops.wm.read_homefile(use_empty=True)
+        bpy.ops.wm.open_mainfile(filepath=f)
+        X._PLANS.clear()
+        self.assertTrue(self.differs(was, picture(self.dir)).any())
+        do(undo="lift")
+        self.assertFalse(self.differs(was, picture(self.dir)).any())
+        self.assertIsNone(bpy.context.scene.compositing_node_group)
+
+    def test_it_says_what_else_is_inside_and_when_the_target_is_hidden(self):
+        r = X.op_exact_plan(dict(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 14}))
+        text = json.dumps(r)
+        self.assertIn("Wall", r["also"]["picture"]["shows"])
+        self.assertIn("hidden by Post in frames 3", text)
+
+    def test_the_compositor_tool_keeps_it(self):
+        from gpu_mcp_bridge import ops_render as O
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        r = O.OPS["compositor"]({"effects": [{"effect": "vignette"}]})
+        self.assertEqual(r["kept"], ["the picture correction lift"])
+        self.assertIsNotNone(X.picture_fix.node_of(bpy.context.scene, "lift"))
+        do(undo="lift")
+        self.assertIsNotNone(bpy.context.scene.compositing_node_group)
+
+    def test_versions_side_by_side_fit_the_full_size_picture(self):
+        ops.WORKSPACE, before = self.dir, ops.WORKSPACE
+        try:
+            v = {"target": "objects/Ball", "picture": {"exposure": 1, "radius_px": 9}}
+            r = X.op_exact_options({"id": "lift", "target": v["target"], "engine": "cycles", "samples": 1, "width": 80, "options": [{"name": "bright", "picture": v["picture"]}, {"name": "dim", "picture": {"exposure": -1, "radius_px": 9}}]})
+        finally:
+            ops.WORKSPACE = before
+        sc = bpy.context.scene
+        self.assertEqual((sc.render.resolution_x, sc.compositing_node_group), (160, None))
+        a, b = r["options"][1:]
+        self.assertTrue(a["image"] and b["image"])
+        self.assertEqual(a["also"]["picture"]["of"], 160 * 90)
+        self.assertTrue(X.op_exact_apply({"id": "lift", "plan": a["plan"], **v})["changed"])
+
+    def test_a_circle_moved_by_hand_is_not_thrown_away(self):
+        w = dict(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        do(**w)
+        sc = bpy.context.scene
+        node = X.picture_fix.node_of(sc, "lift")
+        k = [c for _b, c in X.picture_fix.curves(sc.compositing_node_group, node) if "default_value" in c.data_path and c.array_index == 1][0]
+        for q in k.keyframe_points:
+            q.co.y += .05
+        self.assertIn("circle", X.op_exact_plan({"undo": "lift"})["conflicts"][0]["say"])
+        self.assertIn("circle", X.op_exact_plan(w)["conflicts"][0]["say"])
+        from gpu_mcp_bridge import ops_render as O
+        before = X.picture_fix.path(node, [1, 3, 5])
+        O.OPS["compositor"]({"effects": [{"effect": "vignette"}]})
+        self.assertEqual(X.picture_fix.path(X.picture_fix.node_of(sc, "lift"), [1, 3, 5]), before)
+
+    def test_a_pose_that_was_not_keyed_is_not_thrown_away(self):
+        w = dict(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        self.ball.location.x = -1.2
+        bpy.context.view_layer.update()
+        self.no(("Ball", "not keyed"), X.op_exact_plan, w)
+        self.no(("Ball", "not keyed"), X.op_exact_plan, {**w, "frame": 3})
+        self.assertAlmostEqual(self.ball.location.x, -1.2, 6)
+        w["picture"]["follow"] = False
+        do(**w)
+        self.assertAlmostEqual(self.ball.location.x, -1.2, 6)
+
+    def test_it_says_when_what_it_follows_has_moved_on(self):
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
+        self.ball.name = "Hero"
+        self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
+        bpy.context.scene.camera.location.x += .5
+        bpy.context.view_layer.update()
+        self.assertIn("pixels from the middle", X.op_exact_plan({})["edits"][0]["problem"])
+        do(id="lift", target="objects/Hero", picture={"exposure": 1, "radius_px": 9})
+        self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
+        bpy.data.objects.remove(self.ball)
+        self.assertIn("deleted", X.op_exact_plan({})["edits"][0]["problem"])
+        do(undo="lift")
+        self.assertIsNone(bpy.context.scene.compositing_node_group)
+
+    def test_a_cut_to_another_camera(self):
+        sc = bpy.context.scene
+        two = bpy.data.objects.new("Two", bpy.data.cameras.new("Two"))
+        sc.collection.objects.link(two)
+        two.location, two.rotation_euler = (2, -7, 0), (math.pi / 2, 0, .3)
+        for f, c in ((1, sc.camera), (4, two)):
+            sc.timeline_markers.new(f"m{f}", frame=f).camera = c
+        was = picture(self.dir, 5)
+        x, y, _z = X._project(sc.camera, self.ball.matrix_world.translation)
+        sc.frame_set(1)
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        d = self.differs(was, picture(self.dir, 5))
+        self.assertTrue(d[int(y), int(x)])
+        self.assertEqual(sc.camera, two)
+
+    def test_a_moved_target_makes_the_old_plan_unfit(self):
+        w = dict(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        p = X.op_exact_plan(w)
+        bpy.context.scene.camera.location.x += .5
+        bpy.context.view_layer.update()
+        self.no("where the target is in the picture", X.op_exact_apply, {"plan": p["plan"], **w})
+        self.assertIsNone(bpy.context.scene.compositing_node_group)
+
+    def test_refusals(self):
+        t = "objects/Ball"
+        for words, w in (("say what to correct", dict(target=t, picture={"radius_px": 5})), ("not both", dict(target=t, picture={"exposure": 1, "pixel": [3, 3]})),
+                         ("outside the picture", dict(picture={"exposure": 1, "pixel": [900, 3]})), ("say where", dict(picture={"exposure": 1})),
+                         ("about the scene", dict(target=t, picture={"exposure": 1}, move={"by": [1, 0, 0], "unit": "mm", "space": "world"})),
+                         ("need a target", dict(picture={"exposure": 1, "pixel": [3, 3], "radius_mm": 4}))):
+            self.no(words, X.op_exact_plan, dict(id="x", **w))
+        self.assertIsNone(bpy.context.scene.compositing_node_group)
 
 
 if __name__ == "__main__":

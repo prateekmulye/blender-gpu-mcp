@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 02:09 UTC",
- "seconds": 5,
- "commit": "8774b307ad13",
+ "date": "2026-12-24 02:44 UTC",
+ "seconds": 9,
+ "commit": "e825b21e92c4",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "7bd82815c4c6670a",
- "product": "93dbe8a718f52b1b",
+ "tests": "da3ff0695a966110",
+ "product": "96b71b7553630a64",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -50,6 +50,18 @@
    "claim": "When a scatter is renumbered, the edit stays on the copy that stands at its place",
    "line": "self.close([big[0][k] for k in (3, 7, 11)], there, 1e-9)",
    "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Hiding one copy of a scatter leaves the random number of every other copy as it was",
+   "line": "self.assertEqual({k: v for k, v in was.items() if k in now}, now)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A copy on ground that is animated is refused, also when the ground is back in its place at the end of the shot",
+   "line": "self.no(\"moves during the shot\", X.op_exact_plan, dict(id=\"x\", target=self.find(o, 5), set={\"size\": 2}))",
+   "times": 2,
    "checks": []
   }
  ]

@@ -21,6 +21,19 @@ fn frame() -> Value {
     json!({"type":"integer","minimum":-1048574,"maximum":1048574,"description":"Look at the scene in this frame (default the current one)."})
 }
 
+/// A correction of the picture alone.
+fn picture() -> Value {
+    json!({"type":"object","additionalProperties":false,"description":"Correct only the picture inside a soft circle, in the compositor, and leave the scene alone. The circle follows target through the shot, or stays at pixel.","properties":{
+        "exposure":{"type":"number","minimum":-10,"maximum":10,"description":"In stops: 1 is twice as bright."},
+        "saturation":{"type":"number","minimum":0,"maximum":2},
+        "tint":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":4}},
+        "softness":{"type":"number","minimum":0,"maximum":1},
+        "radius_px":{"type":"number","minimum":0.5,"maximum":65536,"description":"In the full-size picture. Default: around all of an object, or 40."},
+        "radius_mm":{"type":"number","minimum":0.000001,"maximum":1e9,"description":"True size around the target instead."},
+        "pixel":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":65536}},
+        "follow":{"type":"boolean","description":"false: only where the target is in this frame."}}})
+}
+
 /// What changes: shared by a plan and by each version in exact_options.
 fn change() -> Value {
     json!({
@@ -36,6 +49,7 @@ fn change() -> Value {
         "add":{"type":"object","maxProperties":32,"description":"Numbers to add to what is there, such as {\"tilt\":0.1}."},
         "handles":{"type":"string","enum":["follow","stay"],"description":"Whether the handles of a moved bezier point go with it (default follow)."},
         "neighbours":{"type":"string","enum":["show","pin","refuse"],"description":"Automatic handles beside a moved point bend a little too. show names them (default), pin fixes them where they are, refuse stops."},
+        "picture":picture(),
         "tolerance_mm":{"type":"number","minimum":0.000001,"maximum":1000000,"description":"How far off the stored move may be (default 1% of it)."},
         "keep":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":400},"description":"Objects, addresses or marks that must not change by a bit. A change to one is a conflict."},
         "resolve":{"type":"object","maxProperties":32,"additionalProperties":{"type":"string","maxLength":400},"description":"Answers to conflicts, by their id."}
@@ -82,7 +96,7 @@ pub fn tools() -> Vec<Tool> {
             "camera":camera(),"frame":frame(),
             "limit":{"type":"integer","minimum":1,"maximum":50,"description":"How many to list (default 6)."}}), &[]))
             .read_only().timeout(300),
-        t("exact_plan", "Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {\"id\":\"tip\",\"target\":\"objects/Antenna/data/splines/0/bezier_points/3\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\",\"axes_of\":\"Hull\"}}.",
+        t("exact_plan", "Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. With picture instead of a change, only the picture is corrected (brighter, less colour, a tint) in a soft circle that follows the target, and nothing in the scene moves. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {\"id\":\"tip\",\"target\":\"objects/Antenna/data/splines/0/bezier_points/3\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\",\"axes_of\":\"Hull\"}}.",
           obj(request, &[])).read_only().timeout(300),
         t("exact_apply", "Make one exact edit that was planned, or take it out again (undo) and leave all work done since, also after a rename, a reversed curve, or a file that was saved and reopened. If the thing or anything the plan depends on has changed, nothing is written: the reply says what is different, where the point is now, and what the same wish would do. The same plan sent twice happens once.",
           obj(apply, &["plan"])).timeout(300),
@@ -92,6 +106,7 @@ pub fn tools() -> Vec<Tool> {
             "id":id("The edit, as in exact_plan."),"target":target(),
             "options":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name"],"properties":with(json!({"name":id("Name of this version.")}), json!({
                 "move":{"type":"object","description":"As in exact_plan."},"set":{"type":"object","maxProperties":32},"add":{"type":"object","maxProperties":32},
+                "picture":{"type":"object","description":"As in exact_plan."},
                 "handles":{"type":"string","enum":["follow","stay"]},"neighbours":{"type":"string","enum":["show","pin","refuse"]},"tolerance_mm":{"type":"number","minimum":0.000001,"maximum":1000000},
                 "keep":{"type":"array","maxItems":64,"items":{"type":"string","maxLength":400}},"resolve":{"type":"object","maxProperties":32,"additionalProperties":{"type":"string","maxLength":400}}}))}},
             "camera":camera(),"frame":frame(),

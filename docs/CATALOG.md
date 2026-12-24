@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 285 | 463,439 bytes |
+| `serve --toolsets all` | Everything at once | 285 | 465,705 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -2978,9 +2978,9 @@ Find the point a person means, on a curve, cable, mesh, lattice or hair: the las
 
 ### exact_plan
 
-Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {"id":"tip","target":"objects/Antenna/data/splines/0/bezier_points/3","move":{"by":[1,0,0],"unit":"mm","axes_of":"Hull"}}.
+Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. With picture instead of a change, only the picture is corrected (brighter, less colour, a tint) in a soft circle that follows the target, and nothing in the scene moves. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {"id":"tip","target":"objects/Antenna/data/splines/0/bezier_points/3","move":{"by":[1,0,0],"unit":"mm","axes_of":"Hull"}}.
 
-- **Nearby jobs:** `describe` (values without a change); `world_plan` (a whole world); `look_plan` (a material)
+- **Nearby jobs:** `describe` (values without a change); `world_plan` (a whole world); `look_plan` (a material); `compositor` (the whole picture)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"add": {"radius": 0.1}, "id": "p", "target": "mark:plug"}`
@@ -2998,7 +2998,7 @@ Make one exact edit that was planned, or take it out again (undo) and leave all 
 - **Example that ran:** `{"plan": "db75c9d853806cea3864d6ae", "undo": "tip"}`
 - **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
 - **Check with:** `exact_plan`, `exact_options`
-- **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work.
+- **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work. A picture correction follows the path its target had then: plan it again after the target or the camera moves.
 
 ### exact_options
 

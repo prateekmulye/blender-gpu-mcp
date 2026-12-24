@@ -116,6 +116,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/look.py   # changes in front of a hand-made material
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/exact.py   # one point by a millimetre, and out again alone
   python3 tests/exact_e2e.py target/debug/blender-gpu-mcp "$ws/exact"   # an antenna tip on one of four ships, reversed, renamed, saved and reopened
+  python3 tests/copies_e2e.py target/debug/blender-gpu-mcp "$ws/copies"   # one stone out of two thousand
+  python3 tests/picture_e2e.py target/debug/blender-gpu-mcp "$ws/picture"   # the picture inside a circle, and nothing else
   python3 tests/film_e2e.py target/debug/blender-gpu-mcp "$ws/film"   # a shot from four departments
   python3 tests/level_e2e.py target/debug/blender-gpu-mcp "$ws/level"   # a game level exported again after the world changed; needs Node
   python3 tests/hero_e2e.py target/debug/blender-gpu-mcp "$ws/hero"   # a hero object whose material was made by hand

@@ -54,7 +54,9 @@ def op_open_blend(args):
         raise OpError(f"Blender cannot open this file: {str(e).strip()[:200]}") from None
     missing = sorted({lib.name for lib in bpy.data.libraries if not os.path.isfile(bpy.path.abspath(lib.filepath))})
     lost = sorted({i.name for i in bpy.data.images if i.source == "FILE" and not i.packed_file and i.filepath and not os.path.isfile(bpy.path.abspath(i.filepath, library=i.library))})
-    return {"scene": bpy.context.scene.name, "objects": len(bpy.context.scene.objects), "camera": bpy.context.scene.camera.name if bpy.context.scene.camera else None,
+    from .ops_exact import op_exact_plan
+    rest = [{k: e[k] for k in ("id", "about", "problem", "request") if k in e} for e in op_exact_plan({})["edits"] if e.get("problem") and e["state"] == "in the scene" and "is hidden by the edit" not in e["problem"]]
+    return {**({"exact_edits_that_lost_their_place": rest} if rest else {}), "scene": bpy.context.scene.name, "objects": len(bpy.context.scene.objects), "camera": bpy.context.scene.camera.name if bpy.context.scene.camera else None,
             "worlds_you_can_edit": [c.name for c in bpy.data.collections if c.get("bgmcp_world")], "missing_linked_files": missing, "missing_images": lost}
 
 
