@@ -809,7 +809,8 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
         || tool == "batch"
         || (tool == "checkpoint" && args["action"] != "list");
     if top && watched && tool != "checkpoint" && sess.bridge.is_connected() {
-        let changes = tool == "batch" || is_mutating(tool) && !FILES_ONLY.contains(&tool);
+        let changes =
+            tool == "batch" || placed(tool) || is_mutating(tool) && !FILES_ONLY.contains(&tool);
         keep_by_hand(sess, changes)?;
         which_one(sess, tool, &args)?;
     }

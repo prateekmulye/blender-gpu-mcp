@@ -66,7 +66,7 @@ def open_blender():
 
 class Server:
     def __init__(self):
-        self.p = subprocess.Popen([exe, "serve", "--toolsets", "core,editable", "--live", "--port", str(port), "--workspace", ws],
+        self.p = subprocess.Popen([exe, "serve", "--toolsets", "core,editable,precision", "--live", "--port", str(port), "--workspace", ws],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
         self.n, self.notes = 0, []
         self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "live", "version": "0"}})
@@ -104,6 +104,8 @@ s = Server()
 open(os.path.join(ws, "no-room"), "w").close()
 err = s.tool("delete_object", ok=False, name="Vase")
 assert "nothing was changed" in err and "No space left" in err and "Vase" in s.objects(), err
+err = s.tool("precise_model", ok=False, code="Vase = box(9, 9, 9)", place=True)  # it would take the place of the artist's Vase
+assert "nothing was changed" in err, err
 s.tool("render", output="renders/first.png", engine="eevee", width=64, height=64, samples=1)  # pictures need no way back
 os.remove(os.path.join(ws, "no-room"))
 s.tool("delete_object", name="Vase")
