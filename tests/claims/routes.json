@@ -73,5 +73,20 @@
   "claim": "A call that itself sends a road to something that is not there is refused and changes nothing",
   "test": "tests/routes.py",
   "line": "self.assertEqual(prints(), was, \"a refused road changed something\")"
+ },
+ {
+  "claim": "A road passes within 5 cm of the places it is told to pass, also round a corner",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(near, 0.05)"
+ },
+ {
+  "claim": "A road goes round a copy of a building part that the artist put down",
+  "test": "tests/routes.py",
+  "line": "self.assertFalse(inside.any())"
+ },
+ {
+  "claim": "A world from a newer version of the add-on is left alone instead of losing what this version does not know",
+  "test": "tests/routes.py",
+  "line": "self.assertEqual(root[E.BOOK], text)"
  }
 ]

@@ -6,6 +6,7 @@ scene: rays down for the ground, the road and its bridges, rays up for headroom.
 """
 # proof: in-blender
 import hashlib
+import json
 import math
 import sys
 import tempfile
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
@@ -159,6 +161,19 @@ class Way(unittest.TestCase):
         self.assertLess(steepest(w, t), least * 1.05)
 
 
+    def test_passes_the_places_it_is_told_to(self):
+        fresh(routes=[{"id": "road", "from": [-40, 0], "via": [[0, 0]], "to": [0, 40], "kind": "gravel", "width": 3, "bend": 8, "grade": 0.2}])
+        line = line_of("road")
+        t = np.linspace(0, len(line) - 1, 20000)
+        near = np.hypot(np.interp(t, np.arange(len(line)), line[:, 0]), np.interp(t, np.arange(len(line)), line[:, 1])).min()
+        self.assertLess(near, 0.05)
+        self.assertGreater(tightest(line), 8 * 0.93)
+
+    def test_a_bend_wider_than_the_ground_goes_straight(self):
+        fresh(ground={"relief": 0}, routes=[{"id": "road", "from": [-40, 0], "to": [40, 0], "bend": 1000}])
+        self.assertLess(np.abs(line_of("road")[:, 1]).max(), 0.5)
+
+
 class Water(unittest.TestCase):
     def test_builds_its_own_bridge_with_dry_feet_and_air_beneath(self):
         fresh(**RIVER, routes=[{"id": "trail", "from": [-50, 10], "to": [50, 0], "grade": 0.15}])
@@ -203,6 +218,14 @@ class Water(unittest.TestCase):
         for end in ((-7, 38), (12, 38)):
             self.assertLess(np.hypot(*(line - end).T).min(), 0.3)
 
+    def test_follows_a_bridge_it_passes_when_that_moves(self):
+        fresh(**{**RIVER, "ground": {"relief": 0}}, bridges=[{"id": "old", "from": [-7, 38], "to": [12, 38], "width": 2}],
+              routes=[{"id": "trail", "from": [-50, -10], "to": [50, -10], "via": ["old"]}])
+        change(bridges=[{"id": "old", "from": [-8, 26], "to": [12, 26]}])
+        line = line_of("trail")
+        for end in ((-8, 26), (12, 26)):
+            self.assertLess(np.hypot(*(line - end).T).min(), 0.3)
+
     def test_without_bridges_it_stays_on_its_side(self):
         call("reset_scene")
         got = call("world_plan", world="Vale", change={**LAND, **RIVER, "routes": [{"id": "trail", "from": [-50, 10], "to": [50, 0], "longest_bridge": 0}]})
@@ -235,6 +258,30 @@ class Reserved(unittest.TestCase):
                 x, y = p[:2] + n * off
                 hit = bpy.context.scene.ray_cast(dg, (x, y, p[2] + 0.4), (0, 0, 1), distance=2.0)
                 self.assertFalse(hit[0], f"{hit[4].name if hit[4] else ''} hangs over ({x:.1f}, {y:.1f})")
+
+    def test_goes_round_a_copy_the_artist_put_down(self):
+        fresh(ground={"relief": 0}, buildings=[{"id": "hut", "at": [0, 40]}])
+        first = E.entity("Vale", "hut.base")
+        o = first.copy()
+        o.data = first.data.copy()
+        bpy.context.scene.collection.objects.link(o)
+        o.location.y -= 40
+        bpy.context.view_layer.update()
+        box = np.array([o.matrix_world @ Vector(v) for v in o.bound_box])
+        change(routes=[{"id": "trail", "from": [-40, 0], "to": [40, 0]}])
+        line = line_of("trail")
+        inside = ((line > box[:, :2].min(0)) & (line < box[:, :2].max(0))).all(1)
+        self.assertFalse(inside.any())
+
+    def test_a_copy_left_on_top_of_the_road_does_not_move_it(self):
+        fresh(routes=[{"id": "road", "from": [-45, 0], "to": [45, 0], "kind": "paved", "width": 4}])
+        was = line_of("road")
+        for first in parts("road", ".surface"):
+            o = first.copy()
+            o.data = first.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+        change(season="autumn")
+        self.assertTrue(np.array_equal(was, line_of("road")))
 
     def test_two_routes_meet_at_one_height(self):
         fresh(routes=[{"id": "road", "from": [-60, 0], "to": [60, 10], "kind": "paved", "width": 4}, {"id": "trail", "from": [10, 50], "to": "road"}, {"id": "lane", "from": [-20, 50], "to": [-15, -50], "kind": "gravel", "width": 3}])
@@ -440,6 +487,32 @@ class Editing(unittest.TestCase):
         new = line_of("trail")
         self.assertGreater(np.hypot(*(new - at).T).min(), 2.0)
         self.assertTrue(any("trail" in n and "hut" in n for n in got["notes"]), got["notes"])
+
+    def test_shift_moves_the_places_on_the_way_too(self):
+        fresh(ground={"relief": 0}, routes=[{"id": "trail", "from": [-40, 0], "via": [[0, 12]], "to": [40, 0]}])
+        ask = {"world": "Vale", "change": {"routes": [{"id": "trail", "shift": [0, 10]}]}}
+        call("world_apply", **ask, plan=call("world_plan", **ask)["plan"])
+        self.assertEqual(state("trail") and next(r for r in call("world_state", world="Vale")["description"]["routes"])["via"], [[0, 22]])
+        self.assertLess(np.hypot(*(line_of("trail") - (0, 22)).T).min(), 0.5)
+
+    def test_a_named_end_said_again_beside_a_stream_that_goes_too_far(self):
+        fresh(ground={"relief": 0}, **RIVER, pads=[{"id": "square", "at": [-40, -40], "radius": 5, "level": 1}],
+              bridges=[{"id": "old", "from": [-3, 38], "to": [8, 38], "width": 2}], routes=[{"id": "trail", "from": [-50, 30], "to": "square"}])
+        got = call("world_plan", world="Vale", change={"streams": [{"id": "brook", "shift": [-5, 0]}], "routes": [{"id": "trail", "to": "square", "from": [-50, 20]}]})
+        wet = next(c for c in got["conflicts"] if c["kind"] == "footing_in_water")
+        self.assertEqual(wet["instead"]["routes"][0]["to"], "square")
+        got = call("world_plan", world="Vale", change={"streams": [{"id": "brook", "shift": [-5, 0]}], "routes": [{"id": "trail", "to": [-30, 0]}]})
+        self.assertIn("footing_in_water", [c["kind"] for c in got["conflicts"]])
+
+    def test_a_file_from_a_newer_version_is_left_alone(self):
+        fresh(routes=[{"id": "trail", "from": [-40, 0], "to": [40, 0]}])
+        root = bpy.data.collections["Vale"]
+        book = json.loads(root[E.BOOK])
+        book["spec"]["moons"] = [{"id": "one"}]
+        root[E.BOOK] = text = json.dumps(book)
+        with self.assertRaisesRegex(ops.OpError, "newer.*moons"):
+            change(season="autumn")
+        self.assertEqual(root[E.BOOK], text)
 
     def test_undo_brings_back_every_point(self):
         fresh(**RIVER)

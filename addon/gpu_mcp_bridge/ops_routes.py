@@ -160,6 +160,11 @@ def _gone(spec, r):
 
 # ---------------------------------------------------------------- what stands in the way
 
+def _put_down(o):
+    """A copy of a part that the artist put somewhere else stands in the way like anything of theirs. One still on top of the first does not."""
+    return E.is_copy(o) and not S.shows(o) and not E._on_top(o, bpy.data.objects[o.name[:-4]])
+
+
 def _things(spec, r):
     """What a route goes round: buildings, stalls and everything of the artist's that stands on the ground."""
     rows = []
@@ -171,7 +176,7 @@ def _things(spec, r):
     half, c = spec["size"] / 2, spec["center"]
     n = 0
     for o in sorted(E._scene().objects, key=lambda o: o.name):
-        if E.TAG in o or "bgmcp_scatter" in o or "bgmcp_terrain" in o or not (o.type in S.SURFACES or S.shows(o)) or not o.visible_get() or n >= E.MAX_ARTIST:
+        if E.TAG in o and not _put_down(o) or "bgmcp_scatter" in o or "bgmcp_terrain" in o or not (o.type in S.SURFACES or S.shows(o)) or not o.visible_get() or n >= E.MAX_ARTIST:
             continue
         box = np.array([o.matrix_world @ v for v in map(_vector, o.bound_box)]) if not S.shows(o) else E._surface_points(o)
         box = np.vstack(box) if isinstance(box, tuple) else box
@@ -326,6 +331,10 @@ class _Routes(_Kit):
             ends = [leg["start"]] if leg is legs[0] and name is r["from"] else leg.get("tail") or leg["goals"]
             if isinstance(name, str) and min(math.dist(p, q) for q in ends) > max(1.0, r["width"]):
                 return f"{name} is no longer where it ended"
+        over = {w: (r["line"][a], r["line"][b]) for a, b, w in r["spans"]}
+        for leg in legs:
+            if leg.get("over") in over and max(min(math.dist(p, q) for q in leg["across"]) for p in over[leg["over"]]) > 0.05:
+                return f"{leg['over']} is no longer where it passed"
         return None
 
     def lay(self, spec):

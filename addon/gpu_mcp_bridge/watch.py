@@ -281,6 +281,7 @@ def point_at(context, objects):
     if _mine():
         _v.marks.append(lot)
         _v.hands = 0.0
+        _through(_v, False)
         _go(_v, ball)
         return
     space, region = context.space_data, next((r for r in context.area.regions if r.type == "WINDOW"), None) if context.area else None

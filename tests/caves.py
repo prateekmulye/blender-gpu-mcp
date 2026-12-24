@@ -303,6 +303,13 @@ class Yours(unittest.TestCase):
         self.assertLess((rock().data.vertices[len(me.vertices) // 2].co - at).length, 1e-6)
         self.assertTrue(plan(caves=[{"id": "den", "width": 6}])["conflicts"])
 
+    def test_shift_moves_its_turns_too(self):
+        fresh(caves=[{**CAVE, "via": [[-16, 5]]}])
+        ask = {"world": "Vale", "change": {"caves": [{"id": "den", "shift": [0, 2]}]}}
+        call("world_apply", **ask, plan=call("world_plan", **ask)["plan"])
+        got, = call("world_state", world="Vale")["description"]["caves"]
+        self.assertEqual((got["from"], got["via"], got["to"]), ([-34, 5], [[-16, 7]], [-4, 2]))
+
     def test_the_hill_moves_and_the_cave_goes_with_it(self):
         fresh(caves=[CAVE])
         change(hills=[{"id": "hill", "height": 24}])

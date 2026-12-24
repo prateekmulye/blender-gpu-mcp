@@ -189,6 +189,14 @@ try:
     check("and no longer says that the assistant has finished", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._v.over") is None)
     check("and the view goes on following", artist("import sys\nw = sys.modules['gpu_mcp_bridge.watch']\nprint('nobody may be listening any more')\nsaid = [bpy.app.timers.is_registered(w._tick), w._v.failed]") == [True, None])
 
+    artist("import bpy, sys\nw = sys.modules['gpu_mcp_bridge.watch']\nw._v.hands = 0\nif bpy.context.scene.camera is None:\n    c = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye'))\n    bpy.context.scene.collection.objects.link(c)\n    bpy.context.scene.camera = c\nw._through(w._v, True)")
+    check("the view is the camera's", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d.view_perspective") == "CAMERA")
+    artist("import bpy, sys\nsys.modules['gpu_mcp_bridge.watch'].point_at(bpy.context, [bpy.data.objects['Cone']])")
+    time.sleep(3)
+    far = artist("import bpy, sys\nr = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d\nsaid = [r.view_perspective, (r.view_location - bpy.data.objects['Cone'].location).length]")
+    check("Show me where leaves the camera and goes there", far[0] == "PERSP" and far[1] < 2, far)
+    s.do("list_objects")
+
     # Blender can be busy for long, drawing a heavy scene or doing what the artist asked. It used to be closed after 60 seconds.
     (desk / "part.py").write_text("import time\ntime.sleep(75)")
     os.replace(desk / "part.py", desk / "job.py")

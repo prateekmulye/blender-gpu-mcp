@@ -55,7 +55,7 @@ def heard(req, reply):
     if op in hands.WHOLE or op == "session_load":
         clear()
     elif op in KINDS and isinstance(res, dict) and res.get("plan"):
-        new = _proposal(op, {k: v for k, v in args.items() if k != "plan"}, res)
+        new = _proposal(op, {k: v for k, v in args.items() if k != "plan"}, res, args.get("without") or ())
         if new:
             fresh, _wait = _wait is None, new
             watch.offer(TAB if fresh else None)
@@ -76,7 +76,7 @@ def _proposal(op, args, res, out=(), say=""):
 
 def _remember(op, args, res):
     global _last
-    way = {"world_apply": lambda: {"world": args["world"]}, "look_apply": lambda: {k: args[k] for k in ("object", "material") if k in args}, "exact_apply": lambda: None}[op]()
+    way = {"world_apply": lambda: {"world": args["world"]}, "look_apply": lambda: {"object": args["object"], "material": res["material"]}, "exact_apply": lambda: None}[op]()
     back = bool(args.get("undo"))
     if op == "exact_apply":
         _last = {"op": op, "undo": {"undo": res["id"]}, "redo": {"redo": res["id"]}, "what": res["id"], "back": back, "revision": None}
@@ -209,8 +209,11 @@ def _write(op, args, words, seen=True):
 def _again(args, out, say=""):
     """Work the proposal out anew, for other wishes or another scene."""
     global _wait
-    op = _wait["op"]
-    _wait = _proposal(op, args, _run(op, args), out, say)
+    _wait = _anew(args, out, say)
+
+
+def _anew(args, out, say=""):
+    return _proposal(_wait["op"], args, _run(_wait["op"], args), out, say)
 
 
 def _asked(args, out):
@@ -253,13 +256,15 @@ def no():
 
 
 def leave_out(part, back=False):
+    global _wait
     p = _need()
     out = [i for i in p["out"] if i != part] + ([] if back else [part])
     if part not in items():
         raise _No(f"{part} is not in this proposal")
-    if set(items()) <= set(out):
+    new = _anew(_asked(p["args"], out), out)
+    if new is None:  # nothing else was asked for
         return no()
-    _again(_asked(p["args"], out), out)
+    _wait = new
     return f"{part} is {'in it again' if back else 'left out'}"
 
 
@@ -290,6 +295,8 @@ def turn(way):
     args["plan"] = res["plan"]
     done = _write(last_["op"], args, f"{'took back' if way == 'undo' else 'made again'} in Blender the change of {last_['what']}", seen=False)
     last_["back"], last_["revision"] = way == "undo", done.get("revision")
+    if last_["op"] == "look_apply" and done["material"] != args["material"]:  # the object has its first material again, which knows nothing of this change
+        _last = None
     if _wait is not None:
         _again(_wait["args"], _wait["out"], _wait["say"])
     return "Taken back" if way == "undo" else "Made again"
@@ -301,8 +308,11 @@ def mine(action):
         raise _No("Select a part of an editable world first")
     _hands_free()
     world, part = got[:2]
+    o = bpy.context.view_layer.objects.active
+    if action != "detach" and ops_editable.is_copy(o):
+        raise _No(f"{o.name} is your own copy. The assistant leaves it alone already")
     did = {"protect": "keeps for themselves", "release": "gives back to you", "detach": "took out of the world, as their own object,"}[action]
-    _write("world_own", {"world": world, "id": part, "action": action}, f"{did} {part} of {world}")
+    _write("world_own", {"world": world, "id": part, "action": action, **({"object": o.name} if action == "detach" else {})}, f"{did} {o.name if action == 'detach' else part} of {world}")
     if _wait is not None:
         _again(_wait["args"], _wait["out"], _wait["say"])
     return {"protect": f"{part} is yours. The assistant has to ask first", "release": "The assistant may change it again", "detach": "It is an object of your own now"}[action]
@@ -468,9 +478,10 @@ class BGMCP_PT_answers(bpy.types.Panel):
                 box.operator("bgmcp.take_back", icon="LOOP_BACK")
         got = whose()
         if got is not None:
-            box, (world, _part, kept) = self.layout.box(), got
-            _tell(box, f"Selected: {context.view_layer.objects.active.name}, part of {world}. " + ("The assistant has to ask before it changes this." if kept else "The assistant may change this."), context)
-            for action in ("release" if kept else "protect", "detach"):
+            box, (world, _part, kept), o = self.layout.box(), got, context.view_layer.objects.active
+            mine_ = ops_editable.is_copy(o)
+            _tell(box, f"Selected: {o.name}, " + (f"your copy of a part of {world}. The assistant leaves it alone." if mine_ else f"part of {world}. " + ("The assistant has to ask before it changes this." if kept else "The assistant may change this.")), context)
+            for action in ("detach",) if mine_ else ("release" if kept else "protect", "detach"):
                 box.operator("bgmcp.mine", text=BGMCP_OT_mine.words[action]).action = action
 
 

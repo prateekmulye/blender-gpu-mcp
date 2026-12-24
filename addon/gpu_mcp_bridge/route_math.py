@@ -93,7 +93,7 @@ class Map:
     def __init__(self, spec, r, lo, hi, blocked, slack):
         self.r = r
         side = float(max(hi - lo))
-        self.cell = c = max(bend_of(r) / TURN, side / GRID)
+        self.cell = c = max(min(bend_of(r) / TURN, float(min(hi - lo)) / 4), side / GRID)  # a bend wider than the land still needs a few cells to look at
         self.lo, self.nx, self.ny = lo, int((hi[0] - lo[0]) / c) + 1, int((hi[1] - lo[1]) / c) + 1
         # heights and room on a grid twice as fine, so that the middle of every step is looked at too
         fx, fy = np.meshgrid(lo[0] + np.arange(2 * self.nx - 1) * c / 2, lo[1] + np.arange(2 * self.ny - 1) * c / 2)
@@ -258,7 +258,7 @@ def solve(spec, r, legs, blocked, steepest=None):
     Returns {"line", "spans"} or None."""
     g = (steepest or grade_of(r)) * 0.9
     for slack in (0.35, 1.0):
-        line, spans, head, ok = [], [], None, True
+        line, spans, stops, head, ok = [], [], [], None, True
         for leg in legs:
             got = _leg(spec, r, leg, blocked, slack, g, head)
             if got is None:
@@ -269,6 +269,7 @@ def solve(spec, r, legs, blocked, steepest=None):
             n = len(line)
             if n and np.hypot(*(p[0] - line[-1])) < 1e-6:
                 p, marks, n = p[1:], [(a - 1, b - 1, w) for a, b, w in marks], n
+                stops.append(n - 1)  # a place it was told to pass
             line += list(p)
             spans += [(a + n, b + n, w) for a, b, w in marks]
             if leg.get("over"):
@@ -280,7 +281,7 @@ def solve(spec, r, legs, blocked, steepest=None):
             if slack == 0.35:
                 return None  # with more room round it there is even less
             break
-        got = _rounded(np.array(line), spans, r)
+        got = _rounded(np.array(line), spans, r, stops)
         why = "too long" if got is None else fits(spec, {**r, **got, "grade": steepest or grade_of(r)}, blocked)
         if why is None:
             return got
@@ -364,15 +365,15 @@ def _about(v, head):
     return None if h is None else [h] if v is None else [(h - 1) % 16, h, (h + 1) % 16]
 
 
-def _rounded(p, spans, r):
-    """The line at even spacing with its corners rounded to the bend asked for. Bridges stay straight."""
+def _rounded(p, spans, r, stops=()):
+    """The line at even spacing with its corners rounded to the bend asked for. Bridges stay straight, and stops, numbers of points, stay where they are."""
     keep = np.concatenate([[True], np.hypot(*np.diff(p, axis=0).T) > 1e-6])
     to = np.cumsum(keep) - 1
     p, spans = p[keep], [(int(to[a]), int(to[b]), w) for a, b, w in spans]
     want = bend_of(r)
     ds = float(np.clip(want / 5, 0.4, 4.0))
     out, held, marks = [p[:1]], [True], []
-    over = {a: w for a, b, w in spans}
+    over, stops = {a: w for a, b, w in spans}, {int(to[k]) for k in stops}
     for i in range(len(p) - 1):
         n = max(1, round(float(np.hypot(*(p[i + 1] - p[i]))) / ds))
         q = p[i] + (p[i + 1] - p[i]) * (np.arange(1, n + 1) / n)[:, None]
@@ -381,6 +382,7 @@ def _rounded(p, spans, r):
             held[-1] = True
         out.append(q)
         held += [i in over] * n
+        held[-1] |= i + 1 in stops
     q, held = np.vstack(out), np.array(held)
     for a, b, _w in marks:  # and go straight on for a little on either side
         for end, way in ((a, -1), (b, 1)):

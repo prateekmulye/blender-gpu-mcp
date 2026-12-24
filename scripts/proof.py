@@ -81,8 +81,10 @@ def test_files(name, path):
     """The files whose change makes a record old."""
     if name == "cargo":
         return [*(ROOT / "src").glob("**/*.rs"), ROOT / "tests" / "catalog.rs"]
-    folder = path.with_suffix("")
-    return [path, *folder.glob("*.py")]
+    folder, tests, text = path.with_suffix(""), ROOT / "tests", path.read_text(encoding="utf-8")
+    known = {p for p, _args in suites().values()}
+    helpers = [p for p in tests.glob("**/*.py") if p not in known and (f'"{p.name}"' in text and (p.parent == tests or p.parent.name in text) or p.parent == tests and re.search(rf"^(from|import) {p.stem}\b", text, re.M))]
+    return list({path, *folder.glob("*.py"), *helpers})
 
 
 def product():
