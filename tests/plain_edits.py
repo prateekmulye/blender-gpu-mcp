@@ -366,6 +366,17 @@ def main():
     assert "or the name of a part" in refused("transform", name="Cart", point_at="Gate", front="Bow")
     call("add_primitive", kind="cube", name="Seat", size=0.2, location=[0, -8, 1])
     assert "near the middle" in refused("transform", name="Cart", point_at="Gate", front="Seat")
+    for way in ("X", "+x"):
+        assert "its x side faces" in call("transform", name="Cart", point_at="Gate", front=way)["faces"]
+    # A turn that tips over what stood upright says so. An agent had called such a boat aimed.
+    call("transform", name="Cart", rotation_deg=[0, 0, 0])
+    assert "tipped" not in call("transform", name="Cart", rotation_deg=[0, 0, 141.6])
+    got = call("transform", name="Cart", rotation_deg=[141.6, 0, 0])
+    assert "now leans 142 degrees" in got["tipped"] and "point_at" in got["tipped"], got
+    assert "tipped" not in call("transform", name="Cart", rotation_deg=[90, 0, 0])  # it did not stand before
+    assert "now leans 90 degrees" in call("transform", name="Cart", rotation_deg=[0, 0, 0])["tipped"]
+    said = s.tool("batch", steps=[{"tool": "transform", "args": {"name": "Cart", "rotation_deg": [60, 0, 0]}}])
+    assert "now leans 60 degrees" in said, said
     call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
     # Inside a turned and stretched parent, and a light, which tips by itself.
     call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])

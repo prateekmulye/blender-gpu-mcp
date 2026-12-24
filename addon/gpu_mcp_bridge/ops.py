@@ -1199,6 +1199,18 @@ def _point_at(o, args):
             f'send this again with front set to that side or to the name of the part there, for example {{"name": {json.dumps(o.name)}, "point_at": {json.dumps(target.name)}, "front": "x"}}')
 
 
+def _upright(o):
+    """The side of its own that points up, when one does to within 5 degrees. It may be any side: an imported model can stand on its y."""
+    bpy.context.view_layer.update()
+    turn = _world(o).to_3x3().normalized()
+    for i in range(3):
+        for sign in (1, -1):
+            side = mathutils.Vector([sign * (i == k) for k in range(3)])
+            if (turn @ side).z > math.cos(math.radians(5)):
+                return side
+    return None
+
+
 def _side_of(o, parts):
     """For each part, how far out it sits along x and y of the thing, in shares of the thing's half size there. And that size."""
     grown = _world(o).to_scale()
@@ -1217,9 +1229,10 @@ def _side_of(o, parts):
 
 def _front_of(o, front):
     """The side a call means by front: an axis, or the name of the part that sits there."""
-    if front in FRONTS:
-        return front
     part = bpy.data.objects.get(front)
+    side = front.lower().lstrip("+")  # X and +x are x, unless a part is called that
+    if side in FRONTS and (part is None or front == side):
+        return side
     if part is None or part == o:
         raise OpError(f"front must be one of {', '.join(FRONTS)}, or the name of a part of it. {_tell_sides(o)}Nothing was changed")
     side, corner = _side_of(o, [part])[0].get(part, (None, False))
@@ -1266,6 +1279,7 @@ def op_transform(args):
         raise OpError(f"{o.name} shares its {'mesh' if o.type == 'MESH' else 'shape'} with {next((x.name for x in bpy.data.objects if x != o and x.data == o.data), 'something else')}, "
                       "so apply would change that too. Nothing was changed. Leave apply out, or make a copy of its own first: add_primitive with kind copy")
     was, stood = _pose_of(o), _stood_on(o, args)
+    upright = _upright(o) if "rotation_deg" in args and o.type not in ("CAMERA", "LIGHT") else None
     moves = any(k in args for k in ("location", "move_by", "bottom", "on"))
     inside, met = (_inside(o), _runs_into(o)) if moves else ([], {})
     met = [n for n in met if not _same_box(_sides(o), _sides(bpy.data.objects[n]))]  # a copy on top of its twin is not where it belongs
@@ -1289,6 +1303,12 @@ def op_transform(args):
     out["changed"] = _changes(_said(was), _said(_pose_of(o)))
     if faces:
         out["faces"] = faces
+    if upright:
+        bpy.context.view_layer.update()
+        lean = math.degrees((_world(o).to_3x3().normalized() @ upright).angle(mathutils.Vector((0, 0, 1)), 0))
+        if lean > 30:
+            out["tipped"] = (f"the side of it that was up now leans {lean:.3g} degrees. The numbers in rotation_deg turn it about x, y and z: only z turns it on the spot. "
+                             "If it was meant to face something, undo this and use point_at with the name of that thing")
     if had and "scale" in out["changed"] and "rotation_deg" not in args:
         bpy.context.view_layer.update()
         now = _sides(o)
@@ -1308,7 +1328,7 @@ def op_transform(args):
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         if baked:
-            out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1"
+            out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1. A change stays without apply, so leave it out unless the mesh itself should change"
     if inside and "location" in out["changed"]:
         names = [x.name for x in inside]
         out["left_behind"] = (f"{', '.join(names[:4])}{f' and {len(names) - 4} more' if len(names) > 4 else ''} was inside {o.name}, is not attached to it and did not move. "
