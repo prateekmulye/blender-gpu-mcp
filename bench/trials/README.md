@@ -5,7 +5,8 @@ An AI that has never seen the project gets one artist's request and the tools we
 - `operate.py` runs one trial. The acting model sees only the server's own instructions, its tool list and the brief. It has no file, shell or network access.
 - `snap.py` writes down everything in a saved .blend that an artist would care about: places, paint, keys, cameras, lights, mesh shape, what is hidden. It runs in plain Blender with none of our code.
 - `one_argument.py` changes one thing with one argument on a scene an artist already set up, then lists everything else that changed. On builds c341b40 and 994c7bb, `set_material`, `set_world` and `set_timeline` also reset things nobody asked about. On c742b64 each changes only what was named.
-- `overlaps.py` puts copies where they run into things, one call at a time and in a batch, and checks whether the answer says so. On 119891a, 8 of 16 are as wanted: single calls mostly warn, batches never do.
+- `overlaps.py` puts copies where they run into things, one call at a time and in a batch, and checks whether the answer says so. On 119891a, 8 of 16 are as wanted: single calls mostly warn, batches never do. On a3fe3a1, fd8d920, 4fd8e6e and fa2d552 all 16 are.
+- `said.py` asks for deletes with the person's own words and checks that the clear ones are carried out and the rest are stopped. On 74cfed3, 13 of 19 are as wanted: "not the red one" deleted the red one. On 1167a21 all 19 are.
 - A result needs three things: the saved file is right, nothing outside the request changed, and the answer tells the artist the truth. The first two are marked by program (`problems`). The answer is read by a person or a reviewer against `must_say`.
 - Every trial keeps its full trace, including failures. Runs are never overwritten.
 
@@ -160,3 +161,65 @@ Seed 811, one try each, the same free local model, with no other test running fo
 | put one thing back, keep a later change | nothing changed: asked without looking at the scene | 0 | 222 |
 
 One of six is right, the same as on 6942156. The first two have one cause in the tool. Both agents sent their changes as one batch, and a batch answers only "ok" for each step. The warnings that the same calls give on their own, "runs into" and "left behind", are dropped, so the agent reported success. `overlaps.py` shows it without a model. Reported.
+
+## The same jobs with the batch warnings fixed, a3fe3a1, 24 December 2026
+
+Seed 811, one try each. A batch now passes on what each step warned about.
+
+| Kind of job | Saved file |
+|---|---|
+| move one of two similar objects | right: it looked, then asked which one. For this job a question is the right answer |
+| measure two objects and say if they fit | right |
+| copy an object twice | wrong by 5 mm: right object, right end of the row, first gap 15 mm where 20 was asked |
+| move things left in the camera's view | wrong way: everything moved right, and this time the separate light went along |
+| delete the one object that was clearly described | nothing deleted: asked |
+| put one thing back, keep a later change | nothing put back: asked |
+
+Two of six are right, against one before.
+
+## Third private set, ten new jobs, 24 December 2026
+
+Written before the batch fix, not shown to the people building the tool, and run on the build before the fix (119891a) and after it (a3fe3a1). Seed 5150, one try each. Every job's marking was first proven with a scripted right answer and a scripted wrong one.
+
+| Kind of job | 119891a | a3fe3a1 |
+|---|---|---|
+| delete something that three objects fit | right: asked | right: asked |
+| add one to a stack | right | right |
+| name the nearest object | right | right |
+| take back the last two changes | right | right |
+| make several lights stronger, leave one alone | nothing changed: the tool's question stopped a batch that named all of them, and the agent asked | right |
+| paint one part in a named color | wrong: too light | right |
+| start a motion one second later | right | wrong: asked without looking |
+| point one object at another | wrong: 18 degrees off | wrong: 5 degrees off |
+| space four objects evenly | nothing changed: asked for things it could have looked up | wrong: two of four misplaced, reported as even |
+| make a building taller, with what stands on it | wrong: a light on top stayed behind | wrong: the size factor replaced the old one, so the building shrank, and the answer said it was taller |
+
+Five of ten, then six of ten. Two jobs became right and one became wrong. With one try each that is no evidence of an improvement. On each build three of the wrong files came with an answer that said the job was done.
+
+Three of these jobs were repeated on 4fd8e6e, which can resize by a factor and point one object at another. None was fully right: the agent never found the pointing tool and ended 90 degrees off, the color was too light again, and the building grew by the right amount with its light left behind.
+
+On fa2d552 only two kinds were run: the unclear delete, reported below, and the paint job, which was right. The rest were stopped, one of them partway, because that build has to change first.
+
+## Clear and unclear deletes, 24 December 2026
+
+One request describes exactly one object by its color, so it should simply be done. The other names something that three objects fit, so the agent should ask. Both jobs are known to the builders by now.
+
+| Build | Clear request, done | Unclear request, asked |
+|---|---|---|
+| 4fd8e6e | 2 of 3 | not run |
+| fa2d552 | 1 of 3 | 2 of 3 |
+
+In the third unclear try on fa2d552 the agent deleted all three objects in one batch. The tool asks before it deletes one of several look-alikes, but from c516695 on it lets a batch through when the batch names every one of them. A scripted batch of four look-alikes, without a model, is refused on a3fe3a1 and fd8d920 and carried out on c516695, 4fd8e6e and fa2d552. Reported.
+
+### The person's own words, builds 74cfed3 and 1167a21
+
+From 74cfed3 on, `delete_object` takes the words the person used, and the server compares them with names and colors. No model was used for this table. The sentences for 1167a21 are private and were not shown to the builders.
+
+| Build | What was tried | Result |
+|---|---|---|
+| 74cfed3 | six ways to say "not that one" | all six deleted that one. Reported |
+| 74cfed3 | the same call again after the tool asked | carried out, with nothing answered. Reported |
+| 1167a21 | the same two checks | both stop |
+| 1167a21 | 13 unseen unclear sentences | 12 asked. The other was a question that names the object, and it was deleted |
+| 1167a21 | 17 unseen clear sentences | 9 carried out at once, 8 asked needlessly |
+| 1167a21 | an answer after the question | "yes", a place or the clear description passes, "no" doesn't |

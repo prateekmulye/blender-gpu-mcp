@@ -259,6 +259,7 @@ def main():
                 except json.JSONDecodeError:
                     ok, t = False, 'arguments were not valid JSON'
                     trace(dict(kind='call', tool=c['function']['name'], ok=False, reply=t, args=c['function']['arguments']))
+                    c['function']['arguments'] = json.dumps(dict(broken_json=c['function']['arguments']))  # the model server refuses a history it can't parse
                 M.append(dict(role='tool', tool_call_id=c.get('id', ''), content=('' if ok else 'ERROR: ') + t[:8000]))
     trace(dict(kind='end of the trial'))
     s.close()
