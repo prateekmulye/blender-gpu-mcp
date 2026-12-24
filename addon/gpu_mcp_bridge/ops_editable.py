@@ -1382,7 +1382,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "cave_open", "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "bgmcp_cave_open", "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 

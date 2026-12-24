@@ -12,7 +12,7 @@ from . import ops_worlds as W
 from .ops import OpError
 from .ops_water import _Kit
 
-MARK = "cave_open"  # on the ground: 1 for a face that lies across a mouth
+MARK = "bgmcp_cave_open"  # on the ground: 1 for a face that lies across a mouth
 
 
 class _Caves(_Kit):
@@ -81,7 +81,7 @@ class _Caves(_Kit):
     def look(self, p, old, held, clash):
         """After the ground is known, with what was sculpted: whether each cave has a place, and the rock that fits the ground there."""
         p.openings = {}
-        ways = C.found(p.spec)
+        ways, slid = C.found(p.spec), _slid(p) if p.spec["caves"] else None
         for n, q in enumerate(ways.values()):
             c, ident = q["c"], f"cave:{q['c']['id']}"
             if "why" in q:
@@ -90,6 +90,8 @@ class _Caves(_Kit):
                     clash(ident, "mouth_in_water", f"the way into {c['id']} would lie in the water or on its bank at {_at(why['wet'])}", ["allow"], [c["id"]], at=why["wet"])
                 elif "sharp" in why:
                     clash(ident, "sharp_turn", f"{c['id']} has no room to turn at {_at(why['sharp'])}: {c['width']:g} m wide it would run into itself there. Move that place or the next one further away, or make it narrower", ["allow"], [c["id"]], at=why["sharp"])
+                elif "steep" in why:
+                    clash(ident, "too_steep", f"{c['id']} would climb {why['steep']:.0%} between its two mouths, and more than {C.STEEP:.0%} cannot be walked. Start or end it at another height, or make it longer with via", ["allow"], [c["id"]], at=why["at"])
                 else:
                     clash(ident, "no_hillside", f"{c['id']} finds no hillside to go into: along its way the ground is at best {why['low']:g} m too low, at {_at(why['at'])}. Start at the foot of a steeper or higher hill, or make it lower", ["allow"], [c["id"]], at=why["at"], short_by_m=why["low"])
                 continue
@@ -99,16 +101,18 @@ class _Caves(_Kit):
             over, where = C.cover(q, p.land)
             if over < C.SHELL * 0.5:
                 clash(f"{ident}:roof", "thin_roof", f"{c['id']} would break through the ground at {_at(where)}: " + (f"only {over:.1f} m of rock would be left above it" if over > 0 else f"its roof would stand {-over:.1f} m above the ground"), ["allow"], [c["id"]], at=where, short_by_m=round(C.SHELL - over, 2))
+            for name in C.built_on(p.spec, q):
+                clash(f"{ident}:{name}", "building_in_way", f"the level ground in front of {c['id']} would be dug where {name} stands. Move one of them", ["allow"], [c["id"], name], at=[round(float(v), 2) for v in q["line"][0 if q["mouths"][0][1] > 0 else -1]])
             for r in list(ways.values())[:n]:
                 hit = r["mouths"] and C.meet(q, r)
                 if hit:
                     clash(f"{ident}:{r['c']['id']}", "caves_meet", f"{c['id']} would run into {r['c']['id']} at {_at(hit)}; two caves cannot be joined yet", ["allow"], [c["id"], r["c"]["id"]], at=hit)
-            holes = [C.opening(p.spec, q, m, p.land) for m in q["mouths"]]
+            holes = [C.opening(p.spec, q, m, p.land, slid) for m in q["mouths"]]
             if any(h[1] is None for h in holes):
                 raise OpError(f"caves[{c['id']}]: the ground could not be opened cleanly there; move its mouth a little or raise resolution")
             p.openings[c["id"]] = np.concatenate([h[0] for h in holes])
             part.key = M.digest(part.key, *(np.round(h[2], 5) for h in holes), np.round(q["z"], 5), np.round(q["line"], 5), q["ends"], p.spec["season"], p.spec["seed"])
-            part.make = lambda q=q: _rock(p.spec, q, p.land, _colours(p.spec, p.land))
+            part.make = lambda q=q: _rock(p.spec, q, p.land, _colours(p.spec, p.land), slid)
 
     def finish(self, p, there):
         o = there.get("ground", [None])[0]
@@ -135,6 +139,18 @@ class _Caves(_Kit):
         return rows
 
 
+def _slid(p):
+    """How far each point of the ground was pulled sideways by hand, or None. The land itself only knows heights."""
+    o = E._find(p.wid).get("ground", [None])[0]
+    n = p.spec["resolution"]
+    if o is None or o.type != "MESH" or len(o.data.vertices) != n * n or p.land_was is None or (p.land_was.x0, p.land_was.cell) != (p.land.x0, p.land.cell):
+        return None
+    x, y = E._axes(p.spec)
+    off = E._rest(o.data).reshape(-1, 3)[:, :2].astype(float) - np.column_stack([x.ravel(), y.ravel()])
+    off -= np.median(off, axis=0)  # where the whole ground stands is not a pull
+    return off if np.abs(off).max() > 1e-4 else None
+
+
 def _fine(spec):
     x, y = E._axes(spec)
     m = E._once(M.land_key(spec), lambda: M.land_grid(spec, x, y))
@@ -153,8 +169,8 @@ def _colours(spec, land):
     return lambda u, v: np.stack([land.at(c[..., k], u, v) for k in range(3)], -1)
 
 
-def _rock(spec, q, land, colour):
-    got = C.build(spec, q, land)
+def _rock(spec, q, land, colour, slid=None):
+    got = C.build(spec, q, land, slid)
     at = np.round(got["at"], 3)
     co = got["co"]
     n = len(got["sizes"])
@@ -206,6 +222,8 @@ def _open(p, o, want):
             o.modifiers.move(len(o.modifiers) - 1, 0)
             p.back.append(lambda: o.modifiers.remove(m))
         return
+    if group is None:
+        return  # nothing here was ever opened: a mark of this name is the artist's
     if old is not None:
         _write(me, None)
         p.back.append(lambda: _write(me, was))
