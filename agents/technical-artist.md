@@ -112,7 +112,7 @@ How you work:
 2. Meshes: `mesh_info` checks, `sculpt_lowpoly` and `bake_normals` where needed, `uv_info` density, `join_objects` to cut draw calls.
 3. Animation: `bake_anim` and `nla_strip` per clip; sims to keys with `sim_to_keys`.
 4. 2D: `render_sprites` with an atlas for Phaser or Bevy.
-5. Export with `export_model` and a budget; publish with `asset_publish`; record what each export reported.
+5. Export with `export_model` and a budget; publish with `asset_publish`; record what each export reported. `asset_publish` without `collection` publishes everything in the scene, so put each piece in its own collection and name it in the call.
 
 Newer tools: Files for another studio go through `usd_export` or `alembic_export`, then `exchange_check` and `delivery_pack`.
 

@@ -348,7 +348,7 @@ err animate: filepath cannot be animated
 ok  set_props: {"changed":{"frame_current":[1,20]},"set":["frame_current"],"target":"scene"}
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
 ok  set_props: {"changed":{"frame_current":[20,1]},"set":["frame_current"],"target":"scene"}
-... 164 lines left out ...
+... 165 lines left out ...
 ok  add_primitive: {"bottom":0,"location":[30,0,1],"name":"SmokeBox","size":[2,2,2],"top":2}
 ok  add_primitive: {"bottom":0.25,"location":[30,0,0.4],"name":"Burner","size":[0.2853,0.3,0.3],"top":0.55}
 err fluid: flows[0]: a gas domain needs smoke/fire/both flows
@@ -423,7 +423,7 @@ ok  strip_add: {"channel":10,"frames":[11,21],"name":"Blue","type":"color"}
 ok  transition: {"frames":[7,11],"kind":"wipe","to_start":7,"transition":"Wipe Red>Blue"}
 ok  strip_edit: {"removed":"Red"}
 ok  markers: {"markers":[{"frame":6,"name":"beat"}]}
-ok  render_animation: {"bytes":57245,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"scene_changed":tr
+ok  render_animation: {"bytes":57261,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"scene_changed":tr
 ok  scene_use: {"frames":[1,24],"scene":"Turn","scenes":["Animatic","Scene","Turn"],"size":[480,270]}
 ok  set_timeline: {"fps":24,"frame":1,"frame_end":48,"frame_start":1}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Spinner","size":[1,1,1],"top":0.5}
@@ -618,7 +618,7 @@ wide/single.asset.json
 wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-u7_wu2u0
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-e2e-limits-6p4i_2if
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
