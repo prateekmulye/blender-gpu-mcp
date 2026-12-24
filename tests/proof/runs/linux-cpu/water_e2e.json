@@ -1,9 +1,9 @@
 {
  "suite": "tests/water_e2e.py",
  "command": "python3 tests/water_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 03:18 UTC",
- "seconds": 24,
- "commit": "4bac6a987c10",
+ "date": "2026-12-24 04:18 UTC",
+ "seconds": 37,
+ "commit": "0f6e5ab1c738",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "568dbc4f57faad63",
- "product": "e2c948a31a0f954b",
- "calls": 25,
+ "tests": "edd496d46e30651e",
+ "product": "6bdccee9538348c3",
+ "calls": 31,
  "refused": 0,
  "claims": [
   {
@@ -35,7 +35,7 @@
     },
     {
      "what": "r['bed_highest_m']",
-     "measured": -0.426857,
+     "measured": -0.378955,
      "is": "<",
      "limit": 0
     }
@@ -49,20 +49,47 @@
     {
      "what": "(after['bank_z'], after['boulder'])",
      "measured": [
-      -8.52574,
+      -8.58829,
       [
        -60.9375,
-       53.125,
-       -8.70213
+       52.7344,
+       -8.72131
       ]
      ],
      "is": "==",
      "limit": [
-      -8.52574,
+      -8.58829,
       [
        -60.9375,
-       53.125,
-       -8.70213
+       52.7344,
+       -8.72131
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A waterfall added through the server leaves a bank raised and a boulder placed in plain Blender exactly as they were",
+   "line": "assert (fallen[\"bank_z\"], fallen[\"boulder\"]) == (before[\"bank_z\"], before[\"boulder\"]), \"the fall changed hand work\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(fallen['bank_z'], fallen['boulder'])",
+     "measured": [
+      -8.58829,
+      [
+       -60.9375,
+       52.7344,
+       -8.72131
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      -8.58829,
+      [
+       -60.9375,
+       52.7344,
+       -8.72131
       ]
      ]
     }

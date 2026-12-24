@@ -239,6 +239,15 @@ class Ponds(World):
         self.change(water={"look": 1})
         self.assertNotEqual({m.name for m in part("tarn.water").data.materials}, mats)
 
+    def test_the_same_world_described_again_keeps_its_water(self):
+        land = {**BROOK, "ponds": [{"id": "tarn", "at": [0, 25], "radius": 5}]}
+        for water in ({}, {"water": {"look": 0}}):
+            with self.subTest(**water):
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                call("world_apply", world="Vale", change={**land, **water})
+                p = call("world_plan", world="Vale", spec=land)
+                self.assertEqual((p["create"], p["update"], p["remove"], p["conflicts"]), ([], {}, [], []))
+
     def test_no_water_stands_in_a_building_without_a_question(self):
         self.make(BROOK)
         call("building_make", world="Vale", id="mill", style="shed", at=[0, 14])

@@ -172,6 +172,8 @@ def _changed(old, ask, full=False):
         s["water"] = {"look": W._int(ask["water"], "look", L.VERSION, 0, L.VERSION)}
     elif not old:
         s["water"] = {"look": L.VERSION}
+    elif full and old.get("water"):  # the same world described again keeps the water it has
+        s["water"] = dict(old["water"])
     if "center" in ask:
         s["center"] = W._pair(ask["center"], "center", -20000, 20000)
     if "light" in ask:
@@ -247,7 +249,7 @@ def _changed(old, ask, full=False):
             s["hold"].append({"object": n, "margin": W._num(row, "margin", 1.5, 0.05, 200), "seen": None, "frozen": None})
     if len(s["hold"]) > 64:
         raise OpError("at most 64 objects can be held")
-    before = {p["id"] for p in old["ponds"]} if old and not full else set()
+    before = {p["id"] for p in old["ponds"] if not full or not (old.get("water") or "on" in p)} if old else set()
     for p in s["ponds"]:
         if p["id"] not in before and "on" not in p:  # a new pond on a stream is a wide place in it
             p["on"] = M.stream_through(s, p)

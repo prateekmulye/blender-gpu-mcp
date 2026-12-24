@@ -14,7 +14,7 @@
    "refused": 0
   },
   "save_blend": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "set_camera": {
@@ -22,15 +22,15 @@
    "refused": 0
   },
   "water_check": {
-   "ok": 4,
+   "ok": 5,
    "refused": 0
   },
   "world_apply": {
-   "ok": 7,
+   "ok": 9,
    "refused": 0
   },
   "world_plan": {
-   "ok": 7,
+   "ok": 9,
    "refused": 0
   }
  }
