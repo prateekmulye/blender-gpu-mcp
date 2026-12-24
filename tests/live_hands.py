@@ -271,6 +271,10 @@ try:
     check("and with them again once it is light", artist(look + "said = w._spot()[3].shading.type") == "MATERIAL")
     s.do("transform", name="House", location=[1, 0, 1])
 
+    ask = look + "import time\nv = w._v\nv.cost, v.drew, v.next = 0.5, time.monotonic() - {}, 0\nsaid = w.hold(dict(op='transform', args={{}})) > 0\nv.asked = None\nv.steps.pop()"
+    check("quick steps in a slow scene are not all drawn", artist(ask.format(0.1)) is False)
+    check("but one is when the picture is a while behind", artist(ask.format(5)) is True)
+
     # The server is killed, not closed.
     s.p.send_signal(signal.SIGKILL)
     s.p.wait()
