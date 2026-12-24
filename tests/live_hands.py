@@ -192,9 +192,17 @@ try:
     artist("import bpy, sys\nw = sys.modules['gpu_mcp_bridge.watch']\nw._v.hands = 0\nif bpy.context.scene.camera is None:\n    c = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye'))\n    bpy.context.scene.collection.objects.link(c)\n    bpy.context.scene.camera = c\nw._through(w._v, True)")
     check("the view is the camera's", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d.view_perspective") == "CAMERA")
     artist("import bpy, sys\nsys.modules['gpu_mcp_bridge.watch'].point_at(bpy.context, [bpy.data.objects['Cone']])")
-    time.sleep(3)
-    far = artist("import bpy, sys\nr = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d\nsaid = [r.view_perspective, (r.view_location - bpy.data.objects['Cone'].location).length]")
-    check("Show me where leaves the camera and goes there", far[0] == "PERSP" and far[1] < 2, far)
+    # Measured to the middle of what is seen: the artist's edit above moved points of the cone away from its origin.
+    seen = ("import bpy, sys\nfrom mathutils import Vector\no = bpy.data.objects['Cone']\nr = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d\n"
+            "said = [r.view_perspective, (r.view_location - o.matrix_world @ (sum((Vector(c) for c in o.bound_box), Vector()) / 8)).length]")
+    shown_at, far = time.time(), ["", 99]
+    while time.time() - shown_at < 20 and not (far[0] == "PERSP" and far[1] < 0.5):  # it glides, and slowly where drawing is slow
+        time.sleep(0.5)
+        far = artist(seen)
+    check("Show me where leaves the camera and goes there", far[0] == "PERSP" and far[1] < 0.5, far)
+    time.sleep(max(0, shown_at + 12 - time.time()))  # the view goes back to the whole scene 8 seconds after a change, and House had just moved
+    far = artist(seen)
+    check("and stays there, though something had changed just before", far[0] == "PERSP" and far[1] < 0.5, far)
     s.do("list_objects")
 
     # Blender can be busy for long, drawing a heavy scene or doing what the artist asked. It used to be closed after 60 seconds.
