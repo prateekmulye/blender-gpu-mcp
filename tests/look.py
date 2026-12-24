@@ -202,7 +202,12 @@ class Hands(Look):
     def test_a_keyed_input_is_left_to_its_keys(self):
         s = self.m.node_tree.nodes["Principled BSDF"].inputs["Metallic"]
         s.keyframe_insert("default_value", frame=1)
-        self.assertIn("animated", ask("look_plan", adjust=[{"id": "x", "input": "Metallic", "times": .5}], ok=False))
+        self.assertIn("Change the keys", ask("look_plan", adjust=[{"id": "x", "input": "Metallic", "times": .5}], ok=False))
+        s.keyframe_delete("default_value", frame=1)
+        s.driver_add("default_value")
+        no = ask("look_plan", adjust=[{"id": "x", "input": "Metallic", "times": .5}], ok=False)
+        self.assertIn("Change the driver", no)
+        self.assertNotIn("keys", no)
 
 
 class Others(Look):
@@ -223,6 +228,31 @@ class Others(Look):
         ask(undo=True)
         self.assertEqual(self.o.material_slots[0].material, self.m)
         self.assertEqual(len(bpy.data.materials), 1)
+
+    def test_its_own_material_has_its_own_keys(self):
+        self.share()
+        t = self.m.node_tree
+        s = t.nodes["Principled BSDF"].inputs["Metallic"]
+        for f, v in ((1, .2), (20, .9)):
+            s.default_value = v
+            s.keyframe_insert("default_value", frame=f)
+        key = t.animation_data.action
+        ask(adjust=[WARM], resolve={"shared": "own"})
+        mine = self.o.material_slots[0].material.node_tree
+        self.assertNotEqual(mine.animation_data.action, key)
+        for k in next(K._curves(mine.animation_data.action)).keyframe_points:
+            k.co.y = .5
+        bpy.context.scene.frame_set(20)
+        self.assertAlmostEqual(s.default_value, .9, 5)
+        self.assertAlmostEqual(mine.nodes["Principled BSDF"].inputs["Metallic"].default_value, .5, 5)
+        ask(undo=True)  # those keys are the artist's work, so the object keeps its own material
+        self.assertEqual(self.o.material_slots[0].material.node_tree, mine)
+        self.o.material_slots[0].material = self.m
+        ask(adjust=[WARM], resolve={"shared": "own"})
+        before = len(bpy.data.actions)
+        ask(undo=True)
+        self.assertEqual(self.o.material_slots[0].material, self.m)
+        self.assertEqual(len(bpy.data.actions), before - 1)
 
     def test_all_of_them_is_asked_once(self):
         self.share()

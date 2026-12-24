@@ -37,6 +37,8 @@ tools:
   - mcp__blender-gpu-mcp__surface_views
   - mcp__plugin_bgmcp_blender-gpu-mcp__surface_project
   - mcp__blender-gpu-mcp__surface_project
+  - mcp__plugin_bgmcp_blender-gpu-mcp__show_picture
+  - mcp__blender-gpu-mcp__show_picture
   - mcp__plugin_bgmcp_blender-gpu-mcp__surface_check
   - mcp__blender-gpu-mcp__surface_check
   - mcp__plugin_bgmcp_blender-gpu-mcp__set_material

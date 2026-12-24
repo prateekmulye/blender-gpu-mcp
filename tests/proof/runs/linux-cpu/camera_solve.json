@@ -1,0 +1,39 @@
+{
+ "suite": "tests/camera_solve.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py",
+ "date": "2026-12-23 23:52 UTC",
+ "seconds": 10,
+ "commit": "ff5a72b9bdf0",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "0afd1cf2a0dce0f3",
+ "product": "1da7da4c17a16237",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A solved camera follows the true path within 3 percent of the distance travelled",
+   "line": "self.assertLess(worst, 0.03)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "worst",
+     "measured": 0.00146396,
+     "is": "<",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "Footage whose camera only turned, zoomed or stood still is refused, not solved wrongly",
+   "line": "self.assertIn(words, str(e.exception))",
+   "times": 7,
+   "checks": []
+  }
+ ]
+}

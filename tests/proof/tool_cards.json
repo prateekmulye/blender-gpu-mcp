@@ -1,0 +1,25 @@
+{
+ "suite": "tests/tool_cards.py",
+ "tools": {
+  "find_tools": {
+   "ok": 1,
+   "refused": 0
+  },
+  "guide": {
+   "ok": 278,
+   "refused": 0
+  },
+  "job": {
+   "ok": 0,
+   "refused": 2
+  },
+  "run_tool": {
+   "ok": 1,
+   "refused": 0
+  },
+  "toolsets": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

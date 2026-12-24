@@ -17,8 +17,14 @@ import bpy
 import mathutils
 import numpy as np
 
+from . import gltf_measure
+from .outputs import save_image, staged
+from .playback import Playback
+from .render_scope import Scope
+
 WORKSPACE = None  # set by bridge.configure()
 PROGRESS = None  # set by the bridge while a request runs: sends a progress line
+ASKER_GONE = None  # set by the bridge while a request runs: true once whoever asked has disconnected
 
 
 def progress(message):
@@ -261,26 +267,6 @@ def _read_export(out):
         return doc, sizes
 
 
-def _triangle_count(doc, mesh_nodes):
-    """Count each emitted instance, even when nodes share mesh data."""
-    total = 0
-    for node in mesh_nodes:
-        copies = 1
-        instancing = node.get("extensions", {}).get("EXT_mesh_gpu_instancing")
-        if instancing:
-            attribute = next(iter(instancing["attributes"].values()))
-            copies = doc["accessors"][attribute]["count"]
-        for primitive in doc["meshes"][node["mesh"]]["primitives"]:
-            mode = primitive.get("mode", 4)
-            if mode not in (4, 5, 6):  # Points and lines have no triangles.
-                continue
-            accessor = primitive.get("indices", primitive["attributes"]["POSITION"])
-            count = doc["accessors"][accessor]["count"]
-            # TRIANGLES uses triples. Strips and fans add one triangle per element after the first two.
-            total += copies * (count // 3 if mode == 4 else count - 2)
-    return total
-
-
 def _mesh_objects(names=None):
     if names:
         return [_obj(n) for n in names]
@@ -375,11 +361,65 @@ def op_reset_scene(args):
     return {"ok": True}
 
 
+def _picture_nodes(mat):
+    """Every picture node of a material, also inside its groups."""
+    trees, seen = [mat.node_tree] if mat.node_tree else [], set()
+    while trees:
+        tree = trees.pop()
+        if tree.name in seen:
+            continue
+        seen.add(tree.name)
+        for n in tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image:
+                yield n
+            elif n.type == "GROUP" and n.node_tree:
+                trees.append(n.node_tree)
+
+
+def _pictures(mat):
+    """The pictures a material uses: {name in Blender: file, or where it is kept}."""
+    out = {}
+    for n in _picture_nodes(mat):
+        img = n.image
+        path = bpy.path.abspath(img.filepath) if img.filepath else ""
+        inside = os.path.relpath(path, WORKSPACE) if path and WORKSPACE else ""
+        out[img.name] = inside if inside and not inside.startswith("..") else os.path.basename(path) or "painted or packed in the blend file"
+    return out
+
+
+def _motion(o):
+    """Where the keys of an object are, in short: {"frames": [first, last], "keys": how many frames have one, "of": [...]}, or None."""
+    from .ops_anim import _fcurves
+    data = o.data
+    frames, of = set(), []
+    strips = False
+    for idb in (o, data, getattr(data, "shape_keys", None)):
+        ad = getattr(idb, "animation_data", None)
+        if not ad:
+            continue
+        for f in _fcurves(idb):
+            co = np.empty(len(f.keyframe_points) * 2, "f")
+            f.keyframe_points.foreach_get("co", co)
+            frames.update(np.round(co[::2], 3).tolist())
+            if f.data_path not in of:
+                of.append(f.data_path)
+        strips = strips or any(t.strips for t in ad.nla_tracks)
+    if not frames and not strips:
+        return None
+    out = {"frames": [min(frames), max(frames)], "keys": len(frames), "of": of[:6]} if frames else {}
+    if strips:
+        out["strips"] = True
+    return out
+
+
 def op_list_objects(args):
     offset = _int(args, "offset", 0, 0, 2_147_483_647)
     limit = _int(args, "limit", 100, 1, 500)
     objects = _scene().objects
-    out = []
+    wanted = _name(args, "name", None)
+    if wanted:
+        objects = [o for o in objects if wanted.lower() in o.name.lower()]
+    out, pictures, moving = [], {}, False
     for o in islice(objects, offset, offset + limit):
         out.append({
             "name": o.name,
@@ -390,7 +430,23 @@ def op_list_objects(args):
             "materials": [s.material.name for s in getattr(o, "material_slots", []) if s.material],
             "modifiers": [m.type for m in getattr(o, "modifiers", [])],
         })
+        locked = _locked(o)
+        if locked:
+            out[-1]["locked"] = locked
+        motion = _motion(o)
+        if motion:
+            out[-1]["animated"], moving = motion, True
+        shown = {n: f for s in getattr(o, "material_slots", []) if s.material for n, f in pictures.setdefault(s.material.name, _pictures(s.material)).items()}
+        if shown:
+            out[-1]["pictures"] = shown
+        if o.parent:  # then location and scale are the parent's measure, not the world's
+            out[-1].update(parent=o.parent.name, world_location=list(o.matrix_world.translation))
+            if o.type in SOLID:
+                box = np.array([o.matrix_world @ mathutils.Vector(c) for c in o.bound_box])
+                out[-1]["world_size"] = [float(v) for v in np.ptp(box, axis=0)]
     page = {"objects": out}
+    if moving:
+        page["animated_note"] = "anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}"
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
     return page
@@ -444,6 +500,34 @@ def _apply_transform_args(o, args):
         o.scale = _vec(args, "scale", None, 0.0001, 1000)
 
 
+LOCKS = (("location", "lock_location"), ("rotation_euler", "lock_rotation"), ("scale", "lock_scale"))
+
+
+def _locked(o):
+    """What the artist has locked against moving, in words: ["location x", "scale"]."""
+    out = []
+    for path, lock in LOCKS:
+        on = [axis for axis, v in zip("xyz", getattr(o, lock)) if v]
+        word = path.split("_")[0]
+        out += [word] if len(on) == 3 else [f"{word} {axis}" for axis in on]
+    return out
+
+
+def _pose_of(o):
+    return {path: tuple(getattr(o, path)) for path, _ in LOCKS}
+
+
+def _respect_locks(o, was):
+    """An artist's lock holds for tools too. Refuses, with everything back, when a locked number changed."""
+    moved = [f"{path.split('_')[0]} {axis}" for path, lock in LOCKS
+             for axis, on, a, b in zip("xyz", getattr(o, lock), was[path], getattr(o, path)) if on and abs(a - b) > 1e-5]
+    if moved:
+        for path, _ in LOCKS:
+            setattr(o, path, was[path])
+        raise OpError(f"{o.name} has {', '.join(moved)} locked in Blender, usually so that nobody moves it by accident. Nothing was changed. "
+                      f"Ask before unlocking. To unlock: set_props with target objects/{o.name} and props such as {{\"lock_location\": [false, false, false]}}")
+
+
 SOLID = ("MESH", "CURVE", "SURFACE", "META", "FONT")
 
 
@@ -474,10 +558,42 @@ def _surface_below(target, x, y, top):
     return (ev.matrix_world @ where).z if hit else None
 
 
+def _stands_alone(o):
+    """Nothing else decides where this mesh is or what it looks like, so its own numbers are the finished ones."""
+    me = o.data
+    return (o.type == "MESH" and not (o.parent or o.constraints or o.modifiers or o.animation_data or o.rigid_body)
+            and not (me.shape_keys or me.animation_data or me.is_editmode)
+            and not any(o.delta_location) and not any(o.delta_rotation_euler) and tuple(o.delta_scale) == (1, 1, 1)
+            and tuple(o.delta_rotation_quaternion) == (1, 0, 0, 0))
+
+
+def _own_verts(o):
+    """_world_verts of a mesh that stands alone, without making Blender refresh the whole scene."""
+    me = o.data
+    if not me.vertices:
+        return None
+    co = np.empty(len(me.vertices) * 3, "f")
+    me.vertices.foreach_get("co", co)
+    m = np.array(o.matrix_basis)
+    return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+
+
+def _shift(o, move):
+    """Move it by meters in the world, whatever its parent's turn and scale."""
+    way = mathutils.Vector(move)
+    if o.parent or o.parent_type == "BONE":
+        to_world = (o.matrix_world @ o.matrix_basis.inverted_safe()).to_3x3()
+        way = to_world.inverted_safe() @ way
+    o.location = o.location + way
+
+
 def _placed(o, args, new=False):
-    """Set the object down if `on` asks for it, and say where it ended up."""
-    bpy.context.view_layer.update()
-    pts = _world_verts(o)
+    """Set the object down if `on`, `bottom` or `move_by` asks for it, and say where it ended up."""
+    alone = "on" not in args and _stands_alone(o)
+    if not alone:
+        bpy.context.view_layer.update()
+    pts = _own_verts(o) if alone else _world_verts(o)  # a refresh costs 2 ms in a scene of a thousand
+    start = None if alone else o.matrix_world.translation.copy()
     out = {"name": o.name}
     if "on" in args:
         if pts is None:
@@ -501,12 +617,30 @@ def _placed(o, args, new=False):
                 if floor is None:
                     raise OpError(f"{target.name} has no surface at its middle. Give a location above it")
         move[2] = floor - lo[2]
-        world = o.matrix_world.copy()
-        world.translation += mathutils.Vector(move)
-        o.matrix_world = world
-        pts = pts + move
         out["on"] = args["on"]
+    elif "bottom" in args:
+        if pts is None:
+            raise OpError(f"{o.name} has no surface, so it has no bottom. Use move_by")
+        move = np.array([0, 0, _num(args, "bottom", 0, -10000, 10000) - pts[:, 2].min()])
+    else:
+        move = np.array(_vec(args, "move_by", [0, 0, 0]), float)
+    if move.any():
+        _shift(o, move)
+        if pts is not None:
+            pts = pts + move
+        if not alone:
+            bpy.context.view_layer.update()
+            went = o.matrix_world.translation - start
+            if (went - mathutils.Vector(move)).length > 1e-3 + 1e-4 * mathutils.Vector(move).length:
+                holds = [c.name for c in o.constraints if c.enabled] or ["a driver, a key or its parent"]
+                out["held"] = f"{o.name} moved {[round(v, 4) for v in went]} and not {[round(float(v), 4) for v in move]}: {', '.join(holds)} decides where it is"
+                pts = _world_verts(o)
     out["location"] = list(o.location)
+    if o.parent:
+        out["parent"] = o.parent.name
+        out["world_location"] = list(o.matrix_world.translation)
+        out["note"] = (f"location is measured from {o.parent.name}; world_location, size, bottom and top are in the world. "
+                       "move_by and bottom work in the world")
     if pts is not None:
         lo, hi = pts.min(axis=0), pts.max(axis=0)
         out["size"] = [float(v) for v in hi - lo]
@@ -514,20 +648,39 @@ def _placed(o, args, new=False):
     return out
 
 
+def reads_scene(op, args):
+    """False when this call neither reads nor builds on anything Blender works out later."""
+    if op != "transform" or args.get("on") or args.get("apply"):
+        return True
+    o = bpy.data.objects.get(args["name"]) if isinstance(args.get("name"), str) else None
+    return o is None or not _stands_alone(o)
+
+
 def op_transform(args):
     o = _obj(_name(args))
-    was = o.location.copy(), o.rotation_euler.copy(), o.scale.copy()
-    _apply_transform_args(o, args)
-    if "on" in args:  # may refuse, so before anything is baked into the mesh
-        try:
-            _placed(o, args)
-        except OpError:
-            o.location, o.rotation_euler, o.scale = was
-            raise
+    if sum(k in args for k in ("on", "bottom", "move_by")) > 1:
+        raise OpError("give one of on, bottom and move_by")
+    if "move_by" in args and "location" in args:
+        raise OpError("give location (where it ends up) or move_by (how far it goes), not both")
+    was = _pose_of(o)
+    try:
+        _apply_transform_args(o, args)
+        out = _placed(o, args)  # may refuse, so before anything is baked into the mesh
+        _respect_locks(o, was)
+    except OpError:
+        for path, _ in LOCKS:
+            setattr(o, path, was[path])
+        raise
     if args.get("apply"):
+        baked = max(map(abs, o.rotation_euler)) > 1e-6 or max(abs(v - 1) for v in o.scale) > 1e-6
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    return _placed(o, args)
+        if baked:
+            out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1"
+    from .ops_anim import _fcurves
+    if any(k in args for k in ("location", "move_by", "bottom", "on")) and any(f.data_path == "location" for f in _fcurves(o)):
+        out["keyed"] = f"{o.name}'s place is animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
+    return out
 
 
 def _select_only(objs):
@@ -542,7 +695,9 @@ def _select_only(objs):
 
 def op_delete(args):
     o = _obj(_name(args))
-    name = o.name
+    name, kind = o.name, o.type
+    loose = [c.name for c in o.children]
+    stem = name.rstrip("0123456789._- ").lower()
     if o.rigid_body or o.rigid_body_constraint:
         # Removing the data directly leaves the played physics world pointing at freed
         # memory: broken positions, then a crash. The operator detaches it first,
@@ -554,7 +709,15 @@ def op_delete(args):
         bpy.data.objects.remove(o, do_unlink=True)
     # Drop the stale view-layer entry now, or the next selection change sees None.
     bpy.context.view_layer.update()
-    return {"deleted": True}
+    # Two objects may fit what was asked. Say which one went, and what is left that sounds like it.
+    out = {"deleted": True, "name": name, "type": kind, "undo": 'checkpoint {"action":"undo"} brings it back'}
+    similar = [x.name for x in _scene().objects if stem and stem in x.name.lower()]
+    if similar:
+        out["similar_names_left"] = similar[:12]
+    if loose:
+        out["children_left"] = loose[:12]
+        out["note"] = "its children stayed, and without their parent they may have moved: check them"
+    return out
 
 
 def op_join(args):
@@ -587,12 +750,75 @@ def op_shade(args):
     return {"name": o.name, "mode": mode}
 
 
+def _users(match):
+    """Names of the objects in any scene for which match holds."""
+    return sorted(o.name for o in bpy.data.objects if o.users_scene and match(o))
+
+
+def _dark(mat):
+    """True when a glow color alone would not show, because its strength is 0."""
+    node = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mat and mat.node_tree else None
+    sock = node and node.inputs.get("Emission Strength")
+    return not sock or not sock.is_linked and sock.default_value == 0
+
+
 def op_set_material(args):
     o = _obj(_name(args))
     if o.type not in ("MESH", "CURVE", "SURFACE", "META", "FONT"):
         raise OpError("object cannot hold materials")
-    mname = _name(args, "material", required=False) or f"{o.name}_mat"
-    mat = bpy.data.materials.get(mname) or bpy.data.materials.new(mname)
+    slot = o.material_slots[0] if o.material_slots else None
+    mname = _name(args, "material", required=False)
+    copied = None
+    if mname:
+        mat = bpy.data.materials.get(mname)
+    elif slot and slot.material:  # no name: this object's own material, changed and not replaced
+        mat = slot.material
+        mname = mat.name
+        elsewhere = _users(lambda x: x != o and any(m.material == mat for m in x.material_slots))
+        if mat.library or elsewhere and not (args.get("shared") and all(bpy.data.objects[n].data == o.data for n in elsewhere)):
+            copied = mat
+    else:
+        mname = f"{o.name}_mat"
+        mat = bpy.data.materials.get(mname)
+    if mat and not any(n.type == "BSDF_PRINCIPLED" for n in (mat.node_tree.nodes if mat.node_tree else [])) and mat.use_nodes:
+        raise OpError(f"{mat.name} is built without a Principled BSDF, so these settings mean nothing to it. "
+                      "Give material a new name to replace it on this object, or change its nodes with node_graph")
+    # Read everything first: a refused call changes nothing. A material that
+    # exists keeps what this call does not mention.
+    new = {} if mat else {"base_color": [0.8, 0.8, 0.8, 1.0], "metallic": 0.0, "roughness": 0.5, "alpha": 1.0}
+    want = []
+    for key, sockets, lo, hi in (
+        ("base_color", ("Base Color",), 0, 1),
+        ("metallic", ("Metallic",), 0, 1),
+        ("roughness", ("Roughness",), 0, 1),
+        ("emission_color", ("Emission Color", "Emission"), 0, 1),
+        ("emission_strength", ("Emission Strength",), 0, 1000),
+        ("alpha", ("Alpha",), 0, 1),
+        ("transmission", ("Transmission Weight", "Transmission"), 0, 1),
+        # Newer Principled BSDF inputs (Blender 5.x), set only where this build has them.
+        ("dispersion", ("Transmission Dispersion Scale", "Dispersion"), 0, 1),
+        ("thin_wall", ("Thin Wall",), 0, 1),
+        ("diffuse_roughness", ("Diffuse Roughness",), 0, 1),
+        ("thin_film_thickness", ("Thin Film Thickness",), 0, 100000),
+        ("coat", ("Coat Weight",), 0, 1),
+        ("sheen", ("Sheen Weight",), 0, 1),
+    ):
+        if key in args or key in new:
+            read = _vec(args, key, new.get(key), lo, hi, n=4) if key.endswith("color") else _num(args, key, new.get(key), lo, hi)
+            want.append((key, sockets, read))
+        elif key == "emission_strength" and "emission_color" in args and _dark(mat):
+            want.append((key, sockets, 1.0))
+    mesh_users = _users(lambda x: x.data == o.data and x != o)
+    shared = args.get("shared", False)
+    if shared and slot and slot.link == "OBJECT":
+        raise OpError(f"{o.name} has paint of its own, which hides the paint of the shared mesh: leave out shared")
+    if copied and want:
+        mat = copied.copy()
+        mat.name = f"{o.name}_mat"
+    looks_like = _users(lambda x: x != o and any(m.material == mat for m in x.material_slots)) if mat and want else []
+    existed = mat is not None
+    if mat is None:
+        mat = bpy.data.materials.new(mname)
     try:
         if not mat.use_nodes:
             mat.use_nodes = True
@@ -601,21 +827,21 @@ def op_set_material(args):
     bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
     if bsdf is None:
         bsdf = mat.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
-    inp = bsdf.inputs
-    color = _vec(args, "base_color", [0.8, 0.8, 0.8, 1.0], 0, 1, n=4)
-    inp["Base Color"].default_value = color
-    inp["Metallic"].default_value = _num(args, "metallic", 0.0, 0, 1)
-    inp["Roughness"].default_value = _num(args, "roughness", 0.5, 0, 1)
-    applied = ["base_color", "metallic", "roughness"]
-    if "emission_color" in args:
-        key = "Emission Color" if "Emission Color" in inp else "Emission"
-        inp[key].default_value = _vec(args, "emission_color", None, 0, 1, n=4)
-        if "Emission Strength" in inp:
-            inp["Emission Strength"].default_value = _num(args, "emission_strength", 1.0, 0, 1000)
-        applied.append("emission")
-    alpha = _num(args, "alpha", 1.0, 0, 1)
-    inp["Alpha"].default_value = alpha
-    if alpha < 1.0:
+    applied, before, after, held = [], {}, {}, []
+    for key, sockets, value in want:
+        sock = next((bsdf.inputs[n] for n in sockets if n in bsdf.inputs), None)
+        if sock is None:
+            continue
+        read = (lambda: list(sock.default_value)) if key.endswith("color") else lambda: sock.default_value
+        before[key] = read()
+        sock.default_value = bool(value) if isinstance(sock.default_value, bool) else value
+        after[key] = read()
+        if sock.is_linked:
+            node = sock.links[0].from_node
+            held.append(f"{key} comes from the picture {node.image.name}" if node.type == "TEX_IMAGE" and node.image else f"{key} comes from {node.name}")
+        if key in args or not existed and key in ("base_color", "metallic", "roughness"):
+            applied.append("emission" if key == "emission_color" else key)
+    if args.get("alpha", 1.0) < 1.0:
         for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
             if hasattr(mat, attr):
                 try:
@@ -623,32 +849,38 @@ def op_set_material(args):
                     break
                 except TypeError:
                     continue
-    # Newer Principled BSDF inputs (Blender 5.x), set only where this build has them.
-    for key, sockets, lo, hi in (
-        ("dispersion", ("Transmission Dispersion Scale", "Dispersion"), 0, 1),
-        ("thin_wall", ("Thin Wall",), 0, 1),
-        ("diffuse_roughness", ("Diffuse Roughness",), 0, 1),
-        ("thin_film_thickness", ("Thin Film Thickness",), 0, 100000),
-        ("coat", ("Coat Weight",), 0, 1),
-        ("sheen", ("Sheen Weight",), 0, 1),
-    ):
-        if key not in args:
-            continue
-        sock = next((inp[n] for n in sockets if n in inp), None)
-        if sock is None:
-            continue
-        val = _num(args, key, 0.0, lo, hi)
-        sock.default_value = bool(val) if isinstance(sock.default_value, bool) else val
-        applied.append(key)
-    if "transmission" in args:
-        key = "Transmission Weight" if "Transmission Weight" in inp else "Transmission"
-        inp[key].default_value = _num(args, "transmission", 0.0, 0, 1)
-        applied.append("transmission")
-    if o.data.materials:
-        o.data.materials[0] = mat
-    else:
-        o.data.materials.append(mat)
-    return {"material": mat.name, "applied": applied}
+    out = {"material": mat.name, "applied": [a for a in applied if a not in ("alpha", "emission_strength")]}
+    if "base_color" in args:
+        # The numbers are linear, and people judge colors as screens show them: 0.4 is not dark.
+        srgb = mathutils.Color(args["base_color"][:3]).from_scene_linear_to_srgb()
+        out["base_color_on_screen"] = "#" + "".join(f"{round(min(max(c, 0), 1) * 255):02x}" for c in srgb)
+    if existed:
+        out["changed"] = _changes(before, after)
+    if held:
+        out["held"] = "; ".join(held) + ": the number is set but does not show until that link is removed (node_graph)"
+    shown = _pictures(mat) if existed else {}
+    if shown:
+        out["pictures"] = shown
+        out["pictures_note"] = "show_picture with object, path and replaces swaps one for another file"
+    if copied and want:
+        out["copied_from"] = copied.name
+        out["note"] = f"{copied.name} is used elsewhere, so this object got a changed copy. To change it everywhere, give material {copied.name}"
+    if len(o.material_slots) > 1:
+        out["other_slots"] = [m.material.name if m.material else None for m in o.material_slots[1:]]
+    if slot is None:
+        o.data.materials.append(None if mesh_users and not shared else mat)
+        slot = o.material_slots[0]
+    if mesh_users and not shared:
+        # Objects that share this mesh keep their paint: this one gets its own.
+        slot.link = "OBJECT"
+        out["own_paint"] = "this object shares its mesh, so only it was painted; shared true paints them all"
+    slot.material = mat
+    also = sorted(set(looks_like) | set(mesh_users if shared else []))
+    if also:
+        out["also_changed"] = also[:100]
+        if len(also) > 100:
+            out["also_changed_more"] = len(also) - 100
+    return out
 
 
 def op_add_modifier(args):
@@ -702,6 +934,7 @@ def _add_modifier(o, args):
 def op_add_light(args):
     kind = _choice(args, "kind", "sun", LIGHTS)
     name = _name(args)
+    taken = name in bpy.data.objects
     data = bpy.data.lights.new(name, kind.upper())
     data.energy = _num(args, "energy", 3.0 if kind == "sun" else 500.0, 0, 1e6)
     data.color = _vec(args, "color", [1, 1, 1], 0, 1)
@@ -709,7 +942,13 @@ def op_add_light(args):
     _scene().collection.objects.link(o)
     o.location = _vec(args, "location", [4, -4, 6])
     o.rotation_euler = [math.radians(a) for a in _vec(args, "rotation_deg", [45, 0, 45], -3600, 3600)]
-    return {"name": o.name}
+    out = {"name": o.name}
+    if taken:
+        out["note"] = f"{name} already existed, so this is a second light called {o.name}. To change {name}, use set_props with target lights/<its light data>, or transform"
+        old = bpy.data.objects[name]
+        if old.type == "LIGHT":
+            out["note"] = f"{name} already existed, so this is a second light called {o.name}. To change {name}, delete this one and use set_props with target lights/{old.data.name}, or transform to move it"
+    return out
 
 
 def _look_at(cam, target):
@@ -718,46 +957,131 @@ def _look_at(cam, target):
     cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
 
+def _changes(before, after):
+    """What an edit changed, as {setting: [from, to]}."""
+    def same(a, b):
+        if isinstance(a, (list, tuple)):
+            return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+        return abs(a - b) <= 1e-5 * max(1, abs(a)) if isinstance(a, float) else a == b
+
+    def tidy(v):
+        return [tidy(x) for x in v] if isinstance(v, (list, tuple)) else round(v, 5) if isinstance(v, float) else v
+    return {k: [tidy(before[k]), tidy(after[k])] for k in after if not same(before[k], after[k])}
+
+
+def _camera_state(cam):
+    bpy.context.view_layer.update()
+    d = cam.data
+    return {"projection": "orthographic" if d.type == "ORTHO" else d.type.lower().replace("persp", "perspective").replace("pano", "panoramic"),
+            "location": list(cam.matrix_world.translation), "rotation_deg": [math.degrees(a) for a in cam.matrix_world.to_euler()],
+            "lens_mm": d.lens, "ortho_scale": d.ortho_scale}
+
+
 def op_set_camera(args):
+    """Defaults are for a camera this call makes. On one that exists, what is not given stays."""
     scene = _scene()
     cam = scene.camera
-    if cam is None:
-        data = bpy.data.cameras.new("Camera")
-        cam = bpy.data.objects.new("Camera", data)
+    new = cam is None
+    proj = _choice(args, "projection", "perspective" if new else None, ("perspective", "orthographic")) if new or "projection" in args else None
+    lens = _num(args, "lens_mm", 50, 1, 5000) if new or "lens_mm" in args else None
+    width = _num(args, "ortho_scale", 4.0, 0.01, 10000) if new or "ortho_scale" in args else None
+    place = _vec(args, "location", [6, -6, 4]) if new or "location" in args else None
+    target = _vec(args, "target", [0, 0, 0.5]) if new or "target" in args else None
+    if new:
+        cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
         scene.collection.objects.link(cam)
         scene.camera = cam
-    proj = _choice(args, "projection", "perspective", ("perspective", "orthographic"))
-    cam.data.type = "ORTHO" if proj == "orthographic" else "PERSP"
-    if proj == "orthographic":
-        cam.data.ortho_scale = _num(args, "ortho_scale", 4.0, 0.01, 10000)
-    else:
-        cam.data.lens = _num(args, "lens_mm", 50, 1, 5000)
-    cam.location = _vec(args, "location", [6, -6, 4])
-    _look_at(cam, _vec(args, "target", [0, 0, 0.5]))
-    cam.data.clip_end = 10000
-    return {"camera": cam.name, "projection": proj}
+        cam.data.clip_end = 10000
+    elif not args:
+        raise OpError("give at least one of projection, location, target, lens_mm, ortho_scale")
+    was, pose, lens_was = _camera_state(cam), _pose_of(cam), (cam.data.type, cam.data.lens, cam.data.ortho_scale)
+    if proj:
+        cam.data.type = "ORTHO" if proj == "orthographic" else "PERSP"
+    if lens is not None:
+        cam.data.lens = lens
+    if width is not None:
+        cam.data.ortho_scale = width
+    alone = not (cam.parent or cam.constraints or cam.animation_data)
+    if place is not None or target is not None:
+        if alone:
+            if place is not None:
+                cam.location = place
+            if target is not None:
+                _look_at(cam, target)
+        else:  # in the world, whatever its parent does
+            world = cam.matrix_world.copy()
+            if place is not None:
+                world.translation = place
+            if target is not None:
+                turn = (mathutils.Vector(target) - world.translation).to_track_quat("-Z", "Y")
+                world = mathutils.Matrix.LocRotScale(world.translation, turn, world.to_scale())
+            cam.matrix_world = world
+    try:
+        _respect_locks(cam, pose)
+    except OpError:
+        cam.data.type, cam.data.lens, cam.data.ortho_scale = lens_was
+        raise
+    now = _camera_state(cam)
+    out = {"camera": cam.name, "projection": now["projection"]}
+    if new:
+        return out
+    out["changed"] = _changes(was, now)
+    if place is not None and (mathutils.Vector(now["location"]) - mathutils.Vector(place)).length > 1e-3:
+        out["held"] = f"{', '.join(c.name for c in cam.constraints) or 'something else'} decides where {cam.name} is, so it did not go to {place}"
+    from .ops_anim import _fcurves
+    keyed = {f.data_path for f in _fcurves(cam)} & {"location" if place is not None else "", "rotation_euler" if target is not None else ""}
+    if keyed:
+        out["keyed"] = f"{cam.name} is animated, so the next frame change puts it back on its keys. Change them with keyframe or edit_keys"
+    if place is not None and target is None:
+        out["note"] = "it still points the way it did; give target to aim it"
+    lens_unused = lens is not None and now["projection"] == "orthographic" or width is not None and now["projection"] != "orthographic"
+    if lens_unused:
+        out["note"] = f"{cam.name} is {now['projection']}, so {'lens_mm' if lens is not None else 'ortho_scale'} does not show until projection changes"
+    return out
 
 
 def op_set_world(args):
+    """Defaults are for a world without a background. On one that has it, what is not given stays."""
     scene = _scene()
-    world = scene.world or bpy.data.worlds.new("World")
-    scene.world = world
     color = _vec(args, "color", [0.05, 0.05, 0.08], 0, 1)
     strength = _num(args, "strength", 1.0, 0, 100)
+    world = scene.world or bpy.data.worlds.new("World")
+    scene.world = world
     try:
         if not world.use_nodes:
             world.use_nodes = True
     except AttributeError:
         pass
-    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
-    if bg is None:
+    outs = [n for n in world.node_tree.nodes if n.type == "OUTPUT_WORLD"]
+    out_node = next((n for n in outs if n.is_active_output), None) or next(iter(outs), None)
+    bg = next((l.from_node for n in ([out_node] if out_node else []) for l in n.inputs[0].links if l.from_node.type == "BACKGROUND"), None) \
+        or next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
+    new = bg is None
+    if new:
         bg = world.node_tree.nodes.new("ShaderNodeBackground")
-        out = next((n for n in world.node_tree.nodes if n.type == "OUTPUT_WORLD"), None) \
-            or world.node_tree.nodes.new("ShaderNodeOutputWorld")
-        world.node_tree.links.new(bg.outputs[0], out.inputs[0])
-    bg.inputs["Color"].default_value = color + [1.0]
-    bg.inputs["Strength"].default_value = strength
-    return {"world": world.name}
+        out_node = out_node or world.node_tree.nodes.new("ShaderNodeOutputWorld")
+        world.node_tree.links.new(bg.outputs[0], out_node.inputs[0])
+    elif not args:
+        raise OpError("give color, strength or both")
+
+    def state():
+        return {"color": list(bg.inputs["Color"].default_value)[:3], "strength": bg.inputs["Strength"].default_value}
+    was = state()
+    if new or "color" in args:
+        bg.inputs["Color"].default_value = color + [1.0]
+    if new or "strength" in args:
+        bg.inputs["Strength"].default_value = strength
+    out = {"world": world.name}
+    if new:
+        return out
+    out["changed"] = _changes(was, state())
+    fed = [k for k, sock in (("color", "Color"), ("strength", "Strength")) if k in args and bg.inputs[sock].is_linked]
+    if fed:
+        out["held"] = f"{' and '.join(fed)} comes from {bg.inputs[fed[0].capitalize()].links[0].from_node.name} in the world's nodes, so this number does not show. set_world changes plain backgrounds; use sky or node_graph for this one"
+    others = [s.name for s in bpy.data.scenes if s.world == world and s != scene]
+    if others:
+        out["also_changed"] = [f"scene {n}" for n in others]
+    return out
 
 
 def _import_splat(path, ext):
@@ -933,15 +1257,27 @@ LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "K
 
 def op_render(args):
     out = _path(args, "output", (".png",))
-    engine, device = _configure_render(args)
     scene = _scene()
-    scene.render.filepath = out
-    t0 = time.monotonic()
-    bpy.ops.render.render(write_still=True)
-    result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
-    if args.get("preview"):
-        result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
+    with Scope(scene, bool(args.get("isolated")), args) as scope:
+        engine, device = _configure_render(args)
+        t0 = time.monotonic()
+        with staged(out) as part:
+            scene.render.filepath = part
+            bpy.ops.render.render(write_still=True)
+            _wrote(part)
+        scene.render.filepath = out
+        result = {"output": out, "engine": engine, "device": device, "seconds": round(time.monotonic() - t0, 3)}
+        if args.get("preview"):
+            result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
+    if scope.changed:
+        result["scene_changed"] = True
     return result
+
+
+def _wrote(part, what="picture"):
+    folder = os.path.dirname(part)
+    if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
+        raise OpError(f"no {what} was written. Any earlier file is unchanged")
 
 
 def _write_preview(src, dst, size):
@@ -953,9 +1289,7 @@ def _write_preview(src, dst, size):
         nw, nh = max(1, round(w * k)), max(1, round(h * k))
         if (nw, nh) != (w, h):
             img.scale(nw, nh)
-        img.filepath_raw = dst
-        img.file_format = "PNG"
-        img.save()
+        save_image(img, dst)
     finally:
         bpy.data.images.remove(img)
     return dst
@@ -1038,6 +1372,7 @@ def op_render_sprites(args):
         r.use_motion_blur = False  # the sprite camera tracks poses at the sampled frames only
         for o in hidden:
             o.hide_render = True
+        Playback(scene).to(max(frames))
         centers, extent = _sprite_framing(scene, objs, frames, excluded)
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = extent * margin
@@ -1102,9 +1437,7 @@ def _render_sheet(scene, cam, out, tmpdir, frames, ndir, size, elevation, anim,
     img = bpy.data.images.new("bgmcp_atlas", W, H, alpha=True, float_buffer=False)
     try:
         img.pixels.foreach_set(atlas.ravel())
-        img.filepath_raw = out
-        img.file_format = "PNG"
-        img.save()
+        save_image(img, out)
     finally:
         bpy.data.images.remove(img)
     return {
@@ -1151,6 +1484,34 @@ def _gltf_images(tex):
     else:
         raise OpError("this glTF exporter cannot add WebP with a PNG or JPEG fallback")
     return options
+
+
+def _posed_skins(objs):
+    """Corners of every skinned mesh as it stands now, copies included, in glTF axes.
+
+    The file keeps the rest pose and the bones' motion apart, so its own numbers miss the bend."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    wanted, out = set(objs), []
+    for inst in deps.object_instances:
+        o = inst.object.original
+        if o.type != "MESH" or not any(m.type == "ARMATURE" and m.object for m in o.modifiers):
+            continue
+        if o not in wanted and not (inst.is_instance and inst.parent and inst.parent.original in wanted):
+            continue
+        me = inst.object.to_mesh()
+        try:
+            co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+            me.vertices.foreach_get("co", co)
+        finally:
+            inst.object.to_mesh_clear()
+        if not len(co):
+            continue
+        m = np.array(inst.matrix_world)
+        p = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        lo, hi = p.min(0), p.max(0)
+        # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
+        out.append(([lo[0], lo[2], -hi[1]], [hi[0], hi[2], -lo[1]]))
+    return {"boxes": out, "frame": _scene().frame_current}
 
 
 def op_export_gltf(args):
@@ -1212,27 +1573,21 @@ def op_export_gltf(args):
             else:
                 o["collider"] = old
     doc, textures = _read_export(out)
-    mesh_nodes = [node for node in doc.get("nodes", []) if "mesh" in node]
-    emitted = {node.get("name") for node in mesh_nodes}
-    # Bounds and vertex counts describe Blender's evaluated pose. Rest-pose accessors miss skin deformation.
-    mesh_types = ("MESH", "CURVE", "SURFACE", "FONT")
-    geometry = [o for o in objs if o.name in emitted and o.type in mesh_types]
-    stats = _mesh_stats(geometry, mesh_types)
-    lo, hi = stats["bounds_min"], stats["bounds_max"]
-    # Blender is +Z up; glTF is +Y up with +Z forward: (x, y, z) -> (x, z, -y).
-    stats["bounds_min"] = [lo[0], lo[2], -hi[1]]
-    stats["bounds_max"] = [hi[0], hi[2], -lo[1]]
+    emitted = {node.get("name") for node in doc.get("nodes", []) if "mesh" in node}
+    names_in = {node.get("name") for node in doc.get("nodes", [])}
+    stats = gltf_measure.measure(out, doc, _posed_skins(objs) if doc.get("skins") else None)
     keep = {"ARMATURE"} | ({"CAMERA"} if args.get("cameras") else set()) | ({"LIGHT"} if args.get("lights") else set())
-    stats["objects"] = [o.name for o in objs if o.name in emitted or o.type in keep]
+    stats["objects"] = [o.name for o in objs if o.name in emitted or o.type in keep
+                        or (o.instance_type == "COLLECTION" and o.instance_collection and o.name in names_in)]
     stats["textures"] = textures
     stats["materials"] = len(doc.get("materials", []))
-    stats["triangles"] = _triangle_count(doc, mesh_nodes)
+    # The parts of a placed collection are checked too, once each, however many copies there are.
+    parts = [p for o in objs if o.instance_type == "COLLECTION" and o.instance_collection for p in o.instance_collection.all_objects]
+    geometry = [o for o in dict.fromkeys([*objs, *parts]) if o.name in emitted and o.type == "MESH"]
     # Check what was written: evaluated meshes (modifiers applied), as triangles.
     warnings = []
     deps = bpy.context.evaluated_depsgraph_get()
     for o in geometry:
-        if o.type != "MESH":
-            continue
         ev = o.evaluated_get(deps)
         me = ev.to_mesh()
         try:
@@ -1240,6 +1595,12 @@ def op_export_gltf(args):
         finally:
             ev.to_mesh_clear()
     out_doc = {"output": out, "stats": stats, "collider": collider}
+    if args.get("animations", True):
+        loose = [o.name for o in objs if o.rigid_body and o.rigid_body.type == "ACTIVE" and not o.rigid_body.kinematic
+                 or any(m.type in {"CLOTH", "SOFT_BODY"} for m in o.modifiers)]
+        if loose:
+            warnings.append(f"{', '.join(loose[:10])}: moved by physics, which glTF cannot hold, so it stands still in this file. "
+                            "Turn it into keys with sim_to_keys, then export again")
     if warnings:
         out_doc["warnings"] = warnings
     return out_doc
@@ -1249,22 +1610,43 @@ def op_keyframe(args):
     """Key an object's transform at a frame (for glTF animation clips and sprite frames)."""
     o = _obj(_name(args))
     frame = _int(args, "frame", 1, 0, 100000)
-    keyed = []
+    keyed, paths = [], set()
+    if any(getattr(o, lock)[i] for _, lock in LOCKS for i in range(3)):
+        was = _pose_of(o)
+        _apply_transform_args(o, args)
+        _respect_locks(o, was)
     for key, path in (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale")):
         if key in args:
             _apply_transform_args(o, {key: args[key]})
             o.keyframe_insert(data_path=path, frame=frame)
             keyed.append(key)
-    if not keyed:
-        raise OpError("give at least one of location, rotation_deg, scale")
+            paths.add(path)
+    held = not keyed
+    if held:
+        # As pressing I in Blender: the pose it has now, on what already moves or else on everything.
+        moving = {f.data_path for f in _fcurves(o.animation_data)} if o.animation_data and o.animation_data.action else set()
+        every = (("location", "location"), ("rotation_deg", "rotation_euler"), ("scale", "scale"))
+        for key, path in [k for k in every if k[1] in moving] or every:
+            o.keyframe_insert(data_path=path, frame=frame)
+            keyed.append(key)
+            paths.add(path)
     interp = _choice(args, "interpolation", "LINEAR", ("LINEAR", "BEZIER", "CONSTANT"))
     ad = o.animation_data
     if ad and ad.action:
         for fc in _fcurves(ad):
+            if fc.data_path not in paths:
+                continue  # other motion at this frame keeps its own style
             for kp in fc.keyframe_points:
-                if int(round(kp.co[0])) == frame:
+                if abs(kp.co[0] - frame) < 1e-4:
                     kp.interpolation = interp
-    return {"name": o.name, "frame": frame, "keyed": keyed}
+    out = {"name": o.name, "frame": frame, "keyed": keyed}
+    if held:
+        out["pose"] = f"no place, turn or size was given, so this keys the pose it has now, at scene frame {_scene().frame_current}"
+    others = sorted({round(k.co[0], 3) for f in _fcurves(o.animation_data) if f.data_path in paths for k in f.keyframe_points} - {float(frame)})
+    if others:
+        out["other_keys"] = others[:40]
+        out["note"] = "this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}"
+    return out
 
 
 def _fcurves(ad):
@@ -1285,12 +1667,25 @@ def _fcurves(ad):
 
 def op_set_timeline(args):
     scene = _scene()
-    start = _int(args, "frame_start", 1, 0, 100000)
-    end = _int(args, "frame_end", 24, start, start + 10000)
+    if not args:
+        raise OpError("give at least one of frame_start, frame_end, fps, frame")
+    # What is not mentioned stays as it is. Only a frame left outside a new range moves, to its start.
+    start = _int(args, "frame_start", scene.frame_start, 0, 100000)
+    end = _int(args, "frame_end", scene.frame_end, start, start + 10000)
+    fps = _int(args, "fps", scene.render.fps, 1, 240)
+    frame = _int(args, "frame", start if ("frame_start" in args or "frame_end" in args) and not start <= scene.frame_current <= end else scene.frame_current, -1048574, 1048574)
+    was = scene.frame_current
     scene.frame_start, scene.frame_end = start, end
-    scene.render.fps = _int(args, "fps", 24, 1, 240)
-    scene.frame_set(start)
-    return {"frame_start": start, "frame_end": end, "fps": scene.render.fps}
+    if "fps" in args:
+        scene.render.fps, scene.render.fps_base = fps, 1.0
+    scene.frame_set(frame)
+    played = Playback(scene).to(frame) if frame != was else None
+    out = {"frame_start": start, "frame_end": end, "fps": round(fps / scene.render.fps_base, 3), "frame": scene.frame_current}
+    if "frame" not in args and was != frame:
+        out["note"] = f"frame {was} is outside the new range, so the scene went to frame {frame}"
+    if played is not None:
+        out["physics"] = f"played from frame {played} to {frame}, so it is where it should be"
+    return out
 
 
 def op_save_blend(args):
@@ -1366,6 +1761,10 @@ from . import ops_look  # noqa: E402
 OPS.update(ops_editable.OPS)
 OPS.update(ops_look.OPS)
 
+from . import ops_building  # noqa: E402
+
+OPS.update(ops_building.OPS)
+
 from . import ops_framing, ops_layout, ops_review, ops_tree  # noqa: E402
 
 for _m in (ops_tree, ops_layout, ops_framing, ops_review):
@@ -1393,9 +1792,9 @@ from . import ops_vehicle  # noqa: E402
 
 OPS.update(ops_vehicle.OPS)
 
-from . import ops_garment, ops_marks, ops_signal  # noqa: E402
+from . import ops_garment, ops_keys, ops_marks, ops_picture, ops_signal  # noqa: E402
 
-for _m in (ops_garment, ops_marks, ops_signal):
+for _m in (ops_garment, ops_keys, ops_marks, ops_picture, ops_signal):
     OPS.update(_m.OPS)
 OPS.update(ops_drive.OPS)
 OPS.update(ops_rig.OPS)

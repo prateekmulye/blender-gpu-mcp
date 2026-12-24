@@ -4,7 +4,7 @@
 
 By default the server lists 29 tools (24 KB). Turning on all optional toolsets lists 271 tools (427 KB). `serve --compact` lists 6 tools (4 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
-Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
+Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
 ## Tools
 
@@ -18,7 +18,7 @@ Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#bru
 | `set_material` | Principled BSDF that exports to glTF PBR, plus the 5.x inputs where available |
 | `add_modifier` | Bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate (bounded) |
 | `add_light`, `set_camera`, `set_world` | Lighting and framing |
-| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip |
+| `keyframe`, `set_timeline` | Transform animation, exported as a glTF animation clip. `set_timeline` also goes to a frame, and keeps what you do not give |
 | `import_model` | `.glb .gltf .obj .fbx .stl .ply`, and Gaussian splats on 5.3 |
 | `render` | PNG with Cycles (GPU), EEVEE or Workbench; `return_image` lets the model see it |
 | `render_sprites` | 1, 4 or 8 directions × frames into one transparent atlas |
@@ -117,6 +117,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 | `armature_new` | A skeleton from a bone list in one call (heads, tails, parents, roll, deform) |
 | `rig_bind` | Skins meshes with automatic (heat), envelope or empty weights and reports weighted vertices per bone and any left unweighted |
 | `pose_keys` | Up to 512 bone poses per call, with interpolation, easing and looping |
+| `edit_keys` | Moves, stretches, copies or deletes keys that already exist, on objects, bones or any setting; refuses to land on other keys |
 | `animate` | Keys any animatable setting by address: object transforms, light energy, material inputs, shape key values, camera lens, modifier settings |
 | `shape_key` | A morph target from a box or vertex group (move or scale, soft falloff) |
 | `nla_strip` | Lays actions out as NLA strips (repeat, scale, blend) |
@@ -133,6 +134,7 @@ Blender runs most of these strokes itself. Its hair brushes, and its sculpt, col
 
 | Tool | What it does |
 |---|---|
+| `job` | Run a long render, bake or simulation in the background: ask how far it is, wait, stop, continue after a disconnect or crash, set a time limit |
 | `render_animation` | Render a timeline or sequencer edit with sound to H.264 MP4/MKV, VP9 WebM or ProRes MOV, or write a PNG/JPEG/EXR/WebP image sequence. Range and nominal integer fps apply to this render only. The video reply includes the scene divisor `fps_base`. The configured rate is `fps / fps_base`, including when `fps` is overridden. Video requires `step=1`. Larger steps sample image sequences only. |
 | `render_passes` | One frame with depth, mist, normal, position, vector, UV, AO, emission, shadow, light components, index and cryptomatte passes in a multilayer EXR; returns the channel list |
 | `camera_lens` | Perspective, orthographic or panoramic; focal length, sensor, clipping, shift and depth of field, checked before anything changes |
@@ -385,6 +387,20 @@ Trees grow from a seed: `blossom` (cherry), `oak`, `maple`, `birch`, `broadleaf`
 
 `tests/editable_e2e.py` plays the whole exchange on two scenes. The steps by hand run as a script in a Blender without the add-on, and another script reads the results. No artist has tried it yet. Limits: one level of land per world, bridges are straight from above, plants do not move in the wind yet, and where plants grow follows rules of thumb, not a measured ecology.
 
+### buildings
+
+**`buildings` toolset**: houses, temples, workshops and small towns that stay editable (enable with `toolsets {"enable":["buildings"]}`):
+
+| Tool | What it does |
+|---|---|
+| `building_make` | Makes or changes one building from a short line: 12 styles, bays, floors, roof shape and curve, what fills each bay, colours. Send the same id with one setting to change it. |
+| `town_make` | A street, crossroads, market square, farmyard or block of flats on uneven ground, with varied buildings, stalls, benches, lamps and fences. More houses leave the first ones in place. |
+| `building_check` | Walks from the way in to every door, swings each door through its arc, looks through every opening, and names what hangs in the air or stands out of line. |
+
+A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buildings live inside an editable world, so `world_plan`, `world_state`, `world_own`, undo and the questions about handwork work on them too, and other parts of a world can stand beside them. A building can join the end of a bridge or the side of another one.
+
+`tests/buildings_e2e.py` plays the change from three to five bays after a lantern was hung, a post repainted and a chair moved by a script in plain Blender; no artist has tried it yet. It ran on Linux with a CPU only. Limits: buildings are shells without rooms or furniture inside, floor plans are rectangles, a building stands on one level, and streets do not climb steps. For a city of thousands of simple blocks use `city_new`.
+
 ### layout
 
 **`layout` toolset**: how a scene is put together, where things stand and what the camera sees (enable with `toolsets {"enable":["layout"]}`):
@@ -410,6 +426,7 @@ The three checks and `scene_tree` change nothing, and the sheet puts the camera 
 | `surface_bake` | Any Principled material to base color, occlusion-roughness-metallic, normal, emission, height and alpha maps, or a detailed mesh onto a simple one |
 | `surface_tile` | A photo or generated swatch to a seamless texture set |
 | `surface_views` | Depth, normal, edge and inpainting pictures from all sides, one by one and as one sheet |
+| `show_picture` | A still, numbered pictures or a movie on a new screen or on an object, playing at the right frame. With `replaces`, another file for a picture a material already uses |
 | `surface_project` | Finished pictures back onto the mesh: checked against depth, matched in exposure, blended across views; `fill` adds only what is missing |
 | `surface_check` | Renders the painted mesh from the same cameras and scores it against the pictures |
 
@@ -536,7 +553,8 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 - **Six tools that reach all the rest.** `serve --compact` lists `find_tools`, `run_tool`, `guide`, `list_objects`, `scene_check` and `render`. The model searches in everyday words ("make the flag wave in the wind"), gets the matching tools with their arguments, and runs one by name.
 - **Safe argument repair.** Small models slip: a color as `"#ff0000"`, a list as text, `colour` for `base_color`. The server fixes a slip only when there is one possible meaning, says in the reply what it changed, and never touches valid arguments. Anything that would need a guess is refused, with "did you mean" and the full list of arguments.
-- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. Replies give the object's size, bottom and top.
+- **One change asked for, one change made.** Settings a call does not mention stay as they are, and the reply lists what changed, from what to what. What an artist has locked in Blender is not moved. A test asks every setting tool for one setting at a time and fails when anything else moves ([checked](PROOF.md#reliability)).
+- **No sums to place things.** `add_primitive` and `transform` take `"on": "ground"` or `"on": "Table"` and set the exact height from the real surface, turned or curved. `bottom` puts an object at a height, and `move_by` moves it by meters in the world, whatever its parent does. Replies give the object's size, bottom and top, and name anything else that decides where it is.
 - **Eyes for models without vision.** `scene_check` measures the picture: which objects are in frame and how large, what hides them, what floats or cuts into something else, and whether it is too dark or blown out. It says what to fix.
 - **The skills work in every client.** All skills and roles from the Claude Code plugin are served as MCP prompts and resources, and through the `guide` tool for clients that have neither.
 

@@ -19,5 +19,8 @@
  {"claim": "Picking edges by area picks edges", "test": "tests/workspaces/02_modeling.py", "line": "\"boundary_edges\"] == before + 8"},
  {"claim": "In the official MCP conformance suite, revision 2025-11-25, nothing fails outside a published list with a reason for each: scenarios that need test-only tools, and features the server does not announce", "test": "tests/mcp_conformance.py", "line": "assert code == 0", "short": "The official MCP conformance suite finds no failure outside a published list of reasons", "headline": 16.5},
  {"claim": "Every message the server sent in the MCP conformance suite follows the official schema", "test": "tests/mcp_conformance.py", "line": "assert len(schema) >= 25 and wrong == []", "unit": "scenarios"},
- {"claim": "Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite", "test": "tests/mcp_conformance.py", "line": "assert name in clean"}
+ {"claim": "Starting up, ping, the lists of tools, resources and prompts, and protection against DNS rebinding pass the official MCP conformance suite", "test": "tests/mcp_conformance.py", "line": "assert name in clean"},
+ {"claim": "Every tool has a card that says when to use it, when another tool fits better, and what it cannot do", "test": "tests/tool_cards.py", "line": "assert not thin, thin"},
+ {"claim": "The help for every tool lists exactly the settings the server takes", "test": "tests/tool_cards.py", "line": "assert set(c[\"args\"]) == set(schemas[t][\"inputSchema\"].get(\"properties\", {})), t"},
+ {"claim": "Over HTTP a client gets the same short tool list as over stdio, and can still run every tool", "test": "tests/tool_cards.py", "line": "assert [t for t in web[1][\"result\"][\"tools\"] if t[\"name\"] != \"run_tool\"] == default[\"result\"][\"tools\"]"}
 ]

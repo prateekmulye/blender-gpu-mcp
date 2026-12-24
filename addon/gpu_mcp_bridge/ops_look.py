@@ -166,13 +166,31 @@ def _fed_by(s):
     return ", ".join(names) or None
 
 
+def _acts(d):
+    """Where an ID keeps its actions: itself and its strips."""
+    a = d.animation_data
+    return [x for x in ([a, *(k for t in a.nla_tracks for k in t.strips)] if a else []) if x.action]
+
+
 def _moving(m, s):
+    """What sets this input over time: keys, a driver or nothing."""
     a = m.node_tree.animation_data
     if a is None or s.links:
-        return False
+        return None
     path = s.path_from_id("default_value")
-    acts = [x for x in [a.action, *(k.action for t in a.nla_tracks for k in t.strips)] if x]
-    return any(d.data_path == path for d in a.drivers) or any(c.data_path == path for x in acts for c in _curves(x))
+    if any(d.data_path == path for d in a.drivers):
+        return "driver"
+    return "keys" if any(c.data_path == path for x in _acts(m.node_tree) for c in _curves(x.action)) else None
+
+
+def _motion(m):
+    """Keys and drivers of a material, to tell whether somebody changed them."""
+    out = []
+    for d in (m, m.node_tree):
+        out += [[c.data_path, c.array_index, [[*k.co, *k.handle_left, *k.handle_right, k.interpolation] for k in c.keyframe_points]] for x in _acts(d) for c in _curves(x.action)]
+        out += [[c.data_path, c.array_index, c.driver.type, c.driver.expression, [[v.name, v.type, *(str((t.id, t.data_path, t.transform_type)) for t in v.targets)] for v in c.driver.variables]]
+                for c in (d.animation_data.drivers if d.animation_data else ())]
+    return out
 
 
 # ---------------------------------------------------------------- the node
@@ -464,8 +482,9 @@ def _work(args):
         n, s = _target(m, x)
         if i in m.node_tree.nodes:
             raise OpError(f"{m.name} has a node called {i} already, so choose another id")
-        if _moving(m, s):
-            raise OpError(f"{s.name} on {_called(n)} is animated, and a node in front of it would hide its keys. Change the keys instead")
+        by = _moving(m, s)
+        if by:
+            raise OpError(f"{s.name} on {_called(n)} is {'driven' if by == 'driver' else 'animated'}, and a node in front of it would hide its {by}. Change the {by} instead")
         kind = "color" if s.type == "RGBA" else "value"
         new = _fields(x, kind, i, o)
         if not new:
@@ -534,9 +553,26 @@ def _copy(m):
     return c
 
 
+def _own_keys(m):
+    """Blender lets a copied material share its keys; editing one would then move the other."""
+    mine = {}
+    for d in (m, m.node_tree):
+        for x in _acts(d):
+            was, slot = x.action, x.action_slot.identifier if x.action_slot else None
+            if was not in mine:
+                mine[was] = was.copy()
+            x.action = mine[was]
+            if slot:
+                x.action_slot = x.action.slots[slot]
+
+
 def _drop(m):
     groups = [n.node_tree for n in m.node_tree.nodes if n.get(TAG) and n.node_tree]
+    acts = {x.action for d in (m, m.node_tree) for x in _acts(d)}
     bpy.data.materials.remove(m)
+    for a in acts:
+        if not a.users:
+            bpy.data.actions.remove(a)
     _clear(groups)
 
 
@@ -544,6 +580,7 @@ def _commit(p, why):
     m, o, book = p.m, p.o, p.book
     if p.own:
         m = _copy(p.m)
+        _own_keys(m)
         was = _give(o, p.slots, m)
         m.name = f"{o.name} {p.m.name}"[:63]
     spare = m.copy()  # if anything fails, the material is this one again
@@ -591,7 +628,7 @@ def _commit(p, why):
     _clear(dead)
     if p.way == "undo" and "own" in step and isinstance(m.get("bgmcp_looks_from"), bpy.types.Material):
         first = m["bgmcp_looks_from"]
-        if first.node_tree and _print(first.node_tree) == _print(m.node_tree):
+        if first.node_tree and _print(first.node_tree) == _print(m.node_tree) and _motion(first) == _motion(m):
             for i, link in step["own"]:
                 if o.material_slots[i].link != link:
                     o.material_slots[i].material = None

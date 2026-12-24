@@ -24,7 +24,7 @@ import math
 import bpy
 import mathutils
 
-from .ops import OpError, _choice, _name, _obj
+from .ops import OpError, _choice, _name, _obj, _pose_of, _respect_locks
 
 # bpy.data collections an address may start from. No texts, libraries,
 # screens, window managers, workspaces, sounds or cache files.
@@ -572,7 +572,10 @@ def op_set_props(args):
     target = _resolve(args.get("target", ""))
     if not hasattr(target, "bl_rna") or isinstance(target, bpy.types.bpy_prop_collection):
         raise OpError("target must be a single item, not a list or a plain value")
+    was = _pose_of(target) if isinstance(target, bpy.types.Object) else None
     done = _apply_props(target, args.get("props"), str(args["target"]))
+    if was:
+        _respect_locks(target, was)
     return {"target": args["target"], "set": done}
 
 

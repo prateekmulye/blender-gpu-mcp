@@ -2,9 +2,11 @@
 //! Logs go to stderr only, so stdout stays a clean protocol channel.
 
 use std::io::{self, BufRead, Write};
+use std::sync::Arc;
 
 use serde_json::{json, Value};
 
+use crate::desk::Desk;
 use crate::{guide, tools};
 
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -18,7 +20,7 @@ Each export writes <name>.asset.json with checksums, stats and a budget check; a
 The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
 and keep it current. The server autosaves after changes and brings the scene back by itself after a crash; \
 use checkpoint before risky changes and batch with atomic for all-or-nothing edits. \
-find_tools turns a plain sentence into the right tool and its arguments; guide has the know-how for each kind of job (film, camera, light, characters, effects, games).";
+find_tools turns a plain sentence into the right tool and its arguments; guide has the know-how for each kind of job (film, camera, light, characters, effects, games) and, by a tool's name, when to pick it and an example.";
 
 const COMPACT_INSTRUCTIONS: &str = "Makes 3D scenes, animation and renders in a local Blender. \
 Work one step at a time: 1) find_tools with a plain sentence, 2) run_tool with the name and args it shows, 3) read the reply, then the next step. \
@@ -67,6 +69,11 @@ pub fn handle(
                 capabilities["prompts"] = json!({});
                 capabilities["resources"] = json!({});
             }
+            let instructions = if sess.reach_all {
+                format!("{instructions} Every tool can be called, listed or not: run the ones you don't see with run_tool.")
+            } else {
+                instructions.to_string()
+            };
             Ok(json!({
                 "protocolVersion": version,
                 "capabilities": capabilities,
@@ -117,26 +124,7 @@ pub fn handle(
                 if sess.enabled != before {
                     *changed = true;
                 }
-                Ok(match res {
-                    Ok(out) => {
-                        let mut content = vec![json!({"type": "text", "text": out.text})];
-                        if let Some(png) = out.image_png {
-                            content.push(tools::image_content(&png));
-                        }
-                        if structured {
-                            let sc = if out.structured.is_object() {
-                                out.structured
-                            } else {
-                                json!({"result": out.structured})
-                            };
-                            json!({"content": content, "structuredContent": sc, "isError": false})
-                        } else {
-                            // Text only by default: structuredContent may repeat the same data.
-                            json!({"content": content, "isError": false})
-                        }
-                    }
-                    Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
-                })
+                return Some(reply(&id, res, structured));
             }
         }
         _ => Err((-32601, format!("method not found: {method}"))),
@@ -149,12 +137,48 @@ pub fn handle(
     })
 }
 
-pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
-    let stdin = io::stdin();
-    let mut stdout = io::stdout().lock();
-    let mut reader = stdin.lock();
+/// The answer to a tool call.
+pub fn reply(id: &Value, res: Result<tools::Outcome, String>, structured: bool) -> Value {
+    let result = match res {
+        Ok(out) => {
+            let mut content = vec![json!({"type": "text", "text": out.text})];
+            if let Some(png) = out.image_png {
+                content.push(tools::image_content(&png));
+            }
+            if structured {
+                let sc = if out.structured.is_object() {
+                    out.structured
+                } else {
+                    json!({"result": out.structured})
+                };
+                json!({"content": content, "structuredContent": sc, "isError": false})
+            } else {
+                // Text only by default: structuredContent may repeat the same data.
+                json!({"content": content, "isError": false})
+            }
+        }
+        Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
+    };
+    json!({"jsonrpc": "2.0", "id": id, "result": result})
+}
+
+/// Requests are answered in the order they came, by one worker. Reading goes on
+/// meanwhile, so a client can ask for a sign of life, take a call back, or ask
+/// about a job while Blender is busy.
+pub fn serve(sess: tools::Session, structured: bool) -> io::Result<()> {
+    let desk = Desk::new(sess, structured);
+    let (queue, work) = std::sync::mpsc::channel::<Value>();
+    let worker = {
+        let desk = desk.clone();
+        std::thread::spawn(move || {
+            for msg in work {
+                answer(&desk, &msg);
+            }
+        })
+    };
+    let mut asides = Vec::new();
+    let mut reader = io::stdin().lock();
     let mut buf = Vec::new();
-    let mut changed = false;
     loop {
         buf.clear();
         let n = (&mut reader)
@@ -169,51 +193,67 @@ pub fn serve(mut sess: tools::Session, structured: bool) -> io::Result<()> {
             if !buf.ends_with(b"\n") {
                 reader.read_until(b'\n', &mut sink)?;
             }
-            write_msg(
-                &mut stdout,
+            say(
                 &json!({"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"request too large"}}),
-            )?;
+            );
             continue;
         }
         if buf.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        let reply = match serde_json::from_slice::<Value>(&buf) {
-            Ok(Value::Array(batch)) => {
-                let out: Vec<Value> = batch
-                    .iter()
-                    .filter_map(|m| handle(&mut sess, m, structured, &mut changed, stdout_notify()))
-                    .collect();
-                if out.is_empty() {
-                    None
-                } else {
-                    Some(Value::Array(out))
-                }
-            }
-            Ok(msg) => handle(&mut sess, &msg, structured, &mut changed, stdout_notify()),
-            Err(_) => Some(
-                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}),
-            ),
+        let Ok(msg) = serde_json::from_slice::<Value>(&buf) else {
+            say(
+                &json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}),
+            );
+            continue;
         };
-        if let Some(r) = reply {
-            write_msg(&mut stdout, &r)?;
-        }
-        if changed {
-            changed = false;
-            write_msg(
-                &mut stdout,
-                &json!({"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}),
-            )?;
+        let aside = msg["method"] == "ping"
+            || msg["method"] == "notifications/cancelled"
+            || crate::desk::is_job(&msg);
+        if aside {
+            let desk = desk.clone();
+            asides.retain(|t: &std::thread::JoinHandle<()>| !t.is_finished());
+            asides.push(std::thread::spawn(move || answer(&desk, &msg)));
+        } else {
+            let _ = queue.send(msg);
         }
     }
-    sess.bridge.close();
+    drop(queue);
+    let _ = worker.join();
+    for t in asides {
+        let _ = t.join();
+    }
+    desk.leave();
     Ok(())
 }
 
+fn answer(desk: &Arc<Desk>, msg: &Value) {
+    let mut changed = false;
+    let reply = match msg {
+        Value::Array(batch) => {
+            let out: Vec<Value> = batch
+                .iter()
+                .filter_map(|m| desk.handle(m, &mut changed, stdout_notify()))
+                .collect();
+            (!out.is_empty()).then_some(Value::Array(out))
+        }
+        msg => desk.handle(msg, &mut changed, stdout_notify()),
+    };
+    if let Some(r) = reply {
+        say(&r);
+    }
+    if changed {
+        say(&json!({"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}));
+    }
+}
+
+/// One whole line at a time, whichever thread speaks.
+fn say(v: &Value) {
+    let _ = write_msg(&mut io::stdout().lock(), v);
+}
+
 fn stdout_notify() -> Notify {
-    Box::new(|v: &Value| {
-        let _ = write_msg(&mut io::stdout(), v);
-    })
+    Box::new(say)
 }
 
 fn write_msg(out: &mut impl Write, v: &Value) -> io::Result<()> {
@@ -284,6 +324,7 @@ mod tests {
             "world_state",
             "scene_tree",
             "layout_check",
+            "building_check",
         ];
         for name in reads
             .into_iter()

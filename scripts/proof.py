@@ -182,6 +182,8 @@ def run_one(name, path, args, exe, who):
             call = json.loads(line)
             (good if call["ok"] else refused)[call["tool"]] += 1
         if good:
+            if os.environ.get("BGMCP_CALLS"):  # scripts/catalog.py picks each tool's example from these
+                shutil.copy(log, Path(os.environ["BGMCP_CALLS"]) / f"{name}.jsonl")
             tools = {t: {"ok": good[t], "refused": refused[t]} for t in sorted({*good, *refused})}
             (PROOF / f"{name}.json").write_text(json.dumps({"suite": rel, "tools": tools}, indent=1) + "\n")
         home.mkdir(parents=True, exist_ok=True)
@@ -243,7 +245,7 @@ def listed(exe):
 REPO = "https://github.com/prateekmulye/blender-gpu-mcp/blob/main/"
 AREAS = {"core": "Everyday work", "safety": "Safety", "engines": "Game engines", "gpu": "Graphics chip", "any-model": "Works with small models", "precision": "Precision modeling",
          "handoff": "AI video handoff", "together": "Everything in one scene", "impossible": "Impossible geometry", "motion": "Character motion", "rigging": "Character rigs", "crowds": "Crowds", "fluids": "Water, smoke and light",
-         "destruct": "Destruction", "matter": "Natural physics", "vehicles": "Vehicles", "editable": "Editable worlds", "layout": "Placing and checking a scene", "effects": "Clothes, marks, sound and scopes", "footage": "Footage tracking and cut-outs", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
+         "destruct": "Destruction", "matter": "Natural physics", "vehicles": "Vehicles", "editable": "Editable worlds", "buildings": "Buildings and small towns", "layout": "Placing and checking a scene", "effects": "Clothes, marks, sound and scopes", "footage": "Footage tracking and cut-outs", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
 WORDS = {"<": "limit: under", "<=": "limit: at most", ">": "limit: over", ">=": "limit: at least", "==": "must be", "!=": "must not be", "in": "must be one of", "is": "must be"}
 
 

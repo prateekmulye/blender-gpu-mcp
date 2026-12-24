@@ -919,6 +919,12 @@ def op_crumble(args):
     col = _group(args)
     if _note(col)["baked"]:
         raise OpError("this group is already keyed; fracture again with replace first")
+    note = _note(col)
+    kept = note.get("crumble", {})
+    given = {k: v for k, v in args.items() if k != "group"}
+    if "at" in given or "direction" in given:
+        kept = {k: v for k, v in kept.items() if k not in ("at", "direction")}
+    args = {**kept, **given}
     if ("at" in args) == ("direction" in args):
         raise OpError("give at (a point it spreads from) or direction (the way it travels), not both")
     at = mathutils.Vector(_vec(args, "at", None)) if "at" in args else None
@@ -962,8 +968,12 @@ def op_crumble(args):
             _clear_keys(p, ("rigid_body.kinematic",))
             p.rigid_body.kinematic = False
             p.rigid_body.type = "PASSIVE"
-    return {"group": col.name, "crumbling": len(go), "staying": len(pieces) - len(go), "first_frame": first, "last_frame": last,
-            "bonds_released": dropped}
+    _write(col, {**note, "crumble": args})
+    out = {"group": col.name, "crumbling": len(go), "staying": len(pieces) - len(go), "first_frame": first, "last_frame": last,
+           "bonds_released": dropped}
+    if set(kept) - set(given):
+        out["kept"] = {k: v for k, v in kept.items() if k not in given}
+    return out
 
 
 def op_strike(args):

@@ -121,6 +121,13 @@ def validate(f, name, raw):
                     bad.append(f"{f}: {err}")
 
 
+# The example on each tool's card ran once; it has to stay valid when a tool changes.
+if schemas:
+    for name, card in json.loads((root / "src/cards.json").read_text()).items():
+        if "example" in card:
+            checked += 1
+            bad += [f"src/cards.json: {err}" for err in check(schemas[name], card["example"], name)]
+
 # Skill examples should all be valid, so also check that malformed arguments fail.
 if schemas:
     pose = [{"frame": 1, "bones": {"Hand": {"location": [0, 0, 0]}}}]
