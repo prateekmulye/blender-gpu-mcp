@@ -107,6 +107,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/gpu.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # which device renders, and says so
   python3 tests/motion.py target/debug/blender-gpu-mcp "$ws/motion"
   python3 tests/crowds.py target/debug/blender-gpu-mcp "$ws/crowds"
+  python3 tests/dragon.py target/debug/blender-gpu-mcp "$ws/dragon"
   python3 tests/destruct.py target/debug/blender-gpu-mcp "$ws/destruct"
   python3 tests/fluids.py target/debug/blender-gpu-mcp "$ws/fluids"
   python3 tests/rigging.py target/debug/blender-gpu-mcp "$ws/rigging"

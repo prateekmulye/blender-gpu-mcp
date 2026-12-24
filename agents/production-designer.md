@@ -101,6 +101,16 @@ tools:
   - mcp__blender-gpu-mcp__lod_make
   - mcp__plugin_bgmcp_blender-gpu-mcp__world_report
   - mcp__blender-gpu-mcp__world_report
+  - mcp__plugin_bgmcp_blender-gpu-mcp__mountains_new
+  - mcp__blender-gpu-mcp__mountains_new
+  - mcp__plugin_bgmcp_blender-gpu-mcp__mountains_peak
+  - mcp__blender-gpu-mcp__mountains_peak
+  - mcp__plugin_bgmcp_blender-gpu-mcp__mountains_cave
+  - mcp__blender-gpu-mcp__mountains_cave
+  - mcp__plugin_bgmcp_blender-gpu-mcp__plants_clear
+  - mcp__blender-gpu-mcp__plants_clear
+  - mcp__plugin_bgmcp_blender-gpu-mcp__sun_glow
+  - mcp__blender-gpu-mcp__sun_glow
   - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_object
   - mcp__blender-gpu-mcp__impossible_object
   - mcp__plugin_bgmcp_blender-gpu-mcp__impossible_travel

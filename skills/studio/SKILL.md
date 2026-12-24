@@ -57,7 +57,7 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Shot list | story-director | none | `shotlist.json` |
 | Acting per shot | performance-director | animation, advanced | `production/acting/<shot>.md` |
 | Fights, chases, stunts | action-director | animation, motion, render, destruct, video, advanced | `production/action/<seq>.md`, stuntvis scene |
-| Sets and worlds | production-designer | modeling, sculpt, render, vfx, worlds, micro, impossible, studio, advanced | blockout and dressing, `production/look.md` palette |
+| Sets and worlds | production-designer | modeling, sculpt, render, vfx, worlds, micro, impossible, studio, advanced, dragon | blockout and dressing, `production/look.md` palette |
 | Hard-surface props | modeler | modeling, uv, precision, studio, advanced | models with clean UVs |
 | Organic characters | sculptor | modeling, uv, sculpt, brushes, advanced | sculpt, low-poly, normal bake |
 | Materials, look | lookdev-artist | uv, surface, animation, render, interchange, advanced | materials, turntable |
@@ -66,7 +66,7 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Layout and staging | layout-artist | animation, render, video, studio, advanced | cameras per shot, layout animatic |
 | Camera and light plan | cinematographer | animation, render, micro, impossible, video, advanced | lenses, moves, light, review frames |
 | 2D boards | storyboard-artist | grease_pencil, render, video, advanced | drawn boards, board animatic |
-| Animation | character-animator | animation, rigging, motion, crowds, grease_pencil, render, studio, vehicles, vfx, advanced | keyed shots from acting sheets |
+| Animation | character-animator | animation, rigging, motion, crowds, dragon, grease_pencil, render, studio, vehicles, vfx, advanced | keyed shots from acting sheets |
 | Look from words or references | style-director | style, render, advanced | style recipe, measured closeness, sheet |
 | Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
 | Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |

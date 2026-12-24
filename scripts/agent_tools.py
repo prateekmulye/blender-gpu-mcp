@@ -62,7 +62,7 @@ AGENT_TOOLS = {
         "sculpt_detail", "particles", "particles_to_objects", "modifier", "node_graph", "set_props",
         "world_sky", "set_world", "asset_publish", "asset_link",
         "scene_check", "terrain_new", "terrain_erode", "terrain_shape", "terrain_query", "road_new", "city_new", "prop_new",
-        "scatter", "scatter_to_objects", "lod_make", "world_report", "impossible_object", "impossible_travel", "impossible_check",
+        "scatter", "scatter_to_objects", "lod_make", "world_report", "mountains_new", "mountains_peak", "mountains_cave", "plants_clear", "sun_glow", "impossible_object", "impossible_travel", "impossible_check",
         "ambiguous_object", "hyper_object", "hyper_slice", "surface_morph", "time_solid", "portal_pair", "portal_send",
         "micro_stage", "micro_info", "cell_new", "cell_divide", "tissue_new", "virus_new", "dna_new", "branch_new", "crystal_new",
         "crystal_lattice", "snowflake_new", "fibre_new", "pattern_grow", "micro_grow", "micro_swarm", "micro_zoom"]},
@@ -94,7 +94,7 @@ AGENT_TOOLS = {
         "set_timeline", "set_props", "constraint", "render_animation", "render_settings", "gp_new", "gp_draw",
         "gp_frames", "gp_info",
         "biped_new", "rig_map", "motion_import", "clip_retarget", "gait_cycle", "foot_lock", "clip_edit", "clip_use",
-        "motion_info", "face_setup", "face_keys", "lip_sync", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
+        "motion_info", "face_setup", "face_keys", "lip_sync", "dragon_new", "dragon_act", "dragon_fire", "creature_new", "crowd_cast", "crowd_new", "crowd_info",
         "crowd_promote", "asset_override", "walk_path", "look_at", "control_keys", "rig_switch", "rig_transfer", "rig_info",
         "pose_library"]},
     "style-director": {"builtin": WRITE, "mcp": BASE + [
