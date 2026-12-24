@@ -1,18 +1,18 @@
 {
  "suite": "tests/release_gate.py",
  "command": "python3 tests/release_gate.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:26 UTC",
- "seconds": 19,
- "commit": "1c281071b08f",
+ "date": "2026-12-24 05:14 UTC",
+ "seconds": 26,
+ "commit": "99ac30f51c3d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "07ca6282d59cdf11",
- "product": "29846c557ecc2da0",
+ "product": "2654576e20e0d483",
  "calls": 41,
  "refused": 8,
  "claims": [

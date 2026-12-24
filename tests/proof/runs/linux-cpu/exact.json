@@ -1,18 +1,18 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 03:15 UTC",
- "seconds": 14,
- "commit": "3dff5c1ad415",
+ "date": "2026-12-24 05:13 UTC",
+ "seconds": 26,
+ "commit": "99ac30f51c3d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "42a304765a761200",
- "product": "25d5cdbce86f0b39",
+ "tests": "5ed12508c477154e",
+ "product": "2654576e20e0d483",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -81,6 +81,25 @@
    "claim": "When copies keep numbers of their own, an edit stays on its copy after others are deleted",
    "line": "self.close(big[0], there, 1e-9)",
    "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The question says in words where each candidate is, and no two get the same words",
+   "line": "self.assertEqual(len({p[\"where\"] for p in r[\"points\"]}), 6)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len({p['where'] for p in r['points']})",
+     "measured": 6,
+     "is": "==",
+     "limit": 6
+    }
+   ]
+  },
+  {
+   "claim": "The numbers of six candidates far from the camera do not cover each other",
+   "line": "self.assertFalse(new[0] < q[2] and q[0] < new[2] and new[1] < q[3] and q[1] < new[3], (new, q))",
+   "times": 30,
    "checks": []
   }
  ]

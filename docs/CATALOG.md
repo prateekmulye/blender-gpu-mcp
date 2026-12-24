@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,941 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,680 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,817 bytes |
-| `serve --toolsets all` | Everything at once | 293 | 484,529 bytes |
+| `serve --toolsets all` | Everything at once | 293 | 484,563 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,397 bytes |
 
 | Toolset | Tools of its own |
@@ -3029,7 +3029,7 @@ Make one exact edit that was planned, or take it out again (undo) and leave all 
 
 ### exact_options
 
-Close-up pictures for one exact edit. show makes a numbered close-up of each of up to six candidates, one picture of where they all are, one sheet with everything, and the question to ask once. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {"id":"tip","target":"mark:tip","options":[{"name":"one","move":{"by":[1,0,0],"unit":"mm"}},{"name":"three","move":{"by":[3,0,0],"unit":"mm"}}]}.
+Close-up pictures for one exact edit. show makes a numbered close-up of each of up to six candidates, one picture of where they all are, one sheet with everything, and the question to ask once, with words for where each one is. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {"id":"tip","target":"mark:tip","options":[{"name":"one","move":{"by":[1,0,0],"unit":"mm"}},{"name":"three","move":{"by":[3,0,0],"unit":"mm"}}]}.
 
 - **Nearby jobs:** `render` (the whole picture); `look_options` (finishes of a material)
 - **Needs first:** camera
