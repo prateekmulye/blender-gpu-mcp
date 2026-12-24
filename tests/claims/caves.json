@@ -1,0 +1,52 @@
+[
+ {
+  "claim": "No gap: with the hole cut and the rock in place, every edge of ground and rock has a face on both sides, in six directions and on three grid sizes",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(len(open_edges(ground(), rock())), 0, turn)"
+ },
+ {
+  "claim": "A cave asked to be 3.2 m high is at least that from floor to roof all along, measured on the meshes",
+  "test": "tests/caves.py",
+  "line": "self.assertGreaterEqual(min(inside[:-30]), CAVE[\"height\"] - 0.02)"
+ },
+ {
+  "claim": "It is at least as wide as asked, rough walls and all",
+  "test": "tests/caves.py",
+  "line": "self.assertGreaterEqual(sum(got), CAVE[\"width\"] - 0.02)"
+ },
+ {
+  "claim": "One walks in from the meadow without a step of more than 12 cm",
+  "test": "tests/caves.py",
+  "line": "self.assertLess(float(np.abs(np.diff(z)).max()), 0.12)"
+ },
+ {
+  "claim": "Sculpting at the mouth stays, to a tenth of a millimetre",
+  "test": "tests/caves.py",
+  "line": "self.assertLess(float(np.abs(now.reshape(-1, 3) - co).max()), 1e-4)"
+ },
+ {
+  "claim": "Taking a cave out gives the ground back byte for byte",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(digest(ground()), was)"
+ },
+ {
+  "claim": "On a ground of a million points a tunnel takes under 20 seconds",
+  "test": "tests/caves.py",
+  "line": "self.assertLess(time.perf_counter() - t, 20)"
+ },
+ {
+  "claim": "Bushes keep out of the mouth",
+  "test": "tests/caves.py",
+  "line": "self.assertGreater(float(np.hypot(*(co[:, :2] - mouth[:2]).T).min()), CAVE[\"width\"] / 2)"
+ },
+ {
+  "claim": "The same holds in the saved file, read in plain Blender without the add-on",
+  "test": "tests/caves_e2e.py",
+  "line": "assert made[\"torn\"] == 0 and made[\"hidden\"] > 10 and made[\"points\"] == hill[\"points\"], made"
+ },
+ {
+  "claim": "Earth heaped at a mouth and a ledge pulled out inside, both by hand in plain Blender, are still there after the assistant's next change",
+  "test": "tests/caves_e2e.py",
+  "line": "assert kept[\"ledge\"] == before[\"ledge\"] and abs(kept[\"ground_z\"] - before[\"ground_z\"]) < 0.01, kept"
+ }
+]

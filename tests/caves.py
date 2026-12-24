@@ -1,0 +1,322 @@
+"""Blender-side proof for caves and tunnels in editable worlds. Everything is measured on the meshes Blender would draw,
+after modifiers: whether the ground and the rock share every edge, which way the rock faces, how far it is from floor to
+roof, and whether one can walk in without a step.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/caves.py -- [TestClass ...]
+"""
+# proof: in-blender
+import hashlib
+import math
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_editable as E
+
+TMP = tempfile.TemporaryDirectory()
+ops.WORKSPACE = str(Path(TMP.name).resolve())
+call = lambda op, **a: ops.OPS[op](a)
+LAND = {"seed": 4, "size": 120, "resolution": 257, "ground": {"relief": 2, "feature_size": 45}, "hills": [{"id": "hill", "at": [0, 0], "radius": 42, "height": 20}]}
+CAVE = {"id": "den", "from": [-34, 3], "to": [-4, 0], "width": 5, "height": 3.2}
+TUNNEL = {"id": "bore", "from": [-34, 4], "to": [33, -9], "width": 6, "height": 4.2, "through": True}
+
+
+def fresh(**change):
+    call("reset_scene")
+    return call("world_apply", world="Vale", change={**LAND, **change})
+
+
+def change(**c):
+    return call("world_apply", world="Vale", change=c)
+
+
+def plan(**c):
+    return call("world_plan", world="Vale", change=c)
+
+
+def state(name):
+    return {r["id"]: r for r in call("world_state", world="Vale")["caves"]}[name]
+
+
+def drawn(o):
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    m = np.array(o.matrix_world)
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    polys = [tuple(p.vertices) for p in me.polygons]
+    ev.to_mesh_clear()
+    return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3], polys
+
+
+def ground():
+    return E.entity("Vale", "ground")
+
+
+def rock(name="den"):
+    return E.entity("Vale", f"{name}.rock")
+
+
+def open_edges(*objects):
+    """Edges with a face on only one side once points in the same place are one point, leaving out the rim of the map."""
+    where, count, near = [], {}, None
+    for o in objects:  # the ground first; a point of the rock within a tenth of a millimetre of one of its points is that point
+        co, polys = drawn(o)
+        to = []
+        for p in co.tolist():
+            _at, i, gap = near.find(p) if near else (None, 0, 1)
+            to.append(i if gap < 1e-4 else len(where))
+            if gap >= 1e-4:
+                where.append(p)
+        for p in polys:
+            q = [to[i] for i in p]
+            for a, b in zip(q, q[1:] + q[:1]):
+                if a != b:
+                    count[(min(a, b), max(a, b))] = count.get((min(a, b), max(a, b)), 0) + 1
+        near = KDTree(len(where))
+        for i, p in enumerate(where):
+            near.insert(p, i)
+        near.balance()
+    half = LAND["size"] / 2 - 1e-3
+    out = [(where[a], where[b]) for (a, b), n in count.items() if n != 2]
+    return [e for e in out if not all(max(abs(p[0]), abs(p[1])) >= half for p in e)]
+
+
+def tree(*objects):
+    co, polys, n = [], [], 0
+    for o in objects:
+        c, p = drawn(o)
+        co += c.tolist()
+        polys += [[i + n for i in q] for q in p]
+        n += len(c)
+    return BVHTree.FromPolygons(co, polys)
+
+
+def walk(name, t, step=0.1):
+    """Along the way the tool says, from three metres outside its mouth. Foot and roof are measured, not taken from it."""
+    way = np.array(state(name)["way"], float)
+    d = way[0] - way[1]
+    way = np.vstack([way[0] + d / np.linalg.norm(d) * 3, way])
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]
+    at = np.arange(0, s[-1] - 0.5, step)  # not into the wall at the back
+    out = []
+    for q in np.column_stack([np.interp(at, s, way[:, k]) for k in range(3)]):
+        foot = t.ray_cast((q[0], q[1], q[2] + 1.0), (0, 0, -1))
+        roof = t.ray_cast((q[0], q[1], q[2] + 1.0), (0, 0, 1))
+        out.append((q, foot, roof))
+    return at, out
+
+
+def digest(o):
+    me = o.data
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    names = sorted(a.name for a in me.attributes if not a.name.startswith("."))
+    return hashlib.sha256(co.tobytes() + repr((names, len(me.polygons), [m.type for m in o.modifiers])).encode()).hexdigest()
+
+
+class Cave(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        fresh(caves=[CAVE])
+        cls.tree = tree(ground(), rock())
+        cls.at, cls.steps = walk("den", cls.tree)
+
+    def test_ground_and_rock_share_every_edge(self):
+        torn = open_edges(ground(), rock())
+        self.assertEqual(len(torn), 0, torn[:4])
+
+    def test_there_is_a_hole_without_the_rock(self):
+        self.assertGreater(len(open_edges(ground())), 8)
+
+    def test_one_can_walk_in_without_a_step(self):
+        z = np.array([f[0].z for _q, f, _r in self.steps])
+        self.assertLess(float(np.abs(np.diff(z)).max()), 0.12)
+
+    def test_the_roof_is_as_high_as_asked(self):
+        inside = [(r[0].z - f[0].z) for q, f, r in self.steps if r[0] is not None]
+        self.assertGreater(len(inside), 100)
+        self.assertGreaterEqual(min(inside[:-30]), CAVE["height"] - 0.02)
+
+    def test_it_is_as_wide_as_asked(self):
+        way = np.array(state("den")["way"])
+        for k in range(2, len(way) - 3):
+            d = way[k + 1] - way[k - 1]
+            side = np.array([-d[1], d[0], 0]) / np.hypot(d[0], d[1])
+            eye = way[k] + [0, 0, 0.5]
+            got = [self.tree.ray_cast(eye, side * g)[3] for g in (1, -1)]
+            self.assertGreaterEqual(sum(got), CAVE["width"] - 0.02)
+
+    def test_the_rock_faces_the_one_who_stands_in_it(self):
+        away = 0
+        for q, f, r in self.steps[60:-10]:
+            for turn in np.linspace(0, 2 * math.pi, 12, endpoint=False):
+                ray = np.array([math.cos(turn), math.sin(turn) * 0.7, math.sin(turn)])
+                hit = self.tree.ray_cast((q[0], q[1], q[2] + 1.2), ray)
+                away += hit[0] is not None and hit[1].dot(ray.tolist()) > 0
+        self.assertEqual(away, 0)
+
+    def test_daylight_only_comes_from_the_mouth(self):
+        q = self.steps[len(self.steps) * 2 // 3][0]
+        out = sum(self.tree.ray_cast((q[0], q[1], q[2] + 1.2), (math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)))[0] is None
+                  for a in np.linspace(0, 2 * math.pi, 24, endpoint=False) for b in np.linspace(-1.4, 1.4, 9))
+        self.assertLessEqual(out, 3)
+
+    def test_state_says_what_was_measured(self):
+        got = state("den")
+        self.assertGreater(got["rock_above_m"], 0.5)
+        self.assertEqual(len(got["mouths"]), 1)
+        self.assertLess(call("world_state", world="Vale")["description"]["caves"][0]["to"][0], 0)
+
+
+class Tunnel(unittest.TestCase):
+    def test_it_goes_right_through(self):
+        fresh(caves=[TUNNEL])
+        t = tree(ground(), rock("bore"))
+        torn = open_edges(ground(), rock("bore"))
+        self.assertEqual(len(torn), 0, torn[:4])
+        self.assertEqual(len(state("bore")["mouths"]), 2)
+        at, steps = walk("bore", t)
+        z = np.array([f[0].z for _q, f, _r in steps])
+        self.assertLess(float(np.abs(np.diff(z)).max()), 0.12)
+        inside = [r[0].z - f[0].z for _q, f, r in steps if r[0] is not None]
+        self.assertGreaterEqual(min(inside), TUNNEL["height"] - 0.02)
+        for q, _f, _r in steps:
+            self.assertIsNone(t.ray_cast((q[0], q[1], q[2] + 1.0), (steps[-1][0] - q) / max(np.linalg.norm(steps[-1][0] - q), 1e-9), max(np.linalg.norm(steps[-1][0] - q) - 0.1, 0))[0] if np.linalg.norm(steps[-1][0] - q) > 0.2 else None)
+
+    def test_every_direction_and_grid_is_whole(self):
+        for k, turn in enumerate((17, 45, 90, 143, 200, 290)):
+            a = math.radians(turn)
+            fresh(resolution=(129, 257, 513)[k % 3], caves=[{"id": "den", "from": [34 * math.cos(a), 34 * math.sin(a)], "to": [3 * math.cos(a), 3 * math.sin(a)], "width": 5, "height": 3}])
+            self.assertEqual(len(open_edges(ground(), rock())), 0, turn)
+
+    def test_a_bend_and_a_chamber(self):
+        fresh(caves=[{**CAVE, "from": [-34, 3], "via": [[-18, 2]], "to": [-6, 12], "room": 11}])
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+        t = tree(ground(), rock())
+        way = np.array(state("den")["way"])
+        eye = way[-1] + (way[-2] - way[-1]) / np.linalg.norm(way[-2] - way[-1]) * 5.5 + [0, 0, 1]
+        wide = [t.ray_cast(eye, (math.cos(a), math.sin(a), 0))[3] or 99 for a in np.linspace(0, math.pi, 7)]
+        self.assertGreater(sorted(wide)[3], 4.5)
+
+
+class Yours(unittest.TestCase):
+    def test_sculpting_stays_and_the_rim_follows_it(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        co = np.empty(len(o.data.vertices) * 3, np.float32)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        mouth = np.array(state("den")["mouths"][0]["at"])
+        lift = 0.6 * np.exp(-((co[:, :2] - mouth[:2] - [2, 0]) ** 2).sum(1) / 4)
+        co[:, 2] += lift
+        o.data.vertices.foreach_set("co", co.ravel())
+        o.data.update()
+        change(light={"elevation": 30})
+        now = np.empty(len(o.data.vertices) * 3, np.float32)
+        o.data.vertices.foreach_get("co", now)
+        self.assertLess(float(np.abs(now.reshape(-1, 3) - co).max()), 1e-4)
+        torn = open_edges(ground(), rock())
+        self.assertEqual(len(torn), 0, torn[:4])
+
+    def test_taking_it_out_leaves_the_ground_as_it_was(self):
+        fresh()
+        was = digest(ground())
+        change(caves=[CAVE])
+        self.assertNotEqual(digest(ground()), was)
+        change(caves=[{"id": "den", "remove": True}])
+        self.assertEqual(digest(ground()), was)
+        self.assertFalse([g for g in bpy.data.node_groups if "openings" in g.name])
+
+    def test_undo_and_redo(self):
+        fresh()
+        was = digest(ground())
+        change(caves=[CAVE])
+        then = digest(ground())
+        for want, how in ((was, {"undo": True}), (then, {"redo": True})):
+            p = call("world_plan", world="Vale", **how)
+            call("world_apply", world="Vale", plan=p["plan"], **how)
+            self.assertEqual(digest(ground()), want)
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
+    def test_a_carved_cave_keeps_its_carving(self):
+        fresh(caves=[CAVE])
+        me = rock().data
+        me.vertices[len(me.vertices) // 2].co.z += 0.4
+        me.update()
+        at = me.vertices[len(me.vertices) // 2].co.copy()
+        change(light={"elevation": 30})
+        self.assertLess((rock().data.vertices[len(me.vertices) // 2].co - at).length, 1e-6)
+        self.assertTrue(plan(caves=[{"id": "den", "width": 6}])["conflicts"])
+
+    def test_the_hill_moves_and_the_cave_goes_with_it(self):
+        fresh(caves=[CAVE])
+        change(hills=[{"id": "hill", "height": 24}])
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
+
+class Refused(unittest.TestCase):
+    def test_too_little_rock_above(self):
+        fresh()
+        got = plan(caves=[{"id": "den", "from": [-34, 3], "to": [50, 3], "width": 5, "height": 3}])["conflicts"]
+        self.assertEqual([c["kind"] for c in got], ["thin_roof"])
+        self.assertIn("at", got[0])
+
+    def test_no_hillside_to_enter(self):
+        fresh(hills=[], ground={"relief": 0.2})
+        self.assertEqual([c["kind"] for c in plan(caves=[CAVE])["conflicts"]], ["no_hillside"])
+
+    def test_a_mouth_in_the_water(self):
+        fresh(ponds=[{"id": "tarn", "at": [-36, 3], "radius": 5}])
+        self.assertEqual([c["kind"] for c in plan(caves=[CAVE])["conflicts"]], ["mouth_in_water"])
+
+    def test_two_caves_that_meet(self):
+        fresh(caves=[TUNNEL])
+        got = plan(caves=[{"id": "den", "from": [3, -36], "to": [-1, 20], "width": 5, "height": 3}])["conflicts"]
+        self.assertEqual([c["kind"] for c in got], ["caves_meet"])
+
+    def test_a_ground_too_coarse_for_it(self):
+        with self.assertRaisesRegex(ops.OpError, "resolution"):
+            fresh(resolution=129, size=1000, caves=[{**CAVE, "width": 4}])
+
+    def test_leaving_it_undug_is_a_choice(self):
+        fresh(hills=[], ground={"relief": 0.2})
+        was = digest(ground())
+        call("world_apply", world="Vale", change={"caves": [CAVE]}, resolve={"cave:den": "allow"}, plan=call("world_plan", world="Vale", change={"caves": [CAVE]}, resolve={"cave:den": "allow"})["plan"])
+        self.assertEqual(digest(ground()), was)
+        self.assertIsNone(state("den")["way"])
+
+
+class Around(unittest.TestCase):
+    def test_plants_keep_out_of_the_mouth(self):
+        fresh(caves=[CAVE], layers=[{"id": "trees", "kind": "bush", "density": 0.5, "spacing": 0.8}])
+        o = E.entity("Vale", "trees")
+        co = np.empty(len(o.data.vertices) * 3)
+        o.data.vertices.foreach_get("co", co)
+        m = np.array(o.matrix_world)
+        co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        self.assertGreater(len(co), 200)
+        mouth = np.array(state("den")["mouths"][0]["at"])
+        self.assertGreater(float(np.hypot(*(co[:, :2] - mouth[:2]).T).min()), CAVE["width"] / 2)
+
+    def test_the_finest_ground_stays_quick_and_light(self):
+        fresh(resolution=1025)
+        t = time.perf_counter()
+        change(caves=[TUNNEL])
+        self.assertLess(time.perf_counter() - t, 20)
+        self.assertLess(len(rock("bore").data.polygons), 60000)
+        self.assertEqual(len(open_edges(ground(), rock("bore"))), 0)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    unittest.main(argv=["caves", *argv], verbosity=2)

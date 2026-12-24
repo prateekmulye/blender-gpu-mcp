@@ -2602,6 +2602,7 @@ OPS.update(ops_exact.OPS)
 from . import ops_water  # noqa: E402  before buildings, so that a list of them reads the water first
 
 from . import ops_building  # noqa: E402
+from . import ops_caves  # noqa: E402,F401  before roads, which may run up to a cave
 from . import ops_routes  # noqa: E402,F401  last of the lists, because a route goes round everything the others make
 
 OPS.update(ops_building.OPS)
