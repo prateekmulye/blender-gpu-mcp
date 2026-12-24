@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 11:36 UTC",
- "seconds": 66,
- "commit": "c9ddc9b8f403",
+ "date": "2026-12-24 12:29 UTC",
+ "seconds": 92,
+ "commit": "ea306923b5b1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "84b0884955b636ce",
- "product": "48fe00fc0acd8b5e",
- "calls": 269,
- "refused": 18,
+ "tests": "f2affcabffd99302",
+ "product": "7f44b47772c58653",
+ "calls": 418,
+ "refused": 69,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -156,6 +156,12 @@
      "limit": 2
     }
    ]
+  },
+  {
+   "claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, also when it is sent again",
+   "line": "twice([gone(n) for n in group], asks=True, again=False)",
+   "times": 3,
+   "checks": []
   }
  ]
 }

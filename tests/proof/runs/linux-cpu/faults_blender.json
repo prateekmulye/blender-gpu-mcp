@@ -1,9 +1,9 @@
 {
  "suite": "tests/faults_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
- "date": "2026-12-24 11:36 UTC",
- "seconds": 5,
- "commit": "c9ddc9b8f403",
+ "date": "2026-12-24 12:14 UTC",
+ "seconds": 6,
+ "commit": "1167a2164dbb",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "0b4dc7783c0175f7",
- "product": "48fe00fc0acd8b5e",
+ "product": "c04036fcfb240b2c",
  "calls": 0,
  "refused": 0,
  "claims": [

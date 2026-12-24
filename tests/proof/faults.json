@@ -2,7 +2,7 @@
  "suite": "tests/faults.py",
  "tools": {
   "add_primitive": {
-   "ok": 266,
+   "ok": 251,
    "refused": 0
   },
   "bake_normals": {

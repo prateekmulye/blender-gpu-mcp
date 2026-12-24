@@ -1,9 +1,9 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-24 10:49 UTC",
- "seconds": 86,
- "commit": "f86d3a811ec3",
+ "date": "2026-12-24 12:32 UTC",
+ "seconds": 63,
+ "commit": "ea306923b5b1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "bf09d9b11a98ee70",
- "product": "c6ad93b9d88f3ec0",
+ "tests": "c3f6c10613f90606",
+ "product": "7f44b47772c58653",
  "calls": 30,
  "refused": 12,
  "claims": [
@@ -34,7 +34,7 @@
    "line": "let (share, missed) = recall(\"problems\", 5 + ALSO);",
    "times": 1,
    "checks": [],
-   "note": "78% in the first five, 85% among all names shown"
+   "note": "80% in the first five, 85% among all names shown"
   },
   {
    "claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so",
