@@ -594,6 +594,9 @@ fn kind(s: &Value, depth: u32) -> String {
         (Some(a), Some(b)) => format!(" {a}..{b}"),
         _ => String::new(),
     };
+    if s["type"].is_array() && crate::schema::kind(s) == "array" {
+        return "\"#rrggbb\" or [4 x number 0..1]".into(); // a color
+    }
     match s.get("type").and_then(Value::as_str).unwrap_or("any") {
         "string" => "text".into(),
         "boolean" => "true|false".into(),

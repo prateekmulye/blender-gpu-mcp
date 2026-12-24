@@ -1488,6 +1488,12 @@ def op_set_material(args):
         # The numbers are linear, and people judge colors as screens show them: 0.4 is not dark.
         srgb = mathutils.Color(args["base_color"][:3]).from_scene_linear_to_srgb()
         out["base_color_on_screen"] = "#" + "".join(f"{round(min(max(c, 0), 1) * 255):02x}" for c in srgb)
+        web = args["base_color"][:3]
+        places = [len(f"{v:.6f}".rstrip("0").partition(".")[2]) for v in web]
+        # 0.439, 0.502, 0.565: each a whole number out of 255, as closely as it was written.
+        if sum(n > 2 for n in places) > 1 and all(n < 2 or abs(v * 255 - round(v * 255)) <= 128 * 10.0 ** -n + 1e-6 for v, n in zip(web, places)):
+            meant = "#" + "".join(f"{round(v * 255):02x}" for v in web)
+            out["color_note"] = f"these numbers look like {meant} divided by 255, but they count as linear, so it shows as {out['base_color_on_screen']}. If {meant} was meant, send that text as base_color"
     if existed:
         out["changed"] = _changes(before, after)
         if not want and slot and slot.material == mat:

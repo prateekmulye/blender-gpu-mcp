@@ -17,7 +17,7 @@ pub(crate) fn vec3(desc: &str) -> Value {
     json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000},"description":desc})
 }
 pub(crate) fn rgba(desc: &str) -> Value {
-    json!({"type":"array","minItems":4,"maxItems":4,"items":{"type":"number","minimum":0,"maximum":1},"description":desc})
+    json!({"type":["array","string"],"minItems":4,"maxItems":4,"items":{"type":"number","minimum":0,"maximum":1},"description":desc})
 }
 pub(crate) fn name(desc: &str) -> Value {
     json!({"type":"string","minLength":1,"maxLength":63,"description":desc})
@@ -271,12 +271,12 @@ fn core_tools() -> Vec<Tool> {
         t("shade", "Flat, smooth or auto-smooth shading.",
           obj(json!({"name":name("Object name."),"mode":{"type":"string","enum":["smooth","flat","auto"]},"angle_deg":{"type":"number","minimum":0,"maximum":180}}), &["name","mode"]), false),
         t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it.",
-          obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("Linear RGBA 0..1, or #rrggbb."),
+          obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("\"#708090\", or linear RGBA."),
                      "metallic":unit("0..1"),"roughness":unit("0..1"),"alpha":unit("0..1"),"transmission":unit("0..1"),
-                     "emission_color":rgba("Linear RGBA."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
+                     "emission_color":rgba("Same."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
                      "dispersion":unit("Transmission dispersion scale."),"thin_wall":unit("0 or 1."),"diffuse_roughness":unit("0..1"),
                      "thin_film_thickness":{"type":"number","minimum":0,"maximum":100000,"description":"Nanometers (iridescence)."},
-                     "coat":unit("Clearcoat weight."),"sheen":unit("Sheen weight.")}), &["name"]), false),
+                     "coat":unit("Clearcoat."),"sheen":unit("Sheen.")}), &["name"]), false),
         t("add_modifier", "Add a bounded modifier. apply bakes it.",
           obj(json!({"name":name("Object name."),"kind":{"type":"string","enum":["bevel","subdivision","solidify","array","mirror","decimate","weld","triangulate"]},
                      "width":{"type":"number","minimum":0,"maximum":10},"segments":{"type":"integer","minimum":1,"maximum":16},
@@ -1380,6 +1380,7 @@ fn asks_attention(v: &Value) -> Vec<String> {
         "note",
         "look_note",
         "moved_in_picture",
+        "color_note",
     ];
     keys.iter()
         .filter_map(|k| Some(format!("{k}: {}", v.get(*k)?.as_str()?)))

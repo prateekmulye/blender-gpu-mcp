@@ -1034,7 +1034,7 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
         return Ok(());
     }
     Err(format!(
-        "Not done yet, nothing was changed: more than one thing here could be meant. {}. Your arguments are right. If the person already said which one, by its name, color or place, or means all of them, send the same call again now and do not ask. Otherwise ask them which one they mean, and do not choose for them",
+        "Not done yet, nothing was changed: hold the person's words against what is here. {}. If their words (a name, a color, a place) fit only one of these, or mean all of them, that is their answer: send the call for it now, and do not ask again. Only if their words fit more than one, ask which, and do not choose for them",
         groups.join(". ")
     ))
 }

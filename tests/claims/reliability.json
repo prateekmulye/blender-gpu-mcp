@@ -88,5 +88,6 @@
  {"claim": "A warning about a step is passed on when the step ran in a batch", "test": "tests/plain_edits.py", "line": "assert said.splitlines()[1].startswith(\"  runs_into: it goes into Jar 4.\") and said.splitlines()[2].startswith(\"1 ok transform\"), said"},
  {"claim": "Making something 20 percent taller works from the size it has, whatever its scale was", "test": "tests/plain_edits.py", "line": "assert near(got[\"size\"], [7, 7, 8.4]) and abs(got[\"bottom\"]) < 1e-3 and \"size_change\" not in got, got"},
  {"claim": "One object points at another to within 0.1 degrees", "test": "tests/plain_edits.py", "line": "assert off(\"Cannon\", [0, -1, 0], [-4, 7, 3]) < 0.1, row(\"Cannon\")"},
- {"claim": "Objects that turn by quaternions, as imported models do, really turn when asked", "test": "tests/plain_edits.py", "line": "assert near(row(\"Cannon\")[\"rotation_deg\"], [0, 0, 90]), (\"really turned\", row(\"Cannon\"))"}
+ {"claim": "Objects that turn by quaternions, as imported models do, really turn when asked", "test": "tests/plain_edits.py", "line": "assert near(row(\"Cannon\")[\"rotation_deg\"], [0, 0, 90]), (\"really turned\", row(\"Cannon\"))"},
+ {"claim": "A color sent as text, such as #708090, is that color on the screen", "test": "tests/plain_edits.py", "line": "assert call(\"set_material\", name=\"Knob\", material=\"Slate\", base_color=\"#708090\")[\"base_color_on_screen\"] == \"#708090\""}
 ]

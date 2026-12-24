@@ -239,7 +239,7 @@ def which():
     for name, other in (("Young oak", "Old oak"), ("leg_R", "leg_L")):
         assert other in s.tool("delete_object", ok=False, name=name)
     said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
-    assert "Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
+    assert "Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask which" in said, said
     assert s.data("list_objects", limit=9) == was
     s.tool("transform", name="Lamp right", location=[3, 1, 0.5])
     s.tool("transform", name="Lamp left", location=[0, 2, 0.5])
