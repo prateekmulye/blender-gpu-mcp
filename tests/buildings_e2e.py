@@ -161,6 +161,10 @@ assert not asked["changed"] and asked["conflicts"], asked
 tool("save_blend", output="6-after-refusals.blend")
 assert read("6-after-refusals.blend")["objects"] == last["objects"], "a refused request changed the scene"
 
+# A model that starts to stack boxes is told of the better way. Other boxes get no such advice.
+assert "building_make" in tool("add_primitive", kind="cube", name="House 1", size=1, location=[200, 0, 0.5])["tip"]
+assert "tip" not in tool("add_primitive", kind="cube", name="Plinth", size=1, location=[204, 0, 0.5])
+
 # 9. A picture.
 tool("set_camera", location=[-15, -23, 6.5], target=[0, 0, 3.6], lens_mm=35)
 tool("add_light", kind="sun", name="Sun", energy=3, rotation_deg=[50, 0, -35])
