@@ -153,7 +153,8 @@ def leave():
     # Nobody comes: it is finished anyway, and found later.
     nxt.tool("transform", name="Box", scale=[1, 1, 2])
     last = job(nxt, "start", tool="render_animation", args=CALL)["job"]
-    nxt.close()
+    nxt.p.stdin.close()
+    nxt.p.wait(timeout=600)  # it stays until all the pictures are there, which takes minutes on a busy computer
     s = serve("leave")
     found = job(s, "status", job=last)
     assert found["state"] == "done" and result(found)["written"] == LAST, found
