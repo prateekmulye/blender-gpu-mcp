@@ -530,13 +530,24 @@ def _print_of(o):
     s = _surface(o)
     if s is not None:
         parts.append(s)
-    if any(m.type == "NODES" for m in o.modifiers) or o.is_instancer:
-        copies = getattr(ev.evaluated_geometry(), "instances_pointcloud", lambda: None)() if hasattr(ev, "evaluated_geometry") else None
-        if copies is not None and "instance_transform" in copies.attributes:
-            a = np.empty(len(copies.points) * 16, np.float32)
-            copies.attributes["instance_transform"].data.foreach_get("value", a)
-            parts.append(a)
+    c = _copies(o)
+    if c is not None:
+        parts.append(c)
     return digest(*parts)
+
+
+def _copies(o):
+    """The matrices of the copies an object carries, one row each, or None."""
+    if o is None or not any(m.type == "NODES" for m in o.modifiers):
+        return None
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    whole = ev.evaluated_geometry()  # the points below are gone when this is
+    copies = whole.instances_pointcloud()
+    if copies is None or "instance_transform" not in copies.attributes:
+        return None
+    a = np.empty(len(copies.points) * 16, np.float32)
+    copies.attributes["instance_transform"].data.foreach_get("value", a)
+    return a.reshape(-1, 16)
 
 
 def _touched(spot):
@@ -721,7 +732,9 @@ def _state(p, args, cam):
     if cam is not None and (args.get("camera") or (args.get("move") or {}).get("space") == "camera"):
         c = cam.data
         out["the camera"] = digest(cam.name, _matrix(cam), [c.type, c.lens, c.ortho_scale, c.shift_x, c.shift_y, c.sensor_width])
-    out[f"the edit {p.id}"] = json.dumps(p.old and [p.old["state"], p.old["rows"], len(p.old["plans"])])
+    note = _entries("notes").get(p.id)
+    note = json.loads(note[1]["json"]) if note else None
+    out[f"the edit {p.id}"] = json.dumps(note and [note["state"], note["rows"], len(note["plans"])])
     return out
 
 
@@ -730,6 +743,7 @@ def _new_rows(p, args, resolve):
         raise OpError("say what to change: move, set or add")
     old = _entries("notes").get(p.id)
     p.old = _load(old) if old else None
+    p.sent = p.old["plans"] if p.old else []
     if p.old and p.old["state"] != "in":
         p.old = None  # taken out, so the id is free again
     if p.old:
@@ -889,7 +903,7 @@ def _measure(p, args, cam, resolve, shoot, commit):
         spot.pts = points.Points(p.copy)
         spot.root = p.copy
     raw, around, pose = Raw(spot), _around(spot), _pose_of(spot.item) if spot.place == "location" else None
-    surface, kept = _surface(spot.obj), {k: _kept_now(q) for k, q in p.keep.items()}
+    surface, copies, kept = _surface(spot.obj), _copies(spot.obj), {k: _kept_now(q) for k, q in p.keep.items()}
     hands = points.handles(spot.pts.data) if spot.pts is not None and spot.pts.kind == "curve" else None
     start = spot.pts.co.copy() if spot.pts is not None else None
     world_was = _place(spot)
@@ -920,7 +934,7 @@ def _measure(p, args, cam, resolve, shoot, commit):
                 if args.get("neighbours") == "refuse" and [i for i in again if i != spot.i]:
                     raise OpError(f"this would bend the curve at {', '.join(spot.pts.address(i) for i in again if i != spot.i)} too, because their handles are automatic. "
                                   "neighbours pin turns those handles into fixed ones first; neighbours show lets them move")
-        _compare(p, spot, surface, world_was)
+        _compare(p, spot, surface, copies, world_was)
         for k, q in p.keep.items():
             if _kept_now(q) != kept[k]:
                 got = resolve.get(f"keep:{k}")
@@ -1034,7 +1048,13 @@ def _lost(p, args):
     p.empty = all(r["before"] == r["after"] for r in p.rows)
 
 
-def _compare(p, spot, surface, world_was):
+def _compare(p, spot, surface, copies, world_was):
+    if copies is not None:
+        c = _copies(spot.obj)
+        if c is None or len(c) != len(copies):
+            p.also["copies"] = f"{0 if c is None else len(c)} copies stand on it instead of {len(copies)}"
+        else:
+            p.also["copies"] = {"changed": int((c != copies).any(axis=1).sum()), "of": len(c)}
     now = _surface(spot.obj)
     if surface is not None and now is not None:
         if len(surface) != len(now):
@@ -1269,7 +1289,7 @@ def _record(p, args, plan):
             have = {(r["rel"], r["field"]) for r in rows}
             rows += [q for q in old["rows"] if (q["rel"], q["field"]) not in have]
             rows = [r for r in rows if r["before"] != r["after"]]
-        note = {"state": "in", "rows": rows, "plans": [*(old["plans"] if old else []), plan][-40:], "meaning": p.meaning or ", ".join(f"{k} {_shown(v)}" for k, v in p.asked.items()),
+        note = {"state": "in", "rows": rows, "plans": [*p.sent, plan][-40:], "meaning": p.meaning or ", ".join(f"{k} {_shown(v)}" for k, v in p.asked.items()),
                 "asked": {k: v for k, v in args.items() if k not in ("plan", "resolve")}, "called": spot.address, "side": spot.side, "sub": spot.sub,
                 "root": spot.obj if spot.pts is not None and spot.obj else spot.root, "scene": old["scene"] if old else None,
                 "was": getattr(p, "first", None) or (old["was"] if old else None), "around": [] if old else p.around_new}

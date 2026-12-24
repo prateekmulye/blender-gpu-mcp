@@ -1,0 +1,72 @@
+[
+ {
+  "claim": "One millimetre along a turned hull that is scaled 1.25 lands within a thousandth of a millimetre, and no other object or point changes",
+  "test": "tests/exact_e2e.py",
+  "line": "assert off < .001, (moved, hull)"
+ },
+ {
+  "claim": "Looking at an edit, in numbers and in close-up pictures, leaves every stored number in the file as it was",
+  "test": "tests/exact_e2e.py",
+  "line": "assert read(\"1-shown\") == zero, \"looking changed the file\""
+ },
+ {
+  "claim": "After an artist reverses a curve and renames it, an old plan writes nothing and says where the point is now",
+  "test": "tests/exact_e2e.py",
+  "line": "assert \"nothing was written\" in said and new in said, said"
+ },
+ {
+  "claim": "A plan sent twice moves the point once",
+  "test": "tests/exact_e2e.py",
+  "line": "assert done[\"changed\"] and again == {**again, \"already_applied\": True, \"changed\": False}, again"
+ },
+ {
+  "claim": "An edit is there when the server is killed and comes back, and only the edited object differs",
+  "test": "tests/exact_e2e.py",
+  "line": "assert without(four, \"Comms mast\") == without(two, \"Comms mast\"), \"another object changed\""
+ },
+ {
+  "claim": "In a saved and reopened file only the assistant's millimetre comes out: the artist's own drag of the same point stays",
+  "test": "tests/exact_e2e.py",
+  "line": "assert off < 3e-7, \"the artist's drag did not stay as it was\""
+ },
+ {
+  "claim": "The notes that make an edit removable stay out of game files",
+  "test": "tests/exact_e2e.py",
+  "line": "assert b\"bgmcp_exact\" not in f.read(), \"notes went into the game file\""
+ },
+ {
+  "claim": "A setting is not written to another object that took over a name since it was read",
+  "test": "tests/exact_e2e.py",
+  "line": "assert \"objects/Spare/\" in said, said"
+ },
+ {
+  "claim": "A millimetre that can't be stored a thousand kilometres from the origin is refused, with the size of the steps",
+  "test": "tests/exact_e2e.py",
+  "line": "assert \"62.5 mm\" in said and \"Nothing was changed\" in said, said"
+ },
+ {
+  "claim": "A point found in the picture is the point that was projected there",
+  "test": "tests/exact_e2e.py",
+  "line": "assert r[\"sure\"] and r[\"points\"][0][\"target\"] == tip, r"
+ },
+ {
+  "claim": "When a description fits two points, the tool asks instead of choosing",
+  "test": "tests/exact_e2e.py",
+  "line": "assert not r[\"sure\"] and len(r[\"points\"]) == 2, r"
+ },
+ {
+  "claim": "Taking an edit out gives back every stored bit of the curve, for automatic, free, aligned and vector handles",
+  "test": "tests/exact.py",
+  "line": "self.assertEqual(bits(o), was, kind)"
+ },
+ {
+  "claim": "An object that shares its shape can be given its own copy for an edit, and shares again when the edit is taken out",
+  "test": "tests/exact.py",
+  "line": "self.assertEqual(a.data, b.data)"
+ },
+ {
+  "claim": "Of two cables that end in the same place, the other one is not touched",
+  "test": "tests/exact.py",
+  "line": "self.close(places(o, 1)[2], WAVY[6], 1e-6)"
+ }
+]

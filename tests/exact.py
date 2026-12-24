@@ -665,6 +665,16 @@ class Removal(Case):
         do(redo="tip")
         self.assertEqual(bits(o), on)
 
+    def test_the_same_wish_again_after_it_was_taken_out(self):
+        o = curve("Antenna", WAVY)
+        first = X.op_exact_plan({"id": "tip", "target": at(o, 6), "move": MM})["plan"]
+        X.op_exact_apply({"id": "tip", "target": at(o, 6), "move": MM, "plan": first})
+        on = bits(o)
+        do(undo="tip")
+        self.assertTrue(do(id="tip", target=at(o, 6), move=MM)["changed"])
+        self.assertEqual(bits(o), on)
+        self.assertTrue(X.op_exact_apply({"id": "tip", "target": at(o, 6), "move": MM, "plan": first})["already_applied"])
+
     def test_a_variant_replaces(self):
         o = curve("Antenna", WAVY)
         was = bits(o)
@@ -856,6 +866,25 @@ class Crowds(Case):
         r = do(id="tip", target=at(o, 6), move={**MM, "axes_of": "Ship 148"})
         self.assertEqual(was, {q.name: tuple(map(tuple, q.matrix_world)) for q in ships})
         self.assertNotIn("other_objects", r.get("also", {}))
+
+
+    def test_copies_that_move_are_counted(self):
+        m = bpy.data.meshes.new("Belt")
+        m.from_pydata([(i, 0, 0) for i in range(300)], [], [])
+        belt = bpy.data.objects.new("Belt", m)
+        bpy.context.scene.collection.objects.link(belt)
+        rock = T.box("Rock", (.1, .1, .1), (0, 0, -9))
+        t = bpy.data.node_groups.new("Belt", "GeometryNodeTree")
+        for way in ("INPUT", "OUTPUT"):
+            t.interface.new_socket("Geometry", in_out=way, socket_type="NodeSocketGeometry")
+        a, z, on, of = (t.nodes.new(k) for k in ("NodeGroupInput", "NodeGroupOutput", "GeometryNodeInstanceOnPoints", "GeometryNodeObjectInfo"))
+        of.inputs["Object"].default_value = rock
+        for x, y in ((a.outputs[0], on.inputs["Points"]), (of.outputs["Geometry"], on.inputs["Instance"]), (on.outputs[0], z.inputs[0])):
+            t.links.new(x, y)
+        belt.modifiers.new("Belt", "NODES").node_group = t
+        bpy.context.view_layer.update()
+        r = do(id="one", target="objects/Belt/data/vertices/148", move=MM)
+        self.assertEqual(r["also"]["copies"], {"changed": 1, "of": 300})
 
 
 if __name__ == "__main__":

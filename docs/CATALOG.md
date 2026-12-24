@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 277 | 445,603 bytes |
+| `serve --toolsets all` | Everything at once | 282 | 459,751 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -40,7 +40,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [handoff](#handoff) | 3 |
 | [impossible](#impossible) | 10 |
 | [worlds](#worlds) | 13 |
-| [editable](#editable) | 9 |
+| [editable](#editable) | 14 |
 | [buildings](#buildings) | 3 |
 | [layout](#layout) | 6 |
 | [interchange](#interchange) | 17 |
@@ -57,7 +57,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 277 | 21 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 282 | 26 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -99,7 +99,8 @@ List objects with transforms, materials and modifiers. An object with a parent a
 - **Nearby jobs:** `describe` (every setting of one thing); `scene_check` (what the camera sees); `mesh_info` (one mesh's geometry)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** animated_note, objects
 - **Limits:** Long scenes come in pages. locked names what the artist locked; pictures names the files a material uses.
 
 ### add_primitive
@@ -282,7 +283,8 @@ Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers ap
 - **Needs first:** objects
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"budget": "desktop", "output": "ships.glb"}`
+- **Replies with:** asset, manifest
 - **Limits:** Procedural looks don't travel: run surface_bake first. Simulations: sim_to_keys first.
 
 ### keyframe
@@ -317,7 +319,8 @@ Save a copy of the scene as a .blend in the workspace.
 - **Nearby jobs:** `checkpoint` (a place to go back to); `shot_publish` (a version that can't be overwritten)
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"output": "6-out.blend"}`
+- **Replies with:** output
 - **Check with:** `list_workspace`
 - **Limits:** Saves a copy; the session goes on in its own file.
 - **Proven for:** Publish an asset and reuse it by version
@@ -594,23 +597,25 @@ List Blender's brushes by mode, or one brush's settings with their ranges and ch
 
 ### describe
 
-Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op).
+Inspect anything in Blender: a target's settings and values; with props or detail, their types, ranges and enum options. A list with props (meshes/Cube/vertices, co) gives that setting of every item. Or list types (modifier, constraint, strip_modifier, shader_node, geometry_node, compositor_node, texture_node, function_node, socket, roots, operators, operators:<category>), a node type's sockets (node), or an operator's settings (op). Numbers asked for by name come with every digit Blender keeps, and an address that was read is held to what it named then.
 
 - **Nearby jobs:** `list_objects` (overview); `anim_info` (motion); `mesh_info` (geometry)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"props": ["radius"], "target": "objects/Antenna 4/data/splines/0/bezier_points/1"}`
+- **Replies with:** props, target, type
 - **Limits:** Names the settings and ranges set_props takes.
 
 ### set_props
 
-Set any of Blender's settings on an addressed target, all or nothing, checked against Blender's types, ranges and enum names. File paths and driver expressions cannot be set.
+Set any of Blender's settings on an addressed target, all or nothing, checked against Blender's types, ranges and enum names. The reply lists what changed, what was not stored exactly, and which handles moved along. An address read earlier that names something else now (after a rename or a reversed curve) is refused. File paths and driver expressions cannot be set.
 
 - **Nearby jobs:** `set_material` (materials); `transform` (placing); `animate` (over time)
 - **Needs first:** target address from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"props": {"name": "Spare"}, "target": "objects/Antenna 4"}`
+- **Replies with:** changed, set, target
 - **Check with:** `describe`
 - **Limits:** All or nothing. File paths and scripts are refused.
 - **Proven for:** Hide objects from the view or the render; Lock an object against moving; Rename objects and data; Set bone thickness and envelopes; Read and change any setting in the file; Order, blend and hide mask layers; and 50 more
@@ -2735,9 +2740,71 @@ Open a .blend from the workspace, such as one an artist worked on in Blender, in
 - **Needs first:** .blend in the workspace
 - **Changes:** the scene
 - **After a crash:** saved at once
-- **Example that ran:** none recorded
+- **Example that ran:** `{"path": "0-ships.blend"}`
+- **Replies with:** camera, missing_images, missing_linked_files, objects, scene, worlds_you_can_edit
 - **Check with:** `list_objects`, `world_state`
 - **Limits:** Replaces the open scene. Save a checkpoint first.
+
+### exact_find
+
+Find the point a person means, on a curve, cable, mesh, lattice or hair: the last point, the selected one, the one near a place, or the one under a pixel of the camera picture. Each comes with its address, its place, whether something hides it, and sure, which is false when more than one fits: then show them with exact_options and ask which one. Example: {"object":"Antenna","which":"last"}.
+
+- **Nearby jobs:** `describe` (every value of one item); `scene_check` (what the camera sees of whole objects)
+- **Needs first:** a curve, mesh, lattice or hair
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"object": "Antenna 2", "which": "ends"}`
+- **Replies with:** ask, found, notes, points, sure
+- **Check with:** `exact_options`
+- **Limits:** Points as they are stored, before modifiers. When sure is false, ask.
+
+### exact_plan
+
+Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {"id":"tip","target":"objects/Antenna/data/splines/0/bezier_points/3","move":{"by":[1,0,0],"unit":"mm","axes_of":"Hull"}}.
+
+- **Nearby jobs:** `describe` (values without a change); `world_plan` (a whole world); `look_plan` (a material)
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"add": {"radius": 0.1}, "id": "p", "target": "mark:plug"}`
+- **Replies with:** also, changes, conflicts, do, frames, id, notes, plan, scene_changed, screen, target
+- **Limits:** Looks only. Keyed or driven settings and shapes with shape keys are refused.
+
+### exact_apply
+
+Make one exact edit that was planned, or take it out again (undo) and leave all work done since, also after a rename, a reversed curve, or a file that was saved and reopened. If the thing or anything the plan depends on has changed, nothing is written: the reply says what is different, where the point is now, and what the same wish would do. The same plan sent twice happens once.
+
+- **Nearby jobs:** `set_props` (many settings at once, without a note to take them back); `transform` (place whole objects); `mesh_edit` (reshape many points of a mesh); `edit_keys` (what is animated)
+- **Needs first:** plan from exact_plan
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"plan": "db75c9d853806cea3864d6ae", "undo": "tip"}`
+- **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
+- **Check with:** `exact_plan`, `exact_options`
+- **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work.
+
+### exact_options
+
+Close-up pictures for one exact edit. show rings each of up to six points, to ask which one is meant. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {"id":"tip","target":"mark:tip","options":[{"name":"one","move":{"by":[1,0,0],"unit":"mm"}},{"name":"three","move":{"by":[3,0,0],"unit":"mm"}}]}.
+
+- **Nearby jobs:** `render` (the whole picture); `look_options` (finishes of a material)
+- **Needs first:** camera
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"engine": "cycles", "folder": "which", "samples": 16, "show": ["objects/Antenna 2/data/splines/0/bezier_points/0", "objects/Antenna 2/data/splines/0/bezier_points/3"]}`
+- **Replies with:** ask, camera, close_up_mm, points, scene_changed
+- **Limits:** Pictures only; the scene is put back to the bit.
+
+### exact_mark
+
+Name a point, handle, object or setting, so that mark:<name> still finds it after renames, reversals and added points. The name is kept in the .blend. remove takes a mark away, or forgets an edit and leaves its change in the scene for good.
+
+- **Nearby jobs:** `set_props` (rename a whole object)
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"name": "plug", "target": "objects/Comms mast/data/splines/0/bezier_points/0"}`
+- **Replies with:** mark, target, use_as
+- **Check with:** `exact_plan`
+- **Limits:** A mark is lost when its point is deleted. A name inside the file, not a tag on the shape.
 
 ## buildings
 
@@ -2745,25 +2812,34 @@ Open a .blend from the workspace, such as one an artist worked on in Blender, in
 
 Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {"id":"temple","style":"temple","at":[0,0],"bays":3}, later {"id":"temple","bays":5}.
 
+- **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** none recorded
+- **Check with:** `building_check`, `render`
+- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks.
 
 ### town_make
 
 Make or change a small town, village, market square, farm or block of flats: streets that follow the land, houses in lots along them, a square with stalls and a well, benches, lamps, fences and carts. Every building is varied and stands level on uneven ground. More houses leave the ones there are in place, one lot can be changed by its number, and things moved by hand stay. Example: {"id":"town","layout":"market","look":"old_town","houses":12}, later {"id":"town","lots":{"3":{"style":"shop","storeys":3}}}.
 
+- **Nearby jobs:** `building_make` (one building, or one lot by its own settings); `world_apply` (hills, streams and plants)
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** none recorded
+- **Check with:** `building_check`, `render`
+- **Limits:** Small towns, not cities. More houses leave the ones there are in place.
 
 ### building_check
 
 Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {"id":"town"}.
 
+- **Nearby jobs:** `layout_check` (any objects, not only buildings); `scene_check` (what the camera sees)
+- **Needs first:** building or town
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** none recorded
+- **Limits:** Looks only.
 
 ## layout
 
