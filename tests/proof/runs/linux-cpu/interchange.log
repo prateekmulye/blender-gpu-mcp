@@ -164,15 +164,15 @@ ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0,0,0]],"strength":[1,0]},
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"},"filepath":{"desc":"Directory/name to save animations, # characters define the 
 ok  view_layers: {"in_every_layer":[],"layers":[{"light_groups":["cool","warm"],"name":"ViewLayer","passes":[],"renders":false,"shows":["bg","fg"]},{"light_groups":["cool","warm"],"name":"all","passes":["z","normal","
-ok  layers_render: {"bytes":297904,"channels":["all.Combined.A","all.Combined.B","all.Combined.G","all.Combined.R","all.Combined_cool.B","all.Combined_cool.G","all.Combined_cool.R","all.Combined_warm.B","all.Combined_wa
+ok  layers_render: {"bytes":298279,"channels":["all.Combined.A","all.Combined.B","all.Combined.G","all.Combined.R","all.Combined_cool.B","all.Combined_cool.G","all.Combined_cool.R","all.Combined_warm.B","all.Combined_wa
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"},"filepath":{"desc":"Directory/name to save animations, # characters define the 
 ok  set_camera: {"camera":"Camera","changed":{},"projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"plain.png","samples":8,"seconds":0.632,"size":[64,36]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"plain.png","samples":8,"seconds":0.924,"size":[64,36]}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Hero"}
 ok  keyframe: {"changed":{"location":[[0,0,1],[1,0,1]]},"frame":3,"keyed":["location"],"name":"Hero","note":"this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, u
-ok  layers_render: {"bytes":97585,"channels":["front.Combined.A","front.Combined.B","front.Combined.G","front.Combined.R","front.Combined_cool.B","front.Combined_cool.G","front.Combined_cool.R","front.Combined_warm.B","
+ok  layers_render: {"bytes":97600,"channels":["front.Combined.A","front.Combined.B","front.Combined.G","front.Combined.R","front.Combined_cool.B","front.Combined_cool.G","front.Combined_cool.R","front.Combined_warm.B","
 ok  view_layers: {"in_every_layer":[],"layers":[{"light_groups":["cool","warm"],"name":"ViewLayer","passes":[],"renders":false,"shows":["bg","fg"]},{"light_groups":["cool","warm"],"name":"all","passes":["z","normal","
-ok  layers_render: {"bytes":44681,"channels":["clay.Combined.A","clay.Combined.B","clay.Combined.G","clay.Combined.R","clay.Combined_cool.B","clay.Combined_cool.G","clay.Combined_cool.R","clay.Combined_warm.B","clay.Com
+ok  layers_render: {"bytes":44680,"channels":["clay.Combined.A","clay.Combined.B","clay.Combined.G","clay.Combined.R","clay.Combined_cool.B","clay.Combined_cool.G","clay.Combined_cool.R","clay.Combined_warm.B","clay.Com
 ok  view_layers: {"in_every_layer":[],"layers":[{"light_groups":["cool","warm"],"name":"ViewLayer","passes":[],"renders":false,"shows":["bg","fg"]},{"aovs":["heat","mask"],"light_groups":["cool","warm"],"name":"all","
 ok  view_layers: {"in_every_layer":[],"layers":[{"light_groups":["cool","warm"],"name":"ViewLayer","passes":[],"renders":false,"shows":["bg","fg"]},{"aovs":["mask"],"light_groups":["cool","warm"],"name":"all","passes"
 ok  view_layers: {"in_every_layer":[],"layers":[{"light_groups":["cool","warm"],"name":"ViewLayer","passes":[],"renders":false,"shows":["bg","fg"]},{"aovs":["mask"],"light_groups":["cool","warm"],"name":"all","passes"

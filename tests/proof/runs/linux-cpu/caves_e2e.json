@@ -1,9 +1,9 @@
 {
  "suite": "tests/caves_e2e.py",
  "command": "python3 tests/caves_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 15:53 UTC",
- "seconds": 31,
- "commit": "ff6f474b5e85",
+ "date": "2026-12-24 19:16 UTC",
+ "seconds": 79,
+ "commit": "eb756b639e17",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5fbf4ebdd6d7832f",
- "product": "7279753a1987d9f6",
+ "tests": "5d22f02157091ce8",
+ "product": "04224533928bcbd9",
  "calls": 15,
  "refused": 1,
  "claims": [

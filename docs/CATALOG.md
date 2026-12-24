@@ -2486,7 +2486,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "job0", "wait_s": 60}`
+- **Example that ran:** `{"name": "subject", "wait_s": 1}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -3006,7 +3006,7 @@ What the world costs for the scene camera now: source objects, instances (scatte
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{}`
-- **Replies with:** bounds, complete, farthest_from_camera, how_to_read, instances, instances_drawn, layers, not_counted, other_instancers, other_triangles, other_triangles_counted, source_objects, triangles_on_screen_side, triangles_on_screen_side_counted, triangles_stored, triangles_stored_counted, triangles_without_lod, triangles_without_lod_counted
+- **Replies with:** bounds, complete, farthest_from_camera, instances, instances_drawn, layers, other_triangles, source_objects, triangles_on_screen_side, triangles_stored, triangles_without_lod
 - **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
@@ -3030,7 +3030,7 @@ Make a natural world you can keep editing (ground, hills, eroded valleys, stream
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {}, "plan": "af2d650599000406fde9eb8d", "world": "Glen"}`
+- **Example that ran:** `{"change": {}, "plan": "fad3cbb6d10da6140a914774", "world": "Glen"}`
 - **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
 - **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
@@ -3230,7 +3230,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
-- **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
+- **Replies with:** buildings, doors, indoors, ok, problems, standing_checked, walk, world
 - **Limits:** Looks only. Goes indoors only where a building has rooms.
 
 ## layout
@@ -3834,7 +3834,7 @@ See what another version of a linked asset would do to this shot, without touchi
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"name": "temple", "version": 2}`
-- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, next, plan, removed, to
+- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, plan, removed, to
 - **Limits:** Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
 
 ### asset_upgrade
