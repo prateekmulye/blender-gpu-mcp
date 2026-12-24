@@ -18,11 +18,12 @@ import traceback
 
 import bpy
 
-from . import linked, ops
+from . import linked, ops, seen
 
 PROTOCOL = 1
 MAX_LINE = 1 << 20  # 1 MiB
 HOST = "127.0.0.1"
+OPENS = ("open_blend", "session_load")  # what is in the file then was not made by this call
 
 
 def configure(workspace):
@@ -61,8 +62,10 @@ def handle(req, conn=None):
         # a thousand objects each refresh takes 2 ms.
         if bpy.context.view_layer is not None and ops.reads_scene(op, args):
             bpy.context.view_layer.update()
-        before = linked.look()
+        before, absent = linked.look(), seen.missing()
         result = fn(args)
+        if absent and op not in OPENS:
+            seen.made(absent)
         lost = linked.changed(before)
         if lost:
             raise ops.OpError(linked.refusal(lost))

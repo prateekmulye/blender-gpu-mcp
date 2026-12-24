@@ -176,6 +176,105 @@ class SettingsWrites(Case):
         o.modifiers.move(0, 1)
         self.no("objects/Box/modifiers/1", R.op_set_props, {"target": "objects/Box/modifiers/0", "props": {"width": .3}})
 
+    def later(self, *steps, restart=True):
+        """The artist works on the file and it is opened again, in a new Blender (which remembers nothing by itself) or not."""
+        for s in steps:
+            s()
+        path = os.path.join(self.home, "a.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        bpy.ops.wm.open_mainfile(filepath=path)
+        if restart:
+            seen.forget()
+            seen._FILE["path"] = None
+
+    def in_a_workspace(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        was = ops.WORKSPACE
+
+        def back():
+            ops.WORKSPACE = was
+            seen._FILE["path"] = None
+        self.addCleanup(back)
+        ops.WORKSPACE = self.home = d.name
+        os.mkdir(os.path.join(d.name, ".bgmcp"))
+
+    def test_work_by_hand_before_the_file_is_opened_again(self):
+        """Each kind of renumbering, with Blender still running and after it was started again."""
+        self.in_a_workspace()
+
+        def swap():
+            a, b = bpy.data.objects["Cable"], bpy.data.objects["Rope"]
+            a.name = "x"
+            b.name, a.name = "Cable", "Rope"
+
+        def replaced():
+            bpy.data.objects["Cable"].name = "Old"
+            curve("Cable", [(9, 9, 9), (8, 9, 9), (7, 7, 9), (7, 8, 9), (7, 9, 9), (6, 9, 9), (5, 9, 8)], at=(3, 3, 3))
+        o = lambda: bpy.data.objects["Cable"]  # noqa: E731
+        for restart in (False, True):
+            for listed in (False, True):
+                for name, hand_, said in (("reversed", lambda: hand("reverse", o()), "bezier_points/4"), ("an earlier point deleted", lambda: drop_point(o(), 0), "bezier_points/1"),
+                                          ("the point deleted", lambda: drop_point(o(), 2), None), ("points added", lambda: hand("subdivide", o()), "bezier_points/4"),
+                                          ("names swapped", swap, "'Rope'"), ("name taken over", replaced, "'Old'"), ("nothing", lambda: None, "")):
+                    with self.subTest(name, restart=restart, listed=listed):
+                        clean()
+                        seen._FILE["path"] = None
+                        if os.path.exists(os.path.join(self.home, ".bgmcp", "seen.jsonl")):
+                            os.remove(os.path.join(self.home, ".bgmcp", "seen.jsonl"))
+                        curve("Cable", WAVY), curve("Rope", [(p[2] * 3, p[0], 1) for p in WAVY], at=(4, 0, 0))
+                        t = at(o(), 2)
+                        R.op_describe({"target": t.rpartition("/")[0], "props": ["co"]} if listed else {"target": t})
+                        R.op_describe({"target": "objects/Cable"})
+                        self.later(hand_, restart=restart)
+                        was = bits(o())
+                        ask = {"target": t, "props": {"radius": 2}}
+                        if said == "":
+                            R.op_set_props(ask)
+                            self.assertEqual(o().data.splines[0].bezier_points[2].radius, 2)
+                            continue
+                        got = self.no("Nothing was changed", R.op_set_props, ask)
+                        self.assertIn(said or "not there any more", got)
+                        self.assertEqual(bits(o()), was)
+                        if name.startswith("name"):
+                            self.no(said, R.op_set_props, {"target": "objects/Cable", "props": {"hide_render": True}})
+                            self.assertFalse(o().hide_render)
+
+    def test_ordinary_work_by_hand_is_no_other_object(self):
+        """Moved, or reshaped, or painted: it is still the same thing, among others that share its shape."""
+        self.in_a_workspace()
+        a = T.box("Crate", (1, 1, 1), (0, 0, 0))
+        for n in range(3):
+            q = bpy.data.objects.new(f"Crate {n}", a.data)
+            q.location.x = 3 + n
+            bpy.context.scene.collection.objects.link(q)
+        lamp = bpy.data.objects.new("Lamp", bpy.data.lights.new("Lamp", "POINT"))
+        bpy.context.scene.collection.objects.link(lamp)
+        for n in ("objects/Crate", "objects/Lamp", "lights/Lamp"):
+            R.op_describe({"target": n})
+        self.later(lambda: setattr(a, "location", (0, 9, 0)), lambda: setattr(lamp, "location", (0, 9, 5)), lambda: setattr(lamp.data, "energy", 7))
+        for n in ("objects/Crate", "objects/Lamp", "lights/Lamp"):
+            R.op_set_props({"target": n, "props": {"color": [1, .5, .5]} if n[0] == "l" else {"hide_render": True}})
+
+    def test_a_thing_the_assistant_makes_itself_is_not_held_to_an_older_one(self):
+        self.in_a_workspace()
+        o = curve("Cable", WAVY)
+        R.op_describe({"target": at(o, 2)})
+        clean_ = bpy.ops.wm.read_homefile
+        clean_(use_empty=True)
+        absent = seen.missing()
+        self.assertEqual(absent, {("objects", "Cable")})
+        o = curve("Cable", [(p[1], p[0], 5) for p in WAVY])
+        seen.made(absent)
+        R.op_set_props({"target": at(o, 2), "props": {"radius": 2}})
+
+    def test_a_modifier_known_from_its_list(self):
+        o = T.box("Box", (1, 1, 1), (0, 0, 0))
+        o.modifiers.new("One", "BEVEL"), o.modifiers.new("Two", "BEVEL")
+        R.op_describe({"target": "objects/Box/modifiers"})
+        o.modifiers.move(0, 1)
+        self.no("objects/Box/modifiers/1", R.op_set_props, {"target": "objects/Box/modifiers/0", "props": {"width": .3}})
+
     def test_expect(self):
         o = curve("Cable", WAVY)
         o.data.splines[0].bezier_points[2].radius = 1.7
@@ -460,6 +559,55 @@ class Stale(Case):
         self.close(places(bpy.data.objects["Mast"])[0], Vector(WAVY[6]) + Vector((.001, 0, 0)), 3e-7)
         self.no("found again as objects/Lantern", X.op_exact_apply, place)
 
+    def test_the_same_file_opened_again_keeps_the_plan(self):
+        """Nothing changed, so what was agreed to still holds. Shapes that others share and a turned hull count too."""
+        for kind in ("AUTO", "FREE", "ALIGNED"):
+            clean()
+            hull = curve("Hull", WAVY, at=(5, 2, 1))
+            hull.rotation_euler, hull.scale = (.3, .2, 1), (1.5, 1.5, 1.5)
+            o, b = curve("Antenna", WAVY, kind), curve("Other", WAVY)
+            o.parent, b.data = hull, o.data
+            bpy.context.view_layer.update()
+            ask = self.plan(o, 6, resolve={"shared": "all", "handle": "free"} if kind == "AUTO" else {"shared": "all"}, move={**MM, "axes_of": "Hull"})
+            with tempfile.TemporaryDirectory() as d:
+                bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "a.blend"))
+                bpy.ops.wm.open_mainfile(filepath=os.path.join(d, "a.blend"))
+            self.assertTrue(X.op_exact_apply(ask)["changed"], kind)
+
+    def test_a_point_that_was_left_alone_is_found_whatever_happened_beside_it(self):
+        """A neighbour dragged, both dragged, the curve closed or opened, with the file open or opened again."""
+        def drag(*which):
+            def go():
+                for i in which:
+                    p = bpy.data.objects["Antenna"].data.splines[0].bezier_points[i]
+                    p.co.z += .5
+            return go
+
+        def ring(on):
+            return lambda: setattr(bpy.data.objects["Antenna"].data.splines[0], "use_cyclic_u", on)
+        for i, cyclic, step in ((6, False, drag(5)), (3, False, drag(2, 4)), (3, False, drag(1, 2, 4, 5)), (3, False, drag(0, 1, 2, 4, 5, 6)), (6, False, ring(True)), (0, True, ring(False)), (3, False, ring(True)), (6, False, drag(4, 5))):
+            for again in (False, True):
+                with self.subTest(i=i, cyclic=cyclic, again=again):
+                    clean()
+                    o = curve("Antenna", WAVY, "FREE", cyclic=cyclic)
+                    curve("Other", [(p[2] * 3, p[0], 1) for p in WAVY])
+                    ask = self.plan(o, i)
+                    step()
+                    if again:
+                        with tempfile.TemporaryDirectory() as d:
+                            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "a.blend"))
+                            bpy.ops.wm.open_mainfile(filepath=os.path.join(d, "a.blend"))
+                    said = self.no("The same wish would now do this", X.op_exact_apply, ask)
+                    X.op_exact_apply(self.fresh(said))
+                    self.close(places(bpy.data.objects["Antenna"])[i], Vector(WAVY[i]) + Vector((.001, 0, 0)), 3e-7)
+
+    def test_one_more_object_that_shares_the_shape_makes_it_stale(self):
+        o, b, c = curve("Antenna", WAVY, "FREE"), curve("Other", WAVY), curve("Third", WAVY)
+        b.data = o.data
+        ask = self.plan(o, 6, resolve={"shared": "all"})
+        c.data = o.data
+        self.no("stale", X.op_exact_apply, ask)
+
     def test_two_that_could_be_it_are_named_and_neither_is_written(self):
         o = curve("Antenna", WAVY)
         curve("Twin", WAVY)
@@ -694,6 +842,89 @@ class Removal(Case):
         self.assertTrue(any("stays" in n for n in r["notes"]))
 
 
+class Rebuilt(Case):
+    """What artists do to a whole shape between an edit and taking it out."""
+
+    def edit(self, o, *steps):
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode="EDIT")
+        for s in steps:
+            s()
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    def test_a_closed_curve(self):
+        o = curve("Loop", WAVY, "AUTO", cyclic=True)
+        was = bits(o)
+        do(id="a", target=at(o, 0), move=MM)
+        do(undo="a")
+        self.assertEqual(bits(o), was)
+        do(id="b", target=at(o, 0), move=MM)
+        hand("reverse", o)
+        self.assertEqual(do(undo="b")["target"][-1], str([i for i, p in enumerate(places(o)) if (Vector(p) - Vector(WAVY[0])).length < 1e-6][0]))
+        self.close(np.array(sorted(places(o))).ravel(), np.array(sorted(WAVY)).ravel(), 3e-7)
+
+    def test_a_curve_opened_up(self):
+        o = curve("Loop", WAVY, "FREE", cyclic=True)
+        do(id="a", target=at(o, 6), move=MM)
+        o.data.splines[0].use_cyclic_u = False
+        do(undo="a")
+        self.close(places(o)[6], WAVY[6], 3e-7)
+
+    def test_joined_with_another(self):
+        o, b = curve("Cable", WAVY, "FREE"), curve("Other", [(9, 9, 9), (8, 9, 9), (7, 7, 9)])
+        do(id="a", target=at(o, 6), move=MM)
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True), b.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.join()
+        do(undo="a")
+        found = [k for k in range(len(o.data.splines)) if len(places(o, k)) == 7][0]
+        self.close(places(o, found)[6], WAVY[6], 3e-7)
+
+    def test_split_off_into_another_object(self):
+        """The point is in a new object now. That is said, and nothing is written."""
+        o = curve("Cable", WAVY, "FREE")
+        add_spline(o.data, [(9, 9, 9), (8, 9, 9), (7, 7, 9)])
+        do(id="a", target=at(o, 6), move=MM)
+
+        def pick():
+            for s in o.data.splines:
+                for p in s.bezier_points:
+                    p.select_control_point = p.select_left_handle = p.select_right_handle = len(s.bezier_points) == 7
+        self.edit(o, pick, bpy.ops.curve.separate)
+        was = {q.name: bits(q) for q in bpy.data.objects}
+        self.assertEqual(len(was), 2)
+        self.no("not on Cable any more", X.op_exact_plan, {"undo": "a"})
+        self.assertEqual({q.name: bits(q) for q in bpy.data.objects}, was)
+
+    def test_a_mesh_sorted_and_cut(self):
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=9, y_subdivisions=7)
+        o = bpy.context.object
+        for v in o.data.vertices:
+            v.co.z = math.sin(v.co.x * 3) * .2 + v.co.y * .1
+        want = {tuple(v.co) for v in o.data.vertices}
+        do(id="a", target=f"objects/{o.name}/data/vertices/31", move={"by": [0, 0, 1], "unit": "mm"})
+        self.edit(o, lambda: bpy.ops.mesh.select_all(action="SELECT"), lambda: bpy.ops.mesh.sort_elements(type="RANDOMIZE", elements={"VERT"}, seed=5))
+        r = do(undo="a")
+        self.assertNotEqual(r["target"].split("/")[-1], "31")
+        far = max(min((Vector(a) - v.co).length for a in want) for v in o.data.vertices)
+        self.assertLess(far, 3e-7)
+
+    def test_one_of_two_identical_loops_is_not_guessed(self):
+        o = curve("Twice", WAVY)
+        add_spline(o.data, WAVY)
+        bpy.context.view_layer.update()
+        do(id="a", target=at(o, 6), move=MM)
+        do(undo="a")
+        X.op_exact_mark({"name": "end", "target": at(o, 6)})
+        hand("reverse", o)
+        was = bits(o)
+        self.no("could be", X.op_exact_plan, {"id": "b", "target": "mark:end", "move": MM})
+        self.assertEqual(bits(o), was)
+
+
 class Shared(Case):
     def pair(self):
         a = curve("A", WAVY)
@@ -717,6 +948,27 @@ class Shared(Case):
         self.assertEqual(a.data, b.data)
         self.assertEqual(bits(a), was)
         self.assertEqual(len(bpy.data.curves), shapes)
+
+    def test_the_reply_to_an_undo_says_whose_shape_it_is(self):
+        for kind in ("AUTO", "FREE"):
+            for reshaped in (False, True):
+                for again in (False, True):
+                    with self.subTest(kind=kind, reshaped=reshaped, again=again):
+                        clean()
+                        o, b = curve("One", WAVY, kind), curve("Two", WAVY)
+                        b.data = o.data
+                        do(id="a", target=at(o, 3), move=MM, resolve={"shared": "own", "handle": "free"} if kind == "AUTO" else {"shared": "own"})
+                        self.assertNotEqual(o.data, b.data)
+                        if reshaped:
+                            o.data.splines[0].bezier_points[0].co.z += 1
+                        if again:
+                            with tempfile.TemporaryDirectory() as d:
+                                bpy.ops.wm.save_as_mainfile(filepath=os.path.join(d, "a.blend"))
+                                bpy.ops.wm.open_mainfile(filepath=os.path.join(d, "a.blend"))
+                            o, b = bpy.data.objects["One"], bpy.data.objects["Two"]
+                        r = do(undo="a")
+                        self.assertEqual(o.data != b.data, reshaped)
+                        self.assertIn("keeps its own copy" if reshaped else "shares its shape with Two again", " ".join(r["notes"]))
 
     def test_all(self):
         a, b = self.pair()
@@ -779,6 +1031,98 @@ class Refusals(Case):
         o = curve("Cable", WAVY)
         self.no("unknown", X.op_exact_plan, {"id": "o", "target": at(o, 3), "move": MM, "by": 1})
         self.no("not asked", X.op_exact_plan, {"id": "o", "target": at(o, 3), "move": MM, "resolve": {"nonsense": "x"}})
+
+
+class Bent(Case):
+    """What modifiers do to a point between where it is stored and where it is seen."""
+
+    def arm(self, turn=.9):
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=9, y_subdivisions=5, size=2)
+        o = bpy.context.object
+        o.name = "Sleeve"
+        o.location, o.rotation_euler, o.scale = (4, 1, 2), (.2, .1, .5), (1.2, 1.2, 1.2)
+        ad = bpy.data.armatures.new("Rig")
+        rig = bpy.data.objects.new("Rig", ad)
+        bpy.context.scene.collection.objects.link(rig)
+        rig.matrix_world = o.matrix_basis
+        bpy.context.view_layer.objects.active = rig
+        bpy.ops.object.mode_set(mode="EDIT")
+        for n, x in (("low", -1), ("high", 0)):
+            b = ad.edit_bones.new(n)
+            b.head, b.tail = (x, 0, 0), (x + 1, 0, 0)
+        ad.edit_bones["high"].parent = ad.edit_bones["low"]
+        bpy.ops.object.mode_set(mode="OBJECT")
+        low, high = o.vertex_groups.new(name="low"), o.vertex_groups.new(name="high")
+        for v in o.data.vertices:
+            w = min(1, max(0, v.co.x + .5))
+            low.add([v.index], 1 - w, "REPLACE"), high.add([v.index], w, "REPLACE")
+        o.modifiers.new("Rig", "ARMATURE").object = rig
+        rig.pose.bones["high"].rotation_mode = "XYZ"
+        rig.pose.bones["high"].rotation_euler = (.2, turn, .4)
+        bpy.context.view_layer.update()
+        return o
+
+    def seen_at(self, o, i):
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        return np.array(ev.matrix_world @ ev.data.vertices[i].co)
+
+    def test_a_posed_body_moves_where_it_is_seen(self):
+        for space, way in (("world", (0, 0, 1)), ("object", (1, 0, 0))):
+            clean()
+            o = self.arm()
+            for i in (44, 24):  # turned by one bone, and shared by two
+                was, others = self.seen_at(o, i), [self.seen_at(o, k) for k in (0, 10, 43)]
+                want = np.array(way, float) if space == "world" else np.array(o.matrix_world.to_3x3().normalized() @ Vector(way))
+                r = do(id=f"a{i}{space}", target=f"objects/Sleeve/data/vertices/{i}", move={"by": list(way), "unit": "mm", "space": space})
+                self.close(self.seen_at(o, i) - was, want / 1000, 2e-6)
+                self.assertEqual([tuple(self.seen_at(o, k)) for k in (0, 10, 43)], [tuple(q) for q in others])
+                self.assertIn("Rig", " ".join(r["notes"]))
+                bits_ = bits(o)
+                do(undo=f"a{i}{space}")
+                self.assertNotEqual(bits(o), bits_)
+                self.close(self.seen_at(o, i), was, 1e-6)
+
+    def test_a_posed_point_is_found_where_it_is_seen(self):
+        o = self.arm()
+        want = self.seen_at(o, 44)
+        r = X.op_exact_find({"object": "Sleeve", "near": want.tolist(), "within_mm": 5})
+        self.assertEqual([p["target"] for p in r["points"]], ["objects/Sleeve/data/vertices/44"])
+        o.modifiers.new("Smooth", "SUBSURF")
+        r = X.op_exact_find({"object": "Sleeve", "near": want.tolist(), "within_mm": 5})
+        self.assertEqual([p["target"] for p in r["points"]], ["objects/Sleeve/data/vertices/44"])
+        do(id="a", target="objects/Sleeve/data/vertices/44", move={"to": (want + [0, 0, .01]).tolist(), "unit": "m"})
+        o.modifiers.remove(o.modifiers["Smooth"])
+        bpy.context.view_layer.update()
+        self.close(self.seen_at(o, 44), want + [0, 0, .01], 2e-6)
+
+    def test_own_units_stay_in_the_stored_shape(self):
+        o = self.arm()
+        co = o.data.vertices[44].co.copy()
+        do(id="a", target="objects/Sleeve/data/vertices/44", move={"by": [1, 0, 0], "unit": "mm", "own_units": True})
+        self.close(o.data.vertices[44].co - co, (.001, 0, 0), 1e-7)
+
+    def test_a_modifier_that_makes_other_points_is_no_reason_to_guess(self):
+        o = T.box("Box", (1, 1, 1), (0, 0, 0))
+        o.modifiers.new("Smooth", "SUBSURF").levels = 2
+        co = o.data.vertices[0].co.copy()
+        do(id="a", target="objects/Box/data/vertices/0", move=MM)
+        self.close(o.data.vertices[0].co - co, (.001, 0, 0), 1e-7)
+
+    def test_a_tube_that_rolls_far_more_than_the_move_asks(self):
+        o = curve("Loop", [(0, 0, 0), (0, 0, 1), (0, 0, 1), (0, 0, 2)], "AUTO")
+        o.data.bevel_depth = .2
+        ask = {"id": "a", "target": at(o, 1), "move": {"by": [1, 0, 0], "unit": "mm"}, "handles": "follow"}
+        p = X.op_exact_plan(ask)
+        far = p["also"]["surface"]["most_mm"]
+        self.assertGreater(far, 5)
+        self.assertEqual([c["id"] for c in p["conflicts"]], ["surface"])
+        was = bits(o)
+        self.no("surface", X.op_exact_apply, {**ask, "plan": p["plan"]})
+        self.assertEqual(bits(o), was)
+        r = do(**ask, resolve={"surface": "allow"})
+        self.assertTrue(r["changed"])
+        do(undo="a")
+        self.assertEqual(bits(o), was)
 
 
 class Marks(Case):
@@ -847,6 +1191,43 @@ class Finding(Case):
         from bpy_extras.object_utils import world_to_camera_view as see
         a, b = (see(bpy.context.scene, bpy.context.scene.camera, Vector(WAVY[3]) + Vector((d, 0, 0))) for d in (0, .1))
         self.assertAlmostEqual(r["screen"]["moves_pixels"], (b - a).x * 800, 1)
+
+
+class Pictures(Case):
+    def scene(self):
+        o = curve("Antenna", WAVY)
+        cam = bpy.data.cameras.new("Camera")
+        c = bpy.data.objects.new("Camera", cam)
+        bpy.context.scene.collection.objects.link(c)
+        c.location, c.rotation_euler = (1, -9, 0), (math.pi / 2, 0, 0)
+        bpy.context.scene.camera = c
+        cam.dof.use_dof = True
+        for f, lens, shift, focus in ((1, 24, .1, 3), (148, 35, .3, 9), (200, 50, -.2, 12)):
+            cam.lens, cam.shift_x, cam.dof.focus_distance = lens, shift, focus
+            for where, k in ((cam, "lens"), (cam, "shift_x"), (cam.dof, "focus_distance")):
+                where.keyframe_insert(k, frame=f)
+        bpy.context.scene.frame_set(148)
+        return o, c
+
+    def test_a_close_up_through_a_lens_with_keys(self):
+        """The keys of the artist's camera must not take over the closer one when Blender renders."""
+        o, c = self.scene()
+        at_ = o.matrix_world @ Vector(WAVY[6])
+        near = X._close_up(c, at_, 0.04)
+        bpy.context.scene.frame_set(148)  # what a render does first
+        lens = c.data.lens
+        self.assertAlmostEqual(lens, 35, 4)
+        self.assertEqual((near.data.shift_x, near.data.shift_y), (0, 0))
+        self.assertGreater(near.data.lens, 1000)
+        self.assertAlmostEqual(near.data.dof.focus_distance, c.data.dof.focus_distance, 4)
+        acts = len(bpy.data.actions)
+        X._throw(near)
+        self.assertEqual(len(bpy.data.actions), acts)
+        self.assertIsNotNone(c.data.animation_data.action)
+
+    def test_a_bad_name_says_what_is_wrong(self):
+        o, _c = self.scene()
+        self.no(["name", "one mm"], X.op_exact_options, {"id": "tip", "target": at(o, 6), "options": [{"name": "one mm", "move": MM}]})
 
 
 class Crowds(Case):

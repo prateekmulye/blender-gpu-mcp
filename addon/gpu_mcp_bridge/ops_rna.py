@@ -563,8 +563,7 @@ def op_describe(args):
             bpy.data.node_groups.remove(tree)
     passed = []
     target = _resolve(args.get("target", ""), passed)
-    if not isinstance(target, bpy.types.bpy_prop_collection):
-        seen.remember(args["target"], passed)
+    seen.remember(args["target"], passed)
     if isinstance(target, bpy.types.bpy_prop_collection):
         want = args.get("props")
         if want:

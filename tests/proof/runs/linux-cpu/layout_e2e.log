@@ -20,16 +20,16 @@ ok  layout_check: {"allowed_intersections":2,"count":{},"measured":{"copies":0,"
 ok  layout_check: {"allowed_intersections":2,"count":{},"measured":{"copies":0,"frame":1,"objects":6,"tolerance_m":0.01},"ok":true,"paths":[{"clear":true,"length_m":16,"path":"th
 ok  add_primitive: {"bottom":0,"location":[0.2,4,0.5],"name":"Crate","size":[1,1,1],"top":1}
 ok  layout_check: {"allowed_intersections":2,"count":{"blocked":2},"measured":{"copies":0,"frame":1,"objects":7,"tolerance_m":0.01},"ok":false,"paths":[{"clear":false,"length_m":
-ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true,"name":"Crate","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  frame_check: {"measured_at":[384,216],"ok":true,"picture_size":[1920,1080],"pictures":[{"camera":"Camera","frame":1,"landmarks":[{"box_percent":[35.4,39.4,55.5,68.5],"distan
 ok  transform: {"bottom":0,"location":[-60,0,0.25],"name":"Stone","size":[0.5,0.5,0.5],"top":0.5}
-ok  set_props: {"set":["hide_render"],"target":"objects/Falls"}
+ok  set_props: {"changed":{"hide_render":[false,true]},"set":["hide_render"],"target":"objects/Falls"}
 ok  add_primitive: {"bottom":0,"location":[0,1,2],"name":"Wall","size":[8,0.2,4],"top":4}
 ok  frame_check: {"measured_at":[384,216],"ok":false,"picture_size":[1920,1080],"pictures":[{"camera":"Camera","frame":1,"landmarks":[{"box_percent":[35.4,39.4,55.5,68.5],"dista
 err frame_check: path "../out.json" is not allowed
 err frame_check: layout/none.json does not exist
-ok  delete_object: {"deleted":true}
-ok  set_props: {"set":["hide_render"],"target":"objects/Falls"}
+ok  delete_object: {"deleted":true,"name":"Wall","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
+ok  set_props: {"changed":{"hide_render":[true,false]},"set":["hide_render"],"target":"objects/Falls"}
 ok  transform: {"bottom":0,"location":[-3,0,0.25],"name":"Stone","size":[0.5,0.5,0.5],"top":0.5}
 ok  frame_check: {"measured_at":[384,216],"ok":true,"picture_size":[1920,1080],"pictures":[{"camera":"Camera","frame":1,"landmarks":[{"box_percent":[35.4,39.4,55.5,68.5],"distan
 ok  review_sheet: {"evidence":"offscreen renders; no viewport was open to photograph","folder":"review/court","found":[],"frame":1,"ok":true,"sheet":"review/court/sheet.png","she
@@ -39,7 +39,7 @@ err review_sheet: no review called 'never' in this workspace
 ok  checkpoint: saved checkpoint before at step 26
 ok  arrange: {"changed":[{"by":[0,0,0],"moved_m":0,"name":"Stone"},{"by":[0,-14,0],"moved_m":14,"name":"Falls"}]}
 ok  scene_tree: {"found":1,"objects":[{"collections":["Scene Collection"],"name":"Falls","size_m":[3,0.5,6],"type":"MESH","world_location":[5,0,3]}],"objects_in_scene":8,"units
-ok  checkpoint: restored before (8 objects)
+ok  checkpoint: restored before (8 objects). Taken back: 27 arrange align {"action":"align","axes":["y"],"objects":["Stone","Falls"]}
 ok  scene_tree: {"found":1,"objects":[{"collections":["Scene Collection"],"name":"Falls","size_m":[3,0.5,6],"type":"MESH","world_location":[5,14,3]}],"objects_in_scene":8,"unit
-window: {'evidence': "Blender's own viewport for the viewport tiles, offscreen renders for the rest", 'same_view': True, 'views': 1, 'contrast': 0.10000821948051453}
+window: {'evidence': "Blender's own viewport for the viewport tiles, offscreen renders for the rest", 'same_view': True, 'views': 1, 'contrast': 0.10019822418689728}
 {"layout_e2e": "passed", "calls": 44}

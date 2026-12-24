@@ -1,0 +1,49 @@
+{
+ "suite": "tests/exact_e2e.py",
+ "tools": {
+  "describe": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exact_apply": {
+   "ok": 3,
+   "refused": 1
+  },
+  "exact_find": {
+   "ok": 3,
+   "refused": 0
+  },
+  "exact_mark": {
+   "ok": 1,
+   "refused": 0
+  },
+  "exact_options": {
+   "ok": 2,
+   "refused": 0
+  },
+  "exact_plan": {
+   "ok": 5,
+   "refused": 1
+  },
+  "export_model": {
+   "ok": 1,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 3,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 4,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 3,
+   "refused": 1
+  }
+ }
+}

@@ -1,18 +1,18 @@
 {
  "suite": "tests/linked.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/linked.py",
- "date": "2026-12-23 23:16 UTC",
- "seconds": 11,
- "commit": "84eb17547799",
+ "date": "2026-12-24 01:05 UTC",
+ "seconds": 8,
+ "commit": "bbd687f49840",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "9e18cdfd37906598",
- "product": "0275a7b1da8c97a6",
+ "product": "6b12b6a0e12cb936",
  "calls": 0,
  "refused": 0,
  "claims": []

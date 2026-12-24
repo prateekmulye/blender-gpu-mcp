@@ -1520,7 +1520,7 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
     d.force_autosave = true;
     let left = if undo { did.len() - 1 } else { undid.len() - 1 };
     Ok(format!(
-        "{} {what}. The scene is back at {}{}{}. {}{}",
+        "{} {what}. The scene is back at {}{}{}. {}{}{}",
         if undo { "Took back" } else { "Brought back" },
         if undo {
             "how it was before that change".to_string()
@@ -1543,7 +1543,8 @@ fn step_back(sess: &mut Session, undo: bool) -> Result<String, String> {
             (false, 0) => "Nothing more to redo".into(),
             (false, n) => format!("{n} more to redo"),
         },
-        format!("{}{}", own_undo(&what), files_note(&files))
+        own_undo(&what),
+        files_note(&files)
     ))
 }
 

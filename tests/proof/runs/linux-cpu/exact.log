@@ -1,0 +1,30 @@
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+..............................................00:01.736  blend            | Read blend: "TMP/tmpefam6mb3/a.blend"
+00:01.747  blend            | Read blend: "TMP/tmpefam6mb3/b.blend"
+............/addon/gpu_mcp_bridge/ops_rna.py:438: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  and has(getattr(owner, p.identifier, None))]
+.......00:02.186  blend            | Read blend: "TMP/tmpdkayjuqd/a.blend"
+.........00:02.341  blend            | Read blend: "TMP/tmpakvmouhx/a.blend"
+00:02.372  blend            | Read blend: "TMP/tmpr6xk_zd3/a.blend"
+00:02.403  blend            | Read blend: "TMP/tmpqfswzkni/a.blend"
+.00:02.432  blend            | Read blend: "TMP/tmpctca20do/a.blend"
+..
+----------------------------------------------------------------------
+Ran 76 tests in 1.757s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: Saved as "a.blend"
+Info: Saved as "b.blend"
+Info: Saved as "a.blend"
+Info: Saved as "a.blend"
+Info: Saved as "a.blend"
+Info: Saved as "a.blend"
+Info: Saved as "a.blend"

@@ -53,6 +53,10 @@
    "ok": 0,
    "refused": 6
   },
+  "exact_options": {
+   "ok": 0,
+   "refused": 6
+  },
   "exchange_check": {
    "ok": 0,
    "refused": 6
@@ -140,6 +144,10 @@
   "set_props": {
    "ok": 0,
    "refused": 4
+  },
+  "show_picture": {
+   "ok": 0,
+   "refused": 6
   },
   "sound_keys": {
    "ok": 0,

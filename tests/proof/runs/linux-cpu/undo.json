@@ -1,19 +1,19 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 23:52 UTC",
- "seconds": 28,
- "commit": "ff5a72b9bdf0",
+ "date": "2026-12-24 01:05 UTC",
+ "seconds": 35,
+ "commit": "bbd687f49840",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "79fbebc2a72d679e",
- "product": "1da7da4c17a16237",
- "calls": 172,
+ "product": "6b12b6a0e12cb936",
+ "calls": 174,
  "refused": 4,
  "claims": [
   {
