@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**444 of 444 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**447 of 447 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -153,6 +153,9 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="handoff-the-same-set-filmed-from-another-camera-is-caught"></a>The same set filmed from another camera is caught | linux-cpu: 26.9% of the structure kept (limit: under 50) | [`handoff`](../tests/handoff.py#L155) |
 | <a id="handoff-every-file-in-a-handoff-pack-matches-its-checksum"></a>Every file in a handoff pack matches its checksum | linux-cpu: holds | [`handoff`](../tests/handoff.py#L120) |
 | <a id="handoff-the-camera-s-focal-length-in-pixels-is-exact"></a>The camera's focal length in pixels is exact | linux-cpu: 0.000033 (limit: under 0.01) | [`handoff`](../tests/handoff.py#L127) |
+| <a id="handoff-the-continuity-check-measures-how-far-a-plate-moved"></a>The continuity check measures how far a plate moved to within 2% of the frame, on a small product with repeated ports, over a plain desk and over busy wood grain | linux-cpu: 0.0152 (limit: at most 0.02) | [`handoff`](../tests/handoff.py#L261) |
+| <a id="handoff-a-plate-of-that-product-that-did-not-move"></a>A plate of that product that did not move passes, though it carries print the controls never showed | linux-cpu: holds | [`handoff`](../tests/handoff.py#L262) |
+| <a id="handoff-plates-of-that-product-moved-by-8-to-12"></a>Plates of that product moved by 8% to 12% of the frame are turned down | linux-cpu: holds | [`handoff`](../tests/handoff.py#L263) |
 
 <a id="together"></a>
 
@@ -674,7 +677,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `fluidsim_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py` | 2026-12-23 04:28 UTC, 123 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/fluidsim_blender.log) |
 | `footage` | `python3 tests/footage.py target/release/blender-gpu-mcp` | 2026-12-23 04:20 UTC, 208 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/footage.log) |
 | `gpu` | `python3 tests/gpu.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 8 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/gpu.log)<br>2026-12-23 03:59 UTC, 19 s, commit `5cd669f0`, [output](../tests/proof/runs/mac-metal/gpu.log) |
-| `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 29 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
+| `handoff` | `python3 tests/handoff.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:47 UTC, 48 s, commit `f2c87778`, [output](../tests/proof/runs/linux-cpu/handoff.log) |
 | `human_motion` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py` | 2026-12-23 04:33 UTC, 16 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/human_motion.log) |
 | `impossible` | `python3 tests/impossible.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-23 04:33 UTC, 10 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/impossible.log) |
 | `impossible_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/impossible_math.py` | 2026-12-23 04:34 UTC, 2 s, commit `87d6b4c8`, [output](../tests/proof/runs/linux-cpu/impossible_math.log) |

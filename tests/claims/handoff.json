@@ -2,5 +2,8 @@
  {"claim": "A faithful plate keeps over 80% of the previs structure and passes the continuity check", "test": "tests/handoff.py", "line": "assert good[\"frames\"][\"start\"][\"structure_kept\"] > 0.8"},
  {"claim": "The same set filmed from another camera is caught", "test": "tests/handoff.py", "line": "assert bad[\"frames\"][\"start\"][\"structure_kept\"] < 0.5", "headline": 15, "unit": "% of the structure kept", "times": 100},
  {"claim": "Every file in a handoff pack matches its checksum", "test": "tests/handoff.py", "line": "assert hashlib.sha256(open(path, \"rb\").read()).hexdigest() == f[\"sha256\"]"},
- {"claim": "The camera's focal length in pixels is exact", "test": "tests/handoff.py", "line": "assert abs(k[\"fx\"] - 35 / 36 * 960) < 0.01"}
+ {"claim": "The camera's focal length in pixels is exact", "test": "tests/handoff.py", "line": "assert abs(k[\"fx\"] - 35 / 36 * 960) < 0.01"},
+ {"claim": "The continuity check measures how far a plate moved to within 2% of the frame, on a small product with repeated ports, over a plain desk and over busy wood grain", "test": "tests/handoff.py", "line": "assert worst_shift_error <= 0.02"},
+ {"claim": "A plate of that product that did not move passes, though it carries print the controls never showed", "test": "tests/handoff.py", "line": "assert still[\"verdict\"] == \"pass\""},
+ {"claim": "Plates of that product moved by 8% to 12% of the frame are turned down", "test": "tests/handoff.py", "line": "assert all(r[\"verdict\"] == \"fail\" for r, _ in moved)"}
 ]

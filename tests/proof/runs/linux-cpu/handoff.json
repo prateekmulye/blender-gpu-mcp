@@ -1,9 +1,9 @@
 {
  "suite": "tests/handoff.py",
  "command": "python3 tests/handoff.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 04:33 UTC",
- "seconds": 29,
- "commit": "87d6b4c8fa25",
+ "date": "2026-12-23 04:47 UTC",
+ "seconds": 48,
+ "commit": "f2c87778e4d3",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "aad6647e0de1bf1f",
- "product": "408efc6dcf44d7ee",
- "calls": 64,
+ "tests": "ce983dbcaff5ca47",
+ "product": "1f6b405817a802b9",
+ "calls": 164,
  "refused": 3,
  "claims": [
   {
@@ -72,6 +72,38 @@
      "limit": 270
     }
    ]
+  },
+  {
+   "claim": "The continuity check measures how far a plate moved to within 2% of the frame, on a small product with repeated ports, over a plain desk and over busy wood grain",
+   "line": "assert worst_shift_error <= 0.02",
+   "times": 1,
+   "checks": [
+    {
+     "what": "worst_shift_error",
+     "measured": 0.0152,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "A plate of that product that did not move passes, though it carries print the controls never showed",
+   "line": "assert still[\"verdict\"] == \"pass\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "still['verdict']",
+     "measured": "pass",
+     "is": "==",
+     "limit": "pass"
+    }
+   ]
+  },
+  {
+   "claim": "Plates of that product moved by 8% to 12% of the frame are turned down",
+   "line": "assert all(r[\"verdict\"] == \"fail\" for r, _ in moved)",
+   "times": 1,
+   "checks": []
   }
  ]
 }

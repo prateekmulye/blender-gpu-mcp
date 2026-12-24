@@ -892,16 +892,44 @@ def _ssim(a, b):
     return float(s.mean())
 
 
-def _shift(a, b):
-    """Translation of b relative to a by phase correlation, in fractions of the frame."""
-    fa, fb = np.fft.fft2(a - a.mean()), np.fft.fft2(b - b.mean())
-    r = fa.conj() * fb
-    r /= np.abs(r) + 1e-9
-    c = np.abs(np.fft.ifft2(r))
-    y, x = np.unravel_index(int(c.argmax()), c.shape)
-    h, w = c.shape
-    y, x = (y - h if y > h // 2 else y), (x - w if x > w // 2 else x)
-    return x / w, y / h
+def _directions(a):
+    """Edge direction per pixel as (cos 2t, sin 2t), scaled by edge strength. Doubling the angle makes
+    both sides of a thin line agree, and dark-on-light match light-on-dark."""
+    from .ops_track import _box
+    gy, gx = np.gradient(_box(a.astype(np.float32), 1))
+    power = gx * gx + gy * gy
+    strength = np.sqrt(power)
+    # The strongest 12% count fully, so a relit or recoloured plate still compares.
+    strength = np.minimum(strength / (np.quantile(strength, 0.88) + 1e-6), 1)
+    return strength * (gx * gx - gy * gy) / (power + 1e-9), strength * 2 * gx * gy / (power + 1e-9)
+
+
+def _shift(ref, plate):
+    """Translation of plate relative to ref, in fractions of the frame, up to half a frame each way.
+
+    Tries every shift and keeps the one where most of ref's edges meet a plate edge running the same
+    way. Phase correlation weighs all frequencies alike, so on a small product over a plain desk its
+    peak was noise."""
+    h, w = ref.shape
+    r, p = _directions(ref), _directions(plate)
+
+    def spectrum(a):
+        return np.fft.rfft2(a, (2 * h, 2 * w))  # zero padding: edges must not wrap around the frame
+
+    def by_shift(f):
+        full = np.roll(np.fft.irfft2(f, (2 * h, 2 * w)), (h // 2, w // 2), (0, 1))
+        return full[:2 * (h // 2) + 1, :2 * (w // 2) + 1]
+
+    match = by_shift(sum(spectrum(a).conj() * spectrum(b) for a, b in zip(r, p)))
+    weight = r[0] ** 2 + r[1] ** 2
+    total = float(weight.sum())
+    if total <= 0:
+        return 0.0, 0.0
+    in_view = by_shift(spectrum(weight).conj() * spectrum(np.ones((h, w))))
+    # At least half of ref's edges must stay in frame. The root keeps a few lucky edges from winning.
+    score = np.where(in_view >= 0.5 * total, match / np.sqrt(np.maximum(in_view, 1e-6)), -np.inf)
+    y, x = np.unravel_index(int(score.argmax()), score.shape)
+    return (x - w // 2) / w, (y - h // 2) / h
 
 
 def _compare(ref_beauty, ref_edges, plate):
@@ -916,8 +944,7 @@ def _compare(ref_beauty, ref_edges, plate):
         recall = float((ref & near).sum() / max(ref.sum(), 1))
         chance = float(near.mean())  # what a random edge map would score
         out["structure_kept"] = round(max(0.0, (recall - chance) / max(1 - chance, 1e-6)), 4)
-        from .ops_track import _box
-        dx, dy = _shift(_box(ref.astype(np.float32), 2), _box(plate_e.astype(np.float32), 2))
+        dx, dy = _shift(ref, p_l)
         out["framing_shift"] = [round(dx, 4), round(dy, 4)]
     if ref_beauty and os.path.isfile(ref_beauty):
         b_rgb, b_l = _gray_small(ref_beauty)
