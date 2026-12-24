@@ -13,6 +13,7 @@ body:
     id: doctor
     attributes:
       label: Output of `blender-gpu-mcp doctor`
+      description: It prints your workspace path, which can hold your user name. Remove anything private before you paste it.
       render: text
     validations:
       required: true

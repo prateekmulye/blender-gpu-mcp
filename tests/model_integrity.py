@@ -193,6 +193,18 @@ class ModelIntegrity(unittest.TestCase):
         self.assertEqual(info["degenerate_triangles"], 0)
         self.assertTrue(info["watertight"] and info["normals_outward"])
 
+    def test_tiny_part_beside_a_huge_one(self):
+        # Honest small triangles were judged by the size of the whole mesh and called zero-area.
+        ops.op_reset_scene({})
+        for name, x, side in (("Huge", 0, 1000), ("Tiny", 600, 0.001)):
+            ops.op_add_primitive({"kind": "cube", "name": name, "location": [x, 0, 0], "scale": [side] * 3})
+            ops.op_transform({"name": name, "apply": True})
+        ops.op_join({"names": ["Huge", "Tiny"], "into": "Both"})
+        info = ops_model.op_mesh_info({"object": "Both"})
+        self.assertEqual(info["triangles"], 24)
+        self.assertEqual(info["degenerate_triangles"], 0)
+        self.assertTrue(info["watertight"])
+
     def test_inward_normals_warn(self):
         self.edit(dict(op="select", by="all", mode="face"), dict(op="normals", how="inside"))
         info = ops_model.op_mesh_info({"object": "Box"})

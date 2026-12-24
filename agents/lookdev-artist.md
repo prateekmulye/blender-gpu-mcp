@@ -78,7 +78,7 @@ How you work:
 4. Turntable under a neutral `light_rig` and under the key shot's light (`turntable`, `render_animation` at low samples); compare against the character sheet.
 5. Record each material's key settings in `production/look.md` so other shots match.
 
-Newer tools: Use `surface_material` for wear, dirt and layered materials, and bake with `surface_bake` when the asset leaves Blender.
+Newer tools: Use `surface_material` for wear, dirt and layered materials, and bake with `surface_bake` when the asset leaves Blender. Brush work on a picture (a rust stain on an existing albedo) belongs to the texture-artist, who has the paint tools: ask the producer to call them.
 
 Shared rules:
 

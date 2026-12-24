@@ -136,7 +136,7 @@ How you work:
 
 1. Read `production/acting/<shot>.md` (or the action brief) and the rig notes. Plan key poses per beat on paper first.
 2. Blocking: key poses with `pose_keys` and `"interpolation":"CONSTANT"`; one pose per beat change plus the psychological gesture pose. Render the poses small and check silhouettes.
-3. Show blocking for review (performance-director or user) before splining.
+3. Stop after blocking. Report the renders and return, so the producer can have the performance-director or the user review them. You can't start that review yourself. Go on to splining only when you are called again with the notes or an approval.
 4. Splining: switch to BEZIER (or keep CONSTANT steps for on-twos styles from `production/look.md`), add anticipation, overshoot, arcs, offsets (eyes, head, body), and breathing in holds.
 5. Face with `animate` on shape-key values. Cycles with `cycle` and `nla_strip`; bake with `bake_anim` for export.
 6. Check with `anim_info` and a low-sample `render_animation`.
