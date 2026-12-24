@@ -455,6 +455,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_garment.py"),
     ),
     (
+        "ops_lost.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_lost.py"),
+    ),
+    (
         "ops_budget.py",
         include_str!("../addon/gpu_mcp_bridge/ops_budget.py"),
     ),
@@ -477,6 +481,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_signal.py",
         include_str!("../addon/gpu_mcp_bridge/ops_signal.py"),
+    ),
+    (
+        "ops_back.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_back.py"),
     ),
     (
         "ops_session.py",

@@ -1,18 +1,18 @@
 {
  "suite": "tests/water.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/water.py",
- "date": "2026-12-24 04:54 UTC",
- "seconds": 35,
- "commit": "ea94342a0cb8",
+ "date": "2026-12-24 05:51 UTC",
+ "seconds": 79,
+ "commit": "dc307f5e510b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "94b0750f311299d5",
- "product": "e3dd17c2b1bf7a6e",
+ "product": "3e62c58be38cf600",
  "calls": 0,
  "refused": 0,
  "claims": [

@@ -133,5 +133,15 @@
   "claim": "When copies keep numbers of their own, an edit stays on its copy after others are deleted",
   "test": "tests/exact.py",
   "line": "self.close(big[0], there, 1e-9)"
+ },
+ {
+  "claim": "The question says in words where each candidate is, and no two get the same words",
+  "test": "tests/exact.py",
+  "line": "self.assertEqual(len({p[\"where\"] for p in r[\"points\"]}), 6)"
+ },
+ {
+  "claim": "The numbers of six candidates far from the camera do not cover each other",
+  "test": "tests/exact.py",
+  "line": "self.assertFalse(new[0] < q[2] and q[0] < new[2] and new[1] < q[3] and q[1] < new[3], (new, q))"
  }
 ]

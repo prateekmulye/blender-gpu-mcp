@@ -3,7 +3,8 @@
     BLENDER_PATH=... python3 tests/undo.py target/debug/blender-gpu-mcp OUT_DIR [part ...]
 
 Parts: exact (every kind of change taken back and brought again, each scene compared with the one saved
-at that step), says (what undo and restore tell, and when they refuse), large (scenes that are not saved
+at that step), says (what undo and restore tell, and when they refuse), one (a single object goes back), which (asks
+which of two similar things is meant), large (scenes that are not saved
 after every call), stopped (everything killed at random moments of an undo). Linux and macOS."""
 # proof: {exe} {ws}
 import json
@@ -177,6 +178,101 @@ def says():
     print("says: the reply names what went back, and a restore that changes nothing says so")
 
 
+def one():
+    """One object goes back and the rest stays, also twice in a row, after undo and after a restart."""
+    s = Server("one", "--toolsets", "all")
+    at = lambda name: next(o for o in s.data("list_objects", limit=9)["objects"] if o["name"] == name)
+    s.tool("add_primitive", kind="cube", name="Lamp", location=[0, 0, 1])
+    s.tool("add_primitive", kind="cube", name="Cup", location=[3, 0, 1])
+    s.tool("transform", name="Lamp", location=[1, 0, 1])
+    s.tool("transform", name="Lamp", location=[2, 0, 1])
+    s.tool("transform", name="Cup", location=[9, 9, 9])
+    s.tool("set_material", name="Lamp", material="Red", base_color=[1, 0, 0, 1])
+    before = at("Cup")
+    said = s.tool("checkpoint", action="undo", object="Lamp", part="place")
+    assert at("Lamp")["location"] == [1, 0, 1] and at("Lamp")["materials"] == ["Red"] and at("Cup") == before, said
+    assert "from [2.0,0.0,1.0] to [1.0,0.0,1.0]" in said and "Everything else stays" in said, said
+    s.tool("checkpoint", action="undo", object="Lamp", part="place")  # once more goes further back, not forward again
+    assert at("Lamp")["location"] == [0, 0, 1] and at("Cup") == before
+    assert "of Lamp alone" in s.tool("checkpoint", action="undo")  # and going back can itself be undone
+    assert at("Lamp")["location"] == [1, 0, 1] and at("Cup") == before
+    s.tool("checkpoint", action="redo")
+    assert at("Lamp")["location"] == [0, 0, 1]
+    s.tool("transform", name="Lamp", location=[5, 5, 5])
+    s.tool("checkpoint", action="undo", object="Lamp", part="place")
+    s.kill()
+    s = Server("one", "--toolsets", "all")
+    assert at("Lamp")["location"] == [0, 0, 1] and at("Lamp")["materials"] == ["Red"] and at("Cup") == before
+    # A new thing with the name of an old one has no earlier state.
+    s.tool("transform", name="Cup", location=[8, 8, 8])
+    s.tool("delete_object", name="Cup")
+    s.tool("add_primitive", kind="cube", name="Cup", location=[1, 1, 1])
+    s.tool("transform", name="Lamp", location=[0, 0, 2])
+    assert "Nothing was changed" in s.tool("checkpoint", ok=False, action="undo", object="Cup")
+    assert at("Cup")["location"] == [1, 1, 1]
+    was = s.data("list_objects", limit=9)
+    for bad in ({"object": "Nobody"}, {"object": "Lamp", "part": "motion"}, {"part": "place"}):
+        s.tool("checkpoint", ok=False, action="undo", **bad)
+    s.tool("checkpoint", ok=False, action="redo", object="Lamp")
+    assert s.data("list_objects", limit=9) == was
+    # Made and moved so quickly that there was no save in between.
+    s.tool("add_primitive", kind="cube", name="Quick", location=[9, 0, 0])
+    s.tool("transform", name="Quick", location=[9, 9, 0])
+    s.tool("checkpoint", action="undo", object="Quick")
+    assert s.data("list_objects", name="Quick")["objects"][0]["location"] == [9, 0, 0]
+    assert "no earlier state" in s.tool("checkpoint", ok=False, action="undo", object="Quick")
+    s.close()
+    print("one: one object went back twice, the rest stayed, and it held after a kill")
+
+
+def which():
+    """A thing from before this session that the same words could mean another of: asked once, and nothing is changed."""
+    s = Server("which", "--toolsets", "all")
+    for i, n in enumerate(("Lamp left", "Lamp right", "House roof", "House door", "Old oak", "Young oak", "leg_L", "leg_R")):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 0, 0.5])
+    s.tool("set_material", name="Lamp left", material="Paint", base_color=[0.8, 0.02, 0.02, 1])
+    s.tool("transform", name="Lamp left", location=[0, 1, 0.5])  # made here, so it is clear
+    s.close()
+    s = Server("which", "--toolsets", "all")
+    was = s.data("list_objects", limit=9)
+    s.tool("transform", name="House roof", location=[6, 0, 0.5])  # a roof is no door
+    for name, other in (("Young oak", "Old oak"), ("leg_R", "leg_L")):
+        assert other in s.tool("delete_object", ok=False, name=name)
+    said = s.tool("transform", ok=False, name="Lamp right", location=[3, 1, 0.5])
+    assert "Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)" in said and "ask them which" in said, said
+    assert s.data("list_objects", limit=9) == was
+    s.tool("transform", name="Lamp right", location=[3, 1, 0.5])
+    s.tool("transform", name="Lamp left", location=[0, 2, 0.5])
+    s.close()
+    s = Server("which", "--toolsets", "all")
+    said = s.tool("batch", ok=False, steps=[{"tool": "set_material", "args": {"name": "Lamp left", "material": "Red"}}])
+    assert "Lamp left" in said and "did not finish" not in said, said
+    s.close()
+    print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
+
+
+def reopened():
+    """The artist worked on the same object in a saved copy: the assistant's change goes back, theirs stays."""
+    s = Server("reopened", "--toolsets", "all")
+    for i, n in enumerate(("Bell", "Cup", "Post")):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 0, 0.5])
+    s.tool("transform", name="Post", location=[6, 4, 0.5])
+    s.tool("save_blend", output="mine.blend")
+    file = s.ws / "mine.blend" if hasattr(s.ws, "joinpath") else os.path.join(s.ws, "mine.blend")
+    by_hand = f"""import bpy
+o = bpy.data.objects["Post"]
+o.scale = (2, 2, 2)
+o.data.vertices[0].co.x -= 0.5
+bpy.ops.wm.save_as_mainfile(filepath={str(file)!r})"""
+    subprocess.run([os.environ.get("BLENDER_PATH", "blender"), "-b", "--factory-startup", str(file), "--python-exit-code", "1", "--python-expr", by_hand], check=True, capture_output=True)
+    s.tool("open_blend", path="mine.blend")
+    said = s.tool("checkpoint", action="undo", object="Post")
+    post = next(o for o in s.data("list_objects", name="Post")["objects"])
+    assert [round(v, 3) for v in post["location"]] == [6, 0, 0.5] and post["scale"] == [2, 2, 2], (said, post)
+    s.close()
+    print("reopened: the place went back, and the size and shape the artist gave it in their own file stayed")
+
+
 def large():
     """A save that takes long is not made after every call: undo repeats the steps since the last one."""
     s = Server("large", "--toolsets", "all")
@@ -222,7 +318,7 @@ def stopped():
     print(f"stopped: 12 undos killed; the scene was whole each time: {outcomes}")
 
 
-ALL = {"exact": exact, "says": says, "large": large, "stopped": stopped}
+ALL = {"exact": exact, "says": says, "one": one, "which": which, "reopened": reopened, "large": large, "stopped": stopped}
 if __name__ == "__main__":
     for name in faults.parts or ALL:
         ALL[name]()

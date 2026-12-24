@@ -1,0 +1,52 @@
+{
+ "ours 80999d7": {
+  "tools": 26,
+  "definition_bytes": 18940,
+  "instruction_bytes": 855
+ },
+ "ours c341b40": {
+  "tools": 29,
+  "definition_bytes": 21140,
+  "instruction_bytes": 1023
+ },
+ "ours c341b40 --compact": {
+  "tools": 6,
+  "definition_bytes": 3718,
+  "instruction_bytes": 564
+ },
+ "EL4CTEO": {
+  "tools": 21,
+  "definition_bytes": 78461,
+  "instruction_bytes": 4577
+ },
+ "melihbozkurt10": {
+  "tools": 10,
+  "definition_bytes": 6673,
+  "instruction_bytes": 850
+ },
+ "melihbozkurt10 all": {
+  "tools": 247,
+  "definition_bytes": 370354,
+  "instruction_bytes": 681
+ },
+ "djeada": {
+  "tools": 92,
+  "definition_bytes": 82308,
+  "instruction_bytes": 174
+ },
+ "djeada compact": {
+  "tools": 15,
+  "definition_bytes": 5879,
+  "instruction_bytes": 174
+ },
+ "frugal": {
+  "tools": 4,
+  "definition_bytes": 1258,
+  "instruction_bytes": 270
+ },
+ "ahujasid": {
+  "tools": 14,
+  "definition_bytes": 30461,
+  "instruction_bytes": 1908
+ }
+}

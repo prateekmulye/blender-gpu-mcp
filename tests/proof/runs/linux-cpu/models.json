@@ -1,18 +1,18 @@
 {
  "suite": "bench/models.py",
  "command": "python3 bench/models.py --exe target/release/blender-gpu-mcp --selftest",
- "date": "2026-12-24 04:01 UTC",
- "seconds": 54,
- "commit": "10d88dfa4ee1",
+ "date": "2026-12-24 09:32 UTC",
+ "seconds": 58,
+ "commit": "c14970c40a85",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "61f727e556a29ccd",
- "product": "921d3f3cdb6bd967",
+ "product": "266b9c2caf55b474",
  "calls": 326,
  "refused": 4,
  "claims": [

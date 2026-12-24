@@ -189,10 +189,10 @@ def cancel():
 def minutes():
     s = serve("minutes")
     scene(s)
-    slow = {**CALL, "end": 400, "samples": 64}
+    slow = {**CALL, "end": 2000, "samples": 64}
     job(s, "start", tool="render_animation", args=slow, minutes=1)
     done = finished(s)
-    print(f"minutes: {done['state']} after {done['seconds']} s with {len(pictures(s))} of 400 pictures")
+    print(f"minutes: {done['state']} after {done['seconds']} s with {len(pictures(s))} of 2000 pictures")
     assert done["state"] == "stopped" and 59 <= done["seconds"] <= 75, done
     s.close()
 
@@ -222,7 +222,8 @@ def two():
     assert "faults" in said and str(a.p.pid) in said, said
     assert "render_animation" in b.tool("guide", topic="render_animation")
     a.tool("set_camera", location=[0, -8, 3], target=[0, 0, 0])
-    mine = job(a, "start", tool="render_animation", args=CALL)["job"]
+    # Long enough for a fast computer: the refusal below waits 3 s for the folder, and 40 pictures can be done by then.
+    mine = job(a, "start", tool="render_animation", args={**CALL, "end": 400})["job"]
     seen = job(b, "status")  # it may look, but not stop it
     assert (seen["job"], seen["state"]) == (mine, "running"), seen
     assert "already working" in b.tool("job", ok=False, action="stop")

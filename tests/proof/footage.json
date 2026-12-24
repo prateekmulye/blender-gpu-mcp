@@ -21,6 +21,10 @@
    "ok": 3,
    "refused": 0
   },
+  "color_manage": {
+   "ok": 6,
+   "refused": 0
+  },
   "compositor": {
    "ok": 7,
    "refused": 1
@@ -54,7 +58,7 @@
    "refused": 0
   },
   "render": {
-   "ok": 7,
+   "ok": 1,
    "refused": 0
   },
   "render_animation": {

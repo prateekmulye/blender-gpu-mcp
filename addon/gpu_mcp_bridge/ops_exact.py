@@ -2,8 +2,8 @@
 
 An edit is a note on one thing: a control point, a handle, a mesh or lattice point, the place of an object, or any
 setting. The plan makes the change, measures everything it does, and puts every bit back. Applying it checks that
-nothing it depends on has changed, writes, and reads back what Blender stored. The note stays in the .blend with a
-link to the object itself (not its name) and a memory of the point (not its number), so it can be taken out after a
+nothing it depends on has changed, writes, and reads back what Blender stored. The note stays in the .blend with the
+tag of the object (not only its name) and a memory of the point (not its number), so it can be taken out after a
 rename, a reversal, a save and any amount of work by hand. No eval, no exec, no network.
 """
 
@@ -22,12 +22,14 @@ from .ops import OpError, _choice, _int, _name, _num, _obj, _pose_of, _respect_l
 from .ops_editable import _curves, _ident, _same_camera
 
 BOOK = "bgmcp_exact"
+TAG = "bgmcp_exact_id"  # on what an edit is about, so that the note finds it under any name without holding on to it
 MOST = 200
 TO_METRES = {"um": 1e-6, "mm": 1e-3, "cm": 1e-2, "m": 1.0}
 SPACES = ("object", "world", "parent", "camera")
 SURFACE = 2_000_000  # points of a finished surface that are compared
 WATCHED = 64  # other objects that are compared before and after
 _PLANS = OrderedDict()  # plans made in this session, to find their target again when it moved
+_HELD = {}  # (scene, tag) -> what carries it, by the number Blender gives it until the file is closed, and its name
 
 
 def _short(v):
@@ -187,48 +189,171 @@ def _entries(kind):
     return out
 
 
+def _bearers(ref, s):
+    """What carries the tag of a reference. In a full copy of a scene that is the copy, not the first one."""
+    every = [q for q in getattr(bpy.data, ref["kind"]) if q.get(TAG) == ref["tag"] and not _gone(q)]
+    here = [q for q in every if s in q.users_scene] if ref["kind"] == "objects" else every
+    return here or every, bool(here) and any(q.name == ref["name"] and q not in here for q in every)
+
+
+def _find(ref, s):
+    """(what a note is about, []) under any name, (None, []) when it is gone, or (None, those it could be)."""
+    pool = getattr(bpy.data, ref["kind"])
+    if not ref["tag"]:  # linked from another file, where nothing can be written on it
+        return pool.get((ref["name"], ref["library"]) if ref["library"] else ref["name"]), []
+    key = (s.session_uid, ref["tag"])
+    held = _HELD.get(key)
+    if held:
+        q = pool.get(held[1])
+        if q is None or q.session_uid != held[0]:
+            q = next((q for q in pool if q.session_uid == held[0]), None)
+            if q is not None:
+                _HELD[key] = (q.session_uid, q.name)
+        return q, []
+    could, moved = _bearers(ref, s)
+    # A duplicate carries the tag too. Blender numbers its name, and that one is the artist's own.
+    stem = ref["name"][:-4] if ref["name"][-4:-3] == "." and ref["name"][-3:].isdigit() else ref["name"]
+    if not moved:
+        could = [q for q in could if q.name == ref["name"] or not (q.name.startswith(stem + ".") and q.name[len(stem) + 1:].isdigit())]
+    if len(could) != 1:
+        return None, could
+    _HELD[key] = (could[0].session_uid, could[0].name)
+    return could[0], []
+
+
+def _hold(idb, s, ref=None):
+    """How a note refers to something: by a tag on it and its name. A pointer would keep it in the file after an artist deleted it."""
+    kind = next(k for k in ops_rna.ROOTS if any(q == idb for q in [getattr(bpy.data, k).get((idb.name, idb.library.filepath if idb.library else None))]))
+    if idb.library is not None or idb.override_library is not None:
+        return {"kind": kind, "name": idb.name, "tag": None, "library": idb.library.filepath if idb.library else None}
+    tag = idb.get(TAG)
+    if tag is None or not (ref and ref["tag"] == tag) and _others_tag(idb, tag):
+        tag = idb[TAG] = os.urandom(6).hex()
+    if ref and ref["tag"] == tag or not _others_tag(idb, tag, True):
+        _HELD[s.session_uid, tag] = (idb.session_uid, idb.name)
+    return {"kind": kind, "name": idb.name, "tag": tag, "library": None}
+
+
+def _others_tag(idb, tag, unsure=False):
+    """True when a note with this tag is about something else, so idb only got it as a duplicate. unsure asks if that can't be told."""
+    for kind in ("notes", "marks"):
+        for sc, g in _entries(kind).values():
+            n = json.loads(g["json"])
+            for ref in (n.get("ref"), n.get("was_ref")):
+                if ref and ref["tag"] == tag:
+                    q, could = _find(ref, sc)
+                    if bool(could) if unsure else not could and q != idb:
+                        return True
+    return False
+
+
 def _load(entry):
     s, g = entry
     note = json.loads(g["json"])
-    note["root"] = s if note.get("in_scene") else g.get("root")
-    note["was"] = g.get("was")
+    note["could"] = []
+    if note.get("in_scene"):
+        note["root"] = s
+    elif note.get("ref"):
+        note["root"], note["could"] = _find(note["ref"], s)
+    else:
+        note["root"] = g.get("root")  # as it was written before there were tags
+    note["was"] = _find(note["was_ref"], s)[0] if note.get("was_ref") else g.get("was")
     note["scene"] = s
     return note
 
 
 def _save(kind, name, note):
     s = note.pop("scene", None) or bpy.context.scene
-    root, was = note.pop("root"), note.pop("was", None)
+    root, was, _could = note.pop("root"), note.pop("was", None), note.pop("could", None)
     note["in_scene"] = root == s
+    if root is not None and root != s:
+        note["ref"] = _hold(root, s, note.get("ref"))
+    note["was_ref"] = _hold(was, s, note.get("was_ref")) if was is not None else None
     if BOOK not in s:
         s[BOOK] = {}
     if kind not in s[BOOK]:
         s[BOOK][kind] = {}
-    group = {"json": json.dumps(note)}
-    if root is not None and root != s:
-        group["root"] = root
-    if was is not None:
-        group["was"] = was
-    s[BOOK][kind][name] = group
+    s[BOOK][kind][name] = {"json": json.dumps(note)}
+
+
+@bpy.app.handlers.persistent
+def let_go(*_):
+    """Before a file is saved: a note from an older version lets go of what it points at, and a duplicate made while
+    the add-on looked on loses the tag it took along, because later nobody could tell the two apart."""
+    tags = {}
+    for kind in ("notes", "marks"):
+        for k, (s, g) in _entries(kind).items():
+            n = _load((s, g))
+            if g.get("root") is not None or g.get("was") is not None:
+                _save(kind, k, n)
+                n = _load(_entries(kind)[k])
+            for q, ref in ((n["root"], n.get("ref")), (n["was"], n.get("was_ref"))):
+                if q is not None and ref and ref["tag"]:
+                    tags.setdefault((ref["kind"], ref["tag"]), set()).add(q)
+    for pool in {k for k, _t in tags}:
+        for q in getattr(bpy.data, pool):
+            mine = tags.get((pool, q.get(TAG)))
+            if mine and q not in mine and q.library is None and (pool != "objects" or any(set(q.users_scene) & set(m.users_scene) for m in mine)):
+                del q[TAG]
+
+
+bpy.app.handlers.save_pre[:] = [f for f in bpy.app.handlers.save_pre if f.__name__ != "let_go"] + [let_go]
 
 
 def _drop(kind, name):
+    refs = []
     for s in _books():
         book = s.get(BOOK)
         if book is not None and kind in book and name in book[kind]:
+            n = json.loads(book[kind][name]["json"])
+            refs += [r for r in (n.get("ref"), n.get("was_ref")) if r]
             del book[kind][name]
             if not len(book[kind]):
                 del book[kind]
             if not len(book):
                 del s[BOOK]
+    used = {r["tag"] for q in ("notes", "marks") for _s, g in _entries(q).values() for n in [json.loads(g["json"])] for r in (n.get("ref"), n.get("was_ref")) if r}
+    for r in refs:
+        if r["tag"] and r["tag"] not in used:
+            for q in getattr(bpy.data, r["kind"]):
+                if q.get(TAG) == r["tag"] and q.library is None:
+                    del q[TAG]
 
 
 def _gone(root):
     return root is None or isinstance(root, bpy.types.Object) and not root.users_scene
 
 
+def _which(note, what, answer=None):
+    """A question when a duplicate made without the add-on can't be told from the thing itself. The answer settles it."""
+    could = note.get("could")
+    if not could:
+        return None
+    head = [f"{note['ref']['kind']}/{q.name}" for q in could]
+    if note.get("sig") is not None:
+        choices = []
+        for q, h in zip(could, head):
+            pts = points.Points(q.data) if isinstance(q, bpy.types.Object) and points.supported(q.data) else None
+            i, _way, maybe = pts.find(note["sig"]) if pts else (None, 1, [])
+            choices += [f"{h}/data/{pts.address(j)}" for j in ([i] if i is not None else maybe)]
+    else:
+        choices = head
+    if answer is not None:
+        k = next((k for k, h in enumerate(head) if isinstance(answer, str) and (answer + "/").startswith(h + "/")), None)
+        if k is None:
+            raise OpError(f"where must be one of {', '.join(choices or head)}")
+        note["root"], note["could"] = could[k], []
+        return None
+    return {"id": "where", "say": f"{' and '.join(q.name for q in could)} are duplicates of each other, made and renamed without this tool, and {what} could be about any of them. Tell which one is meant", "choices": choices or head}
+
+
 def _again(note, what, answer=None):
     """(Spot, None) for the thing a note or mark is about, wherever it is now, or (None, a conflict that asks)."""
+    ask = _which(note, what, answer)
+    if ask:
+        return None, ask
+    if answer is not None and note.get("sig") is None:
+        answer = None
     root = note["root"]
     if _gone(root) and not note.get("picture"):
         raise OpError(f"{what}: {note['called']} was deleted, so there is nothing left to change")
@@ -852,12 +977,46 @@ def _tried(args, shoot, commit):
     p.parts = _state(p, args, cam)
     p.digest = digest(json.dumps({k: args.get(k) for k in sorted(FIELDS)}, sort_keys=True), p.parts)
     _measure(p, args, cam, resolve, shoot, commit)
+    if not commit:  # what was measured is part of the promise: something further away can change it too
+        p.parts["what happens to the finished surface"] = json.dumps({k: p.also.get(k) for k in ("surface", "copies", "other_objects")})
+        p.digest = digest(p.digest, p.parts["what happens to the finished surface"])
     return p
+
+
+def _unit():
+    us = bpy.context.scene.unit_settings
+    return json.dumps([us.system != "NONE", us.scale_length])  # what turns millimetres into Blender's own numbers
+
+
+def _settings(q):
+    """The settings of a modifier or a shape that can change what is seen."""
+    out = []
+    for r in q.bl_rna.properties:
+        k = r.identifier
+        if r.is_readonly or r.type == "COLLECTION" or k == "is_active" or k.startswith(("texspace", "use_auto_texspace", "show_")) and k not in ("show_viewport", "show_render"):
+            continue
+        v = getattr(q, k)
+        out.append([k, v.name_full if isinstance(v, bpy.types.ID) else str(v) if r.type == "POINTER" and v is None else None if r.type == "POINTER" else sorted(v) if isinstance(v, set) else ops_rna._numbers(v) if getattr(r, "is_array", False) else v])
+    if isinstance(q, bpy.types.NodesModifier) and q.node_group:
+        for r in q.properties.inputs.bl_rna.properties:
+            v = getattr(getattr(q.properties.inputs, r.identifier), "value", None) if r.type == "POINTER" and r.identifier != "rna_type" else None
+            out.append([r.identifier, v.name_full if isinstance(v, bpy.types.ID) else ops_rna._numbers(v) if ops_rna._numbers(v) is not None else str(v)])
+    return out
+
+
+def _leans_on(o, but=None):
+    """The modifiers and the thickness behind the surface that a plan was measured on."""
+    out = {"the modifiers": digest(json.dumps([_settings(m) for m in o.modifiers if m != but], default=str))}
+    if isinstance(o.data, bpy.types.Curve):
+        out["the thickness and detail of the shape"] = digest(json.dumps(_settings(o.data), default=str))
+    return out
 
 
 def _state(p, args, cam):
     """What the plan depends on, piece by piece, so that a stale plan can say what is different."""
-    spot, out = p.spot, {}
+    spot, out = p.spot, {"how big a unit is": _unit()}
+    if spot.obj is not None:
+        out.update(_leans_on(spot.obj))
     if spot.pts is not None:
         out[f"the shape of {spot.obj.name if spot.obj else spot.pts.data.name}"] = digest(*Raw(spot).was, [[s.type, s.use_cyclic_u, s.order_u, s.use_endpoint_u] for s in spot.pts.data.splines] if spot.pts.kind == "curve" else 0, sorted(o.name_full for o in _users(spot.pts.data) if o != spot.obj))  # names last when the file is opened again
         out["which point it is"] = f"{spot.pts.address(spot.i)} {spot.side}"
@@ -1124,6 +1283,8 @@ def _slipped(note):
         return None
     if len(keys) == 1 and note["asked"]["picture"].get("follow", True) is False and f not in keys:
         return None
+    if note.get("could"):
+        return _which(note, "this")["say"]
     if _gone(note["root"]):
         return "what it follows was deleted, and the circle stays where it was"
     try:
@@ -1254,7 +1415,7 @@ def _picture_tried(p, args, resolve, shoot, commit):
             p.notes.append("the compositor is switched off for renders, so this will not be seen until use_compositing is on")
     for why in sorted(set(away.values())):
         p.notes.append(f"the target is {'outside the picture' if why == 'outside the picture' else 'hidden by ' + why} in frames {_spans(f for f, v in away.items() if v == why)}" + ("" if why == "outside the picture" else ", and what hides it is corrected there"))
-    p.parts = {"the compositor": json.dumps(picture_fix.shape(sc)), "where the target is in the picture": digest(json.dumps(sorted(track.items()) if track else 0)),
+    p.parts = {"how big a unit is": _unit(), "the compositor": json.dumps(picture_fix.shape(sc)), "where the target is in the picture": digest(json.dumps(sorted(track.items()) if track else 0)),
                "the picture's size": [r.resolution_x, r.resolution_y, r.resolution_percentage], "the sliders of this correction": json.dumps([{k: held[k] for k in LOOK.values()}, sorted(there.items()), node.mute] if there is not None else None), f"the edit {p.id}": json.dumps(note and [note["state"], note["picture"]["look"], len(note["plans"])])}
     p.digest = digest(json.dumps({k: args.get(k) for k in sorted(FIELDS)}, sort_keys=True), p.parts)
     if p.way != "undo" and r.use_border and r.use_crop_to_border:
@@ -1384,6 +1545,9 @@ def _copy_tried(p, args, resolve, shoot, commit):
         raise OpError(f"{p.id} is {'in the scene' if note['state'] == 'in' else 'taken out'} already, so there is nothing to {p.way}")
     if p.way == "change" and note and note["state"] != "in":
         note = p.old = None
+    ask = _which(note, f"edit {p.id}", resolve.get("where")) if note is not None else None
+    if ask:
+        raise OpError(f"{ask['say']}: give resolve where {' or '.join(ask['choices'])}")
     if note is not None and _gone(note["root"]):
         raise OpError(f"edit {p.id}: {note['called']} was deleted, so there is nothing left to change")
     asked = _spot(args["target"]) if args.get("target") else None
@@ -1395,7 +1559,7 @@ def _copy_tried(p, args, resolve, shoot, commit):
             raise OpError(f"{idb.name} is linked from another file, so a change here would be lost. Change it there, or make a library override of it first")
     if o.mode != "OBJECT":
         raise OpError(f"{o.name} is in {o.mode.replace('_', ' ').title()} mode. Leave it first")
-    if set(resolve) - {"by_hand"} - {k for k in resolve if k.startswith("keep:")}:
+    if set(resolve) - {"by_hand", "where"} - {k for k in resolve if k.startswith("keep:")}:
         raise OpError(f"resolve answers {', '.join(sorted(set(resolve) - {'by_hand'}))}, which was not asked")
     cam, kept = _camera(args) if args.get("camera") else bpy.context.scene.camera, _kept(args)
     mod = one_copy.modifier(o, note["copy"]["place"]) if note else None
@@ -1465,7 +1629,7 @@ def _copy_tried(p, args, resolve, shoot, commit):
             return [round(math.degrees(x), 5) for x in v] if k == "Turn" else v
         p.rows = [{"rel": 0, "field": {"Move": "move", "Turn": "turn", "Size": "size", "Hide": "hide"}[k], "how": "copy", "before": show(k, (held or one_copy.NEUTRAL)[k]), "after": show(k, new[k])}
                   for k in (new or {}) if new[k] != (held or one_copy.NEUTRAL)[k]]
-        p.parts = {f"the scatter of {o.name}": digest(*start[:2], start[3]) if start else "none", "where the object stands": digest(_matrix(o)), "the modifiers": json.dumps([[m.name, m.show_viewport] for m in o.modifiers if m != mod or had]),
+        p.parts = {f"the scatter of {o.name}": digest(*start[:2], start[3]) if start else "none", "where the object stands": digest(_matrix(o)), **_leans_on(o, mod), "how big a unit is": _unit(),
                    "the sliders of this edit": json.dumps(held), f"the edit {p.id}": json.dumps(note and [note["state"], ours, len(note["plans"])]), "which copy it is": [round(float(v), 9) for v in place]}
         move = args.get("move") or {}
         if move.get("axes_of"):
@@ -1839,6 +2003,8 @@ def _listed():
         try:
             spot, ask = _again(n, k)
             row["target"] = spot.address if spot else ask["choices"]
+            if ask:
+                row["problem"] = ask["say"]
             if n.get("picture") and n["state"] == "in":
                 away = _slipped(n)
                 if away:
@@ -2508,8 +2674,9 @@ def _saved(a, path):
         bpy.data.images.remove(im)
 
 
-def _stamp(a, x, y, number, main=True):
-    """A ring around a place, counted from the bottom left, and its number beside it on a dark plate."""
+def _stamp(a, x, y, number, main=True, taken=None):
+    """A ring around a place, counted from the bottom left, and its number beside it on a dark plate. A plate keeps clear
+    of the boxes in taken, with a line to its ring when it has to go further away, and is added to them."""
     h, w = a.shape[:2]
     yy, xx = np.mgrid[:h, :w]
     far, r = np.hypot(xx + .5 - x, yy + .5 - y), min(w, h) * (0.12 if main else 0.05)
@@ -2518,11 +2685,27 @@ def _stamp(a, x, y, number, main=True):
     a[np.abs(far - r) < line] = [1, 0.35, 0, 1] if main else [1, 1, 1, 1]
     k = max(3, round(h / (45 if main else 80)))  # one dot of the number
     wide, tall = 5 * k, 7 * k
-    left = int(x + r * 0.75 + 2 * line)
-    left = left if left + wide <= w else int(x - r * 0.75 - 2 * line - wide)
-    low = int(y + r * 0.75 + 2 * line)
-    low = low if low + tall <= h else int(y - r * 0.75 - 2 * line - tall)
-    left, low = min(max(left, 0), max(w - wide, 0)), min(max(low, 0), max(h - tall, 0))
+    taken = [] if taken is None else taken
+    best = None
+    for far_out in range(12):
+        for turn in (45, -45, 135, -135, 0, 180, 90, -90):
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            out = r + 2 * line + far_out * tall * 0.6
+            left, low = int(x + c * (out + wide / 2) - wide / 2), int(y + s * (out + tall / 2) - tall / 2)
+            left, low = min(max(left, 0), max(w - wide, 0)), min(max(low, 0), max(h - tall, 0))
+            over = sum(max(0, min(left + wide, q[2]) - max(left, q[0])) * max(0, min(low + tall, q[3]) - max(low, q[1])) for q in taken)
+            if best is None or over < best[0]:
+                best = over, left, low, far_out
+        if best[0] == 0:
+            break
+    _over, left, low, far_out = best
+    if far_out:
+        mx, my = left + wide / 2, low + tall / 2
+        long = max(math.hypot(mx - x, my - y), 1e-6)
+        for t in np.arange(r, long, 0.5):
+            px, py = int(x + (mx - x) * t / long), int(y + (my - y) * t / long)
+            a[max(py, 0):py + 2, max(px, 0):px + 2] = [1, 1, 1, 1]
+    taken.append((left - 1, low - 1, left + wide + 1, low + tall + 1))
     a[low:low + tall, left:left + wide] = [0.03, 0.03, 0.03, 1]
     for n, dot in enumerate(DIGITS[str(number)]):
         if dot == "1":
@@ -2637,6 +2820,45 @@ def _named(s):
     return f"{side}{_says(s.obj, s.pts, s.i)} of {s.obj.name}"
 
 
+WHERE = (("on the left", "in the middle from left to right", "on the right", "leftmost", "from the left", "rightmost"),
+         ("at the bottom", "halfway up", "at the top", "lowest", "from the bottom", "highest"),
+         ("in front", "halfway back", "at the back", "nearest", "nearest", "farthest"))
+
+
+def _whereabouts(cam, places):
+    """Where each of several places is among the others, in words that no two share, as the camera sees them. None for places that can't be told apart."""
+    if len(places) < 2:
+        return [None] * len(places)
+    m = np.linalg.inv(np.array(cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized(), float))
+    q = np.array([m[:3, :3] @ at + m[:3, 3] for at in places])
+    q[:, 2] *= -1
+    if cam.data.type != "ORTHO" and (q[:, 2] > 0).all():
+        q[:, :2] *= (q[:, 2].mean() / q[:, 2])[:, None]  # left in the picture, also for one that is further away
+    size = float(np.ptp(q, axis=0).max())
+    words = []
+    for part in (0.15, 0.05, 0.01):  # places nearly level with each other count as level, unless that is all there is
+        levels = []
+        for k in range(3):
+            order, level = np.argsort(q[:, k], kind="stable"), np.zeros(len(q), int)
+            for a, b in zip(order, order[1:]):
+                level[b] = level[a] + (q[b, k] - q[a, k] > max(part * size, 1e-9))
+            levels.append(level)
+        for axes in ((0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)):
+            words = [tuple(int(levels[k][n]) for k in axes) for n in range(len(q))]
+            if len(set(words)) == len(words):
+                break
+        else:
+            continue
+        break
+
+    def say(k, n):
+        top, i, (low, mid, high, first, count, last) = int(levels[k].max()), int(levels[k][n]), WHERE[k]
+        if top < 3:
+            return None if top == 0 else (low, high)[i] if top == 1 else (low, mid, high)[i]
+        return first if i == 0 else last if i == top else f"{('second', 'third', 'fourth', 'fifth')[i - 1]} {count}"
+    return [", ".join(w for k in axes for w in [say(k, n)] if w) if words.count(words[n]) == 1 else None for n in range(len(q))]
+
+
 def _show(show, cam, args, look):
     """A numbered picture of each candidate, one of where they all are, and the question to ask beside them."""
     if len(set(show)) != len(show):
@@ -2664,12 +2886,15 @@ def _show(show, cam, args, look):
 
     def draw(a, there, main, name):
         h, w = a.shape[:2]
+        r = min(w, h) * 0.05
+        taken = [(q[0] * w - r, q[1] * h - r, q[0] * w + r, q[1] * h + r) for q in there if q is not None]
         for n in sorted(range(len(places)), key=lambda n: n in main):  # the one that is meant is drawn last, on top
             if there[n] is not None:
-                _stamp(a, there[n][0] * w, there[n][1] * h, n + 1, n in main)
+                _stamp(a, there[n][0] * w, there[n][1] * h, n + 1, n in main, taken)
         _saved(a, os.path.join(home, name))
         return a
     out, sheet, question, notes = [], [], [], []
+    words = _whereabouts(cam, places)
     for n, (s, at) in enumerate(zip(spots, places)):
         # As wide as it takes to see the nearest other candidate too.
         gap = min((float(np.linalg.norm(at - b)) for m, b in enumerate(places) if m != n), default=0.1)
@@ -2684,19 +2909,45 @@ def _show(show, cam, args, look):
             _throw(near)
         sheet.append(draw(a, there, {n}, f"{n + 1}.png"))
         row = {"number": n + 1, "target": s.address, "is": _named(s), "image": f"options/{folder}/{n + 1}.png", "close_up_mm": round(wide * 1000, 3)}
-        hid = _hidden(cam, at, s.obj, isinstance(s, one_copy.Copy))
+        if words[n]:
+            row["where"] = words[n]
+        hid = _hidden(cam, at, s.obj or s.item, isinstance(s, one_copy.Copy))
+        if s.pts is None and hid == getattr(s.item, "name", None) and not isinstance(s, one_copy.Copy):
+            hid = None  # its middle is inside it
         if hid:
             row["hidden_by"] = hid
-        question.append(f"{n + 1}: {row['is']}" + (f", behind {hid} from here" if hid else ""))
+        question.append(f"{n + 1}: {row['is']}" + (f", {words[n]}" if words[n] else "") + (f", behind {hid} from here" if hid else ""))
         out.append(row)
     a, there = take(cam, "all")
     away = [n + 1 for n, q in enumerate(there) if q is None]
     if away:
         notes.append(f"{', '.join(map(str, away))} {'is' if len(away) == 1 else 'are'} outside the picture of {cam.name}")
+    h, w = a.shape[:2]
+    inside = [(n, q[0] * w, q[1] * h) for n, q in enumerate(there) if q is not None]
+    crowded = any(math.hypot(b[1] - c[1], b[2] - c[2]) < 0.12 * min(w, h) for i, b in enumerate(inside) for c in inside[:i])
     draw(a, there, set(), "all.png")
-    _saved(_sheet([a, *sheet]), os.path.join(home, "sheet.png"))
-    return {"camera": cam.name, "sheet": f"options/{folder}/sheet.png", "all": f"options/{folder}/all.png", "points": out, "notes": notes,
-            "ask": f"Show the sheet and ask once: Which one do you mean? {'; '.join(question)}. Then use the target with that number", "scene_changed": False}
+    first, group = [a], None
+    if crowded:  # their rings run into each other there, so the group is shown by itself too
+        at = np.mean([places[n] for n, _x, _y in inside], axis=0)
+        x, y, z = _project(cam, at)
+        side = np.array(cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized(), float)[:3, 0]
+        one = math.hypot(*(p - q for p, q in zip(_project(cam, at + side * 0.01 * max(z, 1e-6))[:2], (x, y)))) / (0.01 * max(z, 1e-6))  # pixels for one unit there
+        away_x = max(abs(there[n][0] * full[0] - x) for n, _x, _y in inside)
+        away_y = max(abs((1 - there[n][1]) * full[1] - y) for n, _x, _y in inside) * full[0] / full[1]
+        wide = 2.8 * max(away_x, away_y) / one
+        if wide < 0.6 * full[0] / one and wide > 1e-4:
+            near = _close_up(cam, at, wide)
+            try:
+                b, there = take(near, "group")
+            finally:
+                _throw(near)
+            first.append(draw(b, there, set(), "group.png"))
+            group = f"options/{folder}/group.png"
+    if group is None and os.path.isfile(os.path.join(home, "group.png")):
+        os.remove(os.path.join(home, "group.png"))  # of an earlier question in this folder
+    _saved(_sheet([*first, *sheet]), os.path.join(home, "sheet.png"))
+    return {"camera": cam.name, "sheet": f"options/{folder}/sheet.png", "all": f"options/{folder}/all.png", **({"group": group} if group else {}), "points": out, "notes": notes,
+            "ask": f"Show the sheet and ask once: Which one do you mean{f', seen from {cam.name}' if any(words) else ''}? {'; '.join(question)}. Then use the target with that number", "scene_changed": False}
 
 
 OPS = {"exact_find": op_exact_find, "exact_plan": op_exact_plan, "exact_apply": op_exact_apply, "exact_options": op_exact_options, "exact_mark": op_exact_mark}

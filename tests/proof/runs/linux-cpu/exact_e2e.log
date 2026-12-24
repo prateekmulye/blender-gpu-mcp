@@ -1,33 +1,35 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.8 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend 0.7 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
 ok  exact_find 0.0 s: {"found":1,"notes":[],"points":[{"at":[9.1941,3.2102,3.1248],"is":"last point, an open end","pixel":[1121,195.9],"target":"objects/Antenna 2/data/spli
 ok  exact_find 0.0 s: {"found":1,"notes":["a pixel is not a point of a shape: these are the points nearest to it in the picture. To correct only the picture there, give exa
 ok  exact_find 0.0 s: {"ask":"2 points fit. Show them with exact_options (show: their targets), which makes one numbered picture and the question to ask","found":2,"notes":
-ok  exact_options 7.1 s: {"all":"options/which/all.png","ask":"Show the sheet and ask once: Which one do you mean? 1: first point, an open end of Antenna 2, behind Ship 2 from
-ok  exact_options 5.5 s: {"camera":"Camera","close_up_mm":60,"engine":"cycles","frame":148,"options":[{"image":"options/tip/now.png","name":"now"},{"also":{"handles_placed_aga
+ok  exact_options 6.0 s: {"all":"options/which/all.png","ask":"Show the sheet and ask once: Which one do you mean, seen from Camera? 1: first point, an open end of Antenna 2, 
+ok  exact_options 5.8 s: {"camera":"Camera","close_up_mm":60,"engine":"cycles","frame":148,"options":[{"image":"options/tip/now.png","name":"now"},{"also":{"handles_placed_aga
 ok  exact_plan 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/2","splines/0/bezier_points/3"],"surface":{"most_mm":1.004,"of":444,"points_moved":300}},"ch
 ok  save_blend 0.0 s: {"output":"1-shown.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
-err exact_apply 0.0 s: nothing was written: this plan is stale. Different now: the shape of Comms mast, which point it is, the name, which is Comms mast now. The target was 
+err exact_apply 0.0 s: nothing was written: this plan is stale. Different now: the shape of Comms mast, which point it is, what happens to the finished surface, the name, wh
 ok  save_blend 0.0 s: {"output":"3-refused.blend"}
 ok  exact_apply 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.01,"of":444,"points_moved":444}},"cha
 ok  exact_apply 0.0 s: {"already_applied":true,"changed":false,"id":"tip","state":"in the scene"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  list_objects 0.8 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (1 s ago, 10 objects). Replayed 1 later step(s): 8 exact_apply.
+ok  list_objects 2.3 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (3 s ago, 10 objects). Replayed 1 later step(s): 8 exact_apply.
 ok  save_blend 0.0 s: {"output":"4-moved.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 8 (3 s ago, 10 objects). Not repeated, because they only wrote files: 4-m
+ok  open_blend 1.4 s: Continuing the previous session. Resumed the scene from the autosave of step 8 (5 s ago, 10 objects). Not repeated, because they only wrote files: 4-m
 ok  exact_plan 0.0 s: {"edits":[{"about":"objects/Comms mast/data/splines/0/bezier_points/0","id":"tip","meaning":"1 mm measured in the world, along the X axis of Ship 2. S
+err set_props 0.0 s: Not done yet, nothing was changed: more than one thing here could be meant. It could be Antenna 1 (light grey, at -1.11, -0.467, 1) or Antenna 3 (ligh
 err set_props 0.0 s: objects/Antenna 2/data/splines/0/bezier_points/3: the file was worked on since you read this, and 'Antenna 2' is probably another one now. 'Comms mast
 ok  exact_plan 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.005,"of":444,"points_moved":444}},"ch
 ok  exact_apply 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.005,"of":444,"points_moved":444}},"ch
 ok  save_blend 0.0 s: {"output":"6-out.blend"}
-ok  export_model 0.1 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
+ok  export_model 0.3 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
 ok  describe 0.0 s: {"props":{"radius":{"desc":"Radius for beveling","max":3.4028234663852894e+38,"min":0,"type":"float","value":1.05}},"target":"objects/Antenna 4/data/s
 ok  set_props 0.0 s: {"changed":{"name":["Antenna 4","Spare"]},"set":["name"],"target":"objects/Antenna 4"}
 ok  set_props 0.0 s: {"changed":{"name":["Antenna 3","Antenna 4"]},"set":["name"],"target":"objects/Antenna 3"}
 err set_props 0.0 s: objects/Antenna 4/data/splines/0/bezier_points/1: that is another 'Antenna 4' now. The one you read is called 'Spare' now: objects/Spare/data/splines/
 ok  exact_plan 0.0 s: {"also":{"other_objects":["Antenna 1"]},"changes":[{"from":[0,0,0.5],"to":[0.001,0,0.5],"what":"location"}],"conflicts":[],"do":"change","frames":{"fr
+err set_props 0.0 s: Not done yet, nothing was changed: more than one thing here could be meant. It could be Ship 1 (light grey, at 0, 0, 0.5) or Ship 2 (light grey, at 9,
 ok  set_props 0.0 s: {"changed":{"location":[[0,0,0.5],[1000000,0,0]]},"set":["location"],"target":"objects/Ship 1"}
 err exact_plan 0.0 s: 1 mm can't be stored here: this far from zero Blender's numbers go in steps of 62.5 mm, so nothing would happen. Move the shape's own points instead o
 ok  exact_mark 0.0 s: {"mark":"plug","target":"objects/Comms mast/data/splines/0/bezier_points/0","use_as":"mark:plug"}
@@ -75,7 +77,7 @@ ok  exact_plan 0.0 s: {"also":{"surface":{"most_mm":1.5,"of":444,"points_moved":
   "id": "tip",
   "meaning": "1 mm measured in the world, along the X axis of Ship 2. Ship 2 is scaled, so in its own units that is 0.8 mm. For the same number in its own units instead, add own_units",
   "notes": [],
-  "plan": "c0893fb17a91d68cbdebfeb9",
+  "plan": "814925ec67a1a7be7e61331c",
   "scene_changed": false,
   "screen": {
    "at": [
@@ -93,7 +95,7 @@ ok  exact_plan 0.0 s: {"also":{"surface":{"most_mm":1.5,"of":444,"points_moved":
   },
   "target": "objects/Antenna 2/data/splines/0/bezier_points/3"
  },
- "refusal": "nothing was written: this plan is stale. Different now: the shape of Comms mast, which point it is, the name, which is Comms mast now. The target was found again as objects/Comms mast/data/splines/0/bezier_points/0. The same wish would now do this: {\"target\": \"objects/Comms mast/data/splines/0/bezier_points/0\", \"plan\": \"e05b6737f635e13b4c6592ef\", \"changes\": [{\"what\": \"co\
+ "refusal": "nothing was written: this plan is stale. Different now: the shape of Comms mast, which point it is, what happens to the finished surface, the name, which is Comms mast now. The target was found again as objects/Comms mast/data/splines/0/bezier_points/0. The same wish would now do this: {\"target\": \"objects/Comms mast/data/splines/0/bezier_points/0\", \"plan\": \"411a1a0a479303265a91
  "moved_mm": 0.9999988019022117,
  "off_by_mm": 2.0357187598227678e-05,
  "left_after_undo_mm": 7.450580569168253e-07,

@@ -1,18 +1,18 @@
 {
  "suite": "tests/asset_auditor.py",
  "command": "python3 tests/asset_auditor.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 03:00 UTC",
- "seconds": 52,
- "commit": "10d88dfa4ee1",
+ "date": "2026-12-24 09:32 UTC",
+ "seconds": 45,
+ "commit": "c14970c40a85",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "66538afb57eb01c1",
- "product": "921d3f3cdb6bd967",
+ "product": "266b9c2caf55b474",
  "calls": 69,
  "refused": 0,
  "claims": [

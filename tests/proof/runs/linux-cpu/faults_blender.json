@@ -1,9 +1,9 @@
 {
  "suite": "tests/faults_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/faults_blender.py",
- "date": "2026-12-24 02:50 UTC",
- "seconds": 4,
- "commit": "10d88dfa4ee1",
+ "date": "2026-12-24 06:16 UTC",
+ "seconds": 6,
+ "commit": "5fc7096b963b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "22478c2dd5f06bb8",
- "product": "921d3f3cdb6bd967",
+ "tests": "0b4dc7783c0175f7",
+ "product": "3b26e311dcdf20e3",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -106,7 +106,7 @@
   {
    "claim": "A render that fails leaves your render settings, camera and earlier picture as they were",
    "line": "self.assertEqual(self.state(), before)",
-   "times": 18,
+   "times": 23,
    "checks": []
   },
   {
@@ -143,7 +143,7 @@
   {
    "claim": "One call puts an object at a height you give, even inside a turned and stretched parent",
    "line": "self.assertAlmostEqual(self.lowest(), 5, places=3)",
-   "times": 1,
+   "times": 2,
    "checks": []
   },
   {
@@ -170,35 +170,6 @@
    "line": "self.assertEqual({k for k in was if was[k] != now[k]}, set(changed), (op, args))",
    "times": 8,
    "checks": []
-  },
-  {
-   "claim": "A render gives back the sample count and picture size it filled in",
-   "line": "self.assertEqual(read(), (32, 1080, 100, 777, False, True, \"BLENDER_WORKBENCH\"))  # what was given stays, as before",
-   "times": 1,
-   "checks": [
-    {
-     "what": "read()",
-     "measured": [
-      32,
-      1080,
-      100,
-      777,
-      false,
-      true,
-      "BLENDER_WORKBENCH"
-     ],
-     "is": "==",
-     "limit": [
-      32,
-      1080,
-      100,
-      777,
-      false,
-      true,
-      "BLENDER_WORKBENCH"
-     ]
-    }
-   ]
   },
   {
    "claim": "Changing a material that other objects use changes only the object you name",
@@ -283,6 +254,269 @@
    "line": "self.assertAlmostEqual(low, 5, 4)",
    "times": 2,
    "checks": []
+  },
+  {
+   "claim": "After a move, the reply says which way it went in the picture, also when the camera looks from behind",
+   "line": "self.assertEqual(ops.op_transform({\"name\": \"Boat\", \"move_by\": [0.1, 0, 0]})[\"moved_in_picture\"], \"0.1 m left\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "ops.op_transform({'name': 'Boat', 'move_by': [0.1, 0, 0]})['moved_in_picture']",
+     "measured": "0.1 m left",
+     "is": "==",
+     "limit": "0.1 m left"
+    }
+   ]
+  },
+  {
+   "claim": "Hidden objects are listed where they are, also after a file is opened again",
+   "line": "self.assertAlmostEqual(rows[\"Far\"][\"bottom\"], -500.5, places=3)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A test picture leaves the size, samples and engine the artist set",
+   "line": "self.assertEqual(read(), (1998, 1080, 50, 777, False, True, \"CYCLES\"))  # a test picture costs the artist nothing",
+   "times": 1,
+   "checks": [
+    {
+     "what": "read()",
+     "measured": [
+      1998,
+      1080,
+      50,
+      777,
+      false,
+      true,
+      "CYCLES"
+     ],
+     "is": "==",
+     "limit": [
+      1998,
+      1080,
+      50,
+      777,
+      false,
+      true,
+      "CYCLES"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A copy of an object has its hand edits, paint, settings and parts, in one call",
+   "line": "self.assertEqual([tuple(v.co) for v in new.data.vertices], [tuple(v.co) for v in self.crate.data.vertices])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[tuple(v.co) for v in new.data.vertices]",
+     "measured": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Changing a copy leaves the original alone",
+   "line": "self.assertEqual([tuple(v.co) for v in self.crate.data.vertices], before)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[tuple(v.co) for v in self.crate.data.vertices]",
+     "measured": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       -0.8,
+       -0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       -0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5,
+       0.5
+      ],
+      [
+       0.5,
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "The copy of an animated object moves the same way from its own place",
+   "line": "self.assertAlmostEqual((bpy.data.objects[\"Crate 2\"].location - mathutils.Vector((3, 7, 0.5))).length, 0, places=4)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The list of objects names the ones that are easy to mix up, before anything is moved",
+   "line": "self.assertEqual(page[\"look_alikes\"], [\"Crate, Crate.001\", \"Lamp left, Lamp right\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "page['look_alikes']",
+     "measured": [
+      "Crate, Crate.001",
+      "Lamp left, Lamp right"
+     ],
+     "is": "==",
+     "limit": [
+      "Crate, Crate.001",
+      "Lamp left, Lamp right"
+     ]
+    }
+   ]
   }
  ]
 }

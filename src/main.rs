@@ -17,6 +17,7 @@ mod moving;
 mod repair;
 mod replies;
 mod schema;
+mod sense;
 mod session;
 mod space;
 mod tools;

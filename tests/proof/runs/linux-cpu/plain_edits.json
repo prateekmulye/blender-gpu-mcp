@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 02:49 UTC",
- "seconds": 2,
- "commit": "10d88dfa4ee1",
+ "date": "2026-12-24 07:28 UTC",
+ "seconds": 4,
+ "commit": "5627473c37b2",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "11cc509d81ce87d9",
- "product": "921d3f3cdb6bd967",
- "calls": 180,
- "refused": 9,
+ "tests": "898b14c9238ad430",
+ "product": "1d6c09167fc9a677",
+ "calls": 281,
+ "refused": 11,
  "claims": [
   {
    "claim": "Changing one thing about a lamp leaves everything else about it as it was",
@@ -89,6 +89,74 @@
   {
    "claim": "An object that stood on the ground and no longer does is named in the reply",
    "line": "assert \"it stood on the ground\" in got[\"warning\"] and \"0.45 m above\" in got[\"warning\"] and \"bottom 0 \" in got[\"warning\"], got",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A render that is not told uses the size, samples and transparency the artist set, and says which",
+   "line": "assert {k: got[k] for k in asked} == asked and \"scene_changed\" not in got, got",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "The list of objects says so when left in the picture is not the world's minus x",
+   "line": "assert \"world -X\" in page[\"picture_note\"] and \"look_alikes\" not in page, page",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A loose part inside an object that is moved is named when it stays behind",
+   "line": "assert \"Glow was inside Lantern\" in got[\"left_behind\"] and \"did not move\" in got[\"left_behind\"], got",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A refused apply on a shared mesh leaves the object as it was",
+   "line": "assert row(twin) == was",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The object list names the main color of each thing in a word",
+   "line": "assert o.get(\"color\") == (None if o[\"name\"] == \"bare\" else o[\"name\"]), o",
+   "times": 10,
+   "checks": [
+    {
+     "what": "o.get('color')",
+     "measured": "red",
+     "is": "==",
+     "limit": "red"
+    }
+   ]
+  },
+  {
+   "claim": "The object list says what was changed earlier and how to put it back",
+   "line": "assert \"undo and object\" in page[\"changed_earlier_note\"]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A copy that lands inside something else says so",
+   "line": "assert \"goes into Chest 2.\" in got[\"runs_into\"], got",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Something moved into another object is named, and boxes that meet over empty space are not",
+   "line": "assert \"goes into Ring.\" in got[\"runs_into\"], got",
+   "times": 1,
+   "checks": [
+    {
+     "what": "'goes into Ring.'",
+     "measured": "goes into Ring.",
+     "is": "in",
+     "limit": "it goes into Ring. Unless that is meant, move it"
+    }
+   ]
+  },
+  {
+   "claim": "A warning about a step is passed on when the step ran in a batch",
+   "line": "assert said.splitlines()[1].startswith(\"  runs_into: it goes into Jar 4.\") and said.splitlines()[2].startswith(\"1 ok transform\"), said",
    "times": 1,
    "checks": []
   }

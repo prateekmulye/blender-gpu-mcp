@@ -1,18 +1,18 @@
 {
  "suite": "tests/precise_check.py",
  "command": "python3 tests/precise_check.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:01 UTC",
+ "date": "2026-12-24 09:32 UTC",
  "seconds": 1,
- "commit": "10d88dfa4ee1",
+ "commit": "c14970c40a85",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "8575ea4a8b2147d3",
- "product": "921d3f3cdb6bd967",
+ "product": "266b9c2caf55b474",
  "calls": 45,
  "refused": 2,
  "claims": [
@@ -72,9 +72,9 @@
    "checks": [
     {
      "what": "precise_ms",
-     "measured": 4.82879,
+     "measured": 7.80163,
      "is": "<",
-     "limit": 54.2508
+     "limit": 38.7422
     }
    ]
   },

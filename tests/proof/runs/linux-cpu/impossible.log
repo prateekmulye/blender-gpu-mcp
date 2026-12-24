@@ -14,7 +14,7 @@ ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":80,"type"
 ok  impossible_check: {"frames_checked":1,"notes":["depth maps show the real 3.46 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it
 ok  set_camera: {"camera":"Camera","changed":{"location":[[6,-6,5],[7,-5,5]],"rotation_deg":[[59.4911,0,45],[59.8332,0,54.4623]]},"projection":"perspective"}
 ok  impossible_check: {"frames_checked":1,"notes":["the camera or the object is not as it was solved; delete the object and build it again with frames covering the move","d
-ok  transform: {"bottom":-2.3318,"changed":{"location":[[0,0,0],[1,0,0]]},"location":[1,0,0],"name":"Tri","size":[3.2602,3.2462,2.5819],"top":0.2501}
+ok  transform: {"bottom":-2.3318,"changed":{"location":[[0,0,0],[1,0,0]]},"location":[1,0,0],"moved_in_picture":"0.581 m right, 0.409 m down, 0.704 m toward the came
 err impossible_check: Tri was moved, rotated or scaled after it was solved; build it again at the new location
 ok  impossible_object: {"beam_lengths_m":[2.2022,1.7573,1.9905],"join_in_part":1,"kind":"triangle","name":"Join 1","note":"keep the camera where it is (zoom and pan are free
 ok  impossible_object: {"beam_lengths_m":[2.2022,1.7573,1.9905],"join_in_part":2,"kind":"triangle","name":"Join 2","note":"keep the camera where it is (zoom and pan are free
@@ -107,8 +107,14 @@ ok  surface_morph: {"frames":[1,24],"kind":"catenoid_helicoid","largest_stretch"
 ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_un
 ok  hyper_slice: {"appears_at_frame":7,"content_4d":1,"content_4d_textbook":1,"content_error":0,"frames":[1,25],"gone_after_frame":19,"kind":"tesseract","largest_volum
 ok  hyper_slice: {"appears_at_frame":2,"content_4d":4.1926,"content_4d_textbook":4.1926,"content_error":0,"frames":[1,25],"gone_after_frame":24,"kind":"120-cell","larg
+ok  reset_scene: {"ok":true}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  hyper_slice: {"appears_at_frame":4,"content_4d":1,"content_4d_textbook":1,"content_error":0,"frames":[1,25],"gone_after_frame":22,"kind":"tesseract","largest_volum
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["impossible/held_1.png","impossible/held_5.png","impossible/held_9.png","impossible/held_13.png","impossibl
+err hyper_slice: the frames in moves must go up
+err hyper_slice: progress in moves must be from 0 to 1
 err hyper_slice: our space never meets the shape for these w values; the shape reaches from -1 to 1
-err hyper_slice: an object named 'Visitor' already exists
+err hyper_slice: an object named 'Held' already exists
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Mover","size":[0.5,0.5,0.5],"top":0.25}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Mover"}
@@ -124,7 +130,7 @@ ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#59e759","material":"Far2_mat"}
 ok  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/portal.png","scene_changed":true,"seconds":3.734}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","look_note":"Only this picture used the Standard view. The scene, and so a movi
 ok  reset_scene: {"ok":true}
 ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.3,0.4,0.6]]},"world":"World"}
 ok  add_primitive: {"bottom":-0.3,"location":[20.3,-2.5,0.2],"name":"Far","size":[1,1,1],"top":0.7}
@@ -132,7 +138,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  add_primitive: {"bottom":-0.1,"location":[19,-4,0.5],"name":"Far2","size":[1.2,1.2,1.2],"top":1.1}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#59e759","material":"Far2_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"impossible/direct.png","scene_changed":true,"seconds":3.007}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","look_note":"Only this picture used the Standard view. The scene, and so a movi
 portal and direct view differ in 0.00% of pixels
 ok  portal_pair: {"name":"Room","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the port
 ok  add_primitive: {"bottom":-0.25,"location":[0,0,0],"name":"Walker","size":[0.5,0.5,0.5],"top":0.25}

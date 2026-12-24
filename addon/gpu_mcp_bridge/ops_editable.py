@@ -18,6 +18,7 @@ import io
 import json
 import math
 import os
+import uuid
 
 import bpy
 import mathutils
@@ -37,6 +38,7 @@ from . import shapes as S
 from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
 from .ops_check import SAMPLES, _points, _spread
 
+REF = "bgmcp_known"  # on an artist's object that a world's plants keep away from or grow on
 TAG = "bgmcp_part"  # "<world id>/<part id>" on everything a world made
 BOOK = "bgmcp_world"
 HISTORY = 20
@@ -497,14 +499,48 @@ def _outline(o):
 def _named(root, name):
     """An artist's object by the name in the description, even after it was renamed."""
     o = root.get("ref " + name) if root is not None else None
+    if isinstance(o, str):
+        got = [q for q in bpy.data.objects if q.get(REF) == o and q.users_scene]
+        o = _first(got) or next((q for q in got if q.name == name), None)
     if isinstance(o, bpy.types.Object) and o.users_scene:
         return o
     o = bpy.data.objects.get(name)
     return o if o is not None and (o.users_scene or root is None or name in _scene().objects) else None
 
 
+def _remember(root, name, o):
+    """Know this object by a mark on it. A pointer would keep it in the file, unseen, after the artist deletes it."""
+    if o.library is not None:
+        root["ref " + name] = ""  # its name is the library's, and nothing can be written on it
+        return None
+    fresh = not isinstance(o.get(REF), str)
+    if fresh:
+        o[REF] = uuid.uuid4().hex[:12]
+    root["ref " + name] = o[REF]
+    return o if fresh else None
+
+
 def _need(root, name):
     return _named(root, name) or _obj(name)
+
+
+def _deleted(root, name):
+    """Whether a world knew this object and somebody has deleted it since. A name it never knew is a mistake instead."""
+    return root is not None and "ref " + name in root and _named(root, name) is None
+
+
+@bpy.app.handlers.persistent
+def let_go_of_known(*_):
+    """Before a file is saved: a world made by an older version held the objects themselves."""
+    for root in [c for c in bpy.data.collections if c.get(BOOK) and c.library is None]:
+        for k in [k for k in root.keys() if k.startswith("ref ") and isinstance(root[k], bpy.types.Object)]:
+            if root[k].users_scene:
+                _remember(root, k[4:], root[k])
+            else:
+                root[k] = ""
+
+
+bpy.app.handlers.save_pre[:] = [f for f in bpy.app.handlers.save_pre if f.__name__ != "let_go_of_known"] + [let_go_of_known]
 
 
 # ---------------------------------------------------------------- the ground, now and next
@@ -1661,7 +1697,7 @@ def _clear_view(p, layer, sources, made, there, clash):
     if not views:
         return made
     if sources:
-        flat = [S.tris(o)[0] - np.array(o.matrix_world.translation) for o in sources]
+        flat = [S.tris(o)[0] - np.array(o.matrix_world.translation) if o is not None else [] for o in sources]
         box = np.array([[*np.abs(c[:, :2]).max(0), c[:, 2].max()] if len(c) else [0, 0, 0] for c in flat])
         half, tall = box[:, :2].max(1)[made["variant"]] * made["grow"], np.maximum(box[:, 2], 0.01)[made["variant"]] * made["grow"]
     else:
@@ -1741,6 +1777,13 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     sources = []
     if layer["objects"]:
         for name in layer["objects"]:
+            stays = known.get(f"{ident}.{len(sources)}")
+            if stays and _deleted(root, name):
+                p.notes.append(f"{name}, which {ident} copies, was deleted. The copies stay, made from what it was; give {ident} other objects to change that")
+                p.parts.append(Part(f"{ident}.{len(sources)}", "copy", stays["key"], None, f"{ident} {name}"))
+                p.parts[-1].source = None
+                sources.append(next(iter(there.get(p.parts[-1].id, [])), None))  # its copy stands in for it
+                continue
             o = _need(root, name)
             if o.type not in S.SURFACES and not S.shows(o):
                 raise OpError(f"{o.name} has no surface to copy")
@@ -1768,8 +1811,17 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
             key = M.digest(M.VERSION, kind, size, seed, spec["season"] if kind in ("flower", "reed", "blossom", "grass", "broadleaf", "bush", "rock") else "", layer["bloom"] if kind == "blossom" else 1)
             p.parts.append(Part(f"{ident}.{i}", "mesh", key, lambda k=kind, s=size, q=seed: _plant(k, s, q, spec["season"], layer["bloom"]), f"{ident} {i}"))
     for a in layer["avoid"]:
-        p.refs[a["object"]] = _need(root, a["object"])
+        if _deleted(root, a["object"]):
+            p.notes.append(f"{a['object']}, which {ident} keep away from, was deleted, so that rule rests")
+        else:
+            p.refs[a["object"]] = _need(root, a["object"])
+    avoid = [a for a in layer["avoid"] if a["object"] in p.refs]
     surface = None
+    if layer["surface"] and known.get(ident) and _deleted(root, layer["surface"]):
+        p.notes.append(f"{layer['surface']}, which {ident} grow on, was deleted. So {ident} stay as they are; give the layer another surface, or remove it")
+        p.parts.append(Part(ident, "layer", known[ident]["key"], None, ident))
+        p.parts[-1].layer, p.parts[-1].count = layer, len(weights)
+        return
     if layer["surface"]:
         surface = p.refs[layer["surface"]] = _need(root, layer["surface"])
     gone = p.promoted.get(ident, [])
@@ -1779,7 +1831,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     if layer.get("wild") and F.is_tree(layer):
         look["crown"] = F.crown_width(layer)
     deps = [M.VERSION, spec["seed"], look, sorted(q["id"] for q in gone), [[i, np.array(o.matrix_world.translation).round(5).tolist()] for i, o in live],
-            [[_outline(p.refs[a["object"]]), a["distance"]] for a in layer["avoid"]], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
+            [[_outline(p.refs[a["object"]]), a["distance"]] for a in avoid], [[b[k] for k in ("from", "to", "width")] for b in spec["bridges"]],
             [h["seen"] for h in spec["hold"]], *(kit.stamp(spec) for k, kit in M.KITS.items() if spec[k])]
     if surface is not None:
         deps += [_outline(surface), spec["size"]]
@@ -1910,7 +1962,7 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
             near = np.zeros(len(ok), bool)
             near[k] = W._within(*_footprint(p.refs[h["object"]]), x[k], y[k], 0.12)
             cut("held", ~near)
-    for a in layer["avoid"]:
+    for a in [a for a in layer["avoid"] if a["object"] in p.refs]:
         k = np.flatnonzero(ok)
         near = np.zeros(len(ok), bool)
         near[k] = W._within(*_footprint(p.refs[a["object"]]), x[k], y[k], a["distance"])
@@ -2509,16 +2561,26 @@ def _commit(p, summary, show=None):
         steps = book["history"] + book["redo"]
         used = {h["frozen"] for s in [p.spec, *(x["spec"] for x in steps)] for h in s["hold"]} | {v for f in [p.first, *(x["first"] for x in steps)] for v in f.values()}
         book["blobs"] = {k: v for k, v in p.blobs.items() if k in used}
-        had = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}
+        had, marked = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}, []
 
         def undo_refs():
-            for k in [k for k in p.root.keys() if k.startswith("ref ") and k not in had]:
+            for o in marked:
+                del o[REF]
+            for k in [k for k in p.root.keys() if k.startswith("ref ")]:
                 del p.root[k]
-        if not fresh:
+            for k, v in had.items():
+                p.root[k] = v
+        if fresh:
+            p.back.append(lambda: [o.pop(REF) for o in marked])
+        else:
             p.back.append(undo_refs)
             p.back.append(lambda: p.root.__setitem__(BOOK, before))
-        for name, o in p.refs.items():
-            p.root["ref " + name] = o
+        held = {k[4:]: o for k, o in had.items() if isinstance(o, bpy.types.Object)}  # a file from before
+        for name, o in {**held, **p.refs}.items():
+            if o.users_scene:
+                marked += filter(None, [_remember(p.root, name, o)])
+            else:
+                p.root["ref " + name] = ""  # deleted: the world knows that it was there
         p.root[BOOK] = json.dumps(book)
         if show is not None:
             for store, x in p.drop:
@@ -2654,7 +2716,7 @@ def _weight(p):
     for part in p.parts:
         m = part.made
         if part.kind == "copy":
-            then[part.id] = S.count(part.source)
+            then[part.id] = now.get(part.id, 0) if part.source is None else S.count(part.source)
         elif part.kind == "ground":
             then[part.id] = (p.spec["resolution"] - 1) ** 2 * 2
         elif m is not None and part.write and "drawn" in m:
@@ -2699,9 +2761,13 @@ def _same_camera(args, allowed, make):
     engines = [e.identifier for e in r.bl_rna.properties["engine"].enum_items] if engine == "eevee" else []
     ident = {"cycles": "CYCLES", "workbench": "BLENDER_WORKBENCH"}.get(engine) or ("BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE")
     paths = {n: _path({"output": os.path.join(ops.WORKSPACE, folder, n + ".png")}, "output", (".png",)) for n in ["now", *names]}
-    was = [(q, k, getattr(q, k)) for q, keys in ((r, ("engine", "resolution_x", "resolution_y", "resolution_percentage", "filepath", "use_border")), (r.image_settings, ("file_format", "color_mode", "color_depth")), (sc, ("camera",)))
-           for k in keys]
-    was += [(sc.cycles, k, getattr(sc.cycles, k)) for k in ("samples", "use_denoising")] if engine == "cycles" else [(sc.eevee, "taa_render_samples", sc.eevee.taa_render_samples)] if engine == "eevee" else []
+    image = r.image_settings
+    png = image.file_format == "PNG"  # writing even the same format again sets a color space that was never chosen
+    was = [(q, k, getattr(q, k)) for q, keys in ((r, ("engine", "resolution_x", "resolution_y", "resolution_percentage", "filepath", "use_border")),
+                                                 (image, (() if png else ("media_type", "file_format")) + ("color_mode", "color_depth")), (sc, ("camera",))) for k in keys]
+    if not png:
+        was.append((image.linear_colorspace_settings, "name", image.linear_colorspace_settings.name))
+    was += [(sc.cycles, k, getattr(sc.cycles, k) if sc.cycles.is_property_set(k) else None) for k in ("samples", "use_denoising")] if engine == "cycles" else [(sc.eevee, "taa_render_samples", sc.eevee.taa_render_samples)] if engine == "eevee" else []
     tall = max(16, round(width * r.resolution_y * r.pixel_aspect_y / (r.resolution_x * r.pixel_aspect_x)))
     out = []
 
@@ -2711,7 +2777,9 @@ def _same_camera(args, allowed, make):
     try:
         r.engine = ident
         r.resolution_x, r.resolution_y, r.resolution_percentage, r.use_border, sc.camera = width, tall, 100, False, cam
-        r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth = "PNG", "RGB", "8"
+        if not png:
+            image.media_type, image.file_format = "IMAGE", "PNG"
+        image.color_mode, image.color_depth = "RGB", "8"
         if engine == "cycles":
             sc.cycles.samples, sc.cycles.use_denoising = samples, True
         elif engine == "eevee":
@@ -2727,7 +2795,10 @@ def _same_camera(args, allowed, make):
             out.append(res)
     finally:
         for q, k, v in was:  # in this order: the file format decides which depths there are
-            setattr(q, k, v)
+            if q == sc.cycles and v is None:
+                q.property_unset(k)  # it was never set, and is not now
+            elif v != "" or k != "name":
+                setattr(q, k, v)
     return {"camera": cam.name, "engine": engine, "options": out}
 
 

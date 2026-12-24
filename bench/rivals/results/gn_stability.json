@@ -1,0 +1,112 @@
+[
+ {
+  "mode": "RANDOM",
+  "edit": "repeat",
+  "before": 157,
+  "after": 157,
+  "dup_ids": 0,
+  "should_survive": 157,
+  "survived_id_and_xy": 157,
+  "pct": 100.0,
+  "min_spacing_before": 0.58
+ },
+ {
+  "mode": "RANDOM",
+  "edit": "waterline up 0.5 m",
+  "before": 157,
+  "after": 138,
+  "dup_ids": 0,
+  "should_survive": 138,
+  "survived_id_and_xy": 138,
+  "pct": 100.0,
+  "min_spacing_before": 0.58
+ },
+ {
+  "mode": "RANDOM",
+  "edit": "density +50%",
+  "before": 157,
+  "after": 253,
+  "dup_ids": 0,
+  "should_survive": 157,
+  "survived_id_and_xy": 157,
+  "pct": 100.0,
+  "min_spacing_before": 0.58
+ },
+ {
+  "mode": "RANDOM",
+  "edit": "surface bump, same topology",
+  "before": 157,
+  "after": 157,
+  "dup_ids": 0,
+  "should_survive": 157,
+  "survived_id_and_xy": 157,
+  "pct": 100.0,
+  "min_spacing_before": 0.58
+ },
+ {
+  "mode": "RANDOM",
+  "edit": "one edge loop added at far side",
+  "before": 157,
+  "after": 163,
+  "dup_ids": 0,
+  "should_survive": 157,
+  "survived_id_and_xy": 0,
+  "pct": 0.0,
+  "min_spacing_before": 0.58
+ },
+ {
+  "mode": "POISSON",
+  "edit": "repeat",
+  "before": 603,
+  "after": 603,
+  "dup_ids": 0,
+  "should_survive": 603,
+  "survived_id_and_xy": 603,
+  "pct": 100.0,
+  "min_spacing_before": 0.997
+ },
+ {
+  "mode": "POISSON",
+  "edit": "waterline up 0.5 m",
+  "before": 603,
+  "after": 547,
+  "dup_ids": 0,
+  "should_survive": 547,
+  "survived_id_and_xy": 547,
+  "pct": 100.0,
+  "min_spacing_before": 0.997
+ },
+ {
+  "mode": "POISSON",
+  "edit": "density +50%",
+  "before": 603,
+  "after": 833,
+  "dup_ids": 0,
+  "should_survive": 603,
+  "survived_id_and_xy": 545,
+  "pct": 90.4,
+  "min_spacing_before": 0.997
+ },
+ {
+  "mode": "POISSON",
+  "edit": "surface bump, same topology",
+  "before": 603,
+  "after": 602,
+  "dup_ids": 0,
+  "should_survive": 603,
+  "survived_id_and_xy": 602,
+  "pct": 99.8,
+  "min_spacing_before": 0.997
+ },
+ {
+  "mode": "POISSON",
+  "edit": "one edge loop added at far side",
+  "before": 603,
+  "after": 613,
+  "dup_ids": 0,
+  "should_survive": 603,
+  "survived_id_and_xy": 0,
+  "pct": 0.0,
+  "min_spacing_before": 0.997
+ }
+]

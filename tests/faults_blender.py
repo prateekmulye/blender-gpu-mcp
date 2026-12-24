@@ -147,9 +147,11 @@ class Kept(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(ops, "WORKSPACE", d):
             out = os.path.join(d, "a.png")
             ops.op_render({"output": out, "width": 32, "engine": "workbench"})
-            self.assertEqual(read(), (32, 1080, 100, 777, False, True, "BLENDER_WORKBENCH"))  # what was given stays, as before
+            self.assertEqual(read(), (1998, 1080, 50, 777, False, True, "CYCLES"))  # a test picture costs the artist nothing
+            ops.op_render({"output": out, "width": 32, "engine": "workbench", "isolated": False})
+            self.assertEqual(read(), (32, 17, 100, 777, False, True, "BLENDER_WORKBENCH"))  # what was given stays, in the shape of the scene
             sc.render.engine = "CYCLES"
-            ops.op_render({"output": out, "width": 32, "height": 16, "samples": 1})
+            ops.op_render({"output": out, "width": 32, "height": 16, "samples": 1, "isolated": False})
             self.assertEqual(read(), (32, 16, 100, 1, False, True, "CYCLES"))
 
     def test_fog_keeps_its_box_and_where_the_artist_moved_it(self):
@@ -279,6 +281,37 @@ class Places(unittest.TestCase):
         self.assertLess((self.world() - was - mathutils.Vector((1, 0, -2))).length, 1e-4)
         ops.op_transform({"name": "Boat", "move_by": [0, 0, 1]})
         self.assertLess((self.world() - was - mathutils.Vector((1, 0, -1))).length, 1e-4)
+
+    def test_a_hidden_object_is_measured_where_it_is(self):
+        """Blender does not refresh what is hidden, nor place it when a file is opened: heights were off by the whole distance."""
+        ops.op_add_primitive({"kind": "cube", "name": "Far", "location": [0, 0, -500]})
+        for name in ("Lamp", "Far"):
+            bpy.data.objects[name].hide_viewport = True
+        self.lamp.hide_viewport = False
+        true = (self.lowest(), self.world())
+        self.lamp.hide_viewport = True
+        with tempfile.TemporaryDirectory() as d:
+            bpy.ops.wm.save_as_mainfile(filepath=d + "/hidden.blend", copy=True)
+            bpy.ops.wm.open_mainfile(filepath=d + "/hidden.blend")
+            self.boat, self.lamp = bpy.data.objects["Boat"], bpy.data.objects["Lamp"]
+        rows = {o["name"]: o for o in ops.op_list_objects({})["objects"]}
+        self.assertAlmostEqual(rows["Far"]["bottom"], -500.5, places=3)
+        self.assertLess((mathutils.Vector(rows["Lamp"]["world_location"]) - true[1]).length, 1e-4)
+        r = ops.op_transform({"name": "Lamp", "bottom": 5})
+        self.assertNotIn("held", r)
+        self.assertAlmostEqual(r["bottom"], 5, places=3)
+        self.assertTrue(self.lamp.hide_viewport)
+        self.lamp.hide_viewport = False
+        self.assertAlmostEqual(self.lowest(), 5, places=3)
+
+    def test_a_move_says_which_way_it_went_in_the_picture(self):
+        """An agent moved a thing right and told the artist left: the camera looked from behind."""
+        ops.op_set_camera({"location": [3, 12, 2], "target": [3, 1, 2]})  # from behind: the world's +x is left
+        self.assertEqual(ops.op_transform({"name": "Boat", "move_by": [0.1, 0, 0]})["moved_in_picture"], "0.1 m left")
+        self.assertEqual(ops.op_transform({"name": "Boat", "move_by": [0, 0.5, 0]})["moved_in_picture"], "0.5 m toward the camera")
+        self.assertEqual(ops.op_transform({"name": "Boat", "move_by": [0, 0, -1]})["moved_in_picture"], "1 m down")
+        self.assertEqual(ops.op_transform({"name": "Lamp", "move_by": [-0.2, 0, 0]})["moved_in_picture"], "0.2 m right")  # inside a turned, scaled parent
+        self.assertNotIn("moved_in_picture", ops.op_transform({"name": "Boat", "rotation_deg": [0, 0, 5]}))
 
     def test_a_held_object_says_what_holds_it(self):
         self.lamp.parent = None
@@ -497,14 +530,30 @@ class Faults(unittest.TestCase):
                 self.assertGreater((self.ws / name).stat().st_size, 50)
                 self.assertEqual(self.state(), before)
 
-    def test_a_normal_render_keeps_its_settings(self):
+    def test_a_normal_render_leaves_the_artists_settings(self):
         self.shot(camera=False)
+        before = self.state()
         out = ops.op_render(self.calls()["still.png"][1])
+        self.assertTrue(out["scene_changed"])  # the scene had no camera, and now it has one
+        self.assertEqual(bpy.context.scene.camera.name, "Camera")
+        bpy.data.cameras.remove(bpy.data.cameras["Camera"], do_unlink=True)
+        self.assertEqual(self.state(), before)
+        self.assertIn("a movie, uses " + before["view"], out["look_note"])
+        self.shot()
+        before = self.state()
+        for name, (op, args) in self.calls().items():
+            with self.subTest(name):
+                self.assertNotIn("scene_changed", op(args))
+                self.assertEqual(self.state(), before)
+
+    def test_isolated_false_keeps_what_was_given(self):
+        self.shot(camera=False)
+        out = ops.op_render(self.calls(isolated=False)["still.png"][1])
         sc = bpy.context.scene
         self.assertEqual((sc.render.engine, sc.render.resolution_x, sc.cycles.samples, sc.camera.name), ("CYCLES", 32, 1, "Camera"))
         self.assertEqual(sc.render.filepath, str(self.ws / "still.png"))
         self.assertTrue(out["scene_changed"])
-        self.assertNotIn("scene_changed", ops.op_render(self.calls()["still.png"][1]))
+        self.assertNotIn("scene_changed", ops.op_render(self.calls(isolated=False)["still.png"][1]))
 
     # ------------------------------------------------- R04: export numbers describe the file
 
@@ -697,6 +746,108 @@ class Paint(unittest.TestCase):
         with self.assertRaises(ops.OpError):
             ops.op_set_material({"name": "Alone", "material": "New", "base_color": [1, 0, 0, 1], "sheen": 9})
         self.assertIsNone(bpy.data.materials.get("New"))
+
+
+class Copies(unittest.TestCase):
+    """A copy is the thing itself again, not a look-alike, and leaves the original and the artist's selection alone."""
+
+    def setUp(self):
+        ops.op_reset_scene({})
+        self.crate = bpy.data.objects[ops.op_add_primitive({"kind": "cube", "name": "Crate", "location": [1, 2, 0.5]})["name"]]
+        ops.op_add_primitive({"kind": "cylinder", "name": "Lid", "location": [1, 2, 1.1], "size": 0.2})
+        self.lid = bpy.data.objects["Lid"]
+        bpy.context.view_layer.update()
+        self.lid.parent, self.lid.matrix_parent_inverse = self.crate, self.crate.matrix_world.inverted()
+        ops.op_set_material({"name": "Crate", "material": "Wood", "base_color": [0.4, 0.2, 0.1, 1]})
+        self.crate.data.vertices[0].co.x -= 0.3  # a hand edit, which a new cube would not have
+        self.crate.modifiers.new("Bevel", "BEVEL").width = 0.07
+
+    def copy(self, **more):
+        return ops.op_add_primitive({"kind": "copy", "of": "Crate", "name": "Crate 2", **more})
+
+    def test_it_has_the_edits_the_paint_and_the_parts(self):
+        got = self.copy(location=[4, 2, 0.5])
+        new = bpy.data.objects["Crate 2"]
+        self.assertEqual([tuple(v.co) for v in new.data.vertices], [tuple(v.co) for v in self.crate.data.vertices])
+        self.assertEqual((new.modifiers[0].width, new.material_slots[0].material.name), (self.crate.modifiers[0].width, "Wood"))
+        self.assertEqual((got["copy_of"], got["with_parts"], len(new.children)), ("Crate", 1, 1))
+        bpy.context.view_layer.update()
+        self.assertAlmostEqual((new.children[0].matrix_world.translation - self.lid.matrix_world.translation - mathutils.Vector((3, 0, 0))).length, 0, places=5)
+        self.assertEqual(tuple(self.crate.location), (1, 2, 0.5))
+
+    def test_changing_the_copy_leaves_the_original(self):
+        self.copy(location=[4, 2, 0.5])
+        before = [tuple(v.co) for v in self.crate.data.vertices]
+        bpy.data.objects["Crate 2"].data.vertices[3].co.z += 1
+        self.assertEqual([tuple(v.co) for v in self.crate.data.vertices], before)
+
+    def test_an_animated_copy_moves_at_its_own_place(self):
+        for frame, x in ((1, 1), (20, 3)):
+            ops.OPS["keyframe"]({"name": "Crate", "frame": frame, "location": [x, 2, 0.5]})
+        bpy.context.scene.frame_set(1)
+        self.copy(location=[1, 7, 0.5])
+        bpy.context.scene.frame_set(20)
+        self.assertAlmostEqual((bpy.data.objects["Crate 2"].location - mathutils.Vector((3, 7, 0.5))).length, 0, places=4)
+        self.assertAlmostEqual((self.crate.location - mathutils.Vector((3, 2, 0.5))).length, 0, places=4)
+
+    def test_hidden_locked_from_selecting_and_selection(self):
+        ops.op_add_primitive({"kind": "cube", "name": "Mine"})
+        ops._select_only([bpy.data.objects["Mine"]])
+        self.crate.hide_render, self.crate.hide_select = True, True
+        self.crate.hide_set(True)
+        self.assertIn("hidden", self.copy(location=[4, 2, 0.5])["shown"])
+        new = bpy.data.objects["Crate 2"]
+        self.assertEqual((self.crate.hide_get(), self.crate.hide_select, self.crate.hide_render), (True, True, True))
+        self.assertEqual((new.hide_get(), new.hide_render, new.hide_select), (False, False, False))
+        self.assertEqual([o.name for o in bpy.context.view_layer.objects if o.select_get()], ["Mine"])
+
+    def test_what_cannot_be_copied_changes_nothing(self):
+        names = {o.name for o in bpy.data.objects}
+        for bad in ({"of": "Nobody"}, {"size": 2}, {"on": "Nobody"}):
+            with self.assertRaises(ops.OpError):
+                self.copy(**bad)
+        with self.assertRaisesRegex(ops.OpError, "goes with kind copy"):
+            ops.op_add_primitive({"kind": "cube", "name": "B", "of": "Crate"})
+        self.assertEqual({o.name for o in bpy.data.objects}, names)
+
+    def test_a_copy_in_the_same_place_and_a_look_alike_say_so(self):
+        self.assertIn("same place", self.copy()["note"])
+        self.assertIn("not a copy of Lid", ops.op_add_primitive({"kind": "cube", "name": "Lid copy"})["note"])
+
+
+class SaidBefore(unittest.TestCase):
+    """The list of objects says what is easy to mix up, before anything is moved."""
+
+    def setUp(self):
+        ops.op_reset_scene({})
+
+    def add(self, *names):
+        for n in names:
+            ops.op_add_primitive({"kind": "cube", "name": n})
+
+    def test_look_alikes_are_named_in_the_list(self):
+        self.add("Lamp left", "Lamp right", "Crate", "Crate.001", "Boat")
+        page = ops.op_list_objects({})
+        self.assertEqual(page["look_alikes"], ["Crate, Crate.001", "Lamp left, Lamp right"])
+        self.assertIn("ask", page["look_alikes_note"])
+        self.assertNotIn("look_alikes", ops.op_list_objects({"name": "Boat"}))
+
+    def test_many_copies_take_one_line(self):
+        self.add(*(f"Tree {i}" for i in range(9)))
+        self.assertEqual(ops.op_list_objects({})["look_alikes"], ["Tree 0, Tree 1, Tree 2, Tree 3 and 5 more"])
+
+    def test_the_parts_of_one_thing_are_not_look_alikes(self):
+        self.add("House roof", "House door", "House wall", "House floor", "House step")
+        self.assertNotIn("look_alikes", ops.op_list_objects({}))
+
+    def test_the_list_says_when_left_is_not_minus_x(self):
+        self.add("Boat")
+        self.assertNotIn("picture_note", ops.op_list_objects({}))
+        ops.op_set_camera({"location": [0, -9, 2], "target": [0, 0, 2]})
+        self.assertNotIn("picture_note", ops.op_list_objects({}))
+        ops.op_set_camera({"location": [0, 9, 2], "target": [0, 0, 2]})
+        self.assertIn("right in its picture is world -X", ops.op_list_objects({})["picture_note"])
+        self.assertIn("left", ops.op_transform({"name": "Boat", "move_by": [-1, 0, 0], "in_view": True})["moved_in_picture"])
 
 
 class HiddenThings(unittest.TestCase):

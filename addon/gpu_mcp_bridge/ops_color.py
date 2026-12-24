@@ -296,7 +296,8 @@ def op_layers_render(args):
     _keep(sv, fmt, "color_management", "exr_codec", "color_depth", "color_mode", "file_format", "media_type")
     frame, files, t0 = sc.frame_current, [], time.monotonic()
     try:
-        engine, device = _configure_render({"denoise": False, "width": r.resolution_x, "height": r.resolution_y, **args})
+        engine, device = _configure_render({"denoise": False, **args})
+        used = _ops._render_used(sc)
         r.use_compositing = r.use_sequencer = r.use_single_layer = False
         r.use_file_extension = True
         r.film_transparent = bool(args.get("transparent", False))
@@ -339,7 +340,7 @@ def op_layers_render(args):
         sc.frame_set(frame)
     parts, found = _exr_parts(files[0])
     result = {"files": [_rel(p) for p in files][:200], "written": len(files), "layers": [v.name for v in layers],
-              "color_space": next((k for k, v in INTEROP.items() if v == found), found), "engine": engine, "device": device["device"],
+              "color_space": next((k for k, v in INTEROP.items() if v == found), found), "engine": engine, **used, "device": device["device"],
               "channels": sorted(parts)[:120], "bytes": sum(os.path.getsize(p) for p in files), "seconds": round(time.monotonic() - t0, 2)}
     if kept:
         result["written"], result["kept"] = len(files) - kept * len(jobs), kept

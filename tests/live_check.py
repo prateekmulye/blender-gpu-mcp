@@ -46,7 +46,8 @@ print("LIVE BRIDGE UP", flush=True)
 
 
 def open_blender():
-    b = subprocess.Popen([blender, "--factory-startup", "--python-expr", START], env=env,
+    drawn = ["--gpu-backend", "opengl"] if sys.platform == "linux" else []  # software Vulkan runs out of memory maps, see in_window.py
+    b = subprocess.Popen([blender, "--factory-startup", *drawn, "--python-expr", START], env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for line in b.stdout:
         if "LIVE BRIDGE UP" in line:

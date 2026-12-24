@@ -152,6 +152,8 @@ def with_plants(op, arrays, read):
                 notes += [(m, k, m[k]) for k in m.keys() if k.startswith("bgmcp_looks")] if not m.library else []
             for s in bpy.data.scenes:
                 notes += [(s, "bgmcp_exact", s["bgmcp_exact"].to_dict())] if "bgmcp_exact" in s and not s.library else []
+            for q in (*bpy.data.objects, *bpy.data.curves, *bpy.data.meshes, *bpy.data.materials, *bpy.data.lights, *bpy.data.cameras):
+                notes += [(q, k, q[k]) for k in ("bgmcp_exact_id", "bgmcp_known") if k in q] if not q.library else []
             for m, k, _v in notes:
                 del m[k]
                 m.update_tag()  # the exporter reads the evaluated copy
