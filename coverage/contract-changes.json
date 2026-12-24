@@ -1,4 +1,5 @@
 {
+ "scatter": "the same seed gives other places than builds before; from now on a changed rule, count or limit leaves the points it is not about as they are",
  "render": "new optional isolated: put every render setting back afterwards. Settings you do not give are used for the picture and then put back on the scene; what you give stays, as before",
  "render_animation": "new optional isolated. Settings you do not give are put back on the scene afterwards. An interrupted sequence continues when the same call is made again. New optional reuse: frames of earlier reuse renders are taken over when nothing the renderer sees has changed",
  "render_passes": "new optional isolated. Settings you do not give are put back on the scene afterwards",

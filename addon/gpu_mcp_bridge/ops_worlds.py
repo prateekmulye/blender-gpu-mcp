@@ -2248,8 +2248,9 @@ def op_prop_new(args):
 
 # ---------------------------------------------------------------- scatter
 
-def _spread(x, y, d, rng, keep_order=None):
+def _spread(x, y, d):
     """Indices of a subset where no two points are closer than d on the map, packed until nothing more fits.
+    A point goes before those that come after it in the list.
 
     Cells are d/sqrt(2) wide, so each holds at most one winner, and only the 5 x 5
     cells around a point can clash with it. Every round, the lowest-ranked live
@@ -2260,9 +2261,9 @@ def _spread(x, y, d, rng, keep_order=None):
     if w * hgt > MAX_CELLS:
         raise OpError(f"min_distance {d:g} is too fine for an area this large; scatter a smaller region (near, center + radius) or raise it")
     cell = (iy + 2) * w + ix + 2
-    rank = rng.permutation(len(x)) if keep_order is None else keep_order
+    rank = np.arange(len(x))
     winner = np.full(w * hgt, -1, dtype=np.int64)
-    alive = np.argsort(rank)
+    alive = np.arange(len(x))
     around = [dy * w + dx for dy in range(-2, 3) for dx in range(-2, 3) if (dx or dy) and abs(dx) + abs(dy) < 4 or (abs(dx) == 2 and abs(dy) == 2)]
     big = np.iinfo(np.int64).max
     while len(alive):
@@ -2348,8 +2349,9 @@ def _dist_rules(args, key, dkey):
     return out
 
 
-def _candidates(o, count, rng):
-    """Even random points over an object's surface: world position, normal, and the triangle's point masks."""
+def _candidates(o, count, draw):
+    """Even random points over an object's surface: world position, normal, and the triangle's point masks.
+    Asking for more points gives the same ones first."""
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = ev.to_mesh()
     try:
@@ -2374,8 +2376,8 @@ def _candidates(o, count, rng):
     total = float(area.sum())
     n = count(total)
     cum = np.cumsum(area)
-    i = np.searchsorted(cum, rng.random(n) * cum[-1]).clip(0, len(tri) - 1)
-    u, v = rng.random(n), rng.random(n)
+    i = np.searchsorted(cum, draw("face", n) * cum[-1]).clip(0, len(tri) - 1)
+    u, v = draw("u", n), draw("v", n)
     flip = u + v > 1
     u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
     pos = a[i] + (b[i] - a[i]) * u[:, None] + (c[i] - a[i]) * v[:, None]
@@ -2443,15 +2445,16 @@ def _along(o, spacing, offset, both):
     return pos + left * offset, -left if offset > 0 else left
 
 
-def _quats(nor, yaw, align, tilt, rng):
-    """Turn by yaw around z, then lean toward the surface normal by align, plus a random tilt."""
+def _quats(nor, yaw, align, tilt, lean):
+    """Turn by yaw around z, then lean toward the surface normal by align, plus a tilt of up to tilt degrees
+    by lean, two random numbers from 0 to 1 per point."""
     n = len(yaw)
     up = np.zeros((n, 3))
     up[:, 2] = 1
     aim = up + (nor - up) * align if align else up.copy()
     if tilt:
         aim /= np.linalg.norm(aim, axis=1)[:, None]
-        a, r = rng.random(n) * math.tau, np.tan(np.radians(tilt)) * np.sqrt(rng.random(n))
+        a, r = lean[0] * math.tau, np.tan(np.radians(tilt)) * np.sqrt(lean[1])
         aim[:, 0] += np.cos(a) * r
         aim[:, 1] += np.sin(a) * r
     aim /= np.maximum(np.linalg.norm(aim, axis=1), 1e-9)[:, None]
@@ -2540,7 +2543,12 @@ def _room_for(n, what, each):
                       "ask for fewer, or cover a smaller area with center and radius")
 
 
+DRAWS = ("face", "u", "v", "height", "clump", "variant", "size", "yaw", "lean", "lean far")
+
+
 def op_scatter(args, oversample=6):
+    """Every candidate point keeps its own random numbers, whatever happens to the others. So a changed rule
+    takes away or adds the points it is about, and the rest stay as they are."""
     replace = _bool(args, "replace", False)
     name = _new_name(args, replace=replace)
     if len(name) > 50:
@@ -2564,7 +2572,9 @@ def op_scatter(args, oversample=6):
     if (line is None) == (surface is None):
         raise OpError("give surface (to cover an area) or along (to follow a line), not both")
     seed = _int(args, "seed", 1, 0, 1_000_000)
-    rng = np.random.default_rng(seed)
+
+    def draw(what, n):
+        return np.random.default_rng([seed, DRAWS.index(what)]).random(n)
     s_lo, s_hi = _range2(args, "scale", [0.8, 1.2], 0.001, 1000)
     align = _num(args, "align", 0, 0, 1)
     tilt = _num(args, "tilt_deg", 0, 0, 80)
@@ -2619,9 +2629,9 @@ def op_scatter(args, oversample=6):
         patch = (_pair(args["center"], "center"), _num(args, "radius", 0, 0.1, 10000)) if "center" in args else None
         progress("placing points")
         if patch and base.get("bgmcp_terrain") is not None:
-            pos, nor, mask, area = _patch_candidates(Terrain(base.name), patch, how_many, rng)
+            pos, nor, mask, area = _patch_candidates(Terrain(base.name), patch, how_many, draw)
         else:
-            pos, nor, mask, area = _candidates(base, how_many, rng)
+            pos, nor, mask, area = _candidates(base, how_many, draw)
         face = None
 
         def cut(label, ok):
@@ -2639,7 +2649,7 @@ def op_scatter(args, oversample=6):
         if "height" in args:
             lo, hi = _range2(args, "height", None, -1e4, 1e4)
             edge = _num(args, "height_blend", 0, 0, 2000)
-            z = pos[:, 2] + (rng.random(len(pos)) - 0.5) * 2 * edge
+            z = pos[:, 2] + (draw("height", len(pos)) - 0.5) * 2 * edge
             cut("height", (z >= lo) & (z <= hi))
         if "mask" in args:
             m = args["mask"]
@@ -2654,9 +2664,12 @@ def op_scatter(args, oversample=6):
             size, cover = _num(c, "size", 40, 0.05, 10000), _num(c, "cover", 0.5, 0.01, 1)
             v = _fbm(pos[:, 0] / size, pos[:, 1] / size, seed + 31, 4)
             level = np.quantile(v, 1 - cover) if len(v) else 0
-            cut("clump", v + rng.normal(0, 0.05, len(v)) >= level)
-        keep = np.flatnonzero(alive)
-        pos, nor = pos[keep], nor[keep]
+            cut("clump", v + (draw("clump", len(v)) - 0.5) * 0.17 >= level)
+        who = np.flatnonzero(alive)
+        pos, nor = pos[who], nor[who]
+    tries = len(alive) if surface else len(pos)
+    if line:
+        who = np.arange(tries)
     avoid, near = _dist_rules(args, "avoid", "distance"), _dist_rules(args, "near", "distance")
     ok = np.ones(len(pos), bool)
     for (tree, lo, hi), d in avoid:
@@ -2671,13 +2684,13 @@ def op_scatter(args, oversample=6):
         ok &= hit
         dropped["near"] = was - int(ok.sum())
     keep = np.flatnonzero(ok)
-    pos, nor = pos[keep], nor[keep]
+    pos, nor, who = pos[keep], nor[keep], who[keep]
     if face is not None:
         face = face[keep]
     if gap and len(pos):
-        keep = _spread(pos[:, 0], pos[:, 1], gap, rng)
+        keep = _spread(pos[:, 0], pos[:, 1], gap)
         dropped["min_distance"] = len(pos) - len(keep)
-        pos, nor = pos[keep], nor[keep]
+        pos, nor, who = pos[keep], nor[keep], who[keep]
     n = len(pos)
     if not line and want and n < want and not gap and oversample < 3000 and want * oversample * 2 < MAX_INSTANCES * 4:
         # Strict rules threw most tries away: go again with more, before calling it a shortage.
@@ -2687,20 +2700,21 @@ def op_scatter(args, oversample=6):
     short = None
     if not line and want:
         if n > want:
-            keep = np.sort(rng.choice(n, want, replace=False))
-            pos, nor, n = pos[keep], nor[keep], want
+            pos, nor, who, n = pos[:want], nor[:want], who[:want], want  # they come in random order already
         elif n < want:
             short = f"only {n} of {want} fit the rules"
     if n > limit:
         raise OpError(f"{n} instances, over max {limit}, so nothing was made; raise max (up to {MAX_INSTANCES}) or " + ("raise spacing" if line else "lower the density"))
 
-    variant = rng.choice(len(sources), n, p=np.array(weights, float) / sum(weights))
-    size = rng.uniform(s_lo, s_hi, n)
+    mine = lambda what: draw(what, tries)[who]
+    share = np.cumsum(np.array(weights, float) / sum(weights))
+    variant = np.searchsorted(share, mine("variant") * share[-1], side="right")
+    size = s_lo + (s_hi - s_lo) * mine("size")
     if face is not None:
         yaw = np.arctan2(face[:, 1], face[:, 0]) + math.radians(_num(args, "turn_deg", 0, -360, 360))
     else:
-        yaw = rng.random(n) * math.tau if _bool(args, "random_turn", True) else np.zeros(n)
-    turn = _quats(nor, yaw, align, tilt, rng)
+        yaw = mine("yaw") * math.tau if _bool(args, "random_turn", True) else np.zeros(n)
+    turn = _quats(nor, yaw, align, tilt, (mine("lean"), mine("lean far")) if tilt else None)
     chains = [_lod_chain(s) if use_lods else [(s, 0.0)] for s in sources]
     levels = min(max(len(c) for c in chains), len(LOD_ATTRS) + 1)
     fp = _focal_pixels()
@@ -2771,7 +2785,7 @@ def op_scatter(args, oversample=6):
     return res
 
 
-def _patch_candidates(t, patch, how_many, rng):
+def _patch_candidates(t, patch, how_many, draw):
     """Points on the part of a terrain around a center: only that window of the grid is looked at."""
     (cx, cy), radius = patch
     xs, ys = t.axes()
@@ -2792,7 +2806,7 @@ def _patch_candidates(t, patch, how_many, rng):
         _link(o)
         try:
             bpy.context.view_layer.update()
-            return _candidates(o, how_many, rng)
+            return _candidates(o, how_many, draw)
         finally:
             bpy.data.objects.remove(o)
             bpy.data.meshes.remove(me2)

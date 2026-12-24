@@ -215,7 +215,7 @@ road_new | curve_new: any strip | terrain_new | terrain_query | -
 city_new | scatter: your own buildings | - | world_report | On a terrain it levels the land around it.
 prop_new | import_model: your own; add_primitive: simple shapes | - | world_report | -
 lod_make | sculpt_lowpoly: one low-poly copy | mesh object | world_report | -
-scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit.
+scatter | crowd_new: living things; particles: falling things | surface or road, and objects | world_report | Copies share a mesh: scatter_to_objects frees the ones to edit. With replace and a changed rule or count, the copies that still fit stay as they are.
 scatter_to_objects | particles_to_objects: particles | scatter | list_objects | -
 world_report | scene_check: framing; mesh_info: one mesh | camera | - | null means not known, never zero; not_counted says why.
 usd_export | export_model: game engines; alembic_export: only baked shapes | objects | exchange_check | -
