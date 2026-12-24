@@ -7,7 +7,7 @@ use std::sync::Arc;
 use serde_json::{json, Value};
 
 use crate::desk::Desk;
-use crate::{guide, tools};
+use crate::{guide, replies, tools};
 
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REQUEST: usize = 4 << 20;
@@ -16,6 +16,7 @@ const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Start every jo
 houses, towns, landscapes, trees, animals, people, cars and effects each have a tool that makes them whole. Never stack boxes to make one. \
 Work in the workspace folder only (relative paths). \
 Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
+If a request fits more than one object and nothing says which one is meant, ask before you change or delete any. \
 For simple shapes use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
@@ -27,7 +28,7 @@ find_tools turns a plain sentence into the right tool and its arguments; guide h
 const COMPACT_INSTRUCTIONS: &str = "Makes 3D scenes, animation and renders in a local Blender. \
 Work one step at a time: 1) find_tools with a plain sentence, 2) run_tool with the name and args it shows, 3) read the reply, then the next step. \
 Sizes are meters, +Z is up, colors are 0..1. To stand something on the ground or on an object, pass on instead of working out the height. File paths are relative, for example renders/a.png. \
-list_objects shows the scene and scene_check tells you in words what the picture looks like. guide has know-how pages. Keep existing objects unless asked to remove them.";
+list_objects shows the scene and scene_check tells you in words what the picture looks like. guide has know-how pages. Keep existing objects unless asked to remove them. If a request fits more than one object and nothing says which one is meant, ask before you change or delete any.";
 
 /// Where request-related notifications (progress) go: stdout for stdio, the
 /// response stream for HTTP.
@@ -62,7 +63,7 @@ pub fn handle(
             let instructions = if sess.compact {
                 COMPACT_INSTRUCTIONS
             } else if fixed {
-                "Use only the listed tools and workspace-relative paths. Preserve existing work unless explicitly asked to change it, especially in live Blender sessions."
+                "Use only the listed tools and workspace-relative paths. Preserve existing work unless explicitly asked to change it, especially in live Blender sessions. If a request fits more than one object and nothing says which one is meant, ask before you change or delete any."
             } else {
                 INSTRUCTIONS
             };
@@ -89,10 +90,16 @@ pub fn handle(
         "resources/list" => Ok(guide::resources()),
         "resources/templates/list" => Ok(json!({"resourceTemplates": []})),
         "resources/read" => guide::resource(&params),
-        "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| json!({
-            "name": t.name, "description": t.description, "inputSchema": t.schema,
-            "annotations": {"readOnlyHint": t.read_only, "destructiveHint": !t.read_only, "openWorldHint": false},
-        })).collect::<Vec<_>>()})),
+        "tools/list" => Ok(json!({"tools": sess.listed().into_iter().map(|t| {
+            let mut one = json!({
+                "name": t.name, "description": t.description, "inputSchema": t.schema,
+                "annotations": {"readOnlyHint": t.read_only, "destructiveHint": !t.read_only, "openWorldHint": false},
+            });
+            if structured {
+                one["outputSchema"] = replies::schema(t.name);
+            }
+            one
+        }).collect::<Vec<_>>()})),
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
@@ -126,7 +133,18 @@ pub fn handle(
                 if sess.enabled != before {
                     *changed = true;
                 }
-                return Some(reply(&id, res, structured));
+                let mut out = reply(&id, res, structured);
+                if structured {
+                    // Clients that don't know these pass over them, and a model never pays for them.
+                    out["result"]["_meta"] = json!({ RECEIPT: sess.receipt });
+                    // A refusal has none, and must not get an empty one.
+                    let answer = out["result"].get_mut("structuredContent");
+                    let odd = answer.map_or(Value::Null, |a| replies::split(name, a));
+                    if !odd.is_null() {
+                        out["result"]["_meta"][replies::UNEXPECTED] = odd;
+                    }
+                }
+                return Some(out);
             }
         }
         _ => Err((-32601, format!("method not found: {method}"))),
@@ -139,6 +157,9 @@ pub fn handle(
     })
 }
 
+/// Where a program finds what a call did (with --structured).
+pub const RECEIPT: &str = "blender-gpu-mcp/receipt";
+
 /// The answer to a tool call.
 pub fn reply(id: &Value, res: Result<tools::Outcome, String>, structured: bool) -> Value {
     let result = match res {
@@ -148,12 +169,7 @@ pub fn reply(id: &Value, res: Result<tools::Outcome, String>, structured: bool) 
                 content.push(tools::image_content(&png));
             }
             if structured {
-                let sc = if out.structured.is_object() {
-                    out.structured
-                } else {
-                    json!({"result": out.structured})
-                };
-                json!({"content": content, "structuredContent": sc, "isError": false})
+                json!({"content": content, "structuredContent": replies::whole(out.structured), "isError": false})
             } else {
                 // Text only by default: structuredContent may repeat the same data.
                 json!({"content": content, "isError": false})
@@ -174,7 +190,10 @@ pub fn serve(sess: tools::Session, structured: bool) -> io::Result<()> {
         let desk = desk.clone();
         std::thread::spawn(move || {
             for msg in work {
-                answer(&desk, &msg);
+                let run = || answer(&desk, &msg);
+                if std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)).is_err() {
+                    std::process::exit(101); // a client that waits must see that nobody answers
+                }
             }
         })
     };

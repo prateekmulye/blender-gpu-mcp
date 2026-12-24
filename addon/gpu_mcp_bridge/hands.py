@@ -1,0 +1,319 @@
+"""What the artist does by hand in the open window, told to the assistant in words.
+
+Blender itself says which things changed between two requests. They are compared with how they were when the
+assistant last looked, and the difference goes along with the next reply: no picture is needed to notice that
+the lamp was moved. The artist's work wins:
+
+- while the artist is in the middle of something, a request waits, and after a while is refused;
+- a request that names something the artist changed since is refused once, with what changed.
+"""
+
+import json
+import time
+
+import bpy
+from bpy.app.handlers import persistent
+
+QUIET = {"ping", "session_save", "render_ticket", "session_load", "hands"}  # the server's own, not the assistant's
+WHOLE = {"reset_scene", "open_blend"}  # these replace everything
+READS = ("list", "describe", "find", "get", "inspect")
+READ_ENDS = ("info", "status", "check", "state", "report", "list")
+PATIENCE = 20.0  # seconds a request waits for the artist to finish
+AWAY = 60.0      # seconds without a change after which an object left open for editing is closed
+SAID = 8         # changes told one by one
+
+_h = None
+
+
+class _Hands:
+    def __init__(self, unsaved):
+        self.mark = None        # the save that this scene is, apart from work done by hand since
+        self.names = set()      # what the artist changed since the last autosave
+        self.unseen = set()     # and what of it the assistant has not been told
+        self.call = None        # what the running request touched
+        self.maybe = set()      # session_uid of objects and materials that something outside a request touched
+        self.shaped = set()     # shapes that changed without their object's own numbers changing
+        self.unsaved = unsaved  # the artist changed the scene since the last autosave
+        self.ever = False       # or at any time
+        self.last = 0.0
+        self.waits = None       # since when a request waits for the artist
+        self.news = []
+        self.things = {}
+        self.scene = None
+        self.picked = []
+        self.look()
+
+    def look(self):
+        self.things = {o.session_uid: _row(o) for o in bpy.context.scene.objects}
+        self.things.update({m.session_uid: _row(m) for m in bpy.data.materials})
+        self.scene, self.picked = _settings(), _picked()
+        self.maybe.clear()
+        self.shaped.clear()
+
+
+def _only_reads(op):
+    parts = op.split("_")
+    return parts[0] in READS or parts[-1] in READ_ENDS
+
+
+def _nums(v):
+    return [round(float(x), 3) + 0.0 for x in v]
+
+
+def _row(i):
+    """What is worth telling about a thing, by the word used for it."""
+    if isinstance(i, bpy.types.Material):
+        out = {"kind": "material", "name": i.name}
+        node = next((n for n in i.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if i.node_tree else None
+        if node:
+            out["base color"] = _nums(node.inputs["Base Color"].default_value)
+            out.update({k: round(node.inputs[k.capitalize()].default_value, 3) for k in ("roughness", "metallic")})
+        return out
+    d = i.data
+    out = {"kind": "object", "name": i.name, "location": _nums(i.location), "rotation": _nums(x * 57.29578 for x in i.matrix_basis.to_euler()),
+           "scale": _nums(i.scale), "parent": i.parent.name if i.parent else None, "hidden": i.hide_get() if i.name in bpy.context.view_layer.objects else True,
+           "modifiers": [m.name for m in i.modifiers], "materials": [s.material.name if s.material else None for s in i.material_slots]}
+    if i.type == "MESH":
+        out["points"] = len(d.vertices)
+    elif i.type == "LIGHT":
+        out.update({"energy": round(d.energy, 3), "color": _nums(d.color)})
+    elif i.type == "CAMERA":
+        out["lens"] = round(d.lens, 2)
+    return out
+
+
+def _settings():
+    """Scene settings an artist changes in the Properties editor."""
+    s, out = bpy.context.scene, {}
+    for where, thing in (("render", s.render), ("color", s.view_settings), ("scene", s)):
+        for p in thing.bl_rna.properties:
+            if p.type in ("FLOAT", "INT", "BOOLEAN", "ENUM", "STRING") and not p.is_readonly and p.identifier not in ("frame_current", "name") and not getattr(p, "is_array", False):
+                v = getattr(thing, p.identifier)
+                out[f"{where} {p.identifier}"] = sorted(v) if isinstance(v, set) else v
+    out["scene camera"] = s.camera.name if s.camera else None
+    out["scene world"] = s.world.name if s.world else None
+    return out
+
+
+def _picked():
+    return sorted(o.name for o in bpy.context.view_layer.objects if o is not None and o.select_get())
+
+
+def busy():
+    """What the artist is in the middle of, or None."""
+    for w in bpy.context.window_manager.windows:
+        for m in w.modal_operators:
+            if m.bl_idname not in ("SCREEN_OT_animation_play", "WM_OT_window_new"):
+                return m.bl_label or m.bl_idname
+    return None
+
+
+def _editing():
+    o = bpy.context.view_layer.objects.active if bpy.context.view_layer else None
+    return o if o is not None and o.mode != "OBJECT" else None
+
+
+def busy_words():
+    """For the live view, while a request waits for the artist."""
+    return "The AI waits until you have finished" if _h is not None and _h.waits else None
+
+
+@persistent
+def _on_change(scene, graph):
+    h = _h
+    if h is None:
+        return
+    for u in graph.updates:
+        i = u.id.original
+        if h.call is not None:
+            if isinstance(i, bpy.types.Object) and (u.is_updated_geometry or u.is_updated_transform):
+                h.call["objects"].add(i.name)
+            elif isinstance(i, bpy.types.Material):
+                h.call["materials"].add(i.name)
+        elif isinstance(i, (bpy.types.Object, bpy.types.Material)):
+            h.maybe.add(i.session_uid)
+        elif not isinstance(i, (bpy.types.Scene, bpy.types.Collection, bpy.types.WindowManager, bpy.types.Screen)):
+            h.unsaved = h.ever = True
+            h.last = time.monotonic()
+            if isinstance(i, (bpy.types.Mesh, bpy.types.Curve, bpy.types.Light, bpy.types.Camera)):
+                h.maybe |= {o.session_uid for o in scene.objects if o.data == i}
+                h.shaped.add(i.session_uid)
+        # Selecting something also reports the scene: _settings tells whether anything in it changed.
+
+
+def _short(v):
+    return json.dumps(v, ensure_ascii=False, separators=(",", ":"))[:80]
+
+
+def _news():
+    """What changed by hand since the assistant last looked: [(words, names it is about)]."""
+    h, out = _h, []
+    objects = {o.session_uid: o for o in bpy.context.scene.objects}
+    here = {**objects, **{m.session_uid: m for m in bpy.data.materials}}
+    for uid in [u for u in h.things if u not in here]:
+        was = h.things.pop(uid)
+        if was["kind"] == "object":
+            out.append((f"removed {was['name']}", {was["name"]}))
+    for uid in here.keys() - h.things.keys():
+        now = h.things[uid] = _row(here[uid])
+        if now["kind"] == "object":
+            out.append((f"added {now['name']} at {_short(now['location'])}", {now["name"]}))
+    for uid in h.maybe & here.keys():
+        was, now = h.things[uid], _row(here[uid])
+        h.things[uid] = now
+        changed = [k for k in now if was.get(k) != now[k]]
+        parts = [f"{k} {_short(was.get(k))} to {_short(now[k])}" for k in changed]
+        data = getattr(here[uid], "data", None)
+        if not changed and data is not None and data.session_uid in h.shaped:
+            parts = ["its shape was edited"]
+        if parts:
+            out.append((f"{was['name']}: {', '.join(parts)}", {was["name"], now["name"]}))
+    h.maybe.clear()
+    h.shaped.clear()
+    now = _settings()
+    if now != h.scene:
+        parts = [f"{k} {_short(h.scene.get(k))} to {_short(v)}" for k, v in now.items() if h.scene.get(k) != v]
+        out.append((", ".join(parts[:4]), set()))
+        h.scene = now
+    if out:
+        h.unsaved = h.ever = True
+        h.last = time.monotonic()
+    return out
+
+
+def _collect():
+    h, new = _h, _news()
+    more = len(new) - SAID
+    h.news += [w for w, _ in new[:SAID]] + ([f"and {more} more changes"] if more > 0 else [])
+    for _, names in new:
+        h.names |= names
+        h.unseen |= names
+
+
+def _named(args, names):
+    if isinstance(args, dict):
+        return any(_named(v, names) for v in args.values())
+    if isinstance(args, list):
+        return any(_named(v, names) for v in args)
+    return isinstance(args, str) and (args in names or any(p in names for p in args.split("/")))
+
+
+def _parts(req):
+    op = req.get("op") if isinstance(req, dict) else None
+    args = req.get("args") if isinstance(req, dict) else None
+    return op if isinstance(op, str) else "", args if isinstance(args, dict) else {}
+
+
+def wait(req):
+    """Seconds to wait because the artist is in the middle of something. 0: go on."""
+    h, (op, _) = _h, _parts(req)
+    if h is None or not op or op in QUIET or _only_reads(op):
+        return 0
+    now = time.monotonic()
+    o = _editing()
+    if busy() is None and (o is None or h.last and now - h.last > AWAY):
+        h.waits = None
+        return 0
+    h.waits = h.waits or now
+    return 0.1 if now - h.waits < PATIENCE else 0
+
+
+def begin(req):
+    """Before a request runs. Returns why it must not, or None."""
+    h, (op, args) = _h, _parts(req)
+    if h is None:
+        return None
+    bpy.context.view_layer.update()  # what was not worked out yet was done outside this request
+    why = None
+    if op == "session_save":
+        _collect()  # work done by hand just now is in this save, and the server has to know
+    if op and op not in QUIET:
+        _collect()
+        picked = _picked()
+        if picked != h.picked and picked:
+            h.news.append("selected " + ", ".join(picked[:5]) + (f" and {len(picked) - 5} more" if len(picked) > 5 else ""))
+        h.picked = picked
+        if not _only_reads(op):
+            doing, o = busy(), _editing()
+            if doing:
+                why = f"Not done: the artist is in the middle of {doing}. Nothing was changed. Reading still works. Try again in a moment"
+            elif o is not None and h.waits:
+                why = f"Not done: the artist has {o.name} open in {o.mode.replace('_', ' ').title()} Mode. Nothing was changed. Reading still works. Try again later, or ask them to finish"
+            elif o is not None:
+                mode = o.mode.replace("_", " ").title()
+                with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):  # after a file is opened none is the current one
+                    bpy.ops.object.mode_set(mode="OBJECT")
+                h.news.append(f"left {o.name} open in {mode} Mode and has been away for a while. It was closed for this step, with their work kept. Tell them")
+            else:
+                if h.unseen and (op in WHOLE or _named(args, h.unseen)):
+                    why = "Not done: the artist changed something here by hand and you had not seen it. Nothing was changed. Keep their work unless they ask otherwise. If this step still fits, send it again"
+        h.waits = None
+    h.call = {"objects": set(), "materials": set(), "before": {o.name for o in bpy.context.scene.objects}}
+    return why
+
+
+def end(req, reply):
+    """After a request. Puts what the artist did into the reply, and returns what the request touched."""
+    h, (op, args) = _h, _parts(req)
+    if h is None:
+        return None
+    bpy.context.view_layer.update()
+    call, h.call = h.call, None
+    if op in WHOLE or op == "session_load":
+        h.look()
+        if op == "session_load":
+            h.unsaved, h.mark, h.names = False, args.get("mark") or None, set()
+        else:
+            h.ever, h.mark = False, None
+        h.unseen, h.news = set(), []
+    elif op not in QUIET:  # the server's own requests change nothing, and must not make this forget what was done by hand
+        now = bpy.context.scene.objects
+        for name in call["objects"] | {o.name for o in now} - call["before"]:
+            if name in now:
+                h.things[now[name].session_uid] = _row(now[name])
+        gone = call["before"] - {o.name for o in now}
+        if gone:
+            h.things = {u: r for u, r in h.things.items() if r["kind"] != "object" or r["name"] not in gone}
+        for m in bpy.data.materials:
+            if m.name in call["materials"] or m.session_uid not in h.things:
+                h.things[m.session_uid] = _row(m)
+        h.scene = _settings()
+        h.picked = _picked()
+        h.maybe.clear()
+        h.shaped.clear()
+    if op == "session_save":
+        if reply.get("ok") and args.get("autosave"):
+            reply["result"]["by_hand"] = h.unsaved
+            h.unsaved, h.mark, h.names = False, args["autosave"], set()
+    elif h.news and op not in QUIET:
+        reply["hands"], h.news = "By hand in Blender, the artist: " + "; ".join(h.news), []
+        h.unseen = set()
+    return call
+
+
+def status():
+    """For the server: is there work done by hand since the last autosave, on what, and which save this scene is."""
+    if _h is None:
+        return {"by_hand": True, "names": [], "mark": None}  # nobody can tell
+    _collect()
+    return {"by_hand": _h.unsaved, "names": sorted(_h.names)[:50], "mark": _h.mark}
+
+
+def ever():
+    return _h is None or _h.ever
+
+
+def start(own):
+    """In a Blender that the artist opened, the scene is theirs from the start."""
+    global _h
+    if _h is None:
+        _h = _Hands(unsaved=not own)
+        bpy.app.handlers.depsgraph_update_post.append(_on_change)
+
+
+def stop():
+    global _h
+    _h = None
+    if _on_change in bpy.app.handlers.depsgraph_update_post:
+        bpy.app.handlers.depsgraph_update_post.remove(_on_change)
+

@@ -52,7 +52,7 @@ def open_blender():
 
 class Server:
     def __init__(self):
-        self.p = subprocess.Popen([exe, "serve", "--live", "--port", str(port), "--workspace", ws],
+        self.p = subprocess.Popen([exe, "serve", "--toolsets", "core,editable", "--live", "--port", str(port), "--workspace", ws],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
         self.n, self.notes = 0, []
         self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "live", "version": "0"}})
@@ -103,6 +103,8 @@ s.notes.clear()
 s.tool("set_camera", location=[4, -4, 3], target=[0, 0, 0])
 s.tool("render", progress="r1", output="renders/live.png", engine="eevee", width=128, height=128, samples=4)
 assert any(m.get("method") == "notifications/progress" for m in s.notes), s.notes
+with open(os.path.join(ws, ".bgmcp/autosave.blend"), "rb") as f:
+    assert b"TEST" not in f.read(4096), "a preview picture was drawn for a save nobody looks at"  # it stops the window, for a minute in a big scene
 st = json.load(open(os.path.join(ws, ".preview/status.json")))
 assert st["state"] == "done", st
 
@@ -115,6 +117,23 @@ text = s.tool("list_objects")
 assert "Reconnected to the open Blender" in text, text
 s.tool("checkpoint", action="restore", name="autosave")
 assert "Crate" in s.objects()
+
+# A file saved in the middle of an edit: the edit is finished in the window it opens in, and the server can go on.
+HALF = f"""
+import bpy, bmesh
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.mesh.primitive_cube_add(); bpy.context.object.name = "Half done"; bpy.ops.object.mode_set(mode="EDIT")
+m = bpy.context.object.data; b = bmesh.from_edit_mesh(m); b.verts.ensure_lookup_table()
+for v in b.verts: v.co.z += 5
+bmesh.update_edit_mesh(m)
+bpy.ops.wm.save_as_mainfile(filepath={os.path.join(ws, "half.blend")!r})
+"""
+subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", HALF], env=env, check=True, stdout=subprocess.DEVNULL)
+opened = json.loads(s.tool("open_blend", path="half.blend", discard=True))
+assert opened["was_open_for_editing"] == ["Half done"], opened
+seen = json.loads(s.tool("list_objects"))["objects"]
+assert [round(v, 3) for v in seen[0]["location"]] == [0, 0, 0] and "Half done" == seen[0]["name"], seen
+s.tool("transform", name="Half done", location=[1, 0, 0])  # and it can be changed after that
 s.p.stdin.close()
 s.p.wait(timeout=30)
 b.terminate()

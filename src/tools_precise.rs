@@ -281,6 +281,9 @@ pub fn run(sess: &mut Session, tool: &str, args: &Value) -> Result<Outcome, Stri
             if ext != "png" {
                 sc.mark_exported();
             }
+            if let Ok(m) = path.metadata() {
+                crate::moving::wrote(out, &json!(m.len()));
+            }
             let ms = (t0.elapsed().as_secs_f64() * 100000.0).round() / 100.0;
             Ok(text_outcome(msg, json!({"output": out, "ms": ms}), image))
         }

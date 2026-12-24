@@ -37,6 +37,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/census.py"),
     ),
     (
+        "picture_fix.py",
+        include_str!("../addon/gpu_mcp_bridge/picture_fix.py"),
+    ),
+    (
+        "one_copy.py",
+        include_str!("../addon/gpu_mcp_bridge/one_copy.py"),
+    ),
+    (
         "ops_exact.py",
         include_str!("../addon/gpu_mcp_bridge/ops_exact.py"),
     ),
@@ -223,6 +231,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/building_looks.py"),
     ),
     (
+        "room_math.py",
+        include_str!("../addon/gpu_mcp_bridge/room_math.py"),
+    ),
+    (
+        "room_parts.py",
+        include_str!("../addon/gpu_mcp_bridge/room_parts.py"),
+    ),
+    (
         "building_parts.py",
         include_str!("../addon/gpu_mcp_bridge/building_parts.py"),
     ),
@@ -306,7 +322,9 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         "ops_rig.py",
         include_str!("../addon/gpu_mcp_bridge/ops_rig.py"),
     ),
+    ("hands.py", include_str!("../addon/gpu_mcp_bridge/hands.py")),
     ("live.py", include_str!("../addon/gpu_mcp_bridge/live.py")),
+    ("watch.py", include_str!("../addon/gpu_mcp_bridge/watch.py")),
     (
         "ops_studio.py",
         include_str!("../addon/gpu_mcp_bridge/ops_studio.py"),
@@ -348,6 +366,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/frame_jobs.py"),
     ),
     (
+        "same_picture.py",
+        include_str!("../addon/gpu_mcp_bridge/same_picture.py"),
+    ),
+    (
         "render_scope.py",
         include_str!("../addon/gpu_mcp_bridge/render_scope.py"),
     ),
@@ -380,6 +402,14 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_garment.py"),
     ),
     (
+        "ops_budget.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_budget.py"),
+    ),
+    (
+        "ops_copies.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_copies.py"),
+    ),
+    (
         "ops_keys.py",
         include_str!("../addon/gpu_mcp_bridge/ops_keys.py"),
     ),
@@ -408,6 +438,22 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/blender_manifest.toml"),
     ),
 ];
+
+/// Where the live view stood last time, as Blender's own options. It may be on a second screen.
+fn last_place(ws: &Path) -> Vec<String> {
+    let note = fs::read(ws.join(".bgmcp").join("window.json")).unwrap_or_default();
+    let note: Value = serde_json::from_slice(&note).unwrap_or_default();
+    let at: Vec<i64> = note["at"]
+        .as_array()
+        .map(|a| a.iter().filter_map(Value::as_i64).collect())
+        .unwrap_or_default();
+    if at.len() != 4 || at[2] < 320 || at[3] < 200 {
+        return vec!["--window-maximized".into()];
+    }
+    let mut out = vec!["--window-geometry".to_string()];
+    out.extend(at.iter().map(i64::to_string));
+    out
+}
 
 const MAX_LINE: usize = 1 << 20;
 
@@ -506,8 +552,14 @@ impl Halt {
 
 #[derive(Clone)]
 pub enum Mode {
-    Headless { blender: PathBuf },
-    Live { port: u16 },
+    /// Started by us, in the background or, with `window`, as the live view.
+    Headless {
+        blender: PathBuf,
+        window: bool,
+    },
+    Live {
+        port: u16,
+    },
 }
 
 struct Conn {
@@ -538,6 +590,10 @@ pub struct Bridge {
     /// Set when the last call lost the connection: how long after sending.
     pub lost_after: Option<Duration>,
     pub halt: Halt,
+    /// What the artist did by hand in the open window, not told to the client yet.
+    pub heard: Vec<String>,
+    /// The connection is to a window that an earlier session opened.
+    pub adopted: bool,
 }
 
 fn drain<R: Read + Send + 'static>(
@@ -578,6 +634,8 @@ impl Bridge {
             resumes: false,
             lost_after: None,
             halt: Halt::default(),
+            heard: vec![],
+            adopted: false,
         }
     }
 
@@ -585,7 +643,48 @@ impl Bridge {
         self.mode.clone()
     }
 
+    /// Someone may be working in this Blender by hand.
     pub fn is_live(&self) -> bool {
+        !matches!(self.mode, Mode::Headless { window: false, .. })
+    }
+
+    /// What an open Blender with this workspace says about itself.
+    fn open_note(&self) -> Value {
+        let note = fs::read(self.workspace.join(".bgmcp").join("open.json")).unwrap_or_default();
+        serde_json::from_slice(&note).unwrap_or_default()
+    }
+
+    /// The window an earlier session left open, with the scene and the artist's work in it.
+    fn left_open(&self, script: &Path, token: &str) -> Option<Conn> {
+        let note = self.open_note();
+        let port = u16::try_from(note["port"].as_u64()?).ok()?;
+        let same = fs::canonicalize(script.parent()?).ok()? == Path::new(note["code"].as_str()?);
+        (note["own"] == true && same)
+            .then(|| knock(port, token, Duration::from_secs(5)).ok())
+            .flatten()
+    }
+
+    /// Before the first call: when the artist has this workspace open in a Blender with the
+    /// bridge running, work there instead of opening another window.
+    pub fn settle(&mut self) -> bool {
+        if self.connects > 0 || !matches!(self.mode, Mode::Headless { window: true, .. }) {
+            return false;
+        }
+        let note = self.open_note();
+        let port = note["port"].as_u64().and_then(|p| u16::try_from(p).ok());
+        let (Some(port), Ok(token)) = (port, config::read_token()) else {
+            return false;
+        };
+        if note["own"] == true || knock(port, &token, Duration::from_secs(5)).is_err() {
+            return false; // our own window, or that Blender has gone
+        }
+        self.mode = Mode::Live { port };
+        self.resumes = false;
+        true
+    }
+
+    /// This Blender was opened by someone else, so its scene is not ours to bring back.
+    pub fn is_borrowed(&self) -> bool {
         matches!(self.mode, Mode::Live { .. })
     }
 
@@ -653,15 +752,39 @@ impl Bridge {
         let log = Arc::new(Mutex::new(VecDeque::new()));
         let (port, token, child) = match &self.mode {
             Mode::Live { port } => (*port, config::read_token()?, None),
-            Mode::Headless { blender } => {
+            Mode::Headless { blender, window } => {
                 let script = install_bridge()?;
-                let token = config::random_token();
-                let mut child = Command::new(blender)
-                    .args(["--background", "--factory-startup", "--disable-autoexec"])
+                let token = if *window {
+                    // One that the next session knows too, so it can go on in the same window.
+                    config::read_token()
+                        .or_else(|_| {
+                            config::write_token()
+                                .map_err(|e| e.to_string())
+                                .and_then(|_| config::read_token())
+                        })
+                        .unwrap_or_else(|_| config::random_token())
+                } else {
+                    config::random_token()
+                };
+                self.adopted = false;
+                if let Some(conn) = window.then(|| self.left_open(&script, &token)).flatten() {
+                    self.adopted = true;
+                    self.start_with(conn);
+                    return Ok(());
+                }
+                let mut start = Command::new(blender);
+                if *window {
+                    start.args(last_place(&self.workspace));
+                } else {
+                    start.arg("--background");
+                }
+                let mut child = start
+                    .args(["--factory-startup", "--disable-autoexec"])
                     .args(["--python-exit-code", "1", "--python"])
                     .arg(&script)
                     .args(["--", "--workspace"])
                     .arg(&self.workspace)
+                    .args(window.then_some("--window"))
                     .env("BGMCP_TOKEN", &token)
                     .stdin(Stdio::null())
                     .stdout(Stdio::piped())
@@ -693,31 +816,19 @@ impl Bridge {
                 (port, token, Some(child))
             }
         };
-        let stream = TcpStream::connect(("127.0.0.1", port))
-            .map_err(|e| format!("cannot reach the Blender bridge on 127.0.0.1:{port}: {e}"))?;
-        stream.set_nodelay(true).ok();
-        let mut conn = Conn {
-            reader: BufReader::new(stream.try_clone().map_err(|e| e.to_string())?),
-            stream,
-            child,
-            log,
-            next_id: 1,
-            blender_version: String::new(),
-            last_used: Instant::now(),
-        };
-        let auth = encode_line(&json!({ "auth": token }))?;
-        let hello = conn.round_trip(&auth, Duration::from_secs(30), &mut None, None)?;
-        if hello.get("ok") != Some(&Value::Bool(true)) {
-            return Err("the Blender bridge refused the token".into());
-        }
-        conn.blender_version = hello["hello"]["blender"].as_str().unwrap_or("").to_string();
-        *self.halt.line.lock().unwrap_or_else(|e| e.into_inner()) = conn
-            .child
-            .as_ref()
-            .and_then(|_| conn.stream.try_clone().ok());
+        let mut conn = knock(port, &token, Duration::from_secs(30))?;
+        conn.child = child;
+        conn.log = log;
+        self.start_with(conn);
+        Ok(())
+    }
+
+    fn start_with(&mut self, conn: Conn) {
+        *self.halt.line.lock().unwrap_or_else(|e| e.into_inner()) = (!self.is_borrowed())
+            .then(|| conn.stream.try_clone().ok())
+            .flatten();
         self.conn = Some(conn);
         self.connects += 1;
-        Ok(())
     }
 
     pub fn blender_version(&self) -> Option<&str> {
@@ -743,6 +854,11 @@ impl Bridge {
         conn.last_used = Instant::now();
         match res {
             Ok(resp) => {
+                for f in resp["wrote"].as_array().into_iter().flatten() {
+                    crate::moving::wrote(f[0].as_str().unwrap_or(""), &f[1]);
+                }
+                self.heard
+                    .extend(resp["hands"].as_str().map(str::to_string));
                 if resp.get("ok") == Some(&Value::Bool(true)) {
                     Ok(resp.get("result").cloned().unwrap_or(Value::Null))
                 } else {
@@ -788,6 +904,17 @@ impl Bridge {
         }
     }
 
+    /// The session ends. An open window stays, so that whoever watched can go on looking at
+    /// the result and work on it. The next session's window takes its place.
+    pub fn leave(&mut self) {
+        if matches!(self.mode, Mode::Headless { window: true, .. }) {
+            if let Some(c) = self.conn.as_mut() {
+                c.child = None;
+            }
+        }
+        self.close();
+    }
+
     pub fn close(&mut self) {
         if let Some(mut c) = self.conn.take() {
             if let Ok(line) = encode_line(&json!({"id": 0, "op": "shutdown"})) {
@@ -808,9 +935,33 @@ impl Bridge {
     }
 }
 
+/// Connect to a bridge on this computer and show the token.
+fn knock(port: u16, token: &str, patience: Duration) -> Result<Conn, String> {
+    let at = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    let stream = TcpStream::connect_timeout(&at, patience)
+        .map_err(|e| format!("cannot reach the Blender bridge on 127.0.0.1:{port}: {e}"))?;
+    stream.set_nodelay(true).ok();
+    let mut conn = Conn {
+        reader: BufReader::new(stream.try_clone().map_err(|e| e.to_string())?),
+        stream,
+        child: None,
+        log: Arc::default(),
+        next_id: 1,
+        blender_version: String::new(),
+        last_used: Instant::now(),
+    };
+    let auth = encode_line(&json!({ "auth": token }))?;
+    let hello = conn.round_trip(&auth, patience, &mut None, None)?;
+    if hello.get("ok") != Some(&Value::Bool(true)) {
+        return Err("the Blender bridge refused the token".into());
+    }
+    conn.blender_version = hello["hello"]["blender"].as_str().unwrap_or("").to_string();
+    Ok(conn)
+}
+
 impl Drop for Bridge {
     fn drop(&mut self) {
-        self.close();
+        self.leave();
     }
 }
 
@@ -862,6 +1013,7 @@ mod tests {
         let mut bridge = Bridge::new(
             Mode::Headless {
                 blender: PathBuf::new(),
+                window: false,
             },
             PathBuf::new(),
         );

@@ -1,0 +1,68 @@
+{
+ "suite": "tests/live_hands.py",
+ "command": "python3 tests/live_hands.py target/release/blender-gpu-mcp",
+ "date": "2026-12-24 04:20 UTC",
+ "seconds": 62,
+ "commit": "43591ce469db",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "34ae6ef773f5d8f7",
+ "product": "2b4ef0c41946553c",
+ "calls": 48,
+ "refused": 6,
+ "claims": [
+  {
+   "claim": "In the open window, what the artist changes by hand is told to the assistant in words, without a picture",
+   "line": "check(\"a moved object is told in words\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Nothing is reported as done by hand when nobody touched the scene",
+   "line": "check(\"nothing is said about hands when nobody touched the scene\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A step on something the artist changed unseen is refused once and their change stands",
+   "line": "check(\"their change stands\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Undo in the open window takes back the assistant's step and keeps the artist's",
+   "line": "check(\"undo takes back only the assistant's step\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Undo is refused when it would drop work done by hand",
+   "line": "check(\"undo is refused when it would drop their work\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A change waits while the artist drags something",
+   "line": "check(\"a change waits\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The open window stays when the assistant leaves, and the next session goes on in it with the work done in between",
+   "line": "check(\"with what was done in between\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A file saved from the window that follows the work opens with Blender's usual layout",
+   "line": "check(\"the saved file opens with Blender's usual layout\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

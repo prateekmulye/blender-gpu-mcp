@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 290 | 473,845 bytes |
+| `serve --toolsets all` | Everything at once | 285 | 465,931 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -2976,13 +2976,13 @@ Find the point a person means, on a curve, cable, mesh, lattice or hair: the las
 - **Example that ran:** `{"object": "Antenna 2", "which": "ends"}`
 - **Replies with:** ask, found, notes, points, sure
 - **Check with:** `exact_options`
-- **Limits:** Points of the shape itself, not the ones a modifier makes. When sure is false, ask.
+- **Limits:** Points of the shape itself, not the ones a modifier makes; copies finds one copy of a Geometry Nodes scatter. When sure is false, ask.
 
 ### exact_plan
 
-Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {"id":"tip","target":"objects/Antenna/data/splines/0/bezier_points/3","move":{"by":[1,0,0],"unit":"mm","axes_of":"Hull"}}.
+Look at what one exact edit would do before it is made: move a single control point, handle, vertex or object by a millimetre, or change one setting. Tells what the distance means in the world, what Blender can really store, which handles, surfaces and other objects change with it, how many pixels it is in the picture, and what has to be asked first. With picture instead of a change, only the picture is corrected (brighter, less colour, a tint) in a soft circle that follows the target, and nothing in the scene moves. The scene stays as it is. Then call exact_apply with the same request and the plan value. With no arguments it lists the edits and marks in the file. Example: {"id":"tip","target":"objects/Antenna/data/splines/0/bezier_points/3","move":{"by":[1,0,0],"unit":"mm","axes_of":"Hull"}}.
 
-- **Nearby jobs:** `describe` (values without a change); `world_plan` (a whole world); `look_plan` (a material)
+- **Nearby jobs:** `describe` (values without a change); `world_plan` (a whole world); `look_plan` (a material); `compositor` (the whole picture)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"add": {"radius": 0.1}, "id": "p", "target": "mark:plug"}`
@@ -3000,11 +3000,11 @@ Make one exact edit that was planned, or take it out again (undo) and leave all 
 - **Example that ran:** `{"plan": "bcb33a9130092002be3407f2", "undo": "tip"}`
 - **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
 - **Check with:** `exact_plan`, `exact_options`
-- **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work.
+- **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work. A picture correction follows the path its target had then: plan it again after the target or the camera moves.
 
 ### exact_options
 
-Close-up pictures for one exact edit. show rings each of up to six points, to ask which one is meant. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {"id":"tip","target":"mark:tip","options":[{"name":"one","move":{"by":[1,0,0],"unit":"mm"}},{"name":"three","move":{"by":[3,0,0],"unit":"mm"}}]}.
+Close-up pictures for one exact edit. show makes a numbered close-up of each of up to six candidates, one picture of where they all are, one sheet with everything, and the question to ask once. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {"id":"tip","target":"mark:tip","options":[{"name":"one","move":{"by":[1,0,0],"unit":"mm"}},{"name":"three","move":{"by":[3,0,0],"unit":"mm"}}]}.
 
 - **Nearby jobs:** `render` (the whole picture); `look_options` (finishes of a material)
 - **Needs first:** camera
@@ -3030,7 +3030,7 @@ Name a point, handle, object or setting, so that mark:<name> still finds it afte
 
 ### building_make
 
-Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {"id":"temple","style":"temple","at":[0,0],"bays":3}, later {"id":"temple","bays":5}.
+Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof, and inside it, if asked, rooms with furniture. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {"id":"temple","style":"temple","at":[0,0],"bays":3}, later {"id":"temple","bays":5}. Furnish a house: {"id":"home","inside":"furnished"}.
 
 - **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
@@ -3038,7 +3038,7 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Example that ran:** `{"bays": 5, "id": "temple"}`
 - **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
 - **Check with:** `building_check`, `render`
-- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
+- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Rooms and furniture only when inside is set. Rectangular buildings only.
 
 ### town_make
 
@@ -3054,7 +3054,7 @@ Make or change a small town, village, market square, farm or block of flats: str
 
 ### building_check
 
-Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {"id":"town"}.
+Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, goes through every room and up the stairs of buildings with rooms, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {"id":"town"}.
 
 - **Nearby jobs:** `layout_check` (any objects, not only buildings); `scene_check` (what the camera sees)
 - **Needs first:** building or town
@@ -3062,7 +3062,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
 - **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
-- **Limits:** Looks only. Walks outdoors to each door, not through rooms.
+- **Limits:** Looks only. Goes indoors only where a building has rooms.
 
 ## layout
 

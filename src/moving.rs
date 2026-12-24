@@ -8,6 +8,7 @@
 //! moves, the next session finds the note and makes the moves that are left.
 //! The add-on writes the same notes (`addon/gpu_mcp_bridge/outputs.py`).
 
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
@@ -88,7 +89,25 @@ pub fn commit(ws: &Path, moves: &Moves, spare: &Path) -> Result<(), String> {
     if let Some(n) = note {
         let _ = fs::remove_file(n);
     }
+    for row in &rows {
+        wrote(row["to"].as_str().unwrap_or(""), &row["bytes"]);
+    }
     Ok(())
+}
+
+thread_local! {
+    /// What the current call has put in its final place: path and size.
+    static WROTE: std::cell::RefCell<BTreeMap<String, Value>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+/// Note a finished file for the receipt of this call.
+pub fn wrote(path: &str, bytes: &Value) {
+    WROTE.with_borrow_mut(|w| w.insert(path.into(), bytes.clone()));
+}
+
+/// Everything noted since the last time this was asked.
+pub fn take_wrote() -> BTreeMap<String, Value> {
+    WROTE.take()
 }
 
 fn slash(s: &str) -> String {

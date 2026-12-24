@@ -178,6 +178,71 @@ plain = tool("asset_compare", name="temple", version=2)
 assert plain["conflicts"] == [] and plain["kept_by_hand"] == [], plain
 tool("asset_upgrade", name="temple", version=2, plan=plain["plan"])
 tool("save_blend", output="bell-upgraded.blend")
+# one new version for the whole sequence: every shot is asked on its own, and gets a new shot version
+tool("reset_scene")
+tool("add_primitive", name="Roof", kind="cone", size=4, segments=12, location=[0, 0, 3.8])
+tool("add_primitive", name="Column", kind="cylinder", size=1, location=[0, 0, 1])
+tool("add_primitive", name="Bell", kind="uv_sphere", size=.5, segments=12, location=[0, 0, 1.4])
+tool("set_material", name="Roof", material="Tile", base_color=[.5, .1, .05, 1])
+tool("add_primitive", name="Finial", kind="cube", size=.3, location=[1, 0, 2.5])
+tool("asset_publish", name="temple", version=3, rights={"license": "in-house"})
+tool("reset_scene")
+tool("add_primitive", kind="cube", name="Not saved yet", location=[7, 8, 9])
+tool("shot_publish", name="empty", version=1)
+shots = os.path.join(ws, "studio", "shots")
+files = lambda: {os.path.relpath(os.path.join(d, f), shots): open(os.path.join(d, f), "rb").read() for d, _, fs in os.walk(shots) for f in fs}
+published = files()
+
+ask = dict(asset="temple", version=3)
+tool("shots_upgrade", asset="temple", version=9, error="not published")
+tool("shots_upgrade", **ask, shots=["nowhere"], error="no published shot")
+tool("shots_upgrade", **ask, shots=["empty"], error="does not link")
+seen = tool("shots_upgrade", **ask)
+rows = {r["shot"]: r for r in seen["shots"]}
+assert sorted(rows) == ["arrival", "bell"] and not seen["applied"], seen
+assert [c["id"] for c in rows["arrival"]["conflicts"]] == ["Roof.location.z"] and rows["arrival"]["state"] == "asks", rows
+assert "Bell.location.x" in rows["arrival"]["kept_by_hand"] and rows["bell"]["state"] == "ready" and rows["bell"]["conflicts"] == [], rows
+tool("shots_upgrade", **ask, plan=seen["plan"], error="arrival: Roof.location.z")
+yes = {"arrival": {"Roof.location.z": "keep"}}
+tool("shots_upgrade", **ask, resolve={"bell": {"Roof.location.z": "keep"}}, error="no conflict called")
+tool("shots_upgrade", **ask, resolve=yes, plan=seen["plan"], error="out of date")
+ready = tool("shots_upgrade", **ask, resolve=yes)
+assert files() == published, "looking published something"
+
+# somebody publishes one of the shots in between: nothing at all is written
+tool("save_blend", output="mine.blend")
+tool("open_blend", path="bell-upgraded.blend")
+tool("shot_publish", name="bell", version=2)
+tool("open_blend", path="mine.blend")
+tool("add_primitive", kind="cube", name="Later", location=[1, 2, 3])
+published = files()
+tool("shots_upgrade", **ask, resolve=yes, plan=ready["plan"], error="out of date")
+assert files() == published, "an old plan published something"
+
+ready = tool("shots_upgrade", **ask, resolve=yes)
+rolled = tool("shots_upgrade", **ask, resolve=yes, plan=ready["plan"])
+assert rolled["applied"] and {r["shot"]: r["published"] for r in rolled["shots"]} == {"arrival": 3, "bell": 3}, rolled
+after = files()
+assert {k: after[k] for k in published} == published, "a published version was changed"
+assert len(after) == len(published) + 4, sorted(after)
+a, b = (alone(READ.replace('mine("Bell")', 'bpy.data.objects["Bell"]').replace('mine("Roof")', 'bpy.data.objects["Roof"]'), f"studio/shots/{x}/v0003/shot.blend") for x in ("arrival", "bell"))
+assert a["links"] == b["links"] == ["//../../../assets/temple/v0003/asset.blend"], (a, b)
+assert a["bell"] == [1.75, 0, 1.4] and a["roof"] == [0, 0, 3.2] and a["paint"] == start["paint"] and a["camera"] == start["camera"], a
+assert b["bell"] == [0, 0, 1.4] and b["roof"] == [0, 0, 3.8] and b["camera"][-1] == 70, b
+# the scene that was open is still open, with what was not saved
+assert {o["name"] for o in tool("list_objects")["objects"]} == {"Not saved yet", "Later"}
+tool("shots_upgrade", **ask, error="every shot already links version 3")
+
+# and back again, one shot only
+back = dict(asset="temple", version=2, shots=["arrival"], resolve=yes)
+tool("shots_upgrade", **back, plan=tool("shots_upgrade", **back)["plan"])
+c = alone(READ, "studio/shots/arrival/v0004/shot.blend")
+assert c["links"] == ["//../../../assets/temple/v0002/asset.blend"] and c["bell"] == [1.75, 0, 1.7] and c["roof"] == [0, 0, 3.2], c
+
+# a published shot that was changed on disk is named and left out
+with open(os.path.join(shots, "bell", "v0003", "shot.blend"), "ab") as f:
+    f.write(b"x")
+tool("shots_upgrade", asset="temple", version=2, shots=["bell"], error="bell: the published file is not the one that was published")
 p.stdin.close()
 assert p.wait(60) == 0
 

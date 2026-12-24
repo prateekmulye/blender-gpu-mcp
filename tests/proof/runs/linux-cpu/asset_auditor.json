@@ -1,9 +1,9 @@
 {
  "suite": "tests/asset_auditor.py",
  "command": "python3 tests/asset_auditor.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 01:08 UTC",
- "seconds": 63,
- "commit": "d2bc18d8eb0a",
+ "date": "2026-12-24 02:45 UTC",
+ "seconds": 45,
+ "commit": "53bc7d1beacb",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "66538afb57eb01c1",
- "product": "fb53afba53296dc3",
+ "product": "38f90092d665255e",
  "calls": 69,
  "refused": 0,
  "claims": [

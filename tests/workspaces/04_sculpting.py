@@ -275,8 +275,12 @@ for shape, pts in (("box", [OUTLINE[0], OUTLINE[2]]), ("lasso", OUTLINE), ("poly
         T("brush_shape", action="mask", **kw)
         m = attribute(".sculpt_mask")
         assert all(m[i] == 1 for i, v in enumerate(p) if inside(v)) and all(m[i] == 0 for i, v in enumerate(p) if outside(v))
+        # A mask protects what it covers from face sets too, so it comes off first.
+        T("brush_shape", action="unmask", object="Ball", shape="box", points=[[-9, -2, -9], [9, -2, 9]], view="front")
         T("brush_shape", action="face_set", **kw)
-        assert len(set(attribute(".sculpt_face_set"))) == 2
+        sets, corners = attribute(".sculpt_face_set"), column("meshes/Ball/polygons", "vertices")
+        new = {s for s, c in zip(sets, corners) if all(inside(p[i]) for i in c)}
+        assert len(new) == 1 and new.isdisjoint(s for s, c in zip(sets, corners) if all(outside(p[i]) for i in c)), new
         T("brush_shape", action="hide", **kw)
         h = column("meshes/Ball/vertices", "hide")
         assert all(h[i] for i, v in enumerate(p) if inside(v)) and not any(h[i] for i, v in enumerate(p) if outside(v))
@@ -310,4 +314,4 @@ def _():
     near(after[m.index(0)][:3], [0, 0, 1], 0.02)
 
 
-gap(W, "Let the whole sculpt fall or swell like cloth in one go", "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.", "SCULPT cloth_filter", partly=["sculpt_stroke", "cloth"])
+gap(W, "Let the whole sculpt fall or swell like cloth in one go", "Blender only runs its cloth filter under a moving mouse. The cloth brushes and the cloth tool do work.", "SCULPT cloth_filter", partly=["sculpt_stroke", "cloth"], by_hand=True)

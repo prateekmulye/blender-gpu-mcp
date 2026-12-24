@@ -21,6 +21,33 @@ const STYLES: [&str; 12] = [
     "apartment",
 ];
 
+const USES: [&str; 19] = [
+    "hall",
+    "landing",
+    "living",
+    "kitchen",
+    "great_room",
+    "dining",
+    "bedroom",
+    "small_bedroom",
+    "bath",
+    "closet",
+    "study",
+    "pantry",
+    "shop",
+    "workshop",
+    "store",
+    "barn",
+    "shrine",
+    "tearoom",
+    "empty",
+];
+
+/// What a room can be, and null to give it back to the rules.
+fn uses() -> Vec<Option<&'static str>> {
+    USES.iter().map(|u| Some(*u)).chain([None]).collect()
+}
+
 fn num(lo: f64, hi: f64, what: &str) -> Value {
     json!({"type":"number","minimum":lo,"maximum":hi,"description":what})
 }
@@ -72,7 +99,7 @@ fn common(mut own: Value, what: &str) -> Value {
 pub fn tools() -> Vec<Tool> {
     let t = |n, d, s| Tool::new("buildings", n, d, s);
     vec![
-        t("building_make", "Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {\"id\":\"temple\",\"style\":\"temple\",\"at\":[0,0],\"bays\":3}, later {\"id\":\"temple\",\"bays\":5}.",
+        t("building_make", "Make or change one building: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall or apartment block, with walls, posts, doors that turn on their hinges, windows, stairs and a tiled roof, and inside it, if asked, rooms with furniture. Say only what matters; the style fills in the rest. Send the same id with one setting to change it: other settings, posts that stay and everything moved, painted or reshaped by hand are kept. If the change would undo handwork it writes nothing and returns conflicts to answer. Example: {\"id\":\"temple\",\"style\":\"temple\",\"at\":[0,0],\"bays\":3}, later {\"id\":\"temple\",\"bays\":5}. Furnish a house: {\"id\":\"home\",\"inside\":\"furnished\"}.",
           obj(common(json!({"style":pick(&STYLES, "Default house."),"at":xy("Middle of the building, x and y in metres."),"turn":num(-360.0, 360.0, "Degrees. 0 has its front towards -Y."),"toward":xy("Turn the front to this place instead."),
                      "bays":{"description":"How many bays (spaces between posts) along the front, or [front, depth].","anyOf":[int(1, 40, "Along the front."),{"type":"array","minItems":2,"maxItems":2,"items":int(1, 40, "Bays.")}]},
                      "storeys":int(1, 12, "Floors."),"bay":num(1.2, 8.0, "Width of a bay in metres."),"height":num(2.0, 8.0, "Metres from floor to floor."),"plinth":num(0.0, 4.0, "Height of the floor above the ground; steps follow."),
@@ -80,6 +107,8 @@ pub fn tools() -> Vec<Tool> {
                      "curve":num(0.0, 0.7, "Sag of the roof."),"lift":num(0.0, 3.0, "How far its corners turn up, in metres."),"cover":pick(&["barrel","plain","shingle","thatch","cloth"], "Roof covering."),
                      "walls":pick(&["lattice","plaster","plank","brick","stone","open"], "What fills the walls."),"door":pick(&["lattice","plank","panel","barn"], "Kind of door."),"window":pick(&["lattice","casement","shutter","sash","shop"], "Kind of window."),
                      "glazed":num(0.0, 1.0, "Share of bays with a window."),"porch":pick(&["none","front","around"], "Covered walk."),"porch_depth":num(0.6, 6.0, "Metres."),"inset":num(-0.8, 3.0, "How far each upper floor steps in; negative juts out."),"chimney":yes("A chimney."),
+                     "inside":pick(&["none","rooms","furnished"], "What is indoors: nothing (default), rooms with walls, doors, floors, ceilings and stairs, or those with furniture. The reply names every room."),
+                     "rooms":{"type":"object","maxProperties":200,"additionalProperties":{"enum":uses()},"description":"What a room is used for, by the name the reply gives it, as floor.room: {\"1.1_0\":\"study\"}. null gives it back to the rules. Needs inside."},
                      "openings":{"type":"object","maxProperties":200,"additionalProperties":{"enum":["door","window","blank","open",null]},"description":"What one bay holds, as side.floor.bay with bays counted from the middle: {\"front.1.0\":\"door\",\"left.1.-1\":\"blank\"}. null gives it back to the rules."},
                      "colors":{"type":"object","additionalProperties":false,"description":"#rrggbb for each.","properties":{"wood":{"type":["string","null"]},"wall":{"type":["string","null"]},"roof":{"type":["string","null"]},"door":{"type":["string","null"]},"stone":{"type":["string","null"]},"trim":{"type":["string","null"]}}},
                      "ajar":num(0.0, 110.0, "How far the doors stand open, degrees."),"lit":num(0.0, 1.0, "Share of windows with light behind them."),
@@ -92,10 +121,11 @@ pub fn tools() -> Vec<Tool> {
                      "at":xy("Middle of the town (default 0, 0)."),"turn":num(-360.0, 360.0, "Degrees. 0 has the way in from -Y (street: along X)."),"houses":int(1, 60, "How many."),"street":num(2.0, 20.0, "Width of the street in metres."),
                      "bend":num(0.0, 1.0, "How much the street winds."),"gap":num(0.0, 30.0, "Metres between houses."),"setback":num(0.6, 20.0, "Metres from the street to the houses."),"square":num(10.0, 120.0, "Side of the square or yard."),"stalls":int(0, 24, "Market stalls."),
                      "things":yes("Benches, lamps, carts and so on (default true)."),"lit":num(0.0, 1.0, "Share of windows with light behind them."),
+                     "inside":pick(&["none","rooms","furnished"], "Rooms, or rooms with furniture, in every building that has walls. Slower: ask for it when the camera goes indoors."),
                      "lots":{"type":"object","maxProperties":80,"additionalProperties":{"type":["object","null"]},"description":"Change one lot by its number, with what building_make takes: {\"3\":{\"style\":\"barn\",\"bays\":4}}. style none leaves it empty."},
                      "detail":pick(&["light","full"], "full makes every window and post an object.")}), "the town"), &["id"]))
             .timeout(900),
-        t("building_check", "Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {\"id\":\"town\"}.",
+        t("building_check", "Test buildings and towns as someone who lives there: walks from the way in to every door, swings each door through its arc, goes through every room and up the stairs of buildings with rooms, looks through every window and doorway for things across it, finds furniture and your own objects that hang in the air, and posts out of line. Says what is in the way, by name. For one building it also gives its sockets: landing, door, sides and eave corners, where bridges, lanterns or more buildings join. Example: {\"id\":\"town\"}.",
           obj(json!({"world":name("Editable world (default the only one)."),"id":name("A building, a town, or a lot such as town.3 (default all)."),"from":xy("Start walking here, outside the buildings (default the way in; leave it out unless asked).")}), &[]))
             .read_only().timeout(600),
     ]

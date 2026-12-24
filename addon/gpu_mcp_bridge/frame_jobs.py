@@ -20,7 +20,7 @@ import time
 
 import bpy
 
-from . import ops, outputs
+from . import ops, outputs, same_picture
 from .playback import Playback
 
 try:
@@ -137,7 +137,7 @@ class Job:
                 f.write(json.dumps({"frame": frame, "files": {p: _sha256(self.waiting(p)) for p in made}}) + "\n")
         if not self.replaces:
             for p in made:
-                os.replace(self.waiting(p), p)
+                outputs.move(self.waiting(p), p)
         self.done[frame] = made
         return True
 
@@ -157,8 +157,15 @@ class Job:
             shutil.rmtree(self.dir, ignore_errors=True)
 
 
+def stop_here(done, total):
+    """Between two frames: end here when the client asked for it or has gone."""
+    why = ops.ASKER_GONE and ops.ASKER_GONE()
+    if why:
+        raise ops.OpError(f"{why}, with {done} of {total} frames finished. They are kept: the same call renders the others")
+
+
 def render(sc, args, paths, prefix):
-    """Render what is missing. Returns (files made now, files kept from the same call before, how many frames those are)."""
+    """Render what is missing. Returns (files made now, files kept from the same call before, how many frames those are, what reuse did)."""
     r = sc.render
     job = Job(args, paths)
     frames = sorted({f for f, _ in paths})
@@ -169,20 +176,110 @@ def render(sc, args, paths, prefix):
     todo = [f for f in frames if f not in job.done]
     made = []
     try:
+        old = Reuse(sc, args, job, todo) if args.get("reuse") else None
+        ready = len(kept) + (len(old.frames) if old else 0)
+        todo = [f for f in todo if f not in job.done]
         played = Playback(sc)
-        for i, f in enumerate(todo):
-            why = ops.ASKER_GONE and ops.ASKER_GONE()
-            if why:
-                raise ops.OpError(f"{why}, with {len(kept) + i} of {len(frames)} frames finished. They are kept: the same call renders the others")
+
+        def shoot(f):
             played.to(f)
-            ops.progress(f"frame {f} ({len(kept) + i + 1} of {len(frames)})")
             sc.frame_start = sc.frame_end = f
             r.filepath = os.path.join(job.dir, os.path.basename(prefix))
             bpy.ops.render.render(animation=True)
+
+        for i, f in enumerate(todo):
+            stop_here(ready + i, len(frames))
+            ops.progress(f"frame {f} ({ready + i + 1} of {len(frames)})")
+            shoot(f)
             if job.finished(f):
                 made.append(f)
+        if old and old.frames and not old.check(shoot):
+            for f in old.frames:
+                stop_here(len(frames) - len(old.frames), len(frames))
+                ops.progress(f"frame {f} again")
+                shoot(f)
+                if job.finished(f):
+                    made.append(f)
+            old.frames = []
         job.close()
+        if old:
+            old.remember(made)
     finally:
         job.drop()
     names = {f: [p for g, p in paths if g == f and p in job.done.get(f, ())] for f in frames}
-    return [p for f in made for p in names[f]], [p for f in kept for p in names[f]], len(kept)
+    return [p for f in made for p in names[f]], [p for f in kept for p in names[f]], len(kept), old.said() if old else None
+
+
+class Reuse:
+    """Take over the pictures of earlier renders that this one would only make again."""
+
+    def __init__(self, sc, args, job, todo):
+        self.job, self.frames, self.prints, self.why, self.bad, self.checked = job, [], {}, None, None, None
+        r = sc.render
+        device = sc.cycles.device if r.engine == "CYCLES" else "GPU"
+        try:
+            self.prints = same_picture.fingerprints(sc, todo, device, ops.progress)
+        except same_picture.Unsure as e:
+            self.why = str(e)
+            return
+        known = same_picture.known()
+        for f in todo:
+            finals = [p for g, p in job.paths if g == f]
+            files = same_picture.still_there(known.get(self.prints[f], ()))
+            if files and len(files) == len(finals):
+                for a, b in zip(files, finals):
+                    shutil.copyfile(a, job.waiting(b))
+                if job.finished(f):
+                    self.frames.append(f)
+
+    def check(self, shoot):
+        """Render one reused frame after all, the one nearest to a new one, and compare."""
+        new = [f for f in self.job.done if f not in self.frames]
+        f = min(self.frames, key=lambda f: (min((abs(f - g) for g in new), default=0), f))
+        job, spots = self.job, []
+        for p in job.done[f]:
+            spot = job.waiting(p)
+            held = os.path.join(job.dir, "held-" + os.path.basename(p))
+            source = spot if os.path.isfile(spot) else p
+            shutil.copyfile(source, held)
+            spots.append((spot, held, source == spot))
+        ops.progress(f"rendering frame {f} again to check it")
+        shoot(f)
+        good = all(same_picture.alike(spot, held) for spot, held, _ in spots)
+        for spot, held, waits in spots:
+            if waits:
+                os.replace(held, spot)
+            else:
+                os.remove(held)
+                os.remove(spot)
+        self.checked = f
+        if not good:
+            self.bad = f
+        return good
+
+    def remember(self, made):
+        root = outputs._workspace()
+        known = {self.prints[f]: [[os.path.relpath(p, root), _sha256(p)] for p in self.job.done[f]]
+                          for f in [*made, *self.frames] if f in self.prints}
+        if known:
+            same_picture.remember(known)
+
+    def said(self):
+        if self.why:
+            return {"reused": 0, "why": f"every frame was rendered, because {self.why}"}
+        if self.bad is not None:
+            return {"reused": 0, "why": f"every frame was rendered: frame {self.bad} looked the same to Blender but came out different"}
+        if not self.frames:
+            return {"reused": 0, "why": "no earlier picture shows the same. These are remembered for the next render"}
+        return {"reused": len(self.frames), "frames": _spans(self.frames), "checked": self.checked}
+
+
+def _spans(frames):
+    """[1, 2, 3, 8] as [[1, 3], [8, 8]]."""
+    out = []
+    for f in sorted(frames):
+        if out and f == out[-1][1] + 1:
+            out[-1][1] = f
+        else:
+            out.append([f, f])
+    return out

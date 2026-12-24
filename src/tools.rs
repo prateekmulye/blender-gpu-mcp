@@ -207,6 +207,11 @@ fn studio_tools() -> Vec<Tool> {
         Tool::new("studio", "asset_upgrade", "Move this shot, and only this shot, to another version of a linked asset, newer or older. Hand changes, cameras and local materials stay. Needs the plan from asset_compare and an answer for each conflict. undo:true goes back, and keeps what was changed by hand since.",
             obj({ let mut v = upgrade(); v["plan"] = json!({"type":"string","minLength":8,"maxLength":128,"description":"The plan value from asset_compare for this same request."});
                   v["undo"] = json!({"type":"boolean","description":"Take back the last upgrade of this asset."}); v }, &["name"])),
+        Tool::new("studio", "shots_upgrade", "Bring another version of an asset to many published shots at once. Without plan it only reports, shot by shot: hand changes that stay, what comes from the asset, and conflicts to ask about. With plan it publishes each shot as its next version. Published versions are never changed, and the open scene stays open.",
+            obj(json!({"asset": name("The asset."), "version": {"type":"integer","minimum":1,"maximum":9999,"description":"The version to move to, newer or older."},
+                "shots": {"type":"array","minItems":1,"maxItems":50,"uniqueItems":true,"items":name("A published shot."),"description":"Only these. Default every shot whose newest version links the asset."},
+                "resolve": {"type":"object","maxProperties":50,"additionalProperties":{"type":"object","maxProperties":200,"additionalProperties":{"enum":["keep","take"]}},"description":"Answers to conflicts: {shot: {conflict id: keep or take}}. keep is the shot's value, take is the asset's."},
+                "plan": {"type":"string","minLength":8,"maxLength":128,"description":"The plan value from the report for this same request. Leave out to only look."}}), &["asset","version"])),
         Tool::new("studio", "shot_list", "Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.",
             obj(json!({"asset": name("Only shots that link this asset.")}), &[])).read_only(),
     ]
@@ -240,25 +245,26 @@ fn core_tools() -> Vec<Tool> {
     };
     vec![
         t("blender_status", "Blender version, platform, workspace folder and detected features (for example Gaussian splat import in Blender 5.3).", obj(json!({}), &[]), true),
-        t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To inspect only, use describe from the advanced toolset with target scene/cycles and props [\"device\"].",
+        t("gpu_info", "Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To only look: describe with target scene/cycles.",
           obj(json!({"prefer":{"type":"string","enum":["auto","gpu","cpu"]}}), &[]), false),
         t("reset_scene", "Start an empty scene (metric units, empty world).", obj(json!({}), &[]), false),
-        t("list_objects", "List objects with transforms, materials and modifiers. An object with a parent also gets its world_location and world_size. Pass next_offset as offset for the next page when present.",
+        t("list_objects", "List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the offset of the next page.",
           obj(json!({"name":name("Only objects with this in their name."),"offset":{"type":"integer","minimum":0,"maximum":2147483647,"default":0},
                      "limit":{"type":"integer","minimum":1,"maximum":500,"default":100}}), &[]), true),
         t("add_primitive", "Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in exported glTF.",
           obj(json!({"kind":{"type":"string","enum":["cube","uv_sphere","ico_sphere","cylinder","cone","torus","plane","monkey"]},
                      "name":name("Unique object name."),"size":{"type":"number","minimum":0.001,"maximum":1000},
                      "segments":{"type":"integer","minimum":3,"maximum":256},
-                     "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Euler rotation in degrees."),"scale":vec3("Scale factors."),
+                     "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),
                      "on":name("Stand it on this: ground, or an object's name. Sets the height; leave location out for the middle.")}), &["kind","name"]), false),
-        t("transform", "Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply bakes rotation and scale into the mesh.",
-          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"move_by":vec3("Meters along the world's x, y, z. Use [0,0,1] to raise it by 1."),
+        t("transform", "Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.",
+          obj(json!({"name":name("Object name."),"location":vec3("Meters."),"move_by":vec3("Meters along the world's x, y, z. [0,0,1] raises it by 1."),
+                     "in_view":{"type":"boolean","description":"move_by as the camera sees it: right, away, up."},
                      "bottom":{"type":"number","minimum":-10000,"maximum":10000,"description":"Put its lowest point at this world height."},
                      "rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
         t("delete_object", "Delete an object.", obj(json!({"name":name("Object name.")}), &["name"]), false),
-        t("join_objects", "Join mesh objects into one (fewer draw calls in game engines).",
+        t("join_objects", "Join mesh objects into one.",
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
         t("shade", "Flat, smooth or auto-smooth shading.",
           obj(json!({"name":name("Object name."),"mode":{"type":"string","enum":["smooth","flat","auto"]},"angle_deg":{"type":"number","minimum":0,"maximum":180}}), &["name","mode"]), false),
@@ -276,10 +282,10 @@ fn core_tools() -> Vec<Tool> {
                      "count":{"type":"integer","minimum":1,"maximum":256},"offset":vec3("Relative offset."),
                      "axis":{"type":"string","enum":["x","y","z"]},"ratio":{"type":"number","minimum":0.01,"maximum":1},
                      "distance":{"type":"number","minimum":0,"maximum":1},"apply":{"type":"boolean"}}), &["name","kind"]), false),
-        t("add_light", "Add a sun, point, area or spot light.",
+        t("add_light", "Add a light, or change one: with the name of a light that exists, what you leave out stays.",
           obj(json!({"kind":{"type":"string","enum":["sun","point","area","spot"]},"name":name("Light name."),
                      "energy":{"type":"number","minimum":0,"maximum":1000000},"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},
-                     "location":vec3("Meters."),"rotation_deg":vec3("Degrees.")}), &["kind","name"]), false),
+                     "location":vec3("Meters."),"rotation_deg":vec3("Degrees.")}), &["name"]), false),
         t("set_camera", "Place the scene camera and aim it at a target. What you leave out stays.",
           obj(json!({"projection":{"type":"string","enum":["perspective","orthographic"]},"location":vec3("Meters."),"target":vec3("Point to look at."),
                      "lens_mm":{"type":"number","minimum":1,"maximum":5000},"ortho_scale":{"type":"number","minimum":0.01,"maximum":10000}}), &[]), false),
@@ -296,7 +302,7 @@ fn core_tools() -> Vec<Tool> {
           obj(json!({"subject":name("The object the shot is about. Checked for being cut off, hidden or tiny."),
                      "frame":{"type":"integer","minimum":-100000,"maximum":110000,"description":"Default: the current frame."},
                      "picture":{"type":"boolean","description":"Measure brightness with a quick 192 px render (default true)."}}), &[]), true),
-        t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game. Increase margin for extra space around the subject.",
+        t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
                      "frame_start":{"type":"integer","minimum":-100000,"maximum":100000},"frame_end":{"type":"integer","minimum":-100000,"maximum":100000},
@@ -694,6 +700,10 @@ pub struct Session {
     pub wants_folder: Option<bool>,
     /// Nesting of calls (a batch step is depth 1).
     pub depth: u32,
+    /// The current call got as far as Blender.
+    pub reached: bool,
+    /// What the last call did, in the same words for every tool (session::receipt).
+    pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
     pub precise: Option<Box<sculta_core::Scene>>,
 }
@@ -733,6 +743,8 @@ impl Session {
             lock: None,
             wants_folder: None,
             depth: 0,
+            reached: false,
+            receipt: Value::Null,
             precise: None,
         }
     }

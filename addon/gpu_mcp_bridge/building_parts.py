@@ -18,7 +18,7 @@ UP = np.array([0, 0, 1.0])
 
 def _grain(mat, upright):
     """Wood is two materials, so that its grain runs along each piece whichever way that stands."""
-    return mat + "_upright" if upright and mat in ("timber", "board") else mat
+    return mat + "_upright" if upright and mat in ("timber", "board", "oak") else mat
 
 
 class Kit(Soup):
@@ -26,6 +26,14 @@ class Kit(Soup):
 
     def __init__(self):
         super().__init__([])
+        self.flags = []  # for each face whether light should run round it, as on a cushion
+
+    def add(self, co, faces, slot=0, tint=(1, 1, 1), smooth=False):
+        super().add(co, faces, slot=slot, tint=tint)
+        self.flags.append(np.full(len(self.sizes[-1]), smooth))
+
+    def done(self, smooth=False, at=(0, 0, 0)):
+        return super().done(smooth=np.concatenate(self.flags) if any(f.any() for f in self.flags) else smooth, at=at)
 
     def m(self, name):
         if name not in self.mats:
@@ -88,7 +96,7 @@ def _shade(c, *names, spread=0.22, n=None):
 
 # ---------------------------------------------------------------- walls
 
-def _panel(k, xs, zs, thick, holes, mat, tint, inner):
+def _panel(k, xs, zs, thick, holes, mat, tint, inner, lining=None):
     """A wall with holes as one closed shell: no doubled faces and no seams between its pieces."""
     xs = np.unique(np.round([*xs, *(v for h in holes for v in h[:2])], 5))
     zs = np.unique(np.round([*zs, *(v for h in holes for v in h[2:])], 5))
@@ -109,7 +117,10 @@ def _panel(k, xs, zs, thick, holes, mat, tint, inner):
         open_ = ~pad[i + 1 + di, j + 1 + dj]
         faces.append(np.stack([p, p + far, q + far, q], -1)[open_])
         colour.append(np.tile(tint, (int(open_.sum()), 1)))
-    k.add(co, np.vstack(faces), slot=k.m(mat), tint=np.vstack(colour))
+    slot = np.full(sum(len(f) for f in faces), k.m(mat))
+    if lining:  # the side towards the room may be of something else
+        slot[len(i):2 * len(i)] = k.m(lining)
+    k.add(co, np.vstack(faces), slot=slot, tint=np.vstack(colour))
 
 
 SKIN = {"plaster": "wall", "lattice": "wall", "brick": "brick", "stone": "masonry", "plank": "board"}
@@ -140,7 +151,7 @@ def wall(p, side, st):
                     k.block(x0 + 0.006, x1 - 0.006, -0.026 - 0.008 * (i % 2), 0.0, z, z0, "board", tone)
                 z = z1
         return k
-    _panel(k, (-end, end), (0, p.high), p.thick, rects, SKIN[s["walls"]], c, inner)
+    _panel(k, (-end, end), (0, p.high), p.thick, rects, SKIN[s["walls"]], c, inner, "lime" if p.inside else None)
     if s["frame"] == "masonry":
         t = p.colors["trim"]
         for a, b, z0, z1 in rects:
@@ -285,7 +296,7 @@ def _rim(k, x0, x1, z0, z1, w, y0, y1, mat, tint, sill=True):
 def _pane(k, x0, x1, z0, z1, y, lit, tag):
     """Glass, with a warm room behind it where a lamp is on."""
     k.block(x0, x1, y - 0.004, y + 0.004, z0, z1, "glass", (0.03, 0.036, 0.04))
-    if lit:
+    if lit > 0:
         r = float(rand(stream_key("lamp", *tag), 0))
         k.block(x0, x1, y + 0.05, y + 0.054, z0, z1, "glow", np.array([1.0, 0.50 + 0.1 * r, 0.17 + 0.09 * r]) * (0.55 + 0.6 * r) * lit)
 
@@ -296,6 +307,8 @@ def window(p, side, st, h):
     wood, trim, deep = p.colors["wood"], p.colors["trim"], max(p.thick, 0.1)
     tag = (p.seed, p.id, side, st, h["k"])
     lit = p.b["lit"] if s["walls"] == "lattice" or B._chance("lit", *tag) < 0.3 + 0.7 * p.b["lit"] else 0
+    if p.inside:  # the lamps are in the rooms now, and daylight comes in through the panes
+        lit = 0
     kit = h["kit"]
     if kit == "lattice":
         ink = p.colors["door"]
@@ -309,7 +322,7 @@ def window(p, side, st, h):
         if lit:
             k.block(-w + 0.09, w - 0.09, 0.028, 0.034, 0.09, t - 0.09, "glow", np.array([1.0, 0.56, 0.22]) * 0.9 * lit)
         else:
-            k.block(-w + 0.09, w - 0.09, 0.028, 0.034, 0.09, t - 0.09, "wall", paper)
+            k.block(-w + 0.09, w - 0.09, 0.028, 0.034, 0.09, t - 0.09, "paper" if p.inside else "wall", paper)
         if h["lo"] > 0.3:
             k.block(-w, w, -0.03, 0.05, -h["lo"] + 0.2, 0, "board", wood * 0.7)
             for i in range(n + 1):
@@ -423,8 +436,8 @@ def leaf(p, h, n):
         blk(0.06, w - 0.06, -0.012, 0.01, z0 + 0.06, low - 0.03, "board", p.colors["wood"] * 0.8)
         a, b = sorted((q * 0.06, q * (w - 0.06)))
         _grid(k, a, b, low + 0.03, t - 0.06, max(2, round(w / 0.17)), max(2, round((t - low) / 0.2)), -0.008, 0.02, "board", c)
-        lit = p.b["lit"]
-        k.block(a, b, 0.012, 0.016, low + 0.03, t - 0.06, "glow" if lit else "wall", np.array([1.0, 0.56, 0.22]) * 0.9 * lit if lit else (0.80, 0.70, 0.52))
+        lit = 0 if p.inside else p.b["lit"]
+        k.block(a, b, 0.012, 0.016, low + 0.03, t - 0.06, "glow" if lit else "paper" if p.inside else "wall", np.array([1.0, 0.56, 0.22]) * 0.9 * lit if lit else (0.80, 0.70, 0.52))
     elif h["kit"] == "panel":
         top = t - 0.42 if t > 2.2 else t
         blk(0, w, y0 + 0.012, y1 - 0.012, z0, top, "board", c)
@@ -434,7 +447,7 @@ def leaf(p, h, n):
             blk(0.11, w - 0.11, y0 + 0.001, y1 - 0.001, a, b, "board", c)
         if top < t:
             _rim(k, *sorted((0.0, q * w)), top + 0.02, t, 0.045, y0, y1, "board", p.colors["trim"])
-            _pane(k, *sorted((q * 0.045, q * (w - 0.045))), top + 0.065, t - 0.045, 0, p.b["lit"], tag)
+            _pane(k, *sorted((q * 0.045, q * (w - 0.045))), top + 0.065, t - 0.045, 0, 0 if p.inside else p.b["lit"], tag)
     else:
         m = max(3, round(w / 0.17))
         for i in range(m):
@@ -455,6 +468,14 @@ def leaf(p, h, n):
 
 
 # ---------------------------------------------------------------- base, steps, floors
+
+def _uncut(p, rect):
+    """A floor in the pieces that are left once the stair has come up through it."""
+    if not p.inside or not p.inside.stair:
+        return [rect]
+    from . import room_parts
+    return room_parts.around(rect, room_parts.well(p))
+
 
 def base(p):
     """The plinth, going on down into the ground so that uneven land never shows a gap, and the floors."""
@@ -478,9 +499,10 @@ def base(p):
         x, y = p.half(st)
         t = p.thick if s["walls"] != "plank" else 0.05
         grow = 0 if p.inset >= 0 else -p.inset
-        k.block(-x + t * 0.5, x - t * 0.5, -y + t * 0.5, y - t * 0.5, z + st * p.high - 0.14, z + st * p.high - 0.005, "timber", p.colors["wood"] * 0.9 + 0.03)
-        if grow:
-            k.block(-x, x, -y, y, z + st * p.high - 0.06, z + st * p.high - 0.002, "timber", p.colors["wood"])
+        for x0, y0, x1, y1 in _uncut(p, (-x + t * 0.5, -y + t * 0.5, x - t * 0.5, y - t * 0.5)):
+            k.block(x0, x1, y0, y1, z + st * p.high - 0.14, z + st * p.high - 0.005, "timber", p.colors["wood"] * 0.9 + 0.03)
+        for x0, y0, x1, y1 in _uncut(p, (-x, -y, x, y)) if grow else ():
+            k.block(x0, x1, y0, y1, z + st * p.high - 0.06, z + st * p.high - 0.002, "timber", p.colors["wood"])
     return k
 
 
@@ -942,13 +964,15 @@ def flat_roof(p):
     return k
 
 
-def chimney(p, form):
+def chimney(p, form, at=None):
     """A stack through the roof near one end, down to the floor. Its origin is at its foot."""
     k, a = Kit(), 0.36
     c = p.colors["stone"] if p.s["walls"] != "brick" else p.colors["wall"]
     if p.s["cover"] == "plain" and p.s["walls"] == "plaster":
         c = np.array([0.24, 0.10, 0.065])
     top = form.top() + 0.85 - p.floor
+    if at:  # a stack by an outer wall of a hipped roof need not reach as high as the ridge
+        top = min(top, float(form.under(*at)) + 2.3 - p.floor)
     k.block(-a, a, -a * 0.85, a * 0.85, 0, top, "masonry", c)
     for g, lo, hi in ((0.05, top - 0.3, top - 0.2), (0.09, top - 0.1, top)):
         k.block(-a - g, a + g, -a * 0.85 - g, a * 0.85 + g, lo, hi, "masonry", c * 1.1)
@@ -1096,13 +1120,19 @@ def parts(p):
             x, y = (x, y) if not form.across else (0.35, p.d / 2 - 1.1)
             if form.kind == "hip":
                 x, y = (min(x, form.a - form.c * 0.55), y) if not form.across else (x, min(y, form.a - form.c * 0.55))
-            put("chimney", lambda form=form: chimney(p, form), (x, y, p.floor))
+            wall_ = None
+            if p.inside and p.inside.stack:
+                x, y = wall_ = (p.inside.stack["x"], p.inside.stack["y"])
+            put("chimney", lambda form=form: chimney(p, form, wall_ and ((wall_[1], wall_[0]) if form.across else wall_)), (x, y, p.floor))
     if s["roof"] == "flat":
         put("roof.flat", lambda: flat_roof(p))
     if s["sign"]:
         _h, far, x, ks = p.side("front", 0)
         i = ks.index(p.door_bay) if p.door_bay in ks else 0
         put("sign", lambda: sign(p), (x[i + 1], -far - 0.05, p.floor + min(p.high - 0.15, 2.75)))
+    if p.inside:
+        from . import room_parts
+        room_parts.parts(p, put)
     if p.b.get("collision") and (p.floor or s["walls"] != "open"):
         put("collision", lambda: solids(p))
     if s["walls"] == "open" and s["cover"] == "cloth":
@@ -1129,7 +1159,8 @@ def solids(p):
         z = p.floor + level * p.high
         if level:
             x, y = p.half(level)
-            box(-x, x, -y, y, z - 0.14, z)
+            for x0, y0, x1, y1 in _uncut(p, (-x, -y, x, y)):
+                box(x0, x1, y0, y1, z - 0.14, z)
         if p.s["walls"] == "open":
             continue
         for side in B.SIDES:
@@ -1141,6 +1172,9 @@ def solids(p):
             for u, v, lo, hi in rows:
                 c = {"front": (u, v, -far, -far + t), "back": (-v, -u, far - t, far), "right": (far - t, far, u, v), "left": (-far, -far + t, -v, -u)}[side]
                 box(*c, z + lo, z + hi)
+    if p.inside:
+        from . import room_parts
+        room_parts.solids(p, k, box)
     return k
 
 

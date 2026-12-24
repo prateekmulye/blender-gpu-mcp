@@ -26,9 +26,10 @@ LOOKS = {
 RULES = {
     "layout": LAYOUTS, "look": tuple(LOOKS), "styles": "styles", "at": "xy", "turn": (-360, 360), "houses": (1, 60), "street": (2.0, 20.0), "bend": (0, 1), "gap": (0, 30), "setback": (0.6, 20),
     "square": (10, 120), "stalls": (0, 24), "things": "bool", "lit": (0, 1), "lots": "lots", "detail": ("full", "light"),
+    "inside": B.RULES["inside"],
 }
 DEFAULTS = {"layout": "street", "look": "village", "styles": None, "turn": 0.0, "houses": None, "street": None, "bend": 0.4, "gap": None, "setback": None, "square": None, "stalls": None, "things": True,
-            "lit": 0.0, "lots": [], "detail": "light"}
+            "lit": 0.0, "lots": [], "detail": "light", "inside": None}
 OWN = {  # what each layout starts from: houses, street width, gap between lots, setback, width of the square
     "street": (10, 5.0, 2.2, 1.6, 0), "crossroads": (12, 5.0, 2.0, 1.4, 0), "market": (14, 4.6, 0.8, 1.0, 26), "courtyard": (3, 3.4, 1.5, 1.2, 17), "apartments": (3, 4.0, 3.0, 2.2, 20),
 }
@@ -103,7 +104,7 @@ class Town:
             style = pick[int(_rand(*key, "style") * len(pick)) % len(pick)]
             if t["look"] == "temple_town" and not t["styles"] and rank == 0:
                 style = "temple" if n == "1" else "teahouse"
-        b = {**copy.deepcopy(B.DEFAULTS), "id": f"{t_id(t)}.{n}", "style": style, "lit": t["lit"], "detail": t["detail"], **more}
+        b = {**copy.deepcopy(B.DEFAULTS), "id": f"{t_id(t)}.{n}", "style": style, "lit": t["lit"], "detail": t["detail"], "inside": t.get("inside") if style != "stall" else None, **more}
         s = B.style(style)
         r = [_rand(*key, "vary", i) for i in range(6)]
         if b["bays"] is None and style in ("house", "cottage", "townhouse", "shop", "workshop", "barn"):
@@ -112,9 +113,11 @@ class Town:
             b["storeys"] = max(1, s["storeys"] + (-1 if r[1] < 0.3 else 1 if r[1] > 0.93 else 0))
         b["height"] = round(s["height"] * (0.96 + 0.1 * r[2]), 3)
         b["pitch"] = round(s["pitch"] * (0.94 + 0.12 * r[3]), 2)
+        if style == "cottage":  # one can walk out under its low eaves without stooping
+            b["height"] = max(b["height"], round(1.98 + s["eave"] * math.tan(math.radians(b["pitch"])), 3))
         own = self.over.get(n, {})
         if own.get("style") not in (None, "none", style):
-            b = {**copy.deepcopy(B.DEFAULTS), "id": b["id"], "style": own["style"], "lit": t["lit"], "detail": t["detail"]}
+            b = {**copy.deepcopy(B.DEFAULTS), "id": b["id"], "style": own["style"], "lit": t["lit"], "detail": t["detail"], "inside": t.get("inside") if own["style"] != "stall" else None}
         walls = (1.0, 0.86, 1.1) if r[4] < 0.33 else (1.0, 0.97, 0.88) if r[4] < 0.66 else (0.86, 0.95, 1.0)
         c = B.style(b["style"])["colors"]
         b["colors"] = {"wall": [round(min(v * w * (0.86 + 0.26 * r[5]), 1), 4) for v, w in zip(c["wall"], walls)], "roof": [round(v * w * (0.72 + 0.5 * _rand(*key, "roof")), 4) for v, w in zip(c["roof"], (1.0, 1.0 + 0.5 * _rand(*key, "hue"), 1.0 + 0.6 * _rand(*key, "hue")))]}

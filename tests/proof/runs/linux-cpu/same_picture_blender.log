@@ -1,0 +1,701 @@
+./addon/gpu_mcp_bridge/ops.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+./addon/gpu_mcp_bridge/ops.py:1213: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if not world.use_nodes:
+00:00.848  cycles           | WARNING CUEW initialization failed: Error opening the library
+./addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:00.967  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-tyvydrqw/a_0001.png'
+00:01.099  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-tyvydrqw/a_0002.png'
+00:01.201  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-tyvydrqw/a_0003.png'
+00:01.310  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-tyvydrqw/a_0004.png'
+00:01.427  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-tyvydrqw/a_0005.png'
+00:01.532  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-tyvydrqw/a_0006.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./addon/gpu_mcp_bridge/ops.py:1213: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if not world.use_nodes:
+./addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:01.669  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0001.png'
+00:01.765  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0001.png'
+00:01.863  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0002.png'
+00:01.965  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0003.png'
+00:02.071  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0004.png'
+00:02.187  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0005.png'
+00:02.300  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-iz6kee1f/b_0006.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+./addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:02.412  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-v57subix/c_0001.png'
+00:02.574  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-v57subix/c_0002.png'
+00:02.682  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-v57subix/c_0003.png'
+00:02.787  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-v57subix/c_0004.png'
+00:02.884  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-v57subix/c_0005.png'
+00:02.980  render           | Saved: 'TMP/bgmcp-same-1168lbq1/.bgmcp-render-v57subix/c_0006.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+../addon/gpu_mcp_bridge/ops.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+./addon/gpu_mcp_bridge/ops.py:1213: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if not world.use_nodes:
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+.00:04.825  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:04.849  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:04.874  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:04.894  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:04.915  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:04.936  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.135  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.161  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.188  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.215  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.243  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.270  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.516  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.544  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.562  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.581  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.599  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.617  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.799  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.825  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.853  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.880  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.907  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:05.934  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.213  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.235  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.260  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.281  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.310  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.354  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.699  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.753  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.817  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.861  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.893  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:06.924  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.557  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.608  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.637  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.656  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.673  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.693  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.892  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:07.926  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.001  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.070  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.140  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.193  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.740  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.789  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.833  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.881  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.929  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:08.973  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:09.345  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:09.393  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:09.441  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:09.489  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:09.541  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:09.593  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.064  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.113  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.161  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.203  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.253  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.284  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.647  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.693  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.745  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.789  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.832  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:10.880  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.343  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.389  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.440  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.491  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.556  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.604  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:11.961  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:12.013  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:12.061  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:12.118  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:12.181  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:12.229  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.013  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.093  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.153  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.221  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.270  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.301  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.489  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.520  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.573  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.625  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.677  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:13.738  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.364  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.429  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.488  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.541  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.593  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.641  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.900  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.930  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.960  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:14.989  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.016  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.057  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.287  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.318  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.346  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.376  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.425  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.469  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.938  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:15.997  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.061  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.113  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.172  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.237  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.701  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.753  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.801  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.833  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.862  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:16.890  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+./tests/same_picture_blender.py:194: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  sc.compositing_node_group, sc.render.use_compositing = g, True
+00:17.334  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:17.385  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:17.434  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:17.482  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:17.529  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:17.574  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.056  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.101  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.145  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.206  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.253  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.301  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.693  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.741  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.789  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.834  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.862  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:18.891  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.131  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.162  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.191  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.220  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.260  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.297  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.681  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.729  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.777  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.825  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.873  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:19.909  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.141  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.169  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.213  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.255  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.305  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.351  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.629  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.654  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.700  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.733  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.776  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:20.810  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.061  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.094  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.129  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.189  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.237  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.289  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.721  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.779  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.809  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.858  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.906  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:21.965  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.235  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.265  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.336  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.406  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.465  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.533  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.925  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.948  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:22.983  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.025  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.085  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.116  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.400  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.432  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.465  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.524  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.573  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.621  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:23.981  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.038  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.101  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.221  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.332  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.369  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.644  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.685  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.764  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.859  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:24.941  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.016  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.241  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.278  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.316  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.352  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.412  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.464  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.880  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.897  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.912  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.929  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.945  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:25.960  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.189  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.214  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.242  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.261  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.278  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.296  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.561  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.581  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.603  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.630  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.652  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.672  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.919  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.947  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:26.976  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.005  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.033  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.056  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.315  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.338  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.362  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.389  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.416  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.443  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.653  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.682  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.710  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.736  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.754  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:27.772  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.022  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.050  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.072  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.095  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.116  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.141  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.350  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.374  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.400  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.432  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.457  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.486  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.763  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.794  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.822  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.842  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.869  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:28.892  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.167  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.191  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.218  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.239  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.266  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.293  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.559  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.587  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.609  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.632  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.650  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.668  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.857  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.880  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.898  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.916  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.943  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:29.965  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.217  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.241  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.263  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.289  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+... 6 lines left out ...
+00:30.624  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.648  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.904  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.929  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.949  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.973  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:30.994  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.017  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.206  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.227  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.245  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.263  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.281  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.305  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.554  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.578  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.599  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.625  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.646  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.669  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.866  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.889  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.908  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.932  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.955  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:31.973  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.222  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.249  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.269  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.288  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.316  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.336  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.529  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.562  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.584  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.605  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.632  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.661  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.907  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.925  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.943  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.960  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.978  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:32.995  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.181  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.199  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.222  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.241  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.261  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.279  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.520  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.539  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.559  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.576  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.594  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.612  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.799  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.818  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.838  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.861  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.881  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:33.904  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.137  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.155  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.173  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.192  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.209  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.227  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.426  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.449  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.466  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.484  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.502  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.519  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.752  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.772  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.790  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.807  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.825  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:34.843  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.017  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.027  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.037  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.049  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.060  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.069  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.305  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.323  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.341  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.360  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.377  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.395  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.580  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.605  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.623  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.646  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.667  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.687  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.927  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.949  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.967  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:35.984  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.004  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.021  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.200  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.217  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.235  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.254  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.270  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.286  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.533  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.552  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.570  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.587  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.604  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.621  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.796  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.815  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.833  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.850  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.868  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:36.886  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.119  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.137  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.154  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.172  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.189  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.206  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.457  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.476  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.498  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.516  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.534  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.552  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.784  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.803  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.821  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.838  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.855  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:37.872  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.049  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.070  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.088  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.105  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.123  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.141  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.401  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.419  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.444  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.467  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.488  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.506  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.682  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.698  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.713  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.726  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.740  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.753  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.979  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:38.997  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.015  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.032  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.048  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.069  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.238  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.249  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.261  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.272  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.283  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.295  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.517  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.536  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.553  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.571  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.588  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.606  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.777  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.800  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.817  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.835  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.852  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:39.870  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.100  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.117  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.135  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.152  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.169  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.192  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.365  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.389  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.406  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.424  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.449  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.468  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.697  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.715  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.734  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.753  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.770  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.789  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.970  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:40.993  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.022  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.044  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.067  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.090  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.323  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.346  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.364  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.382  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.401  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.419  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.606  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.623  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.638  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.653  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.674  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+00:41.689  render           | Saved: 'TMP/bgmcp-same-va49gh27/shot.png'
+.../addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+00:45.144  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-ckwlte84/a_0001.png'
+00:45.237  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-ckwlte84/a_0002.png'
+00:45.324  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-ckwlte84/a_0003.png'
+00:45.413  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-ckwlte84/a_0004.png'
+00:45.503  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-ckwlte84/a_0005.png'
+00:45.595  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-ckwlte84/a_0006.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+./addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+00:45.853  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-zoj2jcrj/b_0004.png'
+00:45.940  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-zoj2jcrj/b_0003.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+./addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:46.038  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-u98umqi0/c_0001.png'
+00:46.129  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-u98umqi0/c_0002.png'
+00:46.220  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-u98umqi0/c_0003.png'
+00:46.315  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-u98umqi0/c_0004.png'
+00:46.411  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-u98umqi0/c_0005.png'
+00:46.505  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-u98umqi0/c_0006.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+./addon/gpu_mcp_bridge/ops.py:1378: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'SunLight.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+00:46.760  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-jcypxvjh/d_0002.png'
+00:46.852  render           | Saved: 'TMP/bgmcp-same-95zz43ld/.bgmcp-render-jcypxvjh/d_0001.png'
+./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  out[p.identifier] = _plain(getattr(owner, p.identifier))
+../addon/gpu_mcp_bridge/ops.py:939: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+./addon/gpu_mcp_bridge/ops.py:1213: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if not world.use_nodes:
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+./addon/gpu_mcp_bridge/same_picture.py:111: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  v = getattr(s, name)
+.
+----------------------------------------------------------------------
+Ran 6 tests in 46.610s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+  one key: looks different in [4], would be reused [1, 2, 3, 5, 6]
+  a curve handle: looks different in [2, 3, 4, 5], would be reused [1, 6]
+  noise on a curve: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a driver: looks different in [2, 3, 4, 5, 6], would be reused [1]
+  a constraint: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a parent: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  an NLA strip: looks different in [2, 3, 4, 5, 6], would be reused [1]
+  a keyed shape: looks different in [4, 5, 6], would be reused []
+  a bone: looks different in [3, 4, 5, 6], would be reused []
+  copies from Geometry Nodes: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the compositor: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  depth of field: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the object in focus: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a keyed visibility: looks different in [4, 5, 6], would be reused [1, 2, 3]
+  a modifier only renders show: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  render subdivision: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  light linking: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a holdout collection: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  vertex colors: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a texture file with the same name: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a custom property a shader reads: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  an object outside the picture that throws a shadow: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a material color: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  roughness: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the world: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  light strength: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  light size: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the lens: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the lens shift: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  one point of a shape: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  smooth shading: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  samples: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the seed: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  light bounces: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  exposure: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  the view transform: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a transparent background: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  picture size: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  a crop: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  camera visibility: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  shadow visibility: looks different in [2, 3, 4, 5, 6], would be reused []
+  a shadow catcher: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+  another camera: looks different in [1, 2, 3, 4, 5, 6], would be reused []
+measured: 0 of 240 frames that look different would have been reused (limit: 0); 43 kinds of change; 6 frames rendered for nothing
+  motion blur: motion blur is on
+  physics: the scene has rigid bodies
+  cloth: the scene has physics
+  particles: the scene has physics
+  text on the picture: text is stamped on the pictures
+  a picture painted but not saved: picture tex.png has changes that are not saved
+  a movie as texture: picture tex.png is a sequence or made of tiles
+Error: Not freed memory blocks: 90, total unfreed memory 0.013504 MB
