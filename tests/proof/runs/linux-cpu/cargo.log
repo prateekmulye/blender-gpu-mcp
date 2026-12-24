@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.76s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 69 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (15130): No such process
-kill: (15130): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (22354): No such process
+kill: (22354): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -108,7 +108,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.39s
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.53s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -121,5 +121,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
 

@@ -113,7 +113,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (492 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (493 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 
@@ -147,7 +147,7 @@ Built for Zibble and shared for anyone making games on a Mac. Blender is a trade
 
 [Back to the README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md) · [Running the server](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md) · [Proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (492 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 295 tools (493 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
