@@ -205,7 +205,7 @@ def rivers(spec, have):
         ends, into = "edge", None
         for n, k in enumerate(cells):
             x, y = f.place(k)
-            pond = next((w for w in ponds if math.dist((x, y), w["at"]) < w["radius"] * 0.6), None)
+            pond = next((w for w in ponds if M.in_pond(w, [(x, y)])[0] < w["radius"] * 0.6), None)
             if pond is not None and n:
                 ends, into, cells = "pond", pond, cells[:n + 1]
                 break
@@ -487,7 +487,11 @@ def dam_place(spec, height, thick, on=None):
 def meets(w, pond):
     """Whether a lake reaches a pond."""
     a = np.arange(24) * math.tau / 24
-    x, y = (pond["at"][i] + np.append(np.outer([1, 0.5], turn(a) * pond["radius"]).ravel(), 0) for i, turn in ((0, np.cos), (1, np.sin)))
+    x, y = (np.append(np.outer([1, 0.5], turn(a) * pond["radius"]).ravel(), 0) for turn in (np.cos, np.sin))
+    if pond.get("length"):
+        k, t = pond["length"] / 2 / pond["radius"], math.radians(pond.get("turn") or 0.0)
+        x, y = x * k * math.cos(t) - y * math.sin(t), x * k * math.sin(t) + y * math.cos(t)
+    x, y = x + pond["at"][0], y + pond["at"][1]
     return bool((lake_shore(w, x, y) < 0).any())
 
 
@@ -504,6 +508,8 @@ def seen(w, flow):
             wet = (w["level"] < q["level"][0] - 1e-6) & (ahead < 0)  # a river only falls, so this is one stretch up to the wall
             wet |= (ahead >= 0) & (ahead < toe(q))
         keep &= ~wet
+    for q in (q for q in flow if q["kind"] == "pond" and q.get("on") == w["id"]):
+        keep &= M.shore_of(q, x, y, 1e4)[0] > -0.3
     into = next((q for q in flow if q["id"] == w.get("into")), None)
     if into is not None:
         d, _ = M.shore_of(into, x, y, 1e4)

@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 from . import editable_math as M
+from . import water_looks as L
 
 
 class Soup:
@@ -59,10 +60,14 @@ class Soup:
 
 # ---------------------------------------------------------------- water
 
-def water(w, seen=None):
+def water(w, seen=None, spec=None, flow=()):
     """The surface of a stream or pond, reaching a little under its banks. Point attribute depth: 0 at the edge.
-    seen says which places along a stream show it, where a lake or a dam hides part of it."""
+    seen says which places along a stream show it, where a lake or a dam hides part of it. spec and flow: for water you can look into."""
     s = Soup(["water"])
+    if spec is not None and L.of(spec):
+        if w["kind"] == "pond":
+            return L.pond(w, spec, s)
+        return L.stream(w, spec, s, seen, [q for q in flow if q["kind"] in ("pond", "stream") and (q["id"] == w.get("into") or q.get("on") == w["id"])])
     if w["kind"] == "pond":
         rings = np.array([0, 0.35, 0.6, 0.8, 0.92, 1.0, 1.06])
         a = np.arange(96) * math.tau / 96

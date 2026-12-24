@@ -9,6 +9,7 @@ import numpy as np
 from . import editable_math as M
 from . import editable_parts as P
 from . import editable_water as L
+from . import water_looks as K
 from . import ops_editable as E
 from . import river_math as R
 from .flow_math import _accumulate, _flood, _outlets, _receivers
@@ -78,8 +79,8 @@ class _Springs(_Kit):
         for w in flow:
             if w.get("spring"):
                 seen = R.seen(w, flow)
-                key = M.digest(M.VERSION, w["line"], w["level"], w["halves"], w["half"], w["depth"], w["bank"], w["ragged"], w["key"], seen)
-                out.append((f"{w['id']}.water", key, lambda w=w, seen=seen: P.water(w, seen), f"{w['id']} water"))
+                key = M.digest(M.VERSION, w["line"], w["level"], w["halves"], w["half"], w["depth"], w["bank"], w["ragged"], w["key"], seen, *([K.VERSION, M.land_key(spec)] if K.of(spec) else []))
+                out.append((f"{w['id']}.water", key, lambda w=w, seen=seen: P.water(w, seen, spec, flow), f"{w['id']} water"))
         return out
 
     def look(self, p, old, held, clash):
@@ -125,14 +126,14 @@ class _Dams(_Kit):
         return own if any(own == d["id"] for d in spec["dams"]) else None
 
     def parts(self, spec):
-        out = []
+        out, new = [], [K.VERSION] if K.of(spec) else []
         for w in self.lakes(spec):
             i, base = w["id"], [M.VERSION, w["mid"], w["way"], w["ends"], w["crest"], w["level"], w["thick"], w["notch"]]
             foot = L.footing(spec, w)
             out.append((f"{i}.wall", M.digest(*base, foot, spec["seed"]), lambda w=w, foot=foot: L.wall(w, foot, spec["seed"]), f"{i} wall"))
             if w["lake"].any():
-                out.append((f"{i}.lake", M.digest(*base, w["lake"], w["deep"], w["field"].cell), lambda w=w: L.lake(w), f"{i} lake"))
-                out.append((f"{i}.spill", M.digest(*base, w["foot"]), lambda w=w: L.spill(w), f"{i} spillway water"))
+                out.append((f"{i}.lake", M.digest(*base, *new, w["lake"], w["deep"], w["field"].cell), lambda w=w: L.lake(w, K.of(spec)), f"{i} lake"))
+                out.append((f"{i}.spill", M.digest(*base, *new, w["foot"]), lambda w=w: L.spill(w, K.of(spec)), f"{i} spillway water"))
         return out
 
     def look(self, p, old, held, clash):
@@ -190,7 +191,7 @@ class Flow:
         self.top, self.body, self.names, self.rows = self.z.copy(), np.full(self.z.shape, -1), [], {}
         for w in M.waters(self.spec):
             self._water(w)
-        still = np.isin(self.body, [i for i, k in enumerate(self.names) if k["kind"] == "pond"])
+        still = np.isin(self.body, [i for i, k in enumerate(self.names) if k["kind"] == "pond" and not k.get("on")])
         order, self.fill, parent = _flood(self.top, np.union1d(_outlets(self.top, None), np.flatnonzero(still)))
         self.down, _ = _receivers(self.fill, parent)
         rim = _outlets(self.top, None)
@@ -205,14 +206,27 @@ class Flow:
         m = np.array(o.matrix_world)
         return co @ m[:3, :3].T + m[:3, 3]
 
+    def _rows(self, ident, co):
+        """The rows of points across a river's surface, from its source down."""
+        me = self.there[ident][0].data
+        if not me.attributes.get("flow"):
+            return None if len(co) % 7 else co.reshape(-1, 7, 3)
+        run = E._values(me, "run", "value", 1)
+        _, first, many = np.unique(run, return_index=True, return_counts=True)
+        whole = first[many == len(K.OVER)]  # where it runs into other water, a row is cut short
+        return co[whole[:, None] + np.arange(len(K.OVER))] if len(whole) > 1 else None
+
     def _water(self, w):
         x, y, i = self.x.ravel(), self.y.ravel(), len(self.names)
         if w["kind"] == "stream":
             co = self.mesh(w["id"] + ".water")
-            if co is None or len(co) % 7:
+            rows = None if co is None else self._rows(w["id"] + ".water", co)
+            if rows is None:
                 return
-            line, level = co[3::7, :2], co[3::7, 2]  # its middle, as it is in the scene
-            half = np.hypot(*(co[6::7, :2] - co[0::7, :2]).T) / 2
+            c = rows.shape[1]
+            mid = (rows[:, (c - 1) // 2] + rows[:, c // 2]) / 2  # its middle, as it is in the scene
+            line, level = mid[:, :2], mid[:, 2]
+            half = np.hypot(*(rows[:, -1, :2] - rows[:, 0, :2]).T) / 2
             s = np.concatenate(([0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))))
             d, at = M.to_line(x, y, line, s, float(half.max()) + self.cell)
             hit, h = d < np.maximum(np.interp(at, s, half), 0.75 * self.cell), np.interp(at, s, level)

@@ -65,11 +65,10 @@ def ground():
 def middle(river):
     """Places down the middle of a river's ribbon that shows, from its mesh: x, y and water level."""
     o = part(river + ".water")
-    used = np.zeros(len(o.data.vertices), bool)
-    for p in o.data.polygons:
-        used[list(p.vertices)] = True
+    _run, row, many = np.unique(attr(o, "run"), return_inverse=True, return_counts=True)
     c = co(o)
-    return c[3::7][used[3::7]]
+    c = np.stack([np.bincount(row.ravel(), c[:, k]) / many for k in range(3)], -1).astype(np.float32)
+    return c[many == many.max()]  # whole rows: at its mouth a river stops at the edge of the other water
 
 
 def read(grid, x, y):

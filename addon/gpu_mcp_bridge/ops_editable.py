@@ -32,6 +32,7 @@ from . import ops_worlds as W
 from . import plant_build as B
 from . import plant_math as G
 from . import river_math
+from . import water_looks as L
 from . import shapes as S
 from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
 from .ops_check import SAMPLES, _points, _spread
@@ -56,7 +57,7 @@ NUM = {
     "hills": {"at": "xy", "radius": (0.5, 10000), "height": (-3000, 3000)},
     "pads": {"at": "xy", "radius": (0.1, 5000), "blend": (0.05, 5000), "level": (-5000, 5000)},
     "paths": {"points": "line", "width": (0.2, 100)},
-    "ponds": {"at": "xy", "radius": (0.5, 5000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": (-5000, 5000), "ragged": (0, 0.6)},
+    "ponds": {"at": "xy", "radius": (0.5, 5000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": (-5000, 5000), "ragged": (0, 0.6), "on": "layer", "length": (0.5, 10000), "turn": (-360, 360)},
     "streams": {"points": "line", "width": (0.2, 2000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": "levels", "ragged": (0, 0.6)},
     "bridges": {"from": "xy", "to": "xy", "width": (0.4, 60), "rise": (0, 100), "rails": "bool"},
     "layers": {"kind": "kind", "objects": "names", "weights": "weights", "surface": "name", "density": (1e-6, 1000), "count": (1, MAX_PLANTS), "spacing": (0.03, 1000),
@@ -64,7 +65,7 @@ NUM = {
                "size": (0.02, 200), "bloom": (0, 4), "look": (0, G.VERSION), "age": (0, 1), "trunk": (0, 0.8), "wild": (0, 1), "under": "layer", "ground": "bool", "off_path": "bool"},
 }
 LIGHT = {"elevation": (28.0, -5, 90), "direction": (140.0, -360, 360), "strength": (3.5, 0, 100), "warmth": (0.35, 0, 1), "haze": (1.0, 0, 10), "sky": (True,)}  # default, low, high
-NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size", "age", "trunk", "under"}
+NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size", "age", "trunk", "under", "on", "length"}
 
 
 # ---------------------------------------------------------------- reading a description
@@ -149,7 +150,7 @@ def _changed(old, ask, full=False):
     if not isinstance(ask, dict):
         raise OpError("the description must be an object")
     s = copy.deepcopy(old) if old and not full else M.clean({"hold": old["hold"]} if old else {})
-    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", *M.LISTS}
+    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", "water", *M.LISTS}
     if set(ask) - allowed:
         raise OpError(f"unknown: {', '.join(sorted(set(ask) - allowed))}. A world takes {', '.join(sorted(allowed))}")
     if "seed" in ask:
@@ -165,6 +166,12 @@ def _changed(old, ask, full=False):
         s["resolution"] = ask["resolution"]
     if not s["size"]:
         s["resolution"] = None
+    if "water" in ask:
+        if not isinstance(ask["water"], dict) or set(ask["water"]) - {"look"}:
+            raise OpError("water takes look")
+        s["water"] = {"look": W._int(ask["water"], "look", L.VERSION, 0, L.VERSION)}
+    elif not old:
+        s["water"] = {"look": L.VERSION}
     if "center" in ask:
         s["center"] = W._pair(ask["center"], "center", -20000, 20000)
     if "light" in ask:
@@ -240,6 +247,20 @@ def _changed(old, ask, full=False):
             s["hold"].append({"object": n, "margin": W._num(row, "margin", 1.5, 0.05, 200), "seen": None, "frozen": None})
     if len(s["hold"]) > 64:
         raise OpError("at most 64 objects can be held")
+    before = {p["id"] for p in old["ponds"]} if old and not full else set()
+    for p in s["ponds"]:
+        if p["id"] not in before and "on" not in p:  # a new pond on a stream is a wide place in it
+            p["on"] = M.stream_through(s, p)
+            if p["on"] and "water" not in s:  # one water for both, or the place where they meet shows
+                s["water"] = {"look": L.VERSION}
+        if p.get("on") is None:
+            p.pop("on", None)
+        elif not any(r["id"] == p["on"] for r in s["streams"]):
+            raise OpError(f"ponds[{p['id']}].on: there is no stream {p['on']!r}; a river from springs ends in a pond, so leave on out there")
+        elif M.stream_through(s, p, p["on"]) is None:
+            raise OpError(f"ponds[{p['id']}] is not on the stream {p['on']!r}: it must flow through the pond and come out again")
+    if not (s.get("water") or {}).get("look") and not (old or {}).get("water"):
+        s.pop("water", None)  # as it was described before there was a choice
     s = json.loads(M.canon(s))
     for kit in M.KITS.values():
         if s[kit.name]:
@@ -420,7 +441,7 @@ def _ground_paint(me):
     return "as made" if a is not None and b is not None and np.array_equal(a, b) else M.digest(a) if a is not None else "gone"
 
 
-EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color")}
+EXTRA = {"depth": ("FLOAT", "value"), "run": ("FLOAT", "value"), "cover": ("FLOAT_COLOR", "color"), "flow": ("FLOAT_VECTOR", "vector")}
 MOSS = {"spring": (0.055, 0.1, 0.018), "summer": (0.045, 0.085, 0.016), "autumn": (0.13, 0.085, 0.02), "winter": (0.72, 0.77, 0.84)}  # what lies on top of stones
 LAYER_ATTRS = (("id", "value", 1, np.int32), ("variant", "value", 1, np.int32), ("grow", "value", 1), ("turn", "value", 4))
 
@@ -817,9 +838,10 @@ def _work(args, force=()):
         parts.append(Part("ground", "ground", gkey, None, "ground"))
         flow = {w["id"]: w for w in M.waters(spec)}
         for r in spec["ponds"] + spec["streams"]:
-            seen = river_math.seen(flow[r["id"]], flow.values()) if spec["dams"] and "points" in r else None
-            hidden = [] if seen is None or seen.all() else [seen]  # by a lake or the wall that holds it
-            parts.append(Part(r["id"] + ".water", "mesh", M.digest(base, r, spec["ponds"], *hidden), lambda r=r, h=hidden: P.water(flow[r["id"]], *h), r["id"] + " water"))
+            seen = river_math.seen(flow[r["id"]], flow.values()) if "points" in r and (spec["dams"] or any(p.get("on") == r["id"] for p in spec["ponds"])) else None
+            look = [L.VERSION, M.land_key(spec)] if L.of(spec) else []  # its depth is that of the bed
+            hidden = [] if seen is None or seen.all() else [seen]  # by a pond, a lake or the wall that holds it
+            parts.append(Part(r["id"] + ".water", "mesh", M.digest(base, r, spec["ponds"], *hidden, *look), lambda r=r, s=seen: P.water(flow[r["id"]], s, spec, list(flow.values())), r["id"] + " water"))
         for b in spec["bridges"]:
             ends, zs = M.bridge_ends(spec, b)
             memo = {}
@@ -861,7 +883,7 @@ def _work(args, force=()):
         else:
             progress("shaping the ground")
             x, y = _axes(spec)
-            m = _once(M.digest("land", M.VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season")}), lambda: M.land_grid(spec, x, y))
+            m = _once(M.land_key(spec), lambda: M.land_grid(spec, x, y))
             z = m["z"].ravel()
             for h in spec["hold"]:
                 z = M.hold(z, x.ravel(), y.ravel(), p.blobs[h["frozen"]], h["margin"])
@@ -1013,6 +1035,8 @@ def _work(args, force=()):
                     part.write.append(side if got == "take" else "carry")
             else:
                 part.write.append(side)
+        if "flow" in (part.made or {}) and "shape" not in part.write and _deeper(o, part.made):
+            part.write.append("depth")  # the bed under it moved; the surface itself stays as it is
         if "fresh" in (part.made or {}):
             pass  # new leaves on the mesh as it is: nothing on it is lost
         elif "shape" in part.write and part.kind == "mesh" and _same_faces(o.data, part.made) and o.data.shape_keys:
@@ -1232,7 +1256,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", "depth", "run", *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", "material_index", "sharp_face", "tint", "cover", "depth", "run", "flow", *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -2026,7 +2050,7 @@ def _stone_look(m):
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
 
 
-MATERIALS = {"ground": _ground_look, "water": _water_look, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _stone_look,
+MATERIALS = {"ground": _ground_look, "water": _water_look, "water.1": L.clear_water, "wood": _tinted(0.7, 6.0, 0.55, 1.45, 0.012, (1.0, 7.0, 7.0)), "stone": _stone_look,
              **B.LOOKS, "bark": _tinted(0.9, 9.0, 0.5, 1.5, 0.02), "leaf": _tinted(0.6, 3.0, 0.75, 1.25, 0, None, 0.3), "petal": _tinted(0.6, 3.0, 0.9, 1.08, 0, None, 0.4)}
 
 
@@ -2089,6 +2113,11 @@ def _set_of(p, tag, name):
         p.born.append(("collections", c))
         c[TAG] = tag
     return c
+
+
+def _deeper(o, made):
+    """Whether water lies over another bed than it was made for. Water with other points than the made one is the artist's own."""
+    return o.type == "MESH" and len(o.data.vertices) == len(made["co"]) and not np.array_equal(_values(o.data, "depth", "value", 1).ravel() if o.data.attributes.get("depth") else [], made["depth"])
 
 
 def _put(p, part, o):
@@ -2169,7 +2198,7 @@ def _put(p, part, o):
             o.data = new
             p.drop.append(("meshes", me))
         elif _same_faces(me, part.made):  # same build, other sizes: paint, groups and UVs stay
-            fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {})}
+            fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {})}
             tints = {k: _values(me, k, *a, np.int32 if G.POINT.get(k, "F")[0] == "INT" else np.float32) for k, a in fields.items() if me.attributes.get(k)}
 
             shape_back = _reshape(me, part.made["co"].ravel())
@@ -2198,6 +2227,12 @@ def _put(p, part, o):
             back(lambda: setattr(o, "data", me))
             o.data = new
             p.drop.append(("meshes", me))
+    if "depth" in part.write:
+        me = o.data
+        was = {k: _values(me, k, *f).copy() for k, f in (("depth", ("value", 1)), ("flow", ("vector", 3))) if me.attributes.get(k)}
+        back(lambda: [me.attributes[k].data.foreach_set("value" if k == "depth" else "vector", v.ravel()) for k, v in was.items()])
+        _paint_mesh(me, {k: part.made[k] for k in ("depth", "flow")})
+        me.update()
     if "place" in part.write or "carry" in part.write:
         was, parent = o.matrix_basis.copy(), o.parent
         back(lambda: (setattr(o, "parent", parent), setattr(o, "matrix_basis", was)))

@@ -81,6 +81,8 @@ def clean(spec):
     s["resolution"] = int(spec.get("resolution", 257)) if s["size"] else None
     s["light"] = copy.deepcopy(spec.get("light"))
     s["ground"] = {**DEFAULTS["ground"], **spec.get("ground", {})}
+    if spec.get("water"):
+        s["water"] = dict(spec["water"])
     for key in LISTS:
         s[key] = [{**copy.deepcopy(DEFAULTS[key]), **copy.deepcopy(x)} for x in spec.get(key, [])]
     return json.loads(canon(s))  # ints and floats settle into one form
@@ -266,39 +268,90 @@ def bridge_ends(spec, b):
     return p, _bare(spec, p[:, 0], p[:, 1])
 
 
+def _fall(spec, r):
+    """A stream's line and the height of its water before any pond changes it."""
+    line, s = curve(r["points"], max(0.2, r["width"] * 0.2))
+    if r["level"] is None:
+        z = _bare(spec, line[:, 0], line[:, 1])
+        k = max(1, int(6 / max(s[1] - s[0], 1e-6)))  # look at the valley, not at every bump
+        z = np.convolve(np.pad(z, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
+        level = np.minimum.accumulate(z) - 0.35 * r["depth"]
+    else:
+        level = np.interp(s, [0, s[-1]], r["level"])
+    return line, s, level - np.linspace(0, 0.02, len(s))
+
+
+def in_pond(p, xy):
+    """How far places are from the middle of a pond, where its radius is the edge however long it is."""
+    dx, dy = (np.asarray(xy, float) - np.asarray(p["at"], float)).T
+    if p.get("long"):  # one of waters(), ready made
+        dx, dy = _round(p, dx, dy)
+    elif p.get("length"):
+        dx, dy = _round({"long": p["length"] / 2 / p["radius"], "turn": math.radians(p.get("turn") or 0.0)}, dx, dy)
+    return np.hypot(dx, dy)
+
+
+def stream_through(spec, p, only=None):
+    """The stream that flows in and out of a pond, if one does."""
+    for r in (r for r in spec["streams"] if only in (None, r["id"])):
+        line, _ = curve(r["points"], max(0.2, r["width"] * 0.2))
+        d = in_pond(p, line)
+        if d.min() < p["radius"] * 0.7 and min(d[0], d[-1]) > p["radius"]:
+            return r["id"]
+    return None
+
+
 def waters(spec):
     """Every body of water with its line or centre and its level, highest first where they join."""
     out, ponds = [], {}
+    falls = {r["id"]: _fall(spec, r) for r in spec["streams"]}
     for p in spec["ponds"]:
         x0, y0 = p["at"]
-        a = np.arange(48) * math.tau / 48
-        ring = _bare(spec, x0 + np.cos(a) * p["radius"], y0 + np.sin(a) * p["radius"])
-        level = float(np.quantile(ring, 0.15)) - 0.15 if p["level"] is None else float(p["level"])
+        if p["level"] is not None:
+            level = float(p["level"])
+        elif p.get("on"):  # as high as its stream is where it leaves
+            line, _, lv = falls[p["on"]]
+            level = float(lv[np.flatnonzero(in_pond(p, line) < p["radius"])[-1]])
+        else:
+            a = np.arange(48) * math.tau / 48
+            dx, dy = np.cos(a) * p["radius"], np.sin(a) * p["radius"]
+            if p.get("length"):
+                k, t = p["length"] / 2 / p["radius"], math.radians(p.get("turn") or 0.0)
+                dx, dy = dx * k * math.cos(t) - dy * math.sin(t), dx * k * math.sin(t) + dy * math.cos(t)
+            ring = _bare(spec, x0 + dx, y0 + dy)
+            level = float(np.quantile(ring, 0.15)) - 0.15
         w = {"id": p["id"], "kind": "pond", "at": np.array(p["at"], float), "radius": p["radius"], "depth": p["depth"], "bank": p["bank"],
              "ragged": p["ragged"], "key": stream_key(spec["seed"], "edge", p["id"]), "level": np.array([level, level])}
+        if p.get("on"):
+            w["on"] = p["on"]
+        if p.get("length"):
+            w["long"], w["turn"] = p["length"] / 2 / p["radius"], math.radians(p.get("turn") or 0.0)
         ponds[p["id"]] = w
         out.append(w)
     for r in spec["streams"]:
-        line, s = curve(r["points"], max(0.2, r["width"] * 0.2))
-        if r["level"] is None:
-            z = _bare(spec, line[:, 0], line[:, 1])
-            k = max(1, int(6 / max(s[1] - s[0], 1e-6)))  # look at the valley, not at every bump
-            z = np.convolve(np.pad(z, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
-            level = np.minimum.accumulate(z) - 0.35 * r["depth"]
-        else:
-            level = np.interp(s, [0, s[-1]], r["level"])
-        level = level - np.linspace(0, 0.02, len(s))
+        line, s, level = falls[r["id"]]
         for w in ponds.values():
-            if np.hypot(*(line[-1] - w["at"])) < w["radius"]:
+            if w.get("on") == r["id"]:
+                wet = np.flatnonzero(in_pond(w, line) < w["radius"])
+                still = w["level"][0]
+                level = np.concatenate([np.maximum(level[:wet[0]], still), np.full(wet[-1] + 1 - wet[0], still), np.minimum(level[wet[-1] + 1:], still)])
+                continue
+            if in_pond(w, line[-1:])[0] < w["radius"]:
                 level = np.maximum(level, w["level"][0])
                 level = np.minimum.accumulate(level)
-            if np.hypot(*(line[0] - w["at"])) < w["radius"]:
+            if in_pond(w, line[:1])[0] < w["radius"]:
                 level = np.minimum(level, w["level"][0])
         out.append({"id": r["id"], "kind": "stream", "line": line, "s": s, "level": level, "half": r["width"] / 2, "depth": r["depth"],
                     "bank": r["bank"], "ragged": r["ragged"], "key": stream_key(spec["seed"], "edge", r["id"])})
     if spec["size"] and (spec.get("springs") or spec.get("dams")):
         return river_math.waters(spec, out)
     return out
+
+
+def _round(w, dx, dy):
+    """A place in a long pond, as if the pond were round."""
+    c, s = math.cos(w["turn"]), math.sin(w["turn"])
+    return (dx * c + dy * s) / w["long"], dy * c - dx * s
 
 
 def shore_of(w, x, y, reach):
@@ -315,10 +368,15 @@ def _shore(w, x, y, reach):
         return np.where(d <= reach, d, np.inf), np.full(x.shape, w["level"][0]), 1.0
     if w["kind"] == "pond":
         dx, dy = x - w["at"][0], y - w["at"][1]
+        if w.get("long"):
+            dx, dy = _round(w, dx, dy)
         d = np.hypot(dx, dy)
         a = np.arctan2(dy, dx)
         edge = w["radius"] * (1 + w["ragged"] * 0.6 * noise(np.cos(a) * 1.7 + 40, np.sin(a) * 1.7 + 40, w["key"]))
-        return np.where(d - edge <= reach, d - edge, np.inf), np.full(x.shape, w["level"][0]), w["radius"]
+        off = d - edge
+        if w.get("long"):  # metres again, not the stretched measure
+            off = off * np.where(d > 1e-6, d / np.maximum(np.hypot(dx / w["long"], dy), 1e-9), 1)
+        return np.where(off <= reach, off, np.inf), np.full(x.shape, w["level"][0]), w["radius"]
     widest = w["half"] * (1 + w["ragged"])
     d, at = to_line(x, y, w["line"], w["s"], reach + widest)
     wide = w["half"] if w.get("halves") is None else np.interp(at, w["s"], w["halves"])
@@ -389,6 +447,11 @@ def _land(spec, flow, x, y, laid=()):
             shore = np.minimum(shore, d)
             top = np.where(wet, np.maximum(top, w["level"][0]), top)
     return {"z": z, "shore": np.minimum(shore, 60.0), "path": path * (shore > 0), "top": top, "runs": runs}
+
+
+def land_key(spec):
+    """Everything the height of the land depends on."""
+    return digest("land", VERSION, {k: v for k, v in spec.items() if k not in ("layers", "hold", "season", "light", "water")})
 
 
 def land_grid(spec, x, y):

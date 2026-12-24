@@ -14,7 +14,7 @@ COURSE = 0.42  # height of a course of stone in metres
 STONE = np.array([0.30, 0.285, 0.26])
 
 
-def lake(w):
+def lake(w, look=0):
     """The surface of the water behind a dam. It reaches a little into its banks, and to the middle of the wall."""
     f, n = w["field"], w["field"].n
     wet = w["lake"].ravel()
@@ -32,6 +32,8 @@ def lake(w):
     out = k.done(True, at)
     out["depth"] = np.maximum(w["deep"].ravel()[nodes], 0).astype(np.float32)
     out["run"] = np.zeros(len(nodes), np.float32)
+    if look:
+        out["mats"], out["flow"] = ["water.1"], np.zeros((len(nodes), 3), np.float32)
     return out
 
 
@@ -109,7 +111,7 @@ def wall(w, foot, seed):
     return out
 
 
-def spill(w):
+def spill(w, look=0):
     """The water that runs over the notch and down the sloping side into the river below."""
     drop = w["level"][0] - 0.03
     side = np.array([-w["way"][1], w["way"][0]])
@@ -126,4 +128,7 @@ def spill(w):
     out = k.done(True, [round(float(v), 4) for v in (*w["mid"], w["crest"])])
     run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(prof, axis=0).T))])
     out["depth"], out["run"] = np.full(len(co), 0.12, np.float32), np.repeat(run, 7).astype(np.float32)
+    if look:
+        pace = 2.0 * np.append(w["way"], 0)
+        out["mats"], out["flow"] = ["water.1"], np.tile(pace, (len(co), 1)).astype(np.float32)
     return out
