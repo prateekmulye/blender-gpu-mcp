@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 280 tools (449 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 282 tools (456 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -415,6 +415,22 @@ A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buil
 | `review_sheet` | One sheet from fixed cameras: finished, clay, wire, normals, UVs, crops beside an earlier review, and a strip of an animation. Names inside-out faces, missing pictures and loops that jump. |
 
 The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a large scene name the objects you care about: a check of a few is several times faster than a check of everything. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
+
+### space
+
+For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positions in single precision: 8 km from its origin the smallest step is about 1 mm, at 1,000 km it is 6 cm. Here every place has its true position in whole nanometers, kept in the server and saved in the .blend, and Blender gets what is left after the shot's origin has been taken off.
+
+| Tool | What it does |
+| --- | --- |
+| `space_place` | A star, planet, port, ship or antenna tip: nested places with orbits, spins, latitude and longitude. Lengths such as `"1 mm"`, `"384400 km"`, `"1.2 au"`, `"4 ly"`. `move_by` is exact at any distance. |
+| `space_origin` | Brings a place to Blender's origin, or changes the origin during a shot, between two frames and outside the shutter. |
+| `space_fly` | A camera or a whole place through stops, from orbit to the ground, looking at one point. |
+| `space_body` | The surface of a planet at true size, fine where the camera lands, and flat rings. |
+| `space_info` | True positions, distances, what was moved by hand, and what rounding costs each camera in pixels. |
+
+Objects hang from a place and keep their own numbers and keys, so your work on them is not rewritten when the origin moves. A place you move by hand in Blender keeps that move: its true position follows. Keys you changed on a place itself are never written over without asking.
+
+Limits: turns are double precision, so a place light years from the one it shares with another is exact in position only where they are near each other. Flights are straight from stop to stop. Planets are smooth balls. A simulation must be baked after the origin is chosen. A picture as background does not turn with a spinning planet. ([proof](PROOF.md#space))
 
 ### surface
 

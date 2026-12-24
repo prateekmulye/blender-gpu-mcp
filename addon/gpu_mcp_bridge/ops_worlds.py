@@ -20,12 +20,19 @@ import mathutils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
+from .census import Census, made_by_parent
 from .ops import OpError, _choice, _int, _name, _num, _obj, _path, _scene, _vec, progress
 
 RESOLUTIONS = (129, 257, 513, 1025, 2049)
 MAX_INSTANCES = 5_000_000
 MAX_BUILDINGS = 60_000
 MAX_CELLS = 64_000_000
+LISTED = 20  # rows of a kind in one reply
+MEMORY_SHARE = 0.6
+# Peak while points are drawn and sifted, measured in tests/scale_blender.py: on its own, and with min_distance.
+BYTES_PER_TRY, BYTES_PER_SPACED_TRY = 320, 800
+# Rules that throw candidates away, so their number is not yet the number of instances.
+THINNING = ("slope", "height", "mask", "clump", "avoid", "near", "min_distance", "center")
 LOD_ATTRS = ("lod_d1", "lod_d2", "lod_d3")
 # D8 neighbours: row step, column step, distance in cells.
 D8 = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
@@ -2516,6 +2523,22 @@ def _clear_layer(name):
         bpy.data.collections.remove(col)
 
 
+def _memory():
+    """Bytes of memory in this computer, or None where the system won't say."""
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (AttributeError, ValueError, OSError):
+        return None
+
+
+def _room_for(n, what, each):
+    """Refuse before allocating, when the arrays alone would fill most of this computer's memory."""
+    have = _memory()
+    if have and n * each > have * MEMORY_SHARE:
+        raise OpError(f"{n} {what} need about {n * each / 1e9:.1f} GB of the {have / 1e9:.1f} GB in this computer, so nothing was made; "
+                      "ask for fewer, or cover a smaller area with center and radius")
+
+
 def op_scatter(args, oversample=6):
     replace = _bool(args, "replace", False)
     name = _new_name(args, replace=replace)
@@ -2567,7 +2590,9 @@ def op_scatter(args, oversample=6):
                 raise OpError(f"{k} works with along, not with surface")
         want = _int(args, "count", 0, 1, MAX_INSTANCES) if "count" in args else None
         if want and want > limit:
-            limit = want
+            if "max" in args:
+                raise OpError(f"count {want} is over max {limit}, so nothing was made; lower count or raise max")
+            limit = want  # an exact count is its own permission
         density = _num(args, "density", 0, 1e-7, 10000) if "density" in args else None
         if density is None and want is None and not gap:
             raise OpError("give density (per square meter), count or min_distance")
@@ -2582,7 +2607,12 @@ def op_scatter(args, oversample=6):
             if n > MAX_INSTANCES * 4 or (density is not None and not gap and n > MAX_INSTANCES * 2):
                 raise OpError(f"that is about {n:.3g} candidate points over {total:.4g} square meters; lower density, raise min_distance, "
                               "or scatter around the camera with center and radius")
-            return max(1, int(n))
+            n = max(1, int(n))
+            if density is not None and n > limit and not any(k in args for k in THINNING):
+                raise OpError(f"density {density:g} over {total:.4g} square meters is {n} instances, over max {limit}, so nothing was made; "
+                              f"raise max (up to {MAX_INSTANCES}) or lower the density")
+            _room_for(n, "candidate points", BYTES_PER_SPACED_TRY if gap else BYTES_PER_TRY)
+            return n
         if ("center" in args) != ("radius" in args):
             raise OpError("center and radius go together")
         patch = (_pair(args["center"], "center"), _num(args, "radius", 0, 0.1, 10000)) if "center" in args else None
@@ -2661,7 +2691,7 @@ def op_scatter(args, oversample=6):
         elif n < want:
             short = f"only {n} of {want} fit the rules"
     if n > limit:
-        raise OpError(f"{n} instances, over max {limit}; raise max (up to {MAX_INSTANCES}) or lower the density")
+        raise OpError(f"{n} instances, over max {limit}, so nothing was made; raise max (up to {MAX_INSTANCES}) or " + ("raise spacing" if line else "lower the density"))
 
     variant = rng.choice(len(sources), n, p=np.array(weights, float) / sum(weights))
     size = rng.uniform(s_lo, s_hi, n)
@@ -2825,39 +2855,44 @@ def op_scatter_to_objects(args):
 
 
 def op_world_report(args):
-    """Counts from the layers' own data and the scene camera, without walking millions of instances."""
+    """Counts from the evaluated scene. Copies are multiplied, not walked one by one."""
     sc = _scene()
     cam = sc.camera
     bpy.context.view_layer.update()
     eye = np.array(cam.matrix_world.translation) if cam else None
-    layers = []
-    tri_of = {}
-
-    def triangles(o):
-        key = o.data.name if o.data and not o.modifiers else o.name
-        if key not in tri_of:
-            if o.type == "MESH" and not o.modifiers:
-                me = o.data
-                tri_of[key] = len(me.loops) - 2 * len(me.polygons)
-            else:
-                tri_of[key] = len(_tri_mesh(o)[1])
-        return tri_of[key]
-    total = shown = full = drawn = 0
+    census = Census()
+    layers, makers = [], []
+    parts = {}
+    total = shown = full = drawn = plain = sources = 0
     lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
-    plain = 0
     for o in sc.objects:
-        if o.hide_render:
+        if o.hide_render or made_by_parent(o):
             continue
         info = o.get("bgmcp_scatter")
         if info is None:
-            if o.type == "MESH":
-                plain += triangles(o)
-                box = np.array([o.matrix_world @ mathutils.Vector(c) for c in o.bound_box])
+            c = census.object(o)
+            if not c.pieces:
+                continue
+            sources += 1
+            parts.update(c.parts)
+            if c.sized:
+                box = _corners(c.lo, c.hi) @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world)[:3, 3]
                 lo, hi = np.minimum(lo, box.min(0)), np.maximum(hi, box.max(0))
+            if not c.copies:
+                plain += c.tris
+                continue
+            own = c.own_tris
+            plain += own
+            makers.append({"object": o.name, "instances": c.copies, "nested_levels": c.depth, "distinct_meshes": len(c.parts) - (1 if own else 0),
+                           "triangles_drawn": c.tris - own, "triangles_stored": sum(c.parts.values()) - own})
+            total += c.copies
+            shown += c.copies
+            full += c.tris - own
+            drawn += c.tris - own
             continue
+        sources += 1
         levels = int(info["levels"])
-        pos, variant, _grow, _turn = _layer_arrays(o)
-        lo, hi = np.minimum(lo, pos.min(0)), np.maximum(hi, pos.max(0))
+        pos, variant, grow, _turn = _layer_arrays(o)
         d = np.linalg.norm(pos - eye, axis=1) if cam else np.zeros(len(pos))
         inputs = _layer_inputs(o)
         lod = np.zeros(len(pos), dtype=np.int64)
@@ -2869,23 +2904,61 @@ def op_world_report(args):
             fwd = np.array(cam.matrix_world.to_3x3() @ mathutils.Vector((0, 0, -1)))
             on &= ((pos - eye) @ fwd > d * cosine) | (d < near)
         count = int(variant.max()) + 1
-        tris = np.array([[triangles(bpy.data.objects[f"{o.name}.{i:02d}.{k}"]) for k in range(levels)] for i in range(count)])
+        tris, reach = np.zeros((count, levels), dtype=np.int64), np.zeros(count)
+        for i in range(count):
+            for k in range(levels):
+                src = bpy.data.objects.get(f"{o.name}.{i:02d}.{k}")
+                if src is None:
+                    census.missing(o.name, "triangles", f"its object {o.name}.{i:02d}.{k} is gone")
+                    continue
+                c = census.object(src)
+                parts.update(c.parts)
+                tris[i, k] = c.tris
+                if c.sized:
+                    m = np.array(src.matrix_basis)
+                    reach[i] = max(reach[i], np.linalg.norm(_corners(c.lo, c.hi) @ m[:3, :3].T + m[:3, 3], axis=1).max())
+        # A ball around each copy, so the bounds hold whichever way it is turned.
+        ball = (reach[variant] * grow)[:, None]
+        lo, hi = np.minimum(lo, (pos - ball).min(0)), np.maximum(hi, (pos + ball).max(0))
         used = int(tris[variant[on], lod[on]].sum())
         whole = int(tris[variant, 0].sum())
         layers.append({"layer": o.name, "instances": len(pos), "drawn": int(on.sum()), "by_lod": np.bincount(lod[on], minlength=levels).tolist(),
                        "triangles_drawn": used, "triangles_without_lod": whole})
+        made = _drawn_now(o)
+        if made is not None and made != int(on.sum()):
+            census.missing(o.name, "copies", f"Blender draws {made} now; the layer's own rules say {int(on.sum())}. Somebody may have changed its nodes")
         total += len(pos)
         shown += int(on.sum())
         full += whole
         drawn += used
-    stored = sum(tri_of.values())
-    res = {"layers": layers, "instances": total, "instances_drawn": shown, "other_triangles": plain,
+    stored = sum(parts.values())
+    res = {"layers": layers, "source_objects": sources, "instances": total, "instances_drawn": shown, "other_triangles": plain,
            "triangles_on_screen_side": plain + drawn, "triangles_without_lod": plain + full, "triangles_stored": stored}
+    if makers:
+        makers.sort(key=lambda r: -r["triangles_drawn"])
+        res["other_instancers"] = makers[:LISTED]
+        if len(makers) > LISTED:
+            res["other_instancers_not_listed"] = len(makers) - LISTED
+    res["complete"] = not census.unknown
+    if census.unknown:
+        # An unknown must not pass for a number in someone's cost estimate.
+        what = " ".join(u["what"] for u in census.unknown)
+        everything = "everything" in what or "render detail" in what
+        doubt = [k for k in ("instances", "instances_drawn") if everything or "copies" in what]
+        if everything or "triangles" in what or "copies" in what:
+            doubt += ["other_triangles", "triangles_on_screen_side", "triangles_without_lod", "triangles_stored"]
+        for k in doubt:
+            res[f"{k}_counted"] = res[k]
+            res[k] = None
+        res["not_counted"] = census.unknown[:LISTED]
+        if len(census.unknown) > LISTED:
+            res["not_counted_more"] = len(census.unknown) - LISTED
+        if doubt:
+            res["how_to_read"] = "null means not known; the _counted number beside it holds only what could be measured"
     if np.isfinite(lo).all():
         res["bounds"] = [lo.tolist(), hi.tolist()]
         if cam and cam.type == "CAMERA":
-            corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
-            far = float(np.linalg.norm(corners - eye, axis=1).max())
+            far = float(np.linalg.norm(_corners(lo, hi) - eye, axis=1).max())
             res["farthest_from_camera"] = far
             if far > cam.data.clip_end:
                 res["warning"] = f"the camera stops drawing at {cam.data.clip_end:g} m (clip_end); the world reaches {far:.0f} m. Raise it with set_props on cameras/{cam.data.name}"
@@ -2894,16 +2967,33 @@ def op_world_report(args):
     return res
 
 
+def _corners(lo, hi):
+    return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+
+
+def _drawn_now(o):
+    """How many copies Blender itself makes for a layer right now, or None when it can't be asked."""
+    try:
+        made = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).evaluated_geometry()  # owns the cloud
+        cloud = made.instances_pointcloud()
+    except (RuntimeError, TypeError, ValueError):
+        return None
+    return len(cloud.points) if cloud is not None else 0
+
+
 def _layer_inputs(o):
     """Current values of the layer's modifier inputs."""
     md = o.modifiers["World Scatter"]
     out = {}
     for it in md.node_group.interface.items_tree:
         if it.item_type == "SOCKET" and it.in_out == "INPUT" and it.socket_type == "NodeSocketFloat":
-            try:
-                out[it.name] = float(md[it.identifier])
-            except (KeyError, TypeError):
-                out[it.name] = float(it.default_value)
+            try:  # Blender 5.3 moved these from item access to properties.inputs
+                out[it.name] = float(getattr(md.properties.inputs, it.identifier).value)
+            except AttributeError:
+                try:
+                    out[it.name] = float(md[it.identifier])
+                except (KeyError, TypeError):
+                    out[it.name] = float(it.default_value)
     return out
 
 

@@ -16,11 +16,13 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from .census import Census, made_by_parent
 from .ops import OpError, _int, _name, _obj, _scene, setup_device
 from .ops_handoff import _Saved
 
 SOLID = {"MESH", "CURVE", "SURFACE", "META", "FONT"}
 MAX_OBJECTS = 200  # measured per call; the rest are counted
+NAMED = 10  # left-out objects given by name
 MAX_PAIRS_POLYS = 200_000  # skip cut-through tests on heavier meshes
 SAMPLES = 160
 GAP = 0.02  # metres: closer than this is resting
@@ -59,6 +61,32 @@ def _spread(verts, tris, count):
     over = u + v > 1
     u[over], v[over] = 1 - u[over], 1 - v[over]
     return verts, a[pick] + (b - a)[pick] * u[:, None] + (c - a)[pick] * v[:, None]
+
+
+def _copies(o_eval, count=SAMPLES):
+    """The middles of an even pick of the copies an object makes, in world space, and how many it makes."""
+    try:
+        made = o_eval.evaluated_geometry()  # owns the cloud
+        cloud = made.instances_pointcloud()
+    except (RuntimeError, TypeError, ValueError):
+        return None, 0
+    n = len(cloud.points) if cloud is not None else 0
+    if not n:
+        return None, 0
+    m = np.empty(n * 16, dtype=np.float32)
+    cloud.attributes["instance_transform"].data.foreach_get("value", m)
+    at = m.reshape(n, 4, 4)[np.linspace(0, n - 1, min(n, count)).round().astype(int), 3, :3].astype(np.float64)
+    mat = np.array(o_eval.matrix_world, dtype=np.float64)
+    return at @ mat[:3, :3].T + mat[:3, 3], n
+
+
+def _copies_row(scene, cam, at, total):
+    """Copies are checked by their middles only: enough to say whether they are in the picture."""
+    row = {"instances": total, "checked": len(at)}
+    if cam:
+        clip = (cam.data.clip_start, cam.data.clip_end)
+        row["in_frame"] = round(sum(_in_frame(world_to_camera_view(scene, cam, Vector(p)), clip) for p in at) / len(at), 2)
+    return row
 
 
 def _place(x, y):
@@ -267,17 +295,30 @@ def _check(scene, frame, subject, picture):
     deps = bpy.context.evaluated_depsgraph_get()
     cam = scene.camera
     warn = []
-    shown = [o for o in scene.objects if o.type in SOLID and not o.hide_render and o.visible_get()]
+    drawn = [o for o in scene.objects if (o.type in SOLID or (o.type == "EMPTY" and o.instance_type == "COLLECTION")) and not o.hide_render and not made_by_parent(o)]
+    shown = [o for o in drawn if o.type in SOLID and o.visible_get()]
     if subject and subject not in shown:
         warn.append(f"{subject.name} is hidden from renders")
     shown.sort(key=lambda o: (o != subject, -max(o.dimensions, default=0)))
-    left_out = max(0, len(shown) - MAX_OBJECTS)
-    evals, points = {}, {}
+    left_out = [(o.name, f"only the largest {MAX_OBJECTS} are measured") for o in shown[MAX_OBJECTS:]]
+    left_out += [(o.name, "hidden in the viewport but on in renders") for o in drawn if o.type in SOLID and not o.visible_get()]
+    census = Census(deps)
+    evals, points, crowds = {}, {}, []
     for o in shown[:MAX_OBJECTS]:
         evals[o] = o.evaluated_get(deps)
         pts = _points(evals[o])
         if pts is not None:
             points[o] = pts
+        at, direct = _copies(evals[o])
+        if direct:
+            crowds.append({"made_by": o.name, **_copies_row(scene, cam, at, census.object(o).copies)})
+        elif pts is None:
+            left_out.append((o.name, "it has no surface to measure"))
+    for o in drawn:
+        if o.type == "EMPTY":
+            n = census.object(o).copies
+            if n:
+                crowds.append({"made_by": o.name, "instances": n, "checked": 0})
     solids = list(points)
     rows = []
     for o in solids:
@@ -296,10 +337,10 @@ def _check(scene, frame, subject, picture):
         rows.append(row)
     if cam is None:
         warn.append("no camera: add one with set_camera")
-    elif not rows:
+    elif not rows and not crowds:
         warn.append("nothing to see: no visible objects with a surface")
     else:
-        if not any(r.get("in_frame", 0) > 0 for r in rows):
+        if not any(r.get("in_frame", 0) > 0 for r in rows + crowds) and all(c["checked"] for c in crowds):
             warn.append("no object is in the frame: aim the camera with set_camera")
         for o, r in zip(solids, rows):
             lo, hi = _bounds(points[o][0])
@@ -320,14 +361,24 @@ def _check(scene, frame, subject, picture):
         warn.append("nothing lights the scene: add_light, light_rig or world_sky")
     cuts = _cuts(solids, evals, points)
     out = {"frame": frame, "objects": rows, "cutting_into_each_other": cuts[:20], "lights": len(lamps)}
+    if crowds:
+        crowds.sort(key=lambda c: -c["instances"])
+        out["copies"] = crowds[:NAMED]
+        if len(crowds) > NAMED:
+            out["copies_not_listed"] = len(crowds) - NAMED
     if left_out:
-        out["not_measured"] = left_out
+        every = len(solids) + len(left_out)
+        out["not_measured"] = len(left_out)
+        out["measured_share"] = round(len(solids) / every, 3)
+        out["left_out"] = [{"name": n, "why": why} for n, why in left_out[:NAMED]]
+        warn.append(f"{len(left_out)} of {every} objects were not measured, so nothing here speaks for them"
+                    + ("; name one as subject to check it" if len(shown) > MAX_OBJECTS else ""))
     if cam:
         out["camera"] = {"name": cam.name, "location": [round(v, 3) for v in cam.matrix_world.translation],
                          "picture_size": [scene.render.resolution_x, scene.render.resolution_y]}
         if cam.data.type == "PERSP":
             out["camera"]["lens_mm"] = round(cam.data.lens, 1)
-        if picture and rows:
+        if picture and (rows or crowds):
             p = out["picture"] = _picture(scene)
             if p["brightness"] < 0.04:
                 warn.append("the picture is almost black: add or raise lights")

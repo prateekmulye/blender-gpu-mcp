@@ -125,6 +125,7 @@ pub const TOOLSETS: &[(&str, &str)] = &[
     ("worlds", "Large worlds: eroded terrain, rivers and landforms, graded roads, cities, ready-made trees and rocks, rule-based scatter of up to 5 million instances with camera-driven level of detail, terrain tiles and heightmaps for engines."),
     ("editable", "Worlds that stay editable: streams, bridges, trees and flowers from a short description, changed later in one line while everything an artist moved, reshaped, painted or animated by hand stays. Also adjusts hand-made materials without rewriting their nodes."),
     ("buildings", "Buildings and small towns by rules: temples, houses, workshops, market squares, villages and farms from one short line, changed later while hand edits stay, and a check that walks to every door."),
+    ("space", "Planets and beyond at true size: exact positions from a nanometer to light years, nested places (star, planet, port, ship), orbits, the shot's origin kept near the camera, flights from orbit to the ground."),
     ("layout", "Layout and framing: what hangs from what, placing things on surfaces and in line, what floats, collides or blocks a path, what each camera sees of the things that matter, and review sheets."),
     ("interchange", "Studio file exchange: USD and Alembic in and out, shot files that reference assets, a measured check against the scene, view layers and light groups to EXR, color management (OpenColorIO, ACES, LUTs), checked delivery folders."),
     ("grease_pencil", "2D drawing and animation: shapes and lines with fills, layers, frame-by-frame keys, stroke modifiers, line art. Render with render or render_sprites."),
@@ -166,6 +167,7 @@ pub fn all_tools() -> Vec<Tool> {
     v.extend(crate::tools_editable::tools());
     v.extend(crate::tools_building::tools());
     v.extend(crate::tools_layout::tools());
+    v.extend(crate::tools_space::tools());
     v.extend(crate::tools_interchange::tools());
     v.extend(crate::tools_micro::tools());
     v.extend(studio_tools());
@@ -937,6 +939,7 @@ pub(crate) fn call_raw(sess: &mut Session, tool: &str, args: Value) -> Result<Ou
         "find_tools" => return crate::find::run(sess, &args),
         "job" => return Err("job cannot run inside another call".into()),
         "project" | "checkpoint" => return crate::session::run(sess, tool, &args),
+        t if t.starts_with("space_") => return crate::tools_space::run(sess, tool, &args),
         t if t.starts_with("precise_") => return crate::tools_precise::run(sess, tool, &args),
         // Reject before resolving output paths creates any folders.
         "render_animation"

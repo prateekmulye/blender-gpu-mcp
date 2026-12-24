@@ -587,6 +587,21 @@ def _shift(o, move):
     o.location = o.location + way
 
 
+def _survives(o, at, move, out):
+    """Far from its origin Blender rounds places to coarse steps. Refuse a move that would be lost, and measure one that is bent."""
+    held = np.float32(at + move).astype(float) - np.float32(at).astype(float)
+    lost = float(np.linalg.norm(held - move) / np.linalg.norm(move))
+    if lost <= 0.01:
+        return
+    step = float(np.spacing(np.float32(np.abs(at).max())))
+    far = f"{o.name} is {np.linalg.norm(at):,.0f} m from Blender's origin, where places are kept in steps of {step * 1000:.3g} mm"
+    if lost > 0.5:
+        raise OpError(f"{far}, so a move of {np.linalg.norm(move) * 1000:.3g} mm would be lost. Nothing was changed. "
+                      "The space toolset keeps exact positions at any distance: space_place puts the object in a place, space_origin brings that place to the origin")
+    out["moved_by_measured"] = [float(v) for v in held]
+    out["precision"] = far + ". Use the space toolset for exact moves there"
+
+
 def _placed(o, args, new=False):
     """Set the object down if `on`, `bottom` or `move_by` asks for it, and say where it ended up."""
     alone = "on" not in args and _stands_alone(o)
@@ -625,6 +640,8 @@ def _placed(o, args, new=False):
     else:
         move = np.array(_vec(args, "move_by", [0, 0, 0]), float)
     if move.any():
+        if "move_by" in args:
+            _survives(o, np.array(o.location if alone else start, float), move, out)
         _shift(o, move)
         if pts is not None:
             pts = pts + move
@@ -1765,6 +1782,10 @@ OPS.update(ops_look.OPS)
 from . import ops_building  # noqa: E402
 
 OPS.update(ops_building.OPS)
+
+from . import ops_space  # noqa: E402
+
+OPS.update(ops_space.OPS)
 
 from . import ops_framing, ops_layout, ops_review, ops_tree  # noqa: E402
 
