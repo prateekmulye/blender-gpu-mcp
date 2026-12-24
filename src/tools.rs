@@ -32,7 +32,7 @@ fn look() -> Value {
     json!({"type":"string","enum":["standard","agx","filmic","neutral"],"description":"Color view. standard keeps flat 2D colors exact; agx is Blender's default for 3D."})
 }
 pub(crate) fn isolated() -> Value {
-    json!({"type":"boolean","description":"Put every render setting and the camera back afterwards. Without it, what you gave stays on the scene."})
+    json!({"type":"boolean","description":"false keeps what you gave on the scene. Default: only for this picture. true also removes a camera it added."})
 }
 pub(crate) fn obj(props: Value, required: &[&str]) -> Value {
     json!({"type":"object","additionalProperties":false,"properties":props,"required":required})

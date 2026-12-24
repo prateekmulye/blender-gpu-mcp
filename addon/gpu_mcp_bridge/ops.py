@@ -7,6 +7,7 @@ same arguments first; these checks are the second line.
 """
 
 from itertools import islice
+import colorsys
 import math
 import os
 import re
@@ -399,6 +400,37 @@ def _pictures(mat):
     return out
 
 
+def _color_word(rgb):
+    """What a person would call a linear color as the screen shows it."""
+    r, g, b = mathutils.Color([min(max(c, 0), 1) for c in rgb[:3]]).from_scene_linear_to_srgb()
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    h *= 360
+    if v < 0.15:
+        return "black"
+    if s < 0.12:
+        return "white" if v > 0.92 else "light grey" if v > 0.65 else "grey" if v > 0.35 else "dark grey"
+    if 10 <= h < 45 and v < 0.75:
+        return "brown" if v > 0.35 else "dark brown"
+    if s < 0.45 and v > 0.7 and (h < 15 or h >= 330):
+        return "pink"
+    if 10 <= h < 60 and s < 0.4:
+        return "beige"
+    word = next(w for top, w in ((15, "red"), (42, "orange"), (68, "yellow"), (165, "green"), (195, "turquoise"), (255, "blue"), (290, "purple"), (345, "pink"), (361, "red")) if h < top)
+    return ("light " if s < 0.5 and v > 0.8 else "dark " if v < 0.5 else "") + word
+
+
+def _mat_color(mat):
+    """The color of a material in a word, or None when a picture or other nodes decide it."""
+    if not mat.node_tree:
+        return _color_word(mat.diffuse_color)
+    for kind, name in (("BSDF_PRINCIPLED", "Base Color"), ("BSDF_DIFFUSE", "Color"), ("EMISSION", "Color"), ("BSDF_GLASS", "Color")):
+        node = next((n for n in mat.node_tree.nodes if n.type == kind), None)
+        if node:
+            i = node.inputs[name]
+            return None if i.is_linked else _color_word(i.default_value)
+    return None
+
+
 def _motion(o):
     """Where the keys of an object are, in short: {"frames": [first, last], "keys": how many frames have one, "of": [...]}, or None."""
     from .ops_anim import _fcurves
@@ -456,7 +488,7 @@ def op_list_objects(args):
     wanted = _name(args, "name", None)
     if wanted:
         objects = [o for o in objects if wanted.lower() in o.name.lower()]
-    out, pictures, moving = [], {}, False
+    out, pictures, colors, moving = [], {}, {}, False
     for o in islice(objects, offset, offset + limit):
         out.append({
             "name": o.name,
@@ -471,6 +503,12 @@ def op_list_objects(args):
             out[-1]["light"] = _light_values(o.data)
         elif o.type == "CAMERA":
             out[-1]["camera"] = {"lens_mm": o.data.lens, "in_use": o == _scene().camera}
+        for s in getattr(o, "material_slots", []):
+            if s.material and s.material.name not in colors:
+                colors[s.material.name] = _mat_color(s.material)
+        seen = list(dict.fromkeys(c for s in getattr(o, "material_slots", []) if s.material and (c := colors[s.material.name])))
+        if seen:
+            out[-1]["color"] = ", ".join(seen[:4])
         ends = _ends(o)
         if ends:
             out[-1]["bottom"], out[-1]["top"] = ends
@@ -1678,19 +1716,23 @@ LOOKS = {"standard": "Standard", "agx": "AgX", "filmic": "Filmic", "neutral": "K
 def op_render(args):
     out = _path(args, "output", (".png",))
     scene = _scene()
-    with Scope(scene, bool(args.get("isolated")), args) as scope:
+    with Scope(scene, args.get("isolated"), args) as scope:
         engine, device = _configure_render(args)
         t0 = time.monotonic()
         with staged(out) as part:
             scene.render.filepath = part
             bpy.ops.render.render(write_still=True)
             _wrote(part)
-        scene.render.filepath = out
+        if args.get("isolated") is False:
+            scene.render.filepath = out
         result = {"output": out, "engine": engine, **_render_used(scene), "device": device, "seconds": round(time.monotonic() - t0, 3)}
         if args.get("preview"):
             result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 384, 32, 1024))
     if scope.changed:
         result["scene_changed"] = True
+    view = scene.view_settings.view_transform
+    if "look" in args and LOOKS[args["look"]] != view:
+        result["look_note"] = f"Only this picture used the {LOOKS[args['look']]} view. The scene, and so a movie, uses {view}. To change it for good: color_manage"
     return result
 
 

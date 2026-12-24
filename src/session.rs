@@ -868,6 +868,11 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if tool == "open_blend" && res.is_ok() {
         sess.unclear = None; // another scene, with things of its own
     }
+    if top && tool == "list_objects" {
+        if let Ok(o) = &mut res {
+            say_what_goes_back(sess, o);
+        }
+    }
     let Some(d) = sess.durable.as_mut() else {
         return res;
     };
@@ -1694,6 +1699,63 @@ fn changes(journal: &[Value]) -> (Vec<Change>, Vec<Change>) {
 
 /// Take back the last change, or bring back the one undo took. The way back
 /// goes through a saved scene, so it is exact, and it is a step of its own.
+/// The last changes to things in this scene, newest first, one for each: (name, what).
+/// Only changes that are still there, and that said from what to what.
+fn earlier(journal: &[Value]) -> Vec<(String, String)> {
+    let (did, _) = changes(journal);
+    let (mut out, mut back) = (Vec::<(String, String)>::new(), Vec::new());
+    for e in journal.iter().rev() {
+        let (seq, a) = (e["seq"].as_u64().unwrap_or(0), &e["args"]);
+        if replaces(e, "") {
+            break; // another scene
+        }
+        if e["tool"] == "checkpoint" && a["action"] == "object" {
+            back.push((a["object"].clone(), a["to"].as_u64().unwrap_or(0)));
+            continue;
+        }
+        if e["tool"] == "delete_object" {
+            back.push((a["name"].clone(), 0)); // what has this name now is another thing
+        }
+        let Some(name) = a["name"].as_str().or(a["object"].as_str()) else {
+            continue;
+        };
+        let gone = back.iter().any(|(n, to)| n == name && *to < seq);
+        let there = did.iter().any(|c| c.before < seq && seq <= c.after);
+        if e["changed"].is_object() && there && !gone && out.iter().all(|(n, _)| n != name) {
+            let what = format!("{} {}", e["tool"].as_str().unwrap_or(""), e["changed"]);
+            out.push((name.into(), clip(&what, 160)));
+        }
+    }
+    out
+}
+
+/// People ask "put the lamp back" long after it was moved. Whoever reads the list of
+/// objects sees there that the earlier place is known.
+fn say_what_goes_back(sess: &Session, o: &mut Outcome) {
+    let Some(d) = sess.durable.as_ref() else {
+        return;
+    };
+    let shown: std::collections::BTreeSet<&str> = o.structured["objects"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v["name"].as_str())
+        .collect();
+    let known: Vec<String> = earlier(&d.journal(0))
+        .into_iter()
+        .filter(|(n, _)| shown.contains(n.as_str()))
+        .take(5)
+        .map(|(n, what)| format!("{n}: {what}"))
+        .collect();
+    if known.is_empty() {
+        return;
+    }
+    let mut r = o.structured.clone();
+    r["changed_earlier"] = json!(known);
+    r["changed_earlier_note"] = json!("Newest first, from and to. checkpoint with action undo and object puts one of them back as it was, and keeps everything else");
+    *o = tools::simple(r);
+}
+
 /// The scene as it is now must be in a save before it is changed by going back.
 fn save_now(sess: &mut Session) -> bool {
     let d = sess.durable.as_mut().unwrap();
