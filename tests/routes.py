@@ -324,6 +324,105 @@ class Odd(unittest.TestCase):
         self.assertAlmostEqual(state("road")["ground_faces_m"], 1500 / 128, places=1)
 
 
+
+class Gone(unittest.TestCase):
+    """What a road ends at, joins or passes may be deleted, renamed or taken away without anything being asked about the road."""
+
+    def start(self, **more):
+        call("reset_scene")
+        call("add_primitive", kind="cube", name="Shrine", size=3, location=[25, 10, 1.5])
+        call("world_apply", world="Vale", change={**LAND, "routes": [{"id": "road", "from": [-45, 0], "to": "Shrine"}, {"id": "path", "from": [0, 45], "to": "road"}], **more})
+        self.line = line_of("road")
+
+    def test_the_road_stays_when_its_end_goes(self):
+        def delete():
+            bpy.data.objects.remove(bpy.data.objects["Shrine"])
+
+        def rename():
+            bpy.data.objects["Shrine"].name = "Temple"
+
+        def carry_off():
+            bpy.data.objects["Shrine"].location.x = 400
+
+        for do in (delete, rename, carry_off):
+            with self.subTest(do.__name__):
+                self.start()
+                path = line_of("path")
+                do()
+                self.assertEqual(state("road")["gone"], ["Shrine"])
+                was = prints()
+                plan = call("world_plan", world="Vale", change={"season": "autumn"})
+                self.assertEqual(plan["conflicts"], [])
+                got = change(season="autumn")
+                self.assertTrue(np.array_equal(self.line, line_of("road")))
+                self.assertTrue(np.array_equal(path, line_of("path")))
+                self.assertTrue(any("road" in n and "Shrine" in n for n in got["notes"]), got["notes"])
+                call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+                self.assertEqual(prints(), was)
+
+    def test_it_can_still_be_changed_and_go_another_way(self):
+        self.start()
+        bpy.data.objects.remove(bpy.data.objects["Shrine"])
+        at = self.line[len(self.line) // 2]
+        change(buildings=[{"id": "hut", "at": at.tolist()}])
+        new = line_of("road")
+        self.assertGreater(np.hypot(*(new - at).T).min(), 2.0)
+        self.assertLess(math.dist(new[-1], self.line[-1]), 0.5)
+        change(routes=[{"id": "road", "width": 2.2}])
+        self.assertLess(math.dist(line_of("road")[-1], self.line[-1]), 0.5)
+
+    def test_naming_what_is_not_there_is_refused(self):
+        self.start()
+        bpy.data.objects.remove(bpy.data.objects["Shrine"])
+        was = prints()
+        with self.assertRaises(ops.OpError):
+            change(routes=[{"id": "road", "to": "Shrine"}])
+        self.assertEqual(prints(), was, "a refused road changed something")
+        change(routes=[{"id": "road", "to": [20, -20]}])
+        self.assertLess(math.dist(line_of("road")[-1], [20, -20]), 0.5)
+        self.assertNotIn("gone", state("road"))
+
+    def test_an_end_that_comes_back_is_followed_again(self):
+        self.start()
+        o = bpy.data.objects["Shrine"]
+        o.name = "Temple"
+        change(season="autumn")
+        o.name = "Shrine"
+        o.location.y = -20
+        change(season="summer")
+        self.assertLess(math.dist(line_of("road")[-1], [25, -20]), 5)
+
+    def test_a_part_of_the_world_it_ends_at_or_joins_may_go(self):
+        self.start(pads=[{"id": "square", "at": [-20, -30], "radius": 5, "level": 1}])
+        change(routes=[{"id": "lane", "from": [30, -40], "to": "square"}])
+        lane, path = line_of("lane"), line_of("path")
+        call("world_apply", world="Vale", change={"pads": [{"id": "square", "remove": True}], "routes": [{"id": "road", "remove": True}]}, resolve={"on:Shrine": "leave"})
+        self.assertLess(math.dist(line_of("lane")[-1], lane[-1]), 0.5)
+        self.assertLess(math.dist(line_of("path")[-1], path[-1]), 0.5)
+        change(routes=[{"id": "road", "from": [-45, 0], "to": [25, 0]}])  # now it comes after the path that joined it
+        self.assertLess(math.dist(line_of("path")[-1], path[-1]), 0.5)
+
+    def test_a_road_without_a_way_does_not_stop_the_world_either(self):
+        call("reset_scene")
+        call("add_primitive", kind="cube", name="Shrine", size=3, location=[40, 10, 1.5])
+        call("world_apply", world="Vale", change={**LAND, **RIVER, "routes": [{"id": "road", "from": [-50, 10], "to": "Shrine", "longest_bridge": 0}]}, resolve={"route:road": "allow"})
+        self.assertIsNone(state("road")["way"])
+        bpy.data.objects.remove(bpy.data.objects["Shrine"])
+        got = change(season="autumn")
+        self.assertTrue(any("road" in n and "Shrine" in n for n in got["notes"]), got["notes"])
+        self.assertEqual(state("road")["gone"], ["Shrine"])
+
+    def test_a_bridge_it_passes_may_go(self):
+        fresh(**RIVER, bridges=[{"id": "old", "from": [-7, 38], "to": [12, 38], "width": 2}],
+              routes=[{"id": "trail", "from": [-50, -10], "to": [50, -10], "via": ["old"]}])
+        got = change(bridges=[{"id": "old", "remove": True}])
+        self.assertEqual(len(state("trail")["bridges"]), 1)
+        self.assertTrue(any("trail" in n and "old" in n for n in got["notes"]), got["notes"])
+        change(season="autumn")
+        with self.assertRaises(ops.OpError):
+            change(routes=[{"id": "trail", "via": ["old"]}])
+
+
 class Editing(unittest.TestCase):
     def test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it(self):
         fresh(**RIVER, routes=[{"id": "trail", "from": [-50, 10], "to": [50, 0]}])

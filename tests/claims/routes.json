@@ -63,5 +63,15 @@
   "claim": "Boulder and the bridge rail lifted by hand stay exactly where the artist left them while the road moves",
   "test": "tests/routes_e2e.py",
   "line": "assert (after[\"boulder\"], after[\"rail\"]) == (before[\"boulder\"], before[\"rail\"]), \"hand work changed\""
+ },
+ {
+  "claim": "When the object a road ends at is deleted, renamed or taken off the land, every other change to the world still works and the road stays exactly where it is, with a note",
+  "test": "tests/routes.py",
+  "line": "self.assertTrue(np.array_equal(self.line, line_of(\"road\")))"
+ },
+ {
+  "claim": "A call that itself sends a road to something that is not there is refused and changes nothing",
+  "test": "tests/routes.py",
+  "line": "self.assertEqual(prints(), was, \"a refused road changed something\")"
  }
 ]
