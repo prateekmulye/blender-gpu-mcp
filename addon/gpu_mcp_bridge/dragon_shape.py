@@ -1,15 +1,18 @@
-"""The dragon's body as numbers: where its bones are, a solid sculpted from
-smoothly joined volumes, wing skin, horns, claws and the weight of every point
-on every bone. numpy only, plus openvdb for turning the solid into a surface.
+"""The long dragon's body as numbers: where its bones are, a solid sculpted from
+smoothly joined volumes, antlers, claws, mane and the weight of every point on
+every bone. numpy only, plus openvdb for turning the solid into a surface.
 
 The dragon faces -Y, its left is +X, up is +Z, in meters at its natural size
-(about 9.5 m from nose to tail tip, 10 m between the wing tips)."""
+(about 26 m from nose to tail tip, a meter thick). It has no wings."""
 
 import numpy as np
 
-HEAD = np.array([0.0, -3.30, 0.74])  # where the skull meets the neck
-HS = 1.22                            # size of the head
-MUZZLE = 0.76                        # how long the muzzle is drawn
+HEAD = np.array([0.0, -3.30, 0.0])   # where the skull meets the neck
+HS = 2.15                            # size of the head
+MUZZLE = 0.62                        # how long the muzzle is drawn
+CHEST = -0.30                        # y of the joint the neck and the back grow from
+STEP, SPINES = 0.62, 34              # length and number of the bones behind it
+LENGTH = 25.7
 
 
 def A(*v):
@@ -23,23 +26,11 @@ def smooth(x, lo, hi):
 
 # ------------------------------------------------------------------ bones
 
-SPINE_Y = [1.05, 0.35, -0.45, -1.20]                  # pelvis, waist, chest, neck base
-NECK = [(-1.20, 0.13), (-1.62, 0.22), (-2.04, 0.33), (-2.46, 0.46), (-2.88, 0.60), (-3.30, 0.74)]
-TAIL = [(1.05, 0.0), (1.55, 0.0), (2.05, -0.01), (2.58, -0.03), (3.14, -0.05), (3.74, -0.06), (4.38, -0.06), (5.05, -0.05)]
-WING = dict(shoulder=A(.36, -.86, .40), elbow=A(1.30, -.36, .47), wrist=A(2.50, -1.16, .50))
-TIPS = [A(5.20, -.42, .50), A(4.92, .80, .50), A(4.00, 1.72, .50), A(2.80, 2.16, .50)]
-FLANK = A(.30, 1.18, .10)
-ARM = [A(.34, -.92, -.18), A(.45, -.52, -.62), A(.41, -.90, -.98), A(.40, -1.13, -1.08)]
-LEG = [A(.27, .86, -.06), A(.43, .42, -.56), A(.40, 1.02, -.94), A(.40, .74, -1.14)]
-
-
-def _finger(i):
-    """Three segments from the wrist to a wing tip, gently bowed."""
-    w, t = WING["wrist"], TIPS[i]
-    d = t - w
-    side = A(d[1], -d[0], 0) / np.linalg.norm(d)
-    bow = [0.05, 0.07, 0.06, 0.03][i] * np.linalg.norm(d)
-    return [w + d * u + side * bow * np.sin(np.pi * u) for u in (0, .38, .70, 1.0)]
+NECK = [(-.30 - .60 * i, 0.0) for i in range(6)]
+SPINE = [(CHEST + STEP * i, 0.0) for i in range(SPINES + 1)]
+HIP = 15                                               # the hind legs hang on this bone of the back
+ARM = [A(.34, .02, -.16), A(.74, .52, -.56), A(.70, -.04, -1.06), A(.70, -.36, -1.20)]
+LEG = [A(.32, 8.80, -.12), A(.74, 8.24, -.52), A(.70, 8.98, -1.00), A(.70, 8.64, -1.18)]
 
 
 def head_point(x, f, z):
@@ -56,29 +47,29 @@ def forward(y):
 
 def bones():
     """Name, head, tail, parent. Mirrored ones end in .L and .R."""
-    out = [("root", A(0, .35, 0), A(0, -.25, 0), None),
-           ("pelvis", A(0, .35, .02), A(0, 1.05, 0), "root"),
-           ("waist", A(0, .35, .02), A(0, -.45, .02), "root"),
-           ("chest", A(0, -.45, .02), A(0, -1.20, .13), "waist")]
-    last = "chest"
+    out = [("root", A(0, CHEST, 0), A(0, CHEST - .5, 0), None)]
+    last = "root"
     for i in range(len(NECK) - 1):
         out.append((f"neck.{i + 1}", A(0, *NECK[i]), A(0, *NECK[i + 1]), last))
         last = f"neck.{i + 1}"
     out += [("head", HEAD, head_point(0, 1.0, 0), last), ("jaw", head_point(0, .16, -.03), head_point(0, .92, -.05), "head")]
-    last = "pelvis"
-    for i in range(len(TAIL) - 1):
-        out.append((f"tail.{i + 1}", A(0, *TAIL[i]), A(0, *TAIL[i + 1]), last))
-        last = f"tail.{i + 1}"
+    last = "root"
+    for i in range(SPINES):
+        out.append((f"spine.{i + 1}", A(0, *SPINE[i]), A(0, *SPINE[i + 1]), last))
+        last = f"spine.{i + 1}"
+    for n, path, _ in MANE:
+        if n.endswith("mid"):
+            out += [(f"{n}.{k + 1}", path[k], path[k + 1], "head" if k == 0 else f"{n}.{k}") for k in range(3)]
     side = [("lid", EYE, EYE + HS * A(.03, -.09, 0), "head"), ("lowlid", EYE, EYE + HS * A(.03, -.08, 0), "head"),
             ("eye", EYE, EYE + HS * A(.10, -.05, 0), "head"),
             ("ear", head_point(.17, .02, .06), head_point(.36, -.26, .10), "head"),
-            ("wing.arm", WING["shoulder"], WING["elbow"], "chest"), ("wing.fore", WING["elbow"], WING["wrist"], "wing.arm")]
+            ]
     w = WHISKER
     side += [(f"whisker.{i + 1}", w[i], w[i + 1], "head" if i == 0 else f"whisker.{i}") for i in range(4)]
-    for f in range(4):
-        p = _finger(f)
-        side += [(f"finger{f + 1}.{j + 1}", p[j], p[j + 1], "wing.fore" if j == 0 else f"finger{f + 1}.{j}") for j in range(3)]
-    for n, c, parent in (("arm", ARM, "chest"), ("leg", LEG, "pelvis")):
+    for n, path, _ in MANE:
+        if not n.endswith("mid"):
+            side += [(f"{n}.{k + 1}", path[k], path[k + 1], "head" if k == 0 else f"{n}.{k}") for k in range(3)]
+    for n, c, parent in (("arm", ARM, "spine.1"), ("leg", LEG, f"spine.{HIP}")):
         side += [(f"{n}.upper", c[0], c[1], parent), (f"{n}.lower", c[1], c[2], f"{n}.upper"), (f"{n}.foot", c[2], c[3], f"{n}.lower")]
     mid = {b[0] for b in out}
     for s, m in ((".L", 1), (".R", -1)):
@@ -88,7 +79,13 @@ def bones():
 
 
 EYE = head_point(.112, .385, .096)
-WHISKER = [head_point(.055, .90, .035), head_point(.19, .84, .01), head_point(.32, .62, -.05), head_point(.41, .28, -.11), head_point(.45, -.10, -.12)]
+WHISKER = [head_point(.060, .93, .030), head_point(.24, .92, .05), head_point(.46, .60, .0), head_point(.58, .05, -.08), head_point(.56, -.62, -.05)]
+# locks that move together: a chain of three bones each, where it grows, streaming back and out
+MANE = [("mane.mid", [head_point(0, .02, .17), head_point(0, -.26, .36), head_point(0, -.60, .42), head_point(0, -1.0, .40)], .10),
+        ("beard.mid", [head_point(0, .62, -.10), head_point(0, .44, -.26), head_point(0, .20, -.38), head_point(0, -.08, -.44)], .05),
+        ("mane.up", [head_point(.10, .02, .13), head_point(.24, -.24, .27), head_point(.33, -.56, .31), head_point(.36, -.94, .27)], .10),
+        ("mane.low", [head_point(.13, .06, .0), head_point(.28, -.18, .0), head_point(.36, -.46, -.03), head_point(.38, -.80, -.07)], .10),
+        ("jowl", [head_point(.10, .12, -.11), head_point(.19, -.10, -.21), head_point(.23, -.34, -.27), head_point(.24, -.60, -.29)], .08)]
 
 
 # ------------------------------------------------------------- the solid
@@ -168,12 +165,11 @@ class Solid:
 
 # along y: center height, half width, height above and below the center
 _BODY = np.array([
-    # y      z     wide  up    down
-    [-3.55, .80, .150, .150, .150], [-3.30, .74, .160, .165, .165], [-2.88, .60, .165, .185, .180], [-2.46, .46, .180, .205, .205],
-    [-2.04, .33, .205, .235, .240], [-1.62, .22, .250, .280, .300], [-1.20, .13, .335, .350, .420], [-.80, .06, .430, .410, .560],
-    [-.45, .02, .445, .405, .590], [0.0, .01, .390, .370, .500], [.35, .02, .335, .345, .410], [.75, .01, .330, .335, .360],
-    [1.05, .00, .300, .310, .320], [1.55, .00, .215, .235, .235], [2.05, -.01, .160, .180, .180], [2.58, -.03, .122, .138, .138],
-    [3.14, -.05, .092, .104, .104], [3.74, -.06, .064, .074, .074], [4.38, -.06, .040, .046, .046], [5.05, -.05, .012, .014, .014]])
+    # y      z    wide  up    down
+    [-3.75, .02, .27, .26, .25], [-3.30, .0, .285, .285, .275], [-2.70, .0, .305, .325, .315], [-1.90, .0, .350, .375, .370],
+    [-1.10, .0, .415, .440, .440], [-.30, .0, .475, .490, .510], [1.0, .0, .500, .520, .530], [3.5, .0, .515, .535, .530],
+    [6.5, .0, .500, .520, .510], [8.8, .0, .475, .490, .490], [10.5, .0, .400, .420, .420], [13.0, .0, .305, .325, .325],
+    [15.5, .0, .220, .240, .240], [18.0, .0, .135, .150, .150], [19.8, .0, .070, .080, .080], [20.8, .0, .022, .026, .026]])
 
 
 def _curve(y, col):
@@ -206,7 +202,7 @@ def _head(s):
     # the upper jaw: a long soft wedge, flat below at the mouth line
     def snout(p):
         f, x, z = forward(p[..., 1]), p[..., 0] / HS, (p[..., 2] - HEAD[2]) / HS
-        wide = np.interp(f, [.10, .35, .60, .85, .97, 1.04], [.135, .118, .088, .080, .062, .02])
+        wide = np.interp(f, [.10, .35, .60, .85, .97, 1.04], [.140, .126, .100, .098, .078, .02])
         top = np.interp(f, [.10, .35, .50, .65, .85, .97, 1.04], [.150, .150, .112, .088, .084, .060, .01])
         low = mouth_line(f)
         c, t = (top + low) / 2, np.maximum((top - low) / 2, .01)
@@ -217,11 +213,11 @@ def _head(s):
     s.join(snout, A(-.1, h(0, 1.1, 0)[1], h(0, 0, -.12)[2]), A(.3, h(0, .02, 0)[1], h(0, 0, .25)[2]), .035)
     s.limb(h(.118, .50, .118), h(.150, .30, .172), .024 * HS, .034 * HS, .045)  # brow
     s.limb(h(.150, .30, .172), h(.135, .08, .165), .034 * HS, .030 * HS, .05)
-    e(.052, .925, .070, (.034, .055, .030), .035)       # nose wings
+    e(.060, .915, .082, (.044, .070, .040), .035)       # nose wings
     e(0, .72, .085, (.020, .20, .020), .04)             # bridge of the nose
     s.limb(h(.120, .42, .030), h(.135, .16, .01), .022 * HS, .034 * HS, .05)    # cheekbone
     e(.124, .385, .098, (.056, .068, .054), .022, 0, True)  # eye socket
-    e(.066, .965, .075, (.014, .026, .013), .012, 0, True)  # nostril
+    e(.078, .975, .086, (.016, .028, .015), .012, 0, True)  # nostril
 
 
 def mouth_line(f):
@@ -235,7 +231,7 @@ def _jaw_solid(step):
 
     def jaw(p):
         f, x, z = forward(p[..., 1]), p[..., 0] / HS, (p[..., 2] - HEAD[2]) / HS
-        wide = np.interp(f, [.08, .30, .60, .85, .94, 1.0], [.105, .104, .078, .066, .050, .012])
+        wide = np.interp(f, [.08, .30, .60, .85, .94, 1.0], [.110, .110, .090, .082, .062, .012])
         deep = np.interp(f, [.08, .30, .60, .85, .94, 1.0], [.100, .082, .055, .045, .036, .012])
         top = mouth_line(f) - .004
         c, t = top - deep / 2, deep / 2
@@ -248,38 +244,30 @@ def _jaw_solid(step):
 
 
 def _limbs(s):
-    a, w = ARM, WING
-    s.egg(A(.30, -.86, -.06), (.17, .30, .30), .12)            # shoulder
-    s.limb(a[0], a[1], .150, .088, .10); s.limb(a[1], a[2], .098, .056, .05); s.limb(a[2], a[3], .060, .055, .04)
-    s.egg(A(.09, -.72, -.30), (.27, .46, .27), .22)            # breast muscle
-    g = LEG
-    s.egg(A(.27, .72, -.14), (.18, .36, .30), .12)             # thigh
-    s.limb(g[0], g[1], .215, .112, .10); s.limb(g[1], g[2], .122, .060, .05); s.limb(g[2], g[3], .064, .062, .04)
-    for c, n in ((a, 0), (g, 1)):
+    for c, n, r in ((ARM, 0, 1.0), (LEG, 1, 1.12)):
+        s.egg(c[0] + A(-.04, 0, 0), (.26 * r, .46 * r, .32 * r), .16)           # shoulder or thigh
+        s.limb(c[0], c[1], .220 * r, .135 * r, .12); s.limb(c[1], c[2], .150 * r, .088, .07); s.limb(c[2], c[3], .092, .092, .05)
+        s.egg(c[0] * .45 + c[1] * .55 + A(.02, .03, 0), (.16 * r, .22 * r, .17 * r), .10)
         for q in toes(n):
-            s.limb(q[0], q[1], .036, .032, .025); s.limb(q[1], q[2], .032, .024, .015)
-    s.egg(A(.27, -.80, .30), (.20, .34, .17), .14)             # wing shoulder
-    s.limb(w["shoulder"], w["elbow"], .135, .076, .10); s.limb(w["elbow"], w["wrist"], .082, .050, .04)
-    s.egg((w["shoulder"] * .6 + w["elbow"] * .4) + A(0, .03, -.01), (.24, .13, .095), .08)
-    s.egg((w["elbow"] * .72 + w["wrist"] * .28), (.20, .15, .075), .06)
-    s.egg(w["wrist"], (.075, .075, .06), .04)
+            s.limb(q[0], q[1], .060, .050, .035); s.limb(q[1], q[2], .050, .038, .02)
+            s.egg(q[1], (.056, .056, .050), .02)
 
 
 def toes(which):
-    """Three toes forward and one back, each a chain of three points."""
+    """Three long toes forward and one back, each a chain of three points."""
     c = (ARM, LEG)[which]
     base, out = c[3], []
-    for dx, fwd in ((-.085, .20), (0, .25), (.085, .20)):
-        k = base + A(dx * .5, -.02, -.01)
-        out.append([k, k + A(dx * .7, -fwd * .6, .012), k + A(dx * 1.2, -fwd, -.045)])
+    for dx, fwd in ((-.19, .36), (0, .46), (.19, .36)):
+        k = base + A(dx * .45, -.02, -.01)
+        out.append([k, k + A(dx * .6, -fwd * .55, .05), k + A(dx * 1.0, -fwd, -.07)])
     k = c[2] * .35 + c[3] * .65
-    out.append([k, k + A(-.02, .10, -.05), k + A(-.03, .17, -.09)])
+    out.append([k, k + A(-.04, .18, -.07), k + A(-.06, .29, -.17)])
     return out
 
 
 def solid(lo, hi, step):
     s = Solid(lo, hi, step)
-    s.join(_trunk, A(-.1, -3.45, -.75), A(.55, 5.06, 1.05), .02)
+    s.join(_trunk, A(-.1, -3.62, -.7), A(.62, 20.85, .7), .02)
     _limbs(s)
     _head(s)
     return s
@@ -326,14 +314,6 @@ def grid_faces(n, m):
     return np.stack([i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j], -1).reshape(-1, 4).tolist()
 
 
-def _along(points, weights_names, u):
-    """Point at u (0 to 1 by length) on a chain, with its bone weights, soft at the joints."""
-    p = np.asarray(points); seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
-    at = np.concatenate([[0], np.cumsum(seg)]) / seg.sum()
-    q = np.stack([np.interp(u, at, p[:, k]) for k in range(3)], -1)
-    return q, chain_weights(u, at, weights_names)
-
-
 def chain_weights(u, at, names, soft=0.35):
     """Weights of the bones between the marks at[i] and at[i + 1], blended over the joints."""
     u = np.asarray(u, float)
@@ -348,67 +328,6 @@ def chain_weights(u, at, names, soft=0.35):
         w = edge[i] * (1 - edge[i + 1]) if i + 1 < len(names) else edge[i]
         out[n] = out.get(n, 0) + w
     return out
-
-
-def wing_skin(side):
-    """The skin between the fingers and the body: list of (points, faces, weights, edge, load).
-    load says how much a point may billow, edge how close it is to a bone."""
-    out = []
-    s = ".L" if side > 0 else ".R"
-    flip = A(side, 1, 1)
-    fingers = [bend(_finger(i), 40) for i in range(4)]
-
-    def on_finger(i, u):
-        path = fingers[i]
-        t = u * (len(path) - 1)
-        q = np.stack([np.interp(t, np.arange(len(path)), path[:, k]) for k in range(3)], -1)
-        return q, chain_weights(u, np.array([0, .38, .70, 1.0]), [f"finger{i + 1}.{j}{s}" for j in (1, 2, 3)])
-
-    def emit(p, w, n, m, load, edge):
-        out.append((p * flip, grid_faces(n, m) if side > 0 else [f[::-1] for f in grid_faces(n, m)], w, edge, load))
-
-    n, m = 30, 13
-    for i in range(3):
-        u, v = np.meshgrid(np.linspace(0.02, 1, n), np.linspace(0, 1, m), indexing="ij")
-        u, v = u.ravel(), v.ravel()
-        cut = u * (1 - (.20, .17, .15)[i] * np.sin(np.pi * v) ** .8 * u)
-        a, wa = on_finger(i, cut); b, wb = on_finger(i + 1, cut)
-        w = {k: x * (1 - v) for k, x in wa.items()}
-        for k, x in wb.items():
-            w[k] = w.get(k, 0) + x * v
-        load = np.sin(np.pi * v) * u ** 1.2 * (.24, .24, .22)[i]
-        emit(a * (1 - v)[:, None] + b * v[:, None], w, n, m, load, np.minimum(v, 1 - v))
-    # from the last finger to the flank, hanging from the arm
-    n, m = 30, 25
-    u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing="ij")
-    u, v = u.ravel(), v.ravel()
-    cut = u * (1 - .17 * np.sin(np.pi * v) ** .8 * u)
-    a, wa = on_finger(3, cut)
-    body = [WING["shoulder"] + A(-.10, .10, -.02), A(.40, -.30, .22), A(.36, .35, .16), FLANK]
-    path = bend(body, 40)
-    b = np.stack([np.interp(cut * 39, np.arange(40), path[:, k]) for k in range(3)], -1)
-    wb = chain_weights(cut, np.array([0, .30, .62, 1.0]), ["chest", "waist", "pelvis"])
-    t, wt = _along([WING["wrist"], WING["elbow"], WING["shoulder"] + A(-.10, .10, -.02)], [f"wing.fore{s}", f"wing.arm{s}"], v)
-    c0, c1 = WING["wrist"], body[0]
-    sides = a * (1 - v)[:, None] + b * v[:, None]
-    lift = t - (c0 * (1 - v)[:, None] + c1 * v[:, None])
-    top = (1 - u) ** 1.6
-    p = sides + lift * top[:, None]
-    w = {}
-    hang = (1 - u) ** 1.3 * np.sin(np.pi * v) ** .5
-    for k, x in wa.items(): w[k] = w.get(k, 0) + x * (1 - v) * (1 - hang)
-    for k, x in wb.items(): w[k] = w.get(k, 0) + x * v * (1 - hang)
-    for k, x in wt.items(): w[k] = w.get(k, 0) + x * hang
-    emit(p, w, n, m, np.sin(np.pi * v) * u * .34, np.minimum(np.minimum(v, 1 - v), .3))
-    # the small skin in front of the elbow
-    n, m = 16, 7
-    u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing="ij")
-    u, v = u.ravel(), v.ravel()
-    a, wa = _along([WING["shoulder"], WING["elbow"], WING["wrist"]], [f"wing.arm{s}", f"wing.fore{s}"], u)
-    b = bend([WING["shoulder"] + A(.02, -.16, .02), A(1.35, -.86, .47), WING["wrist"] + A(0, -.03, 0)], 60)
-    b = np.stack([np.interp(u * 59, np.arange(60), b[:, k]) for k in range(3)], -1)
-    emit(a * (1 - v)[:, None] + b * v[:, None], wa, n, m, np.sin(np.pi * v) * .05, 1 - v)
-    return out, [f for f in fingers]
 
 
 # ------------------------------------------------------------- weights
@@ -427,30 +346,51 @@ def _project(p, chain):
     return best, where, at
 
 
+BACK = [f"spine.{i + 1}" for i in range(SPINES)]
+
+
+def spine_weights(y):
+    """Neck and back share every point over three bones, so that tight bends stay round."""
+    ys = np.concatenate([[p[0] for p in NECK[::-1]], [p[0] for p in SPINE[1:]]])
+    names = [f"neck.{i}" for i in (5, 4, 3, 2, 1)] + BACK
+    u = np.interp(np.asarray(y, float), ys, np.arange(len(ys)))
+    out, total = {}, 0
+    for i, n in enumerate(names):
+        x = np.abs(u - (i + .5))
+        out[n] = np.where(x < .5, .75 - x * x, np.where(x < 1.5, .5 * (1.5 - x) ** 2, 0))
+        total = total + out[n]
+    return {n: w / total for n, w in out.items()}
+
+
+_YS = np.linspace(-3.8, 20.9, 800)
+_ROWS = np.concatenate([[0], np.cumsum(np.diff(_YS) / (.112 * _curve(_YS[1:], 2)))])
+
+
+def scale_place(p):
+    """Where a point lies in the rows of scales: around the body and along it. Scales shrink with the body."""
+    zc, wide = _curve(p[:, 1], 1), _curve(p[:, 1], 2)
+    turn = np.arctan2(p[:, 0] / wide, (p[:, 2] - zc) / _curve(p[:, 1], 3))
+    return turn / np.pi * 7, np.interp(p[:, 1], _YS, _ROWS)
+
+
 def body_weights(p):
     """Every body point's share of every bone, plus colour masks."""
-    ys = np.array([-3.30, -2.88, -2.46, -2.04, -1.62, -1.20, -.45, .35, 1.05, 1.55, 2.05, 2.58, 3.14, 3.74, 4.38, 5.05])
-    names = ["neck.5", "neck.4", "neck.3", "neck.2", "neck.1", "chest", "waist", "pelvis"] + [f"tail.{i}" for i in range(1, 8)]
-    spine = chain_weights(p[:, 1], ys, names, .48)
+    spine = spine_weights(p[:, 1])
     # the skull: everything in front of the last joint, with a soft nape
-    skull = smooth(p[:, 1], HEAD[1] + .16, HEAD[1] - .08)
-    spine = {k: v * (1 - skull) for k, v in spine.items()}
-    spine["head"] = skull
-    total = {k: v.copy() for k, v in spine.items()}
+    skull = smooth(p[:, 1], HEAD[1] + .26, HEAD[1] - .12)
+    total = {k: v * (1 - skull) for k, v in spine.items()}
+    total["head"] = skull
     zc, wide, up, dn = (_curve(p[:, 1], c) for c in (1, 2, 3, 4))
     z = p[:, 2] - zc
     own = (np.sqrt((p[:, 0] / wide) ** 2 + (z / np.where(z > 0, up, dn)) ** 2) - 1) * np.minimum(wide, up)
     limb_share = np.zeros(len(p))
     for s, m in ((".L", 1), (".R", -1)):
         q = p * A(m, 1, 1)
-        for c, r, bones_, inside in (
-                (ARM + [toes(0)[1][2]], [.15, .09, .058, .055, .03], ["arm.upper", "arm.lower", "arm.foot", "arm.foot"], .10),
-                (LEG + [toes(1)[1][2]], [.215, .115, .062, .062, .03], ["leg.upper", "leg.lower", "leg.foot", "leg.foot"], .16),
-                ([WING["shoulder"], WING["elbow"], WING["wrist"]], [.14, .08, .05], ["wing.arm", "wing.fore"], .08)):
+        for c, r, bones_ in ((ARM + [toes(0)[1][2]], [.22, .14, .09, .09, .04], ["arm.upper", "arm.lower", "arm.foot", "arm.foot"]),
+                             (LEG + [toes(1)[1][2]], [.25, .15, .09, .09, .04], ["leg.upper", "leg.lower", "leg.foot", "leg.foot"])):
             d, u, at = _project(q, c)
             d = d - np.interp(u, at, r)
-            # limb wins where its own surface is closer than the trunk's
-            share = smooth(own - np.maximum(d, 0) * .6, .005, inside) * smooth(q[:, 0], .02, .16) * smooth(d, .16, .05)
+            share = smooth(own - np.maximum(d, 0) * .6, .0, .20) * smooth(q[:, 0], .10, .34) * smooth(d, .30, .08)
             share = np.minimum(share, 1 - limb_share)
             limb_share += share
             for k in total:
@@ -459,28 +399,84 @@ def body_weights(p):
                 total[k] = total.get(k, 0) + x * share
     # colour: how much of the light belly colour, and the inside of the mouth
     low = -z / np.maximum(dn, 1e-6)
-    belly = smooth(low, .18, .52) * (1 - smooth(limb_share, .2, .8)) * (1 - skull)
-    f, x, hz = forward(p[:, 1]), np.abs(p[:, 0]) / HS, (p[:, 2] - HEAD[2]) / HS
+    belly = smooth(low, .30, .56) * (1 - smooth(limb_share, .2, .8)) * (1 - skull)
+    hz = (p[:, 2] - HEAD[2]) / HS
     belly = np.maximum(belly, skull * smooth(hz, .035, -.02))
     return total, belly, limb_share, skull
 
 
 def horns():
-    """Curved horns, cheek and chin spikes: (path, radii, bone)."""
+    """Antlers with tines, and small cheek spikes: (path, radii, bone)."""
     out = []
     h = head_point
     for s, m in ((".L", 1), (".R", -1)):
         f = A(m, 1, 1)
-        out.append((bend([h(.085, .10, .15), h(.125, -.12, .27), h(.17, -.40, .33), h(.20, -.70, .33), h(.19, -.98, .40)], 40) * f, .060 * HS, "head"))
-        out.append((bend([h(.13, .02, .085), h(.20, -.13, .12), h(.25, -.30, .12)], 16) * f, .032 * HS, "head"))
-        out.append((bend([h(.13, .06, -.05), h(.185, -.06, -.07), h(.215, -.18, -.065)], 14) * f, .026 * HS, "head"))
+        beam = bend([h(.085, .10, .15), h(.15, -.04, .30), h(.24, -.24, .43), h(.29, -.50, .50), h(.27, -.80, .62)], 44)
+        out.append((beam * f, .046 * HS, "head"))
+        for at, d, long_, r in ((9, (.05, .20, .17), 1.0, .028), (20, (.17, -.02, .16), 1.0, .027), (30, (-.02, -.02, .20), .8, .021)):
+            b = beam[at]
+            e = b + HS * A(d[0], -d[1], d[2]) * long_
+            out.append((bend([b, b * .5 + e * .5 + HS * A(.02, .03, -.015), e], 18) * f, r * HS, "head"))
+        out.append((bend([h(.13, .06, -.05), h(.185, -.06, -.07), h(.215, -.18, -.065)], 14) * f, .024 * HS, "head"))
     return out
 
 
-def back_fins():
-    """Soft plates down the neck, back and tail: a strip per plate, (y, height, length)."""
+CHAINS = {n for n, _, _ in MANE}
+
+
+def locks(seed=4):
+    """Mane, beard, brows, elbow and tail tufts: (path, width, flatness, chain name or bone, side)."""
+    rng = np.random.default_rng(seed)
     out = []
-    for y in np.concatenate([np.arange(-3.12, -1.1, .20), np.arange(-1.0, 1.0, .235), np.arange(1.1, 4.5, .20)]):
-        tall = .10 + .15 * smooth(y, -3.2, -2.2) * smooth(y, -.6, -1.8) + .09 * smooth(y, .3, 1.4)
-        out.append((float(y), float(tall * smooth(y, 5.0, 3.6) + .03), .26))
+    for n, path, spread in MANE:
+        c = bend(path, 26)
+        many = {"mane.mid": 30, "beard.mid": 16}.get(n, 36 if n != "jowl" else 20)
+        for side in ((0,) if n.endswith("mid") else (1, -1)):
+            for k in range(many):
+                long_ = rng.uniform(.6, 1.35)
+                root = rng.normal(0, 1, 3) * A(1, .9, .8) * spread * .34 * HS
+                root[1] = -abs(root[1]) * .25 if n.startswith("beard") else root[1] * .9
+                fan = rng.normal(0, 1, 3) * A(1, .35, 1) * spread * 1.35 * HS
+                u = np.linspace(0, 1, 26)[:, None]
+                q = c[0] + (c - c[0]) * long_
+                wave = np.sin(u * rng.uniform(4.5, 7.5) + rng.uniform(0, 6.28)) * u * rng.uniform(.03, .065) * HS
+                q = q + root * (1 - .5 * u) + fan * u ** 1.4 + wave * unit3(rng.normal(0, 1, 3) * A(1, .2, 1))
+                if side:
+                    q = q * A(side, 1, 1)
+                out.append((q, rng.uniform(.015, .030) * HS, .45, n, side))
+    for side in (1, -1):                                 # brows
+        for k in range(5):
+            b = head_point(.135, .36 - .05 * k, .165)
+            e = b + HS * A(.05 + .02 * k, .20 + .02 * k, .10 + .015 * k)
+            out.append((bend([b, b * .5 + e * .5 + HS * A(.03, 0, .035), e], 14) * A(side, 1, 1), .017 * HS, .5, "head", side))
+        for c, bone in ((ARM, "arm.lower"), (LEG, "leg.lower")):   # behind elbow and knee
+            back = 1 if c is ARM else -1
+            for k in range(6):
+                b = c[1] + rng.normal(0, .035, 3)
+                e = b + A(rng.uniform(.02, .2), rng.uniform(.38, .62), rng.uniform(-.05, .28))
+                out.append((bend([b, b * .5 + e * .5 + A(.02, 0, .06), e], 14) * A(side, 1, 1), .050, .45, bone + (".L" if side > 0 else ".R"), side))
+    for k in range(54):                                  # the tail ends in a flame
+        y0 = rng.uniform(18.6, 20.6)
+        a = rng.uniform(0, 2 * np.pi)
+        long_ = rng.uniform(.9, 1.7)
+        d = A(np.cos(a) * .75, 0, np.sin(a))
+        u = np.linspace(0, 1, 22)[:, None]
+        q = A(0, y0, 0) + A(0, 1, 0) * u * long_ + d * np.sin(u * np.pi * .85) * rng.uniform(.16, .36) * long_
+        out.append((q, rng.uniform(.024, .046), .45, "tail", 0))
+    return out
+
+
+def unit3(v):
+    return v / np.linalg.norm(v)
+
+
+def back_fins():
+    """Flame-shaped plates down the neck, back and tail: (y, height, length)."""
+    out = []
+    y = -2.7
+    while y < 19.4:
+        r = float(_curve(np.array([y]), 3)[0])
+        tall = (.16 + .50 * r) * (1.0 + .18 * np.sin(y * 7.0))
+        out.append((float(y), float(tall), float(.30 + .55 * r)))
+        y += .17 + .30 * r
     return out

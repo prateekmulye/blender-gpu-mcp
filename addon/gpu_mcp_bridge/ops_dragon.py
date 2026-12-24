@@ -1,5 +1,5 @@
-"""A two-coloured dragon for close-ups: sculpted body, face with lids and jaw,
-skin wings that billow, and a rig. dragon_fly.py makes it perform."""
+"""A long, wingless dragon in two colours for close-ups: sculpted body, face with lids and jaw,
+antlers, mane, whiskers and a rig, and the score that makes it swim through air and water."""
 
 import json
 import math
@@ -63,7 +63,8 @@ class _Mesh:
                 for val in np.unique(q[q > 0.004]):
                     g.add((np.nonzero(q == val)[0] + base).tolist(), float(val), "REPLACE")
         ob.parent = rig
-        ob.modifiers.new("Armature", "ARMATURE").object = rig
+        a = ob.modifiers.new("Armature", "ARMATURE")
+        a.object, a.use_deform_preserve_volume = rig, True
         return ob
 
 
@@ -120,35 +121,71 @@ def _shade(c, k):
 
 
 def _skin(name, back, front):
+    """Carp scales in rows on the body, small plates on head and legs, wide plates on the belly."""
     g = _Nodes(name)
     rest = g.attr("rest_place", True)
-    fine = g.attr("fine")
-    size = g.ramp(fine, 0, 1, 19.0, 38.0)
-    stretch = g.n("ShaderNodeVectorMath", {0: rest, 1: (1.0, 0.72, 1.0)}, operation="MULTIPLY").outputs[0]
-    cell = g.n("ShaderNodeTexVoronoi", {"Vector": stretch, "Scale": size, "Randomness": 0.55}, feature="F1")
-    edge = g.n("ShaderNodeTexVoronoi", {"Vector": stretch, "Scale": size, "Randomness": 0.55}, feature="DISTANCE_TO_EDGE").outputs[0]
-    line = g.ramp(edge, 0.0, 0.16)
-    noise = g.n("ShaderNodeTexNoise", {"Vector": rest, "Scale": 2.3, "Detail": 4.0}).outputs[0]
-    belly = g.ramp(g.math("ADD", g.attr("belly"), g.math("MULTIPLY", g.math("SUBTRACT", noise, 0.5), 0.35)), 0.32, 0.62)
-    tone = g.n("ShaderNodeSeparateColor", {0: cell.outputs["Color"]}).outputs[0]
-    top = g.mix(g.math("MULTIPLY", tone, 0.75), _shade(back, 0.55), _shade(back, 1.5))
-    top = g.mix(g.ramp(noise, 0.45, 0.75, 0, 0.45), top, _shade((back[2] * .5, back[1] * 1.3, back[2] * 1.25), 1.0))
-    # belly plates: wide soft bands across
-    y = g.n("ShaderNodeSeparateXYZ", {0: rest}).outputs[1]
-    band = g.math("PINGPONG", g.math("MULTIPLY", y, 7.5), 0.5)
-    plate = g.ramp(band, 0.02, 0.16)
-    low = g.mix(plate, _shade(front, 0.42), front)
-    low = g.mix(g.ramp(tone, 0, 1, 0, 0.18), low, (1, .9, .7))
-    col = g.mix(belly, g.mix(line, _shade(back, 0.22), top), low)
+    head = g.attr("fine")
+    # rows of overlapping scales: each covers the next row toward the tail
+    row, around = g.attr("rows"), g.attr("around")
+    r0, f = g.math("FLOOR", row), g.math("FRACT", row)
+    odd = g.math("MULTIPLY", g.math("PINGPONG", r0, 1.0), 0.5)
+    dx = g.math("SUBTRACT", g.math("FRACT", g.math("ADD", around, odd)), 0.5)
+
+    def far(x, y):
+        return g.math("SQRT", g.math("ADD", g.math("MULTIPLY", x, x), g.math("POWER", g.math("MULTIPLY", y, 0.25), 2.0)))
+    own = far(dx, f)
+    other = far(g.math("SUBTRACT", g.math("ABSOLUTE", dx), 0.5), g.math("ADD", f, 1.0))
+    mine = g.math("LESS_THAN", own, 0.5)
+    d = g.math("ADD", g.math("MULTIPLY", own, mine), g.math("MULTIPLY", other, g.math("SUBTRACT", 1.0, mine)))
+    side = g.math("GREATER_THAN", dx, 0.0)
+    column = g.math("FLOOR", g.math("ADD", g.math("ADD", around, odd), g.math("MULTIPLY", g.math("SUBTRACT", 1.0, mine), g.math("SUBTRACT", side, 0.5))))
+    which = g.n("ShaderNodeCombineXYZ", {0: column, 1: g.math("SUBTRACT", r0, g.math("SUBTRACT", 1.0, mine))}).outputs[0]
+    tone_c = g.n("ShaderNodeTexWhiteNoise", {"Vector": which}, noise_dimensions="3D").outputs[0]
+    rim_c = g.ramp(d, 0.36, 0.47)
+    # small plates
+    size = g.ramp(head, 0, 1, 7.5, 15.0)
+    cell = g.n("ShaderNodeTexVoronoi", {"Vector": rest, "Scale": size, "Randomness": 0.6}, feature="F1")
+    edge = g.n("ShaderNodeTexVoronoi", {"Vector": rest, "Scale": size, "Randomness": 0.6}, feature="DISTANCE_TO_EDGE").outputs[0]
+    line = g.ramp(edge, 0.0, 0.14)
+    tone_v = g.n("ShaderNodeSeparateColor", {0: cell.outputs["Color"]}).outputs[0]
+    carp = g.attr("carp")
+    noise = g.n("ShaderNodeTexNoise", {"Vector": rest, "Scale": 1.1, "Detail": 4.0}).outputs[0]
+    belly = g.ramp(g.math("ADD", g.attr("belly"), g.math("MULTIPLY", g.math("SUBTRACT", noise, 0.5), 0.18)), 0.40, 0.56)
+    skin = g.mix(noise, _shade(back, 0.55), (back[0] * .6, back[1] * 1.25, back[2] * 1.1))
+    top_c = g.mix(tone_c, _shade(back, 0.55), _shade((back[0], back[1] * 1.25, back[2] * 1.2), 1.5))
+    top_c = g.mix(g.ramp(d, 0.0, 0.42, 0.0, 0.55), top_c, _shade((back[0] + .01, back[1] * 1.7, back[2] * 1.45), 1.7))
+    top_c = g.mix(g.math("MULTIPLY", rim_c, 0.80), top_c, _shade(front, 0.95))
+    top_v = g.mix(line, _shade(back, 0.25), g.mix(tone_v, skin, _shade(back, 1.8)))
+    top = g.mix(carp, top_v, top_c)
+    band = g.math("PINGPONG", g.math("MULTIPLY", row, 0.25), 0.5)
+    plate = g.ramp(band, 0.02, 0.12)
+    low = g.mix(plate, _shade(front, 0.35), g.mix(g.ramp(noise, .3, .7), front, _shade((1, .78, .42), .85)))
+    col = g.mix(belly, top, low)
     col = g.mix(g.attr("mouth"), col, (0.20, 0.025, 0.03))
-    rim = g.n("ShaderNodeLayerWeight", {"Blend": 0.35}).outputs["Facing"]
-    col = g.mix(g.math("MULTIPLY", g.ramp(rim, 0.45, 1.0, 0, 0.5), g.math("SUBTRACT", 1.0, belly)), col, _shade((back[0] * 4 + .05, back[1] * 2.2 + .1, back[2] * 2 + .15), 1))
-    h = g.math("ADD", g.math("MULTIPLY", line, g.math("SUBTRACT", 1.0, belly)), g.math("MULTIPLY", plate, belly))
-    bump = g.n("ShaderNodeBump", {"Height": h, "Strength": 0.42, "Distance": 0.012}).outputs[0]
-    rough = g.math("ADD", 0.30, g.math("MULTIPLY", tone, 0.18))
-    p = g.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": rough, "Normal": bump, "Coat Weight": 0.15, "Coat Roughness": 0.25,
-                                        "Subsurface Weight": 0.06, "Subsurface Scale": 0.03})
+    # a scale stands up toward its rim, then drops to the one it lies on
+    lift = g.math("SUBTRACT", g.math("MULTIPLY", d, 1.6), g.math("MULTIPLY", g.ramp(d, 0.44, 0.50), 0.7))
+    h = g.math("ADD", g.math("MULTIPLY", lift, carp), g.math("MULTIPLY", line, g.math("SUBTRACT", 1.0, carp)))
+    h = g.math("ADD", g.math("MULTIPLY", h, g.math("SUBTRACT", 1.0, belly)), g.math("MULTIPLY", plate, belly))
+    bump = g.n("ShaderNodeBump", {"Height": h, "Strength": 0.55, "Distance": 0.03}).outputs[0]
+    gold = g.math("MULTIPLY", g.math("MULTIPLY", rim_c, carp), g.math("SUBTRACT", 1.0, belly))
+    p = g.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": g.math("ADD", 0.26, g.math("MULTIPLY", tone_v, 0.12)), "Normal": bump,
+                                        "Metallic": g.math("MULTIPLY", gold, 0.6), "Coat Weight": 0.3, "Coat Roughness": 0.2})
     return g.end(p.outputs[0])
+
+
+def _hair(name, root, tip):
+    """Mane: fine strands along every lock."""
+    g = _Nodes(name)
+    u, a, r = g.attr("along"), g.attr("across"), g.attr("lock")
+    strand = g.n("ShaderNodeTexNoise", {"Vector": g.n("ShaderNodeCombineXYZ", {0: g.math("MULTIPLY", a, 26.0), 1: g.math("MULTIPLY", u, 2.2), 2: g.math("MULTIPLY", r, 91.0)}).outputs[0],
+                                        "Scale": 1.0, "Detail": 3.0}).outputs[0]
+    col = g.mix(g.ramp(g.math("ADD", u, g.math("MULTIPLY", g.math("SUBTRACT", r, 0.5), 0.35)), 0.0, 0.75), root, tip)
+    col = g.mix(g.ramp(strand, 0.35, 0.62, 0.45, 0.0), col, _shade(root, 0.7))
+    col = g.mix(g.ramp(strand, 0.58, 0.75, 0.0, 0.5), col, _shade((1, .86, .58), 1))
+    bump = g.n("ShaderNodeBump", {"Height": strand, "Strength": 0.7, "Distance": 0.02}).outputs[0]
+    p = g.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": 0.38, "Normal": bump, "Anisotropic": 0.5, "Sheen Weight": 0.3})
+    q = g.n("ShaderNodeBsdfTranslucent", {"Color": col, "Normal": bump})
+    return g.end(g.n("ShaderNodeMixShader", {0: 0.25, 1: p.outputs[0], 2: q.outputs[0]}).outputs[0])
 
 
 def _membrane(name, back, front):
@@ -171,7 +208,7 @@ def _horn(name, dark, light):
     u = g.attr("along")
     ring = g.math("PINGPONG", g.math("MULTIPLY", u, 22.0), 0.5)
     col = g.mix(g.ramp(u, 0.05, 0.95), dark, light)
-    col = g.mix(g.ramp(ring, 0.0, 0.35, 0.35, 0.0), col, _shade(dark, 0.5))
+    col = g.mix(g.ramp(ring, 0.0, 0.35, 0.16, 0.0), col, _shade(dark, 0.5))
     bump = g.n("ShaderNodeBump", {"Height": ring, "Strength": 0.35, "Distance": 0.008}).outputs[0]
     return g.end(g.n("ShaderNodeBsdfPrincipled", {"Base Color": col, "Roughness": 0.32, "Normal": bump}).outputs[0])
 
@@ -226,22 +263,22 @@ def _lid(side, upper):
 
 def _body(step, head_step):
     """Skin of trunk and limbs, and of the head in finer steps."""
-    cut = ds.HEAD[1] + .10
-    big = ds.solid((0, -3.46, -1.40), (2.62, 5.10, .98), step)
+    cut = ds.HEAD[1] + .16
+    big = ds.solid((0, -3.62, -1.72), (1.12, 20.9, .72), step)
     v, f = big.surface(lambda p: p[:, 1] > cut - step)
-    small = ds.solid((0, ds.HEAD[1] - 1.26 * ds.HS, .30), (.42, cut + .10, 1.16), head_step)
+    small = ds.solid((0, ds.HEAD[1] - 1.02 * ds.HS, -.34 * ds.HS), (.34 * ds.HS, cut + .16, .34 * ds.HS), head_step)
     hv, hf = small.surface(lambda p: p[:, 1] < cut + step)
     return (v, f), (hv, hf)
 
 
 def op_dragon_new(args):
     name = _name(args)
-    size = _num(args, "length", 9.5, 0.05, 500) / 9.5
+    size = _num(args, "length", 26, 0.1, 1000) / 26
     back = _vec(args, "color", [0.012, 0.085, 0.13, 1], 0, 1, 4)
     front = _vec(args, "second_color", [0.82, 0.40, 0.09, 1], 0, 1, 4)
     detail = _num(args, "detail", 1.0, 0.25, 2.0)
     loc = _vec(args, "location", [0, 0, 0])
-    for n in (name, f"{name} Body", f"{name} Wings"):
+    for n in (name, f"{name} Body", f"{name} Mane"):
         if n in bpy.data.objects:
             raise OpError(f"an object named {n} already exists")
     scene = _scene()
@@ -269,39 +306,40 @@ def op_dragon_new(args):
 
     skin = _skin(f"{name} Skin", back, front)
     horn = _horn(f"{name} Horn", (.055, .035, .03), (.75, .55, .30))
-    web = _membrane(f"{name} Wing Skin", back, front)
+    web = _membrane(f"{name} Fins", back, front)
     eye = _eye(f"{name} Eye", (.80, .30, .03))
     tooth, tongue = _plain(f"{name} Teeth", (.85, .78, .62), .3, .1), _plain(f"{name} Tongue", (.45, .07, .08), .3, .2)
     mats = [skin, horn, web, eye, tooth, tongue]
 
     m = _Mesh()
-    (v, f), (hv, hf) = _body(.024 / detail, .0115 / detail)
+    (v, f), (hv, hf) = _body(.036 / detail, .0175 / detail)
     for p, q in ((v, f), (hv, hf)):
         w, belly, limb, skull = ds.body_weights(p)
         fz = (p[:, 2] - ds.HEAD[2]) / ds.HS
         ff = ds.forward(p[:, 1])
         inside = skull * (ff > .26) * (np.abs(p[:, 0]) / ds.HS < .09) * ds.smooth(fz - ds.mouth_line(ff), .012, .002)
-        m.add(p, q, 0, w, belly=belly, fine=np.maximum(skull, ds.smooth(p[:, 1], -2.2, -3.2) * .5), mouth=inside)
-    jv, jf = ds._jaw_solid(.0115 / detail).surface()
+        around, rows = ds.scale_place(p)
+        m.add(p, q, 0, w, belly=belly, fine=skull, mouth=inside, carp=(1 - skull) * (1 - ds.smooth(limb, .15, .6)), around=around, rows=rows)
+    jv, jf = ds._jaw_solid(.0175 / detail).surface()
     fz, ff = (jv[:, 2] - ds.HEAD[2]) / ds.HS, ds.forward(jv[:, 1])
     m.add(jv, jf, 0, "jaw", belly=np.ones(len(jv)) * .8, fine=np.ones(len(jv)),
           mouth=ds.smooth(fz - ds.mouth_line(ff), -.012, -.004) * (np.abs(jv[:, 0]) / ds.HS < .062) * (ff > .30))
-    for path, r, bone in ds.horns():
+    for k_, (path, r, bone) in enumerate(ds.horns()):
         n = len(path)
         p, q, u = ds.tube(path, r * (1 - np.linspace(0, 1, n) ** 1.6 * .97), 12)
-        m.add(p, q, 1, bone, along=u)
+        m.add(p, q, 1, bone, along=.15 + .85 * u if k_ % 5 == 0 else .55 + .45 * u)
     # claws
     for s, k in ((".L", 1), (".R", -1)):
         for which, foot in ((0, "arm.foot"), (1, "leg.foot")):
             for q in ds.toes(which):
                 d = q[2] - q[1]
-                path = ds.bend([q[2] - d * .15, q[2] + d * .30 + A(0, 0, -.015), q[2] + d * .48 + A(0, 0, -.085)], 10) * A(k, 1, 1)
-                p, fc, u = ds.tube(path, .031 * (1 - np.linspace(0, 1, 10) ** 1.5 * .95), 8)
+                path = ds.bend([q[2] - d * .15, q[2] + d * .42 + A(0, 0, -.02), q[2] + d * .72 + A(0, 0, -.15)], 10) * A(k, 1, 1)
+                p, fc, u = ds.tube(path, .050 * (1 - np.linspace(0, 1, 10) ** 1.5 * .95), 8)
                 m.add(p, fc, 1, foot + s, along=u * .6)
         # teeth: small, and only the upper ones show when the mouth is shut
-        for i, ft in enumerate(np.linspace(.52, .955, 9)):
+        for i, ft in enumerate(np.linspace(.55, .95, 7)):
             wide = float(np.interp(ft, [.35, .60, .85, .97], [.108, .078, .070, .048]))
-            long_ = .040 if i == 7 else .017
+            long_ = .036 if i == 5 else .017
             root = ds.head_point(k * wide * .80, ft, float(ds.mouth_line(ft)) + .012)
             p, fc, _ = ds.tube(np.linspace(root, root + A(0, .004, -(long_ + .012) * ds.HS), 6), .0075 * ds.HS * (1 - np.linspace(0, 1, 6) ** 1.6 * .9), 7)
             m.add(p, fc, 4, "head")
@@ -320,7 +358,7 @@ def op_dragon_new(args):
             p, fc = _lid(k, up)
             m.add(p, fc, 0, bone + s, belly=np.zeros(len(p)), fine=np.ones(len(p)), mouth=np.zeros(len(p)))
         path = ds.bend(ds.WHISKER, 40) * A(k, 1, 1)
-        p, fc, u = ds.tube(path, .011 * (1 - np.linspace(0, 1, 40) * .9), 8)
+        p, fc, u = ds.tube(path, .030 * (1 - np.linspace(0, 1, 40) * .92), 8)
         m.add(p, fc, 1, ds.chain_weights(u, np.linspace(0, 1, 5), [f"whisker.{i}{s}" for i in (1, 2, 3, 4)]), along=.35 + .65 * u)
         # the ear: a small fin with three ribs
         n, mm_ = 14, 11
@@ -337,65 +375,42 @@ def op_dragon_new(args):
     m.add(p, fc, 5, "jaw")
     # plates down the back, soft at the base
     for y, tall, long_ in ds.back_fins():
-        zc, up = float(ds._curve(np.array([y]), 1)[0]), float(ds._curve(np.array([y]), 3)[0])
         n, k2 = 9, 7
         u, t = (x.ravel() for x in np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k2), indexing="ij"))
-        yy = y + long_ * ((t - .5) * (1 - u ** 1.5 * .95) + .62 * u ** 1.3)
-        ground = ds._curve(yy, 1) + ds._curve(yy, 3) + .02
-        zz = ground * (1 - u) + (zc + up) * u - .035 + tall * u
+        yy = y + long_ * ((t - .5) * (1 - u ** 1.6 * .95) + .85 * u ** 1.5)
+        zz = (ds._curve(yy, 1) + ds._curve(yy, 3)) * (1 - u) + (ds._curve(np.full(1, y + .85 * long_ * .3), 3)) * u - .04 + tall * u
         for sx in (1, -1):
-            x = sx * .017 * (1 - u) * np.sin(np.pi * np.clip(t, .02, .98)) ** .5
+            x = sx * .035 * (1 - u) * np.sin(np.pi * np.clip(t, .02, .98)) ** .5
             p = np.stack([x, yy, zz], -1)
-            w, *_ = ds.body_weights(np.stack([0 * yy, np.full_like(yy, y), np.full_like(yy, zc + up)], -1))
-            m.add(p, ds.grid_faces(n, k2)[::1] if sx > 0 else [q[::-1] for q in ds.grid_faces(n, k2)], 2, w, edge=.02 + .5 * u ** .8)
-    # tail leaf
-    for sx in (1, -1):
-        n, k2 = 22, 7
-        u, t = (x.ravel() for x in np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k2), indexing="ij"))
-        wide = .40 * np.sin(np.pi * u ** .75) ** .8 * (1 - .12 * np.abs(np.sin(5 * np.pi * u)))
-        p = np.stack([sx * t * wide, 4.05 + 1.30 * u + .28 * t * u, -.06 + .02 * t], -1)
-        w = ds.chain_weights(np.clip((p[:, 1] - 3.74) / (5.05 - 3.74), 0, 1), np.array([0, .49, 1.0]), ["tail.6", "tail.7"])
-        m.add(p, ds.grid_faces(n, k2) if sx < 0 else [q[::-1] for q in ds.grid_faces(n, k2)], 2, w, edge=.02 + t * .4)
+            m.add(p, ds.grid_faces(n, k2) if sx > 0 else [q[::-1] for q in ds.grid_faces(n, k2)], 2, ds.spine_weights(y + (yy - y) * .5), edge=.02 + .5 * u ** .8)
     body = m.make(f"{name} Body", mats, rig)
 
-    # wings: bones of the fingers, then the skin with its billow
-    m, load, loadn = _Mesh(), [], []
-    for s, k in ((".L", 1), (".R", -1)):
-        skins, fingers = ds.wing_skin(k)
-        for p, fc, w, edge, ld in skins:
-            m.add(p, fc, 0, w, edge=edge)
-            load.append(ld)
-        for i, path in enumerate(fingers):
-            u = np.linspace(0, 1, len(path))
-            p, fc, u2 = ds.tube(path * A(k, 1, 1), (.040, .034, .032, .032)[i] * (1 - .82 * u) * (1 + .35 * np.exp(-((u - .38) / .03) ** 2) + .25 * np.exp(-((u - .70) / .03) ** 2)), 8)
-            m.add(p, fc, 1, ds.chain_weights(u2, np.array([0, .38, .70, 1]), [f"finger{i + 1}.{j}{s}" for j in (1, 2, 3)]), belly=np.zeros(len(p)), fine=np.full(len(p), .3), mouth=np.zeros(len(p)))
-            load.append(np.zeros(len(p)))
-        c = ds.WING["wrist"]
-        path = ds.bend([c + A(-.02, .0, .0), c + A(-.04, -.16, .03), c + A(-.10, -.27, -.03)], 10) * A(k, 1, 1)
-        p, fc, u = ds.tube(path, .036 * (1 - np.linspace(0, 1, 10) ** 1.5 * .95), 8)
-        m.add(p, fc, 2, "wing.fore" + s, along=u * .6)
-        load.append(np.zeros(len(p)))
-    wings = m.make(f"{name} Wings", [web, skin, horn], rig)
-    load = np.concatenate(load)
-    wings.shape_key_add(name="Basis", from_mix=False)
-    co = np.concatenate(m.v)
-    side = co[:, 0] > 0
-    for n_, sel in (("Billow.L", side), ("Billow.R", ~side)):
-        sk = wings.shape_key_add(name=n_, from_mix=False)
-        q = co.copy()
-        q[:, 2] += load * sel
-        sk.data.foreach_set("co", q.astype("f").ravel())
-        sk.slider_min = -1.5; sk.slider_max = 1.5
-    for ob in (body, wings):
-        ob.modifiers["Armature"].use_deform_preserve_volume = False
+    # the mane, on its own so that it can be hidden or combed by hand
+    m = _Mesh()
+    for i, (path, wide, flat, bone, side) in enumerate(ds.locks()):
+        n = len(path)
+        u = np.linspace(0, 1, n)
+        p, fc, along = ds.tube(path, wide * (.45 + .9 * np.sin(np.pi * u ** .8) ** .8) * (1 - u ** 3) + .001, 9, flat=flat)
+        across = np.tile(np.arange(9) / 9, n)
+        if bone == "tail":
+            w = ds.spine_weights(np.minimum(path[:, 1], 20.7).repeat(9))
+        elif bone in ds.CHAINS:
+            b = [f"{bone}.{k}" + ("" if not side else ".L" if side > 0 else ".R") for k in (1, 2, 3)]
+            w = ds.chain_weights(along, np.array([.10, .40, .70, 1.0]), b)
+            hold = ds.smooth(along, .02, .22)
+            w = {**{k: x * hold for k, x in w.items()}, "head": 1 - hold}
+        else:
+            w = bone
+        m.add(p, fc, 0, w, along=along, across=across, lock=np.full(len(p), (i * .618) % 1))
+    mane = m.make(f"{name} Mane", [_hair(f"{name} Mane", _shade((front[0], front[1] * .72, front[2] * .6), .80), _shade((front[0] * 1.15, front[1] * 1.75, front[2] * 4.2), 1.0))], rig)
     rig.scale = (size,) * 3
     rig.location = loc
-    rig[KEY] = json.dumps({"version": 1, "length": size * 9.5, "span": size * 10.4})
+    rig[KEY] = json.dumps({"version": 1, "length": size * 26})
     for b in rig.pose.bones:
         b.rotation_mode = "QUATERNION"
     view.update()
-    return {"armature": rig.name, "objects": [body.name, wings.name], "length_m": round(size * 9.5, 2), "wingspan_m": round(size * 10.4, 2),
-            "vertices": len(body.data.vertices) + len(wings.data.vertices), "bones": len(arm.bones)}
+    return {"armature": rig.name, "objects": [body.name, mane.name], "length_m": round(size * 26, 2),
+            "vertices": len(body.data.vertices) + len(mane.data.vertices), "bones": len(arm.bones)}
 
 
 # ------------------------------------------------------------------- fish
@@ -512,7 +527,7 @@ def _times(rows, what):
     """[{t, take, do, ..}] -> [(t, take, value)]"""
     if not rows:
         raise OpError(f"{what} needs at least one entry")
-    return [(float(r["t"]), float(r.get("take", 1.0)), r["do"] if what == "wings" else r) for r in rows]
+    return [(float(r["t"]), float(r.get("take", 1.0)), r["do"] if what == "swim" else r) for r in rows]
 
 
 def op_dragon_act(args):
@@ -528,18 +543,16 @@ def op_dragon_act(args):
     way = args.get("path") or []
     if len(way) < 2:
         raise OpError("path needs at least two points: {t, at}")
-    for r in args.get("wings", []):
-        if r.get("do") not in dm.WINGS:
-            raise OpError(f"wings can do {', '.join(dm.WINGS)}; not {r.get('do')}")
-    score = {"path": [(float(p["t"]), p["at"]) for p in way], "wings": _times(args.get("wings") or [{"t": 0, "do": "cruise"}], "wings"),
+    for r in args.get("swim", []):
+        if r.get("do") not in dm.SWIM:
+            raise OpError(f"swim can be {', '.join(dm.SWIM)}; not {r.get('do')}")
+    score = {"path": [(float(p["t"]), p["at"]) for p in way], "swim": _times(args.get("swim") or [{"t": 0, "do": "cruise"}], "swim"),
              "head": _times(args.get("head") or [{"t": 0, "do": "ahead"}], "head"), "blink": args.get("blink", []), "water": args.get("water_level", 0.0)}
     if way[0]["t"] > 0 or way[-1]["t"] < seconds:
         raise OpError("the path must cover the whole time, from t 0 to seconds")
     for k in ("afloat", "hold", "eyes"):
         if args.get(k):
             score[k] = [(float(r["t"]), float(r.get("take", 1)), float(r["to"])) for r in args[k]]
-    if args.get("face"):
-        score["face"] = [(float(r["t"]), float(r["yaw"])) for r in args["face"]]
     score["jaw"] = [(float(r["t"]), float(r.get("open", 30)), float(r.get("before", .5))) for r in args.get("bites", [])]
     # leaping fish: the arc is set by gravity from where it leaves the water to where it is caught
     leaps = []
@@ -572,9 +585,6 @@ def op_dragon_act(args):
     rig.rotation_mode = "QUATERNION"
     curves.update(_place_curves(out["root"], out["R"]))
     _key(rig, f"{rig.name} Flight", curves, frames)
-    wings = bpy.data.objects.get(f"{rig.name} Wings")
-    if wings:
-        _key(wings.data.shape_keys, f"{rig.name} Billow", {(f'key_blocks["Billow{s}"].value', 0): out["billow"] for s in (".L", ".R")}, frames)
     t = np.arange(F) / fps
     made, col = [], rig.users_collection[0]
     mouth = dm.mouth_point(out, size)
@@ -626,8 +636,8 @@ def op_dragon_act(args):
                 contacts.append({"t": round(t0 + max(0, -under / max(v0[2], .1)), 3), "at": p0.round(2).tolist()})
         else:  # held in the hands and eaten bite by bite
             bites = [float(x) for x in r["eaten"]]
-            a = [(out["pos"][f"arm.foot{s}"] + np.einsum("fij,j->fi", out["G"][f"arm.foot{s}"], (ds.ARM[3] - ds.ARM[2]) * A(k, 1, 1) * size * 1.35)) for s, k in ((".L", 1), (".R", -1))]
-            C = out["G"]["chest"]
+            a = [(out["pos"][f"arm.foot{s}"] + np.einsum("fij,j->fi", out["G"][f"arm.foot{s}"], (ds.ARM[3] - ds.ARM[2]) * A(k, 1, 1) * size * 1.9)) for s, k in ((".L", 1), (".R", -1))]
+            C = out["G"]["root"]
             turn = C @ dm.rot(dm.X, np.full(F, -58.0)) @ dm.rot(dm.Z, 6 * np.sin(2 * np.pi * .4 * t))
             pos = (a[0] + a[1]) / 2 + np.einsum("fij,j->fi", turn, A(0, -.10 * long_, 0))
             wag = .10 * np.sin(2 * np.pi * .8 * t)
