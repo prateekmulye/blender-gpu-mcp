@@ -161,6 +161,11 @@ road_new: build a road or highway across the land, winding mountain pass, connec
 city_new: build a city, town, village streets, skyline, skyscrapers, suburb, industrial area
 prop_new: make a tree, pine, bush, grass, rock or street lamp
 lod_make: make low detail copies of a model for far away, LOD
+space_place: put a planet, moon, star or space station somewhere, solar system at real scale, orbit, light years away, move something far away by a millimeter exactly
+space_origin: things shake jitter or flicker far from the origin, floating origin, move the world center to the ship, huge scene precision
+space_fly: fly the camera from orbit down to the surface, zoom from space to the ground, descend, land, take off
+space_body: make the ground of a planet, round world, moon surface, saturn rings, real size sphere
+space_info: how far is the planet, true distances, does rounding show in the picture, which place is this object in
 scatter: plant a forest, spread grass, rocks or trees over a surface, line a road with lamps, millions of copies
 scatter_to_objects: turn scattered instances into real objects to export or move by hand
 world_report: how heavy is the scene, count instances and triangles, is anything cut off by the camera

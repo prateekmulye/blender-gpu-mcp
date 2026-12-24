@@ -129,7 +129,10 @@ fn measured(v: &Value, what: &str, units: &[(&str, i128)], base: i128) -> Result
         _ => None,
     };
     out.filter(|n| n.abs() < MAX).ok_or_else(|| {
-        format!("{what} must be a number, or text such as \"384400 km\" (units: {}), below 1.3e27 m", names())
+        format!(
+            "{what} must be a number, or text such as \"384400 km\" (units: {}), below 1.3e27 m",
+            names()
+        )
     })
 }
 
@@ -257,11 +260,26 @@ impl Quat {
         let q = if t > 0.0 {
             [1.0 + t, y[2] - z[1], z[0] - x[2], x[1] - y[0]]
         } else if x[0] >= y[1] && x[0] >= z[2] {
-            [y[2] - z[1], 1.0 + x[0] - y[1] - z[2], y[0] + x[1], z[0] + x[2]]
+            [
+                y[2] - z[1],
+                1.0 + x[0] - y[1] - z[2],
+                y[0] + x[1],
+                z[0] + x[2],
+            ]
         } else if y[1] >= z[2] {
-            [z[0] - x[2], y[0] + x[1], 1.0 - x[0] + y[1] - z[2], z[1] + y[2]]
+            [
+                z[0] - x[2],
+                y[0] + x[1],
+                1.0 - x[0] + y[1] - z[2],
+                z[1] + y[2],
+            ]
         } else {
-            [x[1] - y[0], z[0] + x[2], z[1] + y[2], 1.0 - x[0] - y[1] + z[2]]
+            [
+                x[1] - y[0],
+                z[0] + x[2],
+                z[1] + y[2],
+                1.0 - x[0] - y[1] + z[2],
+            ]
         };
         Quat(q).unit()
     }
@@ -317,8 +335,7 @@ impl Quat {
     }
 
     pub fn turn(self, v: [f64; 3]) -> [f64; 3] {
-        self.rows()
-            .map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2])
+        self.rows().map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2])
     }
 
     /// Turn whole nanometers. The sums are whole-number arithmetic, so two near
@@ -349,10 +366,7 @@ impl Quat {
             (1.0 - t, t)
         } else {
             let a = dot.acos();
-            (
-                ((1.0 - t) * a).sin() / a.sin(),
-                (t * a).sin() / a.sin(),
-            )
+            (((1.0 - t) * a).sin() / a.sin(), (t * a).sin() / a.sin())
         };
         Quat(std::array::from_fn(|i| p * self.0[i] + q * b[i])).unit()
     }
@@ -456,9 +470,19 @@ pub struct Space {
     /// Blender's axes are this place's axes, for the whole shot.
     pub axes: String,
     pub clock: Clock,
+    /// Frames that Blender has keys for, and where between two frames an origin changes.
+    pub span: (i64, i64),
+    pub gap: f64,
 }
 
-type Pose = (V3, Quat);
+pub type Pose = (V3, Quat);
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Row {
+    pub rest: Pose,
+    /// Frame, pose, and whether it holds until the next key.
+    pub keys: Vec<(f64, Pose, bool)>,
+}
 
 impl Default for Space {
     fn default() -> Self {
@@ -477,6 +501,8 @@ impl Default for Space {
                 start: 0,
                 speed: 1.0,
             },
+            span: (1, 250),
+            gap: 0.5,
         }
     }
 }
@@ -532,7 +558,9 @@ impl Space {
             self.known(&p.parent)?;
             let line = self.line(id);
             if line.len() > DEEP || line.last() != Some(&ROOT) {
-                return Err(format!("{id:?} would end up inside itself, or more than {DEEP} places deep"));
+                return Err(format!(
+                    "{id:?} would end up inside itself, or more than {DEEP} places deep"
+                ));
             }
             if let Some(path) = &p.path {
                 for to in path
@@ -555,7 +583,9 @@ impl Space {
     fn waits(&self, from: &str, on: &str, depth: usize) -> Result<(), String> {
         for x in self.line(from) {
             if x == on || depth > DEEP {
-                return Err(format!("the path of {on:?} depends on {from:?}, which moves with it"));
+                return Err(format!(
+                    "the path of {on:?} depends on {from:?}, which moves with it"
+                ));
             }
             if let Some(p) = self.places.get(x).and_then(|p| p.path.as_ref()) {
                 for s in &p.stops {
@@ -596,11 +626,7 @@ impl Space {
             }
         }
         let r = o.radius as f64;
-        let flat = [
-            r * (a.cos() - e),
-            r * (1.0 - e * e).sqrt() * a.sin(),
-            0.0,
-        ];
+        let flat = [r * (a.cos() - e), r * (1.0 - e * e).sqrt() * a.sin(), 0.0];
         Quat::axis([0.0, 0.0, 1.0], o.node)
             .then(Quat::axis([1.0, 0.0, 0.0], o.tilt))
             .turn(flat)
@@ -695,6 +721,7 @@ impl Space {
         // What is left of the way: kept as itself, not as one minus the rest, so the end is exact.
         let near = path.near as f64;
         let left = match path.ease.as_str() {
+            _ if t <= 0.0 => 1.0,
             "linear" => 1.0 - t,
             "approach" if far > near => shrink(far, near, soft),
             "leave" if far > near => 1.0 - shrink(far, near, 1.0 - soft),
@@ -716,6 +743,55 @@ impl Space {
             }
         };
         (at, turn)
+    }
+
+    /// The origin in force at a frame.
+    pub fn cut(&self, frame: f64) -> &Cut {
+        let at = |c: &&Cut| c.frame == i64::MIN || c.frame as f64 - 1.0 + self.gap <= frame;
+        self.origins
+            .iter()
+            .rev()
+            .find(at)
+            .unwrap_or(&self.origins[0])
+    }
+
+    /// What Blender gets for a place: one pose, or keys over the shot.
+    pub fn row(&self, id: &str) -> Row {
+        let here = ([0; 3], Quat::ID);
+        let alive = self.origins.iter().any(|c| self.alive(id, c));
+        let first = self.shown(id, here, &self.origins[0], self.span.0 as f64);
+        let steady = |c: &Cut| self.shown(id, here, c, self.span.0 as f64) == first;
+        if !alive && self.origins.iter().all(steady) {
+            return Row {
+                rest: first,
+                keys: Vec::new(),
+            };
+        }
+        let mut keys = Vec::new();
+        for f in self.span.0 - 1..=self.span.1 + 1 {
+            if self.origins.iter().any(|c| c.frame == f) {
+                // In the gap where no shutter is open. Blender merges keys closer than 0.01 frames.
+                let t = f as f64 - 1.0 + self.gap;
+                for (t, hold) in [(t - 0.02, true), (t + 0.02, false)] {
+                    keys.push((t, self.shown(id, here, self.cut(t), t), hold));
+                }
+            }
+            if alive || keys.is_empty() || f == self.span.1 + 1 {
+                let t = f as f64;
+                keys.push((t, self.shown(id, here, self.cut(t), t), false));
+            }
+        }
+        // Neighbouring quaternions on the same side, so the way between them is the short one.
+        for i in 1..keys.len() {
+            let (a, b) = (keys[i - 1].1 .1 .0, keys[i].1 .1 .0);
+            if (0..4).map(|k| a[k] * b[k]).sum::<f64>() < 0.0 {
+                keys[i].1 .1 = Quat(b.map(|v| -v));
+            }
+        }
+        Row {
+            rest: keys[0].1,
+            keys,
+        }
     }
 
     // -------------------------------------------------------- as JSON, kept in the .blend
@@ -747,12 +823,14 @@ impl Space {
         let c = &self.clock;
         json!({"version": 1, "revision": self.revision, "places": places, "axes": self.axes,
                "origins": self.origins.iter().map(|c| json!({"frame": if c.frame == i64::MIN { Value::Null } else { json!(c.frame) }, "place": c.place, "at_nm": v(c.at)})).collect::<Vec<_>>(),
-               "clock": {"frame0": f(c.frame0), "start_ns": c.start.to_string(), "speed": f(c.speed)}})
+               "span": [self.span.0, self.span.1], "gap": f(self.gap), "clock": {"fps": f(c.fps), "frame0": f(c.frame0), "start_ns": c.start.to_string(), "speed": f(c.speed)}})
     }
 
     /// Read a record. Anything unexpected is an error: a damaged record must not turn into zeros.
-    pub fn load(v: &Value, fps: f64) -> Result<Space, String> {
-        let bad = |what: &str| format!("the record of true positions in this file is damaged ({what}); restore a checkpoint or an earlier save");
+    pub fn load(v: &Value) -> Result<Space, String> {
+        let bad = |what: &str| {
+            format!("the record of true positions in this file is damaged ({what}); restore a checkpoint or an earlier save")
+        };
         let whole = |v: &Value, w: &str| {
             v.as_str()
                 .and_then(|s| s.parse::<i128>().ok())
@@ -787,10 +865,15 @@ impl Space {
             revision: v["revision"].as_u64().ok_or_else(|| bad("revision"))?,
             axes: text(&v["axes"], "axes")?,
             origins: Vec::new(),
+            span: (
+                v["span"][0].as_i64().ok_or_else(|| bad("span"))?,
+                v["span"][1].as_i64().ok_or_else(|| bad("span"))?,
+            ),
+            gap: real(&v["gap"], "gap")?,
             ..Space::default()
         };
         out.clock = Clock {
-            fps,
+            fps: real(&v["clock"]["fps"], "clock")?,
             frame0: real(&v["clock"]["frame0"], "clock")?,
             start: whole(&v["clock"]["start_ns"], "clock")?,
             speed: real(&v["clock"]["speed"], "clock")?,
@@ -852,7 +935,10 @@ impl Space {
                     aim: if f["aim"].is_null() {
                         None
                     } else {
-                        Some((text(&f["aim"]["place"], id)?, three(&f["aim"]["at_nm"], id)?))
+                        Some((
+                            text(&f["aim"]["place"], id)?,
+                            three(&f["aim"]["at_nm"], id)?,
+                        ))
                     },
                     up: text(&f["up"], id)?,
                     near: whole(&f["near_nm"], id)?,
@@ -942,14 +1028,45 @@ mod tests {
             (p.at, p.turn) = (at, turn);
             s.places.insert(id.into(), p);
         };
-        add("system", ROOT, [3 * AU * 63241, 7, -5], Quat::euler([10.0, 20.0, 30.0]));
+        add(
+            "system",
+            ROOT,
+            [3 * AU * 63241, 7, -5],
+            Quat::euler([10.0, 20.0, 30.0]),
+        );
         add("planet", "system", [0; 3], Quat::euler([23.4, 0.0, 0.0]));
-        add("region", "planet", [6371 * KM, 1, 2], Quat::euler([0.0, 90.0, 13.0]));
-        add("port", "region", [1_234_567_891_234, -98_765_432_109, 5], Quat::euler([0.0, 0.0, 41.0]));
-        add("ship", "port", [12_345_678_901, 2, 3], Quat::euler([3.0, 4.0, 5.0]));
+        add(
+            "region",
+            "planet",
+            [6371 * KM, 1, 2],
+            Quat::euler([0.0, 90.0, 13.0]),
+        );
+        add(
+            "port",
+            "region",
+            [1_234_567_891_234, -98_765_432_109, 5],
+            Quat::euler([0.0, 0.0, 41.0]),
+        );
+        add(
+            "ship",
+            "port",
+            [12_345_678_901, 2, 3],
+            Quat::euler([3.0, 4.0, 5.0]),
+        );
         let p = s.places.get_mut("planet").unwrap();
-        p.orbit = Some(Orbit { radius: AU, period: 31_557_600_000_000_000, eccentricity: 0.0167, phase: 40.0, tilt: 7.0, node: 11.0 });
-        p.spin = Some(Spin { period: 86_164_000_000_000, axis: [0.0, 0.0, 1.0], phase: 0.0 });
+        p.orbit = Some(Orbit {
+            radius: AU,
+            period: 31_557_600_000_000_000,
+            eccentricity: 0.0167,
+            phase: 40.0,
+            tilt: 7.0,
+            node: 11.0,
+        });
+        p.spin = Some(Spin {
+            period: 86_164_000_000_000,
+            axis: [0.0, 0.0, 1.0],
+            phase: 0.0,
+        });
         s
     }
 
@@ -972,7 +1089,16 @@ mod tests {
         assert_eq!(length(&json!(0.1), "x"), Ok(100_000_000));
         // A plain number that has already lost digits is refused, not trusted.
         assert!(length(&json!(149597870700.0015), "x").is_err());
-        for bad in ["", "km", "1 parsnip", "--1", "1e99", "nan", "1.2.3", "2e27 m"] {
+        for bad in [
+            "",
+            "km",
+            "1 parsnip",
+            "--1",
+            "1e99",
+            "nan",
+            "1.2.3",
+            "2e27 m",
+        ] {
             assert!(length(&json!(bad), "x").is_err(), "{bad}");
         }
         assert_eq!(duration(&json!("23.9 h"), "x"), Ok(86_040_000_000_000));
@@ -983,7 +1109,14 @@ mod tests {
     #[test]
     fn a_millimeter_is_a_millimeter_at_any_distance() {
         // The addendum's distances, then the Moon, the Sun, and three light years.
-        for far in [0, 8_192_000_000_000, 1000 * KM, 384_400 * KM, AU, 3 * AU * 63241] {
+        for far in [
+            0,
+            8_192_000_000_000,
+            1000 * KM,
+            384_400 * KM,
+            AU,
+            3 * AU * 63241,
+        ] {
             let mut s = Space::default();
             let mut p = Place::new(ROOT);
             p.at = [far, 0, 0];
@@ -992,7 +1125,11 @@ mod tests {
             let mut q = Place::new("set");
             q.at = [5_000_000_000, 0, 0];
             s.places.insert("ship".into(), q);
-            s.origins[0] = Cut { frame: i64::MIN, place: "set".into(), at: [0; 3] };
+            s.origins[0] = Cut {
+                frame: i64::MIN,
+                place: "set".into(),
+                at: [0; 3],
+            };
             s.axes = "set".into();
             let before = s.shown("ship", pose([0; 3]), &s.origins[0], 1.0).0;
             s.places.get_mut("ship").unwrap().at[0] += 1_000_000;
@@ -1008,27 +1145,44 @@ mod tests {
     fn moving_the_origin_there_and_back_changes_no_bit() {
         let s = system();
         let mut rng = Rng(42);
-        let home = Cut { frame: 0, place: "region".into(), at: [0; 3] };
+        let home = Cut {
+            frame: 0,
+            place: "region".into(),
+            at: [0; 3],
+        };
         let start = s.shown("ship", pose([0; 3]), &home, 7.0);
         for _ in 0..200 {
             // Wherever the origin goes, everything shifts by the same amount.
-            let away = Cut { at: rng.at(1e12), ..home.clone() };
+            let away = Cut {
+                at: rng.at(1e12),
+                ..home.clone()
+            };
             let shift = |id: &str| {
                 let p = pose([0; 3]);
                 sub(s.shown(id, p, &home, 7.0).0, s.shown(id, p, &away, 7.0).0)
             };
             let (one, two) = (shift("ship"), shift("port"));
-            assert!((0..3).all(|k| (one[k] - two[k]).abs() <= 2), "{one:?} {two:?}");
+            assert!(
+                (0..3).all(|k| (one[k] - two[k]).abs() <= 2),
+                "{one:?} {two:?}"
+            );
             assert_eq!(s.shown("ship", pose([0; 3]), &home, 7.0), start);
         }
-        assert_eq!(Space::load(&serde_json::from_str(&s.save().to_string()).unwrap(), 24.0).unwrap(), s);
+        assert_eq!(
+            Space::load(&serde_json::from_str(&s.save().to_string()).unwrap()).unwrap(),
+            s
+        );
     }
 
     #[test]
     fn near_things_keep_their_distance_however_far_the_middle_is() {
         let s = system();
         let mut rng = Rng(7);
-        let cut = Cut { frame: 0, place: "port".into(), at: [0; 3] };
+        let cut = Cut {
+            frame: 0,
+            place: "port".into(),
+            at: [0; 3],
+        };
         for i in 0..300 {
             let f = i as f64 * 977.0;
             let (a, b) = (rng.at(200.0), rng.at(200.0));
@@ -1039,7 +1193,11 @@ mod tests {
             // Seen from the star, 1 au away, the same two points.
             let pa = s.seen("ship", (a, Quat::ID), "system", f).0;
             let pb = s.seen("ship", (b, Quat::ID), "system", f).0;
-            assert!((size(sub(pa, pb)) - true_gap).abs() <= 3, "{}", size(sub(pa, pb)) - true_gap);
+            assert!(
+                (size(sub(pa, pb)) - true_gap).abs() <= 3,
+                "{}",
+                size(sub(pa, pb)) - true_gap
+            );
         }
     }
 
@@ -1047,7 +1205,11 @@ mod tests {
     fn a_ship_at_the_port_does_not_tremble_while_the_planet_flies() {
         let mut s = system();
         s.axes = "port".into();
-        let cut = Cut { frame: 0, place: "port".into(), at: [0; 3] };
+        let cut = Cut {
+            frame: 0,
+            place: "port".into(),
+            at: [0; 3],
+        };
         let first = s.shown("ship", pose([0; 3]), &cut, 1.0);
         assert!(!s.alive("ship", &cut), "no keys are needed for it");
         assert!(s.alive("system", &cut), "the star moves");
@@ -1071,15 +1233,36 @@ mod tests {
 
     #[test]
     fn orbits_close_and_follow_kepler() {
-        let o = Orbit { radius: AU, period: 31_557_600_000_000_000, eccentricity: 0.6, phase: 0.0, tilt: 30.0, node: 45.0 };
+        let o = Orbit {
+            radius: AU,
+            period: 31_557_600_000_000_000,
+            eccentricity: 0.6,
+            phase: 0.0,
+            tilt: 30.0,
+            node: 45.0,
+        };
         let at = |t| Space::orbit_of(&o, t);
-        assert_eq!(at(0), at(o.period * 1_000_000), "a million years later it is in the same place");
-        assert!((size(at(0)) as f64 / AU as f64 - 0.4).abs() < 1e-12, "closest point");
-        assert!((size(at(o.period / 2)) as f64 / AU as f64 - 1.6).abs() < 1e-12, "farthest point");
+        assert_eq!(
+            at(0),
+            at(o.period * 1_000_000),
+            "a million years later it is in the same place"
+        );
+        assert!(
+            (size(at(0)) as f64 / AU as f64 - 0.4).abs() < 1e-12,
+            "closest point"
+        );
+        assert!(
+            (size(at(o.period / 2)) as f64 / AU as f64 - 1.6).abs() < 1e-12,
+            "farthest point"
+        );
         // Equal areas in equal times.
         let area = |t: i128| {
             let (a, b) = (loose(at(t)), loose(at(t + o.period / 100_000)));
-            norm([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
+            norm([
+                a[1] * b[2] - a[2] * b[1],
+                a[2] * b[0] - a[0] * b[2],
+                a[0] * b[1] - a[1] * b[0],
+            ])
         };
         let first = area(0);
         for i in 1..20 {
@@ -1090,12 +1273,20 @@ mod tests {
     #[test]
     fn a_path_ends_exactly_where_it_was_told() {
         let mut s = system();
-        let stop = |frame: f64, place: &str, at: V3| Stop { frame, place: place.into(), at, turn: Quat::ID };
+        let stop = |frame: f64, place: &str, at: V3| Stop {
+            frame,
+            place: place.into(),
+            at,
+            turn: Quat::ID,
+        };
         let end = [3, -4_000_000_001, 1_700_000_000];
         for ease in ["smooth", "linear", "approach", "leave"] {
             let mut p = Place::new(ROOT);
             p.path = Some(Path {
-                stops: vec![stop(1.0, "planet", [0, 0, 20_000 * KM]), stop(240.0, "ship", end)],
+                stops: vec![
+                    stop(1.0, "planet", [0, 0, 20_000 * KM]),
+                    stop(240.0, "ship", end),
+                ],
                 ease: ease.into(),
                 aim: Some(("ship".into(), [0; 3])),
                 up: "port".into(),
@@ -1111,7 +1302,10 @@ mod tests {
             let mut last = i128::MAX;
             for f in 1..=240 {
                 let g = gap(&s, f as f64);
-                assert!(g <= last.saturating_add(10), "{ease} turns back at frame {f}");
+                assert!(
+                    g <= last.saturating_add(10),
+                    "{ease} turns back at frame {f}"
+                );
                 last = g;
             }
             // It looks at the ship all the way.
@@ -1119,7 +1313,10 @@ mod tests {
                 let (at, turn) = s.seen("ship", pose([0; 3]), "rig", f);
                 let _ = turn;
                 let d = loose(at);
-                assert!(d[0].hypot(d[1]) < 1e-6 * norm(d) && d[2] < 0.0, "{ease} {f} {d:?}");
+                assert!(
+                    d[0].hypot(d[1]) < 1e-6 * norm(d) && d[2] < 0.0,
+                    "{ease} {f} {d:?}"
+                );
             }
         }
         // A path that waits for itself is refused.
@@ -1127,6 +1324,42 @@ mod tests {
         p.path.as_mut().unwrap().stops[0].place = "rig".into();
         s.places.insert("rig".into(), p);
         assert!(s.check().is_err());
+    }
+
+    #[test]
+    fn a_change_of_origin_sits_between_two_frames() {
+        let mut s = system();
+        s.axes = "port".into();
+        s.origins = vec![
+            Cut {
+                frame: i64::MIN,
+                place: "planet".into(),
+                at: [0; 3],
+            },
+            Cut {
+                frame: 10,
+                place: "ship".into(),
+                at: [0; 3],
+            },
+        ];
+        s.span = (1, 20);
+        let r = s.row("ship");
+        let times: Vec<f64> = r.keys.iter().map(|k| k.0).collect();
+        assert_eq!(
+            times,
+            [0.0, 9.48, 9.52, 21.0],
+            "a place at rest gets no more keys than it needs"
+        );
+        assert!(r.keys[1].2 && size(r.keys[1].1 .0) > 6000 * KM && r.keys[2].1 .0 == [0; 3]);
+        // Everything jumps by the same amount, so nothing moves in the picture.
+        let q = s.row("region");
+        let jump = |r: &Row| sub(r.keys[2].1 .0, r.keys[1].1 .0);
+        assert!((0..3).all(|k| (jump(&r)[k] - jump(&q)[k]).abs() <= 2));
+        assert_eq!(
+            s.row("system").keys.len(),
+            24,
+            "the star moves, seen from here"
+        );
     }
 
     #[test]
@@ -1143,7 +1376,7 @@ mod tests {
         ] {
             let mut v = good.clone();
             *v.pointer_mut(path).unwrap() = bad;
-            assert!(Space::load(&v, 24.0).is_err(), "{path}");
+            assert!(Space::load(&v).is_err(), "{path}");
         }
     }
 

@@ -41,6 +41,7 @@ mod tools_render;
 mod tools_rig;
 mod tools_rna;
 mod tools_sculpt;
+mod tools_space;
 mod tools_style;
 mod tools_surface;
 mod tools_track;

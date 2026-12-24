@@ -18,6 +18,8 @@ Everything follows from numbers and seeds, so you can work without seeing pictur
 4. **Props**, then **scatter**, big things first (trees, rocks, grass), each avoiding what is there.
 5. `world_report`, then light and render.
 
+A world wider than about 10 km, a planet, or a shot from orbit to the ground needs the `space` toolset: `space_place` for each place, objects given to the nearest one, then `space_origin` on the place the camera is near. `space_info` says when rounding would show.
+
 ## Terrain
 
 - `terrain_new` with `{"name":"Land","preset":"mountains","size":4000,"resolution":513,"seed":7}`. Other presets: hills, plains, dunes, badlands, canyon, mesa, island, volcano, craters, flat. Try seeds at 257, then raise `resolution`: the character stays, the details change. 1025 takes about half a minute, 2049 several minutes.

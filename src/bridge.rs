@@ -230,6 +230,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_building.py"),
     ),
     (
+        "ops_space.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_space.py"),
+    ),
+    (
         "layout_geo.py",
         include_str!("../addon/gpu_mcp_bridge/layout_geo.py"),
     ),

@@ -10,7 +10,7 @@
  "guide": "topic also takes a tool's name and gives its card",
  "edit_keys": "new tool",
  "show_picture": "new tool; optional replaces swaps one picture of a material",
- "transform": "new optional move_by and bottom, both in the world; the reply names the parent, the world position, and what holds or animates the object; refuses to move what the artist locked",
+ "transform": "new optional move_by and bottom, both in the world; the reply names the parent, the world position, and what holds or animates the object; refuses to move what the artist locked; refuses a move_by that Blender would lose far from its origin, and measures one it bends",
  "list_objects": "new optional name filter; objects with a parent also get world_location and world_size; locked names what the artist locked, pictures the files its materials use; animated gives the frames its keys span",
  "set_camera": "description: what is not given stays. It used to go back to defaults; the reply lists what changed",
  "set_world": "description: what is not given stays; the reply lists what changed",
@@ -41,5 +41,13 @@
  "review_sheet": "new tool",
  "building_make": "new tool",
  "town_make": "new tool",
- "building_check": "new tool"
+ "building_check": "new tool",
+ "scatter": "an explicit count above an explicit max is refused; so is more than fits in memory, before any point is made",
+ "world_report": "counts every copy Blender draws, nested ones too; what is not known is null with a reason in not_counted",
+ "scene_check": "new in the reply: copies, not_measured, measured_share and left_out",
+ "space_place": "new tool",
+ "space_origin": "new tool",
+ "space_fly": "new tool",
+ "space_body": "new tool",
+ "space_info": "new tool"
 }
