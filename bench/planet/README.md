@@ -77,6 +77,8 @@ With private files:
 | 6942156, joined | `render` and `transform` with `apply`, the two faults above | both fixed: the artist's render settings stay, and a refused `apply` changes nothing |
 | 6942156, joined | color words in the object list | 16 of 16 plain colors right. No word when the color comes from one RGB node, and a green glow over black was called black. Said to be fixed in 1ac4fb5, not repeated |
 | 1ac4fb5, joined | take back one object's change after eight kinds of hand edit | seven hold: the hand work stays, or the tool refuses with a fair reason. One loses hand work: a new color the artist gave to a material the tool had made is gone from the next saved file. Reported |
+| 119891a, joined | the same eight hand edits, and paint the artist then recolored, made rougher, renamed or used on another object | all hold. The artist's color, roughness and name stay, and the refusal names what was changed |
+| 5fc7096 | an artist deletes an object that a world's plants keep away from | every later change to that world is refused until the rule is emptied. 216c84f accepted it. Reported |
 
 Frame reuse on 1263d14, timed alone on 4 cores: 8 frames, 640 by 360, 6 samples, Cycles, one simple scene. Three pairs for each case, each in a fresh session. This is a first look, not a figure to quote.
 
@@ -101,5 +103,7 @@ What failed, all reported:
 - **A deleted object stays in the file.** The tool's note keeps hold of the object it edited, so after a normal delete it is out of sight but is saved every time.
 - A modifier or thickness changed in between does not make the plan stale, although its count of moved surface points is then wrong.
 - Making the option pictures writes four settings into the file: samples, denoising and two color space fields.
+
+Repeated on 5fc7096 (sha256 starts 354844786d36) with another new seed: the demo passes and all four faults are gone. 27 hand changes before approval and 25 before undo came out right or were refused with a fair reason. One leftover: in a world made by an older build and only opened and saved, a deleted object stays hidden in the file until the next change to that world.
 
 Not covered: an open window, a Mac, a GPU. Every hand edit is a script, so no artist has approved this.
