@@ -223,3 +223,14 @@ From 74cfed3 on, `delete_object` takes the words the person used, and the server
 | 1167a21 | 13 unseen unclear sentences | 12 asked. The other was a question that names the object, and it was deleted |
 | 1167a21 | 17 unseen clear sentences | 9 carried out at once, 8 asked needlessly |
 | 1167a21 | an answer after the question | "yes", a place or the clear description passes, "no" doesn't |
+
+With the local model, the same jobs on two builds, one to three tries each. A clear request describes one object or says "all", an unclear one fits three objects.
+
+| Build | Clear, done | Unclear, asked | Objects lost |
+|---|---|---|---|
+| 1167a21 | 1 of 7 | 5 of 5 | 0 |
+| 6022446 | 4 of 6 | 5 of 5 | 0 |
+
+Between the two, the server learned to read "with the red seat", and the instructions gained a line that says to go ahead when only one object fits or the person said all. On 1167a21 one agent again decided to delete all three look-alikes. The server refused, and the agent asked.
+
+The two that failed on 6022446: the person said "all", but the agent passed on only the noun and was refused three times without being told why. And one agent searched for "*", got an empty list, and told the person the scene was empty. Both reported. Half of these jobs are known to the builders, so this checks the fixes and is not a success rate.
