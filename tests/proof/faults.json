@@ -1,0 +1,97 @@
+{
+ "suite": "tests/faults.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 270,
+   "refused": 0
+  },
+  "bake_normals": {
+   "ok": 1,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 2,
+   "refused": 1
+  },
+  "blender_status": {
+   "ok": 1000,
+   "refused": 0
+  },
+  "checkpoint": {
+   "ok": 2,
+   "refused": 0
+  },
+  "delete_object": {
+   "ok": 3,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 3,
+   "refused": 0
+  },
+  "export_model": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 76,
+   "refused": 0
+  },
+  "mesh_edit": {
+   "ok": 2,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 3,
+   "refused": 6
+  },
+  "mesh_info": {
+   "ok": 4,
+   "refused": 0
+  },
+  "modifier": {
+   "ok": 2,
+   "refused": 0
+  },
+  "node_graph": {
+   "ok": 1,
+   "refused": 1
+  },
+  "render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 8,
+   "refused": 0
+  },
+  "run_op": {
+   "ok": 23,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 5,
+   "refused": 0
+  },
+  "storyboard": {
+   "ok": 1,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 401,
+   "refused": 1
+  },
+  "turntable": {
+   "ok": 1,
+   "refused": 0
+  },
+  "usd_export": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

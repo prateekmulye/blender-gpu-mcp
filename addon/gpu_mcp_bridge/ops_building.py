@@ -611,7 +611,7 @@ def op_building_check(args):
         walks.append(_walk(np.asarray(start, float), some, around, index, land, lo, hi, say, r))
     loose = _loose(around, land, spec, wid, say)
     res = {"world": root.name, "buildings": len(lots), "ok": not problems, "problems": problems[:40], "walk": walks[0] if len(walks) == 1 else walks,
-           "doors": {k: v for k, v in doors.items() if v < 90} or f"all {len(doors)} leaves open to 90 degrees", "standing_checked": loose}
+           "doors": {k: v for k, v in doors.items() if v < 90} or f"all {len(doors)} leaves open to 90 degrees", "standing_checked": loose, **_warn([f"{x['about']}: {x['say']}" for x in problems])}
     if note:
         res["note"] = note
     if len(problems) > 40:
@@ -865,6 +865,12 @@ def _floor(at):
     return round(float(np.median(z)), 4)
 
 
+def _warn(told, notes=()):
+    """What must be read even where a batch shows one line for each step."""
+    told = [*told, *(n for n in notes if "delete_object" in n)]
+    return {"warnings": told[:6] + ([f"and {len(told) - 6} more"] if len(told) > 6 else [])} if told else {}
+
+
 def _short(args, key, rules):
     world = _world(args)
     root = E._root(world)
@@ -888,12 +894,12 @@ def _short(args, key, rules):
     p = E._work(ask)
     res = E._brief(p)
     if p.conflicts or args.get("preview"):
-        return {"world": world, "id": ident, "changed": False, "conflicts": p.conflicts, "would_create": len(p.create), "would_update": sorted(p.update), "would_remove": res["remove"],
+        return {**_warn([f"nothing was written: {c['say']} (resolve id {c['id']}: {' or '.join(c['choices'])})" for c in p.conflicts], p.notes), "world": world, "id": ident, "changed": False, "conflicts": p.conflicts, "would_create": len(p.create), "would_update": sorted(p.update), "would_remove": res["remove"],
                 "notes": p.notes, "next": "nothing was written. " + ("Ask the artist, then send the same request again with resolve, such as " + str({c["id"]: (c["choices"] or ["-"])[0] for c in p.conflicts[:2]}) if p.conflicts else "Send it again without preview to make it")}
     if not p.empty:
         E._commit(p, E._summary(ask))
     out = {"world": world, "id": ident, "changed": not p.empty, "revision": E._book(p.root)["revision"], "created": len(p.create), "updated": sorted(p.update)[:60], "removed": res["remove"][:60], "notes": p.notes,
-           "triangles": res["cost"]["triangles_after"]}
+           "triangles": res["cost"]["triangles_after"], **_warn([], p.notes)}
     if not args.get("remove"):
         site = T.site(p.spec)
         lots = [q for q in site.lots if q["id"] == ident or q["town"] == ident]
@@ -906,7 +912,20 @@ def _short(args, key, rules):
 
 
 def op_building_make(args):
-    return _short(args, "buildings", B.RULES)
+    ident = args.get("id")
+    town, dot, lot = ident.partition(".") if isinstance(ident, str) else ("", "", "")
+    if not dot:
+        return _short(args, "buildings", B.RULES)
+    # A house in a town, by the name its parts carry in the scene: market.3.
+    root = E._root(_world(args))
+    spec = E._book(root)["spec"] if root else {"towns": []}
+    there = next((t for t in spec["towns"] if t["id"] == town), None)
+    if there is None or not (any(q["id"] == ident for q in T.site(spec).lots) or any(o["lot"] == lot for o in there.get("lots") or [])):
+        raise OpError(f"no town here has a house {ident}. A house in a town is TOWN.NUMBER, such as market.3; a building of its own has an id without a dot")
+    want = {"style": "none"} if args.get("remove") else {k: v for k, v in args.items() if k in B.RULES and v is not None}
+    if not want:
+        raise OpError(f"say what to change about {ident}, such as style or storeys")
+    return {**_short({**{k: args[k] for k in ("world", "preview", "resolve") if k in args}, "id": town, "lots": {lot: want}}, "towns", T.RULES), "house": ident}
 
 
 def op_town_make(args):

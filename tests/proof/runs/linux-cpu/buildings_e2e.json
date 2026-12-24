@@ -1,9 +1,9 @@
 {
  "suite": "tests/buildings_e2e.py",
  "command": "python3 tests/buildings_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-23 23:51 UTC",
+ "date": "2026-12-24 01:07 UTC",
  "seconds": 22,
- "commit": "de88287ae518",
+ "commit": "f1a23d79d8c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6f1c7b242defa3e0",
- "product": "71cb311e7161d2da",
- "calls": 35,
- "refused": 3,
+ "tests": "488110dfc19cba95",
+ "product": "6b67e7d5407d1430",
+ "calls": 43,
+ "refused": 4,
  "claims": [
   {
    "claim": "A temple goes from three to five bays through the server, and the five gaps between its front posts are equal to a millimetre, measured by a separate reader in the saved file",
@@ -107,6 +107,37 @@
    "line": "assert read(\"6-after-refusals.blend\")[\"objects\"] == last[\"objects\"], \"a refused request changed the scene\"",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "Inside a batch, a building request that wrote nothing says so, and a fault the building check found is named",
+   "line": "assert \"nothing was written\" in said and \"Lost barrel\" in said, said",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Adding a box named like a house points to the tool that makes a whole one",
+   "line": "assert \"building_make\" in tool(\"add_primitive\", kind=\"cube\", name=\"House 1\", size=1, location=[200, 0, 0.5])[\"tip\"]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A house in a town can be changed by the name its parts carry in the scene, such as market.3",
+   "line": "assert one[\"changed\"] and one[\"house\"] == \"market.3\" and one[\"lots\"][\"3\"] == \"shop\" and all(i.startswith(\"market.3\") for i in one[\"updated\"]), one",
+   "times": 1,
+   "checks": [
+    {
+     "what": "one['house']",
+     "measured": "market.3",
+     "is": "==",
+     "limit": "market.3"
+    },
+    {
+     "what": "one['lots']['3']",
+     "measured": "shop",
+     "is": "==",
+     "limit": "shop"
+    }
+   ]
   }
  ]
 }

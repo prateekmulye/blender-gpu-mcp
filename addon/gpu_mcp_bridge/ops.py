@@ -453,7 +453,7 @@ def op_list_objects(args):
     return page
 
 
-_BUILDING = re.compile(r"(?i)(house|temple|cottage|barn|shop|stall|pagoda|workshop|building)")
+_BUILDING = r"(?i)(house|temple|cottage|barn|shop|stall|pagoda|workshop|building)"
 
 
 def op_add_primitive(args):
@@ -489,7 +489,7 @@ def op_add_primitive(args):
         out = _placed(o, args, new=True)
         if taken:
             out["note"] = f"{name} already existed, so this is a second object called {o.name}. Use transform to change {name}"
-        if _BUILDING.search(name):
+        if re.search(_BUILDING, name):
             out["tip"] = "a building made of boxes is hard to change. building_make makes a whole house, temple, stall or shop from one line, and town_make a market or village. find_tools shows both"
         return out
     except OpError:

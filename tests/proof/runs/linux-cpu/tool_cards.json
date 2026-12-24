@@ -1,18 +1,18 @@
 {
  "suite": "tests/tool_cards.py",
  "command": "python3 tests/tool_cards.py target/release/blender-gpu-mcp",
- "date": "2026-12-23 23:51 UTC",
+ "date": "2026-12-24 01:00 UTC",
  "seconds": 4,
- "commit": "ff5a72b9bdf0",
+ "commit": "f1a23d79d8c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "8c1ed0c8dca2931b",
- "product": "1da7da4c17a16237",
+ "product": "afe2c783e3c2147b",
  "calls": 281,
  "refused": 2,
  "claims": [

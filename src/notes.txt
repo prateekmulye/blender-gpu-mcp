@@ -277,6 +277,6 @@ arrange | transform: one object by numbers; scatter: many copies | objects | lay
 layout_check | scene_check: what the camera sees; mesh_info: faults inside one mesh | objects | - | Looks only.
 frame_check | scene_check: one camera in words; solve_camera: match a photo | camera | - | Looks only.
 review_sheet | render: one picture; world_options: versions of a change | objects | - | Pictures only.
-building_make | town_make: streets with many buildings; prop_new: a single prop; precise_model: exact machined parts; world_apply: the land around it | - | building_check, render | A new world is made for it if there is none. If hand work would be lost it writes nothing and asks.
+building_make | town_make: streets with many buildings; prop_new: a single prop; precise_model: exact machined parts; world_apply: the land around it | - | building_check, render | A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
 town_make | building_make: one building, or one lot by its own settings; world_apply: hills, streams and plants | - | building_check, render | Small towns, not cities. More houses leave the ones there are in place.
-building_check | layout_check: any objects, not only buildings; scene_check: what the camera sees | building or town | - | Looks only.
+building_check | layout_check: any objects, not only buildings; scene_check: what the camera sees | building or town | - | Looks only. Walks outdoors to each door, not through rooms.

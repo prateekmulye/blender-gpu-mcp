@@ -1,18 +1,18 @@
 {
  "suite": "tests/look.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/look.py",
- "date": "2026-12-23 23:14 UTC",
- "seconds": 4,
- "commit": "84eb17547799",
+ "date": "2026-12-24 01:09 UTC",
+ "seconds": 3,
+ "commit": "f1a23d79d8c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "56a11725b078fffe",
- "product": "0275a7b1da8c97a6",
+ "tests": "7e48d579d8389fd3",
+ "product": "6b67e7d5407d1430",
  "calls": 0,
  "refused": 0,
  "claims": [
