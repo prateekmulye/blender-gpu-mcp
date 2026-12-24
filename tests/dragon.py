@@ -50,6 +50,8 @@ s("mesh_from_data", name="Meadow", vertices=[[3 * x - 60, 3 * y - 60, .2 * math.
   faces=[[y * n + x, y * n + x + 1, y * n + n + x + 1, y * n + n + x] for y in range(n - 1) for x in range(n - 1)])
 
 # ---- the far country
+s("mountains_new", ok=False, ground="Meadow", nearest=300, farthest=200)
+assert "no material" in s("mountains_new", ok=False, ground="Meadow", lake={"level": 0, "from_y": -60, "x": [-9, 9], "material": "Nobody's water"})
 land = s("mountains_new", ground="Meadow", seed=3, count=6, detail=0.3, plants=0.002, land_plants=0.0005, clear_views=[{"toward": [0, -1], "degrees": 15}])
 s("mountains_new", ok=False, ground="Meadow")
 s("mountains_new", ok=False, ground="Nothing", name="Other")
@@ -103,6 +105,11 @@ assert kept[1] and kept[1][0]["users"] == 1, kept
 s("dragon_act", **{**score, "fish": [*score["fish"], {"name": "Snack", "eaten": [6]}]})
 assert played() == kept, "an artist's action with the name of ours must stay"
 s("dragon_act", ok=False, **{**score, "fish": [{"name": "Snack", "eaten": [6]}, {"name": "Snack", "eaten": [7]}]})
+late = json.loads(json.dumps(score))
+late["fish"][1]["leap"]["caught"] = 15
+s("dragon_act", ok=False, **late)
+s("dragon_act", ok=False, **{**score, "fish": [{"name": "Idle"}]})
+assert played() == kept
 
 # ---- a second dragon that watches and bites the first
 s("dragon_new", name="Rival", detail=0.4, length=39)
@@ -112,6 +119,9 @@ s("dragon_new", name="Unflown", detail=0.4, air_of="Mountains")
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Unflown"}))
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Long", "bone": "wing"}))
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch())
+s("dragon_act", dragon="Unflown", seconds=.5, path=[{"t": 0, "at": [30, 0, 9]}, {"t": .5, "at": [30, -2, 9]}])
+still = s("dragon_act", dragon="Unflown", seconds=2, path=[{"t": 0, "at": [30, 0, 9]}, {"t": 2, "at": [30, 0, 9]}], swim=[{"t": 0, "do": "perch"}])
+assert all(isinstance(still[k], (int, float)) and still[k] == still[k] for k in ("head_off_target_cm", "most_pull_g")), still
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=[{"t": 0, "do": "ahead", "follow": {"dragon": "Long"}}])
 s("dragon_act", dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Long", "bone": "spine.4"}))
 assert "fish of Long" in s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, fish=[{"name": "Snack", "eaten": [1]}])
@@ -124,7 +134,7 @@ s("water_spray", ok=False, name="Splash", splashes=[{"t": 1, "at": [0, 0, W]}])
 s("water_spray", ok=False, name="Air", splashes=[{"t": 1, "object": "Long", "bone": "wing"}])
 s("mesh_from_data", name="Tufts", vertices=[[x, y, 0] for x in range(-30, 31, 10) for y in range(-30, 31, 10)])
 under = s("plants_clear", plants="Tufts", under="Lake", only_count=True)
-assert under == {"plants": "Tufts", "would_clear": 25, "left": 24} or under["would_clear"] + under["left"] == 49, under
+assert 9 <= under["would_clear"] <= 25 and under["would_clear"] + under["left"] == 49, under     # 9 well inside the lake, 16 more on its rim
 gone = s("plants_clear", plants="Tufts", under="Lake")
 assert gone["cleared"] == under["would_clear"], gone
 assert s("plants_clear", plants="Tufts", under="Lake")["cleared"] == 0

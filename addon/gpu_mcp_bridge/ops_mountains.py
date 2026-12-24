@@ -339,10 +339,16 @@ def op_mountains_new(args):
         lake = {"length": 900.0, "width": 420.0, "bend": 0.0, **lake}
     if name in bpy.data.collections:
         raise OpError(f"{name} exists already; move its mountains by hand or choose another name")
+    if lake and lake.get("material") and lake["material"] not in bpy.data.materials:
+        raise OpError(f"no material named {lake['material']}")
     ring, mid = _edge_loop(ground)
     span = float(np.abs(ring[:, :2] - mid).max())
     if near < span * 1.42:
         near = span * 1.42
+    if far <= near:
+        if args.get("farthest") is not None:
+            raise OpError(f"farthest must lie beyond nearest, which is {near:.0f} m here")
+        far = near + 940
     level = float(lake["level"]) if lake else float(ring[:, 2].min())
     sun = next((o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN"), None)
     way = tuple((sun.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()) if sun else (.5, -.6, .6)
@@ -461,8 +467,6 @@ def _outer_water(name, lake, level, look, mid, span):
     d = me.attributes.new("depth", "FLOAT", "POINT")
     d.data.foreach_set("value", (5.2 * smooth(inside, -1, 26)).ravel()[used].astype("f"))
     like = bpy.data.materials.get(lake.get("material") or "")
-    if lake.get("material") and like is None:
-        raise OpError(f"no material named {lake['material']}")
     if like:
         mat = like.copy()
         mat.name = f"{name} Water"

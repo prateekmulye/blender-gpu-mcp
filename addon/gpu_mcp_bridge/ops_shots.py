@@ -290,7 +290,7 @@ def op_sun_glow(args):
     if args.get("from_t") is not None or args.get("to_t") is not None:
         fps = scene.render.fps / scene.render.fps_base
         start = _int(args, "frame_start", scene.frame_start, -100000, 1000000)
-        for hide, when in ((True, -1e6), (False, args.get("from_t")), (True, args.get("to_t"))):
+        for hide, when in ((args.get("from_t") is not None, -1e6), (False, args.get("from_t")), (True, args.get("to_t"))):
             if when is None:
                 continue
             at = max(-100000, start + int(round(float(when) * fps)))

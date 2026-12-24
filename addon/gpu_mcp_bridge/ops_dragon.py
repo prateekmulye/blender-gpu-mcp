@@ -563,7 +563,18 @@ def _key(ob, name, curves, frames):
     return act
 
 
-def _own_fish(rows, rig):
+def _catch_head(rows):
+    """How the head goes for a fish that is caught in the air."""
+    out = []
+    for r in rows or []:
+        j = r.get("leap")
+        if j and not j.get("missed"):
+            c, at = float(j["caught"]), [float(x) for x in j["at"]]
+            out += [{"t": c - .85, "take": .55, "do": "track", "at": at}, {"t": c - .36, "take": .36, "do": "bite", "at": at}]
+    return out
+
+
+def _own_fish(rows, rig, seconds):
     """Stops before anything changes when a fish has the name of something this tool did not make for this dragon."""
     names = [r["name"] for r in rows]
     if len(set(names)) < len(names):
@@ -571,6 +582,11 @@ def _own_fish(rows, rig):
     for r in rows:
         if not r.get("leap") and not r.get("eaten"):
             raise OpError(f"fish {r['name']} needs eaten or leap")
+        j = r.get("leap")
+        if j:
+            t0, tc = float(j["t"]), float(j["caught"])
+            if not 0 <= t0 < tc or (tc > seconds and not j.get("missed")):
+                raise OpError(f"fish {r['name']} must leap at 0 or later and be caught after that, within the {seconds:g} seconds")
         ob = bpy.data.objects.get(r["name"])
         if ob is None:
             continue
@@ -614,9 +630,10 @@ def _flight_of(rig, fps, F, shift):
         n = int(round(float(text.get("seconds", 10)) * fps)) + 1
         head = [{"t": r["t"], "take": r.get("take", 1), "do": "ahead"} if r.get("follow") else r for r in text.get("head") or [{"t": 0, "do": "ahead"}]]
         score = {"path": [(float(p["t"]), p["at"]) for p in text["path"]], "swim": _times(text.get("swim") or [{"t": 0, "do": "cruise"}], "swim"),
-                 "head": _times(head, "head"), "water": text.get("water_level", 0.0)}
-        if text.get("afloat"):
-            score["afloat"] = [(float(r["t"]), float(r.get("take", 1)), float(r["to"])) for r in text["afloat"]]
+                 "head": sorted(_times(head + _catch_head(text.get("fish")), "head"), key=lambda k: k[0]), "water": text.get("water_level", 0.0)}
+        for k in ("afloat", "hold"):
+            if text.get(k):
+                score[k] = [(float(r["t"]), float(r.get("take", 1)), float(r["to"])) for r in text[k]]
         for old in [k for k in _flown if k[0] == rig.name]:
             del _flown[old]
         _flown[key] = dm.fly(score, fps, n, size)["pos"]
@@ -654,7 +671,7 @@ def op_dragon_act(args):
     seconds = _num(args, "seconds", 10, .5, 600)
     F = int(round(seconds * fps)) + 1
     size = rig.scale[0]
-    _own_fish(args.get("fish", []), rig)
+    _own_fish(args.get("fish", []), rig, seconds)
     way = args.get("path") or []
     if len(way) < 2:
         raise OpError("path needs at least two points: {t, at}")
@@ -680,9 +697,8 @@ def op_dragon_act(args):
             leaps.append((r, float(j["t"]), float(j["caught"]), p0, v0))
             if j.get("missed"):
                 continue
-            c = float(j["caught"])
-            score["head"] += [(c - .85, .55, {"do": "track", "at": p1.tolist()}), (c - .36, .36, {"do": "bite", "at": p1.tolist()})]
-            score["jaw"].append((c + .03, 34, .42))
+            score["jaw"].append((float(j["caught"]) + .03, 34, .42))
+    score["head"] += _times(_catch_head(args.get("fish")), "head") if _catch_head(args.get("fish")) else []
     score["head"].sort(key=lambda k: k[0])
     try:
         out = dm.fly(score, fps, F, size)

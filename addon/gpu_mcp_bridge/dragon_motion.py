@@ -161,8 +161,11 @@ def _travel(score, frames, fps):
     sk = np.interp(u, many, s)
     fine = np.arange(tk[0], tk[-1] + 1e-9, 1 / 96)
     when = blur(_steady(fine, tk, sk), .30, 96)
-    speed_end = (when[-60] - when[-61]) * 96
-    when = np.where(fine > tk[-1] - .8, np.maximum(when, when[-77] + speed_end * (fine - fine[-77])), when) if len(fine) > 80 else when
+    if len(fine) > 80:
+        speed_end = (when[-60] - when[-61]) * 96
+        when = np.where(fine > tk[-1] - .8, np.maximum(when, when[-77] + speed_end * (fine - fine[-77])), when)
+    else:                                                   # too short for an end of its own
+        speed_end = (when[-1] - when[-2]) * 96
     t = np.arange(frames) / fps
     here = np.interp(t, fine, when)
     here = here + np.maximum(t - fine[-1], 0) * speed_end
@@ -350,7 +353,7 @@ def fly(score, fps, frames, size=1.0):
     d0 = unit(np.einsum("fij,fj->fi", soft, rise) * H[:, 8:9] + unit(front[:, 1] - base) * (1 - H[:, 8:9]))
     lim = .955 * total
     short = np.where(dist > lim, lim + (total * .985 - lim) * np.tanh((dist - lim) / (total * .1)), dist)
-    end = base + way_ * (short / dist)[:, None]
+    end = base + way_ * (short / np.maximum(dist, 1e-9))[:, None]
     d1 = unit(np.einsum("fij,j->fi", Rh, unit(A(0, -1, .10))) + .45 * unit(way_))
     lo, hi = np.full(frames, .02), np.full(frames, 6.0) * size
     u = np.linspace(0, 1, 41)

@@ -2,6 +2,8 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene: {"ok":true}
 ok  render_settings: {"fps":24,"frames":[1,48],"look":"None","set":["fps","frame_range"],"view":"AgX"}
 ok  mesh_from_data: {"faces":1600,"name":"Meadow","repaired":false,"verts":1681}
+err mountains_new: farthest must lie beyond nearest, which is 300 m here
+err mountains_new: no material named Nobody's water
 ok  mountains_new: {"collection":"Mountains","land":"Mountains Land","mountains":6,"nearest_m":561.8,"note":"every mountain is an object: move, turn or scale it by hand; its bushes follow. 
 err mountains_new: Mountains exists already; move its mountains by hand or choose another name
 err mountains_new: no object named 'Nothing'. The scene has: Meadow, Mountains Land, Mountains 01, Mountains 02, Mountains 03, Mountains 04, Mountains 05, Mountains 06
@@ -32,11 +34,16 @@ ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"f
 ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm":2.6,"name":"Leaper"},{"name":"Snack"}],"frames":[1,337],"head_off_target_cm":66.7,"most_lean_deg":0.5,"mo
 ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[226,281],"name":"Long Fire Burn","users":1},{"f
 err dragon_act: each fish needs its own name
+err dragon_act: fish Leaper must leap at 0 or later and be caught after that, within the 14 seconds
+err dragon_act: fish Idle needs eaten or leap
+ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[226,281],"name":"Long Fire Burn","users":1},{"f
 ok  dragon_new: {"armature":"Rival","bones":94,"length_m":39,"objects":["Rival Body","Rival Mane"],"vertices":102804}
 ok  dragon_new: {"armature":"Unflown","bones":94,"length_m":26,"objects":["Unflown Body","Unflown Mane"],"vertices":102804}
 err dragon_act: follow names a dragon that has no flight yet: give that one its dragon_act first, then this one again
 err dragon_act: Long has no bone wing
 err dragon_act: track needs at or follow
+ok  dragon_act: {"dragon":"Unflown","fish":[],"frames":[1,13],"head_off_target_cm":0,"most_lean_deg":1.7,"most_pull_g":0.31,"speed_m_s":[1.9,2.4],"splashes":[]}
+ok  dragon_act: {"dragon":"Unflown","fish":[],"frames":[1,49],"head_off_target_cm":0,"most_lean_deg":0,"most_pull_g":0,"speed_m_s":[0,0],"splashes":[]}
 err dragon_act: follow goes with track or bite
 ok  dragon_act: {"dragon":"Rival","fish":[],"frames":[1,145],"head_off_target_cm":81.3,"most_lean_deg":0,"most_pull_g":0.08,"speed_m_s":[3.9,4],"splashes":[]}
 err dragon_act: Snack is a fish of Long; give this one another name. Nothing was changed
@@ -75,5 +82,5 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":11.77,"si
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":11.2,"siz
 DRAGON CHECK PASSED

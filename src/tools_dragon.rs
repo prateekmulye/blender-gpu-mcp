@@ -24,7 +24,7 @@ fn xy(what: &str) -> Value {
 }
 
 fn at_time(what: &str) -> Value {
-    num(-3600.0, 3600.0, what)
+    num(-3600.0, 36_000.0, what)
 }
 
 fn take() -> Value {
