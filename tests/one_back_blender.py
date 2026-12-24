@@ -99,8 +99,9 @@ class OneBack(unittest.TestCase):
     def test_a_join_is_not_half_undone(self):
         self.do("join", names=["Lamp", "Cup"])
         was = scene()
-        with self.assertRaisesRegex(ops.OpError, "Cup disappeared in the same change"):
+        with self.assertRaises(ops.OpError) as said:
             self.back("Lamp")
+        self.assertIn("Cup disappeared in the same change", str(said.exception))
         self.assertEqual(scene(), was)
 
     def test_a_parent_that_is_gone_is_not_reported_as_put_back(self):

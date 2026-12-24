@@ -595,6 +595,29 @@ class Identity(Base):
         self.assertEqual(E.entity("Vale", "bridge.deck").name, "Granddad's crossing")
         self.assertNotIn("Lantern", str(E.op_world_state({"world": "Vale"})["parts"]))
 
+    def test_an_object_the_artist_deletes_leaves_the_file(self):
+        """The world remembers what the plants keep away from. That must not keep a deleted object in the file, unseen."""
+        crate = box("Crate", (.5, .5, .5), (8, 8, 2))
+        apply(change={"layers": [{"id": "flowers", "avoid": [{"object": "Crate", "distance": 1}]}]})
+        self.assertEqual(crate.users, 1)
+        crate.name = "Granddad's crate"
+        self.assertEqual(plan(change={})["conflicts"], [])  # still known by another name
+        twin = crate.copy()
+        bpy.context.scene.collection.objects.link(twin)
+        root = E._root("Vale")
+        self.assertIs(E._named(root, "Crate"), crate)
+        # a file from before: the world held the object itself
+        root["ref Crate"] = crate
+        self.assertIs(E._named(root, "Crate"), crate)
+        apply(change={"layers": [{"id": "flowers", "times": {"density": 0.5}}]})
+        self.assertEqual(crate.users, 1)
+        with bpy.context.temp_override(selected_objects=[crate, twin]):
+            bpy.ops.object.delete()
+        path = str(Path(TMP.name) / "deleted.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        bpy.ops.wm.open_mainfile(filepath=path)
+        self.assertEqual([o.name for o in bpy.data.objects if "crate" in o.name.lower()], [])
+
     def test_a_copy_that_cannot_be_told_apart_is_asked_about(self):
         deck = E.entity("Vale", "bridge.deck")
         twin = deck.copy()

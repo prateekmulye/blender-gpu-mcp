@@ -1,9 +1,9 @@
 {
  "suite": "tests/one_back_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/one_back_blender.py",
- "date": "2026-12-24 04:18 UTC",
- "seconds": 1,
- "commit": "84b16e639b91",
+ "date": "2026-12-24 05:44 UTC",
+ "seconds": 4,
+ "commit": "dc307f5e510b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,15 +11,15 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "97e225f5b2c6406c",
- "product": "fd477ad84cecbc19",
+ "tests": "1abce2eb7a51cc77",
+ "product": "b78ca6c42aa1fdb9",
  "calls": 0,
  "refused": 0,
  "claims": [
   {
    "claim": "What was changed by hand since is kept and named when an object goes back",
    "line": "self.assertEqual((got[\"changed_since\"], list(got[\"put_back\"])), ([\"location\"], [\"scale\"]))",
-   "times": 1,
+   "times": 2,
    "checks": [
     {
      "what": "(got['changed_since'], list(got['put_back']))",
@@ -48,6 +48,33 @@
    "line": "self.assertEqual(scene(), first)",
    "times": 8,
    "checks": []
+  },
+  {
+   "claim": "Undo of one object after a join is refused whole, so the joined part is never lost unseen",
+   "line": "self.assertIn(\"Cup disappeared in the same change\", str(said.exception))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Hand work on an object is kept when the assistant's change to it is taken back",
+   "line": "self.assertEqual(tuple(bpy.data.objects[\"Lamp\"].location), (7, 7, 7))",
+   "times": 2,
+   "checks": [
+    {
+     "what": "tuple(bpy.data.objects['Lamp'].location)",
+     "measured": [
+      7.0,
+      7.0,
+      7.0
+     ],
+     "is": "==",
+     "limit": [
+      7,
+      7,
+      7
+     ]
+    }
+   ]
   }
  ]
 }

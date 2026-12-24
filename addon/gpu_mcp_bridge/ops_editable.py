@@ -18,6 +18,7 @@ import io
 import json
 import math
 import os
+import uuid
 
 import bpy
 import mathutils
@@ -37,6 +38,7 @@ from . import shapes as S
 from .ops import OpError, _choice, _name, _obj, _path, _scene, progress
 from .ops_check import SAMPLES, _points, _spread
 
+REF = "bgmcp_known"  # on an artist's object that a world's plants keep away from or grow on
 TAG = "bgmcp_part"  # "<world id>/<part id>" on everything a world made
 BOOK = "bgmcp_world"
 HISTORY = 20
@@ -497,10 +499,25 @@ def _outline(o):
 def _named(root, name):
     """An artist's object by the name in the description, even after it was renamed."""
     o = root.get("ref " + name) if root is not None else None
+    if isinstance(o, str):
+        got = [q for q in bpy.data.objects if q.get(REF) == o and q.users_scene]
+        o = _first(got) or next((q for q in got if q.name == name), None)
     if isinstance(o, bpy.types.Object) and o.users_scene:
         return o
     o = bpy.data.objects.get(name)
     return o if o is not None and (o.users_scene or root is None or name in _scene().objects) else None
+
+
+def _remember(root, name, o):
+    """Know this object by a mark on it. A pointer would keep it in the file, unseen, after the artist deletes it."""
+    if o.library is not None:
+        root["ref " + name] = ""  # its name is the library's, and nothing can be written on it
+        return None
+    fresh = not isinstance(o.get(REF), str)
+    if fresh:
+        o[REF] = uuid.uuid4().hex[:12]
+    root["ref " + name] = o[REF]
+    return o if fresh else None
 
 
 def _need(root, name):
@@ -2509,16 +2526,26 @@ def _commit(p, summary, show=None):
         steps = book["history"] + book["redo"]
         used = {h["frozen"] for s in [p.spec, *(x["spec"] for x in steps)] for h in s["hold"]} | {v for f in [p.first, *(x["first"] for x in steps)] for v in f.values()}
         book["blobs"] = {k: v for k, v in p.blobs.items() if k in used}
-        had = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}
+        had, marked = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}, []
 
         def undo_refs():
-            for k in [k for k in p.root.keys() if k.startswith("ref ") and k not in had]:
+            for o in marked:
+                del o[REF]
+            for k in [k for k in p.root.keys() if k.startswith("ref ")]:
                 del p.root[k]
-        if not fresh:
+            for k, v in had.items():
+                p.root[k] = v
+        if fresh:
+            p.back.append(lambda: [o.pop(REF) for o in marked])
+        else:
             p.back.append(undo_refs)
             p.back.append(lambda: p.root.__setitem__(BOOK, before))
-        for name, o in p.refs.items():
-            p.root["ref " + name] = o
+        held = {k[4:]: o for k, o in had.items() if isinstance(o, bpy.types.Object)}  # a file from before
+        for name, o in {**held, **p.refs}.items():
+            if o.users_scene:
+                marked += filter(None, [_remember(p.root, name, o)])
+            else:
+                del p.root["ref " + name]
         p.root[BOOK] = json.dumps(book)
         if show is not None:
             for store, x in p.drop:

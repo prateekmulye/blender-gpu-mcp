@@ -1,20 +1,20 @@
 {
  "suite": "tests/live_hands.py",
  "command": "python3 tests/live_hands.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 05:14 UTC",
- "seconds": 88,
- "commit": "f71e38306e8e",
+ "date": "2026-12-24 05:38 UTC",
+ "seconds": 159,
+ "commit": "dc307f5e510b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "d74f539d333ffed0",
- "product": "b8fa7cce56a3e30d",
- "calls": 51,
- "refused": 7,
+ "tests": "50a7759239044f1f",
+ "product": "b78ca6c42aa1fdb9",
+ "calls": 65,
+ "refused": 11,
  "claims": [
   {
    "claim": "In the open window, what the artist changes by hand is told to the assistant in words, without a picture",

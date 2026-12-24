@@ -1,32 +1,38 @@
-  16 s ok   nothing is said about hands when nobody touched the scene
-  17 s ok   a moved object is told in words
-  17 s ok   and only once
-  17 s ok   color, removing and adding are told
-  18 s ok   a step on what they changed unseen is refused, and says what changed
-  18 s ok   their change stands
-  40 s ok   also after a pause
-  42 s ok   a step on something else goes on, and tells
-  42 s ok   the earlier saves are still there to go back to
-  43 s ok   undo takes back only the assistant's step
-  44 s ok   redo brings it back
-  45 s ok   undo is refused when it would drop their work
-  46 s ok   also when a later step was taken back first
-  47 s ok   an all-or-nothing batch that fails keeps their work
-  48 s ok   the artist is dragging
-  48 s ok   reading goes on meanwhile
-  50 s ok   a change waits
-  50 s ok   and is made once they let go
-  72 s ok   with a shape open for editing it is refused in words
-  72 s ok   and the mode is left alone
-  72 s ok   the edited shape is told
-  75 s ok   a shape left open and forgotten is closed with their work in it
-  77 s ok   the saved file opens with Blender's usual layout
-  77 s ok   and the big view is back
-  79 s ok   the window stays when the assistant leaves
-  79 s ok   the next session goes on in the same window
-  79 s ok   with what was done in between
-  81 s ok   and no longer says that the assistant has finished
-  81 s ok   and the view goes on following
-  81 s ok   also after the server was killed
-  88 s ok   after Blender died the scene comes back in a new window
+  44 s ok   nothing is said about hands when nobody touched the scene
+  47 s ok   a moved object is told in words
+  47 s ok   and only once
+  50 s ok   color, removing and adding are told
+  51 s ok   a step on what they changed unseen is refused, and says what changed
+  51 s ok   their change stands
+  73 s ok   also after a pause
+  75 s ok   a step on something else goes on, and tells
+  75 s ok   the earlier saves are still there to go back to
+  76 s ok   undo takes back only the assistant's step
+  76 s ok   redo brings it back
+  77 s ok   undo is refused when it would drop their work
+  78 s ok   also when a later step was taken back first
+  80 s ok   an all-or-nothing batch that fails keeps their work
+  90 s ok   one thing goes back, and hand work from before stays
+  94 s ok   hand work on it that was not seen is told first
+  95 s ok   then it goes back, and hand work from after stays
+ 103 s ok   the same setting goes back to what the artist made it
+ 103 s ok   and not behind it
+ 109 s ok   a modifier they tuned is left alone
+ 110 s ok   the artist is dragging
+ 111 s ok   reading goes on meanwhile
+ 113 s ok   a change waits
+ 114 s ok   and is made once they let go
+ 136 s ok   with a shape open for editing it is refused in words
+ 136 s ok   and the mode is left alone
+ 137 s ok   the edited shape is told
+ 141 s ok   a shape left open and forgotten is closed with their work in it
+ 143 s ok   the saved file opens with Blender's usual layout
+ 143 s ok   and the big view is back
+ 145 s ok   the window stays when the assistant leaves
+ 146 s ok   the next session goes on in the same window
+ 146 s ok   with what was done in between
+ 148 s ok   and no longer says that the assistant has finished
+ 148 s ok   and the view goes on following
+ 150 s ok   also after the server was killed
+ 157 s ok   after Blender died the scene comes back in a new window
 all passed

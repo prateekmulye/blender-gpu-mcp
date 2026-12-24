@@ -5,8 +5,12 @@
    "ok": 1,
    "refused": 0
   },
+  "add_modifier": {
+   "ok": 1,
+   "refused": 0
+  },
   "add_primitive": {
-   "ok": 6,
+   "ok": 7,
    "refused": 0
   },
   "batch": {
@@ -14,11 +18,11 @@
    "refused": 1
   },
   "checkpoint": {
-   "ok": 3,
-   "refused": 2
+   "ok": 6,
+   "refused": 5
   },
   "list_objects": {
-   "ok": 26,
+   "ok": 29,
    "refused": 0
   },
   "render": {
@@ -42,8 +46,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 9,
-   "refused": 4
+   "ok": 15,
+   "refused": 5
   }
  }
 }

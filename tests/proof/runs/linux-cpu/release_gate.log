@@ -1,5 +1,5 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.8 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend 0.6 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
 ok  exact_find 0.0 s: {"found":1,"notes":[],"points":[{"at":[-0.6702,0,4.299],"is":"last point, an open end","target":"objects/Port whip/data/splines/0/bezier_points/3"}],"
 ok  exact_plan 0.0 s: {"also":{"surface":{"most_mm":10,"of":37,"points_moved":12}},"changes":[{"from":[0,0,3],"to":[0.0064,0,3.002],"what":"co"},{"from":[0,-0.2,2.7],"to":[
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
@@ -15,14 +15,14 @@ ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_fil
 err exact_apply 0.0 s: nothing was written: this plan is stale. Different now: where the object stands. The same wish would now do this: {"target": "objects/Port whip/data/s
 ok  save_blend 0.0 s: {"output":"trap3-after.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
-err set_props 0.0 s: objects/Port whip/data/splines/0/bezier_points/4: nothing named 4
+err set_props 0.0 s: Not done yet, nothing was changed: more than one thing here could be meant. It could be Port whip (at -2, 0, 0) or Star whip (at 2, 0, 0). If the pers
 err set_props 0.0 s: objects/Port whip/data/splines/1/bezier_points/0: nothing named 1
 err set_props 0.0 s: objects/Port wip: nothing named 'Port wip'
 ok  save_blend 0.0 s: {"output":"wrong-address.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":7,"scene":"Scene","worlds_you_can_edit":[]}
 ok  exact_find 0.0 s: {"copies":[{"at":[2,2,0],"is":"one of 100 copies on Grid, showing Rock","mm_away":0,"target":"objects/Grid/copies/44/at:2,2,0"}],"found":1,"notes":["a
 ok  exact_plan 0.0 s: {"also":{"copies":{"changed":1,"of":100}},"changes":[{"from":[1,1,1],"to":[2,2,2],"what":"size"}],"conflicts":[],"do":"change","frames":{"from":1,"to"
-ok  exact_apply 0.0 s: {"also":{"copies":{"changed":1,"of":100}},"changed":true,"changes":[{"from":[1,1,1],"to":[2,2,2],"what":"size"}],"conflicts":[],"do":"change","frames"
+ok  exact_apply 0.1 s: {"also":{"copies":{"changed":1,"of":100}},"changed":true,"changes":[{"from":[1,1,1],"to":[2,2,2],"what":"size"}],"conflicts":[],"do":"change","frames"
 ok  save_blend 0.0 s: {"output":"grid-big.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","exact_edits_that_lost_their_place":[{"about":"objects/Grid/copies/44/at:2,2,0","id":"big","problem":"big: the scatter of Grid was 
 ok  exact_plan 0.0 s: {"also":{"surface":{"most_mm":10,"of":37,"points_moved":12}},"changes":[{"from":[0,0,3],"to":[0.0064,0,3.002],"what":"co"},{"from":[0,-0.2,2.7],"to":[
@@ -36,16 +36,16 @@ ok  look_apply 0.0 s: {"added":[],"changed":true,"changed_ids":[],"changes":[{"d
 ok  exact_plan 0.0 s: {"also":{"surface":{"most_mm":10,"of":37,"points_moved":12}},"changes":[{"from":[0.0064,0.25,3.002],"to":[0,0.25,3],"what":"co"},{"from":[0.0064,-0.2,
 ok  exact_apply 0.0 s: {"also":{"surface":{"most_mm":10,"of":37,"points_moved":12}},"changed":true,"changes":[{"from":[0.0064,0.25,3.002],"to":[0,0.25,3],"what":"co"},{"from
 ok  save_blend 0.0 s: {"output":"taken-out.blend"}
-ok  open_blend 0.1 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
 err scatter 0.0 s: count 5 is over max 3, so nothing was made; lower count or raise max
 ok  save_blend 0.0 s: {"output":"over.blend"}
-ok  scatter 0.1 s: {"area_m2":400,"dropped":{},"instances":300,"layer":"Stones","lod_levels":1,"per_m2":0.75,"per_object":{"Rock":300}}
+ok  scatter 0.0 s: {"area_m2":400,"dropped":{},"instances":300,"layer":"Stones","lod_levels":1,"per_m2":0.75,"per_object":{"Rock":300}}
 ok  save_blend 0.0 s: {"output":"stones.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
 ok  world_report 0.0 s: {"bounds":[[-10.4161,-10.4226,-0.5828],[10.4105,30.2,4.299]],"complete":false,"farthest_from_camera":51.6901,"how_to_read":"null means not known; the 
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
-ok  render_animation 1.0 s: {"device":"CPU","engine":"cycles","files":["film/old_0001.png","film/old_0002.png","film/old_0003.png","film/old_0004.png","film/old_0005.png","film/o
+ok  render_animation 1.9 s: {"device":"CPU","engine":"cycles","files":["film/old_0001.png","film/old_0002.png","film/old_0003.png","film/old_0004.png","film/old_0005.png","film/o
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
-ok  render_animation 0.5 s: {"device":"CPU","engine":"cycles","files":["film/new_0001.png","film/new_0002.png","film/new_0003.png","film/new_0004.png","film/new_0005.png","film/n
-ok  render_animation 0.8 s: {"device":"CPU","engine":"cycles","files":["film/full_0001.png","film/full_0002.png","film/full_0003.png","film/full_0004.png","film/full_0005.png","f
+ok  render_animation 0.8 s: {"device":"CPU","engine":"cycles","files":["film/new_0001.png","film/new_0002.png","film/new_0003.png","film/new_0004.png","film/new_0005.png","film/n
+ok  render_animation 1.7 s: {"device":"CPU","engine":"cycles","files":["film/full_0001.png","film/full_0002.png","film/full_0003.png","film/full_0004.png","film/full_0005.png","f
 release gate: ok

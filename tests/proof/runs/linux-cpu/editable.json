@@ -1,18 +1,18 @@
 {
  "suite": "tests/editable.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
- "date": "2026-12-24 05:13 UTC",
- "seconds": 36,
- "commit": "c066a0449180",
+ "date": "2026-12-24 05:50 UTC",
+ "seconds": 66,
+ "commit": "dc307f5e510b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "49e3a528f3dacf35",
- "product": "117b6d8c924254d4",
+ "tests": "19faade5ca42fc95",
+ "product": "3e62c58be38cf600",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -145,6 +145,19 @@
    "line": "self.assertEqual(rows[\"flowers\"][\"your_copies\"], [{\"object\": twin.name, \"on_top_of_the_first\": True}])",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "An object the artist deletes leaves the file, also when the world's plants kept away from it",
+   "line": "self.assertEqual([o.name for o in bpy.data.objects if \"crate\" in o.name.lower()], [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[o.name for o in bpy.data.objects if 'crate' in o.name.lower()]",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
   }
  ]
 }

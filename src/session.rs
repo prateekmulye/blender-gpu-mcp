@@ -983,6 +983,9 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
         if !is_mutating(t) || t == "add_primitive" {
             continue; // a new thing, or a copy, which leaves the original alone
         }
+        if step["args"]["plan"].is_string() {
+            continue; // its plan named the thing and showed the change before this call
+        }
         names.extend(
             ["name", "object"]
                 .iter()
@@ -1829,13 +1832,10 @@ fn hand_work(saves: &[(u64, PathBuf)], journal: &[Value], object: &str) -> [Vec<
         let steps = journal
             .iter()
             .filter(|e| e["seq"].as_u64().is_some_and(|s| w[0].0 < s && s <= w[1].0));
-        let (hand, tools): (Vec<&Value>, Vec<&Value>) = 
+        let (hand, tools): (Vec<&Value>, Vec<&Value>) =
             steps.partition(|e| e["tool"] == BY_HAND || reopened(e, journal));
         let full = |e: &Value| {
-            e["tool"] != BY_HAND
-                || e["args"]["names"]
-                    .as_array()
-                    .is_some_and(|n| n.len() >= 50)
+            e["tool"] != BY_HAND || e["args"]["names"].as_array().is_some_and(|n| n.len() >= 50)
         };
         if hand.iter().any(|e| names(e, object) || full(e)) {
             if tools.iter().any(|e| names(e, object)) {
@@ -1941,7 +1941,10 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
             Some(file) => format!("came with {file}, which was opened"),
             None => "was made anew".into(),
         };
-        return Err(format!("{object} {why} after step {}, so there is no earlier state of it. Nothing was changed", saves[at].0));
+        return Err(format!(
+            "{object} {why} after step {}, so there is no earlier state of it. Nothing was changed",
+            saves[at].0
+        ));
     }
     if steps.len() > 1 {
         let base = saves[at].1.clone();
