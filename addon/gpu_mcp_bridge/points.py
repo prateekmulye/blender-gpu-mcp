@@ -16,7 +16,11 @@ MOST_RING = 64  # neighbours of one mesh point that are remembered
 MOST_TRIED = 2000
 MOST_POINTS = 5_000_000
 AUTOMATIC = {"AUTO", "AUTO_CLAMPED", "VECTOR"}  # handles Blender places itself
-TAIL = re.compile(r"(?:splines/(\d+)/(?:bezier_points|points)|vertices|points)/(\d+)(?:/(handle_left|handle_right))?$")
+
+
+def tail(address):
+    """The last part of an address, the one that names a point."""
+    return re.search(r"(?:splines/(\d+)/(?:bezier_points|points)|vertices|points)/(\d+)(?:/(handle_left|handle_right))?$", address)
 
 
 def supported(data):
@@ -204,7 +208,7 @@ class Points:
 
 def read(address, data):
     """(line, index in it, handle or None) from the end of an address, or None when it does not name a point."""
-    m = TAIL.search(address)
+    m = tail(address)
     if not m or not supported(data) or (m[1] is None) == isinstance(data, bpy.types.Curve):
         return None
     return (None if m[1] is None else int(m[1])), int(m[2]), m[3]

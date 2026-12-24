@@ -142,7 +142,7 @@ def _listed(address, coll, data):
 
 def _row(k):
     """What a list that was read says about one of its rows, in the form remember keeps."""
-    side = points.TAIL.search(k)
+    side = points.tail(k)
     bare = k.removesuffix("/" + side[3]) if side and side[3] else k
     head, _, i = bare.rpartition("/")
     old = _SEEN.get(head)
@@ -325,7 +325,7 @@ def check(address, passed):
         if sig.get("list"):
             sig = _from_list(sig, pts, here)
         i, way, maybe = pts.find(sig)
-        head = k[:-len(points.TAIL.search(k)[0])]
+        head = k[:-len(points.tail(k)[0])]
         side = spot[2]
         if i is None:
             if maybe:

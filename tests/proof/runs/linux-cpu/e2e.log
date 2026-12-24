@@ -619,7 +619,7 @@ wide/single.glb
 err render: path ".bgmcp-previews/x.png" is not allowed
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene: Continuing the previous session. Resumed the scene from the autosave of step 335 (2 s ago, 92 objects).
+ok  reset_scene: Continuing the previous session. Resumed the scene from the autosave of step 334 (1 s ago, 92 objects). Not repeated, be
 ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
 ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
 ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type

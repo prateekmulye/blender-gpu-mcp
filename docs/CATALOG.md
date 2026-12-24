@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 280 | 449,944 bytes |
+| `serve --toolsets all` | Everything at once | 290 | 473,845 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -58,7 +58,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 285 | 29 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 290 | 34 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -657,7 +657,7 @@ Set any of Blender's settings on an addressed target, all or nothing, checked ag
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** `{"props": {"frame_current": 1}, "target": "scene"}`
-- **Replies with:** set, target
+- **Replies with:** changed, set, target
 - **Check with:** `describe`
 - **Limits:** All or nothing. File paths and scripts are refused.
 - **Proven for:** Hide objects from the view or the render; Lock an object against moving; Rename objects and data; Set bone thickness and envelopes; Read and change any setting in the file; Order, blend and hide mask layers; and 50 more
@@ -2822,8 +2822,8 @@ Cover a surface, or line a road, with up to 5 million instances that share their
 - **Needs first:** surface or road, and objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"along": "Town Kerbs", "name": "Lamps", "objects": ["lamp 0"], "spacing": 28}`
-- **Replies with:** dropped, instances, layer, lod_levels, lod_switch_at_scale_1, per_object
+- **Example that ran:** `{"count": 300, "name": "Stones", "objects": ["Rock"], "surface": "Floor"}`
+- **Replies with:** area_m2, dropped, instances, layer, lod_levels, per_m2, per_object
 - **Check with:** `world_report`
 - **Limits:** Copies share a mesh: scatter_to_objects frees the ones to edit.
 - **Proven for:** Scatter thousands of objects by rule, with no overlaps
@@ -2849,7 +2849,7 @@ What the world costs for the scene camera now: source objects, instances (scatte
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{}`
-- **Replies with:** bounds, complete, farthest_from_camera, instances, instances_drawn, layers, other_instancers, other_triangles, source_objects, triangles_on_screen_side, triangles_stored, triangles_without_lod
+- **Replies with:** bounds, complete, farthest_from_camera, how_to_read, instances, instances_drawn, layers, not_counted, other_instancers, other_triangles, other_triangles_counted, source_objects, triangles_on_screen_side, triangles_on_screen_side_counted, triangles_stored, triangles_stored_counted, triangles_without_lod, triangles_without_lod_counted
 - **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
@@ -2923,8 +2923,8 @@ See what look_apply would do to a hand-made material, without touching it: which
 - **Needs first:** hand-made material
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"material": "Old Brass", "object": "Lantern"}`
-- **Replies with:** adjustments, also_on, changes, conflicts, history, inputs, material, notes, object, plan, revision
+- **Example that ran:** `{"object": "Hull", "undo": true}`
+- **Replies with:** changes, conflicts, material, notes, object, plan, revision
 - **Limits:** Looks only. Colors and numbers, not normals or animated inputs.
 
 ### look_apply
@@ -2935,7 +2935,7 @@ Adjust a hand-made material without rewriting it: warmer, darker, rougher, worn 
 - **Needs first:** plan from look_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"material": "Lantern Old Brass", "object": "Lantern", "plan": "40d36bfffa209aa1dcca5912", "redo": true}`
+- **Example that ran:** `{"object": "Hull", "plan": "7e2f5a3c49163aa5ef5ed90b", "undo": true}`
 - **Replies with:** added, changed, changed_ids, changes, conflicts, material, notes, object, plan, removed, revision
 - **Check with:** `look_plan`, `render`
 - **Limits:** undo takes back only its own last change. Game files need surface_bake first.
@@ -2997,7 +2997,7 @@ Make one exact edit that was planned, or take it out again (undo) and leave all 
 - **Needs first:** plan from exact_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"plan": "db75c9d853806cea3864d6ae", "undo": "tip"}`
+- **Example that ran:** `{"plan": "bcb33a9130092002be3407f2", "undo": "tip"}`
 - **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
 - **Check with:** `exact_plan`, `exact_options`
 - **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work.
