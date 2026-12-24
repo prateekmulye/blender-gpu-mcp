@@ -2033,5 +2033,318 @@ class PictureOnly(Case):
         self.assertIsNone(bpy.context.scene.compositing_node_group)
 
 
+class PlanDependsOn(Case):
+    """A plan is only good while everything its numbers were worked out from is still so."""
+
+    def stale(self, args, change, *words):
+        was, seen_ = X.op_exact_plan(args), None
+        change()
+        bpy.context.view_layer.update()
+        seen_ = [bits(o) for o in bpy.data.objects if o.data is not None and points_of(o)]
+        said = self.no(["stale", *words], X.op_exact_apply, {**args, "plan": was["plan"]})
+        self.assertEqual(seen_, [bits(o) for o in bpy.data.objects if o.data is not None and points_of(o)])
+        return was, said
+
+    def test_the_size_of_a_unit(self):
+        o, u = curve("Antenna", WAVY), bpy.context.scene.unit_settings
+        args = {"id": "tip", "target": at(o, 6), "move": MM}
+        self.stale(args, lambda: setattr(u, "scale_length", 0.01), "how big a unit is")
+        do(**args)
+        self.close(places(o)[6], Vector(WAVY[6]) + Vector((.1, 0, 0)), 3e-7)
+        self.stale({"undo": "tip"}, lambda: setattr(u, "system", "NONE"), "how big a unit is")
+
+    def test_the_size_of_a_unit_for_a_copy_and_a_picture(self):
+        o, u = scattered(), bpy.context.scene.unit_settings
+        args = {"id": "rock", "target": rock(o), "move": MM}
+        self.stale(args, lambda: setattr(u, "scale_length", 0.01), "how big a unit is")
+        shot()
+        bpy.context.view_layer.update()
+        ball = T.box("Ball", (1, 1, 1), (0, 0, 0))
+        bpy.context.view_layer.update()
+        self.stale({"id": "lift", "target": f"objects/{ball.name}", "picture": {"exposure": 1, "radius_mm": 30}}, lambda: setattr(u, "scale_length", 0.02), "how big a unit is")
+
+    def test_a_modifier_that_was_added(self):
+        o = curve("Antenna", WAVY)
+        args = {"id": "tip", "target": at(o, 6), "move": MM}
+        before, said = self.stale(args, lambda: setattr(o.modifiers.new("Row", "ARRAY"), "count", 4), "the modifiers")
+        now = X.op_exact_plan(args)["also"]["surface"]
+        self.assertEqual(now["of"], 4 * before["also"]["surface"]["of"])
+        self.assertIn(f'"points_moved": {now["points_moved"]}', said)
+        self.stale(args, lambda: setattr(o.modifiers["Row"], "count", 5), "the modifiers")
+        self.stale(args, lambda: setattr(o.modifiers["Row"], "show_viewport", False), "the modifiers")
+
+    def test_a_thickness_that_changed(self):
+        o = curve("Antenna", WAVY)
+        for id_, args in (("tip", {"move": MM}), ("fat", {"set": {"radius": 3}})):
+            for k, v in (("bevel_depth", .02), ("bevel_resolution", 7), ("resolution_u", 5)):
+                self.stale({"id": id_, "target": at(o, 6), **args}, lambda k=k, v=v: setattr(o.data, k, v + (id_ == "fat")), "thickness")
+
+    def test_something_the_finished_surface_leans_on(self):
+        o, profile = curve("Antenna", WAVY), curve("Profile", WAVY[:3])
+        o.data.bevel_mode, o.data.bevel_object = "OBJECT", profile
+        profile.data.bevel_depth = 0
+        bpy.context.view_layer.update()
+        self.stale({"id": "tip", "target": at(o, 6), "move": MM}, lambda: setattr(profile.data, "resolution_u", 3), "the finished surface")
+
+    def test_a_modifier_beside_a_copy(self):
+        o = scattered()
+        m = o.modifiers.new("Row", "ARRAY")
+        bpy.context.view_layer.update()
+        self.stale({"id": "rock", "target": rock(o), "move": MM}, lambda: setattr(m, "count", 3), "the modifiers")
+
+    def test_what_does_not_matter_keeps_a_plan_good(self):
+        o = curve("Antenna", WAVY)
+        m = o.modifiers.new("Row", "ARRAY")
+        args = {"id": "tip", "target": at(o, 6), "move": MM}
+        plan = X.op_exact_plan(args)["plan"]
+        m.show_expanded = not m.show_expanded
+        curve("Else", WAVY)
+        o.select_set(True)
+        self.assertTrue(X.op_exact_apply({**args, "plan": plan})["changed"])
+
+
+def rock(o):
+    return X.op_exact_find({"object": o.name, "copies": True, "near": [stood(o)[4][k] for k in (3, 7, 11)], "within_mm": 1})["target"]
+
+
+def points_of(o):
+    return isinstance(o.data, (bpy.types.Curve, bpy.types.Lattice, bpy.types.Mesh))
+
+
+class LettingGo(Case):
+    """The notes of the edits must not keep alive what an artist deleted, and still find what was only renamed."""
+
+    def again(self, change=lambda: None):
+        """Save, change the file in a Blender without the add-on, and open it again."""
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "a.blend")
+            for _ in range(2):
+                bpy.ops.wm.save_as_mainfile(filepath=f)
+                bpy.ops.wm.open_mainfile(filepath=f)
+                getattr(X, "_HELD", {}).clear()
+                change()
+                change = lambda: None
+
+    def delete(self, *names):
+        """The normal delete of an artist."""
+        bpy.ops.object.select_all(action="DESELECT")
+        for n in names:
+            bpy.data.objects[n].select_set(True)
+        bpy.ops.object.delete()
+
+    def test_a_deleted_object_is_gone(self):
+        o, b = curve("Antenna", WAVY), T.box("Ball", (1, 1, 1), (0, 0, 0))
+        shot()
+        do(id="tip", target=at(o, 6), move=MM)
+        do(id="up", target="objects/Ball", move=MM)
+        X.op_exact_mark({"name": "end", "target": at(o, 6)})
+        X.op_exact_mark({"name": "ball", "target": "objects/Ball"})
+        do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        self.assertEqual((o.users, b.users), (1, 1), "only the scene's own collection may hold them")
+        self.delete("Antenna", "Ball")
+        self.assertFalse([n for n in ("Antenna", "Ball") if n in bpy.data.objects])
+        self.again()
+        self.assertFalse([n for n in ("Antenna", "Ball") if n in bpy.data.objects or n in bpy.data.curves or n in bpy.data.meshes])
+        r = X.op_exact_plan({})
+        self.assertEqual({e["id"] for e in r["edits"] if "deleted" in e["problem"]}, {"tip", "up", "lift"})
+        self.assertEqual(len([m for m in r["marks"] if "deleted" in m["problem"]]), 2)
+        self.no("deleted", X.op_exact_plan, {"undo": "tip"})
+        do(undo="lift")
+
+    def test_the_shape_it_shared_is_not_kept_either(self):
+        a = curve("A", WAVY)
+        b = bpy.data.objects.new("B", a.data)
+        bpy.context.scene.collection.objects.link(b)
+        bpy.context.view_layer.update()
+        shared = a.data.name
+        do(id="tip", target=at(a, 6), move=MM, resolve={"shared": "own"})
+        self.assertEqual(bpy.data.curves[shared].users, 1)
+        self.delete("B")
+        self.again()
+        self.assertNotIn(shared, bpy.data.curves)
+        do(undo="tip")
+        self.close(places(bpy.data.objects["A"])[6], WAVY[6], 2.4e-7)
+
+    def test_a_shared_shape_is_shared_again_after_a_rename(self):
+        a = curve("A", WAVY)
+        b = bpy.data.objects.new("B", a.data)
+        bpy.context.scene.collection.objects.link(b)
+        bpy.context.view_layer.update()
+        do(id="tip", target=at(a, 6), move=MM, resolve={"shared": "own"})
+        self.again(lambda: setattr(bpy.data.objects["B"].data, "name", "Wire"))
+        do(undo="tip")
+        self.assertEqual(bpy.data.objects["A"].data, bpy.data.objects["B"].data)
+
+    def test_a_rename_while_no_add_on_runs(self):
+        o, ball = curve("Antenna", WAVY), T.box("Ball", (1, 1, 1), (0, 0, 0))
+        was = bits(o)
+        do(id="tip", target=at(o, 6), move=MM)
+        do(id="up", target="objects/Ball", move=MM)
+        X.op_exact_mark({"name": "ball", "target": "objects/Ball"})
+
+        def change():
+            bpy.data.objects["Antenna"].name = "Mast"
+            bpy.data.objects["Ball"].name = "Hero"
+            bpy.data.objects["Hero"].location.z = 4
+            curve("Antenna", WAVY), T.box("Ball", (1, 1, 1), (0, 0, 0))
+        self.again(change)
+        r = X.op_exact_plan({})
+        self.assertEqual([e["target"].split("/")[1] for e in r["edits"]], ["Mast", "Hero"])
+        self.assertEqual(r["marks"][0]["target"], "objects/Hero")
+        do(undo="tip")
+        self.assertEqual(bits(bpy.data.objects["Mast"]), was)
+
+    def test_a_copy_an_artist_made_is_not_taken_for_it(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+
+        def twin(name=None):
+            bpy.ops.object.select_all(action="DESELECT")
+            bpy.data.objects["Antenna"].select_set(True)
+            bpy.ops.object.duplicate()
+            if name:
+                bpy.context.selected_objects[0].name = name
+        twin()
+        edits = lambda: X.op_exact_plan({})["edits"][0]
+        self.assertEqual(edits()["target"], at(o, 6))
+        o.name = "Old"  # the two change names while the add-on looks on
+        bpy.data.objects["Antenna.001"].name = "Antenna"
+        self.assertEqual(edits()["target"], at(o, 6))
+        self.delete("Old")
+        self.assertIn("deleted", edits()["problem"])
+        clean()
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+        twin()
+        self.again()
+        self.assertEqual(edits()["target"], at(bpy.data.objects["Antenna"], 6))
+        self.again(lambda: self.delete("Antenna"))
+        self.assertIn("deleted", edits()["problem"])
+
+    def test_two_that_could_be_it_are_never_guessed(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+
+        def swap():
+            bpy.ops.object.select_all(action="DESELECT")
+            bpy.data.objects["Antenna"].select_set(True)
+            bpy.ops.object.duplicate()
+            twin = bpy.context.selected_objects[0]
+            bpy.data.objects["Antenna"].name = "Left"
+            twin.name = "Antenna"
+        self.again(swap)
+        was = {n: bits(bpy.data.objects[n]) for n in ("Left", "Antenna")}
+        ask = X.op_exact_plan({"undo": "tip"})["conflicts"][0]
+        self.assertEqual((ask["id"], {c.split("/")[1] for c in ask["choices"]}), ("where", {"Left", "Antenna"}))
+        self.no("first answer", X.op_exact_apply, {"undo": "tip", "plan": X.op_exact_plan({"undo": "tip"})["plan"]})
+        self.assertIn("Left", X.op_exact_plan({})["edits"][0]["problem"])
+        do(undo="tip", resolve={"where": at(bpy.data.objects["Left"], 6)})
+        self.assertEqual(bits(bpy.data.objects["Antenna"]), was["Antenna"])
+        self.close(places(bpy.data.objects["Left"])[6], WAVY[6], 2.4e-7)
+        do(redo="tip")  # and it is known from now on
+        self.assertEqual(bits(bpy.data.objects["Left"]), was["Left"])
+
+    def test_an_edit_of_a_copy_is_the_copys_own(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.ops.object.duplicate()
+        two = bpy.context.selected_objects[0]
+        two.name = "Two"
+        do(id="other", target=at(two, 5), move=MM)
+        self.again(lambda: setattr(bpy.data.objects["Antenna"], "name", "One"))
+        self.assertEqual({e["id"]: e["target"].split("/")[1] for e in X.op_exact_plan({})["edits"]}, {"tip": "One", "other": "Two"})
+
+    def test_a_file_from_before_lets_go_when_it_is_opened(self):
+        o = curve("Antenna", WAVY)
+        was = bits(o)
+        do(id="tip", target=at(o, 6), move=MM)
+        g = bpy.context.scene[X.BOOK]["notes"]["tip"]
+        n = json.loads(g["json"])
+        n.pop("ref")
+        bpy.context.scene[X.BOOK]["notes"]["tip"] = {"json": json.dumps(n), "root": o}
+        del o[X.TAG]
+        self.assertEqual(o.users, 2)
+        X.let_go()
+        self.assertEqual(o.users, 1)
+        o.name = "Mast"
+        do(undo="tip")
+        self.assertEqual(bits(o), was)
+
+    def test_nothing_is_left_on_an_object_that_no_note_is_about(self):
+        o = curve("Antenna", WAVY)
+        do(id="tip", target=at(o, 6), move=MM)
+        X.op_exact_mark({"name": "end", "target": at(o, 6)})
+        X.op_exact_mark({"name": "tip", "remove": True})
+        self.assertIn(X.TAG, o)
+        X.op_exact_mark({"name": "end", "remove": True})
+        self.assertNotIn(X.TAG, o)
+
+
+    def test_a_full_copy_of_the_scene_has_edits_of_its_own(self):
+        o, first = curve("Antenna", WAVY), bpy.context.scene
+        was = bits(o)
+        do(id="tip", target=at(o, 6), move=MM)
+        moved = bits(o)
+        bpy.ops.scene.new(type="FULL_COPY")
+        two = bpy.context.scene
+        self.assertNotEqual(two, first)
+        name = next(q.name for q in two.objects if q.type == "CURVE")
+        self.assertNotEqual(name, "Antenna")
+        for _ in range(2):
+            self.assertEqual(X.op_exact_plan({})["edits"][0]["target"].split("/")[1], name)
+            self.again()
+        do(undo="tip")
+        self.assertEqual((bits(bpy.data.objects[name]), bits(bpy.data.objects["Antenna"])), (was, moved))
+
+
+class OnlyLooking(Case):
+    """Pictures of options leave no trace, not even a setting that was never set and now holds its own default."""
+
+    def settings(self, o, path="scene", out=None, deep=0):
+        out = {} if out is None else out
+        for q in o.bl_rna.properties:
+            k = q.identifier
+            if k == "rna_type" or q.type == "COLLECTION":
+                continue
+            v = getattr(o, k)
+            if q.type != "POINTER":
+                out[f"{path}.{k}"] = (repr(tuple(v) if getattr(q, "is_array", False) else v), o.is_property_set(k))
+            elif v is not None and not isinstance(v, bpy.types.ID) and deep < 3:
+                self.settings(v, f"{path}.{k}", out, deep + 1)
+            else:
+                out[f"{path}.{k}"] = repr(v)
+        return out
+
+    def test_the_settings_of_the_scene(self):
+        o, sc = curve("Antenna", WAVY), bpy.context.scene
+        shot()
+        im = sc.render.image_settings
+
+        def as_new():
+            pass
+
+        def exr():
+            im.file_format, im.color_mode, im.color_depth = "OPEN_EXR", "RGBA", "32"
+            im.linear_colorspace_settings.name = "ACEScg"
+
+        def film():
+            im.media_type = "VIDEO"
+        for start in (as_new, exr, film):
+            start()
+            for engine in ("cycles",):
+                was = self.settings(sc)
+                with tempfile.TemporaryDirectory() as d:
+                    home, ops.WORKSPACE = ops.WORKSPACE, d
+                    try:
+                        X.op_exact_options({"id": "tip", "target": at(o, 6), "engine": engine, "samples": 1, "width": 80, "options": [{"name": "one", "move": MM}]})
+                        X.op_exact_options({"show": [at(o, 6), at(o, 5)], "engine": engine, "samples": 1, "width": 80})
+                    finally:
+                        ops.WORKSPACE = home
+                now = self.settings(sc)
+                self.assertEqual({k: (was[k], now.get(k)) for k in was if was[k] != now.get(k)}, {}, (start.__name__, engine))
+
+
 if __name__ == "__main__":
     unittest.main(argv=[__file__, *sys.argv[sys.argv.index("--") + 1:]] if "--" in sys.argv else [__file__])

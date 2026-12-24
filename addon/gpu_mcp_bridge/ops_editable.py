@@ -2726,9 +2726,13 @@ def _same_camera(args, allowed, make):
     engines = [e.identifier for e in r.bl_rna.properties["engine"].enum_items] if engine == "eevee" else []
     ident = {"cycles": "CYCLES", "workbench": "BLENDER_WORKBENCH"}.get(engine) or ("BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE")
     paths = {n: _path({"output": os.path.join(ops.WORKSPACE, folder, n + ".png")}, "output", (".png",)) for n in ["now", *names]}
-    was = [(q, k, getattr(q, k)) for q, keys in ((r, ("engine", "resolution_x", "resolution_y", "resolution_percentage", "filepath", "use_border")), (r.image_settings, ("file_format", "color_mode", "color_depth")), (sc, ("camera",)))
-           for k in keys]
-    was += [(sc.cycles, k, getattr(sc.cycles, k)) for k in ("samples", "use_denoising")] if engine == "cycles" else [(sc.eevee, "taa_render_samples", sc.eevee.taa_render_samples)] if engine == "eevee" else []
+    image = r.image_settings
+    png = image.file_format == "PNG"  # writing even the same format again sets a color space that was never chosen
+    was = [(q, k, getattr(q, k)) for q, keys in ((r, ("engine", "resolution_x", "resolution_y", "resolution_percentage", "filepath", "use_border")),
+                                                 (image, (() if png else ("media_type", "file_format")) + ("color_mode", "color_depth")), (sc, ("camera",))) for k in keys]
+    if not png:
+        was.append((image.linear_colorspace_settings, "name", image.linear_colorspace_settings.name))
+    was += [(sc.cycles, k, getattr(sc.cycles, k) if sc.cycles.is_property_set(k) else None) for k in ("samples", "use_denoising")] if engine == "cycles" else [(sc.eevee, "taa_render_samples", sc.eevee.taa_render_samples)] if engine == "eevee" else []
     tall = max(16, round(width * r.resolution_y * r.pixel_aspect_y / (r.resolution_x * r.pixel_aspect_x)))
     out = []
 
@@ -2738,7 +2742,9 @@ def _same_camera(args, allowed, make):
     try:
         r.engine = ident
         r.resolution_x, r.resolution_y, r.resolution_percentage, r.use_border, sc.camera = width, tall, 100, False, cam
-        r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth = "PNG", "RGB", "8"
+        if not png:
+            image.media_type, image.file_format = "IMAGE", "PNG"
+        image.color_mode, image.color_depth = "RGB", "8"
         if engine == "cycles":
             sc.cycles.samples, sc.cycles.use_denoising = samples, True
         elif engine == "eevee":
@@ -2754,7 +2760,10 @@ def _same_camera(args, allowed, make):
             out.append(res)
     finally:
         for q, k, v in was:  # in this order: the file format decides which depths there are
-            setattr(q, k, v)
+            if q == sc.cycles and v is None:
+                q.property_unset(k)  # it was never set, and is not now
+            elif v != "" or k != "name":
+                setattr(q, k, v)
     return {"camera": cam.name, "engine": engine, "options": out}
 
 
