@@ -22,7 +22,11 @@
    "refused": 0
   },
   "open_blend": {
-   "ok": 9,
+   "ok": 11,
+   "refused": 0
+  },
+  "render_animation": {
+   "ok": 3,
    "refused": 0
   },
   "save_blend": {

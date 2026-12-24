@@ -3,8 +3,8 @@ ok  open_blend 0.8 s: {"camera":"Camera","missing_images":[],"missing_linked_fil
 ok  exact_find 0.0 s: {"found":1,"notes":[],"points":[{"at":[9.1941,3.2102,3.1248],"is":"last point, an open end","pixel":[1121,195.9],"target":"objects/Antenna 2/data/spli
 ok  exact_find 0.0 s: {"found":1,"notes":["a pixel is not a point of a shape: these are the points nearest to it in the picture. To correct only the picture, use a mask in 
 ok  exact_find 0.0 s: {"ask":"2 points fit. Show them with exact_options (show) and ask which one is meant","found":2,"notes":[],"points":[{"at":[8.444,3.5003,1.2872],"is":
-ok  exact_options 6.0 s: {"ask":"Each picture has a ring around one point. Ask which one is meant","camera":"Camera","close_up_mm":3008.952,"points":[{"hidden_by":"Ship 2","im
-ok  exact_options 6.8 s: {"camera":"Camera","close_up_mm":60,"engine":"cycles","frame":148,"options":[{"image":"options/tip/now.png","name":"now"},{"also":{"handles_placed_aga
+ok  exact_options 8.1 s: {"ask":"Each picture has a ring around one point. Ask which one is meant","camera":"Camera","close_up_mm":3008.952,"points":[{"hidden_by":"Ship 2","im
+ok  exact_options 7.5 s: {"camera":"Camera","close_up_mm":60,"engine":"cycles","frame":148,"options":[{"image":"options/tip/now.png","name":"now"},{"also":{"handles_placed_aga
 ok  exact_plan 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/2","splines/0/bezier_points/3"],"surface":{"most_mm":1.004,"of":444,"points_moved":300}},"ch
 ok  save_blend 0.0 s: {"output":"1-shown.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":10,"scene":"Scene","worlds_you_can_edit":[]}
@@ -16,13 +16,13 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  list_objects 0.8 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (1 s ago, 10 objects). Replayed 1 later step(s): 8 exact_apply.
 ok  save_blend 0.0 s: {"output":"4-moved.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 8 (3 s ago, 10 objects). Not repeated, because they only wrote files: 4-m
+ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 8 (3 s ago, 10 objects). Not repeated, because they only wrote files: 4-m
 ok  exact_plan 0.0 s: {"edits":[{"about":"objects/Comms mast/data/splines/0/bezier_points/0","id":"tip","meaning":"1 mm measured in the world, along the X axis of Ship 2. S
 err set_props 0.0 s: objects/Antenna 2/data/splines/0/bezier_points/3: the file was worked on since you read this, and 'Antenna 2' is probably another one now. 'Comms mast
 ok  exact_plan 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.005,"of":444,"points_moved":444}},"ch
 ok  exact_apply 0.0 s: {"also":{"handles_placed_again":["splines/0/bezier_points/0","splines/0/bezier_points/1"],"surface":{"most_mm":1.005,"of":444,"points_moved":444}},"ch
 ok  save_blend 0.0 s: {"output":"6-out.blend"}
-ok  export_model 0.2 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
+ok  export_model 0.1 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
 ok  describe 0.0 s: {"props":{"radius":{"desc":"Radius for beveling","max":3.4028234663852894e+38,"min":0,"type":"float","value":1.05}},"target":"objects/Antenna 4/data/s
 ok  set_props 0.0 s: {"changed":{"name":["Antenna 4","Spare"]},"set":["name"],"target":"objects/Antenna 4"}
 ok  set_props 0.0 s: {"changed":{"name":["Antenna 3","Antenna 4"]},"set":["name"],"target":"objects/Antenna 3"}
