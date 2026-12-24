@@ -1,0 +1,23 @@
+[
+  {
+    "claim": "A flying dragon catches a leaping fish with its mouth less than 25 cm from it",
+    "test": "tests/dragon.py",
+    "line": "assert caught[\"mouth_misses_by_cm\"] < 25, caught",
+    "short": "A dragon catches its fish"
+  },
+  {
+    "claim": "The same dragon score gives the same flight twice",
+    "test": "tests/dragon.py",
+    "line": "assert again == act, \"the same score must give the same flight\""
+  },
+  {
+    "claim": "All cuts of a film come from one call, and the same call gives the same cuts again",
+    "test": "tests/dragon.py",
+    "line": "assert s(\"camera_shots\", shots=shots, replace=True) == cut"
+  },
+  {
+    "claim": "Plants under a lake are counted first, then exactly that many are taken away",
+    "test": "tests/dragon.py",
+    "line": "assert gone[\"cleared\"] == under[\"would_clear\"], gone"
+  }
+]
