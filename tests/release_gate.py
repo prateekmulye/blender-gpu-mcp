@@ -98,6 +98,30 @@ for gone in ("objects/Port whip/data/splines/0/bezier_points/4", "objects/Port w
     tool("set_props", ok=False, target=gone, props={"co": [0, 0, 9]} if "points" in gone else {"location": [0, 0, 9]})
 assert points(saved("wrong-address.blend")) == before  # an address that is not there is refused, not moved to a neighbour
 
+# An edit to one copy of an even grid. Pushed along by exactly one step, a neighbour stands where that copy stood.
+hand("""
+m = D.meshes.new("Grid"); m.from_pydata([(.5 * (i % 10), .5 * (i // 10), 0) for i in range(100)], [], []); o = D.objects.new("Grid", m); bpy.context.scene.collection.objects.link(o)
+t = D.node_groups.new("Grid", "GeometryNodeTree")
+for way in ("INPUT", "OUTPUT"): t.interface.new_socket("Geometry", in_out=way, socket_type="NodeSocketGeometry")
+a, z, on, rock = (t.nodes.new(k) for k in ("NodeGroupInput", "NodeGroupOutput", "GeometryNodeInstanceOnPoints", "GeometryNodeObjectInfo"))
+rock.inputs["Object"].default_value = D.objects["Rock"]
+for x, y in ((a.outputs[0], on.inputs["Points"]), (rock.outputs["Geometry"], on.inputs["Instance"]), (on.outputs[0], z.inputs[0])): t.links.new(x, y)
+o.modifiers.new("Copies", "NODES").node_group = t
+""", "start.blend", "grid.blend")
+BIG = """
+dg = bpy.context.evaluated_depsgraph_get()
+say = [round(v, 4) for i in dg.object_instances if i.is_instance and i.matrix_world.to_scale().x > 1.5 for v in i.matrix_world.translation]
+"""
+tool("open_blend", path="grid.blend")
+one = tool("exact_find", object="Grid", copies=True, near=[2, 2, 0], within_mm=1)["target"]
+ask = dict(id="big", target=one, set={"size": 2})
+tool("exact_apply", **ask, plan=tool("exact_plan", **ask)["plan"])
+assert hand(BIG, saved("grid-big.blend"))[:2] == [2, 2]
+hand('for v in D.objects["Grid"].data.vertices: v.co.x += .5', "grid-big.blend", "grid-pushed.blend")
+assert hand(BIG, "grid-pushed.blend") in ([], [2.5, 2, 0])  # on the copy itself or on none, also with the server away
+told = tool("open_blend", path="grid-pushed.blend")
+assert hand(BIG, "grid-pushed.blend") or told.get("exact_edits_that_lost_their_place"), told  # and if on none, it is said
+
 # ------------------------------------------------------------------ 2. never lose what a hand did
 HANDS = """
 say = {"dragged": list(max(D.objects["Port whip"].data.splines[0].bezier_points, key=lambda p: p.co.z).co), "moved": list(D.objects["Star whip"].location),

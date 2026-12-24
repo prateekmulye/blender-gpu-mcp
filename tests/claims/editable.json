@@ -273,5 +273,15 @@
   "claim": "A change can be kept to where the artist painted a mask",
   "test": "tests/look.py",
   "line": "self.assertLess(max(abs(x - y) for x, y in zip(one, self.shot(\"b\"))), .002)"
+ },
+ {
+  "claim": "A file saved while its ground was open for editing opens with the edit in it",
+  "test": "tests/editable.py",
+  "line": "self.assertAlmostEqual(ground.data.vertices[70].co.z, high, 6)"
+ },
+ {
+  "claim": "A pasted layer is named as the artist's copy, and as lying on the first",
+  "test": "tests/editable.py",
+  "line": "self.assertEqual(rows[\"flowers\"][\"your_copies\"], [{\"object\": twin.name, \"on_top_of_the_first\": True}])"
  }
 ]

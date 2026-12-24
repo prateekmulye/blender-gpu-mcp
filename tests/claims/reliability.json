@@ -293,5 +293,10 @@
   "claim": "A hidden object is set down where asked, also right after a file was opened",
   "test": "tests/faults_blender.py",
   "line": "self.assertAlmostEqual(low, 5, 4)"
+ },
+ {
+  "claim": "When an even grid is pushed along by exactly one step, an edit to one copy never lands on its neighbor",
+  "test": "tests/release_gate.py",
+  "line": "assert hand(BIG, \"grid-pushed.blend\") in ([], [2.5, 2, 0])"
  }
 ]
