@@ -2,11 +2,7 @@
 
 [Back to the README](../README.md) · [Running the server](SERVER.md) · [Proof](PROOF.md)
 
-<<<<<<< HEAD
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 262 tools (397 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
-=======
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 285 tools (466 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
->>>>>>> 41e3510
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 293 tools (485 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -604,7 +600,7 @@ A list of a hundred tools is more than a small model can hold. This server also 
 
 To measure your own model, start any OpenAI-compatible server (llama.cpp, Ollama, LM Studio, vLLM or a hosted one) and run `python3 bench/models.py --help`.
 
-**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model). It looks for the words of the request and, since people often describe what looks wrong rather than name the tool, for what they mean: a table of word meanings (3.8 MB, from the open model potion-base-8M, MIT) is built in, so nothing is sent anywhere. After the best five it names up to seven more. It still misses some requests, and when a list looks wrong, the names in `toolsets` are the way in.
+**Finding a tool.** `find_tools` is checked with requests it was not built on: another model (Qwen3-4B) wrote one per tool from the descriptions, and the vague ones were kept. [How often the right tool is among its first five answers](PROOF.md#any-model).
 
 ## Impossible geometry
 

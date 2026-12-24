@@ -22,8 +22,8 @@
    "refused": 0
   },
   "cutout_load": {
-   "ok": 32,
-   "refused": 124
+   "ok": 35,
+   "refused": 3
   },
   "keyframe": {
    "ok": 10,

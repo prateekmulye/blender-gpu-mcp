@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_hands.py",
  "command": "python3 tests/live_hands.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 04:20 UTC",
- "seconds": 62,
- "commit": "43591ce469db",
+ "date": "2026-12-24 05:14 UTC",
+ "seconds": 88,
+ "commit": "f71e38306e8e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "34ae6ef773f5d8f7",
- "product": "2b4ef0c41946553c",
- "calls": 48,
- "refused": 6,
+ "tests": "d74f539d333ffed0",
+ "product": "b8fa7cce56a3e30d",
+ "calls": 51,
+ "refused": 7,
  "claims": [
   {
    "claim": "In the open window, what the artist changes by hand is told to the assistant in words, without a picture",

@@ -1,25 +1,27 @@
-./addon/gpu_mcp_bridge/ops_worlds.py:643: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_worlds.py:651: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-00:01.014  blend            | Read blend: "TMP/tmpiimuyh7b/before.blend"
-.....00:03.423  blend            | Read blend: "TMP/tmpiimuyh7b/between.blend"
-.................00:19.722  render           | Saved: 'TMP/tmpiimuyh7b/options/last/now.png'
-00:20.056  render           | Saved: 'TMP/tmpiimuyh7b/options/last/narrow.png'
-00:20.348  render           | Saved: 'TMP/tmpiimuyh7b/options/last/wide.png'
-.................00:24.486  blend            | Read blend: "TMP/tmpiimuyh7b/moved/world.blend"
+00:01.130  blend            | Read blend: "TMP/tmp7lhyzzkb/before.blend"
+.....00:03.844  blend            | Read blend: "TMP/tmp7lhyzzkb/between.blend"
+.................00:19.414  render           | Saved: 'TMP/tmp7lhyzzkb/options/last/now.png'
+00:19.809  render           | Saved: 'TMP/tmp7lhyzzkb/options/last/narrow.png'
+00:20.185  render           | Saved: 'TMP/tmp7lhyzzkb/options/last/wide.png'
+....................00:26.018  blend            | Read blend: "TMP/tmp7lhyzzkb/left-open.blend"
+.00:26.249  blend            | Read blend: "TMP/tmp7lhyzzkb/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 62 tests in 30.282s
+Ran 66 tests in 34.345s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 Info: Saved as "before.blend"
 Info: Saved as "between.blend"
+Info: Saved as "left-open.blend"
 Info: Saved as "world.blend"

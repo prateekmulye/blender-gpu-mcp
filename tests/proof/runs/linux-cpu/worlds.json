@@ -1,9 +1,9 @@
 {
  "suite": "tests/worlds.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/worlds.py",
- "date": "2026-12-24 02:51 UTC",
- "seconds": 438,
- "commit": "e2185c6729b3",
+ "date": "2026-12-24 02:56 UTC",
+ "seconds": 343,
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "f7cb488425b30349",
- "product": "2a43e6733d749c15",
+ "tests": "f9da616910d3aa6b",
+ "product": "921d3f3cdb6bd967",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -187,7 +187,7 @@
   {
    "claim": "Scattered instances stand on the surface and obey the distance rules",
    "line": "self.assertLess(dist, 0.01, \"an instance floats\")",
-   "times": 3776,
+   "times": 3783,
    "checks": [
     {
      "what": "dist",
@@ -204,7 +204,7 @@
    "checks": [
     {
      "what": "per",
-     "measured": 0.5976,
+     "measured": 0.6076,
      "is": ">",
      "limit": 0.57
     }
@@ -231,17 +231,17 @@
     {
      "what": "[real.get(str(k), 0) for k in range(4)]",
      "measured": [
-      705,
-      331,
-      11639,
-      6402
+      716,
+      320,
+      11788,
+      6253
      ],
      "is": "==",
      "limit": [
-      705,
-      331,
-      11639,
-      6402
+      716,
+      320,
+      11788,
+      6253
      ]
     }
    ]
@@ -262,7 +262,7 @@
   {
    "claim": "camera_cull never drops an instance whose origin is in view",
    "line": "self.assertFalse(q.w > 0 and abs(q.x) <= q.w * 1.02 and abs(q.y) <= q.w * 1.02, \"a visible instance was dropped\")",
-   "times": 20620,
+   "times": 20626,
    "checks": []
   },
   {
@@ -285,7 +285,7 @@
    "checks": [
     {
      "what": "rep['triangles_on_screen_side']",
-     "measured": 515062332,
+     "measured": 512942652,
      "is": "<",
      "limit": 1607050000.0
     }
@@ -320,6 +320,32 @@
      "measured": 54300,
      "is": ">",
      "limit": 50000
+    }
+   ]
+  },
+  {
+   "claim": "Raising the lowest height of a scatter keeps every stone that still fits, with its place, size and turn",
+   "line": "self.assertEqual(kept, len(fit))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "kept",
+     "measured": 352,
+     "is": "==",
+     "limit": 352
+    }
+   ]
+  },
+  {
+   "claim": "A scatter asked for more stones keeps all it had",
+   "line": "self.assertEqual(sum(more.get(k) == v for k, v in old.items()), 441)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "sum((more.get(k) == v for k, v in old.items()))",
+     "measured": 441,
+     "is": "==",
+     "limit": 441
     }
    ]
   }

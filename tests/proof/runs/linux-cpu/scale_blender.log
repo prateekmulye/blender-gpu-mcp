@@ -16,11 +16,11 @@ test_copies_are_seen (__main__.SceneCheck.test_copies_are_seen) ... ok
 test_left_out_objects_are_named (__main__.SceneCheck.test_left_out_objects_are_named) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 5.145s
+Ran 15 tests in 4.935s
 
 OK
-  counted 1,000,000 copies in 0.23 s
-  peak bytes per candidate: {'plain': 275, 'rules': 205, 'spaced': 726}
+  counted 1,000,000 copies in 0.24 s
+  peak bytes per candidate: {'plain': 283, 'rules': 205, 'spaced': 734}
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 
 Blender quit

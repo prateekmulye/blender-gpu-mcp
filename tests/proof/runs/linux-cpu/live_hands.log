@@ -1,28 +1,32 @@
-  11 s ok   nothing is said about hands when nobody touched the scene
-  11 s ok   a moved object is told in words
-  11 s ok   and only once
-  12 s ok   color, removing and adding are told
-  12 s ok   a step on what they changed unseen is refused, and says what changed
-  12 s ok   their change stands
-  12 s ok   a step on something else goes on, and tells
-  12 s ok   undo takes back only the assistant's step
-  12 s ok   redo brings it back
-  13 s ok   undo is refused when it would drop their work
-  13 s ok   also when a later step was taken back first
-  21 s ok   an all-or-nothing batch that fails keeps their work
-  22 s ok   the artist is dragging
-  22 s ok   reading goes on meanwhile
-  24 s ok   a change waits
-  25 s ok   and is made once they let go
-  47 s ok   with a shape open for editing it is refused in words
-  47 s ok   and the mode is left alone
-  47 s ok   the edited shape is told
-  50 s ok   a shape left open and forgotten is closed with their work in it
-  53 s ok   the saved file opens with Blender's usual layout
-  53 s ok   and the big view is back
-  54 s ok   the window stays when the assistant leaves
-  55 s ok   the next session goes on in the same window
-  55 s ok   with what was done in between
-  57 s ok   also after the server was killed
-  62 s ok   after Blender died the scene comes back in a new window
+  16 s ok   nothing is said about hands when nobody touched the scene
+  17 s ok   a moved object is told in words
+  17 s ok   and only once
+  17 s ok   color, removing and adding are told
+  18 s ok   a step on what they changed unseen is refused, and says what changed
+  18 s ok   their change stands
+  40 s ok   also after a pause
+  42 s ok   a step on something else goes on, and tells
+  42 s ok   the earlier saves are still there to go back to
+  43 s ok   undo takes back only the assistant's step
+  44 s ok   redo brings it back
+  45 s ok   undo is refused when it would drop their work
+  46 s ok   also when a later step was taken back first
+  47 s ok   an all-or-nothing batch that fails keeps their work
+  48 s ok   the artist is dragging
+  48 s ok   reading goes on meanwhile
+  50 s ok   a change waits
+  50 s ok   and is made once they let go
+  72 s ok   with a shape open for editing it is refused in words
+  72 s ok   and the mode is left alone
+  72 s ok   the edited shape is told
+  75 s ok   a shape left open and forgotten is closed with their work in it
+  77 s ok   the saved file opens with Blender's usual layout
+  77 s ok   and the big view is back
+  79 s ok   the window stays when the assistant leaves
+  79 s ok   the next session goes on in the same window
+  79 s ok   with what was done in between
+  81 s ok   and no longer says that the assistant has finished
+  81 s ok   and the view goes on following
+  81 s ok   also after the server was killed
+  88 s ok   after Blender died the scene comes back in a new window
 all passed

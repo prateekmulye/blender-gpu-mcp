@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:16 UTC",
+ "date": "2026-12-24 02:49 UTC",
  "seconds": 2,
- "commit": "84b16e639b91",
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "c60bc28ad3b42020",
- "product": "fd477ad84cecbc19",
- "calls": 212,
- "refused": 10,
+ "tests": "11cc509d81ce87d9",
+ "product": "921d3f3cdb6bd967",
+ "calls": 180,
+ "refused": 9,
  "claims": [
   {
    "claim": "Changing one thing about a lamp leaves everything else about it as it was",
@@ -89,18 +89,6 @@
   {
    "claim": "An object that stood on the ground and no longer does is named in the reply",
    "line": "assert \"it stood on the ground\" in got[\"warning\"] and \"0.45 m above\" in got[\"warning\"] and \"bottom 0 \" in got[\"warning\"], got",
-   "times": 1,
-   "checks": []
-  },
-  {
-   "claim": "A render that is not told uses the size, samples and transparency the artist set, and says which",
-   "line": "assert {k: got[k] for k in asked} == asked and \"scene_changed\" not in got, got",
-   "times": 2,
-   "checks": []
-  },
-  {
-   "claim": "The list of objects says so when left in the picture is not the world's minus x",
-   "line": "assert \"world -X\" in page[\"picture_note\"] and \"look_alikes\" not in page, page",
    "times": 1,
    "checks": []
   }

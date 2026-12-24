@@ -1,18 +1,18 @@
 {
  "suite": "tests/editable.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
- "date": "2026-12-24 03:07 UTC",
- "seconds": 31,
- "commit": "eaf6338d2cd4",
+ "date": "2026-12-24 04:26 UTC",
+ "seconds": 35,
+ "commit": "1c281071b08f",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ae2d8ba316098ebb",
- "product": "18d2002643f18319",
+ "tests": "49e3a528f3dacf35",
+ "product": "29846c557ecc2da0",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -133,6 +133,18 @@
      "limit": 0.002
     }
    ]
+  },
+  {
+   "claim": "A file saved while its ground was open for editing opens with the edit in it",
+   "line": "self.assertAlmostEqual(ground.data.vertices[70].co.z, high, 6)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A pasted layer is named as the artist's copy, and as lying on the first",
+   "line": "self.assertEqual(rows[\"flowers\"][\"your_copies\"], [{\"object\": twin.name, \"on_top_of_the_first\": True}])",
+   "times": 1,
+   "checks": []
   }
  ]
 }

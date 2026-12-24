@@ -3,9 +3,13 @@ the add-on's timer), the heartbeat, and reconnecting after Blender restarts.
 
     python3 tests/live_check.py target/debug/blender-gpu-mcp /Applications/Blender.app/Contents/MacOS/Blender OUT_DIR
 
+Without the second argument it opens the Blender that BLENDER_PATH names. On a
+machine with no screen, put `xvfb-run -a` in front.
+
 Opens Blender windows (factory settings, a throwaway HOME, so your own token,
 preferences and add-ons are untouched). Standard library only.
 """
+# proof: {exe} {ws}
 import json, os, shutil, socket, subprocess, sys, time
 
 
@@ -20,7 +24,7 @@ def _safe_out(p):
     return p
 
 
-exe, blender, out = sys.argv[1], sys.argv[2], _safe_out(sys.argv[3])
+exe, blender, out = sys.argv[1], sys.argv[2] if len(sys.argv) > 3 else os.environ["BLENDER_PATH"], _safe_out(sys.argv[-1])
 shutil.rmtree(out, ignore_errors=True)
 home, ws = os.path.join(out, "home"), os.path.join(out, "ws")
 os.makedirs(home)

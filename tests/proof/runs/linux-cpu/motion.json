@@ -1,9 +1,9 @@
 {
  "suite": "tests/motion.py",
  "command": "python3 tests/motion.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 03:19 UTC",
+ "date": "2026-12-24 04:01 UTC",
  "seconds": 7,
- "commit": "e2185c6729b3",
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "4b7c6fc47b93ae9d",
- "product": "2a43e6733d749c15",
+ "product": "921d3f3cdb6bd967",
  "calls": 29,
  "refused": 16,
  "claims": [

@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 04:18 UTC",
+ "date": "2026-12-24 04:25 UTC",
  "seconds": 24,
- "commit": "84b16e639b91",
+ "commit": "1c281071b08f",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "74a941f98f7bc052",
- "product": "fd477ad84cecbc19",
- "calls": 199,
- "refused": 8,
+ "tests": "79fbebc2a72d679e",
+ "product": "29846c557ecc2da0",
+ "calls": 173,
+ "refused": 4,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -62,68 +62,6 @@
    "line": "assert \"NOTHING CHANGED\" in said and '\"undo\"' in said, said",
    "times": 1,
    "checks": []
-  },
-  {
-   "claim": "One object goes back to where it was, and later work on it and on others stays",
-   "line": "assert at(\"Lamp\")[\"location\"] == [1, 0, 1] and at(\"Lamp\")[\"materials\"] == [\"Red\"] and at(\"Cup\") == before, said",
-   "times": 1,
-   "checks": [
-    {
-     "what": "at('Lamp')['location']",
-     "measured": [
-      1,
-      0,
-      1
-     ],
-     "is": "==",
-     "limit": [
-      1,
-      0,
-      1
-     ]
-    },
-    {
-     "what": "at('Lamp')['materials']",
-     "measured": [
-      "Red"
-     ],
-     "is": "==",
-     "limit": [
-      "Red"
-     ]
-    }
-   ]
-  },
-  {
-   "claim": "Putting one object back holds after Blender and the server are killed",
-   "line": "assert at(\"Lamp\")[\"location\"] == [0, 0, 1] and at(\"Lamp\")[\"materials\"] == [\"Red\"] and at(\"Cup\") == before",
-   "times": 1,
-   "checks": [
-    {
-     "what": "at('Lamp')['location']",
-     "measured": [
-      0,
-      0,
-      1
-     ],
-     "is": "==",
-     "limit": [
-      0,
-      0,
-      1
-     ]
-    },
-    {
-     "what": "at('Lamp')['materials']",
-     "measured": [
-      "Red"
-     ],
-     "is": "==",
-     "limit": [
-      "Red"
-     ]
-    }
-   ]
   }
  ]
 }

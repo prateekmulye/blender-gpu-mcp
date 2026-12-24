@@ -1,9 +1,9 @@
 {
  "suite": "tests/fluidsim_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py",
- "date": "2026-12-24 03:03 UTC",
- "seconds": 279,
- "commit": "e2185c6729b3",
+ "date": "2026-12-24 03:29 UTC",
+ "seconds": 523,
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "1a2411c14204577c",
- "product": "2a43e6733d749c15",
+ "product": "921d3f3cdb6bd967",
  "calls": 0,
  "refused": 0,
  "claims": [

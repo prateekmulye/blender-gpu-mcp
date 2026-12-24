@@ -1,36 +1,36 @@
-test_a_ceiling_stops_it (__main__.Gas.test_a_ceiling_stops_it) ... 00:01.300  reports          | Fluid: Free All complete (0.00s)
+test_a_ceiling_stops_it (__main__.Gas.test_a_ceiling_stops_it) ... 00:02.331  reports          | Fluid: Free All complete (0.00s)
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
-00:06.604  reports          | Fluid: Bake All complete (5.20s)
-00:06.737  reports          | Fluid: Free All complete (0.00s)
-00:13.372  reports          | Fluid: Bake All complete (6.59s)
+00:16.788  reports          | Fluid: Bake All complete (14.28s)
+00:17.207  reports          | Fluid: Free All complete (0.02s)
+00:27.892  reports          | Fluid: Bake All complete (10.42s)
 ok
-test_explosion_bursts_then_leaves_smoke (__main__.Gas.test_explosion_bursts_then_leaves_smoke) ... 00:13.734  reports          | Fluid: Free All complete (0.00s)
-00:24.565  reports          | Fluid: Bake All complete (10.75s)
+test_explosion_bursts_then_leaves_smoke (__main__.Gas.test_explosion_bursts_then_leaves_smoke) ... 00:28.863  reports          | Fluid: Free All complete (0.00s)
+00:47.991  reports          | Fluid: Bake All complete (18.98s)
 ok
-test_fire_burns_out_above_its_source (__main__.Gas.test_fire_burns_out_above_its_source) ... 00:24.814  reports          | Fluid: Free All complete (0.00s)
-00:34.050  reports          | Fluid: Bake All complete (9.19s)
+test_fire_burns_out_above_its_source (__main__.Gas.test_fire_burns_out_above_its_source) ... 00:48.632  reports          | Fluid: Free All complete (0.00s)
+01:07.729  reports          | Fluid: Bake All complete (18.93s)
 ok
-test_hotter_smoke_rises_faster (__main__.Gas.test_hotter_smoke_rises_faster) ... 00:34.190  reports          | Fluid: Free All complete (0.00s)
-00:36.898  reports          | Fluid: Bake All complete (2.67s)
-00:37.035  reports          | Fluid: Free All complete (0.00s)
-00:43.202  reports          | Fluid: Bake All complete (6.13s)
-00:43.444  reports          | Fluid: Free All complete (0.01s)
-00:52.088  reports          | Fluid: Bake All complete (8.58s)
+test_hotter_smoke_rises_faster (__main__.Gas.test_hotter_smoke_rises_faster) ... 01:08.367  reports          | Fluid: Free All complete (0.00s)
+01:15.496  reports          | Fluid: Bake All complete (6.97s)
+01:15.819  reports          | Fluid: Free All complete (0.01s)
+01:28.301  reports          | Fluid: Bake All complete (12.23s)
+01:28.786  reports          | Fluid: Free All complete (0.00s)
+01:47.135  reports          | Fluid: Bake All complete (18.17s)
 ok
-test_remove_gives_borrowed_objects_back (__main__.Gas.test_remove_gives_borrowed_objects_back) ... 00:52.570  reports          | Fluid: Free All complete (0.00s)
-00:53.041  reports          | Fluid: Bake All complete (0.40s)
-00:53.304  reports          | Fluid: Free All complete (0.00s)
-00:53.673  reports          | Fluid: Bake All complete (0.30s)
+test_remove_gives_borrowed_objects_back (__main__.Gas.test_remove_gives_borrowed_objects_back) ... 01:48.860  reports          | Fluid: Free All complete (0.00s)
+01:49.775  reports          | Fluid: Bake All complete (0.79s)
+01:50.625  reports          | Fluid: Free All complete (0.00s)
+01:51.651  reports          | Fluid: Bake All complete (0.84s)
 ok
-test_repeats_exactly (__main__.Gas.test_repeats_exactly) ... 00:53.949  reports          | Fluid: Free All complete (0.00s)
-00:56.830  reports          | Fluid: Bake All complete (2.81s)
-00:57.091  reports          | Fluid: Free All complete (0.00s)
-00:59.641  reports          | Fluid: Bake All complete (2.48s)
+test_repeats_exactly (__main__.Gas.test_repeats_exactly) ... 01:52.277  reports          | Fluid: Free All complete (0.00s)
+01:59.149  reports          | Fluid: Bake All complete (6.68s)
+01:59.701  reports          | Fluid: Free All complete (0.00s)
+02:04.218  reports          | Fluid: Bake All complete (4.40s)
 ok
-test_wind_carries_it (__main__.Gas.test_wind_carries_it) ... 00:59.925  reports          | Fluid: Free All complete (0.00s)
-01:04.862  reports          | Fluid: Bake All complete (4.86s)
-01:05.041  reports          | Fluid: Free All complete (0.01s)
-01:07.608  reports          | Fluid: Bake All complete (2.50s)
+test_wind_carries_it (__main__.Gas.test_wind_carries_it) ... 02:04.415  reports          | Fluid: Free All complete (0.00s)
+02:10.263  reports          | Fluid: Bake All complete (5.74s)
+02:10.683  reports          | Fluid: Free All complete (0.01s)
+02:14.032  reports          | Fluid: Bake All complete (3.23s)
 ok
 test_refusals (__main__.GasRefusals.test_refusals) ... ok
 test_a_crash_turns_white_and_each_kind_is_where_it_belongs (__main__.Liquid.test_a_crash_turns_white_and_each_kind_is_where_it_belongs) ... ok
@@ -52,7 +52,7 @@ test_still_water_stays_still (__main__.Solver.test_still_water_stays_still) ... 
 test_viscosity_slows_shear_by_the_law (__main__.Solver.test_viscosity_slows_shear_by_the_law) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 277.198s
+Ran 25 tests in 520.508s
 
 OK
 center height by heat 0, 1, 3: [0.53, 0.847, 1.41]

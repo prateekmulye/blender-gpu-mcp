@@ -2,7 +2,7 @@
  "suite": "tests/asset_upgrade.py",
  "tools": {
   "add_primitive": {
-   "ok": 8,
+   "ok": 14,
    "refused": 0
   },
   "asset_compare": {
@@ -14,7 +14,7 @@
    "refused": 0
   },
   "asset_publish": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "asset_upgrade": {
@@ -25,16 +25,20 @@
    "ok": 4,
    "refused": 0
   },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
   "open_blend": {
-   "ok": 4,
+   "ok": 6,
    "refused": 0
   },
   "reset_scene": {
-   "ok": 4,
+   "ok": 6,
    "refused": 0
   },
   "save_blend": {
-   "ok": 7,
+   "ok": 8,
    "refused": 0
   },
   "set_camera": {
@@ -42,7 +46,7 @@
    "refused": 0
   },
   "set_material": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "set_timeline": {
@@ -54,8 +58,12 @@
    "refused": 0
   },
   "shot_publish": {
-   "ok": 3,
+   "ok": 5,
    "refused": 0
+  },
+  "shots_upgrade": {
+   "ok": 6,
+   "refused": 9
   },
   "transform": {
    "ok": 1,
