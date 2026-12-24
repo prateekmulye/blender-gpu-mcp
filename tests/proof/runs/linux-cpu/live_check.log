@@ -1,0 +1,21 @@
+Token written to WORKSPACE/home/.config/blender-gpu-mcp/token
+blender-gpu-mcp 0.1.0: workspace WORKSPACE/ws
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Crate","size":[1,1,1],"top":0.5}
+ok  checkpoint: saved checkpoint one-crate at step 3
+ok  add_primitive: {"bottom":-0.25,"location":[2,0,0],"name":"Ball","size":[0.5,0.5,0.5],"top":0.25}
+ok  checkpoint: restored one-crate (1 objects). Taken back: 4 add_primitive Ball {"kind":"uv_sphere","location":[2,0,0],"name":"Ball","size":0.5}; the scene before it
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":0.5,"type":"ME
+ok  checkpoint: restored autosave (1 objects); the scene before it is saved as _before_restore
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":0.5,"type":"ME
+err batch: 0 ok add_primitive name=Cone
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":0.5,"type":"ME
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/live.png","scene_changed":true,"seconds":19.928}
+ok  list_objects: Reconnected to the open Blender. If it restarted, the scene may differ: check with list_objects. The autosave from step 10 can be restored with checkp
+ok  checkpoint: restored autosave (2 objects); the scene before it is saved as _before_restore
+ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":0.5,"type":"ME
+ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":1,"scene":"Scene","was_open_for_editing":["Half done"],"worlds_you_can_edit":[]
+ok  list_objects: {"objects":[{"bottom":4,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Half done","rotation_deg":[0,0,0],"scale":[1,1,1],"top":6,"type":"MES
+ok  transform: {"bottom":4,"changed":{"location":[[0,0,0],[1,0,0]]},"location":[1,0,0],"name":"Half done","size":[2,2,2],"top":6}
+LIVE CHECK PASS in 33.6 s

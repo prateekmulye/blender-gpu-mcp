@@ -1,13 +1,13 @@
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-....................................00:02.632  blend            | Read blend: "TMP/tmpfzi4cq4r/a.blend"
-......00:03.114  blend            | Read blend: "TMP/tmparpconar/pushed.blend"
+....................................00:03.321  blend            | Read blend: "TMP/tmpugaw54ws/a.blend"
+......00:03.964  blend            | Read blend: "TMP/tmpou1rhahf/pushed.blend"
 ........./tests/exact.py:1651: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
 ./addon/gpu_mcp_bridge/picture_fix.py:90: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
@@ -24,16 +24,16 @@ TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/nump
   k = [c for _b, c in X.picture_fix.curves(sc.compositing_node_group, node) if "default_value" in c.data_path and c.array_index == 1][0]
 ./addon/gpu_mcp_bridge/ops_exact.py:1323: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if node is not None and node.id_data == sc.compositing_node_group:
-./addon/gpu_mcp_bridge/ops_render.py:543: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_render.py:546: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   old = sc.compositing_node_group
-./addon/gpu_mcp_bridge/ops_render.py:544: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_render.py:547: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   sc.compositing_node_group = group
-.00:03.612  render           | Saved: 'TMP/tmp2_dajuys/p.exr'
-00:03.746  render           | Saved: 'TMP/tmp2_dajuys/p.exr'
+.00:04.561  render           | Saved: 'TMP/tmpa_ys93j8/p.exr'
+00:05.110  render           | Saved: 'TMP/tmpa_ys93j8/p.exr'
 ../tests/exact.py:1971: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(bpy.context.scene.compositing_node_group)
-...00:03.868  render           | Saved: 'TMP/tmpcsndo_eq/p.exr'
-00:03.910  render           | Saved: 'TMP/tmpcsndo_eq/p.exr'
+...00:05.285  render           | Saved: 'TMP/tmpc4f230e2/p.exr'
+00:05.351  render           | Saved: 'TMP/tmpc4f230e2/p.exr'
 ../addon/gpu_mcp_bridge/picture_fix.py:200: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if sc.compositing_node_group == t:
 ./addon/gpu_mcp_bridge/picture_fix.py:201: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
@@ -42,111 +42,111 @@ TMP/blender/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/nump
   self.assertEqual(len([n for n in sc.compositing_node_group.nodes if n.get(X.picture_fix.MADE)]), 1)
 ./tests/exact.py:1835: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(sc.compositing_node_group)
-.00:04.541  render           | Saved: 'TMP/tmpjdtgv10e/options/which-tmp/now.png'
-00:05.029  render           | Saved: 'TMP/tmpjdtgv10e/options/which-tmp/now.png'
-00:05.503  render           | Saved: 'TMP/tmpjdtgv10e/options/which-tmp/now.png'
-00:05.966  render           | Saved: 'TMP/tmpjdtgv10e/options/which-tmp/now.png'
+.00:06.370  render           | Saved: 'TMP/tmpkyy4m2sw/options/which-tmp/now.png'
+00:07.012  render           | Saved: 'TMP/tmpkyy4m2sw/options/which-tmp/now.png'
+00:07.646  render           | Saved: 'TMP/tmpkyy4m2sw/options/which-tmp/now.png'
+00:08.274  render           | Saved: 'TMP/tmpkyy4m2sw/options/which-tmp/now.png'
 .../tests/exact.py:1948: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(bpy.context.scene.compositing_node_group)
-.00:06.254  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.274  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.294  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
+.00:08.523  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.539  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.563  render           | Saved: 'TMP/tmp9eayys76/p.exr'
 ./tests/exact.py:1711: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(bpy.context.scene.compositing_node_group)
-00:06.358  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.388  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.413  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
+00:08.646  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.678  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.703  render           | Saved: 'TMP/tmp9eayys76/p.exr'
 ./tests/exact.py:1726: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(bpy.context.scene.compositing_node_group)
-00:06.435  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.452  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.470  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
-00:06.509  render           | Saved: 'TMP/tmpefjdh8nb/p.exr'
+00:08.727  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.761  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.789  render           | Saved: 'TMP/tmp9eayys76/p.exr'
+00:08.841  render           | Saved: 'TMP/tmp9eayys76/p.exr'
 ../tests/exact.py:1980: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(bpy.context.scene.compositing_node_group)
-.00:06.582  render           | Saved: 'TMP/tmp9juvekpo/p.exr'
+.00:08.926  render           | Saved: 'TMP/tmp8311atge/p.exr'
 ./tests/exact.py:1840: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   t = bpy.context.scene.compositing_node_group
-00:06.637  blend            | Read blend: "TMP/tmp9juvekpo/s.blend"
-00:06.674  render           | Saved: 'TMP/tmp9juvekpo/p.exr'
-00:06.700  render           | Saved: 'TMP/tmp9juvekpo/p.exr'
+00:09.003  blend            | Read blend: "TMP/tmp8311atge/s.blend"
+00:09.049  render           | Saved: 'TMP/tmp8311atge/p.exr'
+00:09.079  render           | Saved: 'TMP/tmp8311atge/p.exr'
 ./tests/exact.py:1852: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNone(bpy.context.scene.compositing_node_group)
-.00:06.747  render           | Saved: 'TMP/tmpbgxvdr4_/p.exr'
-00:06.772  render           | Saved: 'TMP/tmpbgxvdr4_/p.exr'
-00:06.822  render           | Saved: 'TMP/tmpbgxvdr4_/p.exr'
-00:06.846  render           | Saved: 'TMP/tmpbgxvdr4_/p.exr'
+.00:09.138  render           | Saved: 'TMP/tmpuzxuvlv1/p.exr'
+00:09.167  render           | Saved: 'TMP/tmpuzxuvlv1/p.exr'
+00:09.225  render           | Saved: 'TMP/tmpuzxuvlv1/p.exr'
+00:09.257  render           | Saved: 'TMP/tmpuzxuvlv1/p.exr'
 ../tests/exact.py:1867: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertIsNotNone(bpy.context.scene.compositing_node_group)
-.00:06.947  render           | Saved: 'TMP/tmp72fwfr19/p.exr'
-00:06.997  render           | Saved: 'TMP/tmp72fwfr19/p.exr'
+.00:09.373  render           | Saved: 'TMP/tmpwovajqvp/p.exr'
+00:09.455  render           | Saved: 'TMP/tmpwovajqvp/p.exr'
 ../tests/exact.py:1806: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   sc.compositing_node_group = t
-00:07.042  render           | Saved: 'TMP/tmpaceucvpu/p.exr'
-00:07.108  render           | Saved: 'TMP/tmpaceucvpu/p.exr'
-00:07.132  render           | Saved: 'TMP/tmpaceucvpu/p.exr'
-.00:07.289  render           | Saved: 'TMP/tmph5_0uclz/options/last/now.png'
-00:07.434  render           | Saved: 'TMP/tmph5_0uclz/options/last/bright.png'
-00:07.553  render           | Saved: 'TMP/tmph5_0uclz/options/last/dim.png'
+00:09.530  render           | Saved: 'TMP/tmpx8phn3ho/p.exr'
+00:09.628  render           | Saved: 'TMP/tmpx8phn3ho/p.exr'
+00:09.666  render           | Saved: 'TMP/tmpx8phn3ho/p.exr'
+.00:09.839  render           | Saved: 'TMP/tmptydzlsbs/options/last/now.png'
+00:10.085  render           | Saved: 'TMP/tmptydzlsbs/options/last/bright.png'
+00:10.285  render           | Saved: 'TMP/tmptydzlsbs/options/last/dim.png'
 ./tests/exact.py:1903: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.assertEqual((sc.render.resolution_x, sc.compositing_node_group), (160, None))
-.......................00:08.207  blend            | Read blend: "TMP/tmpbhijhg9k/a.blend"
-00:08.217  blend            | Read blend: "TMP/tmpbhijhg9k/b.blend"
+.......................00:10.961  blend            | Read blend: "TMP/tmp9rsr_sy5/a.blend"
+00:10.970  blend            | Read blend: "TMP/tmp9rsr_sy5/b.blend"
 ............../addon/gpu_mcp_bridge/seen.py:63: DeprecationWarning: 'PointLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(item, p.identifier)
 ./addon/gpu_mcp_bridge/ops_rna.py:438: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   and has(getattr(owner, p.identifier, None))]
 ../addon/gpu_mcp_bridge/ops_rna.py:258: DeprecationWarning: 'PointLight.use_nodes' is expected to be removed in Blender 6.0
   v = getattr(owner, p.identifier, None)
-00:08.460  blend            | Read blend: "TMP/tmpzh_0hee8/a.blend"
-....00:08.530  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.557  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.579  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.602  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.624  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.644  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.663  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.685  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.707  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.728  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.750  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.770  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.790  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.810  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.831  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.852  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.873  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.896  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.915  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.935  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.954  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.975  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:08.995  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:09.016  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:09.036  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:09.055  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:09.077  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-00:09.097  blend            | Read blend: "TMP/tmpz1gn9tjd/a.blend"
-...00:09.193  blend            | Read blend: "TMP/tmpwac65qtt/a.blend"
-00:09.248  blend            | Read blend: "TMP/tmpcmpsm_0w/a.blend"
-00:09.323  blend            | Read blend: "TMP/tmpqdbaqbo0/a.blend"
-00:09.387  blend            | Read blend: "TMP/tmpvhpi1eq3/a.blend"
-.00:09.437  blend            | Read blend: "TMP/tmp06misxe7/a.blend"
-00:09.480  blend            | Read blend: "TMP/tmpy284_gkj/a.blend"
-00:09.522  blend            | Read blend: "TMP/tmprxkres1o/a.blend"
-00:09.566  blend            | Read blend: "TMP/tmplfabtlh6/a.blend"
-00:09.614  blend            | Read blend: "TMP/tmpi1it6t7r/a.blend"
-00:09.661  blend            | Read blend: "TMP/tmp1_2a9b68/a.blend"
-00:09.705  blend            | Read blend: "TMP/tmprbs9k67u/a.blend"
-00:09.749  blend            | Read blend: "TMP/tmpj8h441zn/a.blend"
-..00:09.790  blend            | Read blend: "TMP/tmpmn9yexzf/a.blend"
-.........00:09.935  blend            | Read blend: "TMP/tmp1ivytu6_/a.blend"
-00:09.959  blend            | Read blend: "TMP/tmpjnco663l/a.blend"
-00:09.982  blend            | Read blend: "TMP/tmp9fakmjnn/a.blend"
-.00:10.005  blend            | Read blend: "TMP/tmp4pc7d9tz/a.blend"
+00:11.271  blend            | Read blend: "TMP/tmpq43kfrda/a.blend"
+....00:11.357  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.386  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.418  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.449  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.470  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.501  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.529  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.556  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.593  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.622  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.652  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.674  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.702  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.737  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.765  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.786  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.807  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.828  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.853  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.877  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.901  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.927  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.949  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.973  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:11.995  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:12.018  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:12.039  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+00:12.065  blend            | Read blend: "TMP/tmpc40jw69_/a.blend"
+...00:12.200  blend            | Read blend: "TMP/tmppmm8pv0_/a.blend"
+00:12.260  blend            | Read blend: "TMP/tmp6o4tlk1t/a.blend"
+00:12.327  blend            | Read blend: "TMP/tmp3b3xl3o6/a.blend"
+00:12.395  blend            | Read blend: "TMP/tmpa0vy2wm9/a.blend"
+.00:12.511  blend            | Read blend: "TMP/tmpiiww2c4e/a.blend"
+00:12.594  blend            | Read blend: "TMP/tmpduch0h9v/a.blend"
+00:12.647  blend            | Read blend: "TMP/tmpqzx6h7f5/a.blend"
+00:12.702  blend            | Read blend: "TMP/tmp4n3r78qg/a.blend"
+00:12.755  blend            | Read blend: "TMP/tmpb9ypquow/a.blend"
+00:12.808  blend            | Read blend: "TMP/tmp3zop8hyz/a.blend"
+00:12.861  blend            | Read blend: "TMP/tmpo02w8_qa/a.blend"
+00:12.914  blend            | Read blend: "TMP/tmpc3rcjs3i/a.blend"
+..00:12.969  blend            | Read blend: "TMP/tmp6miin_q1/a.blend"
+.........00:13.147  blend            | Read blend: "TMP/tmpw6oshgi6/a.blend"
+00:13.174  blend            | Read blend: "TMP/tmpifogozlf/a.blend"
+00:13.222  blend            | Read blend: "TMP/tmpk0cfhdiq/a.blend"
+.00:13.261  blend            | Read blend: "TMP/tmpjduwgrl6/a.blend"
 ..
 ----------------------------------------------------------------------
-Ran 126 tests in 9.339s
+Ran 126 tests in 12.371s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

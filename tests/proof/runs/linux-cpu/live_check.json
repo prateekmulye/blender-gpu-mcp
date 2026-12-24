@@ -1,0 +1,43 @@
+{
+ "suite": "tests/live_check.py",
+ "command": "python3 tests/live_check.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 05:13 UTC",
+ "seconds": 34,
+ "commit": "f71e38306e8e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "3cc4a6aa6f7a3327",
+ "product": "b8fa7cce56a3e30d",
+ "calls": 18,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "In an open Blender window, a change is saved without first drawing a preview picture, which stops the window",
+   "line": "assert b\"TEST\" not in f.read(4096), \"a preview picture was drawn for a save nobody looks at\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A file saved in the middle of an edit opens in an open Blender window, and work can go on",
+   "line": "assert opened[\"was_open_for_editing\"] == [\"Half done\"], opened",
+   "times": 1,
+   "checks": [
+    {
+     "what": "opened['was_open_for_editing']",
+     "measured": [
+      "Half done"
+     ],
+     "is": "==",
+     "limit": [
+      "Half done"
+     ]
+    }
+   ]
+  }
+ ]
+}

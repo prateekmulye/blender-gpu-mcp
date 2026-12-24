@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,941 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,680 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,817 bytes |
-| `serve --toolsets all` | Everything at once | 294 | 491,397 bytes |
+| `serve --toolsets all` | Everything at once | 304 | 515,856 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,397 bytes |
 
 | Toolset | Tools of its own |
@@ -24,6 +24,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [uv](#uv) | 3 |
 | [motion](#motion) | 14 |
 | [crowds](#crowds) | 5 |
+| [dragon](#dragon) | 10 |
 | [precision](#precision) | 5 |
 | [render](#render) | 9 |
 | [rigging](#rigging) | 9 |
@@ -58,7 +59,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 294 | 38 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 304 | 48 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -129,7 +130,7 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** `{"apply": true, "name": "b"}`
-- **Replies with:** applied, bottom, location, name, size, top
+- **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
 - **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
@@ -209,8 +210,8 @@ Add a light, or change one: with the name of a light that exists, what you leave
 - **Nearby jobs:** `light_rig` (light a subject in one step); `world_sky` (daylight or HDRI); `set_world` (even background light)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"kind": "area", "name": "New LIGHT"}`
-- **Replies with:** name
+- **Example that ran:** `{"energy": 15, "name": "Lamp"}`
+- **Replies with:** changed, existed, name, note
 - **Check with:** `scene_check`, `render`
 - **Limits:** Power is in watts, and a sun's is watts per square meter. The name of a light that exists changes that light and leaves the rest of it alone. Turn it into another kind with set_props.
 - **Proven for:** Shape light with nodes, colour temperature and light linking
@@ -339,7 +340,7 @@ Save a copy of the scene as a .blend in the workspace.
 - **Nearby jobs:** `checkpoint` (a place to go back to); `shot_publish` (a version that can't be overwritten)
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** `{"output": "ann.blend"}`
+- **Example that ran:** `{"output": "a.blend"}`
 - **Replies with:** output
 - **Check with:** `list_workspace`
 - **Limits:** Saves a copy; the session goes on in its own file.
@@ -656,8 +657,8 @@ Set any of Blender's settings on an addressed target, all or nothing, checked ag
 - **Needs first:** target address from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"props": {"frame_current": 1}, "target": "scene"}`
-- **Replies with:** set, target
+- **Example that ran:** `{"props": {"size": 1.5}, "target": "lights/Lamp"}`
+- **Replies with:** changed, set, target
 - **Check with:** `describe`
 - **Limits:** All or nothing. File paths and scripts are refused.
 - **Proven for:** Hide objects from the view or the render; Lock an object against moving; Rename objects and data; Set bone thickness and envelopes; Read and change any setting in the file; Order, blend and hide mask layers; and 50 more
@@ -752,7 +753,7 @@ Pose bones and key them on an editable armature: up to 512 poses per call, each 
 - **Needs first:** armature
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"armature": "Rig", "keys": [{"bones": {"Lower": {"rotation_deg": [90, 0, 0]}}, "frame": 1}]}`
+- **Example that ran:** `{"armature": "Mia", "keys": [{"bones": {"head": {"rotation_deg": [0, 0, 20]}}, "frame": 10}]}`
 - **Replies with:** action, armature, channels, frames, keys
 - **Check with:** `anim_info`, `render`
 - **Limits:** A linked action needs copy_linked_action.
@@ -925,7 +926,8 @@ Put many copies of one or more objects in rows or a ring in one call, each a lit
 - **Needs first:** an object to copy
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"count": 4, "name": "Tight", "objects": ["Chair"], "spacing": [0.4, 0.4]}`
+- **Replies with:** collection, copies, may_touch, names, objects, seed, shared, size
 - **Check with:** `list_objects`, `scene_check`
 - **Limits:** At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.
 
@@ -1256,6 +1258,125 @@ Turn chosen agents into full rigged characters for close-ups, posing or GLB expo
 - **Replies with:** collection, crowd, note, promoted
 - **Check with:** `crowd_info`
 
+## dragon
+
+### dragon_new
+
+Make a long wingless dragon in two colors, ready for close-ups: scales, belly plates, antlers, mane, whiskers, a calm face with lids and a jaw that opens, four clawed legs and a full skeleton. Faces -Y. Then give it a flight with dragon_act.
+
+- **Nearby jobs:** `creature_new` (horses, birds and fish for groups); `biped_new` (people)
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Its skeleton is its own: dragon_act moves it, or pose it by hand with pose_keys.
+
+### dragon_act
+
+Fly a dragon from a score in seconds: a path through the air, how it swims, what its head does, bites, blinks and fish it eats. The body follows its own path like a river and leans into turns; the head stays steady. Reports speed, lean, pull in g, how close the mouth comes to each fish and where the water is touched. Call it again to change the whole flight.
+
+- **Nearby jobs:** `walk_path` (people on a path); `keyframe` (anything else)
+- **Needs first:** dragon_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `anim_info`, `scene_check`
+- **Limits:** Writes the whole flight again; keys you changed by hand on that dragon are replaced.
+
+### dragon_fire
+
+Let a dragon breathe fire between two moments: rolling flames from the mouth with their own light. Hangs on the head, so it follows any change of the flight.
+
+- **Nearby jobs:** `gas_sim` (fire that is simulated and meets things)
+- **Needs first:** dragon_act
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+
+### mountains_new
+
+Stand a scene in a far country of steep limestone mountains with trees on their ledges and mist between them, as in Chinese ink painting. The ground around the scene goes on without a seam, and the scene itself stays as it is and clear of mist. Can carry a lake on to the horizon.
+
+- **Nearby jobs:** `terrain_new` (land one can walk on)
+- **Needs first:** the ground mesh of the scene
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`, `world_report`
+- **Limits:** Only a backdrop: nothing on it can be edited by rule later, only by hand.
+
+### mountains_peak
+
+Add one great snow mountain far behind the others, a wide volcano like Fuji with a crater rim, snow down its gullies and forest at its foot.
+
+- **Nearby jobs:** `terrain_new` (a mountain one can climb)
+- **Needs first:** mountains_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Camera clipping must reach it: camera_lens.
+
+### mountains_cave
+
+Add a rock hill with a deep cave in it, glowing from inside: a home for something large to come out of. It stands on the land that mountains_new made.
+
+- **Nearby jobs:** `terrain_shape` (hollows in terrain)
+- **Needs first:** mountains_new
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+
+### water_spray
+
+Throw up water where things meet it: splashes with a crown of drops, the spray of something swimming fast, drips off what comes out. Each drop flies by gravity and air, and any frame can be shown on its own. dragon_act lists where the water is touched. For waves on the water itself use water_surface.
+
+- **Nearby jobs:** `liquid_sim` (pouring and filling); `water_surface` (waves and wakes); `impact_debris` (dust and chips)
+- **Needs first:** animated objects or known times
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** Drops do not push the water back.
+
+### plants_clear
+
+Remove the loose plants of one layer that stand under water or under another surface, such as grass inside a new lake. only_count says how many without changing anything. Ask first if an artist placed them.
+
+- **Nearby jobs:** `scatter` (make a layer again with other rules); `delete_object` (the whole layer)
+- **Needs first:** the surface above them
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `list_objects`
+- **Limits:** Save a checkpoint first; use only_count to see how many.
+
+### sun_glow
+
+Put a sun one can look at into the sky, a bright disc with a soft glow, just where a sun lamp shines from. The sky, the lamp and the light in the scene stay as they are.
+
+- **Nearby jobs:** `world_sky` (a whole new sky with its own sun); `add_light` (light itself)
+- **Needs first:** a sun lamp
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `scene_check`
+- **Limits:** It gives no light of its own.
+
+### camera_shots
+
+Cut a film from several cameras in one call: each shot gets its own camera on a smooth path, standing still or riding along with something that moves, looking at one or more moving things, and the scene switches to it on time. Finish the movement first; call again with replace after changing it. Reports how fast each camera turns.
+
+- **Nearby jobs:** `set_camera` (one still camera); `camera_lens` (lens and focus of one camera); `storyboard` (plan before there is a scene)
+- **Needs first:** finished movement
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** none recorded
+- **Check with:** `frame_check`, `anim_info`
+- **Limits:** Follows what moves now: call again with replace when that changes.
+
 ## precision
 
 ### precise_model
@@ -1345,7 +1466,7 @@ Run a long call (rendering, baking, simulating) in the background. start {tool, 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"action": "stop", "now": true}`
-- **Replies with:** at, job, result, seconds, state, tool
+- **Replies with:** at, job, receipt, result, seconds, state, tool
 - **Limits:** A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
 
 ### render_animation
@@ -1370,7 +1491,8 @@ How much worse is a draft than the finished picture, and how much time does it s
 - **Needs first:** camera and lights
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"device": "cpu", "drafts": [{"samples": 8}], "height": 64, "reference_samples": 64, "width": 96}`
+- **Replies with:** device, drafts, frames, measured_on, reference, size
 - **Limits:** Times are one measurement each on this computer. An EEVEE draft differs in look too, not only in noise.
 
 ### render_passes
@@ -2352,7 +2474,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "subject", "wait_s": 1}`
+- **Example that ran:** `{"name": "job0", "wait_s": 60}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -2845,8 +2967,8 @@ Cover a surface, or line a road, with up to 5 million instances that share their
 - **Needs first:** surface or road, and objects
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"along": "Town Kerbs", "name": "Lamps", "objects": ["lamp 0"], "spacing": 28}`
-- **Replies with:** dropped, instances, layer, lod_levels, lod_switch_at_scale_1, per_object
+- **Example that ran:** `{"count": 300, "name": "Stones", "objects": ["Rock"], "surface": "Floor"}`
+- **Replies with:** area_m2, dropped, instances, layer, lod_levels, per_m2, per_object
 - **Check with:** `world_report`
 - **Limits:** Copies share a mesh: scatter_to_objects frees the ones to edit. With replace and a changed rule or count, the copies that still fit stay as they are.
 - **Proven for:** Scatter thousands of objects by rule, with no overlaps
@@ -2995,8 +3117,8 @@ Open a .blend from the workspace, such as one an artist worked on in Blender, in
 - **Needs first:** .blend in the workspace
 - **Changes:** the scene
 - **After a crash:** saved at once
-- **Example that ran:** `{"path": "bell.blend"}`
-- **Replies with:** camera, missing_images, missing_linked_files, objects, scene, worlds_you_can_edit
+- **Example that ran:** `{"discard": true, "path": "half.blend"}`
+- **Replies with:** camera, missing_images, missing_linked_files, objects, scene, was_open_for_editing, worlds_you_can_edit
 - **Check with:** `list_objects`, `world_state`
 - **Limits:** Replaces the open scene. Save a checkpoint first.
 
@@ -3032,7 +3154,7 @@ Make one exact edit that was planned, or take it out again (undo) and leave all 
 - **Needs first:** plan from exact_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"plan": "db75c9d853806cea3864d6ae", "undo": "tip"}`
+- **Example that ran:** `{"plan": "5ccedd6055e4fb35cb728857", "undo": "tip"}`
 - **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
 - **Check with:** `exact_plan`, `exact_options`
 - **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work. A picture correction follows the path its target had then: plan it again after the target or the camera moves.
@@ -3046,7 +3168,7 @@ Close-up pictures for one exact edit. show makes a numbered close-up of each of 
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"engine": "cycles", "folder": "which", "samples": 16, "show": ["objects/Antenna 2/data/splines/0/bezier_points/0", "objects/Antenna 2/data/splines/0/bezier_points/3"]}`
-- **Replies with:** ask, camera, close_up_mm, points, scene_changed
+- **Replies with:** all, ask, camera, notes, points, scene_changed, sheet
 - **Limits:** Pictures only; the scene is put back to the bit.
 
 ### exact_mark
@@ -3070,8 +3192,8 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"bays": 5, "id": "temple"}`
-- **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
+- **Example that ran:** `{"bay": 2.9, "id": "home"}`
+- **Replies with:** changed, conflicts, id, next, notes, warnings, world, would_create, would_remove, would_update
 - **Check with:** `building_check`, `render`
 - **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Rooms and furniture only when inside is set. Rectangular buildings only.
 
@@ -3082,7 +3204,7 @@ Make or change a small town, village, market square, farm or block of flats: str
 - **Nearby jobs:** `building_make` (one building, or one lot by its own settings); `world_apply` (hills, streams and plants)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"id": "farm", "lots": {"3": {"style": "shop"}}}`
+- **Example that ran:** `{"id": "market", "layout": "market"}`
 - **Replies with:** changed, created, id, lots, notes, removed, revision, triangles, updated, world
 - **Check with:** `building_check`, `render`
 - **Limits:** Small towns, not cities. More houses leave the ones there are in place.
@@ -3724,7 +3846,8 @@ Bring another version of an asset to many published shots at once. Without plan 
 - **Needs first:** published shots that link the asset; the plan from its own report
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** none recorded
+- **Example that ran:** `{"asset": "temple", "version": 3}`
+- **Replies with:** applied, asset, next, plan, shots, to
 - **Check with:** `shot_list`, `open_blend`
 - **Limits:** Published versions are never changed; each shot gets its next version. To go back, send the older asset version. Not in a Blender window somebody works in.
 
@@ -3761,7 +3884,7 @@ Find the right tool from a plain sentence, for example "make the flag wave in th
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"task": "retime animation"}`
-- **Replies with:** guides, tools
+- **Replies with:** close_match, guides, tools
 - **Limits:** One action per search, in everyday words.
 
 ## compact

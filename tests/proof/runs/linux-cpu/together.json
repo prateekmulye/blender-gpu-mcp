@@ -1,0 +1,139 @@
+{
+ "suite": "tests/together.py",
+ "command": "python3 tests/together.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 02:50 UTC",
+ "seconds": 82,
+ "commit": "10d88dfa4ee1",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "0b6cccd7ebdfe385",
+ "product": "921d3f3cdb6bd967",
+ "calls": 113,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "An impossible triangle still holds in a full scene, on every frame of a camera move",
+   "line": "assert c[\"verdict\"] == \"holds\" and c[\"frames_checked\"] == LAST and c[\"worst_error_px\"] < 0.05, c",
+   "times": 3,
+   "checks": [
+    {
+     "what": "c['verdict']",
+     "measured": "holds",
+     "is": "==",
+     "limit": "holds"
+    },
+    {
+     "what": "c['frames_checked']",
+     "measured": 72,
+     "is": "==",
+     "limit": 72
+    },
+    {
+     "what": "c['worst_error_px']",
+     "measured": 0.0001,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "48 people pass a wall and a ring with no contact on any frame, with every other toolset in the scene",
+   "line": "assert c[\"agents\"] == 48 and c[\"frames_with_contact\"] == 0, c",
+   "times": 3,
+   "checks": [
+    {
+     "what": "c['agents']",
+     "measured": 48,
+     "is": "==",
+     "limit": 48
+    },
+    {
+     "what": "c['frames_with_contact']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "A material set on a wall before it breaks does not stop it breaking, and its bonds tear at the strike",
+   "line": "assert baked[\"bonds_torn\"] > 20 and 23 <= baked[\"first_motion\"] <= 26, baked",
+   "times": 1,
+   "checks": [
+    {
+     "what": "baked['bonds_torn']",
+     "measured": 285,
+     "is": ">",
+     "limit": 20
+    },
+    {
+     "what": "baked['first_motion']",
+     "measured": 24,
+     "is": ">=",
+     "limit": 23
+    },
+    {
+     "what": "baked['first_motion']",
+     "measured": 24,
+     "is": "<=",
+     "limit": 26
+    }
+   ]
+  },
+  {
+   "claim": "A town in the same scene does not change what the micro tools measure",
+   "line": "assert s(\"micro_info\") == micro",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "The same scene gives the same measurements after the server and Blender restart",
+   "line": "assert again == first, (first, again)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A steel ball dropped 2 m in the full scene lands on the right frame at 6.26 m/s",
+   "line": "assert fell[0] == 17 and abs(fell[1] - 6.26) < 0.05, dropped",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fell[0]",
+     "measured": 17,
+     "is": "==",
+     "limit": 17
+    },
+    {
+     "what": "abs(fell[1] - 6.26)",
+     "measured": 0.01,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "A timeline file written from the full scene matches the edit on every frame",
+   "line": "assert s(\"edit_check\", path=\"out/cut.otio\", scene=\"Cut\")[\"verdict\"] == \"pass\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "s('edit_check', path='out/cut.otio', scene='Cut')['verdict']",
+     "measured": "pass",
+     "is": "==",
+     "limit": "pass"
+    }
+   ]
+  },
+  {
+   "claim": "A drawn style put on the full scene comes off again without changing any measurement",
+   "line": "assert measure(s) == first, \"a style left something behind\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

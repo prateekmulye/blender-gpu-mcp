@@ -35,8 +35,9 @@ python3 scripts/counts.py --check   # the numbers in the docs are the server's o
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
 # A merge can drop a line below without a conflict. Every suite with claims must be run here.
+lines=$(grep -v "^ *#" "$0")
 for suite in $(grep -oh '"test": *"tests/[a-z_0-9]*\.py"' tests/claims/*.json | sort -u | grep -o 'tests/[a-z_0-9]*\.py'); do
-  grep -v "^ *#" "$0" | grep -q -- " $suite" || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
+  [[ "$lines" == *" $suite"* ]] || { echo "FAIL: $suite has claims but check.sh does not run it" >&2; exit 1; }
 done
 python3 scripts/catalog.py check --exe target/debug/blender-gpu-mcp   # the catalog page says what the server says
 python3 scripts/coverage.py check   # the map of Blender is complete and says what the runs say
@@ -133,6 +134,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/level_e2e.py target/debug/blender-gpu-mcp "$ws/level"   # a game level exported again after the world changed; needs Node
   python3 tests/hero_e2e.py target/debug/blender-gpu-mcp "$ws/hero"   # a hero object whose material was made by hand
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/layout.py   # parents, placing, what cameras see, review sheets
+  python3 tests/live_check.py target/debug/blender-gpu-mcp "$ws/window"   # an open Blender window; needs a display or xvfb-run
   python3 tests/layout_e2e.py target/debug/blender-gpu-mcp "$ws/layout"   # a courtyard broken in known ways; needs a display or xvfb-run
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py   # copies counted against a walk of every one, limits that hold
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py   # the ground of a planet, stale writes, moves that would be lost
