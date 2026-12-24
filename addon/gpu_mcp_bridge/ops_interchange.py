@@ -28,6 +28,7 @@ from mathutils.bvhtree import BVHTree
 from . import ops as _ops
 from .ops import OpError, _choice, _guard_output_path, _int, _name, _num, _obj, _path, _scene, _select_only, _vec
 from .ops_handoff import _Saved, _fps, _sha256
+from .outputs import staged
 from .playback import Playback
 
 USD_EXT = (".usd", ".usda", ".usdc", ".usdz")
@@ -518,7 +519,8 @@ def _pick_file(path, st, picks):
         layer.defaultPrim = st.GetDefaultPrim().GetName()
     for prim, vset, choice in picks:
         Sdf.CreatePrimInLayer(layer, prim).variantSelections[vset] = choice
-    layer.Export(wrap)
+    with staged(wrap) as part:
+        layer.Export(part)
     return wrap
 
 

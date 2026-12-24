@@ -214,13 +214,19 @@ def two():
     print(f"two: the second app is told: {said}")
     assert "faults" in said and str(a.p.pid) in said, said
     assert "render_animation" in b.tool("guide", topic="render_animation")
+    a.tool("set_camera", location=[0, -8, 3], target=[0, 0, 0])
+    mine = job(a, "start", tool="render_animation", args=CALL)["job"]
+    seen = job(b, "status")  # it may look, but not stop it
+    assert (seen["job"], seen["state"]) == (mine, "running"), seen
+    assert "already working" in b.tool("job", ok=False, action="stop")
+    assert job(a, "stop")["state"] == "stopped"
     a.tool("add_primitive", kind="cube", name="FromA2")
     a.close()
-    assert b.names() == ["FromA", "FromA2"]  # its turn now, with everything the first one did
+    assert b.names() == ["Camera", "FromA", "FromA2"]  # its turn now, with everything the first one did
     b.tool("add_primitive", kind="cube", name="FromB")
     b.close()
     c = serve("two")
-    assert c.names() == ["FromA", "FromA2", "FromB"]
+    assert c.names() == ["Camera", "FromA", "FromA2", "FromB"]
     c.close()
 
 

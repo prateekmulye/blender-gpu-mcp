@@ -217,7 +217,8 @@ fn serve_one(mut stream: TcpStream, desk: &Arc<Desk>, port: u16, token: &str) ->
         }
     };
     if msg.get("id").is_none() {
-        desk.handle(&msg, &mut false, Box::new(|_: &Value| {}));
+        // Clients share this port and may use the same request numbers, so a
+        // client's cancel could stop another one's call: not acted on here.
         return respond(&mut stream, 202, "", b""); // a notification
     }
     let wants_sse = req

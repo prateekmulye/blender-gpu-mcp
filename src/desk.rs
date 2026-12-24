@@ -175,8 +175,10 @@ impl Desk {
     ) -> Option<Value> {
         let method = msg["method"].as_str().unwrap_or("");
         if msg.get("id").is_none() {
+            let which = &msg["params"]["requestId"];
             if method == "notifications/cancelled"
-                && msg["params"]["requestId"] == *hold(&self.running)
+                && !which.is_null()
+                && *which == *hold(&self.running)
             {
                 self.halt.soon(&self.ws);
             }
@@ -238,17 +240,21 @@ impl Desk {
         {
             return Err("job is outside this session's fixed --tools list".into());
         }
-        if !*hold(&self.owns) {
-            let seen = self.read(); // another session has the folder: say what it is doing
-            if args["action"] != "start" && args["action"] != "continue" && args["action"] != "stop"
-            {
-                *hold(&self.jobs) = seen.clone();
-                let out = self.look(args);
-                *hold(&self.jobs) = Vec::new();
-                return out;
+        let action = args["action"].as_str().unwrap_or("");
+        let owns = *hold(&self.owns);
+        if !owns {
+            let mut sess = hold(&self.sess);
+            match session::claim(&mut sess) {
+                Ok(()) => self.settle(&sess),
+                // Another session has the folder: say what it is doing.
+                Err(_) if matches!(action, "status" | "wait" | "list") => {
+                    drop(sess);
+                    return look(&|| self.read(), args);
+                }
+                Err(e) => return Err(e),
             }
         }
-        match args["action"].as_str().unwrap_or("") {
+        match action {
             "start" => {
                 let tool = args["tool"].as_str().ok_or("start needs tool and args")?;
                 self.start(tool, args["args"].clone(), args["minutes"].as_u64())
@@ -267,59 +273,12 @@ impl Desk {
                 }
                 self.stop(&job, args["now"] == true)
             }
-            _ => self.look(args),
+            _ => look(&|| hold(&self.jobs).clone(), args),
         }
     }
 
-    /// The job that is meant: by its id, or else the running or latest one.
     fn pick(&self, args: &Value) -> Result<Job, String> {
-        let jobs = hold(&self.jobs);
-        let found = match args["job"].as_str() {
-            Some(id) => jobs.iter().find(|j| j.id == id),
-            None => jobs.iter().find(|j| j.running()).or(jobs.last()),
-        };
-        found.cloned().ok_or_else(|| {
-            let ids: Vec<&str> = jobs.iter().map(|j| j.id.as_str()).collect();
-            match args["job"].as_str() {
-                Some(id) if !ids.is_empty() => {
-                    format!("no job {id}. There are: {}", ids.join(", "))
-                }
-                _ => "no job was started in this folder yet: job {\"action\":\"start\",\"tool\":…,\"args\":…}".into(),
-            }
-        })
-    }
-
-    fn look(&self, args: &Value) -> Result<tools::Outcome, String> {
-        if args["action"] == "list" {
-            let rows: Vec<Value> = hold(&self.jobs)
-                .iter()
-                .rev()
-                .map(|j| {
-                    let mut v = j.told();
-                    v.as_object_mut().unwrap().remove("result");
-                    v
-                })
-                .collect();
-            return Ok(tools::simple(json!({"jobs": rows})));
-        }
-        let mut job = self.pick(args)?;
-        if args["action"] == "wait" {
-            let end = Instant::now()
-                + Duration::from_secs(args["seconds"].as_u64().unwrap_or(25).min(MAX_WAIT));
-            while job.running() && Instant::now() < end {
-                thread::sleep(Duration::from_millis(100));
-                job = self.pick(&json!({"job": job.id}))?;
-            }
-        }
-        let mut v = job.told();
-        if matches!(job.state.as_str(), "interrupted" | "stopped") {
-            v["next"] = json!(if session::continues(&job.tool, &job.args) {
-                "continue renders only the pictures that are missing, as long as the scene is still the same"
-            } else {
-                "continue runs it again from its start"
-            });
-        }
-        Ok(tools::simple(v))
+        pick(&hold(&self.jobs), args)
     }
 
     fn start(
@@ -408,7 +367,10 @@ impl Desk {
                 desk.write(&jobs);
             }
         }));
-        let res = tools::call(&mut sess, &job.tool, job.args.clone());
+        // A job that breaks must not leave the scene taken for good.
+        let run = || tools::call(&mut sess, &job.tool, job.args.clone());
+        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run))
+            .unwrap_or_else(|_| Err("the server hit an internal error in this job".into()));
         sess.bridge.progress = None;
         let halted = self.halt.asked();
         self.halt.clear(&self.ws);
@@ -490,6 +452,56 @@ fn busy(job: &Job) -> String {
         "Nothing was done: {} is still working on this scene ({}{at}). Use job {{\"action\":\"wait\"}} until it ends, or job {{\"action\":\"stop\"}}",
         job.id, job.tool
     )
+}
+
+/// The job that is meant: by its id, or else the running or latest one.
+fn pick(jobs: &[Job], args: &Value) -> Result<Job, String> {
+    let found = match args["job"].as_str() {
+        Some(id) => jobs.iter().find(|j| j.id == id),
+        None => jobs.iter().find(|j| j.running()).or(jobs.last()),
+    };
+    found.cloned().ok_or_else(|| {
+        let ids: Vec<&str> = jobs.iter().map(|j| j.id.as_str()).collect();
+        match args["job"].as_str() {
+            Some(id) if !ids.is_empty() => {
+                format!("no job {id}. There are: {}", ids.join(", "))
+            }
+            _ => "no job was started in this folder yet: job {\"action\":\"start\",\"tool\":…,\"args\":…}".into(),
+        }
+    })
+}
+
+fn look(jobs: &dyn Fn() -> Vec<Job>, args: &Value) -> Result<tools::Outcome, String> {
+    if args["action"] == "list" {
+        let rows: Vec<Value> = jobs()
+            .iter()
+            .rev()
+            .map(|j| {
+                let mut v = j.told();
+                v.as_object_mut().unwrap().remove("result");
+                v
+            })
+            .collect();
+        return Ok(tools::simple(json!({"jobs": rows})));
+    }
+    let mut job = pick(&jobs(), args)?;
+    if args["action"] == "wait" {
+        let end = Instant::now()
+            + Duration::from_secs(args["seconds"].as_u64().unwrap_or(25).min(MAX_WAIT));
+        while job.running() && Instant::now() < end {
+            thread::sleep(Duration::from_millis(100));
+            job = pick(&jobs(), &json!({"job": job.id}))?;
+        }
+    }
+    let mut v = job.told();
+    if matches!(job.state.as_str(), "interrupted" | "stopped") {
+        v["next"] = json!(if session::continues(&job.tool, &job.args) {
+            "continue renders only the pictures that are missing, as long as the scene is still the same"
+        } else {
+            "continue runs it again from its start"
+        });
+    }
+    Ok(tools::simple(v))
 }
 
 pub fn is_job(msg: &Value) -> bool {

@@ -463,7 +463,8 @@ fn files_note(files: &[String]) -> String {
 
 /// Picture sequences keep their finished frames: see frame_jobs.py.
 pub fn continues(tool: &str, args: &Value) -> bool {
-    tool == "render_animation" && args["frames"].is_string()
+    (tool == "render_animation" && args["frames"].is_string())
+        || (tool == "layers_render" && args["frames"].is_array())
 }
 
 /// What became of the call that was running when everything stopped.

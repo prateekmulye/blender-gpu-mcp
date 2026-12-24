@@ -16,10 +16,12 @@ import bpy
 import numpy as np
 
 from . import ops as _ops
+from . import frame_jobs
 from .ops import OpError, _choice, _configure_render, _int, _name, _num, _obj, _path, _render_format, _scene, _vec
 from .ops_handoff import _Saved
 from .ops_interchange import _bundled, _frame_range, _inside, _rel, _root, _ws_file
 from .ops_render import PASSES
+from .playback import Playback
 
 WORKING = ("Linear Rec.709", "Linear Rec.2020", "ACEScg")
 INTEROP = {"ACEScg": "lin_ap1_scene", "ACES2065-1": "lin_ap0_scene", "Linear Rec.709": "lin_rec709_scene", "Linear Rec.2020": "lin_rec2020_scene"}
@@ -304,22 +306,33 @@ def op_layers_render(args):
         fmt.color_management = "OVERRIDE"
         fmt.linear_colorspace_settings.name = space
         jobs = [([v], f"{stem}_{w}") for v, w in zip(layers, words)] if split else [(layers, stem)]
-        for f in frames:
-            if f is not None:
-                sc.frame_set(f)
-            for chosen, base in jobs:
-                for v in sc.view_layers:
-                    v.use = v in chosen
-                path = f"{base}.exr" if f is None else f"{base}_{f:04d}.exr"
-                r.filepath = path
-                try:
-                    bpy.ops.render.render(write_still=True)
-                except RuntimeError as e:
-                    raise OpError(f"render failed: {str(e)[:300]}")
-                if not os.path.isfile(path):
-                    raise OpError(f"Blender wrote no {_rel(path)}")
-                files.append(path)
-                _ops.progress(f"rendered {_rel(path)}")
+        where = [(f, chosen, f"{base}.exr" if f is None else f"{base}_{f:04d}.exr") for f in frames for chosen, base in jobs]
+        job = frame_jobs.Job(args, [(f, p) for f, _, p in where])
+        try:
+            kept = len(job.done)
+            played = Playback(sc)
+            for i, f in enumerate(frames):
+                if f in job.done:
+                    continue
+                frame_jobs.stop_here(len(job.done), len(frames))
+                if f is not None:
+                    played.to(f)
+                for chosen, path in [w[1:] for w in where if w[0] == f]:
+                    for v in sc.view_layers:
+                        v.use = v in chosen
+                    r.filepath = job.waiting(path)
+                    try:
+                        bpy.ops.render.render(write_still=True)
+                    except RuntimeError as e:
+                        raise OpError(f"render failed: {str(e)[:300]}")
+                    if not os.path.isfile(job.waiting(path)):
+                        raise OpError(f"Blender wrote no {_rel(path)}")
+                    _ops.progress(f"rendered {_rel(path)} (frame {i + 1} of {len(frames)})")
+                job.finished(f)
+            job.close()
+        finally:
+            job.drop()
+        files = [p for _, _, p in where]
     finally:
         sv.restore()
         sc.frame_set(frame)
@@ -327,6 +340,9 @@ def op_layers_render(args):
     result = {"files": [_rel(p) for p in files][:200], "written": len(files), "layers": [v.name for v in layers],
               "color_space": next((k for k, v in INTEROP.items() if v == found), found), "engine": engine, "device": device["device"],
               "channels": sorted(parts)[:120], "bytes": sum(os.path.getsize(p) for p in files), "seconds": round(time.monotonic() - t0, 2)}
+    if kept:
+        result["written"], result["kept"] = len(files) - kept * len(jobs), kept
+        result["note"] = f"{kept} frames were finished by the same call before and are unchanged, so they were not rendered again"
     gaps = []
     for v in layers:
         have = [g.name for g in v.lightgroups if f"{v.name}.Combined_{g.name}.R" in parts]

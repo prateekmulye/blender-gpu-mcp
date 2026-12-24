@@ -157,6 +157,13 @@ class Job:
             shutil.rmtree(self.dir, ignore_errors=True)
 
 
+def stop_here(done, total):
+    """Between two frames: end here when the client asked for it or has gone."""
+    why = ops.ASKER_GONE and ops.ASKER_GONE()
+    if why:
+        raise ops.OpError(f"{why}, with {done} of {total} frames finished. They are kept: the same call renders the others")
+
+
 def render(sc, args, paths, prefix):
     """Render what is missing. Returns (files made now, files kept from the same call before, how many frames those are)."""
     r = sc.render
@@ -171,9 +178,7 @@ def render(sc, args, paths, prefix):
     try:
         played = Playback(sc)
         for i, f in enumerate(todo):
-            why = ops.ASKER_GONE and ops.ASKER_GONE()
-            if why:
-                raise ops.OpError(f"{why}, with {len(kept) + i} of {len(frames)} frames finished. They are kept: the same call renders the others")
+            stop_here(len(kept) + i, len(frames))
             played.to(f)
             ops.progress(f"frame {f} ({len(kept) + i + 1} of {len(frames)})")
             sc.frame_start = sc.frame_end = f
