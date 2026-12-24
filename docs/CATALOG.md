@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,991 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,601 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 519,619 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,447 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 519,679 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -123,7 +123,7 @@ Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
 ### transform
 
-Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
+Move, rotate, scale or aim an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
@@ -146,7 +146,7 @@ Delete an object.
 - **Example that ran:** `{"name": "Box"}`
 - **Replies with:** deleted, name, type, undo
 - **Check with:** `list_objects`
-- **Limits:** Save a checkpoint first; only a restore brings it back.
+- **Limits:** Save a checkpoint first; only a restore brings it back. When several things look alike it needs said, the person's own words, and checks them against names and colors: one goes only if the words fit it alone, several only if the words mean several. The same words again are no answer.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
 
 ### join_objects
@@ -205,7 +205,7 @@ Add a bounded modifier. apply bakes it.
 
 ### add_light
 
-Add a light, or change one: with the name of a light that exists, what you leave out stays.
+Add a light, or change the one with this name: what you leave out stays.
 
 - **Nearby jobs:** `light_rig` (light a subject in one step); `world_sky` (daylight or HDRI); `set_world` (even background light)
 - **Changes:** the scene
@@ -271,7 +271,7 @@ Render the scene to a PNG in the workspace. Cycles uses the GPU when one is avai
 
 ### scene_check
 
-What a render would show, in words and numbers, for models that cannot see pictures: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.
+What a render would show, in words and numbers: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.
 
 - **Nearby jobs:** `render` (see it); `world_report` (cost of a big world); `mesh_info` (one mesh)
 - **Needs first:** camera
@@ -284,7 +284,7 @@ What a render would show, in words and numbers, for models that cannot see pictu
 
 ### render_sprites
 
-Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
+Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose.
 
 - **Nearby jobs:** `render` (one picture); `export_model` (the 3D model itself)
 - **Needs first:** objects
@@ -292,7 +292,7 @@ Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparen
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"directions": 1, "frame_size": 32, "objects": ["Gem"], "output": "sprites/gem.png", "samples": 2}`
 - **Replies with:** asset, manifest
-- **Limits:** Never overwrites unless told to. No motion blur. Stops if animated visibility shows an object that is not listed.
+- **Limits:** Never overwrites unless told to. No motion blur. Apply root motion in the game. Stops if animated visibility shows an object that is not listed.
 
 ### export_model
 
@@ -3938,7 +3938,7 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 
 ### project
 
-The big picture, kept on disk across restarts: brief (title, logline, format, style), characters, locations, shots and assets with status, decisions and to-dos, plus recent steps and restore points. Call get at the start of work and after a break; keep it current with set, upsert and remove instead of relying on memory.
+The big picture, kept on disk across restarts: brief (title, logline, format, style), characters, locations, shots and assets with status, decisions and to-dos, plus recent steps and restore points. Call get at the start of work and after a break; keep it current with set, upsert and remove.
 
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene

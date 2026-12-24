@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 10:40 UTC",
- "seconds": 62,
- "commit": "6ebd57e2a604",
+ "date": "2026-12-24 12:29 UTC",
+ "seconds": 92,
+ "commit": "ea306923b5b1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "c9299c70f7122f95",
- "product": "c6ad93b9d88f3ec0",
- "calls": 234,
- "refused": 14,
+ "tests": "f2affcabffd99302",
+ "product": "7f44b47772c58653",
+ "calls": 418,
+ "refused": 69,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -127,8 +127,40 @@
   },
   {
    "claim": "The first change to one of two things that the same words could mean comes back as a question, and nothing is changed",
-   "line": "assert \"Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)\" in said and \"ask them which\" in said, said",
+   "line": "assert \"Lamp left (red, at 0, 1, 0.5) or Lamp right (at 3, 0, 0.5)\" in said and \"ask which\" in said, said",
    "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Words that sound like one thing never delete a whole group of look-alikes without a question first",
+   "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them which\" in said, said",
+   "times": 1,
+   "checks": [
+    {
+     "what": "left",
+     "measured": 3,
+     "is": "==",
+     "limit": 3
+    }
+   ]
+  },
+  {
+   "claim": "Naming one of several look-alikes by its color deletes that one without a question",
+   "line": "assert take([\"Barrel\"], \"that red barrel\")[0] == 2",
+   "times": 1,
+   "checks": [
+    {
+     "what": "take(['Barrel'], 'that red barrel')[0]",
+     "measured": 2,
+     "is": "==",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "A batch that deletes all of two, three or four look-alikes asks first and changes nothing, also when it is sent again",
+   "line": "twice([gone(n) for n in group], asks=True, again=False)",
+   "times": 3,
    "checks": []
   }
  ]

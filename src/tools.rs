@@ -1,6 +1,6 @@
 //! MCP tools: schemas, workspace path checks, budgets and asset manifests.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -17,7 +17,7 @@ pub(crate) fn vec3(desc: &str) -> Value {
     json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000},"description":desc})
 }
 pub(crate) fn rgba(desc: &str) -> Value {
-    json!({"type":"array","minItems":4,"maxItems":4,"items":{"type":"number","minimum":0,"maximum":1},"description":desc})
+    json!({"type":["array","string"],"minItems":4,"maxItems":4,"items":{"type":"number","minimum":0,"maximum":1},"description":desc})
 }
 pub(crate) fn name(desc: &str) -> Value {
     json!({"type":"string","minLength":1,"maxLength":63,"description":desc})
@@ -260,25 +260,25 @@ fn core_tools() -> Vec<Tool> {
                      "segments":{"type":"integer","minimum":3,"maximum":256},
                      "location":vec3("x, y, z in meters."),"rotation_deg":vec3("Degrees."),"scale":vec3("Factors."),
                      "on":name("Stand it on this: ground, or an object's name. Sets the height; leave location out for the middle.")}), &["kind","name"]), false),
-        t("transform", "Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.",
+        t("transform", "Move, rotate, scale or aim an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.",
           obj(json!({"name":name("Object name."),"location":vec3("Meters."),"move_by":vec3("Meters along the world's x, y, z. [0,0,1] raises it by 1."),
                      "in_view":{"type":"boolean","description":"move_by as the camera sees it: x right, y away, z up."},
                      "bottom":{"type":"number","minimum":-10000,"maximum":10000,"description":"Put its lowest point at this world height."},
-                     "rotation_deg":vec3("Degrees."),"scale":vec3("Replaces the scale it has."),"resize_by":vec3("Times its size now. [1,1,1.2] is 20% taller."),
-                     "point_at":name("Turn it to face this."),"front":{"enum":["x","-x","y","-y","z","-z"],"description":"Side that faces it (-y)."},"tilt":{"type":"boolean"},"apply":{"type":"boolean"},
+                     "rotation_deg":vec3("Degrees. To aim: point_at."),"scale":vec3("Replaces the scale it has."),"resize_by":vec3("Times its size now. [1,1,1.2] is 20% taller."),
+                     "point_at":name("Aim it at this."),"front":{"enum":["x","-x","y","-y","z","-z"],"description":"Side that faces it (-y)."},"tilt":{"type":"boolean"},"apply":{"type":"boolean"},
                      "on":name("Stand it on this: ground, or an object's name. Sets the height for you.")}), &["name"]), false),
-        t("delete_object", "Delete an object.", obj(json!({"name":name("Object name.")}), &["name"]), false),
+        t("delete_object", "Delete an object.", obj(json!({"name":name("Object name."),"said":{"type":"string","maxLength":200,"description":"What the person called it, in their own words."}}), &["name"]), false),
         t("join_objects", "Join mesh objects into one.",
           obj(json!({"names":{"type":"array","minItems":2,"maxItems":256,"items":name("Object name.")},"into":name("Name for the joined object.")}), &["names"]), false),
         t("shade", "Flat, smooth or auto-smooth shading.",
           obj(json!({"name":name("Object name."),"mode":{"type":"string","enum":["smooth","flat","auto"]},"angle_deg":{"type":"number","minimum":0,"maximum":180}}), &["name","mode"]), false),
         t("set_material", "Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it.",
-          obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("Linear RGBA 0..1, or #rrggbb."),
+          obj(json!({"name":name("Object name."),"material":name("Material name. Use a new name to leave other objects alone."),"shared":{"type":"boolean","description":"Paint every object that shares this mesh."},"base_color":rgba("\"#708090\", or linear RGBA."),
                      "metallic":unit("0..1"),"roughness":unit("0..1"),"alpha":unit("0..1"),"transmission":unit("0..1"),
-                     "emission_color":rgba("Linear RGBA."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
+                     "emission_color":rgba("Same."),"emission_strength":{"type":"number","minimum":0,"maximum":1000},
                      "dispersion":unit("Transmission dispersion scale."),"thin_wall":unit("0 or 1."),"diffuse_roughness":unit("0..1"),
                      "thin_film_thickness":{"type":"number","minimum":0,"maximum":100000,"description":"Nanometers (iridescence)."},
-                     "coat":unit("Clearcoat weight."),"sheen":unit("Sheen weight.")}), &["name"]), false),
+                     "coat":unit("Clearcoat."),"sheen":unit("Sheen.")}), &["name"]), false),
         t("add_modifier", "Add a bounded modifier. apply bakes it.",
           obj(json!({"name":name("Object name."),"kind":{"type":"string","enum":["bevel","subdivision","solidify","array","mirror","decimate","weld","triangulate"]},
                      "width":{"type":"number","minimum":0,"maximum":10},"segments":{"type":"integer","minimum":1,"maximum":16},
@@ -286,7 +286,7 @@ fn core_tools() -> Vec<Tool> {
                      "count":{"type":"integer","minimum":1,"maximum":256},"offset":vec3("Relative offset."),
                      "axis":{"type":"string","enum":["x","y","z"]},"ratio":{"type":"number","minimum":0.01,"maximum":1},
                      "distance":{"type":"number","minimum":0,"maximum":1},"apply":{"type":"boolean"}}), &["name","kind"]), false),
-        t("add_light", "Add a light, or change one: with the name of a light that exists, what you leave out stays.",
+        t("add_light", "Add a light, or change the one with this name: what you leave out stays.",
           obj(json!({"kind":{"type":"string","enum":["sun","point","area","spot"]},"name":name("Light name."),
                      "energy":{"type":"number","minimum":0,"maximum":1000000},"color":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":1}},
                      "location":vec3("Meters."),"rotation_deg":vec3("Degrees.")}), &["name"]), false),
@@ -302,11 +302,11 @@ fn core_tools() -> Vec<Tool> {
                      "samples":{"type":"integer","minimum":1,"maximum":4096},"width":{"type":"integer","minimum":16,"maximum":4096},"height":{"type":"integer","minimum":16,"maximum":4096},
                      "transparent":{"type":"boolean"},"denoise":{"type":"boolean"},"return_image":{"type":"boolean"},"look":look(),"isolated":isolated(),
                      "preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of the image you are shown (default 384). The full-size PNG stays in the workspace."}}), &["output"]), false),
-        t("scene_check", "What a render would show, in words and numbers, for models that cannot see pictures: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.",
+        t("scene_check", "What a render would show, in words and numbers: where each object lands in the frame, what hides it, what floats or cuts into something else, how bright the picture is, and warnings. Changes nothing.",
           obj(json!({"subject":name("The object the shot is about. Checked for being cut off, hidden or tiny."),
                      "frame":{"type":"integer","minimum":-100000,"maximum":110000,"description":"Default: the current frame."},
                      "picture":{"type":"boolean","description":"Measure brightness with a quick 192 px render (default true)."}}), &[]), true),
-        t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.",
+        t("render_sprites", "Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose.",
           obj(json!({"output":rel("Atlas PNG path."),"objects":{"type":"array","maxItems":64,"items":name("Object name.")},
                      "directions":{"type":"integer","enum":[1,4,8]},"frame_size":{"type":"integer","minimum":16,"maximum":512},
                      "frame_start":{"type":"integer","minimum":-100000,"maximum":100000},"frame_end":{"type":"integer","minimum":-100000,"maximum":100000},
@@ -686,6 +686,17 @@ fn secs(n: u64) -> Duration {
     Duration::from_secs(n)
 }
 
+/// Things from before this session that the same words could mean another of.
+#[derive(Default)]
+pub struct Unclear {
+    /// Until it was asked which one, for a change.
+    pub names: BTreeSet<String>,
+    /// For a delete, which always needs the person's words.
+    pub deletable: BTreeSet<String>,
+    /// Their words that did not settle it, by the name they were sent for.
+    pub said: BTreeMap<String, String>,
+}
+
 /// Per-connection state: the Blender bridge and tool selection.
 pub struct Session {
     pub bridge: Bridge,
@@ -708,7 +719,7 @@ pub struct Session {
     pub reached: bool,
     /// Things from before this session that the same words could mean another of, until it was
     /// asked which one. None: not looked yet.
-    pub unclear: Option<BTreeSet<String>>,
+    pub unclear: Option<Unclear>,
     /// What the last call did, in the same words for every tool (session::receipt).
     pub receipt: Value,
     /// Precision modeling scene (created on first use, lives in the server).
@@ -1382,6 +1393,7 @@ fn asks_attention(v: &Value) -> Vec<String> {
         "note",
         "look_note",
         "moved_in_picture",
+        "color_note",
     ];
     keys.iter()
         .filter_map(|k| Some(format!("{k}: {}", v.get(*k)?.as_str()?)))

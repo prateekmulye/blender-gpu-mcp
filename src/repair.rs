@@ -172,12 +172,14 @@ fn fix(schema: &Value, value: Value, path: &str, notes: &mut Vec<String>) -> Val
             return one.clone();
         }
     }
-    let ty = schema.get("type").and_then(Value::as_str).unwrap_or("any");
+    let ty = crate::schema::kind(schema);
     // Lists, objects, numbers and booleans sent as text.
     if let Some(s) = value.as_str().filter(|_| ty != "string") {
         if ty == "array" && is_color(schema) {
             if let Some(c) = hex_color(s, schema["minItems"].as_u64().unwrap_or(0) as usize) {
-                notes.push(format!("{path}: {s} is {c} in linear colour"));
+                if schema["type"] == "array" {
+                    notes.push(format!("{path}: {s} is {c} in linear colour"));
+                } // else its description offers text, and nothing was corrected
                 return c;
             }
         }

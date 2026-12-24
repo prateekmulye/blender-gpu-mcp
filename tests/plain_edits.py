@@ -403,6 +403,12 @@ def main():
     got = call("add_primitive", kind="copy", of="Chest", name="Chest 9", location=[2.5, 0, 0.5])  # half inside the last copy
     assert "goes into Chest 2." in got["runs_into"], got
     call("delete_object", name="Chest 9")
+    # A color as designers write it, and the trap of sending its numbers as they are.
+    assert call("set_material", name="Knob", material="Slate", base_color="#708090")["base_color_on_screen"] == "#708090"
+    got = call("set_material", name="Knob", base_color=[0.439, 0.502, 0.565, 1])
+    assert got["base_color_on_screen"] == "#b1bcc6" and "send that text" in got["color_note"] and "#708090" in got["color_note"], got
+    for plain in ([0.2, 0.4, 0.6, 1], [0.162, 0.216, 0.279, 1], [1, 0, 0, 1], [0.35, 0.18, 0.07, 1]):
+        assert "color_note" not in call("set_material", name="Knob", base_color=plain), plain
     got = call("transform", name="Chest 2", move_by=[-1, 0, 0], in_view=True)
     assert near(row("Chest 2")["location"], [4, 0, 0.5]) and got["moved_in_picture"] == "1 m left", got
     said = s.tool("batch", steps=[{"tool": "transform", "args": {"name": "Chest 2", "move_by": [x, 0, 0]}} for x in (-0.5, 0.5)])
