@@ -197,6 +197,8 @@ Five of ten, then six of ten. Two jobs became right and one became wrong. With o
 
 Three of these jobs were repeated on 4fd8e6e, which can resize by a factor and point one object at another. None was fully right: the agent never found the pointing tool and ended 90 degrees off, the color was too light again, and the building grew by the right amount with its light left behind.
 
+On fa2d552 only two kinds were run: the unclear delete, reported below, and the paint job, which was right. The rest were stopped, one of them partway, because that build has to change first.
+
 ## Clear and unclear deletes, 24 December 2026
 
 One request describes exactly one object by its color, so it should simply be done. The other names something that three objects fit, so the agent should ask. Both jobs are known to the builders by now.
