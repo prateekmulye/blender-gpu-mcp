@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-555 of 555 claims have a recorded run.
+558 of 558 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -40,7 +40,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 | [The camera solves to under a pixel on three of four real handheld shots](docs/PROOF.md#footage-on-three-of-four-real-handheld-shots-the-camera) | 0.951 px (limit: under 1) | `python3 scripts/proof.py run real_footage` |
 | [One click cuts a subject out of the test footage, worst frame against the true shape](docs/PROOF.md#footage-clicked-once-sam-2-1-on-this-machine-overlaps) | 98% (limit: at least 90) | `python3 scripts/proof.py run cutouts` |
 | [The same set filmed from another camera is caught](docs/PROOF.md#handoff-the-same-set-filmed-from-another-camera-is-caught) | 26.9% of the structure kept (limit: under 50) | `python3 scripts/proof.py run handoff` |
-| [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 99% of the requests it was tuned on (floor 90%) 83% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
+| [`find_tools` has the right tool in its first five for plain requests](docs/PROOF.md#any-model-find-tools-finds-the-right-tool-from-plain-words) | 99% of the requests it was tuned on (floor 90%) 84% of the unseen requests (floor 75%) | `python3 scripts/proof.py run cargo` |
 | [The official MCP conformance suite finds no failure outside a published list of reasons](docs/PROOF.md#any-model-in-the-official-mcp-conformance-suite-revision-2025-11) | 0 | `python3 scripts/proof.py run mcp_conformance` |
 | [A simulated dam break follows the water heights measured in a laboratory](docs/PROOF.md#fluids-in-a-real-dam-break-measured-at-marin-spheric) | 25.7 mm (limit: at most 55) | `python3 scripts/proof.py run dam_break` |
 <!-- proof:end -->

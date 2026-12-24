@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 08:54 UTC",
- "seconds": 4,
- "commit": "bb8fa9783f51",
+ "date": "2026-12-24 09:07 UTC",
+ "seconds": 3,
+ "commit": "dd5770cc49a5",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,9 +11,9 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "bf629635733a72d2",
- "product": "464dc467acd385f6",
- "calls": 317,
+ "tests": "ec68170d43be6cd5",
+ "product": "cafc2a7da9f6db55",
+ "calls": 319,
  "refused": 14,
  "claims": [
   {
@@ -185,6 +185,12 @@
      "limit": 0.1
     }
    ]
+  },
+  {
+   "claim": "Objects that turn by quaternions, as imported models do, really turn when asked",
+   "line": "assert near(row(\"Cannon\")[\"rotation_deg\"], [0, 0, 90]), (\"really turned\", row(\"Cannon\"))",
+   "times": 1,
+   "checks": []
   }
  ]
 }

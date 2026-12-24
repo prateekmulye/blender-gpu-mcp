@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.68s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.25s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 56 tests
@@ -7,9 +7,9 @@ test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
 test card::tests::a_card_answers_the_questions_an_agent_has ... ok
 test card::tests::every_tool_has_one_note_and_every_name_in_it_exists ... ok
-test find::tests::a_problem_in_plain_words_finds_a_tool ... problems: 80% of 40 in the first 5
+test find::tests::a_problem_in_plain_words_finds_a_tool ... problems: 82% of 40 in the first 5
 problems: 90% of 40 in the first 12
-measured: 80% in the first five, 90% among all names shown
+measured: 82% in the first five, 90% among all names shown
 ok
 test find::tests::a_request_nothing_fits_is_said ... told that nothing fits by mistake, tune: 1 of 154
 told that nothing fits by mistake, held_out: 2 of 104
@@ -20,26 +20,25 @@ test find::tests::plain_requests_find_their_tool ... tune: 99% of 154 in the fir
   missed "put the lamp on top of the box" wants ["transform"], got ["add_primitive", "add_light", "prop_new", "light_rig", "list_objects"]
   missed "heavy rain falling" wants ["particles"], got ["rigid_body", "terrain_erode", "wet_surface", "lod_make", "terrain_new"]
 measured: 99% of the requests it was tuned on (floor 90%)
-held_out: 83% of 104 in the first 5
+held_out: 84% of 104 in the first 5
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["style_measure", "color_manage", "surface_views", "style_info", "surface_project"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "clip_use", "world_sky", "transform", "render_settings"]
-  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "render_sprites", "gp_modifier", "custom_props", "biped_new"]
-  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "render"]
-  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["keyframe", "turntable", "solve_camera", "solve_object", "motion_import"]
+  missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "render_sprites", "gp_modifier", "custom_props", "solve_object"]
+  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "time_solid"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["keyframe", "solve_camera", "turntable", "solve_object", "motion_import"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "garment_new", "surface_material", "set_material", "pattern_grow"]
-  missed "bevel the edge of a cube" wants ["run_op"], got ["add_modifier", "mesh_edit", "uv_unwrap", "curve_new", "surface_views"]
+  missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "curve_new", "surface_views"]
   missed "Turn my character's movements into simple keyframes" wants ["bake_anim"], got ["keyframe", "anim_info", "driver", "control_keys", "edit_keys"]
   missed "Show me all the movements and parts of this character." wants ["anim_info"], got ["biped_new", "look_at", "crowd_cast", "clip_retarget", "precise_place"]
   missed "Add all final video effects to the clip" wants ["compositor"], got ["strip_add", "plate_ingest", "render_animation", "clip_load", "rig_transfer"]
   missed "Add hair to my character's head" wants ["particles"], got ["biped_new", "brush_stroke", "armature_new", "look_at", "clip_retarget"]
   missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["transition", "motion_info", "strip_add", "mask", "scene_check"]
-  missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "plate_ingest", "clip_load", "keyframe", "nla_strip"]
   missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["style_brief", "strip_add", "rig_transfer", "edit_check", "handoff_pack"]
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "clip_load", "show_picture", "plate_ingest", "missing_files"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["missing_files", "list_workspace", "render_animation", "save_blend", "delivery_pack"]
-  missed "Show me what we're working on right now." wants ["project"], got ["style_measure", "blender_status", "cutout_load", "time_solid", "job"]
-measured: 83% of the unseen requests (floor 75%)
+  missed "Show me what we're working on right now." wants ["project"], got ["style_measure", "blender_status", "cutout_load", "transform", "time_solid"]
+measured: 84% of the unseen requests (floor 75%)
 ok
 test find::tests::says_has_one_line_for_every_tool_and_no_others ... ok
 test find::tests::signatures_are_short_and_name_every_argument ... ok
@@ -89,7 +88,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.01s
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.99s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -102,5 +101,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
 

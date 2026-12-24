@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,986 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,672 bytes |
-| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,758 bytes |
-| `serve --toolsets all` | Everything at once | 262 | 396,831 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,442 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,976 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,601 bytes |
+| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
+| `serve --toolsets all` | Everything at once | 262 | 396,821 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,432 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -118,7 +118,7 @@ Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
 ### transform
 
-Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.
+Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
@@ -127,7 +127,7 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at aims at the middle of the other object and tilts if that is higher or lower. A move never needs apply.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -173,7 +173,7 @@ Flat, smooth or auto-smooth shading.
 
 ### set_material
 
-Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it; the reply lists them in also_changed.
+Give an object a Principled BSDF material. Base color, metallic, roughness, emission, alpha and transmission export to glTF; dispersion, thin wall, thin film, coat and sheen are used where this Blender has them. Paints only the named object, even if it shares its mesh. Without material it changes the one the object has. Naming one that exists changes just what you give, for every object that uses it.
 
 - **Nearby jobs:** `surface_material` (rust, wood, layers, wear); `optic_material` (glass and liquids by real numbers); `show_picture` (a picture or screen); `node_graph` (own shader)
 - **Needs first:** object
@@ -187,7 +187,7 @@ Give an object a Principled BSDF material. Base color, metallic, roughness, emis
 
 ### add_modifier
 
-Add a bounded modifier (bevel, subdivision, solidify, array, mirror, decimate, weld, triangulate). apply bakes it.
+Add a bounded modifier. apply bakes it.
 
 - **Nearby jobs:** `modifier` (any other modifier or setting); `mesh_edit` (only some edges or faces); `boolean` (cut with another object)
 - **Needs first:** mesh object
@@ -252,7 +252,7 @@ Import a model from the workspace (.glb, .gltf, .obj, .fbx, .stl, .ply). .spz, o
 
 ### render
 
-Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you. A failed render puts every setting back and keeps the earlier picture.
+Render the scene to a PNG in the workspace. Cycles uses the GPU when one is available (Metal on Apple Silicon). return_image shows the result to you.
 
 - **Nearby jobs:** `render_animation` (movie); `render_passes` (depth and masks); `render_sprites` (game sprites); `scene_check` (check framing without a picture)
 - **Needs first:** camera, light
@@ -279,7 +279,7 @@ What a render would show, in words and numbers, for models that cannot see pictu
 
 ### render_sprites
 
-Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
+Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
 
 - **Nearby jobs:** `render` (one picture); `export_model` (the 3D model itself)
 - **Needs first:** objects
@@ -287,11 +287,11 @@ Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparen
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"directions": 1, "frame_size": 32, "objects": ["Gem"], "output": "sprites/gem.png", "samples": 2}`
 - **Replies with:** asset, manifest
-- **Limits:** Never overwrites unless told to.
+- **Limits:** Never overwrites unless told to. No motion blur. Stops if animated visibility shows an object that is not listed.
 
 ### export_model
 
-Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco (none of the engines needs a decoder). Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.
+Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers applied, no Draco. Writes <name>.asset.json with SHA-256, stats read from the file (every drawn copy counts) and a budget check. collider adds a collider hint in glTF node extras.
 
 - **Nearby jobs:** `usd_export` (film tools); `alembic_export` (baked geometry); `precise_export` (CAD and 3D printing)
 - **Needs first:** objects
@@ -303,7 +303,7 @@ Export a GLB (or .gltf) for three.js, Bevy or Godot: +Y up, meters, modifiers ap
 
 ### keyframe
 
-Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip (three.js AnimationMixer, Bevy AnimationPlayer) and drives sprite frames.
+Key an object's location, rotation or scale at a frame. Exports as a glTF animation clip and drives sprite frames.
 
 - **Nearby jobs:** `edit_keys` (retime motion that exists); `animate` (any other setting); `pose_keys` (bones); `walk_path` (walking)
 - **Needs first:** object

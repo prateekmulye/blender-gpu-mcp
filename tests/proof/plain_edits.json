@@ -10,7 +10,7 @@
    "refused": 1
   },
   "batch": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "biped_new": {
@@ -34,7 +34,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 55,
+   "ok": 54,
    "refused": 0
   },
   "mesh_from_data": {
@@ -94,7 +94,7 @@
    "refused": 0
   },
   "transform": {
-   "ok": 74,
+   "ok": 76,
    "refused": 6
   },
   "uv_info": {
