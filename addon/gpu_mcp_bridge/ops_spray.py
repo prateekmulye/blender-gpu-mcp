@@ -11,7 +11,7 @@ from .ops_micro import _set_input
 from .ops_shots import _Places
 
 G = 9.81
-MOST = 200_000
+MOST = 320_000
 
 
 def _group():
@@ -83,10 +83,10 @@ def _drop_look():
     if hasattr(m, "use_nodes") and not m.node_tree:
         m.use_nodes = True
     p = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
-    p.inputs["Base Color"].default_value = (.86, .95, 1, 1)
+    p.inputs["Base Color"].default_value = (.93, .97, 1, 1)
     p.inputs["Roughness"].default_value = .04
     p.inputs["IOR"].default_value = 1.33
-    p.inputs["Transmission Weight"].default_value = .55     # torn water is full of air: whiter than glass
+    p.inputs["Transmission Weight"].default_value = .35     # torn water is full of air: whiter than glass
     m.diffuse_color = (.85, .93, 1, 1)
     return m
 
