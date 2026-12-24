@@ -174,9 +174,14 @@ try:
     t = s.no("transform", name="Post", location=[0, 0, 0.5])
     check("also after a pause", "Post: location" in t and s.place("Post") == [4, 3, 0.5], t)
     s.do("transform", name="Post", location=[0, 2, 0.5])
+    time.sleep(1.2)
+    s.do("transform", name="Step1", location=[1, 6, 0])
+    saves = {f.name for f in (ws / ".bgmcp/history").glob("*.blend")}
     artist(MOVE.format("Post", (5, 5, 0.5)))
     t = s.do("transform", name="House", location=[1, 1, 1])
     check("a step on something else goes on, and tells", HAND in t and "Post" in t, t[:300])
+    left = {f.name for f in (ws / ".bgmcp/history").glob("*.blend")}
+    check("the earlier saves are still there to go back to", saves and saves <= left, (saves, left))
 
     # Undo takes back the assistant's step and keeps theirs.
     t = s.do("checkpoint", action="undo")
@@ -283,6 +288,9 @@ try:
     check("the next session goes on in the same window", "still open" in t and pids() == first, (t[:300], pids()))
     check("with what was done in between", "Cone: location" in t and s.place("Cone") == [9, 9, 0], t[:500])
     s.do("transform", name="House", location=[1, 0, 1])
+    time.sleep(1.5)
+    check("and no longer says that the assistant has finished", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._v.over") is None)
+    check("and the view goes on following", artist("import sys\nw = sys.modules['gpu_mcp_bridge.watch']\nprint('nobody may be listening any more')\nsaid = [bpy.app.timers.is_registered(w._tick), w._v.failed]") == [True, None])
 
     # The server is killed, not closed.
     s.p.send_signal(signal.SIGKILL)

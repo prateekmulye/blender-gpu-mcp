@@ -41,6 +41,28 @@ def main():
         server.close()
 
 
+class _Heard:
+    """What Blender and its add-ons print. The server reads it, and the window outlives the server."""
+
+    def __init__(self, out):
+        self.out = out
+
+    def write(self, text):
+        try:
+            return self.out.write(text)
+        except (OSError, ValueError):
+            return len(text)
+
+    def flush(self):
+        try:
+            self.out.flush()
+        except (OSError, ValueError):
+            pass
+
+    def __getattr__(self, name):
+        return getattr(self.out, name)
+
+
 def show(workspace, token):
     import signal
 
@@ -49,6 +71,7 @@ def show(workspace, token):
 
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_IGN)  # the server, which reads our output, may end first
+    sys.stdout, sys.stderr = _Heard(sys.stdout), _Heard(sys.stderr)
     view = bpy.context.preferences.view
     view.show_splash = False
     bpy.context.preferences.use_preferences_save = False  # these are not the person's own preferences

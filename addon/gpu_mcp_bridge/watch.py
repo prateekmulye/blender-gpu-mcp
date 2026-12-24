@@ -20,7 +20,7 @@ from bpy.app.handlers import persistent
 from gpu_extras.batch import batch_for_shader
 from mathutils import Matrix, Quaternion, Vector
 
-from . import hands, ops
+from . import front, hands, ops
 
 TAG = "bgmcp_live_view"  # on the screen that holds the view: it outlives a file being opened
 PACE = 0.15       # seconds between two visible steps, so a batch can be followed
@@ -71,6 +71,7 @@ class _View:
         self.refill = False             # the layout was put back for a save
         self.staged = None              # how often it had been drawn when it got its layout
         self.opened = time.monotonic()
+        self.calls = 0                  # how often to try yet to bring the window into sight
 
 
 # ---- where the view is
@@ -391,6 +392,8 @@ def _step(v):
         if v.staged is None:
             v.staged = v.draws
             _stage(spot[0])
+            if v.own:
+                _come(first=not os.path.exists(_note()))
             return 0.02
         v.now = (Vector((0, 0, 0)), Quaternion((0, 0, 1), math.radians(35)) @ Quaternion((1, 0, 0), math.radians(66)), 12.0)
         v.wrote = _set(space, v.now)
@@ -432,6 +435,25 @@ def _step(v):
 
 # ---- a window of its own
 
+def _come(first):
+    """In front of the artist: the first time on their biggest screen, later where they left it."""
+    v = _v
+    if v.calls == 0:
+        v.calls = 5
+    try:
+        print("live view:", front.show(move=first), flush=True)
+    except Exception as e:  # noqa: BLE001 - it can still be found by hand
+        v.calls = 0
+        print("live view could not come to the front:", e, flush=True)
+
+
+def _seen(v):
+    """Bringing it forward can fail without a word while another app is in full screen, so look, and try again."""
+    v.calls = 0 if front.seen() else v.calls - 1
+    if v.calls:
+        _come(first=False)
+
+
 def _note():
     return os.path.join(ops.WORKSPACE, ".bgmcp", "window.json")
 
@@ -442,7 +464,12 @@ def _keep_company(v, now):
     if now < getattr(v, "look", 0):
         return
     v.look = now + 1
+    if v.calls:
+        _seen(v)
     here = bpy.context.window_manager.windows[0]
+    if v.over and live.has_client():
+        v.over = None  # the next session goes on in this window
+        _come(first=False)
     mine = {"pid": os.getpid(), "at": [here.x, here.y, here.width, here.height]}
     try:
         with open(_note(), encoding="utf-8") as f:
