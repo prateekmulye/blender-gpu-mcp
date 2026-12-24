@@ -81,6 +81,9 @@ class _Caves(_Kit):
     def look(self, p, old, held, clash):
         """After the ground is known, with what was sculpted: whether each cave has a place, and the rock that fits the ground there."""
         p.openings = {}
+        o = E._find(p.wid).get("ground", [None])[0]
+        if p.spec["caves"] and o is not None and o.type == "MESH" and o.data.attributes.get(MARK) is not None and _ours(p) is None:
+            raise OpError(f"the ground already has an attribute named {MARK}, which is not ours, and a cave needs that name; rename it first")
         ways, slid = C.found(p.spec), _slid(p) if p.spec["caves"] else None
         for n, q in enumerate(ways.values()):
             c, ident = q["c"], f"cave:{q['c']['id']}"
@@ -143,11 +146,10 @@ def _slid(p):
     """How far each point of the ground was pulled sideways by hand, or None. The land itself only knows heights."""
     o = E._find(p.wid).get("ground", [None])[0]
     n = p.spec["resolution"]
-    if o is None or o.type != "MESH" or len(o.data.vertices) != n * n or p.land_was is None or (p.land_was.x0, p.land_was.cell) != (p.land.x0, p.land.cell):
+    if o is None or o.type != "MESH" or len(o.data.vertices) != n * n or p.land_was is None or (p.land_was.x0, p.land_was.y0, p.land_was.cell) != (p.land.x0, p.land.y0, p.land.cell):
         return None
     x, y = E._axes(p.spec)
-    off = E._rest(o.data).reshape(-1, 3)[:, :2].astype(float) - np.column_stack([x.ravel(), y.ravel()])
-    off -= np.median(off, axis=0)  # where the whole ground stands is not a pull
+    off = E._rest(o.data).reshape(-1, 3)[:, :2].astype(float) - (np.column_stack([x.ravel(), y.ravel()]) - p.spec["center"])
     return off if np.abs(off).max() > 1e-4 else None
 
 
@@ -198,6 +200,11 @@ def _rock(spec, q, land, colour, slid=None):
 
 # ---------------------------------------------------------------- opening the ground
 
+def _ours(p):
+    """What hides the marked faces, or None when no cave of this world ever opened the ground."""
+    return next((g for g in bpy.data.node_groups if g.get(E.TAG) == f"{p.wid}/openings"), None)
+
+
 def _open(p, o, want):
     """Mark the faces across the mouths and hide them. The mesh keeps every point, so what was sculpted and painted stays."""
     me, tag = o.data, f"{p.wid}/openings"
@@ -207,7 +214,7 @@ def _open(p, o, want):
     if old is not None:
         was = np.empty(n, bool)
         old.data.foreach_get("value", was)
-    group = next((g for g in bpy.data.node_groups if g.get(E.TAG) == tag), None)
+    group = _ours(p)
     now = np.zeros(n, bool)
     now[want] = True
     if len(want):

@@ -75,14 +75,17 @@ def pick(folder, known):
                 continue
             thin = len(c["args"]) < min(2, len(known[c["tool"]]["args"]))
             ran.setdefault(c["tool"], {})[thin, len(text), text] = {"example": c["args"], "gives": c["gives"]}
-    best = {t: calls[min(calls)] for t, calls in ran.items()}
-    out = dict(best)
-    for t, calls in ran.items():
-        # an example that opens "job0" is no use after one that made "subject"
-        before = best.get(known[t]["needs"], {}).get("example", {}).get("name")
-        same = [r for r, c in calls.items() if before is not None and c["example"].get("name") == before]
-        if same:
-            out[t] = calls[min(same)]
+    out = {}
+
+    def choose(t, waiting=()):
+        """An example that opens "job0" is no use after one that made "subject", so the tool before it chooses first."""
+        if t not in out and t in ran and t not in waiting:
+            choose(known[t]["needs"], (*waiting, t))
+            before = out.get(known[t]["needs"], {}).get("example", {}).get("name")
+            same = [r for r, c in ran[t].items() if before is not None and c["example"].get("name") == before]
+            out[t] = ran[t][min(same or ran[t])]
+    for t in ran:
+        choose(t)
     return out
 
 

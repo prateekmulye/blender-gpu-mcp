@@ -287,6 +287,58 @@ class Yours(unittest.TestCase):
         torn = open_edges(ground(), rock())
         self.assertEqual(len(torn), 0, torn[:4])
 
+    def pull(self, by):
+        o = ground()
+        co = np.empty(len(o.data.vertices) * 3, np.float32)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        by(co)
+        o.data.vertices.foreach_set("co", co.ravel())
+        o.data.update()
+
+    def torn_at_the_mouth(self):
+        at = np.array(state("den")["mouths"][0]["at"])[:2]
+        return [e for e in open_edges(ground(), rock()) if math.dist(e[0][:2], at) < 12]
+
+    def test_a_rim_nobody_touched_stays_where_most_of_the_ground_was_pulled(self):
+        fresh(caves=[CAVE])
+
+        def most(co):
+            co[co[:, 0] > -22, 1] += 0.2
+        self.pull(most)
+        change(light={"elevation": 30})
+        torn = self.torn_at_the_mouth()
+        self.assertEqual(len(torn), 0, torn[:4])
+
+    def test_a_ground_moved_to_a_new_middle_forgets_the_pull(self):
+        for middle in ([0, 5], [5, 0]):
+            fresh(caves=[CAVE])
+            mouth = np.array(state("den")["mouths"][0]["at"])
+
+            def near(co):
+                co[:, 1] += 0.2 * np.exp(-((co[:, :2] - mouth[:2]) ** 2).sum(1) / 9)
+            self.pull(near)
+            got = plan(center=middle)
+            keep = {"choices": {c["id"]: "replace" for c in got["conflicts"]}} if got["conflicts"] else {}
+            call("world_apply", world="Vale", change={"center": middle}, **keep)
+            torn = self.torn_at_the_mouth()
+            self.assertEqual(len(torn), 0, (middle, torn[:4]))
+
+    def test_a_mark_of_the_artist_is_never_written_over(self):
+        fresh()
+        ground().data.attributes.new("bgmcp_cave_open", "BOOLEAN", "FACE").data[7].value = True
+        was = digest(ground())
+        with self.assertRaisesRegex(ops.OpError, "bgmcp_cave_open"):
+            change(caves=[CAVE])
+        self.assertEqual(digest(ground()), was)
+        self.assertTrue(ground().data.attributes["bgmcp_cave_open"].data[7].value)
+
+    def test_a_mark_of_the_artist_on_the_rock_is_asked_about(self):
+        fresh(caves=[CAVE])
+        rock().data.attributes.new("bgmcp_cave_open", "BOOLEAN", "FACE").data[7].value = True
+        got = plan(caves=[{**CAVE, "width": 7}])
+        self.assertIn("bgmcp_cave_open", str(got["conflicts"]))
+
     def test_a_mark_of_the_artist_is_left_alone(self):
         for name in ("cave_open", "bgmcp_cave_open"):
             fresh()
