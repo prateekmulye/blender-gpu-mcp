@@ -1372,17 +1372,77 @@ class OneCopy(Case):
         do(undo="rock")
         self.assertEqual(len(o.modifiers), 1)
 
-    def test_fewer_points_renumber_the_copies_and_the_edit_stays_on_its_own(self):
+    def test_fewer_points_with_numbers_of_their_own_keep_the_edit(self):
         o = scattered()
+        own = o.data.attributes.new("id", "INT", "POINT")
+        own.data.foreach_set("value", [7000 + 3 * i for i in range(300)])
+        bpy.context.view_layer.update()
         do(id="rock", target=self.find(o, 148), set={"size": 4})
         there = [stood(o)[148][k] for k in (3, 7, 11)]
-        m = bpy.data.meshes.new("Fewer")
-        m.from_pydata([v.co.copy() for v in o.data.vertices][100:], [], [])
-        o.data = m
+        drop = bmesh.new()
+        drop.from_mesh(o.data)
+        drop.verts.ensure_lookup_table()
+        bmesh.ops.delete(drop, geom=drop.verts[:100], context="VERTS")
+        drop.to_mesh(o.data)
+        drop.free()
         bpy.context.view_layer.update()
-        big = [q for q in stood(o) if math.sqrt(q[0] ** 2 + q[4] ** 2 + q[8] ** 2) > 3]
+        self.assertEqual(len(stood(o)), 200)
+        big = self.big(o)
         self.assertEqual(len(big), 1)
-        self.close([big[0][k] for k in (3, 7, 11)], there, 1e-9)
+        self.close(big[0], there, 1e-9)
+        self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
+
+    def big(self, o):
+        return [[q[k] for k in (3, 7, 11)] for q in stood(o) if math.sqrt(q[0] ** 2 + q[4] ** 2 + q[8] ** 2) > 1.5]
+
+    def test_a_grid_pushed_along_or_mirrored_never_hands_an_edit_to_a_neighbour(self):
+        for how in ("pushed", "mirrored", "row"):
+            T.fresh() if hasattr(T, "fresh") else bpy.ops.wm.read_factory_settings(use_empty=True)
+            o = scattered(n=100)
+            o.data.vertices.foreach_set("co", [v for i in range(100) for v in (.5 * (i % 10), .5 * (i // 10), 0)])
+            o.data.update()
+            bpy.context.view_layer.update()
+            old = self.find(o, 44)
+            for i in (22, 44, 45, 57):
+                do(id=f"e{i}", target=self.find(o, i), set={"size": 2})
+            do(id="gone", target=self.find(o, 63), set={"hide": True})
+            self.assertEqual((len(self.big(o)), len(stood(o))), (4, 99))
+            if how == "row":
+                drop = bmesh.new()
+                drop.from_mesh(o.data)
+                drop.verts.ensure_lookup_table()
+                bmesh.ops.delete(drop, geom=drop.verts[:10], context="VERTS")
+                drop.to_mesh(o.data)
+                drop.free()
+            else:
+                for v in o.data.vertices:
+                    v.co.x = v.co.x + .5 if how == "pushed" else 4.5 - v.co.x
+                o.data.update()
+            bpy.context.view_layer.update()
+            self.assertEqual((self.big(o), len(stood(o))), ([], 90 if how == "row" else 100), how)
+            said = X.op_exact_plan({})["edits"]
+            self.assertTrue(all("problem" in e for e in said), (how, said))
+            self.assertIn("another number now", said[1]["problem"])
+            self.no("another number now", X.op_exact_plan, dict(id="new", target=old, set={"size": 2}))
+            # Told which one it is, the edit works there again.
+            do(id="e44", target=self.find(o, 34 if how == "row" else 44), set={"size": 2})
+            self.assertEqual(len(self.big(o)), 1)
+            for e in said:
+                do(undo=e["id"])
+            self.assertEqual((len(o.modifiers), self.big(o)), (1, []))
+
+    def test_two_copies_at_one_place_are_told_apart_by_their_number(self):
+        o = scattered()
+        o.data.vertices[6].co = o.data.vertices[5].co
+        o.data.update()
+        bpy.context.view_layer.update()
+        was = stood(o)
+        a = X.op_exact_find({"object": "Belt", "copies": True, "near": [was[6][k] for k in (3, 7, 11)], "within_mm": 1})
+        self.assertFalse(a["sure"])
+        do(id="x", target=next(c["target"] for c in a["copies"] if "/6/at:" in c["target"]), set={"size": 2})
+        self.only(was, stood(o), 6)
+        do(undo="x")
+        self.assertEqual(stood(o), was)
 
     def test_after_a_rename_a_save_and_hand_work_only_the_edit_goes(self):
         o = scattered()
@@ -1431,7 +1491,7 @@ class OneCopy(Case):
         twin.co = o.data.vertices[5].co
         o.data.update()
         bpy.context.view_layer.update()
-        self.no("2 copies", X.op_exact_plan, dict(id="x", target=a, set={"size": 2}))
+        self.no("2 copies", X.op_exact_plan, dict(id="x", target=a.replace("/5/at:", "/at:"), set={"size": 2}))
         box = T.box("Plain", (1, 1, 1), (0, 0, 0))
         self.no("no copies", X.op_exact_find, {"object": box.name, "copies": True, "near": [0, 0, 0]})
 
@@ -1699,6 +1759,42 @@ class PictureOnly(Case):
         self.assertTrue(1.2 * ball < r["also"]["picture"]["radius_px"] < 1.8 * ball, r["also"])
         self.assertNotIn("problem", X.op_exact_plan({})["edits"][0])
 
+    def test_a_target_the_camera_can_not_see_is_refused(self):
+        self.no("can't be seen", X.op_exact_plan, dict(id="x", target="objects/Cam", picture={"exposure": 1}))
+        far = bpy.data.objects.new("Behind", None)
+        bpy.context.scene.collection.objects.link(far)
+        far.location = (0, -20, 0)
+        bpy.context.view_layer.update()
+        self.no("can't be seen", X.op_exact_plan, dict(id="x", target="objects/Behind", picture={"exposure": 1}))
+
+    def test_what_a_render_leaves_out_hides_nothing(self):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(-1.5, -3, 0))
+        guide = bpy.context.object
+        guide.name, guide.scale, guide.hide_render = "Guide", (4, .1, 4), True
+        bpy.context.view_layer.update()
+        r = X.op_exact_plan(dict(id="lift", target="objects/Ball", picture={"exposure": 1}))
+        self.assertEqual(r["also"]["picture"]["shows"], ["Ball", "Wall"])
+        self.assertFalse([n for n in r["notes"] if "Guide" in n or "hidden by Ball" in n], r["notes"])
+        guide.hide_render = False
+        r = X.op_exact_plan(dict(id="lift", target="objects/Ball", picture={"exposure": 1}))
+        self.assertIn("Guide", " ".join(r["notes"]))
+
+    def test_the_circle_grows_with_a_target_that_comes_closer(self):
+        for f, y in ((1, 0), (5, -4)):
+            self.ball.location.y = y
+            self.ball.keyframe_insert("location", index=1, frame=f)
+        bpy.context.scene.frame_set(1)
+        was = {f: picture(self.dir, f) for f in (1, 5)}
+        bpy.context.scene.frame_set(1)
+        r = do(id="lift", target="objects/Ball", picture={"exposure": 1, "radius_px": 9})
+        self.assertIn("from 9.0 to", r["also"]["picture"]["follows"])
+        for f, wide in ((1, 9), (5, 9 * 10 / 6)):
+            bpy.context.scene.frame_set(f)
+            x, y, _z = X._project(bpy.context.scene.camera, self.ball.matrix_world.translation)
+            d = self.differs(was[f], picture(self.dir, f))
+            self.assertGreater(d.sum(), 100)
+            self.assertFalse((d & ~self.inside(x, y, wide)).any(), f)
+
     def test_the_rest_of_the_compositor_stays(self):
         sc = bpy.context.scene
         t = bpy.data.node_groups.new("Artist", "CompositorNodeTree")
@@ -1770,6 +1866,32 @@ class PictureOnly(Case):
         do(undo="lift")
         self.assertIsNotNone(bpy.context.scene.compositing_node_group)
 
+    def test_candidates_are_numbered_where_they_are(self):
+        o = curve("Wire", [(-1, -2, .5), (-.8, -2, .52), (1.2, -2, -.6), (0, 9, 0)], kind="VECTOR")
+        three = [at(o, i) for i in (0, 1, 3)]
+        before = self.world()
+        ops.WORKSPACE, was = self.dir, ops.WORKSPACE
+        try:
+            r = X.op_exact_options({"show": three, "engine": "cycles", "samples": 1, "width": 320, "folder": "which"})
+            self.no("twice", X.op_exact_options, {"show": [three[0], three[0]]})
+        finally:
+            ops.WORKSPACE = was
+        self.assertEqual(self.world(), before)
+        self.assertEqual((r["camera"], bpy.context.scene.camera.name, len(bpy.data.cameras)), ("Cam", "Cam", 1))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.dir, "options", "which"))), ["1.png", "2.png", "3.png", "all.png", "sheet.png"])
+        self.assertEqual(os.listdir(os.path.join(self.dir, "options")), ["which"])
+        self.assertEqual([p["number"] for p in r["points"]], [1, 2, 3])
+        self.assertIn("hidden_by", r["points"][2])  # behind the post, seen from the camera
+        self.assertIn("behind Post", r["ask"])
+        for n, want in ((1, 1), (2, 1), (3, 1)):
+            im = bpy.data.images.load(os.path.join(self.dir, "options", "which", f"{n}.png"))
+            w, h = im.size
+            a = np.array(im.pixels[:]).reshape(h, w, 4)
+            ring = (np.abs(a[..., :3] - (1, .35, 0)) < .02).all(axis=2)
+            yy, xx = np.nonzero(ring)
+            self.assertGreater(len(xx), 50)
+            self.close((xx.mean() + .5, yy.mean() + .5), (w / 2, h / 2), 6)  # the plate with the number covers a bit of the ring
+
     def test_versions_side_by_side_fit_the_full_size_picture(self):
         ops.WORKSPACE, before = self.dir, ops.WORKSPACE
         try:
@@ -1781,7 +1903,7 @@ class PictureOnly(Case):
         self.assertEqual((sc.render.resolution_x, sc.compositing_node_group), (160, None))
         a, b = r["options"][1:]
         self.assertTrue(a["image"] and b["image"])
-        self.assertEqual(a["also"]["picture"]["of"], 160 * 90)
+        self.assertEqual(a["also"]["picture"]["in_a_picture_of"], [160, 90])
         self.assertTrue(X.op_exact_apply({"id": "lift", "plan": a["plan"], **v})["changed"])
 
     def test_a_circle_moved_by_hand_is_not_thrown_away(self):

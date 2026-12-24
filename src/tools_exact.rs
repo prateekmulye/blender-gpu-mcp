@@ -28,7 +28,7 @@ fn picture() -> Value {
         "saturation":{"type":"number","minimum":0,"maximum":2},
         "tint":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":4}},
         "softness":{"type":"number","minimum":0,"maximum":1},
-        "radius_px":{"type":"number","minimum":0.5,"maximum":65536,"description":"In the full-size picture. Default: around all of an object, or 40."},
+        "radius_px":{"type":"number","minimum":0.5,"maximum":65536,"description":"In the picture at the size it renders now, like pixel. Default: around all of an object, or 40. It grows and shrinks with the target."},
         "radius_mm":{"type":"number","minimum":0.000001,"maximum":1e9,"description":"True size around the target instead."},
         "pixel":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":65536}},
         "follow":{"type":"boolean","description":"false: only where the target is in this frame."}}})
@@ -100,7 +100,7 @@ pub fn tools() -> Vec<Tool> {
           obj(request, &[])).read_only().timeout(300),
         t("exact_apply", "Make one exact edit that was planned, or take it out again (undo) and leave all work done since, also after a rename, a reversed curve, or a file that was saved and reopened. If the thing or anything the plan depends on has changed, nothing is written: the reply says what is different, where the point is now, and what the same wish would do. The same plan sent twice happens once.",
           obj(apply, &["plan"])).timeout(300),
-        t("exact_options", "Close-up pictures for one exact edit. show rings each of up to six points, to ask which one is meant. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {\"id\":\"tip\",\"target\":\"mark:tip\",\"options\":[{\"name\":\"one\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\"}},{\"name\":\"three\",\"move\":{\"by\":[3,0,0],\"unit\":\"mm\"}}]}.",
+        t("exact_options", "Close-up pictures for one exact edit. show makes a numbered close-up of each of up to six candidates, one picture of where they all are, one sheet with everything, and the question to ask once. options renders up to six versions of an edit beside the scene as it is, each with a plan value for exact_apply. Example: {\"id\":\"tip\",\"target\":\"mark:tip\",\"options\":[{\"name\":\"one\",\"move\":{\"by\":[1,0,0],\"unit\":\"mm\"}},{\"name\":\"three\",\"move\":{\"by\":[3,0,0],\"unit\":\"mm\"}}]}.",
           obj(json!({
             "show":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"string","minLength":1,"maxLength":400},"description":"Addresses of points to look at."},
             "id":id("The edit, as in exact_plan."),"target":target(),

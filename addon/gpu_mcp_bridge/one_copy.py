@@ -1,13 +1,15 @@
 """One copy out of a scatter, changed alone.
 
 A copy made by Geometry Nodes has no data of its own, and its number changes whenever the scatter does. So it is
-known by the place it stands at, in the numbers of the object that carries it. The change is one modifier behind the
-scatter, with sliders an artist can use: it acts on what stands at that place and nothing else. When the ground is
-nudged, the copy that Blender gives the same number and that is still far closer than any neighbour was is the same
-one. When the scatter is changed and neither fits any more, it does nothing. Copies are never turned into real objects.
+known by two things: the place it stands at, in the numbers of the object that carries it, and the number Blender
+gives it. The change is one modifier behind the scatter, with sliders an artist can use. It acts on the one copy that
+has the number and stands at the place, or slid from it far less than the way to any neighbour. When place and number
+point to different copies, nothing tells a scatter that was numbered again from a grid that was pushed along by one
+step, so the edit rests and says so. Copies are never turned into real objects.
 No eval, no exec, no network.
 """
 
+import re
 import time
 
 import bpy
@@ -51,19 +53,23 @@ def _slack(place):
     return max(64 * float(np.spacing(np.float32(np.abs(place).max()))), 1e-6)
 
 
+def stands(got, place):
+    """Whether any copy stands at a place."""
+    return bool((np.linalg.norm(got[0][:, 12:15].astype(float) - np.array(place, float), axis=1) <= _slack(np.array(place, float))).any())
+
+
 def at(o, place, all_rows=None, who=None, follow=0.0):
-    """The index of the one copy that stands at a place now, or slid a little from it, or None. Refuses when several stand there."""
+    """The index of the one copy that stands at a place now, or None. With who it must have that number, and may have slid a little.
+    Refuses when several fit."""
     got = all_rows or rows(o)
     if got is None:
         return None
     far = np.linalg.norm(got[0][:, 12:15].astype(float) - np.array(place, float), axis=1)
     hits = np.nonzero(far <= _slack(np.array(place, float)))[0]
+    if who is not None:
+        hits = hits[got[3][hits] == who] if len(hits) else np.nonzero((got[3] == who) & (far <= follow))[0]
     if len(hits) > 1:
         raise OpError(f"{len(hits)} copies of {o.name} stand at the same place, so one of them can't be changed alone. Change the scatter, or move them apart there")
-    if not len(hits) and who is not None:
-        hits = np.nonzero((got[3] == who) & (far <= follow))[0]
-        if len(hits) > 1:
-            return None
     return int(hits[0]) if len(hits) else None
 
 
@@ -83,22 +89,23 @@ def reach(o, k, a):
     return float(np.float32(min(_slack(a[k, 12:15]), near / 4)))
 
 
-def address(o, place):
-    return f"objects/{o.name}/copies/at:" + ",".join(f"{float(v):.9g}" for v in place)
+def address(o, place, who=None):
+    return f"objects/{o.name}/copies/{'' if who is None else f'{int(who)}/'}at:" + ",".join(f"{float(v):.9g}" for v in place)
 
 
 def read(target):
-    """(object name, place) of the address of a copy, or None for any other address."""
-    if not isinstance(target, str) or not target.startswith("objects/") or "/copies/at:" not in target:
+    """(object name, place, number or None) of the address of a copy, or None for any other address."""
+    got = re.fullmatch(r"objects/(.+)/copies/(?:(-?\d{1,10})/)?at:(.*)", target, re.S) if isinstance(target, str) else None
+    if got is None:
         return None
-    name, _x, place = target[8:].rpartition("/copies/at:")
+    name, who, place = got.groups()
     try:
         v = [float(x) for x in place.split(",")]
     except ValueError:
         v = []
     if len(v) != 3 or not np.isfinite(v).all():
         raise OpError(f"{target} is not the address of a copy. exact_find with copies true gives one")
-    return name, v
+    return name, v, None if who is None else int(who)
 
 
 class Copy:
@@ -114,7 +121,7 @@ class Copy:
 
     @property
     def address(self):
-        return address(self.obj, self.row[12:15])
+        return address(self.obj, self.row[12:15], self.who)
 
     def matrix(self):
         """Where the copy stands in the world."""
@@ -136,7 +143,12 @@ def find(o, place, what, who=None, follow=0.0):
     if k is None:
         far = np.linalg.norm(got[0][:, 12:15].astype(float) - np.array(place, float), axis=1)
         near = int(far.argmin())
-        raise OpError(f"{what}: no copy of {o.name} stands at that place any more, because the scatter was changed. The nearest one now is {address(o, got[0][near, 12:15])}, "
+        if far[near] <= _slack(np.array(place, float)):
+            same = np.nonzero(got[3] == who)[0]
+            j = int(same[far[same].argmin()]) if len(same) else None
+            raise OpError(f"{what}: the scatter of {o.name} was changed, and the copy at that place has another number now, so it may be a neighbour that moved there. The one there is {address(o, got[0][near, 12:15], got[3][near])}. "
+                          + (f"The one with the old number, {who}, is {address(o, got[0][j, 12:15], who)}" if j is not None else f"No copy has the old number, {who}, any more") + ". Use the address of the one that is meant")
+        raise OpError(f"{what}: no copy of {o.name} stands at that place any more, because the scatter was changed. The nearest one now is {address(o, got[0][near, 12:15], got[3][near])}, "
                       f"{far[near]:.4g} away in the object's own units. If that one is meant, use its address")
     return Copy(o, k, got)
 
@@ -145,10 +157,10 @@ def find(o, place, what, who=None, follow=0.0):
 
 def _tree():
     for t in bpy.data.node_groups:
-        if t.get(MADE) == 1 and t.get(MAKE) == 2 and t.library is None and [i.name for i in t.interface.items_tree if i.in_out == "INPUT"][1:] == [s[0] for s in SOCKETS]:
+        if t.get(MADE) == 1 and t.get(MAKE) == 3 and t.library is None and [i.name for i in t.interface.items_tree if i.in_out == "INPUT"][1:] == [s[0] for s in SOCKETS]:
             return t
     t = bpy.data.node_groups.new(TREE, "GeometryNodeTree")
-    t[MADE], t[MAKE] = 1, 2
+    t[MADE], t[MAKE] = 1, 3
     t.is_modifier = True
     t.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     t.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -170,7 +182,8 @@ def _tree():
     here = node("FunctionNodeCompare", -400, -250, data_type="FLOAT", operation="LESS_EQUAL")
     link(far.outputs["Value"], here.inputs[0])
     link(gi.outputs["Reach"], here.inputs[1])
-    # The copy that has the number and slid a little counts too, but only while nothing stands at the place itself.
+    # It is the copy that has the number and stands at the place. One that slid a little counts too, but only while
+    # nothing stands at the place itself. Should two fit after all, none is touched.
     who, close, some, most, none = node("FunctionNodeCompare", -650, -550, data_type="INT", operation="EQUAL"), node("FunctionNodeCompare", -400, -450, data_type="FLOAT", operation="LESS_EQUAL"), \
         node("GeometryNodeAttributeStatistic", -650, -750, domain="INSTANCE"), node("FunctionNodeCompare", -450, -750, data_type="FLOAT", operation="LESS_THAN"), node("FunctionNodeBooleanMath", -250, -550, operation="AND")
     number = node("GeometryNodeInputID", -900, -550)
@@ -185,11 +198,21 @@ def _tree():
     most.inputs[1].default_value = 0.5
     link(who.outputs["Result"], none.inputs[0])
     link(close.outputs["Result"], none.inputs[1])
-    slid, it = node("FunctionNodeBooleanMath", -100, -550, operation="AND"), node("FunctionNodeBooleanMath", -100, -250, operation="OR")
+    slid, there, fits, it = node("FunctionNodeBooleanMath", -100, -550, operation="AND"), node("FunctionNodeBooleanMath", -250, -250, operation="AND"), node("FunctionNodeBooleanMath", -100, -250, operation="OR"), \
+        node("FunctionNodeBooleanMath", 250, -350, operation="AND")
+    count, one = node("GeometryNodeAttributeStatistic", 50, -650, domain="INSTANCE"), node("FunctionNodeCompare", 250, -650, data_type="FLOAT", operation="LESS_THAN")
     link(none.outputs[0], slid.inputs[0])
     link(most.outputs["Result"], slid.inputs[1])
-    link(here.outputs["Result"], it.inputs[0])
-    link(slid.outputs[0], it.inputs[1])
+    link(here.outputs["Result"], there.inputs[0])
+    link(who.outputs["Result"], there.inputs[1])
+    link(there.outputs[0], fits.inputs[0])
+    link(slid.outputs[0], fits.inputs[1])
+    link(gi.outputs["Geometry"], count.inputs["Geometry"])
+    link(fits.outputs[0], next(s for s in count.inputs if s.enabled and s.name == "Attribute"))
+    link(next(s for s in count.outputs if s.enabled and s.name == "Sum"), one.inputs[0])
+    one.inputs[1].default_value = 1.5
+    link(fits.outputs[0], it.inputs[0])
+    link(one.outputs["Result"], it.inputs[1])
     turn, size, move = node("GeometryNodeRotateInstances", -150), node("GeometryNodeScaleInstances", 50), node("GeometryNodeTranslateInstances", 250)
     link(gi.outputs["Turn"], turn.inputs["Rotation"])
     link(gi.outputs["Size"], size.inputs["Scale"])

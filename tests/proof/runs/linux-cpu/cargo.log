@@ -1,5 +1,5 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.94s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.29s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 50 tests
@@ -41,8 +41,8 @@ held_out: 75% of 104
   missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["strip_add", "subtitles_import", "style_brief", "exact_apply", "rig_transfer"]
   missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "show_picture", "handoff_pack", "surface_views", "continuity_check"]
   missed "Save my animation with all files and links" wants ["shot_publish"], got ["usd_export", "subtitles_export", "pose_library", "sim_to_keys", "save_blend"]
-  missed "Show me all the tools I can use now" wants ["toolsets"], got ["set_props", "world_options", "style_measure", "job", "batch"]
-  missed "Show me what we're working on right now." wants ["project"], got ["strip_split", "style_measure", "world_options", "review_sheet", "scene_check"]
+  missed "Show me all the tools I can use now" wants ["toolsets"], got ["set_props", "world_options", "job", "style_measure", "batch"]
+  missed "Show me what we're working on right now." wants ["project"], got ["strip_split", "style_measure", "world_options", "review_sheet", "exact_apply"]
 measured: 75% of the unseen requests (floor 75%)
 ok
 test find::tests::says_has_one_line_for_every_tool_and_no_others ... ok
@@ -90,7 +90,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.72s
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.54s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -103,5 +103,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
 

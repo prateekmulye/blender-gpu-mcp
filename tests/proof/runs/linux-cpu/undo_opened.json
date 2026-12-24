@@ -1,9 +1,9 @@
 {
  "suite": "tests/undo_opened.py",
  "command": "python3 tests/undo_opened.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 02:30 UTC",
+ "date": "2026-12-24 03:07 UTC",
  "seconds": 7,
- "commit": "e825b21e92c4",
+ "commit": "eaf6338d2cd4",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "52be55c94ab3be79",
- "product": "0467812f0ee8b318",
+ "product": "18d2002643f18319",
  "calls": 39,
  "refused": 1,
  "claims": [

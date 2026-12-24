@@ -95,9 +95,9 @@
   "line": "assert changed(zero, four, now=\"Boulders\") == [], \"the scatter is not what it was\""
  },
  {
-  "claim": "When a scatter is renumbered, the edit stays on the copy that stands at its place",
+  "claim": "When a regular grid of copies is pushed along by one step, mirrored or renumbered, no edit lands on a neighbour, and each says it rests",
   "test": "tests/exact.py",
-  "line": "self.close([big[0][k] for k in (3, 7, 11)], there, 1e-9)"
+  "line": "self.assertEqual((self.big(o), len(stood(o))), ([], 90 if how == \"row\" else 100), how)"
  },
  {
   "claim": "A correction of the picture changes only pixels inside its circle, in every frame that was compared, while the thing it follows crosses the picture",
@@ -123,5 +123,15 @@
   "claim": "A copy on ground that is animated is refused, also when the ground is back in its place at the end of the shot",
   "test": "tests/exact.py",
   "line": "self.no(\"moves during the shot\", X.op_exact_plan, dict(id=\"x\", target=self.find(o, 5), set={\"size\": 2}))"
+ },
+ {
+  "claim": "When two points could be meant, each gets a numbered close-up and there is one question",
+  "test": "tests/exact_e2e.py",
+  "line": "assert [p[\"target\"] for p in asked[\"points\"]] == [p[\"target\"] for p in r[\"points\"]] and asked[\"ask\"].count(\"Which one\") == 1, asked"
+ },
+ {
+  "claim": "When copies keep numbers of their own, an edit stays on its copy after others are deleted",
+  "test": "tests/exact.py",
+  "line": "self.close(big[0], there, 1e-9)"
  }
 ]
