@@ -18,7 +18,7 @@
    "refused": 2
   },
   "list_objects": {
-   "ok": 25,
+   "ok": 26,
    "refused": 0
   },
   "render": {
@@ -42,8 +42,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 7,
-   "refused": 3
+   "ok": 9,
+   "refused": 4
   }
  }
 }

@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
-| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
-| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 285 | 465,931 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,941 bytes |
+| `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,680 bytes |
+| `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,817 bytes |
+| `serve --toolsets all` | Everything at once | 293 | 484,529 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,397 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -20,12 +20,12 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [brushes](#brushes) | 7 |
 | [advanced](#advanced) | 6 |
 | [animation](#animation) | 11 |
-| [modeling](#modeling) | 7 |
+| [modeling](#modeling) | 8 |
 | [uv](#uv) | 3 |
 | [motion](#motion) | 14 |
 | [crowds](#crowds) | 5 |
 | [precision](#precision) | 5 |
-| [render](#render) | 8 |
+| [render](#render) | 9 |
 | [rigging](#rigging) | 9 |
 | [vfx](#vfx) | 15 |
 | [surface](#surface) | 7 |
@@ -46,7 +46,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [space](#space) | 5 |
 | [interchange](#interchange) | 17 |
 | [micro](#micro) | 16 |
-| [studio](#studio) | 7 |
+| [studio](#studio) | 8 |
 | [compact](#compact) | 1 |
 
 The same lists come over stdio and live mode. Over HTTP the default also lists `run_tool` and lets a client call every tool by name, because such a client may never hear that the list changed. `tests/tool_cards.py` checks all of this.
@@ -58,7 +58,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 290 | 34 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 293 | 37 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -75,7 +75,7 @@ Blender version, platform, workspace folder and detected features (for example G
 
 ### gpu_info
 
-Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To inspect only, use describe from the advanced toolset with target scene/cycles and props ["device"].
+Select and report the Cycles render device. Can change the scene device and Cycles preferences even on auto. To only look: describe with target scene/cycles.
 
 - **Nearby jobs:** `blender_status` (version and features)
 - **Changes:** the scene
@@ -98,7 +98,7 @@ Start an empty scene (metric units, empty world).
 
 ### list_objects
 
-List objects with transforms, materials and modifiers. An object with a parent also gets its world_location and world_size. Pass next_offset as offset for the next page when present.
+List objects with transforms, materials, modifiers, light and lens values. An object with a parent also gets world_location and world_size. next_offset is the offset of the next page.
 
 - **Nearby jobs:** `describe` (every setting of one thing); `scene_check` (what the camera sees); `mesh_info` (one mesh's geometry)
 - **Changes:** nothing in the scene
@@ -122,16 +122,16 @@ Add a mesh primitive. Sizes are meters; +Z is up in Blender and becomes +Y in ex
 
 ### transform
 
-Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply bakes rotation and scale into the mesh.
+Move, rotate or scale an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale; a move never needs it.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** `{"apply": true, "name": "b"}`
-- **Replies with:** applied, bottom, location, name, size, top
+- **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -150,7 +150,7 @@ Delete an object.
 
 ### join_objects
 
-Join mesh objects into one (fewer draw calls in game engines).
+Join mesh objects into one.
 
 - **Nearby jobs:** `set_props` (group them with a parent and keep them apart); `boolean` (one solid without inner walls)
 - **Needs first:** mesh objects
@@ -204,15 +204,15 @@ Add a bounded modifier (bevel, subdivision, solidify, array, mirror, decimate, w
 
 ### add_light
 
-Add a sun, point, area or spot light.
+Add a light, or change one: with the name of a light that exists, what you leave out stays.
 
 - **Nearby jobs:** `light_rig` (light a subject in one step); `world_sky` (daylight or HDRI); `set_world` (even background light)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"kind": "area", "name": "New LIGHT"}`
-- **Replies with:** name
+- **Example that ran:** `{"energy": 15, "name": "Lamp"}`
+- **Replies with:** changed, existed, name, note
 - **Check with:** `scene_check`, `render`
-- **Limits:** Power is in watts, and a sun's is watts per square meter.
+- **Limits:** Power is in watts, and a sun's is watts per square meter. The name of a light that exists changes that light and leaves the rest of it alone. Turn it into another kind with set_props.
 - **Proven for:** Shape light with nodes, colour temperature and light linking
 
 ### set_camera
@@ -283,7 +283,7 @@ What a render would show, in words and numbers, for models that cannot see pictu
 
 ### render_sprites
 
-Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game. Increase margin for extra space around the subject.
+Render mesh or Grease Pencil objects from 1, 4 or 8 directions into a transparent sprite atlas PNG, Phaser atlas JSON and a zibble asset manifest with a Bevy-ready grid. Only listed objects appear. The render stops if animated visibility exposes an excluded object. Sprites render without motion blur. The camera follows the group's center at one scale fitted to the largest sampled pose. Apply root motion in the game.
 
 - **Nearby jobs:** `render` (one picture); `export_model` (the 3D model itself)
 - **Needs first:** objects
@@ -339,7 +339,7 @@ Save a copy of the scene as a .blend in the workspace.
 - **Nearby jobs:** `checkpoint` (a place to go back to); `shot_publish` (a version that can't be overwritten)
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
-- **Example that ran:** `{"output": "ann.blend"}`
+- **Example that ran:** `{"output": "a.blend"}`
 - **Replies with:** output
 - **Check with:** `list_workspace`
 - **Limits:** Saves a copy; the session goes on in its own file.
@@ -656,7 +656,7 @@ Set any of Blender's settings on an addressed target, all or nothing, checked ag
 - **Needs first:** target address from describe
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"props": {"frame_current": 1}, "target": "scene"}`
+- **Example that ran:** `{"props": {"size": 1.5}, "target": "lights/Lamp"}`
 - **Replies with:** changed, set, target
 - **Check with:** `describe`
 - **Limits:** All or nothing. File paths and scripts are refused.
@@ -752,7 +752,7 @@ Pose bones and key them on an editable armature: up to 512 poses per call, each 
 - **Needs first:** armature
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"armature": "Rig", "keys": [{"bones": {"Lower": {"rotation_deg": [90, 0, 0]}}, "frame": 1}]}`
+- **Example that ran:** `{"armature": "Mia", "keys": [{"bones": {"head": {"rotation_deg": [0, 0, 20]}}, "frame": 10}]}`
 - **Replies with:** action, armature, channels, frames, keys
 - **Check with:** `anim_info`, `render`
 - **Limits:** A linked action needs copy_linked_action.
@@ -916,6 +916,19 @@ A 3D curve through points (bezier with auto handles, poly or nurbs), optionally 
 - **Check with:** `render`
 - **Limits:** One built-in font. Convert before exporting.
 - **Proven for:** Write and shape 3D text
+
+### place_many
+
+Put many copies of one or more objects in rows or a ring in one call, each a little different: 40 houses along a street, chairs around a table, columns, trees in an orchard. Copies are ordinary objects that share the original's mesh, and take its children along. With several objects they are mixed evenly. Each copy stands with its lowest point on the ground.
+
+- **Nearby jobs:** `scatter` (thousands over a surface or along a road); `city_new` (a whole city); `add_modifier` (an array that stays one object)
+- **Needs first:** an object to copy
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"count": 4, "name": "Tight", "objects": ["Chair"], "spacing": [0.4, 0.4]}`
+- **Replies with:** collection, copies, may_touch, names, objects, seed, shared, size
+- **Check with:** `list_objects`, `scene_check`
+- **Limits:** At most 5,000 copies. They share one mesh, so an edit to it shows in all; the copies do not follow the original when it moves.
 
 ### convert
 
@@ -1333,7 +1346,7 @@ Run a long call (rendering, baking, simulating) in the background. start {tool, 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"action": "stop", "now": true}`
-- **Replies with:** at, job, result, seconds, state, tool
+- **Replies with:** at, job, receipt, result, seconds, state, tool
 - **Limits:** A stopped picture sequence keeps its pictures. A video or a bake starts again from its beginning. While a job runs, other calls that need the scene are turned away.
 
 ### render_animation
@@ -1349,6 +1362,18 @@ Render the timeline to a video (.mp4/.mkv H.264, .webm VP9, .mov ProRes) or to a
 - **Check with:** `picture_scopes`
 - **Limits:** Try a few frames first.
 - **Proven for:** Export the edit as a film with sound; Render an animation to pictures and to video; Lay movies, pictures, sound, titles and colour on a timeline; Move a cut to and from other editing programs as OpenTimelineIO; Move a cut to and from other editing programs as an EDL; Place, move and lock markers by hand
+
+### draft_check
+
+How much worse is a draft than the finished picture, and how much time does it save? Renders up to 6 draft settings and a clean Cycles reference of the same frames, and compares them in linear light on 32-bit pictures. Reports error in percent of the picture's own strength, the worst place, change in brightness, flicker between neighboring frames, seconds per frame, and the noise the reference itself has. With limits it says which drafts keep them and which is cheapest. Leaves the scene as it was.
+
+- **Nearby jobs:** `render_animation` (the shot itself); `style_measure` (how close a look is)
+- **Needs first:** camera and lights
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"device": "cpu", "drafts": [{"samples": 8}], "height": 64, "reference_samples": 64, "width": 96}`
+- **Replies with:** device, drafts, frames, measured_on, reference, size
+- **Limits:** Times are one measurement each on this computer. An EEVEE draft differs in look too, not only in noise.
 
 ### render_passes
 
@@ -2329,7 +2354,7 @@ Bring a finished cutout into Blender: checks every matte, lists the frames that 
 - **Needs first:** cutout
 - **Changes:** the scene, and writes files
 - **After a crash:** saved at once
-- **Example that ran:** `{"name": "subject", "wait_s": 1}`
+- **Example that ran:** `{"name": "job0", "wait_s": 60}`
 - **Replies with:** cutout, helper, next, state
 - **Check with:** `render`
 - **Proven for:** Cut a subject out of footage by itself (AI roto); Turn a cut-out into an outline that can be edited by hand; Put CG behind a filmed subject
@@ -2825,7 +2850,7 @@ Cover a surface, or line a road, with up to 5 million instances that share their
 - **Example that ran:** `{"count": 300, "name": "Stones", "objects": ["Rock"], "surface": "Floor"}`
 - **Replies with:** area_m2, dropped, instances, layer, lod_levels, per_m2, per_object
 - **Check with:** `world_report`
-- **Limits:** Copies share a mesh: scatter_to_objects frees the ones to edit.
+- **Limits:** Copies share a mesh: scatter_to_objects frees the ones to edit. With replace and a changed rule or count, the copies that still fit stay as they are.
 - **Proven for:** Scatter thousands of objects by rule, with no overlaps
 
 ### scatter_to_objects
@@ -2960,8 +2985,8 @@ Open a .blend from the workspace, such as one an artist worked on in Blender, in
 - **Needs first:** .blend in the workspace
 - **Changes:** the scene
 - **After a crash:** saved at once
-- **Example that ran:** `{"path": "bell.blend"}`
-- **Replies with:** camera, missing_images, missing_linked_files, objects, scene, worlds_you_can_edit
+- **Example that ran:** `{"discard": true, "path": "half.blend"}`
+- **Replies with:** camera, missing_images, missing_linked_files, objects, scene, was_open_for_editing, worlds_you_can_edit
 - **Check with:** `list_objects`, `world_state`
 - **Limits:** Replaces the open scene. Save a checkpoint first.
 
@@ -2997,7 +3022,7 @@ Make one exact edit that was planned, or take it out again (undo) and leave all 
 - **Needs first:** plan from exact_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"plan": "bcb33a9130092002be3407f2", "undo": "tip"}`
+- **Example that ran:** `{"plan": "5ccedd6055e4fb35cb728857", "undo": "tip"}`
 - **Replies with:** also, changed, changes, conflicts, do, frames, id, notes, plan, screen, target
 - **Check with:** `exact_plan`, `exact_options`
 - **Limits:** Up to 200 edits are kept in the file. undo takes one of them out and keeps later hand work. A picture correction follows the path its target had then: plan it again after the target or the camera moves.
@@ -3011,7 +3036,7 @@ Close-up pictures for one exact edit. show makes a numbered close-up of each of 
 - **Changes:** files only, not the scene
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"engine": "cycles", "folder": "which", "samples": 16, "show": ["objects/Antenna 2/data/splines/0/bezier_points/0", "objects/Antenna 2/data/splines/0/bezier_points/3"]}`
-- **Replies with:** ask, camera, close_up_mm, points, scene_changed
+- **Replies with:** all, ask, camera, notes, points, scene_changed, sheet
 - **Limits:** Pictures only; the scene is put back to the bit.
 
 ### exact_mark
@@ -3035,8 +3060,8 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"bays": 5, "id": "temple"}`
-- **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
+- **Example that ran:** `{"bay": 2.9, "id": "home"}`
+- **Replies with:** changed, conflicts, id, next, notes, warnings, world, would_create, would_remove, would_update
 - **Check with:** `building_check`, `render`
 - **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Rooms and furniture only when inside is set. Rectangular buildings only.
 
@@ -3047,7 +3072,7 @@ Make or change a small town, village, market square, farm or block of flats: str
 - **Nearby jobs:** `building_make` (one building, or one lot by its own settings); `world_apply` (hills, streams and plants)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"id": "farm", "lots": {"3": {"style": "shop"}}}`
+- **Example that ran:** `{"id": "market", "layout": "market"}`
 - **Replies with:** changed, created, id, lots, notes, removed, revision, triangles, updated, world
 - **Check with:** `building_check`, `render`
 - **Limits:** Small towns, not cities. More houses leave the ones there are in place.
@@ -3326,6 +3351,7 @@ Render view layers with all their passes and light groups to multilayer EXR, one
 - **After a crash:** not repeated, file named
 - **Example that ran:** `{"color_space": "Linear Rec.709", "engine": "cycles", "height": 32, "output": "ws/a.exr", "samples": 4, "width": 32}`
 - **Replies with:** bytes, channels, color_space, device, engine, files, layers, seconds, written
+- **Limits:** Stopped in the middle: the same call again renders only the missing frames.
 - **Proven for:** Render view layers for compositing in one call; Put together separate render layers and passes; Keep one shot's layers apart with view layers
 
 ### color_manage
@@ -3680,6 +3706,19 @@ Move this shot, and only this shot, to another version of a linked asset, newer 
 - **Check with:** `asset_compare`, `render`
 - **Limits:** undo goes back one upgrade and keeps later hand changes. Works on one shot at a time.
 
+### shots_upgrade
+
+Bring another version of an asset to many published shots at once. Without plan it only reports, shot by shot: hand changes that stay, what comes from the asset, and conflicts to ask about. With plan it publishes each shot as its next version. Published versions are never changed, and the open scene stays open.
+
+- **Nearby jobs:** `asset_upgrade` (only the shot that is open)
+- **Needs first:** published shots that link the asset; the plan from its own report
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"asset": "temple", "version": 3}`
+- **Replies with:** applied, asset, next, plan, shots, to
+- **Check with:** `shot_list`, `open_blend`
+- **Limits:** Published versions are never changed; each shot gets its next version. To go back, send the older asset version. Not in a Blender window somebody works in.
+
 ### shot_list
 
 Every published shot at its newest version: frames, frame rate, units, camera, color setup, the exact asset versions it links, which of those have a newer version, and which came without a license.
@@ -3713,7 +3752,7 @@ Find the right tool from a plain sentence, for example "make the flag wave in th
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"task": "retime animation"}`
-- **Replies with:** guides, tools
+- **Replies with:** close_match, guides, tools
 - **Limits:** One action per search, in everyday words.
 
 ## compact

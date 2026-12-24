@@ -1,9 +1,9 @@
 {
  "suite": "tests/sculpt_precision.py",
  "command": "python3 tests/sculpt_precision.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 01:05 UTC",
+ "date": "2026-12-24 04:06 UTC",
  "seconds": 3,
- "commit": "d2bc18d8eb0a",
+ "commit": "10d88dfa4ee1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "b34cb24773df3e03",
- "product": "fb53afba53296dc3",
+ "product": "921d3f3cdb6bd967",
  "calls": 9,
  "refused": 8,
  "claims": [

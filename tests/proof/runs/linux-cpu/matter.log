@@ -4,14 +4,14 @@ ok  matter_info: {"behaves":"solid","bounce":0.6,"damping":1,"density":7850,"fri
 ok  reset_scene: {"ok":true}
 err matter_bake: nothing here is made of anything yet: use matter first
 ok  add_primitive: {"bottom":-1,"location":[0,0,-0.5],"name":"Floor","size":[1,1,1],"top":0}
-ok  transform: {"bottom":-1,"location":[0,0,-0.5],"name":"Floor","size":[8,8,1],"top":0}
+ok  transform: {"bottom":-1,"changed":{"scale":[[1,1,1],[8,8,1]]},"location":[0,0,-0.5],"name":"Floor","size":[8,8,1],"top":0}
 ok  matter: {"behaves":"still","looks_like":"matter wood","material":"wood","objects":["Floor"],"organic":true}
 ok  add_primitive: {"bottom":0.85,"location":[-1,0,1],"name":"Ball","size":[0.3,0.3,0.3],"top":1.15}
 ok  add_primitive: {"bottom":0.5761,"location":[0,0,0.8],"name":"Crate","size":[0.4076,0.3674,0.4479],"top":1.0239}
 ok  add_primitive: {"bottom":0.35,"location":[1,0,0.5],"name":"Blob","size":[0.3,0.3,0.3],"top":0.65}
 ok  add_primitive: {"bottom":0.01,"location":[2,0,0.16],"name":"Heap","size":[0.3,0.3,0.3],"top":0.31}
 ok  matter: {"behaves":"solid","bounce":0.6,"density":7850,"friction":0.6,"looks_like":"matter steel","mass_kg":{"Ball":109.2},"material":"steel","objects":["Ball"],"organic":false}
-ok  list_objects: {"objects":[{"location":[0,0,-0.5],"materials":["matter wood"],"modifiers":[],"name":"Floor","rotation_deg":[0,0,0],"scale":[8,8,1],"type":"MESH"},{"location":[-1,0,1],"m
+ok  list_objects: {"objects":[{"bottom":-1,"location":[0,0,-0.5],"materials":["matter wood"],"modifiers":[],"name":"Floor","rotation_deg":[0,0,0],"scale":[8,8,1],"top":0,"type":"MESH"},{"b
 ok  matter: {"behaves":"solid","bounce":0.45,"density":650,"friction":0.45,"looks_like":"matter wood","mass_kg":{"Crate":17.55},"material":"wood","objects":["Crate"],"organic":true}
 ok  matter: {"behaves":"soft","looks_like":"matter jelly","material":"jelly","objects":["Blob"],"organic":true}
 ok  matter: {"behaves":"grains","bounce":0.15,"density":2650,"friction":0.65,"looks_like":"matter gravel","material":"gravel","objects":["Heap"],"organic":false}
@@ -23,9 +23,9 @@ ok  matter_bake: {"fingerprint":"001714f760e2b1e5","frames":[1,48],"keyed":false
 ok  matter_bake: {"fingerprint":"001714f760e2b1e5","frames":[1,48],"keyed":true,"objects":[{"at_rest":true,"first_hit":[11,4.07],"mass_kg":109.2,"moved_m":0.851,"object":"Ball","top_speed
 ok  gyroscope: {"airborne":{"falls_at":9.81,"frames":[1,10],"gravity_here":9.81,"off_the_curve_m":0,"verdict":"falls like a real thing"},"felt_down_vs_own_down_deg":{"average":31.8,"mos
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  add_light: {"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"matter.png","scene_changed":true,"seconds":4
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798076147,"engi
+ok  add_light: {"energy":3,"name":"Sun"}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"matter.png","scene_changed":true,"seconds":7
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798084334,"engi
 ok  matter_info: {"count":5,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.8067]]],"gust":0.3,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":null,"wind":[2,0,0]},"forc
 ok  matter_bake: {"back_to_start":["Ball","Crate","Blob","Heap"]}
 MATTER OK
