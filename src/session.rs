@@ -996,6 +996,24 @@ fn which_one(sess: &mut Session, tool: &str, args: &Value) -> Result<(), String>
             let said = step["args"]["said"].as_str().unwrap_or("");
             deleting.insert(n.into(), json!(said));
         }
+        // The other ways an object goes away.
+        let op = step["args"]["op"].as_str().filter(|_| t == "run_op");
+        let list = match (t, op) {
+            ("join_objects", _) => &step["args"]["names"],
+            (_, Some("object.delete" | "object.join")) => &step["args"]["objects"],
+            _ => &Value::Null,
+        };
+        for n in list
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            names.push(n);
+            if op == Some("object.delete") {
+                deleting.insert(n.into(), json!(""));
+            }
+        }
         names.extend(
             ["name", "object"]
                 .iter()
