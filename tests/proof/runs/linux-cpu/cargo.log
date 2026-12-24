@@ -1,9 +1,10 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Compiling blender-gpu-mcp v0.1.0 (.)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 69 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (3452): No such process
-kill: (3452): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (8802): No such process
+kill: (8802): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -25,7 +26,7 @@ test find::tests::plain_requests_find_their_tool ... tune: 96% of 161 in the fir
   missed "heavy rain falling" wants ["particles"], got ["rigid_body", "water_check", "terrain_erode", "wet_surface", "lod_make"]
   missed "pull the last point of the path up by a centimeter" wants ["set_props"], got ["exact_find", "walk_path", "sculpt_probe", "space_place", "track_features"]
   missed "widen the bridge but keep what I painted" wants ["world_apply", "world_plan"], got ["world_options", "frame_check", "rigid_connect", "fracture_bond", "asset_upgrade"]
-  missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "water_surface", "forces", "terrain_query", "plants_clear"]
+  missed "is anything floating above the ground" wants ["layout_check"], got ["scene_check", "plants_clear", "water_surface", "forces", "terrain_query"]
 measured: 96% of the requests it was tuned on (floor 90%)
 held_out: 81% of 104 in the first 5
   missed "Show me all the models with their colors and changes" wants ["list_objects"], got ["style_measure", "color_manage", "surface_views", "surface_project", "scene_group"]
@@ -110,7 +111,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.94s
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.65s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -123,5 +124,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
 

@@ -151,6 +151,10 @@ def op_camera_shots(args):
         if b - a < 1 / fps:
             raise OpError(f"{n} ends before it starts")
     first = min(a for a, _ in cuts); last = max(b for _, b in cuts)
+    at = {start + int(round(a * fps)): n for n, (a, _) in zip(names, cuts)}
+    for m in scene.timeline_markers:
+        if m.camera and m.frame in at and not m.camera.get("bgmcp_shot"):
+            raise OpError(f"the timeline already cuts to {m.camera.name} at frame {m.frame}, where {at[m.frame]} should start; move or delete that marker first. Nothing was changed")
     lead = 3.0                                             # room for the soft averages
     f0 = int(round(first * fps)) - int(lead * fps)
     count = int(round(last * fps)) + int(lead * fps) - f0 + 1
@@ -242,7 +246,10 @@ def op_sun_glow(args):
     me.from_pydata([(0, 0, 0)] + [(r * np.cos(x), r * np.sin(x), 0) for x in a], [], [(0, i + 1, (i + 1) % k + 1) for i in range(k)])
     d = me.attributes.new("out", "FLOAT", "POINT")
     d.data.foreach_set("value", np.r_[0.0, np.ones(k)].astype("f"))
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m = bpy.data.materials.get(name)
+    if m is None or not m.get("bgmcp_sun"):                # one an artist gave that name stays as it is
+        m = bpy.data.materials.new(name)
+        m["bgmcp_sun"] = True
     if not m.node_tree:
         m.use_nodes = True
     t = m.node_tree

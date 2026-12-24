@@ -16,7 +16,7 @@ os.makedirs(ws)
 
 class Server:
     def __init__(self):
-        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling"],
+        self.p = subprocess.Popen([exe, "serve", "--workspace", ws, "--no-resume", "--toolsets", "core,dragon,render,animation,advanced,modeling,video"],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "BGMCP_HEADLESS": "1"})
         self.n = 0
         self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "dragon-check", "version": "0"}})
@@ -86,6 +86,24 @@ assert again == act, "the same score must give the same flight"
 s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
 s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
 
+# ---- what an artist made is never taken for a fish, and an action of theirs is never thrown away
+s("add_primitive", kind="cube", name="Face", location=[50, 50, 0])
+s("keyframe", object="Face", frame=1, location=[50, 50, 0])
+s("keyframe", object="Face", frame=20, location=[50, 50, 3])
+before = [s("anim_info", object="Face"), s("anim_info", object="Long")]
+assert "not a fish" in s("dragon_act", ok=False, dragon="Long", **{**{k: v for k, v in score.items() if k != "dragon"}, "fish": [{"name": "Face", "eaten": [1]}]})
+assert [s("anim_info", object="Face"), s("anim_info", object="Long")] == before, "a refused score must leave everything as it was"
+theirs = "Snack Move"                                   # the name the tool would give its own action
+s("set_props", target="actions/FaceAction", props={"name": theirs})
+def played():
+    a = s("anim_info", object="Face")
+    return a["object"], [x for x in a["actions"] if x["name"] == theirs]
+kept = played()
+assert kept[1] and kept[1][0]["users"] == 1, kept
+s("dragon_act", **{**score, "fish": [*score["fish"], {"name": "Snack", "eaten": [6]}]})
+assert played() == kept, "an artist's action with the name of ours must stay"
+s("dragon_act", ok=False, **{**score, "fish": [{"name": "Snack", "eaten": [6]}, {"name": "Snack", "eaten": [7]}]})
+
 # ---- a second dragon that watches and bites the first
 s("dragon_new", name="Rival", detail=0.4, length=39)
 near = [{"t": t, "at": [14, y, 6]} for t, y in ((-1, 30), (0, 26), (3, 14), (6, 2))]
@@ -96,6 +114,7 @@ s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch(follo
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=watch())
 s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, head=[{"t": 0, "do": "ahead", "follow": {"dragon": "Long"}}])
 s("dragon_act", dragon="Rival", seconds=6, path=near, head=watch(follow={"dragon": "Long", "bone": "spine.4"}))
+assert "fish of Long" in s("dragon_act", ok=False, dragon="Rival", seconds=6, path=near, fish=[{"name": "Snack", "eaten": [1]}])
 
 # ---- water, plants, cuts
 s("add_primitive", kind="plane", name="Lake", size=40, location=[0, 0, W])
@@ -110,9 +129,26 @@ gone = s("plants_clear", plants="Tufts", under="Lake")
 assert gone["cleared"] == under["would_clear"], gone
 assert s("plants_clear", plants="Tufts", under="Lake")["cleared"] == 0
 s("plants_clear", ok=False, plants="Meadow", under="Lake")
+s("mesh_from_data", name="Shore", vertices=[[0, 0, 0], [2, 0, 0], [4, 0, 0], [0, 4, 5], [2, 4, 5], [4, 4, 5], [6, 4, 5]])
+assert s("plants_clear", plants="Shore", under="Lake", only_count=True) == {"plants": "Shore", "would_clear": 3, "left": 4}, "plants above the water stay"
+s("mesh_from_data", name="Bed", vertices=[[-1, -1, -2], [7, -1, -2], [7, 2, -2], [-1, 2, -2], [-1, 2, 3], [7, 2, 3], [7, 6, 3], [-1, 6, 3]], faces=[[0, 1, 2, 3], [4, 5, 6, 7]])
+s("mesh_from_data", name="Hung", vertices=[[1, 0, 4], [3, 1, 4], [3, 4, 3.5], [5, 5, 3], [40, 0, 0]])   # two over the dug bed, two on the bank, one beside it all
+assert s("plants_clear", plants="Hung", under="Lake", only_count=True)["would_clear"] == 0
+hung = s("plants_clear", plants="Hung", under="Lake", ground="Bed")
+assert hung["cleared"] == 2 and hung["left"] == 3 and hung["off_the_ground"] == 1 and "1 plants" in hung["note"], hung
+s("plants_clear", ok=False, plants="Hung", under="Lake", settle=True)
+s("mesh_from_data", name="Shelf", vertices=[[-9, -9, 2], [50, -9, 2], [50, 9, 2], [-9, 9, 2]], faces=[[0, 1, 2, 3]])
+set_down = s("plants_clear", plants="Hung", under="Lake", ground="Shelf", settle=True)
+assert set_down["cleared"] == 0 and set_down["settled"] == 3, set_down
+assert s("plants_clear", plants="Hung", under="Lake", ground="Shelf", settle=True)["settled"] == 0, "what stands on the ground is left alone"
+assert s("plants_clear", plants="Shore", under="Lake")["cleared"] == 3
 
 shots = [{"name": "Wide", "from_t": 0, "to_t": 5, "lens": 30, "path": [{"t": 0, "at": [-22, 10, 6]}, {"t": 5, "at": [-20, 6, 5]}], "look": [{"at": [{"object": "Long", "bone": "spine.6"}]}]},
          {"name": "Close", "from_t": 5, "to_t": 14, "lens": 45, "ride": {"object": "Long", "bone": "neck.1", "toward": "spine.14"}, "path": [{"t": 5, "at": [9, -9, 1.5]}], "look": [{"at": [{"object": "Long", "bone": "head"}]}]}]
+s("set_camera", location=[30, 30, 5], target=[0, 0, 0])
+s("markers", add=[{"name": "My cut", "frame": 121, "camera": "Camera"}])
+assert "at frame 121" in s("camera_shots", ok=False, shots=shots)     # it would have pushed the artist's own cut off the timeline
+s("markers", remove=["My cut"])
 cut = s("camera_shots", shots=shots)
 assert [c["frames"] for c in cut["shots"]] == [[1, 120], [121, 336]], cut
 s("camera_shots", ok=False, shots=shots)
@@ -122,6 +158,10 @@ s("camera_shots", ok=False, shots=[{**shots[0], "name": "Lost", "look": [{"at": 
 s("add_light", name="Sunny", kind="sun", rotation_deg=[60, 0, 0])
 assert abs(s("sun_glow", light="Sunny")["toward"][2] - .5) < .01
 s("sun_glow", ok=False, light="Long")
+s("set_material", name="Face", material="Dawn", base_color=[1, 0, 0, 1])
+face = s("describe", target="materials/Dawn/node_tree", props=["nodes"])
+s("sun_glow", light="Sunny", name="Dawn")
+assert s("describe", target="materials/Dawn/node_tree", props=["nodes"]) == face, "a material that happens to have the sun's name must stay"
 
 # the scene really shows it: the head is where the camera looks, on both sides of the cut
 s("render_animation", frames="reel/shot_", format="png", start=119, end=122, engine="cycles", samples=4, width=320, height=180)

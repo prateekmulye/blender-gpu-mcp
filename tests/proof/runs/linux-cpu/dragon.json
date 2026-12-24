@@ -1,9 +1,9 @@
 {
  "suite": "tests/dragon.py",
  "command": "python3 tests/dragon.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 09:44 UTC",
- "seconds": 32,
- "commit": "1cd7d5a9b394",
+ "date": "2026-12-24 10:14 UTC",
+ "seconds": 21,
+ "commit": "be6a56d4327a",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "2b43386bbfd786f7",
- "product": "8b634620cc7c86c2",
- "calls": 26,
- "refused": 18,
+ "tests": "85b6051e1c099364",
+ "product": "8771ea891a980b5d",
+ "calls": 54,
+ "refused": 23,
  "claims": [
   {
    "claim": "A flying dragon catches a leaping fish with its mouth less than 25 cm from it",
@@ -53,6 +53,24 @@
      "limit": 16
     }
    ]
+  },
+  {
+   "claim": "Plants above the water stay when the ones under it are cleared",
+   "line": "assert s(\"plants_clear\", plants=\"Shore\", under=\"Lake\", only_count=True) == {\"plants\": \"Shore\", \"would_clear\": 3, \"left\": 4}",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A dragon never takes an artist's object for its fish: the call is refused and nothing changes",
+   "line": "assert [s(\"anim_info\", object=\"Face\"), s(\"anim_info\", object=\"Long\")] == before",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An artist's action stays as it is, even when it has the name the dragon would use",
+   "line": "assert played() == kept",
+   "times": 1,
+   "checks": []
   }
  ]
 }

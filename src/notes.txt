@@ -305,6 +305,6 @@ mountains_new | terrain_new: land one can walk on | the ground mesh of the scene
 mountains_peak | terrain_new: a mountain one can climb | mountains_new | scene_check | Camera clipping must reach it: camera_lens.
 mountains_cave | terrain_shape: hollows in terrain | mountains_new | scene_check | -
 water_spray | liquid_sim: pouring and filling; water_surface: waves and wakes; impact_debris: dust and chips | animated objects or known times | scene_check | Drops do not push the water back.
-plants_clear | scatter: make a layer again with other rules; delete_object: the whole layer | the surface above them | list_objects | Save a checkpoint first; use only_count to see how many.
+plants_clear | scatter: make a layer again with other rules; delete_object: the whole layer | the surface above them | list_objects | Save a checkpoint first; use only_count to see how many. Plants an artist pasted before a lake was dug hang over it: give ground, and settle for the banks.
 sun_glow | world_sky: a whole new sky with its own sun; add_light: light itself | a sun lamp | scene_check | It gives no light of its own.
 camera_shots | set_camera: one still camera; camera_lens: lens and focus of one camera; storyboard: plan before there is a scene | finished movement | frame_check, anim_info | Follows what moves now: call again with replace when that changes.

@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,986 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,672 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,758 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 517,953 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 518,446 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,442 bytes |
 
 | Toolset | Tools of its own |
@@ -1343,7 +1343,7 @@ Throw up water where things meet it: splashes with a crown of drops, the spray o
 
 ### plants_clear
 
-Remove the loose plants of one layer that stand under water or under another surface, such as grass inside a new lake. only_count says how many without changing anything. Ask first if an artist placed them.
+Remove the loose plants of one layer that stand under water or under another surface. Plants above it stay. With ground, the plants go wherever that ground lies under the surface, even if they hang in the air over a lake that was dug later; plants on the banks stay, and settle sets those down that hang over or under a bank that was reshaped. only_count says how many without changing anything. Ask first if an artist placed them.
 
 - **Nearby jobs:** `scatter` (make a layer again with other rules); `delete_object` (the whole layer)
 - **Needs first:** the surface above them
@@ -1351,7 +1351,7 @@ Remove the loose plants of one layer that stand under water or under another sur
 - **After a crash:** repeated
 - **Example that ran:** none recorded
 - **Check with:** `list_objects`
-- **Limits:** Save a checkpoint first; use only_count to see how many.
+- **Limits:** Save a checkpoint first; use only_count to see how many. Plants an artist pasted before a lake was dug hang over it: give ground, and settle for the banks.
 
 ### sun_glow
 

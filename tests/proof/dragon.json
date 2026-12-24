@@ -6,20 +6,24 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 1,
+   "ok": 2,
    "refused": 0
   },
   "anim_info": {
-   "ok": 1,
+   "ok": 7,
    "refused": 0
   },
   "camera_shots": {
    "ok": 2,
-   "refused": 2
+   "refused": 3
+  },
+  "describe": {
+   "ok": 2,
+   "refused": 0
   },
   "dragon_act": {
-   "ok": 4,
-   "refused": 6
+   "ok": 5,
+   "refused": 9
   },
   "dragon_fire": {
    "ok": 1,
@@ -29,8 +33,16 @@
    "ok": 3,
    "refused": 2
   },
-  "mesh_from_data": {
+  "keyframe": {
    "ok": 2,
+   "refused": 0
+  },
+  "markers": {
+   "ok": 2,
+   "refused": 0
+  },
+  "mesh_from_data": {
+   "ok": 6,
    "refused": 0
   },
   "mountains_cave": {
@@ -46,8 +58,8 @@
    "refused": 0
   },
   "plants_clear": {
-   "ok": 3,
-   "refused": 1
+   "ok": 9,
+   "refused": 2
   },
   "render_animation": {
    "ok": 1,
@@ -61,8 +73,20 @@
    "ok": 1,
    "refused": 0
   },
-  "sun_glow": {
+  "set_camera": {
    "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 1,
+   "refused": 0
+  },
+  "sun_glow": {
+   "ok": 2,
    "refused": 1
   },
   "water_spray": {

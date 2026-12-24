@@ -237,7 +237,7 @@ Lip sync recognises mouth shapes, not words: on 60 synthesized words it was not 
 | `mountains_peak` | One great snow mountain far behind |
 | `mountains_cave` | A rock hill with a deep, glowing cave |
 | `water_spray` | Splashes, wake spray and drips; each drop flies by gravity and air, and any frame stands alone |
-| `plants_clear` | Loose plants under water or under another surface are taken away; can count first |
+| `plants_clear` | Loose plants under water or under another surface are taken away; can count first. Goes by the ground instead when a lake was dug below pasted plants, and sets the ones on reshaped banks down |
 | `sun_glow` | A sun one can look at, where a sun lamp shines from |
 | `camera_shots` | All cuts of a film in one call: cameras that stand, travel or ride along, look at moving things, shake and go black |
 

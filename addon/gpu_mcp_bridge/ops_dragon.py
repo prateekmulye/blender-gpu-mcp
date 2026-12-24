@@ -14,6 +14,8 @@ from . import motion_math as mm
 from .ops import OpError, _int, _name, _num, _obj, _scene, _vec
 
 KEY = "bgmcp_dragon"
+FISH = "bgmcp_fish"      # on a fish: the dragon it was made for
+KEYS = "bgmcp_keys"      # on an action: this tool wrote its keys
 A = ds.A
 
 
@@ -541,19 +543,45 @@ def _fish_new(name, long_, top, collection):
 # ------------------------------------------------------------- the performance
 
 def _key(ob, name, curves, frames):
-    """curves: {(path, index): values}. Replaces only the action this tool made."""
+    """curves: {(path, index): values}. Replaces only an action made here; one an artist made stays in the file."""
     from .ops_motion import _curve, _new_action
-    old = bpy.data.actions.get(name)
-    if old is not None:
-        bpy.data.actions.remove(old)
+    ad = ob.animation_data or ob.animation_data_create()
+    before = ad.action
+    if before is not None and KEYS not in before:
+        before.use_fake_user = True              # nobody plays it now, so Blender would drop it on saving
     idt = "OBJECT" if isinstance(ob, bpy.types.Object) else "KEY"
     act, slot, bag = _new_action(name, idt, ob.name)
+    act[KEYS] = True
     for (path, i), v in curves.items():
         group = path.split('"')[1] if '"' in path else "Move"
         _curve(bag, path, i, group, frames, np.asarray(v, float))
-    ad = ob.animation_data or ob.animation_data_create()
     ad.action, ad.action_slot = act, slot
+    for old in {before, bpy.data.actions.get(name)} - {None, act}:
+        if KEYS in old and not old.users:
+            bpy.data.actions.remove(old)
+    act.name = name
     return act
+
+
+def _own_fish(rows, rig):
+    """Stops before anything changes when a fish has the name of something this tool did not make for this dragon."""
+    names = [r["name"] for r in rows]
+    if len(set(names)) < len(names):
+        raise OpError("each fish needs its own name")
+    for r in rows:
+        if not r.get("leap") and not r.get("eaten"):
+            raise OpError(f"fish {r['name']} needs eaten or leap")
+        ob = bpy.data.objects.get(r["name"])
+        if ob is None:
+            continue
+        if FISH not in ob:
+            raise OpError(f"{ob.name} is already in the scene and is not a fish made by dragon_act; give the fish another name. Nothing was changed")
+        owner = bpy.data.objects.get(str(ob[FISH]))
+        if owner is not None and owner != rig:
+            raise OpError(f"{ob.name} is a fish of {owner.name}; give this one another name. Nothing was changed")
+        have = ob.data.shape_keys.key_blocks if ob.type == "MESH" and ob.data.shape_keys else {}
+        if any(k not in have for k in ("Bend", "Bite 1", "Bite 2", "Bite 3")):
+            raise OpError(f"{ob.name} was changed by hand and can no longer be bent or bitten; rename it, or give the fish another name. Nothing was changed")
 
 
 def _place_curves(pos, rot, scale=None):
@@ -626,6 +654,7 @@ def op_dragon_act(args):
     seconds = _num(args, "seconds", 10, .5, 600)
     F = int(round(seconds * fps)) + 1
     size = rig.scale[0]
+    _own_fish(args.get("fish", []), rig)
     way = args.get("path") or []
     if len(way) < 2:
         raise OpError("path needs at least two points: {t, at}")
@@ -680,6 +709,7 @@ def op_dragon_act(args):
         n = r["name"]
         long_ = float(r.get("length", .6))
         ob = bpy.data.objects.get(n) or _fish_new(n, long_, r.get("color", [.03, .13, .30]), col)
+        ob[FISH] = rig.name
         pos, turn, scale, wag, bites = np.zeros((F, 3)), np.tile(np.eye(3), (F, 1, 1)), np.ones(F), np.zeros(F), []
         if r.get("leap"):
             _, t0, tc, p0, v0 = next(x for x in leaps if x[0] is r)

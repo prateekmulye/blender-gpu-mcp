@@ -12,6 +12,7 @@ from .ops_shots import _Places
 
 G = 9.81
 MOST = 320_000
+OFF_GROUND = .1       # m: a plant further from the ground than this hangs in the air or is buried
 
 
 def _group():
@@ -174,10 +175,15 @@ def op_water_spray(args):
 
 
 def op_plants_clear(args):
-    """Take away the loose points of one plant mesh that stand under water or under another surface."""
+    """Take away the loose points of one plant mesh that stand under water or under another surface.
+    With a ground, what counts is whether the ground at that place is under the surface: plants an
+    artist pasted keep their height when a lake is dug below them, and would hang over the water."""
     ob, over = _obj(args.get("plants")), _obj(args.get("under"))
-    if ob.type != "MESH" or over.type != "MESH":
-        raise OpError("plants and under must both be meshes")
+    ground = _obj(args["ground"]) if args.get("ground") else None
+    if any(o.type != "MESH" for o in (ob, over, ground) if o):
+        raise OpError("plants, under and ground must be meshes")
+    if args.get("settle") and not ground:
+        raise OpError("settle needs ground: what the plants are set down on")
     if len(ob.data.edges) or len(ob.data.polygons):
         raise OpError(f"{ob.name} is a shape, not a layer of plants; nothing was changed")
     if ob.data.users > 1:
@@ -187,23 +193,43 @@ def op_plants_clear(args):
     from mathutils.bvhtree import BVHTree
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
-    top = over.evaluated_get(deps)
-    shape = top.to_mesh()
-    bm = bmesh.new(); bm.from_mesh(shape); bm.transform(over.matrix_world)
-    tree = BVHTree.FromBMesh(bm); bm.free(); top.to_mesh_clear()
-    hi = 1e5
+
+    def tree_of(o):
+        e = o.evaluated_get(deps)
+        shape = e.to_mesh()
+        bm = bmesh.new(); bm.from_mesh(shape); bm.transform(o.matrix_world)
+        tree = BVHTree.FromBMesh(bm); bm.free(); e.to_mesh_clear()
+        return tree
+
+    roof, soil = tree_of(over), tree_of(ground) if ground else None
     M = ob.matrix_world
-    gone = []
+    up, down, hi = Vector((0, 0, 1)), Vector((0, 0, -1)), 1e5
+    gone, no_ground, loose = [], 0, []
     for q in ob.data.vertices:
         c = M @ q.co
-        if tree.ray_cast(Vector((c.x, c.y, hi)), Vector((0, 0, -1)))[0]:
+        if soil:
+            stood = c
+            c = soil.ray_cast(Vector((c.x, c.y, hi)), down)[0]
+            if c is None:
+                no_ground += 1
+                continue
+            if abs(stood.z - c.z) > OFF_GROUND and not roof.ray_cast(c + up * 1e-3, up)[0]:
+                loose.append((q.index, c))
+        if roof.ray_cast(c + up * 1e-3, up)[0]:
             gone.append(q.index)
     total = len(ob.data.vertices)
+    if args.get("settle") and not args.get("only_count"):
+        back = M.inverted()
+        for i, c in loose:
+            ob.data.vertices[i].co = back @ c
+        ob.data.update()
     if gone and not args.get("only_count"):
         bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context="VERTS")
         bm.to_mesh(ob.data); bm.free(); ob.data.update()
-    return {"plants": ob.name, "cleared" if not args.get("only_count") else "would_clear": len(gone), "left": total - len(gone)}
+    return {"plants": ob.name, "cleared" if not args.get("only_count") else "would_clear": len(gone), "left": total - len(gone),
+            **({("would_settle" if args.get("only_count") else "settled") if args.get("settle") else "off_the_ground": len(loose)} if soil else {}),
+            **({"note": f"{no_ground} plants stand beside {ground.name} and stay"} if no_ground else {})}
 
 
 OPS = {"water_spray": op_water_spray, "plants_clear": op_plants_clear}
