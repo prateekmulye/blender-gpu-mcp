@@ -166,6 +166,15 @@ cut = s("camera_shots", shots=shots)      # and the good shot beside the bad one
 assert [c["frames"] for c in cut["shots"]] == [[1, 120], [121, 336]], cut
 s("camera_shots", ok=False, shots=shots)
 assert s("camera_shots", shots=shots, replace=True) == cut
+# a dragon that waits before it leaves has its body behind it, not folded forward: seen from behind,
+# a camera has to turn far from its chest to its back; seen from in front, hardly at all
+def turn(at):
+    return s("camera_shots", replace=True, shots=[{"name": "Still", "from_t": .1, "to_t": 1, "path": [{"t": 0, "at": at}], "look": [
+        {"t": 0, "at": [{"object": "Unflown", "bone": "spine.1"}]}, {"t": .2, "take": .6, "at": [{"object": "Unflown", "bone": "spine.14"}]}]}])["shots"][0]["fastest_turn_deg_s"]
+s("dragon_act", dragon="Unflown", seconds=2, path=[{"t": 0, "at": [30, 0, 9]}, {"t": 1, "at": [30, 0, 9]}, {"t": 2, "at": [34, 0, 9]}])
+ahead, behind = turn([38, -4, 9]), turn([22, -4, 9])
+s("markers", remove=["Still"])
+assert behind > 2 * ahead, (ahead, behind)
 s("camera_shots", ok=False, shots=[{**shots[0], "name": "Lost", "look": [{"at": [{"object": "Long", "bone": "wing"}]}]}])
 
 s("add_light", name="Sunny", kind="sun", rotation_deg=[60, 0, 0])

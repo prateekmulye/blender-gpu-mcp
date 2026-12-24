@@ -153,12 +153,16 @@ def _travel(score, frames, fps):
     """The path by its own length: where the leading joint is at each frame, and any place before or after it."""
     tk, pk = np.array([k[0] for k in score["path"]], float), np.array([k[1] for k in score["path"]], float)
     # the way itself: smooth through the points; when it is where: never backward, however slow
-    u = np.concatenate([[0], np.cumsum(np.sqrt(np.maximum(np.linalg.norm(np.diff(pk, axis=0), axis=1), 1e-3)))])
+    gone = np.linalg.norm(np.diff(pk, axis=0), axis=1)
+    if gone.max() <= 1e-5:                                  # one that stays in one place still faces somewhere: -Y
+        pk = pk[:1] + np.arange(len(pk))[:, None] * np.array([0, -1e-5, 0]); gone[:] = 1
+    new = np.concatenate([[True], gone > 1e-5])             # a wait is time spent, not a bend in the way
+    u = np.concatenate([[0], np.cumsum(np.sqrt(np.maximum(gone[new[1:]], 1e-3)))])
     many = np.unique(np.concatenate([np.linspace(a, b, 240) for a, b in zip(u[:-1], u[1:])]))
-    p = spline(many, u, pk)
+    p = spline(many, u, pk[new])
     out0, out1 = unit(p[0] - p[1]), unit(p[-1] - p[-2])
     s = np.concatenate([[0], np.cumsum(np.maximum(np.linalg.norm(np.diff(p, axis=0), axis=1), 1e-9))])
-    sk = np.interp(u, many, s)
+    sk = np.interp(u, many, s)[np.cumsum(new) - 1]
     fine = np.arange(tk[0], tk[-1] + 1e-9, 1 / 96)
     when = blur(_steady(fine, tk, sk), .30, 96)
     if len(fine) > 80:

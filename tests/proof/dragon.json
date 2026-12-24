@@ -14,7 +14,7 @@
    "refused": 0
   },
   "camera_shots": {
-   "ok": 2,
+   "ok": 4,
    "refused": 5
   },
   "describe": {
@@ -22,7 +22,7 @@
    "refused": 0
   },
   "dragon_act": {
-   "ok": 7,
+   "ok": 8,
    "refused": 11
   },
   "dragon_fire": {
@@ -38,7 +38,7 @@
    "refused": 0
   },
   "markers": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "mesh_from_data": {
