@@ -50,16 +50,16 @@ test_size_and_thickness (__main__.Snow.test_size_and_thickness) ... ok
 test_a_world_the_user_made_is_kept (__main__.Stage.test_a_world_the_user_made_is_kept) ... ./tests/micro.py:185: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ok
-test_brightfield_layers_multiply (__main__.Stage.test_brightfield_layers_multiply) ... 00:50.019  render           | Saved: 'TMP/tmp5e00o_at/r.png'
-00:50.144  render           | Saved: 'TMP/tmp5e00o_at/r.png'
-00:50.275  render           | Saved: 'TMP/tmp5e00o_at/r.png'
+test_brightfield_layers_multiply (__main__.Stage.test_brightfield_layers_multiply) ... 01:06.889  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
+01:07.237  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
+01:07.494  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
 ok
 test_focus_depth_is_the_sharp_range (__main__.Stage.test_focus_depth_is_the_sharp_range) ... ok
-test_looks_recolour_everything_and_change_no_shape (__main__.Stage.test_looks_recolour_everything_and_change_no_shape) ... 00:51.031  render           | Saved: 'TMP/tmp5e00o_at/r.png'
-00:51.401  render           | Saved: 'TMP/tmp5e00o_at/r.png'
-00:51.744  render           | Saved: 'TMP/tmp5e00o_at/r.png'
-00:51.838  render           | Saved: 'TMP/tmp5e00o_at/r.png'
-00:52.174  render           | Saved: 'TMP/tmp5e00o_at/r.png'
+test_looks_recolour_everything_and_change_no_shape (__main__.Stage.test_looks_recolour_everything_and_change_no_shape) ... 01:09.494  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
+01:10.281  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
+01:11.182  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
+01:11.356  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
+01:12.359  render           | Saved: 'TMP/tmpm7cbh5nq/r.png'
 ok
 test_scale_bar_and_field_are_true_to_scale (__main__.Stage.test_scale_bar_and_field_are_true_to_scale) ... ok
 test_scale_is_fixed_once_something_is_built (__main__.Stage.test_scale_is_fixed_once_something_is_built) ... ok
@@ -77,7 +77,7 @@ test_the_shell_has_all_sixty_rotations_of_an_icosahedron (__main__.Viruses.test_
 test_the_same_magnification_on_every_frame_with_the_target_held (__main__.Zoom.test_the_same_magnification_on_every_frame_with_the_target_held) ... ok
 
 ----------------------------------------------------------------------
-Ran 59 tests in 148.942s
+Ran 59 tests in 202.915s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

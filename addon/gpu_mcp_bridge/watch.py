@@ -280,7 +280,7 @@ def point_at(context, objects):
     ball = _around([_ball(c) for _, c in boxes])
     if _mine():
         _v.marks.append(lot)
-        _v.hands = 0.0
+        _v.hands = _v.changed = 0.0  # no way back to the whole scene until something changes again
         _through(_v, False)
         _go(_v, ball)
         return

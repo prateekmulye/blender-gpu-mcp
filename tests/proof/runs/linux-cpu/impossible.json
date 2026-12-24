@@ -1,9 +1,9 @@
 {
  "suite": "tests/impossible.py",
  "command": "python3 tests/impossible.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 12:52 UTC",
- "seconds": 30,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 17:11 UTC",
+ "seconds": 28,
+ "commit": "e6134c0188f1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "608c665845372505",
- "product": "0d053c45844ddac5",
+ "product": "3654df5ddae88f5d",
  "calls": 135,
  "refused": 20,
  "claims": [

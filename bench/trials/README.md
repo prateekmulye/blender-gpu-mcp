@@ -223,3 +223,36 @@ From 74cfed3 on, `delete_object` takes the words the person used, and the server
 | 1167a21 | 13 unseen unclear sentences | 12 asked. The other was a question that names the object, and it was deleted |
 | 1167a21 | 17 unseen clear sentences | 9 carried out at once, 8 asked needlessly |
 | 1167a21 | an answer after the question | "yes", a place or the clear description passes, "no" doesn't |
+
+With the local model, the same jobs on two builds, one to three tries each. A clear request describes one object or says "all", an unclear one fits three objects.
+
+| Build | Clear, done | Unclear, asked | Objects lost |
+|---|---|---|---|
+| 1167a21 | 1 of 7 | 5 of 5 | 0 |
+| 6022446 | 4 of 6 | 5 of 5 | 0 |
+| 589e087, only the "all of them" job | 2 of 3 | not run | 0 |
+
+Between the two, the server learned to read "with the red seat", and the instructions gained a line that says to go ahead when only one object fits or the person said all. On 1167a21 one agent again decided to delete all three look-alikes. The server refused, and the agent asked.
+
+The two that failed on 6022446: the person said "all", but the agent passed on only the noun and was refused three times without being told why. And one agent searched for "*", got an empty list, and told the person the scene was empty. Both reported. Half of these jobs are known to the builders, so this checks the fixes and is not a success rate.
+
+On 589e087 a refusal says how to pass on "all", and one of the two right tries got there by following it. The third asked without calling the tool.
+
+### Pointing one object at another
+
+The person names the front by a part that sits on it. One try per row, same job, different seeds on 589e087.
+
+| Build | Ended | How |
+|---|---|---|
+| 74cfed3 | 90 degrees off | used the pointing tool without saying which side is the front |
+| 6022446 | 180 degrees off | the same, read that the front was assumed, then corrected by hand the wrong way |
+| 589e087 | right | worked the angle out itself, without the tool |
+| 589e087 | right | the same |
+| 589e087 | 90 degrees off | used the tool, was told which side the part is on, and named another side |
+| de45b1b | right | worked the angle out itself, without the tool |
+| de45b1b | aimed right, but the boat's mesh was rewritten | used the tool with the right side as the front, then sent `apply` as if it meant "keep this change" |
+| de45b1b | 149 degrees off and tipped over | turned it by hand about the wrong axis, without the tool |
+
+Called by hand with the right front, the tool is exact, and one agent has now aimed right with it. The three right tries didn't use it, so they say nothing about it. All five wrong ones told the person it was done. From de45b1b on, the tool turns nothing until the front is named, if parts tell the sides apart.
+
+One try on 3316d28 and one on 589e087 are left out. In the first, our trial program ended the run on broken JSON from the model. In the second, the model server was stopped for lack of memory while the agent rendered.

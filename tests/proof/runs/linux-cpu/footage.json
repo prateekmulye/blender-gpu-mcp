@@ -1,9 +1,9 @@
 {
  "suite": "tests/footage.py",
  "command": "python3 tests/footage.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 12:54 UTC",
- "seconds": 381,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 17:14 UTC",
+ "seconds": 475,
+ "commit": "e6134c0188f1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "da6ab4701cb3f015",
- "product": "0d053c45844ddac5",
+ "product": "3654df5ddae88f5d",
  "calls": 315,
  "refused": 22,
  "claims": [

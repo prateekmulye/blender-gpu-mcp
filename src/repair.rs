@@ -325,7 +325,8 @@ fn problems(schema: &Value, args: &Value) -> String {
     all.join("\n")
 }
 
-/// `{"transform": {...}}` as a batch step says the same as `{"tool": "transform", "args": {...}}`.
+/// `{"transform": {...}}` as a batch step says the same as `{"tool": "transform", "args": {...}}`,
+/// and so does `{"action": "transform", ...}`.
 fn named_steps(mut args: Value, notes: &mut Vec<String>) -> Value {
     for (i, step) in args["steps"]
         .as_array_mut()
@@ -333,6 +334,21 @@ fn named_steps(mut args: Value, notes: &mut Vec<String>) -> Value {
         .flatten()
         .enumerate()
     {
+        let acts = step["action"].as_str().unwrap_or("").to_string();
+        if step["tool"].is_null() && crate::tools::all_tools().iter().any(|t| t.name == acts) {
+            if let Some(o) = step.as_object_mut() {
+                o.remove("action");
+                let inner = match o.get("args").or(o.get("arguments")).or(o.get("params")) {
+                    Some(inner) if o.len() == 1 => inner.clone(),
+                    _ => Value::Object(std::mem::take(o)),
+                };
+                notes.push(format!(
+                    "steps[{i}]: the tool goes in tool, the rest in args"
+                ));
+                *step = json!({"tool": acts, "args": inner});
+            }
+            continue;
+        }
         let Some((name, inner)) = step
             .as_object()
             .filter(|o| o.len() == 1)
@@ -466,6 +482,15 @@ mod tests {
             good("batch", short),
             json!({"steps":[{"tool":"keyframe","args":{"name":"A","frame":5}}]})
         );
+        for step in [
+            json!({"action":"keyframe","name":"A","frame":5}),
+            json!({"action":"keyframe","params":{"name":"A","frame":5}}),
+        ] {
+            assert_eq!(
+                good("batch", json!({"steps":[step]})),
+                json!({"steps":[{"tool":"keyframe","args":{"name":"A","frame":5}}]})
+            );
+        }
         bad("batch", json!({"steps":[{"no_such_tool":{"a":1}}]}));
         let said = bad("batch", json!({"steps":[{"name":"A","move_by":[0,0,0.1]}]}));
         assert!(said.contains("{\"tool\":\"transform\",\"args\""), "{said}");

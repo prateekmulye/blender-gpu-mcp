@@ -9,6 +9,7 @@ what Blender reports afterwards, or with where things land in the picture. Stand
 import math
 import os
 import struct
+import time
 
 from faults import Server
 
@@ -30,6 +31,22 @@ def main():
 
     def row(name):
         return next(o for o in call("list_objects", name=name)["objects"] if o["name"] == name)
+
+    # A search that finds nothing says so, because an agent read an empty list as an empty scene.
+    call("reset_scene")
+    assert call("list_objects")["nothing_note"] == "the scene has no objects"
+    for name in ("Red stool", "Stool.001", "Table [old]"):
+        call("add_primitive", kind="cube", name=name)
+    listed = lambda name: [o["name"] for o in call("list_objects", name=name)["objects"]]
+    assert len(listed("*")) == 3 and listed("stool*") == ["Stool.001"] and len(listed("*stool*")) == 2 and listed("table ?old?") == ["Table [old]"]
+    assert listed("*ab?e*") == listed("t**]") == ["Table [old]"] and not listed("table ?old") and not listed("?") and not listed("*stool?")
+    call("add_primitive", kind="cube", name="a" * 60)  # many stars once kept the search busy for minutes
+    began = time.time()
+    assert listed("*a" * 20 + "*b") == [] and time.time() - began < 5, time.time() - began
+    call("delete_object", name="a" * 60)
+    said = call("list_objects", name="chair")["nothing_note"]
+    assert 'no name fits "chair", but the scene has 3 objects, such as Red stool' in said, said
+    assert "past the end: there are 3" in call("list_objects", offset=9)["nothing_note"]
 
     # A lamp that is there is changed, not reset and not doubled.
     call("reset_scene")
@@ -336,6 +353,43 @@ def main():
         call("set_props", target="objects/Gate", props={"rotation_mode": mode})
         call("transform", name="Gate", point_at="Cannon", front="x", tilt=True)
         assert off("Gate", [1, 0, 0], [1, 2, 0.5]) < 0.1, (mode, row("Gate"))
+    # With no front given the reply says which side it took, and what sits on each end, so a wrong guess shows.
+    call("add_primitive", kind="cube", name="Cart", size=1, location=[0, -8, 0], scale=[3, 1, 1], rotation_deg=[0, 0, 40])
+    said = call("transform", name="Cart", point_at="Gate")["faces"]
+    assert "front was not given, so this took -y" in said and "longest along x" in said, said
+    turn = math.radians(row("Cart")["rotation_deg"][2])
+    for part, way in (("Lantern", 1.5), ("Hitch", -1.5)):
+        call("add_primitive", kind="cube", name=part, size=0.2, location=[way * math.cos(turn), way * math.sin(turn) - 8, 0])
+    call("run_op", op="object.parent_set", objects=["Cart", "Lantern", "Hitch"], props={"type": "OBJECT", "keep_transform": True})
+    turned = row("Cart")["rotation_deg"]
+    said = refused("transform", name="Cart", point_at="Gate")  # a guess would look done
+    assert "Its parts: Hitch on its -x side; Lantern on its x side" in said and '"point_at": "Gate", "front": "Hitch"' in said, said
+    assert row("Cart")["rotation_deg"] == turned
+    assert "front was not given" not in call("transform", name="Cart", point_at="Gate", front="x")["faces"]
+    assert "its -x side faces" in call("transform", name="Cart", point_at="Gate", front="Hitch")["faces"]
+    lantern, hitch, gate = (row(n).get("world_location", row(n)["location"]) for n in ("Lantern", "Hitch", "Gate"))
+    assert math.dist(hitch, gate) < math.dist(lantern, gate) - 2, (hitch, lantern)
+    assert "or the name of a part" in refused("transform", name="Cart", point_at="Gate", front="Bow")
+    call("add_primitive", kind="cube", name="Seat", size=0.2, location=[0, -8, 1])
+    assert "Seat is not a part of Cart" in refused("transform", name="Cart", point_at="Gate", front="Seat")
+    call("run_op", op="object.parent_set", objects=["Cart", "Seat"], props={"type": "OBJECT", "keep_transform": True})
+    assert "near the middle" in refused("transform", name="Cart", point_at="Gate", front="Seat")
+    for way in ("X", "+x"):
+        assert "its x side faces" in call("transform", name="Cart", point_at="Gate", front=way)["faces"]
+    # A door in the long side of a cart, toward one end: it says that side, though it is further from the middle along the cart.
+    call("transform", name="Cart", rotation_deg=[0, 0, 0])
+    call("add_primitive", kind="cube", name="Door", size=0.2, location=[1, -7.5, 0])
+    call("run_op", op="object.parent_set", objects=["Cart", "Door"], props={"type": "OBJECT", "keep_transform": True})
+    assert "its y side faces" in call("transform", name="Cart", point_at="Gate", front="Door")["faces"]
+    # A turn that tips over what stood upright says so. An agent had called such a boat aimed.
+    call("transform", name="Cart", rotation_deg=[0, 0, 0])
+    assert "tipped" not in call("transform", name="Cart", rotation_deg=[0, 0, 141.6])
+    got = call("transform", name="Cart", rotation_deg=[141.6, 0, 0])
+    assert "now leans 142 degrees" in got["tipped"] and "point_at" in got["tipped"], got
+    assert "tipped" not in call("transform", name="Cart", rotation_deg=[90, 0, 0])  # it did not stand before
+    assert "now leans 90 degrees" in call("transform", name="Cart", rotation_deg=[0, 0, 0])["tipped"]
+    said = s.tool("batch", steps=[{"tool": "transform", "args": {"name": "Cart", "rotation_deg": [60, 0, 0]}}])
+    assert "now leans 60 degrees" in said, said
     call("add_primitive", kind="cube", name="Raft", size=1, location=[6, 6, 0], rotation_deg=[0, 0, 35], scale=[3, 1, 1])
     # Inside a turned and stretched parent, and a light, which tips by itself.
     call("add_primitive", kind="cone", name="Mast", size=1, location=[6, 6, 2])

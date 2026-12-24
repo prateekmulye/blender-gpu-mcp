@@ -1,27 +1,27 @@
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
-/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.....00:25.538  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:26.258  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:26.656  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:27.837  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:28.207  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:29.081  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-.00:30.121  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:31.020  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:31.698  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:32.500  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
-00:33.008  render           | Saved: 'TMP/tmpujia0lzd/look.exr'
+.....00:38.175  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:39.242  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:39.443  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:40.375  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:40.684  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:41.713  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+.00:42.613  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:43.348  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:43.934  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:44.732  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
+00:45.277  render           | Saved: 'TMP/tmpkm7opic4/look.exr'
 .........
 ----------------------------------------------------------------------
-Ran 15 tests in 42.033s
+Ran 15 tests in 54.120s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -1,18 +1,18 @@
 {
  "suite": "tests/answers.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/answers.py",
- "date": "2026-12-24 15:19 UTC",
- "seconds": 10,
- "commit": "cb3e7c4c2206",
+ "date": "2026-12-24 18:13 UTC",
+ "seconds": 9,
+ "commit": "a0fc10918d62",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ec8cd84b4cfef7b5",
- "product": "52786fc16796d825",
+ "tests": "878c2616bee983b1",
+ "product": "3c0494ce48edec78",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -37,6 +37,35 @@
   {
    "claim": "The button never takes back another change than the one it names",
    "line": "self.assertIn(\"is not the last change any more\", words)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "What the assistant itself had left out of a proposal stays out when the artist leaves out another part",
+   "line": "self.assertEqual(A.waiting()[\"out\"], [\"bridge\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "A.waiting()['out']",
+     "measured": [
+      "bridge"
+     ],
+     "is": "==",
+     "limit": [
+      "bridge"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Taking a copy out of a world leaves the first object in it",
+   "line": "self.assertEqual(E.entity(\"Vale\", \"bridge.deck\"), first)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Take it back on a material never reaches into another material",
+   "line": "self.assertIn(\"wetter\", str(E.ops.OPS[\"look_plan\"]({\"object\": o.name})[\"adjustments\"]))",
    "times": 1,
    "checks": []
   }
