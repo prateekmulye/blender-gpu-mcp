@@ -49,5 +49,20 @@
   "claim": "A plan made before the file was changed is refused after connecting again",
   "test": "tests/answers_e2e.py",
   "line": "check(\"and its old plan is refused after connecting again\""
+ },
+ {
+  "claim": "What the assistant itself had left out of a proposal stays out when the artist leaves out another part",
+  "test": "tests/answers.py",
+  "line": "self.assertEqual(A.waiting()[\"out\"], [\"bridge\"])"
+ },
+ {
+  "claim": "Taking a copy out of a world leaves the first object in it",
+  "test": "tests/answers.py",
+  "line": "self.assertEqual(E.entity(\"Vale\", \"bridge.deck\"), first)"
+ },
+ {
+  "claim": "Take it back on a material never reaches into another material",
+  "test": "tests/answers.py",
+  "line": "self.assertIn(\"wetter\", str(E.ops.OPS[\"look_plan\"]({\"object\": o.name})[\"adjustments\"]))"
  }
 ]

@@ -150,6 +150,25 @@ class Yes(Base):
         press("leave_out", part="bridge")
         self.assertIsNone(A.waiting())
 
+    def test_what_the_assistant_left_out_stays_out(self):
+        was, wide = width(), {"streams": [{"id": "brook", "width": 3.5}]}
+        many = stones()
+        do("world_plan", world="Vale", change={**BOTH, **wide}, without=["bridge"])
+        self.assertEqual(A.waiting()["out"], ["bridge"])
+        self.assertTrue(press("leave_out", part="brook")[0], A.said())
+        self.assertTrue(press("yes")[0], A.said())
+        self.assertAlmostEqual(width(), was, 4)
+        self.assertGreater(stones(), many)
+
+    def test_a_change_that_is_no_part_stays_when_every_part_is_left_out(self):
+        was = width()
+        do("world_plan", world="Vale", change={**WIDER, "ground": {"relief": 3.0, "feature_size": 30}})
+        press("leave_out", part="bridge")
+        self.assertTrue(A.waiting(), A.said())
+        self.assertTrue(press("yes")[0], A.said())
+        self.assertAlmostEqual(width(), was, 4)
+        self.assertEqual(do("world_state", world="Vale")["description"]["ground"]["relief"], 3.0)
+
 
 class Stale(Base):
     def test_a_scene_that_changed_since_asks_again(self):
@@ -294,6 +313,30 @@ class Mine(Base):
         self.assertIsNone(A.whose())
         self.assertIn(name, bpy.data.objects)
 
+    def copy(self):
+        first = self.pick("bridge.deck")
+        o = first.copy()
+        o.data = first.data.copy()
+        bpy.context.scene.collection.objects.link(o)
+        o.location.x += 9
+        bpy.context.view_layer.objects.active = o
+        return first, o
+
+    def test_a_copy_is_made_theirs_and_the_first_stays_in_the_world(self):
+        first, o = self.copy()
+        ok, words = press("mine", action="detach")
+        self.assertTrue(ok, words)
+        self.assertNotIn(E.TAG, o)
+        self.assertEqual(E.entity("Vale", "bridge.deck"), first)
+
+    def test_a_copy_does_not_change_who_the_first_belongs_to(self):
+        first, o = self.copy()
+        ok, words = press("mine", action="protect")
+        self.assertFalse(ok)
+        self.assertIn("copy", words)
+        bpy.context.view_layer.objects.active = first
+        self.assertFalse(A.whose()[2])
+
     def test_an_object_of_their_own_has_no_buttons(self):
         me = bpy.data.objects.new("Own", None)
         bpy.context.scene.collection.objects.link(me)
@@ -319,6 +362,45 @@ class Others(Base):
         self.assertTrue(press("take_back")[0], A.said())
         self.assertIn("had not seen it", ask("look_plan", object=o.name)["error"])  # told once, then it goes on
         self.assertNotIn("wetter", str(do("look_plan", object=o.name)["adjustments"]))
+
+    def own(self):
+        """A material change on an object that then has its own copy of the material, and the name it had."""
+        o = E.entity("Vale", "bridge.deck")
+        name = o.active_material.name
+        inputs = next(iter(do("look_plan", object=o.name)["inputs"].values()))
+        socket = next(k for k, v in inputs.items() if isinstance(v, float) and v > 0)
+        q, = do("look_plan", object=o.name, material=name, adjust=[{"id": "wetter", "input": socket, "times": 0.5}])["conflicts"]
+        self.assertTrue(press("answer", question=q["id"], choice="own")[0], (A.said(), q))
+        self.assertTrue(press("yes")[0], A.said())
+        self.assertNotEqual(o.active_material.name, name)
+        return o, name
+
+    def test_a_change_that_gave_an_object_its_own_material_can_be_taken_back(self):
+        o, name = self.own()
+        ok, words = press("take_back")
+        self.assertTrue(ok, words)
+        self.assertEqual(o.active_material.name, name)
+
+    def test_take_back_never_reaches_into_another_material(self):
+        o = E.entity("Vale", "bridge.deck")
+        inputs = next(iter(do("look_plan", object=o.name)["inputs"].values()))
+        socket = next(k for k, v in inputs.items() if isinstance(v, float) and v > 0)
+        change = [{"id": "wetter", "input": socket, "times": 0.5}]
+        mats = []
+        for name in ("Oak", "Pine"):
+            m = o.active_material.copy()
+            m.name = name
+            mats.append(m)
+        for m in reversed(mats):  # Oak last, so the button is about Oak
+            o.active_material = m
+            ask("list_objects")
+            ask("look_plan", object=o.name)  # it hears of the hand work once
+            do("look_apply", object=o.name, adjust=change, plan=do("look_plan", object=o.name, adjust=change)["plan"])
+        o.active_material = mats[1]
+        ok, words = press("take_back")
+        self.assertFalse(ok, words)
+        o.active_material = mats[1]
+        self.assertIn("wetter", str(E.ops.OPS["look_plan"]({"object": o.name})["adjustments"]))
 
     def test_an_exact_edit(self):
         bpy.ops.mesh.primitive_cube_add(location=(0, 0, 9))
