@@ -272,6 +272,8 @@ def op_object_back(args):
     try:
         for i in range(len(paths) - 2, -1, -1):
             before = _Saved(paths[i], o.name)
+            if args.get("look") is True and after.state is not None and before.state is None:
+                return {"name": o.name, "save": i, "made": True}  # made and changed with no save in between: the server can fill that in
             if after.state is None or before.state is None:
                 raise OpError(f"no earlier {'state' if what == 'any' else what} of {o.name} is kept: it was made after the save before that. Nothing was changed")
             keys = [k for k in after.state.keys() | before.state.keys() if what in ("any", k[0]) and after.state.get(k) != before.state.get(k)

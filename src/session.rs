@@ -826,6 +826,9 @@ fn run_checked(sess: &mut Session, tool: &str, args: Value) -> Result<Outcome, S
     if top && watched && tool != "checkpoint" {
         first_save(sess);
     }
+    if top && tool == OPENS && sess.durable.is_some() && sess.bridge.is_connected() {
+        save_now(sess); // what is told apart by saves must not share one with another file
+    }
     sess.reached |= needs_blender(tool, &args);
     sess.depth += 1;
     let mut res = tools::call_raw(sess, tool, args.clone());
@@ -1926,12 +1929,13 @@ fn object_back(sess: &mut Session, object: &str, part: Option<&str>) -> Result<S
         journal.iter().filter(inside).cloned().collect()
     };
     let mut saves = kept(sess);
-    let at = ask(sess, &saves, true)?["save"].as_u64().unwrap_or(0) as usize;
+    let first = ask(sess, &saves, true)?;
+    let at = first["save"].as_u64().unwrap_or(0) as usize;
     let steps = between(saves[at].0, saves[at + 1].0);
     // The one before it had the same name and was another thing.
     if let Some(e) = steps
         .iter()
-        .find(|e| replaces(e, object) && !reopened(e, &journal))
+        .find(|e| first["made"] != true && replaces(e, object) && !reopened(e, &journal))
     {
         let why = match e["args"]["path"].as_str() {
             Some(file) => format!("came with {file}, which was opened"),

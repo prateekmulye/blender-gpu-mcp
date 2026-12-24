@@ -215,6 +215,12 @@ def one():
         s.tool("checkpoint", ok=False, action="undo", **bad)
     s.tool("checkpoint", ok=False, action="redo", object="Lamp")
     assert s.data("list_objects", limit=9) == was
+    # Made and moved so quickly that there was no save in between.
+    s.tool("add_primitive", kind="cube", name="Quick", location=[9, 0, 0])
+    s.tool("transform", name="Quick", location=[9, 9, 0])
+    s.tool("checkpoint", action="undo", object="Quick")
+    assert s.data("list_objects", name="Quick")["objects"][0]["location"] == [9, 0, 0]
+    assert "no earlier state" in s.tool("checkpoint", ok=False, action="undo", object="Quick")
     s.close()
     print("one: one object went back twice, the rest stayed, and it held after a kill")
 
@@ -242,6 +248,28 @@ def which():
     assert "Lamp left" in said and "did not finish" not in said, said
     s.close()
     print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
+
+
+def reopened():
+    """The artist worked on the same object in a saved copy: the assistant's change goes back, theirs stays."""
+    s = Server("reopened", "--toolsets", "all")
+    for i, n in enumerate(("Bell", "Cup", "Post")):
+        s.tool("add_primitive", kind="cube", name=n, location=[i * 3, 0, 0.5])
+    s.tool("transform", name="Post", location=[6, 4, 0.5])
+    s.tool("save_blend", output="mine.blend")
+    file = s.ws / "mine.blend" if hasattr(s.ws, "joinpath") else os.path.join(s.ws, "mine.blend")
+    by_hand = f"""import bpy
+o = bpy.data.objects["Post"]
+o.scale = (2, 2, 2)
+o.data.vertices[0].co.x -= 0.5
+bpy.ops.wm.save_as_mainfile(filepath={str(file)!r})"""
+    subprocess.run([os.environ.get("BLENDER_PATH", "blender"), "-b", "--factory-startup", str(file), "--python-exit-code", "1", "--python-expr", by_hand], check=True, capture_output=True)
+    s.tool("open_blend", path="mine.blend")
+    said = s.tool("checkpoint", action="undo", object="Post")
+    post = next(o for o in s.data("list_objects", name="Post")["objects"])
+    assert [round(v, 3) for v in post["location"]] == [6, 0, 0.5] and post["scale"] == [2, 2, 2], (said, post)
+    s.close()
+    print("reopened: the place went back, and the size and shape the artist gave it in their own file stayed")
 
 
 def large():
@@ -289,7 +317,7 @@ def stopped():
     print(f"stopped: 12 undos killed; the scene was whole each time: {outcomes}")
 
 
-ALL = {"exact": exact, "says": says, "one": one, "which": which, "large": large, "stopped": stopped}
+ALL = {"exact": exact, "says": says, "one": one, "which": which, "reopened": reopened, "large": large, "stopped": stopped}
 if __name__ == "__main__":
     for name in faults.parts or ALL:
         ALL[name]()
