@@ -1,9 +1,9 @@
 {
  "suite": "tests/answers.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/answers.py",
- "date": "2026-12-24 15:02 UTC",
- "seconds": 7,
- "commit": "2cc8fed12312",
+ "date": "2026-12-24 16:11 UTC",
+ "seconds": 13,
+ "commit": "6423b14f4884",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "ec8cd84b4cfef7b5",
- "product": "43a3d61aa0e1eda7",
+ "tests": "878c2616bee983b1",
+ "product": "b08d38c31c22eda1",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -37,6 +37,35 @@
   {
    "claim": "The button never takes back another change than the one it names",
    "line": "self.assertIn(\"is not the last change any more\", words)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "What the assistant itself had left out of a proposal stays out when the artist leaves out another part",
+   "line": "self.assertEqual(A.waiting()[\"out\"], [\"bridge\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "A.waiting()['out']",
+     "measured": [
+      "bridge"
+     ],
+     "is": "==",
+     "limit": [
+      "bridge"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Taking a copy out of a world leaves the first object in it",
+   "line": "self.assertEqual(E.entity(\"Vale\", \"bridge.deck\"), first)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Take it back on a material never reaches into another material",
+   "line": "self.assertIn(\"wetter\", str(E.ops.OPS[\"look_plan\"]({\"object\": o.name})[\"adjustments\"]))",
    "times": 1,
    "checks": []
   }

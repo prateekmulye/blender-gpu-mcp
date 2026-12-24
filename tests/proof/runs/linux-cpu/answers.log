@@ -14,29 +14,35 @@ ok
 test_it_never_takes_back_another_change_than_the_one_it_names (__main__.Back.test_it_never_takes_back_another_change_than_the_one_it_names) ... ok
 test_take_back_undoes_only_that_change (__main__.Back.test_take_back_undoes_only_that_change) ... ok
 test_what_the_assistant_applied_can_be_taken_back_too (__main__.Back.test_what_the_assistant_applied_can_be_taken_back_too) ... ok
+test_a_copy_does_not_change_who_the_first_belongs_to (__main__.Mine.test_a_copy_does_not_change_who_the_first_belongs_to) ... ok
+test_a_copy_is_made_theirs_and_the_first_stays_in_the_world (__main__.Mine.test_a_copy_is_made_theirs_and_the_first_stays_in_the_world) ... ok
 test_adopt_takes_it_out_of_the_world (__main__.Mine.test_adopt_takes_it_out_of_the_world) ... ok
 test_an_object_of_their_own_has_no_buttons (__main__.Mine.test_an_object_of_their_own_has_no_buttons) ... ok
 test_leave_this_to_me_protects_and_can_be_given_back (__main__.Mine.test_leave_this_to_me_protects_and_can_be_given_back) ... ok
+test_a_change_that_gave_an_object_its_own_material_can_be_taken_back (__main__.Others.test_a_change_that_gave_an_object_its_own_material_can_be_taken_back) ... ok
 test_a_material_change (__main__.Others.test_a_material_change) ... ok
 test_an_exact_edit (__main__.Others.test_an_exact_edit) ... ok
+test_take_back_never_reaches_into_another_material (__main__.Others.test_take_back_never_reaches_into_another_material) ... ok
 test_a_question_is_answered_with_a_button (__main__.Questions.test_a_question_is_answered_with_a_button) ... ok
 test_keep_keeps_the_hand_work (__main__.Questions.test_keep_keeps_the_hand_work) ... ok
 test_a_plan_without_a_change_is_not_offered (__main__.Stale.test_a_plan_without_a_change_is_not_offered) ... ok
 test_a_scene_that_changed_since_asks_again (__main__.Stale.test_a_scene_that_changed_since_asks_again) ... ok
 test_an_applied_plan_is_not_offered_any_more (__main__.Stale.test_an_applied_plan_is_not_offered_any_more) ... ok
 test_an_open_shape_is_left_open (__main__.Stale.test_an_open_shape_is_left_open) ... ok
-test_another_file_takes_the_proposal_away (__main__.Stale.test_another_file_takes_the_proposal_away) ... 00:04.860  blend            | Read blend: "TMP/tmpgai1aten/other.blend"
+test_another_file_takes_the_proposal_away (__main__.Stale.test_another_file_takes_the_proposal_away) ... 00:08.699  blend            | Read blend: "TMP/tmp7qs4v5s6/other.blend"
 ok
+test_a_change_that_is_no_part_stays_when_every_part_is_left_out (__main__.Yes.test_a_change_that_is_no_part_stays_when_every_part_is_left_out) ... ok
 test_a_part_left_out_can_be_taken_in_again (__main__.Yes.test_a_part_left_out_can_be_taken_in_again) ... ok
 test_a_proposal_waits_and_yes_makes_it (__main__.Yes.test_a_proposal_waits_and_yes_makes_it) ... ok
 test_leaving_out_the_last_part_is_a_no (__main__.Yes.test_leaving_out_the_last_part_is_a_no) ... ok
 test_no_changes_nothing_and_is_told (__main__.Yes.test_no_changes_nothing_and_is_told) ... ok
 test_one_part_can_be_left_out (__main__.Yes.test_one_part_can_be_left_out) ... ok
 test_the_panel_says_what_will_change_in_plain_words (__main__.Yes.test_the_panel_says_what_will_change_in_plain_words) ... ok
+test_what_the_assistant_left_out_stays_out (__main__.Yes.test_what_the_assistant_left_out_stays_out) ... ok
 test_yes_keeps_selection_and_active_object (__main__.Yes.test_yes_keeps_selection_and_active_object) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 6.253s
+Ran 29 tests in 11.992s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
@@ -46,14 +52,20 @@ Info: Done. You can take it back below
 Info: Taken back
 Info: Made again
 Info: Taken back
+Warning: Vale bridge deck.001 is your own copy. The assistant leaves it alone already
+Info: It is an object of your own now
 Info: It is an object of your own now
 Info: bridge.deck is yours. The assistant has to ask first
 Info: The assistant may change it again
 Info: Answered
 Info: Done. You can take it back below
 Info: Taken back
+Info: Answered
 Info: Done. You can take it back below
 Info: Taken back
+Info: Done. You can take it back below
+Info: Taken back
+Warning: Vale bridge deck has no material 'Oak': Pine
 Warning: First answer the question
 Info: Answered
 Info: Done. You can take it back below
@@ -64,11 +76,15 @@ Warning: Vale stones is still open in Edit Mode. Press Tab to finish it, then pr
 Info: Saved copy as "other.blend"
 Warning: Nothing is waiting for an answer
 Info: bridge is left out
+Info: Done. You can take it back below
+Info: bridge is left out
 Info: bridge is in it again
 Info: Done. You can take it back below
 Info: Done. You can take it back below
 Info: Nothing was changed
 Info: Nothing was changed
 Info: bridge is left out
+Info: Done. You can take it back below
+Info: brook is left out
 Info: Done. You can take it back below
 Info: Done. You can take it back below
