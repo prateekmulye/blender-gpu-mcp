@@ -1,0 +1,42 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  render_settings: {"fps":24,"frames":[1,96],"look":"None","set":["fps","frame_range"],"view":"AgX"}
+ok  creature_new: {"armature":"Deer","clips":[{"clip":"DeerGraze","frames":[1,121],"in_place":true,"loop":true,"seconds":5,"speed_mps":0,"style":"idle"},{"clip":"DeerWalk","frames":[1,25],
+ok  creature_new: {"armature":"Gull","clips":[{"clip":"GullFlap","frames":[1,9],"in_place":true,"loop":true,"seconds":0.333,"speed_mps":7.53,"style":"flap"},{"clip":"GullGlide","frames":[1
+err creature_new: an object named Gull already exists
+err creature_new: arguments.kind must be one of "quadruped", "bird", "fish"
+err creature_new: arguments.size must be at most 20
+ok  biped_new: {"armature":"Ann","bones":51,"height_m":1.7,"mesh":"AnnBody"}
+ok  crowd_cast: {"cast":"People","members":[{"clips":[{"clip":"AnnCrowdIdle0","speed_mps":0},{"clip":"AnnCrowdWalk45","speed_mps":0.43},{"clip":"AnnCrowdWalk85","speed_mps":0.81},{"clip"
+ok  crowd_cast: {"cast":"Animals","members":[{"clips":[{"clip":"DeerGraze","speed_mps":0},{"clip":"DeerWalk","speed_mps":1.18},{"clip":"DeerTrot","speed_mps":2.51},{"clip":"DeerGallop","
+ok  crowd_cast: {"cast":"Gulls","members":[{"clips":[{"clip":"GullFlap","speed_mps":7.53},{"clip":"GullGlide","speed_mps":7.53}],"height_m":0.21,"length_m":0.397,"object":"Gull","radius_
+err crowd_cast: a collection named People already exists
+err crowd_cast: no object named 'Nobody'. The scene has: Deer, DeerBody, Gull, GullBody, Ann, AnnBody
+err crowd_cast: DeerWalk moves bones Ann does not have (for example hoof.BL). Use clip_retarget.
+err crowd_cast: arguments.poses must be at least 8
+ok  add_primitive: {"bottom":0,"location":[0,0,1],"name":"Kiosk","size":[2,2,2],"top":2}
+ok  crowd_new: {"agents":24,"arrived_share":0,"clip_share":{"AnnCrowdWalk135":0.929,"AnnCrowdWalk85":0.029,"changing gait":0.042},"closest_gap_cm":5.04,"crowd":"Street","foot_slide_cm":
+err crowd_new: an object named Street already exists; pass replace true to make this crowd again
+ok  crowd_new: {"agents":24,"arrived_share":0,"clip_share":{"AnnCrowdWalk135":0.929,"AnnCrowdWalk85":0.029,"changing gait":0.042},"closest_gap_cm":5.04,"crowd":"Street","foot_slide_cm":
+err crowd_new: no cast named 'Nobody'; make one with crowd_cast
+err crowd_new: arguments.groups[0].count must be at most 5000
+err crowd_new: the start area holds about 7 agents 1.22 m wide, not 300; make it larger, or lower count, size or spacing
+err crowd_new: arguments.kind must be one of "walk", "herd", "flock"
+err crowd_new: arguments.groups[0].path is not a known argument
+ok  add_primitive: {"bottom":0,"location":[-9,40,0.5],"name":"Wolf","size":[1,1,1],"top":1}
+ok  crowd_new: {"agents":10,"alarmed_share":1,"clip_share":{"DeerGraze":0.048,"DeerTrot":0.15,"DeerWalk":0.366,"changing gait":0.436},"closest_gap_cm":19.14,"crowd":"Herd","foot_slide_c
+ok  crowd_new: {"agents":60,"clip_share":{"GullFlap":0.599,"GullGlide":0.401},"closest_gap_cm":47.23,"crowd":"Flock","frames":[1,96],"frames_with_contact":0,"kind":"flock","speed_mps":{
+ok  crowd_info: {"casts":[{"cast":"Animals","members":["Deer"]},{"cast":"Gulls","members":["Gull"]},{"cast":"People","members":["Ann"]}],"crowds":[{"agents":24,"cast":"People","crowd":"S
+ok  crowd_info: {"agents":24,"arrived_share":0,"clip_share":{"AnnCrowdWalk135":0.929,"AnnCrowdWalk85":0.029,"changing gait":0.042},"closest_gap_cm":5.04,"crowd":"Street","foot_slide_cm":
+err crowd_info: Kiosk is not a crowd made by crowd_new
+err crowd_info: near takes a point or an object
+err crowd_promote: give agents or near
+err crowd_promote: agents must be different numbers from 0 to 23
+ok  crowd_promote: {"collection":"HeroHeroes","crowd":"Street","note":"same path and timing as before, now with bones: pose them, or export them with export_model","promoted":[{"agent":9,"a
+err crowd_promote: agent 9 is already a full character
+ok  crowd_info: {"agents":24,"arrived_share":0,"clip_share":{"AnnCrowdWalk135":0.929,"AnnCrowdWalk85":0.029,"changing gait":0.042},"closest_gap_cm":5.04,"crowd":"Street","foot_slide_cm":
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  add_light: {"name":"Sun"}
+ok  render: {"device":{"backend":"n/a","device":"CPU","gpus":[]},"engine":"workbench","output":"renders/street.png","seconds":0.583}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798000435,"engi
+crowds: all checks passed

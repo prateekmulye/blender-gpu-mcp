@@ -1,0 +1,45 @@
+{
+ "suite": "tests/gpu.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 2,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gpu_info": {
+   "ok": 1,
+   "refused": 0
+  },
+  "light_rig": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "shade": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_sky": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

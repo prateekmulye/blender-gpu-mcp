@@ -1,6 +1,7 @@
 """Checks addon/gpu_mcp_bridge/crowd_math.py against answers worked out another way:
 brute force over all pairs, a dense search over velocities, and geometry done by hand.
 Run with blender -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py."""
+# proof: in-blender
 import importlib.util
 import math
 import pathlib

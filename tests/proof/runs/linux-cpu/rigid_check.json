@@ -1,0 +1,58 @@
+{
+ "suite": "tests/rigid_check.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py",
+ "date": "2026-12-23 04:32 UTC",
+ "seconds": 40,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "4e6d72363406b994",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The object solver finds boxes, flat signs and bumps, with noise and wrong points among the tracks",
+   "line": "assert deg < 2 and off < 0.5 and n == 40",
+   "times": 12,
+   "checks": [
+    {
+     "what": "deg",
+     "measured": 1.49972,
+     "is": "<",
+     "limit": 2
+    },
+    {
+     "what": "off",
+     "measured": 0.270801,
+     "is": "<",
+     "limit": 0.5
+    },
+    {
+     "what": "n",
+     "measured": 40,
+     "is": "==",
+     "limit": 40
+    }
+   ]
+  },
+  {
+   "claim": "Points on another moving thing are thrown out, not averaged in",
+   "line": "not set(range(12)) & set(got[\"points\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "deg",
+     "measured": 0.0350954,
+     "is": "<",
+     "limit": 2
+    }
+   ]
+  }
+ ]
+}

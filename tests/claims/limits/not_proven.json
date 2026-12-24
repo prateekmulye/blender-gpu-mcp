@@ -1,0 +1,38 @@
+[
+ {
+  "what": "Blender's own window and live mode.",
+  "why": "All runs used Blender without a window. Live mode has a test for the connection, not for a long working session."
+ },
+ {
+  "what": "Other computers and graphics chips.",
+  "why": "Most records are from Linux on a processor. On a Mac with an Apple M5 Pro only four tests are recorded: rendering on Metal, safety, recovery after a crash, and the long end to end run. NVIDIA, AMD and Intel graphics chips have not been tried. Windows builds from the same code and has never been tried."
+ },
+ {
+  "what": "Other professional programs.",
+  "why": "USD, Alembic, EXR and LUT files are read back with OpenUSD, OpenImageIO and OpenColorIO, and edits with the official OpenTimelineIO and EDL readers. None were opened in Maya, Houdini, Nuke, Resolve, Premiere, Avid or Unreal. Godot has not been tried."
+ },
+ {
+  "what": "The walk set beside 57 recorded people.",
+  "why": "The scores in TOOLS.md come from one run, kept in tests/recorded_walk.json. It is not among the runs recorded here, because the public recordings can only be downloaded by hand in a browser. The steps to repeat it are at the top of tests/recorded_walk.py."
+ },
+ {
+  "what": "The nine style matches pictured in TOOLS.md.",
+  "why": "Their closeness numbers come from one earlier run on reference pictures that are not in the repository. The recorded runs prove that a match moves closer, repeats exactly and finds the right look, on references made by the tests."
+ },
+ {
+  "what": "Object tracking and cut-outs on real filmed footage.",
+  "why": "Only the camera solve has been tried on real shots: four, of which three pass. The shots for object tracking and cut-outs are rendered, because only then are the true motion and edges known. Grain, blur and compression in real footage will make it harder."
+ },
+ {
+  "what": "The MCP revision of 2026-07-28.",
+  "why": "The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing."
+ },
+ {
+  "what": "Paid AI video models.",
+  "why": "The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them."
+ },
+ {
+  "what": "Taste.",
+  "why": "A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good."
+ }
+]

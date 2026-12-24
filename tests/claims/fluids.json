@@ -2,7 +2,7 @@
   {
     "claim": "Water, glass and diamond mirror the share of light Fresnel's equations give, from straight on to 75 degrees",
     "test": "tests/fluids_blender.py",
-    "line": "self.assertAlmostEqual(got, fresnel(n, deg), delta=0.006)"
+    "line": "self.assertAlmostEqual(got, fresnel(n, deg), delta=0.006)", "short": "Water, glass and diamond reflect light as Fresnel's equations say", "headline": 10, "unit": "%", "times": 100
   },
   {
     "claim": "Seven metals reflect the share and color their measured refractive index gives",
@@ -138,5 +138,15 @@
     "claim": "In a long pour into a thin glass, no water moves more than 10% faster than a full fall would make it",
     "test": "tests/fluidsim_blender.py",
     "line": "self.assertLess(fastest, 1.1 * limit)"
+  },
+  {
+    "claim": "In a real dam break measured at MARIN (SPHERIC test 2), liquid_sim gives the water height at all four gauges to within 5.5 cm on average over 6 seconds, from 55 cm of water. The limit was set before the first comparison",
+    "test": "tests/dam_break.py",
+    "line": "assert miss[g] <= LIMIT, (g, miss)", "short": "A simulated dam break follows the water heights measured in a laboratory", "headline": 26, "unit": "mm", "times": 1000
+  },
+  {
+    "claim": "The gauges H1 and H3 are swapped in the published dam break file: its H1 is wet before the water reaches the box that H1 stands behind. They are read swapped here. Read as labelled, those two miss by about 7 cm",
+    "test": "tests/dam_break.py",
+    "line": "assert wet[\"H1\"] < box_hit < wet[\"H3\"], (\"the file's H1 can't be the gauge behind the box\", wet, box_hit)"
   }
 ]

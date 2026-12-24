@@ -70,7 +70,7 @@ Pick the rows that the answers need, in this order. Before each Blender agent, e
 | Look from words or references | style-director | style, render, advanced | style recipe, measured closeness, sheet |
 | Style rules | stylization-artist | animation, grease_pencil, render, advanced | line, stepping, offsets in `production/look.md` |
 | Light per shot | lighting-artist | animation, render, interchange, fluids, advanced | lit shots |
-| Natural motion of things | physics-artist | matter, fluids, render, advanced | baked motion, warnings, fingerprint |
+| Natural motion of things | physics-artist | matter, fluids, modeling, animation, render, advanced | baked motion, warnings, fingerprint |
 | VFX and sims | vfx-supervisor | render, vfx, destruct, fluids, advanced | baked sims |
 | Live footage | matchmove-artist | render, tracking, handoff, advanced | solved camera, followed objects, cut-outs, plate |
 | Comp and grade | compositor-colorist | render, tracking, interchange, advanced | comp tree, graded frames |

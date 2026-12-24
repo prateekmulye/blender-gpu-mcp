@@ -1,0 +1,58 @@
+{
+ "suite": "tests/worlds_e2e.py",
+ "command": "python3 tests/worlds_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:33 UTC",
+ "seconds": 10,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "3297c04763790cc1",
+ "product": "408efc6dcf44d7ee",
+ "calls": 35,
+ "refused": 10,
+ "claims": [
+  {
+   "claim": "Exported trees share their meshes: 200 trees, 2 meshes",
+   "line": "assert sum(\"mesh\" in node for node in doc[\"nodes\"]) == 200 and len(doc[\"meshes\"]) == 2, (len(doc[\"nodes\"]), len(doc[\"meshes\"]))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "sum(('mesh' in node for node in doc['nodes']))",
+     "measured": 200,
+     "is": "==",
+     "limit": 200
+    },
+    {
+     "what": "len(doc['meshes'])",
+     "measured": 2,
+     "is": "==",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "Plain colours of terrain, roads, buildings and trees reach the GLB",
+   "line": "assert max(seen[\"World Ground\"]) < 0.9 and max(max(v) for k, v in seen.items() if k.startswith(\"World Facade\")) < 0.9, seen",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(seen['World Ground'])",
+     "measured": 0.150675,
+     "is": "<",
+     "limit": 0.9
+    },
+    {
+     "what": "max((max(v) for k, v in seen.items() if k.startswith('World Facade')))",
+     "measured": 0.39393,
+     "is": "<",
+     "limit": 0.9
+    }
+   ]
+  }
+ ]
+}

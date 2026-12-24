@@ -29,7 +29,7 @@ python3 tests/skills_check.py
 python3 scripts/agent_tools.py --check
 python3 tests/screenplay.py
 cargo build --locked
-python3 scripts/proof.py check   # every tool and claim still has its evidence
+python3 scripts/proof.py check --exe target/debug/blender-gpu-mcp   # every tool and claim has a recorded run, and the pages say what the runs say
 python3 scripts/counts.py --check   # the numbers in the docs are the server's own
 python3 tests/localpaint_check.py   # local image-model helper against a fake ComfyUI server
 python3 tests/localgen_check.py   # local open-model runner: pack integrity, LTX command, ComfyUI client
@@ -64,6 +64,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   fi
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py
+  python3 tests/dam_break.py --picture docs/images/dam-break.svg   # the liquid against a laboratory dam break, 5 minutes
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_math.py        # look ruler and search, needs numpy
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_state.py       # a style comes off without a trace
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py   # the ruler finds the same look in another scene
@@ -75,7 +76,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py   # natural motion against formulas
   BLENDER_PATH="${BLENDER_PATH:-$(command -v blender)}" \
     python3 tests/sculpt_precision.py target/debug/blender-gpu-mcp "$ws/sculpt-precision"
-  python3 tests/e2e.py target/debug/blender-gpu-mcp "$ws"
+  python3 tests/engines.py target/debug/blender-gpu-mcp "$ws"   # tests/e2e.py first, then its exports in three.js, Phaser and Bevy
+  python3 tests/safety.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # escapes, sockets, operators that run code
+  python3 tests/gpu.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # which device renders, and says so
   python3 tests/motion.py target/debug/blender-gpu-mcp "$ws/motion"
   python3 tests/crowds.py target/debug/blender-gpu-mcp "$ws/crowds"
   python3 tests/destruct.py target/debug/blender-gpu-mcp "$ws/destruct"
@@ -91,6 +94,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/scene_check.py target/debug/blender-gpu-mcp
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/rigid_check.py   # the object solver alone, in Blender for its numpy
   python3 tests/footage.py target/debug/blender-gpu-mcp   # cut-outs and tracking against filmed truth
+  python3 tests/real_footage.py target/debug/blender-gpu-mcp   # camera solves on real handheld shots, a 450 MB download the first time
+  python3 tests/asset_auditor.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # exported products in the Khronos glTF Asset Auditor
+  python3 tests/mcp_conformance.py target/debug/blender-gpu-mcp "$(mktemp -d)"   # the official MCP conformance suite
   python3 tests/measured.py target/debug/blender-gpu-mcp
   python3 tests/editorial.py target/debug/blender-gpu-mcp "$ws/editorial"   # edits out to OTIO and EDL and back, frame by frame
   python3 tests/brushes.py target/debug/blender-gpu-mcp   # repeatable strokes, refusals, and a match with recorded mouse strokes
@@ -105,31 +111,10 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 --python tests/micro.py   # measures cells, crystals, growth and motion
   python3 tests/micro_e2e.py target/debug/blender-gpu-mcp "$ws/micro"
   python3 tests/together.py target/debug/blender-gpu-mcp "$ws/together"   # one scene that needs most toolsets at once
-  (cd tests/web-check && npm ci --silent \
-    && { [[ -n "${BGMCP_SKIP_BROWSER_INSTALL:-}" ]] || npx playwright install chromium; } \
-    && node check.mjs "$ws" models/crate.glb sprites/crate.asset.json)
-  (cd tests/web-check && node check.mjs "$ws" models/head_low.glb sprites/doodle.asset.json)  # baked normal map, Grease Pencil sheet
   (cd tests/web-check && for m in tiles grove town; do node check.mjs "$ws" "worlds/models/$m.glb" sprites/crate.asset.json; done)  # terrain, trees, city
-  (cd tests/web-check && node check.mjs "$ws" models/limb.glb sprites/crate.asset.json)  # skin, morph target, clips that move
-  (cd tests/web-check && node check.mjs "$ws" models/crate2.glb sprites/crate.asset.json)  # modeled, boolean, unwrapped
-  (cd tests/web-check && node check.mjs "$ws" models/vfx.glb sprites/crate.asset.json)  # rigid bodies as keys, cloth as morph targets
   (cd tests/web-check && node check.mjs "$ws" motion/models/walker.glb sprites/crate.asset.json)  # a walking, talking character
   (cd tests/web-check && node check.mjs "$ws" crowds/models/hero.glb sprites/crate.asset.json)  # a character taken out of a crowd
   (cd tests/web-check && node check.mjs "$ws" destruct/models/ruin.glb sprites/crate.asset.json)  # a broken wall and a crumbled post
-  (cd tests/bevy-check && cargo run --release -- "$ws" models/crate.glb sprites/crate.asset.json)
-  (cd tests/bevy-check && cargo run --release -- "$ws" models/head_low.glb sprites/doodle.asset.json)
-  (cd tests/bevy-check && cargo run --release -- "$ws" models/limb.glb sprites/crate.asset.json)
-  (cd tests/bevy-check && cargo run --release -- "$ws" models/crate2.glb sprites/crate.asset.json)
-  (cd tests/bevy-check && cargo run --release -- "$ws" models/vfx.glb sprites/crate.asset.json)
-  # A loader error must reach the shell. A cargo/build error is not evidence of this.
-  status=0
-  (cd tests/bevy-check && cargo run --locked --release -- "$ws" models/missing.glb sprites/crate.asset.json) \
-    >"$ws/bevy-missing.log" 2>&1 || status=$?
-  if [[ "$status" != 1 ]] || ! grep -Eq '^BEVY FAIL: model did not load: Path not found: .*missing\.glb' "$ws/bevy-missing.log"; then
-    cat "$ws/bevy-missing.log" >&2
-    echo "FAIL: expected exit 1 and a missing-model diagnostic, got exit $status" >&2
-    exit 1
-  fi
   for format in auto jpeg; do
     (cd tests/bevy-check && cargo run --locked --release -- "$ws" "models/checker-$format.glb" sprites/crate.asset.json) \
       | tee "$ws/bevy-$format.log"

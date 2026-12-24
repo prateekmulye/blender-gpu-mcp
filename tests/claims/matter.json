@@ -27,7 +27,7 @@
  {
   "claim": "a pendulum keeps time within half a percent",
   "test": "tests/matter_blender.py",
-  "line": "self.near((t0[-1] - t0[0]) / (len(t0) - 1) * 2, want, 0.005, \"swinging rod period\")"
+  "line": "self.near((t0[-1] - t0[0]) / (len(t0) - 1) * 2, want, 0.005, \"swinging rod period\")", "headline": 10.5, "unit": "%", "times": 100, "short": "A pendulum swings at the rate physics gives"
  },
  {
   "claim": "a chain with a weight eight times its links does not stretch or gain height",

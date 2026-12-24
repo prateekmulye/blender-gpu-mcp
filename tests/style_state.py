@@ -7,6 +7,7 @@ awkward scene (hidden lights, own compositor, shared and empty material slots, l
 duplicates, animation with its own modifiers), takes it off, and compares the dumps.
 Also: applying twice equals once, and one style straight over another equals a fresh one.
 """
+# proof: in-blender
 import json
 import os
 import sys

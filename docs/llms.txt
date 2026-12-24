@@ -14,11 +14,14 @@ Key facts:
 
 ## Docs
 
-- [README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md): features, install, every tool, engine export notes, testing
-- [Full text for LLMs](https://prateekmulye.github.io/blender-gpu-mcp/llms-full.txt): the README as plain Markdown
+- [README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md): features, install, headline results
+- [Proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md): every claim with its measured value, the line of code that checks it, and the command that repeats it
+- [Every tool](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md): all toolsets, limits, small models, engine export notes
+- [Running the server](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md), [studio plugin](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/STUDIO.md), [comparison](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COMPARE.md)
+- [Full text for LLMs](https://prateekmulye.github.io/blender-gpu-mcp/llms-full.txt): the README, tools and server pages as plain Markdown
 - [Security model](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/SECURITY.md)
 - [Claude skills (recipes)](https://github.com/prateekmulye/blender-gpu-mcp/tree/main/skills): game props, sculpt to game character, 2D sprite animation, physics for games, procedural environments, product turntables, VFX shots, animatics, film pipeline, cinematography, acting methods, action design, animation styles, film traditions
-- [Studio agents](https://github.com/prateekmulye/blender-gpu-mcp/tree/main/agents): 23 Claude Code agents (director, screenwriter, performance and action directors, layout, cinematographer, boards, art departments per Blender workspace, animation, lighting, compositing, VFX, matchmove, editor, AI-video supervisor, games, critic) started from `/bgmcp:studio`
+- [Studio agents](https://github.com/prateekmulye/blender-gpu-mcp/tree/main/agents): 26 Claude Code agents (director, screenwriter, performance and action directors, layout, cinematographer, boards, art departments per Blender workspace, animation, lighting, compositing, VFX, matchmove, editor, AI-video supervisor, games, critic) started from `/bgmcp:studio`
 
 ## Optional
 

@@ -1,0 +1,40 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Floor","size":[30,30,0],"top":0}
+ok  rigid_body: {"objects":["Floor"],"shape":"mesh","type":"passive","world_frames":[1,250]}
+ok  add_primitive: {"bottom":0,"location":[0,0,0.75],"name":"Wall","size":[2,0.2,1.5],"top":1.5}
+ok  fracture: {"group":"Wall pieces","mass_kg":1440,"original":"Wall is hidden, not deleted","pattern":"impact","piece_size":{"largest_m":0.4203,"median_m":0.1948,"smallest_m":0.0745},
+err fracture: a collection named 'Wall pieces' exists; pass replace to fracture again
+err fracture: arguments.pattern must be one of "chunks", "impact", "glass", "splinters", "bricks"
+err fracture: arguments.pieces must be at most 2000
+err fracture: Floor is not a closed solid (4 open or shared edges): close its holes first, or pass thickness for an open sheet
+ok  fracture: {"broken_further":6,"group":"Wall pieces","new_pieces":18,"piece_size":{"largest_m":0.4203,"median_m":0.1562,"smallest_m":0.0431},"pieces":62}
+ok  fracture_bond: {"anchored":7,"asleep":true,"bonds":258,"contact_area_m2":4.6033,"group":"Wall pieces","median_n":4433.62,"strength_kpa":600,"weakest_n":14.65}
+err fracture_bond: no fracture group named 'Nope' (fracture first); groups: Wall pieces
+err fracture_bond: arguments.anchor[0] must be one of "x", "-x", "y", "-y", "z", "-z"
+err impact_debris: no hits or tears recorded for this group: run destruct_bake first
+ok  strike: {"energy_kj":50.03,"flight_starts":4,"hits_at":12,"kind":"projectile","mass_kg":510.51,"projectile":"Ball","released":10,"speed_m_s":14}
+err strike: a projectile needs from (where it comes from)
+err strike: no pieces within radius of the blast
+err destruct_bake: frames must be [start, end] with at most 2000 frames
+err destruct_bake: frames must be [start, end] with at most 2000 frames
+ok  destruct_bake: {"bonds":258,"bonds_torn":250,"fastest_m_s":9.98,"first_motion":12,"frames":[1,40],"hits":173,"moved":55,"pieces":62,"seconds":0.28,"still_moving_at_end":54,"strongest_hi
+ok  destruct_bake: {"bonds":258,"bonds_torn":250,"fastest_m_s":9.98,"first_motion":12,"frames":[1,40],"hits":173,"keys":1741,"moved":55,"original_swaps_out_at":11,"pieces":62,"seconds":0.38
+err destruct_bake: nothing to bake: no fracture group left to simulate (fracture first)
+ok  impact_debris: {"chips":300,"chips_come_to_rest":297,"debris":"Wall pieces debris","dust":40,"frames":[12,40],"from_hits":155,"from_tears":250,"group":"Wall pieces","render_setting":"Cy
+err impact_debris: ask for chips, dust or both
+ok  add_primitive: {"bottom":0,"location":[3,0,0.75],"name":"Post","size":[0.4,0.4,1.5],"top":1.5}
+ok  fracture: {"group":"Post pieces","mass_kg":168.558,"original":"Post is hidden, not deleted","pattern":"chunks","piece_size":{"largest_m":0.2442,"median_m":0.2133,"smallest_m":0.152
+err crumble: give at (a point it spreads from) or direction (the way it travels), not both
+ok  crumble: {"bonds_released":0,"crumbling":20,"first_frame":5,"group":"Post pieces","last_frame":16,"staying":0}
+ok  destruct_bake: {"bonds":0,"bonds_torn":0,"fastest_m_s":4.3,"first_motion":8,"frames":[1,40],"hits":29,"keys":655,"moved":20,"original_swaps_out_at":7,"pieces":20,"seconds":0.49,"still_m
+ok  destruct_info: {"debris":["Wall pieces debris"],"groups":[{"events":49,"group":"Post pieces","keyed_frames":[1,40],"mass_kg":168.558,"material":"plaster","pattern":"chunks","piece_size"
+err destruct_info: arguments.verbose is not a known argument
+ok  impact_debris: {"removed":"Wall pieces debris"}
+ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798000447,"
+glb: pieces that move 55
+ok  save_blend: {"output":"ruin.blend"}
+ok  fracture: {"removed":"Post pieces","restored":null}
+DESTRUCT OK

@@ -1,0 +1,148 @@
+{
+ "suite": "tests/workspaces.py",
+ "command": "python3 tests/workspaces.py target/release/blender-gpu-mcp",
+ "date": "2026-12-23 04:38 UTC",
+ "seconds": 223,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "bd2c9763db98e991",
+ "product": "408efc6dcf44d7ee",
+ "calls": 2722,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A loop cut goes all the way around from one picked edge",
+   "line": "assert info(\"Cube\")[\"faces\"] == 14, info(\"Cube\")",
+   "times": 1,
+   "checks": [
+    {
+     "what": "info('Cube')['faces']",
+     "measured": 14,
+     "is": "==",
+     "limit": 14
+    }
+   ]
+  },
+  {
+   "claim": "A Follow Path constraint moves the object as soon as it is added",
+   "line": "near([row[3] for row in m[:3]], [10, 0, 0], 0.05)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[row[3] for row in m[:3]], off from [10, 0, 0]",
+     "measured": 0.0,
+     "is": "<=",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "A mask can be edited without any footage loaded",
+   "line": "assert val(at, \"co\") != before, step",
+   "times": 3,
+   "checks": [
+    {
+     "what": "val(at, 'co')",
+     "measured": [
+      0.3,
+      0.3313
+     ],
+     "is": "!=",
+     "limit": [
+      0.2,
+      0.3313
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Picking edges by area picks edges",
+   "line": "\"boundary_edges\"] == before + 8",
+   "times": 1,
+   "checks": [
+    {
+     "what": "info('Sheet')['boundary_edges']",
+     "measured": 24,
+     "is": "==",
+     "limit": 24
+    }
+   ]
+  },
+  {
+   "claim": "Blender's own brushes run along a path with nothing on screen",
+   "line": "assert \"warning\" not in r, (brush, r)",
+   "times": 34,
+   "checks": []
+  },
+  {
+   "claim": "Masked parts of a sculpt stay put",
+   "line": "\"masked points moved\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((far[i] for i in full))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 7.10634e-05
+    }
+   ]
+  },
+  {
+   "claim": "Box, lasso and polygon act on exactly what they cover",
+   "line": "assert all(m[i] == 1 for i, v in enumerate(p) if inside(v)) and all(m[i] == 0 for i, v in enumerate(p) if outside(v))",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "One stroke paints across several UDIM tiles",
+   "line": "assert red > 100, (f, red)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "red",
+     "measured": 447,
+     "is": ">",
+     "limit": 100
+    }
+   ]
+  },
+  {
+   "claim": "Combing hair keeps its roots in place",
+   "line": "\"roots stay\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((math.dist(x[0], y[0]) for x, y in zip(c, s)))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Trim lines cuts a drawn line at the crossing",
+   "line": "the piece beyond the crossing should go",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(flat)",
+     "measured": 0.4,
+     "is": "<",
+     "limit": 0.46
+    }
+   ]
+  },
+  {
+   "claim": "A weight gradient is even from one end to the other",
+   "line": "assert all(abs(x - (1 - p[0]) / 2) < 0.02 for p, x in zip(at, weight()))",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "suite": "tests/surface_math.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 1,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "e67242717bb679cb",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "colour matching holds back when views show different designs instead of different exposure",
+   "line": "self.assertLess(np.abs(np.log(k)).max(), 0.3 * np.log(1 / 0.3))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(np.log(k)).max()",
+     "measured": 0.05504,
+     "is": "<",
+     "limit": 0.361192
+    }
+   ]
+  },
+  {
+   "claim": "fine detail does not ghost when views are slightly misaligned",
+   "line": "self.assertGreater(detail(out), detail(a) * 0.9)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "detail(out)",
+     "measured": 0.199975,
+     "is": ">",
+     "limit": 0.189402
+    }
+   ]
+  }
+ ]
+}

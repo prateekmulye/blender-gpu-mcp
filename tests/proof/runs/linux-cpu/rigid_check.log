@@ -1,0 +1,17 @@
+box   3 m away, turn (0, 50, 10): worst turning error 0.02 deg, worst place error 0.02% of the distance, 40 frames, dropped 2
+box   3 m away, turn (-25, 15, 0): worst turning error 0.03 deg, worst place error 0.01% of the distance, 40 frames, dropped 5
+box   7 m away, turn (0, 50, 10): worst turning error 0.07 deg, worst place error 0.04% of the distance, 40 frames, dropped 2
+box   7 m away, turn (-25, 15, 0): worst turning error 0.09 deg, worst place error 0.07% of the distance, 40 frames, dropped 5
+sign  3 m away, turn (0, 50, 10): worst turning error 0.17 deg, worst place error 0.04% of the distance, 40 frames, dropped 4
+sign  3 m away, turn (-25, 15, 0): worst turning error 0.21 deg, worst place error 0.04% of the distance, 40 frames, dropped 5
+sign  7 m away, turn (0, 50, 10): worst turning error 1.50 deg, worst place error 0.27% of the distance, 40 frames, dropped 3
+sign  7 m away, turn (-25, 15, 0): worst turning error 0.69 deg, worst place error 0.08% of the distance, 40 frames, dropped 5
+face  3 m away, turn (0, 50, 10): worst turning error 0.14 deg, worst place error 0.03% of the distance, 40 frames, dropped 5
+face  3 m away, turn (-25, 15, 0): worst turning error 0.10 deg, worst place error 0.03% of the distance, 40 frames, dropped 5
+face  7 m away, turn (0, 50, 10): worst turning error 0.32 deg, worst place error 0.06% of the distance, 40 frames, dropped 4
+face  7 m away, turn (-25, 15, 0): worst turning error 0.21 deg, worst place error 0.06% of the distance, 40 frames, dropped 3
+a quarter of the points on another thing: worst turning error 0.04 deg, dropped or unused [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+rigid: all checks passed
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

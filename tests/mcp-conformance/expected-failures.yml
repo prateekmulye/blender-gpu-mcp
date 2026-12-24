@@ -1,0 +1,33 @@
+# Scenarios of the MCP 2025-11-25 requirement set that this server fails, and why.
+# The suite fails when a scenario outside this list fails, and also when one on it starts to pass.
+server:
+  # They ask for tools, prompts and resources with fixed names ("test_simple_text", "test://static-text") that a
+  # server adds only to be tested. This one has none: what it offers is Blender. So these say nothing either way.
+  - tools-call-simple-text
+  - tools-call-image
+  - tools-call-audio
+  - tools-call-embedded-resource
+  - tools-call-mixed-content
+  - tools-call-error
+  - tools-call-with-progress
+  - resources-read-text
+  - resources-read-binary
+  - resources-templates-read
+  - prompts-get-simple
+  - prompts-get-with-args
+  - prompts-get-embedded-resource
+  - prompts-get-with-image
+  # Not built, and not announced in the server's capabilities, so a client knows not to ask.
+  - completion-complete # suggestions while someone types a prompt's arguments
+  - logging-set-level # log messages to the client; the log goes to stderr
+  - tools-call-with-logging
+  - resources-subscribe # the guide pages never change while the server runs
+  - resources-unsubscribe
+  # The server never asks the client's model or the person a question in the middle of a tool.
+  - tools-call-sampling
+  - tools-call-elicitation
+  - elicitation-sep1034-defaults
+  - elicitation-sep1330-enums
+  # Several streams in one session. The server keeps no sessions, which the revision allows, so there is nothing to
+  # test: the suite gives a warning and counts the scenario as not passed.
+  - server-sse-multiple-streams

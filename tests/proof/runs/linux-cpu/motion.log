@@ -1,0 +1,54 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: {"ok":true}
+ok  biped_new: {"armature":"Ann","bones":53,"face":"AnnHead","height_m":1.7,"mesh":"AnnBody"}
+err biped_new: an object named Ann already exists
+ok  gait_cycle: {"armature":"Ann","clip":"Walk","cycle_frames":26,"frames":[1,27],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","planted_share":0.613,"seconds":1.
+err gait_cycle: arguments.style must be one of "auto", "walk", "run", "sneak", "march", "tired", "idle"
+ok  gait_cycle: {"armature":"Ann","clip":"Loaded","cycle_frames":26,"frames":[1,27],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","planted_share":0.613,"seconds":
+err gait_cycle: that is 807% of a 62 kg body; people walk with 60% at most (set body_kg for a heavier character)
+err gait_cycle: arguments.carry.kg is required
+err gait_cycle: arguments.speed must be at most 15
+ok  clip_use: {"armature":"Ann","clip":"Walk","ends_at":[0,-2.787,0],"frames":[1,53],"phase":0,"repeats":2,"track":"Motion","travel_m":2.787}
+ok  biped_new: {"armature":"Eve","bones":53,"face":"EveHead","height_m":1.6,"mesh":"EveBody"}
+ok  walk_path: {"armature":"Eve","clip":"Route","corners_cut_m":0.09,"frames":[1,199],"in_place":false,"loop":false,"note":"the character walks from where it stands; play it with clip_u
+err walk_path: points[0] is where the walk already is; leave it out
+err walk_path: nobody of this size walks faster than 2.9 m/s; use style run
+ok  clip_use: {"armature":"Eve","clip":"Route","frames":[1,199],"phase":0,"repeats":1,"track":"Motion"}
+ok  look_at: {"armature":"Eve","blinks":1,"bones":["head","neck","eye.L","eye.R"],"clip":"EveLook","eyes":"bones","face":"EveHead","face_keys":["blink.L","blink.R","brow_up","eye_wide
+err look_at: targets[0] is 180 degrees round from the chest at frame 1; people reach about 105 without turning the body, so turn the character first
+err look_at: targets[0] needs exactly one of at, object or ahead
+ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true}
+ok  delete_object: {"deleted":true}
+ok  motion_import: {"arm_direction_error_deg":0,"armature":"Ann","clip":"Mocap","frames":[1,48],"in_place":false,"loop":false,"matched":13,"not_matched":[],"planted":{"L":0,"R":0},"seconds"
+err motion_import: path "../outside.bvh" is not allowed
+err motion_import: paths must be relative, with forward slashes
+err motion_import: path must end with .bvh or .fbx
+ok  rig_map: {"armature":"Ann","faces":[0,-1],"fingers":30,"leg_m":0.817,"map":{"foot.L":"foot.L","foot.R":"foot.R","hand.L":"hand.L","hand.R":"hand.R","head":"head","hips":"hips","lo
+err rig_map: arguments.map.wing is not a known argument
+ok  clip_edit: {"clip":"Loop","found":{"from":13,"mismatch_cm":0,"to":37},"frames":[1,26],"from_clip":"Mocap","in_place":true,"loop":true,"planted":{"L":1,"R":0},"seam_deg_before":7.2,"
+ok  motion_info: {"clip":"Loop","contacts":{"L":[[3,5]],"R":[]},"frames":[1,26],"in_place":true,"kind":"retarget","loop":true,"measured":{"fits":true,"lowest_foot_cm":-1.1,"planted":{"L":
+err foot_lock: no clip named 'Nope'
+err motion_info: no clip named 'Nope'
+err clip_edit: nothing to change: give trim, speed, mirror, loop or in_place
+err clip_use: Mocap does not loop; make a loop with clip_edit first
+ok  biped_new: {"armature":"Tall","bones":51,"height_m":2.2}
+ok  gait_cycle: {"armature":"Ann","clip":"WalkGo","cycle_frames":26,"frames":[1,27],"in_place":false,"loop":true,"note":"play and repeat it with clip_use","planted_share":0.613,"seconds"
+ok  clip_retarget: {"arm_direction_error_deg":0,"armature":"Tall","clip":"TallGo","frames":[1,27],"hips_lowered_cm":0,"in_place":false,"loop":true,"matched":50,"not_matched":[],"out_of_reac
+err clip_retarget: source and target are the same armature
+ok  foot_lock: {"clip":"TallLocked","frames":[1,27],"from_clip":"TallGo","hips_lowered_cm":0,"in_place":false,"loop":true,"out_of_reach_cm":0,"planted":{"L":1,"R":1},"seconds":1.083,"sl
+ok  delete_object: {"deleted":true}
+ok  motion_info: {"clips":[{"clip":"EveLook","frames":[1,100],"in_place":false,"kind":"look","loop":false,"rig":null,"seconds":4.125},{"clip":"Loaded","frames":[1,27],"in_place":true,"kin
+ok  lip_sync: {"action":"AnnHeadFace","frames":[1,37],"from":"audio","keys":63,"moved":["jaw_open","lip_bite","lips_press","mouth_narrow","mouth_wide","teeth"],"object":"AnnHead","seco
+err lip_sync: path must end with .wav or .flac or .ogg or .mp3
+err lip_sync: AnnBody has no mouth controls; run face_setup first
+ok  face_keys: {"action":"AnnHeadFace","blinks":3,"frames":[1,20],"keys":39,"moved":["blink.L","blink.R","brow_up","smile"],"object":"AnnHead"}
+err face_keys: arguments.keys[0].controls.jaw_open must be at most 1
+ok  add_primitive: {"bottom":4.5,"location":[0,0,5],"name":"Mask","size":[1,1,1],"top":5.5}
+ok  face_setup: {"controls":{"cheek_puff":["cheek_puff"],"frown":["frown"],"jaw_open":["jaw_open"],"lip_bite":["lip_bite"],"lips_press":["lips_press"],"mouth_narrow":["mouth_narrow"],"mo
+err face_setup: arguments.landmarks.mouth_width is required
+ok  delete_object: {"deleted":true}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798000442,"engi
+glb: ['AnnTravel1', 'EveLook', 'Loaded', 'Loop', 'Mocap', 'Route', 'TallGo', 'TallLocked', 'Walk', 'WalkGo', 'AnnHeadFace'] ['rotation', 'scale', 'translation', 'weights']
+ok  save_blend: {"output":"ann.blend"}
+MOTION OK

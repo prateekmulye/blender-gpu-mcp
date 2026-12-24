@@ -1,0 +1,52 @@
+{
+ "suite": "tests/micro_e2e.py",
+ "command": "python3 tests/micro_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 4,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "c1502fb2b3c90165",
+ "product": "408efc6dcf44d7ee",
+ "calls": 62,
+ "refused": 11,
+ "claims": [
+  {
+   "claim": "GLB exports carry the colours of micro objects",
+   "line": "assert r > 4 * g and r > 3 * b, f\"a garnet leaves as a red GLB, got {exports['crystal_new']}\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r",
+     "measured": 0.502886,
+     "is": ">",
+     "limit": 0.240659
+    }
+   ]
+  },
+  {
+   "claim": "A dividing embryo exports to GLB with its shape changes and motion",
+   "line": "assert {\"weights\", \"translation\", \"scale\"} <= paths, paths",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "In a GLB the parent cells leave as their daughters appear, so the embryo plays right in an engine",
+   "line": "assert abs(seen - (2 if when < 1 else 4)) < 1e-3, f\"{seen} cells at {when} s\"",
+   "times": 6,
+   "checks": [
+    {
+     "what": "abs(seen - (2 if when < 1 else 4))",
+     "measured": 4.76837e-07,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  }
+ ]
+}

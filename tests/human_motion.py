@@ -3,6 +3,7 @@ Run with blender -b --factory-startup --python-exit-code 1 -P tests/human_motion
  Everything is measured by human_reference.py from
 evaluated bones, which shares no code with the add-on's motion engine.
 Published numbers are cited where they are used."""
+# proof: in-blender
 import math
 import os
 import sys
@@ -51,13 +52,16 @@ class Human(unittest.TestCase):
 
     def test_leg_joints_follow_measured_people(self):
         # curves: Moissenet 2019 (54 walkers, own error 3 to 6 degrees), peaks: Fukuchi 2017 (28 runners)
+        far = []
         for style, speed, most in (("walk", 1.0, (5, 9, 6.5)), ("walk", 1.35, (5, 8, 6)), ("walk", 1.8, (5, 9, 6)),
                                    ("run", 2.5, (7, 9, 8)), ("run", 3.5, (6, 8, 8)), ("run", 4.5, (6, 8, 8))):
             c, m = self.gait(style, speed)
             want, at = mh.leg_angles(mh.rate(speed, mh.LEG), style == "run"), np.arange(c["cycle_frames"]) / c["cycle_frames"]
             for j, tol in zip(("hip", "knee", "ankle"), most):
                 with self.subTest(style=style, speed=speed, joint=j):
-                    self.assertLess(rms(m[f"{j}.L"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))), tol)
+                    far.append(rms(m[f"{j}.L"], np.interp(at, np.arange(201) / 200, np.append(want[j], want[j][0]))))
+                    self.assertLess(far[-1], tol)
+        self.assertLess(max(far), 9)
 
     def test_the_ground_pushes_as_hard_as_it_does_under_people(self):
         # force plates: 1.0 to 1.5 body weights at 1 to 3 m/s of walking, 2.0 to 2.9 at 1.5 to 6 m/s of running (PubMed 2782094)

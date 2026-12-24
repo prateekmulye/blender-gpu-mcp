@@ -6,6 +6,7 @@ Every expected number comes from a formula or a published value written beside
 it, never from an earlier run of the tool. Motion is read back from the baked
 keys in the scene, not from the solver.
 """
+# proof: in-blender
 import json
 import math
 import os

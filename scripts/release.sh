@@ -7,6 +7,7 @@
 # Builds use --locked so the dependency set is exactly Cargo.lock.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ -d tests/proof ]]; then python3 scripts/proof.py check --fresh; fi   # the recorded runs are of this exact code
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 BL=${BLENDER_PATH:-blender}
 if [[ $(uname -s) == Darwin ]]; then BL=${BLENDER_PATH:-/Applications/Blender.app/Contents/MacOS/Blender}; fi

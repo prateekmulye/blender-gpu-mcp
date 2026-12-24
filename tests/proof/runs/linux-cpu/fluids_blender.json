@@ -1,0 +1,221 @@
+{
+ "suite": "tests/fluids_blender.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/fluids_blender.py",
+ "date": "2026-12-23 04:30 UTC",
+ "seconds": 62,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "aa366d9d0052fe94",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Water, glass and diamond mirror the share of light Fresnel's equations give, from straight on to 75 degrees",
+   "line": "self.assertAlmostEqual(got, fresnel(n, deg), delta=0.006)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "got, off from fresnel(n, deg)",
+     "measured": 0.000133619,
+     "is": "<=",
+     "limit": 0.006
+    }
+   ]
+  },
+  {
+   "claim": "Seven metals reflect the share and color their measured refractive index gives",
+   "line": "self.assertAlmostEqual(got[c], want, delta=0.006)",
+   "times": 21,
+   "checks": [
+    {
+     "what": "got[c], off from want",
+     "measured": 2.41635e-06,
+     "is": "<=",
+     "limit": 0.006
+    }
+   ]
+  },
+  {
+   "claim": "Light leaves a mirror at the angle it came in, within 0.15 degrees",
+   "line": "self.assertAlmostEqual(math.degrees(math.atan2(6 - y, 4)), deg, delta=0.15)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "math.degrees(math.atan2(6 - y, 4)), off from deg",
+     "measured": 0.0117493,
+     "is": "<=",
+     "limit": 0.15
+    }
+   ]
+  },
+  {
+   "claim": "Water and glass bend light by Snell's law, within 0.2 degrees",
+   "line": "self.assertAlmostEqual(bent, want, delta=0.2)",
+   "times": 4,
+   "checks": [
+    {
+     "what": "bent, off from want",
+     "measured": 0.109033,
+     "is": "<=",
+     "limit": 0.2
+    }
+   ]
+  },
+  {
+   "claim": "Water gets bluer with depth by its measured absorption",
+   "line": "self.assertAlmostEqual(got[c], (1 - r) ** 2 * left / (1 - (r * left) ** 2), delta=0.012)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "got[c], off from (1 - r) ** 2 * left / (1 - (r * left) ** 2)",
+     "measured": 0.00118677,
+     "is": "<=",
+     "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "Wet matte surfaces darken as the thin-film model of Lekner and Dorf predicts, within 0.03",
+   "line": "self.assertAlmostEqual(wet, want, delta=0.03)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "wet, off from want",
+     "measured": 0.000351102,
+     "is": "<=",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "Puddles cover the share of the ground that was asked for, within 2 points",
+   "line": "self.assertAlmostEqual(float((a > 0.01).mean()), share, delta=0.02)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "float((a > 0.01).mean()), off from share",
+     "measured": 0.00344082,
+     "is": "<=",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "Fast caustics behind a glass ball carry the light the ball lets through, within 6 points",
+   "line": "self.assertAlmostEqual(fast, want, delta=0.06)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fast, off from want",
+     "measured": 0.0453475,
+     "is": "<=",
+     "limit": 0.06
+    }
+   ]
+  },
+  {
+   "claim": "At the stated visibility a fog leaves 2% of the light",
+   "line": "self.assertAlmostEqual(got, 0.02 ** part, delta=0.012)",
+   "times": 4,
+   "checks": [
+    {
+     "what": "got, off from 0.02 ** part",
+     "measured": 2.08388e-06,
+     "is": "<=",
+     "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "Patchy fog keeps its average density, within 6%",
+   "line": "self.assertAlmostEqual(depth.mean() / (3.912 / 40 * 10 / 5), 1, delta=0.06)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "depth.mean() / (3.912 / 40 * 10 / 5), off from 1",
+     "measured": 0.00521326,
+     "is": "<=",
+     "limit": 0.06
+    }
+   ]
+  },
+  {
+   "claim": "Fog drifts at the wind speed",
+   "line": "self.assertGreater(moved, 0.9)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "moved",
+     "measured": 0.996403,
+     "is": ">",
+     "limit": 0.9
+    }
+   ]
+  },
+  {
+   "claim": "Water rises by the volume of what goes in, within 1%",
+   "line": "self.assertAlmostEqual(mean * 6 / ball, 1, delta=0.01)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "mean * 6 / ball, off from 1",
+     "measured": 0.00793298,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "Waves swing at the gravity-capillary speed for their length and depth, within 1%, on Earth and on the Moon",
+   "line": "self.assertAlmostEqual(got / want, 1, delta=0.01)",
+   "times": 16,
+   "checks": [
+    {
+     "what": "got / want, off from 1",
+     "measured": 2.41807e-06,
+     "is": "<=",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "The same settings give the same water, byte for byte, on the same machine",
+   "line": "self.assertEqual(*prints)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Floating things settle at the depth their density gives, within 4 mm on a 40 cm crate",
+   "line": "self.assertAlmostEqual(z[-24:].mean(), 0, delta=0.004)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "z[-24:].mean(), off from 0",
+     "measured": 0.000809305,
+     "is": "<=",
+     "limit": 0.004
+    }
+   ]
+  },
+  {
+   "claim": "Waves too steep to stand break without losing water",
+   "line": "self.assertLess(max(v) - min(v), 0.01 * volume(\"Ball\", 1)[0])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(v) - min(v)",
+     "measured": 0.000455338,
+     "is": "<",
+     "limit": 0.000651874
+    }
+   ]
+  }
+ ]
+}

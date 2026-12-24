@@ -27,8 +27,7 @@
   {
     "claim": "In a street of 70 people, a fleeing herd and a flock, whole bodies never cut into each other",
     "test": "tests/crowd_blender.py",
-    "line": "self.assertEqual(hits, 0)"
-  },
+    "line": "self.assertEqual(hits, 0)", "headline": 9, "unit": "contacts", "short": "Bodies in a street, a fleeing herd and a flock never cut into each other"},
   {
     "claim": "Nobody walks through an obstacle",
     "test": "tests/crowd_blender.py",

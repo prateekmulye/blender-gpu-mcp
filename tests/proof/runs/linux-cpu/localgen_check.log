@@ -1,0 +1,131 @@
+ok   frame counts round up to 8k+1
+ok   16:9 at 768 long side -> 768x448
+ok   9:16 keeps its orientation
+{
+ "output": "gen/S01_v1.mp4",
+ "seconds": 0.7,
+ "sidecar": "gen/S01_v1.json",
+ "next": [
+  {
+   "tool": "plate_ingest",
+   "args": {
+    "path": "gen/S01_v1.mp4",
+    "name": "S01_v1",
+    "shot": "S01"
+   }
+  },
+  {
+   "tool": "continuity_check",
+   "args": {
+    "shot": "S01",
+    "clip": "S01_v1"
+   }
+  }
+ ]
+}
+ok   keyframes run writes gen/S01_v1.mp4
+ok   two keyframes, distilled
+ok   asks for 97 frames for a 96-frame shot
+ok   end frame pinned at index 95 (the pack's last frame)
+ok   camera facts in the prompt
+ok   output trimmed back to the pack's 96 frames
+ok   sidecar has hash and next steps
+ok   sidecar does not leak the absolute workspace
+localgen: control mode needs --lora (an LTX IC-LoRA .safetensors, e.g. Union Control)
+ok   control without --lora refused
+{
+ "output": "gen/S01_c1.mp4",
+ "seconds": 0.6,
+ "sidecar": "gen/S01_c1.json",
+ "next": [
+  {
+   "tool": "plate_ingest",
+   "args": {
+    "path": "gen/S01_c1.mp4",
+    "name": "S01_c1",
+    "shot": "S01"
+   }
+  },
+  {
+   "tool": "continuity_check",
+   "args": {
+    "shot": "S01",
+    "clip": "S01_c1"
+   }
+  }
+ ]
+}
+ok   auto picks IC-LoRA control with --lora
+ok   edges control video sent
+localgen: handoff/S01/beauty_end.png changed since the pack was made (SHA-256 mismatch): re-run handoff_pack
+ok   a changed pack file is refused (SHA-256)
+localgen: manifest path leaves the workspace: ../../etc/passwd
+ok   manifest paths outside the workspace refused
+localgen: shot names use letters, digits, space, _ . - (max 64)
+ok   shot name traversal refused
+localgen: the shot is 96 frames; --max-frames is 49. Split the shot or raise --max-frames (memory grows fast with length)
+ok   shots longer than --max-frames refused
+localgen: --comfy-url is not on this machine: pass --allow-remote for a server you run yourself
+ok   remote ComfyUI refused without --allow-remote
+localgen: the workflow uses placeholders this shot does not provide: control_video
+ok   a placeholder the shot can't fill is refused
+{
+ "output": "gen/S01_comfy1.mp4",
+ "seconds": 0.3,
+ "sidecar": "gen/S01_comfy1.json",
+ "next": [
+  {
+   "tool": "plate_ingest",
+   "args": {
+    "path": "gen/S01_comfy1.mp4",
+    "name": "S01_comfy1",
+    "shot": "S01"
+   }
+  },
+  {
+   "tool": "continuity_check",
+   "args": {
+    "shot": "S01",
+    "clip": "S01_comfy1"
+   }
+  }
+ ]
+}
+ok   ComfyUI run downloads the video
+ok   numbers keep their type
+ok   frames uploaded and referenced by name
+localgen: --comfy-url is not on this machine: pass --allow-remote for a server you run yourself
+ok   a Space URL that is not *.hf.space or local is refused
+{
+ "output": "gen/S01_space1.mp4",
+ "seconds": 0.4,
+ "sidecar": "gen/S01_space1.json",
+ "next": [
+  {
+   "tool": "plate_ingest",
+   "args": {
+    "path": "gen/S01_space1.mp4",
+    "name": "S01_space1",
+    "shot": "S01"
+   }
+  },
+  {
+   "tool": "continuity_check",
+   "args": {
+    "shot": "S01",
+    "clip": "S01_space1"
+   }
+  }
+ ]
+}
+ok   Space run downloads the video
+ok   only the start frame is uploaded
+ok   Space gets the uploaded frame, 832 short side at 16:9 and the shot's 4 s
+localgen: the space runner does keyframes only (control video needs ltx-mlx or comfyui)
+ok   Space runner refuses control mode
+request OK: every placeholder filled
+ok   shipped Wan workflow fills from the fixture pack (edges)
+request OK: every placeholder filled
+ok   shipped Wan workflow fills from the fixture pack (depth)
+ok   Kaggle notebook parses
+LOCALGEN PASS (0 failed)

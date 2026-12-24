@@ -1,0 +1,7 @@
+[
+ {"claim": "Cycles renders on the device that gpu_info names", "test": "tests/gpu.py", "line": "assert used[\"backend\"] == info[\"backend\"]"},
+ {"claim": "Without a GPU the server says that it uses the CPU, and still renders", "test": "tests/gpu.py", "line": "assert \"cpu\" in said, info", "machine": "cpu"},
+ {"claim": "Cycles renders on the graphics chip: Metal on Apple Silicon, OptiX, CUDA, HIP or oneAPI elsewhere", "test": "tests/gpu.py", "line": "assert backend in (\"METAL\"", "machine": "gpu"},
+ {"claim": "A 1280x720 Cycles picture with 128 samples takes under a minute on the graphics chip", "test": "tests/gpu.py", "line": "assert second < 60, seconds", "machine": "gpu"},
+ {"claim": "The graphics chip and the processor render the same picture, within 3 of 255 on average", "test": "tests/gpu.py", "line": "assert difference < 3", "machine": "gpu"}
+]

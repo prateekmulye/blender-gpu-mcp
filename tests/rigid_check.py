@@ -5,6 +5,7 @@
 Shapes: a box, a flat sign and a face-like bump, at three sizes in the frame,
 with a tenth of a pixel of noise, points that come and go, and some that lie.
 """
+# proof: in-blender
 import importlib.util, math
 from pathlib import Path
 

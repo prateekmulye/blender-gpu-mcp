@@ -1,0 +1,9 @@
+{
+  "name": "blender-gpu-mcp-asset-auditor",
+  "private": true,
+  "type": "module",
+  "description": "Runs the Khronos glTF Asset Auditor on blender-gpu-mcp exports.",
+  "dependencies": {
+    "@khronosgroup/gltf-asset-auditor": "1.0.6"
+  }
+}

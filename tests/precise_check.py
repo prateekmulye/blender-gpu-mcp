@@ -113,6 +113,17 @@ for x, y in [(1.4, 0.5), (-1.4, 0.5), (1.4, -0.5), (-1.4, -0.5)]:
     steps += [{"tool": "add_primitive", "args": {"kind": "cylinder", "name": "h", "location": [x, y, 0], "scale": [0.25, 0.25, 0.5]}},
               {"tool": "boolean", "args": {"object": "b", "cutter": "h"}}]
 r, text, blender_ms = call("batch", {"steps": steps}, ok=False)
+check(not r.get("isError"), text)
+check(precise_ms < blender_ms, (precise_ms, blender_ms))
+
+# 6. The same script gives the same file, byte for byte.
+exports = []
+for i in range(2):
+    call("precise_tx", {"action": "reset"})
+    call("precise_model", {"code": FLANGE})
+    call("precise_export", {"output": f"models/same{i}.glb", "part": "flange"})
+    exports.append(open(os.path.join(ws, f"models/same{i}.glb"), "rb").read())
+check(exports[0] == exports[1], "two runs of one script differ")
 p.stdin.close()
 p.wait(60)
 print(f"PRECISE PASS (flange: precision {precise_ms:.1f} ms vs Blender booleans {blender_ms:.0f} ms"

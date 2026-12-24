@@ -1,0 +1,46 @@
+{
+ "suite": "bench/cutouts.py",
+ "command": "python3 bench/cutouts.py --exe target/release/blender-gpu-mcp",
+ "date": "2026-12-23 04:44 UTC",
+ "seconds": 581,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "5605256d4450910f",
+ "product": "408efc6dcf44d7ee",
+ "calls": 231,
+ "refused": 28,
+ "claims": [
+  {
+   "claim": "Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots",
+   "line": "assert min(clicked, default=1) >= 0.9, clicked",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min(clicked, default=1)",
+     "measured": 0.9807,
+     "is": ">=",
+     "limit": 0.9
+    }
+   ]
+  },
+  {
+   "claim": "One click repairs a cut-out that took a shadow along",
+   "line": "assert min(repaired, default=1) >= 0.9, repaired",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min(repaired, default=1)",
+     "measured": 0.9816,
+     "is": ">=",
+     "limit": 0.9
+    }
+   ]
+  }
+ ]
+}

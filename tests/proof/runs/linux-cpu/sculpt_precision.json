@@ -1,0 +1,39 @@
+{
+ "suite": "tests/sculpt_precision.py",
+ "command": "python3 tests/sculpt_precision.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 2,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b34cb24773df3e03",
+ "product": "408efc6dcf44d7ee",
+ "calls": 9,
+ "refused": 8,
+ "claims": [
+  {
+   "claim": "A sculpt micro-edit moves the surface by 50 micrometres, to the nanometre",
+   "line": "assert round(max(math.hypot(*world_delta) for world_delta in delta) * 1e9) == 50_000, delta",
+   "times": 1,
+   "checks": [
+    {
+     "what": "round(max((math.hypot(*world_delta) for world_delta in delta)) * 1000000000.0)",
+     "measured": 50000,
+     "is": "==",
+     "limit": 50000
+    }
+   ]
+  },
+  {
+   "claim": "A dry run or a refused micro-edit changes nothing",
+   "line": "assert coordinates() == before, \"dry run or refusal changed stored coordinates\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

@@ -4,6 +4,7 @@ fake ComfyUI server that hands back a picture of the size it was asked for.
 
   python3 tests/localpaint_check.py
 """
+# proof: 
 
 import contextlib
 import io

@@ -1,0 +1,25 @@
+{
+ "suite": "tests/real_footage.py",
+ "tools": {
+  "clip_load": {
+   "ok": 4,
+   "refused": 0
+  },
+  "describe": {
+   "ok": 360,
+   "refused": 0
+  },
+  "set_props": {
+   "ok": 364,
+   "refused": 0
+  },
+  "solve_camera": {
+   "ok": 4,
+   "refused": 0
+  },
+  "track_features": {
+   "ok": 4,
+   "refused": 0
+  }
+ }
+}

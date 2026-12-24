@@ -1,0 +1,33 @@
+{
+ "suite": "tests/measured.py",
+ "command": "python3 tests/measured.py target/release/blender-gpu-mcp",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 2,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "16c3a6b22b38bd82",
+ "product": "408efc6dcf44d7ee",
+ "calls": 238,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Deleting joints and bodies from a played simulation does not crash Blender",
+   "line": "assert low < 3, f\"with its chain cut",
+   "times": 1,
+   "checks": [
+    {
+     "what": "low",
+     "measured": -0.9954,
+     "is": "<",
+     "limit": 3
+    }
+   ]
+  }
+ ]
+}

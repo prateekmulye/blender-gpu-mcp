@@ -1,0 +1,177 @@
+{
+ "suite": "tests/footage.py",
+ "command": "python3 tests/footage.py target/release/blender-gpu-mcp",
+ "date": "2026-12-23 04:20 UTC",
+ "seconds": 208,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b6cfe4587d80c0aa",
+ "product": "408efc6dcf44d7ee",
+ "calls": 315,
+ "refused": 22,
+ "claims": [
+  {
+   "claim": "A moving object's place and turning are found from footage, within 2% of its distance and 1.5 degrees on the test shot",
+   "line": "assert got[\"fit_px\"] < 0.3 and off < 2 and turn < 1.5",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['fit_px']",
+     "measured": 0.12,
+     "is": "<",
+     "limit": 0.3
+    },
+    {
+     "what": "off",
+     "measured": 0.762691,
+     "is": "<",
+     "limit": 2
+    },
+    {
+     "what": "turn",
+     "measured": 0.616581,
+     "is": "<",
+     "limit": 1.5
+    },
+    {
+     "what": "got['keys']",
+     "measured": 24,
+     "is": "==",
+     "limit": 24
+    }
+   ]
+  },
+  {
+   "claim": "An object is followed while the camera moves too",
+   "line": "assert got[\"fit_px\"] < 0.5 and turn < 2 and path < 0.15",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['fit_px']",
+     "measured": 0.118,
+     "is": "<",
+     "limit": 0.5
+    },
+    {
+     "what": "turn",
+     "measured": 0.699063,
+     "is": "<",
+     "limit": 2
+    },
+    {
+     "what": "path",
+     "measured": 0.0489116,
+     "is": "<",
+     "limit": 0.15
+    }
+   ]
+  },
+  {
+   "claim": "A cut-out keeps its soft edges through the compositor",
+   "line": "assert max(errs) < 0.001, errs",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(errs)",
+     "measured": 5.03362e-05,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "A cut-out becomes a mask with keyed outlines that fit the subject",
+   "line": "assert min(fits.values()) > 0.97, fits",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min(fits.values())",
+     "measured": 0.971615,
+     "is": ">",
+     "limit": 0.97
+    }
+   ]
+  },
+  {
+   "claim": "CG can be placed behind a filmed subject",
+   "line": "assert len(on) > 5000 and max(on) <= 2 and max(off) <= 2",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(on)",
+     "measured": 22062,
+     "is": ">",
+     "limit": 5000
+    },
+    {
+     "what": "max(on)",
+     "measured": 1,
+     "is": "<=",
+     "limit": 2
+    },
+    {
+     "what": "max(off)",
+     "measured": 1,
+     "is": "<=",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "Mattes changed after the model wrote them are refused",
+   "line": "T.refused(\"cutout_load\", \"changed after\", name=\"subject\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A frame where the subject was lost is named",
+   "line": "assert odd[\"look_at\"][0] == {\"frame\": 9, \"why\": \"nothing cut out\"}",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(odd['look_at'])",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "Mask shapes land where the frame says, on wide pictures too, and follow a track through a rendered animation",
+   "line": "\"mask in the wrong place\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "When an object was hidden, the answer says which frames it could not follow",
+   "line": "assert any(\"have no solve\" in w for w in sol[\"warnings\"]), sol",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Matrices are set the way describe shows them",
+   "line": "assert abs(matrix(T, \"Ghost\", 1)[0][3] - put[0][3]) < 1e-3",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(matrix(T, 'Ghost', 1)[0][3] - put[0][3])",
+     "measured": 1.28243e-05,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "A click on what to leave out keeps what was already right on that frame",
+   "line": "assert all(abs(a - b) < 0.006 for a, b in zip(hint[\"box\"], want)), (hint, want)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

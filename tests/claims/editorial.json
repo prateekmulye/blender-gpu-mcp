@@ -1,5 +1,5 @@
 [
- {"claim": "An edit written to OpenTimelineIO and read back shows the same picture on every frame, titles, dissolves, fades and scaling included", "test": "tests/editorial.py", "line": "same_film(before, film(\"after\", 1, 200))"},
+ {"claim": "An edit written to OpenTimelineIO and read back shows the same picture on every frame, titles, dissolves, fades and scaling included", "test": "tests/editorial.py", "line": "same_film(before, film(\"after\", 1, 200))", "headline": 14.5, "short": "An edit sent out as OpenTimelineIO and read back shows the same picture on every frame"},
  {"claim": "The numbers burned into the footage agree with the media frames in the OTIO file, read by a separate reader", "test": "tests/editorial.py", "line": "assert got == (\"abc\".index(path.rsplit(\"/\", 1)[1][0]) + 1, k), (f, path, k, got)"},
  {"claim": "The official OpenTimelineIO library reads the same cut from our OTIO file", "test": "tests/editorial.py", "line": "assert lib[:4] == want, lib[:4]"},
  {"claim": "The official CMX 3600 reader reads the same cut from our EDL", "test": "tests/editorial.py", "line": "assert [x[1:5] for x in clips[:3]] == "},

@@ -3,6 +3,7 @@
     blender -b --factory-startup --python-exit-code 1 -P tests/fluidsim_blender.py [-- TestName ...]
 Liquid tests run anywhere. Gas needs the Blender app, and says so when skipped.
 """
+# proof: in-blender
 import hashlib
 import math
 import os

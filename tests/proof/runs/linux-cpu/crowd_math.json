@@ -1,0 +1,78 @@
+{
+ "suite": "tests/crowd_math.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py",
+ "date": "2026-12-23 04:33 UTC",
+ "seconds": 12,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "124a41f80086c3c6",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Each agent takes the allowed velocity closest to the one it wants",
+   "line": "self.assertLess(np.linalg.norm(v[0] - want[0]), np.linalg.norm(all_v[ok] - want[0], axis=-1).min() + 1e-6)",
+   "times": 27,
+   "checks": [
+    {
+     "what": "np.linalg.norm(v[0] - want[0])",
+     "measured": 1.99883,
+     "is": "<",
+     "limit": 1.99907
+    }
+   ]
+  },
+  {
+   "claim": "The way around a wall is the shortest within 8 percent",
+   "line": "self.assertAlmostEqual(got / min(corner), 1, delta=0.08)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "got / min(corner), off from 1",
+     "measured": 0.069895,
+     "is": "<=",
+     "limit": 0.08
+    }
+   ]
+  },
+  {
+   "claim": "Steps cover exactly the ground walked",
+   "line": "np.testing.assert_allclose(turned * 1.4 * size, moved[1:].sum(0), rtol=1e-9)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "People pick up speed no faster than about 1 m/s each second, and frightened animals no faster than about 6",
+   "line": "self.assertLess(np.diff(calm, axis=0).max() / DT, 1.05)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.diff(calm, axis=0).max() / DT",
+     "measured": 1.0,
+     "is": "<",
+     "limit": 1.05
+    }
+   ]
+  },
+  {
+   "claim": "Forty people who all cross the same middle get through, with five different seeds",
+   "line": "self.assertLess(np.linalg.norm(out[-1] + P, axis=-1).max(), 1.0, seed)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "np.linalg.norm(out[-1] + P, axis=-1).max()",
+     "measured": 0.602077,
+     "is": "<",
+     "limit": 1.0
+    }
+   ]
+  }
+ ]
+}

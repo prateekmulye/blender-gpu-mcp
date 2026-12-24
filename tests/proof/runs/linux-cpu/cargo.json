@@ -1,0 +1,57 @@
+{
+ "suite": "Cargo.toml",
+ "command": "cargo test --locked -- --nocapture --test-threads=1",
+ "date": "2026-12-23 04:14 UTC",
+ "seconds": 37,
+ "commit": "32e58adde607",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b6dc53e38553b2e9",
+ "product": "408efc6dcf44d7ee",
+ "calls": 20,
+ "refused": 8,
+ "claims": [
+  {
+   "claim": "A small model can start with six tools and still reach all the others",
+   "line": "fn compact_mode_lists_little_and_reaches_everything()",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "find_tools finds the right tool from plain words it was not tuned on",
+   "line": "\"held_out\"",
+   "times": 1,
+   "checks": [],
+   "note": "96% of the requests it was tuned on (floor 90%) 75% of the unseen requests (floor 75%)"
+  },
+  {
+   "claim": "Slips in arguments are fixed only when nothing is guessed, and the reply says so",
+   "line": "fn guesses_are_refused_with_directions()",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Valid arguments are never changed",
+   "line": "fn valid_arguments_are_never_touched()",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Any MCP client can read the skills and roles, not only Claude Code",
+   "line": "fn any_client_can_read_the_skills_and_roles()",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "One refusal names every problem in the arguments",
+   "line": "fn one_reply_names_every_problem()",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

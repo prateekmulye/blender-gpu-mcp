@@ -1,0 +1,77 @@
+{
+ "suite": "tests/handoff.py",
+ "command": "python3 tests/handoff.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:33 UTC",
+ "seconds": 29,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "aad6647e0de1bf1f",
+ "product": "408efc6dcf44d7ee",
+ "calls": 64,
+ "refused": 3,
+ "claims": [
+  {
+   "claim": "A faithful plate keeps over 80% of the previs structure and passes the continuity check",
+   "line": "assert good[\"frames\"][\"start\"][\"structure_kept\"] > 0.8",
+   "times": 1,
+   "checks": [
+    {
+     "what": "good['frames']['start']['structure_kept']",
+     "measured": 0.9445,
+     "is": ">",
+     "limit": 0.8
+    }
+   ]
+  },
+  {
+   "claim": "The same set filmed from another camera is caught",
+   "line": "assert bad[\"frames\"][\"start\"][\"structure_kept\"] < 0.5",
+   "times": 1,
+   "checks": [
+    {
+     "what": "bad['frames']['start']['structure_kept']",
+     "measured": 0.2693,
+     "is": "<",
+     "limit": 0.5
+    }
+   ]
+  },
+  {
+   "claim": "Every file in a handoff pack matches its checksum",
+   "line": "assert hashlib.sha256(open(path, \"rb\").read()).hexdigest() == f[\"sha256\"]",
+   "times": 19,
+   "checks": []
+  },
+  {
+   "claim": "The camera's focal length in pixels is exact",
+   "line": "assert abs(k[\"fx\"] - 35 / 36 * 960) < 0.01",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(k['fx'] - 35 / 36 * 960)",
+     "measured": 3.33333e-05,
+     "is": "<",
+     "limit": 0.01
+    },
+    {
+     "what": "k['cx']",
+     "measured": 480.0,
+     "is": "==",
+     "limit": 480
+    },
+    {
+     "what": "k['cy']",
+     "measured": 270.0,
+     "is": "==",
+     "limit": 270
+    }
+   ]
+  }
+ ]
+}

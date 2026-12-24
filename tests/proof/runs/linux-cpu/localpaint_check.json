@@ -1,0 +1,51 @@
+{
+ "suite": "tests/localpaint_check.py",
+ "command": "python3 tests/localpaint_check.py",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 1,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "6b99f9505febcc95",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "localpaint only talks to this machine unless told otherwise",
+   "line": "check(code == 2 and says in err and len(Comfy.prompts) == n, f\"{what}",
+   "times": 9,
+   "checks": [
+    {
+     "what": "code",
+     "measured": 2,
+     "is": "==",
+     "limit": 2
+    },
+    {
+     "what": "len(Comfy.prompts)",
+     "measured": 5,
+     "is": "==",
+     "limit": 5
+    },
+    {
+     "what": "says",
+     "measured": "no view 9",
+     "is": "in",
+     "limit": "localpaint: the pack has no view 9\n"
+    }
+   ]
+  },
+  {
+   "claim": "localpaint sends the pack's own control picture and returns the surface_project call",
+   "line": "check(r[\"next\"] == [{\"tool\": \"surface_project\", \"args\": {\"pack\": \"crate\", \"sheet\": \"gen/crate_a_sheet.png\"}}], \"sheet: next call\")",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

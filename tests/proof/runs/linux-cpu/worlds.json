@@ -1,0 +1,327 @@
+{
+ "suite": "tests/worlds.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/worlds.py",
+ "date": "2026-12-23 04:23 UTC",
+ "seconds": 218,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "f7cb488425b30349",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The same seed and arguments give exactly the same terrain, for every preset",
+   "line": "self.assertTrue(np.array_equal(a, heights(\"Land\")))",
+   "times": 11,
+   "checks": []
+  },
+  {
+   "claim": "Eroded land drains: water has a way down from every point of the terrain",
+   "line": "self.assertLess((fill - t.h).max(), np.ptp(t.h) * 1e-6)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "(fill - t.h).max()",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.00012
+    }
+   ]
+  },
+  {
+   "claim": "Eroded valleys follow Flint's law, as real rivers do: slope falls with drainage area to a power between -0.35 and -0.65",
+   "line": "self.assertTrue(-0.65 < after < -0.35, after)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "after",
+     "measured": -0.622461,
+     "is": ">",
+     "limit": -0.65
+    },
+    {
+     "what": "after",
+     "measured": -0.622461,
+     "is": "<",
+     "limit": -0.35
+    }
+   ]
+  },
+  {
+   "claim": "Rain erosion accounts for all the soil it moves",
+   "line": "self.assertLess(res[\"rain\"][\"balance_error\"], 1e-9)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "res['rain']['balance_error']",
+     "measured": 1.92583e-16,
+     "is": "<",
+     "limit": 1e-09
+    }
+   ]
+  },
+  {
+   "claim": "Rockslides keep the soil and leave under 0.5 percent of the ground more than 3 percent steeper than talus_deg",
+   "line": "self.assertLess(steep, 0.005)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "steep",
+     "measured": 0.00307028,
+     "is": "<",
+     "limit": 0.005
+    }
+   ]
+  },
+  {
+   "claim": "A river's water surface never runs uphill",
+   "line": "self.assertLessEqual(np.diff(z).max(), 0)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.diff(z).max()",
+     "measured": -0.000167847,
+     "is": "<=",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "A saved heightmap comes back within one step of 16 bits",
+   "line": "self.assertLess(err, np.ptp(h0) / 65535 * 1.1)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "err",
+     "measured": 0.0016861,
+     "is": "<",
+     "limit": 0.00369268
+    }
+   ]
+  },
+  {
+   "claim": "Terrain tiles meet without cracks at the same level, and skirts cover the gaps between levels",
+   "line": "self.assertLess(max(gaps), res[\"skirt\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(gaps)",
+     "measured": 5.43542,
+     "is": "<",
+     "limit": 26.5557
+    }
+   ]
+  },
+  {
+   "claim": "A road never climbs faster than max_grade (within 0.1 percentage points)",
+   "line": "self.assertLess((np.abs(np.diff(mid[:, 2])) / run).max() * 100, grade + 0.1)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "(np.abs(np.diff(mid[:, 2])) / run).max() * 100",
+     "measured": 12.0005,
+     "is": "<",
+     "limit": 12.1
+    }
+   ]
+  },
+  {
+   "claim": "The ground never pokes through a road",
+   "line": "self.assertGreater(min(clear), 0, \"the ground pokes through the road\")",
+   "times": 3,
+   "checks": [
+    {
+     "what": "min(clear)",
+     "measured": 0.466921,
+     "is": ">",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "route moves less than half the soil of a straight road over the same mountains",
+   "line": "self.assertLess(moved[True], moved[False] * 0.5)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "moved[True]",
+     "measured": 1043880.0,
+     "is": "<",
+     "limit": 4526960.0
+    }
+   ]
+  },
+  {
+   "claim": "City buildings never overlap",
+   "line": "self.assertGreater(self.apart(p, polys[j]), -1e-3, \"two buildings overlap\")",
+   "times": 20461,
+   "checks": [
+    {
+     "what": "self.apart(p, polys[j])",
+     "measured": 0.0399717,
+     "is": ">",
+     "limit": -0.001
+    }
+   ]
+  },
+  {
+   "claim": "Every city street can be reached from every other",
+   "line": "self.assertEqual(self.street_pieces(blocks), 1, \"every street can be reached from every other\")",
+   "times": 5,
+   "checks": [
+    {
+     "what": "self.street_pieces(blocks)",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    }
+   ]
+  },
+  {
+   "claim": "Scattered instances stand on the surface and obey the distance rules",
+   "line": "self.assertLess(dist, 0.01, \"an instance floats\")",
+   "times": 3776,
+   "checks": [
+    {
+     "what": "dist",
+     "measured": 6.29136e-05,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "min_distance holds for every pair and packs to at least 0.57 (the closest possible is about 0.70 at random)",
+   "line": "self.assertGreater(per, 0.57)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "per",
+     "measured": 0.5976,
+     "is": ">",
+     "limit": 0.57
+    }
+   ]
+  },
+  {
+   "claim": "count places exactly the number asked for",
+   "line": "self.assertEqual(len(a), 1234)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(a)",
+     "measured": 1234,
+     "is": "==",
+     "limit": 1234
+    }
+   ]
+  },
+  {
+   "claim": "Level of detail follows the live camera, and world_report matches what Blender draws",
+   "line": "self.assertEqual([real.get(str(k), 0) for k in range(4)], rep[\"by_lod\"], \"the report matches what Blender draws\")",
+   "times": 3,
+   "checks": [
+    {
+     "what": "[real.get(str(k), 0) for k in range(4)]",
+     "measured": [
+      705,
+      331,
+      11639,
+      6402
+     ],
+     "is": "==",
+     "limit": [
+      705,
+      331,
+      11639,
+      6402
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "At its switch distance a simpler level strays from the full shape by no more than one pixel",
+   "line": "self.assertEqual(int(stray.sum()), 0)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "int(stray.sum())",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "camera_cull never drops an instance whose origin is in view",
+   "line": "self.assertFalse(q.w > 0 and abs(q.x) <= q.w * 1.02 and abs(q.y) <= q.w * 1.02, \"a visible instance was dropped\")",
+   "times": 20620,
+   "checks": []
+  },
+  {
+   "claim": "One layer holds a million instances with under a million stored triangles",
+   "line": "self.assertLess(rep[\"triangles_stored\"], 1_000_000)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "rep['triangles_stored']",
+     "measured": 544500,
+     "is": "<",
+     "limit": 1000000
+    }
+   ]
+  },
+  {
+   "claim": "With a million trees, level of detail cuts the triangles to draw to under a tenth",
+   "line": "self.assertLess(rep[\"triangles_on_screen_side\"], rep[\"triangles_without_lod\"] / 10)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "rep['triangles_on_screen_side']",
+     "measured": 515062332,
+     "is": "<",
+     "limit": 1607050000.0
+    }
+   ]
+  },
+  {
+   "claim": "A refused call leaves the scene as it was",
+   "line": "self.assertEqual(before, after, \"a refused call changed the scene\")",
+   "times": 21,
+   "checks": []
+  },
+  {
+   "claim": "One layer can hold 5 million instances",
+   "line": "self.assertEqual(res[\"instances\"], 5_000_000)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "res['instances']",
+     "measured": 5000000,
+     "is": "==",
+     "limit": 5000000
+    }
+   ]
+  },
+  {
+   "claim": "One city can hold more than 50,000 buildings",
+   "line": "self.assertGreater(city[\"buildings\"], 50_000)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "city['buildings']",
+     "measured": 54300,
+     "is": ">",
+     "limit": 50000
+    }
+   ]
+  }
+ ]
+}

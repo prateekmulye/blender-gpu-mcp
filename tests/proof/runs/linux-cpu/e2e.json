@@ -1,0 +1,142 @@
+{
+ "suite": "tests/e2e.py",
+ "command": "python3 tests/e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:27 UTC",
+ "seconds": 94,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "854a94e0f873e469",
+ "product": "408efc6dcf44d7ee",
+ "calls": 508,
+ "refused": 148,
+ "claims": [
+  {
+   "claim": "A camera solved from tracked footage the test rendered has under 1 pixel of error",
+   "line": "assert sol[\"solve_error_px\"] < 1",
+   "times": 1,
+   "checks": [
+    {
+     "what": "sol['solve_error_px']",
+     "measured": 0.606,
+     "is": "<",
+     "limit": 1
+    },
+    {
+     "what": "sol['cameras']",
+     "measured": 24,
+     "is": ">=",
+     "limit": 20
+    }
+   ]
+  },
+  {
+   "claim": "Picture and sound of an exported edit line up on the exact frame",
+   "line": "assert len(video) == 48 and flashes == beeps",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(video)",
+     "measured": 48,
+     "is": "==",
+     "limit": 48
+    },
+    {
+     "what": "flashes",
+     "measured": [
+      13,
+      14,
+      15,
+      37,
+      38,
+      39
+     ],
+     "is": "==",
+     "limit": [
+      13,
+      14,
+      15,
+      37,
+      38,
+      39
+     ]
+    },
+    {
+     "what": "beeps",
+     "measured": [
+      13,
+      14,
+      15,
+      37,
+      38,
+      39
+     ],
+     "is": "==",
+     "limit": [
+      13,
+      14,
+      15,
+      37,
+      38,
+      39
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A sculpted head becomes a low-poly copy within its triangle budget",
+   "line": "assert 600 <= low[\"triangles\"] <= 900",
+   "times": 1,
+   "checks": [
+    {
+     "what": "low['triangles']",
+     "measured": 800,
+     "is": ">=",
+     "limit": 600
+    },
+    {
+     "what": "low['triangles']",
+     "measured": 800,
+     "is": "<=",
+     "limit": 900
+    },
+    {
+     "what": "low['source_triangles']",
+     "measured": 10620,
+     "is": ">",
+     "limit": 900
+    }
+   ]
+  },
+  {
+   "claim": "A baked normal map travels in the GLB",
+   "line": "\"normal map missing from the GLB\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A failed mesh edit leaves the mesh as it was",
+   "line": "\"a failed mesh_edit changed the mesh\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "data(tool('mesh_info', object='Crate2'))['faces']",
+     "measured": 110,
+     "is": "==",
+     "limit": 110
+    }
+   ]
+  },
+  {
+   "claim": "Texel density is even across objects after unwrapping",
+   "line": "assert all(abs(x[\"texel_density_px_per_m\"] - 200) < 2",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

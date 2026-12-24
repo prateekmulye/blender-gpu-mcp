@@ -1,5 +1,5 @@
 {
- "source": "41ed45f9f057156a7b3f96ff89fd6c75422650b457510b6bde0925db061c07e5",
+ "source": "9182b6fdd7fc505a505f0b7148ec0c39f7dc2bbad510a4bdae71d5b4e98d12d2",
  "tasks": [
   {
    "workspace": "Layout",
@@ -3572,7 +3572,7 @@
     "solve_camera"
    ],
    "test": "tests/e2e.py",
-   "line": "sol[\"solve_error_px\"] < 3 and sol[\"cameras\"] >= 20"
+   "line": "sol[\"solve_error_px\"] < 1 and sol[\"cameras\"] >= 20"
   },
   {
    "workspace": "Motion Tracking",

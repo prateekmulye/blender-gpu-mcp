@@ -15,6 +15,7 @@ measuring anything, when the tasks changed since the last run, when a line that
 proves a task is gone, or when docs/COVERAGE.md says something else.
 Standard library only.
 """
+# proof: check
 import fnmatch, hashlib, json, re, sys
 from pathlib import Path
 

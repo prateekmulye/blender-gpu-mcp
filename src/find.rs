@@ -364,13 +364,23 @@ mod tests {
 
     #[test]
     fn plain_requests_find_their_tool() {
-        // Floors, so a change can't quietly make search worse. Measured when
-        // written: 98% and 80%. The held-out number is the honest one.
+        // Floors, so a change can't quietly make search worse. The held-out
+        // number is the honest one; docs/PROOF.md has what it measures now.
         for (set, least) in [("tune", 0.9), ("held_out", 0.75)] {
             let (share, missed) = recall(set);
             for m in &missed {
                 println!("  missed {m}");
             }
+            println!(
+                "measured: {:.0}% of the {} (floor {:.0}%)",
+                share * 100.0,
+                if set == "tune" {
+                    "requests it was tuned on"
+                } else {
+                    "unseen requests"
+                },
+                least * 100.0
+            );
             assert!(share >= least, "{set}: {share:.2}\n{}", missed.join("\n"));
         }
     }

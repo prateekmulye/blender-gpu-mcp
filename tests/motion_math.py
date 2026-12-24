@@ -2,6 +2,7 @@
 
     python3 tests/motion_math.py
 """
+# proof: in-blender
 import importlib
 import pathlib
 import sys

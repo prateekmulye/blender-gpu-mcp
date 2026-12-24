@@ -888,8 +888,8 @@ tool("compositor", source={"clip": "Shot"}, effects=[{"effect": "keying", "color
 tool("compositor", ok=False, effects=[{"effect": "mask", "mask": "Nope"}])
 tool("compositor", ok=False, source={"clip": "Nope"}, effects=[{"effect": "denoise"}])
 tool("compositor", effects=[])
-sol = data(tool("solve_camera", clip="Shot", focal_mm=35, sensor_mm=36, setup_scene=False))
-assert sol["solve_error_px"] < 3 and sol["cameras"] >= 20, sol
+sol = data(tool("solve_camera", clip="Shot", focal_mm=35, sensor_mm=36, max_track_error_px=2, setup_scene=False))
+assert sol["solve_error_px"] < 1 and sol["cameras"] >= 20, sol
 info = data(tool("track_info", clip="Shot"))
 assert info["solved"] and info["tracks"] >= 8, info
 tool("toolsets", disable=["tracking", "render", "uv"])

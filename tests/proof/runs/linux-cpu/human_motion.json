@@ -1,0 +1,212 @@
+{
+ "suite": "tests/human_motion.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/human_motion.py",
+ "date": "2026-12-23 04:33 UTC",
+ "seconds": 16,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "2dc3cad4218bb6db",
+ "product": "408efc6dcf44d7ee",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Hip, knee and ankle follow published curves of walking and running people within 9 degrees rms",
+   "line": "self.assertLess(max(far), 9)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max(far)",
+     "measured": 7.57168,
+     "is": "<",
+     "limit": 9
+    }
+   ]
+  },
+  {
+   "claim": "The ground pushes a generated walk between half and 1.6 times body weight, as under people",
+   "line": "self.assertTrue(1.05 < m[\"force\"][:, 2].max() < 1.6, m[\"force\"][:, 2].max())",
+   "times": 2,
+   "checks": [
+    {
+     "what": "m['force'][:, 2].max()",
+     "measured": 1.16492,
+     "is": ">",
+     "limit": 1.05
+    },
+    {
+     "what": "m['force'][:, 2].max()",
+     "measured": 1.23502,
+     "is": "<",
+     "limit": 1.6
+    }
+   ]
+  },
+  {
+   "claim": "A generated run leaves the ground, and the ground never pulls it down",
+   "line": "self.assertGreater((f < 0.1).mean(), 0.1)  # both feet are off the ground for a while",
+   "times": 3,
+   "checks": [
+    {
+     "what": "(f < 0.1).mean()",
+     "measured": 0.311111,
+     "is": ">",
+     "limit": 0.1
+    }
+   ]
+  },
+  {
+   "claim": "Chest turns against the hips by a measured human amount",
+   "line": "self.assertTrue(8 < np.ptp(chest - pelvis) < 20)  # 11.9 at 1.0 m/s, 15.3 at 1.4 (PMC5844821)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.ptp(chest - pelvis)",
+     "measured": 19.1376,
+     "is": ">",
+     "limit": 8
+    },
+    {
+     "what": "np.ptp(chest - pelvis)",
+     "measured": 19.1376,
+     "is": "<",
+     "limit": 20
+    }
+   ]
+  },
+  {
+   "claim": "Arms swing against the legs",
+   "line": "self.assertLess(np.corrcoef(m[f\"shoulder.{s}\"], m[f\"hip.{s}\"])[0, 1], -0.8)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "np.corrcoef(m[f'shoulder.{s}'], m[f'hip.{s}'])[0, 1]",
+     "measured": -0.956697,
+     "is": "<",
+     "limit": -0.8
+    }
+   ]
+  },
+  {
+   "claim": "A load on the back leans the body forward",
+   "line": "self.assertGreater(lean(carry={\"kg\": 20, \"where\": \"back\"})[0], plain[0] + 5)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "lean(carry={'kg': 20, 'where': 'back'})[0]",
+     "measured": 15.9254,
+     "is": ">",
+     "limit": 7.97202
+    }
+   ]
+  },
+  {
+   "claim": "A walk along a path shifts the weight before the first foot lifts",
+   "line": "self.assertTrue(0.02 < com[0, 1] - com[lift, 1] < 0.15)  # the weight goes first, then the foot",
+   "times": 1,
+   "checks": [
+    {
+     "what": "com[0, 1] - com[lift, 1]",
+     "measured": 0.0270206,
+     "is": ">",
+     "limit": 0.02
+    },
+    {
+     "what": "com[0, 1] - com[lift, 1]",
+     "measured": 0.0270206,
+     "is": "<",
+     "limit": 0.15
+    }
+   ]
+  },
+  {
+   "claim": "The head turns into a corner before the body",
+   "line": "self.assertTrue(4 <= np.argmax(yaw > half) - np.argmax(head > half) <= 40)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.argmax(yaw > half) - np.argmax(head > half)",
+     "measured": 19,
+     "is": ">=",
+     "limit": 4
+    },
+    {
+     "what": "np.argmax(yaw > half) - np.argmax(head > half)",
+     "measured": 19,
+     "is": "<=",
+     "limit": 40
+    }
+   ]
+  },
+  {
+   "claim": "Eyes hold a target within one degree",
+   "line": "self.assertLess(off(line[f + 25:f + 75], aim / np.linalg.norm(aim, axis=1)[:, None]).max(), 1.0)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "off(line[f + 25:f + 75], aim / np.linalg.norm(aim, axis=1)[:, None]).max()",
+     "measured": 0.84656,
+     "is": "<",
+     "limit": 1.0
+    }
+   ]
+  },
+  {
+   "claim": "Eyes arrive before the head",
+   "line": "self.assertGreater(slow, there)  # the head is still on its way",
+   "times": 1,
+   "checks": [
+    {
+     "what": "slow",
+     "measured": 11,
+     "is": ">",
+     "limit": 8
+    }
+   ]
+  },
+  {
+   "claim": "Blinks come at a human rate and last 0.1 to 0.3 seconds",
+   "line": "self.assertTrue(((runs > 0.05) & (runs < 0.35)).all(), runs)  # a blink lasts 0.1 to 0.3 s",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "No part of the skin goes more than about a centimeter into the floor in walks, runs, sneaking and tired steps",
+   "line": "self.assertGreater(min(low), -0.012)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "min(low)",
+     "measured": -2.03138e-07,
+     "is": ">",
+     "limit": -0.012
+    }
+   ]
+  },
+  {
+   "claim": "A route is followed in world meters on turned, moved, scaled and Y-up rigs",
+   "line": "np.testing.assert_allclose(legs[-1, :2], [x + 1.5, y - 2], atol=0.06)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "Ankles stay in the range of a loaded ankle in every gait",
+   "line": "self.assertLess(max(m[f\"ankle.{s}\"].max() for s in \"LR\"), 36)",
+   "times": 6,
+   "checks": [
+    {
+     "what": "max((m[f'ankle.{s}'].max() for s in 'LR'))",
+     "measured": 34.6339,
+     "is": "<",
+     "limit": 36
+    }
+   ]
+  }
+ ]
+}

@@ -27,8 +27,10 @@ Do this first when anything moves in the shot. The cut-out makes the tracking be
 - `clean_tracks` with `min_frames` about 40% of the shot length.
 
 ## 4. Solve the camera
-- `solve_camera` with `{"clip":"Shot","focal_mm":<lens>,"sensor_mm":<sensor>}`. Always pass the real lens and sensor if known.
-- Aim for `solve_error_px` under 1 (under 2 is usable). Above that, track more, longer, and with more depth variety.
+- `solve_camera` with `{"clip":"Shot","focal_mm":<lens>,"sensor_mm":<sensor>,"max_track_error_px":2}`. Always pass the real lens and sensor if known.
+- `solve_error_px` has to be under 1. Above that the answer has a `warning`: track more (`count` 150, `refill` true), longer, and with more depth variety.
+- `max_track_error_px` switches off tracks that miss, worst first. Look at `kept_tracks`: under about 30, track more before you trust it.
+- Bare floors, blank walls and shiny things give the tracker nothing to hold. Say so instead of placing CG on a bad solve.
 - The solve needs parallax. A pure pan (tripod) can't be solved this way.
 - `setup_scene` (default) makes the camera follow the solve and adds a ground plane and light.
 

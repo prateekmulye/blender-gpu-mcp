@@ -3,6 +3,7 @@ Run with blender -b --factory-startup --python-exit-code 1 -P tests/rig_blender.
 
 Everything is read from the bones Blender itself evaluates, never from the
 numbers the tools worked out."""
+# proof: in-blender
 import json
 import math
 import random

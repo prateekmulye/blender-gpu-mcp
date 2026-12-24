@@ -1,0 +1,10 @@
+[
+ {"claim": "A camera solved from tracked footage the test rendered has under 1 pixel of error", "test": "tests/e2e.py", "line": "assert sol[\"solve_error_px\"] < 1"},
+ {"claim": "Picture and sound of an exported edit line up on the exact frame", "test": "tests/e2e.py", "line": "assert len(video) == 48 and flashes == beeps"},
+ {"claim": "A sculpted head becomes a low-poly copy within its triangle budget", "test": "tests/e2e.py", "line": "assert 600 <= low[\"triangles\"] <= 900"},
+ {"claim": "A baked normal map travels in the GLB", "test": "tests/e2e.py", "line": "\"normal map missing from the GLB\""},
+ {"claim": "A failed mesh edit leaves the mesh as it was", "test": "tests/e2e.py", "line": "\"a failed mesh_edit changed the mesh\""},
+ {"claim": "Texel density is even across objects after unwrapping", "test": "tests/e2e.py", "line": "assert all(abs(x[\"texel_density_px_per_m\"] - 200) < 2"},
+ {"claim": "The tool counts and list sizes on these pages are the server's own", "test": "scripts/counts.py", "line": "sys.exit(f\"COUNTS FAIL", "only_runs_on_failure": true},
+ {"claim": "After Blender crashes, the next call brings the scene back", "test": "tests/session_check.py", "line": "assert \"Blender restarted. Resumed the scene from the autosave\" in text, text", "headline": 3}
+]

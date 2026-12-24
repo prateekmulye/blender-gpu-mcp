@@ -1,0 +1,122 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+
+models/speaker.glb, auditor 1.0.4: 22 of 23 checks pass
+  pass  glTF Validator: Errors: 0, Warnings: 1, Hints: 0, Info: 0
+  pass  File Size: 260kb <= 5,120kb
+  pass  Triangle Count: 1,716 <= 100,000
+  pass  Material Count: 1 <= 5
+  pass  Node Count: 1 <= 5
+  pass  Mesh Count: 1 <= 5
+  pass  Primitive Count: 1 <= 5
+  pass  Root Node has Clean Transform: 
+  pass  Require Beveled Edges: 0 hard edges (>= 90 degrees)
+  pass  Require Manifold Edges: 0 non-manifold edges
+  pass  Overall Dimensions: (L:0.1800 x W:0.1200 x H:0.2600)
+  pass  Dimensions Match Product: Product Dimensions: (L: 0.1800 x W: 0.1200 x H: 0.2600) +/- 3.0000%
+  pass  Maximum HSV color value for PBR safe colors: 203 <= 240
+  pass  Minimum HSV color value for PBR safe colors: 63 >= 30
+  pass  Texture Height <= Max: 1024 <= 2048
+  pass  Texture Height >= Min: 1024 >= 512
+  pass  Texture Width <= Max: 1024 <= 2048
+  pass  Texture Width >= Min: 1024 >= 512
+  pass  Texture Dimensions are Powers of 2: 
+  FAIL  Maximum Pixels per Meter: 4,174,044.561 > 100,000
+  pass  UVs in 0 to 1 Range: u: 0.0032 to 0.9425, v: 0.0032 to 0.9968
+  pass  Inverted UVs: 0
+  pass  Overlapping UVs: 0
+
+models/stool.glb, auditor 1.0.4: 22 of 23 checks pass
+  pass  glTF Validator: Errors: 0, Warnings: 1, Hints: 0, Info: 0
+  pass  File Size: 486kb <= 5,120kb
+  pass  Triangle Count: 1,904 <= 100,000
+  pass  Material Count: 1 <= 5
+  pass  Node Count: 1 <= 5
+  pass  Mesh Count: 1 <= 5
+  pass  Primitive Count: 1 <= 5
+  pass  Root Node has Clean Transform: 
+  pass  Require Beveled Edges: 0 hard edges (>= 90 degrees)
+  pass  Require Manifold Edges: 0 non-manifold edges
+  pass  Overall Dimensions: (L:0.3400 x W:0.3400 x H:0.4500)
+  pass  Dimensions Match Product: Product Dimensions: (L: 0.3400 x W: 0.3400 x H: 0.4500) +/- 3.0000%
+  pass  Maximum HSV color value for PBR safe colors: 203 <= 240
+  pass  Minimum HSV color value for PBR safe colors: 170 >= 30
+  pass  Texture Height <= Max: 1024 <= 2048
+  pass  Texture Height >= Min: 1024 >= 512
+  pass  Texture Width <= Max: 1024 <= 2048
+  pass  Texture Width >= Min: 1024 >= 512
+  pass  Texture Dimensions are Powers of 2: 
+  FAIL  Maximum Pixels per Meter: 2,381,562.988 > 100,000
+  pass  UVs in 0 to 1 Range: u: 0.0034 to 0.9518, v: 0.0034 to 0.9966
+  pass  Inverted UVs: 0
+  pass  Overlapping UVs: 0
+
+models/jar.glb, auditor 1.0.4: 22 of 23 checks pass
+  pass  glTF Validator: Errors: 0, Warnings: 1, Hints: 0, Info: 0
+  pass  File Size: 300kb <= 5,120kb
+  pass  Triangle Count: 1,908 <= 100,000
+  pass  Material Count: 1 <= 5
+  pass  Node Count: 1 <= 5
+  pass  Mesh Count: 1 <= 5
+  pass  Primitive Count: 1 <= 5
+  pass  Root Node has Clean Transform: 
+  pass  Require Beveled Edges: 0 hard edges (>= 90 degrees)
+  pass  Require Manifold Edges: 0 non-manifold edges
+  pass  Overall Dimensions: (L:0.0940 x W:0.0940 x H:0.1300)
+  pass  Dimensions Match Product: Product Dimensions: (L: 0.0940 x W: 0.0940 x H: 0.1300) +/- 3.0000%
+  pass  Maximum HSV color value for PBR safe colors: 203 <= 240
+  pass  Minimum HSV color value for PBR safe colors: 170 >= 30
+  pass  Texture Height <= Max: 1024 <= 2048
+  pass  Texture Height >= Min: 1024 >= 512
+  pass  Texture Width <= Max: 1024 <= 2048
+  pass  Texture Width >= Min: 1024 >= 512
+  pass  Texture Dimensions are Powers of 2: 
+  FAIL  Maximum Pixels per Meter: 14,266,692.702 > 100,000
+  pass  UVs in 0 to 1 Range: u: 0.0032 to 0.9968, v: 0.0775 to 0.9967
+  pass  Inverted UVs: 0
+  pass  Overlapping UVs: 0
+speaker: [180.0, 120.0, 260.0] mm, at most 0.00 mm from the size asked for; 2,043 pixels per meter
+stool: [340.0, 340.0, 450.0] mm, at most 0.00 mm from the size asked for; 1,543 pixels per meter
+jar: [94.0, 94.0, 130.0] mm, at most 0.00 mm from the size asked for; 3,777 pixels per meter
+
+models/jar.glb, auditor 1.0.4: 21 of 23 checks pass
+  pass  glTF Validator: Errors: 0, Warnings: 1, Hints: 0, Info: 0
+  pass  File Size: 300kb <= 5,120kb
+  pass  Triangle Count: 1,908 <= 100,000
+  pass  Material Count: 1 <= 5
+  pass  Node Count: 1 <= 5
+  pass  Mesh Count: 1 <= 5
+  pass  Primitive Count: 1 <= 5
+  pass  Root Node has Clean Transform: 
+  pass  Require Beveled Edges: 0 hard edges (>= 90 degrees)
+  pass  Require Manifold Edges: 0 non-manifold edges
+  pass  Overall Dimensions: (L:0.0940 x W:0.0940 x H:0.1300)
+  FAIL  Dimensions Match Product: 0.1300 < (0.1365 - 0.0041); 
+  pass  Maximum HSV color value for PBR safe colors: 203 <= 240
+  pass  Minimum HSV color value for PBR safe colors: 170 >= 30
+  pass  Texture Height <= Max: 1024 <= 2048
+  pass  Texture Height >= Min: 1024 >= 512
+  pass  Texture Width <= Max: 1024 <= 2048
+  pass  Texture Width >= Min: 1024 >= 512
+  pass  Texture Dimensions are Powers of 2: 
+  FAIL  Maximum Pixels per Meter: 14,266,692.702 > 100,000
+  pass  UVs in 0 to 1 Range: u: 0.0032 to 0.9968, v: 0.0775 to 0.9967
+  pass  Inverted UVs: 0
+  pass  Overlapping UVs: 0
+
+models/jar_raw.glb, auditor 1.0.4: 13 of 15 checks pass
+  pass  glTF Validator: Errors: 0, Warnings: 0, Hints: 0, Info: 3
+  pass  File Size: 122kb <= 5,120kb
+  pass  Triangle Count: 1,908 <= 100,000
+  pass  Material Count: 3 <= 5
+  pass  Node Count: 1 <= 5
+  pass  Mesh Count: 1 <= 5
+  pass  Primitive Count: 3 <= 5
+  pass  Root Node has Clean Transform: 
+  pass  Require Beveled Edges: 0 hard edges (>= 90 degrees)
+  pass  Require Manifold Edges: 0 non-manifold edges
+  pass  Overall Dimensions: (L:0.0940 x W:0.0940 x H:0.1300)
+  pass  Dimensions Match Product: Product Dimensions: (L: 0.0940 x W: 0.0940 x H: 0.1300) +/- 3.0000%
+  FAIL  UVs in 0 to 1 Range: u: -0.0000 to 1.0000, v: 0.0000 to 0.9900
+  FAIL  Inverted UVs: 594
+  pass  Overlapping UVs: 0
+ASSET AUDITOR PASS: 3 products, 22 of 23 checks each

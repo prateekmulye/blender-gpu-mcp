@@ -9,9 +9,12 @@
  {"claim": "Mattes changed after the model wrote them are refused", "test": "tests/footage.py", "line": "T.refused(\"cutout_load\", \"changed after\", name=\"subject\")"},
  {"claim": "A frame where the subject was lost is named", "test": "tests/footage.py", "line": "assert odd[\"look_at\"][0] == {\"frame\": 9, \"why\": \"nothing cut out\"}"},
  {"claim": "Mask shapes land where the frame says, on wide pictures too, and follow a track through a rendered animation", "test": "tests/footage.py", "line": "\"mask in the wrong place\""},
- {"claim": "A real segmentation model, run on this machine, is scored against the true edges", "test": "bench/cutouts.py", "line": "if same[worst] < least:"},
+ {"claim": "Clicked once, SAM 2.1 on this machine overlaps the true shape by at least 90% on the worst frame of three test shots", "test": "bench/cutouts.py", "line": "assert min(clicked, default=1) >= 0.9, clicked", "unit": "%", "times": 100, "headline": 14.7, "short": "One click cuts a subject out of the test footage, worst frame against the true shape"},
  {"claim": "When an object was hidden, the answer says which frames it could not follow", "test": "tests/footage.py", "line": "assert any(\"have no solve\" in w for w in sol[\"warnings\"]), sol"},
- {"claim": "Matrices are set the way describe shows them", "test": "tests/footage.py", "line": "# rows go in as rows"},
+ {"claim": "Matrices are set the way describe shows them", "test": "tests/footage.py", "line": "assert abs(matrix(T, \"Ghost\", 1)[0][3] - put[0][3]) < 1e-3"},
  {"claim": "A click on what to leave out keeps what was already right on that frame", "test": "tests/footage.py", "line": "assert all(abs(a - b) < 0.006 for a, b in zip(hint[\"box\"], want)), (hint, want)"},
- {"claim": "One click repairs a cut-out that took a shadow along", "test": "bench/cutouts.py", "line": "\"head, found by words, one click to repair\""}
+ {"claim": "One click repairs a cut-out that took a shadow along", "test": "bench/cutouts.py", "line": "assert min(repaired, default=1) >= 0.9, repaired", "unit": "%", "times": 100},
+ {"claim": "On three of four real handheld shots the camera solve misses by less than 1 pixel. The fourth, a bare floor with a shiny cabinet, fails", "test": "tests/real_footage.py", "line": "assert got[\"solve_error_px\"] < 1", "unit": "px", "short": "The camera solves to under a pixel on three of four real handheld shots", "headline": 14.6},
+ {"claim": "On those three shots the solved camera path stays within 5 cm of motion capture", "test": "tests/real_footage.py", "line": "assert got[\"worst_mm\"] < 50", "unit": "mm"},
+ {"claim": "When the solve misses by more than a pixel, the answer warns", "test": "tests/real_footage.py", "line": "assert missed[\"solve_error_px\"] > 1 and \"warning\" in missed"}
 ]

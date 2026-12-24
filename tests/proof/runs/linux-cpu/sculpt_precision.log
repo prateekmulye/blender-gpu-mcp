@@ -1,0 +1,22 @@
+Info: Saved as "autosave.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+MCP sculpt_probe refused: no base-surface vertex within max_distance
+MCP sculpt_micro_edit refused: seed position is stale; run sculpt_probe again
+MCP sculpt_micro_edit refused: seed_vertex must be between 0 and 11
+MCP sculpt_micro_edit refused: arguments.offset[2] must be at most 1
+sculpt_micro_edit takes: expected_seed_world*: [3 x number -10000..10000], name*: text, offset*: [3 x number -1..1], radius*: number 1e-6..10, seed_tolerance*: number 1e-9..1, seed_vertex*: whole number 0..1999999, dry_run: true|false
+MCP sculpt_micro_edit refused: micro edit requires a local, editable, single-user mesh
+MCP sculpt_micro_edit refused: base surface requires Object Mode with no modifiers or shape keys
+MCP sculpt_micro_edit refused: base surface requires Object Mode with no modifiers or shape keys
+MCP sculpt_micro_edit refused: world transform is singular
+MCP applied: {'backend': 'CPU', 'dry_run': False, 'max_displacement_nm': 50000, 'name': 'Patch', 'vertex_moves': 2}
+MCP sculpt_micro_edit refused: seed position is stale; run sculpt_probe again
+00:00.266  blend            | Read blend: "WORKSPACE/preview.blend"
+00:00.273  blend            | Read blend: "WORKSPACE/result.blend"
+Blender readback: 2 changed vertices, 50000 nm maximum, other coordinates byte-identical
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

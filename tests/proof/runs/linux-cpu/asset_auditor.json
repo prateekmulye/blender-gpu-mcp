@@ -1,0 +1,51 @@
+{
+ "suite": "tests/asset_auditor.py",
+ "command": "python3 tests/asset_auditor.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:32 UTC",
+ "seconds": 28,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "66538afb57eb01c1",
+ "product": "408efc6dcf44d7ee",
+ "calls": 69,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Three products pass 22 of the 23 checks of the Khronos glTF Asset Auditor that ran, with its recommended limits plus beveled and closed edges. The other one, pixels per meter, compares pixels per square meter with its limit (explained in the test)",
+   "line": "assert failed == {\"Maximum Pixels per Meter\"}",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A product built to a size in millimeters has that size in the exported file, as the Khronos auditor measures it",
+   "line": "assert off <= 0.1",
+   "times": 3,
+   "checks": [
+    {
+     "what": "off",
+     "measured": 0.0,
+     "is": "<=",
+     "limit": 0.1
+    }
+   ]
+  },
+  {
+   "claim": "The Khronos auditor's product check, 3% tolerance, accepts all three exports",
+   "line": "assert ran[\"Dimensions Match Product\"][0]",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "The auditor turns down the same file when the product is 5% taller",
+   "line": "assert not wrong[\"Dimensions Match Product\"][0]",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

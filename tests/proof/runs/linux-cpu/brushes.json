@@ -1,0 +1,77 @@
+{
+ "suite": "tests/brushes.py",
+ "command": "python3 tests/brushes.py target/release/blender-gpu-mcp",
+ "date": "2026-12-23 04:34 UTC",
+ "seconds": 8,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "ec0d4ade4aa8f79c",
+ "product": "408efc6dcf44d7ee",
+ "calls": 135,
+ "refused": 13,
+ "claims": [
+  {
+   "claim": "50 brushes are compared with strokes recorded from a mouse in Blender's window",
+   "line": "assert len(near_mouse) >= 48",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(near_mouse)",
+     "measured": 50,
+     "is": ">=",
+     "limit": 48
+    }
+   ]
+  },
+  {
+   "claim": "40 of the 50 change the surface by within 10% of what the mouse did",
+   "line": "assert within >= 40",
+   "times": 1,
+   "checks": [
+    {
+     "what": "within",
+     "measured": 40,
+     "is": ">=",
+     "limit": 40
+    }
+   ]
+  },
+  {
+   "claim": "Draw, Clay Strips, Crease Sharp and Pose strokes, done ten times, land within 0.5 mm on a 2 m ball",
+   "line": "assert apart < 0.0005",
+   "times": 1,
+   "checks": [
+    {
+     "what": "apart",
+     "measured": 0.000244949,
+     "is": "<",
+     "limit": 0.0005
+    }
+   ]
+  },
+  {
+   "claim": "Brushes that vary from run to run say so in the reply",
+   "line": "assert \"slightly differently each time\" in r[\"note\"], r",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "A refused stroke changes nothing, even when earlier strokes in the call were fine",
+   "line": "a refused call left its first stroke behind",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Paint survives a restore point",
+   "line": "the red paint was lost",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

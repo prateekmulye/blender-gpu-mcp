@@ -1,0 +1,260 @@
+{
+ "suite": "tests/surface.py",
+ "command": "python3 tests/surface.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:30 UTC",
+ "seconds": 96,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "4380f9c27d937e0e",
+ "product": "408efc6dcf44d7ee",
+ "calls": 115,
+ "refused": 15,
+ "claims": [
+  {
+   "claim": "surface_bake reproduces known colour, roughness, metallic, normal and glow values to about one 8-bit step",
+   "line": "assert near(mid(\"base_color\"), [srgb(0.2), srgb(0.5), srgb(0.05)], 0.005), mid(\"base_color\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "a mask amount runs from nothing (0) to everything (1) for noise, edges, cavity, up and low",
+   "line": "assert got == [0, 1], (by, got)",
+   "times": 5,
+   "checks": [
+    {
+     "what": "got",
+     "measured": [
+      0.0,
+      1.0
+     ],
+     "is": "==",
+     "limit": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "snow and dust land only on faces that look up",
+   "line": "assert is_red(a[0][\"current\"][128][128]) and not any(is_red(c) for r in a[1][\"current\"] for c in r)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "edge wear stays at the outside edges",
+   "line": "assert is_red(row[1]) and is_red(row[-2]) and not any(map(is_red, row[len(row) // 5:-len(row) // 5])), row[::8]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "dirt collects in inside corners and not at outside edges",
+   "line": "assert ends[\"cavity\"] == [True, False], ends",
+   "times": 1,
+   "checks": [
+    {
+     "what": "ends['cavity']",
+     "measured": [
+      true,
+      false
+     ],
+     "is": "==",
+     "limit": [
+      true,
+      false
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "grow spreads a layer over time",
+   "line": "assert grown[0] < 0.1 and grown[0] < grown[1] < grown[2] and grown[2] > 0.3, grown",
+   "times": 1,
+   "checks": [
+    {
+     "what": "grown[0]",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.0995941
+    },
+    {
+     "what": "grown[1]",
+     "measured": 0.0995941,
+     "is": "<",
+     "limit": 0.353989
+    },
+    {
+     "what": "grown[2]",
+     "measured": 0.353989,
+     "is": ">",
+     "limit": 0.3
+    }
+   ]
+  },
+  {
+   "claim": "evolve changes a pattern a little per frame and a lot over a second",
+   "line": "assert small > big + 6 and big < 25, (small, big)  # a little per frame, a lot over a second",
+   "times": 1,
+   "checks": [
+    {
+     "what": "small",
+     "measured": 35.4941,
+     "is": ">",
+     "limit": 24.1077
+    },
+    {
+     "what": "big",
+     "measured": 18.1077,
+     "is": "<",
+     "limit": 25
+    }
+   ]
+  },
+  {
+   "claim": "micro adds fine relief below the pattern's own size",
+   "line": "assert fine[1] > 1.5 * fine[0], fine",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fine[1]",
+     "measured": 0.316724,
+     "is": ">",
+     "limit": 0.276374
+    }
+   ]
+  },
+  {
+   "claim": "a baked material looks like the procedural one it came from",
+   "line": "assert same > 28, same",
+   "times": 1,
+   "checks": [
+    {
+     "what": "same",
+     "measured": 48.8863,
+     "is": ">",
+     "limit": 28
+    }
+   ]
+  },
+  {
+   "claim": "an exported GLB carries base colour, metallic-roughness, normal, occlusion and emission textures",
+   "line": "assert {\"baseColorTexture\", \"metallicRoughnessTexture\"} <= set(pbr) and {\"normalTexture\", \"occlusionTexture\", \"emissiveTexture\"} <= set(m), m",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "a detailed mesh's material bakes onto a simpler mesh",
+   "line": "assert share(read_png(b[\"textures\"][\"base_color\"]), is_red) > 0.95",
+   "times": 1,
+   "checks": [
+    {
+     "what": "share(read_png(b['textures']['base_color']), is_red)",
+     "measured": 1.0,
+     "is": ">",
+     "limit": 0.95
+    }
+   ]
+  },
+  {
+   "claim": "surface_bake refuses overlapping UVs",
+   "line": "tool(\"surface_bake\", ok=False, says=\"overlaps itself\", object=\"Fold\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "the render settings are put back after every bake and view",
+   "line": "assert not changed, changed",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "surface_tile removes the seam of a picture that does not tile",
+   "line": "assert t[\"seam_before\"] > 1.5 and t[\"seamless\"], t",
+   "times": 1,
+   "checks": [
+    {
+     "what": "t['seam_before']",
+     "measured": 13.479,
+     "is": ">",
+     "limit": 1.5
+    }
+   ]
+  },
+  {
+   "claim": "pictures from six sides reproduce the object from cameras that were never used",
+   "line": "assert min(held) > 26, held",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min(held)",
+     "measured": 43.089,
+     "is": ">",
+     "limit": 26
+    }
+   ]
+  },
+  {
+   "claim": "a sheet and single pictures give the same coverage",
+   "line": "assert abs(s[\"painted\"] - r[\"painted\"]) < 0.002, (s, r)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(s['painted'] - r['painted'])",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "surface_check fails when a picture is on the wrong side",
+   "line": "assert not tool(\"surface_check\", pack=\"head\")[\"pass\"]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "views with different exposure are matched",
+   "line": "assert d[\"after_match\"] < d[\"before_match\"] * 0.45, d",
+   "times": 1,
+   "checks": [
+    {
+     "what": "d['after_match']",
+     "measured": 0.0018,
+     "is": "<",
+     "limit": 0.01197
+    }
+   ]
+  },
+  {
+   "claim": "a surface hidden behind another in a picture is not painted by it",
+   "line": "assert all(c[2] > 0.5 and c[0] < 0.4 for c in patch), patch[0]",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "fill keeps paint that is already there",
+   "line": "assert moved < 0.004, moved",
+   "times": 1,
+   "checks": [
+    {
+     "what": "moved",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.004
+    }
+   ]
+  },
+  {
+   "claim": "surface_project refuses a mesh that changed since the pictures were made",
+   "line": "tool(\"surface_project\", ok=False, says=\"changed shape\", pack=\"head\", images=pics)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

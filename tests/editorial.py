@@ -6,11 +6,11 @@ Groups: otio, speeds, edl, animatic, foreign, ntsc, scenes, refuse, subtitles (d
 
 Every frame of the test footage carries its own number as black and white bars, so a rendered picture
 says which frame it shows. The files are read by small OTIO and EDL readers written here, which share no
-code with the add-on. With OTIO_PYTHON set to a Python that has opentimelineio and otio-cmx3600-adapter,
-the official readers check them too. Timecode inside media needs ffmpeg. Otherwise only the standard library.
+code with the add-on. The official readers check them too when this Python has opentimelineio and otio-cmx3600-adapter,
+or OTIO_PYTHON names a Python that does. Timecode inside media needs ffmpeg. Otherwise only the standard library.
 """
 # proof: {exe} {ws}
-import json, math, os, re, shutil, struct, subprocess, sys, wave, zlib
+import importlib.util, json, math, os, re, shutil, struct, subprocess, sys, wave, zlib
 from fractions import Fraction
 
 exe, top = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
@@ -212,9 +212,10 @@ def read_edl(path, base):
 
 def official(kind, path):
     """The same file through the official OpenTimelineIO library: the cut as [track, name, start, length, source start]."""
-    python = os.environ.get("OTIO_PYTHON")
+    here = all(importlib.util.find_spec(m) for m in ("opentimelineio", "otio_cmx3600_adapter"))
+    python = os.environ.get("OTIO_PYTHON") or (sys.executable if here else None)
     if not python:
-        print("SKIP the official OpenTimelineIO reader: OTIO_PYTHON is not set")
+        print("SKIP the official OpenTimelineIO reader: pip install opentimelineio otio-cmx3600-adapter")
         return None
     code = """
 import json, sys, opentimelineio as otio

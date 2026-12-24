@@ -1,0 +1,39 @@
+{
+ "suite": "tests/session_check.py",
+ "command": "python3 tests/session_check.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:33 UTC",
+ "seconds": 11,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "9275da4825d50442",
+ "product": "408efc6dcf44d7ee",
+ "calls": 137,
+ "refused": 13,
+ "claims": [
+  {
+   "claim": "After Blender crashes, the next call brings the scene back",
+   "line": "assert \"Blender restarted. Resumed the scene from the autosave\" in text, text",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The HTTP server refuses a wrong token",
+   "line": "assert hcall(1, \"tools/list\", token=\"x\" * 64)[0] == 401",
+   "times": 1,
+   "checks": [
+    {
+     "what": "hcall(1, 'tools/list', token='x' * 64)[0]",
+     "measured": 401,
+     "is": "==",
+     "limit": 401
+    }
+   ]
+  }
+ ]
+}

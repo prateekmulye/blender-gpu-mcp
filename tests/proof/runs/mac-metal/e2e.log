@@ -1,0 +1,701 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+tools/list is 25405 bytes
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+ok  reset_scene: {"ok":true}
+ok  import_model: {"imported":["Box","Linked"]}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  curve_new: {"kind":"bezier","name":"Path","points":2}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
+ok  text_new: {"characters":19,"name":"Title"}
+ok  curve_new: {"kind":"bezier","name":"Cable","points":2}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Title_mat"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Cable_mat"}
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["33216 triangles, budget 15000 (phone)"],"profile":"phone"},"collider":"non
+err export_model: over the phone budget, export rejected: 33216 triangles, budget 15000 (phone)
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["33216 triangles, budget 15000 (phone)"],"profile":"phone"},"collider":"non
+err export_model: over the phone budget, export rejected: 33216 triangles, budget 15000 (phone)
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box0","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box0_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box1","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box1_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box2","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box2_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box3","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box3_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box4","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box4_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box5","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box5_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box6","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box6_mat"}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box7","size":[1,1,1],"top":0.5}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Box7_mat"}
+ok  text_new: {"characters":1,"name":"Label"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Label_mat"}
+err export_model: over the phone budget, export rejected: 9 materials, budget 8 (phone)
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+err export_model: manifest belongs to another asset
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Heavy","size":[1,1,1],"top":0.5}
+err export_model: over the phone budget, export rejected: 16140 triangles, budget 15000 (phone)
+ok  reset_scene: {"ok":true}
+ok  import_model: {"imported":["Patch"]}
+err export_model: over the phone budget, export rejected: 4198391 bytes, budget 3145728 (phone)
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["4198393 bytes, budget 3145728 (phone)"],"profile":"phone"},"collider":"non
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["4197972 bytes, budget 3145728 (phone)"],"profile":"phone"},"collider":"non
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"
+err export_model: refusing to overwrite unrelated file TMP/bgmcp-proof-psvto
+ok  reset_scene: {"ok":true}
+ok  import_model: {"imported":["Patch"]}
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["4197972 bytes, budget 3145728 (phone)"],"profile":"phone"},"collider":"non
+ok  reset_scene: {"ok":true}
+ok  import_model: {"imported":["Patch"]}
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["texture 2048x1024, budget 1024 (phone)"],"profile":"phone"},"collider":"no
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+err export_model: over the phone budget, export rejected: texture 2048x1024, budget 1024 (phone)
+err export_model: manifest belongs to another asset
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"
+err export_model: refusing to overwrite unrelated file TMP/bgmcp-proof-psvto
+err export_model: output path is a link or a folder
+ok  reset_scene: {"ok":true}
+ok  import_model: {"imported":["Patch"]}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"
+err export_model: over the phone budget, export rejected: 5906184 bytes, budget 3145728 (phone)
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"
+err export_model: over the phone budget, export rejected: 5906607 bytes, budget 3145728 (phone)
+ok  reset_scene: {"ok":true}
+ok  import_model: {"imported":["Patch"]}
+ok  export_model: {"asset":{"budget":{"pass":false,"problems":["5901592 bytes, budget 3145728 (phone)"],"profile":"phone"},"collider":"non
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Box","size":[1,1,1],"top":0.5}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+err render_sprites: manifest belongs to another asset
+err render_sprites: manifest belongs to another asset
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+err export_model: manifest belongs to another asset
+err export_model: manifest belongs to another asset
+err render_sprites: no object named 'Missing'. The scene has: Box
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+err render_sprites: refusing to overwrite unrelated file TMP/bgmcp-proof-psvto
+err render_sprites: refusing to overwrite unrelated file TMP/bgmcp-proof-psvto
+err render_sprites: unrelated manifest file
+err render_sprites: refusing to overwrite unrelated file TMP/bgmcp-proof-psvto
+err render_sprites: refusing to overwrite unrelated file TMP/bgmcp-proof-psvto
+err render_sprites: export target must be a regular file
+err render_sprites: output path is a link or a folder
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":0,"location":[0,0,0.5],"name":"Crate","size":[1,1,1],"top":1}
+ok  add_modifier: {"applied":false,"modifier":"bevel","name":"Crate"}
+ok  set_material: {"applied":["base_color","metallic","roughness"],"material":"Crate_mat"}
+ok  add_primitive: {"bottom":1.075,"location":[0,0,1.3],"name":"Gem","size":[0.428,0.45,0.45],"top":1.525}
+ok  set_material: {"applied":["base_color","metallic","roughness","emission","dispersion","thin_film_thickness","transmission"],"material"
+ok  shade: {"mode":"smooth","name":"Gem"}
+ok  batch: 0 ok add_light name=Sun
+err batch: 0 ERR transform: no object named 'Nope'. The scene has: Crate, Gem, Sun, Camera
+err batch: a batch cannot contain another batch
+ok  list_objects: {"objects":[{"location":[0,0,0.5],"materials":["Crate_mat"],"modifiers":["BEVEL"],"name":"Crate","rotation_deg":[0,0,0],
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+err toolsets: unknown toolset(s) ["no_such_set"]; known: core, compact, sculpt, brushes, advanced, precision, modeling, uv, render, vf
+ok  set_timeline: {"fps":12,"frame_end":24,"frame_start":1}
+ok  keyframe: {"frame":1,"keyed":["location","rotation_deg"],"name":"Gem"}
+ok  keyframe: {"frame":13,"keyed":["location","rotation_deg"],"name":"Gem"}
+ok  keyframe: {"frame":24,"keyed":["location","rotation_deg"],"name":"Gem"}
+ok  render: {"device":{"backend":"METAL","device":"GPU","gpus":["Apple M5 Pro (GPU - 16 cores)"]},"engine":"cycles","output":"render
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"convex","coordinates":{"forward":"+Z","unit
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Floor","size":[50,50,0],"top":0}
+ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Floor.001","note":"Floor already existed, so this is a second object called Floor
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  delete_object: {"deleted":true}
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Walker","size":[1,1,1],"top":0.5}
+ok  keyframe: {"frame":1,"keyed":["location","scale"],"name":"Walker"}
+ok  keyframe: {"frame":2,"keyed":["location","scale"],"name":"Walker"}
+ok  keyframe: {"frame":3,"keyed":["location","scale"],"name":"Walker"}
+ok  set_timeline: {"fps":24,"frame_end":3,"frame_start":1}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  set_props: {"set":["use_multiview"],"target":"scene/render"}
+ok  set_props: {"set":["views_format"],"target":"scene/render/image_settings"}
+ok  set_props: {"set":["file_suffix"],"target":"scene/render/views/left"}
+ok  set_props: {"set":["file_suffix"],"target":"scene/render/views/right"}
+ok  describe: {"props":{"color_mode":{"desc":"Choose BW for saving grayscale images, RGB for saving red, green and blue channels, and 
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+err render_animation: frame output paths collide. Choose distinct view suffixes.
+ok  describe: {"props":{"color_mode":{"desc":"Choose BW for saving grayscale images, RGB for saving red, green and blue channels, and 
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  set_props: {"set":["use_multiview"],"target":"scene/render"}
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Walker","rotation_deg":[0,0,0],"scale":[1,1,1],"ty
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  render_settings: {"fps":24,"frames":[1,3],"look":"None","set":["motion_blur"],"view":"AgX"}
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  markers: {"markers":[{"camera":"Camera","frame":1,"name":"Cut"}]}
+ok  set_props: {"set":["pixel_aspect_y","use_multiview"],"target":"scene/render"}
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  markers: {"markers":[{"camera":"Camera","frame":1,"name":"Cut"}]}
+ok  add_primitive: {"bottom":-2.5,"location":[0,0,0],"name":"Occluder","size":[5,5,5],"top":2.5}
+ok  animate: {"curves":1,"frames":[1,3],"keys":2,"path":"hide_render","prop":"hide_render","target":"objects/Occluder"}
+err render_sprites: animated visibility makes excluded object 'Occluder' visible at frame 1
+ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"}
+ok  markers: {"markers":[{"camera":"Camera","frame":1,"name":"Cut"}]}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+err gp_new: gp_new is in the grease_pencil toolset. Enable it first: toolsets {"enable":["grease_pencil"]}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  gp_new: {"layer":"Ink","material":"Doodle_ink","name":"Doodle","plane":"front"}
+ok  gp_material: {"fill":true,"index":1,"material":"Sun","stroke":true}
+ok  gp_draw: {"added":5,"frame":1,"layer":"Ink","object":"Doodle","points":93,"strokes_in_frame":5}
+ok  gp_frames: {"frames":[1,5],"layer":"Ink"}
+ok  gp_draw: {"added":1,"frame":5,"layer":"Ink","object":"Doodle","points":48,"strokes_in_frame":6}
+ok  gp_layer: {"blend_mode":"ADD","hide":false,"layer":"Glow","layers":["Ink","Glow"],"opacity":0.5}
+ok  gp_modifier: {"modifier":"smooth","object":"Doodle","type":"GREASE_PENCIL_SMOOTH"}
+ok  gp_info: {"layers":[{"blend_mode":"REGULAR","frames":[{"frame":1,"points":93,"strokes":5},{"frame":5,"points":141,"strokes":6}],"
+err gp_draw: arguments.strokes[0].points needs at least 2 items
+err gp_draw: Doodle has no material 'Nope'; add it with gp_material first
+err gp_draw: arguments.strokes[0].python is not a known argument
+err gp_frames: layer 'Ink' has no frame 99; frames: [1, 5]
+err gp_draw: Doodle has no material 'Nope'; add it with gp_material first
+err gp_modifier: no object named 'Nope'. The scene has: Doodle
+ok  gp_info: {"layers":[{"blend_mode":"REGULAR","frames":[{"frame":1,"points":93,"strokes":5},{"frame":5,"points":141,"strokes":6}],"
+ok  add_primitive: {"bottom":-1.6,"location":[0,3,-1.5],"name":"Box","size":[0.2,0.2,0.2],"top":-1.4}
+err gp_draw: Box is not a Grease Pencil object
+ok  delete_object: {"deleted":true}
+ok  set_camera: {"camera":"Camera","projection":"orthographic"}
+ok  set_world: {"world":"World"}
+ok  render: {"device":{"backend":"METAL","device":"GPU","gpus":["Apple M5 Pro (GPU - 16 cores)"]},"engine":"cycles","output":"render
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/doodle_eevee.png","seconds":0.
+ok  render_sprites: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"coordinates":{"forward":"+Z","units":"meters","up":"+Y"}
+ok  gp_new: {"layer":"Ink","material":"Outline_ink","name":"Outline","plane":"front"}
+ok  add_primitive: {"bottom":-0.4922,"location":[0,2,0],"name":"Suz","size":[1.3672,0.8516,0.9844],"top":0.4922}
+ok  gp_modifier: {"modifier":"line_art","object":"Outline","type":"LINEART"}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+err gp_info: gp_info is in the grease_pencil toolset. Enable it first: toolsets {"enable":["grease_pencil"]}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Block","size":[1,1,1],"top":0.5}
+err sculpt_stroke: Block has only 8 vertices; run sculpt_prepare first
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Head","size":[1,1,1],"top":0.5}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
+ok  sculpt_prepare: {"faces":5310,"method":"voxel","name":"Head","note":"the old UV map no longer fits the new mesh and was removed; unwrap 
+ok  sculpt_stroke: {"dabs":50,"name":"Head","strokes":5,"vertex_moves":6534}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
+ok  sculpt_detail: {"applied":true,"name":"Head","texture":"voronoi"}
+ok  sculpt_lowpoly: {"name":"HeadLow","source_triangles":10620,"triangles":800,"uvs":"none (bake_normals will unwrap)"}
+ok  bake_normals: {"high":"Head","low":"HeadLow","material":"HeadLow_mat","output":"textures/head_normal.png","size":256}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"phone"},"collider":"none","coordinates":{"forward":"+Z","units"
+err sculpt_stroke: arguments.strokes[0].brush must be one of "draw", "clay", "inflate", "smooth", "flatten", "pinch", "crease", "grab"
+err sculpt_stroke: arguments.strokes[0].path needs at least 1 items
+err sculpt_stroke: arguments.symmetry[0] must be one of "x", "y", "z"
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
+err sculpt_prepare: voxel_size 0.001 would make about 3,618,893 vertices; the limit is 2,000,000. Try 0.0016 or larger
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
+err bake_normals: high and low must be different objects
+err bake_normals: arguments.size must be one of 64, 128, 256, 512, 1024, 2048, 4096
+err bake_normals: path "../x.png" is not allowed
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+err describe: describe is in the advanced toolset. Enable it first: toolsets {"enable":["advanced"]}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-1,"location":[0,0,0],"name":"Card","size":[2,2,2],"top":1}
+ok  describe: {"items":["GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY","DATA_TRANSFER","MESH_CACHE","MESH_SEQUENCE_CACHE","NORMAL_EDIT","WEIG
+ok  describe: {"items":["GeometryNodeInputCurveHandlePositions","GeometryNodeInputPosition","GeometryNodeSetCurveHandlePositions","Geo
+ok  describe: {"inputs":[{"default":0.5,"name":"Value","type":"Float"},{"default":0.5,"name":"Value","type":"Float"}],"node":"ShaderNo
+ok  describe: {"desc":"Cut into selected items at an angle to create bevel or chamfer","op":"mesh.bevel","props":{"affect":{"desc":"Af
+ok  describe: {"items":["mesh.attribute_set","mesh.average_normals","mesh.beautify_fill","mesh.bevel","mesh.bisect","mesh.blend_from_s
+err describe: target must start with scene or one of: actions, armatures, brushes, cameras, collections, curves, fonts, grease_pencils
+err describe: filepath cannot be reached through this tool
+err describe: objects/Card/nope: 'nope' is not a property here
+err describe: target must start with scene or one of: actions, armatures, brushes, cameras, collections, curves, fonts, grease_pencils
+ok  set_props: {"set":["resolution_percentage","resolution_x","resolution_y"],"target":"scene/render"}
+err set_props: scene/render.filepath holds a file path or code and cannot be set here
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+err set_props: scene/camera/data.custom_bytecode holds a file path or code and cannot be set here
+err set_props: scene/camera/data.custom_filepath holds a file path or code and cannot be set here
+err set_props: scene/render.resolution_y must be between 4 and 65536
+err set_props: scene/render: no setting named 'no_such_setting'; use describe to list them
+err set_props: scene/cycles.device must be one of: CPU, GPU
+ok  describe: {"props":{"resolution_x":{"desc":"Number of horizontal pixels in the rendered image","max":65536,"min":4,"subtype":"pixe
+ok  node_graph: {"created":["em","out"],"linked":1,"links":1,"nodes":2,"tree":"materials/Glow"}
+ok  set_props: {"set":["active_material"],"target":"objects/Card"}
+err node_graph: nodes[0]: 'ShaderNodeScript' is not a node type allowed in a ShaderNodeTree (describe {"types":"...node"} lists them)
+err node_graph: links[0]: no node named 'ghost'
+err node_graph: nodes[0]: 'GeometryNodeImportOBJ' is not a node type allowed in a GeometryNodeTree (describe {"types":"...node"} lists t
+ok  describe: {"items":["em","out"],"n":2,"target":"materials/Glow/node_tree/nodes"}
+err describe: node_groups/Reader: nothing named 'Reader'
+ok  set_camera: {"camera":"Camera","projection":"orthographic"}
+ok  set_world: {"world":"World"}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/glow.png","seconds":0.031}
+ok  modifier: {"applied":false,"modifier":"Bevel","object":"Card","set":["limit_method","segments","width"],"type":"BEVEL"}
+err modifier: Bevel.001.segments must be between 1 and 100 (Blender's normal range; pass beyond_soft true to go further)
+err modifier: type must be a Blender modifier type such as BEVEL, NODES, BOOLEAN; describe {"types":"modifier"} lists all 83
+err modifier: Subsurf.quality must be a number
+ok  describe: {"items":["Bevel"],"n":1,"target":"objects/Card/modifiers"}
+ok  node_graph: {"created":["in","out","move","xyz"],"linked":4,"links":4,"nodes":4,"tree":"node_groups/Lift"}
+ok  modifier: {"applied":false,"modifier":"Nodes","object":"Card","set":["Height"],"type":"NODES"}
+err modifier: node group has no input 'Depth'; inputs: Geometry, Height
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
+ok  add_primitive: {"bottom":-0.15,"location":[2,0,0],"name":"Ball","size":[0.2853,0.3,0.3],"top":0.15}
+ok  constraint: {"bone":null,"constraint":"Copy Location","object":"Ball","set":["target","use_z"]}
+err constraint: type must be a constraint type such as COPY_LOCATION, TRACK_TO, CHILD_OF, IK; describe {"types":"constraint"} lists all 
+err constraint: materials/Glow is not a Object
+ok  describe: {"items":["Copy Location"],"n":1,"target":"objects/Ball/constraints"}
+ok  describe: {"props":{"vertices":{"desc":"Vertices of the mesh","readonly":true,"type":"collection","value":{"items":["0","1","2","3
+ok  run_op: {"mesh":{"faces":54,"object":"Card","verts":56},"op":"mesh.subdivide","result":"FINISHED"}
+ok  run_op: {"mesh":{"faces":108,"object":"Card","verts":112},"op":"mesh.extrude_region_move","result":"FINISHED"}
+err run_op: wm operators are not allowed (files, scripts, preferences, UI and window operators are off)
+err run_op: node.add_node is not allowed
+err run_op: script operators are not allowed (files, scripts, preferences, UI and window operators are off)
+err run_op: preferences operators are not allowed (files, scripts, preferences, UI and window operators are off)
+err run_op: export_scene operators are not allowed (files, scripts, preferences, UI and window operators are off)
+err run_op: image operators are not allowed (files, scripts, preferences, UI and window operators are off)
+err run_op: anim.driver_button_add is not allowed
+err run_op: no operator mesh.nonexistent
+err run_op: os operators are not allowed (files, scripts, preferences, UI and window operators are off)
+err run_op: camera.preset_add is not allowed
+err run_op: font.text_paste is not allowed
+err run_op: object.paste_transform is not allowed
+err run_op: view3d.copybuffer is not allowed
+err run_op: node.add_group_asset is not allowed
+err run_op: collection.exporter_export is not allowed
+err run_op: fluid.bake_all is not allowed
+err run_op: ptcache.bake is not allowed
+err run_op: object.ocean_bake is not allowed
+err run_op: object.geometry_node_bake_single is not allowed
+err run_op: mesh.bevel cannot run here (wrong mode, object type or selection)
+err run_op: mesh.subdivide.number_cuts must be between 1 and 100
+ok  run_op: {"mesh":{"faces":108,"object":"Card","verts":112},"op":"object.shade_smooth","result":"FINISHED"}
+ok  batch: 0 ok set_props
+ok  reset_scene: {"ok":true}
+ok  describe: {"items":[],"n":0,"target":"objects"}
+ok  describe: {"items":[],"n":0,"target":"meshes"}
+ok  describe: {"items":[],"n":0,"target":"pointclouds"}
+err import_model: .ply file does not contain a Gaussian splat
+ok  describe: {"items":[],"n":0,"target":"objects"}
+ok  describe: {"items":[],"n":0,"target":"meshes"}
+ok  describe: {"items":[],"n":0,"target":"pointclouds"}
+ok  import_model: {"imported":["triangle"]}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"triangle","rotation_deg":[0,0,0],"scale":[1,1,1],"
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  import_model: {"imported":["gaussian"]}
+ok  describe: {"props":{"attributes":{"desc":"Geometry attributes","readonly":true,"type":"collection","value":{"items":["position","r
+ok  import_model: {"imported":["packed"]}
+ok  describe: {"props":{"attributes":{"desc":"Geometry attributes","readonly":true,"type":"collection","value":{"items":["position","r
+ok  describe: {"items":["gaussian","packed","triangle"],"n":3,"target":"objects"}
+ok  describe: {"items":["triangle"],"n":1,"target":"meshes"}
+ok  describe: {"items":["gaussian","packed"],"n":2,"target":"pointclouds"}
+err import_model: .ply file does not contain a Gaussian splat
+ok  describe: {"items":["gaussian","packed","triangle"],"n":3,"target":"objects"}
+ok  describe: {"items":["triangle"],"n":1,"target":"meshes"}
+ok  describe: {"items":["gaussian","packed"],"n":2,"target":"pointclouds"}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+err armature_new: armature_new is in the animation toolset. Enable it first: toolsets {"enable":["animation"]}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Probe","size":[1,1,1],"top":0.5}
+ok  animate: {"curves":1,"frames":[1,11],"keys":2,"path":"location","prop":"location","target":"objects/Probe"}
+ok  animate: {"curves":1,"frames":[1,11],"keys":2,"path":"location","prop":"location","target":"objects/Probe"}
+ok  set_timeline: {"fps":24,"frame_end":11,"frame_start":6}
+ok  list_objects: {"objects":[{"location":[5,0,0],"materials":[],"modifiers":[],"name":"Probe","rotation_deg":[0,0,0],"scale":[1,1,1],"typ
+err shape_key: no vertices are inside the region or vertex group
+ok  describe: {"items":[],"n":0,"target":"shape_keys"}
+ok  modifier: {"applied":false,"modifier":"Wave","object":"Probe","set":[],"type":"WAVE"}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  sim_to_keys: {"frames":[1,3],"shape_keyed":{"Probe":3},"step":1}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":0.5,"location":[0,0,1],"name":"Limb","size":[1,1,1],"top":1.5}
+ok  set_props: {"set":["scale"],"target":"objects/Limb"}
+ok  run_op: {"mesh":{"faces":34,"object":"Limb","verts":64},"op":"object.transform_apply","result":"FINISHED"}
+ok  run_op: {"mesh":{"faces":2594,"object":"Limb","verts":2880},"op":"mesh.subdivide","result":"FINISHED"}
+err armature_new: bones[0]: parent 'ghost' must be listed earlier
+err armature_new: bones[0]: head and tail must differ
+err describe: objects/Rig: nothing named 'Rig'
+ok  armature_new: {"bones":["upper","lower"],"name":"Rig"}
+ok  rig_bind: {"armature":"Rig","meshes":{"Limb":{"unweighted_vertices":0,"weighted":{"lower":1728,"upper":1728}}},"weights":"auto"}
+err rig_bind: Limb is already bound to an armature
+err pose_keys: keys[0]: no bone named 'ghost'
+ok  pose_keys: {"action":"Wave","armature":"Rig","channels":3,"frames":[1,40],"keys":3}
+ok  shape_key: {"animate_with":{"prop":"value","target":"shape_keys/Key/key_blocks/Bulge"},"keys":["Basis","Bulge"],"moved_vertices":25
+err shape_key: Limb already has a shape key 'Bulge'
+err shape_key: no vertices are inside the region or vertex group
+ok  animate: {"curves":1,"frames":[1,40],"keys":3,"path":"key_blocks[\"Bulge\"].value","prop":"value","target":"shape_keys/Key/key_bl
+err animate: keys[0][1] must be between 0.0 and 1.0
+err animate: name cannot be animated
+err animate: filepath cannot be animated
+ok  set_props: {"set":["frame_current"],"target":"scene"}
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","unit
+ok  set_props: {"set":["frame_current"],"target":"scene"}
+... 167 lines left out ...
+ok  add_primitive: {"bottom":0,"location":[30,0,1],"name":"SmokeBox","size":[2,2,2],"top":2}
+ok  add_primitive: {"bottom":0.25,"location":[30,0,0.4],"name":"Burner","size":[0.2853,0.3,0.3],"top":0.55}
+err fluid: flows[0]: a gas domain needs smoke/fire/both flows
+err fluid: flows[0] does not take bogus
+err fluid: a flow cannot be the domain
+ok  fluid: {"domain":"SmokeBox","effectors":[],"flows":["Burner"],"frames":[1,5],"kind":"gas","resolution":16}
+ok  bake_physics: {"at_last_frame":[{"location":[20,0,0],"object":"Ground","vertices":4,"z_range":[0,0]},{"location":[18,0,3],"object":"Ch
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  add_primitive: {"bottom":-1.0772,"location":[98.4278,6.3538,-0.3901],"name":"Feat0","size":[1.3008,1.1518,1.3741],"top":0.2969}
+ok  add_primitive: {"bottom":-1.3119,"location":[97.079,8.6998,-0.7219],"name":"Feat1","size":[1.2568,1.0994,1.18],"top":-0.1319}
+ok  add_primitive: {"bottom":-0.1899,"location":[102.0188,5.8108,0.4172],"name":"Feat2","size":[1.3612,1.3507,1.2142],"top":1.0243}
+ok  add_primitive: {"bottom":-0.0696,"location":[100.1391,7.93,0.5142],"name":"Feat3","size":[1.3835,1.2843,1.1676],"top":1.0981}
+ok  add_primitive: {"bottom":0.4276,"location":[98.8076,2.2481,1.0966],"name":"Feat4","size":[1.3503,1.2505,1.338],"top":1.7656}
+ok  add_primitive: {"bottom":-0.9994,"location":[101.2848,9.3688,-0.3151],"name":"Feat5","size":[1.3214,1.2456,1.3687],"top":0.3692}
+ok  add_primitive: {"bottom":-1.6858,"location":[102.2732,2.7796,-1.0921],"name":"Feat6","size":[1.2602,1.0838,1.1875],"top":-0.4984}
+ok  add_primitive: {"bottom":-0.612,"location":[100.7599,4.4082,0.0217],"name":"Feat7","size":[1.3384,1.2015,1.2674],"top":0.6554}
+ok  add_primitive: {"bottom":-0.1135,"location":[100.5055,9.2336,0.5459],"name":"Feat8","size":[1.1274,1.1367,1.3188],"top":1.2053}
+ok  uv_unwrap: {"method":"cube","objects":[{"at_texture_px":1024,"coverage":0.2403,"coverage_method":"summed_triangle_area_estimate","i
+ok  uv_checker: {"checker":true,"objects":["Feat0","Feat1","Feat2","Feat3","Feat4","Feat5","Feat6","Feat7","Feat8"]}
+ok  world_sky: {"kind":"color","world":"World.002"}
+ok  set_camera: {"camera":"Camera","projection":"perspective"}
+ok  keyframe: {"frame":1,"keyed":["location"],"name":"Camera"}
+ok  keyframe: {"frame":24,"keyed":["location"],"name":"Camera"}
+ok  render_animation: {"device":"GPU","engine":"eevee","files":["footage/shot_0001.png","footage/shot_0002.png","footage/shot_0003.png","foota
+ok  clip_load: {"clip":"Shot","frames":24,"size":[480,270],"source":"sequence","start_frame":1}
+err clip_load: footage/missing_0001.png does not exist
+err clip_load: path "../outside.png" is not allowed
+ok  track_features: {"clip":"Shot","details":[{"correlation":0.944,"frames":[1,24],"moved_px":[-189.7,-23.6],"track":"Track.000"},{"correlat
+err track_features: frames must be [start, end] clip frames, end after start, at most 2000
+err track_features: no movie clip named 'Nope' (clip_load first)
+ok  clean_tracks: {"clip":"Shot","disabled":1,"kept":32,"names":["Track.003"]}
+ok  track_to_empty: {"empty":"Track.000 empty","frames":[1,24],"keys":24}
+err track_to_empty: Shot has no track 'NoSuchTrack'
+ok  mask: {"layers":2,"mask":"Hole","points":8}
+err mask: a mask named 'Hole' exists (replace: true to rebuild it)
+err mask: arguments.shapes[0].points needs at least 3 items
+err mask: Shot has no track 'Ghost'
+ok  mask: {"layers":1,"mask":"Follow","points":4}
+ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["mask"],"nodes":4,"source":"render"}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/mask.png","seconds":0.065}
+ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["over_clip","vignette"],"nodes":8,"source":"render"}
+ok  compositor: {"compositor":"Compositor (bgmcp)","effects":["keying"],"nodes":3,"source":"Shot"}
+err compositor: effects[0]: no mask named 'Nope'
+err compositor: no movie clip named 'Nope'
+ok  compositor: {"compositor":"off"}
+ok  solve_camera: {"cameras":24,"clip":"Shot","dropped_tracks":9,"first_error_px":1.492,"focal_mm":35,"kept_tracks":23,"solve_error_px":0.
+ok  track_info: {"clip":"Shot","details":[{"end":[0.1079,0.6552],"error":0.241,"frames":[1,24],"markers":24,"start":[0.5031,0.7426],"tra
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+ok  storyboard: {"animatic":"Animatic","animatic_frames":[1,24],"frames":[1,24],"scene":"Scene","shots":[{"camera":"Wide cam","frames":[
+err storyboard: shot name 'A' is used twice
+err storyboard: shots[0] does not take zoom
+ok  scene_use: {"frames":[1,24],"scene":"Animatic","scenes":["Animatic","Scene"],"size":[480,270]}
+err scene_use: no scene named 'NoSuchScene' (create: true to make one)
+ok  vse_info: {"fps":12,"frames":[1,24],"markers":[],"scene":"Animatic","strips":[{"camera":"Wide cam","channel":1,"frames":[1,17],"na
+ok  strip_add: {"channel":6,"frames":[1,25],"name":"Music","source":"audio/tone.wav","type":"sound"}
+ok  strip_add: {"channel":7,"frames":[1,25],"name":"Footage","type":"image"}
+ok  strip_edit: {"channel":7,"frames":[1,25],"name":"Footage","type":"image"}
+ok  strip_add: {"channel":8,"frames":[20,23],"name":"CrateClip","source":"anim/crate.mp4","type":"movie"}
+ok  strip_add: {"channel":9,"frames":[1,11],"name":"Title","text":"ZIBBLE","type":"text"}
+err strip_add: audio/missing.wav does not exist
+err strip_add: a strip named 'Title' exists
+err strip_add: scene must name another scene
+ok  strip_edit: {"channel":6,"frames":[1,25],"name":"Music","source":"audio/tone.wav","type":"sound"}
+err strip_edit: give at least one change
+err strip_edit: pan is for sound strips
+ok  strip_split: {"left":{"channel":6,"frames":[1,12],"name":"Music","source":"audio/tone.wav","type":"sound"},"right":{"channel":6,"fram
+err strip_split: frame must be inside the strip (2-11)
+ok  strip_add: {"channel":10,"frames":[1,11],"name":"Red","type":"color"}
+ok  strip_add: {"channel":10,"frames":[11,21],"name":"Blue","type":"color"}
+ok  transition: {"frames":[7,11],"kind":"wipe","to_start":7,"transition":"Wipe Red>Blue"}
+ok  strip_edit: {"removed":"Red"}
+ok  markers: {"markers":[{"frame":6,"name":"beat"}]}
+ok  render_animation: {"bytes":59073,"codec":"H264","device":"CPU","engine":"workbench","fps":12,"fps_base":1.0,"frames":24,"seconds":0.5,"vid
+ok  scene_use: {"frames":[1,24],"scene":"Turn","scenes":["Animatic","Scene","Turn"],"size":[160,90]}
+ok  set_timeline: {"fps":24,"frame_end":48,"frame_start":1}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Spinner","size":[1,1,1],"top":0.5}
+ok  keyframe: {"frame":1,"keyed":["rotation_deg"],"name":"Spinner"}
+ok  keyframe: {"frame":48,"keyed":["rotation_deg"],"name":"Spinner"}
+ok  set_camera: {"camera":"Camera.002","projection":"perspective"}
+ok  add_light: {"name":"Rim"}
+ok  gpu_info: {"backend":"METAL","device":"GPU","gpus":["Apple M5 Pro (GPU - 16 cores)"]}
+ok  render: {"device":{"backend":"METAL","device":"GPU","gpus":["Apple M5 Pro (GPU - 16 cores)"]},"engine":"cycles","output":"anim/s
+ok  scene_use: {"frames":[1,48],"scene":"Sync","scenes":["Animatic","Scene","Sync","Turn"],"size":[64,64]}
+ok  strip_add: {"channel":1,"frames":[1,49],"name":"Turntable","scene":"Turn","type":"scene"}
+ok  strip_add: {"channel":2,"frames":[13,16],"name":"Flash13","type":"color"}
+ok  strip_add: {"channel":3,"frames":[13,16],"name":"Beep13","source":"audio/cue.wav","type":"sound"}
+ok  strip_add: {"channel":2,"frames":[37,40],"name":"Flash37","type":"color"}
+ok  strip_add: {"channel":3,"frames":[37,40],"name":"Beep37","source":"audio/cue.wav","type":"sound"}
+err render_animation: Video requires step=1 to preserve timing. Use frames for stepped image sequences.
+ok  render_animation: {"bytes":17309,"codec":"H264","device":"GPU","engine":"cycles","fps":24,"fps_base":1.0,"frames":48,"seconds":12.15,"vide
+ok  scene_use: {"frames":[1,24],"scene":"Scene","scenes":["Animatic","Scene","Sync","Turn"],"size":[480,270]}
+ok  toolsets: {"toolsets":[{"about":"Scene, mesh primitives, materials, modifiers, lights, camera, keyframes, render, glTF and sprite 
+err export_model: path "../escape.glb" is not allowed
+err export_model: paths must be relative, with forward slashes
+err render: arguments.width must be at most 4096
+err add_primitive: arguments.python is not a known argument
+err import_model: models/missing.glb does not exist
+ok  save_blend: {"output":"crate.blend"}
+ok  list_workspace: {"files":[{"bytes":180,"path":"triangle.ply"},{"bytes":1265,"path":"seed.gltf"},{"bytes":10669,"path":"Noise map.png"},{
+Noise map.png
+anim/animatic.mp4
+anim/crate.mp4
+anim/crate_0001.jpg
+anim/crate_0001.png
+anim/crate_0001_L.png
+anim/crate_0001_R.png
+anim/crate_0002.png
+anim/crate_0002_L.png
+anim/crate_0002_R.png
+anim/crate_0003.png
+anim/crate_0004.png
+anim/crate_notes.txt
+anim/cues.mp4
+anim/custom-rate.mp4
+anim/spinner.png
+atlas-ownership/hero.asset.json
+atlas-ownership/hero.json
+atlas-ownership/hero.png
+atlas-ownership/invalid.asset.json
+atlas-ownership/orphan.json
+atlas-ownership/same.asset.json
+atlas-ownership/same.glb
+atlas-ownership/unrelated.png
+audio/cue.wav
+audio/tone.wav
+copy/Noise map.png
+copy/model.bin
+copy/model.glb
+copy/model.gltf
+copy/rebuilt.asset.json
+copy/rebuilt.glb
+crate.blend
+footage/shot_0001.png
+footage/shot_0002.png
+footage/shot_0003.png
+footage/shot_0004.png
+footage/shot_0005.png
+footage/shot_0006.png
+footage/shot_0007.png
+footage/shot_0008.png
+footage/shot_0009.png
+footage/shot_0010.png
+footage/shot_0011.png
+footage/shot_0012.png
+footage/shot_0013.png
+footage/shot_0014.png
+footage/shot_0015.png
+footage/shot_0016.png
+footage/shot_0017.png
+footage/shot_0018.png
+footage/shot_0019.png
+footage/shot_0020.png
+footage/shot_0021.png
+footage/shot_0022.png
+footage/shot_0023.png
+footage/shot_0024.png
+gaussian.ply
+geometry/empty.asset.json
+geometry/empty.gltf
+geometry/packed.asset.json
+geometry/packed.glb
+geometry/split.asset.json
+geometry/split.bin
+geometry/split.gltf
+linked.gltf
+linked/boxes.asset.json
+linked/boxes.bin
+linked/boxes.gltf
+models/card.asset.json
+models/card.glb
+models/checker-auto.asset.json
+models/checker-auto.glb
+models/checker-jpeg.asset.json
+models/checker-jpeg.glb
+models/crate.asset.json
+models/crate.glb
+models/crate2.asset.json
+models/crate2.glb
+models/head0.asset.json
+models/head0.glb
+models/head1.asset.json
+models/head1.glb
+models/head2.asset.json
+models/head2.glb
+models/head_low.asset.json
+models/head_low.glb
+models/limb.asset.json
+models/limb.glb
+models/limb_mid.asset.json
+models/limb_mid.glb
+models/ocean.asset.json
+models/ocean.glb
+models/vfx.asset.json
+models/vfx.glb
+other/Noise map.png
+packed.spz
+passes/crate.exr
+portable/Noise map.png
+portable/Noise map.webp
+portable/auto.asset.json
+portable/auto.glb
+portable/input.gltf
+portable/none.asset.json
+portable/none.glb
+portable/packed.asset.json
+portable/packed.glb
+portable/split.asset.json
+portable/split.bin
+portable/split.gltf
+renders/crate.png
+renders/crate2_checker.png
+renders/doodle_cycles.png
+renders/doodle_eevee.png
+renders/glow.png
+renders/mask.png
+renders/tint.png
+renders/tt_after_0001.png
+renders/tt_before_0001.png
+seed.asset.json
+seed.bin
+seed.gltf
+single/model.asset.json
+single/model.glb
+split/Noise map.png
+split/model.asset.json
+split/model.bin
+split/model.gltf
+sprites/crate.asset.json
+sprites/crate.json
+sprites/crate.png
+sprites/doodle.asset.json
+sprites/doodle.json
+sprites/doodle.png
+sprites/floor.asset.json
+sprites/floor.json
+sprites/floor.png
+sprites/gem.asset.json
+sprites/gem.json
+sprites/gem.png
+sprites/limb.asset.json
+sprites/limb.json
+sprites/limb.png
+sprites/sharp.asset.json
+sprites/sharp.json
+sprites/sharp.png
+sprites/shot.asset.json
+sprites/shot.json
+sprites/shot.png
+sprites/walk.asset.json
+sprites/walk.json
+sprites/walk.png
+swap/pass.asset.json
+swap/pass.glb
+textures/head_normal.png
+tri.gltf
+triangle.ply
+wide/Noise map.png
+wide/auto.asset.json
+wide/auto.bin
+wide/auto.gltf
+wide/none.asset.json
+wide/none.bin
+wide/none.gltf
+wide/single.asset.json
+wide/single.glb
+err render: path ".bgmcp-previews/x.png" is not allowed
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene: Continuing the previous session. Resumed the scene from the autosave of step 336 (2 s ago, 92 objects).
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"Keep","size":[1,1,1],"top":0.5}
+ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type
+ok  mesh_from_data: {"faces":0,"name":"Nøxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","repaired":false,"verts":45586}
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type
+err mesh_from_data: arguments make the bridge request 1048578 bytes, over the 1 MiB limit. Reduce the input. Nothing was sent.
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Keep","rotation_deg":[0,0,0],"scale":[1,1,1],"type
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
+ok  import_model: {"imported":["Tile0000éééééééééééééééééééé","Tile0001éééééééééééééééééééé","Tile0002éééééééééééééééééééé","Tile0003ééééé
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0],"scale":[1,1,1],"
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
+ok  import_model: {"imported":["Tile0000ééééééééééééééééééééx","Tile0001ééééééééééééééééééééx","Tile0002ééééééééééééééééééééx","Tile0003éé
+ok  list_objects: {"next_offset":100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0]
+ok  list_objects: {"next_offset":600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0099ééééééééééééééééééééx","
+ok  list_objects: {"next_offset":1100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":1600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":2100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":2600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile2099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":3100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile2599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":3600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile3099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":4100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile3599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":4600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
+ok  import_model: {"imported":["Tile0000ééééééééééééééééééééx","Tile0001ééééééééééééééééééééx","Tile0002ééééééééééééééééééééx","Tile0003éé
+ok  list_objects: {"next_offset":100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0]
+ok  list_objects: {"next_offset":600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0099ééééééééééééééééééééx","
+ok  list_objects: {"next_offset":1100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":1600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":2100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":2600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile2099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":3100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile2599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":3600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile3099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":4100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile3599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":4600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+ok  reset_scene: {"ok":true}
+ok  add_primitive: {"bottom":-0.5,"location":[0,0,0],"name":"HandEdit","size":[1,1,1],"top":0.5}
+err import_model: Blender reply exceeds 1 MiB. Changes may already have been applied. Inspect the scene before retrying.
+ok  list_objects: {"next_offset":100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"HandEdit","rotation_deg":[0,0,0]
+ok  list_objects: {"next_offset":600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0099ééééééééééééééééééééx","
+ok  list_objects: {"next_offset":1100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile0599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":1600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":2100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile1599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":2600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile2099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":3100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile2599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":3600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile3099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":4100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile3599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":4600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile4599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":5600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile5599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":6600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6099éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7100,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile6599éééééééééééééééééééé","
+ok  list_objects: {"next_offset":7600,"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7099éééééééééééééééééééé","
+ok  list_objects: {"objects":[{"location":[0,0,0],"materials":[],"modifiers":[],"name":"Tile7599éééééééééééééééééééé","rotation_deg":[0,0,
+ok  blender_status: {"background":true,"blender":"5.3.0","features":{"eevee_engine":"BLENDER_EEVEE","engines":["BLENDER_EEVEE","CYCLES"],"ga
+err list_objects: arguments.offset must be at least 0
+err list_objects: arguments.limit must be at least 1
+err list_objects: arguments.limit must be at most 500
+E2E PASS

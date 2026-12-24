@@ -1,0 +1,334 @@
+{
+ "suite": "tests/interchange.py",
+ "command": "python3 tests/interchange.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-23 04:31 UTC",
+ "seconds": 60,
+ "commit": "87d6b4c8fa25",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "0528b55fff4e55c0",
+ "product": "408efc6dcf44d7ee",
+ "calls": 218,
+ "refused": 57,
+ "claims": [
+  {
+   "claim": "USD exports, Y up in meters or Z up in centimeters, land within 0.1 mm of the Blender scene, bent character included, when read with the OpenUSD library.",
+   "line": "assert gap(mesh(seen, obj)[\"points\"][f], truth[obj][f]) < 1e-4, (name, obj, f)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "gap(mesh(seen, obj)['points'][f], truth[obj][f])",
+     "measured": 1.41421e-06,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "USD exports pass OpenUSD's own validators.",
+   "line": "assert r[\"objects_missing\"] == [] and r[\"problems\"] == [], r",
+   "times": 2,
+   "checks": [
+    {
+     "what": "r['objects_missing']",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    },
+    {
+     "what": "r['problems']",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "A USD export never replaces a different texture by surprise.",
+   "line": "assert \"different\" in e and not os.path.exists(at(\"tex/poster2.usda\")), e",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A USD file that links outside the workspace is refused before it is opened.",
+   "line": "assert \"outside the workspace\" in tool(t, ok=False, path=f\"{name}.usda\"), name",
+   "times": 9,
+   "checks": []
+  },
+  {
+   "claim": "exchange_check catches an object that changed by 1% after the export.",
+   "line": "assert bad[\"verdict\"] == \"fail\" and [o[\"name\"] for o in bad[\"objects\"] if not o[\"ok\"]] == [\"Arm\"], bad",
+   "times": 1,
+   "checks": [
+    {
+     "what": "bad['verdict']",
+     "measured": "fail",
+     "is": "==",
+     "limit": "fail"
+    },
+    {
+     "what": "[o['name'] for o in bad['objects'] if not o['ok']]",
+     "measured": [
+      "Arm"
+     ],
+     "is": "==",
+     "limit": [
+      "Arm"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "usd_compose turns and scales a centimeter, Y-up asset to sit right in a meter, Z-up shot.",
+   "line": "assert abs(min(q[axis] for q in a) - lo) < 1e-4 and abs(max(q[axis] for q in a) - hi) < 1e-4, (axis, a)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "abs(min((q[axis] for q in a)) - lo)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.0001
+    },
+    {
+     "what": "abs(max((q[axis] for q in a)) - hi)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "Alembic exports hold the bent pose of the last frame, found by a reader that is not Blender's.",
+   "line": "assert min(gap(a, local) for a in arrays) < 1e-4, \"the last pose is not in the file\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "min((gap(a, local) for a in arrays))",
+     "measured": 1.01873e-06,
+     "is": "<",
+     "limit": 0.0001
+    }
+   ]
+  },
+  {
+   "claim": "Text, which Blender's Alembic writer drops, is reported instead of silently lost.",
+   "line": "assert tool(\"alembic_export\", output=path, frames=[1, 1])[\"type_left_out\"] == [\"Words\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "tool('alembic_export', output=path, frames=[1, 1])['type_left_out']",
+     "measured": [
+      "Words"
+     ],
+     "is": "==",
+     "limit": [
+      "Words"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Front layer over back layer gives the picture rendered in one go.",
+   "line": "assert o[\"mean\"] < 0.01 and 0.02 < o[\"front_covers\"] < 0.5, o",
+   "times": 1,
+   "checks": [
+    {
+     "what": "o['mean']",
+     "measured": 8.88212e-05,
+     "is": "<",
+     "limit": 0.01
+    },
+    {
+     "what": "o['front_covers']",
+     "measured": 0.105246,
+     "is": ">",
+     "limit": 0.02
+    },
+    {
+     "what": "o['front_covers']",
+     "measured": 0.105246,
+     "is": "<",
+     "limit": 0.5
+    }
+   ]
+  },
+  {
+   "claim": "Light groups add up to the picture.",
+   "line": "assert s[\"mean\"] < 0.001 and min(s[\"each\"].values()) > 0.01, s",
+   "times": 1,
+   "checks": [
+    {
+     "what": "s['mean']",
+     "measured": 4.4104e-05,
+     "is": "<",
+     "limit": 0.001
+    },
+    {
+     "what": "min(s['each'].values())",
+     "measured": 0.0937531,
+     "is": ">",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "EXR files are converted to the color space they name.",
+   "line": "assert witness(\"aces\", path=at(\"ws/709.exr\"), to=[at(\"ws/ap1.exr\"), \"ACEScg\"])[\"relative\"] < 0.002",
+   "times": 1,
+   "checks": [
+    {
+     "what": "witness('aces', path=at('ws/709.exr'), to=[at('ws/ap1.exr'), 'ACEScg'])['relative']",
+     "measured": 1.89896e-07,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "ACES conversions match matrices worked out from the published primaries.",
+   "line": "assert witness(\"aces\", path=at(\"ramp.exr\"), to=[at(f\"conv/{space}.exr\"), space])[\"relative\"] < 0.002",
+   "times": 2,
+   "checks": [
+    {
+     "what": "witness('aces', path=at('ramp.exr'), to=[at(f'conv/{space}.exr'), space])['relative']",
+     "measured": 0.000472692,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "A view baked by image_convert is the picture Blender writes, for AgX, ACES 2.0 and Filmic.",
+   "line": "assert witness(\"diff\", a=at(f\"view/{i}.tif\"), b=at(f\"view/b{i}.tif\"))[\"max\"] < 0.001, view",
+   "times": 3,
+   "checks": [
+    {
+     "what": "witness('diff', a=at(f'view/{i}.tif'), b=at(f'view/b{i}.tif'))['max']",
+     "measured": 3.05772e-05,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "A 65-point LUT of an AgX look is on average within 0.3 of an 8-bit step of what Blender writes.",
+   "line": "assert r[\"mean_8bit\"] < 0.3 and r[\"p99_8bit\"] < 2.5 and r[\"worst_8bit\"] < 8 and r[\"checked_against\"] == \"Blender\", r",
+   "times": 1,
+   "checks": [
+    {
+     "what": "r['mean_8bit']",
+     "measured": 0.139,
+     "is": "<",
+     "limit": 0.3
+    },
+    {
+     "what": "r['p99_8bit']",
+     "measured": 1.75,
+     "is": "<",
+     "limit": 2.5
+    },
+    {
+     "what": "r['worst_8bit']",
+     "measured": 5.84,
+     "is": "<",
+     "limit": 8
+    },
+    {
+     "what": "r['checked_against']",
+     "measured": "Blender",
+     "is": "==",
+     "limit": "Blender"
+    }
+   ]
+  },
+  {
+   "claim": "A client's LUT becomes a view that a fresh Blender applies correctly from the color folder.",
+   "line": "assert c[\"max\"] < 0.002, c",
+   "times": 1,
+   "checks": [
+    {
+     "what": "c['max']",
+     "measured": 7.66516e-06,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "A color folder still works after it is moved.",
+   "line": "assert s[\"source\"] == \"PROJECT\" and not s[\"missing\"], s",
+   "times": 1,
+   "checks": [
+    {
+     "what": "s['source']",
+     "measured": "PROJECT",
+     "is": "==",
+     "limit": "PROJECT"
+    }
+   ]
+  },
+  {
+   "claim": "A studio's color config that reads files outside the workspace is refused.",
+   "line": "assert (\"could not be located\" if i == 3 else \"outside the workspace\") in e and top not in e, (bad, e)",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "A delivery opens on its own after it is copied elsewhere.",
+   "line": "assert len(witness(\"usd\", path=os.path.join(away, \"usd/top.usda\"), frames=[1])[\"meshes\"]) == 2",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(witness('usd', path=os.path.join(away, 'usd/top.usda'), frames=[1])['meshes'])",
+     "measured": 2,
+     "is": "==",
+     "limit": 2
+    }
+   ]
+  },
+  {
+   "claim": "delivery_check finds changed, missing and extra files.",
+   "line": "assert c[\"verdict\"] == \"fail\" and (c[\"changed\"], c[\"missing\"], c[\"extra\"]) == ([\"abc/box.abc\"], [\"lut/show.cube\"], [\"extra.txt\"]), c",
+   "times": 1,
+   "checks": [
+    {
+     "what": "c['verdict']",
+     "measured": "fail",
+     "is": "==",
+     "limit": "fail"
+    },
+    {
+     "what": "(c['changed'], c['missing'], c['extra'])",
+     "measured": [
+      [
+       "abc/box.abc"
+      ],
+      [
+       "lut/show.cube"
+      ],
+      [
+       "extra.txt"
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       "abc/box.abc"
+      ],
+      [
+       "lut/show.cube"
+      ],
+      [
+       "extra.txt"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

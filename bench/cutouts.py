@@ -6,10 +6,11 @@
 Films the shots of tests/footage_shots.py, asks for each cut-out with `cutout`,
 lets scripts/localcut.py --watch do the jobs with the real model, brings them in
 with `cutout_load`, and compares every matte with the truth. --python is an
-interpreter with torch and transformers; the models have to be on the machine
+interpreter with torch and transformers (or set CUTOUT_PYTHON); the models have to be on the machine
 already (or pass --download). Set FOOTAGE to a folder of shots filmed before to
 skip the filming. This script itself uses the standard library only.
 """
+# proof: --exe {exe}
 import argparse, json, os, platform, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -58,7 +59,7 @@ def fetch(T, helper, name):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--exe", required=True)
-    a.add_argument("--python", default=sys.executable)
+    a.add_argument("--python", default=os.environ.get("CUTOUT_PYTHON", sys.executable))
     for key in ("--model", "--words-model", "--edge-model", "--device", "--out"):
         a.add_argument(key)
     a.add_argument("--download", action="store_true")
@@ -116,6 +117,11 @@ def main():
             kept = {r["job"]: r for r in json.loads(Path(args.out).read_text())["jobs"]}
             rows = [{**kept, **fresh}[k] for k in JOBS if k in kept or k in fresh]
         Path(args.out).write_text(json.dumps({**used, "device": done["device"], "machine": f"{platform.system()} {platform.machine()}, {os.cpu_count()} CPU cores", "size": [480, 270], "jobs": rows}, indent=1) + "\n")
+    # Worst single frame. A click finds the subject; words may need one more click.
+    clicked = [r["overlap_worst"] for r in rows if "words" not in r["hint"]]
+    assert min(clicked, default=1) >= 0.9, clicked
+    repaired = [r["overlap_worst"] for r in rows if "repair" in r["hint"]]
+    assert min(repaired, default=1) >= 0.9, repaired
     assert not bad, bad
     print("cutouts: every job kept its overlap with the truth")
 
