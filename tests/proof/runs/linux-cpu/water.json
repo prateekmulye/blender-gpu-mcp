@@ -1,9 +1,9 @@
 {
  "suite": "tests/water.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/water.py",
- "date": "2026-12-24 04:32 UTC",
- "seconds": 39,
- "commit": "6eaf47983f0e",
+ "date": "2026-12-24 05:12 UTC",
+ "seconds": 41,
+ "commit": "c066a0449180",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "94b0750f311299d5",
- "product": "1ce03b591190f6a1",
+ "product": "117b6d8c924254d4",
  "calls": 0,
  "refused": 0,
  "claims": [

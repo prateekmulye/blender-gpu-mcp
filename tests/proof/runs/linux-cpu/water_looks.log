@@ -6,22 +6,22 @@
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-./addon/gpu_mcp_bridge/ops_worlds.py:525: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.....00:20.886  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:21.564  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:21.696  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:22.241  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:22.389  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:22.936  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-.00:23.598  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:24.128  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:24.630  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:25.150  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
-00:25.518  render           | Saved: 'TMP/tmptpmhjgyc/look.exr'
+.....00:19.392  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:19.945  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:20.094  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:20.742  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:20.870  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:21.509  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+.00:22.176  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:22.578  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:23.036  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:23.445  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
+00:23.780  render           | Saved: 'TMP/tmpnqlnazh2/look.exr'
 .........
 ----------------------------------------------------------------------
-Ran 15 tests in 31.692s
+Ran 15 tests in 29.761s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
