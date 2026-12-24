@@ -1878,11 +1878,13 @@ class PictureOnly(Case):
             ops.WORKSPACE = was
         self.assertEqual(self.world(), before)
         self.assertEqual((r["camera"], bpy.context.scene.camera.name, len(bpy.data.cameras)), ("Cam", "Cam", 1))
-        self.assertEqual(sorted(os.listdir(os.path.join(self.dir, "options", "which"))), ["1.png", "2.png", "3.png", "all.png", "sheet.png"])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.dir, "options", "which"))), ["1.png", "2.png", "3.png", "all.png", "group.png", "sheet.png"])  # 1 and 2 are close together
         self.assertEqual(os.listdir(os.path.join(self.dir, "options")), ["which"])
         self.assertEqual([p["number"] for p in r["points"]], [1, 2, 3])
         self.assertIn("hidden_by", r["points"][2])  # behind the post, seen from the camera
         self.assertIn("behind Post", r["ask"])
+        self.assertIn("seen from Cam", r["ask"])
+        self.assertEqual(len({p["where"] for p in r["points"]}), 3)
         for n, want in ((1, 1), (2, 1), (3, 1)):
             im = bpy.data.images.load(os.path.join(self.dir, "options", "which", f"{n}.png"))
             w, h = im.size
@@ -1891,6 +1893,44 @@ class PictureOnly(Case):
             yy, xx = np.nonzero(ring)
             self.assertGreater(len(xx), 50)
             self.close((xx.mean() + .5, yy.mean() + .5), (w / 2, h / 2), 6)  # the plate with the number covers a bit of the ring
+
+    def test_words_say_which_is_which(self):
+        cam = bpy.context.scene.camera  # looks along +Y
+        say = lambda *p: X._whereabouts(cam, [np.array(q, float) for q in p])  # noqa: E731
+        self.assertEqual(say((-1, 0, 0), (1, 0, 0)), ["on the left", "on the right"])
+        self.assertEqual(say((0, 0, 1), (0.01, 0, -1)), ["at the top", "at the bottom"])
+        self.assertEqual(say((0, 5, 0), (0, 0, 0)), ["at the back", "in front"])
+        self.assertEqual(say((0, 0, 0), (2, 0, 0), (1, 0, 0), (3, 0, 0)), ["leftmost", "third from the left", "second from the left", "rightmost"])
+        self.assertEqual(say((-1, 0, 1), (1, 0, 1), (-1, 0, -1), (1, 0, -1)), ["on the left, at the top", "on the right, at the top", "on the left, at the bottom", "on the right, at the bottom"])
+        self.assertEqual(say((0, 0, 0), (0, 0, 0)), [None, None])
+        self.assertEqual(say((0, 0, 0)), [None])
+        # Further away and further right in space, but further left in the picture.
+        self.assertEqual(say((4, 0, 0), (5, 10, 0)), ["on the right", "on the left"])
+
+    def test_numbers_of_a_far_group_do_not_cover_each_other(self):
+        o = scattered(n=6)
+        o.data.vertices.foreach_set("co", [v for i in range(6) for v in (.4 * (i % 3), 0, .4 * (i // 3))])
+        o.data.update()
+        o.location, o.rotation_euler = (0, 40, 5), (0, 0, 0)
+        bpy.context.view_layer.update()
+        six = [X.one_copy.address(o, X.one_copy.rows(o)[0][i, 12:15], i) for i in range(6)]
+        ops.WORKSPACE, was = self.dir, ops.WORKSPACE
+        plates, stamp = [], X._stamp
+
+        def noted(a, x, y, n, main=True, taken=None):
+            had = len(taken)
+            stamp(a, x, y, n, main, taken)
+            plates.append((a.shape, taken[had:], list(taken[:had])))
+        X._stamp = noted
+        try:
+            r = X.op_exact_options({"show": six, "engine": "cycles", "samples": 1, "width": 320, "folder": "six"})
+        finally:
+            ops.WORKSPACE, X._stamp = was, stamp
+        self.assertEqual(r["group"], "options/six/group.png")
+        self.assertEqual(len({p["where"] for p in r["points"]}), 6)
+        for _shape, (new,), old in plates[-12:]:  # the whole picture and the group
+            for q in old[6:]:
+                self.assertFalse(new[0] < q[2] and q[0] < new[2] and new[1] < q[3] and q[1] < new[3], (new, q))
 
     def test_versions_side_by_side_fit_the_full_size_picture(self):
         ops.WORKSPACE, before = self.dir, ops.WORKSPACE

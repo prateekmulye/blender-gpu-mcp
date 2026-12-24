@@ -2508,8 +2508,9 @@ def _saved(a, path):
         bpy.data.images.remove(im)
 
 
-def _stamp(a, x, y, number, main=True):
-    """A ring around a place, counted from the bottom left, and its number beside it on a dark plate."""
+def _stamp(a, x, y, number, main=True, taken=None):
+    """A ring around a place, counted from the bottom left, and its number beside it on a dark plate. A plate keeps clear
+    of the boxes in taken, with a line to its ring when it has to go further away, and is added to them."""
     h, w = a.shape[:2]
     yy, xx = np.mgrid[:h, :w]
     far, r = np.hypot(xx + .5 - x, yy + .5 - y), min(w, h) * (0.12 if main else 0.05)
@@ -2518,11 +2519,27 @@ def _stamp(a, x, y, number, main=True):
     a[np.abs(far - r) < line] = [1, 0.35, 0, 1] if main else [1, 1, 1, 1]
     k = max(3, round(h / (45 if main else 80)))  # one dot of the number
     wide, tall = 5 * k, 7 * k
-    left = int(x + r * 0.75 + 2 * line)
-    left = left if left + wide <= w else int(x - r * 0.75 - 2 * line - wide)
-    low = int(y + r * 0.75 + 2 * line)
-    low = low if low + tall <= h else int(y - r * 0.75 - 2 * line - tall)
-    left, low = min(max(left, 0), max(w - wide, 0)), min(max(low, 0), max(h - tall, 0))
+    taken = [] if taken is None else taken
+    best = None
+    for far_out in range(12):
+        for turn in (45, -45, 135, -135, 0, 180, 90, -90):
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            out = r + 2 * line + far_out * tall * 0.6
+            left, low = int(x + c * (out + wide / 2) - wide / 2), int(y + s * (out + tall / 2) - tall / 2)
+            left, low = min(max(left, 0), max(w - wide, 0)), min(max(low, 0), max(h - tall, 0))
+            over = sum(max(0, min(left + wide, q[2]) - max(left, q[0])) * max(0, min(low + tall, q[3]) - max(low, q[1])) for q in taken)
+            if best is None or over < best[0]:
+                best = over, left, low, far_out
+        if best[0] == 0:
+            break
+    _over, left, low, far_out = best
+    if far_out:
+        mx, my = left + wide / 2, low + tall / 2
+        long = max(math.hypot(mx - x, my - y), 1e-6)
+        for t in np.arange(r, long, 0.5):
+            px, py = int(x + (mx - x) * t / long), int(y + (my - y) * t / long)
+            a[max(py, 0):py + 2, max(px, 0):px + 2] = [1, 1, 1, 1]
+    taken.append((left - 1, low - 1, left + wide + 1, low + tall + 1))
     a[low:low + tall, left:left + wide] = [0.03, 0.03, 0.03, 1]
     for n, dot in enumerate(DIGITS[str(number)]):
         if dot == "1":
@@ -2637,6 +2654,45 @@ def _named(s):
     return f"{side}{_says(s.obj, s.pts, s.i)} of {s.obj.name}"
 
 
+WHERE = (("on the left", "in the middle from left to right", "on the right", "leftmost", "from the left", "rightmost"),
+         ("at the bottom", "halfway up", "at the top", "lowest", "from the bottom", "highest"),
+         ("in front", "halfway back", "at the back", "nearest", "nearest", "farthest"))
+
+
+def _whereabouts(cam, places):
+    """Where each of several places is among the others, in words that no two share, as the camera sees them. None for places that can't be told apart."""
+    if len(places) < 2:
+        return [None] * len(places)
+    m = np.linalg.inv(np.array(cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized(), float))
+    q = np.array([m[:3, :3] @ at + m[:3, 3] for at in places])
+    q[:, 2] *= -1
+    if cam.data.type != "ORTHO" and (q[:, 2] > 0).all():
+        q[:, :2] *= (q[:, 2].mean() / q[:, 2])[:, None]  # left in the picture, also for one that is further away
+    size = float(np.ptp(q, axis=0).max())
+    words = []
+    for part in (0.08, 0.01):  # places nearly level with each other count as level, unless that is all there is
+        levels = []
+        for k in range(3):
+            order, level = np.argsort(q[:, k], kind="stable"), np.zeros(len(q), int)
+            for a, b in zip(order, order[1:]):
+                level[b] = level[a] + (q[b, k] - q[a, k] > max(part * size, 1e-9))
+            levels.append(level)
+        for axes in ((0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)):
+            words = [tuple(int(levels[k][n]) for k in axes) for n in range(len(q))]
+            if len(set(words)) == len(words):
+                break
+        else:
+            continue
+        break
+
+    def say(k, n):
+        top, i, (low, mid, high, first, count, last) = int(levels[k].max()), int(levels[k][n]), WHERE[k]
+        if top < 3:
+            return None if top == 0 else (low, high)[i] if top == 1 else (low, mid, high)[i]
+        return first if i == 0 else last if i == top else f"{('second', 'third', 'fourth', 'fifth')[i - 1]} {count}"
+    return [", ".join(w for k in axes for w in [say(k, n)] if w) if words.count(words[n]) == 1 else None for n in range(len(q))]
+
+
 def _show(show, cam, args, look):
     """A numbered picture of each candidate, one of where they all are, and the question to ask beside them."""
     if len(set(show)) != len(show):
@@ -2664,12 +2720,15 @@ def _show(show, cam, args, look):
 
     def draw(a, there, main, name):
         h, w = a.shape[:2]
+        r = min(w, h) * 0.05
+        taken = [(q[0] * w - r, q[1] * h - r, q[0] * w + r, q[1] * h + r) for q in there if q is not None]
         for n in sorted(range(len(places)), key=lambda n: n in main):  # the one that is meant is drawn last, on top
             if there[n] is not None:
-                _stamp(a, there[n][0] * w, there[n][1] * h, n + 1, n in main)
+                _stamp(a, there[n][0] * w, there[n][1] * h, n + 1, n in main, taken)
         _saved(a, os.path.join(home, name))
         return a
     out, sheet, question, notes = [], [], [], []
+    words = _whereabouts(cam, places)
     for n, (s, at) in enumerate(zip(spots, places)):
         # As wide as it takes to see the nearest other candidate too.
         gap = min((float(np.linalg.norm(at - b)) for m, b in enumerate(places) if m != n), default=0.1)
@@ -2684,19 +2743,45 @@ def _show(show, cam, args, look):
             _throw(near)
         sheet.append(draw(a, there, {n}, f"{n + 1}.png"))
         row = {"number": n + 1, "target": s.address, "is": _named(s), "image": f"options/{folder}/{n + 1}.png", "close_up_mm": round(wide * 1000, 3)}
-        hid = _hidden(cam, at, s.obj, isinstance(s, one_copy.Copy))
+        if words[n]:
+            row["where"] = words[n]
+        hid = _hidden(cam, at, s.obj or s.item, isinstance(s, one_copy.Copy))
+        if s.pts is None and hid == getattr(s.item, "name", None) and not isinstance(s, one_copy.Copy):
+            hid = None  # its middle is inside it
         if hid:
             row["hidden_by"] = hid
-        question.append(f"{n + 1}: {row['is']}" + (f", behind {hid} from here" if hid else ""))
+        question.append(f"{n + 1}: {row['is']}" + (f", {words[n]}" if words[n] else "") + (f", behind {hid} from here" if hid else ""))
         out.append(row)
     a, there = take(cam, "all")
     away = [n + 1 for n, q in enumerate(there) if q is None]
     if away:
         notes.append(f"{', '.join(map(str, away))} {'is' if len(away) == 1 else 'are'} outside the picture of {cam.name}")
+    h, w = a.shape[:2]
+    inside = [(n, q[0] * w, q[1] * h) for n, q in enumerate(there) if q is not None]
+    crowded = any(math.hypot(b[1] - c[1], b[2] - c[2]) < 0.12 * min(w, h) for i, b in enumerate(inside) for c in inside[:i])
     draw(a, there, set(), "all.png")
-    _saved(_sheet([a, *sheet]), os.path.join(home, "sheet.png"))
-    return {"camera": cam.name, "sheet": f"options/{folder}/sheet.png", "all": f"options/{folder}/all.png", "points": out, "notes": notes,
-            "ask": f"Show the sheet and ask once: Which one do you mean? {'; '.join(question)}. Then use the target with that number", "scene_changed": False}
+    first, group = [a], None
+    if crowded:  # their rings run into each other there, so the group is shown by itself too
+        at = np.mean([places[n] for n, _x, _y in inside], axis=0)
+        x, y, z = _project(cam, at)
+        side = np.array(cam.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.normalized(), float)[:3, 0]
+        one = math.hypot(*(p - q for p, q in zip(_project(cam, at + side * 0.01 * max(z, 1e-6))[:2], (x, y)))) / (0.01 * max(z, 1e-6))  # pixels for one unit there
+        away_x = max(abs(there[n][0] * full[0] - x) for n, _x, _y in inside)
+        away_y = max(abs((1 - there[n][1]) * full[1] - y) for n, _x, _y in inside) * full[0] / full[1]
+        wide = 2.8 * max(away_x, away_y) / one
+        if wide < 0.6 * full[0] / one and wide > 1e-4:
+            near = _close_up(cam, at, wide)
+            try:
+                b, there = take(near, "group")
+            finally:
+                _throw(near)
+            first.append(draw(b, there, set(), "group.png"))
+            group = f"options/{folder}/group.png"
+    if group is None and os.path.isfile(os.path.join(home, "group.png")):
+        os.remove(os.path.join(home, "group.png"))  # of an earlier question in this folder
+    _saved(_sheet([*first, *sheet]), os.path.join(home, "sheet.png"))
+    return {"camera": cam.name, "sheet": f"options/{folder}/sheet.png", "all": f"options/{folder}/all.png", **({"group": group} if group else {}), "points": out, "notes": notes,
+            "ask": f"Show the sheet and ask once: Which one do you mean{f', seen from {cam.name}' if any(words) else ''}? {'; '.join(question)}. Then use the target with that number", "scene_changed": False}
 
 
 OPS = {"exact_find": op_exact_find, "exact_plan": op_exact_plan, "exact_apply": op_exact_apply, "exact_options": op_exact_options, "exact_mark": op_exact_mark}
