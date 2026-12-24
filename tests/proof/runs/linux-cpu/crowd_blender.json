@@ -1,9 +1,9 @@
 {
  "suite": "tests/crowd_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py",
- "date": "2026-12-24 01:03 UTC",
- "seconds": 298,
- "commit": "d2bc18d8eb0a",
+ "date": "2026-12-24 01:27 UTC",
+ "seconds": 315,
+ "commit": "ea0137998d8e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "e41b685d0964c759",
- "product": "fb53afba53296dc3",
+ "product": "d10218984cf538fe",
  "calls": 0,
  "refused": 0,
  "claims": [

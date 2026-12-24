@@ -72,6 +72,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/keeps.py run target/debug/blender-gpu-mcp "$ws/keeps"   # one setting asked for, one setting changed (about 10 minutes)
   python3 tests/tool_cards.py target/debug/blender-gpu-mcp   # every tool's card, its refusals, and what each way of connecting lists
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py   # solves against known cameras, and refusals
+  python3 tests/release_gate.py target/debug/blender-gpu-mcp "$ws/gate"   # no silent wrong target, lost hand edit or hidden overrun
   python3 tests/faults.py target/debug/blender-gpu-mcp "$ws/faults"   # stopped at every point, nothing lost or doubled
   python3 tests/jobs.py target/debug/blender-gpu-mcp "$ws/jobs"   # long work in the background, two apps on one folder
   python3 tests/undo.py target/debug/blender-gpu-mcp "$ws/undo"   # every kind of change taken back and compared
@@ -123,6 +124,9 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/hero_e2e.py target/debug/blender-gpu-mcp "$ws/hero"   # a hero object whose material was made by hand
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/layout.py   # parents, placing, what cameras see, review sheets
   python3 tests/layout_e2e.py target/debug/blender-gpu-mcp "$ws/layout"   # a courtyard broken in known ways; needs a display or xvfb-run
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scale_blender.py   # copies counted against a walk of every one, limits that hold
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/space_blender.py   # the ground of a planet, stale writes, moves that would be lost
+  python3 tests/space_e2e.py target/debug/blender-gpu-mcp "$ws/space"   # from orbit to an antenna, 1 mm at four light years, no popping
   python3 tests/worlds_e2e.py target/debug/blender-gpu-mcp "$ws/worlds"   # a small world built, rendered and exported over MCP
   python3 tests/interchange.py target/debug/blender-gpu-mcp "$ws/interchange"   # USD, Alembic, layers, color, read by a second program
   python3 tests/session_check.py target/debug/blender-gpu-mcp "$(mktemp -d "${TMPDIR:-/tmp}/bgmcp-session.XXXXXXXX")"

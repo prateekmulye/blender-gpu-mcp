@@ -1,0 +1,76 @@
+{
+ "suite": "tests/release_gate.py",
+ "command": "python3 tests/release_gate.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-24 03:13 UTC",
+ "seconds": 17,
+ "commit": "f68796ba2e69",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "da17c4118380247f",
+ "product": "63b386efc1e0100b",
+ "calls": 30,
+ "refused": 8,
+ "claims": [
+  {
+   "claim": "A plan made before names were swapped, a curve was reversed, a point was added or the thing was deleted writes nothing",
+   "line": "assert points(saved(f\"trap{i}-after.blend\")) == before, what",
+   "times": 4,
+   "checks": []
+  },
+  {
+   "claim": "An address that is not in the file is refused, and no neighbor is written instead",
+   "line": "assert points(saved(\"wrong-address.blend\")) == before",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Taking out the assistant's edits leaves a moved object, a new roughness and a dragged point as the hand left them",
+   "line": "assert abs(left[\"dragged\"][0]) < 1e-6 and abs(left[\"dragged\"][1] - .25) < 1e-6 and abs(left[\"dragged\"][2] - start_tip) < 1e-6, left",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(left['dragged'][0])",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    },
+    {
+     "what": "abs(left['dragged'][1] - 0.25)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    },
+    {
+     "what": "abs(left['dragged'][2] - start_tip)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 1e-06
+    }
+   ]
+  },
+  {
+   "claim": "Copies made by a node setup the tool didn't make are in the count, and match what Blender draws",
+   "line": "assert counted == drawn == 1300, (counted, drawn)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "counted",
+     "measured": 1300,
+     "is": "==",
+     "limit": 1300
+    },
+    {
+     "what": "drawn",
+     "measured": 1300,
+     "is": "==",
+     "limit": 1300
+    }
+   ]
+  }
+ ]
+}

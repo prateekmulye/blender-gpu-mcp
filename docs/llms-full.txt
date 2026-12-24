@@ -1,7 +1,7 @@
 <!-- Generated from README.md and docs/ by scripts/build-site.sh. Source: https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md -->
 # blender-gpu-mcp
 
-**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 285 typed tools, and [a recorded test run behind each claim](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
+**Let Claude, or any MCP client, build, animate, render and export in Blender 5.3, without running a line of model-written Python.** One Rust binary, 290 typed tools, and [a recorded test run behind each claim](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md). ([Website](https://prateekmulye.github.io/blender-gpu-mcp/))
 
 - **Typed tools only.** The model picks from a fixed list of operations with checked, bounded inputs. There is no "run this script" tool.
 - **Your files stay yours.** Every path is held inside one workspace folder. Blender listens on this computer only, behind a 256-bit token. No telemetry.
@@ -14,7 +14,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-644 of 644 claims have a recorded run.
+671 of 671 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
@@ -112,7 +112,7 @@ Every picture came from tool calls to this server, with no hand edits in Blender
 | Finish | `render`, `style`, `tracking` (camera, moving objects, cut-outs), `video`, `editorial` (edits for Premiere, Resolve and Avid), `interchange`, `handoff` (AI video), `studio` (versioned publishes) |
 | The rest of Blender | `advanced`: any typed setting, modifier, constraint, node or allowed operator |
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 285 tools (466 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 290 tools (477 KB). A model with little context can start with `serve --compact`, which lists only the few it needs to find and run the others.
 
 **How much of Blender that covers:** [docs/COVERAGE.md](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/COVERAGE.md) lists what professionals do in every Blender workspace and marks each task as proven or missing.
 
@@ -146,7 +146,7 @@ Built for Zibble and shared for anyone making games on a Mac. Blender is a trade
 
 [Back to the README](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/README.md) · [Running the server](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/SERVER.md) · [Proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md)
 
-By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 285 tools (466 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
+By default the server lists 29 tools (25 KB). Turning on all optional toolsets lists 290 tools (477 KB). `serve --compact` lists 6 tools (5 KB) and still reaches all the others (see [Works with small models](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/TOOLS.md#works-with-small-models)). Enabling only `handoff` adds 3 tools (5 KB); `precision` adds 5 tools (about 6 KB, most of it the script language summary). Enable only what a task needs.
 
 Toolsets: [grease_pencil](#grease_pencil) · [sculpt](#sculpt) · [brushes](#brushes) · [precision](#precision) · [modeling](#modeling) · [uv](#uv) · [animation](#animation) · [render](#render) · [vfx](#vfx) · [motion](#motion) · [crowds](#crowds) · [destruct](#destruct) · [fluids](#fluids) · [rigging](#rigging) · [tracking](#tracking) · [video](#video) · [impossible](#impossible) · [worlds](#worlds) · [editable](#editable) · [buildings](#buildings) · [layout](#layout) · [surface](#surface) · [interchange](#interchange) · [micro](#micro) · [style](#style) · [editorial](#editorial) · [matter](#matter) · [advanced](#advanced)
 
@@ -566,6 +566,22 @@ A temple of three bays becomes one of five with `{"id":"temple","bays":5}`. Buil
 | `review_sheet` | One sheet from fixed cameras: finished, clay, wire, normals, UVs, crops beside an earlier review, and a strip of an animation. Names inside-out faces, missing pictures and loops that jump. |
 
 The three checks and `scene_tree` change nothing, and the sheet puts the camera and the view back. On a large scene name the objects you care about: a check of a few is several times faster than a check of everything. Limits: a scene that was merged by material (all moss in one object) gives many true but unhelpful crossings, so name the objects that matter; a closed surface is needed to say that something is inside it; `viewport` pictures need an open Blender window, otherwise the sheet says it is a stand-in. The window was tested on a virtual screen, not on a Mac.
+
+### space
+
+For scenes from a ship's antenna to a galaxy, at true size. Blender keeps positions in single precision: 8 km from its origin the smallest step is about 1 mm, at 1,000 km it is 6 cm ([proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#space)). Here every place has its true position in whole nanometers, kept in the server and saved in the .blend, and Blender gets what is left after the shot's origin has been taken off.
+
+| Tool | What it does |
+| --- | --- |
+| `space_place` | A star, planet, port, ship or antenna tip: nested places with orbits, spins, latitude and longitude. Lengths such as `"1 mm"`, `"384400 km"`, `"1.2 au"`, `"4 ly"`. `move_by` is exact at any distance. |
+| `space_origin` | Brings a place to Blender's origin, or changes the origin during a shot, between two frames and outside the shutter. |
+| `space_fly` | A camera or a whole place through stops, from orbit to the ground, looking at one point. |
+| `space_body` | The surface of a planet at true size, fine where the camera lands, and flat rings. |
+| `space_info` | True positions, distances, what was moved by hand, and what rounding costs each camera in pixels. |
+
+Objects hang from a place and keep their own numbers and keys, so your work on them is not rewritten when the origin moves. A place you move by hand in Blender keeps that move: its true position follows. Keys you changed on a place itself are never written over without asking.
+
+Limits: turns are double precision, so a place light years from the one it shares with another is exact in position only where they are near each other. Flights are straight from stop to stop. Planets are smooth balls. A simulation must be baked after the origin is chosen. A picture as background does not turn with a spinning planet. ([proof](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#space))
 
 ### surface
 
@@ -1016,7 +1032,9 @@ Enable the opt-in `studio` toolset with `--toolsets studio` or `toolsets {"enabl
 2. Open or create a shot and call `asset_link {"name":"beacon","version":1}`. The linked collection comes from that version's verified library. A subsequent asset publish uses a new version number. Existing shots keep their explicit pins.
 3. For animation, call `asset_override {"name":"character-rig","version":1}` after linking that rig asset. It creates or reuses one editable hierarchy per directly linked asset in the scene, keeps the exact library pin, and returns local armature names for `pose_keys`. If a rig comes with a linked active action, pass `copy_linked_action: true` to `pose_keys` to edit a local copy with the same assigned slot. This affects the selected armature and its active action. Other armatures and NLA tracks retain their sources.
 4. Call `shot_publish {"name":"establish","version":1}` to save the current Blender file and record the frame range and the exact pinned assets. Blender stores relative library paths. To revise it in desktop Blender, open the publish, use **Save As** to create an authoring copy outside `studio/` with **Remap Relative** on, then edit and publish a new shot version.
-5. Reopen or submit the shot's `shot.blend` from the same project layout. To move it to a clean machine, copy the entire `studio/` tree. Check the file sizes and SHA-256 hashes in `publish.json` before rendering. Write render outputs outside `studio/`. Give render workers a read-only mount for the publish tree.
+5. When a newer version of an asset is out, call `asset_compare {"name":"beacon","version":2}` in the shot. It lists what the new version changes, what you changed by hand and keeps, and one question for each value that both sides changed. `asset_upgrade` with the returned `plan` and your answers in `resolve` moves this one shot. `asset_upgrade {"name":"beacon","undo":true}` puts the old version back and keeps what you did since.
+6. `shot_list` names the shots that link an older version, or an asset with no license on record.
+7. Reopen or submit the shot's `shot.blend` from the same project layout. To move it to a clean machine, copy the entire `studio/` tree. Check the file sizes and SHA-256 hashes in `publish.json` before rendering. Write render outputs outside `studio/`. Give render workers a read-only mount for the publish tree.
 
 Asset publishes contain `studio/assets/<name>/vNNNN/asset.blend`. Shot publishes contain `studio/shots/<name>/vNNNN/shot.blend`. Each version also contains a `publish.json` manifest. Names are lowercase portable identifiers, beginning with a letter. Version numbers run from 1 through 9999. A completed publish cannot be replaced through the publish tools. Use trusted authoring files and storage with controlled access. Filesystem administrators can still change files directly. The pilot supports self-contained media and pinned asset libraries. Unpacked file references, unmanaged compositor file outputs, and non-studio libraries fail publish validation. Keep external simulations, add-on resources and farm output paths managed separately. Publish calls run outside scene-rollback batches and are skipped during journal replay.
 
@@ -1042,7 +1060,7 @@ Checked 13 December 2026. Star counts and features change, so follow the sources
 
 | | **blender-gpu-mcp** | [MCP for Blender](https://github.com/ahujasid/blender-mcp) (ahujasid, ~37k stars) | [Blender Lab MCP](https://www.blender.org/?p=96198) (official Claude connector) | [rust-blender-mcp](https://github.com/EL4CTEO/rust-blender-mcp) | [StraySpark Blender MCP](https://www.strayspark.studio/blog/official-blender-mcp-server-comparison-2026) (commercial) |
 |---|---|---|---|---|---|
-| Runs model-written Python | **Never.** 285 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
+| Runs model-written Python | **Never.** 290 typed tools with bounded inputs | Yes, `execute_blender_code`. Optional `BLENDER_MCP_SAFE_MODE=1` screens scripts | Yes. blender.org says it runs generated code with no guards and suggests a VM | Yes, `exec` (default `guarded`, or `off` or `full`) beside 21 typed tools | Off by default, can be granted |
 | Socket auth | 256-bit token, loopback only | README: "no authentication or encryption" | Not stated | Token handshake on a local socket | Optional bearer token |
 | Telemetry | None, enforced by a policy check in `scripts/check.sh` | A minimal anonymous usage record by default (content only if you opt in); `DISABLE_TELEMETRY=true` turns it off | Not stated | Not described | None (vendor claim) |
 | File sandbox | One workspace, checked in Rust and again in Blender | Not described ([CVE-2026-66004](https://cve.report/CVE-2026-66004), a path traversal in the Poly Haven download tool, fixed in July 2026) | Not stated | Not described | Read and write path jails on by default (vendor claim) |

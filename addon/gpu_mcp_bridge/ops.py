@@ -9,6 +9,7 @@ same arguments first; these checks are the second line.
 from itertools import islice
 import math
 import os
+import re
 import sys
 import tempfile
 import time
@@ -452,6 +453,9 @@ def op_list_objects(args):
     return page
 
 
+_BUILDING = r"(?i)(house|temple|cottage|barn|shop|stall|pagoda|workshop|building)"
+
+
 def op_add_primitive(args):
     kind = _choice(args, "kind", "cube", PRIMITIVES)
     name = _name(args)
@@ -485,6 +489,8 @@ def op_add_primitive(args):
         out = _placed(o, args, new=True)
         if taken:
             out["note"] = f"{name} already existed, so this is a second object called {o.name}. Use transform to change {name}"
+        if re.search(_BUILDING, name):
+            out["tip"] = "a building made of boxes is hard to change. building_make makes a whole house, temple, stall or shop from one line, and town_make a market or village. find_tools shows both"
         return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -587,6 +593,21 @@ def _shift(o, move):
     o.location = o.location + way
 
 
+def _survives(o, at, move, out):
+    """Far from its origin Blender rounds places to coarse steps. Refuse a move that would be lost, and measure one that is bent."""
+    held = np.float32(at + move).astype(float) - np.float32(at).astype(float)
+    lost = float(np.linalg.norm(held - move) / np.linalg.norm(move))
+    if lost <= 0.01:
+        return
+    step = float(np.spacing(np.float32(np.abs(at).max())))
+    far = f"{o.name} is {np.linalg.norm(at):,.0f} m from Blender's origin, where places are kept in steps of {step * 1000:.3g} mm"
+    if lost > 0.5:
+        raise OpError(f"{far}, so a move of {np.linalg.norm(move) * 1000:.3g} mm would be lost. Nothing was changed. "
+                      "The space toolset keeps exact positions at any distance: space_place puts the object in a place, space_origin brings that place to the origin")
+    out["moved_by_measured"] = [float(v) for v in held]
+    out["precision"] = far + ". Use the space toolset for exact moves there"
+
+
 def _placed(o, args, new=False):
     """Set the object down if `on`, `bottom` or `move_by` asks for it, and say where it ended up."""
     alone = "on" not in args and _stands_alone(o)
@@ -625,6 +646,8 @@ def _placed(o, args, new=False):
     else:
         move = np.array(_vec(args, "move_by", [0, 0, 0]), float)
     if move.any():
+        if "move_by" in args:
+            _survives(o, np.array(o.location if alone else start, float), move, out)
         _shift(o, move)
         if pts is not None:
             pts = pts + move
@@ -1767,6 +1790,10 @@ OPS.update(ops_exact.OPS)
 from . import ops_building  # noqa: E402
 
 OPS.update(ops_building.OPS)
+
+from . import ops_space  # noqa: E402
+
+OPS.update(ops_space.OPS)
 
 from . import ops_framing, ops_layout, ops_review, ops_tree  # noqa: E402
 

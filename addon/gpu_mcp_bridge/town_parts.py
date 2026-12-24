@@ -44,7 +44,7 @@ def well(seed):
             z0, z1 = 1.86 + i * 0.105, 1.86 + i * 0.105 + 0.12
             for j in range(4):
                 x0 = -1.05 + j * 0.525
-                k.beam((x0 + 0.005, (y0 + y1) / 2, (z0 + z1) / 2), (x0 + 0.52, (y0 + y1) / 2, (z0 + z1) / 2), 0.20, 0.025, "board", _shade(WOOD, seed, "lid", s, i, j, spread=0.35), up=np.array([0, -s * (z1 - z0), abs(y1 - y0)]))
+                k.beam((x0 + 0.005, (y0 + y1) / 2, (z0 + z1) / 2), (x0 + 0.52, (y0 + y1) / 2, (z0 + z1) / 2), 0.20, 0.025, "board", _shade(WOOD, seed, "lid", s, i, j, spread=0.35), up=np.array([0, s * (z1 - z0), abs(y1 - y0)]))
     k.beam((-1.08, 0, 2.44), (1.08, 0, 2.44), 0.1, 0.07, "timber", DARK)
     return k
 

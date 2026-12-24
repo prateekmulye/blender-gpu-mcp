@@ -1,9 +1,9 @@
 {
  "suite": "tests/editable.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/editable.py",
- "date": "2026-12-24 03:07 UTC",
- "seconds": 31,
- "commit": "eaf6338d2cd4",
+ "date": "2026-12-24 03:15 UTC",
+ "seconds": 36,
+ "commit": "f68796ba2e69",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "ae2d8ba316098ebb",
- "product": "18d2002643f18319",
+ "product": "63b386efc1e0100b",
  "calls": 0,
  "refused": 0,
  "claims": [

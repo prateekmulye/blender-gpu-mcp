@@ -44,7 +44,15 @@ fn xy(what: &str) -> Value {
 /// What both making tools take besides their own settings.
 fn common(mut own: Value, what: &str) -> Value {
     let p = own.as_object_mut().expect("an object of properties");
-    p.insert("id".into(), json!({"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":format!("A name you choose for {what}. The same id again changes that one.")}));
+    let (ids, more) = if what == "it" {
+        (
+            r"^[A-Za-z0-9_-]{1,32}(\.[0-9]{1,3})?$",
+            " market.3 changes house 3 of the town market.",
+        )
+    } else {
+        ("^[A-Za-z0-9_-]{1,32}$", "")
+    };
+    p.insert("id".into(), json!({"type":"string","pattern":ids,"description":format!("A name you choose for {what}. The same id again changes that one.{more}")}));
     p.insert(
         "world".into(),
         name("Editable world (default the only one, or a new one called World)."),

@@ -39,5 +39,9 @@
  {"claim": "A bake killed half way is found again by its id and ends exactly like one that was never stopped", "test": "tests/jobs.py", "line": "assert done[\"state\"] == \"done\" and a == b, (a, b)"},
  {"claim": "A render goes on after the client has left, and hands over when the next one comes", "test": "tests/jobs.py", "line": "assert found[\"state\"] == \"stopped\" and n + 4 <= kept < LAST, found"},
  {"claim": "Stopping a job at once leaves the scene as it was before the job", "test": "tests/jobs.py", "line": "assert gone[\"state\"] == \"stopped\" and after == before, (gone, before, after)"},
- {"claim": "Two apps on one folder cannot overwrite each other's scene", "test": "tests/jobs.py", "line": "assert c.names() == [\"FromA\", \"FromA2\", \"FromB\"]"}
+ {"claim": "Two apps on one folder cannot overwrite each other's scene", "test": "tests/jobs.py", "line": "assert c.names() == [\"FromA\", \"FromA2\", \"FromB\"]"},
+ {"claim": "A plan made before names were swapped, a curve was reversed, a point was added or the thing was deleted writes nothing", "test": "tests/release_gate.py", "line": "assert points(saved(f\"trap{i}-after.blend\")) == before, what"},
+ {"claim": "An address that is not in the file is refused, and no neighbor is written instead", "test": "tests/release_gate.py", "line": "assert points(saved(\"wrong-address.blend\")) == before"},
+ {"claim": "Taking out the assistant's edits leaves a moved object, a new roughness and a dragged point as the hand left them", "test": "tests/release_gate.py", "line": "assert abs(left[\"dragged\"][0]) < 1e-6 and abs(left[\"dragged\"][1] - .25) < 1e-6 and abs(left[\"dragged\"][2] - start_tip) < 1e-6, left"},
+ {"claim": "Copies made by a node setup the tool didn't make are in the count, and match what Blender draws", "test": "tests/release_gate.py", "line": "assert counted == drawn == 1300, (counted, drawn)"}
 ]

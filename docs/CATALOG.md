@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 285 | 465,931 bytes |
+| `serve --toolsets all` | Everything at once | 290 | 476,756 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -43,6 +43,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [editable](#editable) | 14 |
 | [buildings](#buildings) | 3 |
 | [layout](#layout) | 6 |
+| [space](#space) | 5 |
 | [interchange](#interchange) | 17 |
 | [micro](#micro) | 16 |
 | [studio](#studio) | 7 |
@@ -57,7 +58,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 285 | 29 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 290 | 34 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -130,7 +131,7 @@ Move, rotate or scale an object, or stand it on another. location is where it en
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -277,7 +278,7 @@ What a render would show, in words and numbers, for models that cannot see pictu
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"frame": 2, "picture": false}`
 - **Replies with:** camera, cutting_into_each_other, frame, lights, objects, warnings
-- **Limits:** Measures boxes and samples, so a thin gap can be missed.
+- **Limits:** Measures boxes and samples, so a thin gap can be missed. In a big scene left_out names what was not measured.
 - **Proven for:** Add cameras and lights and aim them; Skin a mesh to a skeleton
 
 ### render_sprites
@@ -656,7 +657,7 @@ Set any of Blender's settings on an addressed target, all or nothing, checked ag
 - **Changes:** the scene
 - **After a crash:** repeated
 - **Example that ran:** `{"props": {"frame_current": 1}, "target": "scene"}`
-- **Replies with:** set, target
+- **Replies with:** changed, set, target
 - **Check with:** `describe`
 - **Limits:** All or nothing. File paths and scripts are refused.
 - **Proven for:** Hide objects from the view or the render; Lock an object against moving; Rename objects and data; Set bone thickness and envelopes; Read and change any setting in the file; Order, blend and hide mask layers; and 50 more
@@ -2841,14 +2842,15 @@ Turn a scatter layer, or the part around a point, into real objects that share m
 
 ### world_report
 
-What the world costs for the scene camera now: instances per layer and level of detail, triangles with and without it, triangles stored, world bounds, and a warning if the camera's clip distance cuts the world off.
+What the world costs for the scene camera now: source objects, instances (scatter layers, and copies made by any node group, collection, parent or particle system), triangles drawn and stored, world bounds, and a warning if the camera's clip distance cuts the world off. What can't be counted is null, with the reason under not_counted.
 
 - **Nearby jobs:** `scene_check` (framing); `mesh_info` (one mesh)
 - **Needs first:** camera
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{}`
-- **Replies with:** bounds, farthest_from_camera, instances, instances_drawn, layers, other_triangles, triangles_on_screen_side, triangles_stored, triangles_without_lod
+- **Replies with:** bounds, complete, farthest_from_camera, how_to_read, instances, instances_drawn, layers, not_counted, other_instancers, other_triangles, other_triangles_counted, source_objects, triangles_on_screen_side, triangles_on_screen_side_counted, triangles_stored, triangles_stored_counted, triangles_without_lod, triangles_without_lod_counted
+- **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
 
@@ -2921,8 +2923,8 @@ See what look_apply would do to a hand-made material, without touching it: which
 - **Needs first:** hand-made material
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"material": "Old Brass", "object": "Lantern"}`
-- **Replies with:** adjustments, also_on, changes, conflicts, history, inputs, material, notes, object, plan, revision
+- **Example that ran:** `{"object": "Hull", "undo": true}`
+- **Replies with:** changes, conflicts, material, notes, object, plan, revision
 - **Limits:** Looks only. Colors and numbers, not normals or animated inputs.
 
 ### look_apply
@@ -2933,7 +2935,7 @@ Adjust a hand-made material without rewriting it: warmer, darker, rougher, worn 
 - **Needs first:** plan from look_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"material": "Lantern Old Brass", "object": "Lantern", "plan": "40d36bfffa209aa1dcca5912", "redo": true}`
+- **Example that ran:** `{"object": "Hull", "plan": "7e2f5a3c49163aa5ef5ed90b", "undo": true}`
 - **Replies with:** added, changed, changed_ids, changes, conflicts, material, notes, object, plan, removed, revision
 - **Check with:** `look_plan`, `render`
 - **Limits:** undo takes back only its own last change. Game files need surface_bake first.
@@ -3036,7 +3038,7 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Example that ran:** `{"bays": 5, "id": "temple"}`
 - **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
 - **Check with:** `building_check`, `render`
-- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks.
+- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
 
 ### town_make
 
@@ -3060,7 +3062,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
 - **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
-- **Limits:** Looks only.
+- **Limits:** Looks only. Walks outdoors to each door, not through rooms.
 
 ## layout
 
@@ -3136,6 +3138,71 @@ A labelled sheet to judge the work by, from fixed cameras: finished, clay, wire,
 - **Example that ran:** `{"name": "court", "preview_size": 900, "return_image": true, "samples": 4, "width": 320}`
 - **Replies with:** evidence, folder, found, frame, ok, sheet, sheet_size, tiles
 - **Limits:** Pictures only.
+
+## space
+
+### space_place
+
+Make or change a place in a scene of any size, exact to a nanometer: a star, a planet, a port, a ship, an antenna tip. A place sits in another and moves with it; objects given to it keep their own numbers inside it. Lengths are meters, or text such as "1 mm", "384400 km", "1.2 au", "4 ly". What you leave out stays. Then call space_origin on the place the camera is near. Example: {"name":"Port","in":"Planet","ground":{"latitude":12,"longitude":40},"objects":["Quay","Ship"]}.
+
+- **Nearby jobs:** `transform` (things within a few kilometers); `keyframe` (motion inside a place)
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"name": "Dock", "remove": true}`
+- **Replies with:** removed
+- **Check with:** `space_info`, `space_origin`
+- **Limits:** Objects keep their own numbers inside the place. Blender only shows it exactly once space_origin is near.
+
+### space_origin
+
+Choose what Blender's origin is, so that what the camera is near is held to a fraction of a micrometer. Nothing moves in the picture. For a shot that is near one place first and another later, give cuts: the origin changes between two frames, outside the shutter. Also sets how fast true time runs. Example: {"place":"Port","cuts":[{"frame":120,"place":"Moon base"}]}.
+
+- **Nearby jobs:** `space_place` (move one place); `set_camera` (only look elsewhere)
+- **Needs first:** place
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"cuts": [], "place": "Base"}`
+- **Replies with:** axes, only_good_from_afar, origins
+- **Check with:** `space_info`, `render`
+- **Limits:** Loose objects, simulations and hand-changed keys stop it until you say what to do.
+
+### space_fly
+
+Fly a camera, or a place with its objects, through stops in any places, such as from orbit down to a ship's antenna. It ends exactly where you say. The camera can look at a point all the way. Keys go on the place that carries it: your own keys on the camera stay. Example: {"name":"Descent","camera":"Shot cam","stops":[{"frame":1,"place":"Planet","at":[0,0,"9000 km"]},{"frame":240,"place":"Ship","at":[4,-6,2]}],"look_at":{"place":"Ship"}}.
+
+- **Nearby jobs:** `set_camera` (a still view); `keyframe` (a camera move within a scene); `turntable` (circle one object)
+- **Needs first:** place
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"camera": "Moon cam", "look_at": {"at": [0, 0, 1], "place": "Base"}, "name": "Moon watch", "stops": [{"at": [9, -9, 4], "frame": 1, "place": "Base"}, {"at": [6, -11, 3], "frame": 60, "place": "Base"}]}`
+- **Replies with:** camera, ease, ends_off_by, frames, marker, place
+- **Check with:** `space_info`, `render`
+- **Limits:** Flies straight from stop to stop and says when that goes through a planet.
+
+### space_body
+
+Give a place its surface: a ball of true size, fine where the camera lands and coarser toward the far side, or flat rings around it. Set the place's radius with space_place first. Has longitude and latitude UVs for planet maps. Calling it again remakes the mesh and keeps materials. Example: {"place":"Planet","near":"Port"}.
+
+- **Nearby jobs:** `add_primitive` (a ball seen from outside); `terrain_new` (hills and valleys)
+- **Needs first:** place with a radius
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"near": "Base", "place": "Moon"}`
+- **Replies with:** faces, made, object, shape
+- **Check with:** `space_info`, `render`
+- **Limits:** Smooth, without mountains: add a terrain_new at the place for those.
+
+### space_info
+
+Where every place truly is, what Blender holds for it, its smallest step there, what was moved by hand, and for each camera how many pixels rounding can cost, with the origin that would mend it. Changes nothing.
+
+- **Nearby jobs:** `world_report` (cost of a big world); `scene_check` (what the camera sees); `list_objects` (Blender's own numbers)
+- **Needs first:** place
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"from": "Star", "place": "Moon"}`
+- **Replies with:** axes, cameras, frame, origin, places
+- **Limits:** Looks only.
 
 ## interchange
 

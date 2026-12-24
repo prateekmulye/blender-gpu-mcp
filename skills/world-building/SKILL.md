@@ -18,6 +18,8 @@ Everything follows from numbers and seeds, so you can work without seeing pictur
 4. **Props**, then **scatter**, big things first (trees, rocks, grass), each avoiding what is there.
 5. `world_report`, then light and render.
 
+A world wider than about 10 km, a planet, or a shot from orbit to the ground needs the `space` toolset: `space_place` for each place, objects given to the nearest one, then `space_origin` on the place the camera is near. `space_info` says when rounding would show.
+
 ## Terrain
 
 - `terrain_new` with `{"name":"Land","preset":"mountains","size":4000,"resolution":513,"seed":7}`. Other presets: hills, plains, dunes, badlands, canyon, mesa, island, volcano, craters, flat. Try seeds at 257, then raise `resolution`: the character stays, the details change. 1025 takes about half a minute, 2049 several minutes.
@@ -56,7 +58,7 @@ Everything follows from numbers and seeds, so you can work without seeing pictur
 
 ## Check
 
-- `world_report`: `instances_drawn`, `triangles_on_screen_side` against `triangles_without_lod`, and a `warning` when the camera's clip distance cuts the world off. Fix that with `camera_lens` with `{"clip":[1,20000]}`.
+- `world_report`: look at `complete` first. A `null` means not known, never zero, and `not_counted` says why. Then `instances_drawn`, `triangles_on_screen_side` against `triangles_without_lod`, and a `warning` when the camera's clip distance cuts the world off. Fix that with `camera_lens` with `{"clip":[1,20000]}`.
 - `render` small. The skyline should read, no trees on roads or roofs, no bald edge at the far side of the terrain. The sky is black below the horizon, so if a dark strip shows past the edge, lower the camera or frame the edge behind high ground.
 
 ## Limits
