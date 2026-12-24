@@ -79,6 +79,9 @@ With private files:
 | 1ac4fb5, joined | take back one object's change after eight kinds of hand edit | seven hold: the hand work stays, or the tool refuses with a fair reason. One loses hand work: a new color the artist gave to a material the tool had made is gone from the next saved file. Reported |
 | 119891a, joined | the same eight hand edits, and paint the artist then recolored, made rougher, renamed or used on another object | all hold. The artist's color, roughness and name stay, and the refusal names what was changed |
 | 5fc7096 | an artist deletes an object that a world's plants keep away from | every later change to that world is refused until the rule is emptied. 216c84f accepted it. Reported |
+| fd8d920 | the same, and the object renamed, its name swapped with another, or a new object given the old name | all hold. The world can still be changed, and the plan says the rule rests. Copied and grown-on plants not tried |
+| 4fd8e6e | point one object at another, level and tilted; turn and resize imported models that use quaternions | exact. An animated turn gave no warning, and the advice for a locked turn named the wrong lock. Both reported |
+| fa2d552 | the two faults above | both fixed: the answer says an animated turn or place goes back to its keys, and names the lock and the axis in the way |
 
 Frame reuse on 1263d14, timed alone on 4 cores: 8 frames, 640 by 360, 6 samples, Cycles, one simple scene. Three pairs for each case, each in a fresh session. This is a first look, not a figure to quote.
 
