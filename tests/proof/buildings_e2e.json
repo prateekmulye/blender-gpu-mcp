@@ -6,19 +6,23 @@
    "refused": 0
   },
   "add_primitive": {
-   "ok": 2,
+   "ok": 5,
+   "refused": 0
+  },
+  "batch": {
+   "ok": 1,
    "refused": 0
   },
   "building_check": {
-   "ok": 7,
+   "ok": 8,
    "refused": 1
   },
   "building_make": {
-   "ok": 5,
-   "refused": 1
+   "ok": 7,
+   "refused": 2
   },
   "delete_object": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "open_blend": {

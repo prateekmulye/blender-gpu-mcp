@@ -9,6 +9,7 @@ same arguments first; these checks are the second line.
 from itertools import islice
 import math
 import os
+import re
 import sys
 import tempfile
 import time
@@ -452,6 +453,9 @@ def op_list_objects(args):
     return page
 
 
+_BUILDING = r"(?i)(house|temple|cottage|barn|shop|stall|pagoda|workshop|building)"
+
+
 def op_add_primitive(args):
     kind = _choice(args, "kind", "cube", PRIMITIVES)
     name = _name(args)
@@ -485,6 +489,8 @@ def op_add_primitive(args):
         out = _placed(o, args, new=True)
         if taken:
             out["note"] = f"{name} already existed, so this is a second object called {o.name}. Use transform to change {name}"
+        if re.search(_BUILDING, name):
+            out["tip"] = "a building made of boxes is hard to change. building_make makes a whole house, temple, stall or shop from one line, and town_make a market or village. find_tools shows both"
         return out
     except OpError:
         bpy.data.objects.remove(o, do_unlink=True)

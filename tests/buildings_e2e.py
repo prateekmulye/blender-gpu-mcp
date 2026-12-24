@@ -161,6 +161,21 @@ assert not asked["changed"] and asked["conflicts"], asked
 tool("save_blend", output="6-after-refusals.blend")
 assert read("6-after-refusals.blend")["objects"] == last["objects"], "a refused request changed the scene"
 
+# A model that starts to stack boxes is told of the better way. Other boxes get no such advice.
+assert "building_make" in tool("add_primitive", kind="cube", name="House 1", size=1, location=[200, 0, 0.5])["tip"]
+assert "tip" not in tool("add_primitive", kind="cube", name="Plinth", size=1, location=[204, 0, 0.5])
+
+# A house in a town answers to the name its parts carry in the scene.
+one = tool("building_make", id="market.3", style="shop", storeys=3)
+assert one["changed"] and one["house"] == "market.3" and one["lots"]["3"] == "shop" and all(i.startswith("market.3") for i in one["updated"]), one
+assert "no town here has a house market.77" in tool("building_make", ok=False, id="market.77", style="shop")
+
+# In a batch each step is one line. A request that wrote nothing, and a fault the check found, still have to show there.
+tool("add_primitive", kind="cube", name="Lost barrel", size=0.6, location=[0, 122, 4])
+said = rpc("tools/call", {"name": "batch", "arguments": {"steps": [{"tool": "building_make", "args": {"id": "hut", "style": "shed", "at": [0, 0]}}, {"tool": "building_check", "args": {"id": "market"}}]}})["result"]["content"][0]["text"]
+assert "nothing was written" in said and "Lost barrel" in said, said
+tool("delete_object", name="Lost barrel")
+
 # 9. A picture.
 tool("set_camera", location=[-15, -23, 6.5], target=[0, 0, 3.6], lens_mm=35)
 tool("add_light", kind="sun", name="Sun", energy=3, rotation_deg=[50, 0, -35])

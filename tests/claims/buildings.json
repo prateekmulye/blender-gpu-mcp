@@ -78,5 +78,20 @@
   "claim": "A wall across the way into a town is found: the houses behind it are listed as not reached",
   "test": "tests/buildings.py",
   "line": "self.assertEqual(sorted(r[\"walk\"][\"not_reached\"]), [\"town.1\", \"town.2\", \"town.3\"])"
+ },
+ {
+  "claim": "Inside a batch, a building request that wrote nothing says so, and a fault the building check found is named",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert \"nothing was written\" in said and \"Lost barrel\" in said, said"
+ },
+ {
+  "claim": "Adding a box named like a house points to the tool that makes a whole one",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert \"building_make\" in tool(\"add_primitive\", kind=\"cube\", name=\"House 1\", size=1, location=[200, 0, 0.5])[\"tip\"]"
+ },
+ {
+  "claim": "A house in a town can be changed by the name its parts carry in the scene, such as market.3",
+  "test": "tests/buildings_e2e.py",
+  "line": "assert one[\"changed\"] and one[\"house\"] == \"market.3\" and one[\"lots\"][\"3\"] == \"shop\" and all(i.startswith(\"market.3\") for i in one[\"updated\"]), one"
  }
 ]

@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,947 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,679 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,816 bytes |
-| `serve --toolsets all` | Everything at once | 282 | 456,367 bytes |
+| `serve --toolsets all` | Everything at once | 285 | 459,697 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,403 bytes |
 
 | Toolset | Tools of its own |
@@ -58,7 +58,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 282 | 26 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 285 | 29 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -276,7 +276,8 @@ What a render would show, in words and numbers, for models that cannot see pictu
 - **Needs first:** camera
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{"frame": 2, "picture": false}`
+- **Replies with:** camera, cutting_into_each_other, frame, lights, objects, warnings
 - **Limits:** Measures boxes and samples, so a thin gap can be missed. In a big scene left_out names what was not measured.
 - **Proven for:** Add cameras and lights and aim them; Skin a mesh to a skeleton
 
@@ -2847,7 +2848,8 @@ What the world costs for the scene camera now: source objects, instances (scatte
 - **Needs first:** camera
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
+- **Example that ran:** `{}`
+- **Replies with:** bounds, complete, farthest_from_camera, instances, instances_drawn, layers, other_instancers, other_triangles, source_objects, triangles_on_screen_side, triangles_stored, triangles_without_lod
 - **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
@@ -2972,9 +2974,10 @@ Make or change one building: temple, pagoda, teahouse, workshop, cottage, house,
 - **Nearby jobs:** `town_make` (streets with many buildings); `prop_new` (a single prop); `precise_model` (exact machined parts); `world_apply` (the land around it)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"bays": 5, "id": "temple"}`
+- **Replies with:** at, bays, changed, created, id, level, notes, removed, revision, size_m, sockets, triangles, updated, world
 - **Check with:** `building_check`, `render`
-- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks.
+- **Limits:** A new world is made for it if there is none. If hand work would be lost it writes nothing and asks. Shells only: no rooms or furniture inside.
 
 ### town_make
 
@@ -2983,7 +2986,8 @@ Make or change a small town, village, market square, farm or block of flats: str
 - **Nearby jobs:** `building_make` (one building, or one lot by its own settings); `world_apply` (hills, streams and plants)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** none recorded
+- **Example that ran:** `{"id": "farm", "lots": {"3": {"style": "shop"}}}`
+- **Replies with:** changed, created, id, lots, notes, removed, revision, triangles, updated, world
 - **Check with:** `building_check`, `render`
 - **Limits:** Small towns, not cities. More houses leave the ones there are in place.
 
@@ -2995,8 +2999,9 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **Needs first:** building or town
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** none recorded
-- **Limits:** Looks only.
+- **Example that ran:** `{"id": "farm"}`
+- **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
+- **Limits:** Looks only. Walks outdoors to each door, not through rooms.
 
 ## layout
 
@@ -3082,8 +3087,8 @@ Make or change a place in a scene of any size, exact to a nanometer: a star, a p
 - **Nearby jobs:** `transform` (things within a few kilometers); `keyframe` (motion inside a place)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "Star", "radius": "696000 km"}`
-- **Replies with:** at_m, from_origin, in, made, marker, place, radius, smallest_step_in_blender
+- **Example that ran:** `{"name": "Dock", "remove": true}`
+- **Replies with:** removed
 - **Check with:** `space_info`, `space_origin`
 - **Limits:** Objects keep their own numbers inside the place. Blender only shows it exactly once space_origin is near.
 

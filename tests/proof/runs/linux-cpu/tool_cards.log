@@ -1,6 +1,6 @@
 285 cards match what the server lists
 285 unknown settings and 228 missing ones refused by name
-285 cards read through guide, the longest 4894 characters
+285 cards read through guide, the longest 5085 characters
 the default list is the same over stdio, live mode and HTTP (plus run_tool): 29 tools, 24947 bytes
 a fixed list of 3 stayed fixed; compact lists 6 and reaches the rest
 TOOL CARDS OK

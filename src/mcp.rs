@@ -12,9 +12,11 @@ use crate::{guide, tools};
 const PROTOCOLS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REQUEST: usize = 4 << 20;
 
-const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Work in the workspace folder only (relative paths). \
+const INSTRUCTIONS: &str = "Makes game assets in a local Blender. Start every job with find_tools and the request in plain words, because most tools are not listed: \
+houses, towns, landscapes, trees, animals, people, cars and effects each have a tool that makes them whole. Never stack boxes to make one. \
+Work in the workspace folder only (relative paths). \
 Inspect the current scene first with blender_status and list_objects. Preserve existing work unless asked to replace it. \
-Use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
+For simple shapes use add_primitive / set_material / add_modifier, set_camera and add_light, render with return_image to look, \
 then export_model (.glb for three.js, Bevy or Godot) or render_sprites (atlas for Phaser or Bevy). \
 Each export writes <name>.asset.json with checksums, stats and a budget check; assets start as review: pending. \
 The session survives restarts: call project (action get) first to read the brief, shots, characters, recent steps and restore points, \
