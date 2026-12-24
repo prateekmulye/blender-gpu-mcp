@@ -73,6 +73,10 @@ With private files:
 | 6b6467f, c10049b | `transform` with `apply` on an object that shares its mesh | refused, but the object keeps the scale, turn and place that were refused |
 | b7295a8, c10049b | `render` with its own size, engine and samples | overwrites the settings saved in the artist's file. Reported |
 | fbb7cd8 | the same close-ups, now with places in words | the words fit where the camera sees all 12 candidates tried. Three grid cases repeated, no wrong copy |
+| 6942156, joined | take back one object's last change | joined, renamed, remade and parentless objects are now refused with the right reason, nothing changed. After a hand edit to the same object it still refused, with a wrong reason |
+| 6942156, joined | `render` and `transform` with `apply`, the two faults above | both fixed: the artist's render settings stay, and a refused `apply` changes nothing |
+| 6942156, joined | color words in the object list | 16 of 16 plain colors right. No word when the color comes from one RGB node, and a green glow over black was called black. Said to be fixed in 1ac4fb5, not repeated |
+| 1ac4fb5, joined | take back one object's change after eight kinds of hand edit | seven hold: the hand work stays, or the tool refuses with a fair reason. One loses hand work: a new color the artist gave to a material the tool had made is gone from the next saved file. Reported |
 
 Frame reuse on 1263d14, timed alone on 4 cores: 8 frames, 640 by 360, 6 samples, Cycles, one simple scene. Three pairs for each case, each in a fresh session. This is a first look, not a figure to quote.
 
@@ -82,3 +86,20 @@ Frame reuse on 1263d14, timed alone on 4 cores: 8 frames, 640 by 360, 6 samples,
 | 4 of the 8 frames | 6.9, 7.4, 7.2 | 10.4, 8.9, 11.0 | 0 |
 
 Reuse always ran before the full render in each pair, so the order was not balanced.
+
+## The release demo, played back independently, 24 December 2026
+
+Build 216c84f (sha256 starts 23c96a5c60c5), Linux, headless, Blender 5.3.0. The demo builds a ringed planet, a port and a ship, then moves one antenna tip 1 mm at frame 148. It was run with a seed its author had not used, which gives every object another name and creation order.
+
+- All of the demo's own checks pass: 0.99993 mm moved, 0.00007 mm off.
+- `bench/readback/every_setting.py` then compared the saved files, about 168,600 values in each. A refused edit left no difference. The approved edit changed the antenna's curve (the tip, its handles and the next point's handles, as the plan says) and the tool's own note on the scene, nothing else.
+- 19 other hand changes between preview and approval, and 16 between approval and undo, made for this check. No wrong object was edited, and every undo that went through took off exactly the tool's own part.
+
+What failed, all reported:
+
+- **An out-of-date preview is accepted** when the scene's unit scale changes in between. At a scale of 0.01, the tip moved 100 times as far in Blender units as the preview showed.
+- **A deleted object stays in the file.** The tool's note keeps hold of the object it edited, so after a normal delete it is out of sight but is saved every time.
+- A modifier or thickness changed in between does not make the plan stale, although its count of moved surface points is then wrong.
+- Making the option pictures writes four settings into the file: samples, denoising and two color space fields.
+
+Not covered: an open window, a Mac, a GPU. Every hand edit is a script, so no artist has approved this.

@@ -26,3 +26,5 @@ Build 8be400a (same draft PR), same day:
 - `make_material.py` and `read_material.py`: a tint and a roughness change on one of two objects left the original material alone, and undo gave a pixel-identical render. The tool refused to cover a driven or keyed input. The new copy shares its animation action with the original.
 
 The hand edits are a script standing in for a person. No artist has tried this.
+
+`every_setting.py` is the strictest reader here. It writes down every readable setting of every data-block, without knowing anything about the tool, and compares two such lists. It was first used on the planet release demo (`bench/planet/README.md`).

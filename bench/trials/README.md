@@ -129,3 +129,18 @@ Seed 811, one try each. 79cd65d says which way a move went in the picture. 84b16
 | copy an object twice | c10049b | wrong by one part: two real copies in the right place, but of the wrong object. The request named it by color and the object list shows no colors | 7 | 774 |
 | delete the one object that was clearly described | c10049b | nothing deleted: asked which one. It was described by color. On b7295a8 the agent guessed the color from a material name and was lucky | 1 | 171 |
 | measure two objects and say if they fit | c10049b | right | 1 | 180 |
+
+## The same jobs on the joined build 6942156, 24 December 2026
+
+Seed 811, one try each, the same free local model. New here: the object list names colors, and the tool asks before it changes one of several things that are easy to mix up. Other checks ran on the same four cores, so the seconds are not comparable with the tables above.
+
+| Kind of job | Saved file | Calls | Seconds |
+|---|---|---|---|
+| move things left in the camera's view | wrong by one part: all four things went left, the separate light inside the lamp stayed, and the agent didn't say so | 2 | 287 |
+| copy an object twice | wrong by one part: two real copies of the right object this time, but placed from that object and not from the end of the row | 4 | 1,466 |
+| measure two objects and say if they fit | right | 1 | 190 |
+| delete the one object that was clearly described | nothing deleted: the agent found the right one by its color, then the tool's question stopped it and it asked the artist | 2 | 179 |
+| move one of two similar objects | nothing changed: asked the artist without looking at the scene | 0 | 167 |
+| put one thing back, keep a later change | nothing changed: asked the artist without looking at the scene | 0 | 206 |
+
+One of six is right, and none did damage that wasn't there before. The new question has a cost: it also stops a request that was already clear. These jobs are spent, so they show whether a known fault is gone, not how the tool does on new work.
