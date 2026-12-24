@@ -1,9 +1,9 @@
 {
  "suite": "tests/exact.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/exact.py",
- "date": "2026-12-24 05:13 UTC",
+ "date": "2026-12-24 05:54 UTC",
  "seconds": 26,
- "commit": "99ac30f51c3d",
+ "commit": "6a1689a3e989",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "5ed12508c477154e",
- "product": "2654576e20e0d483",
+ "tests": "961a4663f86f7648",
+ "product": "80c404a42de65821",
  "calls": 0,
  "refused": 0,
  "claims": [
