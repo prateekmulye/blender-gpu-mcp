@@ -222,7 +222,8 @@ def two():
     assert "faults" in said and str(a.p.pid) in said, said
     assert "render_animation" in b.tool("guide", topic="render_animation")
     a.tool("set_camera", location=[0, -8, 3], target=[0, 0, 0])
-    mine = job(a, "start", tool="render_animation", args=CALL)["job"]
+    # Long enough for a fast computer: the refusal below waits 3 s for the folder, and 40 pictures can be done by then.
+    mine = job(a, "start", tool="render_animation", args={**CALL, "end": 400})["job"]
     seen = job(b, "status")  # it may look, but not stop it
     assert (seen["job"], seen["state"]) == (mine, "running"), seen
     assert "already working" in b.tool("job", ok=False, action="stop")
