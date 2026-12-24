@@ -1,4 +1,4 @@
-test_a_file_from_a_newer_version_is_left_alone (__main__.Editing.test_a_file_from_a_newer_version_is_left_alone) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_a_road_of_two_points_can_be_asked_about (__main__.Corner.test_a_road_of_two_points_can_be_asked_about) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
@@ -9,6 +9,11 @@ test_a_file_from_a_newer_version_is_left_alone (__main__.Editing.test_a_file_fro
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
+test_a_road_that_ends_at_another_has_two_round_corners (__main__.Corner.test_a_road_that_ends_at_another_has_two_round_corners) ... ok
+test_a_road_that_lies_wholly_on_an_earlier_one_is_no_error (__main__.Corner.test_a_road_that_lies_wholly_on_an_earlier_one_is_no_error) ... ok
+test_corners_are_rounded_so_that_a_car_can_turn (__main__.Corner.test_corners_are_rounded_so_that_a_car_can_turn) ... ok
+test_no_kerb_runs_across_the_mouth_of_a_road (__main__.Corner.test_no_kerb_runs_across_the_mouth_of_a_road) ... ok
+test_a_file_from_a_newer_version_is_left_alone (__main__.Editing.test_a_file_from_a_newer_version_is_left_alone) ... ok
 test_a_named_end_said_again_beside_a_stream_that_goes_too_far (__main__.Editing.test_a_named_end_said_again_beside_a_stream_that_goes_too_far) ... ok
 test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it (__main__.Editing.test_changes_elsewhere_leave_it_alone_and_one_in_its_way_moves_it) ... ok
 test_refuses_what_it_does_not_know (__main__.Editing.test_refuses_what_it_does_not_know) ... ok
@@ -31,6 +36,7 @@ test_from_the_edge_to_the_door_round_what_stands (__main__.Reserved.test_from_th
 test_goes_round_a_copy_the_artist_put_down (__main__.Reserved.test_goes_round_a_copy_the_artist_put_down) ... ok
 test_two_routes_meet_at_one_height (__main__.Reserved.test_two_routes_meet_at_one_height) ... ok
 test_the_ground_stays_under_the_road (__main__.Road.test_the_ground_stays_under_the_road) ... ok
+test_a_brook_that_runs_higher_than_the_far_bank_stays_under_the_deck (__main__.Water.test_a_brook_that_runs_higher_than_the_far_bank_stays_under_the_deck) ... ok
 test_builds_its_own_bridge_with_dry_feet_and_air_beneath (__main__.Water.test_builds_its_own_bridge_with_dry_feet_and_air_beneath) ... ok
 test_follows_a_bridge_it_passes_when_that_moves (__main__.Water.test_follows_a_bridge_it_passes_when_that_moves) ... ok
 test_goes_over_a_bridge_that_is_there (__main__.Water.test_goes_over_a_bridge_that_is_there) ... ok
@@ -43,7 +49,7 @@ test_passes_the_places_it_is_told_to (__main__.Way.test_passes_the_places_it_is_
 test_says_where_it_cannot_go_and_what_would_do (__main__.Way.test_says_where_it_cannot_go_and_what_would_do) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 190.748s
+Ran 39 tests in 100.893s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

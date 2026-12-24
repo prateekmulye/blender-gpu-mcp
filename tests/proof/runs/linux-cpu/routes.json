@@ -1,18 +1,18 @@
 {
  "suite": "tests/routes.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/routes.py",
- "date": "2026-12-24 19:13 UTC",
- "seconds": 193,
- "commit": "eb756b639e17",
+ "date": "2026-12-24 21:21 UTC",
+ "seconds": 102,
+ "commit": "ff4e599f3e4b",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "06814a0100adc69f",
- "product": "04224533928bcbd9",
+ "tests": "96b26056b34504bb",
+ "product": "ed9839479b42181d",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -172,6 +172,31 @@
   {
    "claim": "A world from a newer version of the add-on is left alone instead of losing what this version does not know",
    "line": "self.assertEqual(root[E.BOOK], text)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Where two roads meet, the corners between them are paved and round",
+   "line": "self.assertIsNotNone(top, f\"no road {far} m past the corner\")",
+   "times": 12,
+   "checks": []
+  },
+  {
+   "claim": "No kerb and no step runs across the mouth of a road: less than 25 mm between points 5 cm apart",
+   "line": "self.assertLess(np.abs(np.diff(z)).max(), 0.025)",
+   "times": 22,
+   "checks": [
+    {
+     "what": "np.abs(np.diff(z)).max()",
+     "measured": 0.00598145,
+     "is": "<",
+     "limit": 0.025
+    }
+   ]
+  },
+  {
+   "claim": "Two roads that lie on each other are no error, and it is said that nothing of the second shows",
+   "line": "self.assertTrue(any(\"thin\" in n and \"wide\" in n for n in got[\"notes\"]), got[\"notes\"])  # it is said that nothing of it shows",
    "times": 1,
    "checks": []
   }
