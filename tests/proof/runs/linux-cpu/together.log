@@ -1,73 +1,97 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-   1.3 s  reset_scene: {"ok":true}
+   1.7 s  reset_scene: {"ok":true}
    0.0 s  set_timeline: {"fps":24,"frame":1,"frame_end":72,"frame_start":1}
    0.0 s  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"40 µm","look":"cinematic","materials_switched":0,"scale":"1 scene unit = 4 µm"}
-   0.3 s  cell_new: {"body_volume_um3":3952.37,"faces":77350,"kind":"animal","name":"Cell","parts":{"golgi":1,"mitochondria":22,"nucleolus":1,"nucleus":1,"reticulum_sheets":3,"vesicles":60},
-   0.1 s  virus_new: {"faces":60480,"kind":"corona","name":"Visitor","parts":{"spikes":40},"scale":"1 scene unit = 4 µm","size_um":[3.9135,3.9284,3.9234],"vertices":30962}
+   0.4 s  cell_new: {"body_volume_um3":3952.37,"faces":77350,"kind":"animal","name":"Cell","parts":{"golgi":1,"mitochondria":22,"nucleolus":1,"nucleus":1,"reticulum_sheets":3,"vesicles":60},
+   0.2 s  virus_new: {"faces":60480,"kind":"corona","name":"Visitor","parts":{"spikes":40},"scale":"1 scene unit = 4 µm","size_um":[3.9135,3.9284,3.9234],"vertices":30962}
    0.0 s  add_primitive: {"bottom":470,"location":[3000,0,500],"name":"Fluid","size":[60,60,60],"top":530}
    0.0 s  set_material: {"applied":["base_color","metallic","roughness","emission"],"base_color_on_screen":"#000000","material":"Fluid"}
    0.1 s  micro_info: {"field":"40 µm","look":"cinematic","objects":[{"facts":{},"growable":false,"kind":"animal","name":"Cell","open_edges":288,"size_um":[19.6426,19.6876,19.6387],"vertices":
-  11.7 s  terrain_new: {"cell_size":2.7344,"eroded":true,"height_range":[0,70],"masks":["slope","flow","wear","sediment","road"],"name":"Land","seed":6,"slope_deg":{"max":35.4948,"median":24.86
-   0.4 s  terrain_shape: {"features":[{"at":[0,0],"kind":"flatten","level":0}],"height_range":[0,70],"terrain":"Land"}
-   0.7 s  city_new: {"biggest_height_change":0.1772,"blocks":4,"buildings":16,"built_share":0.2891,"floors":38,"gates":[[14,31,0],[14,101,0],[74,66,0],[-46,66,0]],"leveled_m3":12.2164,"name"
-   0.9 s  prop_new: {"height":18.0248,"kind":"pine","levels":[{"lod":0,"object":"Pine 1","triangles":16070},{"lod":1,"max_error":1.5397,"object":"Pine 1 LOD1","triangles":3250},{"lod":2,"max
-   0.5 s  prop_new: {"height":18.1399,"kind":"pine","levels":[{"lod":0,"object":"Pine 2","triangles":16070},{"lod":1,"max_error":1.0655,"object":"Pine 2 LOD1","triangles":3250},{"lod":2,"max
+  10.0 s  terrain_new: {"cell_size":2.7344,"eroded":true,"height_range":[0,70],"masks":["slope","flow","wear","sediment","road"],"name":"Land","seed":6,"slope_deg":{"max":35.4948,"median":24.86
+   0.6 s  terrain_shape: {"features":[{"at":[0,0],"kind":"flatten","level":0}],"height_range":[0,70],"terrain":"Land"}
+   0.6 s  city_new: {"biggest_height_change":0.1772,"blocks":4,"buildings":16,"built_share":0.2891,"floors":38,"gates":[[14,31,0],[14,101,0],[74,66,0],[-46,66,0]],"leveled_m3":12.2164,"name"
+   1.1 s  prop_new: {"height":18.0248,"kind":"pine","levels":[{"lod":0,"object":"Pine 1","triangles":16070},{"lod":1,"max_error":1.5397,"object":"Pine 1 LOD1","triangles":3250},{"lod":2,"max
+   0.7 s  prop_new: {"height":18.1399,"kind":"pine","levels":[{"lod":0,"object":"Pine 2","triangles":16070},{"lod":1,"max_error":1.0655,"object":"Pine 2 LOD1","triangles":3250},{"lod":2,"max
    0.0 s  add_primitive: {"bottom":0.05,"location":[0,0,0.05],"name":"Square","size":[52,52,0],"top":0.05}
-   0.1 s  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Paving","nodes":61,"objects":["Square"],"replaced":false}
+   0.0 s  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Paving","nodes":61,"objects":["Square"],"replaced":false}
    0.1 s  scatter: {"area_m2":538220.1026,"dropped":{"avoid":161,"slope":281},"instances":6016,"layer":"Forest","lod_levels":3,"lod_switch_at_scale_1":{"Pine 1":[5748.1912,6885.381],"Pine 2
-   0.0 s  precise_model: OK [7.72ms] parts=1
+   0.1 s  precise_model: OK [35.31ms] parts=1
 - Ring: V=512 F=1040 WT=ok NM=0 B=0 g=5 vol=2.324 bbox=[-1.60,-1.60,-0.25]..[1.60,1.60,0.25] size=[3.20,3.20,0.50]
-  tags: bottom(264) side(512) top(2
+  tags: bottom(264) side(512) top(
    0.0 s  transform: {"bottom":0.05,"changed":{"location":[[0,0,0],[-9.5,3,1.65]],"rotation_deg":[[0,0,0],[90,0,20]]},"location":[-9.5,3,1.65],"moved_in_picture":"6.73 m left, 5.57 m up, 5.07
-   0.1 s  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Old bronze","nodes":45,"objects":["Ring"],"replaced":false}
+   0.0 s  surface_material: {"amount_nodes":["L1 amount"],"layers":2,"material":"Old bronze","nodes":45,"objects":["Ring"],"replaced":false}
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-7.911,3.7822,3.25],"bounds_min":[-11.089,2.2178,0.05],"degenerate_triangles":0,"edges":1560,"faces":1040,"loose_verts":0,"materials":["
    0.0 s  add_primitive: {"bottom":0.05,"location":[-3.6,3,1.35],"name":"Wall","size":[5,0.35,2.6],"top":2.65}
    0.0 s  rigid_body: {"objects":["Square"],"shape":"mesh","type":"passive","world_frames":[1,250]}
    0.0 s  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#ad654b","material":"Brick"}
-   0.5 s  fracture: {"group":"Wall pieces","mass_kg":8644.997,"original":"Wall is hidden, not deleted","pattern":"bricks","piece_size":{"largest_m":0.3377,"median_m":0.3377,"smallest_m":0.25
-   0.4 s  fracture_bond: {"anchored":10,"asleep":true,"bonds":325,"contact_area_m2":27.888,"group":"Wall pieces","median_n":12724.62,"strength_kpa":150,"weakest_n":7885.13}
+   0.7 s  fracture: {"group":"Wall pieces","mass_kg":8644.997,"original":"Wall is hidden, not deleted","pattern":"bricks","piece_size":{"largest_m":0.3377,"median_m":0.3377,"smallest_m":0.25
+   0.7 s  fracture_bond: {"anchored":10,"asleep":true,"bonds":325,"contact_area_m2":27.888,"group":"Wall pieces","median_n":12724.62,"strength_kpa":150,"weakest_n":7885.13}
    0.1 s  strike: {"energy_kj":430.218,"flight_starts":10,"hits_at":24,"kind":"projectile","mass_kg":2977.29,"projectile":"Ball","released":22,"speed_m_s":17}
-   2.8 s  destruct_bake: {"bonds":325,"bonds_torn":285,"fastest_m_s":15.64,"first_motion":24,"frames":[1,72],"hits":281,"keys":5605,"moved":116,"original_swaps_out_at":23,"pieces":126,"seconds":2
-   0.1 s  biped_new: {"armature":"Extra","bones":51,"height_m":1.72,"mesh":"ExtraBody"}
-  10.2 s  crowd_cast: {"cast":"People","members":[{"clips":[{"clip":"ExtraCrowdIdle0","speed_mps":0},{"clip":"ExtraCrowdWalk45","speed_mps":0.43},{"clip":"ExtraCrowdWalk85","speed_mps":0.81},{
-   0.7 s  crowd_new: {"agents":48,"arrived_share":0,"clip_share":{"ExtraCrowdWalk135":1},"closest_gap_cm":9.66,"crowd":"Passers","foot_slide_cm":{"95_percent_under":4.07,"footsteps":290,"medi
-   0.7 s  biped_new: {"armature":"Hero","bones":53,"face":"HeroHead","height_m":1.8,"mesh":"HeroBody"}
-   0.1 s  gait_cycle: {"armature":"Hero","clip":"Stroll","cycle_frames":25,"frames":[1,26],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","planted_share":0.6,"seconds":1
+   4.0 s  destruct_bake: {"bonds":325,"bonds_torn":285,"fastest_m_s":15.64,"first_motion":24,"frames":[1,72],"hits":281,"keys":5605,"moved":116,"original_swaps_out_at":23,"pieces":126,"seconds":3
+   0.3 s  biped_new: {"armature":"Extra","bones":51,"height_m":1.72,"mesh":"ExtraBody"}
+  15.6 s  crowd_cast: {"cast":"People","members":[{"clips":[{"clip":"ExtraCrowdIdle0","speed_mps":0},{"clip":"ExtraCrowdWalk45","speed_mps":0.43},{"clip":"ExtraCrowdWalk85","speed_mps":0.81},{
+   1.0 s  crowd_new: {"agents":48,"arrived_share":0,"clip_share":{"ExtraCrowdWalk135":1},"closest_gap_cm":9.66,"crowd":"Passers","foot_slide_cm":{"95_percent_under":4.07,"footsteps":290,"medi
+   1.1 s  biped_new: {"armature":"Hero","bones":53,"face":"HeroHead","height_m":1.8,"mesh":"HeroBody"}
+   0.3 s  gait_cycle: {"armature":"Hero","clip":"Stroll","cycle_frames":25,"frames":[1,26],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","planted_share":0.6,"seconds":1
    0.2 s  clip_use: {"armature":"Hero","clip":"Stroll","ends_at":[5.2,1.838,0.05],"frames":[1,72],"phase":0,"repeats":2.84,"track":"Motion","travel_m":4.438}
-   0.2 s  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the portals: delete them and
-   1.6 s  portal_send: {"arrives_as":"HeroBody through Door A","crosses_at_frame":43,"frames":[1,72],"note":"the half behind each portal is hidden only when a wall or the portal itself covers i
-   1.8 s  portal_send: {"arrives_as":"HeroHead through Door A","crosses_at_frame":41,"frames":[1,72],"note":"the half behind each portal is hidden only when a wall or the portal itself covers i
-   1.4 s  biped_new: {"armature":"Guard","bones":53,"face":"GuardHead","height_m":1.85,"mesh":"GuardBody"}
-   0.3 s  gait_cycle: {"armature":"Guard","clip":"Breathe","cycle_frames":96,"frames":[1,97],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","seconds":4,"slide_cm":0,"spe
-   0.6 s  control_rig: {"armature":"Guard","bones_added":230,"controls":["root","body","hips","bend","spine1","spine2","neck","head","shoulder.L","hand.L","elbow.L","fingers.L","thumb1.L","thum
+   0.1 s  portal_pair: {"name":"Door","note":"render with cycles (EEVEE has no ray portals). Each side shows the view from the other; the back is black. Do not move the portals: delete them and
+   2.2 s  portal_send: {"arrives_as":"HeroBody through Door A","crosses_at_frame":43,"frames":[1,72],"note":"the half behind each portal is hidden only when a wall or the portal itself covers i
+   3.9 s  portal_send: {"arrives_as":"HeroHead through Door A","crosses_at_frame":41,"frames":[1,72],"note":"the half behind each portal is hidden only when a wall or the portal itself covers i
+   0.9 s  biped_new: {"armature":"Guard","bones":53,"face":"GuardHead","height_m":1.85,"mesh":"GuardBody"}
+   0.8 s  gait_cycle: {"armature":"Guard","clip":"Breathe","cycle_frames":96,"frames":[1,97],"in_place":true,"loop":true,"note":"play and repeat it with clip_use","seconds":4,"slide_cm":0,"spe
+   1.0 s  control_rig: {"armature":"Guard","bones_added":230,"controls":["root","body","hips","bend","spine1","spine2","neck","head","shoulder.L","hand.L","elbow.L","fingers.L","thumb1.L","thum
    0.0 s  clip_use: {"armature":"Guard","clip":"Breathe","frames":[1,72],"phase":0,"repeats":0.74,"track":"Motion"}
-   6.9 s  rig_transfer: {"action":"GuardControls","armature":"Guard","arms":"fk","frames":[1,72],"keys":25574,"largest_difference":{"deg":0,"mm":0.01},"legs":"ik"}
-   0.2 s  control_keys: {"action":"GuardControls","armature":"Guard","frames":[20,40],"keys":2}
+  11.4 s  rig_transfer: {"action":"GuardControls","armature":"Guard","arms":"fk","frames":[1,72],"keys":25574,"largest_difference":{"deg":0,"mm":0.01},"legs":"ik"}
+   0.4 s  control_keys: {"action":"GuardControls","armature":"Guard","frames":[20,40],"keys":2}
    0.3 s  add_primitive: {"bottom":2.05,"location":[6,-9,2.2],"name":"Steel ball","size":[0.3,0.3,0.3],"top":2.35}
-   0.2 s  matter: {"behaves":"solid","bounce":0.6,"density":7850,"friction":0.6,"looks_like":"matter steel","mass_kg":{"Steel ball":109.2},"material":"steel","objects":["Steel ball"],"orga
+   0.3 s  matter: {"behaves":"solid","bounce":0.6,"density":7850,"friction":0.6,"looks_like":"matter steel","mass_kg":{"Steel ball":109.2},"material":"steel","objects":["Steel ball"],"orga
    0.0 s  matter: {"behaves":"still","looks_like":null,"material":"concrete","objects":["Square"],"organic":false}
-   1.6 s  matter_bake: {"fingerprint":"48e921d6ba5b3c1c","frames":[1,72],"keyed":true,"objects":[{"at_rest":true,"first_hit":[17,6.25],"mass_kg":109.2,"moved_m":2.001,"object":"Steel ball","top
-   0.8 s  add_primitive: {"bottom":-0.1,"location":[-14,-8,0.7],"name":"Boulder","size":[1.6,1.6,1.6],"top":1.5}
+   3.2 s  matter_bake: {"fingerprint":"48e921d6ba5b3c1c","frames":[1,72],"keyed":true,"objects":[{"at_rest":true,"first_hit":[17,6.25],"mass_kg":109.2,"moved_m":2.001,"object":"Steel ball","top
+   0.2 s  add_primitive: {"bottom":-0.1,"location":[-14,-8,0.7],"name":"Boulder","size":[1.6,1.6,1.6],"top":1.5}
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-13.2,-7.2,1.5],"bounds_min":[-14.8,-8.8,-0.1],"degenerate_triangles":0,"edges":9120,"faces":4608,"loose_verts":0,"materials":[],"ngons"
-   1.4 s  brush_stroke: {"brushes":["Clay Strips"],"changed":true,"dabs":15,"largest_change":0.2757,"mode":"sculpt","object":"Boulder","strokes":1}
+   0.8 s  brush_stroke: {"brushes":["Clay Strips"],"changed":true,"dabs":15,"largest_change":0.2757,"mode":"sculpt","object":"Boulder","strokes":1}
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-13.2,-7.2,1.6218],"bounds_min":[-14.8,-8.8,-0.1],"degenerate_triangles":0,"edges":9120,"faces":4608,"loose_verts":0,"materials":[],"ngo
-   0.2 s  add_primitive: {"bottom":0.05,"location":[-8.8,-4,0.4],"name":"Basin","size":[4.4,3.4,0.7],"top":0.75}
+   0.1 s  add_primitive: {"bottom":0.05,"location":[-8.8,-4,0.4],"name":"Basin","size":[4.4,3.4,0.7],"top":0.75}
    0.1 s  add_primitive: {"bottom":0.2,"location":[-8.8,-4,0.55],"name":"Hollow","size":[4,3,0.7],"top":0.9}
    0.2 s  boolean: {"applied":true,"cleaned":0,"faces":[6,12],"object":"Basin","operation":"difference","watertight":true}
-   0.2 s  surface_material: {"amount_nodes":[],"layers":1,"material":"Basin stone","nodes":24,"objects":["Basin"],"replaced":false}
+   0.1 s  surface_material: {"amount_nodes":[],"layers":1,"material":"Basin stone","nodes":24,"objects":["Basin"],"replaced":false}
    0.2 s  add_primitive: {"bottom":1.5,"location":[-9.1,-4.1,1.9],"name":"Cork","size":[0.8,0.8,0.8],"top":2.3}
    0.0 s  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e7613f","material":"Cork"}
-   3.9 s  water_surface: {"bodies":[],"cells":[96,72],"depth":0.4,"floats":{"Cork":{"share_under":0.327,"z_at_end":0.7266}},"frames":[1,72],"highest":0.3489,"level_change":0.0059,"lowest":-0.3343
-   0.0 s  wet_surface: {"materials":["Paving wet"],"objects":["Square"],"puddles":[0.25,0.25],"wetness":[0.6,0.6]}
+   4.5 s  water_surface: {"bodies":[],"cells":[96,72],"depth":0.4,"floats":{"Cork":{"share_under":0.327,"z_at_end":0.7266}},"frames":[1,72],"highest":0.3489,"level_change":0.0059,"lowest":-0.3343
+   0.1 s  wet_surface: {"materials":["Paving wet"],"objects":["Square"],"puddles":[0.25,0.25],"wetness":[0.6,0.6]}
    0.2 s  world_sky: {"kind":"sky","world":"Micro World.001"}
    0.1 s  set_camera: {"camera":"Micro Camera","changed":{"lens_mm":[70,38],"location":[[3007.9639,-13.794,511.1529],[-15,-17,13]],"rotation_deg":[[55,0,30],[68.1682,0,-33.7501]]},"projection"
    0.0 s  keyframe: {"frame":1,"keyed":["location"],"name":"Micro Camera"}
-   0.2 s  keyframe: {"changed":{"location":[[-15,-17,13],[-12.5,-18,12]]},"frame":72,"keyed":["location"],"name":"Micro Camera","note":"this key joins the ones at other_keys, which stay. To 
-   4.7 s  impossible_object: {"beam_lengths_m":[3.7731,5.3221,2.3203],"join_in_part":1,"kind":"triangle","name":"Triangle","note":"follows the camera over frames 1-72; build again if the camera move 
-   5.0 s  impossible_check: {"frames_checked":72,"notes":["depth maps show the real 6.74 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it"],"object":"Triang
+   0.1 s  keyframe: {"changed":{"location":[[-15,-17,13],[-12.5,-18,12]]},"frame":72,"keyed":["location"],"name":"Micro Camera","note":"this key joins the ones at other_keys, which stay. To 
+   6.4 s  impossible_object: {"beam_lengths_m":[3.7731,5.3221,2.3203],"join_in_part":1,"kind":"triangle","name":"Triangle","note":"follows the camera over frames 1-72; build again if the camera move 
+   9.1 s  impossible_check: {"frames_checked":72,"notes":["depth maps show the real 6.74 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it"],"object":"Triang
    0.2 s  crowd_info: {"agents":48,"arrived_share":0,"clip_share":{"ExtraCrowdWalk135":1},"closest_gap_cm":9.66,"crowd":"Passers","foot_slide_cm":{"95_percent_under":4.07,"footsteps":290,"medi
    0.0 s  destruct_info: {"debris":[],"groups":[{"events":566,"group":"Wall pieces","keyed_frames":[1,72],"mass_kg":8644.998,"material":"brick","pattern":"bricks","piece_size":{"largest_m":0.3377
-   0.0 s  motion_info: {"clip":"Stroll","contacts":{"L":[[4,15]],"R":[[1,2],[16,26]]},"frames":[1,26],"in_place":true,"kind":"gait","loop":true,"measured":{"fits":true,"lowest_foot_cm":0,"plant
+   0.1 s  motion_info: {"clip":"Stroll","contacts":{"L":[[4,15]],"R":[[1,2],[16,26]]},"frames":[1,26],"in_place":true,"kind":"gait","loop":true,"measured":{"fits":true,"lowest_foot_cm":0,"plant
+   0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-7.911,3.7822,3.25],"bounds_min":[-11.089,2.2178,0.05],"degenerate_triangles":0,"edges":1560,"faces":1040,"loose_verts":0,"materials":["
+   0.1 s  mesh_info: {"boundary_edges":0,"bounds_max":[-13.2,-7.2,1.6218],"bounds_min":[-14.8,-8.8,-0.1],"degenerate_triangles":0,"edges":9120,"faces":4608,"loose_verts":0,"materials":[],"ngo
+   0.2 s  micro_info: {"field":"40 µm","look":"cinematic","objects":[{"facts":{},"growable":false,"kind":"animal","name":"Cell","open_edges":288,"size_um":[19.6426,19.6876,19.6387],"vertices":
+   0.0 s  fluids_info: {"caustics":{"lights":[],"onto":[],"through":[]},"fogs":[],"sims":[],"substances":{"Pool":"water"},"waters":[{"bodies":[],"cache_missing":false,"cells":[96,72],"density":
+   0.2 s  world_report: {"bounds":[[-372.5432,-400.1978,-500.0007],[3030,371.8811,530]],"complete":true,"farthest_from_camera":3112.9636,"instances":6064,"instances_drawn":6064,"layers":[{"by_lo
+   0.0 s  rig_info: {"action":"GuardControls","armature":"Guard","beyond_joint_limits":[],"controls":[{"at":[10,-6,0.05],"bone":"c_root","control":"root","does":["move","turn"]},{"at":[9.973
+   0.0 s  matter_info: {"count":2,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.81]]],"gust":0,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":{"density":998,"level":0.6},"w
+   0.1 s  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
+  11.2 s  scene_check: {"camera":{"lens_mm":38,"location":[-15,-17,13],"name":"Micro Camera","picture_size":[1920,1080]},"copies":[{"checked":160,"in_frame":0,"instances":6016,"made_by":"Forest
+   7.4 s  usd_export: {"animated":true,"bytes":1745251,"default_prim":"root","fps":24,"meters_per_unit":1,"object_count":5,"objects":["Hero","HeroBody","HeroHead","Micro Camera","Ring"],"objec
+   0.9 s  exchange_check: {"compared":4,"frames":[1,36,72],"not_in_file":["Ball","Basin","Boulder","Cell","Cork","Door A","Door A Rim","Door B","Door B Rim","ExtraBody","Fluid","Forest","GuardBody
+  45.9 s  handoff_pack: {"camera_move":"slow truck right (2.63 m)","depth_m":[14.553,179.293],"files":4,"frames":[1,72],"lens":"38 mm","manifest":"handoff/Square/handoff.json","seconds":45.29,"s
+   0.0 s  scene_use: {"frames":[1,72],"scene":"Cut","scenes":["Cut","Scene"],"size":[1920,1080]}
+   0.0 s  strip_add: {"channel":1,"frames":[1,73],"name":"Square shot","type":"image"}
+   0.0 s  edit_export: {"files":["out/cut.otio"],"fps":24,"frames":72,"read_back":{"frames_compared":72,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video",
+   0.0 s  edit_check: {"different_at":[],"files":["out/cut.otio"],"frames_compared":72,"frames_different":0,"missing":[],"not_compared":[],"scene":"Cut","tracks":[{"clips":1,"frames_different"
+   0.3 s  scene_use: {"frames":[1,72],"scene":"Scene","scenes":["Cut","Scene"],"size":[1920,1080]}
+   0.0 s  style_recipe: {"changed":{"background.bottom":[0.98,0.9,0.6],"background.mode":"gradient","background.top":[0.96,0.8,0.3],"cel.shadow":0.45,"cel.softness":0.02,"cel.steps":2,"grade.vie
+   0.8 s  style_apply: {"held_curves":1492,"id":"c1cf6a4f6ce85b17","lights":["Look Key","Look Fill"],"materials":39,"next":"render as usual (leave out look, it would override grade.view); style
+   0.5 s  style_apply: {"cleared":true}
+   7.8 s  impossible_check: {"frames_checked":72,"notes":["depth maps show the real 6.74 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it"],"object":"Triang
+   0.2 s  crowd_info: {"agents":48,"arrived_share":0,"clip_share":{"ExtraCrowdWalk135":1},"closest_gap_cm":9.66,"crowd":"Passers","foot_slide_cm":{"95_percent_under":4.07,"footsteps":290,"medi
+   0.0 s  destruct_info: {"debris":[],"groups":[{"events":566,"group":"Wall pieces","keyed_frames":[1,72],"mass_kg":8644.998,"material":"brick","pattern":"bricks","piece_size":{"largest_m":0.3377
+   0.1 s  motion_info: {"clip":"Stroll","contacts":{"L":[[4,15]],"R":[[1,2],[16,26]]},"frames":[1,26],"in_place":true,"kind":"gait","loop":true,"measured":{"fits":true,"lowest_foot_cm":0,"plant
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-7.911,3.7822,3.25],"bounds_min":[-11.089,2.2178,0.05],"degenerate_triangles":0,"edges":1560,"faces":1040,"loose_verts":0,"materials":["
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-13.2,-7.2,1.6218],"bounds_min":[-14.8,-8.8,-0.1],"degenerate_triangles":0,"edges":9120,"faces":4608,"loose_verts":0,"materials":[],"ngo
    0.1 s  micro_info: {"field":"40 µm","look":"cinematic","objects":[{"facts":{},"growable":false,"kind":"animal","name":"Cell","open_edges":288,"size_um":[19.6426,19.6876,19.6387],"vertices":
@@ -75,45 +99,21 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE
    0.1 s  world_report: {"bounds":[[-372.5432,-400.1978,-500.0007],[3030,371.8811,530]],"complete":true,"farthest_from_camera":3112.9636,"instances":6064,"instances_drawn":6064,"layers":[{"by_lo
    0.0 s  rig_info: {"action":"GuardControls","armature":"Guard","beyond_joint_limits":[],"controls":[{"at":[10,-6,0.05],"bone":"c_root","control":"root","does":["move","turn"]},{"at":[9.973
    0.0 s  matter_info: {"count":2,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.81]]],"gust":0,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":{"density":998,"level":0.6},"w
-   0.0 s  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
-   7.2 s  scene_check: {"camera":{"lens_mm":38,"location":[-15,-17,13],"name":"Micro Camera","picture_size":[1920,1080]},"copies":[{"checked":160,"in_frame":0,"instances":6016,"made_by":"Forest
-   5.4 s  usd_export: {"animated":true,"bytes":1745256,"default_prim":"root","fps":24,"meters_per_unit":1,"object_count":5,"objects":["Hero","HeroBody","HeroHead","Micro Camera","Ring"],"objec
-   0.4 s  exchange_check: {"compared":4,"frames":[1,36,72],"not_in_file":["Ball","Basin","Boulder","Cell","Cork","Door A","Door A Rim","Door B","Door B Rim","ExtraBody","Fluid","Forest","GuardBody
-  25.5 s  handoff_pack: {"camera_move":"slow truck right (2.63 m)","depth_m":[14.553,179.293],"files":4,"frames":[1,72],"lens":"38 mm","manifest":"handoff/Square/handoff.json","seconds":24.96,"s
-   0.0 s  scene_use: {"frames":[1,72],"scene":"Cut","scenes":["Cut","Scene"],"size":[1920,1080]}
-   0.0 s  strip_add: {"channel":1,"frames":[1,73],"name":"Square shot","type":"image"}
-   0.0 s  edit_export: {"files":["out/cut.otio"],"fps":24,"frames":72,"read_back":{"frames_compared":72,"frames_different":0},"start_timecode":"01:00:00:00","tracks":[{"clips":1,"kind":"video",
-   0.0 s  edit_check: {"different_at":[],"files":["out/cut.otio"],"frames_compared":72,"frames_different":0,"missing":[],"not_compared":[],"scene":"Cut","tracks":[{"clips":1,"frames_different"
-   0.2 s  scene_use: {"frames":[1,72],"scene":"Scene","scenes":["Cut","Scene"],"size":[1920,1080]}
-   0.0 s  style_recipe: {"changed":{"background.bottom":[0.98,0.9,0.6],"background.mode":"gradient","background.top":[0.96,0.8,0.3],"cel.shadow":0.45,"cel.softness":0.02,"cel.steps":2,"grade.vie
-   0.6 s  style_apply: {"held_curves":1492,"id":"c1cf6a4f6ce85b17","lights":["Look Key","Look Fill"],"materials":39,"next":"render as usual (leave out look, it would override grade.view); style
-   0.3 s  style_apply: {"cleared":true}
-   4.4 s  impossible_check: {"frames_checked":72,"notes":["depth maps show the real 6.74 m gap: guide AI video models with frames and normals, not depth or the edges drawn from it"],"object":"Triang
-   0.0 s  crowd_info: {"agents":48,"arrived_share":0,"clip_share":{"ExtraCrowdWalk135":1},"closest_gap_cm":9.66,"crowd":"Passers","foot_slide_cm":{"95_percent_under":4.07,"footsteps":290,"medi
-   0.0 s  destruct_info: {"debris":[],"groups":[{"events":566,"group":"Wall pieces","keyed_frames":[1,72],"mass_kg":8644.998,"material":"brick","pattern":"bricks","piece_size":{"largest_m":0.3377
-   0.0 s  motion_info: {"clip":"Stroll","contacts":{"L":[[4,15]],"R":[[1,2],[16,26]]},"frames":[1,26],"in_place":true,"kind":"gait","loop":true,"measured":{"fits":true,"lowest_foot_cm":0,"plant
-   0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-7.911,3.7822,3.25],"bounds_min":[-11.089,2.2178,0.05],"degenerate_triangles":0,"edges":1560,"faces":1040,"loose_verts":0,"materials":["
-   0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-13.2,-7.2,1.6218],"bounds_min":[-14.8,-8.8,-0.1],"degenerate_triangles":0,"edges":9120,"faces":4608,"loose_verts":0,"materials":[],"ngo
-   0.0 s  micro_info: {"field":"40 µm","look":"cinematic","objects":[{"facts":{},"growable":false,"kind":"animal","name":"Cell","open_edges":288,"size_um":[19.6426,19.6876,19.6387],"vertices":
-   0.0 s  fluids_info: {"caustics":{"lights":[],"onto":[],"through":[]},"fogs":[],"sims":[],"substances":{"Pool":"water"},"waters":[{"bodies":[],"cache_missing":false,"cells":[96,72],"density":
-   0.0 s  world_report: {"bounds":[[-372.5432,-400.1978,-500.0007],[3030,371.8811,530]],"complete":true,"farthest_from_camera":3112.9636,"instances":6064,"instances_drawn":6064,"layers":[{"by_lo
-   0.0 s  rig_info: {"action":"GuardControls","armature":"Guard","beyond_joint_limits":[],"controls":[{"at":[10,-6,0.05],"bone":"c_root","control":"root","does":["move","turn"]},{"at":[9.973
-   0.0 s  matter_info: {"count":2,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.81]]],"gust":0,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":{"density":998,"level":0.6},"w
-   0.0 s  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
-   2.6 s  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"together.png","samples":4,"seconds":2.202,"size":[320,180]}
-   0.6 s  save_blend: {"output":"together.blend"}
+   0.1 s  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
+   5.5 s  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"together.png","samples":4,"seconds":5.026,"size":[320,180]}
+   0.8 s  save_blend: {"output":"together.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-   4.9 s  impossible_check: Continuing the previous session. Resumed the scene from the autosave of step 70 (2 s ago, 1499 objects). Not repeated, because they only wrote files: together.blend.
+   9.7 s  impossible_check: Continuing the previous session. Resumed the scene from the autosave of step 70 (4 s ago, 1499 objects). Not repeated, because they only wrote files: together.blend.
 {"fr
    0.1 s  crowd_info: {"agents":48,"arrived_share":0,"clip_share":{"ExtraCrowdWalk135":1},"closest_gap_cm":9.66,"crowd":"Passers","foot_slide_cm":{"95_percent_under":4.07,"footsteps":290,"medi
    0.0 s  destruct_info: {"debris":[],"groups":[{"events":566,"group":"Wall pieces","keyed_frames":[1,72],"mass_kg":8644.998,"material":"brick","pattern":"bricks","piece_size":{"largest_m":0.3377
    0.0 s  motion_info: {"clip":"Stroll","contacts":{"L":[[4,15]],"R":[[1,2],[16,26]]},"frames":[1,26],"in_place":true,"kind":"gait","loop":true,"measured":{"fits":true,"lowest_foot_cm":0,"plant
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-7.911,3.7822,3.25],"bounds_min":[-11.089,2.2178,0.05],"degenerate_triangles":0,"edges":1560,"faces":1040,"loose_verts":0,"materials":["
    0.0 s  mesh_info: {"boundary_edges":0,"bounds_max":[-13.2,-7.2,1.6218],"bounds_min":[-14.8,-8.8,-0.1],"degenerate_triangles":0,"edges":9120,"faces":4608,"loose_verts":0,"materials":[],"ngo
-   0.0 s  micro_info: {"field":"40 µm","look":"cinematic","objects":[{"facts":{},"growable":false,"kind":"animal","name":"Cell","open_edges":288,"size_um":[19.6426,19.6876,19.6387],"vertices":
+   0.1 s  micro_info: {"field":"40 µm","look":"cinematic","objects":[{"facts":{},"growable":false,"kind":"animal","name":"Cell","open_edges":288,"size_um":[19.6426,19.6876,19.6387],"vertices":
    0.0 s  fluids_info: {"caustics":{"lights":[],"onto":[],"through":[]},"fogs":[],"sims":[],"substances":{"Pool":"water"},"waters":[{"bodies":[],"cache_missing":false,"cells":[96,72],"density":
    0.1 s  world_report: {"bounds":[[-372.5432,-400.1978,-500.0007],[3030,371.8811,530]],"complete":true,"farthest_from_camera":3112.9636,"instances":6064,"instances_drawn":6064,"layers":[{"by_lo
    0.0 s  rig_info: {"action":"GuardControls","armature":"Guard","beyond_joint_limits":[],"controls":[{"at":[10,-6,0.05],"bone":"c_root","control":"root","does":["move","turn"]},{"at":[9.973
    0.0 s  matter_info: {"count":2,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.81]]],"gust":0,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":{"density":998,"level":0.6},"w
-   0.0 s  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
+   0.1 s  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
 TOGETHER OK

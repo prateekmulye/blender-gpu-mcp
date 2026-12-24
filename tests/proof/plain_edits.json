@@ -6,7 +6,7 @@
    "refused": 3
   },
   "add_primitive": {
-   "ok": 42,
+   "ok": 49,
    "refused": 1
   },
   "batch": {
@@ -34,7 +34,7 @@
    "refused": 0
   },
   "list_objects": {
-   "ok": 58,
+   "ok": 72,
    "refused": 0
   },
   "mesh_from_data": {
@@ -66,11 +66,11 @@
    "refused": 0
   },
   "reset_scene": {
-   "ok": 10,
+   "ok": 11,
    "refused": 0
   },
   "run_op": {
-   "ok": 2,
+   "ok": 3,
    "refused": 0
   },
   "scene_check": {
@@ -94,8 +94,8 @@
    "refused": 0
   },
   "transform": {
-   "ok": 85,
-   "refused": 8
+   "ok": 89,
+   "refused": 10
   },
   "uv_info": {
    "ok": 1,

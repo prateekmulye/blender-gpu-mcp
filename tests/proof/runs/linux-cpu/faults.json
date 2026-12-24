@@ -1,19 +1,19 @@
 {
  "suite": "tests/faults.py",
  "command": "python3 tests/faults.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 12:47 UTC",
- "seconds": 113,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 14:21 UTC",
+ "seconds": 85,
+ "commit": "5b18ca14d023",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "ce3936b8413203bc",
- "product": "0d053c45844ddac5",
- "calls": 1724,
+ "product": "d219c8914a4993b0",
+ "calls": 1792,
  "refused": 9,
  "claims": [
   {

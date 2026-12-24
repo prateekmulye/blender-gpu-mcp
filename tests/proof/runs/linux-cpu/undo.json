@@ -1,20 +1,20 @@
 {
  "suite": "tests/undo.py",
  "command": "python3 tests/undo.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 13:09 UTC",
- "seconds": 133,
- "commit": "6d33672be5e5",
+ "date": "2026-12-24 14:29 UTC",
+ "seconds": 99,
+ "commit": "cfa643eb1e01",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "f2affcabffd99302",
- "product": "0d053c45844ddac5",
- "calls": 423,
- "refused": 69,
+ "tests": "a4ac415b17adae4d",
+ "product": "d219c8914a4993b0",
+ "calls": 436,
+ "refused": 76,
  "claims": [
   {
    "claim": "Undo brings back exactly the scene from before each kind of change, and redo the one after it",
@@ -133,7 +133,7 @@
   },
   {
    "claim": "Words that sound like one thing never delete a whole group of look-alikes without a question first",
-   "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them which\" in said, said",
+   "line": "assert left == 3 and \"sounds like one thing\" in said and \"Ask them, and do not choose\" in said, said",
    "times": 1,
    "checks": [
     {
@@ -162,6 +162,27 @@
    "line": "twice([gone(n) for n in group], asks=True, again=False)",
    "times": 3,
    "checks": []
+  },
+  {
+   "claim": "A first delete without the person's words does not let unclear words pass the second time",
+   "line": "assert talk(None, \"take the old barrel away\", \"yes\") == [False, False, True]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "talk(None, 'take the old barrel away', 'yes')",
+     "measured": [
+      false,
+      false,
+      true
+     ],
+     "is": "==",
+     "limit": [
+      false,
+      false,
+      true
+     ]
+    }
+   ]
   }
  ]
 }

@@ -6,11 +6,11 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 
 | Start it with | For | Tools | Size |
 |---|---|---|---|
-| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
+| `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,997 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 519,679 bytes |
-| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 519,680 bytes |
+| default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,453 bytes |
 
 | Toolset | Tools of its own |
 |---|---|
@@ -132,7 +132,7 @@ Move, rotate, scale or aim an object, or stand it on another. location is where 
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. front is the side that faces it, or the name of the part that sits on that side. A move never needs apply.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -143,8 +143,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "Box"}`
-- **Replies with:** deleted, name, type, undo
+- **Example that ran:** `{"name": "Barrel", "said": "yes"}`
+- **Replies with:** deleted, name, similar_names_left, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back. When several things look alike it needs said, the person's own words, and checks them against names and colors: one goes only if the words fit it alone, several only if the words mean several. The same words again are no answer.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -353,7 +353,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
+- **Example that ran:** `{"path": ""}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -3920,7 +3920,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"steps": [{"args": {"name": "Absent"}, "tool": "transform"}, {"tool": "list_objects"}], "stop_on_error": false}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing
@@ -3932,8 +3932,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
-- **Replies with:** toolsets
+- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
+- **Replies with:** note, on, turned_off, turned_on
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3943,8 +3943,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
-- **Replies with:** format, logline, title
+- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
+- **Replies with:** format, logline, shots, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint
