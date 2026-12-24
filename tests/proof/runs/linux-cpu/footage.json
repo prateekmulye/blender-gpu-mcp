@@ -1,18 +1,18 @@
 {
  "suite": "tests/footage.py",
  "command": "python3 tests/footage.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 18:52 UTC",
- "seconds": 828,
- "commit": "9edbfdfa53aa",
+ "date": "2026-12-24 21:36 UTC",
+ "seconds": 469,
+ "commit": "71d92cb5f5bf",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "f6798dbbd475e6a8",
- "product": "694ee088d298298a",
+ "product": "43cf9887634954bf",
  "calls": 315,
  "refused": 22,
  "claims": [
@@ -29,13 +29,13 @@
     },
     {
      "what": "off",
-     "measured": 0.748043,
+     "measured": 0.762691,
      "is": "<",
      "limit": 2
     },
     {
      "what": "turn",
-     "measured": 0.620171,
+     "measured": 0.616581,
      "is": "<",
      "limit": 1.5
     },
@@ -54,19 +54,19 @@
    "checks": [
     {
      "what": "got['fit_px']",
-     "measured": 0.119,
+     "measured": 0.118,
      "is": "<",
      "limit": 0.5
     },
     {
      "what": "turn",
-     "measured": 0.725219,
+     "measured": 0.684954,
      "is": "<",
      "limit": 2
     },
     {
      "what": "path",
-     "measured": 0.0477906,
+     "measured": 0.0489167,
      "is": "<",
      "limit": 0.15
     }
@@ -79,7 +79,7 @@
    "checks": [
     {
      "what": "max(errs)",
-     "measured": 4.60324e-05,
+     "measured": 5.03362e-05,
      "is": "<",
      "limit": 0.001
     }
@@ -105,7 +105,7 @@
    "checks": [
     {
      "what": "len(on)",
-     "measured": 20787,
+     "measured": 22062,
      "is": ">",
      "limit": 5000
     },
@@ -161,7 +161,7 @@
    "checks": [
     {
      "what": "abs(matrix(T, 'Ghost', 1)[0][3] - put[0][3])",
-     "measured": 2.55862e-05,
+     "measured": 1.46266e-05,
      "is": "<",
      "limit": 0.001
     }

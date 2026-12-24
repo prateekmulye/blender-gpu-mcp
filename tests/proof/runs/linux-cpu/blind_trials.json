@@ -1,9 +1,9 @@
 {
  "suite": "tests/blind_trials.py",
  "command": "python3 tests/blind_trials.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 16:54 UTC",
- "seconds": 15,
- "commit": "e6134c0188f1",
+ "date": "2026-12-24 21:17 UTC",
+ "seconds": 13,
+ "commit": "71d92cb5f5bf",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "4de7da750a0573c4",
- "product": "3654df5ddae88f5d",
+ "product": "43cf9887634954bf",
  "calls": 31,
  "refused": 1,
  "claims": [

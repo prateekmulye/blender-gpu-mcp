@@ -1,18 +1,18 @@
 {
  "suite": "tests/interchange.py",
  "command": "python3 tests/interchange.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 18:42 UTC",
- "seconds": 104,
- "commit": "9edbfdfa53aa",
+ "date": "2026-12-24 21:36 UTC",
+ "seconds": 138,
+ "commit": "71d92cb5f5bf",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "93c3fd4928b5d2ff",
- "product": "694ee088d298298a",
+ "product": "43cf9887634954bf",
  "calls": 218,
  "refused": 57,
  "claims": [
@@ -139,7 +139,7 @@
    "checks": [
     {
      "what": "o['mean']",
-     "measured": 8.88184e-05,
+     "measured": 8.88212e-05,
      "is": "<",
      "limit": 0.01
     },
@@ -164,7 +164,7 @@
    "checks": [
     {
      "what": "s['mean']",
-     "measured": 4.40915e-05,
+     "measured": 4.4104e-05,
      "is": "<",
      "limit": 0.001
     },
