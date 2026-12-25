@@ -1,6 +1,6 @@
 [
  {
-  "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, outline and storeys of every house, the place, width and height of every outer door, and the artist's own prop",
+  "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, outline and storeys of every house, the place, width and height of every outer door of the test town, and the artist's own prop",
   "test": "tests/world_styles.py",
   "line": "self.assertEqual(self.lots(), lots, name)"
  },
@@ -118,5 +118,8 @@
   "claim": "Nine kinds of hand work on a part (paint, materials, own data, weights, modifiers, shape keys, a pulled point, a move, protection) come through another shape, another colour and a part that goes, kept or given up, and undo, redo and going back bring back exactly what stood there",
   "test": "tests/world_styles.py",
   "line": "self.assertEqual(now, want, way)"
- }
+ },
+ {"claim": "A sun you had set by hand and that later changes took away comes back as you had set it", "test": "tests/world_styles.py", "line": "self.assertEqual(look(), before)"},
+ {"claim": "A doorway that thicker walls make narrower is named with both widths", "test": "tests/world_styles.py", "line": "self.assertRegex(says, r\"doorways? get narrower: tea front from 1\\.82 to 1\\.61 m\")"},
+ {"claim": "No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes", "test": "tests/world_styles.py", "line": "self.assertRegex(str(e.exception), r\"buildings\\[hut\\].*doorway.*0\\.58 m.*construction \\\"own\\\"\")"}
 ]

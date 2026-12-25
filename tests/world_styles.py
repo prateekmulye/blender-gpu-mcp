@@ -508,6 +508,22 @@ class Construction(Case):
         change(style={"construction": "adobe"})
         self.assertEqual(set(ours()), was)
 
+    def test_a_doorway_that_thick_walls_make_narrower_is_named(self):
+        wide = lambda: {i.partition(".")[0]: round(float(np.ptp(co(o)[:, 0])), 2) for i, o in ours().items() if i.endswith(".front.1.door")}
+        make(**{**LAND, "buildings": [{"id": "tea", "style": "teahouse", "at": [0, 5], "bays": [2, 2]}, {"id": "home", "style": "house", "at": [20, 5]}]})
+        says = " ".join(call("world_plan", world="World", change={"style": {"construction": "stone"}})["notes"])
+        self.assertRegex(says, r"doorways? get narrower: tea front from 1\.82 to 1\.61 m")
+        self.assertNotIn("home front", says)  # that one keeps its size
+        self.assertNotIn("narrower", " ".join(call("world_plan", world="World", change={"style": {"construction": "joinery"}})["notes"]))
+
+    def test_no_doorway_gets_too_narrow_to_walk_through(self):
+        make(**{**LAND, "buildings": [{"id": "hut", "style": "house", "at": [0, 5], "bays": [1, 2], "bay": 1.6}]})
+        before = everything()
+        with self.assertRaises(ops.OpError) as e:
+            change(style={"construction": "stone"})
+        self.assertRegex(str(e.exception), r"buildings\[hut\].*doorway.*0\.58 m.*construction \"own\"")
+        self.assertEqual(everything(), before)
+
     def test_too_narrow_for_thick_walls_is_said_and_the_advice_works(self):
         make(**{**LAND, "buildings": [{"id": "a", "style": "shed", "at": [0, 5], "bays": [2, 1], "bay": 2.0, "inside": "rooms"}]})
         before = everything()
@@ -913,6 +929,37 @@ class Hands(unittest.TestCase):
             answer("take", change={"style": {"mood": said_mood}})
             answer("take", back_to=n)
             self.assertEqual(look(), before)
+
+    def test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it(self):
+        """Also where other changes came before or after the one that took it, and where a mood had gone over it first."""
+        look = lambda: (part("light.sun").data.energy, tuple(part("light.sun").data.color), tuple(part("light.sun").location), tuple(part("light.sun").rotation_euler))
+        for steps in ([{"light": None}], [{"style": {"mood": "orbit"}}, {"light": None}], [{"weather": {"wind": 3}}, {"light": None}], [{"light": None}, {"weather": {"wind": 3}}], [{"style": {"mood": "orbit"}}, {"weather": {"wind": 3}}, {"light": None}]):
+            with self.subTest([list(x) for x in steps]):
+                self.start()
+                change(style={"mood": "golden_evening"})
+                sun = part("light.sun")
+                sun.data.energy, sun.location.z = 9, sun.location.z + 3
+                sun.rotation_euler.x += 0.2
+                before, n = look(), E._book(E._root("World"))["revision"]
+                for x in steps:
+                    answer("take", change=x)
+                self.assertNotIn("light.sun", ours())
+                answer("take", back_to=n)
+                self.assertEqual(look(), before)
+                answer("take", undo=True)
+                self.assertNotIn("light.sun", ours())
+                answer("take", redo=True)
+                self.assertEqual(look(), before)
+
+    def test_an_older_version_does_not_undo_a_step_that_holds_your_work(self):
+        book = lambda: json.loads(E._root("World")[E.BOOK])
+        self.start()
+        change(weather={"wind": 2})
+        self.assertNotIn("kept_by_hand", json.dumps(book()))
+        part("light.sun").data.energy = 9
+        answer("take", change={"light": None})
+        self.assertIn("kept_by_hand", E._unknown(book()["history"][-1]["spec"]))
+        self.assertNotIn("kept_by_hand", book()["spec"])
 
     def test_your_own_object_with_the_same_mesh_is_named(self):
         self.start()

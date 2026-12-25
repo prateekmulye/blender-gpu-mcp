@@ -19,6 +19,7 @@ COVERS = ("barrel", "plain", "shingle", "thatch", "cloth", "sheet", "plate")
 INFILLS = ("lattice", "plaster", "plank", "brick", "stone", "open", "adobe", "panel")
 DOORS = ("lattice", "plank", "panel", "barn", "steel", "hatch")
 WINDOWS = ("lattice", "casement", "shutter", "sash", "shop", "grid", "deep", "porthole")
+WALK = 0.8  # metres: a doorway narrower than this is hard to walk through
 THICKNESS = {"plaster": 0.2, "brick": 0.34, "stone": 0.4, "plank": 0.09, "lattice": 0.12, "open": 0.0, "adobe": 0.32, "panel": 0.16}
 PORCHES = ("none", "front", "around")
 KINDS = ("door", "window", "blank", "open")
@@ -187,6 +188,17 @@ class Plan:
             self.inside = Inside(self)
         elif b.get("rooms"):
             raise ValueError("rooms says what rooms are used for; set inside to rooms or furnished as well")
+        tight = [(side, b) for side, a, b in self.tighter() if b < WALK <= a] if row else []
+        if tight:
+            raise ValueError(f"the doorway at its {tight[0][0]} would be only {tight[0][1]:.2f} m wide")
+
+    def tighter(self):
+        """The outer doors that thicker walls at a corner leave less space for: which, and how wide without and with them."""
+        if not self.twin:
+            return []
+        holes = lambda q: {(side, st, h["k"]): h["w"] for side in ("front", "back", "left", "right") for st in range(q.storeys) for i in range(len(q.side(side, st)[3])) for h in [q.opening(side, st, i)] if h and h["kind"] == "door"}
+        old, new = holes(self.twin), holes(self)
+        return [(k[0], float(w), float(new[k])) for k, w in old.items() if k in new and new[k] < w - 0.02]
 
     def half(self, storey):
         """Half the width and half the depth of a storey (0 is the ground floor)."""

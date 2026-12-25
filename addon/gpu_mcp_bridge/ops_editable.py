@@ -399,15 +399,17 @@ def _unknown(spec):
 
 def _written(book):
     """The book of a world as it is kept in the file. A version that knows no maps would make up other ground, and one that knows
-    no styles would colour it otherwise. Such a version only stops at lists it does not know."""
-    mark = lambda s: {**s, **({"maps": [{"id": "map"}]} if s["ground"].get("map") else {}), **({"styles": [{"id": "style"}]} if s.get("style") else {})}
-    return json.dumps({**book, "spec": mark(book["spec"]), **{k: [{**h, "spec": mark(h["spec"])} for h in book[k]] for k in ("history", "redo")}})
+    no styles would colour it otherwise. One that undoes a step without knowing what the step holds of somebody's own work would lose
+    that work. Such a version only stops at lists it does not know."""
+    mark = lambda s, mine=False: {**s, **({"maps": [{"id": "map"}]} if s["ground"].get("map") else {}), **({"styles": [{"id": "style"}]} if s.get("style") else {}), **({"kept_by_hand": [{"id": "work"}]} if mine else {})}
+    mine = lambda h: bool(Y.moved(h.get("weather"))) or any(isinstance(x, dict) and any(x.get(k) for k in ("object", "look", "stays", "shape", "place")) for x in h.get("kept", {}).values())
+    return json.dumps({**book, "spec": mark(book["spec"]), **{k: [{**h, "spec": mark(h["spec"], mine(h))} for h in book[k]] for k in ("history", "redo")}})
 
 
 def _book(root):
     book = json.loads(root[BOOK])
     for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
-        s.pop("maps", None), s.pop("styles", None)
+        s.pop("maps", None), s.pop("styles", None), s.pop("kept_by_hand", None)
     new = _unknown(book["spec"])
     if new:  # going on without them would take them out of the scene
         raise OpError(f"{root.name} was made with a newer version of this add-on: it has {', '.join(new)}, which this one does not know. Nothing was changed. Update the add-on to work on it")
@@ -1251,8 +1253,8 @@ def _work(args, force=()):
             continue
         if o is None:
             part.write = ["new"]
-            if part.kind == "mesh":
-                part.returns = {k: x for k in ("shape", "place") for x in [_comes_back(p, part.id, k, new[k])] if x}
+            if part.kind in ("mesh", "lamp"):
+                part.returns = {k: x for k in (("shape", "place") if part.kind == "mesh" else ("place", "look")) for x in [_comes_back(p, part.id, k, new[k])] if x}
             p.actions.append((part, None))
             continue
         for side in ("place", "look") if part.kind == "lamp" else ("shape", "place"):
@@ -2845,13 +2847,18 @@ def _put(p, part, o):
         o.matrix_basis = mathutils.Matrix.Translation((0, 0, -low)) @ m
         return o
     if part.kind == "lamp":
-        if o is None and p.to is not None and isinstance(p.root.get(f"kept {p.to}/{part.id}/object"), bpy.types.Object):
-            was = _take_back(p, f"kept {p.to}/{part.id}/object")
-            p.root.objects.link(was)
-            was[TAG] = f"{p.wid}/{part.id}"
-            back(lambda: (p.root.objects.unlink(was), was.pop(TAG)))
-            return was
-        if o is not None:
+        if o is None:
+            kept = _comes_back(p, part.id, "object", {k: _base(part).get(k) for k in ("shape", "place")})
+            at = kept["at"] if kept else f"kept {p.to}/{part.id}/"
+            was = _take_back(p, at + "object") if p.to is not None else None
+            part.returns = {k: x for k, x in getattr(part, "returns", {}).items() if not x.get("object")}  # what was let go before it was taken out
+            part.write = [*("give back " + k for k in part.returns)] + ["new"] * (was is None)
+            if isinstance(was, bpy.types.Object):  # taken out by a change that is gone over, with your work on it
+                p.root.objects.link(was)
+                was[TAG] = f"{p.wid}/{part.id}"
+                back(lambda: (p.root.objects.unlink(was), was.pop(TAG)))
+                o = was
+        else:
             _keep_lamp(p, part, o)
         if o is None:
             d = bpy.data.lights.new(f"{p.world} sun", "SUN")

@@ -1,9 +1,9 @@
 {
  "suite": "tests/world_styles.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py",
- "date": "2026-12-25 21:02 UTC",
- "seconds": 397,
- "commit": "1fe2059993a8",
+ "date": "2026-12-25 22:28 UTC",
+ "seconds": 374,
+ "commit": "fe35d02cf839",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,13 +11,13 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "0c1258281a307bac",
- "product": "68416abf37da7c8e",
+ "tests": "825c91545e13535d",
+ "product": "351b8363816970f5",
  "calls": 0,
  "refused": 0,
  "claims": [
   {
-   "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, outline and storeys of every house, the place, width and height of every outer door, and the artist's own prop",
+   "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, outline and storeys of every house, the place, width and height of every outer door of the test town, and the artist's own prop",
    "line": "self.assertEqual(self.lots(), lots, name)",
    "times": 6,
    "checks": []
@@ -51,7 +51,7 @@
   {
    "claim": "Taking the way of building away again gives back the first scene, byte for byte",
    "line": "self.assertEqual(everything(), before)",
-   "times": 8,
+   "times": 9,
    "checks": []
   },
   {
@@ -198,6 +198,61 @@
      "limit": []
     }
    ]
+  },
+  {
+   "claim": "A sun you had set by hand and that later changes took away comes back as you had set it",
+   "line": "self.assertEqual(look(), before)",
+   "times": 12,
+   "checks": [
+    {
+     "what": "look()",
+     "measured": [
+      9.0,
+      [
+       1.0,
+       0.8545,
+       0.713
+      ],
+      [
+       1.2472,
+       1.13709e-08,
+       0.698132
+      ],
+      [
+       0.4
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      9.0,
+      [
+       1.0,
+       0.8545,
+       0.713
+      ],
+      [
+       1.2472,
+       1.13709e-08,
+       0.698132
+      ],
+      [
+       0.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A doorway that thicker walls make narrower is named with both widths",
+   "line": "self.assertRegex(says, r\"doorways? get narrower: tea front from 1\\.82 to 1\\.61 m\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "No construction makes a doorway narrower than 0.8 m: it is refused, with the way out, and nothing changes",
+   "line": "self.assertRegex(str(e.exception), r\"buildings\\[hut\\].*doorway.*0\\.58 m.*construction \\\"own\\\"\")",
+   "times": 1,
+   "checks": []
   }
  ]
 }

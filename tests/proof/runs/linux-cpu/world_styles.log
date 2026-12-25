@@ -12,6 +12,7 @@ test_towers_and_shops (__main__.Bodies.test_towers_and_shops) ... ok
 test_a_construction_that_does_nothing_says_so (__main__.Construction.test_a_construction_that_does_nothing_says_so) ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
+test_a_doorway_that_thick_walls_make_narrower_is_named (__main__.Construction.test_a_doorway_that_thick_walls_make_narrower_is_named) ... ok
 test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... ok
 test_a_hull_is_no_cottage_inside (__main__.Construction.test_a_hull_is_no_cottage_inside)
 The rooms and their things stay where they are, but there are no beams, boards, fire or flower pots on a chimney. ... ok
@@ -23,6 +24,7 @@ test_back_to_none_and_undo_give_the_same_bytes (__main__.Construction.test_back_
 test_every_construction_keeps_the_plan (__main__.Construction.test_every_construction_keeps_the_plan) ... ok
 test_metal_covers_every_part_of_a_roof (__main__.Construction.test_metal_covers_every_part_of_a_roof)
 A half-hipped roof is wider above than at the top of its lower slope. Look straight down on all of it. ... ok
+test_no_doorway_gets_too_narrow_to_walk_through (__main__.Construction.test_no_doorway_gets_too_narrow_to_walk_through) ... ok
 test_one_building_or_town_can_be_built_its_own_way (__main__.Construction.test_one_building_or_town_can_be_built_its_own_way) ... ok
 test_ribs_end_at_the_walls_of_a_narrower_storey (__main__.Construction.test_ribs_end_at_the_walls_of_a_narrower_storey) ... ok
 test_rooms_stay_the_same_rooms (__main__.Construction.test_rooms_stay_the_same_rooms) ... ok
@@ -44,8 +46,11 @@ test_none_and_more (__main__.Density.test_none_and_more) ... ok
 test_none_is_another_wish_than_almost_none (__main__.Density.test_none_is_another_wish_than_almost_none)
 Both are too few to tell apart by the number, so the layer has to be looked at again. ... ok
 test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them (__main__.Hands.test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them) ... ok
+test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it (__main__.Hands.test_a_sun_that_was_taken_away_comes_back_as_you_had_set_it)
+Also where other changes came before or after the one that took it, and where a mood had gone over it first. ... ok
 test_a_wall_you_kept_does_not_turn_to_brick_later (__main__.Hands.test_a_wall_you_kept_does_not_turn_to_brick_later)
 It was asked about once and stays what it is, also when a colour changes after that. ... ok
+test_an_older_version_does_not_undo_a_step_that_holds_your_work (__main__.Hands.test_an_older_version_does_not_undo_a_step_that_holds_your_work) ... ok
 test_colours_that_were_deleted_come_back_with_the_next (__main__.Hands.test_colours_that_were_deleted_come_back_with_the_next) ... ok
 test_paint_materials_and_data_through_every_kind_of_change (__main__.Hands.test_paint_materials_and_data_through_every_kind_of_change) ... ok
 test_shape_place_and_protection_through_every_kind_of_change (__main__.Hands.test_shape_place_and_protection_through_every_kind_of_change) ... ok
@@ -58,7 +63,7 @@ test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved (__
 A dry mood takes the weather away, and with it what somebody set by hand, so the plan has to say it and be about that. ... ok
 test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an_add_on_from_before_styles_stops_at_a_styled_world)
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 05:12.808  render           | Saved: 'TMP/tmpfv64dick/sky.png'
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 05:05.097  render           | Saved: 'TMP/tmpi_wp33j1/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -87,10 +92,12 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 395.475s
+Ran 65 tests in 372.401s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge

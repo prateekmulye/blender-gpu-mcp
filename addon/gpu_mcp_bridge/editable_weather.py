@@ -59,17 +59,15 @@ def _group(wid, what):
     return next((n for n in bpy.data.node_groups if n.get(TAG) == f"{wid}/{what}"), None)
 
 
+def moved(state):
+    """Of sliders and what was last written on them, those that somebody moved since."""
+    now, wrote = (state or {}).get("now", {}), (state or {}).get("wrote", {})
+    return {k: round(float(now[k]), 5) for k in SLIDERS if k in now and k in wrote and abs(now[k] - wrote[k]) > 1e-5 * max(1.0, abs(wrote[k]))}
+
+
 def by_hand(wid):
     """Sliders that somebody moved since they were last written."""
-    nt = _group(wid, "weather")
-    if nt is None:
-        return {}
-    wrote, out = json.loads(nt.get("wrote", "{}")), {}
-    for label in SLIDERS:
-        n = nt.nodes.get(label)
-        if n is not None and label in wrote and abs(n.outputs[0].default_value - wrote[label]) > 1e-5 * max(1.0, abs(wrote[label])):
-            out[label] = round(float(n.outputs[0].default_value), 5)
-    return out
+    return moved(sliders(wid))
 
 
 def notes(wid, old, new, there, back=False):
@@ -504,10 +502,25 @@ def sliders(wid):
 
 
 def _returns(p, now):
-    """The sliders a step brings back, and how they stood then: those nobody moved since the change it goes over."""
+    """The sliders a step brings back, and how they stood then: those nobody moved since the change it goes over. Going
+    back over several changes, what was set by hand after the revision and not replaced since stays. Of what was replaced,
+    the oldest that was set on what comes back returns, as with shapes."""
     then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
-    since = then.get("put", {}) if p.way == "redo" else (sliders(p.wid) or {}).get("left", {})
-    return {k: v for k, v in then["now"].items() if k in then["wrote"] and k in now and now[k] == since.get(k, now[k])}
+    keys = [k for k in then["now"] if k in then["wrote"] and k in now]
+    if p.way == "redo":
+        return {k: then["now"][k] for k in keys if now[k] == then.get("put", {}).get(k, now[k])}
+    steps = [h.get("weather") or {"now": {}, "wrote": {}} for h in p.book["history"] if h["revision"] >= p.step["revision"]] if p.step else []
+
+    def stays(k):
+        left = (sliders(p.wid) or {}).get("left", {})
+        for was in reversed(steps):
+            if now[k] != left.get(k, now[k]):
+                return True
+            if was["now"].get(k) != now[k]:
+                return False  # that change wrote it
+            left = was.get("left", {})
+        return False
+    return {k: next((x["now"][k] for x in steps if k in moved(x) and x["wrote"][k] == then["wrote"][k]), then["now"][k]) for k in keys if not stays(k)}
 
 
 def differs(p):

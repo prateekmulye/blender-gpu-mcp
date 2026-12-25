@@ -345,6 +345,45 @@ class Rain(unittest.TestCase):
         go(undo=True)
         self.assertAlmostEqual(rain().default_value, 0.2, 5)
 
+    def test_going_back_over_several_changes_is_the_same_as_undoing_each(self):
+        """What you set yourself after the revision was no part of any change since, so no way back takes it."""
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
+        for last in ({"wind": 8}, {"rain": 0.3}, {"snow": 0.2, "wind": 1}):
+            got = {}
+            for way in ("undo", "back_to"):
+                start()
+                n = change(weather={"rain": 0.5})["revision"]
+                change(weather={"wind": 5})
+                rain().default_value = 0.83
+                change(weather=last)
+                if way == "undo":
+                    go(undo=True), go(undo=True)
+                else:
+                    go(back_to=n)
+                got[way] = rain().default_value
+            self.assertAlmostEqual(got["undo"], 0.83, 5, last)
+            self.assertAlmostEqual(got["back_to"], 0.83, 5, last)
+
+    def test_an_older_version_does_not_undo_what_it_would_lose(self):
+        """It knows nothing of sliders set by hand, so its undo would drop the value. It stops at lists it does not know."""
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        book = lambda: json.loads(bpy.data.collections["Vale"][E.BOOK])
+        start()
+        change(weather={"rain": 0.5})
+        change(weather={"wind": 3})
+        self.assertEqual([E._unknown(h["spec"]) for h in book()["history"]], [[], []])  # nothing by hand: any version may
+        rain().default_value = 0.83
+        change(weather={"rain": 0.2})
+        self.assertEqual([E._unknown(h["spec"]) for h in book()["history"]], [[], [], ["kept_by_hand"]])
+        self.assertEqual(E._unknown(book()["spec"]), [])  # it may still go on from here
+        call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+        self.assertAlmostEqual(rain().default_value, 0.83, 5)
+        rain().default_value = 0.6
+        call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+        self.assertEqual(E._unknown(book()["redo"][-1]["spec"]), ["kept_by_hand"])
+        self.assertNotIn("kept_by_hand", json.dumps(E._book(E._root("Vale"))))
+
     def test_a_plan_to_go_back_knows_the_slider_to_the_last_digit(self):
         rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
         start()
