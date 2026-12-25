@@ -159,6 +159,8 @@ def off_the_cars(at, cars, car):
 
 def _walk(way, half, rng, n, v, seconds, t, kerbs, others, cars, car, room):
     """One closed round for a group of n on a path, or None."""
+    if way.s[-1] < 5.2:  # nobody goes to and fro on less than 4 m
+        return None
     laps = 1
     while leg(way.s[-1] - 1.2, v) * 2 + 10 < seconds / (laps + 1) * 0.98:
         laps += 1
@@ -286,7 +288,8 @@ def _soft(p, step=0.12, rounds=30):
 def plan(ways, seed, count, speed, seconds, together=0.3, queues=(), cars=(), car=(4.3, 2.0), kerbs=None, taken=None):
     """The rounds of as many people as have room, at most count and those of the queues."""
     lines = {w["id"]: Way(w["line"]) for w in ways}
-    t = np.arange(round(seconds * RATE)) / RATE
+    n = round(seconds * RATE)
+    t = np.arange(n) * (seconds / n)
     room = 2 * BODY + CLEAR + 0.5 * 1.4 / RATE  # and what two can come nearer between two moments
     at, run, on, group, long, why, every = [], [], [], [], [], "", []
     before = np.empty((0, len(t), 2)) if taken is None else np.asarray(taken, float)  # who walks there already

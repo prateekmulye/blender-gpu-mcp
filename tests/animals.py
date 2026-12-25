@@ -367,6 +367,28 @@ class Artist(unittest.TestCase):
         planned(undo=True)
         np.testing.assert_allclose(a, drawn("koi", 30), atol=1e-6)
 
+    def test_fish_ask_also_when_the_other_water_is_near(self):
+        near = {"id": "near", "at": [3.5, 0], "radius": 2.6, "depth": 1.6}
+        fresh(animals=[{**KOI, "at": [-1, 0], "count": 3, "size": 0.5}], ponds=[{"id": "pond", "at": [-3, 0], "radius": 2.6, "depth": 1.6}, near])
+        self.assertLess(drawn("koi", 30)[..., 0].max(), 0)
+        got = plan(ponds=[{"id": "pond", "remove": True}])
+        self.assertEqual([c["choices"] for c in got["conflicts"] if "koi" in c["id"]], [["allow"]])
+        got = plan(ponds=[{"id": "pond", "remove": True}], animals=[{"id": "koi", "at": [3.5, 0]}])  # who names the other water has answered
+        self.assertEqual([c for c in got["conflicts"] if "koi" in c["id"]], [])
+
+    def test_a_rail_bent_with_a_shape_key_is_where_they_stand(self):
+        fresh(bridges=[BRIDGE], animals=[{**BIRDS, "on": ["bridge"]}])
+        rails = [E.entity("Vale", f"bridge.rail_{k}") for k in ("left", "right")]
+        high = max(q[2] for q in state("birds")["perches"])
+        for o in rails:
+            o.shape_key_add(name="Basis")
+            key = o.shape_key_add(name="Up")
+            for q in key.data:
+                q.co.z += 0.5
+            key.value = 1
+        change(animals=[{"id": "birds", "count": 2}])
+        self.assertGreater(min(q[2] for q in state("birds")["perches"]), high + 0.3)
+
     def test_a_perch_that_moves_takes_them_along(self):
         fresh()
         bpy.ops.mesh.primitive_cube_add(size=1, location=(14, -14, 1.5))

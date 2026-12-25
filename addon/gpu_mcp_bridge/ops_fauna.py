@@ -136,7 +136,7 @@ class _Animals(_Kit):
             moved = not (land.at(got["wet"].astype(float), v[:, 0], v[:, 1]) > 0).any()
         lost = a["at"] is not None and got["off"] > 3 + 3 * size
         where = f"around [{x:.0f}, {y:.0f}]"
-        if moved and lost and p.way not in ("undo", "redo", "back_to"):
+        if moved and (lost or a["at"] is not None and got["off"] > 0.5 and before["at"] == a["at"]) and p.way not in ("undo", "redo", "back_to"):
             clash(f"animals:{a['id']}:water", "other_water", f"the water of {a['id']} at [{a['at'][0]:g}, {a['at'][1]:g}] would be gone, and they would move to other water {where}, {got['off']:.0f} m away. Give them another at, or remove them, if that is not wanted", ["allow"], [a["id"]], at=[round(float(x), 2), round(float(y), 2)])
         elif moved:
             p.notes.append(f"{a['id']} swim in other water now, {where}")
@@ -221,7 +221,7 @@ def _shape(p, part, there):
         m = E._once(part.key + part.id, part.make)
     if o is not None and rec and rec["key"] == part.key:
         now = E._now(o, part.kind)
-        if m is None or "co" not in m or len(o.modifiers) or any(now[k] != v for k, v in E._made_as(m).items()):
+        if m is None or "co" not in m or len(o.modifiers) or o.data.shape_keys or any(now[k] != v for k, v in E._made_as(m).items()):
             return S.tris(o)
     if m is None:
         return None

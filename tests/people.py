@@ -59,6 +59,13 @@ class Solve(unittest.TestCase):
         fast = np.linalg.norm(np.roll(got["at"], -1, 1) - got["at"], axis=-1) * P.RATE
         self.assertLess(fast.max(), 1.35 * 1.35)
 
+    def test_a_path_too_short_to_walk_on_takes_nobody(self):
+        for long in (0.9, 1.1, 1.3, 4):
+            got = P.plan([way("stub", [0, 0], [long, 0])], seed=5, count=3, speed=1.35, seconds=120)
+            self.assertEqual(got["n"], 0)
+        got = P.plan([way("stub", [0, 0], [1, 0]), CROSS[0]], seed=5, count=3, speed=1.35, seconds=120)
+        self.assertEqual((got["n"], set(got["on"])), (3, {"east"}))
+
     def test_they_stay_on_their_path(self):
         got = P.plan(CROSS, seed=5, count=20, speed=1.35, seconds=120)
         for k in range(got["n"]):
@@ -467,6 +474,43 @@ class Road(unittest.TestCase):
     def test_their_round_must_fit_that_of_the_cars(self):
         with self.assertRaisesRegex(ops.OpError, "multiple of 60"):
             change(people=[{"id": "folk", "round": 90}])
+
+
+    def test_a_round_of_the_cars_with_half_seconds_fits_too(self):
+        cars = {"id": "cars", "count": 5, "round": 60.5}
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[cars], people=[{"id": "folk", "count": 9}])
+        self.assertEqual(state()["round_s"], 121)
+        with self.assertRaisesRegex(ops.OpError, "multiple of 60.5"):
+            change(people=[{"id": "folk", "round": 120}])
+        for f in range(1 + 121 * 24, 1 + 242 * 24, 24):  # their second round
+            folk, driven = drawn(f), {k: v for k, v in drawn(f, "cars.ways").items() if np.ptp(v[0], axis=0).max() > 0.5}
+            self.assertEqual(touching(folk, driven), [], f)
+
+    def test_a_change_of_light_later_leaves_who_waits_for_cars_alone(self):
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60.5}], people=[{"id": "folk", "count": 9}])
+        E.MADE.clear()  # as after opening the file again
+        got = call("world_plan", world="Vale", change={"light": {"elevation": 25}})
+        self.assertNotIn("folk", str(got["update"]))
+        self.assertNotIn("cars", str(got["update"]))
+        self.assertEqual(got["conflicts"], [])
+
+    def test_cars_changed_by_hand_are_looked_at_again(self):
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60}], people=[FOLK])
+        PLANNED, real = [], ops_people._cars
+        try:
+            ops_people._cars = lambda *a: PLANNED.append(real(*a)) or PLANNED[-1]
+            ask = {"world": "Vale", "change": {"people": [{"id": "folk", "count": 5}]}}
+            call("world_plan", **ask)
+            call("world_plan", **ask)
+            table = E.entity("Vale", "cars.ways").data.attributes["drives"].data
+            for v in table:
+                v.vector[0] += 3
+            call("world_plan", **ask)
+        finally:
+            ops_people._cars = real
+        keys = [cars["key"] for cars, _, _ in PLANNED]
+        self.assertEqual(keys[0], keys[1])
+        self.assertNotEqual(keys[1], keys[2])
 
 
 class Bridge(unittest.TestCase):

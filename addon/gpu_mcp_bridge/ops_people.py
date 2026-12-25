@@ -5,6 +5,7 @@ round) and the figure all of them wear. A modifier on the ways draws them from t
 each foot is where the table says, swings the arms against the legs, and gives everybody their own hair, clothes and bag."""
 
 import math
+from fractions import Fraction
 
 import bpy
 import numpy as np
@@ -159,16 +160,19 @@ class _People(_Kit):
 
 def _round(a, laps, before):
     """Seconds until all of it repeats: a whole number of the rounds of the cars they look out for."""
-    each = 1
+    each = Fraction(1)
     for v in laps.values():
-        each = math.lcm(each, round(v))
+        v = Fraction(v).limit_denominator(1000)
+        each = Fraction(math.lcm(each.numerator, v.numerator), math.gcd(each.denominator, v.denominator)) if each != 1 else v
+    each = float(each)
+    fits = lambda v: abs(v / each - round(v / each)) * each < 2e-3
     if a["round"]:
-        if a["round"] % each:
-            raise OpError(f"people[{a['id']}].round must be a multiple of {each} s, because {' and '.join(laps)} repeat{'s' if len(laps) == 1 else ''} after that and the people look out for the cars")
+        if not fits(a["round"]):
+            raise OpError(f"people[{a['id']}].round must be a multiple of {each:g} s, because {' and '.join(laps)} repeat{'s' if len(laps) == 1 else ''} after that and the people look out for the cars")
         return a["round"]
     if each > 600:
-        raise OpError(f"people[{a['id']}] cross the ways of {' and '.join(laps)}, which repeat together only after {each} s: give those the same round")
-    if before and not before[1] % each:
+        raise OpError(f"people[{a['id']}] cross the ways of {' and '.join(laps)}, which repeat together only after {each:g} s: give those the same round")
+    if before and fits(before[1]):
         return before[1]
     return float(each * math.ceil(120 / each)) if each * math.ceil(120 / each) <= 600 else float(each)
 
@@ -199,11 +203,11 @@ def _cars(p, spec, paths, there):
         if got is None and part is not None and part.make is not None:
             m = part.make()
             if len(m["co"]):
-                got = {"round": m["round"], **{k: m[k].reshape(-1, m["each"], 3).astype(float) for k in ("co", "drives", "trails", "own")}}
+                got = {"round": m["round"], **{k: m[k].reshape(-1, m["each"], 3).astype(np.float32).astype(float) for k in ("co", "drives", "trails", "own")}}
         if got is None:
             continue
         laps[c["id"]] = got["round"]
-        keys.append(part.key)
+        keys.append(M.digest(got["round"], *(got[k] for k in ("co", "drives", "trails", "own"))))  # as they are, also after a hand edit
         tables.append((c["size"], got))
     for k, v in kerbs.items():
         out = []
@@ -225,7 +229,8 @@ def _read_cars(o):
 def _where(tables, seconds):
     """Middle and direction of every car at each moment; one that is not on the road is far away."""
     out, size = [], (0.0, 0.0)
-    t = np.arange(round(seconds * P.RATE)) / P.RATE
+    n = round(seconds * P.RATE)
+    t = np.arange(n) * (seconds / n)
     for long, got in tables:
         size = max(size[0], long), max(size[1], T.WIDE * long)
         n = got["co"].shape[1] - 1

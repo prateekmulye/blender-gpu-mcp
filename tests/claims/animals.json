@@ -55,7 +55,7 @@
   "line": "assert [c[\"id\"] for c in plan[\"conflicts\"]] == [\"koi.ways:shape\"], plan[\"conflicts\"]"
  },
  {
-  "claim": "Fish whose water is taken away do not move to other water before the assistant has asked",
+  "claim": "Fish that were given a place ask before they move to other water when theirs is taken away; those without one move with a note",
   "test": "tests/animals.py",
   "line": "self.assertEqual([c[\"choices\"] for c in got[\"conflicts\"] if \"koi\" in c[\"id\"]], [[\"allow\"]] if asks else [])"
  }
