@@ -52,6 +52,6 @@
  {
   "claim": "A change of the light after a road was moved touches no car",
   "test": "tests/traffic.py",
-  "line": "self.assertFalse([k for k in str(got[\"update\"]).split(\"'\") if k.startswith(\"cars\")], got[\"update\"])"
+  "line": "self.assertFalse([k for k in str([got[\"create\"], got[\"update\"], got[\"remove\"]]).split(\"'\") if k.startswith(\"cars\")], got)"
  }
 ]

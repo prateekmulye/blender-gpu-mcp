@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**896 of 896 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**894 of 896 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -37,11 +37,13 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 - **The MCP revision of 2026-07-28.** The server speaks 2025-11-25. The official conformance suite finds nearly every scenario of the newer revision failing.
 - **Paid AI video models.** The handoff pack and the check of what comes back are tested with plates made by the test. Two clips of one product from one paid model have been through it by hand, one take each. They are not in the repository, so no run is recorded and nothing is claimed from them.
 - **Taste.** A test can say that a walk follows measured people or that a style matches a reference. It cannot say that a picture is good.
+- **A change of the light after a path was moved touches nobody.** No recorded run yet: `python3 scripts/proof.py run people`.
+- **A change of the light after a road was moved touches no car.** No recorded run yet: `python3 scripts/proof.py run traffic`.
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 124 tests, 262 min in total.
-- **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 3 tests, 0 min in total.
+- **linux-cpu**: 124 tests, 262 min in total. 94 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 29 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
+- **mac-metal**: 3 tests, 0 min in total. macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0.
 
 <a id="core"></a>
 
@@ -1067,8 +1069,8 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="people-nobody-treads-on-the-edge-of-a-kerb"></a>Nobody treads on the edge of a kerb | linux-cpu: 0 (limit: under 0.01) | [`people`](../tests/people.py#L231) |
 | <a id="people-knees-bend-forward-only"></a>Knees bend forward only | linux-cpu: 0.0291 (limit: over -0.02) | [`people`](../tests/people.py#L431) |
 | <a id="people-a-frame-with-people-opened-alone-is-exactly-the"></a>A frame with people opened alone is exactly the frame seen when playing in a row | linux-cpu: holds | [`people`](../tests/people.py#L440) |
-| <a id="people-where-not-everybody-finds-room-there-are-fewer-and"></a>Where not everybody finds room there are fewer, and the plan says how many | linux-cpu: holds | [`people`](../tests/people.py#L609) |
-| <a id="people-a-change-of-the-light-after-a-path-was"></a>A change of the light after a path was moved touches nobody | linux-cpu: holds | [`people`](../tests/people.py#L493) |
+| <a id="people-where-not-everybody-finds-room-there-are-fewer-and"></a>Where not everybody finds room there are fewer, and the plan says how many | linux-cpu: holds | [`people`](../tests/people.py#L656) |
+| <a id="people-a-change-of-the-light-after-a-path-was"></a>A change of the light after a path was moved touches nobody | **no record yet** | [`people`](../tests/people.py#L500) |
 | <a id="people-a-figure-reshaped-by-hand-in-plain-blender-is"></a>A figure reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves nobody | linux-cpu: 0 (limit: under 0.001) | [`people_e2e`](../tests/people_e2e.py#L99) |
 
 <a id="reliability"></a>
@@ -1214,7 +1216,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="traffic-a-road-that-is-moved-takes-its-cars-along"></a>A road that is moved takes its cars along | linux-cpu: 0.00451 (limit: under 0.06) | [`traffic`](../tests/traffic.py#L272) |
 | <a id="traffic-where-not-all-cars-find-room-there-are-fewer"></a>Where not all cars find room there are fewer, and the plan says how many | linux-cpu: holds | [`traffic`](../tests/traffic.py#L366) |
 | <a id="traffic-a-car-body-reshaped-by-hand-in-plain-blender"></a>A car body reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves no car | linux-cpu: 0 (limit: under 0.001) | [`traffic_e2e`](../tests/traffic_e2e.py#L99) |
-| <a id="traffic-a-change-of-the-light-after-a-road-was"></a>A change of the light after a road was moved touches no car | linux-cpu: holds | [`traffic`](../tests/traffic.py#L328) |
+| <a id="traffic-a-change-of-the-light-after-a-road-was"></a>A change of the light after a road was moved touches no car | **no record yet** | [`traffic`](../tests/traffic.py#L328) |
 
 <a id="weather"></a>
 
@@ -1313,6 +1315,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `localpaint_check` | `python3 tests/localpaint_check.py` | 2026-12-25 00:47 UTC, 1 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/localpaint_check.log) |
 | `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-25 00:47 UTC, 6 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/look.log) |
 | `lost_files` | `python3 tests/lost_files.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 00:47 UTC, 3 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/lost_files.log) |
+| `maps` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/maps.py` | none |
 | `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 00:48 UTC, 56 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/matter.log) |
 | `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-25 00:50 UTC, 212 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
 | `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 00:47 UTC, 7 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |

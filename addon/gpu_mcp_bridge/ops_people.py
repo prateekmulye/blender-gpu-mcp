@@ -218,7 +218,7 @@ def _cars(p, spec, paths, there):
         if got is None:
             continue
         laps[c["id"]] = got["round"]
-        keys.append(M.digest(got["round"], *(got[k] for k in ("co", "drives", "trails", "own"))))  # as they are, also after a hand edit
+        keys.append(M.digest(got["round"], *(np.asarray(got[k], np.float32) for k in ("co", "drives", "trails", "own"))))  # as they are, also after a hand edit
         tables.append((c["size"], got))
     for k, v in kerbs.items():
         out = []

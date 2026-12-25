@@ -324,9 +324,14 @@ def evidence():
     return out
 
 
-def title(m, book):
-    who = next(iter(book.values()))["machine"]
+def title(row):
+    who = row["machine"]
     return f"{who['system']}, {who['cpu']}, Cycles on {who['cycles']}, {who['blender']}"
+
+
+def made_on(book):
+    """The computers behind one set of records, the one with the most tests first: [(title, tests)]."""
+    return Counter(title(r) for _name, r in sorted(book.items())).most_common()
 
 
 def md(text):
@@ -372,7 +377,9 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
     open_ = [c for c, got in all_ if not got]
     out += [f"- **{c['claim']}.** " + ("Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`." if c.get("machine") == "gpu" else f"No recorded run yet: `python3 scripts/proof.py run {c['suite']}`.") for c in open_]
     out.append("\n## Where the runs were made\n")
-    out += [f"- **{m}**: {title(m, book)}. {len(book)} tests, {sum(r['seconds'] for r in book.values()) // 60} min in total." for m, book in books.items()]
+    for m, book in books.items():
+        kinds = made_on(book)
+        out.append(f"- **{m}**: {len(book)} tests, {sum(r['seconds'] for r in book.values()) // 60} min in total. " + ("; ".join(f"{n} on {t}" for t, n in kinds) if len(kinds) > 1 else kinds[0][0]) + ".")
     for area in order:
         rows = [x for x in all_ if x[0]["area"] == area]
         if not rows:
@@ -411,7 +418,7 @@ def website(all_, books, limits, order, held):
         rows.append(f'<section id="{area}"><h2>{e(AREAS.get(area, area))}</h2>')
         for c, got in mine:
             values = " / ".join((f"{m}: " if len(books) > 1 else "") + measured(r) for m, r in got.items()) or "no record yet"
-            runs_ = "".join(f'<li>Recorded {e(b[c["suite"]]["date"])} on {e(title(m, b))}. <a href="{REPO}tests/proof/runs/{m}/{c["suite"]}.log">Full output</a></li>' for m, b in books.items() if m in got)
+            runs_ = "".join(f'<li>Recorded {e(b[c["suite"]]["date"])} on {e(title(b[c["suite"]]))}. <a href="{REPO}tests/proof/runs/{m}/{c["suite"]}.log">Full output</a></li>' for m, b in books.items() if m in got)
             rows.append(f'<details id="{c["id"]}"><summary><span>{e(c["claim"])}</span><b>{e(values)}</b></summary><ol><li>Set up once, as described above.</li>'
                         f'<li><code>python3 scripts/proof.py run {e(c["suite"])}</code></li><li>The line that decides: <a href="{REPO}{c["test"]}#L{line_number(c)}">{e(c["test"])}</a> <code>{e(c["line"][:160])}</code></li></ol><ul>{runs_}</ul></details>')
         rows.append("</section>")

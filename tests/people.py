@@ -486,11 +486,18 @@ class Road(unittest.TestCase):
             folk, driven = drawn(f), {k: v for k, v in drawn(f, "cars.ways").items() if np.ptp(v[0], axis=0).max() > 0.5}
             self.assertEqual(touching(folk, driven), [], f)
 
+    def test_the_same_cars_are_not_planned_round_twice(self):
+        """Cars read back from the scene are the cars that were made, so the walks round them are known already."""
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60}], people=[{"id": "folk", "count": 6}])
+        known = set(E.MADE)
+        change(light={"elevation": 25})
+        self.assertEqual([k for k in set(E.MADE) - known if "asked" in E.MADE[k]], [])
+
     def test_a_change_of_light_later_leaves_who_waits_for_cars_alone(self):
         fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60.5}], people=[{"id": "folk", "count": 9}])
         E.MADE.clear()  # as after opening the file again
         got = call("world_plan", world="Vale", change={"light": {"elevation": 25}})
-        self.assertNotIn("folk", str(got["update"]))
+        self.assertNotIn("folk", str([got["create"], got["update"], got["remove"]]))
         self.assertNotIn("cars", str(got["update"]))
         self.assertEqual(got["conflicts"], [])
 
@@ -589,7 +596,7 @@ class Artist(unittest.TestCase):
                 call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
             E.MADE.clear()  # as after opening the file again
             got = call("world_plan", world="Vale", change={"light": {"elevation": 25}})
-            self.assertNotIn("folk", str(got["update"]))
+            self.assertNotIn("folk", str([got["create"], got["update"], got["remove"]]))
             self.assertEqual(got["conflicts"], [])
 
     def test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept(self):
