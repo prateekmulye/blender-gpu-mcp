@@ -1,14 +1,14 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.6 s: {"ok":true}
+ok  reset_scene 0.8 s: {"ok":true}
 ok  world_apply 0.2 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":2803888,"triangles_before":0},"create":["ground","light.sun","light.sky","grass.0","grass.1",
-ok  town_make 0.7 s: {"changed":true,"created":22,"id":"row","lots":{"1":"shop","2":"house","3":"house","4":"house"},"notes":[],"removed":[],"revision":2,"triangles":26384
+ok  town_make 0.8 s: {"changed":true,"created":22,"id":"row","lots":{"1":"shop","2":"house","3":"house","4":"house"},"notes":[],"removed":[],"revision":2,"triangles":26384
 ok  save_blend 0.0 s: {"output":"1-city.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (2 s ago, 32 objects). Not repeated, because they only wrote files: 1-c
-ok  world_plan 0.4 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
-ok  world_apply 0.5 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
+ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (3 s ago, 32 objects). Not repeated, because they only wrote files: 1-c
+ok  world_plan 0.5 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
+ok  world_apply 0.7 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 9.6 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"styles.png","samples":16
+ok  render 9.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"styles.png","samples":16
 ok  save_blend 0.0 s: {"output":"3-desert.blend"}
 ok  building_make 0.6 s: {"changed":true,"created":0,"house":"row.2","id":"row","lots":{"1":"shop","2":"house","3":"house","4":"house"},"notes":[],"removed":[],"revision":4,"t
 ok  world_plan 0.0 s: {"because":{"light.sky":["light"],"light.sun":["light"]},"conflicts":[],"cost":{"triangles_after":1353928,"triangles_before":1353928},"create":[],"not
@@ -17,7 +17,7 @@ err world_plan 0.0 s: style.palette must be one of: moss, asphalt, sand, station
 err world_plan 0.0 s: style takes construction, palette, density, mood
 err world_plan 0.0 s: density must be between 0.0 and 4.0
 ok  building_make 0.1 s: {"changed":true,"created":0,"house":"row.2","id":"row","lots":{"1":"shop","2":"house","3":"house","4":"house"},"notes":[],"removed":[],"revision":6,"t
-ok  world_plan 0.3 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
-ok  world_apply 0.5 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
+ok  world_plan 0.4 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
+ok  world_apply 0.6 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
 ok  save_blend 0.0 s: {"output":"4-back.blend"}
 world styles e2e: OK {"parts": 32, "houses": 4, "houses_moved_m": 0.07969999313354492, "doors_moved_m": 0.0, "back_the_same": 32}

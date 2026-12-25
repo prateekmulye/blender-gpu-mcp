@@ -3043,8 +3043,8 @@ Make a natural world you can keep editing (ground, the real ground of an elevati
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {"season": "autumn"}, "world": "Vale"}`
-- **Replies with:** because, changed, conflicts, cost, create, notes, plan, remove, revision, update, world
+- **Example that ran:** `{"change": {}, "plan": "af2d650599000406fde9eb8d", "world": "Glen"}`
+- **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
 - **Limits:** undo takes back only its own last change and keeps work done by hand. A style changes looks only: no path, size or object of the artist moves. Bridges are straight. Roads have no ditches, rails or pipes.
 
@@ -3068,8 +3068,8 @@ Read an editable world: its description, its map with coordinate system, heights
 - **Needs first:** world
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"map_places": [[395900, 5092050]], "places": [[12.5, -30.25]], "world": "Place"}`
-- **Replies with:** description, history, id, map, parts, places, revision, routes, scans, world
+- **Example that ran:** `{"world": "Moor"}`
+- **Replies with:** description, history, id, parts, revision, world
 - **Limits:** Looks only.
 
 ### world_sketch
@@ -3985,7 +3985,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"atomic": true, "steps": [{"args": {"move_by": [0, 0, 1], "object": "Barrel"}, "tool": "transform"}]}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing

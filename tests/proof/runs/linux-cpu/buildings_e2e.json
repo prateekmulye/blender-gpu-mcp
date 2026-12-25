@@ -1,9 +1,9 @@
 {
  "suite": "tests/buildings_e2e.py",
  "command": "python3 tests/buildings_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 22:23 UTC",
- "seconds": 86,
- "commit": "fe35d02cf839",
+ "date": "2026-12-25 22:31 UTC",
+ "seconds": 81,
+ "commit": "f7393d8f5851",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
