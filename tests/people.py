@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import people_build as B
 from gpu_mcp_bridge import people_math as P
 from gpu_mcp_bridge import people_steps as G
 
@@ -143,6 +144,18 @@ class Steps(unittest.TestCase):
                     p = G.sole(r, side, k, w)
                     self.assertGreater((p[:, 2] - self.hill(p[:, :2])).min(), -0.012)
 
+    def test_toes_bend_and_never_go_into_the_ground(self):
+        bent = 0
+        for r, k in zip(self.all, self.tall):
+            for side in (0, 1):
+                ball, a = G.sole(r, side, k, "ball"), r["pitch"][:, side] + r["flex"][:, side]
+                w = r["way"][:, side]
+                tip = ball + 0.078 * k * np.column_stack([np.cos(w) * np.cos(a), np.sin(w) * np.cos(a), np.sin(a)])
+                self.assertGreater((tip[:, 2] - self.hill(tip[:, :2])).min(), -0.012)
+                bent = max(bent, r["flex"][:, side].max())
+                self.assertGreaterEqual(r["flex"][:, side].min(), 0)
+        self.assertTrue(0.5 < bent < 1.25, bent)
+
     def test_steps_are_as_long_and_as_quick_as_people_take_them(self):
         long, quick = [], []
         for r in self.all:
@@ -168,6 +181,45 @@ class Steps(unittest.TestCase):
             np.testing.assert_allclose(r["root"][0], r["root"][-1], atol=1e-6)
             turns = (r["yaw"][-1] - r["yaw"][0]) / (2 * np.pi)
             self.assertAlmostEqual(turns, round(turns), delta=1e-6)
+
+
+class Figure(unittest.TestCase):
+    """The one figure that everybody wears."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.f = B.person()
+        cls.co = cls.f["co"]
+
+    def test_it_stands_on_the_ground_and_faces_the_right_way(self):
+        plain = self.f["wear"][:, 0] == 0
+        self.assertAlmostEqual(self.co[plain, 2].max(), 1.75, delta=0.01)
+        self.assertAlmostEqual(self.co[:, 2].min(), 0.0, delta=0.002)
+        foot = self.co[self.f["legs"][:, 2] > 0.5]
+        self.assertLess(foot[:, 1].min(), -0.19)
+        self.assertLess(foot[:, 1].max(), 0.09)
+
+    def test_every_point_belongs_to_the_bones_beside_it(self):
+        legs, arms, z = self.f["legs"], self.f["arms"], self.co[:, 2]
+        total = legs.sum(1) + arms.sum(1)
+        self.assertTrue(((total >= -1e-6) & (total <= 1 + 1e-6)).all())
+        self.assertLess(z[legs[:, 1] > 0.5].max(), B.KNEE + 0.03)
+        self.assertGreater(z[legs[:, 0] > 0.5].min(), B.KNEE - 0.03)
+        self.assertLess(z[arms[:, 1] > 0.5].max(), B.ELBOW + 0.03)
+        self.assertGreater(z[arms[:, 2] > 0.9].min(), 1.4)
+        self.assertGreater(z[total < 1e-3].min(), 0.7)
+
+    def test_its_skins_are_closed_and_face_out(self):
+        f, first = self.f, np.r_[0, np.cumsum(self.f["sizes"])]
+        edges = {}
+        for a, b in zip(first, first[1:]):
+            q = f["loops"][a:b].tolist()
+            for u, v in zip(q, q[1:] + q[:1]):
+                self.assertNotIn((u, v), edges)
+                edges[u, v] = 1
+        self.assertTrue(all((v, u) in edges for u, v in edges))
+        self.assertLess((f["sizes"] - 2).sum(), 14000)
+        self.assertTrue(np.isfinite(self.co).all())
 
 
 def got_alike(got):

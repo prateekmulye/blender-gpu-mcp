@@ -100,7 +100,7 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
     """The feet of somebody over one round. at: where, at even moments of a round that closes. tall: against 1.75 m.
 
     root: where the middle of the body is, on the ground; yaw: where it faces; hips: how high the hip joints are over the
-    root; ankle [m, side, 3]; pitch and way of each foot; down: which foot is on the ground; lands: every step."""
+    root; ankle [m, side, 3]; pitch and way of each foot; flex: how far the toes are bent up; down: which foot is on the ground; lands: every step."""
     floor = floor or (lambda xy: np.zeros(len(xy)))
     keep = round(seconds * RATE)
     n, dt = keep * FINE, seconds / (keep * FINE)
@@ -165,7 +165,7 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
     base = floor(root)
     ways = np.stack([np.r_[f["way"], f["way"][0] + total] for f in feet], -1)[::FINE]
     return {"root": close(np.column_stack([root, base])), "yaw": turned[::FINE], "hips": close(hips - base), "ankle": np.stack([close(f["ankle"]) for f in feet], 1), "pitch": np.stack([close(f["pitch"]) for f in feet], -1),
-            "way": ways, "down": np.stack([close(f["down"]) for f in feet], -1), "still": close(H.soften((speed < 0.12).astype(float), 0.35 / dt, True)),
+            "flex": np.stack([close(f["flex"]) for f in feet], -1), "way": ways, "down": np.stack([close(f["down"]) for f in feet], -1), "still": close(H.soften((speed < 0.12).astype(float), 0.35 / dt, True)),
             "lands": [{"side": q["side"], "t": q["land"] * dt, "at": [*q["xy"]], "way": q["way"]} for q in lands]}
 
 
@@ -184,7 +184,7 @@ def _foot(rows, n, dt, total, tall, floor, rest):
     if not rows:
         xy, way = rest
         z = float(floor(np.array([xy]))[0])
-        return {"ankle": np.tile([*xy, z + ANKLE * tall], (n, 1)), "pitch": np.zeros(n), "way": np.full(n, way), "down": np.ones(n, bool)}
+        return {"ankle": np.tile([*xy, z + ANKLE * tall], (n, 1)), "pitch": np.zeros(n), "way": np.full(n, way), "flex": np.zeros(n), "down": np.ones(n, bool)}
     m = len(rows)
     prints = []
     for q in rows:
@@ -197,7 +197,7 @@ def _foot(rows, n, dt, total, tall, floor, rest):
         _ROLLS[key] = _roll(float(np.clip(PACE * (max(key, 0.3) / STEP) ** 1.6, 0.6, 1.7)))
     roll, d = _ROLLS[key]
     look = lambda x: np.interp(x % 1.0, np.arange(201) / 200, np.r_[roll, roll[0]])
-    ankle, pitch, ways, down = np.zeros((n, 3)), np.zeros(n), np.zeros(n), np.zeros(n, bool)
+    ankle, pitch, ways, flex, down = np.zeros((n, 3)), np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n, bool)
 
     def planted(k, x):
         """Ankle and pitch over print k of the row (it may count on into other rounds) at moments x."""
@@ -219,6 +219,7 @@ def _foot(rows, n, dt, total, tall, floor, rest):
         if len(w):
             ankle[w], pitch[w], ways[w] = planted(k, t[w])
             down[w] = True
+            flex[w] = np.maximum(prints[i][3] - pitch[w], 0)  # the toes lie flat until they leave the ground
         w = np.flatnonzero((t > up) & (t < again))
         if len(w):
             (a, pa, wa), (b, pb, wb) = planted(k, np.array([up - 1.0, up])), planted(k + 1, np.array([again, again + 1.0]))
@@ -235,11 +236,12 @@ def _foot(rows, n, dt, total, tall, floor, rest):
             way = wa + (wb - wa) * ease
             hump = np.sin(math.pi * u) ** 2
             q[:, 2] += 0.012 * tall * hump
-            low = np.minimum(*(q[:, 2] + tall * (x * np.sin(ang) - ANKLE * np.cos(ang)) - floor(np.column_stack([q[:, 0] + np.cos(way) * (x * np.cos(ang) + ANKLE * np.sin(ang)) * tall, q[:, 1] + np.sin(way) * (x * np.cos(ang) + ANKLE * np.sin(ang)) * tall])) for x in (REACH + 0.05, -HEEL)))
+            low = np.minimum(*(q[:, 2] + tall * (x * np.sin(ang) - ANKLE * np.cos(ang)) - floor(np.column_stack([q[:, 0] + np.cos(way) * (x * np.cos(ang) + ANKLE * np.sin(ang)) * tall, q[:, 1] + np.sin(way) * (x * np.cos(ang) + ANKLE * np.sin(ang)) * tall])) for x in (REACH + 0.078, -HEEL)))
             short = np.maximum(0.018 * tall * hump - low, 0)
             q[:, 2] += np.maximum(H.soften(short, 0.03 / dt, False) * np.minimum(1, 4 * hump), short)
             ankle[w], pitch[w], ways[w] = q, ang, way
-    return {"ankle": ankle, "pitch": pitch, "way": ways, "down": down}
+            flex[w] = max(sa - pa[1], 0) * (1 - np.clip(2.5 * u, 0, 1)) ** 2
+    return {"ankle": ankle, "pitch": pitch, "way": ways, "flex": flex, "down": down}
 
 
 def _hips(p, yaw, feet, dt, tall, floor):
