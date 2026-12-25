@@ -1,9 +1,9 @@
 {
  "suite": "scripts/counts.py",
  "command": "python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check",
- "date": "2026-12-25 10:10 UTC",
- "seconds": 0,
- "commit": "971c1c9ffea1",
+ "date": "2026-12-25 10:57 UTC",
+ "seconds": 1,
+ "commit": "8950f2e7e40c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "166849fc1f1c25ec",
- "product": "727d128b1c505eb5",
+ "product": "1a3c36a6e7746568",
  "calls": 0,
  "refused": 0,
  "claims": [

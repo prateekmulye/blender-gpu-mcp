@@ -240,6 +240,20 @@ class Pruned(unittest.TestCase):
         apply(undo=True)
         self.assertEqual([tree_state(tree(i))[0] for i in range(3)], [w[0] for w in was])
 
+    def test_leaves_painted_on_a_pruned_tree_are_not_dropped_without_a_word(self):
+        prune(tree())
+        o = tree()
+        a = o.data.attributes["shade"].data
+        v = np.empty(len(a) * 4, np.float32)
+        a.foreach_get("color", v)
+        v.reshape(-1, 4)[np.flatnonzero(attr(o, "leaf") > 0)[::7]] = (0.1, 0.2, 0.9, 1)
+        a.foreach_set("color", v)
+        plan = E.op_world_plan({"world": "Vale", "change": layer(bloom=1.5)})
+        self.assertEqual([c["id"] for c in plan["conflicts"]], ["trees.0:data"])
+        was = tree_state(o)
+        apply(change=layer(bloom=1.5), resolve={"trees.0:data": "keep"})
+        self.assertEqual(tree_state(tree()), was)
+
     def test_a_cut_made_after_the_change_survives_its_undo(self):
         apply(change=layer(bloom=1.5))
         gone = prune(tree())

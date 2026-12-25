@@ -1279,8 +1279,7 @@ def _work(args, force=()):
             else:  # the tables belong to the way that would have been made: on another one they point the wrong way
                 p.notes.append(f"{part.id} was changed by hand and is kept, so what moves along it keeps its old times too. To take the new ones: world_own reset {part.id}")
         if "fresh" in (part.made or {}):  # new leaves on the mesh as it is: only what was painted on the old ones is lost
-            extra = _painted_by_hand(p, part, o, ("shade",)) if "shape" in part.write and not forced else []
-            if extra and clash(f"{part.id}:data", "edited", f"{o.name} gets other leaves, which would drop {' and '.join(extra)}", ["keep", "take"], [part.id]) == "keep":
+            if part.made["painted"] and "shape" in part.write and not forced and clash(f"{part.id}:data", "edited", f"{o.name} gets other leaves, which would drop the colours you painted on them", ["keep", "take"], [part.id]) == "keep":
                 part.write.remove("shape")
         elif "shape" in part.write and part.kind == "mesh" and _in_place(o.data, part.made) and o.data.shape_keys:
             p.notes.append(f"{o.name}: your shape keys ({', '.join(b.name for b in o.data.shape_keys.key_blocks[:6])}) are kept, moved along with the new shape")
@@ -2783,7 +2782,7 @@ COATS = ("cover", "shade")  # paint beside a part's own colour: what lies on a s
 
 def _same_coat(now, made, slack=0.02):
     want = np.clip(np.asarray(made, np.float32).ravel(), 0, 1)
-    return len(now) == len(want) and np.abs(now - want).max(initial=0) < 0.004
+    return len(now) == len(want) and np.abs(now - want).max(initial=0) < slack
 
 
 def _coat_is_ours(p, part, k, now):
@@ -2794,13 +2793,13 @@ def _coat_is_ours(p, part, k, now):
     return k != "cover" or not np.ptp(now.reshape(-1, 4), 0).any()
 
 
-def _painted_by_hand(p, part, o, of=("tint", *COATS)):
+def _painted_by_hand(p, part, o):
     """What somebody painted on a part, in words, as far as the book can tell."""
     rec = p.book["parts"].get(part.id, {}) if p.book else {}
     if part.kind != "mesh" or not rec:
         return []
     own = {"tint": rec.get("tint"), **rec.get("coats", {})}
-    now = {k: _values(o.data, k, "color", 4) for k in of if own.get(k) and o.data.attributes.get(k)}
+    now = {k: _values(o.data, k, "color", 4) for k in own if own[k] and o.data.attributes.get(k)}
     return ["the colours you painted on it"] if any(M.digest(v) != own[k] for k, v in now.items()) else []
 
 

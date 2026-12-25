@@ -1,28 +1,28 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/ann
-ok  ann add_primitive 1.7 s: {"bottom":0.5,"location":[0,0,1],"name":"Marker","size":[0.4,0.4,1],"top":1.5}
+ok  ann add_primitive 1.0 s: {"bottom":0.5,"location":[0,0,1],"name":"Marker","size":[0.4,0.4,1],"top":1.5}
 ok  ann set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#f3953f","material":"Marker_mat"}
-ok  ann world_apply 4.4 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":0},"create":["ground","pool.water","markers.0","markers","trees.0"
+ok  ann world_apply 1.8 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":0},"create":["ground","pool.water","markers.0","markers","trees.0"
 ok  ann gp_new 0.0 s: {"layer":"path:way","material":"Board_ink","name":"Board","plane":"top"}
 ok  ann gp_draw 0.0 s: {"added":1,"frame":1,"layer":"path:way","object":"Board","points":4,"strokes_in_frame":1}
 ok  ann gp_draw 0.0 s: {"added":1,"frame":1,"layer":"pond:pool","object":"Board","points":48,"strokes_in_frame":1}
 err ann kit_save 0.0 s: arguments.license is required
-ok  ann kit_save 1.2 s: {"bytes":3385,"folder":"kits/yard/v0001","id":"e12a6c8720eee7bc","kit":"yard","left_out":[],"next":"send the .zip; the other person puts it in their p
+ok  ann kit_save 0.6 s: {"bytes":3385,"folder":"kits/yard/v0001","id":"e12a6c8720eee7bc","kit":"yard","left_out":[],"next":"send the .zip; the other person puts it in their p
 err ann kit_save 0.0 s: yard version 1 is there already, and a version is never written over. Give a higher version
 the second server runs without any network
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/ben
-ok  ben kit_check 4.2 s: {"brief":"A small yard.","credits":["Marker: CC BY 4.0, by Ann, made for this test","world: CC BY 4.0, by Ann, made for this test","drawing: CC BY 4.0
-ok  ben kit_use 2.4 s: {"accepted":[],"already_installed":false,"credits":["Marker: CC BY 4.0, by Ann, made for this test","world: CC BY 4.0, by Ann, made for this test","dr
+ok  ben kit_check 1.9 s: {"brief":"A small yard.","credits":["Marker: CC BY 4.0, by Ann, made for this test","world: CC BY 4.0, by Ann, made for this test","drawing: CC BY 4.0
+ok  ben kit_use 1.0 s: {"accepted":[],"already_installed":false,"credits":["Marker: CC BY 4.0, by Ann, made for this test","world: CC BY 4.0, by Ann, made for this test","dr
 ok  ben gp_draw 0.0 s: {"added":1,"frame":1,"layer":"path:way","object":"Yard with markers drawing","points":4,"strokes_in_frame":1}
 ok  ben world_sketch 0.0 s: {"change":{"paths":[{"id":"way","points":[[-25,0],[-5,-12],[12,-10],[25,-4]]}]},"next":"world_plan with this change","notes":[],"sketch":"Yard with ma
-ok  ben world_plan 0.6 s: {"because":{"ground":["way"],"markers":["ground"]},"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":1670214},"create":[],"notes":[]
-ok  ben world_apply 1.2 s: {"because":{"ground":["way"],"markers":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":1670214},"create
-ok  ben save_blend 0.3 s: {"output":"ben.blend"}
-ok  ben open_blend 1.1 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":9,"scene":"Scene","worlds_you_can_edit":["Ben yard"]}
-ok  ben world_state 0.2 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":4,"ridge":0},"layers":[{"age":null,"align":null,"avoid":[],"bloom":1,"cle
-ok  ben world_apply 0.9 s: {"because":{"ground":["way"]},"changed":true,"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":1670214},"create":[],"notes":[],"plan
+ok  ben world_plan 0.3 s: {"because":{"ground":["way"],"markers":["ground"]},"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":1670214},"create":[],"notes":[]
+ok  ben world_apply 0.5 s: {"because":{"ground":["way"],"markers":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":1670214},"create
+ok  ben save_blend 0.1 s: {"output":"ben.blend"}
+ok  ben open_blend 0.4 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":9,"scene":"Scene","worlds_you_can_edit":["Ben yard"]}
+ok  ben world_state 0.1 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":4,"ridge":0},"layers":[{"age":null,"align":null,"avoid":[],"bloom":1,"cle
+ok  ben world_apply 0.4 s: {"because":{"ground":["way"]},"changed":true,"conflicts":[],"cost":{"triangles_after":1670214,"triangles_before":1670214},"create":[],"notes":[],"plan
 ok  ben world_state 0.2 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":4,"ridge":0},"layers":[{"age":null,"align":null,"avoid":[],"bloom":1,"cle
 err ben kit_use 0.0 s: nothing was added: file:Marker: Marker (parts/Marker.glb): parts/Marker.glb cannot be read: Bad CRC-32 for file 'yard/parts/Marker.glb'
-ok  ben world_state 0.2 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":4,"ridge":0},"layers":[{"age":null,"align":null,"avoid":[],"bloom":1,"cle
+ok  ben world_state 0.1 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":4,"ridge":0},"layers":[{"age":null,"align":null,"avoid":[],"bloom":1,"cle
 err ben kit_check 0.0 s: kit is outside the workspace
 ok  ben kit_check 0.0 s: {"installed":[]}
 KITS PASS

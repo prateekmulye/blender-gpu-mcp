@@ -347,13 +347,15 @@ def with_cuts(me, was, made):
     now = np.flatnonzero(hand["leaf"] > 0)
     now = now[~np.isin(now, hand["added"])]
     same = len(now) == len(fresh["co"])
+    shade = np.empty(len(me.vertices) * 4, np.float32)
+    me.attributes["shade"].data.foreach_get("color", shade)
+    old = np.argsort(was["number"][n:], kind="stable")
+    painted = len(now) and np.abs(shade.reshape(-1, 4)[now] - np.clip(was["shade"][n:][old][np.searchsorted(was["number"][n:][old], hand["number"][now])], 0, 1)).max() > 0.02
     if same:
         a, b = np.argsort(hand["number"][now], kind="stable"), np.argsort(fresh["number"], kind="stable")
-        shade = np.empty(len(me.vertices) * 4, np.float32)
-        me.attributes["shade"].data.foreach_get("color", shade)
         same = (np.array_equal(hand["number"][now][a], fresh["number"][b]) and np.array_equal(hand["leaf"][now][a], fresh["leaf"][b]) and np.allclose(hand["co"][now][a], fresh["co"][b], atol=1e-6)
                 and np.allclose(shade.reshape(-1, 4)[now][a], fresh["shade"][b], atol=0.02))
-    return {**made, "fresh": fresh, "drop": now, "cut": hand["gone"], "still": bool(same), "leaf_shapes": int(made["leaf"].max(initial=0))}
+    return {**made, "fresh": fresh, "drop": now, "cut": hand["gone"], "still": bool(same), "painted": bool(painted), "leaf_shapes": int(made["leaf"].max(initial=0))}
 
 
 def regrow(me, made, name):
