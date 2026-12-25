@@ -40,7 +40,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 124 tests, 260 min in total.
+- **linux-cpu**: Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0. 124 tests, 262 min in total.
 - **mac-metal**: macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0. 3 tests, 0 min in total.
 
 <a id="core"></a>
@@ -1279,7 +1279,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `ecology` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/ecology.py` | 2026-12-25 02:07 UTC, 138 s, commit `36e3291b`, [output](../tests/proof/runs/linux-cpu/ecology.log) |
 | `ecology_e2e` | `python3 tests/ecology_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 02:11 UTC, 22 s, commit `36e3291b`, [output](../tests/proof/runs/linux-cpu/ecology_e2e.log) |
 | `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-25 02:09 UTC, 42 s, commit `36e3291b`, [output](../tests/proof/runs/linux-cpu/editable.log) |
-| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 01:18 UTC, 375 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
+| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 02:34 UTC, 479 s, commit `0758f1ae`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
 | `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 00:36 UTC, 85 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
 | `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-25 00:36 UTC, 48 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
 | `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 00:39 UTC, 264 s, commit `9d1b9c4e`, [output](../tests/proof/runs/linux-cpu/engines.log) |
