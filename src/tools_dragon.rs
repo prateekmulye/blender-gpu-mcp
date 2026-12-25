@@ -144,7 +144,7 @@ pub fn tools() -> Vec<Tool> {
                                                                              "share":num(0.0, 1000.0, "Weight (default 1)."),"soft":num(0.0, 10.0, "Seconds of smoothing (default 0.4).")}), &[], 8, "Looks at the weighted middle of these.")}), &["at"], 40, "What it looks at, one after another."),
                                          "hold_from":num(0.0, 36_000.0, "Stop turning at this second."),
 "black_from":num(0.0, 36_000.0, "Go black at this second, for an ending."),
-                                         "shake":list(json!({"from_t":at_time("Second."),"to_t":at_time("Second it is strongest."),"size":num(0.0, 100.0, "Default 1.")}), &["from_t","to_t"], 10, "Growing shake."),
+                                         "shake":list(json!({"from_t":at_time("Second."),"to_t":at_time("Second it is strongest."),"size":num(0.0, 100.0, "Default 1.")}), &["from_t","to_t"], 10, "Growing shake. The camera steps less the nearer it is to what it looks at."),
                                          "nearest":num(0.0001, 100.0, "Clipping in meters (default 0.05)."),"farthest":num(1.0, 10_000_000.0, "Default 20000.")}), &["name","to_t","path","look"], 100, "In any order."),
                      "collection":name("Default Cameras."),"frame_start":frame_start(),"replace":yes("Change shots made here before.")}), &["shots"])).timeout(1200),
     ]

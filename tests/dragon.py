@@ -187,6 +187,13 @@ s("dragon_act", dragon="Unflown", seconds=2, path=[{"t": 0, "at": [30, 0, 9]}, {
 ahead, behind = turn([38, -4, 9]), turn([22, -4, 9])
 s("markers", remove=["Still"])
 assert behind > 2 * ahead, (ahead, behind)
+# a shake steps sideways only as far as what it looks at is away: 2 m from a face the same step would throw it across the picture
+def shaken(away):
+    return s("camera_shots", replace=True, shots=[{"name": "Shaken", "from_t": .1, "to_t": 2, "path": [{"t": 0, "at": [0, -away, 5]}], "look": [{"at": [{"point": [0, 0, 5]}]}],
+        "shake": [{"from_t": 0, "to_t": 1}]}])["shots"][0]["fastest_move_m_s"]
+near, far = shaken(2), shaken(20)
+s("markers", remove=["Shaken"])
+assert far > 3 and near < far / 20, (near, far)
 s("camera_shots", ok=False, shots=[{**shots[0], "name": "Lost", "look": [{"at": [{"object": "Long", "bone": "wing"}]}]}])
 
 s("add_light", name="Sunny", kind="sun", rotation_deg=[60, 0, 0])

@@ -14,7 +14,7 @@
    "refused": 0
   },
   "camera_shots": {
-   "ok": 4,
+   "ok": 6,
    "refused": 5
   },
   "describe": {
@@ -42,7 +42,7 @@
    "refused": 0
   },
   "markers": {
-   "ok": 3,
+   "ok": 4,
    "refused": 0
   },
   "mesh_from_data": {
