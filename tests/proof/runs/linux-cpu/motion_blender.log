@@ -1,6 +1,6 @@
 ./addon/gpu_mcp_bridge/ops_face.py:381: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmp57a5mtby/take.bvh' mode='r' encoding='utf-8'>
+./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmpp61tmtv7/take.bvh' mode='r' encoding='utf-8'>
   bvh_nodes, bvh_frame_time, bvh_frame_count = read_bvh(
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
@@ -11,13 +11,13 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmpki1scr88/cm.bvh' mode='r' encoding='utf-8'>
+./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmpylylox8b/cm.bvh' mode='r' encoding='utf-8'>
   bvh_nodes, bvh_frame_time, bvh_frame_count = read_bvh(
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-TMP/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmpki1scr88/z.bvh' mode='r' encoding='utf-8'>
+TMP/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmpylylox8b/z.bvh' mode='r' encoding='utf-8'>
   bvh_nodes, bvh_frame_time, bvh_frame_count = read_bvh(
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-../tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmp8c24nmyx/cmu.bvh' mode='r' encoding='utf-8'>
+../tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmp9ymcmg77/cmu.bvh' mode='r' encoding='utf-8'>
   bvh_nodes, bvh_frame_time, bvh_frame_count = read_bvh(
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ....Traceback (most recent call last):
@@ -39,53 +39,53 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
     ry = radians(float(line[channels[4]]))
                  ~~~~~^^^^^^^^^^^^^^^^^^^
 ValueError: could not convert string to float: 'abc'
-00:05.113  bpy.rna          | ERROR Python script error in IMPORT_ANIM_OT_bvh.execute
-........./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmpid07e90v/walk.bvh' mode='r' encoding='utf-8'>
+00:04.590  bpy.rna          | ERROR Python script error in IMPORT_ANIM_OT_bvh.execute
+........./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmplufe0u9u/walk.bvh' mode='r' encoding='utf-8'>
   bvh_nodes, bvh_frame_time, bvh_frame_count = read_bvh(
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmp1tf0eksz/take.bvh' mode='r' encoding='utf-8'>
+./tmp/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/import_bvh.py:679: ResourceWarning: unclosed file <_io.TextIOWrapper name='TMP/tmp6o36s396/take.bvh' mode='r' encoding='utf-8'>
   bvh_nodes, bvh_frame_time, bvh_frame_count = read_bvh(
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ...
 ----------------------------------------------------------------------
-Ran 21 tests in 16.108s
+Ran 21 tests in 17.183s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
-	parsing bvh 'TMP/tmp57a5mtby/take.bvh'...	zero length node found: LeftHand
+	parsing bvh 'TMP/tmpp61tmtv7/take.bvh'...	zero length node found: LeftHand
 	zero length node found: RightHand
-0.0167
+0.0104
 	importing to blender...	zero length bone found: LeftHand
 	zero length bone found: RightHand
-Done in 0.0801
+Done in 0.1139
 
-	parsing bvh 'TMP/tmpki1scr88/cm.bvh'...	zero length node found: LeftHand
+	parsing bvh 'TMP/tmpylylox8b/cm.bvh'...	zero length node found: LeftHand
 	zero length node found: RightHand
-0.0071
-	importing to blender...Done in 0.0269
+0.0032
+	importing to blender...Done in 0.0160
 
-	parsing bvh 'TMP/tmpki1scr88/cm.bvh'...	zero length node found: LeftHand
+	parsing bvh 'TMP/tmpylylox8b/cm.bvh'...	zero length node found: LeftHand
 	zero length node found: RightHand
-0.0012
+0.0022
 	importing to blender...	zero length bone found: LeftHand
 	zero length bone found: RightHand
-Done in 0.0362
+Done in 0.0228
 
-	parsing bvh 'TMP/tmpki1scr88/z.bvh'...	zero length node found: LeftHand
+	parsing bvh 'TMP/tmpylylox8b/z.bvh'...	zero length node found: LeftHand
 	zero length node found: RightHand
-0.0015
+0.0017
 	importing to blender...	zero length bone found: LeftHand
 	zero length bone found: RightHand
-Done in 0.0468
+Done in 0.0275
 
-	parsing bvh 'TMP/tmpki1scr88/z.bvh'...	zero length node found: LeftHand
+	parsing bvh 'TMP/tmpylylox8b/z.bvh'...	zero length node found: LeftHand
 	zero length node found: RightHand
-0.0014
+0.0040
 	importing to blender...	zero length bone found: LeftHand
 	zero length bone found: RightHand
-Done in 0.0131
+Done in 0.0253
 
-	parsing bvh 'TMP/tmp8c24nmyx/cmu.bvh'...	zero length node found: Hips
+	parsing bvh 'TMP/tmp9ymcmg77/cmu.bvh'...	zero length node found: Hips
 	zero length node found: Spine1
 	zero length node found: LeftHand
 	zero length node found: LeftHandIndex1
@@ -93,10 +93,10 @@ Done in 0.0131
 	zero length node found: RightHand
 	zero length node found: RightHandIndex1
 	zero length node found: RThumb
-0.0081
-	importing to blender...Done in 0.0931
+0.0031
+	importing to blender...Done in 0.0278
 
-	parsing bvh 'TMP/tmp3ru50pos/text_row.bvh'...Error: Python: Traceback (most recent call last):
+	parsing bvh 'TMP/tmpf4fieqxu/text_row.bvh'...Error: Python: Traceback (most recent call last):
   File "TMP/bl/blender-5.3.0-linux-x64/5.3/scripts/addons_core/io_anim_bvh/__init__.py", line 134, in execute
     return import_bvh.load(context, report=self.report, **keywords)
            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -115,22 +115,22 @@ Done in 0.0131
     ry = radians(float(line[channels[4]]))
                  ~~~~~^^^^^^^^^^^^^^^^^^^
 ValueError: could not convert string to float: 'abc'
-Location: ./addo... truncatedError: ASCII FBX files are not supported 'TMP/tmp3ru50pos/junk.fbx'
+Location: ./addo... truncatedError: ASCII FBX files are not supported 'TMP/tmpf4fieqxu/junk.fbx'
 
-FBX export starting... 'TMP/tmp_fsa33w2/walk.fbx'
-export finished in 0.0977 sec.
+FBX export starting... 'TMP/tmp7ucj_lyi/walk.fbx'
+export finished in 0.0507 sec.
 FBX version: 7400
 FBX version: 7400
-BVH Exported: TMP/tmpid07e90v/walk.bvh frames:27
+BVH Exported: TMP/tmplufe0u9u/walk.bvh frames:27
 
-	parsing bvh 'TMP/tmpid07e90v/walk.bvh'...0.0021
-	importing to blender...Done in 0.0245
+	parsing bvh 'TMP/tmplufe0u9u/walk.bvh'...0.0105
+	importing to blender...Done in 0.0539
 
-	parsing bvh 'TMP/tmp1tf0eksz/take.bvh'...	zero length node found: LeftHand
+	parsing bvh 'TMP/tmp6o36s396/take.bvh'...	zero length node found: LeftHand
 	zero length node found: RightHand
-0.0140
+0.0179
 	importing to blender...	zero length bone found: LeftHand
 	zero length bone found: RightHand
-Done in 0.1104
+Done in 0.1212
 
 lip sync: 54 of 60 spoken words get their main mouth shape

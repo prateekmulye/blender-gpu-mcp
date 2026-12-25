@@ -1,5 +1,5 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.5 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
+ok  open_blend 0.6 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
 ok  exact_find 0.0 s: {"found":1,"notes":[],"points":[{"at":[-0.6702,0,4.299],"is":"last point, an open end","target":"objects/Port whip/data/splines/0/bezier_points/3"}],"
 ok  exact_plan 0.0 s: {"also":{"surface":{"most_mm":10,"of":37,"points_moved":12}},"changes":[{"from":[0,0,3],"to":[0.0064,0,3.002],"what":"co"},{"from":[0,-0.2,2.7],"to":[
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":6,"scene":"Scene","worlds_you_can_edit":[]}
@@ -44,7 +44,7 @@ ok  save_blend 0.0 s: {"output":"stones.blend"}
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
 ok  world_report 0.0 s: {"bounds":[[-10.4161,-10.4226,-0.5828],[10.4105,30.2,4.299]],"complete":false,"farthest_from_camera":51.6901,"how_to_read":"null means not known; the 
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
-ok  render_animation 0.5 s: {"device":"CPU","engine":"cycles","files":["film/old_0001.png","film/old_0002.png","film/old_0003.png","film/old_0004.png","film/old_0005.png","film/o
+ok  render_animation 0.6 s: {"device":"CPU","engine":"cycles","files":["film/old_0001.png","film/old_0002.png","film/old_0003.png","film/old_0004.png","film/old_0005.png","film/o
 ok  open_blend 0.0 s: {"camera":"Camera","missing_images":[],"missing_linked_files":[],"objects":8,"scene":"Scene","worlds_you_can_edit":[]}
 ok  render_animation 0.2 s: {"device":"CPU","engine":"cycles","files":["film/new_0001.png","film/new_0002.png","film/new_0003.png","film/new_0004.png","film/new_0005.png","film/n
 ok  render_animation 0.3 s: {"device":"CPU","engine":"cycles","files":["film/full_0001.png","film/full_0002.png","film/full_0003.png","film/full_0004.png","film/full_0005.png","f

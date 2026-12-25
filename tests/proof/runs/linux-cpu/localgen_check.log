@@ -3,7 +3,7 @@ ok   16:9 at 768 long side -> 768x448
 ok   9:16 keeps its orientation
 {
  "output": "gen/S01_v1.mp4",
- "seconds": 1.9,
+ "seconds": 1.2,
  "sidecar": "gen/S01_v1.json",
  "next": [
   {
@@ -71,7 +71,7 @@ localgen: the workflow uses placeholders this shot does not provide: control_vid
 ok   a placeholder the shot can't fill is refused
 {
  "output": "gen/S01_comfy1.mp4",
- "seconds": 0.8,
+ "seconds": 0.6,
  "sidecar": "gen/S01_comfy1.json",
  "next": [
   {
@@ -98,7 +98,7 @@ localgen: --comfy-url is not on this machine: pass --allow-remote for a server y
 ok   a Space URL that is not *.hf.space or local is refused
 {
  "output": "gen/S01_space1.mp4",
- "seconds": 0.9,
+ "seconds": 0.6,
  "sidecar": "gen/S01_space1.json",
  "next": [
   {

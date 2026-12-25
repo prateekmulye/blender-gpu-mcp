@@ -70,6 +70,9 @@ class _People(_Kit):
             raise OpError(f"{label} needs ground: give the world a size")
         if not item["count"] and not item["queue"]:
             raise OpError(f"{label} has nobody: give it a count or a queue")
+        half = spec["size"] / 2
+        if item["queue"] and max(abs(v - c) for v, c in zip(item["queue"]["at"], spec["center"])) > half:
+            raise OpError(f"{label}.queue.at lies outside the ground, which reaches {half:g} m from {spec['center']}")
 
     def home(self, spec, ident):
         own = ident.split(".")[0]
@@ -378,7 +381,7 @@ def _walk(spec, a, paths, floor, seconds, cars, kerbs, taken):
     if a["queue"]:
         q = a["queue"]
         way = min(paths, key=lambda w: np.linalg.norm(w["line"] - q["at"], axis=1).min())
-        queues = [{"at": [v / k for v in q["at"]], "to": [v / k for v in q["to"]], "way": way["id"], "count": q["count"]}]
+        queues = [{"said": f"[{q['at'][0]:g}, {q['at'][1]:g}]", "at": [v / k for v in q["at"]], "to": [v / k for v in q["to"]], "way": way["id"], "count": q["count"]}]
     where, size = _where(cars["tables"], seconds)
     seed = M.stream_key(spec["seed"], a["id"], "walk") % 2 ** 31
     # solved as if they were 1.75 m tall in a world as much smaller or larger

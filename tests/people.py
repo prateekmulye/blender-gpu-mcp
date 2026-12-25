@@ -655,9 +655,13 @@ class Artist(unittest.TestCase):
         self.assertLess(n, 80)
         self.assertIn(f"{n} of 80", " ".join(got["notes"]))
 
+    def test_a_queue_without_room_is_named_by_the_place_that_was_given(self):
+        got = fresh(people=[{**FOLK, "queue": {"at": [25, 25], "to": [28, 25], "count": 30}}])
+        self.assertIn("the queue at [25, 25] finds", " ".join(got["notes"]))
+
     def test_wrong_wishes_are_refused_in_words(self):
         fresh(people=[FOLK])
-        for wish, word in (({"on": ["nowhere"]}, "no route"), ({"count": 0}, "nobody"), ({"queue": {"at": [1, 2]}}, "queue takes"), ({"height": 0}, "height"), ({"count": 150, "round": 600}, "too much")):
+        for wish, word in (({"on": ["nowhere"]}, "no route"), ({"count": 0}, "nobody"), ({"queue": {"at": [500, 0], "to": [501, 0]}}, "outside the ground"), ({"queue": {"at": [1, 2]}}, "queue takes"), ({"height": 0}, "height"), ({"count": 150, "round": 600}, "too much")):
             with self.assertRaisesRegex(ops.OpError, word):
                 change(people=[{"id": "folk", **wish}])
 
