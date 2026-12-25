@@ -1,44 +1,44 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene 0.8 s: {"ok":true}
-ok  world_apply 3.4 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":555100,"triangles_before":0},"create":["ground","tarn.water","river.water","beck.water","ligh
-ok  water_check 0.7 s: {"dams":[],"falls":[],"ok":true,"ponds":["tarn"],"problems":[],"rivers":[{"bed_above_water":0,"catchment_m2":1744,"ends_in":"south edge","falls_m":13.
+ok  world_apply 2.9 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":555100,"triangles_before":0},"create":["ground","tarn.water","river.water","beck.water","ligh
+ok  water_check 1.0 s: {"dams":[],"falls":[],"ok":true,"ponds":["tarn"],"problems":[],"rivers":[{"bed_above_water":0,"catchment_m2":1744,"ends_in":"south edge","falls_m":13.
 ok  save_blend 0.1 s: {"output":"0-made.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (4 s ago, 5 objects).
-ok  world_plan 4.4 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
+ok  open_blend 1.0 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (4 s ago, 5 objects).
+ok  world_plan 4.3 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
 ok  world_apply 1.0 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
 ok  water_check 0.9 s: {"dams":[{"catchment_m2":4518,"crest":-7.087,"deepest_m":3.09,"id":"dam","lake_m2":564,"level":-7.446,"on":"beck","volume_m3":630}],"falls":[],"ok":tr
-ok  world_plan 3.1 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
-ok  world_apply 0.6 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
+ok  world_plan 2.3 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
+ok  world_apply 0.4 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
 ok  water_check 1.1 s: {"dams":[{"catchment_m2":4564,"crest":-5.087,"deepest_m":4.85,"id":"dam","lake_m2":1018,"level":-5.687,"on":"beck","volume_m3":2036}],"falls":[],"ok":
 ok  save_blend 0.2 s: {"output":"2-dam.blend"}
-ok  world_plan 3.2 s: {"ask":"the dam 'dam' of 60 m does not hold its lake: the ground beside it is lower than its top, so water would run around its end, near (99.7, 11.4)
-ok  world_plan 2.4 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
-ok  world_apply 0.3 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
-ok  water_check 0.8 s: {"dams":[{"catchment_m2":4568,"crest":-4.237,"deepest_m":5.6,"id":"dam","lake_m2":1196,"level":-4.938,"on":"beck","volume_m3":2859}],"falls":[],"ok":t
+ok  world_plan 2.6 s: {"ask":"the dam 'dam' of 60 m does not hold its lake: the ground beside it is lower than its top, so water would run around its end, near (99.7, 11.4)
+ok  world_plan 2.6 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
+ok  world_apply 0.4 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
+ok  water_check 1.1 s: {"dams":[{"catchment_m2":4568,"crest":-4.237,"deepest_m":5.6,"id":"dam","lake_m2":1196,"level":-4.938,"on":"beck","volume_m3":2859}],"falls":[],"ok":t
 ok  world_plan 0.3 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
 ok  world_apply 0.5 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
-ok  world_plan 2.8 s: {"because":{"force.mist":["force"],"force.water":["force"],"ground":["force"],"river.water":["ground"],"splash.touches":["splash"]},"conflicts":[],"co
+ok  world_plan 2.7 s: {"because":{"force.mist":["force"],"force.water":["force"],"ground":["force"],"river.water":["ground"],"splash.touches":["splash"]},"conflicts":[],"co
 ok  world_apply 0.4 s: {"because":{"force.mist":["force"],"force.water":["force"],"ground":["force"],"river.water":["ground"],"splash.touches":["splash"]},"changed":true,"co
-ok  water_check 0.8 s: {"dams":[{"catchment_m2":4564,"crest":-5.087,"deepest_m":4.85,"id":"dam","lake_m2":1018,"level":-5.687,"on":"beck","volume_m3":2036}],"falls":[{"asked
-ok  save_blend 0.1 s: {"output":"4-fall.blend"}
+ok  water_check 1.0 s: {"dams":[{"catchment_m2":4564,"crest":-5.087,"deepest_m":4.85,"id":"dam","lake_m2":1018,"level":-5.687,"on":"beck","volume_m3":2036}],"falls":[{"asked
+ok  save_blend 0.2 s: {"output":"4-fall.blend"}
+ok  world_plan 0.2 s: {"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the materials and the plant
+ok  world_apply 0.6 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
+ok  save_blend 0.1 s: {"output":"5-rain.blend"}
 ok  world_plan 0.3 s: {"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the materials and the plant
-ok  world_apply 0.9 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
-ok  save_blend 0.2 s: {"output":"5-rain.blend"}
-ok  world_plan 0.3 s: {"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the materials and the plant
-ok  world_apply 0.4 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
+ok  world_apply 0.3 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
 ok  world_state 0.1 s: {"description":{"center":[0,0],"dams":[{"at":[-67.28,50.38],"height":5,"id":"dam","thick":1.2}],"falls":[{"at":[32.7694,-30.6165],"height":3,"id":"for
 ok  world_plan 0.2 s: {"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the materials and the plant
-ok  world_apply 0.7 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
+ok  world_apply 0.5 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
 ok  world_plan 0.3 s: {"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the materials and the plant
-ok  world_apply 0.6 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
+ok  world_apply 0.3 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":560736,"triangles_before":560736},"create":[],"notes":["the weather is laid over the material
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 13.1 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"dam.png","samples":16,"s
-ok  world_plan 0.3 s: {"because":{"ground":["force"],"river.water":["ground"]},"conflicts":[],"cost":{"triangles_after":557440,"triangles_before":560736},"create":[],"notes
-ok  world_apply 0.4 s: {"because":{"ground":["force"],"river.water":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_after":557440,"triangles_before":560736},"cr
-ok  world_plan 0.2 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
-ok  world_apply 0.3 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
-ok  world_plan 1.6 s: {"because":{"beck.water":["ground"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_after":555100,"triangles_before":555594},"create":[],"notes":[
-ok  world_apply 0.3 s: {"because":{"beck.water":["ground"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{"triangles_after":555100,"triangles_before":555594},"creat
+ok  render 11.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"dam.png","samples":16,"s
+ok  world_plan 0.2 s: {"because":{"ground":["force"],"river.water":["ground"]},"conflicts":[],"cost":{"triangles_after":557440,"triangles_before":560736},"create":[],"notes
+ok  world_apply 0.5 s: {"because":{"ground":["force"],"river.water":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_after":557440,"triangles_before":560736},"cr
+ok  world_plan 0.3 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_afte
+ok  world_apply 0.4 s: {"because":{"beck.water":["ground"],"dam.lake":["dam"],"dam.spill":["dam"],"dam.wall":["dam"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{
+ok  world_plan 2.0 s: {"because":{"beck.water":["ground"],"ground":["dam"]},"conflicts":[],"cost":{"triangles_after":555100,"triangles_before":555594},"create":[],"notes":[
+ok  world_apply 0.4 s: {"because":{"beck.water":["ground"],"ground":["dam"]},"changed":true,"conflicts":[],"cost":{"triangles_after":555100,"triangles_before":555594},"creat
 ok  save_blend 0.1 s: {"output":"3-undone.blend"}
 water e2e: OK {"rivers": {"beck.water": {"most_climb_m": -0.0008707046508789062, "falls_m": 7.521580696105957, "bed_highest_m": -0.3789548873901367}, "river.water": {"most_climb_m": -0.0006160736083984375, "falls_m": 13.373374462127686, "bed_highest_m": -0.6227006912231445}}, "lake": {"level": [-7.446, -5.687], "lake_m2": [564, 1018], "volume_m3": [630, 2036]}, "tallest_m": 5.85, "fall": {"asked_m
