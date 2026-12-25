@@ -161,6 +161,11 @@ class Files(unittest.TestCase):
         self.assertTrue(np.isnan(got[1, 2]))
         self.assertEqual((got[0, 0], got[2, 3], np.isnan(got).sum()), (0, 11, 1))
 
+    def test_an_ascii_grid_of_a_usual_size_is_read(self):
+        z = hill(*posts(150, 150, 5.0, 395500, 5092500))
+        (WS / "big.asc").write_text("ncols 150\nnrows 150\nxllcorner 395500\nyllcorner 5091750\ncellsize 5\n" + "\n".join(" ".join(f"{v:.3f}" for v in r) for r in z))
+        np.testing.assert_allclose(F.read(F.look(str(WS / "big.asc")), 0, 150, 0, 150), z, atol=0.001)
+
     def test_a_shuttle_tile_is_known_by_its_name(self):
         z = np.full((1201, 1201), 700, ">i2")
         z[0, 0], z[5, 5] = 812, -32768
@@ -270,8 +275,7 @@ class Ground(unittest.TestCase):
         self.assertLess(np.abs(co[:, 2] + m["zero"] - hill(*there(co[:, 0], co[:, 1]))).max(), 0.03)
         self.assertLess(max(r["off_m"] for r in m["control"]), 0.001)
         pts[1]["map"][0] += 0.6
-        with self.assertRaisesRegex(ops.OpError, "tolerance"):
-            plan(ask)
+        self.assertRaisesRegex(ops.OpError, "tolerance", plan, ask)
         with self.assertRaisesRegex(ops.OpError, "3 "):
             plan({**HERE, "ground": {"map": {"file": "alp.tif", "control": pts[:2]}}})
 

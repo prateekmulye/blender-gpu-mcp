@@ -17,7 +17,7 @@
  {
   "claim": "A known point that is off by more than the stated tolerance stops the change",
   "test": "tests/maps.py",
-  "line": "with self.assertRaisesRegex(ops.OpError, \"tolerance\"):"
+  "line": "self.assertRaisesRegex(ops.OpError, \"tolerance\", plan, ask)"
  },
  {
   "claim": "When a map does not say what its heights are measured from, that is asked and nothing is made",

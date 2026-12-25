@@ -280,7 +280,7 @@ def survey(v, label):
                 raise ValueError("its places are not degrees, though GeoJSON without a system is in degrees. Give crs, such as EPSG:32632; whoever made the file knows it")
             most = 2e-7 if degrees else 0.02
             line = G.thin(p, most)
-            while len(line) > F.MOST:
+            while len(line) > F.POINTS:
                 most *= 1.5
                 line = G.thin(p, most)
             _SEEN[key] = {"asked": asked, "crs": crs, "name": got["name"], "pieces": got["pieces"], "line": [[round(float(a), 10 if degrees else 4) for a in q] for q in line]}

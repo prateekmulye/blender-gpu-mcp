@@ -220,7 +220,7 @@ def read(i, j0, j1, i0, i1):
 # ---------------------------------------------------------------- lines: GeoJSON
 
 BIGGEST = 64 * 1024 * 1024
-MOST = 5000  # points kept of one line
+POINTS = 5000  # points kept of one line
 
 
 def _system_of(top):
