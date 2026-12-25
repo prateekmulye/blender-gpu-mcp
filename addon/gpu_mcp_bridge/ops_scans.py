@@ -43,8 +43,9 @@ def _same(o, v):
 def _marked(wid, spec):
     """The scans of one world: id -> object and what is known of it, and id -> names where it cannot be told.
 
-    A copy the artist made of a scan carries its mark, but is not it. The one with the name it had is the scan, or the only one there is; when both have other names, the one the description names."""
+    A copy the artist made of a scan carries its mark, but is not it. The world holds on to the scan itself, whatever names the two get. In a file from before it did, or when only copies are left, the one with the name it had is the scan, or the only one there is, or the one the description names."""
     rows, out, open_ = {}, {}, {}
+    root = next((c for c in bpy.data.collections if c.get(E.BOOK) and E._book(c)["id"] == wid), None)
     asked = {r["id"]: r["object"] for r in spec["scans"]}
     for o in sorted(E._scene().objects, key=lambda o: o.name):
         if SCAN in o:
@@ -52,7 +53,8 @@ def _marked(wid, spec):
             if v["world"] == wid:
                 rows.setdefault(v["id"], []).append((o, v))
     for ident, got in rows.items():
-        one = next((q for q in got if q[1]["name"] == q[0].name), None) or (got[0] if len(got) == 1 else next((q for q in got if q[0].name == asked.get(ident)), None))
+        held = root.get(f"scan {ident}") if root else None
+        one = next((q for q in got if q[0] == held), None) or next((q for q in got if q[1]["name"] == q[0].name), None) or (got[0] if len(got) == 1 else next((q for q in got if q[0].name == asked.get(ident)), None))
         if one:
             out[ident] = one
         else:
@@ -172,6 +174,9 @@ class _Scans(_Kit):
                 other = _holder(o, p.wid)
                 if other:
                     raise OpError(f"{o.name} is a scan of the world {other}, which has laid it where it belongs there. Take it off there first, or give this world a copy of it")
+                also = E._scene().objects.get(r["object"])
+                if r["id"] in have and also not in (None, o) and SCAN in also and [json.loads(also[SCAN])[k] for k in ("world", "id")] == [p.wid, r["id"]]:
+                    p.notes.append(f"the scan {r['id']} is {o.name} now, and {r['object']} is a copy of it. To take the copy instead, give it a name of its own and name that")
             if r == was.get(r["id"]) and not moved:
                 continue
             at = self._place(p.spec, r).translation
@@ -196,6 +201,15 @@ class _Scans(_Kit):
             if m is not None:
                 o.matrix_basis = m
             E._write_tag(o, SCAN, mark)
+
+        def hold(ident, o):
+            key = f"scan {ident}"
+            was = p.root.get(key)
+            if was != o:
+                p.back.append(lambda: E._write_tag(p.root, key, was))
+                E._write_tag(p.root, key, o)
+        for ident in {*have, *open_} - {*want}:
+            hold(ident, None)
         for ident, (o, v) in have.items():
             r = want.get(ident)
             if r is None or r["object"] not in (o.name, v["asked"]):
@@ -207,6 +221,7 @@ class _Scans(_Kit):
             if o is None or r["object"] not in (o.name, v["asked"]):
                 o, v = bpy.data.objects.get(r["object"]), None
                 if o is None or o.type not in ("MESH", "POINTCLOUD") or o.parent or E.TAG in o:
+                    hold(ident, None)  # so that one the artist deleted does not stay in the file
                     continue
             first = v["first"] if v else _flat(_world(o))
             m = self._place(p.spec, r) @ _own(first)
@@ -214,8 +229,10 @@ class _Scans(_Kit):
             if v and np.abs(np.array(goal) - v["goal"]).max() < 1e-7:
                 if (v["name"], v["asked"]) != (o.name, r["object"]):  # to know it from a copy that is made later
                     write(o, None, M.canon({**v, "name": o.name, "asked": r["object"]}))
+                hold(ident, o)
                 continue  # it is not asked to go elsewhere, so it stays where the artist has it
             write(o, m, None)
+            hold(ident, o)
             o[SCAN] = M.canon({"world": p.wid, "id": ident, "name": o.name, "asked": r["object"], "first": first, "goal": goal, "set": _flat(_world(o))})
 
     def state_of(self, spec, there):

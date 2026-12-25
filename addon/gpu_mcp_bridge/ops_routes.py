@@ -6,6 +6,7 @@ import bpy
 import numpy as np
 
 from . import building_parts as Q
+from . import cave_math as C
 from . import editable_math as M
 from . import editable_parts as P
 from . import ops_building as B
@@ -383,9 +384,11 @@ class _Routes(_Kit):
             if r["kind"] != "trail":
                 mine = [c for c in turns if r["id"] in c["legs"]]
                 gaps = [(ways[(set(c["legs"]) - {r["id"]}).pop()], c) for c in mine]
+                fades = C.before_mouth(spec, q["line"]) if r["kind"] == "gravel" else [False, False]
                 key = M.digest("road", R.VERSION, seed, r["kind"], r["width"], q["line"], np.round(q["z"], 4), q["spans"], q["sink"], [[w["line"].tolist(), w["half"], np.round(w["z"], 4).tolist()] for w in list(ways.values())[:n]],
-                               *([[w["line"].tolist(), w["half"], c["arc"].tolist(), np.round(c["arc_z"], 4).tolist(), np.round(c["z"], 4).tolist()] for w, c in gaps]))
-                out.append((f"{r['id']}.surface", key, lambda q=q, over=list(ways.values())[:n], gaps=gaps: surface(q, over, seed, gaps), f"{r['id']} surface"))
+                               *([[w["line"].tolist(), w["half"], c["arc"].tolist(), np.round(c["arc_z"], 4).tolist(), np.round(c["z"], 4).tolist()] for w, c in gaps]),
+                               *([["fades", *fades]] if any(fades) else []))
+                out.append((f"{r['id']}.surface", key, lambda q=q, over=list(ways.values())[:n], gaps=gaps, fades=fades: surface(q, over, seed, gaps, fades), f"{r['id']} surface"))
             for b in q["bridges"]:
                 b = {**b, "rails": r["rails"]}
                 memo = {}
@@ -501,17 +504,24 @@ M.join("routes", ROUTES)
 
 # ---------------------------------------------------------------- what a road is made of
 
-def surface(q, over, seed, gaps=()):
-    """The top of a road: a little higher in the middle, with its sides let into the ground, and kerbs along a paved one."""
+def surface(q, over, seed, gaps=(), fades=(False, False)):
+    """The top of a road: a little higher in the middle, with its sides let into the ground, and kerbs along a paved one.
+    An end that fades gets lost in the earth in patches instead of stopping in a straight edge."""
     r, half = q["r"], q["half"]
     k = Q.Kit()
     at = np.array([*q["line"][0], q["z"][0]])
     paved = r["kind"] == "paved"
     tint = np.array([0.2, 0.19, 0.175]) if paved else np.array([0.21, 0.175, 0.13])
     deep = -0.33 - 2 * q["sink"]
+    long = min(max(1.8 * r["width"], 2.5), 7.0, 0.4 * q["s"][-1])  # of an end that fades
     for a, b in R._stretches(q):
         line, z = q["line"][a:b + 1], q["z"][a:b + 1]
         s = q["s"][a:b + 1]
+        lost = [k for k in (0, 1) if fades[k] and (a == 0 and s[-1] > long + 0.5 if k == 0 else b == len(q["line"]) - 1 and s[0] < q["s"][-1] - long - 0.5)]
+        if lost:  # points close enough together for patches
+            t = np.unique(np.r_[s, *(np.linspace(*((0, long) if k == 0 else (q["s"][-1] - long, q["s"][-1])), int(long / 0.1) + 1) for k in lost)])
+            t = t[np.r_[True, np.diff(t) > 1e-3]]
+            line, z, s = R._at(line, s, t), np.interp(t, s, z), t
         here = [w for w in over if w["r"]["kind"] != "trail" and (w["line"].min(0) - w["half"] - half < line.max(0)).all() and (line.min(0) < w["line"].max(0) + w["half"] + half).all()]
         if here:  # more points where they meet, so that it ends right at the other's edge
             t = np.arange(s[0], s[-1], 0.2)
@@ -543,10 +553,19 @@ def surface(q, over, seed, gaps=()):
             co = np.empty((n, 7, 3))
             co[..., :2] = line[u:v, None] + side[u:v, None] * off[None, :, None]
             co[..., 2] = high[u:v] + lift - under[u:v]
+            co = co - at
             i, j = np.meshgrid(np.arange(n - 1), np.arange(6), indexing="ij")
             f = np.stack([i * 7 + j, (i + 1) * 7 + j, (i + 1) * 7 + j + 1, i * 7 + j + 1], -1).reshape(-1, 4)
+            if lost:
+                gone = np.zeros(n, bool)
+                for e in lost:
+                    back = np.round((s[u:v] if e == 0 else q["s"][-1] - s[u:v]) / long, 9)
+                    gone |= back < 1
+                    _fade(k, q, co, back, off, tint, M.stream_key(seed, r["id"], "fade", e))
+                keep = ~(gone[i] | gone[i + 1]).ravel()
+                f, i, j = f[keep], i.ravel()[keep], j.ravel()[keep]
             wear = 0.92 + 0.16 * M.rand(M.stream_key(seed, r["id"], "wear"), a + u + i.ravel(), j.ravel())
-            k.add(co.reshape(-1, 3) - at, f, slot=k.m("paving" if paved else "gravel"), tint=tint * wear[:, None], smooth=True)
+            k.add(co.reshape(-1, 3), f, slot=k.m("paving" if paved else "gravel"), tint=tint * wear[:, None], smooth=True)
             if paved:
                 for sgn in (-1, 1):
                     rim = line[u:v] + side[u:v] * sgn * (half + 0.07)
@@ -558,6 +577,35 @@ def surface(q, over, seed, gaps=()):
     if not k.co:  # all of it lies on an earlier road
         return {"co": np.zeros((0, 3), np.float32), "loops": np.zeros(0, np.int32), "sizes": np.zeros(0, np.int32), "slot": np.zeros(0, np.int32), "tint": np.zeros((0, 3), np.float32), "mats": [], "smooth": False, "at": at.tolist()}
     return {**k.done(at=at.tolist()), "crease": 40.0}  # its top stays flat to the light right up to its edge
+
+
+def _fade(k, q, co, back, off, tint, key):
+    """The end of a gravel road: the same top in a fine grid, that dips under the earth in patches, more of them the nearer its end."""
+    rows = np.flatnonzero(back < 1)
+    if not len(rows):
+        return
+    rows = np.unique(np.r_[rows, np.clip([rows[0] - 1, rows[-1] + 1], 0, len(back) - 1)])  # up to where the whole road stops
+    half = off[-1]
+    across = np.unique(np.r_[off[1:-1], np.linspace(-half, half, int(2 * half / 0.1) + 2)])
+    across = across[np.r_[True, np.diff(across) > 1e-3]]
+    m = len(across) + 2
+    p = np.empty((len(rows), m, 3))
+    for c in range(3):
+        for n, i in enumerate(rows):
+            p[n, 1:-1, c] = np.interp(across, off[1:-1], co[i, 1:-1, c])
+    p[:, 0], p[:, -1] = co[rows, 0], co[rows, -1]
+    on = np.clip(1 - back[rows], 0, 1)[:, None]  # from nothing where the whole road stops to 1 at its end
+    x, y = p[:, 1:-1, 0], p[:, 1:-1, 1]
+    patch = (0.5 * M.noise(x * 0.9, y * 0.9, key) + 0.75 * M.noise(x * 3.1, y * 3.1, key + 1)) * np.minimum(5 * on * (1 - on), 1)
+    dip = M.smooth(0.42, 0.78, on + 0.45 * on * (across / half) ** 2 + patch)
+    dip = np.maximum(dip, M.smooth(0.85, 0.95, on))
+    p[:, 1:-1, 2] -= dip * (q["sink"] + 0.02 * half + 0.06)
+    i, j = np.meshgrid(np.arange(len(rows) - 1), np.arange(m - 1), indexing="ij")
+    f = np.stack([i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1], -1).reshape(-1, 4)
+    under = np.pad(dip, ((0, 0), (1, 1)), mode="edge").ravel()
+    f = f[(under[f] < 1).any(1)]  # what is wholly under the earth is left out
+    wear = 0.92 + 0.16 * M.rand(key, np.arange(len(f)))
+    k.add(p.reshape(-1, 3), f, slot=k.m("gravel"), tint=tint * wear[:, None], smooth=True)
 
 
 def _kerbed(rim, s, side, ident, gaps):
