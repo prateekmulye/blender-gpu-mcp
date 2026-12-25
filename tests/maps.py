@@ -360,5 +360,198 @@ class Ground(unittest.TestCase):
         world({**HERE, "ground": {"map": {**MAP, "file": "where.tif", "crs": "EPSG:32632"}}})
 
 
+def away(p, line):
+    """How far places are from a line of straight pieces, by this file's own sum."""
+    p, line = np.asarray(p, float).reshape(-1, 2), np.asarray(line, float)
+    a, e = line[:-1], np.diff(line, axis=0)
+    t = np.clip(((p[:, None] - a) * e).sum(2) / (e * e).sum(1), 0, 1)
+    return np.hypot(*np.moveaxis(p[:, None] - a - t[..., None] * e, 2, 0)).min(1)
+
+
+def lines(name, rows, crs=None, degrees=True):
+    """A GeoJSON file of lines given east and north in UTM 32: rows are (properties, points) or (properties, list of lines)."""
+    utm = G.system("EPSG:32632")
+    there = lambda p: [[float(v[0]) for v in G.to_lonlat(utm, [q[0]], [q[1]])] if degrees else [float(q[0]), float(q[1])] for q in p]
+    feats = [{"type": "Feature", "properties": k, "geometry": {"type": "MultiLineString", "coordinates": [there(q) for q in p]} if np.ndim(p[0][0]) else {"type": "LineString", "coordinates": there(p)}} for k, p in rows]
+    (WS / name).write_text(json.dumps({"type": "FeatureCollection", "features": feats, **({"crs": {"type": "name", "properties": {"name": crs}}} if crs else {})}))
+    return name
+
+
+def way(key, ident):
+    book = E._book(next(c for c in bpy.data.collections if c.get(E.BOOK)))
+    if key == "routes":
+        from gpu_mcp_bridge import route_math
+        return route_math.found(book["spec"])[ident]["line"]
+    return E.M.curve(next(r for r in book["spec"][key] if r["id"] == ident)["points"], 0.5)[0]
+
+
+def row(key, ident):
+    return next(r for r in told()[key] if r["id"] == ident)
+
+
+ROAD = np.array([[-190, -60], [-120, -52], [-60, -10], [0, 5], [55, 60], [120, 66], [185, 90]], float)
+BROOK = np.array([[-20, 190], [-32, 90], [-28, 20], [-38, -70], [-20, -190]], float)
+UP = np.array([396000, 5092000.0])
+
+
+class Lines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        survey()
+
+    def setUp(self):
+        call("reset_scene")
+
+    def test_a_surveyed_road_lies_on_its_line_after_three_known_points(self):
+        c, s = math.cos(0.4), math.sin(0.4)
+        there = lambda p: np.asarray(p) @ np.array([[c, s], [-s, c]]) + UP + [50, -20]
+        pts = [{"here": p, "map": there(p).tolist()} for p in ([-100, -80], [120, -60], [10, 130])]
+        lines("roads.geojson", [({"name": "Mill Road"}, there(ROAD))])
+        world({**HERE, "ground": {"map": {"file": "alp.tif", "control": pts, "tolerance": 0.05}}, "routes": [{"id": "mill", "survey": {"file": "roads.geojson"}, "kind": "gravel", "width": 4}]})
+        got, r = way("routes", "mill"), row("routes", "mill")
+        off = max(away(got, ROAD).max(), away(ROAD, got).max())
+        self.assertLess(off, 1.0)  # only its corners are rounded
+        self.assertLess(away(got[[0, -1]], ROAD[[0, -1]]).max(), 0.01)
+        self.assertAlmostEqual(r["survey"]["off_m"], off, 1)
+        self.assertEqual((r["survey"]["file"], r["survey"]["name"]), ("roads.geojson", "Mill Road"))
+        o = E.entity("Alp", "mill.surface")
+        co = np.array([o.matrix_world @ v.co for v in o.data.vertices])
+        self.assertLess(away(co[:, :2], ROAD).max(), 3.6)
+        top = co[away(co[:, :2], ROAD) < 1]
+        e = there(top[:, :2])
+        self.assertLess(np.abs(top[:, 2] + told()["map"]["zero"] - hill(*e.T)).max(), 3)
+
+    def test_a_road_drawn_over_a_stream_gets_a_bridge_there(self):
+        lines("both.geojson", [({"name": "Mill Road"}, ROAD + UP), ({"name": "Brook"}, BROOK + UP)])
+        world({**HERE, "ground": {"map": MAP}, "streams": [{"id": "brook", "survey": {"file": "both.geojson", "feature": "Brook"}, "width": 3}],
+               "routes": [{"id": "mill", "survey": {"file": "both.geojson", "feature": "Mill Road"}, "kind": "gravel", "width": 4}]})
+        r = row("routes", "mill")
+        self.assertEqual(len(r["bridges"]), 1)
+        a, b = np.array(r["bridges"][0]["from"]), np.array(r["bridges"][0]["to"])
+        self.assertLess(away((a + b) / 2, BROOK)[0], 3)
+        self.assertIsNotNone(E.entity("Alp", "mill.bridge1.deck"))
+        self.assertLess(away(way("routes", "mill"), ROAD).max(), 1.5)
+
+    def test_a_stream_follows_its_line_and_runs_down_it(self):
+        for flip in (False, True):
+            call("reset_scene")
+            lines("brook.geojson", [({"name": "Brook"}, (BROOK[::-1] if flip else BROOK) + UP)])
+            got = world({**HERE, "ground": {"map": MAP}, "streams": [{"id": "brook", "survey": {"file": "brook.geojson"}, "width": 3}]})
+            line = way("streams", "brook")
+            self.assertLess(max(away(line, BROOK).max(), away(BROOK, line).max()), 0.6)
+            z = hill(*(line[[0, -1]] + UP).T)
+            self.assertGreater(z[0], z[1])
+            self.assertEqual("other way" in " ".join(got["notes"]), hill(*(BROOK[0] + UP)) < hill(*(BROOK[-1] + UP)) if not flip else hill(*(BROOK[-1] + UP)) < hill(*(BROOK[0] + UP)))
+
+    def test_pieces_of_one_name_are_joined(self):
+        lines("cut.geojson", [({"name": "Mill Road"}, ROAD[3:] + UP), ({"name": "Lane"}, BROOK + UP), ({"name": "Mill Road"}, ROAD[:4][::-1] + UP)])
+        world({**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "cut.geojson", "feature": "Mill Road"}, "width": 3}]})
+        self.assertLess(away(ROAD, way("routes", "mill")).max(), 1)
+        lines("multi.geojson", [({"name": "Mill Road"}, [ROAD[:4] + UP, ROAD[3:] + UP])])
+        world({"routes": [{"id": "mill", "survey": {"file": "multi.geojson"}}]})
+        self.assertLess(away(ROAD, way("routes", "mill")).max(), 1)
+
+    def test_a_file_with_more_than_one_line_asks_which(self):
+        lines("many.geojson", [({"name": "Mill Road"}, ROAD + UP), ({"name": "Lane"}, BROOK + UP), ({}, BROOK + UP)])
+        no = lambda text, **v: self.assertRaisesRegex(ops.OpError, text, plan, {**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "many.geojson", **v}}]})
+        no("Mill Road, Lane")
+        no("Mill Road, Lane", feature="High Street")
+        no("3 lines", feature=4)
+        world({**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "many.geojson", "feature": 1}}]})
+        self.assertLess(away(ROAD, way("routes", "mill")).max(), 1)
+
+    def test_a_road_goes_with_the_map_when_that_is_laid_anew(self):
+        lines("one.geojson", [({"name": "Mill Road"}, ROAD + UP)])
+        world({**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "one.geojson"}, "width": 3}]})
+        os.remove(WS / "one.geojson")
+        world({"ground": {"map": {"origin": [396012, 5091993]}}})
+        self.assertLess(away(way("routes", "mill"), ROAD - [12, -7]).max(), 1)
+        world({"routes": [{"id": "mill", "width": 4}]})  # and does not need its file any more
+        self.assertLess(away(way("routes", "mill"), ROAD - [12, -7]).max(), 1.2)
+
+    def test_a_road_that_leaves_the_ground_is_cut_at_its_edge_and_that_is_told(self):
+        far = np.vstack([ROAD, [[190, 300], [-150, 300], [-150, 150]]])
+        lines("far.geojson", [({"name": "Mill Road"}, far + UP)])
+        got = world({**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "far.geojson"}, "width": 3}]})
+        line = way("routes", "mill")
+        self.assertAlmostEqual(np.abs(line).max(), 200, 0)
+        self.assertLessEqual(np.abs(line).max(), 200)
+        self.assertIn("leaves the ground", " ".join(got["notes"]))
+        self.assertLess(away(line, far).max(), 1)
+        lines("off.geojson", [({"name": "Mill Road"}, ROAD + UP + [5000, 0])])
+        with self.assertRaisesRegex(ops.OpError, "does not cross the ground"):
+            world({"routes": [{"id": "mill", "survey": {"file": "off.geojson"}}]})
+
+    def test_a_road_over_steep_land_keeps_to_its_line_and_tells_how_steep_it_is(self):
+        z = hill(*posts(200, 200, 5.0, 395500, 5092500)) * 1.0
+        e, n = posts(200, 200, 5.0, 395500, 5092500)
+        tiff("steep.tif", (z + 0.35 * (e - 396000)).astype(np.float32), 5.0, (395500, 5092500))
+        lines("one.geojson", [({"name": "Mill Road"}, ROAD + UP)])
+        got = world({**HERE, "ground": {"map": {**MAP, "file": "steep.tif"}}, "routes": [{"id": "mill", "survey": {"file": "one.geojson"}, "width": 4, "kind": "gravel"}]})
+        r = row("routes", "mill")
+        self.assertLess(away(way("routes", "mill"), ROAD).max(), 1)
+        self.assertGreater(r["steepest"], 0.2)
+        self.assertLess(max(r["deepest_cut_m"], r["highest_bank_m"]), 3.1)
+        self.assertRegex(" ".join(got["notes"]), "mill .*steep")
+        c = plan({"routes": [{"id": "mill", "grade": 0.08}]})["conflicts"]
+        self.assertEqual([q["id"] for q in c], ["route:mill"])
+        self.assertIn("dig", c[0]["say"])
+
+    def test_wide_water_is_not_bridged_beyond_the_longest_bridge(self):
+        lines("both.geojson", [({"name": "Mill Road"}, ROAD + UP), ({"name": "Brook"}, BROOK + UP)])
+        ask = {**HERE, "ground": {"map": MAP}, "streams": [{"id": "brook", "survey": {"file": "both.geojson", "feature": "Brook"}, "width": 14, "bank": 6}],
+               "routes": [{"id": "mill", "survey": {"file": "both.geojson", "feature": "Mill Road"}, "width": 4, "longest_bridge": 10}]}
+        c = plan(ask)["conflicts"]
+        self.assertEqual([q["id"] for q in c], ["route:mill"])
+        self.assertIn("longest_bridge", c[0]["say"])
+
+    def test_a_surveyed_line_and_ends_of_ones_own_do_not_mix(self):
+        lines("one.geojson", [({"name": "Mill Road"}, ROAD + UP)])
+        base = {**HERE, "ground": {"map": MAP}}
+        no = lambda text, r, key="routes", b=base: self.assertRaisesRegex(ops.OpError, text, plan, {**b, key: [{"id": "mill", "survey": {"file": "one.geojson"}, **r}]})
+        no("leave out from", {"from": [0, 0]})
+        no("leave out points", {"points": [[0, 0], [5, 5]]}, "streams")
+        no("needs ground.map", {}, b={**HERE})
+        world({**base, "routes": [{"id": "mill", "survey": {"file": "one.geojson"}, "width": 3}]})
+        for r in ({"to": [0, 0]}, {"shift": [3, 0]}):
+            with self.assertRaisesRegex(ops.OpError, "survey"):
+                plan({"routes": [{"id": "mill", **r}]})
+        with self.assertRaisesRegex(ops.OpError, "mill"):
+            plan({"ground": {"map": None}})
+        world({"routes": [{"id": "mill", "survey": None, "to": [0, 100]}]})
+        self.assertLess(math.dist(way("routes", "mill")[-1], [0, 100]), 0.1)
+        self.assertNotIn("survey", row("routes", "mill"))
+
+    def test_the_description_can_be_given_back_as_it_was_told(self):
+        lines("one.geojson", [({"name": "Mill Road"}, ROAD + UP)])
+        world({**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "one.geojson"}, "width": 3}]})
+        was, said = way("routes", "mill"), told()["description"]
+        self.assertEqual(said["routes"][0]["survey"], {"file": "one.geojson"})
+        call("reset_scene")
+        world({k: v for k, v in said.items() if v is not None})
+        np.testing.assert_array_equal(way("routes", "mill"), was)
+
+    def test_the_system_of_a_file_is_kept_to_or_asked_for(self):
+        base = {**HERE, "ground": {"map": MAP}}
+        r = lambda f, **k: {**base, "routes": [{"id": "mill", "survey": {"file": f, **k}, "width": 3}]}
+        lines("old.geojson", [({}, ROAD + UP)], crs="urn:ogc:def:crs:EPSG::32632", degrees=False)
+        world(r("old.geojson"))
+        self.assertLess(away(way("routes", "mill"), ROAD).max(), 1)
+        lines("mute.geojson", [({}, ROAD + UP)], degrees=False)
+        with self.assertRaisesRegex(ops.OpError, "not degrees.*crs"):
+            plan(r("mute.geojson"))
+        world(r("mute.geojson", crs="EPSG:32632"))
+        self.assertLess(away(way("routes", "mill"), ROAD).max(), 1)
+
+    def test_a_broken_file_is_refused_in_words(self):
+        no = lambda f, text: self.assertRaisesRegex(ops.OpError, text, plan, {**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": f}}]})
+        for name, body, text in (("a.geojson", "{", "not GeoJSON"), ("b.geojson", "[" * 200000, "not GeoJSON"), ("c.geojson", '{"type": "Point", "coordinates": [1, 2]}', "no lines"),
+                                 ("d.geojson", '{"type": "LineString", "coordinates": [[1, "x"], [2, 3]]}', "not GeoJSON"), ("e.geojson", '{"type": "LineString", "coordinates": [[1, NaN], [2, 3]]}', "not GeoJSON")):
+            (WS / name).write_text(body)
+            no(name, text)
+        no("../x.geojson", "workspace")
+        no("a.txt", "must end with")
+
+
 if __name__ == "__main__":
     unittest.main(argv=["maps", *(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])], verbosity=1)

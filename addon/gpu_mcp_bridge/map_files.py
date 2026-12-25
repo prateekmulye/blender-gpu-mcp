@@ -215,3 +215,98 @@ def read(i, j0, j1, i0, i1):
         z[np.isclose(z, i["nodata"], rtol=1e-6, atol=0) if abs(i["nodata"]) > 1e30 else z == i["nodata"]] = np.nan
     z[~np.isfinite(z) | (np.abs(z) > 1e5)] = np.nan  # no place on earth
     return z
+
+
+# ---------------------------------------------------------------- lines: GeoJSON
+
+BIGGEST = 64 * 1024 * 1024
+MOST = 5000  # points kept of one line
+
+
+def _system_of(top):
+    """The system a file names in the way that was usual before 2016. Without one, GeoJSON is longitude and latitude in WGS 84."""
+    crs = top.get("crs")
+    if crs is None:
+        return None
+    try:
+        name = str(crs["properties"]["name"]).upper()
+    except (TypeError, KeyError):
+        raise ValueError("it names its coordinate system in a way that is not known here; give crs") from None
+    if name.endswith("CRS84"):
+        return "EPSG:4326"
+    if "EPSG" in name and name.split(":")[-1].isdigit():
+        return "EPSG:" + name.split(":")[-1]
+    raise ValueError(f"it is in {name[:80]}, which is not known here; give crs")
+
+
+def _strands(g):
+    if not isinstance(g, dict):
+        return []
+    if g.get("type") == "LineString":
+        return [g.get("coordinates")]
+    if g.get("type") == "MultiLineString":
+        return list(g.get("coordinates") or [])
+    if g.get("type") == "GeometryCollection":
+        return [q for x in g.get("geometries") or [] if isinstance(x, dict) and x.get("type") != "GeometryCollection" for q in _strands(x)]
+    return []
+
+
+def _joined(rows):
+    """Lines that meet end to end made into one, the longest of what is left first."""
+    rows = [np.array(q) for q in rows]
+    k = 0
+    while k < len(rows):
+        near = 1e-9 * max(1.0, float(np.abs(rows[k]).max()))
+        for j in range(k + 1, len(rows)):
+            a, b = rows[k], rows[j]
+            for p, q in ((a, b), (a, b[::-1]), (b, a), (b[::-1], a)):  # the first keeps its direction
+                if np.abs(p[-1] - q[0]).max() <= near:
+                    rows[k] = np.vstack([p, q[1:]])
+                    break
+            else:
+                continue
+            rows.pop(j)
+            break
+        else:
+            k += 1
+    return sorted(rows, key=lambda p: -float(np.hypot(*np.diff(p, axis=0).T).sum()))
+
+
+def line(path, feature=None):
+    """One line of a GeoJSON file: {"line", "crs" or None, "name", "pieces"}. feature is its name or id, or its number among the lines, from 1."""
+    if os.path.getsize(path) > BIGGEST:
+        raise ValueError("it is larger than 64 MB; save only the lines that are needed")
+    bad = "it is not GeoJSON with lines that can be read"
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            top = json.load(f)
+        if not isinstance(top, dict):
+            raise ValueError
+        feats = top["features"] if top.get("type") == "FeatureCollection" else [top] if top.get("type") == "Feature" else [{"geometry": top}]
+        rows = []
+        for q in feats:
+            got = [np.array([[float(v) for v in p[:2]] for p in s]) for s in _strands(q.get("geometry"))]
+            if any(s.ndim != 2 or s.shape[1] != 2 or not np.isfinite(s).all() for s in got):
+                raise ValueError
+            got = [s for s in got if len(s) > 1 and np.ptp(s, axis=0).any()]
+            if got:
+                names = [str(v) for v in ((q.get("properties") or {}).get("name"), q.get("id"), (q.get("properties") or {}).get("id")) if v not in (None, "")]
+                rows.append((names, got))
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError, UnicodeDecodeError):
+        raise ValueError(bad) from None
+    if not rows:
+        raise ValueError("there are no lines in it")
+    named = list(dict.fromkeys(names[0][:63] for names, _g in rows if names))
+    have = ", ".join(named[:12]) + (" and more" if len(named) > 12 else "") if named else "lines without names"
+    if isinstance(feature, int):
+        if feature > len(rows):
+            raise ValueError(f"it has {len(rows)} lines, so there is no number {feature}")
+        rows = [rows[feature - 1]]
+    elif feature is not None:
+        rows = [q for q in rows if feature in q[0]]
+        if not rows:
+            raise ValueError(f"it has no line named {feature!r}; it has: {have}")
+    elif len({q[0][0] if q[0] else k for k, q in enumerate(rows)}) > 1:
+        raise ValueError(f"it has {len(rows)} lines: {have}. Say which with feature, its name or its number from 1")
+    whole = _joined([s for _n, got in rows for s in got])
+    return {"line": whole[0], "crs": _system_of(top), "name": rows[0][0][0][:200] if rows[0][0] else None, "pieces": len(whole)}

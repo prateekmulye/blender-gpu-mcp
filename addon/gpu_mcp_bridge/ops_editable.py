@@ -62,7 +62,7 @@ NUM = {
     "pads": {"at": "xy", "radius": (0.1, 5000), "blend": (0.05, 5000), "level": (-5000, 5000)},
     "paths": {"points": "line", "width": (0.2, 100)},
     "ponds": {"at": "xy", "radius": (0.5, 5000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": (-5000, 5000), "ragged": (0, 0.6), "on": "layer", "length": (0.5, 10000), "turn": (-360, 360), "coves": (0, 1), "fine": "xy"},
-    "streams": {"points": "line", "width": (0.2, 2000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": "levels", "ragged": (0, 0.6)},
+    "streams": {"points": "line", "width": (0.2, 2000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": "levels", "ragged": (0, 0.6), "survey": "survey"},
     "bridges": {"from": "xy", "to": "xy", "width": (0.4, 60), "rise": (0, 100), "rails": "bool"},
     "layers": {"kind": "kind", "objects": "names", "weights": "weights", "surface": "name", "density": (1e-6, 1000), "count": (1, MAX_PLANTS), "spacing": (0.03, 1000),
                "shore": "range", "slope": "range", "height": "range", "avoid": "avoid", "clear": "clear", "clump": (0.05, 1), "scale": "scale", "align": (0, 1),
@@ -232,8 +232,14 @@ def _changed(old, ask, full=False):
                     s[key][-1]["look"] = was.get("look", 0)
                 at = len(s[key]) - 1
             item = s[key][at]
+            if key in A.LINES:
+                A.mixed(key, row, item, label)
+                if row.get("survey") is not None:
+                    item["survey"] = A.survey(row["survey"], label)
+                elif "survey" in row:
+                    item.pop("survey", None)
             for k, v in row.items():
-                if k not in ("id", "shift", "times", "remove"):
+                if k not in ("id", "shift", "times", "remove") and not (k == "survey" and key in A.LINES) and not (item.get("survey") and k in A.LINES.get(key, ())):
                     item[k] = _check(key, k, v, label, item)
             if "count" in row and row["count"] is not None and "density" not in row:
                 item["density"] = None
@@ -258,6 +264,8 @@ def _changed(old, ask, full=False):
                 if not isinstance(item.get(k), (int, float)) or isinstance(item.get(k), bool):
                     raise OpError(f"{label}.{k} has no number to multiply; set it first")
                 item[k] = _check(key, k, round(item[k] * f) if k == "count" else item[k] * f, label, item)
+            if item.get("survey"):
+                A.trace(s, key, item, label)
             _whole(key, item, label, s)
     for row in ask.get("hold", []):
         if not isinstance(row, dict) or set(row) - {"object", "margin", "remove"}:
@@ -268,6 +276,10 @@ def _changed(old, ask, full=False):
             s["hold"].append({"object": n, "margin": W._num(row, "margin", 1.5, 0.05, 200), "seen": None, "frozen": None})
     if len(s["hold"]) > 64:
         raise OpError("at most 64 objects can be held")
+    for key in A.LINES:
+        for item in s[key]:
+            if item.get("survey"):
+                A.trace(s, key, item, f"{key}[{item['id']}]")  # the map may lie differently now
     before = {p["id"] for p in old["ponds"] if not full or not (old.get("water") or "on" in p)} if old else set()
     for p in s["ponds"]:
         if p["id"] not in before and "on" not in p:  # a new pond on a stream is a wide place in it
@@ -3117,6 +3129,8 @@ def op_world_state(args):
     told = {k: v for k, v in book["spec"].items() if v not in (None, [])}
     if "routes" in told:  # what was asked for; where they run is measured below
         told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked", "met")} for r in told["routes"]]
+    for key, own in ((k, v) for k, v in A.LINES.items() if k in told):
+        told[key] = [{**{k: v for k, v in r.items() if k not in own}, "survey": r["survey"]["asked"]} if r.get("survey") else r for r in told[key]]
     if "map" in told["ground"]:  # likewise
         told["ground"] = {**told["ground"], "map": {k: v for k, v in told["ground"]["map"]["asked"].items() if v is not None}}
     more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}

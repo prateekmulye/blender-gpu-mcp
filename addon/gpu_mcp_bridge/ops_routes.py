@@ -10,6 +10,7 @@ from . import editable_math as M
 from . import editable_parts as P
 from . import ops_building as B
 from . import ops_editable as E
+from . import ops_maps as A
 from . import ops_worlds as W
 from . import route_math as R
 from . import town_math as T
@@ -238,7 +239,7 @@ class _Routes(_Kit):
     name = "routes"
     default = {"from": None, "to": None, "via": [], "width": 1.6, "kind": "trail", "grade": None, "bend": None, "dig": None, "longest_bridge": 40.0, "clear": 0.3, "rails": True,
                "line": None, "spans": None, "asked": None, "met": None}
-    rules = {"from": "place", "to": "place", "via": "stops", "width": (0.4, 60), "kind": "kind", "grade": (0.01, 1), "bend": (0.5, 1000), "dig": (0.05, 100), "longest_bridge": (0, 400), "clear": (0, 100), "rails": "bool"}
+    rules = {"from": "place", "to": "place", "via": "stops", "width": (0.4, 60), "kind": "kind", "grade": (0.01, 1), "bend": (0.5, 1000), "dig": (0.05, 100), "longest_bridge": (0, 400), "clear": (0, 100), "rails": "bool", "survey": "survey"}
 
     def check(self, k, v, label, item):
         want = self.rules.get(k)
@@ -277,14 +278,19 @@ class _Routes(_Kit):
         for p in (item["from"], item["to"], *item["via"]):
             if isinstance(p, list) and max(abs(a - c) for a, c in zip(p, spec["center"])) > half:
                 raise OpError(f"{label}: {p} lies outside the ground, which reaches {half:g} m from {spec['center']}")
-        if isinstance(item["from"], list) and isinstance(item["to"], list) and not item["via"] and math.dist(item["from"], item["to"]) < 2 * item["width"]:
+        if isinstance(item["from"], list) and isinstance(item["to"], list) and not item["via"] and not item.get("survey") and math.dist(item["from"], item["to"]) < 2 * item["width"]:
             raise OpError(f"{label} is too short: its ends are closer than twice its width")
         if item["width"] > spec["size"] / 8:
             raise OpError(f"{label} is too wide for this ground")
 
     def settle(self, spec):
         for r in spec["routes"]:
-            asked = M.digest(R.VERSION, [r[k] for k in ASK])
+            asked = M.digest(R.VERSION, [r[k] for k in ASK], *([r["survey"]["asked"]] if r.get("survey") else []))
+            if r.get("survey"):
+                got = self._trace(spec, r)
+                r.update({"asked": asked, "line": got.get("line"), "spans": got.get("spans")})
+                r["survey"].update({k: got.get(k) for k in ("off", "steep", "short", "bank", "why")})
+                continue
             blocked = _blocked(spec, r)
             try:
                 legs = _legs(spec, r)
@@ -314,6 +320,12 @@ class _Routes(_Kit):
                 if at is not None:
                     met[k] = at
         r["met"] = met if any(met.values()) else None
+
+    @staticmethod
+    def _trace(spec, r):
+        r = {**r, "survey": {k: v for k, v in r["survey"].items() if k in ("line", "crs")}}
+        key = ["traced", R.VERSION, M.land_key(R.without(spec, r["id"])), [r[k] for k in ASK], r["survey"]]
+        return R.R._once("route", key, lambda: {"got": R.traced(spec, r)})["got"]
 
     @staticmethod
     def _solve(spec, r, legs, blocked, steepest=None):
@@ -390,6 +402,9 @@ class _Routes(_Kit):
         spec, was = p.spec, {r["id"]: r for r in (old or {}).get("routes", [])}
         for r in spec["routes"]:
             before = was.get(r["id"])
+            if r.get("survey"):
+                self._look_along(p, r, before, clash)
+                continue
             gone = _gone(spec, r)
             if gone:
                 one = len(gone) == 1
@@ -425,6 +440,34 @@ class _Routes(_Kit):
             say += f". At {least:.0%} there is one" if least else ". Steeper does not help: water or something that stands there shuts it in" + ("; a larger longest_bridge may" if spec["ponds"] or spec["streams"] or spec["springs"] else "")
             clash(f"route:{r['id']}", "no_way", say, ["allow"], [r["id"]], **({"least_grade": least, "instead": {"routes": [{"id": r["id"], "grade": least}]}} if least else {}))
 
+    @staticmethod
+    def _look_along(p, r, before, clash):
+        """What to ask and tell about a route that keeps to a survey."""
+        v, spec = r["survey"], p.spec
+        was = (before or {}).get("survey") or {}
+        if not r["line"]:
+            if not (before and before["asked"] == r["asked"] and was.get("why") == v["why"]):
+                clash(f"route:{r['id']}", "no_way", f"{r['id']} cannot be laid along its survey: {v['why']}. allow leaves it out for now", ["allow"], [r["id"]])
+            return
+        if before and before["line"] == r["line"] and before["width"] == r["width"] and was.get("steep") == v["steep"]:
+            return
+        usual = R.grade_of({**r, "survey": None})
+        if v["steep"]:
+            p.notes.append(f"{r['id']} is up to {v['steep']:.0%} steep, because it keeps to its line; a {r['kind']} road usually keeps to {usual:.0%}. A larger dig or a smaller grade cuts deeper into the land")
+        if (v["bank"] or 0) > R.dig_of(r):
+            p.notes.append(f"{r['id']} is raised by {v['bank']:.1f} m at a bridge, because the water there runs higher than the land beside it. If that is not so in the real place, the line of the water lies beside its valley on this map")
+        if v["short"]:
+            p.notes.append(f"{r['id']} begins or ends in water: the {v['short']:g} m there are left out")
+        if v["off"] > max(1.0, 0.5 * r["width"]):
+            p.notes.append(f"{r['id']} is up to {v['off']:.1f} m beside its line, where its corners are too sharp for a road of {r['width']:g} m or a bridge goes straight across")
+        line = np.array(r["line"])
+        why = _blocked(spec, r)(line[:, 0], line[:, 1], r["width"] / 2 + 0.15, True)
+        if why:
+            p.notes.append(f"{why} stands on the line of {r['id']}, which goes through it: a surveyed road does not go round things")
+        under = R.hidden(spec, r["id"])
+        if under:
+            p.notes.append(f"nothing of {r['id']} can be seen: it lies wholly on {' and '.join(under)}")
+
     def state(self, spec):
         """What is measured of each route, for world_state."""
         rows = []
@@ -432,6 +475,8 @@ class _Routes(_Kit):
         for r in spec["routes"]:
             q, gone = ways.get(r["id"]), _gone(spec, r)
             gone = {"gone": gone} if gone else {}
+            if r.get("survey"):
+                gone["survey"] = A.said(r["survey"])
             if q is None:
                 rows.append({"id": r["id"], "way": None, **gone})
                 continue

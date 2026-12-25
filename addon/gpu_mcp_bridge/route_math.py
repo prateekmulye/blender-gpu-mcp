@@ -16,6 +16,7 @@ import numpy as np
 from . import cave_math as C
 from . import editable_math as M
 from . import editable_parts as P
+from . import map_math
 from . import river_math as R
 
 VERSION = 1
@@ -29,10 +30,14 @@ DECK = 0.08  # a deck lies this much over the ground at its ends
 
 
 def grade_of(r):
+    if r["grade"] is None and r.get("survey") and r["survey"].get("steep"):
+        return r["survey"]["steep"]  # a surveyed road is as steep as its land
     return r["grade"] if r["grade"] is not None else {"trail": 0.2, "gravel": 0.12, "paved": 0.1}[r["kind"]]
 
 
 def bend_of(r):
+    if r["bend"] is None and r.get("survey"):
+        return max(0.8 * r["width"], 1.5)  # as tight as it can be made: its line is known
     return r["bend"] if r["bend"] is not None else max(1.5 * r["width"], 2.5)
 
 
@@ -399,7 +404,12 @@ def _rounded(p, spans, r, stops=()):
     inner = free[(free > 0) & (free < len(q) - 1)]
     for _ in range(max(6, int(2.5 * (want / TURN / ds) ** 2) + 6)):
         q[inner] += 0.5 * ((q[inner - 1] + q[inner + 1]) / 2 - q[inner])
-    # Then it is bent open where it still turns too sharply: the point goes in and its neighbours go out, so that this also works beside a bridge, which stays.
+    _open(q, inner, want)
+    return {"line": np.round(q, 3).tolist(), "spans": marks}
+
+
+def _open(q, inner, want):
+    """Bend a line open where it still turns too sharply: the point goes in and its neighbours go out, so that this also works beside a bridge, which stays."""
     move = np.zeros((len(q), 1))
     move[inner] = 1
     for _ in range(4000):
@@ -412,7 +422,125 @@ def _rounded(p, spans, r, stops=()):
         np.add.at(push, k - 1, -0.2 * d)
         np.add.at(push, k + 1, -0.2 * d)
         q += push * move
-    return {"line": np.round(q, 3).tolist(), "spans": marks}
+
+
+# ---------------------------------------------------------------- a line that was surveyed
+
+def _arcs(p, want, soft, ds):
+    """A line of straight pieces with an arc at every corner: as wide as it can be while it stays within soft of the corner, but no tighter than want if there is room."""
+    out = [p[:1]]
+    a, b = p[1:-1] - p[:-2], p[2:] - p[1:-1]
+    la, lb = np.hypot(*a.T), np.hypot(*b.T)
+    turn = np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1))
+    for i in range(len(turn)):
+        half = min(abs(turn[i]) / 2, 1.5)
+        if half < 0.002:
+            out.append(p[i + 1:i + 2])
+            continue
+        r = max(want * 1.06, soft / (1 / math.cos(half) - 1))
+        r = min(r, 0.5 * min(la[i], lb[i]) / math.tan(half))
+        u, v = a[i] / la[i], b[i] / lb[i]
+        n = max(2, math.ceil(2 * half * r / ds) + 1)
+        w = np.linspace(0, 2 * half, n)[:, None]
+        side = np.array([-u[1], u[0]]) * np.sign(turn[i])
+        out.append(p[i + 1] - u * r * math.tan(half) + r * np.sin(w) * u + r * (1 - np.cos(w)) * side)
+    out.append(p[-1:])
+    q = np.vstack(out)
+    q = q[np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-6]]
+    return np.vstack([q[:1], *(q[i] + (q[i + 1] - q[i]) * (np.arange(1, n + 1) / n)[:, None] for i, n in enumerate(np.maximum(1, np.round(np.hypot(*np.diff(q, axis=0).T) / ds)).astype(int)))])
+
+
+def _runs(k):
+    """First and last of every row of trues."""
+    e = np.flatnonzero(np.diff(np.r_[False, k, False]))
+    return list(zip(e[::2].tolist(), (e[1::2] - 1).tolist()))
+
+
+def traced(spec, r):
+    """A route laid along its surveyed line: {"line", "spans", "off", "steep", "short"}, or {"why"}. Its line only leaves the survey to round
+    corners and to cross water straight."""
+    m, half = spec["ground"]["map"], spec["size"] / 2
+    p = max(map_math.inside(map_math.laid(m, r["survey"]), spec["center"], half), key=map_math.long)
+    p = map_math.thin(p, 0.02)
+    if map_math.long(p) < 2 * r["width"]:
+        return {"why": f"only {map_math.long(p):.1f} m of its line lie on the ground"}
+    want, need = bend_of(r), r["width"] / 2 + 0.1
+    ds = max(float(np.clip(want / 5, 0.4, 4.0)), map_math.long(p) / 5000)
+    q = base = _arcs(p, want, max(0.25, 0.15 * r["width"]), ds)
+    wet = dryness(spec, q[:, 0], q[:, 1])[0] < need
+    if wet.all():
+        return {"why": "its whole line lies in water or on a bank"}
+    dry = np.flatnonzero(~wet)
+    first, last = int(dry[0]), int(dry[-1])
+    short = round(float(along(base)[-1] - np.ptp(along(base)[[first, last]])), 1)
+    base, wet = base[first:last + 1], wet[first:last + 1]
+    if len(base) < 4:
+        return {"why": "its whole line lies in water or on a bank"}
+    for _ in range(6):
+        gaps = []
+        for a, b in _runs(wet):
+            a, b = max(a - 2, 0), min(b + 2, len(base) - 1)
+            if gaps and a - gaps[-1][1] < 6:
+                gaps[-1][1] = b
+            else:
+                gaps.append([a, b])
+        rows, held, marks, of, at = [], [], [], [], 0
+        for a, b in gaps:
+            long = float(np.hypot(*(base[b] - base[a])))
+            if long > r["longest_bridge"]:
+                return {"why": f"near {_place(base[(a + b) // 2])} its line is over water or its banks for {long:.0f} m, and longest_bridge is {r['longest_bridge']:g} m. A larger longest_bridge or a narrower bank would do"}
+            n = max(2, round(long / ds))
+            rows += [base[at:a], base[a] + (base[b] - base[a]) * (np.arange(n + 1) / n)[:, None]]
+            start = sum(map(len, rows[:-1]))
+            held += [np.zeros(a - at, bool), np.ones(n + 1, bool)]
+            of += [np.arange(at, a), np.round(np.linspace(a, b, n + 1)).astype(int)]
+            marks.append([start, start + n, "new"])
+            at = b + 1
+        q, stay, of = np.vstack([*rows, base[at:]]), np.concatenate([*held, np.zeros(len(base) - at, bool)]), np.concatenate([*of, np.arange(at, len(base))])
+        for a, b, _w in marks:  # straight on for a little on either side
+            for end, way in ((a, -1), (b, 1)):
+                d = (q[b] - q[a]) / np.hypot(*(q[b] - q[a])) * way
+                for k in (1, 2):
+                    if 0 < end + way * k < len(q) - 1 and not stay[end + way * k]:
+                        q[end + way * k], stay[end + way * k] = q[end] + d * ds * k, True
+        stay[[0, -1]] = True
+        _open(q, np.flatnonzero(~stay), want)
+        over = np.zeros(len(q), bool)
+        for a, b, _w in marks:
+            over[a:b + 1] = True
+        still = (dryness(spec, q[:, 0], q[:, 1])[0] < need) & ~over
+        still[[0, -1]] = False
+        if not still.any():
+            break
+        wet = wet.copy()
+        wet[of[still]] = True
+    q = np.clip(np.round(q, 3), np.array(spec["center"]) - half, np.array(spec["center"]) + half)
+    keep = np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-3]
+    to = np.cumsum(keep) - 1
+    q, marks = q[keep], [[int(to[a]), int(to[b]), w] for a, b, w in marks]
+    got = {"line": q.tolist(), "spans": marks, "short": short if short > 1 else 0, "steep": None,
+           "off": round(float(max(map_math.off(q, p).max(), map_math.off(p, q).max() if short <= 1 else 0)), 3)}
+    s, usual = along(q), grade_of({**r, "survey": None})
+    deep, most = {}, dig_of(r)
+    if marks:  # a bridge that has to clear high water stands on banks as high as it needs
+        z, was, _on = profile(spec, {**r, **got}, q, s, marks, 0.95)
+        got["bank"] = round(float((z - was)[[k for a, b, _w in marks for k in (a, b)]].max()), 2)
+        most = max(most, got["bank"] + 0.05)
+    for k in (1,) if r["grade"] is not None else (1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 100):
+        g = min(usual * k, 1.0)
+        deep[g] = _deepest(spec, {**r, **got}, q, s, marks, g * 0.95)
+        if deep[g] <= most:
+            break
+    else:
+        g = min(deep, key=deep.get)
+        return {"why": f"on its line it would have to dig or fill {deep[g]:.1f} m at most {g:.0%} steep, and dig is {dig_of(r):.1f} m. " + ("Give a larger grade or dig" if g < 1 else "Give a larger dig")}
+    if r["grade"] is None and g > usual:
+        got["steep"] = round(g, 4)
+    return got
+
+
+def _place(p):
+    return f"({p[0]:.0f}, {p[1]:.0f})"
 
 
 def radius(p):

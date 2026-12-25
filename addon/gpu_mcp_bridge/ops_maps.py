@@ -120,9 +120,9 @@ def _covers(m, s):
     return bool((a or u.min() >= 1) and (b or u.max() <= w - 2) and (c or v.min() >= 1) and (d or v.max() <= h - 2)) and m["side"] >= 0.5 * s["size"] / s["resolution"]
 
 
-def _file(rel):
+def _file(rel, label="ground.map.file", exts=EXTS):
     path = rel if os.path.isabs(rel) else os.path.join(ops.WORKSPACE, rel)
-    return ops._path({"ground.map.file": path}, "ground.map.file", EXTS, must_exist=True)
+    return ops._path({label: path}, label, exts, must_exist=True)
 
 
 def _sum(path):
@@ -253,12 +253,119 @@ def _window(i, m, s):
     return raw
 
 
+# ---------------------------------------------------------------- roads and streams from a map
+
+LINES = {"routes": ("from", "to", "via"), "streams": ("points",)}  # what a survey takes the place of
+
+
+def survey(v, label):
+    """Read a surveyed line. What is needed of it is kept, so its file may go afterwards."""
+    if not isinstance(v, dict) or set(v) - {"file", "feature", "crs"} or not isinstance(v.get("file"), str) or not 1 <= len(v["file"]) <= 200:
+        raise OpError(f"{label}.survey takes file, a GeoJSON file, and if needed feature and crs")
+    asked = {k: q for k, q in v.items() if q is not None}
+    f = asked.get("feature")
+    if f is not None and not (isinstance(f, str) and 1 <= len(f) <= 200 or isinstance(f, int) and not isinstance(f, bool) and 1 <= f <= 1_000_000):
+        raise OpError(f"{label}.survey.feature is the name of a line in the file, or its number from 1")
+    path = _file(asked["file"], f"{label}.survey.file", (".geojson", ".json"))
+    key = M.digest("line", _sum(path), asked)
+    try:
+        own = asked.get("crs") and f"EPSG:{G.system(asked['crs'])['code']}"
+        if key not in _SEEN:
+            got = F.line(path, f)
+            if own and got["crs"] and own != got["crs"]:
+                raise ValueError(f"it says that it is in {got['crs']}, not {own}. Leave crs out, or correct the file")
+            crs, p = own or got["crs"] or "EPSG:4326", got["line"]
+            degrees = G.system(crs)["kind"] == "degrees"
+            if degrees and (np.abs(p) > [360, 90]).any():
+                raise ValueError("its places are not degrees, though GeoJSON without a system is in degrees. Give crs, such as EPSG:32632; whoever made the file knows it")
+            most = 2e-7 if degrees else 0.02
+            line = G.thin(p, most)
+            while len(line) > F.MOST:
+                most *= 1.5
+                line = G.thin(p, most)
+            _SEEN[key] = {"asked": asked, "crs": crs, "name": got["name"], "pieces": got["pieces"], "line": [[round(float(a), 10 if degrees else 4) for a in q] for q in line]}
+    except ValueError as e:
+        raise OpError(f"{asked['file']}: {e}") from None
+    return json.loads(json.dumps(_SEEN[key]))
+
+
+def mixed(key, row, item, label):
+    """A line that comes from a survey has no places of its own."""
+    own = [k for k in LINES[key] if row.get(k) not in (None, [])]
+    if row.get("survey") is not None and own:
+        raise OpError(f"{label}: survey says where it goes, so leave out {', '.join(own)}")
+    if "survey" not in row and item.get("survey") and (own or "shift" in row):
+        raise OpError(f"{label} lies where its survey says. Give survey null first to lead it elsewhere, or lay the map differently with ground.map")
+
+
+def trace(s, key, item, label):
+    """Lay a surveyed line on the ground."""
+    m, v = s["ground"].get("map"), item["survey"]
+    if not m:
+        raise OpError(f"{label} has a survey, and that needs ground.map to know where it lies. Give the ground a map, or survey null")
+    try:
+        whole = G.laid(m, v)
+    except ValueError as e:
+        raise OpError(f"{v['asked']['file']}: {e}") from None
+    here = G.inside(whole, s["center"], s["size"] / 2) if np.isfinite(whole).all() else []
+    if not here:
+        lo, hi = np.nanmin(whole, 0), np.nanmax(whole, 0)
+        raise OpError(f"{label}: the line in {v['asked']['file']} does not cross the ground. It would lie between ({lo[0]:.0f}, {lo[1]:.0f}) and ({hi[0]:.0f}, {hi[1]:.0f}), and the ground reaches {s['size'] / 2:g} m from {s['center']}")
+    p = max(here, key=G.long)
+    v["here"], v["cut"] = [round(G.long(p), 2), round(G.long(whole), 2)], len(here)
+    if key == "routes":
+        a, b = np.round(p[[0, -1]], 4).tolist()
+        item.update({"from": a, "to": b, "via": []})
+        return
+    z = M._bare({**s, "streams": [], "ponds": []}, *p[[0, -1]].T)
+    v["turned"] = bool(z[0] < z[1] - 0.3)
+    p = p[::-1] if v["turned"] else p
+    item["points"], v["off"] = _through(p, float(np.clip(0.1 * item["width"], 0.1, 1.0)))
+
+
+def _through(p, most):
+    """Few points for a smooth line that keeps within most of a surveyed one, or as near as 400 points allow."""
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    at = lambda t: np.column_stack([np.interp(t, s, p[:, k]) for k in (0, 1)])
+    kept = G.thin(p, most / 2)
+    t = np.unique(np.concatenate([[0, s[-1]], [s[int(np.hypot(*(p - q).T).argmin())] for q in kept]])) if len(kept) <= 200 else np.linspace(0, s[-1], 200)
+    while True:
+        pts = at(t)
+        line, _s = M.curve(pts, max(most, s[-1] / 4000))
+        d = G.off(line, p)
+        if d.max() <= most or len(t) >= 400:
+            break
+        far = np.unique(np.searchsorted(t, np.interp(np.linspace(0, 1, len(line))[d > most], np.linspace(0, 1, len(t)), t)).clip(1, len(t) - 1))
+        gaps = np.unique(np.concatenate([far, (far + 1).clip(1, len(t) - 1), (far - 1).clip(1, len(t) - 1)]))
+        gaps = gaps[t[gaps] - t[gaps - 1] > most][:400 - len(t)]
+        if not len(gaps):
+            break
+        t = np.unique(np.concatenate([t, (t[gaps] + t[gaps - 1]) / 2]))
+    return np.round(pts, 4).tolist(), round(float(max(d.max(), G.off(p, line).max())), 3)
+
+
+def _told_line(ident, v, was, notes):
+    """What to say about a line that is new."""
+    if was and all(was.get(k) == v.get(k) for k in ("asked", "here", "cut", "turned")):
+        return
+    if v["pieces"] > 1:
+        notes.append(f"{ident}: its line in {v['asked']['file']} is in {v['pieces']} pieces that do not meet; only the longest is used")
+    if v["here"][0] < v["here"][1] - 0.5:
+        notes.append(f"{ident} leaves the ground: {v['here'][0]:.0f} m of its {v['here'][1]:.0f} m are here" + (f", the longest of {v['cut']} pieces" if v["cut"] > 1 else ""))
+    if v.get("turned"):
+        notes.append(f"{ident} runs the other way than it is drawn in {v['asked']['file']}, because the land falls that way")
+
+
 # ---------------------------------------------------------------- what is asked of the artist, and told
 
 def look(p, old, clash):
     """Questions about a map that is new to the world."""
     m = p.spec["ground"].get("map")
     was = old["ground"].get("map") if old else None
+    for key in LINES:
+        for r in p.spec[key]:
+            if r.get("survey"):
+                _told_line(r["id"], r["survey"], next((q.get("survey") for q in (old or {}).get(key, []) if q["id"] == r["id"]), None), p.notes)
     if not m or p.way not in ("change", "spec"):
         return
     name = os.path.basename(m["asked"]["file"])
@@ -362,7 +469,14 @@ def state(spec):
     if m["control"]:
         row["control"] = [{**q, "off_m": v} for q, v in zip(a["control"], m["control"])]
         row["tolerance"], row["stretch"] = a["tolerance"], m["stretch"]
+    flow = [{"id": r["id"], **said(r["survey"])} for r in spec["streams"] if r.get("survey")]
+    if flow:
+        row["streams"] = flow
     return {"map": row}
+
+
+def said(v):
+    return {"file": v["asked"]["file"], "name": v["name"], "off_m": v.get("off"), "length_here_m": v["here"][0]}
 
 
 def _place(m, e, n):

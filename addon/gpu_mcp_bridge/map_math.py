@@ -251,3 +251,68 @@ def to_file(m, x, y):
 def from_file(m, e, n):
     e, n = between(system(m["crs"]), system(m["works_in"]), e, n)
     return back(m, np.asarray(e) * m["long"], np.asarray(n) * m["long"])
+
+
+# ---------------------------------------------------------------- lines
+
+def laid(m, survey):
+    """A surveyed line in places of the world."""
+    p = np.array(survey["line"], float)
+    e, n = between(system(survey["crs"]), system(m["works_in"]), p[:, 0], p[:, 1])
+    return np.column_stack(back(m, e * m["long"], n * m["long"]))
+
+
+def off(p, line):
+    """How far each place is from a line of straight pieces."""
+    a, e = line[:-1], np.diff(line, axis=0)
+    ee = np.maximum((e * e).sum(1), 1e-18)
+    out = np.empty(len(p))
+    for k in range(0, len(p), 256):
+        d = p[k:k + 256, None] - a
+        t = np.clip((d * e).sum(2) / ee, 0, 1)
+        out[k:k + 256] = np.sqrt(((d - t[..., None] * e) ** 2).sum(2).min(1))
+    return out
+
+
+def thin(p, most):
+    """The points of a line without those it does not need to stay within most of where it was."""
+    keep, todo = np.zeros(len(p), bool), [(0, len(p) - 1)]
+    keep[[0, -1]] = True
+    while todo:
+        a, b = todo.pop()
+        if b - a < 2:
+            continue
+        d = off(p[a + 1:b], p[[a, b]])
+        k = int(d.argmax())
+        if d[k] > most:
+            keep[a + 1 + k] = True
+            todo += [(a, a + 1 + k), (a + 1 + k, b)]
+    return p[keep]
+
+
+def inside(p, center, half):
+    """The pieces of a line that lie on a square of ground, in order."""
+    out, now = [], []
+    lo, hi = np.array(center) - half, np.array(center) + half
+    for a, b in zip(p[:-1], p[1:]):
+        d, t0, t1 = b - a, 0.0, 1.0
+        for k in (0, 1):
+            if abs(d[k]) < 1e-12:
+                if not lo[k] <= a[k] <= hi[k]:
+                    t1 = -1.0
+                continue
+            u, v = sorted(((lo[k] - a[k]) / d[k], (hi[k] - a[k]) / d[k]))
+            t0, t1 = max(t0, u), min(t1, v)
+        if t1 <= t0:
+            continue
+        if not now or t0 > 0:
+            now = [np.clip(a + d * t0, lo, hi)]
+            out.append(now)
+        now.append(np.clip(a + d * t1, lo, hi))
+        if t1 < 1:
+            now = []
+    return [np.array(q) for q in out]
+
+
+def long(p):
+    return float(np.hypot(*np.diff(p, axis=0).T).sum())
