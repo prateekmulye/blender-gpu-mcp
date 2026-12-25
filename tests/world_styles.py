@@ -686,6 +686,161 @@ class Whole(Case):
         self.assertIn("UVMap", str(call("world_state", world="World")))
 
 
+def answer(said, **a):
+    """Do it and give every question the same answer. What was asked is returned too."""
+    say = {}
+    for _k in range(5):
+        p = call("world_plan", world="World", **a, resolve=say)
+        if not p["conflicts"]:
+            break
+        say.update({c["id"]: said if said in c["choices"] else c["choices"][0] for c in p["conflicts"]})
+    return {**call("world_apply", world="World", **a, resolve=say, plan=p["plan"]), "asked": say}
+
+
+def standing(name):
+    """All that an artist can have done to one part, read from what stands in the scene under its name."""
+    got = [o for o in bpy.context.scene.objects if o.name.split(".0")[0] == name]
+    out = []
+    for o in got:
+        me = o.data
+        face = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get("material_index", face)
+        mark = lambda x: hashlib.sha256(repr(x).encode()).hexdigest()[:8]
+        out.append({"shape": mark(co(o).round(5).tolist()), "colours": mark(field(o, "tint").tolist()), "faces": mark([o.material_slots[i].material.name for i in face]),
+                    "own": [x.value for a in me.attributes if a.name == "rust" for x in a.data][:4], "weights": mark([[(g.group, round(g.weight, 4)) for g in v.groups] for v in me.vertices]),
+                    "modifiers": [m.name for m in o.modifiers], "keys": [k.name for k in me.shape_keys.key_blocks] if me.shape_keys else [], "place": mark(np.array(o.matrix_world).round(5).tolist())})
+    return out
+
+
+def _dab(o):
+    a = o.data.attributes["tint"]
+    v = field(o, "tint")
+    v[::3] = (0.9, 0.1, 0.9, 1)
+    a.data.foreach_set("color", v.ravel())
+
+
+def _dress(o):
+    o.data.materials.append(bpy.data.materials.new("Mine"))
+    for f in list(o.data.polygons)[:6]:
+        f.material_index = len(o.data.materials) - 1
+
+
+def _keys(o):
+    o.shape_key_add(name="Basis")
+    o.shape_key_add(name="Bulge").data[2].co.z += 0.2
+
+
+HANDS = {"paint": _dab, "material": _dress, "data": lambda o: o.data.attributes.new("rust", "FLOAT", "POINT").data[2].__setattr__("value", 0.7),
+         "weights": lambda o: o.vertex_groups.new(name="Damp").add([0, 2, 4], 0.7, "REPLACE"), "modifier": lambda o: o.modifiers.new("Soft", "BEVEL"), "keys": _keys,
+         "vertex": lambda o: o.data.vertices[3].co.__setattr__("z", o.data.vertices[3].co.z + 0.07), "move": lambda o: o.location.__setattr__("x", o.location.x + 0.13),
+         "protection": lambda o: E.op_world_own({"world": "World", "action": "protect", "id": o[E.TAG].split("/")[-1]})}
+HOUSE = {"size": 40, "resolution": 129, "seed": 3, "ground": {"relief": 1}, "light": {"elevation": 30}, "buildings": [{"id": "a", "at": [0, 0], "style": "house"}], "style": {"construction": "timber_frame"}}
+
+
+class Hands(unittest.TestCase):
+    """What somebody did to a building outlives a swap, or is asked about, and every way back brings it back whole."""
+
+    def start(self):
+        bpy.ops.wm.read_homefile(use_empty=True)
+        return answer("take", spec=HOUSE)["revision"]
+
+    def shield(self, ident):
+        return E._book(E._root("World"))["parts"][ident].get("protect", [])
+
+    def walk(self, kinds):
+        # a wall that gets another shape, tiles that are taken away, and a wall that only gets another colour
+        cases = {"another": ("a.front.1.wall", {"style": {"construction": "adobe"}}), "gone": ("a.roof.tiles", {"style": {"construction": "adobe"}}),
+                 "colour": ("a.front.1.wall", {"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]})}
+        for case, (ident, ask) in cases.items():
+            for kind in kinds:
+                do = HANDS[kind]
+                for said in ("keep", "take"):
+                    with self.subTest(case=case, kind=kind, said=said):
+                        n = self.start()
+                        o = part(ident)
+                        name = o.name
+                        do(o)
+                        bpy.context.view_layer.update()
+                        before, shield = standing(name), self.shield(ident)
+                        got = answer(said, change=ask)
+                        there = standing(name)
+                        if case == "gone" or case == "another" and kind not in ("move", "modifier"):
+                            self.assertTrue([k for k in got["asked"] if k.startswith(ident + ":")], "nobody was asked")
+                        if said == "keep" and case != "colour" and got["asked"]:
+                            self.assertEqual(there, before)
+                        for way, want in (({"undo": True}, before), ({"redo": True}, there), ({"back_to": n}, before), ({"undo": True}, there), ({"undo": True}, before)):
+                            if "back_to" in way:  # the step before the change has the number it got from the undo
+                                way = {"back_to": n}
+                            step = answer(said, **way)
+                            n = step["revision"] if "undo" in way else n
+                            now = standing(name)
+                            self.assertEqual(now, want, way)
+                        self.assertEqual(len(now), 1)
+                        self.assertEqual(self.shield(ident), shield)
+
+    def test_paint_materials_and_data_through_every_kind_of_change(self):
+        self.walk(["paint", "material", "data"])
+
+    def test_weights_modifiers_and_shape_keys_through_every_kind_of_change(self):
+        self.walk(["weights", "modifier", "keys"])
+
+    def test_shape_place_and_protection_through_every_kind_of_change(self):
+        self.walk(["vertex", "move", "protection"])
+
+    def test_a_wall_you_kept_does_not_turn_to_brick_later(self):
+        """It was asked about once and stays what it is, also when a colour changes after that."""
+        self.start()
+        o = part("a.front.1.wall")
+        o.data.vertices[3].co.z += 0.07
+        before = roles(o)
+        answer("keep", change={"buildings": [{"id": "a", "walls": "brick"}]})
+        self.assertEqual(roles(o), before)
+        got = answer("take", change={"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]})
+        self.assertEqual(roles(o), before)
+        self.assertIn("kept", " ".join(x for x in got["notes"] if o.name in x))
+        for _k in range(2):
+            answer("take", undo=True)
+            self.assertEqual(roles(part("a.front.1.wall")), before)
+        answer("take", change={"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]})  # it is what it is described as again, so it takes part again
+        self.assertEqual(roles(part("a.front.1.wall")), before)
+
+    def test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them(self):
+        for said_mood in ("orbit", "golden_evening"):
+            n = self.start()
+            sun, sky = part("light.sun"), bpy.context.scene.world
+            sun.data.energy = 9
+            sun.rotation_euler.x += 0.2
+            next(x for x in sky.node_tree.nodes if x.type == "BACKGROUND").inputs["Strength"].default_value = 0.4
+            look = lambda: (part("light.sun").data.energy, tuple(part("light.sun").data.color), tuple(part("light.sun").rotation_euler), E._sky_look(bpy.context.scene.world).split()[0] and [
+                round(x.inputs["Strength"].default_value, 5) for x in bpy.context.scene.world.node_tree.nodes if x.type == "BACKGROUND"])
+            before = look()
+            answer("take", change={"style": {"mood": said_mood}})
+            after = look()
+            self.assertNotEqual(after, before)
+            for way in ({"undo": True}, {"redo": True}, {"undo": True}):
+                answer("take", **way)
+                self.assertEqual(look(), after if "redo" in way else before, (said_mood, way))
+            n = E._book(E._root("World"))["revision"]
+            answer("take", change={"style": {"mood": said_mood}})
+            answer("take", back_to=n)
+            self.assertEqual(look(), before)
+
+    def test_your_own_object_with_the_same_mesh_is_named(self):
+        self.start()
+        o = part("a.front.1.wall")
+        mine = bpy.data.objects.new("My wall", o.data)
+        bpy.context.scene.collection.objects.link(mine)
+        p = call("world_plan", world="World", change={"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]})
+        self.assertTrue([x for x in p["notes"] if "My wall" in x], p["notes"])
+
+    def test_colours_that_were_deleted_come_back_with_the_next(self):
+        self.start()
+        o = part("a.front.1.wall")
+        o.data.attributes.remove(o.data.attributes["tint"])
+        answer("take", change={"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]})
+        self.assertIn("tint", o.data.attributes)
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out = unittest.main(argv=["world_styles", *args], verbosity=2, exit=False)

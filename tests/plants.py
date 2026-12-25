@@ -364,7 +364,7 @@ class Pruned(unittest.TestCase):
         first, was = self.shapes(tree()), tree_state(tree())
         ask = {"change": layer(kind="rock", look=0, size=0.5)}
         plan = E.op_world_plan({"world": "Vale", **ask})
-        apply(**ask, resolve={c["id"]: "take" for c in plan["conflicts"]})
+        apply(**ask, resolve={c["id"]: "take" for c in plan["conflicts"]} | {"trees.0:data": "take"})
         apply(undo=True)
         self.assertEqual(tree_state(tree())[0], was[0])
         self.assertEqual(self.shapes(tree()), first)
