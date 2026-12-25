@@ -48,5 +48,10 @@
   "claim": "A car body reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves no car",
   "test": "tests/traffic_e2e.py",
   "line": "assert fact[\"moved_by_the_change_m\"] < 1e-3 and kept[\"roof\"] == before[\"roof\"], fact"
+ },
+ {
+  "claim": "A change of the light after a road was moved touches no car",
+  "test": "tests/traffic.py",
+  "line": "self.assertFalse([k for k in str(got[\"update\"]).split(\"'\") if k.startswith(\"cars\")], got[\"update\"])"
  }
 ]
