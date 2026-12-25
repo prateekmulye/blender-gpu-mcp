@@ -1,9 +1,9 @@
 {
  "suite": "tests/dragon.py",
  "command": "python3 tests/dragon.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 19:57 UTC",
+ "date": "2026-12-25 19:59 UTC",
  "seconds": 24,
- "commit": "3a9f937e6923",
+ "commit": "90045651f3fc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
