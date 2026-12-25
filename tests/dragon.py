@@ -133,6 +133,16 @@ wet = s("water_spray", name="Splash", water_level=W, splashes=[{"t": 11.4, "at":
 assert wet["splashes"][0]["drops"] == 500 and 0 < wet["splashes"][1]["drops"] <= 800, wet
 s("water_spray", ok=False, name="Splash", splashes=[{"t": 1, "at": [0, 0, W]}])
 s("water_spray", ok=False, name="Air", splashes=[{"t": 1, "object": "Long", "bone": "wing"}])
+hit = {"t": 11.4, "at": [4, -7.5, W], "drops": 4000, "hard": 12, "width": 2}
+big = s("water_spray", name="Fall", water_level=W, splashes=[hit])["splashes"][0]
+fine = s("water_spray", name="Fall", water_level=W, replace=True, splashes=[{**hit, "largest": .01, "haze": 1, "haze_seconds": 2}])
+low = fine["splashes"][0]
+assert big["drop_mm"][1] > 40 and low["drop_mm"][1] <= 10 and low["haze"] == "Fall Haze 1", (big, low)
+assert low["frames"][1] - low["frames"][0] == 48, low            # two seconds at 24 a second
+again = s("water_spray", name="Fall", water_level=W, replace=True, splashes=[hit])
+assert "Fall Haze 1" not in json.dumps(s("list_objects")), "the vapour of a replaced spray stayed"
+assert again["frames"] == fine["frames"], (again, fine)            # a smaller drop keeps its flight
+s("water_spray", ok=False, name="Trail", splashes=[{"t": 1, "object": "Long", "haze": 1}])
 s("mesh_from_data", name="Tufts", vertices=[[x, y, 0] for x in range(-30, 31, 10) for y in range(-30, 31, 10)])
 under = s("plants_clear", plants="Tufts", under="Lake", only_count=True)
 assert 9 <= under["would_clear"] <= 25 and under["would_clear"] + under["left"] == 49, under     # 9 well inside the lake, 16 more on its rim

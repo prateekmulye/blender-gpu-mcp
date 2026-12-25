@@ -92,6 +92,98 @@ def _drop_look():
     return m
 
 
+def _vapour(name):
+    """White vapour inside a dome of radius 1: dense low in the middle, torn at its edge, thinned by the object's own `thick`."""
+    m = bpy.data.materials.new(name)
+    if not m.node_tree:
+        m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+
+    def n(kind, ins=None, **kw):
+        q = t.nodes.new(kind)
+        for k, v in kw.items():
+            setattr(q, k, v)
+        for k, v in (ins or {}).items():
+            if hasattr(v, "is_output"):
+                t.links.new(v, q.inputs[k])
+            else:
+                q.inputs[k].default_value = v
+        return q
+
+    def f(op, a, b=0.0):
+        return n("ShaderNodeMath", {0: a, 1: b}, operation=op).outputs[0]
+
+    def prop(k):
+        return n("ShaderNodeAttribute", attribute_type="OBJECT", attribute_name=k).outputs["Fac"]
+    p = n("ShaderNodeTexCoord").outputs["Object"]
+    far = n("ShaderNodeVectorMath", {0: p}, operation="LENGTH").outputs["Value"]
+    torn = n("ShaderNodeTexNoise", {"Vector": p, "W": f("MULTIPLY", prop("age"), .35), "Scale": 2.6, "Detail": 6.0, "Roughness": .62, "Distortion": .4}, noise_dimensions="4D").outputs[0]
+    low = n("ShaderNodeMapRange", {0: n("ShaderNodeSeparateXYZ", {0: p}).outputs[2], 1: 0.0, 2: .12, 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0]
+    # the noise eats into it from outside and never reaches the dome itself, or its round edge shows
+    field = f("SUBTRACT", f("ADD", .62, f("MULTIPLY", f("SUBTRACT", torn, .5), 1.5)), far)
+    edge = n("ShaderNodeMapRange", {0: far, 1: .98, 2: .7, 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0]
+    body = f("MULTIPLY", n("ShaderNodeMapRange", {0: field, 1: -.12, 2: .5, 3: 0.0, 4: 1.0}, interpolation_type="SMOOTHSTEP").outputs[0], f("MULTIPLY", edge, low))
+    white = n("ShaderNodeVolumeScatter", {"Color": (.96, .98, 1, 1), "Density": f("MULTIPLY", body, prop("thick")), "Anisotropy": .25}).outputs[0]
+    # light thrown on from drop to drop inside a cloud makes it white; a render that follows light only once leaves it grey
+    own = n("ShaderNodeEmission", {0: (.84, .93, 1, 1), 1: f("MULTIPLY", f("MULTIPLY", body, prop("thick")), prop("light"))}).outputs[0]
+    n("ShaderNodeOutputMaterial", {1: n("ShaderNodeAddShader", {0: white, 1: own}).outputs[0]})
+    return m
+
+
+def _hang(name, e, i, a, level, start, fps, amount, seconds, parent):
+    """The vapour one hard splash leaves: it bursts up with the drops, then hangs, spreads, drifts and thins out."""
+    hard, wide = _num(e, "hard", 1.0, .01, 50), _num(e, "width", .5, .001, 200)
+    key = f"{name} Haze {i + 1}"
+    k, rings = 32, 9
+    up = np.linspace(0, math.pi / 2, rings)[:-1]
+    P = [(math.cos(u) * math.cos(w), math.cos(u) * math.sin(w), math.sin(u)) for u in up for w in np.arange(k) * 2 * math.pi / k] + [(0, 0, 1)]
+    top = len(P) - 1
+    F = [(r * k + j, r * k + (j + 1) % k, (r + 1) * k + (j + 1) % k, (r + 1) * k + j) for r in range(rings - 2) for j in range(k)]
+    F += [((rings - 2) * k + j, (rings - 2) * k + (j + 1) % k, top) for j in range(k)] + [tuple(range(k - 1, -1, -1))]
+    me = bpy.data.meshes.new(key)
+    me.from_pydata(P, [], F)
+    me.materials.append(_vapour(key))
+    ob = bpy.data.objects.new(key, me)
+    for c in parent.users_collection:
+        c.objects.link(ob)
+    ob["bgmcp_spray_of"] = parent.name
+    ob["age"], ob["thick"], ob["light"] = 0.0, 0.0, _num(e, "haze_light", 0.0, 0, 1000)
+    frames = np.arange(start + int(round(a * fps)), start + int(math.ceil((a + seconds) * fps)) + 1)
+    t = (frames - start) / fps - a
+    u = np.clip(t / seconds, 0, 1)
+    burst = 1 - np.exp(-np.maximum(t, 0) / .38)
+    across = wide * (1.0 + 1.5 * burst + 1.3 * u)
+    # its flat bottom stays above the waves: where they cut through it, their outline showed
+    high = (.25 * hard ** .8 + .3 * wide) * 4.2 * (.08 + .92 * burst) * (1 - .45 * u)
+    at = np.asarray(_vec(e, "at", None), float)
+    thick = amount * 3.2 / wide * np.clip(t / .12, 0, 1) * (1 - u) ** 1.6
+    from .ops_dragon import _key
+    _key(ob, f"{key} Move", {("location", 0): at[0] + .25 * t, ("location", 1): at[1] + .1 * t, ("location", 2): np.full(len(t), level + .06 * wide),
+                             ("scale", 0): across, ("scale", 1): across, ("scale", 2): high,
+                             ('["age"]', 0): t, ('["thick"]', 0): thick}, frames)
+    for hide, fr in ((True, frames[0] - 1), (False, frames[0]), (True, frames[-1])):
+        ob.hide_render = ob.hide_viewport = hide
+        ob.keyframe_insert("hide_render", frame=int(fr)); ob.keyframe_insert("hide_viewport", frame=int(fr))
+    return {"haze": key, "frames": [int(frames[0]), int(frames[-1])]}
+
+
+def _landed(P, V, k, level):
+    """Seconds until each drop is back in the water. A drop's height only curves down, so it crosses the water once."""
+    lo, hi = np.zeros(len(P)), np.full(len(P), 1.0)
+
+    def z(t):
+        u = (1 - np.exp(-t * k)) / k
+        return P[:, 2] + V[:, 2] * u - G * (t - u) / k - level
+    for _ in range(12):
+        hi = np.where(z(hi) > 0, hi * 2, hi)
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        above = z(mid) > 0
+        lo, hi = np.where(above, mid, lo), np.where(above, hi, mid)
+    return hi
+
+
 def op_water_spray(args):
     scene = _scene()
     fps = scene.render.fps / scene.render.fps_base
@@ -104,7 +196,11 @@ def op_water_spray(args):
     events = args.get("splashes") or []
     if not events:
         raise OpError("give at least one splash")
-    rng = np.random.default_rng(_int(args, "seed", 1, 0, 2147483647))
+    for e in events:
+        if e.get("haze") and (e.get("object") or e.get("seconds") or e.get("kind") == "drip"):
+            raise OpError("haze needs a single splash with at: it hangs where something hard hit the water")
+    seed = _int(args, "seed", 1, 0, 2147483647)
+    rng, cap = np.random.default_rng(seed), np.random.default_rng([seed, 1])
     span = [(float(e["t"]), float(e["t"]) + _num(e, "seconds", 0.0, 0, 600)) for e in events]
     f0 = int(math.floor(min(a for a, _ in span) * fps)) - 3
     count = int(math.ceil(max(b for _, b in span) * fps)) + 4 - f0
@@ -114,7 +210,7 @@ def op_water_spray(args):
             follow.want(e)
     follow.read()
     tt = (np.arange(count) + f0) / fps
-    P, V, B, S, made = [], [], [], [], []
+    P, V, B, S, D, made = [], [], [], [], [], []
     for e, (a, b) in zip(events, span):
         hard, wide = _num(e, "hard", 1.0, .01, 50), _num(e, "width", .5, .001, 200)
         n = _int(e, "drops", int(min(20000, 2600 * hard * max(1.0, (b - a) * 1.5))), 1, 50000)
@@ -140,17 +236,22 @@ def op_water_spray(args):
             clump = 1 + .45 * np.sin(ang * 5 + 3 * rng.random()) * rng.random(n)     # fingers, not an even ring
             v = ring * out[:, None] + np.array([0, 0, 1.0]) * (up * clump)[:, None] + drift * [.35, .35, 0]
         size = _num(e, "drop_size", .0075, .0005, 5) * np.exp(rng.normal(size=n) * .55) * (1 if kind == "drip" else hard ** .3)
+        drag = np.clip(.008 / size, .15, 6)
+        if e.get("largest") is not None:                    # its own dice, so that all other drops stay as they are;
+                                                            # a drop made smaller still flies with the water it was torn from
+            most = _num(e, "largest", 1, .0005, 5)
+            size = np.where(size > most, most * (.45 + .55 * cap.random(n)), size)
         keep = np.ones(n, bool) if near is None else at[:, 2] < level + float(near)
-        P.append(p[keep]); V.append(v[keep]); B.append((t * fps + start)[keep]); S.append(size[keep])
-        made.append({"t": round(a, 2), "drops": int(keep.sum())})
-    P, V, B, S = np.concatenate(P), np.concatenate(V), np.concatenate(B), np.concatenate(S)
+        P.append(p[keep]); V.append(v[keep]); B.append((t * fps + start)[keep]); S.append(size[keep]); D.append(drag[keep])
+        made.append({"t": round(a, 2), "drops": int(keep.sum()), "drop_mm": [round(float(x) * 1000, 1) for x in (np.median(size), size.max())]})
+    P, V, B, S, D = (np.concatenate(x) for x in (P, V, B, S, D))
     if len(P) > MOST:
         raise OpError(f"{len(P)} drops are too many; at most {MOST}")
     if not len(P):
         raise OpError("no drops: nothing was near the water at those times")
     me = bpy.data.meshes.new(name)
     me.from_pydata(P.tolist(), [], [])
-    for k, x, kind in (("born", B, "FLOAT"), ("size", S, "FLOAT"), ("drag", np.clip(.008 / S, .15, 6), "FLOAT"), ("speed", V, "FLOAT_VECTOR")):
+    for k, x, kind in (("born", B, "FLOAT"), ("size", S, "FLOAT"), ("drag", D, "FLOAT"), ("speed", V, "FLOAT_VECTOR")):
         me.attributes.new(k, kind, "POINT").data.foreach_set("vector" if kind == "FLOAT_VECTOR" else "value", x.astype("f").ravel())
     mat = _drop_look()
     if old:
@@ -170,8 +271,19 @@ def op_water_spray(args):
     ids = {s.name: s.identifier for s in mod.node_group.interface.items_tree if s.in_out == "INPUT"}
     for k, x in (("Frames a second", float(fps)), ("Water level", level - .02), ("Material", mat)):
         _set_input(mod, ids[k], x)
+    for o in [o for o in bpy.data.objects if o.get("bgmcp_spray_of") == name]:      # vapour of the spray it replaces
+        was, mats = o.data, list(o.data.materials)
+        act = o.animation_data and o.animation_data.action
+        bpy.data.objects.remove(o)
+        for store, x in [(bpy.data.meshes, was), (bpy.data.actions, act)] + [(bpy.data.materials, q) for q in mats]:
+            if x and not x.users:
+                store.remove(x)
+    for i, (e, (a, _)) in enumerate(zip(events, span)):
+        if e.get("haze"):
+            made[i].update(_hang(name, e, i, a, level, start, fps, _num(e, "haze", 0, 0, 20), _num(e, "haze_seconds", 5, .2, 600), ob))
     bpy.context.view_layer.update()
-    return {"spray": name, "drops": len(P), "splashes": made, "frames": [int(B.min()), int(B.max()) + int(2.5 * fps)]}
+    last = B + _landed(P, V, D, level - .02) * fps
+    return {"spray": name, "drops": len(P), "splashes": made, "frames": [int(math.ceil(B.min())), int(last.max())]}
 
 
 def op_plants_clear(args):

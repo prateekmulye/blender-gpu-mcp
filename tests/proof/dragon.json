@@ -37,6 +37,10 @@
    "ok": 2,
    "refused": 0
   },
+  "list_objects": {
+   "ok": 1,
+   "refused": 0
+  },
   "markers": {
    "ok": 3,
    "refused": 0
@@ -90,8 +94,8 @@
    "refused": 1
   },
   "water_spray": {
-   "ok": 1,
-   "refused": 2
+   "ok": 4,
+   "refused": 3
   }
  }
 }

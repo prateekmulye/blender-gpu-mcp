@@ -1,9 +1,9 @@
 {
  "suite": "tests/dragon.py",
  "command": "python3 tests/dragon.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 08:57 UTC",
- "seconds": 41,
- "commit": "475e616ce19e",
+ "date": "2026-12-25 19:57 UTC",
+ "seconds": 24,
+ "commit": "3a9f937e6923",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "219ff9aafc9ade95",
- "product": "1a06223189fc6630",
- "calls": 62,
- "refused": 29,
+ "tests": "bb46a3dd67a73809",
+ "product": "04836a91b6901ebf",
+ "calls": 66,
+ "refused": 30,
  "claims": [
   {
    "claim": "A flying dragon catches a leaping fish with its mouth less than 25 cm from it",

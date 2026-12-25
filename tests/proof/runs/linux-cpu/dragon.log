@@ -49,9 +49,14 @@ err dragon_act: follow goes with track or bite
 ok  dragon_act: {"dragon":"Rival","fish":[],"frames":[1,145],"head_off_target_cm":81.3,"most_lean_deg":0,"most_pull_g":0.08,"speed_m_s":[3.9,4],"splashes":[]}
 err dragon_act: Snack is a fish of Long; give this one another name. Nothing was changed
 ok  add_primitive: {"bottom":0.5,"location":[0,0,0.5],"name":"Lake","size":[40,40,0],"top":0.5}
-ok  water_spray: {"drops":1300,"frames":[145,336],"splashes":[{"drops":500,"t":11.4},{"drops":800,"t":6}],"spray":"Splash"}
+ok  water_spray: {"drops":1300,"frames":[146,294],"splashes":[{"drop_mm":[6.9,47.8],"drops":500,"t":11.4},{"drop_mm":[7.3,50.8],"drops":800,"t":6}],"spray":"Splash"}
 err water_spray: an object named Splash already exists; replace makes this spray again
 err water_spray: Long has no bone named wing
+ok  water_spray: {"drops":4000,"frames":[275,343],"splashes":[{"drop_mm":[15.7,178.4],"drops":4000,"t":11.4}],"spray":"Fall"}
+ok  water_spray: {"drops":4000,"frames":[275,343],"splashes":[{"drop_mm":[7.4,10],"drops":4000,"frames":[275,323],"haze":"Fall Haze 1","t":11.4}],"spray":"Fall"}
+ok  water_spray: {"drops":4000,"frames":[275,343],"splashes":[{"drop_mm":[15.7,178.4],"drops":4000,"t":11.4}],"spray":"Fall"}
+ok  list_objects: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\":[\"edit_keys\"]}",
+err water_spray: haze needs a single splash with at: it hangs where something hard hit the water
 ok  mesh_from_data: {"faces":0,"name":"Tufts","repaired":false,"verts":49}
 ok  plants_clear: {"left":33,"plants":"Tufts","would_clear":16}
 ok  plants_clear: {"cleared":16,"left":33,"plants":"Tufts"}
@@ -89,5 +94,5 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":24.4,"siz
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":12.18,"si
 DRAGON CHECK PASSED
