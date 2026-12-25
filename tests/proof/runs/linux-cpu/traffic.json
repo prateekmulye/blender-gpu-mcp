@@ -1,0 +1,129 @@
+{
+ "suite": "tests/traffic.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/traffic.py",
+ "date": "2026-12-25 09:26 UTC",
+ "seconds": 53,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "2c258efed5fca5af",
+ "product": "1a06223189fc6630",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "No two cars touch at any of 144 moments of a round, measured between their drawn meshes",
+   "line": "self.assertEqual(touching(drawn(f), self.tri), [], f)",
+   "times": 240,
+   "checks": [
+    {
+     "what": "touching(drawn(f), self.tri)",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "All four wheels of every car stand on the road or on the deck of an arched bridge within 5 cm",
+   "line": "case.assertLess(abs(max(h.z for h in hits if h is not None) - p[2]), 0.05, (f, p))",
+   "times": 1000,
+   "checks": [
+    {
+     "what": "abs(max((h.z for h in hits if h is not None)) - p[2])",
+     "measured": 0.0212141,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "Cars keep to their side of the road",
+   "line": "self.assertGreater(off[0] * go[1] - off[1] * go[0], 0)",
+   "times": 214,
+   "checks": [
+    {
+     "what": "off[0] * go[1] - off[1] * go[0]",
+     "measured": 3.00994,
+     "is": ">",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "Wheels roll and do not slip",
+   "line": "self.assertLess(np.linalg.norm(b[k][low] - a[k][low], axis=1).max(), 0.45 * go)  # the lowest points hardly move",
+   "times": 35,
+   "checks": [
+    {
+     "what": "np.linalg.norm(b[k][low] - a[k][low], axis=1).max()",
+     "measured": 0.0125385,
+     "is": "<",
+     "limit": 0.020252
+    }
+   ]
+  },
+  {
+   "claim": "With traffic lights a queue forms at red and clears: every car arrives",
+   "line": "self.assertEqual(got[\"arrive\"], got[\"count\"])  # none is stuck",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['arrive']",
+     "measured": 16,
+     "is": "==",
+     "limit": 16
+    }
+   ]
+  },
+  {
+   "claim": "Nobody drives through a red light, also where two crossings lie close together",
+   "line": "self.assertEqual(got[\"ran_a_red_light\"], 0)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['ran_a_red_light']",
+     "measured": 0,
+     "is": "==",
+     "limit": 0
+    }
+   ]
+  },
+  {
+   "claim": "A frame with cars opened alone is exactly the frame seen when playing in a row",
+   "line": "np.testing.assert_array_equal(v, rows[f][k])",
+   "times": 7,
+   "checks": []
+  },
+  {
+   "claim": "A road that is moved takes its cars along",
+   "line": "self.assertLess(abs(tree.ray_cast((p[0], p[1], p[2] + 1.5), (0, 0, -1))[0].z - p[2]), 0.06)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "abs(tree.ray_cast((p[0], p[1], p[2] + 1.5), (0, 0, -1))[0].z - p[2])",
+     "measured": 0.00451048,
+     "is": "<",
+     "limit": 0.06
+    }
+   ]
+  },
+  {
+   "claim": "Where not all cars find room there are fewer, and the plan says how many",
+   "line": "self.assertIn(f\"{n} of 120\", \" \".join(got[\"notes\"]))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A change of the light after a road was moved touches no car",
+   "line": "self.assertFalse([k for k in str([got[\"create\"], got[\"update\"], got[\"remove\"]]).split(\"'\") if k.startswith(\"cars\")], got)",
+   "times": 2,
+   "checks": []
+  }
+ ]
+}

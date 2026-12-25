@@ -1,0 +1,16 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene 1.7 s: {"ok":true}
+ok  world_apply 15.2 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":374696,"triangles_before":0},"create":["ground","road.surface","cars.body","cars.ways","folk.
+ok  world_state 0.0 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":0.8,"ridge":0},"light":{"direction":200,"elevation":40,"haze":1,"sky":tru
+ok  save_blend 0.1 s: {"output":"1-made.blend"}
+ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
+ok  render 12.3 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"people.png","samples":16
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  open_blend 1.1 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (5 s ago, 8 objects).
+ok  world_apply 4.4 s: {"because":{"ground":["season"]},"changed":true,"conflicts":[],"cost":{"triangles_after":374696,"triangles_before":374696},"create":[],"notes":[],"pla
+ok  save_blend 0.1 s: {"output":"3-kept.blend"}
+ok  world_apply 2.5 s: {"because":{"folk.ways":["folk"]},"changed":true,"conflicts":[],"cost":{"triangles_after":302024,"triangles_before":374696},"create":[],"notes":["10 o
+ok  save_blend 0.1 s: {"output":"4-slower.blend"}
+err world_apply 0.2 s: people[folk].on: there is no route 'nowhere'. There are: lane, road, walk
+err world_plan 0.1 s: people[more].on: cars drive on road. Give the people a trail beside it; they cross a road where their trail does
+people e2e: OK {"made": {"asked": 14, "closest_m": 0.71, "count": 16, "id": "folk", "longest_stand_s": 88.8, "never_move": 0, "round_s": 120, "same_steps": 0, "walked_m": [66.7, 66.7, 66.7, 66.7, 66.7, 66.7, 28.7, 28.9, 29, 138.4, 139.2, 29.1, 29.2, 140.2, 127.9, 138]}, "moved_by_the_change_m": 0.0}

@@ -1,0 +1,56 @@
+{
+ "suite": "tests/animals_e2e.py",
+ "command": "python3 tests/animals_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 08:52 UTC",
+ "seconds": 20,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "cee0c8841beec6ea",
+ "product": "1a06223189fc6630",
+ "calls": 10,
+ "refused": 1,
+ "claims": [
+  {
+   "claim": "A fish's way bent by hand in plain Blender and a beak made longer are still there after the assistant's next change, and no animal moves",
+   "line": "assert fact[\"moved_by_the_change_m\"] < 1e-3 and kept[\"beak\"] == before[\"beak\"], fact",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fact['moved_by_the_change_m']",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    },
+    {
+     "what": "kept['beak']",
+     "measured": -0.2175,
+     "is": "==",
+     "limit": -0.2175
+    }
+   ]
+  },
+  {
+   "claim": "A change that would undo a way bent by hand asks first",
+   "line": "assert [c[\"id\"] for c in plan[\"conflicts\"]] == [\"koi.ways:shape\"], plan[\"conflicts\"]",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[c['id'] for c in plan['conflicts']]",
+     "measured": [
+      "koi.ways:shape"
+     ],
+     "is": "==",
+     "limit": [
+      "koi.ways:shape"
+     ]
+    }
+   ]
+  }
+ ]
+}

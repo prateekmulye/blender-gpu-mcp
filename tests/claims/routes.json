@@ -1,0 +1,107 @@
+[
+ {
+  "claim": "A road asked to climb no more than 12% climbs no more than 12.5% anywhere, walked over the meshes, on hills that are over 20% straight ahead",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(steepest(w, t), 0.125)"
+ },
+ {
+  "claim": "Its bends are as wide as asked, within 7%",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(tightest(line_of(\"road\")), 9 * 0.93)"
+ },
+ {
+  "claim": "Where there is no way, the plan names a steepness that has one, and the road made with it is no steeper than that",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(steepest(w, t), least * 1.05)"
+ },
+ {
+  "claim": "A trail that meets a river builds a bridge with at least 29 cm of air over the water",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(low.z - top.z, 0.29)"
+ },
+ {
+  "claim": "The walk over such a bridge has no gap and no step over 13 cm",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(np.abs(np.diff(w[:, 2])).max(), 0.13)  # no gap and no step on the way over"
+ },
+ {
+  "claim": "A route keeps its distance from houses and from what the artist put there",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(min(np.hypot(*(walls - p).T).min() for p in w[:, :2]), room)"
+ },
+ {
+  "claim": "Nothing hangs into the headroom over a trail through trees",
+  "test": "tests/routes.py",
+  "line": "self.assertFalse(hit[0], f\"{hit[4].name if hit[4] else ''} hangs over ({x:.1f}, {y:.1f})\")"
+ },
+ {
+  "claim": "Two routes that join meet within 2 cm of height",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(abs(w[-1, 2] - z), 0.02)"
+ },
+ {
+  "claim": "The ground comes up through no road, also where the faces of the ground are wider than the road",
+  "test": "tests/routes.py",
+  "line": "self.assertGreater(min(gaps), 0)  # the ground comes up through it nowhere"
+ },
+ {
+  "claim": "A change elsewhere leaves every point of a route where it was",
+  "test": "tests/routes.py",
+  "line": "self.assertTrue(np.array_equal(line, line_of(\"trail\")))"
+ },
+ {
+  "claim": "The same request gives the same roads, bridges and ground, vertex for vertex",
+  "test": "tests/routes.py",
+  "line": "self.assertEqual(prints(), a)"
+ },
+ {
+  "claim": "A road goes round a boulder that an artist put on it in plain Blender",
+  "test": "tests/routes_e2e.py",
+  "line": "assert after[\"from_boulder_m\"] > 3.2, after"
+ },
+ {
+  "claim": "Boulder and the bridge rail lifted by hand stay exactly where the artist left them while the road moves",
+  "test": "tests/routes_e2e.py",
+  "line": "assert (after[\"boulder\"], after[\"rail\"]) == (before[\"boulder\"], before[\"rail\"]), \"hand work changed\""
+ },
+ {
+  "claim": "When the object a road ends at is deleted, renamed or taken off the land, every other change to the world still works and the road stays exactly where it is, with a note",
+  "test": "tests/routes.py",
+  "line": "self.assertTrue(np.array_equal(self.line, line_of(\"road\")))"
+ },
+ {
+  "claim": "A call that itself sends a road to something that is not there is refused and changes nothing",
+  "test": "tests/routes.py",
+  "line": "self.assertEqual(prints(), was, \"a refused road changed something\")"
+ },
+ {
+  "claim": "A road passes within 5 cm of the places it is told to pass, also round a corner",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(near, 0.05)"
+ },
+ {
+  "claim": "A road goes round a copy of a building part that the artist put down",
+  "test": "tests/routes.py",
+  "line": "self.assertFalse(inside.any())"
+ },
+ {
+  "claim": "A world from a newer version of the add-on is left alone instead of losing what this version does not know",
+  "test": "tests/routes.py",
+  "line": "self.assertEqual(root[E.BOOK], text)"
+ },
+ {
+  "claim": "Where two roads meet, the corners between them are paved and round",
+  "test": "tests/routes.py",
+  "line": "self.assertIsNotNone(top, f\"no road {far} m past the corner\")"
+ },
+ {
+  "claim": "No kerb and no step runs across the mouth of a road: less than 25 mm between points 5 cm apart",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(np.abs(np.diff(z)).max(), 0.025)"
+ },
+ {
+  "claim": "Two roads that lie on each other are no error, and it is said that nothing of the second shows",
+  "test": "tests/routes.py",
+  "line": "self.assertTrue(any(\"thin\" in n and \"wide\" in n for n in got[\"notes\"]), got[\"notes\"])  # it is said that nothing of it shows"
+ }
+]

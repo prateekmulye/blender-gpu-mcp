@@ -1,18 +1,18 @@
 {
  "suite": "tests/release_gate.py",
  "command": "python3 tests/release_gate.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 12:14 UTC",
- "seconds": 32,
- "commit": "1167a2164dbb",
+ "date": "2026-12-25 09:50 UTC",
+ "seconds": 16,
+ "commit": "475e616ce19e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "07ca6282d59cdf11",
- "product": "c04036fcfb240b2c",
+ "product": "1a06223189fc6630",
  "calls": 41,
  "refused": 8,
  "claims": [
@@ -61,21 +61,21 @@
     {
      "what": "new",
      "measured": [
-      "ddfd3b475d5ac7c8",
-      "a8d472c8e84584dc",
-      "30299ea77fed9a3e",
-      "aff24a1327ed59d4",
-      "c6f222cfbdb833d2",
-      "49ab782b87074eb7"
+      "c88461cc44f3d64c",
+      "3871e9e65af76ba3",
+      "314612d21d5d48e5",
+      "7cd62332c5b66e41",
+      "1887b0e759ab5d0b",
+      "62ac04aafe83406b"
      ],
      "is": "==",
      "limit": [
-      "ddfd3b475d5ac7c8",
-      "a8d472c8e84584dc",
-      "30299ea77fed9a3e",
-      "aff24a1327ed59d4",
-      "c6f222cfbdb833d2",
-      "49ab782b87074eb7"
+      "c88461cc44f3d64c",
+      "3871e9e65af76ba3",
+      "314612d21d5d48e5",
+      "7cd62332c5b66e41",
+      "1887b0e759ab5d0b",
+      "62ac04aafe83406b"
      ]
     }
    ]

@@ -505,13 +505,34 @@ def _ends(o):
     return round(min(z), 4), round(max(z), 4)
 
 
+def _like(pattern, name):
+    """Whether the whole name fits a pattern with * and ?. Not a regular expression: ten stars could keep one busy for hours."""
+    p = n = 0
+    star = back = None
+    while n < len(name):
+        if p < len(pattern) and pattern[p] == "*":
+            star, back, p = p, n, p + 1
+        elif p < len(pattern) and pattern[p] in ("?", name[n]):
+            p, n = p + 1, n + 1
+        elif star is None:
+            return False
+        else:  # the last star takes one letter more
+            back += 1
+            p, n = star + 1, back
+    return not pattern[p:].strip("*")
+
+
 def op_list_objects(args):
     offset = _int(args, "offset", 0, 0, 2_147_483_647)
     limit = _int(args, "limit", 100, 1, 500)
     objects = _scene().objects
     wanted = _name(args, "name", None)
     if wanted:
-        objects = [o for o in objects if wanted.lower() in o.name.lower()]
+        # Part of a name. With * or ? the whole name, unless a name really holds them.
+        fits = [o for o in objects if wanted.lower() in o.name.lower()]
+        if not fits and re.search(r"[*?]", wanted):
+            fits = [o for o in objects if _like(wanted.lower(), o.name.lower())]
+        objects = fits
     out, pictures, colors, moving = [], {}, {}, False
     for o in islice(objects, offset, offset + limit):
         out.append({
@@ -560,13 +581,18 @@ def op_list_objects(args):
     mixed = _look_alikes(objects) if offset == 0 else []
     if mixed:
         page["look_alikes"] = mixed
-        page["look_alikes_note"] = "each line is objects that the same words could mean. If the request fits more than one and does not say which, ask before you change any"
+        page["look_alikes_note"] = "each line is objects that the same words could mean. If the request fits more than one, does not say which and does not mean all, ask before you change any"
     right = _picture_right()
     if right:
         page["picture_note"] = (f"the camera does not look along +Y: right in its picture is world {right}, left is the opposite. "
                                 "For left, right, nearer or farther as someone sees it, use transform with move_by and in_view true")
     if offset + len(out) < len(objects):
         page["next_offset"] = offset + len(out)
+    if not out:  # an empty list alone reads as an empty scene
+        every = _scene().objects
+        page["nothing_note"] = ("the scene has no objects" if not every else
+                                f'no name fits "{wanted}", but the scene has {len(every)} objects, such as {_some([o.name for o in islice(every, 6)], ", ")}. Leave name out to list them' if wanted and not objects else
+                                f"offset {offset} is past the end: there are {len(objects)}")
     return page
 
 
@@ -1139,8 +1165,11 @@ def _point_at(o, args):
     if target == o:
         raise OpError("point_at names the object to point at, not the one that turns")
     front = args.get("front", "-z" if o.type in ("CAMERA", "LIGHT") else "-y")
-    if front not in FRONTS:
-        raise OpError(f"front must be one of {', '.join(FRONTS)}")
+    front = _front_of(o, front)
+    parts = "front" not in args and o.type not in ("CAMERA", "LIGHT") and _side_of(o, o.children_recursive[:200])[0]
+    if parts:  # a side taken by guess was read as done, and left things 90 degrees off
+        raise OpError(f"front was not given, and {o.name} has parts that tell its sides apart, so nothing was changed. {_tell_sides(o)}Send it again with front set to the part "
+                      f'at its front, for example {{"name": {json.dumps(o.name)}, "point_at": {json.dumps(target.name)}, "front": {json.dumps(next(iter(parts)).name)}}}, or to a side. -y is the usual one when nothing tells')
     tilt = bool(args.get("tilt", front.endswith("z")))
     axis = mathutils.Vector([(-1 if front[0] == "-" else 1) * (a == front[-1]) for a in "xyz"])
     carried = (_world(o.parent) @ o.matrix_parent_inverse).to_3x3() if o.parent else mathutils.Matrix.Identity(3)
@@ -1180,7 +1209,68 @@ def _point_at(o, args):
     if abs(rise) > 0.5:
         way = f"{abs(rise):.3g} degrees {'up' if rise > 0 else 'down'}"
         said += f", {way}" if tilt else f". It turned level, and the middle is {way} from it. tilt true tips it that way too"
-    return said + ". If another side is its front, give front"
+    if "front" in args or o.type in ("CAMERA", "LIGHT"):
+        return said
+    return (said + f". front was not given, so this took {front} for its front. {_tell_sides(o)}If the person named another front, don't work out an angle: "
+            f'send this again with front set to that side or to the name of the part there, for example {{"name": {json.dumps(o.name)}, "point_at": {json.dumps(target.name)}, "front": "x"}}')
+
+
+def _upright(o):
+    """The side of its own that points up, when one does to within 5 degrees. It may be any side: an imported model can stand on its y."""
+    bpy.context.view_layer.update()
+    turn = _world(o).to_3x3().normalized()
+    for i in range(3):
+        for sign in (1, -1):
+            side = mathutils.Vector([sign * (i == k) for k in range(3)])
+            if (turn @ side).z > math.cos(math.radians(5)):
+                return side
+    return None
+
+
+def _side_of(o, parts):
+    """For each part, how far out it sits along x and y of the thing, in shares of the thing's half size there. And that size."""
+    grown = _world(o).to_scale()
+    real = lambda v: mathutils.Vector([a * abs(b) for a, b in zip(v, grown)])  # along its own sides, in its real size
+    box = [real(c) for c in o.bound_box]
+    size = [max(c[i] for c in box) - min(c[i] for c in box) for i in range(3)]
+    half = [max(size[i], max(size[:2]) / 20, 1e-6) / 2 for i in (0, 1)]  # a sheet has no thickness to take shares of
+    middle, back = sum(box, mathutils.Vector()) / 8, _world(o).inverted_safe()
+    out = {}
+    for c in parts:
+        at = real(back @ _middle(c)) - middle
+        at = [at[k] / half[k] for k in (0, 1)]
+        i = 0 if abs(at[0]) > abs(at[1]) else 1
+        if abs(at[i]) > 0.5:  # else it sits near the middle and tells nothing
+            out[c] = ("-" if at[i] < 0 else "") + "xy"[i], abs(at[1 - i]) > 0.8 * abs(at[i])
+    return out, size
+
+
+def _front_of(o, front):
+    """The side a call means by front: an axis, or the name of the part that sits there."""
+    part = bpy.data.objects.get(front)
+    side = front.lower().lstrip("+")  # X and +x are x, unless a part is called that
+    if side in FRONTS and (part is None or front == side):
+        return side
+    if part is None or part == o:
+        raise OpError(f"front must be one of {', '.join(FRONTS)}, or the name of a part of it. {_tell_sides(o)}Nothing was changed")
+    if part not in o.children_recursive:
+        raise OpError(f"{front} is not a part of {o.name}: it would stay behind when {o.name} turns, so it can't say which side is the front. {_tell_sides(o)}Nothing was changed")
+    side, corner = _side_of(o, [part])[0].get(part, (None, False))
+    if side is None or corner:
+        raise OpError(f"{front} sits {'at a corner' if corner else 'near the middle'} of {o.name}, so it doesn't say which side is the front. Give front as x, -x, y or -y. Nothing was changed")
+    return side
+
+
+def _tell_sides(o):
+    """In words: what tells the sides of a thing apart, so that its front can be named. Its parts, else its length."""
+    found, size = _side_of(o, o.children_recursive[:200])
+    sides = {}
+    for c, (side, _) in found.items():
+        sides.setdefault(side, []).append(c.name)
+    if sides:
+        return "Its parts: " + "; ".join(f"{_some(names, ', ')} on its {side} side" for side, names in sorted(sides.items())) + ". "
+    i = 0 if size[0] > size[1] else 1
+    return f"It is longest along {'xy'[i]}. " if size[i] > 1.2 * size[1 - i] else ""
 
 
 def _middle(x):
@@ -1209,6 +1299,7 @@ def op_transform(args):
         raise OpError(f"{o.name} shares its {'mesh' if o.type == 'MESH' else 'shape'} with {next((x.name for x in bpy.data.objects if x != o and x.data == o.data), 'something else')}, "
                       "so apply would change that too. Nothing was changed. Leave apply out, or make a copy of its own first: add_primitive with kind copy")
     was, stood = _pose_of(o), _stood_on(o, args)
+    upright = _upright(o) if "rotation_deg" in args and o.type not in ("CAMERA", "LIGHT") else None
     moves = any(k in args for k in ("location", "move_by", "bottom", "on"))
     inside, met = (_inside(o), _runs_into(o)) if moves else ([], {})
     met = [n for n in met if not _same_box(_sides(o), _sides(bpy.data.objects[n]))]  # a copy on top of its twin is not where it belongs
@@ -1232,6 +1323,12 @@ def op_transform(args):
     out["changed"] = _changes(_said(was), _said(_pose_of(o)))
     if faces:
         out["faces"] = faces
+    if upright:
+        bpy.context.view_layer.update()
+        lean = math.degrees((_world(o).to_3x3().normalized() @ upright).angle(mathutils.Vector((0, 0, 1)), 0))
+        if lean > 30:
+            out["tipped"] = (f"the side of it that was up now leans {lean:.3g} degrees. The numbers in rotation_deg turn it about x, y and z: only z turns it on the spot. "
+                             "If it was meant to face something, undo this and use point_at with the name of that thing")
     if had and "scale" in out["changed"] and "rotation_deg" not in args:
         bpy.context.view_layer.update()
         now = _sides(o)
@@ -1251,7 +1348,7 @@ def op_transform(args):
         _select_only([o])
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         if baked:
-            out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1"
+            out["applied"] = "the mesh itself was rewritten: its points now hold the turn and scale, and rotation is 0 and scale 1. A change stays without apply, so leave it out unless the mesh itself should change"
     if inside and "location" in out["changed"]:
         names = [x.name for x in inside]
         out["left_behind"] = (f"{', '.join(names[:4])}{f' and {len(names) - 4} more' if len(names) > 4 else ''} was inside {o.name}, is not attached to it and did not move. "
@@ -1309,18 +1406,28 @@ RULES_OUT = set("""not no don dont doesn isn never nothing except excluding with
     else rest leave keep save spare stay stays touch move swap replace paint recolor turn make put bring change rename hide copy
     next beside behind near nearest closest under beneath below above over between around opposite against after before""".split())
 # Words around a name that say nothing about which one is meant.
-PLAIN_WORDS = set("""a an the this that it its is s t i m we you me my our your one ones thing things object objects of from in on out away off
+PLAIN_WORDS = set("""a an the this that it its is s t i m they are re ve ll be been he she we you me my our your one ones thing things object objects of from in on out away off
     up and to for please can could would will want need just now then so also get got go goes gone rid take taking remove removed
     removing delete deleted deleting erase drop throw scrap lose clear scene picture here there anymore longer way colored coloured
     color colour called named has have had must should only let lets hey hi ok okay thanks thank quickly quick simply ugly horrible stupid
     silly""".split())
 GOING = set("go goes gone going take taken remove removed delete deleted erase lose drop throw scrap clear vanish disappear".split())
 UNWANTED = r"\b(?:don.?t|do not|no longer|not)\s+(?:really\s+)?(?:want|need|like)\b"
+# After a question these are an answer that the server can't check itself: a yes, a place or a size.
+ANSWERS = (SIDES - HUES - set("first old new gray dark light".split())) | set("""yes yeah yep yup sure correct exactly confirmed front rear closer closest farther farthest leftmost rightmost
+    big bigger biggest small smaller smallest large larger largest little tall taller tallest short shorter shortest tiny huge wide wider widest
+    narrow thin thinner thinnest thick thicker thickest long longest high higher highest low lowest""".split())
+WITH_A_PART = r"\bwith\s+(?:(?:a|an|the|its)\s+)?([^\W\d_]+)\s+[^\W\d_]+\b"
 CROWD = 100  # more look-alikes than this are a crowd, and one out of it was picked on purpose
 
 
 def _paint_word(o):
     return next((c for s in getattr(o, "material_slots", []) if s.material and (c := _mat_color(s.material))), "")
+
+
+def _all_paint(o):
+    """The words for every color it wears."""
+    return set().union(*(_tokens(_mat_color(s.material) or "") for s in getattr(o, "material_slots", []) if s.material))
 
 
 def _tokens(text):
@@ -1330,11 +1437,17 @@ def _tokens(text):
 def _unsettled(said, before, group, mine):
     """Why a person's words don't settle that these of a group are the ones to delete, or None when they do.
 
-    before: their words that were turned down already. Only something new in the words is an answer.
+    before: their words that were turned down already. Only a yes, a place or a size that is new in the words is an answer.
     """
     plain = re.sub(UNWANTED, " ", said.lower())  # "I don't want the red one": it may go. "I don't want it to go": it may not
-    words = _tokens(said if _tokens(plain) & GOING else plain)
+    text = said.lower() if _tokens(plain) & GOING else plain
     known = {o: _tokens(o.name) | _tokens(_paint_word(o)) for o in group}
+    # "The stool with the red seat" tells it by its color, unless another of them has that color somewhere too.
+    for part in re.finditer(WITH_A_PART, text):
+        hue = _tokens(part[1])
+        if hue <= HUES and sum(hue <= _all_paint(o) for o in group) == 1:
+            text = text.replace(part[0], " " + part[1] + " ")
+    words = _tokens(text)
     every, shared = set.union(*known.values()), set.intersection(*known.values())
     told = f'. "{said[:80]}" '
     if words & RULES_OUT - every:
@@ -1342,15 +1455,23 @@ def _unsettled(said, before, group, mine):
     several = {w for w in words if w.endswith("s") and w not in every and (w[:-1] in every or w[:-2] in every)}
     many, any_one = bool(words & MANY_WORDS or several), bool(words & ANY_WORDS)
     if len(mine) > 1 and (any_one or not many):
-        return told + f"sounds like one thing, and this would delete {len(mine)}"
+        return told + f"sounds like one thing, and this would delete {len(mine)}. If they said all, said must hold that too: copy their whole sentence"
     telling = words & (every - shared) | words & HUES
     fits = [o for o in group if telling <= known[o]]
-    new = words - PLAIN_WORDS - shared - several - _tokens(before) if before else set()
+    new = (words & ANSWERS) - PLAIN_WORDS - shared - _tokens(before) if before.strip() else set()
     unread = sorted(words - PLAIN_WORDS - MANY_WORDS - ANY_WORDS - several - every)
     if set(fits) == set(mine):
-        return told + f"may mean something else: {', '.join(unread[:4])}" if unread and not new else None
+        if unread and not new:
+            return told + (f"fits only {_some([o.name for o in mine], ' and ')}, but the server can't read: {', '.join(unread[:4])}. "
+                           "If that only describes it, ask the person yes or no whether it goes")
+        return None
     if any_one and set(mine) <= set(fits):
         return None
+    if many and set(mine) < set(fits):
+        return told + f"means all {len(fits)} of them. If so, send a delete for each in one batch, all with this said: {', '.join(o.name for o in fits)}"
+    if not (telling or many or new) and unread:
+        return told + (f"fits {_some([o.name for o in fits], ' and ')} by name and color, and the server can't read: {', '.join(unread[:4])}. "
+                       f"If that means {mine[0].name}, ask the person yes or no whether it goes")
     if telling or many or not new:
         return told + f"fits {_some([o.name for o in fits], ' and ') or 'none of them'}"
     return None  # their answer to the question is a place or a size, which only a look can check
@@ -1407,7 +1528,7 @@ def op_which_one(args):
             continue
         paint = lambda o: _paint_word(o) and _paint_word(o) + ", "
         shown = sorted(g, key=lambda o: len(g) > 6 and o.name not in names)  # a list that is cut still shows those the call names
-        told["groups"].append("It could be " + _some([f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in shown], " or ") + why)
+        told["groups"].append(why[2:] if "but the server can't read" in why else "It could be " + _some([f"{o.name} ({paint(o)}at {', '.join(f'{v:.3g}' for v in _world(o).translation)})" for o in shown], " or ") + why)
         told["doubted" if gone(g) else "asked"] += [o.name for o in g]
         told["judged"] |= bool(why)
     told["groups"] = told["groups"][:4]
@@ -1888,6 +2009,33 @@ def _import_splat(path, ext):
         raise
 
 
+def import_gltf(path):
+    """Bring in a glTF model. A file can hold values for the scene itself, and Blender would write them over the open scene's own."""
+    scene = _scene()
+    had = scene_values(scene)
+    off = {"import_scene_extras": False} if "import_scene_extras" in bpy.ops.import_scene.gltf.get_rna_type().properties else {}
+    try:
+        return bpy.ops.import_scene.gltf(filepath=path, **off)
+    finally:
+        if not off:  # an older importer has no such choice
+            put_scene_values(scene, had)
+
+
+def scene_values(scene):
+    """The custom values of a scene as plain data, to compare and to put back."""
+    return {k: v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v for k, v in scene.items()}
+
+
+def put_scene_values(scene, had):
+    """Make the custom values of a scene what they were. One that did not change is not written."""
+    now = scene_values(scene)
+    for k in set(now) - set(had):
+        del scene[k]
+    for k, v in had.items():
+        if k not in now or type(now[k]) is not type(v) or now[k] != v:
+            scene[k] = v
+
+
 def op_import_model(args):
     path = _path(args, "path", IMPORT_EXT, must_exist=True)
     ext = os.path.splitext(path)[1].lower()
@@ -1895,7 +2043,7 @@ def op_import_model(args):
         return _import_splat(path, ext)
     before = set(bpy.data.objects.keys())
     if ext in (".glb", ".gltf"):
-        bpy.ops.import_scene.gltf(filepath=path)
+        import_gltf(path)
     elif ext == ".obj":
         bpy.ops.wm.obj_import(filepath=path)
     elif ext == ".fbx":
@@ -2602,9 +2750,22 @@ OPS.update(ops_exact.OPS)
 from . import ops_water  # noqa: E402  before buildings, so that a list of them reads the water first
 
 from . import ops_building  # noqa: E402
+from . import ops_caves  # noqa: E402,F401  before roads, which may run up to a cave
+from . import ops_routes  # noqa: E402,F401  last of the lists, because a route goes round everything the others make
+from . import ops_traffic  # noqa: E402,F401  after the roads it runs on
+from . import ops_people  # noqa: E402,F401  after the cars they look out for
+from . import ops_ecology  # noqa: E402,F401
+from . import ops_scans  # noqa: E402,F401
+from . import ops_views  # noqa: E402
+from . import ops_fauna  # noqa: E402,F401  after everything that stands still, because animals keep clear of all of it
 
 OPS.update(ops_building.OPS)
 OPS.update(ops_water.OPS)
+OPS.update(ops_views.OPS)
+
+from . import ops_kits, ops_sketch  # noqa: E402  after every list a world plan can hold
+
+OPS.update({**ops_kits.OPS, **ops_sketch.OPS})
 
 from . import ops_space  # noqa: E402
 

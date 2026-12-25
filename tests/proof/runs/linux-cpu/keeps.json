@@ -1,9 +1,9 @@
 {
  "suite": "tests/keeps.py",
  "command": "python3 tests/keeps.py run target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 13:06 UTC",
- "seconds": 775,
- "commit": "6d33672be5e5",
+ "date": "2026-12-25 09:22 UTC",
+ "seconds": 752,
+ "commit": "475e616ce19e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "f57cbfa963642802",
- "product": "0d053c45844ddac5",
+ "tests": "8d0e6d9147408821",
+ "product": "1a06223189fc6630",
  "calls": 3748,
  "refused": 47,
  "claims": [

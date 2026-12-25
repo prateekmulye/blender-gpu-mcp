@@ -1,6 +1,6 @@
 ./addon/gpu_mcp_bridge/ops_face.py:381: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-........00:04.453  blend            | Read blend: "TMP/bgmcp-rig-siioxjjz/x.blend"
+........00:07.213  blend            | Read blend: "TMP/bgmcp-rig-dvi21mq7/x.blend"
 .../tmp/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
@@ -9,7 +9,7 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-...../addon/gpu_mcp_bridge/ops.py:2258: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+...../addon/gpu_mcp_bridge/ops.py:2406: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
 control rig: 230 bones, rest pose moved 0.0005 mm
 control rig: 230 bones, rest pose moved 0.0025 mm
@@ -24,17 +24,17 @@ Run on the controls, arms ik legs fk: within 0.06 mm, 0.00 degrees
 walk with 2252 keys instead of 5354: within 3.42 mm
 INFO Draco is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-12:59:46 | INFO: Starting glTF 2.0 export
-12:59:46 | INFO: Extracting primitive: AnnBody
-12:59:46 | INFO: Primitives created: 4
-12:59:46 | INFO: Extracting primitive: AnnHead
-12:59:46 | INFO: Primitives created: 5
-12:59:46 | INFO: Extracting primitive: Cube
-12:59:46 | INFO: Primitives created: 1
-12:59:47 | INFO: Finished glTF 2.0 export in 0.5009913444519043 s
+09:21:07 | INFO: Starting glTF 2.0 export
+09:21:07 | INFO: Extracting primitive: AnnBody
+09:21:07 | INFO: Primitives created: 4
+09:21:07 | INFO: Extracting primitive: AnnHead
+09:21:07 | INFO: Primitives created: 5
+09:21:07 | INFO: Extracting primitive: Cube
+09:21:07 | INFO: Primitives created: 1
+09:21:08 | INFO: Finished glTF 2.0 export in 0.5816490650177002 s
 ......
 ----------------------------------------------------------------------
-Ran 21 tests in 23.765s
+Ran 21 tests in 28.102s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
@@ -47,20 +47,20 @@ Reloading external metarigs...
 Fetch rig.
 Clear rig animation data.
 Create widgets collection: 0.001
-Duplicate rig: 0.016
-Instantiate rigs: 0.007
+Duplicate rig: 0.010
+Instantiate rigs: 0.003
 Initialize rigs: 0.001
 Prepare bones: 0.002
-Generate bones: 5.637
-Parent bones: 0.038
-Configure bones: 0.040
-Preapply bones: 0.014
+Generate bones: 5.351
+Parent bones: 0.032
+Configure bones: 0.029
+Preapply bones: 0.011
 Apply bones: 0.006
-Rig bones: 0.037
+Rig bones: 0.036
 Generate widgets: 0.030
-Assign layers: 0.038
-Finalize: 0.046
-The rest: 0.054
+Assign layers: 0.037
+Finalize: 0.045
+The rest: 0.037
 Info: Successfully generated: "rig"
 Rigify human: 706 bones, 1.50 m tall
 Reloading external rigs...
@@ -68,19 +68,19 @@ Reloading external metarigs...
 Fetch rig.
 Clear rig animation data.
 Create widgets collection: 0.001
-Duplicate rig: 0.027
-Instantiate rigs: 0.002
-Initialize rigs: 0.001
+Duplicate rig: 0.015
+Instantiate rigs: 0.001
+Initialize rigs: 0.000
 Prepare bones: 0.001
-Generate bones: 0.033
-Parent bones: 0.019
-Configure bones: 0.027
-Preapply bones: 0.007
-Apply bones: 0.005
-Rig bones: 0.034
-Generate widgets: 0.048
-Assign layers: 0.037
-Finalize: 0.036
-The rest: 0.049
+Generate bones: 0.021
+Parent bones: 0.015
+Configure bones: 0.017
+Preapply bones: 0.004
+Apply bones: 0.004
+Rig bones: 0.022
+Generate widgets: 0.044
+Assign layers: 0.041
+Finalize: 0.057
+The rest: 0.046
 Info: Successfully generated: "rig"
 Rigify horse: 454 bones, 1.50 m tall

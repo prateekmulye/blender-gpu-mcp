@@ -10,122 +10,18 @@ person: nobody has tried this by hand here. Without a screen it needs Xvfb. Uses
 import json
 import os
 from pathlib import Path
-import shutil
 import signal
 import subprocess
 import sys
-import tempfile
 import time
 
-screen = None
-if sys.platform == "linux" and not os.environ.get("DISPLAY"):
-    if not shutil.which("Xvfb"):
-        sys.exit("needs a screen or Xvfb")
-    screen = subprocess.Popen(["Xvfb", "-displayfd", "1", "-screen", "0", "1280x720x24", "-nolisten", "tcp"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-    os.environ["DISPLAY"] = ":" + screen.stdout.readline().strip()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from desk import BLENDER as blender
+from desk import Desk, screen
 
-exe = str(Path(sys.argv[1]).resolve())
-app = "/Applications/Blender.app/Contents/MacOS/Blender"
-blender = os.environ.get("BLENDER_PATH") or (app if Path(app).is_file() else "blender")
-top = Path(tempfile.mkdtemp(prefix="live-hands-"))
-ws, desk = top / "ws", top / "desk"
-desk.mkdir()
-env = {k: v for k, v in os.environ.items() if k != "BGMCP_HEADLESS"}
-env.update(HOME=str(top), XDG_CONFIG_HOME=str(top / "config"))
-
-(desk / "artist.py").write_text(f"""
-import bpy, json, os, traceback
-DESK = {str(desk)!r}
-def view():
-    for w in bpy.context.window_manager.windows:
-        for a in w.screen.areas:
-            if a.type == 'VIEW_3D':
-                return dict(window=w, area=a, region=next(r for r in a.regions if r.type == 'WINDOW'))
-def key(kind, value='PRESS', **k):
-    v = view(); r = v['region']
-    v['window'].event_simulate(kind, value, x=k.get('x', r.x + r.width // 2), y=k.get('y', r.y + r.height // 2))
-def tick():
-    job = os.path.join(DESK, 'job.py')
-    if os.path.exists(job):
-        code = open(job).read(); os.remove(job); g = dict(bpy=bpy, view=view, key=key, said=None)
-        try:
-            exec(code, g); out = dict(ok=True, said=g['said'])
-        except Exception:
-            out = dict(ok=False, said=traceback.format_exc())
-        with open(os.path.join(DESK, 'part'), 'w') as f:
-            json.dump(out, f)
-        os.replace(os.path.join(DESK, 'part'), os.path.join(DESK, 'done.json'))
-    return 0.05
-bpy.app.timers.register(tick, persistent=True)
-""")
-start = desk / "blender"
-drawn = "--gpu-backend opengl " if sys.platform == "linux" else ""  # software Vulkan crashes Blender after a while, see in_window.py
-start.write_text(f'#!/bin/sh\nexec "{blender}" {drawn}--enable-event-simulate --factory-startup --python "{desk}/artist.py" "$@"\n')
-start.chmod(0o755)
-
-
-def artist(code):
-    (desk / "part.py").write_text(code)
-    os.replace(desk / "part.py", desk / "job.py")
-    done, until = desk / "done.json", time.time() + 60
-    while not done.exists():
-        assert time.time() < until, f"the artist's step did not run: {code}"
-        time.sleep(0.02)
-    out = json.loads(done.read_text())
-    done.unlink()
-    assert out["ok"], out["said"]
-    return out["said"]
-
-
-class Server:
-    def __init__(self, *more):
-        self.p = subprocess.Popen([exe, "serve", "--blender", str(start), "--workspace", str(ws), "--toolsets", "all", *more],
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
-        self.n = 0
-        self.rpc("initialize", protocolVersion="2025-11-25", capabilities={}, clientInfo={"name": "hands", "version": "0"})
-
-    def send(self, method, **params):
-        self.n += 1
-        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params}) + "\n")
-        self.p.stdin.flush()
-
-    def answer(self):
-        while True:
-            line = self.p.stdout.readline()
-            assert line, "the server closed"
-            m = json.loads(line)
-            if m.get("id") == self.n:
-                return m
-
-    def rpc(self, method, **params):
-        self.send(method, **params)
-        return self.answer()
-
-    def try_(self, tool, /, **args):
-        r = self.rpc("tools/call", name=tool, arguments=args)["result"]
-        return not r["isError"], r["content"][0]["text"]
-
-    def do(self, tool, /, **args):
-        ok, text = self.try_(tool, **args)
-        assert ok, f"{tool}: {text}"
-        return text
-
-    def no(self, tool, /, **args):
-        ok, text = self.try_(tool, **args)
-        assert not ok, f"{tool} should be refused: {text}"
-        return text
-
-    def place(self, name):
-        return next((o["location"] for o in json.loads(self.do("list_objects").split("\n")[-1])["objects"] if o["name"] == name), None)
-
-    def quit(self):
-        self.p.stdin.close()
-        self.p.wait(60)
-
-
-def pids():
-    out = subprocess.run(["ps", "-eo", "pid,args"], capture_output=True, text=True).stdout
-    return [int(x.split()[0]) for x in out.splitlines() if str(ws) in x and "headless.py" in x]
+shown = screen()
+d = Desk(sys.argv[1])
+ws, desk, env, artist, pids, Server = d.ws, d.desk, d.env, d.artist, d.pids, d.server
 
 
 def check(what, ok, got=""):
@@ -293,6 +189,22 @@ try:
     check("and no longer says that the assistant has finished", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._v.over") is None)
     check("and the view goes on following", artist("import sys\nw = sys.modules['gpu_mcp_bridge.watch']\nprint('nobody may be listening any more')\nsaid = [bpy.app.timers.is_registered(w._tick), w._v.failed]") == [True, None])
 
+    artist("import bpy, sys\nw = sys.modules['gpu_mcp_bridge.watch']\nw._v.hands = 0\nif bpy.context.scene.camera is None:\n    c = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye'))\n    bpy.context.scene.collection.objects.link(c)\n    bpy.context.scene.camera = c\nw._through(w._v, True)")
+    check("the view is the camera's", artist("import sys\nsaid = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d.view_perspective") == "CAMERA")
+    artist("import bpy, sys\nsys.modules['gpu_mcp_bridge.watch'].point_at(bpy.context, [bpy.data.objects['Cone']])")
+    # Measured to the middle of what is seen: the artist's edit above moved points of the cone away from its origin.
+    seen = ("import bpy, sys\nfrom mathutils import Vector\no = bpy.data.objects['Cone']\nr = sys.modules['gpu_mcp_bridge.watch']._spot()[3].region_3d\n"
+            "said = [r.view_perspective, (r.view_location - o.matrix_world @ (sum((Vector(c) for c in o.bound_box), Vector()) / 8)).length]")
+    shown_at, far = time.time(), ["", 99]
+    while time.time() - shown_at < 20 and not (far[0] == "PERSP" and far[1] < 0.5):  # it glides, and slowly where drawing is slow
+        time.sleep(0.5)
+        far = artist(seen)
+    check("Show me where leaves the camera and goes there", far[0] == "PERSP" and far[1] < 0.5, far)
+    time.sleep(max(0, shown_at + 12 - time.time()))  # the view goes back to the whole scene 8 seconds after a change, and House had just moved
+    far = artist(seen)
+    check("and stays there, though something had changed just before", far[0] == "PERSP" and far[1] < 0.5, far)
+    s.do("list_objects")
+
     # Blender can be busy for long, drawing a heavy scene or doing what the artist asked. It used to be closed after 60 seconds.
     (desk / "part.py").write_text("import time\ntime.sleep(75)")
     os.replace(desk / "part.py", desk / "job.py")
@@ -330,8 +242,6 @@ try:
     s.quit()
     print("all passed")
 finally:
-    for pid in pids():
-        os.kill(pid, signal.SIGKILL)
-    shutil.rmtree(top, ignore_errors=True)
-    if screen:
-        screen.terminate()
+    d.close()
+    if shown:
+        shown.terminate()

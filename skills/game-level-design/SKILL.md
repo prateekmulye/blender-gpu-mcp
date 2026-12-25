@@ -43,7 +43,7 @@ Put a magenta "Player Scale" capsule in every gray-box so everyone sees scale.
 
 ## Review renders
 
-- Top-down map: `set_camera` with `{"location":[0,0,60],"target":[0,0,0],"projection":"orthographic","ortho_scale":36}`, then `render` square.
+- Top-down map: `set_camera` with `{"location":[0,0,60],"target":[0,0,0],"projection":"orthographic","ortho_scale":36}`, then `render` square. For a map to scale, with the front and side views in line, use `view_render` with `kind` plan.
 - Player-eye views: `set_camera` at 1.6 m height from each spawn, `lens_mm` 24-28.
 - Gray-box lighting that keeps colours readable: `light_rig` with `{"preset":"outdoor","target":"Floor","power":0.5}` and a gradient `world_sky` with `strength` 0.4.
 

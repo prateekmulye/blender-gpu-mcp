@@ -1,0 +1,68 @@
+{
+ "suite": "tests/routes_e2e.py",
+ "command": "python3 tests/routes_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 09:21 UTC",
+ "seconds": 41,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "41dcb3e954b2cef8",
+ "product": "1a06223189fc6630",
+ "calls": 18,
+ "refused": 1,
+ "claims": [
+  {
+   "claim": "A road goes round a boulder that an artist put on it in plain Blender",
+   "line": "assert after[\"from_boulder_m\"] > 3.2, after",
+   "times": 1,
+   "checks": [
+    {
+     "what": "after['from_boulder_m']",
+     "measured": 4.3,
+     "is": ">",
+     "limit": 3.2
+    }
+   ]
+  },
+  {
+   "claim": "Boulder and the bridge rail lifted by hand stay exactly where the artist left them while the road moves",
+   "line": "assert (after[\"boulder\"], after[\"rail\"]) == (before[\"boulder\"], before[\"rail\"]), \"hand work changed\"",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(after['boulder'], after['rail'])",
+     "measured": [
+      [
+       -49.884,
+       28.896,
+       -2.3464
+      ],
+      [
+       -9.186,
+       38.43,
+       -0.73505
+      ]
+     ],
+     "is": "==",
+     "limit": [
+      [
+       -49.884,
+       28.896,
+       -2.3464
+      ],
+      [
+       -9.186,
+       38.43,
+       -0.73505
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

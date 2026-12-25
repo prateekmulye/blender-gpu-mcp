@@ -47,6 +47,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   cargo build --locked
   python3 tests/live.py target/debug/blender-gpu-mcp
   python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
+  python3 tests/answers_e2e.py target/debug/blender-gpu-mcp   # yes, no and take it back, pressed in one of two open Blenders
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"
   python3 tests/skills_check.py --schemas "$ws/tools.json"   # every skill example matches a real schema
@@ -56,6 +57,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
       if [[ -x "$app/Contents/MacOS/Blender" ]]; then export BLENDER_PATH="$app/Contents/MacOS/Blender"; break; fi
     done
   fi
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/answers.py   # the Assistant tab: yes, no, leave a part out
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/scene_state.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_math.py
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/motion_blender.py
@@ -127,6 +129,24 @@ if [[ "${1:-}" == "--e2e" ]]; then
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/weather.py   # rain, snow and wind over an editable world, and that they move nothing
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py   # what a rendered pond shows against Snell and Fresnel, falls, lakes and rings
   python3 tests/water_e2e.py target/debug/blender-gpu-mcp "$ws/water"   # a dam and a waterfall added after an artist worked on the banks
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/caves.py   # caves and tunnels: no gap between ground and rock, headroom, sculpting kept
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/ecology.py   # woods over the years: the same trees grown older, clearings that grow back, hand edits kept
+  python3 tests/ecology_e2e.py target/debug/blender-gpu-mcp "$ws/ecology"   # a wood fifteen years after an artist moved one tree and felled another
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/traffic.py   # cars: apart, on their lane, all wheels down, queues at red that clear
+  python3 tests/traffic_e2e.py target/debug/blender-gpu-mcp "$ws/traffic"   # cars after an artist reshaped the body and painted it
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/people.py   # people on foot: apart, feet still, a queue that moves up, nobody before a car
+  python3 tests/people_e2e.py target/debug/blender-gpu-mcp "$ws/people"   # people after an artist reshaped the figure and bent a way
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/animals.py   # fish and birds: under water, apart, still feet, any frame alone
+  python3 tests/animals_e2e.py target/debug/blender-gpu-mcp "$ws/animals"   # fish and birds after an artist bent a way and reshaped a body
+  python3 tests/caves_e2e.py target/debug/blender-gpu-mcp "$ws/caves"   # a tunnel after an artist heaped earth at its mouth
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/routes.py   # roads and trails walked over the meshes: steepness, bends, shore, headroom
+  python3 tests/routes_e2e.py target/debug/blender-gpu-mcp "$ws/routes"   # a road sent round a boulder that an artist put on it
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/maps.py   # real elevation maps, surveyed roads and streams, scans, against PROJ and known points
+  python3 tests/maps_e2e.py target/debug/blender-gpu-mcp "$ws/maps"   # a real place changed after an artist worked on it and the map's files are gone
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/views.py   # plans to scale, panoramas, fisheye and pictures for two eyes, against known places
+  python3 tests/views_e2e.py target/debug/blender-gpu-mcp "$ws/views"   # a drawing measured with a ruler, before and after a wall is moved
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/kits.py   # kits made in one project and used in another, damaged ones, and layouts read from a drawing
+  python3 tests/kits_e2e.py target/debug/blender-gpu-mcp "$ws/kits"   # two people with a server each: one packs a yard, the other redraws it, offline
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/look.py   # changes in front of a hand-made material
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/exact.py   # one point by a millimetre, and out again alone

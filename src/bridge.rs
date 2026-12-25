@@ -311,6 +311,106 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_building.py"),
     ),
     (
+        "cave_math.py",
+        include_str!("../addon/gpu_mcp_bridge/cave_math.py"),
+    ),
+    (
+        "ops_caves.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_caves.py"),
+    ),
+    (
+        "fauna_math.py",
+        include_str!("../addon/gpu_mcp_bridge/fauna_math.py"),
+    ),
+    (
+        "fauna_build.py",
+        include_str!("../addon/gpu_mcp_bridge/fauna_build.py"),
+    ),
+    (
+        "ops_fauna.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_fauna.py"),
+    ),
+    (
+        "ecology_math.py",
+        include_str!("../addon/gpu_mcp_bridge/ecology_math.py"),
+    ),
+    (
+        "ops_ecology.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_ecology.py"),
+    ),
+    (
+        "traffic_math.py",
+        include_str!("../addon/gpu_mcp_bridge/traffic_math.py"),
+    ),
+    (
+        "traffic_build.py",
+        include_str!("../addon/gpu_mcp_bridge/traffic_build.py"),
+    ),
+    (
+        "ops_traffic.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_traffic.py"),
+    ),
+    (
+        "people_math.py",
+        include_str!("../addon/gpu_mcp_bridge/people_math.py"),
+    ),
+    (
+        "people_steps.py",
+        include_str!("../addon/gpu_mcp_bridge/people_steps.py"),
+    ),
+    (
+        "people_build.py",
+        include_str!("../addon/gpu_mcp_bridge/people_build.py"),
+    ),
+    (
+        "ops_people.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_people.py"),
+    ),
+    (
+        "map_math.py",
+        include_str!("../addon/gpu_mcp_bridge/map_math.py"),
+    ),
+    (
+        "map_files.py",
+        include_str!("../addon/gpu_mcp_bridge/map_files.py"),
+    ),
+    (
+        "ops_maps.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_maps.py"),
+    ),
+    (
+        "ops_scans.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_scans.py"),
+    ),
+    (
+        "kit_files.py",
+        include_str!("../addon/gpu_mcp_bridge/kit_files.py"),
+    ),
+    (
+        "ops_kits.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_kits.py"),
+    ),
+    (
+        "ops_sketch.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_sketch.py"),
+    ),
+    (
+        "ops_views.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_views.py"),
+    ),
+    (
+        "view_math.py",
+        include_str!("../addon/gpu_mcp_bridge/view_math.py"),
+    ),
+    (
+        "route_math.py",
+        include_str!("../addon/gpu_mcp_bridge/route_math.py"),
+    ),
+    (
+        "ops_routes.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_routes.py"),
+    ),
+    (
         "ops_space.py",
         include_str!("../addon/gpu_mcp_bridge/ops_space.py"),
     ),
@@ -377,6 +477,10 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
     (
         "ops_rig.py",
         include_str!("../addon/gpu_mcp_bridge/ops_rig.py"),
+    ),
+    (
+        "answers.py",
+        include_str!("../addon/gpu_mcp_bridge/answers.py"),
     ),
     ("front.py", include_str!("../addon/gpu_mcp_bridge/front.py")),
     ("hands.py", include_str!("../addon/gpu_mcp_bridge/hands.py")),

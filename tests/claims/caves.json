@@ -1,0 +1,82 @@
+[
+ {
+  "claim": "No gap: with the hole cut and the rock in place, every edge of ground and rock has a face on both sides, in six directions and on three grid sizes",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(len(open_edges(ground(), rock())), 0, turn)"
+ },
+ {
+  "claim": "A cave asked to be 3.2 m high is at least that from floor to roof all along, measured on the meshes",
+  "test": "tests/caves.py",
+  "line": "self.assertGreaterEqual(min(inside[:-30]), CAVE[\"height\"] - 0.02)"
+ },
+ {
+  "claim": "It is at least as wide as asked, rough walls and all",
+  "test": "tests/caves.py",
+  "line": "self.assertGreaterEqual(sum(got), CAVE[\"width\"] - 0.02)"
+ },
+ {
+  "claim": "One walks in from the meadow without a step of more than 12 cm",
+  "test": "tests/caves.py",
+  "line": "self.assertLess(float(np.abs(np.diff(z)).max()), 0.12)"
+ },
+ {
+  "claim": "Sculpting at the mouth stays, to a tenth of a millimetre",
+  "test": "tests/caves.py",
+  "line": "self.assertLess(float(np.abs(now.reshape(-1, 3) - co).max()), 1e-4)"
+ },
+ {
+  "claim": "Taking a cave out gives the ground back byte for byte",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(digest(ground()), was)"
+ },
+ {
+  "claim": "On a ground of a million points a tunnel takes under 20 seconds",
+  "test": "tests/caves.py",
+  "line": "self.assertLess(time.perf_counter() - t, 20)"
+ },
+ {
+  "claim": "Bushes keep out of the mouth",
+  "test": "tests/caves.py",
+  "line": "self.assertGreater(float(np.abs(rel[ahead] @ [-d[1], d[0]]).min()), CAVE[\"width\"] / 2)"
+ },
+ {
+  "claim": "The same holds in the saved file, read in plain Blender without the add-on",
+  "test": "tests/caves_e2e.py",
+  "line": "assert made[\"torn\"] == 0 and made[\"hidden\"] > 10 and made[\"points\"] == hill[\"points\"], made"
+ },
+ {
+  "claim": "Earth heaped at a mouth and a ledge pulled out inside, both by hand in plain Blender, are still there after the assistant's next change",
+  "test": "tests/caves_e2e.py",
+  "line": "assert kept[\"ledge\"] == before[\"ledge\"] and abs(kept[\"ground_z\"] - before[\"ground_z\"]) < 0.01, kept"
+ },
+ {
+  "claim": "A sharp turn is made wide enough that no part of the floor folds over, and the plan says how far that is from the place asked for",
+  "test": "tests/caves.py",
+  "line": "self.assertTrue(any(\"den\" in n and \"turn\" in n for n in got[\"notes\"]), got[\"notes\"])"
+ },
+ {
+  "claim": "Where a cave has no room to turn, the plan asks and nothing is dug",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual([c[\"kind\"] for c in got[\"conflicts\"]], [\"sharp_turn\"], got[\"conflicts\"])"
+ },
+ {
+  "claim": "A road or path runs up to a mouth without digging away the hill above it: where the rock over the cave is thinnest it stays as thick as it was",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(state(\"den\")[\"rock_above_m\"], above, kind)  # the hill over the mouth was not dug away for it"
+ },
+ {
+  "claim": "A tunnel whose two mouths lie too far apart in height to be walked is asked about",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual([c[\"kind\"] for c in got], [\"too_steep\"], got)"
+ },
+ {
+  "claim": "A gravel road that ends before a cave gets lost in the earth: at its very end nothing of it stands out, and there is no straight edge",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(rows[:2].sum(), 0)  # nothing of it stands out at its very end"
+ },
+ {
+  "claim": "People and cars stand on the earth where the gravel fades, within 3.5 and 4.5 cm",
+  "test": "tests/caves.py",
+  "line": "self.assertGreater(min(low), -deep, kind)"
+ }
+]

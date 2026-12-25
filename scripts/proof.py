@@ -81,8 +81,17 @@ def test_files(name, path):
     """The files whose change makes a record old."""
     if name == "cargo":
         return [*(ROOT / "src").glob("**/*.rs"), ROOT / "tests" / "catalog.rs"]
-    folder = path.with_suffix("")
-    return [path, *folder.glob("*.py")]
+    folder, tests, text = path.with_suffix(""), ROOT / "tests", path.read_text(encoding="utf-8")
+    known = {p for p, _args in suites().values()}
+    helpers = []
+    every = [p for p in tests.glob("**/*.py") if p not in known]
+    for name in {p.name for p in every if p.stem in text}:
+        same = [p for p in every if p.name == name]
+        far = [p for p in same if f'"{name}"' in text and (p.parent == tests or p.parent.name in text) or p.parent == tests and re.search(rf"^(from|import) {p.stem}\b", text, re.M)]
+        # several folders have a hands.py: the one whose folder is written right before it is meant, if there is one
+        near = [p for p in far if re.search(rf'"{re.escape(p.parent.name)}"\s*[,/]\s*"{re.escape(name)}"', text)]
+        helpers += near or far
+    return list({path, *folder.glob("*.py"), *helpers})
 
 
 def product():
@@ -247,7 +256,7 @@ def listed(exe):
 REPO = "https://github.com/prateekmulye/blender-gpu-mcp/blob/main/"
 AREAS = {"core": "Everyday work", "safety": "Safety", "engines": "Game engines", "gpu": "Graphics chip", "any-model": "Works with small models", "precision": "Precision modeling",
          "handoff": "AI video handoff", "together": "Everything in one scene", "impossible": "Impossible geometry", "motion": "Character motion", "rigging": "Character rigs", "crowds": "Crowds", "fluids": "Water, smoke and light",
-         "destruct": "Destruction", "matter": "Natural physics", "vehicles": "Vehicles", "editable": "Editable worlds", "buildings": "Buildings and small towns", "water": "Rivers, lakes, waterfalls and dams", "layout": "Placing and checking a scene", "space": "Planets and beyond", "effects": "Clothes, marks, sound and scopes", "footage": "Footage tracking and cut-outs", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
+         "destruct": "Destruction", "matter": "Natural physics", "vehicles": "Vehicles", "editable": "Editable worlds", "buildings": "Buildings and small towns", "water": "Rivers, lakes, waterfalls and dams", "routes": "Roads and trails", "caves": "Caves and tunnels", "answers": "Answering the assistant inside Blender", "layout": "Placing and checking a scene", "space": "Planets and beyond", "effects": "Clothes, marks, sound and scopes", "footage": "Footage tracking and cut-outs", "surface": "Materials and textures", "brushes": "Brushes", "style": "Styles", "worlds": "Landscapes and cities", "micro": "Microscopic worlds", "interchange": "Studio file exchange", "editorial": "Editing programs"}
 WORDS = {"<": "limit: under", "<=": "limit: at most", ">": "limit: over", ">=": "limit: at least", "==": "must be", "!=": "must not be", "in": "must be one of", "is": "must be"}
 
 
@@ -315,9 +324,14 @@ def evidence():
     return out
 
 
-def title(m, book):
-    who = next(iter(book.values()))["machine"]
+def title(row):
+    who = row["machine"]
     return f"{who['system']}, {who['cpu']}, Cycles on {who['cycles']}, {who['blender']}"
+
+
+def made_on(book):
+    """The computers behind one set of records, the one with the most tests first: [(title, tests)]."""
+    return Counter(title(r) for _name, r in sorted(book.items())).most_common()
 
 
 def md(text):
@@ -363,7 +377,9 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
     open_ = [c for c, got in all_ if not got]
     out += [f"- **{c['claim']}.** " + ("Needs a computer with a supported graphics chip: `python3 scripts/proof.py run gpu`." if c.get("machine") == "gpu" else f"No recorded run yet: `python3 scripts/proof.py run {c['suite']}`.") for c in open_]
     out.append("\n## Where the runs were made\n")
-    out += [f"- **{m}**: {title(m, book)}. {len(book)} tests, {sum(r['seconds'] for r in book.values()) // 60} min in total." for m, book in books.items()]
+    for m, book in books.items():
+        kinds = made_on(book)
+        out.append(f"- **{m}**: {len(book)} tests, {sum(r['seconds'] for r in book.values()) // 60} min in total. " + ("; ".join(f"{n} on {t}" for t, n in kinds) if len(kinds) > 1 else kinds[0][0]) + ".")
     for area in order:
         rows = [x for x in all_ if x[0]["area"] == area]
         if not rows:
@@ -402,7 +418,7 @@ def website(all_, books, limits, order, held):
         rows.append(f'<section id="{area}"><h2>{e(AREAS.get(area, area))}</h2>')
         for c, got in mine:
             values = " / ".join((f"{m}: " if len(books) > 1 else "") + measured(r) for m, r in got.items()) or "no record yet"
-            runs_ = "".join(f'<li>Recorded {e(b[c["suite"]]["date"])} on {e(title(m, b))}. <a href="{REPO}tests/proof/runs/{m}/{c["suite"]}.log">Full output</a></li>' for m, b in books.items() if m in got)
+            runs_ = "".join(f'<li>Recorded {e(b[c["suite"]]["date"])} on {e(title(b[c["suite"]]))}. <a href="{REPO}tests/proof/runs/{m}/{c["suite"]}.log">Full output</a></li>' for m, b in books.items() if m in got)
             rows.append(f'<details id="{c["id"]}"><summary><span>{e(c["claim"])}</span><b>{e(values)}</b></summary><ol><li>Set up once, as described above.</li>'
                         f'<li><code>python3 scripts/proof.py run {e(c["suite"])}</code></li><li>The line that decides: <a href="{REPO}{c["test"]}#L{line_number(c)}">{e(c["test"])}</a> <code>{e(c["line"][:160])}</code></li></ol><ul>{runs_}</ul></details>')
         rows.append("</section>")

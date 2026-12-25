@@ -1,0 +1,37 @@
+{
+ "suite": "tests/animals_e2e.py",
+ "tools": {
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 2,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 2,
+   "refused": 0
+  },
+  "world_plan": {
+   "ok": 1,
+   "refused": 1
+  },
+  "world_state": {
+   "ok": 1,
+   "refused": 0
+  }
+ }
+}

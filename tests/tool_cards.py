@@ -53,6 +53,18 @@ assert set(schemas) == set(cards), set(schemas) ^ set(cards)
 for t, c in cards.items():
     assert set(c["args"]) == set(schemas[t]["inputSchema"].get("properties", {})), t
     assert schemas[t]["annotations"]["readOnlyHint"] <= (not c["changes_scene"]), t
+made, opened = (cards[t]["example"]["name"] for t in ("cutout", "cutout_load"))
+assert made == opened, f"the example of cutout makes {made}, the one of cutout_load opens {opened}"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import catalog
+
+with tempfile.TemporaryDirectory() as ran:  # three tools in a row are shown on one and the same thing
+    row = [("asset_publish", {"name": "a", "version": 1, "collection": "Rig A"}), ("asset_publish", {"name": "rig", "version": 1})]
+    row += [(t, {"name": n, "version": 1}) for t in ("asset_link", "asset_override") for n in ("a", "rig")]
+    with open(os.path.join(ran, "x.jsonl"), "w", encoding="utf-8") as f:
+        f.writelines(json.dumps({"tool": t, "args": a, "ok": True, "gives": []}) + "\n" for t, a in row)
+    shown = catalog.pick(ran, cards)
+    assert {c["example"]["name"] for c in shown.values()} == {"rig"}, shown
 print(f"{len(cards)} cards match what the server lists")
 
 # 2. A wrong call to each tool is refused before Blender starts, and the refusal names what was wrong.

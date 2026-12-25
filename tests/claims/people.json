@@ -1,0 +1,62 @@
+[
+ {
+  "claim": "Two crossing paths and a queue are solved without anybody touching: over a whole round the drawn bodies of all people stay apart at 90 moments",
+  "test": "tests/people.py",
+  "line": "self.assertEqual(touching(drawn(f)), [], f)"
+ },
+ {
+  "claim": "Nobody is stuck: on two crossing paths everybody goes at least 5 m from where they began and is back at the end of the round",
+  "test": "tests/people.py",
+  "line": "self.assertGreater(np.linalg.norm(got[\"at\"][k] - got[\"at\"][k][:1], axis=-1).max(), 5)"
+ },
+ {
+  "claim": "A queue moves up one by one, and everybody in it gets their turn",
+  "test": "tests/people.py",
+  "line": "self.assertTrue(((d < 0.3).any(1)).all(), \"everybody gets his turn\")"
+ },
+ {
+  "claim": "The world tells how close two people ever come, middle to middle, who never moves and who steps in time with another",
+  "test": "tests/people.py",
+  "line": "self.assertEqual((got[\"never_move\"], got[\"same_steps\"], got[\"round_s\"]), (0, 0, 60))"
+ },
+ {
+  "claim": "People cross a road only when no car is near: nobody touches a car at 180 moments of a round",
+  "test": "tests/people.py",
+  "line": "self.assertEqual(touching(folk, cars), [], f)"
+ },
+ {
+  "claim": "The foot that carries moves less than 4 mm from one frame to the next, on earth, on a road and on a bridge",
+  "test": "tests/people.py",
+  "line": "case.assertLess(best, 0.004, (f, k))"
+ },
+ {
+  "claim": "Nobody treads on the edge of a kerb",
+  "test": "tests/people.py",
+  "line": "self.assertLess(np.ptp(under, axis=0).max(initial=0), 0.01)"
+ },
+ {
+  "claim": "Knees bend forward only",
+  "test": "tests/people.py",
+  "line": "self.assertGreater(off[:2] @ way, -0.02)"
+ },
+ {
+  "claim": "A frame with people opened alone is exactly the frame seen when playing in a row",
+  "test": "tests/people.py",
+  "line": "np.testing.assert_array_equal(v[0], rows[f][k][0])"
+ },
+ {
+  "claim": "Where not everybody finds room there are fewer, and the plan says how many",
+  "test": "tests/people.py",
+  "line": "self.assertIn(f\"{n} of 80\", \" \".join(got[\"notes\"]))"
+ },
+ {
+  "claim": "A change of the light after a path was moved touches nobody",
+  "test": "tests/people.py",
+  "line": "self.assertNotIn(\"folk\", str([got[\"create\"], got[\"update\"], got[\"remove\"]]))"
+ },
+ {
+  "claim": "A figure reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves nobody",
+  "test": "tests/people_e2e.py",
+  "line": "assert fact[\"moved_by_the_change_m\"] < 1e-3 and kept[\"hat\"] == before[\"hat\"], fact"
+ }
+]

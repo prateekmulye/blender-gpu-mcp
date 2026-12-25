@@ -1,0 +1,39 @@
+{
+ "suite": "tests/people_e2e.py",
+ "command": "python3 tests/people_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 09:16 UTC",
+ "seconds": 44,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b0688ad44e07dc25",
+ "product": "1a06223189fc6630",
+ "calls": 11,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "A figure reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves nobody",
+   "line": "assert fact[\"moved_by_the_change_m\"] < 1e-3 and kept[\"hat\"] == before[\"hat\"], fact",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fact['moved_by_the_change_m']",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    },
+    {
+     "what": "kept['hat']",
+     "measured": 2.019,
+     "is": "==",
+     "limit": 2.019
+    }
+   ]
+  }
+ ]
+}

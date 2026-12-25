@@ -1,0 +1,45 @@
+{
+ "suite": "tests/maps_e2e.py",
+ "command": "python3 tests/maps_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 09:12 UTC",
+ "seconds": 49,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "7ed951a689b02ab7",
+ "product": "1a06223189fc6630",
+ "calls": 12,
+ "refused": 2,
+ "claims": [
+  {
+   "claim": "Ground shaped by hand and a scan moved by hand stay through the assistant's next change of a surveyed road, also after the map's files are gone",
+   "line": "assert fact[\"mound_m\"] > 5 and fact[\"mound_changed_m\"] < 0.001 and fact[\"scan_changed_m\"] < 0.001, fact",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fact['mound_m']",
+     "measured": 5.925,
+     "is": ">",
+     "limit": 5
+    },
+    {
+     "what": "fact['mound_changed_m']",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    },
+    {
+     "what": "fact['scan_changed_m']",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  }
+ ]
+}

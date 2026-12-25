@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 519,679 bytes |
+| `serve --toolsets all` | Everything at once | 310 | 550,260 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -26,7 +26,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [crowds](#crowds) | 5 |
 | [dragon](#dragon) | 10 |
 | [precision](#precision) | 5 |
-| [render](#render) | 9 |
+| [render](#render) | 10 |
 | [rigging](#rigging) | 9 |
 | [vfx](#vfx) | 15 |
 | [surface](#surface) | 8 |
@@ -41,13 +41,13 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [handoff](#handoff) | 3 |
 | [impossible](#impossible) | 10 |
 | [worlds](#worlds) | 13 |
-| [editable](#editable) | 15 |
+| [editable](#editable) | 16 |
 | [buildings](#buildings) | 3 |
 | [layout](#layout) | 6 |
 | [space](#space) | 5 |
 | [interchange](#interchange) | 17 |
 | [micro](#micro) | 16 |
-| [studio](#studio) | 8 |
+| [studio](#studio) | 11 |
 | [compact](#compact) | 1 |
 
 The same lists come over stdio and live mode. Over HTTP the default also lists `run_tool` and lets a client call every tool by name, because such a client may never hear that the list changed. `tests/tool_cards.py` checks all of this.
@@ -59,7 +59,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 305 | 49 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 310 | 54 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -123,7 +123,7 @@ Add a mesh primitive, or copy any object. Sizes are meters; +Z is up.
 
 ### transform
 
-Move, rotate, scale or aim an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes. apply rewrites the mesh with its turn and scale.
+Move, rotate, scale or aim an object, or stand it on another. location is where it ends up, measured from its parent if it has one; move_by is how far it goes.
 
 - **Nearby jobs:** `set_props` (shape or data settings); `edit_keys` (motion that is already keyed); `keyframe` (a move over time)
 - **Needs first:** object
@@ -132,7 +132,7 @@ Move, rotate, scale or aim an object, or stand it on another. location is where 
 - **Example that ran:** `{"apply": true, "name": "b"}`
 - **Replies with:** applied, bottom, changed, location, name, size, top
 - **Check with:** `list_objects`, `scene_check`
-- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. A move never needs apply.
+- **Limits:** location is measured from the parent; move_by and bottom work in the world. held in the reply means something else decides where it is. A keyed object jumps back to its keys. Refuses to move what the artist locked, and a step too small for Blender that far out. in_view turns move_by into right, away and up as the camera sees it, level with the ground. resize_by keeps it standing where it stood. point_at turns it level toward the middle of the other object, as a car turns; tilt true also tips it up or down, and cameras and lights always do. front is the side that faces it, or the name of the part that sits on that side; it is asked for when parts tell the sides apart. A move never needs apply.
 - **Proven for:** Move, rotate and scale by exact numbers; Stand one object on another; Apply rotation and scale; Parent objects and keep them in place; Cut, join and intersect solids; Move, rotate and scale while sculpting; and 3 more
 
 ### delete_object
@@ -143,8 +143,8 @@ Delete an object.
 - **Needs first:** object
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"name": "Box"}`
-- **Replies with:** deleted, name, type, undo
+- **Example that ran:** `{"name": "Barrel", "said": "yes"}`
+- **Replies with:** deleted, name, similar_names_left, type, undo
 - **Check with:** `list_objects`
 - **Limits:** Save a checkpoint first; only a restore brings it back. When several things look alike it needs said, the person's own words, and checks them against names and colors: one goes only if the words fit it alone, several only if the words mean several. The same words again are no answer.
 - **Proven for:** Save a restore point and go back to it; Go back to an earlier state of the file
@@ -353,7 +353,7 @@ List files in the workspace folder (or a subfolder).
 - **Nearby jobs:** `list_objects` (what is in the scene)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
+- **Example that ran:** `{"path": ""}`
 - **Replies with:** files, workspace
 
 ## grease_pencil
@@ -1226,7 +1226,7 @@ Prepare who can appear in a crowd: bakes looping clips of 1 to 16 rigged charact
 
 Fill the scene with up to 5000 agents of a cast. walk: people follow routes and step around each other and obstacles. herd: animals move together over the ground. flock: birds or fish in 3D. They run from threats, change clip with speed, and never share a phase. The whole path is worked out now, so any frame renders alone. Reports the closest gap and foot slide.
 
-- **Nearby jobs:** `scatter` (things that stand still); `micro_swarm` (tiny copies); `traffic_new` (cars)
+- **Nearby jobs:** `scatter` (things that stand still); `micro_swarm` (tiny copies); `traffic_new` (cars); `world_apply` (people on the trails of an editable world)
 - **Needs first:** crowd_cast
 - **Changes:** the scene
 - **After a crash:** repeated
@@ -1507,6 +1507,19 @@ Render one frame with extra passes (depth, mist, normal, position, vector, UV, A
 - **Replies with:** bytes, channels, engine, output, samples, size
 - **Proven for:** Render passes for a compositor (EXR, cryptomatte)
 
+### view_render
+
+Pictures an ordinary camera does not make, with a record of how they were projected. plan: straight-on views from top, front and so on, laid out in line as on a drawing, to a printed scale (1:50 at 300 dpi) or in px_per_m; cut opens a house at a height. panorama: all around, equirectangular. fisheye. stereo: a pair for two eyes. stereo_panorama: all around for two eyes (cycles only). points tells where objects or places are in the picture, and for two eyes how far apart. Lengths measured in a plan are true. Uses a camera of its own and leaves the scene as it was. Settings that mean nothing for a kind are refused.
+
+- **Nearby jobs:** `render` (an ordinary picture); `camera_lens` (change a camera of the scene)
+- **Needs first:** objects
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"at": [0, 0, 1.4], "engine": "eevee", "kind": "panorama", "look": "standard", "output": "round.png", "points": ["Table"], "samples": 8, "width": 400}`
+- **Replies with:** device, engine, kind, output, points, samples, seam, seconds, size, views
+- **Check with:** `scene_check`
+- **Limits:** A still picture, not a film. The scene's compositor is left out. A house stays closed in a plan unless cut is given. For a headset, make width 4096 or more.
+
 ### camera_lens
 
 Set the camera lens: perspective/orthographic/panoramic, focal length, sensor, ortho scale, clipping, lens shift and depth of field (focus on an object or a distance, f-stop). All values are checked before any is applied.
@@ -1716,7 +1729,7 @@ Join two rigid bodies with a constraint: fixed (breakable for destruction), poin
 - **Needs first:** two rigid bodies
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"a": "CrateA", "b": "CrateB", "break_threshold": 5, "type": "fixed"}`
+- **Example that ran:** `{"a": "P0", "b": "P1", "name": "J0", "type": "hinge"}`
 - **Replies with:** a, b, breakable, constraint, type
 - **Check with:** `physics_info`
 - **Proven for:** Drop, collide, stack and join rigid bodies
@@ -1755,7 +1768,7 @@ Make a mesh cloth with a fabric preset (cotton, silk, denim, leather, rubber), s
 - **Needs first:** mesh with enough vertices
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"object": "Banner", "pin_axis": "y", "pin_top": 0.1, "preset": "silk"}`
+- **Example that ran:** `{"object": "Sheet", "preset": "cotton"}`
 - **Replies with:** object, pin_group, pinned, preset, pressure, self_collision
 - **Check with:** `physics_info`, `bake_physics`
 - **Limits:** Falls right through anything without collision.
@@ -3006,7 +3019,7 @@ What the world costs for the scene camera now: source objects, instances (scatte
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{}`
-- **Replies with:** bounds, complete, farthest_from_camera, how_to_read, instances, instances_drawn, layers, not_counted, other_instancers, other_triangles, other_triangles_counted, source_objects, triangles_on_screen_side, triangles_on_screen_side_counted, triangles_stored, triangles_stored_counted, triangles_without_lod, triangles_without_lod_counted
+- **Replies with:** bounds, complete, farthest_from_camera, instances, instances_drawn, layers, other_triangles, source_objects, triangles_on_screen_side, triangles_stored, triangles_without_lod
 - **Limits:** null means not known, never zero; not_counted says why.
 
 ## editable
@@ -3020,20 +3033,20 @@ Look at what a change to an editable world would do, without touching the scene:
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"change": {}, "world": "Glen"}`
 - **Replies with:** because, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
-- **Limits:** Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed.
+- **Limits:** Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed. In an open window the artist sees it too and may say yes or no there; the next reply tells which.
 
 ### world_apply
 
-Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, bridges, trees, flowers, grass, rocks, whole plant communities), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
+Make a natural world you can keep editing (ground, the real ground of an elevation map with its surveyed roads and streams, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, caves, tunnels, bridges, trees, flowers, grass, rocks, whole plant communities, fish that swim, birds that fly and land, cars that drive on the roads, woods that age over the years), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {"world":"Vale","change":{"seed":4,"size":80,"streams":[{"id":"brook","points":[[5,40],[0,0],[-6,-40]]}],"bridges":[{"id":"bridge","from":[-6,2],"to":[7,2]}],"layers":[{"id":"cherry","kind":"blossom","density":0.015,"spacing":5,"shore":[3,60]},{"id":"grass","kind":"grass","density":10,"spacing":0.2}]}}.
 
 - **Nearby jobs:** `terrain_new` (ground that is made once); `scatter` (one layer on any ground); `checkpoint` (undo everything, not only the world)
 - **Needs first:** plan from world_plan
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"change": {}, "plan": "d0f4748b834f6a776b861ad4", "world": "Glen"}`
-- **Replies with:** because, changed, conflicts, cost, create, notes, plan, plants, remove, revision, update, world
+- **Example that ran:** `{"change": {"season": "autumn"}, "world": "Vale"}`
+- **Replies with:** because, changed, conflicts, cost, create, notes, plan, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
-- **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight.
+- **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
 
 ### world_options
 
@@ -3049,15 +3062,28 @@ Show up to six versions of a change side by side before choosing: each is made, 
 
 ### world_state
 
-Read an editable world: its description, every part with the objects that carry it, what was changed by hand, what is protected, plants placed, shared and drawn, and the revisions to go back to.
+Read an editable world: its description, its map with coordinate system, heights and credit, every part with the objects that carry it, what was changed by hand, what is protected, plants placed, shared and drawn, and the revisions to go back to.
 
 - **Nearby jobs:** `world_plan` (what a change would do); `list_objects` (everything in the scene)
 - **Needs first:** world
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"world": "Moor"}`
-- **Replies with:** description, history, id, parts, revision, world
+- **Example that ran:** `{"map_places": [[395900, 5092050]], "places": [[12.5, -30.25]], "world": "Place"}`
+- **Replies with:** description, history, id, map, parts, places, revision, routes, scans, world
 - **Limits:** Looks only.
+
+### world_sketch
+
+Read a drawing made from above as the layout of a world: each Grease Pencil layer is one thing, named path:way, stream:brook, road:main, bridge:plank, pond:pool, hill:top or pad:yard. Gives the change for world_plan and world_apply, with only what was drawn anew; an emptied layer takes its thing away. Draw with gp_new (plane top) and gp_draw, or by hand. Example: {"sketch":"Board","world":"Vale"}.
+
+- **Nearby jobs:** `world_plan` (a layout in numbers)
+- **Needs first:** a drawing made from above
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"sketch": "Yard with markers drawing", "world": "Ben yard"}`
+- **Replies with:** change, next, notes, sketch
+- **Check with:** `world_plan`, `world_apply`
+- **Limits:** Looks only. A stream flows the way it was drawn. Widths, depths and heights stay as they are.
 
 ### water_check
 
@@ -3230,7 +3256,7 @@ Test buildings and towns as someone who lives there: walks from the way in to ev
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"id": "farm"}`
-- **Replies with:** buildings, doors, ok, problems, standing_checked, walk, world
+- **Replies with:** buildings, doors, indoors, ok, problems, standing_checked, walk, world
 - **Limits:** Looks only. Goes indoors only where a building has rooms.
 
 ## layout
@@ -3588,8 +3614,8 @@ Set the scale of a microscopic scene and make its camera, lights, background and
 - **Nearby jobs:** `light_rig` (ordinary sizes)
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"field_um": 40, "scale_bar": false, "target": [3000, 0, 500], "um_per_unit": 4}`
-- **Replies with:** camera, distance, field, look, materials_switched, scale
+- **Example that ran:** `{"field_um": 30, "look": "sem"}`
+- **Replies with:** camera, distance, field, look, materials_switched, scale, scale_bar
 - **Check with:** `micro_info`
 - **Limits:** Do this first: sizes follow its scale.
 
@@ -3601,7 +3627,7 @@ One detailed cell as a mesh. animal and plant cells hold a nucleus, organelles a
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"cutaway": true, "kind": "animal", "location": [3007, 7, 496], "name": "Cell"}`
+- **Example that ran:** `{"cutaway": true, "kind": "animal", "name": "Cell"}`
 - **Replies with:** body_volume_um3, faces, kind, name, parts, scale, size_um, vertices
 - **Check with:** `micro_info`
 
@@ -3637,8 +3663,8 @@ A virus particle. capsid is an icosahedral shell built by the Caspar-Klug rule f
 - **Needs first:** micro_stage
 - **Changes:** the scene
 - **After a crash:** repeated
-- **Example that ran:** `{"kind": "corona", "location": [3002.6, 3.6, 499.4], "name": "Visitor", "size_um": 4}`
-- **Replies with:** faces, kind, name, parts, scale, size_um, vertices
+- **Example that ran:** `{"h": 1, "k": 1, "kind": "capsid", "name": "Thing"}`
+- **Replies with:** faces, kind, name, parts, scale, size_nm, vertices
 - **Check with:** `micro_info`
 
 ### dna_new
@@ -3834,7 +3860,7 @@ See what another version of a linked asset would do to this shot, without touchi
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
 - **Example that ran:** `{"name": "temple", "version": 2}`
-- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, next, plan, removed, to
+- **Replies with:** added, asset, conflicts, from, from_asset, kept_by_hand, plan, removed, to
 - **Limits:** Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
 
 ### asset_upgrade
@@ -3874,6 +3900,45 @@ Every published shot at its newest version: frames, frame rate, units, camera, c
 - **Example that ran:** `{}`
 - **Replies with:** shots
 - **Limits:** Reads published shots only, not open work.
+
+### kit_check
+
+Look into a kit somebody sent, a folder or one .zip, before anything of it is used: what is in it, who made it and under which license, damaged or missing files, broken pictures, models in the wrong unit, costs, and parts this version does not know. Works offline and changes nothing; nothing in a kit is ever run. Without kit it lists the installed ones.
+
+- **Nearby jobs:** `import_model` (a single model file); `asset_link` (a published studio asset)
+- **Needs first:** a folder or .zip in the project
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{}`
+- **Replies with:** installed
+- **Check with:** `kit_use`
+- **Limits:** Changes nothing. What it stops at is for the artist to decide, not for you.
+
+### kit_use
+
+Use a kit in this scene: its models, pictures, look, drawing and its world, which becomes an editable world of your own. All of it or, when something is wrong, nothing. The kit stays as it came, under kits/. A part that cannot be read gets the stand-in its maker chose, and the reply says so. Example: {"kit":"inbox/yard.zip","world":"My yard"}.
+
+- **Nearby jobs:** `import_model` (a single model file); `asset_link` (keeps following the original)
+- **Needs first:** kit_check
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"kit": "from-ann.zip", "world": "Ben yard"}`
+- **Replies with:** accepted, already_installed, credits, folder, id, images, kit, next, notes, objects, sketch, skipped, version, world
+- **Check with:** `world_state`, `render`
+- **Limits:** The world and models are the artist's own copies. Look at license stops together with the artist before you accept them.
+
+### kit_save
+
+Pack models, pictures, a look, a drawing from above and an editable world into a kit another person can use offline: a folder under kits/ and the same as one .zip. Models go in as they look now, without rigs or modifiers. The reply lists what a kit cannot hold. Needs a license, and packs nothing that may not be passed on. A version is never written over.
+
+- **Nearby jobs:** `asset_publish` (inside one studio, with rigs and all of Blender's data); `delivery_pack` (finished files for a client)
+- **Needs first:** world_state
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"author": "Ann", "brief": "A small yard.", "license": "CC BY 4.0", "name": "yard", "prompt": "Lead the way around the pond.", "sketch": "Board", "source": "made for this test", "title": "Yard with markers", "version": 1, "world": "Yard"}`
+- **Replies with:** bytes, folder, id, kit, left_out, next, parts, version, zip
+- **Check with:** `kit_check`
+- **Limits:** No rigs, animation, modifiers, real maps or scans. Bake looks made by rules first.
 
 ## core
 
@@ -3920,7 +3985,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"steps": [{"args": {"name": "Absent"}, "tool": "transform"}, {"tool": "list_objects"}], "stop_on_error": false}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing
@@ -3932,8 +3997,8 @@ List toolsets, or enable/disable them. Only enabled toolsets are listed. Enable 
 - **Nearby jobs:** `find_tools` (search all, on or off)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{}`
-- **Replies with:** toolsets
+- **Example that ran:** `{"disable": ["show_picture"], "enable": ["surface"]}`
+- **Replies with:** note, on, turned_off, turned_on
 - **Limits:** A fixed tool list can't be widened.
 
 ### project
@@ -3943,8 +4008,8 @@ The big picture, kept on disk across restarts: brief (title, logline, format, st
 - **Nearby jobs:** `checkpoint` (the scene itself)
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"action": "set", "fields": {"format": "short", "logline": "A girl and a kite.", "title": "Kite"}}`
-- **Replies with:** format, logline, title
+- **Example that ran:** `{"action": "remove", "id": "S01", "kind": "shot"}`
+- **Replies with:** format, logline, shots, title
 - **Limits:** Notes only; it changes nothing in the scene.
 
 ### checkpoint

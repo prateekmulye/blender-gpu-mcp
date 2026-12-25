@@ -281,7 +281,7 @@ def which():
         good, text = s.try_tool(tool, **args)
         assert good != asks, text
         if asks:
-            assert "nothing was changed" in text and s.data("list_objects", limit=50) == was, text
+            assert ("nothing was changed" in text or "cannot contain another batch" in text) and s.data("list_objects", limit=50) == was, text
             assert s.try_tool(tool, **args)[0] == again
         assert (s.data("list_objects", limit=50) != was) == (again or not asks)
         if again or not asks:
@@ -306,6 +306,16 @@ def which():
             twice([gone(n) for n in later], asks=True, again=False, first=[up(n) for n in group])
     twice([gone(f"Crate.{n:03}") for n in range(6)], asks=True, again=False)  # a longer row too
     twice([gone("Crate.003")], asks=True, again=False)
+    # However the step is spelled: its slips are mended and run_tool is opened before the question is weighed, not after.
+    one, inside = "Crate.003", lambda tool, args: {"tool": "run_tool", "args": {"tool": tool, "args": args}}
+    for step in ({"tool": "delete_object", "args": {"object": one}}, {"delete_object": {"object_name": one}}, {"action": "delete_object", "object": one},
+                 inside("delete_object", {"object": one}), inside("run_op", {"op": "object.delete", "objects": [one]})):
+        twice([step], asks=True, again=False)
+        twice({"tool": "batch", "args": {"steps": [step]}}, asks=True, again=False, tool="run_tool")
+    twice([inside("join_objects", {"names": list(barrels[:2]), "into": "Barrel"})], asks=True)
+    twice([{"tool": "transform", "args": {"object": "Barrel", "move_by": [0, 0, 1]}}], asks=True)
+    twice([{"tool": "run_tool", "args": {"tool_name": "batch", "args": {"steps": [gone(one)]}}}], asks=True, again=False)
+    twice([{"tool": "delete_object", "args": {"object": one, "said": "crate 3"}}], asks=False)
     twice([gone("Crate.003") | {"args": {"name": "Crate.003", "said": "crate 3"}}], asks=False)
     twice([{"tool": "add_light", "args": {"name": f"Bulb {i}", "energy": 50}} for i in (1, 2)], asks=False)
     twice([up("Barrel"), up("Barrel.001"), gone("Barrel.002")], asks=True, again=False)  # moves beside a delete excuse nothing
@@ -314,7 +324,7 @@ def which():
     twice({"op": "object.delete", "objects": list(barrels)}, asks=True, again=False, tool="run_op")
     assert take(barrels)[0] == 3  # a batch over the whole group is no answer to "take the barrel away"
     left, said = take(barrels, "the barrel")
-    assert left == 3 and "sounds like one thing" in said and "Ask them which" in said, said
+    assert left == 3 and "sounds like one thing" in said and "Ask them, and do not choose" in said, said
     left, said = take(["Barrel"], "the barrel")
     assert left == 3 and "fits Barrel and Barrel.001 and Barrel.002" in said, said
     assert take(["Barrel"], "that red barrel")[0] == 2
@@ -334,7 +344,7 @@ def which():
     def talk(*tries):
         """In one session: what each of these words gets for the first barrel, until it goes."""
         s = Server("which", "--toolsets", "all")
-        got = [s.try_tool("delete_object", name="Barrel", said=said)[0] for said in tries]
+        got = [s.try_tool("delete_object", name="Barrel", **({"said": said} if said else {}))[0] for said in tries]
         if got[-1]:
             s.tool("checkpoint", action="undo")
         s.close()
@@ -344,6 +354,29 @@ def which():
     assert talk("the barrel", "the barrel", "please remove the barrel", "the green barrel", "all of them", "the left one") == [False] * 5 + [True]
     assert talk("take the rusty red barrel out", "take the rusty red barrel out", "yes") == [False, False, True]
     assert talk("the barrel", "the red one") == [False, True]
+    # Another unknown word is no answer either, whatever came before.
+    assert talk("the barrel", "take the old barrel away", "get rid of the wooden barrel", "take the barrel away first", "yes, the old one") == [False] * 4 + [True]
+    assert talk("take the rusty red barrel out", "take the shiny red barrel out", "yes") == [False, False, True]
+    assert talk(None, "take the old barrel away", "yes") == [False, False, True]  # a call without words was no question to the person
+    assert take(["Barrel"], "the barrel with the red lid")[0] == 2
+    # Words for all of them and a call for one: the answer says how to send it, and that goes through.
+    s = Server("which", "--toolsets", "all")
+    said = s.tool("delete_object", ok=False, name="Barrel", said="all the barrels")
+    assert "means all 3 of them" in said and "in one batch, all with this said: Barrel, Barrel.001, Barrel.002" in said, said
+    s.tool("batch", steps=[{"tool": "delete_object", "args": {"name": n, "said": "all the barrels"}} for n in barrels], atomic=True)
+    s.tool("checkpoint", action="undo")
+    s.close()
+    assert "copy their whole sentence" in take(barrels, "barrel")[1]
+    said = take(["Barrel"], "the rusty red barrel")[1]
+    assert "fits only Barrel, but the server can't read: rusty" in said and "yes or no" in said, said
+    s = Server("which", "--toolsets", "all")  # two wear red somewhere, so "with a red lid" could be either
+    s.tool("add_primitive", kind="cube", name="Barrel.002 trim", location=[6, 9, 2])
+    s.tool("set_material", name="Barrel.002 trim", material="M0")
+    s.tool("join_objects", ok=False, names=["Barrel.002", "Barrel.002 trim"], into="Barrel.002")
+    s.tool("join_objects", names=["Barrel.002", "Barrel.002 trim"], into="Barrel.002")
+    s.close()
+    left, said = take(["Barrel"], "the barrel with the red lid")
+    assert left == 3 and "can't read: lid" in said, said
     assert take(barrels, "all the barrels")[0] == 0 and take(barrels, "the barrels")[0] == 0
     print("which: asked once about two lamps, two oaks and two legs, never about a roof and a door, and nothing was changed before the answer")
 

@@ -419,7 +419,7 @@ def _look(p, old, held, clash):
             deep = T.overlap(_walls(a), _walls(b))
             if deep:
                 clash(f"overlap:{a['id']}:{b['id']}", "buildings_overlap", f"{b['id']} would stand {deep:.1f} m into {a['id']}. Move one of them, or join them", ["allow"], [a["id"], b["id"]], deep_m=round(deep, 2))
-    yours = [] if p.way in ("undo", "back_to") else E._artists(p.root, p.wid, set())
+    yours = [] if p.way in ("undo", "back_to") else E._artists(p.root, p.wid, set(), p.spec)
     if not yours:
         return
     # --- your own things: would one end up inside a wall, or lose what it hangs on

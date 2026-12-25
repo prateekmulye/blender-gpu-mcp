@@ -1,9 +1,9 @@
 {
  "suite": "tests/style_state.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/style_state.py",
- "date": "2026-12-24 13:06 UTC",
- "seconds": 42,
- "commit": "6d33672be5e5",
+ "date": "2026-12-25 09:23 UTC",
+ "seconds": 30,
+ "commit": "475e616ce19e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "6f0499aea3fb17e2",
- "product": "0d053c45844ddac5",
+ "tests": "64bf9ed18b17e28e",
+ "product": "1a06223189fc6630",
  "calls": 0,
  "refused": 0,
  "claims": [

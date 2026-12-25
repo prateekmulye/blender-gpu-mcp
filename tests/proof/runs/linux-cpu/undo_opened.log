@@ -4,7 +4,7 @@ WORKSPACE/hands.py:10: DeprecationWarning: 'Material.use_nodes' is expected to b
 WORKSPACE/digest.py:16: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   return {p.identifier: value(getattr(x, p.identifier)) for p in x.bl_rna.properties
 scenes that differ from the one saved at that step: [[], [], [], [], [], [], [], []]
-Took back 12 world_apply {"change":{"layers":[{"density":0.02,"id":"stones","kind":"rock"}],"seed":4,"size":20},"plan":"5e81470a4168c44b64004822","world":"Vale"}. The scene is back at how it was before that change (3 objects). undo again for the one before (6 left); redo brings this one back (it was step 13). To take back such a change later and keep the work done since, use world_apply with undo.
+Took back 12 world_apply {"change":{"layers":[{"density":0.02,"id":"stones","kind":"rock"}],"seed":4,"size":20},"plan":"57e4ccb0fb728357f9462c1b","world":"Vale"}. The scene is back at how it was before that change (3 objects). undo again for the one before (6 left); redo brings this one back (it was step 13). To take back such a change later and keep the work done since, use world_apply with undo.
 If an earlier change was meant and this one should stay: redo, then set the old value yourself. Earlier changes that still stand:
 - 7 transform Crate {"location":[2,0,1],"name":"Crate"}: from and to {"location":[[1,
 after the world's own undo: [5, 5, 1] ['ground', 'stones', 'stones.0', 'stones.1', 'stones.2']

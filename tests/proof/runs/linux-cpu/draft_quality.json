@@ -1,9 +1,9 @@
 {
  "suite": "tests/draft_quality.py",
  "command": "python3 tests/draft_quality.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 12:42 UTC",
+ "date": "2026-12-25 08:56 UTC",
  "seconds": 25,
- "commit": "6d33672be5e5",
+ "commit": "475e616ce19e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "66c074f7c7a39f6f",
- "product": "0d053c45844ddac5",
+ "product": "1a06223189fc6630",
  "calls": 20,
  "refused": 2,
  "claims": [
