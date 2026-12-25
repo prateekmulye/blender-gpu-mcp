@@ -30,6 +30,7 @@ from . import editable_parts as P
 from . import editable_plants as F
 from . import editable_weather as Y
 from . import ops
+from . import ops_maps as A
 from . import ops_worlds as W
 from . import plant_build as B
 from . import plant_math as G
@@ -197,10 +198,15 @@ def _changed(old, ask, full=False):
         s["weather"] = Y.changed(s.get("weather"), ask["weather"])
         if s["weather"] is None:
             del s["weather"]  # a world without it reads as it did before there was any
-    for k, v in (ask.get("ground") or {}).items():
-        s["ground"][k] = _check("ground", k, v, "ground")
+    land = ask.get("ground") or {}
+    if not isinstance(land, dict):
+        raise OpError("ground must be an object")
+    for k, v in land.items():
+        if k != "map":
+            s["ground"][k] = _check("ground", k, v, "ground")
     if not s["ground"].get("erosion"):
         s["ground"].pop("erosion", None)  # a world without it reads as it did before there was any
+    A.settle(s, old, land)
     for key in M.LISTS:
         rows = ask.get(key, [])
         if not isinstance(rows, list) or len(rows) > 64:
@@ -925,6 +931,8 @@ def _work(args, force=()):
     spec["hold"] = [h for h in spec["hold"] if not h.pop("gone", False)]
     p.spec = spec
 
+    A.look(p, old, clash)
+
     # --- can the water go where it is asked to
     if spec["size"] and (old is None or any(spec[k] != old[k] for k in ("streams", "ponds", "bridges", "ground", "hills", "hold", "seed", "springs", "dams", "falls"))):
         things = []
@@ -1421,7 +1429,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open",) if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open", "no_height") if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -2709,6 +2717,8 @@ def _commit(p, summary, show=None):
             if hasattr(kit, "finish"):
                 kit.finish(p, _find(p.wid))
         Y.finish(p, _find(p.wid))
+        if p.spec["size"]:
+            A.finish(p, _find(p.wid).get("ground", [None])[0], _axes(p.spec))
         if p.book is not None:
             here = {"spec": p.book["spec"], "first": p.book["first"]}
             if p.way == "undo":
@@ -2725,6 +2735,7 @@ def _commit(p, summary, show=None):
         steps = book["history"] + book["redo"]
         used = {h["frozen"] for s in [p.spec, *(x["spec"] for x in steps)] for h in s["hold"]} | {v for f in [p.first, *(x["first"] for x in steps)] for v in f.values()}
         book["blobs"] = {k: v for k, v in p.blobs.items() if k in used}
+        A.store(p, [p.spec, *(x["spec"] for x in steps)])
         had, marked = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}, []
 
         def undo_refs():
@@ -3036,6 +3047,7 @@ def op_world_state(args):
     there, mine = _find(book["id"]), _your_copies(book["id"])
     ground = there.get("ground", [None])[0]
     ground = _land_now(ground, book["spec"]) if ground is not None and ground.type == "MESH" and book["spec"]["size"] else None
+    seen = A.places(book["spec"], ground, args.get("places"), args.get("map_places")) if args.get("places") or args.get("map_places") else {}
     canopy = F.canopy_now(book["spec"], there)
     rows = []
     for ident, rec in book["parts"].items():
@@ -3105,9 +3117,11 @@ def op_world_state(args):
     told = {k: v for k, v in book["spec"].items() if v not in (None, [])}
     if "routes" in told:  # what was asked for; where they run is measured below
         told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked", "met")} for r in told["routes"]]
+    if "map" in told["ground"]:  # likewise
+        told["ground"] = {**told["ground"], "map": {k: v for k, v in told["ground"]["map"]["asked"].items() if v is not None}}
     more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}
     more.update({k: kit.state_of(book["spec"], there) for k, kit in M.KITS.items() if hasattr(kit, "state_of") and book["spec"][k]})
-    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **more, "parts": rows,
+    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **A.state(book["spec"]), **more, **seen, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
 
 

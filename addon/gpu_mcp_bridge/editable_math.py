@@ -19,6 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
+from . import map_math
+
 VERSION = 1  # raise when the same description would give another world
 SEASONS = ("spring", "summer", "autumn", "winter")
 NEW_KINDS = ("oak", "maple", "birch", "fern", "litter", "moss", "deadwood")  # only the newer plants have these
@@ -252,6 +254,8 @@ def _raw(spec, x, y):
     """Ground as its bumps and hills make it, before any erosion."""
     g = spec["ground"]
     z = np.full(x.shape, float(g["base"]))
+    if g.get("map"):
+        z = z + map_math.height(g["map"], x, y)
     if g["relief"]:
         f = g["feature_size"]
         octaves = max(2, min(7, int(math.log2(max(f, 1) / 0.8)) + 1))
