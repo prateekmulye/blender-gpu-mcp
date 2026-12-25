@@ -331,6 +331,29 @@ class Pruned(unittest.TestCase):
         tree().data.attributes["shade"].data.foreach_get("color", now)
         np.testing.assert_array_equal(now, v)
 
+    def test_a_step_is_seen_where_the_colour_lies_between_two(self):
+        """A made colour almost halfway from one of the 256 steps to the next: only the one Blender rounds it to is ours."""
+        v = (np.arange(20, 220) + np.linspace(0.3, 0.7, 200)) / 255  # as the eye sees them
+        made = np.ones((200, 4), np.float32)
+        made[:, :3] = (((v + 0.055) / 1.055) ** 2.4)[:, None]
+        me = bpy.data.meshes.new("Kept")
+        me.vertices.add(200)
+        a = me.attributes.new("shade", "BYTE_COLOR", "POINT").data
+        a.foreach_set("color", made.ravel())
+        now, step = np.empty(800, np.float32), np.empty(800, np.float32)
+        a.foreach_get("color", now)
+        a.foreach_get("color_srgb", step)
+        self.assertTrue(F.as_stored(now, made))
+        meshes = len(bpy.data.meshes)
+        for k in range(200):
+            for by in (-1, 1):
+                other = step.copy()
+                other[k * 4 + 1] += by / 255
+                a.foreach_set("color_srgb", other)
+                a.foreach_get("color", now)
+                self.assertFalse(F.as_stored(now, made), (k, by))
+        self.assertEqual(len(bpy.data.meshes), meshes)
+
     def test_a_painted_tree_that_was_kept_is_still_known_for_what_it_is(self):
         """Kept through autumn and winter it still has its spring leaves, so the next spring has nothing to add to it."""
         o = tree()

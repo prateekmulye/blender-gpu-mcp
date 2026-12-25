@@ -318,12 +318,22 @@ def by_hand(me, was):
 
 def as_stored(now, made):
     """Is this what a mesh gives back after the made colours were written on it, and not one step more? It keeps 256 steps of each,
-    evenly spread as the eye sees them, so a step is far smaller in the dark. Blender rounds within 0.03 of a step."""
-    def steps(v):
-        v = np.clip(np.array(v, float).reshape(-1, 4), 0, 1)
-        v[:, :3] = np.where(v[:, :3] < 0.0031308, v[:, :3] * 12.92, 1.055 * np.maximum(v[:, :3], 1e-9) ** (1 / 2.4) - 0.055)
-        return v * 255
-    return np.size(now) == np.size(made) and bool(np.abs(np.rint(steps(now)) - steps(made)).max(initial=0) < 0.54)
+    and only Blender knows which one it rounds to, so both are written on a mesh of their own and compared there."""
+    if np.size(now) != np.size(made):
+        return False
+    me = bpy.data.meshes.new("steps")
+    try:
+        me.vertices.add(np.size(now) // 4)
+        kept = me.attributes.new("steps", "BYTE_COLOR", "POINT").data
+
+        def steps(v):
+            out = np.empty(np.size(v), np.float32)
+            kept.foreach_set("color", np.asarray(v, np.float32).ravel())
+            kept.foreach_get("color_srgb", out)
+            return np.rint(out * 255)
+        return np.array_equal(steps(now), steps(made))
+    finally:
+        bpy.data.meshes.remove(me)
 
 
 def with_cuts(me, was, made):

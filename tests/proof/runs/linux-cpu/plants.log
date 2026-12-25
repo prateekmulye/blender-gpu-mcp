@@ -19,6 +19,8 @@ test_a_painted_tree_that_was_kept_keeps_the_shape_of_its_leaves (__main__.Pruned
 Blossoms stay blossoms in autumn, and a kept tree is not bare in winter. ... ok
 test_a_pruned_tree_stays_pruned_in_a_world_with_a_palette (__main__.Pruned.test_a_pruned_tree_stays_pruned_in_a_world_with_a_palette) ... ok
 test_a_pruned_tree_stays_pruned_when_it_blossoms_more (__main__.Pruned.test_a_pruned_tree_stays_pruned_when_it_blossoms_more) ... ok
+test_a_step_is_seen_where_the_colour_lies_between_two (__main__.Pruned.test_a_step_is_seen_where_the_colour_lies_between_two)
+A made colour almost halfway from one of the 256 steps to the next: only the one Blender rounds it to is ours. ... ok
 test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned (__main__.Pruned.test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned) ... ok
 test_another_shape_of_wood_asks_first (__main__.Pruned.test_another_shape_of_wood_asks_first) ... ok
 test_faint_paint_on_a_pruned_tree_stays_too (__main__.Pruned.test_faint_paint_on_a_pruned_tree_stays_too) ... ok
@@ -38,7 +40,7 @@ test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_
 test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 426.201s
+Ran 37 tests in 302.345s
 
 OK
   grass 10008 before, 9339 after
