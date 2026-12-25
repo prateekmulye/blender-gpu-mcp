@@ -86,6 +86,18 @@ class OpError(Exception):
     """A user-facing error: bad arguments or a missing object."""
 
 
+class Stopped(OpError):
+    """A render that was ended before it was done. An operation that leaves something of it on the disk says so in `kept`."""
+    kept = "Nothing was written, and earlier files are unchanged"
+
+    def __init__(self, why, ask=False):
+        super().__init__(why)
+        self.why, self.ask = why, ask
+
+    def __str__(self):
+        return f"{self.why}. {self.kept}" + (". Ask the artist before you render again" if self.ask else "")
+
+
 # ---------------------------------------------------------------- helpers
 
 def _num(args, key, default, lo, hi):

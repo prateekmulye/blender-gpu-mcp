@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""What a render in the open window must never do: take the wrong scene, let an edit in between two pictures, leave half
+a picture, or promise something that is not on the disk.
+
+    BLENDER_PATH=... python3 tests/live_render_safe.py target/release/blender-gpu-mcp
+
+For Linux, on a screen of its own, with libXtst for the keys. Standard library only.
+"""
+# proof: {exe}
+import hashlib
+import json
+import sys
+import time
+
+from desk import Desk, press, screen
+
+ESC, DELETE = 0xFF1B, 0xFFFF
+SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "size": 20}},
+         {"tool": "add_primitive", "args": {"name": "Head", "kind": "monkey", "location": [0, 0, 1.2]}},
+         {"tool": "add_light", "args": {"name": "Lamp", "kind": "area", "location": [4, -4, 6], "energy": 800}},
+         {"tool": "set_camera", "args": {"location": [5, -6, 3.5], "look_at": [0, 0, 1]}}]
+SEQ = {"start": 1, "end": 8, "engine": "cycles", "width": 320, "height": 180, "samples": 20}
+QUICK = {"start": 1, "end": 30, "engine": "workbench", "width": 320, "height": 180}
+OTHER = """
+o = bpy.data.scenes.new('Other')
+o.frame_start, o.frame_end, o.render.filepath, o.render.engine = 1, 5, %r, 'BLENDER_WORKBENCH'
+o.render.resolution_x = o.render.resolution_y = 64
+o.camera = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye'))
+o.collection.objects.link(o.camera)
+with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):
+    bpy.ops.wm.window_new_main()
+bpy.context.window_manager.windows[-1].scene = o
+said = [w.scene.name for w in bpy.context.window_manager.windows]
+"""
+shown = screen()
+d = Desk(sys.argv[1])
+d.start.write_text(d.start.read_text().replace("--enable-event-simulate ", ""))  # with it Blender hears no real key
+ws, artist, T0 = d.ws, d.artist, time.time()
+
+
+def check(what, ok, got=""):
+    print(f"{time.time() - T0:4.0f} s " + ("ok   " if ok else "FAIL ") + what + ("" if ok else f": {got}"), flush=True)
+    if not ok:
+        raise SystemExit(1)
+
+
+def begin(tool, **args):
+    s.send("tools/call", name=tool, arguments=args)
+
+
+def answer():
+    r = s.answer()["result"]
+    return not r["isError"], r["content"][0]["text"]
+
+
+def files(folder):
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ws / folder).glob("*.png"))}
+
+
+def until(test, most=60):
+    end = time.time() + most
+    while not test():
+        assert time.time() < end, "it did not get that far"
+        time.sleep(0.02)
+
+
+def hidden():
+    return [p for p in (ws / ".bgmcp" / "frames").rglob("f_*.png")]
+
+
+def rendering():
+    return artist("said = bpy.app.is_job_running('RENDER')")
+
+
+try:
+    s = d.server()
+    s.do("batch", steps=SCENE)
+
+    # Keys that come in while pictures follow each other, over the list of objects, where Delete deletes.
+    # The artist goes back from the large view to Blender's usual layout.
+    artist("""
+w = bpy.context.window_manager.windows[0]
+a = w.screen.areas[0]
+with bpy.context.temp_override(window=w, area=a, region=a.regions[-1]):
+    bpy.ops.screen.back_to_previous()
+""")
+    time.sleep(1)
+    at = artist("""
+for o in bpy.context.view_layer.objects:
+    o.select_set(o.name == 'Head')
+bpy.context.view_layer.objects.active = bpy.data.objects['Head']
+said = [(w.x, w.y, w.width, w.height, a.x + a.width // 2, a.y + a.height // 2) for w in bpy.context.window_manager.windows for a in w.screen.areas if a.type == 'OUTLINER'][-1]
+""")
+    at = at[0] + at[4], 720 - at[1] - at[5]
+    s.do("list_objects")
+    for name, how in (("quick", QUICK), ("slow", {**SEQ, "end": 6, "samples": 4})):
+        begin("render_animation", frames=f"{name}/f_", **how)
+        until(lambda: files(name))
+        pressed = 0
+        while len(files(name)) < how["end"] - 1:
+            press(DELETE, at)
+            pressed += 1
+            time.sleep(0.02)
+        ok, t = answer()
+        check(f"a key pressed again and again during a sequence deletes nothing ({name} pictures)", ok and pressed > 5 and s.place("Head"), (t, pressed))
+    time.sleep(1)
+    press(DELETE, at)
+    time.sleep(1)
+    check("the same key works again afterwards", s.place("Head") is None)
+    s.do("add_primitive", name="Head", kind="monkey", location=[0, 0, 1.2])
+
+    # Stopped by hand: what is said about the pictures is what is on the disk.
+    slow = {**SEQ, "samples": 60}
+    begin("render_animation", frames="new/f_", **slow)
+    until(lambda: len(files("new")) >= 3)
+    press(ESC)
+    ok, t = answer()
+    had = files("new")
+    check("after an Esc the reply counts the pictures in the folder and names the start for the rest",
+          not ok and f"{len(had)} of 8 frames are finished and in place" in t and f"with start {len(had) + 1}" in t and "Ask the artist" in t, (t, len(had)))
+    s.do("render_animation", frames="new/f_", **{**slow, "start": len(had) + 1})
+    now = files("new")
+    check("a call from that start makes only the others", len(now) == 8 and all(now[k] == v for k, v in had.items()), now)
+    s.do("transform", name="Lamp", location=[3, -4, 6])
+    begin("render_animation", frames="new/f_", **slow)
+    until(lambda: len(hidden()) >= 3)
+    press(ESC)
+    ok, t = answer()
+    check("an Esc over earlier pictures leaves them all, and the reply says so", not ok and "the earlier ones are unchanged" in t and files("new") == now, t)
+    begin("render_animation", video="film.mp4", **slow)
+    until(rendering)
+    time.sleep(2)
+    press(ESC)
+    ok, t = answer()
+    check("an Esc in a video leaves nothing, and the reply says so", not ok and "Nothing was written" in t and not (ws / "film.mp4").exists(), t)
+    begin("handoff_pack", shot="S1", frames=[1, 40], width=320, height=192, samples=100, engine="cycles")
+    until(rendering)
+    time.sleep(2)
+    press(ESC)
+    ok, t = answer()
+    left = [p for p in (ws / "handoff").rglob("*") if p.is_file()] if (ws / "handoff").exists() else []
+    check("an Esc in a pack for a video model leaves nothing, and the reply says so", not ok and "Nothing was written" in t and not left, (t, left))
+
+    # The artist has a second window with another scene, and pictures of it.
+    mine = [ws / f"mine_{i:04}.png" for i in range(1, 6)]
+    for p in mine:
+        p.write_text("precious")
+    seen = artist(OTHER % str(ws / "mine_"))
+    time.sleep(1)
+    s.do("render", output="still.png", engine="workbench", width=320, height=180)
+    out = json.loads(s.do("render_animation", frames="two/f_", **SEQ).split("\n")[-1])
+    s.do("render_animation", video="two.mp4", **{**SEQ, "end": 3})
+    check("with another scene in a second window, the assistant's own scene is rendered", sorted(seen) == ["Other", "Scene"] and out["written"] == len(files("two")) == 8 and (ws / "still.png").exists() and (ws / "two.mp4").exists(), (seen, out))
+    begin("render_animation", frames="turned/f_", **{**QUICK, "end": 60})
+    until(lambda: len(files("turned")) >= 3)
+    artist("for w in bpy.context.window_manager.windows:\n    w.scene = bpy.data.scenes['Other']")
+    ok, t = answer()
+    check("a window that is turned to another scene in the middle changes nothing", ok and len(files("turned")) == 60, t)
+    check("no picture of the other scene is written over", all(p.read_text() == "precious" for p in mine))
+    artist("for w in bpy.context.window_manager.windows:\n    w.scene = bpy.data.scenes['Scene']")
+
+    # The checkbox in the Assistant tab.
+    artist("bpy.context.window_manager.bgmcp_show_renders = False")
+    s.do("render", output="unseen.png", engine="workbench", width=64, height=64)
+    kinds = artist("said = [a.type for w in bpy.context.window_manager.windows for a in w.screen.areas]")
+    artist("bpy.context.window_manager.bgmcp_show_renders = True")
+    check("the checkbox turns the showing off", "IMAGE_EDITOR" not in kinds and (ws / "unseen.png").exists(), kinds)
+
+    # Another file is opened while a picture is half done.
+    s.do("save_blend", output="w.blend")
+    begin("render", output="half.png", engine="cycles", width=640, height=360, samples=600, denoise=False)
+    until(rendering)
+    time.sleep(1)
+    artist(f"with bpy.context.temp_override(window=bpy.context.window_manager.windows[0]):\n    bpy.ops.wm.open_mainfile(filepath={str(ws / 'w.blend')!r})")
+    ok, t = answer()
+    check("a render that another file cut short leaves no half picture and says why", not ok and "Another file was opened" in t and not (ws / "half.png").exists(), t)
+    s.do("render", output="after.png", engine="workbench", width=64, height=64)
+    check("and the next render works", (ws / "after.png").exists())
+    s.quit()
+finally:
+    d.close()
+    if shown:
+        shown.terminate()

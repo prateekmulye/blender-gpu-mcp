@@ -7,7 +7,7 @@
 #                                              # exports in three.js, Phaser and Bevy
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py and live_render.py open their own
+export BGMCP_HEADLESS=1   # no windows; tests/live_hands.py, live_render.py and live_render_safe.py open their own
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
@@ -48,6 +48,7 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/live.py target/debug/blender-gpu-mcp
   python3 tests/live_hands.py target/debug/blender-gpu-mcp   # an artist and the assistant in one open window
   python3 tests/live_render.py target/debug/blender-gpu-mcp   # a render seen while it is made; needs ImageMagick
+  python3 tests/live_render_safe.py target/debug/blender-gpu-mcp   # and what it must never do to the scene and the pictures
   python3 tests/answers_e2e.py target/debug/blender-gpu-mcp   # yes, no and take it back, pressed in one of two open Blenders
   ws=$(mktemp -d)
   python3 tests/dump_schemas.py target/debug/blender-gpu-mcp "$ws/tools.json"

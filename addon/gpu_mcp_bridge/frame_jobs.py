@@ -155,6 +155,21 @@ class Job:
             outputs.commit(moves, spare)
             shutil.rmtree(spare, ignore_errors=True)
 
+    def said(self, sc, frames, names_start=False):
+        """What a call that was ended leaves behind, and how to go on."""
+        n, left = len(self.done), [f for f in frames if f not in self.done]
+        if not n:
+            return "No frame was finished, and earlier files are unchanged"
+        have = f"{n} of {len(frames)} frames are finished"
+        if self.keep and bpy.app.background:
+            return f"{have} and kept: the same call renders the others"
+        if self.replaces:
+            return f"{have}, but new pictures replace earlier ones only when all are there: the earlier ones are unchanged, and the same call renders all again"
+        if not sc.render.use_overwrite:
+            return f"{have} and in place: the same call renders the others"
+        go_on = f": to render only the others, make the call with start {left[0]}" if names_start and left and max(self.done) < left[0] else ""
+        return f"{have} and in place. The same call would render them again{go_on}"
+
     def drop(self):
         if self.lock:
             self.lock.close()
@@ -166,7 +181,7 @@ def stop_here(done, total):
     """Between two frames: end here when the client asked for it or has gone."""
     why = ops.ASKER_GONE and ops.ASKER_GONE()
     if why:
-        raise ops.OpError(f"{why}, with {done} of {total} frames finished. They are kept: the same call renders the others")
+        raise ops.Stopped(f"{why}, with {done} of {total} frames finished")
 
 
 def render(sc, args, paths, prefix):
@@ -192,23 +207,29 @@ def render(sc, args, paths, prefix):
             r.filepath = os.path.join(job.dir, os.path.basename(prefix))
             yield {"animation": True}, {"at": min(len(job.done) + 1, len(frames)), "of": len(frames), "made": lambda: job.newest(f)}
 
+        def keep(f):
+            if not job.finished(f):
+                raise ops.Stopped(f"Blender wrote no picture for frame {f}")
+            made.append(f)
+
         for i, f in enumerate(todo):
             stop_here(ready + i, len(frames))
             ops.progress(f"frame {f} ({ready + i + 1} of {len(frames)})")
             yield from shoot(f)
-            if job.finished(f):
-                made.append(f)
+            keep(f)
         if old and old.frames and not (yield from old.check(shoot)):
             for f in old.frames:
                 stop_here(len(frames) - len(old.frames), len(frames))
                 ops.progress(f"frame {f} again")
                 yield from shoot(f)
-                if job.finished(f):
-                    made.append(f)
+                keep(f)
             old.frames = []
         job.close()
         if old:
             old.remember(made)
+    except ops.Stopped as e:
+        e.kept = job.said(sc, frames, names_start=True)
+        raise
     finally:
         job.drop()
     names = {f: [p for g, p in paths if g == f and p in job.done.get(f, ())] for f in frames}

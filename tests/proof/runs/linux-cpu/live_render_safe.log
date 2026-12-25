@@ -1,0 +1,14 @@
+  19 s ok   a key pressed again and again during a sequence deletes nothing (quick pictures)
+  24 s ok   a key pressed again and again during a sequence deletes nothing (slow pictures)
+  26 s ok   the same key works again afterwards
+  41 s ok   after an Esc the reply counts the pictures in the folder and names the start for the rest
+  58 s ok   a call from that start makes only the others
+  69 s ok   an Esc over earlier pictures leaves them all, and the reply says so
+  73 s ok   an Esc in a video leaves nothing, and the reply says so
+  77 s ok   an Esc in a pack for a video model leaves nothing, and the reply says so
+  91 s ok   with another scene in a second window, the assistant's own scene is rendered
+  99 s ok   a window that is turned to another scene in the middle changes nothing
+  99 s ok   no picture of the other scene is written over
+ 102 s ok   the checkbox turns the showing off
+ 105 s ok   a render that another file cut short leaves no half picture and says why
+ 107 s ok   and the next render works

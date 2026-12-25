@@ -19,5 +19,12 @@
  {"claim": "Closing or changing the live view during a sequence neither stops it nor leaves its settings on the scene", "test": "tests/live_render.py", "line": "check(f\"a sequence is finished and the scene keeps its settings when {what}\""},
  {"claim": "A file saved while a finished render is shown opens with Blender's usual layout", "test": "tests/live_render.py", "line": "check(\"a file saved while the finished picture is shown opens with Blender's usual layout\""},
  {"claim": "A picture that can't be written is told as that, and not as stopped by the artist", "test": "tests/live_render.py", "line": "check(\"a picture that can't be written is not taken for an Esc\""},
- {"claim": "Showing renders in the open window can be turned off", "test": "tests/live_render.py", "line": "check(\"showing renders can be turned off\""}
+ {"claim": "Showing renders in the open window can be turned off", "test": "tests/live_render.py", "line": "check(\"showing renders can be turned off\""},
+ {"claim": "In the open window a render always takes the assistant's own scene, also when another window shows a different one", "test": "tests/live_render_safe.py", "line": "check(\"with another scene in a second window, the assistant's own scene is rendered\""},
+ {"claim": "A render never writes over the pictures of another scene", "test": "tests/live_render_safe.py", "line": "check(\"no picture of the other scene is written over\""},
+ {"claim": "Keys pressed while a sequence is rendered in the open window don't change the scene", "test": "tests/live_render_safe.py", "line": "check(f\"a key pressed again and again during a sequence deletes nothing ({name} pictures)\""},
+ {"claim": "After an Esc in a new sequence, the reply counts the pictures in the folder and names the start for the rest", "test": "tests/live_render_safe.py", "line": "check(\"after an Esc the reply counts the pictures in the folder and names the start for the rest\""},
+ {"claim": "An Esc in a sequence over earlier pictures leaves them all as they were", "test": "tests/live_render_safe.py", "line": "check(\"an Esc over earlier pictures leaves them all, and the reply says so\""},
+ {"claim": "A stopped video leaves no file, and the reply says so", "test": "tests/live_render_safe.py", "line": "check(\"an Esc in a video leaves nothing, and the reply says so\""},
+ {"claim": "Opening another file during a render leaves no half picture", "test": "tests/live_render_safe.py", "line": "check(\"a render that another file cut short leaves no half picture and says why\""}
 ]

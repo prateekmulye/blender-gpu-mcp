@@ -333,6 +333,9 @@ def op_layers_render(args):
                     _ops.progress(f"rendered {_rel(path)} (frame {i + 1} of {len(frames)})")
                 job.finished(f)
             job.close()
+        except _ops.Stopped as e:
+            e.kept = job.said(sc, list(frames))
+            raise
         finally:
             job.drop()
         files = [p for _, _, p in where]

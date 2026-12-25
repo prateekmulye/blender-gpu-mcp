@@ -1,9 +1,9 @@
 {
  "suite": "tests/playback_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py",
- "date": "2026-12-25 20:18 UTC",
- "seconds": 12,
- "commit": "e584360d764d",
+ "date": "2026-12-25 21:47 UTC",
+ "seconds": 8,
+ "commit": "b44b0d8a0c08",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "65157e7f4d933f8a",
- "product": "dd894de4818211a4",
+ "product": "2570bf9643ce69d6",
  "calls": 0,
  "refused": 0,
  "claims": [

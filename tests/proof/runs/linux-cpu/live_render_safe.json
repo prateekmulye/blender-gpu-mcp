@@ -1,0 +1,62 @@
+{
+ "suite": "tests/live_render_safe.py",
+ "command": "python3 tests/live_render_safe.py target/release/blender-gpu-mcp",
+ "date": "2026-12-25 21:41 UTC",
+ "seconds": 108,
+ "commit": "b44b0d8a0c08",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "6f59361f38aef11f",
+ "product": "2570bf9643ce69d6",
+ "calls": 21,
+ "refused": 5,
+ "claims": [
+  {
+   "claim": "In the open window a render always takes the assistant's own scene, also when another window shows a different one",
+   "line": "check(\"with another scene in a second window, the assistant's own scene is rendered\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A render never writes over the pictures of another scene",
+   "line": "check(\"no picture of the other scene is written over\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Keys pressed while a sequence is rendered in the open window don't change the scene",
+   "line": "check(f\"a key pressed again and again during a sequence deletes nothing ({name} pictures)\"",
+   "times": 2,
+   "checks": []
+  },
+  {
+   "claim": "After an Esc in a new sequence, the reply counts the pictures in the folder and names the start for the rest",
+   "line": "check(\"after an Esc the reply counts the pictures in the folder and names the start for the rest\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "An Esc in a sequence over earlier pictures leaves them all as they were",
+   "line": "check(\"an Esc over earlier pictures leaves them all, and the reply says so\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A stopped video leaves no file, and the reply says so",
+   "line": "check(\"an Esc in a video leaves nothing, and the reply says so\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Opening another file during a render leaves no half picture",
+   "line": "check(\"a render that another file cut short leaves no half picture and says why\"",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

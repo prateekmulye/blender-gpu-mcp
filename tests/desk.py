@@ -6,6 +6,7 @@
 The artist's part runs inside that Blender, outside the bridge, through Blender's own operators and simulated mouse
 and keyboard events. Each desk has its own HOME, workspace and Blender. Without a screen it needs Xvfb.
 """
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -54,6 +55,22 @@ def screen(size="1280x720"):
     p = subprocess.Popen(["Xvfb", "-displayfd", "1", "-screen", "0", f"{size}x24", "-nolisten", "tcp"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     os.environ["DISPLAY"] = ":" + p.stdout.readline().strip()
     return p
+
+
+def press(key, at=None):
+    """A real key press, by its X name's number, with the mouse at a place of the screen. Blender looks for Esc where keys come in, and a simulated event does not pass there."""
+    x, xt, handle = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6"), ctypes.c_void_p
+    x.XOpenDisplay.restype = handle
+    x.XKeysymToKeycode.argtypes, x.XCloseDisplay.argtypes = [handle, ctypes.c_ulong], [handle]
+    xt.XTestFakeKeyEvent.argtypes = [handle, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
+    xt.XTestFakeMotionEvent.argtypes = [handle, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    on = x.XOpenDisplay(None)
+    if at:
+        xt.XTestFakeMotionEvent(on, -1, *at, 0)
+    code = x.XKeysymToKeycode(on, key)
+    for down in (1, 0):
+        xt.XTestFakeKeyEvent(on, code, down, 0)
+    x.XCloseDisplay(on)
 
 
 class Server:

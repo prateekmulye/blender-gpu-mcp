@@ -5,7 +5,6 @@
 The artist's part is a script inside that Blender (desk.py), as in live_hands.py. Needs ImageMagick (`import`), and without a screen Xvfb. Linux only.
 """
 # proof: {exe}
-import ctypes
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from desk import Desk, screen
+from desk import Desk, press, screen
 
 shown = screen()
 d = Desk(sys.argv[1])
@@ -58,16 +57,7 @@ def look():
 
 
 def press_escape():
-    """A real key press: Blender looks for Esc where keys come in, and a simulated event does not pass there."""
-    x, xt = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXtst.so.6")
-    x.XOpenDisplay.restype = ctypes.c_void_p
-    x.XKeysymToKeycode.argtypes, xt.XTestFakeKeyEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong], [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
-    x.XCloseDisplay.argtypes = [ctypes.c_void_p]
-    on = x.XOpenDisplay(None)
-    code = x.XKeysymToKeycode(on, 0xFF1B)
-    for down in (1, 0):
-        xt.XTestFakeKeyEvent(on, code, down, 0)
-    x.XCloseDisplay(on)
+    press(0xFF1B)
 
 
 def check(what, ok, got=""):
@@ -165,17 +155,17 @@ try:
     check("no older picture is taken over after a change by hand", not got.get("kept") and len(pictures("lit")) == 5, got)
 
     # Quick pictures: an Esc between two of them counts as well.
-    quick = {"start": 1, "end": 14, "engine": "workbench", "width": 320, "height": 180}
+    quick = {"start": 1, "end": 80, "engine": "workbench", "width": 320, "height": 180}
     kept = []
     for i in range(5):
         begin("render_animation", frames=f"quick{i}/f_", **quick)
         while len(pictures(f"quick{i}")) < 2:
             time.sleep(0.01)
-        time.sleep(0.03 * i)
+        time.sleep(0.13 * i)
         press_escape()
         ok, t = answer()
         kept.append((ok, len(pictures(f"quick{i}"))))
-    check("one Esc is enough, also when pictures follow each other fast", all(not ok and 2 <= n < 14 for ok, n in kept), kept)
+    check("one Esc is enough, also when pictures follow each other fast", all(not ok and 2 <= n < 80 for ok, n in kept), kept)
 
     # Whatever happens to the window, the render goes on, is answered and leaves the artist's settings.
     mine = artist(SETTINGS)

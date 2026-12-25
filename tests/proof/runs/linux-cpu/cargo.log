@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.12s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.99s
      Running unittests src/main.rs (target/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
 running 71 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (27941): No such process
-kill: (27941): No such process
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (28698): No such process
+kill: (28698): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -33,7 +33,7 @@ held_out: 81% of 104 in the first 5
   missed "Put camera on that object and point it there" wants ["set_camera"], got ["solve_object", "exact_find", "space_fly", "ambiguous_object", "transform"]
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "sun_glow", "clip_use", "world_sky", "transform"]
   missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "gp_modifier", "render_sprites", "custom_props", "biped_new"]
-  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "run_op", "armature_new", "layers_render", "time_solid"]
+  missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "armature_new", "run_op", "layers_render", "time_solid"]
   missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "motion_import", "turntable"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "look_options", "garment_new", "surface_material", "set_material"]
@@ -46,8 +46,8 @@ held_out: 81% of 104 in the first 5
   missed "Hide short clips that are under a certain length" wants ["clean_tracks"], got ["transition", "motion_info", "scene_check", "strip_add", "mask"]
   missed "Make a full animation package with all details and videos" wants ["handoff_pack"], got ["render_animation", "plate_ingest", "clip_load", "kit_save", "nla_strip"]
   missed "Take my video and turn it into frames for editing." wants ["plate_ingest"], got ["style_brief", "strip_add", "handoff_pack", "rig_transfer", "edit_check"]
-  missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["render_animation", "clip_load", "plate_ingest", "show_picture", "handoff_pack"]
-  missed "Save my animation with all files and links" wants ["shot_publish"], got ["missing_files", "list_workspace", "render_animation", "save_blend", "delivery_pack"]
+  missed "Make a video from my animation file with all pictures packed in." wants ["asset_publish"], got ["clip_load", "render_animation", "plate_ingest", "show_picture", "handoff_pack"]
+  missed "Save my animation with all files and links" wants ["shot_publish"], got ["missing_files", "list_workspace", "save_blend", "render_animation", "delivery_pack"]
   missed "Show me what we're working on right now." wants ["project"], got ["exact_apply", "open_blend", "style_measure", "blender_status", "strip_split"]
 measured: 81% of the unseen requests (floor 75%)
 ok
@@ -113,7 +113,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.75s
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.80s
 
      Running tests/catalog.rs (target/debug/deps/catalog-08cf0741324c456b)
 
@@ -126,5 +126,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
 
