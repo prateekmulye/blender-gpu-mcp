@@ -1,9 +1,9 @@
 {
  "suite": "tests/views.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/views.py",
- "date": "2026-12-25 05:15 UTC",
- "seconds": 19,
- "commit": "94a6fa813eb4",
+ "date": "2026-12-25 05:41 UTC",
+ "seconds": 23,
+ "commit": "ad02aa9c87b8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "8148c3592ee69a6e",
- "product": "2552b51055d21445",
+ "tests": "1a269c0e91e62847",
+ "product": "5ee52eecf84789fe",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -143,6 +143,19 @@
    "line": "self.assertEqual(self.state(), was, kind)",
    "times": 5,
    "checks": []
+  },
+  {
+   "claim": "The screen for two eyes lies at the distance asked for with every way of fitting the lens, which Blender's own setting misses for lenses fitted to the height",
+   "line": "self.assertLess(np.abs(found(a[:, x:x + w], 0) + (x, 0) - got[\"points\"][0][eye][\"px\"]).max(), 0.5, (fit, w, h, eye))",
+   "times": 8,
+   "checks": [
+    {
+     "what": "np.abs(found(a[:, x:x + w], 0) + (x, 0) - got['points'][0][eye]['px']).max()",
+     "measured": 0.0496121,
+     "is": "<",
+     "limit": 0.5
+    }
+   ]
   }
  ]
 }

@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**924 of 924 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**925 of 925 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -1253,10 +1253,11 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="views-known-places-in-fisheye-pictures-of-both-kinds-are"></a>Known places in fisheye pictures of both kinds are within 0.6 pixels of where the reply says | linux-cpu: 0.123 (limit: under 0.6) | [`views`](../tests/views.py#L262) |
 | <a id="views-the-shift-between-the-pictures-for-two-eyes-is"></a>The shift between the pictures for two eyes is the one that follows from the known distance, within 0.01 pixels | linux-cpu: holds | [`views`](../tests/views.py#L287) |
 | <a id="views-places-in-pictures-for-two-eyes-are-within-half"></a>Places in pictures for two eyes are within half a pixel of where the reply says | linux-cpu: 0.142 (limit: under 0.5) | [`views`](../tests/views.py#L283) |
-| <a id="views-a-picture-all-around-for-two-eyes-has-the"></a>A picture all around for two eyes has the right depth on every side, also behind | linux-cpu: -9.5 (limit: under -3) | [`views`](../tests/views.py#L338) |
-| <a id="views-a-round-picture-for-two-eyes-is-refused-where"></a>A round picture for two eyes is refused where the engine would get the depth wrong | linux-cpu: holds | [`views`](../tests/views.py#L345) |
-| <a id="views-plans-round-pictures-and-pairs-leave-the-scene-its"></a>Plans, round pictures and pairs leave the scene, its cameras and its render settings as they were | linux-cpu: holds | [`views`](../tests/views.py#L390) |
+| <a id="views-a-picture-all-around-for-two-eyes-has-the"></a>A picture all around for two eyes has the right depth on every side, also behind | linux-cpu: -9.5 (limit: under -3) | [`views`](../tests/views.py#L350) |
+| <a id="views-a-round-picture-for-two-eyes-is-refused-where"></a>A round picture for two eyes is refused where the engine would get the depth wrong | linux-cpu: holds | [`views`](../tests/views.py#L357) |
+| <a id="views-plans-round-pictures-and-pairs-leave-the-scene-its"></a>Plans, round pictures and pairs leave the scene, its cameras and its render settings as they were | linux-cpu: holds | [`views`](../tests/views.py#L402) |
 | <a id="views-a-wall-moved-by-40-cm-is-40-cm"></a>A wall moved by 40 cm is 40 cm further off on the drawing, within 2 cm | linux-cpu: 0.00203 (limit: under 0.02) | [`views_e2e`](../tests/views_e2e.py#L126) |
+| <a id="views-the-screen-for-two-eyes-lies-at-the-distance"></a>The screen for two eyes lies at the distance asked for with every way of fitting the lens, which Blender's own setting misses for lenses fitted to the height | linux-cpu: 0.0496 (limit: under 0.5) | [`views`](../tests/views.py#L299) |
 
 <a id="weather"></a>
 

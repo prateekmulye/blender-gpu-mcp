@@ -63,5 +63,10 @@
   "claim": "A wall moved by 40 cm is 40 cm further off on the drawing, within 2 cm",
   "test": "tests/views_e2e.py",
   "line": "assert abs(fact[\"wall_moved_m\"] - 0.4) < 0.02, fact"
+ },
+ {
+  "claim": "The screen for two eyes lies at the distance asked for with every way of fitting the lens, which Blender's own setting misses for lenses fitted to the height",
+  "test": "tests/views.py",
+  "line": "self.assertLess(np.abs(found(a[:, x:x + w], 0) + (x, 0) - got[\"points\"][0][eye][\"px\"]).max(), 0.5, (fit, w, h, eye))"
  }
 ]

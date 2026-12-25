@@ -286,6 +286,18 @@ class Stereo(Case):
                     shift = 0.2 * 800 * ((1 / 5 if how == "offaxis" else 0) - 1 / y)
                     self.assertAlmostEqual(got["points"][k]["shift_px"], shift, 2)
 
+    def test_a_lens_fitted_to_the_height(self):
+        """Blender takes the wrong side of the sensor here, which puts the screen at another distance."""
+        balls(NEAR)
+        cam = camera(lens=30)
+        for fit, w, h in (("VERTICAL", 700, 300), ("VERTICAL", 300, 500), ("HORIZONTAL", 300, 500), ("AUTO", 300, 500)):
+            cam.data.sensor_fit = fit
+            got = shot("stereo", width=w, height=h, eye_distance=0.5, screen_distance=5, points=["Ball 0"])
+            a = picture()
+            self.assertAlmostEqual(got["points"][0]["shift_px"], 0, 2)
+            for eye, x in (("left", 0), ("right", w)):
+                self.assertLess(np.abs(found(a[:, x:x + w], 0) + (x, 0) - got["points"][0][eye]["px"]).max(), 0.5, (fit, w, h, eye))
+
     def test_the_camera_stands_in_the_middle_of_the_eyes(self):
         balls(NEAR)
         camera()

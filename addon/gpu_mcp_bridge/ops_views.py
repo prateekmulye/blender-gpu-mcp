@@ -178,6 +178,8 @@ def _round(args, scene, kind):
         if cam is not None:
             lens = {k: getattr(cam.data, k) for k in lens}
             f, shift = _lens_of(cam, w, h)
+            if lens["sensor_fit"] == "VERTICAL":
+                lens["sensor_width"] = lens["sensor_height"]  # Blender moves the eyes by the width of the sensor even when the height counts
         else:
             f, shift = 50 / 36 * max(w, h), (0.0, 0.0)
         put = {"type": "PERSP", **lens}

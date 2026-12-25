@@ -2,314 +2,342 @@
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-00:00.608  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:00.637  cycles           | WARNING CUEW initialization failed: Error opening the library
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:01.071  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-jhes9gi8/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:01.525  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-q2yx2vz1/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:00.954  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-_96hnw8g/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.198  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-cyx1rhxa/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:01.428  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-qde538a8/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:02.718  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-jtqgh7db/0.png'
+00:01.920  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-wt63lbfr/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:02.591  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-a1ld64w6/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.220  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-jeu3osnt/0.png'
+00:03.233  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-1l79w72u/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.929  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-iidg_vbe/0.png'
+00:03.888  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-izd2ifey/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:04.660  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-o0onpemd/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:04.608  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-g5rzxrtf/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:05.102  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-59aawu32/0.png'
+00:05.140  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-p3l3xa7t/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:06.389  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-ki6pfv25/0.png'
+00:06.958  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-t8sjo6cd/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:06.917  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-9wvih906/0.png'
+00:07.414  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-0qww619p/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
 ./tests/views.py:164: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   ball.data.materials[0].use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:07.276  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-mchbtt7s/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:07.883  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-re4ti8kg/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:07.622  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-88rggflp/0.png'
+00:08.220  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-ltqypl_r/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:07.762  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-jvnowt4h/0.png'
+00:08.379  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-tzkozots/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:08.024  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-ipjrbgxs/0.png'
+00:08.674  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-mntxjng9/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:08.352  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-l4vbse69/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:09.087  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-xu4a0c6j/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:08.408  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-cw8ft2_f/0.png'
+00:09.165  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-s2iwt8ha/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-../addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+../addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:08.591  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-98hbr5b4/0.png'
-00:08.636  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-98hbr5b4/1.png'
-00:08.663  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-98hbr5b4/2.png'
-00:08.689  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-98hbr5b4/3.png'
-00:08.725  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-98hbr5b4/4.png'
-00:08.783  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-98hbr5b4/5.png'
+00:09.390  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-6__tc368/0.png'
+00:09.440  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-6__tc368/1.png'
+00:09.469  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-6__tc368/2.png'
+00:09.493  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-6__tc368/3.png'
+00:09.533  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-6__tc368/4.png'
+00:09.576  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-6__tc368/5.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:09.017  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-75j1frgc/0.png'
+00:09.785  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-qlmefq3h/0.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-.../addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+.../addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:10.342  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-a7tlh71p/0_L.png'
-00:10.373  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-a7tlh71p/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:10.286  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-8hl81osx/0_L.png'
+00:10.306  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-8hl81osx/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:12.854  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-v8v205mt/0_L.png'
-00:12.905  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-v8v205mt/0_R.png'
+00:10.655  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-zjyk29si/0_L.png'
+00:10.663  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-zjyk29si/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:10.967  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-75aqxicp/0_L.png'
+00:10.978  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-75aqxicp/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:11.271  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-urnn2hd3/0_L.png'
+00:11.291  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-urnn2hd3/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:13.909  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vctiepnl/0_L.png'
-00:13.914  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vctiepnl/0_R.png'
+00:13.174  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-i79big__/0_L.png'
+00:13.205  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-i79big__/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:15.953  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-nmq3knn5/0_L.png'
+00:16.004  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-nmq3knn5/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:14.126  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-x_fqcqo2/0_L.png'
-00:14.131  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-x_fqcqo2/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:14.321  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-dalq4p0u/0_L.png'
-00:14.338  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-dalq4p0u/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:14.540  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-6q29nlkw/0_L.png'
-00:14.549  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-6q29nlkw/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:14.761  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-ig5i75h7/0_L.png'
-00:14.766  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-ig5i75h7/0_R.png'
+00:17.323  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-efjbr84h/0_L.png'
+00:17.328  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-efjbr84h/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:14.994  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-7_j0e06t/0_L.png'
-00:15.006  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-7_j0e06t/0_R.png'
+00:17.545  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-ngph5o4x/0_L.png'
+00:17.551  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-ngph5o4x/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:17.790  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-387e1dum/0_L.png'
+00:17.795  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-387e1dum/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:17.991  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-3froxuym/0_L.png'
+00:18.000  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-3froxuym/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:18.216  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-v_zpviih/0_L.png'
+00:18.220  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-v_zpviih/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:15.238  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vb29vz0u/0_L.png'
-00:15.244  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vb29vz0u/0_R.png'
+00:18.487  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-khcno_o7/0_L.png'
+00:18.493  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-khcno_o7/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:15.679  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-cw_hkub_/0_L.png'
-00:15.710  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-cw_hkub_/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:16.567  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-2sgvj47x/0_L.png'
-00:16.587  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-2sgvj47x/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
-  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:17.409  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-3tunnmxq/0_L.png'
-00:17.425  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-3tunnmxq/0_R.png'
+00:18.727  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-u73zy7lq/0_L.png'
+00:18.738  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-u73zy7lq/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.106  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vs1hhbce/0_L.png'
-00:18.117  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vs1hhbce/0_R.png'
+00:19.279  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-0vkqbe_g/0_L.png'
+00:19.299  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-0vkqbe_g/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:20.224  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-64ac54o0/0_L.png'
+00:20.257  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-64ac54o0/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:21.166  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-p1nkruz4/0_L.png'
+00:21.194  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-p1nkruz4/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
-./addon/gpu_mcp_bridge/ops_views.py:274: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
+00:21.983  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-ex51kvko/0_L.png'
+00:21.992  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-ex51kvko/0_R.png'
+../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes = True
+./tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+  if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
+./addon/gpu_mcp_bridge/ops_views.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w.use_nodes = True
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.456  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-pu6oftls/0.png'
-00:18.493  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-pu6oftls/1.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:22.256  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-_ul1afwo/0.png'
+00:22.279  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-_ul1afwo/1.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.556  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-1i3mx9bq/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:22.353  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-vrtbazc4/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.590  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-tyxwn8_k/0.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:22.387  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-bf519g69/0.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.663  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-biyo25fz/0_L.png'
-00:18.664  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-biyo25fz/0_R.png'
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+00:22.415  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-yeujt9y9/0_L.png'
+00:22.416  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-yeujt9y9/0_R.png'
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.748  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vmotubb3/0_L.png'
-00:18.753  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-vmotubb3/0_R.png'
+00:22.471  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-7h2o8mxv/0_L.png'
+00:22.473  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-7h2o8mxv/0_R.png'
 ../tests/views.py:59: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   s.world.use_nodes = True
 ../tests/views.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-./addon/gpu_mcp_bridge/ops_views.py:413: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+./addon/gpu_mcp_bridge/ops_views.py:415: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   if scene.render.use_compositing and getattr(scene, "compositing_node_group", None) is not None:
 ./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:18.982  render           | Saved: 'TMP/tmpiwixez5t/.bgmcp-frames-iaz33brl/0.png'
+00:22.687  render           | Saved: 'TMP/tmp3pspn9pr/.bgmcp-frames-9dhcep13/0.png'
 .
 ----------------------------------------------------------------------
-Ran 25 tests in 18.458s
+Ran 26 tests in 22.159s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
