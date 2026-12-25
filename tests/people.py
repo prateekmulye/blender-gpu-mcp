@@ -11,6 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
 from gpu_mcp_bridge import people_math as P
+from gpu_mcp_bridge import people_steps as G
 
 
 def way(ident, a, b, half=1.2, bend=0.0):
@@ -97,6 +98,76 @@ class Solve(unittest.TestCase):
         a, b = (P.plan(CROSS, seed=9, count=16, speed=1.35, seconds=120) for _ in range(2))
         np.testing.assert_array_equal(a["at"], b["at"])
         self.assertEqual(got_alike(a), 0)
+
+
+class Steps(unittest.TestCase):
+    """Where the feet of a person are who goes a round."""
+
+    @classmethod
+    def setUpClass(cls):
+        got = P.plan(CROSS, seed=3, count=10, speed=1.35, seconds=120, queues=[{"at": [8, -6], "to": [8, -14], "way": "east", "count": 5}])
+        cls.hill = staticmethod(lambda xy: 0.08 * xy[:, 0] + 0.3 * np.sin(xy[:, 1] / 6))
+        cls.tall = [1.0 + 0.05 * np.sin(k) for k in range(got["n"])]
+        cls.at = got["at"]
+        cls.all = [G.steps(q, 120.0, k, cls.hill, first=i % 2) for i, (q, k) in enumerate(zip(got["at"], cls.tall))]
+
+    def test_a_foot_that_stands_stays_where_it_is(self):
+        for r, k in zip(self.all, self.tall):
+            for side in (0, 1):
+                heel, ball = (G.sole(r, side, k, w) for w in ("heel", "ball"))
+                down = r["down"][:, side]
+                both = down[:-1] & down[1:]
+                still = np.minimum(np.linalg.norm(np.diff(heel, axis=0), axis=1), np.linalg.norm(np.diff(ball, axis=0), axis=1))[both]
+                self.assertLess(still.max(), 0.001)
+
+    def test_one_foot_is_always_down_and_both_when_they_stand(self):
+        for q, r in zip(self.at, self.all):
+            self.assertTrue(r["down"].any(1).all())
+            fast = np.linalg.norm(np.roll(q, -1, 0) - q, axis=1) * P.RATE
+            calm = np.array([fast[np.arange(i - 8, i + 9) % len(fast)].max() < 0.02 for i in range(len(fast))])
+            k = np.flatnonzero(calm) * G.RATE // P.RATE
+            self.assertGreater(len(k), 0)
+            self.assertTrue(r["down"][k].all())
+
+    def test_legs_reach_their_feet_and_knees_never_snap_straight(self):
+        for r, k in zip(self.all, self.tall):
+            for side in (0, 1):
+                far = np.linalg.norm(G.hip(r, side, k) - r["ankle"][:, side], axis=1) / ((G.THIGH + G.SHIN) * k)
+                self.assertLess(far.max(), 0.9995)
+                self.assertGreater(far.min(), 0.6)
+
+    def test_feet_are_on_the_ground_or_above_it(self):
+        for r, k in zip(self.all, self.tall):
+            for side in (0, 1):
+                for w in ("heel", "ball"):
+                    p = G.sole(r, side, k, w)
+                    self.assertGreater((p[:, 2] - self.hill(p[:, :2])).min(), -0.012)
+
+    def test_steps_are_as_long_and_as_quick_as_people_take_them(self):
+        long, quick = [], []
+        for r in self.all:
+            for a, b in zip(r["lands"], r["lands"][1:]):
+                far = np.hypot(*(np.array(b["at"][:2]) - a["at"][:2]))
+                if a["side"] != b["side"] and far > 0.55 and b["t"] - a["t"] < 1:
+                    long.append(far), quick.append(b["t"] - a["t"])
+        self.assertGreater(len(long), 300)
+        self.assertTrue(0.6 < np.median(long) < 0.8, np.median(long))
+        self.assertTrue(0.45 < np.median(quick) < 0.62, np.median(quick))
+
+    def test_nothing_jerks(self):
+        for r, k in zip(self.all, self.tall):
+            for side in (0, 1):
+                self.assertLess(np.linalg.norm(np.diff(r["ankle"][:, side], axis=0), axis=1).max() * G.RATE, 6.0)
+            self.assertLess(np.abs(np.diff(r["hips"])).max() * G.RATE, 0.75)
+            self.assertLess(np.abs(np.diff(r["yaw"])).max() * G.RATE, 5.0)
+            self.assertLess(np.abs(np.diff(r["pitch"], axis=0)).max() * G.RATE, 14.0)
+
+    def test_the_round_closes(self):
+        for r in self.all:
+            np.testing.assert_allclose(r["ankle"][0], r["ankle"][-1], atol=1e-6)
+            np.testing.assert_allclose(r["root"][0], r["root"][-1], atol=1e-6)
+            turns = (r["yaw"][-1] - r["yaw"][0]) / (2 * np.pi)
+            self.assertAlmostEqual(turns, round(turns), delta=1e-6)
 
 
 def got_alike(got):
