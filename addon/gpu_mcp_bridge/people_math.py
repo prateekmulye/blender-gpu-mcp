@@ -297,7 +297,7 @@ def plan(ways, seed, count, speed, seconds, together=0.3, queues=(), cars=(), ca
     for i, q in enumerate(queues):
         got = _queue(q, lines, speed, seconds, t, others, cars, car, room, np.random.default_rng([seed, 7, i]))
         if got is None:
-            why = f"the queue at {q['at']} finds no round on {q['way']} that keeps everybody apart"
+            why = f"the queue at {q.get('said', q['at'])} finds no round on {q['way']} that keeps everybody apart"
             continue
         for p, r in got[0]:
             at.append(p), run.append(r), on.append(q["way"]), group.append(-1 - i), long.append(got[1])
