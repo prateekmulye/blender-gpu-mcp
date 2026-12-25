@@ -1,18 +1,18 @@
 {
  "suite": "tests/traffic.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/traffic.py",
- "date": "2026-12-25 01:54 UTC",
- "seconds": 44,
- "commit": "c06bca487704",
+ "date": "2026-12-25 03:25 UTC",
+ "seconds": 66,
+ "commit": "70c3255e011a",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "26ac2aee2352f7a2",
- "product": "1d2af9a588c5caf3",
+ "product": "9c8ef875b25fed57",
  "calls": 0,
  "refused": 0,
  "claims": [

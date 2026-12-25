@@ -1,19 +1,19 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene 0.8 s: {"ok":true}
 ok  world_apply 0.2 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":131072,"triangles_before":0},"create":["ground","light.sun","light.sky"],"notes":[],"plan":"1
-ok  save_blend 0.0 s: {"output":"0-hill.blend"}
-ok  world_plan 0.3 s: {"because":{"bore.rock":["bore"],"ground":["bore"]},"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":131072},"create":["bore.rock"],
-ok  world_apply 0.1 s: {"because":{"bore.rock":["bore"],"ground":["bore"]},"changed":true,"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":131072},"create"
+ok  save_blend 0.1 s: {"output":"0-hill.blend"}
+ok  world_plan 0.5 s: {"because":{"bore.rock":["bore"],"ground":["bore"]},"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":131072},"create":["bore.rock"],
+ok  world_apply 0.2 s: {"because":{"bore.rock":["bore"],"ground":["bore"]},"changed":true,"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":131072},"create"
 ok  world_state 0.0 s: {"caves":[{"id":"bore","length_m":49.3,"mouths":[{"at":[-25.46,2.07,0.97]},{"at":[23.05,-6.81,0.86]}],"rock_above_m":1.42,"way":[[-25.46,2.07,0.97],[-
-ok  save_blend 0.0 s: {"output":"1-bore.blend"}
+ok  save_blend 0.1 s: {"output":"1-bore.blend"}
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 10.6 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"caves.png","samples":16,
+ok  render 15.6 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"caves.png","samples":16,
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (6 s ago, 4 objects).
-ok  world_plan 0.3 s: {"ask":"Vale bore rock: its shape was changed by hand, and this change would make it again. With keep, its mouth will not meet the ground where that c
+ok  open_blend 1.0 s: Continuing the previous session. Resumed the scene from the autosave of step 7 (8 s ago, 4 objects).
+ok  world_plan 0.7 s: {"ask":"Vale bore rock: its shape was changed by hand, and this change would make it again. With keep, its mouth will not meet the ground where that c
 ok  world_plan 0.1 s: {"because":{"light.sky":["light"],"light.sun":["light"]},"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":160398},"create":[],"notes
-ok  world_apply 0.1 s: {"because":{"light.sky":["light"],"light.sun":["light"]},"changed":true,"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":160398},"cr
-ok  save_blend 0.0 s: {"output":"3-kept.blend"}
+ok  world_apply 0.2 s: {"because":{"light.sky":["light"],"light.sun":["light"]},"changed":true,"conflicts":[],"cost":{"triangles_after":160398,"triangles_before":160398},"cr
+ok  save_blend 0.1 s: {"output":"3-kept.blend"}
 ok  world_plan 0.2 s: {"ask":"bore finds no hillside to go into: along its way the ground is at best 3.13 m too low, at (-0.9, -2.4). Start at the foot of a steeper or high
 err world_plan 0.0 s: caves[bore] does not take 'line'; it takes fall, from, height, room, rough, through, to, via, width
 err world_apply 0.0 s: arguments.change.caves[0].rough must be at most 1

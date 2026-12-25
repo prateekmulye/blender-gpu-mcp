@@ -1,9 +1,9 @@
 {
  "suite": "tests/precise_check.py",
  "command": "python3 tests/precise_check.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 00:50 UTC",
- "seconds": 2,
- "commit": "9d1b9c4e61c8",
+ "date": "2026-12-25 03:14 UTC",
+ "seconds": 3,
+ "commit": "70c3255e011a",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "8575ea4a8b2147d3",
- "product": "8b0eb1599a1deadf",
+ "product": "9c8ef875b25fed57",
  "calls": 45,
  "refused": 2,
  "claims": [
@@ -72,9 +72,9 @@
    "checks": [
     {
      "what": "precise_ms",
-     "measured": 4.05604,
+     "measured": 17.6846,
      "is": "<",
-     "limit": 100.583
+     "limit": 122.037
     }
    ]
   },
