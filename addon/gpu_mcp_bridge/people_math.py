@@ -162,9 +162,11 @@ def _walk(way, half, rng, n, v, seconds, t, kerbs, others, cars, car, room):
     laps = 1
     while leg(way.s[-1] - 1.2, v) * 2 + 10 < seconds / (laps + 1) * 0.98:
         laps += 1
+    if seconds / laps - leg(way.s[-1] - 1.2, v) * 2 - 10 > 6 and rng.random() < 0.85:
+        laps += 1  # once more over a part of the path, and not a long wait at its end, where it is in the way
     each, wide = seconds / laps, half - 0.2
-    n = min(n, 1 + int((2 * wide - 0.64) / BESIDE + 1e-6))  # friends keep side by side, and there is room to turn round
-    if n < 1:
+    n = min(n, max(1, 1 + int((2 * wide - room - 0.3) / BESIDE + 1e-6)))  # friends keep side by side, and somebody who comes towards them has room
+    if 2 * wide < 0.64:  # to turn round
         return None
     need = (n - 1) * BESIDE
     rest = [float(rng.uniform(0.8, 2.5)), float(rng.uniform(0.8, 2.5))]

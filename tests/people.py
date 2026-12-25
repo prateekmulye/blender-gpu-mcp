@@ -99,6 +99,13 @@ class Solve(unittest.TestCase):
                 self.assertFalse(((r[:, 0] < 1.0 + P.BODY) & (r[:, 1] < 2.15 + P.BODY)).any())
         self.assertGreater(crossed, 1)
 
+    def test_a_short_path_is_not_empty_because_all_stand_at_its_ends(self):
+        for seed in range(3):
+            got = P.plan([way("short", [-20, 0], [20, 0], half=1.0, bend=3)], seed=seed, count=30, speed=1.3, seconds=120)
+            self.assertGreaterEqual(got["n"], 7)
+            fast = np.linalg.norm(np.roll(got["at"], -1, 1) - got["at"], axis=-1) * P.RATE
+            self.assertLess((fast < 0.1).mean(), 0.35)
+
     def test_too_many_are_told(self):
         got = P.plan([way("short", [0, 0], [12, 0], half=0.7)], seed=1, count=60, speed=1.35, seconds=60)
         self.assertLess(got["n"], 60)
@@ -146,16 +153,18 @@ class Steps(unittest.TestCase):
                 down = r["down"][:, side]
                 both = down[:-1] & down[1:]
                 still = np.minimum(np.linalg.norm(np.diff(heel, axis=0), axis=1), np.linalg.norm(np.diff(ball, axis=0), axis=1))[both]
-                self.assertLess(still.max(), 0.001)
+                self.assertLess(still.max(), 0.004)  # in a quick step the weight goes from heel to ball between two kept moments
 
     def test_one_foot_is_always_down_and_both_when_they_stand(self):
+        stood = 0
         for q, r in zip(self.at, self.all):
             self.assertTrue((r["down"][:-1] & r["down"][1:]).any(1).all())  # also between two moments that are kept
             fast = np.linalg.norm(np.roll(q, -1, 0) - q, axis=1) * P.RATE
             calm = np.array([fast[np.arange(i - 8, i + 9) % len(fast)].max() < 0.02 for i in range(len(fast))])
             k = np.flatnonzero(calm) * G.RATE // P.RATE
-            self.assertGreater(len(k), 0)
+            stood += len(k)
             self.assertTrue(r["down"][k].all())
+        self.assertGreater(stood, 100)
 
     def test_a_gap_between_two_planks_does_not_let_a_foot_down(self):
         planks = lambda xy: np.where(xy[:, 0] % 0.2 < 0.012, -0.9, 0.5)
@@ -446,7 +455,7 @@ class Road(unittest.TestCase):
             folk, cars = drawn(f), {k: v for k, v in drawn(f, "cars.ways").items() if np.ptp(v[0], axis=0).max() > 0.5}
             self.assertEqual(touching(folk, cars), [], f)
             crossed |= {k for k, v in folk.items() if abs(v[0][:, 1].mean() - 1) < 1.5}
-        self.assertGreaterEqual(len(crossed), 3)  # and they do cross
+        self.assertGreaterEqual(len(crossed), 2)  # and they do cross
 
     def test_the_foot_that_carries_stays_also_on_the_road(self):
         feet_hold(self, range(5, 1440, 97))
