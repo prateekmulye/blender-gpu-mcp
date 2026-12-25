@@ -12,21 +12,21 @@ test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out (__main__.Ex
   if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
 INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
-09:19:05 | INFO: Starting glTF 2.0 export
-09:19:05 | INFO: Extracting primitive: Vale bridge deck
-09:19:05 | INFO: Primitives created: 1
-09:19:05 | INFO: Extracting primitive: Vale ground
-09:19:05 | INFO: Primitives created: 1
-09:19:05 | INFO: Finished glTF 2.0 export in 0.10704493522644043 s
+11:52:26 | INFO: Starting glTF 2.0 export
+11:52:26 | INFO: Extracting primitive: Vale bridge deck
+11:52:26 | INFO: Primitives created: 1
+11:52:26 | INFO: Extracting primitive: Vale ground
+11:52:26 | INFO: Primitives created: 1
+11:52:26 | INFO: Finished glTF 2.0 export in 0.05654621124267578 s
 
-09:19:07 | INFO: Starting glTF 2.0 export
-09:19:07 | INFO: Extracting primitive: Vale bridge deck
-09:19:07 | INFO: Primitives created: 1
-09:19:07 | INFO: Extracting primitive: Vale ground
-09:19:07 | INFO: Primitives created: 1
-09:19:07 | INFO: Finished glTF 2.0 export in 0.1305685043334961 s
+11:52:27 | INFO: Starting glTF 2.0 export
+11:52:27 | INFO: Extracting primitive: Vale bridge deck
+11:52:27 | INFO: Primitives created: 1
+11:52:27 | INFO: Extracting primitive: Vale ground
+11:52:27 | INFO: Primitives created: 1
+11:52:27 | INFO: Finished glTF 2.0 export in 0.06952738761901855 s
 ok
-test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:12.100  blend            | Read blend: "TMP/tmpqdc351g5/wet.blend"
+test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:05.383  blend            | Read blend: "TMP/tmpy69mwou3/wet.blend"
 ok
 test_weather_is_never_taken_for_a_change_by_hand (__main__.Hands.test_weather_is_never_taken_for_a_change_by_hand) ... ok
 test_what_is_shaped_and_painted_by_hand_in_the_rain_stays (__main__.Hands.test_what_is_shaped_and_painted_by_hand_in_the_rain_stays) ... ok
@@ -36,26 +36,26 @@ test_a_slider_moved_by_hand_stays (__main__.Rain.test_a_slider_moved_by_hand_sta
 test_clear_weather_takes_it_all_out (__main__.Rain.test_clear_weather_takes_it_all_out) ... ok
 test_nothing_moves_and_undo_gives_the_same_nodes (__main__.Rain.test_nothing_moves_and_undo_gives_the_same_nodes) ... ok
 test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back (__main__.Rain.test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back) ... ok
-test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 00:53.683  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-00:54.399  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-00:55.852  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-00:56.345  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-00:57.860  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-00:58.357  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
+test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 00:28.953  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:29.254  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:30.243  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:30.502  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:31.231  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:31.444  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
 ok
 test_wind_drives_rain_under_the_roof (__main__.Rain.test_wind_drives_rain_under_the_roof) ... ok
 test_a_season_keeps_every_plant_path_and_bridge (__main__.Seasons.test_a_season_keeps_every_plant_path_and_bridge) ... ok
 test_weather_outlives_a_season_and_new_parts_get_it (__main__.Seasons.test_weather_outlives_a_season_and_new_parts_get_it) ... ok
-test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 01:19.618  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-01:21.115  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-01:21.721  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
+test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 00:44.416  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:45.314  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:45.665  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
 ok
-test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 01:26.089  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-01:29.549  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
+test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 00:47.371  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:48.623  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
 ok
-test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 01:33.025  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-01:34.916  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
-01:35.564  render           | Saved: 'TMP/tmpqdc351g5/above.exr'
+test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 00:49.977  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:50.855  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
+00:51.046  render           | Saved: 'TMP/tmpy69mwou3/above.exr'
 ok
 test_calm_air_moves_nothing (__main__.Wind.test_calm_air_moves_nothing) ... ok
 test_plants_bend_one_way_and_keep_their_feet (__main__.Wind.test_plants_bend_one_way_and_keep_their_feet) ... ok
@@ -63,7 +63,7 @@ test_ripples_run_with_the_wind (__main__.Wind.test_ripples_run_with_the_wind) ..
 test_the_same_frame_is_the_same_wind (__main__.Wind.test_the_same_frame_is_the_same_wind) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 117.408s
+Ran 21 tests in 63.267s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -15,6 +15,7 @@ test_a_branch_moved_by_hand_takes_its_blossoms_along (__main__.Pruned.test_a_bra
 test_a_cut_made_after_the_change_survives_its_undo (__main__.Pruned.test_a_cut_made_after_the_change_survives_its_undo) ... ok
 test_a_pruned_tree_stays_pruned_when_it_blossoms_more (__main__.Pruned.test_a_pruned_tree_stays_pruned_when_it_blossoms_more) ... ok
 test_another_shape_of_wood_asks_first (__main__.Pruned.test_another_shape_of_wood_asks_first) ... ok
+test_leaves_painted_on_a_pruned_tree_are_not_dropped_without_a_word (__main__.Pruned.test_leaves_painted_on_a_pruned_tree_are_not_dropped_without_a_word) ... ok
 test_through_the_seasons_and_back (__main__.Pruned.test_through_the_seasons_and_back) ... ok
 test_undo_brings_back_exactly_the_tree_you_pruned (__main__.Pruned.test_undo_brings_back_exactly_the_tree_you_pruned) ... ok
 test_a_failed_change_leaves_nothing_behind (__main__.Together.test_a_failed_change_leaves_nothing_behind) ... ok
@@ -27,7 +28,7 @@ test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_
 test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 269.099s
+Ran 28 tests in 211.569s
 
 OK
   grass 10008 before, 9339 after

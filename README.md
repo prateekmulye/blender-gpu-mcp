@@ -13,7 +13,7 @@
 Each row is measured in real Blender by a test you can run. The middle column is written by the recorder, not by hand.
 
 <!-- proof:start (written by scripts/proof.py page) -->
-966 of 966 claims have a recorded run.
+968 of 968 claims have a recorded run.
 
 | We say | Measured | Repeat it |
 |---|---|---|
