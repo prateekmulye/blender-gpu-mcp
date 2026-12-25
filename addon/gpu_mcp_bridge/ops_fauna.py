@@ -193,16 +193,19 @@ def _clock(a):
 # ---------------------------------------------------------------- what stands where
 
 def _shape(p, part, there):
-    """World points and triangles of a part as it will be."""
+    """World points and triangles of a part as it will be. What nobody changed by hand is taken as it is made, never read
+    from the scene: Blender's rounding and its own triangles would tell who lives on it that something is new."""
     o = there.get(part.id, [None])[0]
     rec = p.book["parts"].get(part.id) if p.book else None
-    if o is not None and rec and rec["key"] == part.key:
-        return S.tris(o)
-    if part.make is None:
-        return None
-    if part.made is None:
-        part.made = E._once(part.key + part.id, part.make)
     m = part.made
+    if m is None and part.make is not None:
+        m = E._once(part.key + part.id, part.make)
+    if o is not None and rec and rec["key"] == part.key:
+        now = E._now(o, part.kind)
+        if m is None or "co" not in m or len(o.modifiers) or any(now[k] != v for k, v in E._made_as(m).items()):
+            return S.tris(o)
+    if m is None:
+        return None
     if "co" not in m or not len(m["sizes"]):
         return None
     first = np.r_[0, np.cumsum(m["sizes"])[:-1]]

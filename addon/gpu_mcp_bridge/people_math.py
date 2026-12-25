@@ -264,13 +264,14 @@ def _soft(p, step=0.12, rounds=30):
     return q
 
 
-def plan(ways, seed, count, speed, seconds, together=0.3, queues=(), cars=(), car=(4.3, 2.0), kerbs=None):
+def plan(ways, seed, count, speed, seconds, together=0.3, queues=(), cars=(), car=(4.3, 2.0), kerbs=None, taken=None):
     """The rounds of as many people as have room, at most count and those of the queues."""
     lines = {w["id"]: Way(w["line"]) for w in ways}
     t = np.arange(round(seconds * RATE)) / RATE
     room = 2 * BODY + CLEAR + 0.5 * 1.4 / RATE  # and what two can come nearer between two moments
     at, run, on, group, long, why, every = [], [], [], [], [], "", []
-    others = np.empty((0, len(t), 2))
+    before = np.empty((0, len(t), 2)) if taken is None else np.asarray(taken, float)  # who walks there already
+    others = before
     for i, q in enumerate(queues):
         got = _queue(q, lines, speed, seconds, t, others, cars, car, room, np.random.default_rng([seed, 7, i]))
         if got is None:
@@ -279,7 +280,7 @@ def plan(ways, seed, count, speed, seconds, together=0.3, queues=(), cars=(), ca
         for p, r in got[0]:
             at.append(p), run.append(r), on.append(q["way"]), group.append(-1 - i), long.append(got[1])
         every.append(got[2])
-        others = np.array(at)
+        others = np.concatenate([before, at])
     queued, g, full = len(at), 0, 0
     total = sum(w.s[-1] for w in lines.values())
     share = np.cumsum([lines[w["id"]].s[-1] / total for w in ways])
@@ -305,14 +306,14 @@ def plan(ways, seed, count, speed, seconds, together=0.3, queues=(), cars=(), ca
             continue
         for p, r in got[0]:
             at.append(p), run.append(r), on.append(w["id"]), group.append(g), long.append(got[1])
-        others = np.array(at)
+        others = np.concatenate([before, at])
     if not at:
-        return {"n": 0, "why": why or "these paths are too short or too narrow", "at": others}
+        return {"n": 0, "why": why or "these paths are too short or too narrow", "at": others[:0]}
     run = np.array(run)
     pace = np.random.default_rng([seed, 2]).random(len(at))
-    out = {"n": len(at), "queued": queued, "why": why, "at": others, "run": run, "on": on, "group": np.array(group), "round": seconds, "every": every}
+    out = {"n": len(at), "queued": queued, "why": why, "at": np.array(at), "run": run, "on": on, "group": np.array(group), "round": seconds, "every": every}
     out["steps"] = run / (2 * STEP) + pace[:, None]
-    out["near"] = closest(others)
+    out["near"] = closest(out["at"])
     return out
 
 

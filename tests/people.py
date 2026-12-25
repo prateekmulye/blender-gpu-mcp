@@ -1,18 +1,27 @@
-"""People on foot in an editable world.
+"""Blender-side proof for the people on foot of an editable world. First the solver and the figure alone, then whole worlds,
+measured on the people Blender would draw at a frame, after modifiers: whether two of them or a car touch, whether the foot
+that carries them stays where it is, and what is left of an artist's work after a change.
 
-# proof: in-blender
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/people.py -- [TestClass ...]
 """
-
+# proof: in-blender
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
+import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_editable as E
+from gpu_mcp_bridge import ops_people
 from gpu_mcp_bridge import people_build as B
 from gpu_mcp_bridge import people_math as P
 from gpu_mcp_bridge import people_steps as G
+from gpu_mcp_bridge import shapes
 
 
 def way(ident, a, b, half=1.2, bend=0.0):
@@ -156,6 +165,26 @@ class Steps(unittest.TestCase):
                 self.assertGreaterEqual(r["flex"][:, side].min(), 0)
         self.assertTrue(0.5 < bent < 1.25, bent)
 
+    def test_nobody_puts_a_foot_on_the_edge_of_a_kerb(self):
+        """A kerb 17 cm high and 14 cm wide with a road behind it: every print lies on one side of it, whole."""
+        def floor(xy):
+            x = np.abs(xy[:, 0] - 14) - 3.2
+            return np.where(x > 0.14, 0.0, np.where(x > 0, 0.17, 0.07))
+        crossed = 0
+        for i, (q, k) in enumerate(zip(self.at, self.tall)):
+            r = G.steps(q, 120.0, k, floor, first=i % 2)
+            for side in (0, 1):
+                w = r["way"][:, side]
+                fwd = np.column_stack([np.cos(w), np.sin(w)])
+                flat = r["down"][:, side] & (np.abs(r["pitch"][:, side]) < 0.02)
+                ball = G.sole(r, side, k, "ball")[flat, :2]
+                under = np.array([floor(ball + fwd[flat] * d * k) for d in (-0.2, -0.13, -0.06, 0.0, 0.07)])
+                self.assertLess(np.ptp(under, axis=0).max(initial=0), 0.01)
+                crossed += (np.diff(under[0]) != 0).sum()
+                far = np.linalg.norm(G.hip(r, side, k) - r["ankle"][:, side], axis=1) / ((G.THIGH + G.SHIN) * k)
+                self.assertLess(far.max(), 0.9995)
+        self.assertGreater(crossed, 20)
+
     def test_steps_are_as_long_and_as_quick_as_people_take_them(self):
         long, quick = [], []
         for r in self.all:
@@ -220,6 +249,266 @@ class Figure(unittest.TestCase):
         self.assertTrue(all((v, u) in edges for u, v in edges))
         self.assertLess((f["sizes"] - 2).sum(), 14000)
         self.assertTrue(np.isfinite(self.co).all())
+
+
+def _leg_points():
+    f = B._Figure()
+    B._leg(f, 1)
+    first = np.r_[0, np.cumsum([len(q) for q in f.faces])]
+    loops, slot = np.array([i for q in f.faces for i in q]), np.concatenate(f.slot)
+    return len(np.unique(np.concatenate([loops[a:b] for a, b, s in zip(first, first[1:], slot) if s == B.LEGS])))
+
+
+LEG = _leg_points()
+TMP = tempfile.TemporaryDirectory()
+ops.WORKSPACE = str(Path(TMP.name).resolve())
+call = lambda op, **a: ops.OPS[op](a)
+WALK, LANE = {"id": "walk", "from": [-32, -3], "to": [32, 5], "kind": "trail", "width": 3}, {"id": "lane", "from": [4, -32], "to": [-4, 32], "kind": "trail", "width": 2.6}
+LAND = {"seed": 4, "size": 72, "resolution": 257, "ground": {"relief": 1.2, "feature_size": 50}, "routes": [WALK, LANE]}
+FOLK = {"id": "folk", "count": 9, "round": 60}
+QUEUE = {"at": [14, -3], "to": [14, -12], "count": 4}
+
+
+def fresh(**change):
+    call("reset_scene")
+    bpy.context.scene.render.fps = 24
+    return call("world_apply", world="Vale", change={**LAND, **change})
+
+
+def change(**c):
+    return call("world_apply", world="Vale", change=c)
+
+
+def state(name="folk"):
+    return {r["id"]: r for r in call("world_state", world="Vale")["people"]}[name]
+
+
+def drawn(frame, name="folk.ways"):
+    """Everybody at a frame, as points and the triangles between them: {person: (points, triangles, which kind of surface)}."""
+    bpy.context.scene.frame_set(int(frame), subframe=float(frame) % 1)
+    me = E.entity("Vale", name).evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    me.calc_loop_triangles()
+    co, who = np.empty(len(me.vertices) * 3), np.empty(len(me.vertices), np.int32)
+    tri, mat = np.empty(len(me.loop_triangles) * 3, np.int32), np.empty(len(me.loop_triangles), np.int32)
+    me.vertices.foreach_get("co", co)
+    me.attributes["who"].data.foreach_get("value", who)
+    me.loop_triangles.foreach_get("vertices", tri)
+    me.loop_triangles.foreach_get("material_index", mat)
+    co, tri, out = co.reshape(-1, 3), tri.reshape(-1, 3), {}
+    for w in np.unique(who):
+        k = np.flatnonzero(who == w)
+        t = who[tri[:, 0]] == w
+        out[int(w)] = (co[k], np.searchsorted(k, tri[t]), mat[t])
+    return out
+
+
+def touching(some, more=None):
+    trees = lambda q: {k: (v[0].mean(0), BVHTree.FromPolygons(v[0].tolist(), v[1].tolist())) for k, v in q.items()}
+    a = trees(some)
+    b = a if more is None else trees(more)
+    return [(i, j) for i, (m, s) in a.items() for j, (n, t) in b.items() if (more is not None or i < j) and np.linalg.norm(m - n) < 6 and s.overlap(t)]
+
+
+def shoes(one):
+    """The points of the left and the right shoe of somebody, by how they stand together."""
+    co, tri, mat = one
+    k = np.unique(tri[mat == B.SHOE])
+    n = len(k) // 2
+    return co[k[:n]], co[k[n:]]
+
+
+def floor_tree():
+    co, tri = [], []
+    for o in bpy.data.objects:
+        if str(o.get(E.TAG, "")).endswith((".surface", ".deck", "/ground")):
+            v, t = shapes.tris(o)
+            tri.append(np.asarray(t) + sum(len(c) for c in co))
+            co.append(v)
+    return BVHTree.FromPolygons(np.vstack(co).tolist(), np.vstack(tri).tolist())
+
+
+def feet_hold(case, frames):
+    """At every frame everybody has a point of a shoe on the ground that stays there, and no shoe is in the ground."""
+    tree = floor_tree()
+    for f in frames:
+        a, b = drawn(f), drawn(f + 1)
+        for k in a:
+            best = np.inf
+            for p, q in zip(shoes(a[k]), shoes(b[k])):
+                low = np.flatnonzero(p[:, 2] < p[:, 2].min() + 0.07)
+                high = np.array([p[i, 2] - tree.ray_cast((p[i, 0], p[i, 1], p[i, 2] + 0.6), (0, 0, -1))[0].z for i in low])
+                case.assertGreater(high.min(), -0.03, (f, k))
+                move = np.linalg.norm(q[low] - p[low], axis=1)[np.abs(high) < 0.025]
+                best = min(best, move.min(initial=np.inf))
+            case.assertLess(best, 0.004, (f, k))
+
+
+class World(unittest.TestCase):
+    """Two paths that cross, and a queue beside one of them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.made = fresh(people=[{**FOLK, "queue": QUEUE}])
+
+    def test_the_numbers_are_told(self):
+        got = state()
+        self.assertEqual(got["asked"], 13)
+        self.assertGreaterEqual(got["count"], 13)
+        self.assertGreater(got["closest_m"], 0.55)
+        self.assertEqual((got["never_move"], got["same_steps"], got["round_s"]), (0, 0, 60))
+
+    def test_no_two_people_touch_in_the_whole_round(self):
+        for f in range(1, 1441, 16):
+            self.assertEqual(touching(drawn(f)), [], f)
+
+    def test_the_foot_that_carries_stays_where_it_is(self):
+        feet_hold(self, range(5, 1440, 61))
+
+    def test_knees_bend_forward_only(self):
+        """The trousers at the knee are ahead of the line from hip to ankle, seen the way the body goes."""
+        bent, o = 0, E.entity("Vale", "folk.ways")
+        faces = ops_people._read(o)["faces"]
+        for f in range(1, 1441, 90):
+            for who, (co, tri, mat) in drawn(f).items():
+                way = faces[who, round(f / 1440 * (faces.shape[1] - 1)), :2]
+                k = np.unique(tri[mat == B.LEGS])
+                seat = len(k) - 2 * LEG
+                for leg in (co[k[seat:seat + LEG]], co[k[seat + LEG:]]):
+                    rings = leg.reshape(-1, 14, 3).mean(1)[2:]  # from where it hangs in the hip
+                    line = rings[-1] - rings[0]
+                    at = np.linalg.norm(rings - rings[0], axis=1)
+                    j = int(np.abs(at - 0.47 * at[-1]).argmin())
+                    off = rings[j] - rings[0] - line * ((rings[j] - rings[0]) @ line) / (line @ line)
+                    self.assertGreater(off[:2] @ way, -0.02)
+                    bent = max(bent, off[:2] @ way)
+        self.assertGreater(bent, 0.08)
+
+    def test_a_frame_opened_alone_is_the_same_and_the_round_closes(self):
+        rows = {f: drawn(f) for f in range(300, 312)}
+        for f in (307, 301):
+            drawn(1000)
+            for k, v in drawn(f).items():
+                np.testing.assert_array_equal(v[0], rows[f][k][0])
+        a, b = drawn(100), drawn(1540)
+        for k in a:
+            np.testing.assert_allclose(a[k][0], b[k][0], atol=5e-3)
+
+    def test_they_do_not_all_look_alike(self):
+        self.assertGreater(len({len(v[0]) for v in drawn(1).values()}), 3)  # hair, bags and phones
+        self.assertGreater(np.ptp([np.ptp(v[0][:, 2]) for v in drawn(1).values()]), 0.08)
+
+
+class Road(unittest.TestCase):
+    """A trail across a road with cars."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.made = fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60}], people=[FOLK])
+
+    def test_nobody_is_run_over(self):
+        got = state()
+        self.assertGreater(got["count"], 4)
+        crossed = set()
+        for f in range(1, 1441, 8):
+            folk, cars = drawn(f), {k: v for k, v in drawn(f, "cars.ways").items() if np.ptp(v[0], axis=0).max() > 0.5}
+            self.assertEqual(touching(folk, cars), [], f)
+            crossed |= {k for k, v in folk.items() if abs(v[0][:, 1].mean() - 1) < 1.5}
+        self.assertGreaterEqual(len(crossed), 3)  # and they do cross
+
+    def test_the_foot_that_carries_stays_also_on_the_road(self):
+        feet_hold(self, range(5, 1440, 97))
+
+    def test_they_do_not_walk_among_the_cars(self):
+        with self.assertRaisesRegex(ops.OpError, "cars drive on road"):
+            change(people=[{"id": "folk", "on": ["road"]}])
+
+    def test_their_round_must_fit_that_of_the_cars(self):
+        with self.assertRaisesRegex(ops.OpError, "multiple of 60"):
+            change(people=[{"id": "folk", "round": 90}])
+
+
+class Bridge(unittest.TestCase):
+    def test_feet_stand_on_the_bridge(self):
+        fresh(routes=[WALK], streams=[{"id": "brook", "points": [[-12, 36], [-11, 0], [-12, -36]], "width": 5}], people=[{**FOLK, "count": 6}])
+        self.assertTrue({r["id"]: r for r in call("world_state", world="Vale")["routes"]}["walk"]["bridges"])
+        self.assertEqual(state()["count"], 6)
+        feet_hold(self, range(5, 1440, 47))
+
+
+class Artist(unittest.TestCase):
+    def test_a_moved_path_takes_the_people_along(self):
+        fresh(routes=[WALK], people=[FOLK])
+        change(routes=[{"id": "walk", "to": [30, 22]}])
+        self.assertGreater(max(v[0][:, 1].max() for f in range(1, 1441, 160) for v in drawn(f).values()), 12)
+        feet_hold(self, range(5, 1440, 283))
+
+    def test_what_does_not_concern_them_leaves_them_alone(self):
+        fresh(people=[FOLK])
+        a = drawn(300)
+        change(season="autumn")
+        b = drawn(300)
+        for k in a:
+            np.testing.assert_array_equal(a[k][0], b[k][0])
+
+    def test_a_change_of_light_later_asks_nothing_about_them(self):
+        fresh(people=[FOLK])
+        change(routes=[{"id": "walk", "from": [-32, 0], "to": [32, 8]}])
+        for undone in (False, True):
+            if undone:
+                call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+            E.MADE.clear()  # as after opening the file again
+            got = call("world_plan", world="Vale", change={"light": {"elevation": 25}})
+            self.assertNotIn("folk", str(got["update"]))
+            self.assertEqual(got["conflicts"], [])
+
+    def test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept(self):
+        fresh(people=[FOLK])
+        high = max(np.ptp(v[0][:, 2]) for v in drawn(300).values())
+        me = E.entity("Vale", "folk.body").data
+        for v in me.vertices:
+            if v.co.z > 1.68:
+                v.co.z += 0.3  # tall hats
+        me.update()
+        change(people=[{"id": "folk", "speed": 1.1}])
+        self.assertGreater(max(np.ptp(v[0][:, 2]) for v in drawn(300).values()), high + 0.2)
+
+    def test_a_way_bent_by_hand_is_kept(self):
+        fresh(people=[FOLK])
+        o = E.entity("Vale", "folk.ways")
+        o.data.vertices[3].co.z += 0.5
+        o.data.update()
+        was = [np.array([v.vector[:] for v in o.data.attributes[k].data]) for k in ops_people.TABLE]
+        ask = {"world": "Vale", "change": {"people": [{"id": "folk", "speed": 1.0}]}, "resolve": {"folk.ways:shape": "keep"}}
+        call("world_apply", **ask, plan=call("world_plan", **ask)["plan"])
+        me = E.entity("Vale", "folk.ways").data
+        for x, k in zip(was, ops_people.TABLE):
+            np.testing.assert_array_equal(x, np.array([v.vector[:] for v in me.attributes[k].data]))
+
+    def test_two_lists_share_a_path_and_never_meet(self):
+        fresh(routes=[WALK], people=[{**FOLK, "count": 5}, {"id": "kids", "count": 5, "height": 1.2, "round": 60}])
+        self.assertEqual((state()["count"], state("kids")["count"]), (5, 5))
+        for f in range(1, 1441, 24):
+            self.assertEqual(touching(drawn(f), drawn(f, "kids.ways")), [], f)
+        with self.assertRaisesRegex(ops.OpError, "same round"):
+            change(people=[{"id": "kids", "round": 90}])
+
+    def test_who_has_no_room_is_told(self):
+        got = fresh(people=[{**FOLK, "count": 80}])
+        n = state()["count"]
+        self.assertLess(n, 80)
+        self.assertIn(f"{n} of 80", " ".join(got["notes"]))
+
+    def test_wrong_wishes_are_refused_in_words(self):
+        fresh(people=[FOLK])
+        for wish, word in (({"on": ["nowhere"]}, "no route"), ({"count": 0}, "nobody"), ({"queue": {"at": [1, 2]}}, "queue takes"), ({"height": 0}, "height"), ({"count": 150, "round": 600}, "too much")):
+            with self.assertRaisesRegex(ops.OpError, word):
+                change(people=[{"id": "folk", **wish}])
+
+    def test_removed_people_leave_nothing(self):
+        fresh(people=[FOLK])
+        change(people=[{"id": "folk", "remove": True}])
+        self.assertIsNone(E.entity("Vale", "folk.ways"))
+        self.assertFalse([c.name for c in bpy.data.collections if "folk" in c.name])
 
 
 def got_alike(got):

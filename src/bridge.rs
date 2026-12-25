@@ -351,6 +351,22 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_traffic.py"),
     ),
     (
+        "people_math.py",
+        include_str!("../addon/gpu_mcp_bridge/people_math.py"),
+    ),
+    (
+        "people_steps.py",
+        include_str!("../addon/gpu_mcp_bridge/people_steps.py"),
+    ),
+    (
+        "people_build.py",
+        include_str!("../addon/gpu_mcp_bridge/people_build.py"),
+    ),
+    (
+        "ops_people.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_people.py"),
+    ),
+    (
         "route_math.py",
         include_str!("../addon/gpu_mcp_bridge/route_math.py"),
     ),

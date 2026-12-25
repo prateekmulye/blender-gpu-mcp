@@ -153,6 +153,7 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
                 t[j - 1][0] = up = max(up, t[j - 2][1] + 0.02 / dt)  # never both in the air
                 t[j - 1][1] = land = max(land, up + 0.22 / dt)
             xy, way = stand(when(j * each) if j <= on else b, side, WIDE if j < on else 0.09)
+            xy = _even(xy, way, tall, floor)
             lands.append({"side": side, "up": up, "land": land, "xy": xy, "way": way, "long": min(1.0, each / (0.68 * tall)), "pace": each})
     for q in lands:  # a stretch may go on into the next round
         r = math.floor(q["land"] / n)
@@ -167,6 +168,27 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
     return {"root": close(np.column_stack([root, base])), "yaw": turned[::FINE], "hips": close(hips - base), "ankle": np.stack([close(f["ankle"]) for f in feet], 1), "pitch": np.stack([close(f["pitch"]) for f in feet], -1),
             "flex": np.stack([close(f["flex"]) for f in feet], -1), "way": ways, "down": np.stack([close(f["down"]) for f in feet], -1), "still": close(H.soften((speed < 0.12).astype(float), 0.35 / dt, True)),
             "lands": [{"side": q["side"], "t": q["land"] * dt, "at": [*q["xy"]], "way": q["way"]} for q in lands]}
+
+
+def _even(xy, way, tall, floor):
+    """The nearest place ahead or behind where the whole shoe finds even ground, so that nobody treads on the edge of a kerb or a step."""
+    fwd = np.array([math.cos(way), math.sin(way)])
+    along = np.linspace(-HEEL - 0.03, REACH + 0.085, 8) * tall
+    right = np.array([fwd[1], -fwd[0]]) * 0.035 * tall
+    shifts = np.array([0.0, *(s * k * 0.03 for k in range(1, 9) for s in (1, -1))]) * tall
+    best, least = xy, math.inf
+    for few in (shifts[:1], shifts[1:]):
+        at = xy + fwd * (few[:, None, None] + along[None, :, None]) + right * np.array([-1.0, 1.0])[:, None, None, None]
+        z = floor(at.reshape(-1, 2)).reshape(2, len(few), -1).transpose(1, 0, 2)
+        mid = z.mean(1)
+        tilt = ((mid - mid.mean(1, keepdims=True)) * (along - along.mean())).sum(1) / ((along - along.mean()) ** 2).sum()
+        off = np.abs(z - z.mean((1, 2))[:, None, None] - tilt[:, None, None] * (along - along.mean())).max((1, 2)) + np.maximum(np.abs(tilt) - 0.5, 0)
+        good = np.flatnonzero(off < 0.02)
+        if len(good):
+            return xy + fwd * few[good[0]]
+        if off.min() < least:
+            least, best = float(off.min()), xy + fwd * few[int(off.argmin())]
+    return best
 
 
 def _share(each, tall):
