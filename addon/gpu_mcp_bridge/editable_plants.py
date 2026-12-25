@@ -382,7 +382,7 @@ def with_cuts(me, was, made):
         a, b = np.argsort(hand["number"][now], kind="stable"), np.argsort(fresh["number"], kind="stable")
         same = (np.array_equal(hand["number"][now][a], fresh["number"][b]) and np.array_equal(hand["leaf"][now][a], fresh["leaf"][b]) and np.allclose(hand["co"][now][a], fresh["co"][b], atol=1e-6)
                 and as_stored(shade.reshape(-1, 4)[now][a], fresh["shade"][b]))
-    return {**made, "fresh": fresh, "drop": now, "cut": hand["gone"], "still": bool(same), "painted": bool(painted), "touched": bool(touched.any() or len(hand["gone"]) or len(hand["moved"]["at"]) or len(hand["added"])), "leaf_shapes": int(made["leaf"].max(initial=0))}
+    return {**made, "fresh": fresh, "drop": now, "more": len(hand["added"]), "cut": hand["gone"], "still": bool(same), "painted": bool(painted), "touched": bool(touched.any() or len(hand["gone"]) or len(hand["moved"]["at"]) or len(hand["added"])), "leaf_shapes": int(made["leaf"].max(initial=0))}
 
 
 def regrow(me, made, name):
@@ -474,6 +474,22 @@ def keep_shapes(p, o, tag):
     _put(p, leaves_of(o), "Shapes", c)
 
 
+def note_shapes(o):
+    """The kept leaf shapes a tree shows, and how many of them are for one distance."""
+    c, md = shapes_in(o), leaves_of(o)
+    if c is None or not c.get(KEPT):
+        return None, 0
+    own, k, _path = B.setting(md, "Shapes per Level")
+    return c, int(own.value if k == "value" else own[k[2:-2]])
+
+
+def give_back_shapes(p, o, c, per):
+    md = leaves_of(o)
+    if md is not None and isinstance(c, bpy.types.Collection):
+        _put(p, md, "Shapes", c)
+        _put(p, md, "Shapes per Level", per)
+
+
 def drop_shapes(c):
     for s in list(c.objects) if c else ():
         me = s.data
@@ -518,8 +534,10 @@ def finish(p, book, there):
             _levels(p, there, layer, o, LEVELS if tree else 1)
     going = {x for store, x in p.drop if store == "objects"}
     used = {shapes_in(x) for x in bpy.data.objects if x not in going and FAR not in x}
-    for c in bpy.data.collections:
-        if c.get(KEPT) and str(c.get(TAG, "")).startswith(p.wid + "/leaves.") and c not in used:
+    spare = {c for c in bpy.data.collections if c.get(KEPT) and str(c.get(TAG, "")).startswith(p.wid + "/leaves.") and c not in used}
+    others = bpy.data.user_map(subset=spare) if spare else {}
+    for c in spare:
+        if all(x in going or isinstance(x, bpy.types.Object) and FAR in x for x in others.get(c, ())):  # an undo may need it, and somebody may have put it elsewhere
             shared = [x for x in c.objects if len(x.users_collection) > 1]  # somebody uses these elsewhere too: only our hold on them goes
             p.drop += [("objects", x) for x in c.objects if x not in shared] or [("collections", c)]
             p.last += [lambda c=c, x=x: c.objects.unlink(x) for x in shared]

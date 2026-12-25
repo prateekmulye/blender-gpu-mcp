@@ -8,9 +8,9 @@ ok  open_blend 0.7 s: Continuing the previous session. Resumed the scene from th
 ok  world_plan 0.3 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
 ok  world_apply 0.4 s: {"because":{"grass":["ground","style"],"grass.0":["ground","style"],"grass.1":["ground","style"],"grass.2":["ground","style"],"ground":["style"],"ligh
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 7.6 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"styles.png","samples":16
+ok  render 12.2 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"styles.png","samples":16
 ok  save_blend 0.0 s: {"output":"3-desert.blend"}
-ok  building_make 0.6 s: {"changed":true,"created":0,"house":"row.2","id":"row","lots":{"1":"shop","2":"house","3":"house","4":"house"},"notes":[],"removed":[],"revision":4,"t
+ok  building_make 0.8 s: {"changed":true,"created":0,"house":"row.2","id":"row","lots":{"1":"shop","2":"house","3":"house","4":"house"},"notes":[],"removed":[],"revision":4,"t
 ok  world_plan 0.0 s: {"because":{"light.sky":["light"],"light.sun":["light"]},"conflicts":[],"cost":{"triangles_after":1353896,"triangles_before":1353896},"create":[],"not
 ok  world_apply 0.1 s: {"because":{"light.sky":["light"],"light.sun":["light"]},"changed":true,"conflicts":[],"cost":{"triangles_after":1353896,"triangles_before":1353896},"
 err world_plan 0.0 s: style.palette must be one of: moss, asphalt, sand, station

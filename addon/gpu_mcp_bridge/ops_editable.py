@@ -1335,7 +1335,7 @@ def _work(args, force=()):
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
                         p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") or (old or {}).get("weather") else []))
-    p.notes += Y.notes(p.wid, old, spec, there)
+    p.notes += Y.notes(p.wid, old, spec, there, p.way in Y.BACK)
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
@@ -2695,6 +2695,8 @@ def _put(p, part, o):
         me, mine = o.data, p.root[f"kept {p.step['revision']}/{part.id}/shape"]
         back(lambda: setattr(o, "data", me))
         o.data = mine
+        if p.kept[part.id].get("leaves"):
+            F.give_back_shapes(p, o, p.root.get(f"kept {p.step['revision']}/{part.id}/leaves"), p.kept[part.id]["leaves"]["per"])
         p.drop.append(("meshes", me))
     if "give back place" in part.write:
         was, parent = o.matrix_basis.copy(), o.parent
@@ -2710,7 +2712,8 @@ def _put(p, part, o):
             p.born.append(("meshes", new))
             back(lambda: setattr(o, "data", me))
             o.data = new
-            part.coated.add("shade")
+            if not part.made["more"]:  # leaves the artist added keep their own colours
+                part.coated.add("shade")
             p.drop.append(("meshes", me))
         elif _in_place(me, part.made):  # same build, other sizes: paint, groups and UVs stay
             fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {}), **{k: (f, FIELDS[t]) for k, (t, f) in EXTRA.items() if k in part.made}}
@@ -2786,6 +2789,10 @@ def _keep_work(p, part, o):
         p.born.append(("meshes", me))
         _pin(p, at + "shape", me)
         note["shape"] = True
+        leaves, per = F.note_shapes(o) if "leaf" in part.made else (None, 0)
+        if leaves is not None and "grown" in rec:
+            _pin(p, at + "leaves", leaves)
+            note["leaves"] = {"grown": rec["grown"], "per": per}
     if {"place", "carry"} & set(part.write) and part.current["place"] != rec["base"]["place"]:
         note["place"] = [float(v) for row in o.matrix_basis for v in row]
         if o.parent:
@@ -2969,6 +2976,8 @@ def _commit(p, summary, show=None):
             if part.kind == "mesh" and "leaf" in (part.made or {}):
                 if part.was is not None and part.was.key != part.key:
                     rec["grown"] = [*part.was.how, part.key]
+                elif "give back shape" in part.write and p.kept.get(part.id, {}).get("leaves"):
+                    rec["grown"] = p.kept[part.id]["leaves"]["grown"]
                 elif set(part.write) - {"place", "carry", "give back place"} or part.made.get("still") or part.was is not None:
                     rec.pop("grown", None)
             rec["key"] = part.key
@@ -3086,7 +3095,7 @@ def _commit(p, summary, show=None):
     for k in [k for k in p.root.keys() if k.startswith("kept ") and k[5:].split("/")[0] not in alive]:
         x = p.root[k]
         del p.root[k]
-        if isinstance(x, bpy.types.ID) and x.users == 0:
+        if isinstance(x, (bpy.types.Object, bpy.types.Mesh)) and x.users == 0:  # kept leaf shapes go with the next change
             p.drop.append(("objects" if isinstance(x, bpy.types.Object) else "meshes", x))
     sets = set()
     for store, x in p.drop:

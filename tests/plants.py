@@ -85,6 +85,12 @@ def apply(resolve=None, **kw):
     return E.op_world_apply({**ask, "plan": plan["plan"]})
 
 
+def forget():
+    """So many small changes that no undo reaches back to what was before."""
+    for k in range(E.HISTORY + 2):
+        apply(change={"light": {"elevation": 20 + k / 10}})
+
+
 def layer(**kw):
     return {"layers": [{"id": "trees", **kw}]}
 
@@ -291,6 +297,8 @@ class Pruned(unittest.TestCase):
         apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
         apply(change={"season": "summer"}, resolve={"trees.0:data": "take"})
         self.assertIs(F.shapes_in(tree()), F.shapes_in(tree(1)))
+        self.assertEqual(len([c.name for c in bpy.data.collections if "kept" in c.name]), 1)  # for the undo
+        forget()
         self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])
 
     def test_a_kept_leaf_that_is_used_elsewhere_too_stays_there(self):
@@ -307,9 +315,68 @@ class Pruned(unittest.TestCase):
             leaves[0].data.vertices[0].co.x += 0.01
             at = coords(leaves[0])
             apply(change={"season": "summer"}, resolve={"trees.0:data": "take"})
+            forget()
             self.assertEqual([x.name for x in mine.objects], names)
             np.testing.assert_array_equal(coords(mine.objects[names[0]]), at)
             self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])
+
+    def test_kept_leaves_that_somebody_instances_stay(self):
+        for how in ("instance", "child"):
+            world(bloom=0.5)
+            blot(tree(), (0.1, 0.2, 0.9, 1))
+            apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
+            kept = F.shapes_in(tree())
+            if how == "instance":
+                mine = bpy.data.objects.new("My posy", None)
+                mine.instance_type, mine.instance_collection = "COLLECTION", kept
+                bpy.context.scene.collection.objects.link(mine)
+            else:
+                bpy.context.scene.collection.children.link(kept)
+            names, name = [x.name for x in kept.objects], kept.name
+            for season in ("summer", "autumn", "winter"):
+                apply(change={"season": season}, resolve={"trees.0:data": "take"} if season == "summer" else None)
+            forget()
+            self.assertEqual([x.name for x in bpy.data.collections[name].objects], names, how)
+
+    def test_undo_gives_a_kept_tree_its_kept_leaves_back(self):
+        """Painted in spring, kept through autumn, given up in winter, and undone."""
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        first, was = self.shapes(tree()), tree_state(tree())
+        apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
+        F.shapes_in(tree()).objects[0].data.vertices[0].co.x += 0.01  # and a leaf of its own reshaped
+        first = self.shapes(tree())
+        apply(change={"season": "winter"}, resolve={"trees.0:data": "take"})
+        self.assertNotEqual(self.shapes(tree()), first)
+        apply(undo=True)
+        self.assertEqual(tree_state(tree())[0], was[0])
+        self.assertEqual(self.shapes(tree()), first)
+        plan = E.op_world_plan({"world": "Vale", "change": {"season": "spring"}})
+        self.assertEqual((plan["conflicts"], [n for n in plan["notes"] if "cut" in n]), ([], []))  # and it is known for what it is
+        apply(redo=True)
+        self.assertNotEqual(self.shapes(tree()), first)
+        forget()
+        self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])  # no longer needed by any undo
+
+    def test_paint_on_leaves_you_added_is_not_taken_for_ours(self):
+        apply(change={"season": "summer"})
+        o = tree()
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.verts.ensure_lookup_table()
+        for i in np.flatnonzero(attr(o, "leaf") > 0)[:5].tolist():
+            v = bmesh.ops.duplicate(bm, geom=[bm.verts[i]])["geom"][0]
+            v.co.z += 0.1
+            v[bm.verts.layers.color["shade"]] = (0.1, 0.2, 0.9, 1)
+            bm.verts.ensure_lookup_table()
+        bm.to_mesh(o.data)
+        bm.free()
+        mine = attr(tree(), "shade", "color", 4, np.float32).reshape(-1, 4)[-1]
+        count = lambda: int((np.abs(attr(tree(), "shade", "color", 4, np.float32).reshape(-1, 4) - mine).max(1) < 1e-4).sum())
+        self.assertEqual(count(), 5)
+        apply(change={"style": {"palette": "moss"}})
+        self.assertEqual(count(), 5)
+        p = E._work({"world": "Vale", "change": {"season": "autumn"}})
+        self.assertEqual(E._painted_by_hand(p, next(q for q in p.parts if q.id == "trees.0"), tree()), ["the colours you painted on it"])
 
     def test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned(self):
         gone = prune(tree())

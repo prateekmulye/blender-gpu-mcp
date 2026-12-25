@@ -243,6 +243,28 @@ class Rain(unittest.TestCase):
             call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
             self.assertAlmostEqual(rain().default_value, 0.83, 5, ask)
 
+    def test_going_back_gives_the_slider_back_and_keeps_what_you_set_since(self):
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
+        for ask in ({"weather": {"rain": 0.2}}, {"weather": None}, {"style": {"mood": "dusk_after_rain"}}):
+            for since in (None, 0.61):
+                for way in ("undo", "back_to"):
+                    start()
+                    n = change(weather={"rain": 0.5})["revision"]
+                    rain().default_value = 0.83
+                    change(**ask)
+                    if since:
+                        if ask == {"weather": None}:
+                            continue
+                        rain().default_value = since
+                    back = {"undo": True} if way == "undo" else {"back_to": n}
+                    say = " ".join(call("world_plan", world="Vale", **back)["notes"])
+                    self.assertNotIn("as you ask now", say)
+                    go(**back)
+                    self.assertAlmostEqual(rain().default_value, since or 0.83, 5, (ask, since, way))
+                    change(weather={"wind": 4})
+                    self.assertAlmostEqual(rain().default_value, since or 0.83, 5, (ask, since, way))
+
 
 class Snow(unittest.TestCase):
     def test_snow_lies_above_its_line_only(self):

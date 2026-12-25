@@ -39,7 +39,7 @@ test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved (__
 A dry mood takes the weather away, and with it what somebody set by hand, so the plan has to say it and be about that. ... ok
 test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an_add_on_from_before_styles_stops_at_a_styled_world)
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 00:56.060  render           | Saved: 'TMP/tmps939umf_/sky.png'
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 00:58.992  render           | Saved: 'TMP/tmpaczrxx5t/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -68,7 +68,7 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 46 tests in 128.436s
+Ran 46 tests in 135.130s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

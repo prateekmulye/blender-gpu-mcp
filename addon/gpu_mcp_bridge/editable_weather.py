@@ -72,7 +72,7 @@ def by_hand(wid):
     return out
 
 
-def notes(wid, old, new, there):
+def notes(wid, old, new, there, back=False):
     """What a plan should say about it before anything is written."""
     was, new = (old or {}).get("weather"), new.get("weather")
     if was == new:
@@ -84,7 +84,7 @@ def notes(wid, old, new, there):
     if was is None:
         return say
     a, b = wants(was), wants(new)
-    return say + [f"{k} was set to {v:g} by hand in the weather, and " + ("stays" if a[k] == b[k] else f"becomes {b[k]:g} as you ask now") for k, v in by_hand(wid).items()]
+    return say + [f"{k} was set to {v:g} by hand in the weather, and " + ("stays" if back or a[k] == b[k] else f"becomes {b[k]:g} as you ask now") for k, v in by_hand(wid).items()]
 
 
 # ---------------------------------------------------------------- what lies under something
@@ -495,6 +495,9 @@ def finish(p, there):
         p.drop.append(("node_groups", breeze))
 
 
+BACK = ("undo", "back_to")
+
+
 def _keep(p, hand):
     """What somebody had set and a change takes over, for its undo."""
     if hand and p.book is not None and p.way != "undo":
@@ -518,12 +521,15 @@ def _slide(p, nt, w):
             nt["wrote"] = note
     p.back.append(undo)
     _keep(p, {k: v for k, v in hand.items() if before.get(k) != asked[k]})
-    kept = json.loads(p.root.get(f"kept {p.step['revision']}/weather/hand", "{}")) if p.way == "undo" else {}
+    kept = json.loads(p.root.get(f"kept {p.step['revision']}/weather/hand", "{}")) if p.way in BACK else {}
     for k, v in asked.items():
         if k in hand and before.get(k) == v:
             continue
+        if k in hand and p.way in BACK:  # set since: that stays, and what is written down is what it would be without
+            wrote[k] = v
+            continue
         nt.nodes[k].outputs[0].default_value = v
         wrote[k] = float(nt.nodes[k].outputs[0].default_value)
-        if k in kept and k not in hand:
+        if k in kept:
             nt.nodes[k].outputs[0].default_value = kept[k]
     nt["wrote"] = json.dumps(wrote)
