@@ -1,0 +1,39 @@
+{
+ "suite": "tests/world_styles_e2e.py",
+ "command": "python3 tests/world_styles_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 09:31 UTC",
+ "seconds": 31,
+ "commit": "f768ae7f2d64",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "cd2696dd3affa3fb",
+ "product": "727d128b1c505eb5",
+ "calls": 17,
+ "refused": 3,
+ "claims": [
+  {
+   "claim": "A street with an artist's own keyed prop and a lamp pushed aside goes from brick to clay, in the saved file read in plain Blender: the prop is the same, houses move by under 5 mm and doors by under 3 cm",
+   "line": "assert off < 0.005, off",
+   "times": 1,
+   "checks": [
+    {
+     "what": "off",
+     "measured": 0.00139999,
+     "is": "<",
+     "limit": 0.005
+    }
+   ]
+  },
+  {
+   "claim": "Back in its first style, every part of that street is what it was, to the last point",
+   "line": "assert not other, (other[:10], len(other))",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

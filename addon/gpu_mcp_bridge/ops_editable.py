@@ -3039,7 +3039,7 @@ def _same_tint(me, made, slack=0.02):
     now = _values(me, "tint", "color", 4)
     sizes = made["sizes"]
     want = B.corners(made).ravel() if made.get("by") == "vertex" else np.repeat(np.column_stack([made["tint"], np.ones(len(sizes))]), sizes, axis=0).ravel()
-    return now is not None and len(now) == len(want) and np.abs(now - want).max(initial=0) < slack
+    return now is not None and len(now) == len(want) and np.abs(now - np.clip(want, 0, 1)).max(initial=0) < slack  # a mesh holds nothing brighter than white
 
 
 # ---------------------------------------------------------------- operations

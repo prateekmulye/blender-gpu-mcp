@@ -1,0 +1,41 @@
+{
+ "suite": "tests/world_styles_e2e.py",
+ "tools": {
+  "building_make": {
+   "ok": 2,
+   "refused": 0
+  },
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "render": {
+   "ok": 1,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 3,
+   "refused": 0
+  },
+  "set_camera": {
+   "ok": 1,
+   "refused": 0
+  },
+  "town_make": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 4,
+   "refused": 0
+  },
+  "world_plan": {
+   "ok": 3,
+   "refused": 3
+  }
+ }
+}

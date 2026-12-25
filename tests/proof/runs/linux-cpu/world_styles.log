@@ -1,0 +1,92 @@
+test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_a_hull_is_no_cottage_inside (__main__.Construction.test_a_hull_is_no_cottage_inside)
+The rooms and their things stay where they are, but there are no beams, boards, fire or flower pots on a chimney. ... ok
+test_a_stall_stays_a_stall (__main__.Construction.test_a_stall_stays_a_stall) ... ok
+test_a_way_of_its_own_is_given_back_with_null (__main__.Construction.test_a_way_of_its_own_is_given_back_with_null) ... ok
+test_back_to_none_and_undo_give_the_same_bytes (__main__.Construction.test_back_to_none_and_undo_give_the_same_bytes) ... ok
+test_every_construction_keeps_the_plan (__main__.Construction.test_every_construction_keeps_the_plan) ... ok
+test_one_building_or_town_can_be_built_its_own_way (__main__.Construction.test_one_building_or_town_can_be_built_its_own_way) ... ok
+test_rooms_stay_the_same_rooms (__main__.Construction.test_rooms_stay_the_same_rooms) ... ok
+test_thick_walls_leave_every_window_and_door_open (__main__.Construction.test_thick_walls_leave_every_window_and_door_open) ... ok
+test_too_narrow_for_thick_walls_is_said_and_the_advice_works (__main__.Construction.test_too_narrow_for_thick_walls_is_said_and_the_advice_works) ... ok
+test_two_constructions_are_really_different (__main__.Construction.test_two_constructions_are_really_different) ... ok
+test_what_the_artist_said_wins (__main__.Construction.test_what_the_artist_said_wins) ... ok
+test_a_plant_moved_by_hand_stays (__main__.Density.test_a_plant_moved_by_hand_stays) ... ok
+test_fewer_are_some_of_the_same (__main__.Density.test_fewer_are_some_of_the_same) ... ok
+test_none_and_more (__main__.Density.test_none_and_more) ... ok
+test_a_mood_sets_light_and_weather_and_nothing_else (__main__.Mood.test_a_mood_sets_light_and_weather_and_nothing_else) ... ok
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 01:21.919  render           | Saved: 'TMP/tmpwvrbk8qm/sky.png'
+ok
+test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
+test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
+Light and shade on a very bright colour go past white. What the mesh then holds is not what somebody painted. ... ok
+test_a_material_of_your_own_stays (__main__.Paint.test_a_material_of_your_own_stays) ... ok
+test_a_new_colour_reaches_the_wall_and_goes_back (__main__.Paint.test_a_new_colour_reaches_the_wall_and_goes_back) ... ok
+test_a_season_reaches_every_plant (__main__.Paint.test_a_season_reaches_every_plant) ... ok
+test_a_wall_painted_by_hand_stays_painted (__main__.Paint.test_a_wall_painted_by_hand_stays_painted) ... ok
+test_another_material_on_the_same_shape_arrives (__main__.Paint.test_another_material_on_the_same_shape_arrives) ... ok
+test_leave_and_protect_hold_for_paint_too (__main__.Paint.test_leave_and_protect_hold_for_paint_too) ... ok
+test_a_path_can_be_seen_in_every_palette (__main__.Palette.test_a_path_can_be_seen_in_every_palette) ... ok
+test_only_colours_change (__main__.Palette.test_only_colours_change) ... ok
+test_painted_ground_stays_painted (__main__.Palette.test_painted_ground_stays_painted) ... ok
+test_a_choice_can_be_left_out_of_a_change (__main__.Whole.test_a_choice_can_be_left_out_of_a_change) ... ok
+test_a_new_ground_carries_nothing_of_yours (__main__.Whole.test_a_new_ground_carries_nothing_of_yours) ... ok
+test_each_choice_is_checked (__main__.Whole.test_each_choice_is_checked) ... ok
+test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_new_words_and_seeds)
+No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 163.412s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge

@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 310 | 550,260 bytes |
+| `serve --toolsets all` | Everything at once | 310 | 552,384 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -3046,7 +3046,7 @@ Make a natural world you can keep editing (ground, the real ground of an elevati
 - **Example that ran:** `{"change": {"season": "autumn"}, "world": "Vale"}`
 - **Replies with:** because, changed, conflicts, cost, create, notes, plan, remove, revision, update, world
 - **Check with:** `world_state`, `layout_check`, `render`
-- **Limits:** undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
+- **Limits:** undo takes back only its own last change and keeps work done by hand. A style changes looks only: no path, size or object of the artist moves. Bridges are straight. Roads have no ditches, rails or pipes.
 
 ### world_options
 

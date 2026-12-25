@@ -253,8 +253,10 @@ class Plan:
         at, w = (x[i] + x[i + 1]) / 2, max(w, 0.45)
         if self.way:  # its walls may be thicker than those of the style, and the next wall must not stand behind a hole at the corner
             free = half - self.thick - 0.03
-            tight = min(x[i + 1], free) - max(x[i], -free) - max(self.s["post"], 0.12)
-            w = min(w, max(tight, 0.45))
+            room = min(x[i + 1], free) - max(x[i], -free)
+            if kind == "window" and room < 0.45:  # it would stand in its neighbour's place
+                return None
+            w = min(w, max(room - max(self.s["post"], 0.12), 0.45))
             at = float(np.clip(at, -free + w / 2, free - w / 2))
         return {"k": k, "kind": kind, "at": at, "w": w, "lo": lo, "hi": hi, "kit": kit}
 

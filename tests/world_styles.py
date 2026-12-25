@@ -114,6 +114,15 @@ class Paint(Case):
         apply(undo=True)
         self.assertEqual(everything(), before)
 
+    def test_a_colour_brighter_than_paint_can_be_is_still_ours(self):
+        """Light and shade on a very bright colour go past white. What the mesh then holds is not what somebody painted."""
+        make(**{**LAND, "seed": 400766, "buildings": [{"id": "b0", "style": "workshop", "at": [0, 8], "walls": "brick", "inside": "furnished", "colors": {"wall": "#8dee4e"}}]})
+        before = everything()
+        change(style={"construction": "stone"})
+        r = change(style={"construction": None})
+        self.assertEqual([n for n in r["notes"] if "painted" in n], [])
+        self.assertEqual(everything(), before)
+
     def test_a_wall_painted_by_hand_stays_painted(self):
         self.home()
         o = part("a.front.1.wall")

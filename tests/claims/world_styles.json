@@ -78,5 +78,10 @@
   "claim": "Buildings outside a town are each walked to, and a thing put before one of their doors is named",
   "test": "tests/buildings.py",
   "line": "self.assertEqual({q[\"about\"] for q in call(\"building_check\")[\"problems\"] if q[\"kind\"] == \"no_way_there\"}, {\"b\"})"
+ },
+ {
+  "claim": "A colour that light and shade push past white is not taken for paint of the artist's: it changes with the style and comes back",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual([n for n in r[\"notes\"] if \"painted\" in n], [])"
  }
 ]

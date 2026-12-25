@@ -1,18 +1,18 @@
 {
  "suite": "tests/weather.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/weather.py",
- "date": "2026-12-25 07:36 UTC",
- "seconds": 89,
- "commit": "897487b853bc",
+ "date": "2026-12-25 09:20 UTC",
+ "seconds": 119,
+ "commit": "f768ae7f2d64",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "cdce9e10a038d880",
- "product": "b0ca94d5ca0e4d75",
+ "product": "4fcc04d12ec7d9cc",
  "calls": 0,
  "refused": 0,
  "claims": [

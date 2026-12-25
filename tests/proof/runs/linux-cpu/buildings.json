@@ -1,18 +1,18 @@
 {
  "suite": "tests/buildings.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/buildings.py",
- "date": "2026-12-25 06:55 UTC",
- "seconds": 415,
- "commit": "897487b853bc",
+ "date": "2026-12-25 09:37 UTC",
+ "seconds": 226,
+ "commit": "f768ae7f2d64",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "331d352b0c552e57",
- "product": "b0ca94d5ca0e4d75",
+ "tests": "df2282f9469fc642",
+ "product": "727d128b1c505eb5",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -170,6 +170,12 @@
   {
    "claim": "Taking the rooms out again gives back exactly the same shell",
    "line": "self.assertEqual({o.name: print_of(o) for o in bpy.data.objects if o.type == \"MESH\"}, was)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Buildings outside a town are each walked to, and a thing put before one of their doors is named",
+   "line": "self.assertEqual({q[\"about\"] for q in call(\"building_check\")[\"problems\"] if q[\"kind\"] == \"no_way_there\"}, {\"b\"})",
    "times": 1,
    "checks": []
   }
