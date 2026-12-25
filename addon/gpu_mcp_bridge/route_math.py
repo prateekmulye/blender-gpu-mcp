@@ -42,6 +42,11 @@ def bend_of(r):
 
 
 def dig_of(r):
+    most = _dig_of(r)
+    return max(most, r["survey"].get("dig") or 0) if r.get("survey") else most  # a surveyed road digs as deep as its line needs, once that is agreed
+
+
+def _dig_of(r):
     return r["dig"] if r["dig"] is not None else float(np.clip(0.6 * r["width"], 1.0, 6))
 
 
@@ -510,6 +515,11 @@ def traced(spec, r):
             over[a:b + 1] = True
         still = (dryness(spec, q[:, 0], q[:, 1])[0] < need) & ~over
         still[[0, -1]] = False
+        if marks:  # no room to turn beside a bridge: it begins a little sooner
+            tight = np.flatnonzero(radius(q) < 0.9 * want) + 1
+            for a, b, _w in marks:
+                k = tight[((tight >= a - 8) & (tight <= a)) | ((tight >= b) & (tight <= b + 8))]
+                still[k[~over[k]]] = True
         if not still.any():
             break
         wet = wet.copy()
@@ -521,21 +531,25 @@ def traced(spec, r):
     got = {"line": q.tolist(), "spans": marks, "short": short if short > 1 else 0, "steep": None,
            "off": round(float(max(map_math.off(q, p).max(), map_math.off(p, q).max() if short <= 1 else 0)), 3)}
     s, usual = along(q), grade_of({**r, "survey": None})
-    deep, most = {}, dig_of(r)
+    deep, most, bank = {}, _dig_of(r), 0.0
     if marks:  # a bridge that has to clear high water stands on banks as high as it needs
         z, was, _on = profile(spec, {**r, **got}, q, s, marks, 0.95)
-        got["bank"] = round(float((z - was)[[k for a, b, _w in marks for k in (a, b)]].max()), 2)
-        most = max(most, got["bank"] + 0.05)
+        got["bank"] = bank = round(float((z - was)[[k for a, b, _w in marks for k in (a, b)]].max()), 2)
+        most = max(most, bank + 0.05)
     for k in (1,) if r["grade"] is not None else (1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 100):
         g = min(usual * k, 1.0)
         deep[g] = _deepest(spec, {**r, **got}, q, s, marks, g * 0.95)
         if deep[g] <= most:
             break
     else:
-        g = min(deep, key=deep.get)
-        return {"why": f"on its line it would have to dig or fill {deep[g]:.1f} m at most {g:.0%} steep, and dig is {dig_of(r):.1f} m. " + ("Give a larger grade or dig" if g < 1 else "Give a larger dig")}
+        least = min(deep.values())
+        g = min(k for k, v in deep.items() if v <= least * 1.1 + 0.1)
+        if r["dig"] is not None or r["grade"] is not None or deep[g] > 3 * most:
+            limit = f"dig is {r['dig']:g} m" if r["dig"] is not None else f"more than {most if r['grade'] is not None else 3 * most:.1f} m is only done when dig says so"
+            return {"why": f"on its line it would have to dig or fill {deep[g]:.1f} m at most {g:.0%} steep, and {limit}. " + ("Give a larger grade or dig" if r["grade"] is not None and g < 1 else "Give a larger dig")}
     if r["grade"] is None and g > usual:
         got["steep"] = round(g, 4)
+    got["dig"] = round(deep[g], 3)
     return got
 
 
@@ -553,6 +567,12 @@ def radius(p):
 
 
 # ---------------------------------------------------------------- heights
+
+def _least(h, s, grade):
+    """The lowest one gets to from anywhere on the line when going up at grade: the least of h + grade * distance."""
+    up = grade * s
+    return np.minimum(np.minimum.accumulate(h - up) + up, np.minimum.accumulate((h + up)[::-1])[::-1] - up)
+
 
 def profile(spec, r, line, s, spans, grade):
     """The height of a route all along it, never steeper than grade, and the ground there before it. Its ends lie on the ground."""
@@ -580,11 +600,11 @@ def profile(spec, r, line, s, spans, grade):
     smooth = np.convolve(np.pad(z, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid") if len(z) > 2 * k + 1 else z
     # where it runs over a street or an earlier route it takes that one's height
     want = np.maximum(np.where(got["path"] > 0.9, got["z"], smooth), low)
-    far = np.abs(s[:, None] - s)
-    z = ((want + grade * far).min(1) + (want - grade * far).max(1)) / 2
-    z = np.maximum(z, (low - grade * far).max(1))
+    z = (_least(want, s, grade) - _least(-want, s, grade)) / 2
+    z = np.maximum(z, -_least(-low, s, grade))
     for i, h in pins:
-        z = np.clip(z, h - grade * far[:, i], h + grade * far[:, i])
+        far = np.abs(s - s[i])
+        z = np.clip(z, h - grade * far, h + grade * far)
     return z, got["z"], on
 
 
@@ -642,10 +662,18 @@ def found(spec):
             z, was, on = profile(spec, r, line, s, r["spans"], grade_of(r) * 0.95)
             out[r["id"]] = {"r": r, "line": line, "s": s, "z": z, "was": was, "on": on, "half": r["width"] / 2,
                             # how far the ground lies below a road: more where its faces are wide and cut across what the road rounds
-                            "sink": 0.0 if r["kind"] == "trail" else 0.07 + min(0.02 * ground_cell(spec), 0.2), "spans": r["spans"],
+                            "sink": 0.0 if r["kind"] == "trail" else 0.07 + min(0.02 * ground_cell(spec), 0.2) + (_sag(s, z, on, 1.5 * ground_cell(spec)) if r.get("survey") else 0.0), "spans": r["spans"],
                             "bridges": [_bridge(spec, r, line, z, a, b, n) for n, (a, b) in enumerate((a, b) for a, b, w in r["spans"] if w == "new")]}
         return out
     return R._once("routes", [VERSION, M.land_key(spec)], make)
+
+
+def _sag(s, z, on, wide):
+    """How far the flat faces of the ground, that wide, rise over a hollow in a road that follows steep land."""
+    if s[-1] <= 2 * wide:
+        return 0.0
+    over = (np.interp(s - wide / 2, s, z) + np.interp(s + wide / 2, s, z)) / 2 - z
+    return float(np.clip(over[~on].max(initial=0), 0, 1.0))
 
 
 def _bridge(spec, r, line, z, a, b, n):

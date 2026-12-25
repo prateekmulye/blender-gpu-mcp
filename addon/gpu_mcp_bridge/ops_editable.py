@@ -2020,7 +2020,7 @@ def _outline_local(o):
     return M.digest(o.instance_collection.name if S.shows(o) else o.data.name, m)
 
 
-def _places(p, layer, land, surface, gone, live, years=False):
+def _places(p, layer, land, surface, gone, live, years=False, share=None):
     """Every place a layer could use, which of them are allowed (ok), and what ruled out the others. With years, the places
     one plant after another may take, before anything that depends on what else stands there."""
     spec = p.spec
@@ -2029,7 +2029,7 @@ def _places(p, layer, land, surface, gone, live, years=False):
         tree, lo, hi = _surface(surface)
     else:
         lo, hi = (land.x0, land.y0), (land.x0 + land.size, land.y0 + land.size)
-    share = M.share_for(layer["density"], gap) if layer["count"] is None and not years else 1.0
+    share = share or (M.share_for(layer["density"], gap) if layer["count"] is None and not years else 1.0)
     may = None
     if surface is None and layer["shore"]:
         def may(x0, y0, x1, y1):
@@ -2138,7 +2138,21 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
 
 
 def _pick(p, layer, land, surface, gone, live, first, clash):
-    c, ok, grow, z, nor, dropped = _places(p, layer, land, surface, gone, live)
+    """The places a layer takes. Places are given away in the order of their ranks, so a few plants on wide land need only the
+    lowest ranks: what those give is what all of them would."""
+    if layer["count"] is not None and surface is None:
+        want = max(layer["count"] - len(gone), 0)
+        share = 12 * want * (layer["spacing"] / land.size) ** 2 / M.PER_CELL
+        while share < 0.3:
+            got = _picked(p, layer, land, surface, gone, live, first, None, share)
+            if len(got[1]) >= want and (first is None or np.isin(first, got[0]["id"]).all()):
+                return got
+            share = max(share * 4, 0.001)
+    return _picked(p, layer, land, surface, gone, live, first, clash, None)
+
+
+def _picked(p, layer, land, surface, gone, live, first, clash, share):
+    c, ok, grow, z, nor, dropped = _places(p, layer, land, surface, gone, live, share=share)
     x, y, r, gap = c["x"], c["y"], c["rank"], layer["spacing"]
     k = np.flatnonzero(ok)
     late = ~np.isin(c["id"][k], first) if first is not None else np.zeros(len(k), bool)
@@ -2148,7 +2162,7 @@ def _pick(p, layer, land, surface, gone, live, first, clash):
         keep = keep[F.room(p, layer, x[keep], y[keep], grow[keep], np.arange(len(keep)))]
     dropped["spacing"] = len(k) - len(keep)
     want = max(layer["count"] - len(gone), 0) if layer["count"] is not None else None
-    if want is not None and len(keep) < want:
+    if want is not None and len(keep) < want and clash:
         worst = max(dropped, key=dropped.get)
         clash(layer["id"] + ":fit", "does_not_fit", f"only {len(keep)} of {want} {layer['id']} fit; {worst} rules out the most places ({dropped[worst]}). Lower count or loosen {worst}",
               ["fewer"], [layer["id"]], fits=len(keep), ruled_out=dropped)

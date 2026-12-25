@@ -289,7 +289,7 @@ class _Routes(_Kit):
             if r.get("survey"):
                 got = self._trace(spec, r)
                 r.update({"asked": asked, "line": got.get("line"), "spans": got.get("spans")})
-                r["survey"].update({k: got.get(k) for k in ("off", "steep", "short", "bank", "why")})
+                r["survey"].update({k: got.get(k) for k in ("off", "steep", "short", "bank", "dig", "why")})
                 continue
             blocked = _blocked(spec, r)
             try:
@@ -454,7 +454,9 @@ class _Routes(_Kit):
         usual = R.grade_of({**r, "survey": None})
         if v["steep"]:
             p.notes.append(f"{r['id']} is up to {v['steep']:.0%} steep, because it keeps to its line; a {r['kind']} road usually keeps to {usual:.0%}. A larger dig or a smaller grade cuts deeper into the land")
-        if (v["bank"] or 0) > R.dig_of(r):
+        if v["dig"] > max(R._dig_of(r), v["bank"] or 0) + 0.05:
+            p.notes.append(f"{r['id']} digs or fills up to {v['dig']:.1f} m to keep to its line")
+        if (v["bank"] or 0) > R._dig_of(r):
             p.notes.append(f"{r['id']} is raised by {v['bank']:.1f} m at a bridge, because the water there runs higher than the land beside it. If that is not so in the real place, the line of the water lies beside its valley on this map")
         if v["short"]:
             p.notes.append(f"{r['id']} begins or ends in water: the {v['short']:g} m there are left out")
