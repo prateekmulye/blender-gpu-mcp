@@ -1220,6 +1220,8 @@ def _work(args, force=()):
                     part.write.append(side if got == "take" else "carry")
             else:
                 part.write.append(side)
+        if part.kind == "mesh":
+            _plan_paint(p, part, o, rec, new, clash, passed)
         if "flow" in (part.made or {}) and "shape" not in part.write and _deeper(o, part.made):
             part.write.append("depth")  # the bed under it moved; the surface itself stays as it is
         if "shape" not in part.write and _other_times(o, part.made):
@@ -1284,6 +1286,45 @@ def _work(args, force=()):
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
+
+
+def _painted(made):
+    """The colours and materials of a part as its maker gave them. None for what has no colours of its own."""
+    return M.digest(made["tint"], made["slot"], made["mats"], *([made["shade"]] if "shade" in made else [])) if "tint" in made and "depth" not in made else None
+
+
+def _plan_paint(p, part, o, rec, new, clash, passed):
+    """Colours and materials that change while the shape does not. What somebody painted stays, and that is said."""
+    made, want = part.made, _painted(part.made)
+    if want is None or rec.get("paint") == want or {"shape", "give back shape"} & set(part.write) or new["shape"] != rec["base"]["shape"] or f"{part.id}:paint" in passed:
+        return
+    if made.get("still") or "fresh" not in made and not _in_place(o.data, made):
+        return
+    now = _values(o.data, "tint", "color", 4)
+    ours, wears = now is not None and rec.get("tint") == M.digest(now), _slots(p, o.data, made) is not None
+    fresh = "fresh" in made or "paint" in rec or now is not None and not _same_tint(o.data, made, 0.004)
+    if not ours and fresh:
+        p.notes.append(f"{o.name} keeps the colours you painted on it")
+    if not (ours and fresh or wears):
+        return
+    held = "protected" if {"shape", "paint"} & set(rec.get("protect", [])) else "locked" if o.hide_select else None
+    if held and clash(f"{part.id}:paint", held, f"{o.name} is {held if held == 'protected' else 'locked in Blender'}, and this change would give it other colours", ["keep", "take"], [part.id]) != "take":
+        return
+    part.write.append("paint")
+
+
+def _slots(p, me, made):
+    """The materials a part should wear: this world's own as its maker names them, an artist's where they put one. None if it wears them."""
+    mine = f"{p.wid}/mat."
+    has, out = list(me.materials), []
+    for i in range(max(len(has), len(made["mats"]))):
+        m = has[i] if i < len(has) else None
+        own = m is not None and str(m.get(TAG, "")).startswith(mine)
+        if i < len(made["mats"]) and (i >= len(has) or own):
+            out.append(m if own and m[TAG] == mine + made["mats"][i] else made["mats"][i])
+        elif not own:
+            out.append(m)
+    return None if out == has else out
 
 
 def stays(p, part, o):
@@ -1463,8 +1504,19 @@ def _worth_keeping(o, rec):
     return " and ".join(why)
 
 
+def _own_uv(me):
+    """Whether the UV map of the ground is still the plain one its grid was made with."""
+    at, uv, co = np.empty(len(me.loops), np.int32), me.uv_layers.get("UVMap"), _rest(me).reshape(-1, 3)[:, :2]
+    if uv is None:
+        return False
+    me.loops.foreach_get("vertex_index", at)
+    now = np.empty(len(at) * 2, np.float32)
+    uv.uv.foreach_get("vector", now)
+    return bool(np.abs(co[at] / max(np.ptp(co[:, 0]), 1e-9) + 0.5 - now.reshape(-1, 2)).max(initial=0) < 1e-4)
+
+
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open", "no_height") if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open", "no_height") if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ("UVMap",) if "made_z" in me.attributes and _own_uv(me) else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -2384,6 +2436,42 @@ def _paint_mesh(me, m):
             W._attr(me, k, kind, "POINT", m[k], field)
 
 
+def _wear(p, part, me):
+    """Give a mesh whose faces stay the materials its maker names now. Faces with a material of the artist's keep it."""
+    made, want = part.made, _slots(p, me, part.made)
+    n = len(me.polygons)
+    if want is None or n != len(made["slot"]):
+        return
+    has, at = list(me.materials), np.empty(n, np.int32)
+    me.polygons.foreach_get("material_index", at)
+    want = [_material(p, m) if isinstance(m, str) else m for m in want]
+    slot = np.asarray(made["slot"], np.int32).copy()
+    for i, m in enumerate(has):
+        if m is not None and not str(m.get(TAG, "")).startswith(f"{p.wid}/mat.") and m in want:
+            slot[at == i] = want.index(m)
+
+    def dress(mats, which):
+        me.materials.clear()
+        for m in mats:
+            me.materials.append(m)
+        me.polygons.foreach_set("material_index", which)
+        me.update()
+    p.back.append(lambda: dress(has, at))
+    dress(want, slot)
+
+
+def _repaint(p, part, me):
+    """New colours on the mesh as it is, where nobody painted over the old ones, and new materials."""
+    was = {k: _values(me, k, "color", 4) for k in ("tint", "shade") if k in part.made and me.attributes.get(k)}
+    if _tint_is_ours(p, part, was):
+        p.back.append(lambda: ([me.attributes[k].data.foreach_set("color", v) for k, v in was.items()], me.update()))
+        _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA})
+        if "shade" in was:
+            me.attributes["shade"].data.foreach_set("color", part.made["shade"].ravel())
+    _wear(p, part, me)
+    me.update()
+
+
 def _new_object(p, part, data, home):
     o = bpy.data.objects.new(f"{p.world} {part.label}"[:63], data)
     p.born.append(("objects", o))
@@ -2500,7 +2588,9 @@ def _put(p, part, o):
         back(lambda: (setattr(o, "parent", parent), setattr(o, "matrix_basis", was)))
         o.parent = p.root.get(f"kept {p.step['revision']}/{part.id}/parent")
         o.matrix_basis = mathutils.Matrix([p.kept[part.id]["place"][i:i + 4] for i in range(0, 16, 4)])
-    if "shape" in part.write:
+    if "paint" in part.write and "fresh" not in part.made:
+        _repaint(p, part, o.data)
+    if "shape" in part.write or "paint" in part.write and "fresh" in part.made:
         me = o.data
         if "fresh" in part.made:  # pruned by hand
             new = F.regrow(me, part.made, me.name)
@@ -2528,15 +2618,12 @@ def _put(p, part, o):
                 _paint_mesh(me, {k: v for k, v in part.made.items() if k in EXTRA and k != "cover"})
             if "leaf" in part.made:
                 B.write(me, {k: v for k, v in part.made.items() if k != "uv"})
+            _wear(p, part, me)
             me.update()
         else:
             new = _mesh(p, part)
-            for i in range(max(len(me.materials), len(part.made["mats"]))):
-                m = me.materials[i] if i < len(me.materials) else None  # a material of yours stays; one of this world's gives way to the one this plant needs now
-                ours = i < len(part.made["mats"]) and (i >= len(me.materials) or m is not None and str(m.get(TAG, "")).startswith(f"{p.wid}/mat."))
-                if i >= len(part.made["mats"]) and m is not None and str(m.get(TAG, "")).startswith(f"{p.wid}/mat."):
-                    continue
-                new.materials.append(_material(p, part.made["mats"][i]) if ours else m)
+            for m in _slots(p, me, part.made) or me.materials:
+                new.materials.append(_material(p, m) if isinstance(m, str) else m)
             back(lambda: setattr(o, "data", me))
             o.data = new
             p.drop.append(("meshes", me))
@@ -2719,6 +2806,8 @@ def _commit(p, summary, show=None):
             if part.kind in ("mesh", "layer", "lamp") and part.id in book["parts"] and o is not None:
                 now, had = _base(part), book["parts"][part.id]["base"]
                 passed += [f"{part.id}:{k}" for k in now if now[k] != had.get(k) and not {k, "give back " + k, "carry" if k == "place" else k} & set(part.write)]
+                if part.kind == "mesh" and book["parts"][part.id].get("paint") not in (None, _painted(part.made)) and not {"paint", "shape"} & set(part.write):
+                    passed.append(f"{part.id}:paint")
             if part.write:
                 o = _put_sky(p, part) if part.kind == "sky" else _put(p, part, o)
             rec = book["parts"].setdefault(part.id, {"kind": part.kind, "protect": []})
@@ -2731,9 +2820,11 @@ def _commit(p, summary, show=None):
                     rec["at"] = part.made["at"]
                     if part.made.get("yaw") or "turn" in rec:
                         rec["turn"] = part.made.get("yaw", 0.0)
-                    if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and ("new" in part.write or "shape" in part.write):
+                    if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and {"new", "shape", "paint"} & set(part.write):
                         if "new" in part.write or _same_tint(o.data, part.made):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
+                    if _painted(part.made) is not None:
+                        rec["paint"] = _painted(part.made)
             else:
                 rec["base"] = {}
         lent = F.borrowed(p) if p.remove else set()
@@ -2867,11 +2958,11 @@ def _set_aside(p, ident, o):
     del o[TAG]
 
 
-def _same_tint(me, made):
+def _same_tint(me, made, slack=0.02):
     now = _values(me, "tint", "color", 4)
     sizes = made["sizes"]
     want = B.corners(made).ravel() if made.get("by") == "vertex" else np.repeat(np.column_stack([made["tint"], np.ones(len(sizes))]), sizes, axis=0).ravel()
-    return now is not None and len(now) == len(want) and np.abs(now - want).max() < 0.02
+    return now is not None and len(now) == len(want) and np.abs(now - want).max(initial=0) < slack
 
 
 # ---------------------------------------------------------------- operations
