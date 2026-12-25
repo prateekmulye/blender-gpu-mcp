@@ -37,8 +37,8 @@ A Worker that loses its connection to Manager keeps rendering. If it can still r
 1. **Pause the job** in Manager, and go on without waiting. If the Worker has not timed out yet, this holds its task instead of giving it to another Worker. (Flamenco's status page calls `paused` "not yet implemented", but 3.9.3 has it.) [What Manager does with the task](https://projects.blender.org/studio/flamenco/src/tag/v3.9.3/internal/manager/task_state_machine/worker_requeue.go)
 2. **Stop the old writer.** Go to the computer, quit the Worker, and check that no Blender process is left. If it does not respond, switch it off. This is the simplest and safest fence. Only if nobody can reach the computer, revoke its access to storage as described below.
 3. **Wait until nothing in the job is running.** Tasks on other Workers finish first. Then the job shows `paused`, or `completed` or `failed` if that was its last work. If it goes back to `active`, pause it again.
-4. **Check the frames.** Blender writes an EXR directly under its final name, so a render that was stopped can leave a cut-off file there. A retry sees that the file exists and skips it. Decode every frame in the output directory and move the ones that fail to a separate folder.
-5. **Resume.** If you moved away frames that belong to completed tasks, use **Requeue** on those tasks first. Then use **Requeue** on the job if it is `paused` or `failed`. In a job that is already `completed`, requeueing one task runs all of them again, which skips the frames that exist. If you paused other jobs, requeue them too. At the end, check again that every expected frame exists and decodes, whatever status Manager shows.
+4. **Check the frames.** Blender writes an EXR directly under its final name, so a render that was stopped can leave a cut-off file there. A retry sees that the file exists and skips it. Decode every frame in the output directory and move the ones that fail to a separate folder. If the scene writes a separate file for each stereo view, move all views of that frame, because Blender skips a frame when one of them exists.
+5. **Resume.** If you moved away frames that belong to completed tasks, use **Requeue** on those tasks first. Then use **Requeue** on the job if it is `paused` or `failed`. In a job that is already `completed`, requeueing one task runs all of them again, which skips the frames that exist. Requeue other jobs you paused only if they show `paused` or `failed`. At the end, check again that every expected frame exists and decodes, whatever status Manager shows.
 
 This command decodes every EXR in a folder with Blender's own Python, lists the files that fail, and ends with an error if there are any or if it finds no files. Run it in a Linux or macOS shell. It does not notice missing frames.
 
@@ -65,7 +65,9 @@ sys.exit(1 if bad or not files else 0)
 
 Prepare this before you need it. Give each Worker its own storage login. With a shared login, revoking one Worker cuts off all of them. List every share that reaches the output directory, including shares of a parent folder, and keep guest access off on them.
 
-Closing a share disconnects every Worker that uses it for a moment. Pause the other jobs on it too, and wait until nothing is running except on the lost Worker. Then, as root on the server, for a Worker that logs in as `worker-a`:
+Closing a share disconnects every Worker that uses it for a moment, which can break the frames they are writing. Pause the other jobs on it too. Then look at the lost Worker's task in Manager. If it is still held by that Worker or is `paused`, wait until nothing else is running. If another Worker already has it, don't wait, because both are writing the same frames. In that case, check the frames of every job on the share in step 4, and pause a job again if it returns to `active`.
+
+As root on the server, for a Worker that logs in as `worker-a`:
 
 1. In `smb.conf`, add the login to `invalid users` in the section of **every** share on your list. This line replaces an `invalid users` line under `[global]`, so copy the names from there as well.
 
