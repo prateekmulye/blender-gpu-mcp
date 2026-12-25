@@ -1,9 +1,9 @@
 {
  "suite": "tests/micro.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/micro.py",
- "date": "2026-12-24 21:42 UTC",
- "seconds": 214,
- "commit": "71d92cb5f5bf",
+ "date": "2026-12-25 00:50 UTC",
+ "seconds": 177,
+ "commit": "9d1b9c4e61c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "31c5676e6691eee4",
- "product": "43cf9887634954bf",
+ "product": "8b0eb1599a1deadf",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -325,7 +325,7 @@
    "checks": [
     {
      "what": "np.abs(np.linalg.norm(tips.mean(1), axis=1) - 5).max()",
-     "measured": 0.0119331,
+     "measured": 0.0116124,
      "is": "<",
      "limit": 0.05
     }

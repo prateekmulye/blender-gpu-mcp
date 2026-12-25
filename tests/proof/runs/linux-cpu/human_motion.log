@@ -10,7 +10,7 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   return self._float_to_str(self.smallest_subnormal)
 ................
 ----------------------------------------------------------------------
-Ran 16 tests in 44.593s
+Ran 16 tests in 41.338s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
