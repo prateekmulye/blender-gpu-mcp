@@ -250,7 +250,13 @@ class Plan:
                          "grid": (min(clear * 0.92, 1.9), 0.95, min(2.6, top)), "deep": (min(clear, 0.78), 1.1, 1.98), "porthole": (min(clear, 0.86), 1.05, 1.91)}[kit]
         hi = min(hi, top)
         lo = min(lo, hi - 0.4)
-        return {"k": k, "kind": kind, "at": (x[i] + x[i + 1]) / 2, "w": max(w, 0.45), "lo": lo, "hi": hi, "kit": kit}
+        at, w = (x[i] + x[i + 1]) / 2, max(w, 0.45)
+        if self.way:  # its walls may be thicker than those of the style, and the next wall must not stand behind a hole at the corner
+            free = half - self.thick - 0.03
+            tight = min(x[i + 1], free) - max(x[i], -free) - max(self.s["post"], 0.12)
+            w = min(w, max(tight, 0.45))
+            at = float(np.clip(at, -free + w / 2, free - w / 2))
+        return {"k": k, "kind": kind, "at": at, "w": w, "lo": lo, "hi": hi, "kit": kit}
 
     # ------------------------------------------------ roofs
 

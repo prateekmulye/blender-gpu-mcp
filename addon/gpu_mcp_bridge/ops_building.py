@@ -683,13 +683,21 @@ def op_building_check(args):
         if T.overlap(_walls(q), begin + np.array([[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]])):
             note, begin = f"from lies inside {q['id']}, so the walk began at the way in instead", None
             break
-    for r in towns or [None]:
-        some = [q for q in lots if r is None or q["town"] == r["t"]["id"]]
-        start = begin if begin is not None or not r else r["streets"][0]["line"][0]
-        if start is None and len(some) == 1:
-            foot = np.array(_sockets(some[0])["landing"][:2])
-            start = foot + (foot - np.array(some[0]["at"])) / max(np.hypot(*(foot - np.array(some[0]["at"]))), 1e-6) * 4
-        walks.append(_walk(np.asarray(start, float), some, around, index, land, lo, hi, say, r))
+    alone = [q for q in lots if not q["town"]]
+    ways = [(r, [q for q in lots if q["town"] == r["t"]["id"]], begin if begin is not None else r["streets"][0]["line"][0]) for r in towns]
+    if begin is not None and alone:
+        ways.append((None, alone, begin))
+    elif begin is None:  # a house outside a town has a way in of its own: straight up to its door
+        for q in alone:
+            foot = np.array(_sockets(q)["landing"][:2])
+            out = foot - np.array(q["at"])
+            ways.append((None, [q], foot + out / max(np.hypot(*out), 1e-6) * 4))
+    for r, some, start in ways:
+        a, b = lo, hi
+        if r is None and begin is None:  # no farther than its own plot
+            own = np.vstack([T.corners(some[0]["plan"].plot(), some[0]["at"], some[0]["turn"]), start])
+            a, b = own.min(0) - 6, own.max(0) + 6
+        walks.append(_walk(np.asarray(start, float), some, around, index, land, a, b, say, r))
     indoors = {q["id"]: _indoors(q, around, index, say) for q in lots if q["plan"].inside}
     if len(indoors) > 3 and not any("not_reached" in v for v in indoors.values()):
         indoors = f"all {sum(len(v['rooms']) for v in indoors.values())} rooms of {len(indoors)} buildings reached from their front doors"
@@ -1052,11 +1060,16 @@ def _warn(told, notes=()):
     return {"warnings": told[:6] + ([f"and {len(told) - 6} more"] if len(told) > 6 else [])} if told else {}
 
 
+def _said(args, rules):
+    """The settings a request gives. An empty one says nothing, but for the way of building, where it means: that of the world."""
+    return {k: v for k, v in args.items() if k in rules and (v is not None or k == "construction")}
+
+
 def _short(args, key, rules):
     world = _world(args)
     root = E._root(world)
     ident = E._ident(args.get("id"), "a building" if key == "buildings" else "a town")
-    row = {"id": ident, **{k: v for k, v in args.items() if k in rules and v is not None}}
+    row = {"id": ident, **_said(args, rules)}
     if args.get("remove"):
         row = {"id": ident, "remove": True}
     old = next((x for x in E._book(root)["spec"][key] if x["id"] == ident), None) if root else None
@@ -1108,7 +1121,7 @@ def op_building_make(args):
     there = next((t for t in spec["towns"] if t["id"] == town), None)
     if there is None or not (any(q["id"] == ident for q in T.site(spec).lots) or any(o["lot"] == lot for o in there.get("lots") or [])):
         raise OpError(f"no town here has a house {ident}. A house in a town is TOWN.NUMBER, such as market.3; a building of its own has an id without a dot")
-    want = {"style": "none"} if args.get("remove") else {k: v for k, v in args.items() if k in B.RULES and v is not None}
+    want = {"style": "none"} if args.get("remove") else _said(args, B.RULES)
     if not want:
         raise OpError(f"say what to change about {ident}, such as style or storeys")
     return {**_short({**{k: args[k] for k in ("world", "preview", "resolve") if k in args}, "id": town, "lots": {lot: want}}, "towns", T.RULES), "house": ident}

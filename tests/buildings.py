@@ -324,6 +324,19 @@ class Rules(Fresh):
         self.assertIn("inside temple", r["note"])
         self.assertNotIn("note", call("building_check", id="temple", **{"from": [0, -14]}))
 
+    def test_houses_that_belong_to_no_town_are_walked_to_as_well(self):
+        swap({**LAND, "buildings": [{"id": "a", "style": "house", "at": [-25, 20]}, {"id": "b", "style": "cottage", "at": [22, 24]}]})
+        r = call("building_check")
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertEqual({k for w in r["walk"] for k in w["reached"]}, {"a", "b"})
+        self.assertEqual({k for k in call("building_check", **{"from": [0, 0]})["walk"]["reached"]}, {"a", "b"})
+        swap({"towns": [{"id": "row", "layout": "street", "houses": 2, "at": [0, -15]}]})
+        r = call("building_check")
+        self.assertEqual({k for w in r["walk"] for k in w["reached"]}, {"a", "b", "row.1", "row.2"})
+        x, y = call("building_check", id="b")["sockets"]["landing"][:2]
+        box("Skip", (x, y - 0.6, 1.0), (5, 3, 6))
+        self.assertEqual({q["about"] for q in call("building_check")["problems"] if q["kind"] == "no_way_there"}, {"b"})
+
     def test_joined_to_a_bridge_and_to_a_neighbour(self):
         swap({**LAND, "ground": {"relief": 0.5, "feature_size": 40}, "streams": [{"id": "brook", "points": [[-40, 0], [40, 0]], "width": 5}], "bridges": [{"id": "bridge", "from": [0, -6], "to": [0, 6]}],
               "buildings": [{"id": "tea", "style": "teahouse", "join": "bridge.to"}, {"id": "annex", "style": "shed", "join": "tea.right"}]})

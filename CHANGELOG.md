@@ -6,6 +6,9 @@ All notable changes to blender-gpu-mcp. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- In `editable` worlds `style` changes how a whole place looks and leaves its layout alone, in four choices that don't depend on each other: `construction` (joinery, timber_frame, stone, industrial, adobe, hull), `palette`, `density` and `mood`. Paths, sizes, rooms, doors and the artist's own objects stay, and going back gives the first scene again. `building_make` and `town_make` take `construction` for one house or town, and `light.sky` takes `space`.
+- Changing only the colors of a building, or the season of moss on stones, now reaches the screen. The reply said it had changed, and nothing did.
+- `building_check` no longer fails for a world with several buildings and no town, and walks to buildings outside a town also when there is one.
 - Kits: `kit_save` packs models, pictures, a look, a drawing and an editable world into a folder and one .zip, `kit_check` tells what is in one before anything is touched, and `kit_use` puts it into another project without any network. It stops at missing licenses, prices, wrong units, damage and files that reach outside, leaves out what it does not know, and either adds everything or changes nothing. `world_sketch` reads a drawing made from above (paths, streams, roads, ponds, hills) and gives the change that lays it out.
 - `import_model` no longer lets a glTF file write its own values over those of the open scene. Blender's importer does that by default, so a downloaded model could change a note of the artist's or the wind other tools read.
 - `view_render`: plans and elevations to a printed scale, also cut open at a height, pictures all around, fisheye, and pairs for two eyes. The reply and a record say how each was projected and where asked places are in it, and `return_image` shows it. `camera_lens` no longer turns a fisheye that the artist chose into another kind of round lens.

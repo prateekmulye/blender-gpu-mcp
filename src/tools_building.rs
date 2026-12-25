@@ -68,6 +68,11 @@ fn xy(what: &str) -> Value {
     json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-20000,"maximum":20000},"description":what})
 }
 
+fn construction(what: &str) -> Value {
+    json!({"type":["string","null"],"enum":["joinery","timber_frame","stone","industrial","adobe","hull","own",null],
+           "description":format!("{what}: joinery is East Asian timber, industrial brick and steel, adobe clay, hull metal plates. own keeps its own look in a world with a style; null follows the world.")})
+}
+
 /// What both making tools take besides their own settings.
 fn common(mut own: Value, what: &str) -> Value {
     let p = own.as_object_mut().expect("an object of properties");
@@ -104,8 +109,9 @@ pub fn tools() -> Vec<Tool> {
                      "bays":{"description":"How many bays (spaces between posts) along the front, or [front, depth].","anyOf":[int(1, 40, "Along the front."),{"type":"array","minItems":2,"maxItems":2,"items":int(1, 40, "Bays.")}]},
                      "storeys":int(1, 12, "Floors."),"bay":num(1.2, 8.0, "Width of a bay in metres."),"height":num(2.0, 8.0, "Metres from floor to floor."),"plinth":num(0.0, 4.0, "Height of the floor above the ground; steps follow."),
                      "roof":pick(&["gable","hip","hipgable","shed","flat"], "Shape of the roof."),"ridge":pick(&["along","across"], "Gable to the side or to the front."),"pitch":num(3.0, 70.0, "Roof slope in degrees."),"eave":num(0.05, 5.0, "How far the roof reaches past the wall."),
-                     "curve":num(0.0, 0.7, "Sag of the roof."),"lift":num(0.0, 3.0, "How far its corners turn up, in metres."),"cover":pick(&["barrel","plain","shingle","thatch","cloth"], "Roof covering."),
-                     "walls":pick(&["lattice","plaster","plank","brick","stone","open"], "What fills the walls."),"door":pick(&["lattice","plank","panel","barn"], "Kind of door."),"window":pick(&["lattice","casement","shutter","sash","shop"], "Kind of window."),
+                     "curve":num(0.0, 0.7, "Sag of the roof."),"lift":num(0.0, 3.0, "How far its corners turn up, in metres."),"cover":pick(&["barrel","plain","shingle","thatch","cloth","sheet","plate"], "Roof covering."),
+                     "walls":pick(&["lattice","plaster","plank","brick","stone","open","adobe","panel"], "What fills the walls."),"door":pick(&["lattice","plank","panel","barn","steel","hatch"], "Kind of door."),"window":pick(&["lattice","casement","shutter","sash","shop","grid","deep","porthole"], "Kind of window."),
+                     "construction":construction("What it is made of and how, with its plan, rooms, doors and size as they are"),
                      "glazed":num(0.0, 1.0, "Share of bays with a window."),"porch":pick(&["none","front","around"], "Covered walk."),"porch_depth":num(0.6, 6.0, "Metres."),"inset":num(-0.8, 3.0, "How far each upper floor steps in; negative juts out."),"chimney":yes("A chimney."),
                      "inside":pick(&["none","rooms","furnished"], "What is indoors: nothing (default), rooms with walls, doors, floors, ceilings and stairs, or those with furniture. The reply names every room."),
                      "rooms":{"type":"object","maxProperties":200,"additionalProperties":{"enum":uses()},"description":"What a room is used for, by the name the reply gives it, as floor.room: {\"1.1_0\":\"study\"}. null gives it back to the rules. Needs inside."},
@@ -117,6 +123,7 @@ pub fn tools() -> Vec<Tool> {
             .timeout(600),
         t("town_make", "Make or change a small town, village, market square, farm or block of flats: streets that follow the land, houses in lots along them, a square with stalls and a well, benches, lamps, fences and carts. Every building is varied and stands level on uneven ground. More houses leave the ones there are in place, one lot can be changed by its number, and things moved by hand stay. Example: {\"id\":\"town\",\"layout\":\"market\",\"look\":\"old_town\",\"houses\":12}, later {\"id\":\"town\",\"lots\":{\"3\":{\"style\":\"shop\",\"storeys\":3}}}.",
           obj(common(json!({"layout":pick(&["street","crossroads","market","courtyard","apartments"], "Default street. courtyard is a farm round a yard."),"look":pick(&["village","old_town","temple_town","farm"], "Which buildings it has."),
+                     "construction":construction("How every building in it is made"),
                      "styles":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"string","enum":STYLES},"description":"Only these buildings."},
                      "at":xy("Middle of the town (default 0, 0)."),"turn":num(-360.0, 360.0, "Degrees. 0 has the way in from -Y (street: along X)."),"houses":int(1, 60, "How many."),"street":num(2.0, 20.0, "Width of the street in metres."),
                      "bend":num(0.0, 1.0, "How much the street winds."),"gap":num(0.0, 30.0, "Metres between houses."),"setback":num(0.6, 20.0, "Metres from the street to the houses."),"square":num(10.0, 120.0, "Side of the square or yard."),"stalls":int(0, 24, "Market stalls."),

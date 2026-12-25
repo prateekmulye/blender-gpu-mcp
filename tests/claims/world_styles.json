@@ -1,0 +1,82 @@
+[
+ {
+  "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, size and storeys of every house, and the artist's own prop",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(self.lots(), lots, name)"
+ },
+ {
+  "claim": "Doors and windows stay in their bays when a place is built another way: the middle of each moves by less than 45 cm",
+  "test": "tests/world_styles.py",
+  "line": "self.assertLess(np.abs(now[k] - holes[k]).max(), 0.45, (name, k))"
+ },
+ {
+  "claim": "Thick walls leave every door and window open, also at the narrow top of a pagoda, in all six ways of building",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual([p[\"say\"] for p in r[\"problems\"]], [], name)"
+ },
+ {
+  "claim": "Taking the way of building away again gives back the first scene, byte for byte",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(everything(), before)"
+ },
+ {
+  "claim": "What was said about one building wins over the style of the place, and a building kept as it is does not change at all",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual({i: v for i, v in everything().items() if i.startswith(\"hero.\")}, hero)"
+ },
+ {
+  "claim": "A single house, also one in a town, can be built its own way and given back to the style of the place",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(everything(), was, house)"
+ },
+ {
+  "claim": "Where thick walls leave too little room, nothing changes, and the way out that the refusal names works",
+  "test": "tests/world_styles.py",
+  "line": "self.assertIn('construction \"own\"', str(e.exception))"
+ },
+ {
+  "claim": "Another palette changes colours only: every point of every mesh stays where it is",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual({i: co(o).tobytes() for i, o in ours().items()}, shape, name)"
+ },
+ {
+  "claim": "In every palette a path is at least 1.4 times as bright or as dark as the land beside it",
+  "test": "tests/world_styles.py",
+  "line": "self.assertGreater(max(on / off, off / on), 1.4, name)"
+ },
+ {
+  "claim": "Ground painted by hand stays painted under another palette",
+  "test": "tests/world_styles.py",
+  "line": "np.testing.assert_allclose(now[1000:1100], c[1000:1100], atol=1e-6)"
+ },
+ {
+  "claim": "A thinner planting is some of the same plants in the same places",
+  "test": "tests/world_styles.py",
+  "line": "self.assertLessEqual(few[k].items(), full[k].items())"
+ },
+ {
+  "claim": "A mood sets light and weather and touches nothing else",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(strip(everything()), strip(before))"
+ },
+ {
+  "claim": "A building painted by colour alone really changes on screen, and goes back",
+  "test": "tests/world_styles.py",
+  "line": "self.assertGreater(now[2], 3 * now[0])"
+ },
+ {
+  "claim": "A street with an artist's own keyed prop and a lamp pushed aside goes from brick to clay, in the saved file read in plain Blender: the prop is the same, houses move by under 5 mm and doors by under 3 cm",
+  "test": "tests/world_styles_e2e.py",
+  "line": "assert off < 0.005, off"
+ },
+ {
+  "claim": "Back in its first style, every part of that street is what it was, to the last point",
+  "test": "tests/world_styles_e2e.py",
+  "line": "assert not other, (other[:10], len(other))"
+ },
+ {
+  "claim": "Buildings outside a town are each walked to, and a thing put before one of their doors is named",
+  "test": "tests/buildings.py",
+  "line": "self.assertEqual({q[\"about\"] for q in call(\"building_check\")[\"problems\"] if q[\"kind\"] == \"no_way_there\"}, {\"b\"})"
+ }
+]

@@ -201,6 +201,13 @@ class Construction(Case):
             self.assertEqual(look_of(hero), own)
             self.assertEqual({o.name for o in bpy.data.objects if E.TAG not in o}, {"Hero"})
 
+    def test_thick_walls_leave_every_window_and_door_open(self):
+        make(**{**LAND, "buildings": [{"id": "tower", "style": "pagoda", "at": [0, 8]}, {"id": "tight", "style": "house", "at": [-22, 12], "bays": [3, 2], "bay": 1.5, "storeys": 2}]})
+        for name in B.CONSTRUCTIONS:
+            change(style={"construction": name})
+            r = call("building_check", world="World")
+            self.assertEqual([p["say"] for p in r["problems"]], [], name)
+
     def test_two_constructions_are_really_different(self):
         make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}]})
         seen = {}
@@ -247,6 +254,20 @@ class Construction(Case):
         self.assertEqual(ways["t.2"], "lattice")
         self.assertNotIn("lattice", [v for k, v in ways.items() if k != "t.2"])
         self.assertIn("gilt", has("t.2."))  # the ends of its ridge, which no other house here has
+
+    def test_a_way_of_its_own_is_given_back_with_null(self):
+        make(**{**LAND, "size": 110, "style": {"construction": "adobe"}, "towns": [{"id": "t", "at": [0, -8], "layout": "street", "houses": 3}]})
+        call("building_make", world="World", id="a", style="house", at=[-30, 25])
+        was = everything()
+        for house in ("a", "t.2"):
+            self.assertTrue(call("building_make", world="World", id=house, construction="hull")["changed"], house)
+            self.assertNotEqual(everything(), was, house)
+            self.assertTrue(call("building_make", world="World", id=house, construction=None)["changed"], house)
+            self.assertEqual(everything(), was, house)
+        call("town_make", world="World", id="t", construction="stone")
+        self.assertNotEqual(everything(), was)
+        call("town_make", world="World", id="t", construction=None)
+        self.assertEqual(everything(), was)
 
     def test_a_hand_changed_part_is_kept_or_asked_about(self):
         make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}]})
@@ -338,6 +359,15 @@ class Palette(Case):
         self.assertGreater(dust[0], dust[1] * 1.2, "sand lies on the stones, not moss")
         change(style=None)
         self.assertEqual(everything(), before)
+
+    def test_a_path_can_be_seen_in_every_palette(self):
+        make(**self.PLACE)
+        for name in E.PALETTES:
+            change(style={"palette": name})
+            c, way = field(part("ground"), "ground")[:, :3], field(part("ground"), "path", 1, "value")
+            bright = lambda rows: float((c[rows].mean(0) @ [0.2126, 0.7152, 0.0722]))
+            on, off = bright(way > 0.95), bright(way < 0.05)
+            self.assertGreater(max(on / off, off / on), 1.4, name)
 
     def test_painted_ground_stays_painted(self):
         make(**self.PLACE)
