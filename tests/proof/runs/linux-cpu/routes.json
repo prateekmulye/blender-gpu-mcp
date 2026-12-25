@@ -1,9 +1,9 @@
 {
  "suite": "tests/routes.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/routes.py",
- "date": "2026-12-25 03:30 UTC",
- "seconds": 104,
- "commit": "96ddaf9251ff",
+ "date": "2026-12-25 04:29 UTC",
+ "seconds": 93,
+ "commit": "eb25d0922b5c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "7bd3210a932afb87",
- "product": "09cd7e179e450afb",
+ "product": "2330b252569f4c90",
  "calls": 0,
  "refused": 0,
  "claims": [

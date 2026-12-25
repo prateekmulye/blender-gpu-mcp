@@ -1,9 +1,9 @@
 {
  "suite": "tests/people.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/people.py",
- "date": "2026-12-25 04:06 UTC",
- "seconds": 334,
- "commit": "ee7c44b5214c",
+ "date": "2026-12-25 04:34 UTC",
+ "seconds": 353,
+ "commit": "eb25d0922b5c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "14e97ef0ebceae57",
- "product": "1d9970e39bd30e01",
+ "tests": "bc8143447de9324d",
+ "product": "2330b252569f4c90",
  "calls": 0,
  "refused": 0,
  "claims": [

@@ -1,9 +1,9 @@
 {
  "suite": "tests/maps.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/maps.py",
- "date": "2026-12-25 03:28 UTC",
- "seconds": 16,
- "commit": "96ddaf9251ff",
+ "date": "2026-12-25 04:27 UTC",
+ "seconds": 15,
+ "commit": "eb25d0922b5c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "880b9a103e98c0e6",
- "product": "09cd7e179e450afb",
+ "tests": "02640f5ef0bc8ae5",
+ "product": "2330b252569f4c90",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -80,7 +80,7 @@
   },
   {
    "claim": "Places go from the world to the map and back within a thousandth of a millimeter",
-   "line": "np.testing.assert_allclose([r[\"here\"] for r in b], [[12.25, -30.5], [0, 0]], atol=1e-6)",
+   "line": "np.testing.assert_allclose([r[\"here\"] for r in b], [[12.25, -30.5], [0, 0]], rtol=0, atol=1e-6)",
    "times": 1,
    "checks": []
   },
