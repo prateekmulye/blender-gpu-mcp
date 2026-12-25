@@ -1,9 +1,9 @@
 {
  "suite": "scripts/catalog.py",
  "command": "python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp",
- "date": "2026-12-25 07:33 UTC",
+ "date": "2026-12-25 08:09 UTC",
  "seconds": 1,
- "commit": "897487b853bc",
+ "commit": "c768ec028b49",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
