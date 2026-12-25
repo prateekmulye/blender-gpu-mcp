@@ -390,6 +390,19 @@ class Pruned(unittest.TestCase):
                 n = apply(undo=True)["revision"]
             self.assertEqual(self.shapes(tree()), first)
 
+    def test_a_leaf_reshaped_after_going_back_does_not_change_what_was_kept(self):
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        n = apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})["revision"]
+        F.shapes_in(tree()).objects[0].data.vertices[0].co.x += 0.01
+        first = self.shapes(tree())
+        apply(change={"season": "winter"}, resolve={"trees.0:data": "take"})
+        apply(back_to=n)
+        F.shapes_in(tree()).objects[0].data.vertices[0].co.x += 0.5
+        self.assertNotEqual(self.shapes(tree()), first)
+        apply(change={"season": "winter"}, resolve={"trees.0:data": "take"})
+        apply(back_to=n)
+        self.assertEqual(self.shapes(tree()), first)
+
     def test_paint_on_leaves_you_added_is_not_taken_for_ours(self):
         apply(change={"season": "summer"})
         o = tree()

@@ -500,7 +500,20 @@ BACK = ("undo", "back_to")
 def sliders(wid):
     """How the weather stands before a change, for the step that brings it back."""
     nt = _group(wid, "weather")
-    return None if nt is None else {"now": {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS if k in nt.nodes}, "wrote": json.loads(nt.get("wrote", "{}"))}
+    return None if nt is None else {"now": {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS if k in nt.nodes}, **{k: json.loads(nt.get(k, "{}")) for k in ("wrote", "left")}}
+
+
+def _returns(p, now):
+    """The sliders a step brings back, and how they stood then: those nobody moved since the change it goes over."""
+    then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
+    since = then.get("put", {}) if p.way == "redo" else (sliders(p.wid) or {}).get("left", {})
+    return {k: v for k, v in then["now"].items() if k in then["wrote"] and k in now and now[k] == since.get(k, now[k])}
+
+
+def differs(p):
+    """Whether a step would move a slider although it brings back the same description."""
+    now = (sliders(p.wid) or {"now": {}})["now"]
+    return bool(p.spec.get("weather")) and any(now[k] != v for k, v in _returns(p, now).items())
 
 
 def _slide(p, nt, w):
@@ -511,7 +524,6 @@ def _slide(p, nt, w):
     asked, before = wants(w), wants(old) if old else {}
     values = {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS}
     notes = {k: nt.get(k) for k in ("wrote", "left")}
-    left = json.loads(nt.get("left", "{}"))
     then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
 
     def undo():
@@ -523,13 +535,15 @@ def _slide(p, nt, w):
             elif k in nt:
                 del nt[k]
     p.back.append(undo)
+    returns = _returns(p, values)
     for k, v in asked.items():
         if p.step is not None and k in then["now"] and k in then["wrote"]:
             wrote[k] = then["wrote"][k]
-            if values[k] == left.get(k, values[k]):
-                nt.nodes[k].outputs[0].default_value = then["now"][k]
+            if k in returns:
+                nt.nodes[k].outputs[0].default_value = returns[k]
         elif k not in hand or before.get(k) != v:
             nt.nodes[k].outputs[0].default_value = v
             wrote[k] = float(nt.nodes[k].outputs[0].default_value)
     nt["wrote"] = json.dumps(wrote)
-    nt["left"] = json.dumps({k: nt.nodes[k].outputs[0].default_value for k in SLIDERS})
+    left = then.get("left", {}) if p.way in ("undo", "redo") else {}  # the last change is now another one: what stands there since that one is yours
+    nt["left"] = json.dumps({k: left.get(k, nt.nodes[k].outputs[0].default_value) for k in SLIDERS})

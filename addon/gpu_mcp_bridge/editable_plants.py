@@ -460,6 +460,10 @@ def keep_shapes(p, o, tag):
     old = shapes_in(o)
     if old is None or not old.get(TAG) or old[TAG] == tag:
         return  # it has some of its own
+    _put(p, leaves_of(o), "Shapes", _copied(p, o, old, tag))
+
+
+def _copied(p, o, old, tag):
     c = bpy.data.collections.new(f"{o.name} kept leaves"[:63])
     p.born.append(("collections", c))
     c[TAG], c[KEPT] = tag, True
@@ -471,7 +475,7 @@ def keep_shapes(p, o, tag):
             del q[TAG]
         q.name = f"{o.name} kept leaf {len(c.objects):02}"[:63]
         c.objects.link(q)
-    _put(p, leaves_of(o), "Shapes", c)
+    return c
 
 
 def note_shapes(o):
@@ -484,9 +488,10 @@ def note_shapes(o):
 
 
 def give_back_shapes(p, o, c, per):
+    """The leaves a tree showed then. A step back that can be taken again gives a copy, so that what you do to them now stays out of it."""
     md = leaves_of(o)
     if md is not None and isinstance(c, bpy.types.Collection):
-        _put(p, md, "Shapes", c)
+        _put(p, md, "Shapes", c if p.way == "undo" else _copied(p, o, c, c[TAG]))
         _put(p, md, "Shapes per Level", per)
 
 

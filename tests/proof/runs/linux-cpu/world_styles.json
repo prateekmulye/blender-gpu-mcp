@@ -1,9 +1,9 @@
 {
  "suite": "tests/world_styles.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py",
- "date": "2026-12-25 18:04 UTC",
- "seconds": 136,
- "commit": "b8ce6b05a612",
+ "date": "2026-12-25 19:25 UTC",
+ "seconds": 257,
+ "commit": "c9385122bda9",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "b01977387cb898b4",
- "product": "d1a445379fb838b2",
+ "product": "8ed324cf37d2eb11",
  "calls": 0,
  "refused": 0,
  "claims": [

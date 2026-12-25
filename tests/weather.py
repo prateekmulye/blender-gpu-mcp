@@ -288,6 +288,74 @@ class Rain(unittest.TestCase):
         go(redo=True)
         self.assertAlmostEqual(rain().default_value, 0.61, 5)
 
+    def test_what_you_set_after_a_change_outlives_every_undo(self):
+        """It was no part of any change, so no step back takes it, however many there are, and none forward."""
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
+        for between in (False, True):
+            start()
+            change(weather={"rain": 0.5})
+            change(weather={"wind": 3})
+            change(weather={"rain": 0.2})
+            rain().default_value = 0.61
+            go(undo=True)
+            if between:  # a change that has nothing to do with it, taken back too
+                change(weather={"wind": 5})
+                go(undo=True)
+            self.assertAlmostEqual(rain().default_value, 0.61, 5, between)
+            go(undo=True)
+            self.assertAlmostEqual(rain().default_value, 0.61, 5, between)
+            go(redo=True)
+            self.assertAlmostEqual(rain().default_value, 0.61, 5, between)
+
+    def test_what_you_set_between_two_undos_stays_through_both_redos(self):
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
+        start()
+        change(weather={"rain": 0.5})
+        rain().default_value = 0.83
+        change(weather={"wind": 3})
+        change(weather={"rain": 0.2})
+        go(undo=True)
+        go(redo=True)
+        self.assertAlmostEqual(rain().default_value, 0.2, 5)
+        go(undo=True)
+        self.assertAlmostEqual(rain().default_value, 0.83, 5)
+        rain().default_value = 0.9
+        go(undo=True)
+        self.assertAlmostEqual(rain().default_value, 0.9, 5)
+        go(redo=True)
+        go(redo=True)
+        self.assertAlmostEqual(rain().default_value, 0.9, 5)
+
+    def test_going_back_where_only_a_slider_differs(self):
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
+        start()
+        n = change(weather={"rain": 0.5})["revision"]
+        rain().default_value = 0.83
+        change(weather={"rain": 0.2})
+        change(weather={"rain": 0.5})
+        self.assertAlmostEqual(rain().default_value, 0.5, 5)
+        self.assertTrue(go(back_to=n)["changed"])
+        self.assertAlmostEqual(rain().default_value, 0.83, 5)
+        self.assertFalse(go(back_to=n)["changed"])  # there is nothing left to bring back
+        self.assertTrue(go(undo=True)["changed"])
+        self.assertAlmostEqual(rain().default_value, 0.5, 5)
+        go(undo=True)
+        self.assertAlmostEqual(rain().default_value, 0.2, 5)
+
+    def test_a_plan_to_go_back_knows_the_slider_to_the_last_digit(self):
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        start()
+        n = change(weather={"rain": 0.5})["revision"]
+        rain().default_value = 0.83
+        change(weather={"rain": 0.2})
+        plan = call("world_plan", world="Vale", back_to=n)["plan"]
+        rain().default_value = 0.200002
+        with self.assertRaises(ops.OpError):
+            call("world_apply", world="Vale", back_to=n, plan=plan)
+
     def test_weather_that_undo_takes_away_comes_back_as_you_had_set_it(self):
         rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
         go = lambda **a: call("world_apply", world="Vale", **a, plan=call("world_plan", world="Vale", **a)["plan"])
