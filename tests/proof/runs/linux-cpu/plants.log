@@ -29,6 +29,7 @@ test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned (__main__.Prune
 test_another_shape_of_wood_asks_first (__main__.Pruned.test_another_shape_of_wood_asks_first) ... ok
 test_colours_stored_another_way_come_through_a_change_of_size (__main__.Pruned.test_colours_stored_another_way_come_through_a_change_of_size) ... ok
 test_faint_paint_on_a_pruned_tree_stays_too (__main__.Pruned.test_faint_paint_on_a_pruned_tree_stays_too) ... ok
+test_going_back_gives_a_kept_tree_back_as_undo_does (__main__.Pruned.test_going_back_gives_a_kept_tree_back_as_undo_does) ... ok
 test_kept_leaves_that_somebody_instances_stay (__main__.Pruned.test_kept_leaves_that_somebody_instances_stay) ... ok
 test_leaf_colours_stored_another_way_are_asked_about (__main__.Pruned.test_leaf_colours_stored_another_way_are_asked_about) ... ok
 test_leaves_painted_in_a_file_from_before_are_asked_about_too (__main__.Pruned.test_leaves_painted_in_a_file_from_before_are_asked_about_too) ... ok
@@ -43,6 +44,7 @@ test_through_the_seasons_and_back (__main__.Pruned.test_through_the_seasons_and_
 test_undo_brings_back_exactly_the_tree_you_pruned (__main__.Pruned.test_undo_brings_back_exactly_the_tree_you_pruned) ... ok
 test_undo_gives_a_kept_tree_its_kept_leaves_back (__main__.Pruned.test_undo_gives_a_kept_tree_its_kept_leaves_back)
 Painted in spring, kept through autumn, given up in winter, and undone. ... ok
+test_undo_gives_the_kept_leaves_back_where_stones_took_the_place (__main__.Pruned.test_undo_gives_the_kept_leaves_back_where_stones_took_the_place) ... ok
 test_a_failed_change_leaves_nothing_behind (__main__.Together.test_a_failed_change_leaves_nothing_behind) ... ok
 test_a_tree_taken_out_keeps_its_leaves_when_the_layer_goes (__main__.Together.test_a_tree_taken_out_keeps_its_leaves_when_the_layer_goes) ... ok
 test_a_tree_that_would_hide_the_shot_asks_and_its_answer_works (__main__.Together.test_a_tree_that_would_hide_the_shot_asks_and_its_answer_works) ... ok
@@ -53,7 +55,7 @@ test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_
 test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 447.192s
+Ran 49 tests in 466.391s
 
 OK
   grass 10008 before, 9339 after

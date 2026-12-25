@@ -292,6 +292,29 @@ class Director(Base):
         apply(undo=True)
         self.assertEqual(before, prints())
 
+    def test_going_back_gives_back_work_you_let_go_every_time(self):
+        """As undo does, over a change that has nothing to do with it too, and again after it was undone or reshaped."""
+        deck = E.entity("Vale", "bridge.deck")
+        deck.data.vertices[3].co.z += 0.5
+        deck.location.y += 0.2
+        look = lambda: E.entity("Vale", "bridge.deck") and prints()["object Vale bridge deck"]
+        before, n = look(), plan(change={})["revision"]
+        for ch in ({"times": {"width": 1.2}, "shift": [0, 0.5]}, {"remove": True}):
+            say = {"change": {"bridges": [{"id": "bridge", **ch}]}}
+            apply(**say, resolve={c["id"]: "take" for c in plan(**say)["conflicts"]})
+            apply(change={"light": {"elevation": 33}})
+            for _k in range(2):
+                self.assertNotEqual(look(), before)
+                apply(back_to=n)
+                self.assertEqual(look(), before)
+                apply(undo=True, resolve={c["id"]: "take" for c in plan(undo=True)["conflicts"]})
+                self.assertNotEqual(look(), before)
+                apply(redo=True)
+                self.assertEqual(look(), before)
+                E.entity("Vale", "bridge.deck").data.vertices[5].co.z += 0.3  # the next time it is as it was then, not as it is now
+                apply(**say, resolve={c["id"]: "take" for c in plan(**say)["conflicts"]})
+            apply(back_to=n)
+
     def test_locked_and_excluded_parts_stay(self):
         a, b = E.entity("Vale", "bridge.rail_left"), E.entity("Vale", "bridge.rail_right")
         a.hide_select = True

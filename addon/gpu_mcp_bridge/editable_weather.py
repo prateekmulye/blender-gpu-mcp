@@ -470,7 +470,6 @@ def finish(p, there):
             if any(x.type == "GROUP" and x.node_tree == group for x in m.node_tree.nodes):
                 _undress(m.node_tree, group)
                 p.back.append(lambda m=m: _dress(m, group))
-        _keep(p, by_hand(p.wid))
         p.drop.append(("node_groups", group))
     else:
         for m in mats:
@@ -498,38 +497,39 @@ def finish(p, there):
 BACK = ("undo", "back_to")
 
 
-def _keep(p, hand):
-    """What somebody had set and a change takes over, for its undo."""
-    if hand and p.book is not None and p.way != "undo":
-        key = f"kept {p.book['revision']}/weather/hand"
-        p.root[key] = json.dumps(hand)
-        p.back.append(lambda: p.root.pop(key, None))
+def sliders(wid):
+    """How the weather stands before a change, for the step that brings it back."""
+    nt = _group(wid, "weather")
+    return None if nt is None else {"now": {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS if k in nt.nodes}, "wrote": json.loads(nt.get("wrote", "{}"))}
 
 
 def _slide(p, nt, w):
-    """Write the sliders. One that somebody moved keeps its place unless this change is about it."""
+    """Write the sliders. One that somebody moved keeps its place unless this change is about it. A step back or
+    forward puts them as they stood then, but for those moved since the last change."""
     old = p.book["spec"].get("weather") if p.book else None
     wrote, hand = json.loads(nt.get("wrote", "{}")), by_hand(p.wid)
     asked, before = wants(w), wants(old) if old else {}
     values = {k: nt.nodes[k].outputs[0].default_value for k in SLIDERS}
-    note = nt.get("wrote")
+    notes = {k: nt.get(k) for k in ("wrote", "left")}
+    left = json.loads(nt.get("left", "{}"))
+    then = (p.step or {}).get("weather") or {"now": {}, "wrote": {}}
 
     def undo():
         for k, v in values.items():
             nt.nodes[k].outputs[0].default_value = v
-        if note is not None:
-            nt["wrote"] = note
+        for k, v in notes.items():
+            if v is not None:
+                nt[k] = v
+            elif k in nt:
+                del nt[k]
     p.back.append(undo)
-    _keep(p, {k: v for k, v in hand.items() if before.get(k) != asked[k]})
-    kept = json.loads(p.root.get(f"kept {p.step['revision']}/weather/hand", "{}")) if p.way in BACK else {}
     for k, v in asked.items():
-        if k in hand and before.get(k) == v:
-            continue
-        if k in hand and p.way in BACK:  # set since: that stays, and what is written down is what it would be without
-            wrote[k] = v
-            continue
-        nt.nodes[k].outputs[0].default_value = v
-        wrote[k] = float(nt.nodes[k].outputs[0].default_value)
-        if k in kept:
-            nt.nodes[k].outputs[0].default_value = kept[k]
+        if p.step is not None and k in then["now"] and k in then["wrote"]:
+            wrote[k] = then["wrote"][k]
+            if values[k] == left.get(k, values[k]):
+                nt.nodes[k].outputs[0].default_value = then["now"][k]
+        elif k not in hand or before.get(k) != v:
+            nt.nodes[k].outputs[0].default_value = v
+            wrote[k] = float(nt.nodes[k].outputs[0].default_value)
     nt["wrote"] = json.dumps(wrote)
+    nt["left"] = json.dumps({k: nt.nodes[k].outputs[0].default_value for k in SLIDERS})

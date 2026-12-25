@@ -357,6 +357,39 @@ class Pruned(unittest.TestCase):
         forget()
         self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])  # no longer needed by any undo
 
+    def test_undo_gives_the_kept_leaves_back_where_stones_took_the_place(self):
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
+        F.shapes_in(tree()).objects[0].data.vertices[0].co.x += 0.01
+        first, was = self.shapes(tree()), tree_state(tree())
+        ask = {"change": layer(kind="rock", look=0, size=0.5)}
+        plan = E.op_world_plan({"world": "Vale", **ask})
+        apply(**ask, resolve={c["id"]: "take" for c in plan["conflicts"]})
+        apply(undo=True)
+        self.assertEqual(tree_state(tree())[0], was[0])
+        self.assertEqual(self.shapes(tree()), first)
+
+    def test_going_back_gives_a_kept_tree_back_as_undo_does(self):
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        n = apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})["revision"]
+        F.shapes_in(tree()).objects[0].data.vertices[0].co.x += 0.01
+        first, was = self.shapes(tree()), tree_state(tree())
+        for more in (0, 1):  # also over a change that has nothing to do with it
+            apply(change={"season": "winter"}, resolve={"trees.0:data": "take"})
+            if more:
+                apply(change={"light": {"elevation": 33}})
+            apply(back_to=n)
+            self.assertEqual(tree_state(tree())[0], was[0])
+            self.assertEqual(self.shapes(tree()), first)
+            apply(undo=True, resolve={"trees.0:data": "take"})  # it is painted, so it asks
+            self.assertNotEqual(self.shapes(tree()), first)
+            apply(redo=True)
+            self.assertEqual((tree_state(tree())[0], self.shapes(tree())), (was[0], first))
+            apply(undo=True, resolve={"trees.0:data": "take"})
+            for _k in range(more + 1):
+                n = apply(undo=True)["revision"]
+            self.assertEqual(self.shapes(tree()), first)
+
     def test_paint_on_leaves_you_added_is_not_taken_for_ours(self):
         apply(change={"season": "summer"})
         o = tree()

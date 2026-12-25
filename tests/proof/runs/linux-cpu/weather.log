@@ -12,53 +12,57 @@ test_a_game_file_keeps_its_colours_and_says_the_weather_is_left_out (__main__.Ex
   if m and m.use_nodes and any(n.type == "NORMAL_MAP" for n in m.node_tree.nodes):
 INFO Draco is available, use library at /opt/bl/app/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at /opt/bl/app/lib/libbf_intern_meshopt_bridge.so
-17:06:50 | INFO: Starting glTF 2.0 export
-17:06:50 | INFO: Extracting primitive: Vale bridge deck
-17:06:50 | INFO: Primitives created: 1
-17:06:50 | INFO: Extracting primitive: Vale ground
-17:06:50 | INFO: Primitives created: 1
-17:06:50 | INFO: Finished glTF 2.0 export in 0.06191086769104004 s
+18:04:31 | INFO: Starting glTF 2.0 export
+18:04:31 | INFO: Extracting primitive: Vale bridge deck
+18:04:31 | INFO: Primitives created: 1
+18:04:31 | INFO: Extracting primitive: Vale ground
+18:04:31 | INFO: Primitives created: 1
+18:04:31 | INFO: Finished glTF 2.0 export in 0.14126896858215332 s
 
-17:06:51 | INFO: Starting glTF 2.0 export
-17:06:51 | INFO: Extracting primitive: Vale bridge deck
-17:06:51 | INFO: Primitives created: 1
-17:06:51 | INFO: Extracting primitive: Vale ground
-17:06:51 | INFO: Primitives created: 1
-17:06:51 | INFO: Finished glTF 2.0 export in 0.05174374580383301 s
+18:04:32 | INFO: Starting glTF 2.0 export
+18:04:32 | INFO: Extracting primitive: Vale bridge deck
+18:04:32 | INFO: Primitives created: 1
+18:04:32 | INFO: Extracting primitive: Vale ground
+18:04:32 | INFO: Primitives created: 1
+18:04:32 | INFO: Finished glTF 2.0 export in 0.05412793159484863 s
 ok
-test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:05.647  blend            | Read blend: "TMP/tmp9km4pp1_/wet.blend"
+test_undo_after_closing_and_opening_the_file (__main__.Hands.test_undo_after_closing_and_opening_the_file) ... 00:05.348  blend            | Read blend: "TMP/tmp97k205hz/wet.blend"
 ok
 test_weather_is_never_taken_for_a_change_by_hand (__main__.Hands.test_weather_is_never_taken_for_a_change_by_hand) ... ok
 test_what_is_shaped_and_painted_by_hand_in_the_rain_stays (__main__.Hands.test_what_is_shaped_and_painted_by_hand_in_the_rain_stays) ... ok
 test_wind_reaches_plants_that_change_with_distance (__main__.Hands.test_wind_reaches_plants_that_change_with_distance) ... ok
+test_a_plan_to_go_back_holds_for_that_revision_only (__main__.Rain.test_a_plan_to_go_back_holds_for_that_revision_only) ... ok
 test_a_roof_keeps_its_ground_dry (__main__.Rain.test_a_roof_keeps_its_ground_dry) ... ok
 test_a_slider_moved_by_hand_stays (__main__.Rain.test_a_slider_moved_by_hand_stays) ... ok
 test_clear_weather_takes_it_all_out (__main__.Rain.test_clear_weather_takes_it_all_out) ... ok
+test_every_step_brings_the_sliders_as_they_stood (__main__.Rain.test_every_step_brings_the_sliders_as_they_stood)
+Back over several changes, undone, done again, and undone once more. ... ok
 test_going_back_gives_the_slider_back_and_keeps_what_you_set_since (__main__.Rain.test_going_back_gives_the_slider_back_and_keeps_what_you_set_since) ... ok
 test_nothing_moves_and_undo_gives_the_same_nodes (__main__.Rain.test_nothing_moves_and_undo_gives_the_same_nodes) ... ok
 test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back (__main__.Rain.test_paint_put_on_a_part_by_hand_gets_wet_and_comes_back) ... ok
 test_undo_gives_back_the_slider_as_you_had_set_it (__main__.Rain.test_undo_gives_back_the_slider_as_you_had_set_it)
 Also where the change took the weather away, and where only a mood asked for another one. ... ok
-test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 01:16.544  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:16.835  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:17.584  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:17.802  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:18.685  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:18.924  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
+test_weather_that_undo_takes_away_comes_back_as_you_had_set_it (__main__.Rain.test_weather_that_undo_takes_away_comes_back_as_you_had_set_it) ... ok
+test_what_lies_open_gets_wet_first (__main__.Rain.test_what_lies_open_gets_wet_first) ... 01:27.717  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:27.988  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:28.845  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:29.223  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:30.148  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:30.401  render           | Saved: 'TMP/tmp97k205hz/above.exr'
 ok
 test_wind_drives_rain_under_the_roof (__main__.Rain.test_wind_drives_rain_under_the_roof) ... ok
 test_a_season_keeps_every_plant_path_and_bridge (__main__.Seasons.test_a_season_keeps_every_plant_path_and_bridge) ... ok
 test_weather_outlives_a_season_and_new_parts_get_it (__main__.Seasons.test_weather_outlives_a_season_and_new_parts_get_it) ... ok
-test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 01:32.498  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:33.421  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:33.857  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
+test_no_snow_under_a_roof (__main__.Snow.test_no_snow_under_a_roof) ... 01:43.181  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:44.003  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:44.229  render           | Saved: 'TMP/tmp97k205hz/above.exr'
 ok
-test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 01:36.047  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:37.514  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
+test_snow_does_not_stick_to_an_upright_trunk (__main__.Snow.test_snow_does_not_stick_to_an_upright_trunk) ... 01:45.810  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:47.350  render           | Saved: 'TMP/tmp97k205hz/above.exr'
 ok
-test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 01:38.846  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:39.739  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
-01:39.962  render           | Saved: 'TMP/tmp9km4pp1_/above.exr'
+test_snow_lies_above_its_line_only (__main__.Snow.test_snow_lies_above_its_line_only) ... 01:48.535  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:49.306  render           | Saved: 'TMP/tmp97k205hz/above.exr'
+01:49.546  render           | Saved: 'TMP/tmp97k205hz/above.exr'
 ok
 test_calm_air_moves_nothing (__main__.Wind.test_calm_air_moves_nothing) ... ok
 test_plants_bend_one_way_and_keep_their_feet (__main__.Wind.test_plants_bend_one_way_and_keep_their_feet) ... ok
@@ -66,7 +70,7 @@ test_ripples_run_with_the_wind (__main__.Wind.test_ripples_run_with_the_wind) ..
 test_the_same_frame_is_the_same_wind (__main__.Wind.test_the_same_frame_is_the_same_wind) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 111.989s
+Ran 26 tests in 120.584s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

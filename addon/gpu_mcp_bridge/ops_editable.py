@@ -934,12 +934,15 @@ def _work(args, force=()):
     if not isinstance(resolve, dict) or len(resolve) > 200:
         raise OpError("resolve maps a conflict's id to one of its choices")
     p.asked_for = {x["id"] for x in ask.get("layers") or [] if isinstance(x, dict) and isinstance(x.get("id"), str)} if isinstance(ask, dict) and isinstance(ask.get("layers") or [], list) else set()
-    p.kept, p.step = {}, None
+    p.kept, p.step, p.to = {}, None, None  # to: the revision whose hand work comes back with it
     if "redo" in ways:
         if not book["redo"]:
             raise OpError("nothing to redo; a new change after an undo clears what was undone")
         p.step = book["redo"][-1]
         resolve = {**p.step["resolve"], **resolve}
+        if p.step.get("to") in {h["revision"] for h in book["history"]}:
+            p.to = p.step["to"]
+            p.kept = _kept_work(book, p.to)
         spec, p.first = copy.deepcopy(p.step["spec"]), copy.deepcopy(p.step["first"])
     elif "undo" in ways or "back_to" in ways:
         past = {h["revision"]: h for h in book["history"]}
@@ -949,7 +952,7 @@ def _work(args, force=()):
         if n not in past:
             raise OpError(f"no revision {n} to go back to; there is: {', '.join(map(str, sorted(past)))}")
         p.step = past[n]
-        p.kept = p.step["kept"]
+        p.kept, p.to = _kept_work(book, n), n
         spec, p.first = copy.deepcopy(p.step["spec"]), copy.deepcopy(p.step["first"])
     else:
         spec = _changed(old, ask, full="spec" in ways)
@@ -1249,7 +1252,8 @@ def _work(args, force=()):
                 continue
             edited = part.current[side] != rec["base"][side]
             mine = side in rec.get("protect", [])
-            back = p.kept.get(part.id, {}).get(side) if p.way == "undo" else None
+            back = p.kept.get(part.id, {}).get(side)
+            back = back if back and back["on"] in (None, new[side]) else None
             if edited and side == "shape" and getattr(part, "merged", False):
                 edited = False  # what was done by hand is already in it
                 if part.made.get("still"):
@@ -1334,7 +1338,7 @@ def _work(args, force=()):
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
-                        p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") or (old or {}).get("weather") else []))
+                        p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, [(p.step or {}).get(k) for k in ("revision", "weather")], _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") or (old or {}).get("weather") else []))
     p.notes += Y.notes(p.wid, old, spec, there, p.way in Y.BACK)
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
@@ -1702,6 +1706,43 @@ def _kept(p, what):
         if h["revision"] >= p.step["revision"] and what in h["kept"]:
             return h["revision"], h["kept"][what]
     return None
+
+
+def _kept_work(book, revision):
+    """The hand work on each part that the changes since this revision went over, by side: the oldest of each. What a
+    later one of them kept was made on something else, unless its base is what comes back."""
+    out = {}
+    for h in book["history"]:
+        for ident, note in h["kept"].items() if h["revision"] >= revision else ():
+            for side in ("shape", "place", "object"):
+                if isinstance(note, dict) and note.get(side) and (h["revision"] == revision or "on" in note):
+                    out.setdefault(ident, {}).setdefault(side, {**note, "on": None if h["revision"] == revision else note["on"] if side == "object" else note["on"][side], "at": f"kept {h['revision']}/{ident}/"})
+    return out
+
+
+def _take_back(p, key):
+    """What was kept, for use again. A step back leaves a copy, because it can be taken back and done again."""
+    x = p.root.get(key)
+    if x is not None and "bgmcp_name" in x:
+        name, was = x["bgmcp_name"], x.name
+        other = bpy.data.objects.get(name) if isinstance(x, bpy.types.Object) else None
+        if other is not None and not other.users_scene and "bgmcp_name" not in other:  # it is set aside as well, and gets it back when it returns
+            other["bgmcp_name"], other.name = name, f"{name} aside"
+            p.back.append(lambda: (setattr(other, "name", name), other.pop("bgmcp_name")))
+        del x["bgmcp_name"]
+        x.name = name
+        p.back.append(lambda: (setattr(x, "name", was), x.__setitem__("bgmcp_name", name)))
+    if x is not None and p.way != "undo":
+        c = x.copy()
+        c["bgmcp_name"] = x.name
+        if isinstance(x, bpy.types.Object):
+            c.data = x.data.copy()
+            p.born += [("meshes", c.data), ("objects", c)]
+        else:
+            p.born.append(("meshes", c))
+        p.root[key] = c
+        p.back.append(lambda: p.root.__setitem__(key, x))
+    return x
 
 
 def _sculpted(me):
@@ -2674,7 +2715,9 @@ def _put(p, part, o):
             d.energy, d.color, d.angle = float(part.made["look"][0]), part.made["look"][1:4].tolist(), float(part.made["look"][4])
         return o
     if o is None:
-        was = p.root.get(f"kept {p.step['revision']}/{part.id}/object") if p.way == "undo" else None
+        kept = p.kept.get(part.id, {}).get("object")
+        at = kept["at"] if kept and kept["on"] in (None, {k: _base(part).get(k) for k in ("shape", "place")}) else f"kept {p.to}/{part.id}/"
+        was = _take_back(p, at + "object") if p.to is not None else None
         if isinstance(was, bpy.types.Object):  # removed by the change that is being undone, with your work on it
             _home(p, part).objects.link(was)
             was[TAG] = f"{p.wid}/{part.id}"
@@ -2692,17 +2735,18 @@ def _put(p, part, o):
         return o
     _keep_work(p, part, o)
     if "give back shape" in part.write:
-        me, mine = o.data, p.root[f"kept {p.step['revision']}/{part.id}/shape"]
+        kept = p.kept[part.id]["shape"]
+        me, mine = o.data, _take_back(p, kept["at"] + "shape")
         back(lambda: setattr(o, "data", me))
         o.data = mine
-        if p.kept[part.id].get("leaves"):
-            F.give_back_shapes(p, o, p.root.get(f"kept {p.step['revision']}/{part.id}/leaves"), p.kept[part.id]["leaves"]["per"])
+        if kept.get("leaves"):
+            F.give_back_shapes(p, o, p.root.get(kept["at"] + "leaves"), kept["leaves"]["per"])
         p.drop.append(("meshes", me))
     if "give back place" in part.write:
         was, parent = o.matrix_basis.copy(), o.parent
         back(lambda: (setattr(o, "parent", parent), setattr(o, "matrix_basis", was)))
-        o.parent = p.root.get(f"kept {p.step['revision']}/{part.id}/parent")
-        o.matrix_basis = mathutils.Matrix([p.kept[part.id]["place"][i:i + 4] for i in range(0, 16, 4)])
+        o.parent = p.root.get(p.kept[part.id]["place"]["at"] + "parent")
+        o.matrix_basis = mathutils.Matrix([p.kept[part.id]["place"]["place"][i:i + 4] for i in range(0, 16, 4)])
     if "paint" in part.write and "fresh" not in part.made:
         _repaint(p, part, o.data)
     if "shape" in part.write or "paint" in part.write and "fresh" in part.made:
@@ -2789,7 +2833,7 @@ def _keep_work(p, part, o):
         p.born.append(("meshes", me))
         _pin(p, at + "shape", me)
         note["shape"] = True
-        leaves, per = F.note_shapes(o) if "leaf" in part.made else (None, 0)
+        leaves, per = F.note_shapes(o)
         if leaves is not None and "grown" in rec:
             _pin(p, at + "leaves", leaves)
             note["leaves"] = {"grown": rec["grown"], "per": per}
@@ -2798,7 +2842,7 @@ def _keep_work(p, part, o):
         if o.parent:
             _pin(p, at + "parent", o.parent)
     if note:
-        p.keep[part.id] = note
+        p.keep[part.id] = {**note, "on": {k: rec["base"].get(k) for k in ("shape", "place")}}
 
 
 def _pin(p, key, what):
@@ -2947,7 +2991,7 @@ def _commit(p, summary, show=None):
     fresh = p.root is None
     book = p.book or {"format": 1, "id": p.wid, "revision": 0, "parts": {}, "history": [], "redo": [], "done": []}
     before = json.dumps(book)
-    passed = []
+    passed, weather = [], Y.sliders(p.wid)
     cleared = {i: list(o.data["cleared"]) for i, (o, *_more) in _find(p.wid).items() if o.type == "MESH" and "cleared" in o.data} if p.way == "undo" else {}
     try:
         if p.book is not None and p.way != "undo":
@@ -2976,8 +3020,8 @@ def _commit(p, summary, show=None):
             if part.kind == "mesh" and "leaf" in (part.made or {}):
                 if part.was is not None and part.was.key != part.key:
                     rec["grown"] = [*part.was.how, part.key]
-                elif "give back shape" in part.write and p.kept.get(part.id, {}).get("leaves"):
-                    rec["grown"] = p.kept[part.id]["leaves"]["grown"]
+                elif "give back shape" in part.write and p.kept.get(part.id, {}).get("shape", {}).get("leaves"):
+                    rec["grown"] = p.kept[part.id]["shape"]["leaves"]["grown"]
                 elif set(part.write) - {"place", "carry", "give back place"} or part.made.get("still") or part.was is not None:
                     rec.pop("grown", None)
             rec["key"] = part.key
@@ -3018,6 +3062,7 @@ def _commit(p, summary, show=None):
                 p.drop.append(("objects", o))
             elif o is not None and ident in p.worth and p.way != "undo":
                 _set_aside(p, ident, o)
+                p.keep[ident] = {"object": True, "on": {k: rec["base"].get(k) for k in ("shape", "place")}}
             elif o is not None:
                 p.drop.append(("objects", o))
             elif ident == "light.sky":
@@ -3034,15 +3079,15 @@ def _commit(p, summary, show=None):
         if p.spec["size"]:
             A.finish(p, _find(p.wid).get("ground", [None])[0], _axes(p.spec))
         if p.book is not None:
-            here = {"spec": p.book["spec"], "first": p.book["first"]}
+            here = {"spec": p.book["spec"], "first": p.book["first"], "weather": weather}
             if p.way == "undo":
                 gone = book["history"].pop()
-                book["redo"].append({**here, "why": gone["why"], "resolve": gone["resolve"], "passed": gone.get("passed", []), "cleared": cleared})
+                book["redo"].append({**here, "why": gone["why"], "resolve": gone["resolve"], "passed": gone.get("passed", []), "cleared": cleared, **({"to": gone["to"]} if "to" in gone else {})})
             else:
                 why = book["redo"].pop()["why"] if p.way == "redo" else summary
                 if p.way != "redo":
                     book["redo"] = []
-                book["history"] = (book["history"] + [{"revision": book["revision"], **here, "why": why, "resolve": p.resolve, "kept": p.keep, "passed": passed}])[-HISTORY:]
+                book["history"] = (book["history"] + [{"revision": book["revision"], **here, "why": why, "resolve": p.resolve, "kept": p.keep, "passed": passed, **({"to": p.to} if p.to is not None else {})}])[-HISTORY:]
         book["revision"] += 1
         book["done"] = (book["done"] + [[p.digest, book["revision"]]])[-HISTORY:]
         book["spec"], book["first"], book["promoted"] = p.spec, p.first, p.promoted
