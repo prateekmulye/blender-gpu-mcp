@@ -398,15 +398,16 @@ def _unknown(spec):
 
 
 def _written(book):
-    """The book of a world as it is kept in the file. A version that knows no maps would make up other ground, and it only stops at lists it does not know."""
-    mark = lambda s: {**s, "maps": [{"id": "map"}]} if s["ground"].get("map") else s
+    """The book of a world as it is kept in the file. A version that knows no maps would make up other ground, and one that knows
+    no styles would colour it otherwise. Such a version only stops at lists it does not know."""
+    mark = lambda s: {**s, **({"maps": [{"id": "map"}]} if s["ground"].get("map") else {}), **({"styles": [{"id": "style"}]} if s.get("style") else {})}
     return json.dumps({**book, "spec": mark(book["spec"]), **{k: [{**h, "spec": mark(h["spec"])} for h in book[k]] for k in ("history", "redo")}})
 
 
 def _book(root):
     book = json.loads(root[BOOK])
     for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
-        s.pop("maps", None)
+        s.pop("maps", None), s.pop("styles", None)
     new = _unknown(book["spec"])
     if new:  # going on without them would take them out of the scene
         raise OpError(f"{root.name} was made with a newer version of this add-on: it has {', '.join(new)}, which this one does not know. Nothing was changed. Update the add-on to work on it")
@@ -816,6 +817,7 @@ class Part:
         self.made = self.whole = None  # whole: a mesh undo gives back as it was
         self.split = None  # what no longer fits if this part is kept while the rest changes
         self.write = []
+        self.coated = set()  # which of its paints beside the colour were written
 
 
 class Plan:
@@ -1276,12 +1278,14 @@ def _work(args, force=()):
                 part.write.append("times")  # the way is the same, only when each of them is where on it is not
             else:  # the tables belong to the way that would have been made: on another one they point the wrong way
                 p.notes.append(f"{part.id} was changed by hand and is kept, so what moves along it keeps its old times too. To take the new ones: world_own reset {part.id}")
-        if "fresh" in (part.made or {}):
-            pass  # new leaves on the mesh as it is: nothing on it is lost
+        if "fresh" in (part.made or {}):  # new leaves on the mesh as it is: only what was painted on the old ones is lost
+            extra = _painted_by_hand(p, part, o, ("shade",)) if "shape" in part.write and not forced else []
+            if extra and clash(f"{part.id}:data", "edited", f"{o.name} gets other leaves, which would drop {' and '.join(extra)}", ["keep", "take"], [part.id]) == "keep":
+                part.write.remove("shape")
         elif "shape" in part.write and part.kind == "mesh" and _in_place(o.data, part.made) and o.data.shape_keys:
             p.notes.append(f"{o.name}: your shape keys ({', '.join(b.name for b in o.data.shape_keys.key_blocks[:6])}) are kept, moved along with the new shape")
         elif "shape" in part.write and (part.kind == "layer" or part.kind == "mesh" and not _in_place(o.data, part.made)):
-            extra = _artist_data(o.data)
+            extra = _artist_data(o.data) + _painted_by_hand(p, part, o)
             if extra and not forced:
                 got = clash(f"{part.id}:data", "edited", f"{o.name} gets {'its plants placed again' if part.kind == 'layer' else 'another number of vertices'}, which would drop what you added to it: {', '.join(extra)}", ["keep", "take"], [part.id])
                 if got == "keep":
@@ -1328,7 +1332,7 @@ def _work(args, force=()):
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
-                        p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") else []))
+                        p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") or (old or {}).get("weather") else []))
     p.notes += Y.notes(p.wid, old, spec, there)
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
@@ -1348,11 +1352,14 @@ def _plan_paint(p, part, o, rec, new, clash, passed):
     if made.get("still") or "fresh" not in made and not _in_place(o.data, made):
         return
     now = _values(o.data, "tint", "color", 4)
-    ours, wears = now is not None and rec.get("tint") == M.digest(now), _slots(p, o.data, made) is not None
+    ours, wears = _tint_is_ours(p, part, {"tint": now} if now is not None else {}), _slots(p, o.data, made) is not None
+    coats = {k: _values(o.data, k, "color", 4) for k in COATS if k in made and o.data.attributes.get(k)}
+    if any(not _coat_is_ours(p, part, k, v) for k, v in coats.items()):
+        p.notes.append(f"{o.name} keeps what you painted over its colours")
     fresh = "fresh" in made or "paint" in rec or now is not None and not _same_tint(o.data, made, 0.004)
     if not ours and fresh:
         p.notes.append(f"{o.name} keeps the colours you painted on it")
-    if not (ours and fresh or wears):
+    if not (ours and fresh or wears or any(_coat_is_ours(p, part, k, v) and not _same_coat(v, made[k], 0.006) for k, v in coats.items())):
         return
     held = "protected" if {"shape", "paint"} & set(rec.get("protect", [])) else "locked" if o.hide_select else None
     if held and clash(f"{part.id}:paint", held, f"{o.name} is {held if held == 'protected' else 'locked in Blender'}, and this change would give it other colours", ["keep", "take"], [part.id]) != "take":
@@ -2540,11 +2547,13 @@ def _wear(p, part, me):
 def _repaint(p, part, me):
     """New colours on the mesh as it is, where nobody painted over the old ones, and new materials."""
     was = {k: _values(me, k, "color", 4) for k in ("tint", "shade", "cover") if k in part.made and me.attributes.get(k)}
+    p.back.append(lambda: ([me.attributes[k].data.foreach_set("color", v) for k, v in was.items()], me.update()))
     if _tint_is_ours(p, part, was):
-        p.back.append(lambda: ([me.attributes[k].data.foreach_set("color", v) for k, v in was.items()], me.update()))
-        _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA or k == "cover"})
-        if "shade" in was:
-            me.attributes["shade"].data.foreach_set("color", part.made["shade"].ravel())
+        _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA})
+    for k in COATS:
+        if k in was and _coat_is_ours(p, part, k, was[k]):
+            me.attributes[k].data.foreach_set("color", np.asarray(part.made[k], np.float32).ravel())
+            part.coated.add(k)
     _wear(p, part, me)
     me.update()
 
@@ -2689,12 +2698,14 @@ def _put(p, part, o):
             back(undo)
             if "depth" in part.made:
                 _paint_mesh(me, part.made)
-            elif _tint_is_ours(p, part, tints):
-                _paint_mesh(me, part.made)
             else:  # your colours stay; what else belongs to its shape changes with it
-                _paint_mesh(me, {k: v for k, v in part.made.items() if k in EXTRA and k != "cover"})
-            if "leaf" in part.made:
-                B.write(me, {k: v for k, v in part.made.items() if k != "uv"})
+                own = {k for k in COATS if k in tints and not _coat_is_ours(p, part, k, tints[k])} | (set() if _tint_is_ours(p, part, tints) else {"tint", "by"})
+                _paint_mesh(me, {k: v for k, v in part.made.items() if k not in own})
+                part.coated |= {k for k in COATS if k in tints} - own
+                if "leaf" in part.made:
+                    B.write(me, {k: v for k, v in part.made.items() if k != "uv"})
+                    if "shade" in own:
+                        me.attributes["shade"].data.foreach_set("color", tints["shade"])
             _wear(p, part, me)
             me.update()
         else:
@@ -2765,6 +2776,32 @@ def _tint_is_ours(p, part, now):
     """Repaint a part's own colour only where nobody painted over it."""
     rec = p.book["parts"].get(part.id, {})
     return "tint" in now and rec.get("tint") == M.digest(now["tint"])
+
+
+COATS = ("cover", "shade")  # paint beside a part's own colour: what lies on a stone, and the colours of leaves
+
+
+def _same_coat(now, made, slack=0.02):
+    want = np.clip(np.asarray(made, np.float32).ravel(), 0, 1)
+    return len(now) == len(want) and np.abs(now - want).max(initial=0) < 0.004
+
+
+def _coat_is_ours(p, part, k, now):
+    """Whether nobody painted over it. A file from before this was written down holds one colour all over a stone, and says nothing of leaves."""
+    rec = p.book["parts"].get(part.id, {}) if p.book else {}
+    if k in rec.get("coats", {}):
+        return rec["coats"][k] == M.digest(now)
+    return k != "cover" or not np.ptp(now.reshape(-1, 4), 0).any()
+
+
+def _painted_by_hand(p, part, o, of=("tint", *COATS)):
+    """What somebody painted on a part, in words, as far as the book can tell."""
+    rec = p.book["parts"].get(part.id, {}) if p.book else {}
+    if part.kind != "mesh" or not rec:
+        return []
+    own = {"tint": rec.get("tint"), **rec.get("coats", {})}
+    now = {k: _values(o.data, k, "color", 4) for k in of if own.get(k) and o.data.attributes.get(k)}
+    return ["the colours you painted on it"] if any(M.digest(v) != own[k] for k, v in now.items()) else []
 
 
 def _put_ground(p, part, o):
@@ -2900,6 +2937,11 @@ def _commit(p, summary, show=None):
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and {"new", "shape", "paint"} & set(part.write):
                         if "new" in part.write or _same_tint(o.data, part.made):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
+                    if part.write:
+                        for k in (k for k in COATS if k in part.made and o.data.attributes.get(k)):
+                            v = _values(o.data, k, "color", 4)
+                            if "new" in part.write or k in part.coated or _same_coat(v, part.made[k]):
+                                rec.setdefault("coats", {})[k] = M.digest(v)
                     if _painted(part.made) is not None:
                         rec["paint"] = _painted(part.made)
             else:

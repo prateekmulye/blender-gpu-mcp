@@ -9,6 +9,13 @@ import sys
 import bpy
 import numpy as np
 
+def keys(o):
+    """Every keyed value: what moves, when, where to, and how it eases."""
+    act = o.animation_data.action if o.animation_data else None
+    bags = [b for layer in act.layers for strip in layer.strips for b in strip.channelbags] if act else []
+    return [[f.data_path, f.array_index, [[*k.co, *k.handle_left, *k.handle_right, k.interpolation] for k in f.keyframe_points]] for b in bags for f in b.fcurves]
+
+
 what, src, dst = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.open_mainfile(filepath=src)
 tag = lambda o: o.get("bgmcp_part", "").split("/")[-1]
@@ -38,6 +45,6 @@ else:
         if o.type == "MESH" and (tag(o) or o.name == "Hero"):
             low, high = np.array([o.matrix_world @ v.co for v in o.data.vertices] or [(0, 0, 0)]).min(0), np.array([o.matrix_world @ v.co for v in o.data.vertices] or [(0, 0, 0)]).max(0)
             out["parts"][tag(o) or o.name] = {"at": list(o.location), "low": low.round(4).tolist(), "high": high.round(4).tolist(), "points": hashlib.sha256(points(o).tobytes()).hexdigest(),
-                                              "materials": sorted(m.name for m in o.data.materials if m), "moved": bool(o.get("moved_here")), "keys": bool(o.animation_data and o.animation_data.action)}
+                                              "materials": sorted(m.name for m in o.data.materials if m), "moved": bool(o.get("moved_here")), "keys": keys(o)}
     with open(dst, "w") as f:
         json.dump(out, f)

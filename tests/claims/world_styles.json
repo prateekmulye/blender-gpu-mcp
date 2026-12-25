@@ -83,5 +83,15 @@
   "claim": "A colour that light and shade push past white is not taken for paint of the artist's: it changes with the style and comes back",
   "test": "tests/world_styles.py",
   "line": "self.assertEqual([n for n in r[\"notes\"] if \"painted\" in n], [])"
+ },
+ {
+  "claim": "Moss that somebody painted on a stone stays when the season and the style change, while the stone's own colour still follows",
+  "test": "tests/world_styles.py",
+  "line": "np.testing.assert_array_equal(field(part(\"stones.0\"), mine), v)"
+ },
+ {
+  "claim": "A wall painted by hand is not made again in another shape without asking first",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual([c[\"about\"] for c in r[\"conflicts\"]], [[\"a.front.1.wall\"]])"
  }
 ]

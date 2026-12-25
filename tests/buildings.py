@@ -337,6 +337,16 @@ class Rules(Fresh):
         box("Skip", (x, y - 0.6, 1.0), (5, 3, 6))
         self.assertEqual({q["about"] for q in call("building_check")["problems"] if q["kind"] == "no_way_there"}, {"b"})
 
+    def test_a_ring_of_fences_round_the_way_in_is_seen(self):
+        """The walk may go six metres round its start, so what stands there has to be known too."""
+        swap({**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 0], "bays": [3, 2], "bay": 2.4, "storeys": 1, "plinth": 0, "porch": "none"}]})
+        r = call("building_check")
+        self.assertTrue(r["ok"], r["problems"])
+        x, y = r["sockets"]["landing"][:2]
+        for i, (at, size) in enumerate((((x - 2, y - 5.5, 1.5), (0.2, 7.2, 3)), ((x + 2, y - 5.5, 1.5), (0.2, 7.2, 3)), ((x, y - 2, 1.5), (4.2, 0.2, 3)), ((x, y - 9, 1.5), (4.2, 0.2, 3)))):
+            box(f"Fence {i}", at, size)
+        self.assertIn(("no_way_there", "a"), {(q["kind"], q["about"]) for q in call("building_check")["problems"]})
+
     def test_joined_to_a_bridge_and_to_a_neighbour(self):
         swap({**LAND, "ground": {"relief": 0.5, "feature_size": 40}, "streams": [{"id": "brook", "points": [[-40, 0], [40, 0]], "width": 5}], "bridges": [{"id": "bridge", "from": [0, -6], "to": [0, 6]}],
               "buildings": [{"id": "tea", "style": "teahouse", "join": "bridge.to"}, {"id": "annex", "style": "shed", "join": "tea.right"}]})

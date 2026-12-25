@@ -295,6 +295,8 @@ def ceiling(p, st):
                     k.block(q[0], q[2], q[1], q[3], c - 0.1, c - 0.02, "lime", LIME * 1.2)
     elif p.s["frame"] == "ribs":  # flat ribs where those of the walls stand, and a strip of light along each room
         for x in B.lines(p.nx, p.bay)[0][1:-1]:
+            if not x0 + 0.09 < x < x1 - 0.09:  # a storey that stands back is narrower
+                continue
             for a, b, u, v in around((x - 0.09, y0, x + 0.09, y1), hole):
                 k.block(a, u, b, v, c - 0.05, c - 0.02, "timber", w)
         for r in p.inside.levels[st]:

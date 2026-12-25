@@ -115,7 +115,7 @@ tool("building_make", world="Row", id="row.2", construction=None)
 change(style={"construction": "industrial", "palette": "asphalt", "density": 0.4, "mood": "dusk_after_rain"})
 tool("save_blend", output="4-back.blend")
 back = read("4-back.blend")
-other = [k for k, p in city.items() if back.get(k) != p]
+other = [k for k in city.keys() | back.keys() if back.get(k) != city.get(k)]
 assert not other, (other[:10], len(other))
 stop()
 fact = {"parts": len(city), "houses": len(houses), "houses_moved_m": off, "doors_moved_m": door, "back_the_same": len(city) - len(other)}

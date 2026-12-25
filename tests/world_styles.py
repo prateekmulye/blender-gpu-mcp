@@ -6,17 +6,21 @@ Everything is measured from the scene with this file's own sums, not from a tool
     "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/world_styles.py -- [TestClass ...]
 """
 # proof: in-blender
+import collections
 import hashlib
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import bpy
+import mathutils.bvhtree
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
 from gpu_mcp_bridge import building_math as B
+from gpu_mcp_bridge import editable_math as M
 from gpu_mcp_bridge import ops
 from gpu_mcp_bridge import ops_building  # noqa: F401  (adds buildings and towns to a world)
 from gpu_mcp_bridge import ops_editable as E
@@ -171,6 +175,52 @@ class Paint(Case):
         gold = field(o, "shade")[field(o, "leaf", 1, "value") > 0][:, :3].mean(0)
         self.assertGreater(green[1], green[0])
         self.assertGreater(gold[0], gold[1])
+
+
+    def test_moss_painted_by_hand_stays_and_the_stone_under_it_still_follows(self):
+        """A stone has two paints: its own colour and what lies on it. Each is somebody's own or ours for itself."""
+        for mine, other in (("cover", "tint"), ("tint", "cover")):
+            with self.subTest(mine):
+                self.setUp()
+                make(**LAND, season="summer", style={"palette": "moss"}, layers=[{"id": "stones", "kind": "rock", "count": 12}])
+                o = part("stones.0")
+                was = field(o, other).copy()
+                v = field(o, mine)
+                v[: len(v) // 3] = (0.8, 0.1, 0.6, 1)
+                o.data.attributes[mine].data.foreach_set("color", v.ravel())
+                v = field(o, mine).copy()
+                r = change(season="winter", style={"palette": "asphalt"})
+                np.testing.assert_array_equal(field(part("stones.0"), mine), v)
+                self.assertGreater(np.abs(field(part("stones.0"), other) - was).max(), 0.02)
+                self.assertTrue(any("painted" in n and "stones" in n for n in r["notes"]), r["notes"])
+                change(layers=[{"id": "stones", "size": 1.7}])
+                self.assertGreater(((np.abs(field(part("stones.0"), mine)[:, :3] - (0.8, 0.1, 0.6)) < 0.01).all(1)).sum(), len(v) // 4)
+
+    def test_a_leaf_colour_painted_by_hand_stays(self):
+        make(**LAND, season="summer", layers=[{"id": "oaks", "kind": "oak", "count": 4}])
+        o = part("oaks.0")
+        v = field(o, "shade")
+        v[::5] = (0.8, 0.1, 0.6, 1)
+        o.data.attributes["shade"].data.foreach_set("color", v.ravel())
+        v = field(o, "shade").copy()
+        ask = {"season": "autumn"}  # fewer leaves, and others
+        r = change(**ask)
+        self.assertFalse(r["changed"], r)
+        (c,) = r["conflicts"]
+        self.assertIn("painted", c["say"])
+        np.testing.assert_array_equal(field(part("oaks.0"), "shade"), v)
+        apply(change=ask, resolve={c["id"]: "keep"})
+        np.testing.assert_array_equal(field(part("oaks.0"), "shade"), v)
+        self.assertGreater(field(part("oaks.1"), "shade")[field(part("oaks.1"), "leaf", 1, "value") > 0][:, 0].mean(), 0.9 * field(part("oaks.1"), "shade")[field(part("oaks.1"), "leaf", 1, "value") > 0][:, 1].mean())
+
+    def test_a_wall_painted_by_hand_is_not_made_again_without_a_word(self):
+        self.home()
+        o = part("a.front.1.wall")
+        n = len(o.data.attributes["tint"].data)
+        o.data.attributes["tint"].data.foreach_set("color", np.tile(np.array([0.9, 0.1, 0.9, 1], np.float32), n))
+        r = apply(change={"buildings": [{"id": "a", "bay": 3.7, "bays": [5, 3]}]})
+        self.assertFalse(r["changed"], r)
+        self.assertEqual([c["about"] for c in r["conflicts"]], [["a.front.1.wall"]])
 
 
 class Construction(Case):
@@ -329,6 +379,31 @@ class Construction(Case):
             n = len(o.data.polygons)
             self.assertLess(n, np.prod(o.dimensions[:2]) * 2 + 60, "plates are large, boards are many")
 
+    def test_metal_covers_every_part_of_a_roof(self):
+        """A half-hipped roof is wider above than at the top of its lower slope. Look straight down on all of it."""
+        for how, metal in (("industrial", "sheet"), ("hull", "panel")):
+            with self.subTest(how):
+                self.setUp()
+                call("building_make", id="a", at=[0, 0], style="temple", construction=how, roof="hipgable")
+                corners, faces = [], []
+                for i, o in ours().items():
+                    if i == "a.roof.tiles":
+                        p, slot = co(o), next(n for n, m in enumerate(o.data.materials) if m and m.get(E.TAG, "").endswith(f"/mat.{metal}"))
+                        faces += [[len(corners) + v for v in f.vertices] for f in o.data.polygons if f.material_index == slot]
+                        corners += p.tolist()
+                metal_only = mathutils.bvhtree.BVHTree.FromPolygons(corners, faces)
+                used = np.array(corners)[sorted({v for f in faces for v in f})]
+                (x0, y0, _), (x1, y1, top) = used.min(0), used.max(0)
+                bare = [(x, y) for x in np.linspace(x0 + 0.1, x1 - 0.1, 90) for y in np.linspace(y0 + 0.1, y1 - 0.1, 61) if metal_only.ray_cast((x, y, top + 5), (0, 0, -1))[0] is None]
+                self.assertLess(len(bare), 0.005 * 90 * 61, bare[::40])
+
+    def test_ribs_end_at_the_walls_of_a_narrower_storey(self):
+        call("building_make", id="a", at=[0, 0], style="pagoda", bays=[6, 6], bay=2.5, storeys=2, inset=3, inside="rooms", construction="hull")
+        q = part("a.inside.2.ceiling")
+        wall = np.vstack([co(o) for i, o in ours().items() if i.startswith("a.") and ".2.wall" in i])
+        self.assertLessEqual(np.abs(co(q)[:, :2]).max(0)[0], np.abs(wall[:, :2]).max(0)[0])
+        self.assertLessEqual(np.abs(co(q)[:, :2]).max(0)[1], np.abs(wall[:, :2]).max(0)[1])
+
     def test_a_stall_stays_a_stall(self):
         make(**{**LAND, "buildings": [{"id": "s", "style": "stall", "at": [0, 5]}]})
         was = set(ours())
@@ -420,6 +495,31 @@ class Density(Case):
         change(style={"density": 0})
         self.assertEqual((len(self.standing("turf")), len(self.standing("oaks"))), (0, 5))
 
+    def test_no_plants_means_none_also_in_a_wood_with_years(self):
+        wood = {"layers": [{"id": "pines", "kind": "pine", "density": 0.03, "spacing": 3}], "ecology": [{"id": "wood", "year": 60, "start": "bare", "seeds": 10}]}
+        make(**LAND, **wood)
+        before = everything()
+        self.assertGreater(len(self.standing("pines")), 10)
+        r = change(style={"density": 0})
+        self.assertEqual(len(self.standing("pines")), 0)
+        self.assertTrue(r["changed"])
+        change(style={"density": None})
+        self.assertEqual(everything(), before)
+
+    def test_a_moved_tree_grows_older_after_the_density_changed(self):
+        """What the wood looked like is remembered while Blender is open, and may not be taken for that of another density."""
+        make(**LAND, layers=[{"id": "pines", "kind": "pine", "density": 0.03, "spacing": 3}], ecology=[{"id": "wood", "year": 40, "start": "grown"}], style={"density": 0.3})
+        kept = []
+        for f in (0.3, 2.0):
+            change(style={"density": f})
+            part("pines").data.vertices[0].co.x += 0.6
+            E.MADE.clear()
+            change(ecology=[{"id": "wood", "year": 60}])
+            change(ecology=[{"id": "wood", "year": 40}])
+            kept.append({k for k, v in E.MADE.items() if set(v) == {"id", "born"}})
+        self.assertTrue(kept[0] and kept[1])
+        self.assertEqual(kept[0] & kept[1], set())
+
     def test_a_plant_moved_by_hand_stays(self):
         make(**self.PLACE)
         change(style={"density": 0.5})
@@ -443,11 +543,34 @@ class Mood(Case):
             self.assertTrue(r["changed"], (name, r))
             self.assertEqual({k: spec()["light"][k] for k in row["light"]}, {k: v if isinstance(v, (bool, str)) else float(v) for k, v in row["light"].items()})
             self.assertEqual("weather" in spec(), bool(row["weather"]), name)
-            strip = lambda d: {i for i in d if i != "light.sun"}
+            strip = lambda d: {i: v for i, v in d.items() if i != "light.sun"}
             self.assertEqual(strip(everything()), strip(before))
-            self.assertEqual({i: co(o).tobytes() for i, o in ours().items()}.keys(), before.keys())
             self.assertIsNotNone(part("light.sun"))
         self.assertNotIn("style", spec())  # light and weather are where they always are, to be changed further
+
+    def test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved(self):
+        """A dry mood takes the weather away, and with it what somebody set by hand, so the plan has to say it and be about that."""
+        make(**self.PLACE, weather={"rain": 0.5})
+        ask = {"style": {"mood": "golden_evening"}}
+        p = call("world_plan", world="World", change=ask)
+        slider = next(g for g in bpy.data.node_groups if str(g.get(E.TAG, "")).endswith("/weather")).nodes["Rain"].outputs[0]
+        slider.default_value = 0.9
+        with self.assertRaises(ops.OpError):
+            call("world_apply", world="World", change=ask, plan=p["plan"])
+        p = call("world_plan", world="World", change=ask)
+        self.assertTrue(any("Rain" in n and "0.9" in n and "by hand" in n for n in p["notes"]), p["notes"])
+        call("world_apply", world="World", change=ask, plan=p["plan"])
+
+    def test_an_add_on_from_before_styles_stops_at_a_styled_world(self):
+        """It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way."""
+        make(**LAND)
+        old = lambda: [k for k, v in json.loads(bpy.data.collections["World"][E.BOOK])["spec"].items() if k not in M.DEFAULTS and v and isinstance(v, list) and all(isinstance(x, dict) and "id" in x for x in v)]
+        self.assertEqual(old(), [])
+        change(style={"palette": "sand"})
+        self.assertEqual(old(), ["styles"])
+        self.assertNotIn("styles", call("world_state", world="World")["description"])
+        change(style=None)
+        self.assertEqual(old(), [])
 
     def test_what_is_said_beside_it_wins(self):
         make(**self.PLACE, style={"mood": "dusk_after_rain"}, light={"elevation": 33}, weather={"wind": 12})

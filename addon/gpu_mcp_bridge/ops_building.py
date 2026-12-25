@@ -666,7 +666,16 @@ def op_building_check(args):
             lo, hi = np.minimum(lo, s["line"].min(0) - 1), np.maximum(hi, s["line"].max(0) + 1)
     there = E._find(wid)
     ground = there.get("ground", [None])[0]
-    around = _Around(root, wid, lo, hi, {ground} if ground else set())
+    begin = None if args.get("from") is None else np.asarray(W._pair(args["from"], "from", -20000, 20000), float)
+    fields = {}  # how far from each building outside a town a walk to it may go
+    for q in lots:
+        if not q["town"]:  # a house outside a town has a way in of its own: straight up to its door
+            foot = np.array(_sockets(q)["landing"][:2])
+            out = foot - np.array(q["at"])
+            start = foot + out / max(np.hypot(*out), 1e-6) * 4
+            own = np.vstack([T.corners(q["plan"].plot(), q["at"], q["turn"]), start])
+            fields[q["id"]] = start, own.min(0) - 6, own.max(0) + 6  # no farther than its own plot
+    around = _Around(root, wid, np.min([lo, *(f[1] for f in fields.values())], 0), np.max([hi, *(f[2] for f in fields.values())], 0), {ground} if ground else set())
     index = {n: i for i, n in enumerate(around.parts) if n}
     land = E._land_now(ground, spec) if ground is not None and spec["size"] else None
     problems, doors, blocked = [], {}, []
@@ -678,7 +687,7 @@ def op_building_check(args):
         for name in _hangs(q, there):
             doors[f"{q['id']}.{name}"] = _swing(q, name, there, around, index, say)
         _clear(q, around, index, there, say)
-    walks, note, begin = [], None, None if args.get("from") is None else np.asarray(W._pair(args["from"], "from", -20000, 20000), float)
+    walks, note = [], None
     for q in lots if begin is not None else ():
         if T.overlap(_walls(q), begin + np.array([[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05]])):
             note, begin = f"from lies inside {q['id']}, so the walk began at the way in instead", None
@@ -687,16 +696,10 @@ def op_building_check(args):
     ways = [(r, [q for q in lots if q["town"] == r["t"]["id"]], begin if begin is not None else r["streets"][0]["line"][0]) for r in towns]
     if begin is not None and alone:
         ways.append((None, alone, begin))
-    elif begin is None:  # a house outside a town has a way in of its own: straight up to its door
-        for q in alone:
-            foot = np.array(_sockets(q)["landing"][:2])
-            out = foot - np.array(q["at"])
-            ways.append((None, [q], foot + out / max(np.hypot(*out), 1e-6) * 4))
+    for q in alone if begin is None else ():
+        ways.append((None, [q], fields[q["id"]][0]))
     for r, some, start in ways:
-        a, b = lo, hi
-        if r is None and begin is None:  # no farther than its own plot
-            own = np.vstack([T.corners(some[0]["plan"].plot(), some[0]["at"], some[0]["turn"]), start])
-            a, b = own.min(0) - 6, own.max(0) + 6
+        a, b = fields[some[0]["id"]][1:] if r is None and begin is None else (lo, hi)
         walks.append(_walk(np.asarray(start, float), some, around, index, land, a, b, say, r))
     indoors = {q["id"]: _indoors(q, around, index, say) for q in lots if q["plan"].inside}
     if len(indoors) > 3 and not any("not_reached" in v for v in indoors.values()):

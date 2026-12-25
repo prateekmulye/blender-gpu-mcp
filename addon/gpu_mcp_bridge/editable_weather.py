@@ -79,7 +79,7 @@ def notes(wid, old, new, there):
         return []
     say = ["the weather is laid over the materials and the plants. By itself it moves and remakes nothing, and weather: null takes it away without a trace"]
     if new is None:
-        return say
+        return say + [f"{k} was set to {v:g} by hand in the weather, and goes with it" for k, v in by_hand(wid).items()]
     say += [f"{m.name} is also on {name}, which is not part of this world, so the weather leaves {m.name} alone" for m, name in _worn(wid, there)[1].items()]
     if was is None:
         return say

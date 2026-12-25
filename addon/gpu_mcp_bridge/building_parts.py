@@ -890,28 +890,33 @@ def _ribbed(k, p, form, f, key):
     gap, wide, tall = (0.92, 0.05, 0.055) if plate else (0.26 if p.full else 0.52, 0.045, 0.034)
     c, mat, base = p.colors["roof"], COAT[p.s["cover"]], 0.02
     n = int(f.half / gap) + 1
-    m = max(2, round(f.deep / 0.45)) if form.curve else 2
     lines_ = np.arange(-n, n + 1) * gap
-    for a, b in zip(lines_[:-1], lines_[1:]):  # one length of metal between two ribs
-        q = np.clip([a, (a + b) / 2, b], -f.half, f.half)
-        if q[2] - q[0] < 1e-6:
-            continue
-        d = f.depth(q)[None] * np.linspace(0, 1, m + 1)[:, None]
-        at = np.broadcast_to(q, d.shape)
-        tone = c * (0.86 + 0.28 * float(rand(key, int(round(a / gap)) + 500)))
-        k.sheet(form.point(f, at, d, base), mat, tone, flip=True)
-        k.sheet(np.stack([form.point(f, at[0], d[0], base), form.point(f, at[0], d[0], -0.03)]), mat, tone * 0.8)
-    q = lines_[np.abs(lines_) < f.half - wide]
-    deep = f.depth(q)
-    q, deep = q[deep > 0.1], deep[deep > 0.1]
     off, up = np.array([-wide, -wide * 0.55, wide * 0.55, wide]), np.array([0, tall, tall, 0]) + base
-    d = deep[:, None, None] * np.linspace(0, 1, m + 1)[None, :, None]
-    g = form.point(f, np.broadcast_to(q[:, None, None] + off, (len(q), m + 1, 4)), np.broadcast_to(d, (len(q), m + 1, 4)), np.broadcast_to(up, (len(q), m + 1, 4)))
-    i, j, e = (v.ravel() for v in np.meshgrid(np.arange(len(q)), np.arange(m), np.arange(3), indexing="ij"))
-    s = i * (m + 1) * 4 + j * 4 + e
-    k.add(g.reshape(-1, 3), np.stack([s, s + 1, s + 5, s + 4], -1), slot=k.m(mat), tint=c * 1.06)
-    s = np.arange(len(q))[:, None] * (m + 1) * 4
-    k.add(g.reshape(-1, 3), s + [0, 1, 2, 3][::-1], slot=k.m(mat), tint=c * 0.7)
+    for d0, d1, w0, w1 in f.bands:  # a roof that is wider above than where its lower slope ends is covered slope by slope
+        m = max(2, round((d1 - d0) / 0.45)) if form.curve else 2
+        deep = lambda q: d0 + (d1 - d0) * (np.clip((w0 - np.abs(q)) / (w0 - w1), 0, 1) if w0 > w1 else 1.0)
+        for a, b in zip(lines_[:-1], lines_[1:]):  # one length of metal between two ribs
+            q = np.clip([a, (a + b) / 2, b], -w0, w0)
+            if q[2] - q[0] < 1e-6:
+                continue
+            d = d0 + (deep(q) - d0) * np.linspace(0, 1, m + 1)[:, None]
+            d = np.broadcast_to(d, (m + 1, 3))
+            at = np.broadcast_to(q, d.shape)
+            tone = c * (0.86 + 0.28 * float(rand(key, int(round(a / gap)) + 500)))
+            k.sheet(form.point(f, at, d, base), mat, tone, flip=True)
+            k.sheet(np.stack([form.point(f, at[0], d[0], base), form.point(f, at[0], d[0], -0.03)]), mat, tone * 0.8)
+        q = lines_[np.abs(lines_) < w0 - wide]
+        end = np.broadcast_to(deep(q), q.shape)
+        q, end = q[end - d0 > 0.1], end[end - d0 > 0.1]
+        if not len(q):
+            continue
+        d = d0 + (end - d0)[:, None, None] * np.linspace(0, 1, m + 1)[None, :, None]
+        g = form.point(f, np.broadcast_to(q[:, None, None] + off, (len(q), m + 1, 4)), np.broadcast_to(d, (len(q), m + 1, 4)), np.broadcast_to(up, (len(q), m + 1, 4)))
+        i, j, e = (v.ravel() for v in np.meshgrid(np.arange(len(q)), np.arange(m), np.arange(3), indexing="ij"))
+        s = i * (m + 1) * 4 + j * 4 + e
+        k.add(g.reshape(-1, 3), np.stack([s, s + 1, s + 5, s + 4], -1), slot=k.m(mat), tint=c * 1.06)
+        s = np.arange(len(q))[:, None] * (m + 1) * 4
+        k.add(g.reshape(-1, 3), s + [0, 1, 2, 3][::-1], slot=k.m(mat), tint=c * 0.7)
 
 
 def _thatch(p, form):
