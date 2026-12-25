@@ -1,0 +1,203 @@
+"""Scans of a real place beside an editable world: laid where they belong on its map, and never taken for a part of it.
+
+A scan is an object of the artist's: a mesh, a cloud of points or Gaussian splats. Its data is never written. The world only
+puts it in its place, marks it, so that no road or plant goes round it, and measures how well the ground fits it."""
+
+import json
+import math
+
+import bpy
+import mathutils
+import numpy as np
+
+from . import editable_math as M
+from . import map_math as G
+from . import ops_editable as E
+from .ops import OpError
+from .ops_water import _Kit
+
+SCAN = E.SCAN
+COUNT = 40_000  # points compared with the ground
+
+
+def _flat(m):
+    return [round(float(v), 9) for r in m for v in r]
+
+
+def _matrix(v):
+    return mathutils.Matrix([v[k:k + 4] for k in (0, 4, 8, 12)])
+
+
+def _world(o):
+    """Where an object without a parent lies, also when Blender has not worked it out again yet."""
+    return o.matrix_basis.copy()
+
+
+def _same(o, v):
+    return np.abs(np.array(_flat(_world(o))) - v).max() < 1e-5 * max(1.0, float(np.abs(v).max()))
+
+
+def _marked(wid):
+    """The scans of one world: id -> object and what is known of it. A copy the artist made of a scan carries its mark, but is not it."""
+    out = {}
+    for o in sorted(E._scene().objects, key=lambda o: o.name):
+        if SCAN in o:
+            v = json.loads(o[SCAN])
+            if v["world"] == wid and (v["id"] not in out or v["name"] == o.name):
+                out[v["id"]] = (o, v)
+    return out
+
+
+def _points(o):
+    """Points of a scan in the world's space, spread evenly over its list."""
+    d = o.data
+    if o.type == "MESH":
+        n, co = len(d.vertices), lambda a: d.vertices.foreach_get("co", a)
+    else:
+        n, co = len(d.points), lambda a: d.attributes["position"].data.foreach_get("vector", a)
+    a = np.empty(n * 3, np.float32)
+    if n:
+        co(a)
+    a = a.reshape(-1, 3)[:: max(1, math.ceil(n / COUNT))].astype(float)
+    m = np.array(_world(o))
+    return a @ m[:3, :3].T + m[:3, 3], float(np.abs(a).max(initial=0))
+
+
+class _Scans(_Kit):
+    name = "scans"
+    default = {"object": None, "map": None, "height": 0.0, "turn": 0.0, "scale": 1.0}
+    rules = {"object": "name", "map": "map", "height": (-20000, 20000), "turn": (-360, 360), "scale": (0.0001, 10000)}
+
+    def check(self, k, v, label, item):
+        if k == "object" and v is not None:
+            return E._name({k: v}, k)
+        if k == "map" and v is not None:
+            if not isinstance(v, list) or len(v) != 2:
+                raise OpError(f"{label}.map must be two numbers: where the scan's own 0 lies on the map")
+            return [self._num(q, -1e8, 1e8, f"{label}.map") for q in v]
+        return super().check(k, v, label, item)
+
+    def whole(self, item, label, spec):
+        if not spec["ground"].get("map"):
+            raise OpError(f"{label} needs ground.map to know where it lies")
+        if item["object"] is None:
+            raise OpError(f"{label} needs object, the name of a scan you have loaded")
+        if item["map"] is None:
+            raise OpError(f"{label} needs map: where the scan's own 0 lies on the map, in the map's numbers")
+        o = bpy.data.objects.get(item["object"])
+        if o is None or o.name not in E._scene().objects:
+            if item.get("was") == item["object"]:
+                return  # it was there when it was asked for; it may have another name now
+            raise OpError(f"{label}: there is no object named {item['object']!r}")
+        if E.TAG in o or "bgmcp_scatter" in o or "bgmcp_terrain" in o:
+            raise OpError(f"{label}: {o.name} is part of the world itself, not a scan")
+        if o.type not in ("MESH", "POINTCLOUD"):
+            raise OpError(f"{label}: {o.name} is not a mesh or a cloud of points")
+        if o.parent:
+            raise OpError(f"{label}: {o.name} is a child of {o.parent.name}; clear its parent first, so that it can have a place of its own")
+        if len(o.constraints):
+            raise OpError(f"{label}: {o.name} has constraints that hold it somewhere; take them off first")
+        item["was"] = item["object"]
+
+    def settle(self, spec):
+        seen = {}
+        for r in spec["scans"]:
+            if not spec["ground"].get("map"):
+                raise OpError(f"the scan {r['id']} needs ground.map to know where it lies. Take the scan off first, or keep the map")
+            if seen.setdefault(r["object"], r["id"]) != r["id"]:
+                raise OpError(f"scans {seen[r['object']]} and {r['id']} are the same object")
+
+    @staticmethod
+    def _place(spec, r):
+        """How the scan's own space lies in the world."""
+        m = spec["ground"]["map"]
+        try:
+            x, y = (float(v[0]) for v in G.from_file(m, [r["map"][0]], [r["map"][1]]))
+        except ValueError as e:
+            raise OpError(str(e)) from None
+        z = r["height"] * m["metres"] - m["zero"]
+        return mathutils.Matrix.Translation((x, y, z)) @ mathutils.Matrix.Rotation(math.radians(r["turn"] - m["turn"]), 4, "Z") @ mathutils.Matrix.Scale(r["scale"], 4)
+
+    def parts(self, spec):
+        return []  # nothing of a scan is made by the world
+
+    def look(self, p, old, held, clash):
+        was = {r["id"]: r for r in (old or {}).get("scans", [])}
+        moved = old is None or p.spec["ground"].get("map") != old["ground"].get("map")
+        for r in p.spec["scans"]:
+            if r == was.get(r["id"]) and not moved:
+                continue
+            at = self._place(p.spec, r).translation
+            p.notes.append(f"{r['object']} is laid at ({at.x:.2f}, {at.y:.2f}, {at.z:.2f}) as the scan {r['id']}: nothing goes round it, and its own shape is not changed")
+            o = bpy.data.objects.get(r["object"])
+            if o is not None and o.type in ("MESH", "POINTCLOUD"):
+                far = _points(o)[1]
+                if far > 50_000:
+                    p.notes.append(f"the points of {o.name} are kept as large numbers, up to {far:.0f}, so they are only good to {np.spacing(np.float32(far)):.2g} m. A scan saved with its points counted from a place nearby is exact")
+
+    def finish(self, p, there):
+        """Put every scan where it belongs, and give back those that are not asked for any more. One that was moved by hand since stays."""
+        have, want = _marked(p.wid), {r["id"]: r for r in p.spec["scans"]}
+
+        def write(o, m, mark):
+            was, note = _world(o), o.get(SCAN)
+
+            def back():
+                o.matrix_basis = was
+                E._write_tag(o, SCAN, note)
+            p.back.append(back)
+            if m is not None:
+                o.matrix_basis = m
+            E._write_tag(o, SCAN, mark)
+        for ident, (o, v) in have.items():
+            r = want.get(ident)
+            if r is None or r["object"] not in (o.name, v["asked"]):
+                write(o, _matrix(v["first"]) if _same(o, v["set"]) else None, None)
+        for ident, r in want.items():
+            o, v = have.get(ident, (None, None))
+            if o is None or r["object"] not in (o.name, v["asked"]):
+                o, v = bpy.data.objects.get(r["object"]), None
+                if o is None or o.type not in ("MESH", "POINTCLOUD") or o.parent or E.TAG in o:
+                    continue
+            first = v["first"] if v else _flat(_world(o))
+            m = self._place(p.spec, r) @ _own(first)
+            goal = _flat(m)
+            if v and np.abs(np.array(goal) - v["goal"]).max() < 1e-7:
+                continue  # it is not asked to go elsewhere, so it stays where the artist has it
+            write(o, m, None)
+            o[SCAN] = M.canon({"world": p.wid, "id": ident, "name": o.name, "asked": r["object"], "first": first, "goal": goal, "set": _flat(_world(o))})
+
+    def state_of(self, spec, there):
+        ground = there.get("ground", [None])[0]
+        land = E._land_now(ground, spec) if ground is not None and ground.type == "MESH" and spec["size"] else None
+        wid = str(ground.get(E.TAG, "")).split("/")[0] if ground is not None else None
+        have = _marked(wid)
+        rows = []
+        for r in spec["scans"]:
+            row = {"id": r["id"], "object": r["object"], "map": r["map"]}
+            if r["id"] not in have:
+                rows.append({**row, "gone": True})
+                continue
+            o, v = have[r["id"]]
+            row["object"] = o.name
+            if not _same(o, v["set"]):
+                row["moved_by_hand"] = True
+            co, _far = _points(o)
+            half = spec["size"] / 2
+            on = (np.abs(co[:, :2] - spec["center"]) <= half).all(1)
+            row["on_the_ground"] = round(float(on.mean()), 4) if len(co) else 0.0
+            if land is not None and on.any():
+                d = land.at(land.z, co[on, 0], co[on, 1]) - co[on, 2]
+                mid = float(np.median(d))
+                row["ground_above_scan_m"] = {"middle": round(mid, 3), "nine_in_ten_within": round(float(np.quantile(np.abs(d), 0.9)), 3), "nine_in_ten_of_the_rest": round(float(np.quantile(np.abs(d - mid), 0.9)), 3)}
+            rows.append(row)
+        return rows
+
+
+def _own(first):
+    """How a loaded object was turned and sized to stand upright. Where it was put down before does not count."""
+    _at, turn, size = _matrix(first).decompose()
+    return mathutils.Matrix.LocRotScale(None, turn, size)
+
+
+M.join("scans", _Scans())

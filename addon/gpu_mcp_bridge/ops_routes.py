@@ -177,7 +177,7 @@ def _things(spec, r):
     half, c = spec["size"] / 2, spec["center"]
     n = 0
     for o in sorted(E._scene().objects, key=lambda o: o.name):
-        if E.TAG in o and not _put_down(o) or "bgmcp_scatter" in o or "bgmcp_terrain" in o or not (o.type in S.SURFACES or S.shows(o)) or not o.visible_get() or n >= E.MAX_ARTIST:
+        if E.TAG in o and not _put_down(o) or "bgmcp_scatter" in o or "bgmcp_terrain" in o or E.is_scan(o, spec) or not (o.type in S.SURFACES or S.shows(o)) or not o.visible_get() or n >= E.MAX_ARTIST:
             continue
         box = np.array([o.matrix_world @ v for v in map(_vector, o.bound_box)]) if not S.shows(o) else E._surface_points(o)
         box = np.vstack(box) if isinstance(box, tuple) else box

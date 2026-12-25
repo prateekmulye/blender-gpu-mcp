@@ -553,5 +553,135 @@ class Lines(unittest.TestCase):
         no("a.txt", "must end with")
 
 
+def scan(name="Drone", lift=0.5, side=60, corner=(30, 20)):
+    """A scanned piece of the same land, 60 m wide, as its own mesh: its points count from a corner given on the map."""
+    t = np.linspace(0, side, 41)
+    x, y = (q.ravel() for q in np.meshgrid(t, t))
+    co = np.column_stack([x, y, hill(x + UP[0] + corner[0], y + UP[1] + corner[1]) + lift - 1500])
+    i = (np.arange(40)[:, None] * 41 + np.arange(40)).ravel()
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(co.tolist(), [], np.column_stack([i, i + 1, i + 42, i + 41]).tolist())
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    return o
+
+
+def points_of(o):
+    bpy.context.view_layer.update()
+    m, co = np.array(o.matrix_world), np.empty(len(o.data.vertices) * 3)
+    o.data.vertices.foreach_get("co", co)
+    return co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+
+
+AT = {"id": "drone", "object": "Drone", "map": [396030, 5092020], "height": 1500}
+
+
+class Scans(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        survey()
+
+    def setUp(self):
+        call("reset_scene")
+
+    def test_a_scan_lies_at_its_place_on_the_map_and_stays_what_it_was(self):
+        o = scan()
+        was = [v.co[:] for v in o.data.vertices]
+        c, s = math.cos(0.4), math.sin(0.4)
+        there = lambda p: np.asarray(p) @ np.array([[c, s], [-s, c]]) + UP + [50, -20]
+        pts = [{"here": p, "map": there(p).tolist()} for p in ([-100, -80], [120, -60], [10, 130])]
+        world({**HERE, "ground": {"map": {"file": "alp.tif", "control": pts}}, "scans": [AT]})
+        got, m = points_of(o), told()["map"]
+        e = there(got[:, :2])
+        self.assertLess(np.abs(e.min(0) - UP - [30, 20]).max(), 0.02)
+        self.assertLess(np.abs(got[:, 2] + m["zero"] - 0.5 - hill(*e.T)).max(), 0.02)
+        self.assertEqual([v.co[:] for v in o.data.vertices], was)
+        r = row("scans", "drone")
+        self.assertAlmostEqual(r["ground_above_scan_m"]["middle"], -0.5, 1)
+        self.assertLess(r["ground_above_scan_m"]["nine_in_ten_within"], 0.7)
+
+    def test_nothing_of_the_world_takes_a_scan_for_something_to_go_round(self):
+        lines("one.geojson", [({"name": "Mill Road"}, ROAD + UP)])
+        base = {**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "from": [20, 0], "to": [110, 100], "width": 3, "grade": 0.6}, {"id": "lane", "survey": {"file": "one.geojson"}, "width": 3}],
+                "layers": [{"id": "grass", "kind": "bush", "density": 0.02}]}
+        world(base)
+        want, land = way("routes", "mill"), ground()
+        many = lambda: next(r for r in told()["parts"] if r["id"] == "grass").get("count")
+        n = many()
+        call("reset_scene")
+        scan(lift=1.5)
+        got = world({**base, "scans": [AT]})
+        np.testing.assert_array_equal(way("routes", "mill"), want)
+        np.testing.assert_array_equal(ground(), land)
+        self.assertEqual(many(), n)
+        self.assertEqual([q for q in got["notes"] if "Drone" in q and "is laid at" not in q], [])
+        self.assertEqual(plan({"hills": [{"id": "h", "at": [60, 50], "radius": 40, "height": 6}]})["conflicts"], [])
+
+    def test_a_scan_moved_by_hand_stays_until_it_is_asked_for_again(self):
+        o = scan()
+        o.location = (7, 8, 9)
+        bpy.context.view_layer.update()
+        world({**HERE, "ground": {"map": MAP}})
+        world({"scans": [AT]})
+        put = points_of(o)
+        o.location.z += 2
+        got = world({"hills": [{"id": "h", "at": [0, 0], "radius": 20, "height": 1}]})
+        np.testing.assert_allclose(points_of(o), put + [0, 0, 2], atol=1e-4)
+        self.assertTrue(row("scans", "drone")["moved_by_hand"])
+        world({"scans": [{"id": "drone", "height": 1501}]})
+        np.testing.assert_allclose(points_of(o), put + [0, 0, 1], atol=1e-3)
+
+    def test_undo_and_taking_it_off_give_it_back_as_it_was(self):
+        o = scan()
+        o.location = (7, 8, 9)
+        bpy.context.view_layer.update()
+        first = np.array(o.matrix_world)
+        world({**HERE, "ground": {"map": MAP}})
+        world({"scans": [AT]})
+        put = np.array(o.matrix_world)
+        call("world_apply", world="Alp", undo=True, plan=call("world_plan", world="Alp", undo=True)["plan"])
+        bpy.context.view_layer.update()
+        np.testing.assert_allclose(np.array(o.matrix_world), first, atol=1e-6)
+        self.assertEqual([k for k in o.keys() if k.startswith("bgmcp")], [])
+        call("world_apply", world="Alp", redo=True, plan=call("world_plan", world="Alp", redo=True)["plan"])
+        bpy.context.view_layer.update()
+        np.testing.assert_allclose(np.array(o.matrix_world), put, atol=1e-6)
+        o.name = "Renamed"
+        world({"scans": [{"id": "drone", "remove": True}]})
+        bpy.context.view_layer.update()
+        np.testing.assert_allclose(np.array(o.matrix_world), first, atol=1e-6)
+
+    def test_a_cloud_of_points_is_compared_too(self):
+        o = scan()
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.convert(target="POINTCLOUD")
+        o = bpy.context.view_layer.objects.active
+        self.assertEqual(o.type, "POINTCLOUD")
+        world({**HERE, "ground": {"map": MAP}, "scans": [{**AT, "object": o.name}]})
+        self.assertAlmostEqual(row("scans", "drone")["ground_above_scan_m"]["middle"], -0.5, 1)
+
+    def test_wrong_scans_are_refused_in_words(self):
+        o = scan()
+        no = lambda text, r, b={"ground": {"map": MAP}}: self.assertRaisesRegex(ops.OpError, text, plan, {**HERE, **b, "scans": [{**AT, **r}]})
+        no("no object", {"object": "Nothing"})
+        no("ground.map", {}, {})
+        no("needs map", {"map": None})
+        no("scale", {"scale": 0})
+        o.parent = bpy.data.objects.new("Boss", None)
+        no("child of Boss", {})
+        o.parent = None
+        world({**HERE, "ground": {"map": MAP}})
+        with self.assertRaisesRegex(ops.OpError, "part of the world"):
+            plan({"scans": [{**AT, "object": E.entity("Alp", "ground").name}]})
+        world({"scans": [AT]})
+        with self.assertRaisesRegex(ops.OpError, "scan"):
+            plan({"ground": {"map": None}})
+        bpy.data.objects.remove(o)
+        self.assertTrue(row("scans", "drone")["gone"])
+        world({"hills": [{"id": "h", "at": [0, 0], "radius": 20, "height": 1}]})
+
+
 if __name__ == "__main__":
     unittest.main(argv=["maps", *(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])], verbosity=1)

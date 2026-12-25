@@ -50,6 +50,7 @@ COMPOSED = 1000  # a layer of up to this many plants is one an artist frames a s
 SETTLE = 0.02  # ground may move this much under a thing before we ask
 AIR = 0.3  # clear height wanted between water and what crosses it
 MAX_ARTIST = 400
+SCAN = "bgmcp_scan"  # on an object: it is a scan that only shows what is there, so nothing goes round it
 MAX_HELD = 4000
 MAX_PLANTS = 2_000_000
 SHOT_FRAMES = 25  # how many frames of a moving camera are looked at
@@ -376,6 +377,20 @@ def _carriers(wid):
 def _first(got):
     """The object the others are copies of, when Blender's own numbering says so: X beside X.001 and X.002."""
     return next((o for o in got if all(q is o or q.name[:-4] == o.name and q.name[-4] == "." and q.name[-3:].isdigit() for q in got)), None)
+
+
+def is_scan(o, spec):
+    """Whether an object only shows a real place, or is about to: nothing of a world goes round it."""
+    return SCAN in o or any(r["object"] == o.name for r in spec["scans"])
+
+
+def _write_tag(o, k, v):
+    """Write or take away a property of an object."""
+    if v is None:
+        if k in o:
+            del o[k]
+    else:
+        o[k] = v
 
 
 def is_copy(o):
@@ -753,12 +768,12 @@ class Plan:
     pass
 
 
-def _artists(root, wid, held):
+def _artists(root, wid, held, spec):
     """Visible things with a surface that the world did not make, copies of its parts among them."""
     mine = {o for got in _your_copies(wid).values() for o in got}
     sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/set.") for o in c.objects}
     out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and (TAG not in o or o in mine) and o not in held and o not in sets
-           and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o]
+           and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o and not is_scan(o, spec)]
     return out
 
 
@@ -1474,7 +1489,7 @@ def _curves(act):
 
 def _ask_about_what_stands(p, root, held, was, new, clash):
     moved = np.abs(new.z - was.z) > SETTLE / 2 if new.z.shape == was.z.shape else None
-    things = _artists(root, p.wid, set(held.values()))
+    things = _artists(root, p.wid, set(held.values()), p.spec)
     if len(things) > MAX_ARTIST:
         p.notes.append(f"checked the {MAX_ARTIST} largest of {len(things)} other objects for ground that moves under them")
         things = sorted(things, key=lambda o: (-(np.ptp(S.tris(o)[0], axis=0).max(initial=0) if S.shows(o) else max(o.dimensions)), o.name))[:MAX_ARTIST]
