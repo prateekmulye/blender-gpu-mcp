@@ -1,18 +1,18 @@
 {
  "suite": "tests/routes.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/routes.py",
- "date": "2026-12-25 07:28 UTC",
- "seconds": 143,
- "commit": "897487b853bc",
+ "date": "2026-12-25 09:59 UTC",
+ "seconds": 91,
+ "commit": "971c1c9ffea1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "7bd3210a932afb87",
- "product": "b0ca94d5ca0e4d75",
+ "product": "727d128b1c505eb5",
  "calls": 0,
  "refused": 0,
  "claims": [

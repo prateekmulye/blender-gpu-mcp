@@ -1,9 +1,9 @@
 {
  "suite": "tests/tool_cards.py",
  "command": "python3 tests/tool_cards.py target/release/blender-gpu-mcp",
- "date": "2026-12-25 09:50 UTC",
- "seconds": 7,
- "commit": "40207d37b965",
+ "date": "2026-12-25 10:10 UTC",
+ "seconds": 6,
+ "commit": "971c1c9ffea1",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",

@@ -3985,7 +3985,7 @@ Run up to 64 calls in order. No nested batches. Stops on connection failure and 
 
 - **Changes:** nothing in the scene
 - **After a crash:** nothing to bring back
-- **Example that ran:** `{"atomic": true, "steps": [{"args": {"name": "Crate.003", "said": "crate 3"}, "tool": "delete_object"}]}`
+- **Example that ran:** `{"atomic": true, "steps": [{"args": {"move_by": [0, 0, 1], "object": "Barrel"}, "tool": "transform"}]}`
 - **Replies with:** failed, steps
 - **Limits:** atomic true puts everything back if one call fails.
 - **Proven for:** Run many steps as one, all or nothing

@@ -1,9 +1,9 @@
 {
  "suite": "tests/style_calibrate.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/style_calibrate.py",
- "date": "2026-12-25 07:31 UTC",
- "seconds": 167,
- "commit": "897487b853bc",
+ "date": "2026-12-25 09:25 UTC",
+ "seconds": 143,
+ "commit": "475e616ce19e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "d0432dbd0e75173a",
- "product": "b0ca94d5ca0e4d75",
+ "product": "1a06223189fc6630",
  "calls": 0,
  "refused": 0,
  "claims": [
