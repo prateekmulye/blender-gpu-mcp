@@ -882,7 +882,10 @@ def lay(spec):
         for n, q in enumerate(ways):
             r, half = q["r"], q["half"]
             edge = half + shoulder(r) + 1.45 * cell
-            reach = edge + 1.3 * dig_of(r) / 0.6 + 0.5
+            span = 1.3 * dig_of(r) / 0.6 + 0.5
+            if r.get("survey"):
+                span = max(span, edge)
+            reach = edge + span
             pieces = [(q["line"][a:b + 1], q["s"][a:b + 1]) for a, b in _stretches(q)]
             d, at = np.full(len(x), np.inf), np.zeros(len(x))
             for line, s in pieces:
@@ -899,6 +902,8 @@ def lay(spec):
             out = np.maximum(dn - edge, 0)
             bed = h - q["sink"]
             new = np.clip(z[near], bed - 0.6 * out, bed + 0.7 * out)
+            most = (0.6 * span + edge) * np.maximum(1 - out / span, 0) + 0.6 * (span - out)  # on land steeper than its banks they must meet it all the same
+            new = z[near] + np.clip(new - z[near], -most, most)
             ease = 1 - M.smooth(reach - 0.5, reach, dn)
             z[near] += (new - z[near]) * ease * (1 - taken[near])
             taken[near] = np.maximum(taken[near], 1 - M.smooth(edge, edge + 0.6, dn))

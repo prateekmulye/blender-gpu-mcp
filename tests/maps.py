@@ -501,6 +501,20 @@ class Lines(unittest.TestCase):
         self.assertEqual([q["id"] for q in c], ["route:mill"])
         self.assertIn("dig", c[0]["say"])
 
+    def test_the_banks_of_a_road_on_a_steep_slope_meet_the_land(self):
+        e, n = posts(200, 200, 5.0, 395500, 5092500)
+        x, y = e - 396000, n - 5092000
+        land = lambda x, y: 0.9 * x - 13 * np.exp(-(y / 25) ** 2)
+        tiff("side.tif", (1500 + land(x, y)).astype(np.float32), 5.0, (395500, 5092500))
+        lines("side.geojson", [({"name": "Mill Road"}, np.array([[0, -150], [0, 150.0]]) + UP)])
+        ask = {**HERE, "resolution": 513, "ground": {"map": {**MAP, "file": "side.tif"}}, "routes": [{"id": "mill", "survey": {"file": "side.geojson"}, "width": 4, "kind": "gravel", "grade": 0.08, "dig": 9}]}
+        world(ask)
+        co = ground().reshape(513, 513, 3)
+        z, x, y = co[..., 2], co[..., 0], co[..., 1]
+        self.assertGreater((z - z.mean() - land(x, y) + land(x, y).mean())[np.abs(x) < 1].max(), 4)
+        step = np.abs(np.diff(z, axis=1)) / np.diff(x, axis=1)
+        self.assertLess(step[np.abs(x[:, 1:]) > 6].max(), 0.9 + 2.2)
+
     def test_wide_water_is_not_bridged_beyond_the_longest_bridge(self):
         lines("both.geojson", [({"name": "Mill Road"}, ROAD + UP), ({"name": "Brook"}, BROOK + UP)])
         ask = {**HERE, "ground": {"map": MAP}, "streams": [{"id": "brook", "survey": {"file": "both.geojson", "feature": "Brook"}, "width": 14, "bank": 6}],
