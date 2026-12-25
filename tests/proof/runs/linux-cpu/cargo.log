@@ -1,10 +1,10 @@
    Compiling blender-gpu-mcp v0.1.0 (.)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.81s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.44s
      Running unittests src/main.rs (TMP/tgtj/debug/deps/blender_gpu_mcp-1d906db7cfad206b)
 
-running 70 tests
-test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (25728): No such process
-kill: (25728): No such process
+running 71 tests
+test bridge::tests::an_open_window_that_does_not_answer_is_left_open ... kill: (12531): No such process
+kill: (12531): No such process
 ok
 test bridge::tests::every_addon_file_is_embedded ... ok
 test bridge::tests::oversized_request_is_refused_before_starting_blender ... ok
@@ -34,7 +34,7 @@ held_out: 82% of 104 in the first 5
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "sun_glow", "clip_use", "world_sky", "transform"]
   missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "gp_modifier", "render_sprites", "custom_props", "biped_new"]
   missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "run_op", "armature_new", "layers_render", "time_solid"]
-  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "turntable", "motion_import"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "motion_import", "turntable"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "look_options", "garment_new", "surface_material", "set_material"]
   missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "curve_new", "surface_views"]
@@ -70,6 +70,7 @@ test repair::tests::repaired_arguments_always_pass_the_schema ... ok
 test repair::tests::valid_arguments_are_never_touched ... ok
 test replies::tests::a_value_fits_only_its_own_type ... ok
 test replies::tests::every_tool_has_a_schema_and_only_real_tools_do ... ok
+test replies::tests::no_schema_names_things_of_a_scene ... ok
 test schema::tests::a_road_starts_at_a_place_or_at_something_with_a_name ... ok
 test schema::tests::camera_and_compositor_check_nested_alternatives ... ok
 test schema::tests::checks_bounds_types_and_unknown_keys ... ok
@@ -111,7 +112,7 @@ test tools_precise::tests::files_stay_inside_the_workspace ... ok
 test tools_precise::tests::placing_needs_blender_and_says_so ... ok
 test tools_precise::tests::strict_scripts_roll_back_and_history_works ... ok
 
-test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 115.99s
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 138.55s
 
      Running tests/catalog.rs (TMP/tgtj/debug/deps/catalog-08cf0741324c456b)
 
@@ -124,5 +125,5 @@ test fixed_catalog_rejects_invalid_flags ... ok
 test fixed_catalog_runs_selected_tools ... ok
 test slips_in_arguments_are_fixed_and_said ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.34s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.76s
 

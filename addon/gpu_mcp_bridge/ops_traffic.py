@@ -191,7 +191,7 @@ class _Floor:
             for i, ((x, y), z) in enumerate(zip(xy.tolist(), about.tolist())):
                 hits = [self.tree.ray_cast((x + a, y + b, z + 1.2), (0, 0, -1), 2.6)[0] for a, b in ((-0.04, -0.03), (0.05, 0.02), (-0.01, 0.05))]  # a tyre is wider than the gap between two planks
                 high = [h.z for h in hits if h is not None]
-                if high:
+                if high and not max(high) < out[i] < max(high) + 0.25:  # gravel that fades lies just under the earth
                     out[i] = max(high)
         return out
 

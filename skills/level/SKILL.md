@@ -15,5 +15,5 @@ Load game-level-design (and game-prop for any hero props).
 2. `toolsets` with `{"enable":["modeling","uv","render","advanced"]}`, `reset_scene`.
 3. Build it in one or two `batch` calls: floor, walls, platforms, ramps (wedge recipe), cover, landmark, spawns, the magenta player-scale capsule. Colour-code with shared materials.
 4. `mesh_info` on ramps and stairs. Fix anything not watertight.
-5. Render a top-down orthographic map and one player-eye view per spawn, small, with `return_image`. Check the design rules (landmark visible, loops, cover spacing) and fix.
+5. Draw a top-down map to scale (`view_render` with `kind` plan, in the render toolset) and one player-eye view per spawn, small, with `return_image`. Check the design rules (landmark visible, loops, cover spacing) and fix.
 6. `export_model` with `collider` `trimesh` for static geometry and the chosen `budget`. Report triangle count, the budget verdict and the file paths.

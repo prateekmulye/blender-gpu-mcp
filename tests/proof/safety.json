@@ -201,6 +201,10 @@
    "ok": 0,
    "refused": 6
   },
+  "view_render": {
+   "ok": 0,
+   "refused": 6
+  },
   "world_sky": {
    "ok": 0,
    "refused": 6

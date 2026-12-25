@@ -1,9 +1,9 @@
 {
  "suite": "tests/plain_edits.py",
  "command": "python3 tests/plain_edits.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 05:18 UTC",
- "seconds": 5,
- "commit": "24ef7fb27e56",
+ "date": "2026-12-25 07:20 UTC",
+ "seconds": 4,
+ "commit": "897487b853bc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "62c3de4db1a19868",
- "product": "2330b252569f4c90",
+ "product": "b0ca94d5ca0e4d75",
  "calls": 398,
  "refused": 20,
  "claims": [

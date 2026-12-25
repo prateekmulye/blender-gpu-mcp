@@ -24,8 +24,8 @@ ok  matter_bake: {"fingerprint":"001714f760e2b1e5","frames":[1,48],"keyed":true,
 ok  gyroscope: {"airborne":{"falls_at":9.81,"frames":[1,10],"gravity_here":9.81,"off_the_curve_m":0,"verdict":"falls like a real thing"},"felt_down_vs_own_down_deg":{"average":31.8,"mos
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"matter.png","samples":8,"seconds":3.021,"siz
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798175709,"engi
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"matter.png","samples":8,"seconds":3.326,"siz
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":1798183045,"engi
 ok  matter_info: {"count":5,"forces":{"air":1.204,"gravity":[[1,[0,0,-9.8067]]],"gust":0.3,"gust_size":5,"seed":0,"spin":[0,0,0],"spin_at":[0,0,0],"v":1,"water":null,"wind":[2,0,0]},"forc
 ok  matter_bake: {"back_to_start":["Ball","Crate","Blob","Heap"]}
 MATTER OK

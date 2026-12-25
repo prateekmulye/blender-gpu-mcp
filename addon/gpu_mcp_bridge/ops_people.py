@@ -364,7 +364,8 @@ class _Ground:
 def _top(tree, x, y, about, low):
     """The height of what one stands on there, near a height it is known to be about, or low where there is only land."""
     hit = [h.z for h in (tree.ray_cast((x + a, y + b, about + 1.2), (0, 0, -1), 2.6)[0] for a, b in ((-0.03, -0.02), (0.04, 0.03))) if h is not None]  # a sole bridges the gap between two planks
-    return max(hit, default=low)
+    top = max(hit, default=low)
+    return low if top < low < top + 0.25 else top  # gravel that fades lies just under the earth; a hill far above is not stood on
 
 
 # ---------------------------------------------------------------- the ways

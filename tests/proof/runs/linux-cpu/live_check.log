@@ -19,11 +19,11 @@ ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"
 err batch: 0 ok add_primitive name=Cone
 ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":0.5,"type":"ME
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/live.png","samples":4,"seconds":2.952,"size":[128,128]}
+ok  render: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","output":"renders/live.png","samples":4,"seconds":2.942,"size":[128,128]}
 ok  list_objects: Reconnected to the open Blender. If it restarted, the scene may differ: check with list_objects. The autosave from step 16 can be restored with checkp
 ok  checkpoint: restored autosave (2 objects); the scene before it is saved as _before_restore
 ok  list_objects: {"objects":[{"bottom":-0.5,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Crate","rotation_deg":[0,0,0],"scale":[1,1,1],"top":0.5,"type":"ME
 ok  open_blend: {"camera":null,"missing_images":[],"missing_linked_files":[],"objects":1,"scene":"Scene","was_open_for_editing":["Half done"],"worlds_you_can_edit":[]
 ok  list_objects: {"objects":[{"bottom":4,"location":[0,0,0],"materials":[],"modifiers":[],"name":"Half done","rotation_deg":[0,0,0],"scale":[1,1,1],"top":6,"type":"MES
 ok  transform: {"bottom":4,"changed":{"location":[[0,0,0],[1,0,0]]},"location":[1,0,0],"name":"Half done","size":[2,2,2],"top":6}
-LIVE CHECK PASS in 24.0 s
+LIVE CHECK PASS in 30.3 s

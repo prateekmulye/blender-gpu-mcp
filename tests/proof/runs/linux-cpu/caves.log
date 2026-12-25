@@ -1,4 +1,4 @@
-test_a_road_or_a_path_runs_up_to_the_mouth (__main__.Around.test_a_road_or_a_path_runs_up_to_the_mouth) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_a_gravel_road_fades_into_the_earth_before_the_mouth (__main__.Around.test_a_gravel_road_fades_into_the_earth_before_the_mouth) ... TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
@@ -9,7 +9,10 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
+test_a_road_or_a_path_runs_up_to_the_mouth (__main__.Around.test_a_road_or_a_path_runs_up_to_the_mouth) ... ok
 test_a_road_that_would_cut_the_mouth_away_is_asked_about (__main__.Around.test_a_road_that_would_cut_the_mouth_away_is_asked_about) ... ok
+test_a_road_with_a_bridge_near_the_mouth_fades_on_the_ground_it_has (__main__.Around.test_a_road_with_a_bridge_near_the_mouth_fades_on_the_ground_it_has) ... ok
+test_people_and_cars_stand_on_the_earth_where_the_gravel_fades (__main__.Around.test_people_and_cars_stand_on_the_earth_where_the_gravel_fades) ... ok
 test_plants_grow_on_the_hill_right_above_the_mouth (__main__.Around.test_plants_grow_on_the_hill_right_above_the_mouth) ... ok
 test_plants_keep_out_of_the_mouth (__main__.Around.test_plants_keep_out_of_the_mouth) ... ok
 test_the_finest_ground_stays_quick_and_light (__main__.Around.test_the_finest_ground_stays_quick_and_light) ... ok
@@ -54,7 +57,7 @@ test_the_rock_follows_a_rim_pulled_sideways (__main__.Yours.test_the_rock_follow
 test_undo_and_redo (__main__.Yours.test_undo_and_redo) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 121.365s
+Ran 47 tests in 273.106s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

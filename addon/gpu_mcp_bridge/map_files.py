@@ -201,10 +201,15 @@ def _ascii_heights(i, j0, j1, i0, i1):
         with open(i["path"], "rb") as f, warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             f.seek(i["skip"])
-            z = np.fromfile(f, np.float64, sep=" ")
-            whole = not f.read(4096).strip()
+            try:
+                z = np.fromfile(f, np.float64, sep=" ")
+                whole = not f.read(4096).strip()
+            except ValueError:  # newer numpy stops at a word, older numpy gives what came before it
+                z, whole = None, False
+        if not whole:
+            raise ValueError("something among its heights is not a number")
         if len(z) != i["w"] * i["h"]:
-            raise ValueError(f"it has {len(z)} heights instead of {i['w']} by {i['h']}" + ("" if whole else ", because something after them is not a number"))
+            raise ValueError(f"it has {len(z)} heights instead of {i['w']} by {i['h']}")
         i["all"] = z.reshape(i["h"], i["w"])
     return i["all"][j0:j1, i0:i1]
 

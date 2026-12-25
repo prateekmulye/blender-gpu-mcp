@@ -1,0 +1,29 @@
+blender-gpu-mcp 0.1.0: workspace WORKSPACE
+ok  reset_scene 0.9 s: {"ok":true}
+ok  add_primitive 0.0 s: {"bottom":0,"location":[-3,0,1.25],"name":"West","size":[0.2,4.2,2.5],"top":2.5}
+ok  set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e70000","material":"West_mat"}
+ok  add_primitive 0.0 s: {"bottom":0,"location":[3,0,1.25],"name":"East","size":[0.2,4.2,2.5],"top":2.5}
+ok  set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e70000","material":"East_mat"}
+ok  add_primitive 0.0 s: {"bottom":0,"location":[0,-2,1.25],"name":"South","size":[6.2,0.2,2.5],"top":2.5}
+ok  set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#7c7c7c","material":"South_mat"}
+ok  add_primitive 0.0 s: {"bottom":0,"location":[0,2,1.25],"name":"North","size":[6.2,0.2,2.5],"top":2.5}
+ok  set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#7c7c7c","material":"North_mat"}
+ok  add_primitive 0.0 s: {"bottom":0,"location":[1,0.5,0.4],"name":"Table","size":[0.8,0.8,0.8],"top":0.8}
+ok  set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#00e700","material":"Table_mat"}
+ok  add_primitive 0.0 s: {"bottom":2.5,"location":[0,0,2.6],"name":"Roof","size":[7,5,0.2],"top":2.7}
+ok  set_material 0.0 s: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#0000e7","material":"Roof_mat"}
+ok  add_light 0.0 s: {"energy":300,"name":"Lamp"}
+ok  list_objects 0.0 s: {"objects":[{"bottom":0,"color":"red","location":[-3,0,1.25],"materials":["West_mat"],"modifiers":[],"name":"West","rotation_deg":[0,0,0],"scale":[0.2
+ok  view_render 10.7 s: {"center":[0,0,1.3],"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"dpi":150,"engine":"eevee","kind":"plan","output":"plan.png","paper_mm":[140
+ok  transform 0.0 s: {"bottom":0,"changed":{"location":[[3,0,1.25],[3.4,0,1.25]]},"location":[3.4,0,1.25],"name":"East","size":[0.2,4.2,2.5],"top":2.5}
+ok  view_render 6.1 s: {"center":[0,0,1.3],"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"dpi":150,"engine":"eevee","kind":"plan","output":"plan-2.png","paper_mm":[1
+ok  transform 0.0 s: {"bottom":0,"changed":{"location":[[3.4,0,1.25],[3,0,1.25]]},"location":[3,0,1.25],"name":"East","runs_into":"it goes into South, North. Unless that i
+ok  view_render 16.7 s: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","eye_distance":0.1,"eyes":"offaxis","far_shift_percent":6.9444,"kind":"stereo"
+ok  job 0.0 s: {"job":"job-1","next":"job wait or status tells how far it is; until it ends, other tools that need the scene are turned away","seconds":0,"state":"ru
+ok  job 38.8 s: {"at":"rendered frame 1","job":"job-1","receipt":{"files":{"bytes":49788,"count":1,"list":[{"bytes":49788,"path":"round.png"}]},"outcome":"files","sce
+err view_render 0.0 s: eevee makes a round view for both eyes from two fixed places, so depth is wrong to the sides and swapped behind. Use engine cycles
+err view_render 0.0 s: this drawing would be 90945 by 64961 pixels, which is too much for one picture. At 300 dpi scale 1:12 still fits; or show a smaller part with center a
+err view_render 0.0 s: cut means nothing for fisheye; it is for plan
+err view_render 0.0 s: arguments.from_ is not a known argument
+ok  list_objects 0.0 s: {"changed_earlier":["East: transform {\"location\":[[3.4,0,1.25],[3,0,1.25]]}"],"changed_earlier_note":"Newest first, from and to. checkpoint with act
+views e2e: OK {"room_m": 5.817104149026249, "table_off_px": 0.12298373876250368, "wall_moved_m": 0.39796782387807017, "distance_from_shift_m": 2.5999687379783953, "table_shift_px": 6.0982623356243835, "round_off_px": 3.949552536963916}

@@ -542,6 +542,67 @@ class Around(unittest.TestCase):
             self.assertEqual(len(feet), len(seen), kind)
             self.assertLess(float(np.abs(np.diff(feet)).max()), 0.2, kind)  # no step on the way in
 
+    def test_a_gravel_road_fades_into_the_earth_before_the_mouth(self):
+        fresh(caves=[CAVE])
+        x, y, _z = state("den")["way"][0]
+        lane = {"id": "lane", "kind": "gravel", "width": 2.6, "from": [x - 1, y], "to": [x - 18, y], "grade": 0.2}
+        change(routes=[lane])
+
+        def shown(back):
+            """How much of the road's width lies above the earth, so far back from its end."""
+            road, land = tree(E.entity("Vale", "lane.surface")), tree(ground())
+            out = []
+            for v in np.linspace(-1.2, 1.2, 49):
+                a, b = (t.ray_cast((x - 1 - back, y + v, 50), (0, 0, -1))[0] for t in (road, land))
+                out.append(a is not None and a.z > b.z)
+            return np.array(out)
+        rows = np.array([shown(q) for q in np.arange(0.05, 6, 0.1)])
+        self.assertEqual(rows[:2].sum(), 0)  # nothing of it stands out at its very end
+        self.assertGreater(rows[-10:].mean(), 0.97)  # and some metres back it is a whole road
+        first = rows.argmax(0) * 0.1
+        self.assertGreater(float(np.ptp(first)), 0.4)  # with no straight edge between the two
+        change(routes=[{"id": "lane", "kind": "paved"}])
+        self.assertGreater(shown(0.05).mean(), 0.9)  # paving ends where it ends
+
+    def test_a_road_with_a_bridge_near_the_mouth_fades_on_the_ground_it_has(self):
+        from gpu_mcp_bridge import ops_routes, route_math as R
+        x = np.arange(0, 40.5, 0.5)
+        q = {"r": {"id": "lane", "kind": "gravel"}, "line": np.column_stack([x, 0 * x]), "s": x, "z": 0 * x, "half": 2.25, "sink": 0.03, "spans": [], "bridges": []}
+        was = R._stretches
+        try:
+            for piece, end, land in (((74, 80), 1, 37.0), ((0, 6), 0, 3.0)):  # 3 m of ground between the bridge and the end of the road
+                R._stretches = lambda q: [piece]
+                got = ops_routes.surface(q, [], 1, (), (end == 0, end == 1))
+                co = (got["co"] + got["at"])[np.unique(got["loops"])]
+                top = co[np.abs(co[:, 1]) < 2.2]
+                self.assertLess(top[np.abs(top[:, 0] - 40 * end) < 0.05, 2].max(initial=-1), 0)  # under the earth at its end
+                self.assertGreaterEqual(top[np.abs(top[:, 0] - land) < 0.05, 2].min(), 0)  # and whole where the bridge begins
+        finally:
+            R._stretches = was
+
+    def test_people_and_cars_stand_on_the_earth_where_the_gravel_fades(self):
+        fresh(caves=[CAVE])
+        x, y, _z = state("den")["way"][0]
+        change(routes=[{"id": "lane", "kind": "gravel", "width": 4.5, "from": [x - 1, y], "to": [x - 32, y], "grade": 0.2}])
+        for kind, more, deep in (("people", {"count": 5}, 0.035), ("traffic", {"count": 2, "speed": 5}, 0.045)):
+            change(**{kind: [{"id": "them", "on": ["lane"], "round": 60, **more}]})
+            road, land = tree(E.entity("Vale", "lane.surface")), tree(ground())
+            low, near = [], 0
+            for f in range(1, 1440, 6):
+                bpy.context.scene.frame_set(f)
+                co, _p = drawn(E.entity("Vale", "them.ways"))
+                co, n = np.unique(co.round(4), axis=0, return_counts=True)
+                co = co[n < 50]  # one that is not there yet is drawn with no size
+                co = co[(np.abs(co[:, 0] - (x - 5)) < 4) & (np.abs(co[:, 1] - y) < 3)]
+                for q in co[co[:, 2] < co[:, 2].min(initial=9) + 0.02]:
+                    hit = [t.ray_cast((q[0], q[1], 50), (0, 0, -1))[0] for t in (road, land)]
+                    top = max(h.z for h in hit if h is not None)
+                    low.append(q[2] - top)
+                    near += hit[0] is not None and hit[0].z < hit[1].z
+            self.assertGreater(near, 5, kind)  # some did stand where the gravel is under the earth
+            self.assertGreater(min(low), -deep, kind)
+            change(**{kind: [{"id": "them", "remove": True}]})
+
     def test_a_road_that_would_cut_the_mouth_away_is_asked_about(self):
         fresh(caves=[CAVE])
         x, y, _z = state("den")["way"][0]

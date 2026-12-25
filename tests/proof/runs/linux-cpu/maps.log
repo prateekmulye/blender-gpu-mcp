@@ -1,8 +1,8 @@
-.........../addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+............/addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ........../addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.00:05.880  blend            | Read blend: "TMP/tmpdwde96ig/alp.blend"
+.00:05.726  blend            | Read blend: "TMP/tmpnk98am9k/alp.blend"
 ....../tmp/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
@@ -11,13 +11,17 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   setattr(self, word, getattr(machar, word).flat[0])
 TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-............................
+...................00:23.575  blend            | Read blend: "TMP/tmpnk98am9k/swapped.blend"
+.....00:24.968  blend            | Read blend: "TMP/tmpnk98am9k/thrown.blend"
+.........
 ----------------------------------------------------------------------
-Ran 54 tests in 27.683s
+Ran 60 tests in 31.691s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 Info: Saved as "alp.blend"
+Info: Saved as "swapped.blend"
+Info: Saved as "thrown.blend"
 OpenImageIO exited with a pending error message that was never
 retrieved via OIIO::geterror(). This was the error message:
 Could not open file: Incorrect count for "StripOffsets"

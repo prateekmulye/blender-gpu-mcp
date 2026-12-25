@@ -299,9 +299,10 @@ def op_camera_lens(args):
                 dplan["focus_distance"] = _num(dof, "distance", 10, 0, 1e5)
         else:
             raise OpError("dof must be false or {focus_object | distance, fstop}")
+    was = c.type
     for k, v in plan.items():
         setattr(c, k, v)
-    if c.type == "PANO" and hasattr(c, "panorama_type"):
+    if c.type == "PANO" and was != "PANO":  # a fisheye that the artist chose stays one
         c.panorama_type = "EQUIRECTANGULAR"
     for k, v in (dplan or {}).items():
         setattr(c.dof, k, v)

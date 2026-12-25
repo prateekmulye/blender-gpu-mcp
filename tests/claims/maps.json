@@ -73,5 +73,20 @@
   "claim": "Ground shaped by hand and a scan moved by hand stay through the assistant's next change of a surveyed road, also after the map's files are gone",
   "test": "tests/maps_e2e.py",
   "line": "assert fact[\"mound_m\"] > 5 and fact[\"mound_changed_m\"] < 0.001 and fact[\"scan_changed_m\"] < 0.001, fact"
+ },
+ {
+  "claim": "A scan is still known when its copy has taken its name, also after the file was saved and opened again: a change moves the scan and not the copy",
+  "test": "tests/maps.py",
+  "line": "np.testing.assert_allclose(points_of(o)[:, 2] - high, 1501 - AT[\"height\"], atol=1e-3)"
+ },
+ {
+  "claim": "Undo brings back the scan that was replaced, where the artist had it, also when it has another name now",
+  "test": "tests/maps.py",
+  "line": "np.testing.assert_allclose(points_of(o), here, atol=1e-4)"
+ },
+ {
+  "claim": "A scan that the artist threw away does not stay in the saved file",
+  "test": "tests/maps.py",
+  "line": "self.assertEqual([x.name for x in bpy.data.objects if x.name in (\"Drone\", \"Second\")], [])"
  }
 ]

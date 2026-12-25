@@ -20,7 +20,7 @@ test_same_seed_same_traffic (__main__.Traffic.test_same_seed_same_traffic) ... o
 test_traffic_keeps_to_its_side (__main__.Traffic.test_traffic_keeps_to_its_side) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 17.671s
+Ran 10 tests in 20.585s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -1,9 +1,9 @@
 {
  "suite": "tests/maps.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/maps.py",
- "date": "2026-12-25 05:14 UTC",
- "seconds": 30,
- "commit": "24ef7fb27e56",
+ "date": "2026-12-25 07:16 UTC",
+ "seconds": 34,
+ "commit": "897487b853bc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "02640f5ef0bc8ae5",
- "product": "2330b252569f4c90",
+ "tests": "b7b8af3e1408a067",
+ "product": "b0ca94d5ca0e4d75",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -159,6 +159,31 @@
    "line": "np.testing.assert_allclose(points_of(o), put + [0, 0, 2], atol=1e-4)",
    "times": 1,
    "checks": []
+  },
+  {
+   "claim": "A scan is still known when its copy has taken its name, also after the file was saved and opened again: a change moves the scan and not the copy",
+   "line": "np.testing.assert_allclose(points_of(o)[:, 2] - high, 1501 - AT[\"height\"], atol=1e-3)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Undo brings back the scan that was replaced, where the artist had it, also when it has another name now",
+   "line": "np.testing.assert_allclose(points_of(o), here, atol=1e-4)",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A scan that the artist threw away does not stay in the saved file",
+   "line": "self.assertEqual([x.name for x in bpy.data.objects if x.name in (\"Drone\", \"Second\")], [])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[x.name for x in bpy.data.objects if x.name in ('Drone', 'Second')]",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
   }
  ]
 }

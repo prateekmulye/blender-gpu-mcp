@@ -1,0 +1,167 @@
+{
+ "suite": "tests/views.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/views.py",
+ "date": "2026-12-25 07:33 UTC",
+ "seconds": 41,
+ "commit": "897487b853bc",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "e5d470bd4d922bd4",
+ "product": "b0ca94d5ca0e4d75",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A length of 7.3 m read off a plan is true within 2 mm",
+   "line": "self.assertLess(abs((p[1] - p[0])[0] / 80 - 7.3), 0.002)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs((p[1] - p[0])[0] / 80 - 7.3)",
+     "measured": 0.00090752,
+     "is": "<",
+     "limit": 0.002
+    }
+   ]
+  },
+  {
+   "claim": "Five meters drawn at 1:50 are 100 mm on paper, within 0.05 mm",
+   "line": "self.assertLess(abs(px / 300 * 25.4 - 100.0), 0.05)  # 5 m at 1:50 are 100 mm on paper",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(px / 300 * 25.4 - 100.0)",
+     "measured": 0.00430728,
+     "is": "<",
+     "limit": 0.05
+    }
+   ]
+  },
+  {
+   "claim": "Views from the top and the front stand in line, as on a drawing",
+   "line": "self.assertLess(abs(at[\"top\"][k][0] - at[\"front\"][k][0]), 0.2)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "abs(at['top'][k][0] - at['front'][k][0])",
+     "measured": 0.0556664,
+     "is": "<",
+     "limit": 0.2
+    }
+   ]
+  },
+  {
+   "claim": "A plan cut at a height shows the lit inside of a house whose roof still stands",
+   "line": "self.assertGreater(a[y, x, 0], 0.4)  # lit, though the roof still stands",
+   "times": 1,
+   "checks": [
+    {
+     "what": "a[y, x, 0]",
+     "measured": 0.996078,
+     "is": ">",
+     "limit": 0.4
+    }
+   ]
+  },
+  {
+   "claim": "A drawing that would be too large is refused with a scale that fits, and it does fit",
+   "line": "self.assertAlmostEqual((px[1][0] - px[0][0]) / 300 * 0.0254 * fits, 300, 1)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The two sides of a picture all around meet: the step is no larger than between the columns beside it",
+   "line": "self.assertLess(got[\"seam\"][\"step\"], 1.5 * got[\"seam\"][\"usual\"] + 0.2)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "got['seam']['step']",
+     "measured": 1.711,
+     "is": "<",
+     "limit": 2.804
+    }
+   ]
+  },
+  {
+   "claim": "Known places in fisheye pictures of both kinds are within 0.6 pixels of where the reply says",
+   "line": "self.assertLess(np.abs(found(a, k) - p[\"px\"]).max(), 0.6, (lens, fov, k))",
+   "times": 14,
+   "checks": [
+    {
+     "what": "np.abs(found(a, k) - p['px']).max()",
+     "measured": 0.122795,
+     "is": "<",
+     "limit": 0.6
+    }
+   ]
+  },
+  {
+   "claim": "The shift between the pictures for two eyes is the one that follows from the known distance, within 0.01 pixels",
+   "line": "self.assertAlmostEqual(got[\"points\"][k][\"shift_px\"], shift, 2)",
+   "times": 6,
+   "checks": []
+  },
+  {
+   "claim": "Places in pictures for two eyes are within half a pixel of where the reply says",
+   "line": "self.assertLess(np.abs(found(part, k) + (x, 0) - p[\"px\"]).max(), 0.5, (how, eye, k))",
+   "times": 18,
+   "checks": [
+    {
+     "what": "np.abs(found(part, k) + (x, 0) - p['px']).max()",
+     "measured": 0.141878,
+     "is": "<",
+     "limit": 0.5
+    }
+   ]
+  },
+  {
+   "claim": "A picture all around for two eyes has the right depth on every side, also behind",
+   "line": "self.assertLess(got[\"points\"][k][\"shift_px\"], -3)  # nearer than the horizon on every side, also behind",
+   "times": 5,
+   "checks": [
+    {
+     "what": "got['points'][k]['shift_px']",
+     "measured": -9.503,
+     "is": "<",
+     "limit": -3
+    }
+   ]
+  },
+  {
+   "claim": "A round picture for two eyes is refused where the engine would get the depth wrong",
+   "line": "self.assertRaisesRegex(ops.OpError, \"both eyes.*cycles\", shot, \"stereo_panorama\", engine=\"eevee\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Plans, round pictures and pairs leave the scene, its cameras and its render settings as they were",
+   "line": "self.assertEqual(self.state(), was, kind)",
+   "times": 5,
+   "checks": []
+  },
+  {
+   "claim": "The screen for two eyes lies at the distance asked for with every way of fitting the lens, which Blender's own setting misses for lenses fitted to the height",
+   "line": "self.assertLess(np.abs(found(a[:, x:x + w], 0) + (x, 0) - got[\"points\"][0][eye][\"px\"]).max(), 0.5, (fit, w, h, eye))",
+   "times": 8,
+   "checks": [
+    {
+     "what": "np.abs(found(a[:, x:x + w], 0) + (x, 0) - got['points'][0][eye]['px']).max()",
+     "measured": 0.0496121,
+     "is": "<",
+     "limit": 0.5
+    }
+   ]
+  },
+  {
+   "claim": "When the disk is full, the earlier picture and the record of its places both stay as they were",
+   "line": "self.assertEqual([(WS / n).read_bytes() for n in (\"out.png\", \"out.json\")], was)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

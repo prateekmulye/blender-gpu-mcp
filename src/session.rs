@@ -47,6 +47,7 @@ const FILES_ONLY: &[&str] = &[
     "render_sprites",
     "render_animation",
     "render_passes",
+    "view_render",
     "export_model",
     "save_blend",
     "asset_publish",
