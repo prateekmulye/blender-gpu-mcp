@@ -27,6 +27,7 @@ from .ops_water import _Kit
 VERSION = 1
 MOST = 150
 POINTS = 400_000  # of all ways of a group together
+ALIKE = 0.05  # two whose feet are never further apart than this step in time
 FEET = ("foot_l", "foot_r", "ball_l", "ball_r")
 TABLE = (*FEET, "faces", "holds")
 E.EXTRA.update({k: ("FLOAT_VECTOR", "vector") for k in (*TABLE, "legs", "arms", "wear")})
@@ -276,10 +277,10 @@ class _Ground:
         self.tiles = None
 
     def _lay(self):
-        self.tiles, self.at = {}, np.zeros((0, self.SIDE + 1, self.SIDE + 1))
+        self.tree, self.tiles, self.at = None, {}, np.zeros((0, self.SIDE + 1, self.SIDE + 1))
         if not self.co:
             return
-        tree = BVHTree.FromPolygons(np.vstack(self.co).tolist(), np.vstack(self.tri).tolist())
+        tree = self.tree = BVHTree.FromPolygons(np.vstack(self.co).tolist(), np.vstack(self.tri).tolist())
         q, step = self.q, self.CELL * self.SIDE
         s = np.arange(0, q["s"][-1], 1.0)
         line = np.column_stack([np.interp(s, q["s"], v) for v in (*q["line"].T[:2], q["z"])])
@@ -300,9 +301,7 @@ class _Ground:
                 _p, i0, d = near.find((a, b, 0))
                 if d < self.wide + 0.6:
                     top = line[i0, 2]
-                    hit = [h.z for h in (tree.ray_cast((a + e, b + f, top + 1.2), (0, 0, -1), 2.6)[0] for e, f in ((-0.03, -0.02), (0.04, 0.03))) if h is not None]  # a sole bridges the gap between two planks
-                    if hit:
-                        z[m] = max(hit)
+                    z[m] = _top(tree, a, b, top, z[m])
             self.tiles[i, j] = len(rows)
             rows.append(z.reshape(x.shape))
         self.at = np.array(rows)
@@ -334,6 +333,21 @@ class _Ground:
         return z
 
 
+    def exact(self, xy):
+        """The same without the blur of the tiles, which hides the edge of a kerb."""
+        z, xy = self(xy), np.asarray(xy, float)
+        if self.tree is not None:
+            land = self.land.at(self.land.z, xy[:, 0], xy[:, 1])
+            z = np.array([_top(self.tree, x, y, about, low) for (x, y), about, low in zip(xy.tolist(), z.tolist(), land.tolist())])
+        return z
+
+
+def _top(tree, x, y, about, low):
+    """The height of what one stands on there, near a height it is known to be about, or low where there is only land."""
+    hit = [h.z for h in (tree.ray_cast((x + a, y + b, about + 1.2), (0, 0, -1), 2.6)[0] for a, b in ((-0.03, -0.02), (0.04, 0.03))) if h is not None]  # a sole bridges the gap between two planks
+    return max(hit, default=low)
+
+
 # ---------------------------------------------------------------- the ways
 
 def _walk(spec, a, paths, floor, seconds, cars, kerbs, taken):
@@ -356,14 +370,34 @@ def _walk(spec, a, paths, floor, seconds, cars, kerbs, taken):
                  {i: [(lo / k, hi / k) for lo, hi in v] for i, v in kerbs.items()}, None if taken is None else taken / k)
     if not got["n"]:
         return {**empty, "why": got["why"]}
-    at, rng = got["at"] * k, np.random.default_rng([seed, 11])
-    kin, rows = rng.random(), []
-    mates = _beside(got["group"], at)
-    for i in range(got["n"]):
-        tall = k * float(np.clip(rng.normal(1.0, 0.045), 0.9, 1.1))
-        r = G.steps(at[i], seconds, tall, floor[got["on"][i]], first=int(rng.integers(2)))
-        rows.append((r, tall, (kin + i * 0.6180339887) % 1, mates[i]))
-    return {"n": got["n"], "asked": asked, "why": got["why"], "at": at, "made": _ways(rows, seconds)}
+    at = got["at"] * k
+    return {"n": got["n"], "asked": asked, "why": got["why"], "at": at, "made": _ways(_feet(at, got["group"], got["on"], floor, k, seconds, seed), seconds)}
+
+
+def _feet(at, group, on, floor, k, seconds, seed):
+    """The steps of everybody, how tall they are, what tells them apart and the friend beside them. No two step in time."""
+    rng = np.random.default_rng([seed, 11])
+    kin, rows, seen = rng.random(), [], []
+    mates = _beside(np.asarray(group), at)
+    for i in range(len(at)):
+        tall, first = k * float(np.clip(rng.normal(1.0, 0.045), 0.9, 1.1)), int(rng.integers(2))
+        for turn in range(6):  # with the other foot first, then a little smaller, with shorter steps
+            size = tall * (1 - 0.02 * (turn // 2))
+            r = G.steps(at[i], seconds, size, floor[on[i]], first=(first + turn) % 2)
+            ahead = _stride(r["ankle"][:, 1] - r["ankle"][:, 0], np.cos(r["yaw"]), np.sin(r["yaw"]), size)
+            if all(np.abs(ahead - v).max() >= ALIKE for v in seen):
+                break
+        seen.append(ahead)
+        own = (kin + i * 0.6180339887) % 1
+        while mates[i] is not None and int(own * 11.9 % 1 * 4) == 1:  # who holds a phone out would have the hand in a friend's back
+            own = (own + 0.021) % 1
+        rows.append((r, size, own, mates[i]))
+    return rows
+
+
+def _stride(d, c, s, tall):
+    """How far the right foot is ahead of the left at each moment, for somebody 1.75 m tall."""
+    return (d[..., 0] * c + d[..., 1] * s) / tall
 
 
 def _beside(group, at):
@@ -418,9 +452,8 @@ def _measure(o, got):
     at, n = got["co"][:, :-1, :2], len(got["co"])
     seconds = F._setting(next(m for m in o.modifiers if m.type == "NODES"), "Round")
     c, s = got["faces"][:, ::3, 0], got["faces"][:, ::3, 1]
-    d = (got["foot_r"] - got["foot_l"])[:, ::3]
-    ahead = (d[..., 0] * c + d[..., 1] * s) / got["own"][:, ::3, 1]  # how far the right foot is ahead of the left
-    alike = [(i, j) for i in range(n) for j in range(i) if np.abs(ahead[i] - ahead[j]).max() < 0.05]
+    ahead = _stride((got["foot_r"] - got["foot_l"])[:, ::3], c, s, got["own"][:, ::3, 1])
+    alike = [(i, j) for i in range(n) for j in range(i) if np.abs(ahead[i] - ahead[j]).max() < ALIKE]
     v = np.linalg.norm(np.diff(got["co"][:, :, :2], axis=1), axis=2) * (at.shape[1] / seconds)
     longest = 0
     for row in v < 0.05:

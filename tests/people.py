@@ -5,6 +5,7 @@ that carries them stays where it is, and what is left of an artist's work after 
     "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/people.py -- [TestClass ...]
 """
 # proof: in-blender
+import itertools
 import sys
 import tempfile
 import unittest
@@ -104,6 +105,23 @@ class Solve(unittest.TestCase):
         self.assertTrue(got["why"])
         self.assertGreater(nearest(got["at"]), 2 * P.BODY)
 
+    def test_nobody_walks_on_the_heels_of_another(self):
+        """Two of 26 on a narrow path once went 0.85 m one behind the other, hand to back."""
+        got = P.plan([way("narrow", [-25, 0], [25, 0], half=0.8), way("cross", [0, -25], [3, 25])], seed=5, count=40, speed=1.3, seconds=60)
+        at = got["at"]
+        v = (np.roll(at, -1, 1) - np.roll(at, 1, 1)) * P.RATE / 2
+        fast = np.linalg.norm(v, axis=-1)
+        near = np.inf
+        for i, j in itertools.permutations(range(len(at)), 2):
+            if got["group"][i] == got["group"][j]:
+                continue
+            go = v[i] / np.maximum(fast[i], 1e-9)[:, None]
+            d = at[j] - at[i]
+            ahead, aside = (d * go).sum(-1), np.abs(d[:, 0] * go[:, 1] - d[:, 1] * go[:, 0])
+            near = min(near, ahead[(fast[i] > 0.7) & (aside < 0.4) & (ahead > 0)].min(initial=np.inf))
+        self.assertGreater(got["n"], 12)
+        self.assertGreater(near, 0.95)
+
     def test_the_same_request_gives_the_same_people_and_no_two_walk_alike(self):
         a, b = (P.plan(CROSS, seed=9, count=16, speed=1.35, seconds=120) for _ in range(2))
         np.testing.assert_array_equal(a["at"], b["at"])
@@ -132,12 +150,27 @@ class Steps(unittest.TestCase):
 
     def test_one_foot_is_always_down_and_both_when_they_stand(self):
         for q, r in zip(self.at, self.all):
-            self.assertTrue(r["down"].any(1).all())
+            self.assertTrue((r["down"][:-1] & r["down"][1:]).any(1).all())  # also between two moments that are kept
             fast = np.linalg.norm(np.roll(q, -1, 0) - q, axis=1) * P.RATE
             calm = np.array([fast[np.arange(i - 8, i + 9) % len(fast)].max() < 0.02 for i in range(len(fast))])
             k = np.flatnonzero(calm) * G.RATE // P.RATE
             self.assertGreater(len(k), 0)
             self.assertTrue(r["down"][k].all())
+
+    def test_a_gap_between_two_planks_does_not_let_a_foot_down(self):
+        planks = lambda xy: np.where(xy[:, 0] % 0.2 < 0.012, -0.9, 0.5)
+        for q in self.at[:6]:
+            r = G.steps(q, 120.0, floor=planks)
+            for side in (0, 1):
+                down = r["down"][:, side]
+                low = np.minimum(*(G.sole(r, side, 1.0, w)[down, 2] for w in ("heel", "ball")))
+                self.assertGreater(low.min(), 0.488)
+
+    def test_a_short_halt_at_the_end_of_the_round_is_no_hop(self):
+        got = P.plan([way("a", [-40, -27], [38, 20], half=0.75), way("b", [-4, -38], [-8, 38], half=1.5)], seed=3, count=29, speed=1.35, seconds=60)
+        for i, q in enumerate(got["at"]):
+            r = G.steps(q, 60.0, first=i % 2)
+            self.assertTrue((r["down"][:-1] & r["down"][1:]).any(1).all(), i)
 
     def test_legs_reach_their_feet_and_knees_never_snap_straight(self):
         for r, k in zip(self.all, self.tall):
@@ -166,12 +199,12 @@ class Steps(unittest.TestCase):
         self.assertTrue(0.5 < bent < 1.25, bent)
 
     def test_nobody_puts_a_foot_on_the_edge_of_a_kerb(self):
-        """A kerb 17 cm high and 14 cm wide with a road behind it: every print lies on one side of it, whole."""
-        def floor(xy):
-            x = np.abs(xy[:, 0] - 14) - 3.2
-            return np.where(x > 0.14, 0.0, np.where(x > 0, 0.17, 0.07))
+        """A kerb 17 cm high and 14 cm wide with a road behind it, straight across and aslant: every print lies on one side of it, whole."""
         crossed = 0
-        for i, (q, k) in enumerate(zip(self.at, self.tall)):
+        for (i, (q, k)), slant in itertools.product(enumerate(zip(self.at, self.tall)), (0.0, 1.0)):
+            def floor(xy):
+                x = np.abs((xy[:, 0] - 14) * np.cos(slant) + xy[:, 1] * np.sin(slant)) - 3.2
+                return np.where(x > 0.14, 0.0, np.where(x > 0, 0.17, 0.07))
             r = G.steps(q, 120.0, k, floor, first=i % 2)
             for side in (0, 1):
                 w = r["way"][:, side]
@@ -433,6 +466,30 @@ class Bridge(unittest.TestCase):
         self.assertTrue({r["id"]: r for r in call("world_state", world="Vale")["routes"]}["walk"]["bridges"])
         self.assertEqual(state()["count"], 6)
         feet_hold(self, range(5, 1440, 47))
+
+
+class Friends(unittest.TestCase):
+    """Everybody walks in twos and threes, on wide paths."""
+
+    @classmethod
+    def setUpClass(cls):
+        fresh(routes=[{**WALK, "width": 5}, {**LANE, "width": 5}], people=[{**FOLK, "count": 26, "together": 1}])
+        cls.got = ops_people._read(E.entity("Vale", "folk.ways"))
+
+    def test_no_two_friends_step_in_time(self):
+        self.assertGreater(state()["count"], 15)
+        self.assertEqual(state()["same_steps"], 0)
+        s = np.arange(480) / 480 * 2 * np.pi
+        at = np.array([np.column_stack([20 * np.cos(s), (12 + 0.8 * k) * np.sin(s)]) for k in range(4)])  # four abreast on the same clock
+        rows = ops_people._feet(at, [0, 0, 0, 0], ["walk"] * 4, {"walk": lambda xy: np.zeros(len(xy))}, 1.0, 60.0, 5)
+        ahead = [ops_people._stride(np.diff(r["ankle"], axis=1)[:, 0], np.cos(r["yaw"]), np.sin(r["yaw"]), tall) for r, tall, *_more in rows]
+        self.assertGreater(min(np.abs(ahead[i] - ahead[j]).max() for i in range(4) for j in range(i)), 0.05)
+
+    def test_who_is_with_friends_leaves_the_phone_in_the_pocket(self):
+        """One who held it out stood behind a friend and had the hand in the friend's backpack."""
+        kin, mate = self.got["own"][:, 0, 0], np.abs(self.got["own"][..., 2]).max(1) > 0
+        self.assertGreater(mate.sum(), 10)
+        self.assertFalse((np.floor(kin * 11.9 % 1 * 4) == 1)[mate].any())
 
 
 class Artist(unittest.TestCase):

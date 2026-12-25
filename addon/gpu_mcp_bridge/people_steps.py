@@ -66,7 +66,13 @@ def _stretches(speed, dt):
         return [(k, k + n)]
     if not on.any():
         return []
-    start = int(np.flatnonzero(~on)[0])
+    turned = np.flatnonzero(on & ~np.roll(on, 1))  # where somebody sets off
+    rest = [(int(np.argmax(np.roll(on, -i)[::-1])), int(i)) for i in turned]  # and how long they stood before that
+    longest, sets = max(rest)
+    if longest * dt < 0.4:
+        k = int(np.argmin(speed))
+        return [(k, k + n)]
+    start = (sets - longest) % n
     w = np.r_[False, np.roll(on, -start), False].astype(int)
     a, b = np.flatnonzero(np.diff(w) == 1), np.flatnonzero(np.diff(w) == -1)
     out = [[int(a[0]), int(b[0])]]
@@ -102,6 +108,7 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
     root: where the middle of the body is, on the ground; yaw: where it faces; hips: how high the hip joints are over the
     root; ankle [m, side, 3]; pitch and way of each foot; flex: how far the toes are bent up; down: which foot is on the ground; lands: every step."""
     floor = floor or (lambda xy: np.zeros(len(xy)))
+    exact = getattr(floor, "exact", floor)  # for where a foot is set down
     keep = round(seconds * RATE)
     n, dt = keep * FINE, seconds / (keep * FINE)
     p = H.soften(_resample(np.asarray(at, float), n), 0.1 / dt, True)
@@ -150,16 +157,16 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
         for j, (up, land) in enumerate(t, 1):
             side = (lead + j - 1) % 2
             if j > 1:
-                t[j - 1][0] = up = max(up, t[j - 2][1] + 0.02 / dt)  # never both in the air
+                t[j - 1][0] = up = max(up, t[j - 2][1] + 1.05 / RATE / dt)  # never both in the air, also between two moments that are kept
                 t[j - 1][1] = land = max(land, up + 0.22 / dt)
             xy, way = stand(when(j * each) if j <= on else b, side, WIDE if j < on else 0.09)
-            xy = _even(xy, way, tall, floor)
+            xy = _even(xy, way, side, tall, exact)
             lands.append({"side": side, "up": up, "land": land, "xy": xy, "way": way, "long": min(1.0, each / (0.68 * tall)), "pace": each})
     for q in lands:  # a stretch may go on into the next round
         r = math.floor(q["land"] / n)
         q["land"], q["up"], q["way"] = q["land"] - r * n, q["up"] - r * n, q["way"] - total * r
     lands.sort(key=lambda q: q["land"])
-    feet = [_foot([q for q in lands if q["side"] == side], n, dt, total, tall, floor, stand(0, side, 0.09)) for side in (0, 1)]
+    feet = [_foot([q for q in lands if q["side"] == side], n, dt, total, tall, floor, exact, stand(0, side, 0.09)) for side in (0, 1)]
     root, hips = _hips(p, yaw, feet, dt, tall, floor)
     turned = np.r_[yaw, yaw[0] + total]
     close = lambda x: np.concatenate([x, x[:1]])[::FINE]
@@ -170,24 +177,33 @@ def steps(at, seconds, tall=1.0, floor=None, first=0):
             "lands": [{"side": q["side"], "t": q["land"] * dt, "at": [*q["xy"]], "way": q["way"]} for q in lands]}
 
 
-def _even(xy, way, tall, floor):
-    """The nearest place ahead or behind where the whole shoe finds even ground, so that nobody treads on the edge of a kerb or a step."""
+_SHIFTS = np.array(sorted(((f * 0.03, o * 0.03) for f in range(-8, 9) for o in range(-1, 6)), key=lambda v: (math.hypot(v[0], 1.5 * v[1]), v)))  # ahead and outwards, the least first
+
+
+_PATCH = np.array([-0.02, 0.0, 0.02])
+
+
+def _even(xy, way, side, tall, floor):
+    """The nearest place ahead, behind or a little outwards where the whole shoe finds even ground, so that nobody treads on the edge of a kerb or a step."""
     fwd = np.array([math.cos(way), math.sin(way)])
     along = np.linspace(-HEEL - 0.03, REACH + 0.085, 8) * tall
-    right = np.array([fwd[1], -fwd[0]]) * 0.035 * tall
-    shifts = np.array([0.0, *(s * k * 0.03 for k in range(1, 9) for s in (1, -1))]) * tall
+    right = np.array([fwd[1], -fwd[0]])
+    shifts = _SHIFTS[:, :1] * fwd * tall + _SHIFTS[:, 1:] * right * (tall if side else -tall)
     best, least = xy, math.inf
     for few in (shifts[:1], shifts[1:]):
-        at = xy + fwd * (few[:, None, None] + along[None, :, None]) + right * np.array([-1.0, 1.0])[:, None, None, None]
-        z = floor(at.reshape(-1, 2)).reshape(2, len(few), -1).transpose(1, 0, 2)
+        at = xy + few[:, None] + fwd * along[None, :, None] + right * 0.058 * tall * np.array([-1.0, 0.0, 1.0])[:, None, None, None]
+        z = floor(at.reshape(-1, 2)).reshape(3, len(few), -1).transpose(1, 0, 2)
+        most = np.median(z, (1, 2), keepdims=True)
+        gap = z < most - 0.3
+        z = np.where(gap & (gap.mean((1, 2), keepdims=True) <= 0.25), most, z)  # between two planks
         mid = z.mean(1)
         tilt = ((mid - mid.mean(1, keepdims=True)) * (along - along.mean())).sum(1) / ((along - along.mean()) ** 2).sum()
         off = np.abs(z - z.mean((1, 2))[:, None, None] - tilt[:, None, None] * (along - along.mean())).max((1, 2)) + np.maximum(np.abs(tilt) - 0.5, 0)
         good = np.flatnonzero(off < 0.02)
         if len(good):
-            return xy + fwd * few[good[0]]
+            return xy + few[good[0]]
         if off.min() < least:
-            least, best = float(off.min()), xy + fwd * few[int(off.argmin())]
+            least, best = float(off.min()), xy + few[int(off.argmin())]
     return best
 
 
@@ -200,18 +216,19 @@ def _share(each, tall):
 _ROLLS = {}
 
 
-def _foot(rows, n, dt, total, tall, floor, rest):
+def _foot(rows, n, dt, total, tall, floor, exact, rest):
     """One foot at every fine moment."""
     t = np.arange(n, dtype=float)
     if not rows:
         xy, way = rest
-        z = float(floor(np.array([xy]))[0])
+        z = float(exact(np.array([xy]))[0])
         return {"ankle": np.tile([*xy, z + ANKLE * tall], (n, 1)), "pitch": np.zeros(n), "way": np.full(n, way), "flex": np.zeros(n), "down": np.ones(n, bool)}
     m = len(rows)
     prints = []
     for q in rows:
         fwd = np.array([math.cos(q["way"]), math.sin(q["way"])])
-        z = floor(np.array([q["xy"] - fwd * HEEL * tall, q["xy"] + fwd * REACH * tall]))
+        under = q["xy"] + fwd * np.array([-HEEL, REACH])[:, None, None] * tall + fwd * _PATCH[:, None] * tall
+        z = exact(under.reshape(-1, 2)).reshape(2, -1).max(1)  # a sole lies over the gap between two planks
         slope = math.atan2(z[1] - z[0], (HEEL + REACH) * tall)
         prints.append((q["xy"], q["way"], float(z[0] + (z[1] - z[0]) * HEEL / (HEEL + REACH)), slope))
     key = round(float(np.median([q["pace"] for q in rows])) / tall, 1)

@@ -13,6 +13,7 @@ RATE = 8  # moments kept per second
 BODY = 0.26  # half the width of the shoulders
 CLEAR = 0.12  # air between two people at least
 STEP = 0.72  # metres a step takes at a normal pace, for somebody 1.75 m tall
+AHEAD = 1.55  # how many times more room somebody who walks needs ahead and behind, for legs and arms
 START = 0.9  # m/s2, how gently one sets off and stops
 SLOT = 0.95  # from one to the next in a queue
 BESIDE = 0.78  # from one friend to the next
@@ -53,12 +54,12 @@ def dodge(way, along, side, low, high, mates, others, room, cars, car):
     m, bins = len(s), np.arange(-12, 13) * 0.14
     lat = o[:, None] + bins
     bad = (lat < low) | (lat > high)
-    near = [q[::k] for q in others]
+    near = [(q[::k], w[::k]) for q, w in zip(others, heading(others))] if len(others) else []
+    own = heading(way.at(along, side))[::k]
     for j in range(mates):
         p = way.at(np.repeat(s, len(bins)), (lat - j * BESIDE).ravel()).reshape(m, len(bins), 2)
-        for q in near:
-            d = p - q[:, None]
-            bad |= (d ** 2).sum(-1) < (room + 0.05) ** 2
+        for q, w in near:
+            bad |= apart(p - q[:, None], own[:, None], w[:, None]) < (room + 0.05) ** 2
         if cars:
             bad |= np.stack([~off_the_cars(p[:, i], [c[::k] for c in cars], car) for i in range(len(bins))], 1)
     first = int(np.argmin(np.where(bad[0], 99, np.abs(bins))))
@@ -123,12 +124,28 @@ def place(p, s, u):
     return np.column_stack([np.interp(u % s[-1], s, p[:, c]) for c in (0, 1)])
 
 
+def heading(at):
+    """Where each goes at each moment of a closed round, shorter the slower they go: nothing below 0.4 m/s, one from 0.8 on."""
+    v = (np.roll(at, -1, -2) - np.roll(at, 1, -2)) * (RATE / 2)
+    fast = np.sqrt((v ** 2).sum(-1))
+    return v * (np.clip(fast / 0.4 - 1, 0, 1) / np.maximum(fast, 1e-9))[..., None]
+
+
+def apart(d, *ways):
+    """How far apart two are, squared, for steps from one to the other: what lies along the way of one who walks counts less."""
+    flat = (d ** 2).sum(-1)
+    return flat - (1 - 1 / AHEAD ** 2) * np.maximum.reduce([(d * w).sum(-1) ** 2 for w in ways])
+
+
 def clear(at, others, room):
     """Whether somebody keeps clear of all others all the time."""
     if not len(others):
         return True
     d = others - at[None]
-    return bool((d[..., 0] ** 2 + d[..., 1] ** 2).min() > room * room)
+    if (d ** 2).sum(-1).min() <= room * room:
+        return False
+    close = ((d ** 2).sum(-1) < (AHEAD * room) ** 2).any(1)
+    return not close.any() or bool(apart(d[close], heading(at), heading(others[close])).min() > room * room)
 
 
 def off_the_cars(at, cars, car):
@@ -249,7 +266,7 @@ def _queue(q, ways, v, seconds, t, others, cars, car, room, rng):
             shift = len(t) / people
             idx = [(np.arange(len(t)) - round(i * shift)) % len(t) for i in range(people)]
             all_ = [(at[i], run[i]) for i in idx]
-            if all(clear(all_[0][0], a[0][None], room) and True for a in all_[1:]) and all(clear(a[0], others, room) and (not cars or off_the_cars(a[0], cars, car).all()) for a in all_):
+            if all(((all_[0][0] - a[0]) ** 2).sum(-1).min() > room * room for a in all_[1:]) and all(clear(a[0], others, room) and (not cars or off_the_cars(a[0], cars, car).all()) for a in all_):
                 return all_, float(long[-1] + SLOT * (n - 1)), every
     return None
 
