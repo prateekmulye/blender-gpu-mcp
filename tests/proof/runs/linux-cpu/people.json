@@ -1,0 +1,143 @@
+{
+ "suite": "tests/people.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/people.py",
+ "date": "2026-12-25 01:56 UTC",
+ "seconds": 319,
+ "commit": "c06bca487704",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "10a19172479ef845",
+ "product": "1d2af9a588c5caf3",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Two crossing paths and a queue are solved without anybody touching: over a whole round the drawn bodies of all people stay apart at 90 moments",
+   "line": "self.assertEqual(touching(drawn(f)), [], f)",
+   "times": 90,
+   "checks": [
+    {
+     "what": "touching(drawn(f))",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "Nobody is stuck: on two crossing paths everybody goes at least 5 m from where they began and is back at the end of the round",
+   "line": "self.assertGreater(np.linalg.norm(got[\"at\"][k] - got[\"at\"][k][:1], axis=-1).max(), 5)",
+   "times": 20,
+   "checks": [
+    {
+     "what": "np.linalg.norm(got['at'][k] - got['at'][k][:1], axis=-1).max()",
+     "measured": 14.0331,
+     "is": ">",
+     "limit": 5
+    }
+   ]
+  },
+  {
+   "claim": "A queue moves up one by one, and everybody in it gets their turn",
+   "line": "self.assertTrue(((d < 0.3).any(1)).all(), \"everybody gets his turn\")",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "The world tells how close two people ever come, middle to middle, who never moves and who steps in time with another",
+   "line": "self.assertEqual((got[\"never_move\"], got[\"same_steps\"], got[\"round_s\"]), (0, 0, 60))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(got['never_move'], got['same_steps'], got['round_s'])",
+     "measured": [
+      0,
+      0,
+      60.0
+     ],
+     "is": "==",
+     "limit": [
+      0,
+      0,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "People cross a road only when no car is near: nobody touches a car at 180 moments of a round",
+   "line": "self.assertEqual(touching(folk, cars), [], f)",
+   "times": 180,
+   "checks": [
+    {
+     "what": "touching(folk, cars)",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "The foot that carries moves less than 4 mm from one frame to the next, on earth, on a road and on a bridge",
+   "line": "case.assertLess(best, 0.004, (f, k))",
+   "times": 759,
+   "checks": [
+    {
+     "what": "best",
+     "measured": 0.00267253,
+     "is": "<",
+     "limit": 0.004
+    }
+   ]
+  },
+  {
+   "claim": "Nobody treads on the edge of a kerb",
+   "line": "self.assertLess(np.ptp(under, axis=0).max(initial=0), 0.01)",
+   "times": 68,
+   "checks": [
+    {
+     "what": "np.ptp(under, axis=0).max(initial=0)",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.01
+    }
+   ]
+  },
+  {
+   "claim": "Knees bend forward only",
+   "line": "self.assertGreater(off[:2] @ way, -0.02)",
+   "times": 512,
+   "checks": [
+    {
+     "what": "off[:2] @ way",
+     "measured": 0.0290994,
+     "is": ">",
+     "limit": -0.02
+    }
+   ]
+  },
+  {
+   "claim": "A frame with people opened alone is exactly the frame seen when playing in a row",
+   "line": "np.testing.assert_array_equal(v[0], rows[f][k][0])",
+   "times": 32,
+   "checks": []
+  },
+  {
+   "claim": "Where not everybody finds room there are fewer, and the plan says how many",
+   "line": "self.assertIn(f\"{n} of 80\", \" \".join(got[\"notes\"]))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A change of the light after a path was moved touches nobody",
+   "line": "self.assertNotIn(\"folk\", str(got[\"update\"]))",
+   "times": 3,
+   "checks": []
+  }
+ ]
+}

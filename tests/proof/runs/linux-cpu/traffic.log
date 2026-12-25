@@ -1,3 +1,5 @@
+test_a_change_of_light_later_asks_nothing_about_the_cars (__main__.Artist.test_a_change_of_light_later_asks_nothing_about_the_cars)
+What the cars drive on is read from the plan the first time and from the scene the next: both must say the same. ... ok
 test_a_moved_road_takes_the_cars_along (__main__.Artist.test_a_moved_road_takes_the_cars_along) ... ok
 test_a_reshaped_body_is_driven_by_all_and_kept (__main__.Artist.test_a_reshaped_body_is_driven_by_all_and_kept) ... ok
 test_a_way_kept_by_hand_keeps_its_tables (__main__.Artist.test_a_way_kept_by_hand_keeps_its_tables)
@@ -27,7 +29,7 @@ test_more_than_fit_says_how_many (__main__.Refuses.test_more_than_fit_says_how_m
 test_roads_that_run_on_top_of_each_other_are_named (__main__.Refuses.test_roads_that_run_on_top_of_each_other_are_named) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 57.245s
+Ran 27 tests in 43.389s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

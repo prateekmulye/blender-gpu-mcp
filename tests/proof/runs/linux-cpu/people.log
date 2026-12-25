@@ -1,0 +1,62 @@
+test_a_change_of_light_later_asks_nothing_about_them (__main__.Artist.test_a_change_of_light_later_asks_nothing_about_them) ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes:
+ok
+test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept (__main__.Artist.test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept) ... ok
+test_a_moved_path_takes_the_people_along (__main__.Artist.test_a_moved_path_takes_the_people_along) ... ok
+test_a_way_bent_by_hand_is_kept (__main__.Artist.test_a_way_bent_by_hand_is_kept) ... ok
+test_removed_people_leave_nothing (__main__.Artist.test_removed_people_leave_nothing) ... ok
+test_two_lists_share_a_path_and_never_meet (__main__.Artist.test_two_lists_share_a_path_and_never_meet) ... ok
+test_what_does_not_concern_them_leaves_them_alone (__main__.Artist.test_what_does_not_concern_them_leaves_them_alone) ... ok
+test_who_has_no_room_is_told (__main__.Artist.test_who_has_no_room_is_told) ... ok
+test_wrong_wishes_are_refused_in_words (__main__.Artist.test_wrong_wishes_are_refused_in_words) ... ok
+test_feet_stand_on_the_bridge (__main__.Bridge.test_feet_stand_on_the_bridge) ... ok
+test_every_point_belongs_to_the_bones_beside_it (__main__.Figure.test_every_point_belongs_to_the_bones_beside_it) ... ok
+test_it_stands_on_the_ground_and_faces_the_right_way (__main__.Figure.test_it_stands_on_the_ground_and_faces_the_right_way) ... ok
+test_its_skins_are_closed_and_face_out (__main__.Figure.test_its_skins_are_closed_and_face_out) ... ok
+test_no_two_friends_step_in_time (__main__.Friends.test_no_two_friends_step_in_time) ... ok
+test_who_is_with_friends_leaves_the_phone_in_the_pocket (__main__.Friends.test_who_is_with_friends_leaves_the_phone_in_the_pocket)
+One who held it out stood behind a friend and had the hand in the friend's backpack. ... ok
+test_a_change_of_light_later_leaves_who_waits_for_cars_alone (__main__.Road.test_a_change_of_light_later_leaves_who_waits_for_cars_alone) ... ok
+test_a_round_of_the_cars_with_half_seconds_fits_too (__main__.Road.test_a_round_of_the_cars_with_half_seconds_fits_too) ... ok
+test_cars_changed_by_hand_are_looked_at_again (__main__.Road.test_cars_changed_by_hand_are_looked_at_again) ... ok
+test_nobody_is_run_over (__main__.Road.test_nobody_is_run_over) ... ok
+test_the_foot_that_carries_stays_also_on_the_road (__main__.Road.test_the_foot_that_carries_stays_also_on_the_road) ... ok
+test_their_round_must_fit_that_of_the_cars (__main__.Road.test_their_round_must_fit_that_of_the_cars) ... ok
+test_they_do_not_walk_among_the_cars (__main__.Road.test_they_do_not_walk_among_the_cars) ... ok
+test_a_path_too_short_to_walk_on_takes_nobody (__main__.Solve.test_a_path_too_short_to_walk_on_takes_nobody) ... ok
+test_a_queue_moves_up_one_by_one (__main__.Solve.test_a_queue_moves_up_one_by_one) ... ok
+test_a_short_path_is_not_empty_because_all_stand_at_its_ends (__main__.Solve.test_a_short_path_is_not_empty_because_all_stand_at_its_ends) ... ok
+test_friends_walk_together (__main__.Solve.test_friends_walk_together) ... ok
+test_nobody_jumps_or_runs (__main__.Solve.test_nobody_jumps_or_runs) ... ok
+test_nobody_walks_on_the_heels_of_another (__main__.Solve.test_nobody_walks_on_the_heels_of_another)
+Two of 26 on a narrow path once went 0.85 m one behind the other, hand to back. ... ok
+test_the_same_request_gives_the_same_people_and_no_two_walk_alike (__main__.Solve.test_the_same_request_gives_the_same_people_and_no_two_walk_alike) ... ok
+test_they_stay_on_their_path (__main__.Solve.test_they_stay_on_their_path) ... ok
+test_they_wait_for_the_cars (__main__.Solve.test_they_wait_for_the_cars) ... ok
+test_too_many_are_told (__main__.Solve.test_too_many_are_told) ... ok
+test_two_crossing_paths_and_a_queue_never_touch_and_never_stick (__main__.Solve.test_two_crossing_paths_and_a_queue_never_touch_and_never_stick) ... ok
+test_a_foot_that_stands_stays_where_it_is (__main__.Steps.test_a_foot_that_stands_stays_where_it_is) ... ok
+test_a_gap_between_two_planks_does_not_let_a_foot_down (__main__.Steps.test_a_gap_between_two_planks_does_not_let_a_foot_down) ... ok
+test_a_short_halt_at_the_end_of_the_round_is_no_hop (__main__.Steps.test_a_short_halt_at_the_end_of_the_round_is_no_hop) ... ok
+test_feet_are_on_the_ground_or_above_it (__main__.Steps.test_feet_are_on_the_ground_or_above_it) ... ok
+test_legs_reach_their_feet_and_knees_never_snap_straight (__main__.Steps.test_legs_reach_their_feet_and_knees_never_snap_straight) ... ok
+test_nobody_puts_a_foot_on_the_edge_of_a_kerb (__main__.Steps.test_nobody_puts_a_foot_on_the_edge_of_a_kerb)
+A kerb 17 cm high and 14 cm wide with a road behind it, straight across and aslant: every print lies on one side of it, whole. ... ok
+test_nothing_jerks (__main__.Steps.test_nothing_jerks) ... ok
+test_one_foot_is_always_down_and_both_when_they_stand (__main__.Steps.test_one_foot_is_always_down_and_both_when_they_stand) ... ok
+test_steps_are_as_long_and_as_quick_as_people_take_them (__main__.Steps.test_steps_are_as_long_and_as_quick_as_people_take_them) ... ok
+test_the_round_closes (__main__.Steps.test_the_round_closes) ... ok
+test_toes_bend_and_never_go_into_the_ground (__main__.Steps.test_toes_bend_and_never_go_into_the_ground) ... ok
+test_a_frame_opened_alone_is_the_same_and_the_round_closes (__main__.World.test_a_frame_opened_alone_is_the_same_and_the_round_closes) ... ok
+test_knees_bend_forward_only (__main__.World.test_knees_bend_forward_only)
+The trousers at the knee are ahead of the line from hip to ankle, seen the way the body goes. ... ok
+test_no_two_people_touch_in_the_whole_round (__main__.World.test_no_two_people_touch_in_the_whole_round) ... ok
+test_the_foot_that_carries_stays_where_it_is (__main__.World.test_the_foot_that_carries_stays_where_it_is) ... ok
+test_the_numbers_are_told (__main__.World.test_the_numbers_are_told) ... ok
+test_they_do_not_all_look_alike (__main__.World.test_they_do_not_all_look_alike) ... ok
+
+----------------------------------------------------------------------
+Ran 50 tests in 317.556s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
