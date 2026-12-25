@@ -1,13 +1,13 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene 0.7 s: {"ok":true}
-ok  world_apply 14.7 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":374696,"triangles_before":0},"create":["ground","road.surface","cars.body","cars.ways","folk.
+ok  world_apply 12.6 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":374696,"triangles_before":0},"create":["ground","road.surface","cars.body","cars.ways","folk.
 ok  world_state 0.0 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"relief":0.8,"ridge":0},"light":{"direction":200,"elevation":40,"haze":1,"sky":tru
 ok  save_blend 0.0 s: {"output":"1-made.blend"}
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 8.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"people.png","samples":16
+ok  render 7.6 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"people.png","samples":16
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.0 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (4 s ago, 8 objects).
-ok  world_apply 4.4 s: {"because":{"ground":["season"]},"changed":true,"conflicts":[],"cost":{"triangles_after":374696,"triangles_before":374696},"create":[],"notes":[],"pla
+ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (4 s ago, 8 objects).
+ok  world_apply 3.3 s: {"because":{"ground":["season"]},"changed":true,"conflicts":[],"cost":{"triangles_after":374696,"triangles_before":374696},"create":[],"notes":[],"pla
 ok  save_blend 0.0 s: {"output":"3-kept.blend"}
 ok  world_apply 1.6 s: {"because":{"folk.ways":["folk"]},"changed":true,"conflicts":[],"cost":{"triangles_after":302024,"triangles_before":374696},"create":[],"notes":["10 o
 ok  save_blend 0.0 s: {"output":"4-slower.blend"}
