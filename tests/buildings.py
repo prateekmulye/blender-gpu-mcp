@@ -290,6 +290,25 @@ class Rules(Fresh):
         self.assertTrue(c.hide_render)
         self.assertLess(len(c.data.vertices), 400)
 
+    def test_the_front_door_is_measured_and_a_too_low_one_is_named(self):
+        call("building_make", id="home", style="house", at=[0, 0], turn=35)
+        call("building_make", id="hut", style="shed", at=[30, 0])
+        r = call("building_check", id="home")
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertNotIn("note", r["front_door"])
+        frame = part("home.front.1.0.door")
+        p = np.array([v.co[:] for v in frame.data.vertices])
+        self.assertTrue(0.8 < r["front_door"]["clear_width"] < np.ptp(p[:, 0]), r["front_door"])
+        self.assertTrue(1.9 < r["front_door"]["clear_height"] < 2.2, r["front_door"])
+        self.assertIn("duck", call("building_check", id="hut")["front_door"]["note"])
+        for v in frame.data.vertices:  # somebody pulls the frame down
+            v.co.z -= 0.6
+        frame.data.update()
+        bpy.context.view_layer.update()
+        r = call("building_check", id="home")
+        self.assertIn(("door_too_small", "home.front.1.0.door"), {(q["kind"], q["about"]) for q in r["problems"]})
+        self.assertLess(r["front_door"]["clear_height"], 1.6)
+
     def test_openings_colors_and_going_back_to_the_rules(self):
         call("building_make", id="a", style="cottage", at=[0, 0])
         self.assertIsNotNone(part("a.front.1.1.window"))

@@ -60,9 +60,9 @@ STYLES = {
 WHITE = (0.60, 0.61, 0.62)
 CONSTRUCTIONS = {
     "joinery": {"walls": "lattice", "frame": "timber", "post": 0.16, "roof": "hipgable", "pitch": 34.0, "eave": 1.0, "curve": 0.25, "lift": 0.2, "cover": "barrel", "door": ("lattice", "lattice"), "window": "lattice",
-                "jetty": True, "shutters": False, "shopfront": False, "kin": ("temple", "pagoda", "teahouse"),
+                "shutters": False, "shopfront": False, "kin": ("temple", "pagoda", "teahouse"),
                 "colors": {"wood": (0.10, 0.058, 0.032), "wall": (0.60, 0.53, 0.41), "roof": (0.075, 0.072, 0.072), "door": INK, "stone": (0.25, 0.24, 0.22), "trim": (0.10, 0.058, 0.032)}},
-    "timber_frame": {"walls": "plaster", "frame": "timber", "post": 0.16, "pitch": 46.0, "eave": 0.45, "curve": 0.0, "lift": 0.0, "cover": "plain", "door": ("plank", "barn"), "window": "casement", "jetty": True,
+    "timber_frame": {"walls": "plaster", "frame": "timber", "post": 0.16, "pitch": 46.0, "eave": 0.45, "curve": 0.0, "lift": 0.0, "cover": "plain", "door": ("plank", "barn"), "window": "casement",
                      "kin": ("house", "cottage", "shop"), "colors": BASE["colors"]},
     "stone": {"walls": "stone", "frame": "masonry", "post": 0.16, "pitch": 44.0, "eave": 0.3, "curve": 0.0, "lift": 0.0, "cover": "shingle", "door": ("plank", "barn"), "window": "casement", "shutters": False, "finish": {"wall": "masonry"},
               "colors": {"wood": (0.075, 0.045, 0.028), "wall": (0.33, 0.30, 0.25), "roof": (0.085, 0.09, 0.10), "door": (0.10, 0.035, 0.025), "stone": (0.27, 0.25, 0.215), "trim": (0.42, 0.385, 0.32)}},
@@ -72,7 +72,7 @@ CONSTRUCTIONS = {
     "adobe": {"walls": "adobe", "frame": "plain", "post": 0.2, "roof": "flat", "eave": 0.2, "cover": "plain", "door": ("plank", "barn"), "window": "deep", "skirts": False, "shutters": False, "shopfront": False,
               "finish": {"wall": "adobe", "brick": "adobe", "masonry": "adobe", "straw": "tile"},
               "colors": {"wood": (0.13, 0.078, 0.045), "wall": (0.50, 0.285, 0.155), "roof": (0.36, 0.17, 0.09), "door": (0.045, 0.17, 0.19), "stone": (0.42, 0.27, 0.165), "trim": (0.47, 0.27, 0.15)}},
-    "hull": {"walls": "panel", "frame": "ribs", "post": 0.22, "roof": "gable", "pitch": 22.0, "eave": 0.18, "curve": -0.9, "lift": 0.0, "cover": "plate", "door": ("hatch", "hatch"), "window": "porthole", "shutters": False, "shopfront": False,
+    "hull": {"walls": "panel", "frame": "ribs", "post": 0.2, "roof": "gable", "pitch": 22.0, "eave": 0.18, "curve": -0.9, "lift": 0.0, "cover": "plate", "door": ("hatch", "hatch"), "window": "porthole", "shutters": False, "shopfront": False,
              "finish": {"timber": "enamel", "timber_upright": "enamel", "board": "enamel", "board_upright": "enamel", "oak": ("enamel", WHITE), "oak_upright": ("enamel", WHITE), "masonry": "panel", "brick": "panel", "wall": "panel",
                         "lime": ("panel", WHITE), "tile": "panel", "straw": "panel", "paving": ("panel", (0.20, 0.21, 0.225)), "paper": ("enamel", WHITE)},
              "colors": {"wood": (0.24, 0.255, 0.275), "wall": (0.58, 0.60, 0.62), "roof": (0.44, 0.46, 0.48), "door": (0.60, 0.235, 0.035), "stone": (0.17, 0.18, 0.195), "trim": (0.66, 0.38, 0.05)}},
@@ -100,6 +100,14 @@ def way(b, like):
     return None if row is None or like["walls"] == "open" or b["style"] in row.get("kin", ()) else row
 
 
+def dress(name):
+    """What the things of a town and its open stalls become where the houses are built this way: the same shapes, but no wood or cobbles in a hull."""
+    row = CONSTRUCTIONS.get(name, {})
+    hue = {"timber": "wood", "timber_upright": "wood", "board": "wood", "board_upright": "wood", "masonry": "stone"}
+    out = {k: v if isinstance(v, tuple) else (v, row["colors"][hue[k]]) for k, v in row.get("finish", {}).items() if isinstance(v, tuple) or k in hue}
+    return {**out, "straw": ("cloth", row["colors"]["trim"])} if name == "hull" else out  # a load under a tarpaulin instead of hay
+
+
 def colours(b, like, row=None):
     """The colours of a building before anybody chose one: those of its style or its way of building, in the palette of its world."""
     out = {**like["colors"], **(row or {}).get("colors", {})}
@@ -114,7 +122,7 @@ def _built(like, b, row):
     """A style built another way. What was asked for this building by name wins."""
     s = dict(like)
     for k, v in row.items():
-        if k not in ("colors", "finish", "door", "jetty", "kin", "roof", "eave") and b.get(k) is None:
+        if k not in ("colors", "finish", "door", "kin", "roof", "eave") and b.get(k) is None:
             s[k] = v
     if b.get("door") is None:
         s["door"] = row["door"][like["door"] == "barn"]
@@ -123,8 +131,6 @@ def _built(like, b, row):
     if s["roof"] == "shed":  # one slope over the whole depth: steep or bent it would tower
         for k in ("pitch", "curve", "lift"):
             s[k] = like[k] if b.get(k) is None else s[k]
-    if b.get("inset") is None and s["inset"] < 0 and not row.get("jetty"):
-        s["inset"] = 0.0
     if b.get("eave") is None:  # as wide as leaves room to walk out under it
         s["eave"] = min(row["eave"], max((float(s["height"]) - 2.12) / math.tan(math.radians(float(s["pitch"]))), 0.15))
     return s
@@ -142,7 +148,7 @@ def lines(n, bay, half=None):
 class Plan:
     """A building worked out: every number its parts are made from, in its own frame (front towards -Y, ground at 0)."""
 
-    def __init__(self, b, seed=1):
+    def __init__(self, b, seed=1, twin=None):
         s = style(b["style"])
         for k, v in b.items():
             if v is not None and k in s and k != "colors":
@@ -150,12 +156,14 @@ class Plan:
         row = way(b, s)
         self.way, self.twin = b["construction"] if row else None, None
         if row:  # the same building without it says what every bay holds and how the rooms are cut
-            self.twin = Plan({**b, "construction": None, "inside": "rooms" if b.get("inside") == "furnished" else b.get("inside")}, seed)
+            self.twin = twin or Plan({**b, "construction": None, "inside": "rooms" if b.get("inside") == "furnished" else b.get("inside")}, seed)
             tones, s = colours(b, s, row), _built(s, b, row)
         else:
             tones = colours(b, s)
         self.s, self.b, self.id, self.seed = s, b, b["id"], seed
-        self.finish = dict(row.get("finish", {})) if row else {}
+        self.finish = dict(row.get("finish", {})) if row else dress(b.get("construction")) if s["walls"] == "open" else {}
+        if not row and (b["colors"] or {}).get("wood"):  # a colour you chose is the colour it gets
+            self.finish = {k: v[0] if k.startswith(("timber", "board")) else v for k, v in self.finish.items()}
         for k, names in (("walls", {"plaster": ("wall",), "lattice": ("wall",), "brick": ("brick",), "stone": ("masonry",), "plank": ("board", "board_upright")}), ("cover", {"thatch": ("straw",), "barrel": ("tile",), "plain": ("tile",), "shingle": ("tile",)})):
             for name in names.get(b.get(k), ()):
                 self.finish.pop(name, None)  # asked for by name, so it stays what it is
@@ -190,6 +198,19 @@ class Plan:
         n, half, out = (self.nx, a, c) if name in ("front", "back") else (self.ny, c, a)
         x, k = lines(n, self.bay, half)
         return half, out, x, k
+
+    def differs(self, old):
+        """What this way of building takes from the rooms and windows of the same building before: the floor area then and now, and the bays that lost their window."""
+        area = lambda p: sum(r.area for r in p.inside.rooms()) if p.inside else 0.0
+        lost = []
+        if (self.nx, self.ny, self.storeys) == (old.nx, old.ny, old.storeys):
+            for st in range(self.storeys):
+                for side in ("front", "back", "left", "right"):
+                    for i, k in enumerate(self.side(side, st)[3]):
+                        a = old.opening(side, st, i)
+                        if a and a["kind"] == "window" and self.kind(side, st, k) == "window" and self.opening(side, st, i) is None:
+                            lost.append(f"{side}.{st + 1}.{k}")
+        return area(old), area(self), lost
 
     def _door_bay(self):
         for o in self.b["openings"]:
@@ -248,6 +269,9 @@ class Plan:
             w, lo, hi = {"lattice": (clear, 0.55 if side == "front" else 0.9, self.high - 0.75), "casement": (min(clear, 1.15), 0.92, 2.12), "shutter": (min(clear, 1.05), 1.0, 2.05),
                          "sash": (min(clear, 1.08), 0.72, min(2.5, top)), "shop": (clear * 0.96, 0.62, min(2.2, top)),
                          "grid": (min(clear * 0.92, 1.9), 0.95, min(2.6, top)), "deep": (min(clear, 0.78), 1.1, 1.98), "porthole": (min(clear, 0.86), 1.05, 1.91)}[kit]
+        was = self.twin.opening(side, storey, i) if self.twin else None
+        if was and kind == "door":  # one walks through the same doorway, whatever it is made of
+            w, hi, top = min(was["w"], clear), was["hi"], was["hi"]
         hi = min(hi, top)
         lo = min(lo, hi - 0.4)
         at, w = (x[i] + x[i + 1]) / 2, max(w, 0.45)
@@ -258,6 +282,9 @@ class Plan:
                 return None
             w = min(w, max(room - max(self.s["post"], 0.12), 0.45))
             at = float(np.clip(at, -free + w / 2, free - w / 2))
+            for u0, u1 in self.inside.leaves_by(side, storey) if self.inside and kind == "window" else ():
+                if u0 < at + w / 2 + 0.04 and u1 > at - w / 2 - 0.04:  # no wider than leaves the open door of a room beside it
+                    w = max(2 * max(u0 - at, at - u1) - 0.08, 0.45)
         return {"k": k, "kind": kind, "at": at, "w": w, "lo": lo, "hi": hi, "kit": kit}
 
     # ------------------------------------------------ roofs

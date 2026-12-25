@@ -45,6 +45,14 @@ WHOLE = {"temple": "shrine", "pagoda": "shrine", "teahouse": "tearoom", "barn": 
 OPEN_ROOF = ("temple", "teahouse", "barn", "shed", "workshop")  # no ceiling under the roof of these
 
 
+def leaf_foot(w):
+    """The hinge of the leaf in a wall between two rooms, and which way the wall runs, in radians."""
+    a, u = math.radians(w["turn"]), -w["hand"] * (DOOR[0] / 2 - 0.052)
+    x, y = (w["at"], w["door"]) if w["way"] == "x" else (w["door"], w["at"])
+    off = THICK / 2 - 0.022
+    return x + w["face"][0] * off + u * math.cos(a), y + w["face"][1] * off + u * math.sin(a), a
+
+
 class Stair:
     """Two flights side by side with a landing between them. It begins and ends at the same place, so one floor's stands on the next."""
 
@@ -162,6 +170,21 @@ class Inside:
         if c and side == "left" and c["face"] == (1, 0):
             return c["y"] - 0.31 < -x0 and c["y"] + 0.31 > -x1
         return False
+
+    def leaves_by(self, side, st):
+        """Where the open leaves of inside doors stand close behind an outer wall, along that wall."""
+        turn, far = math.radians(-B.TURN[side]), self.p.side(side, st)[1]
+        for w in self.walls:
+            if w["st"] != st or w["door"] is None:
+                continue
+            x, y, a = leaf_foot(w)
+            b = a + math.radians(w["hand"] * max(self.p.b["ajar"], 84.0))
+            s = -w["hand"]
+            ends = np.array([(x, y), (x - s * DOOR[0] * math.cos(b), y - s * DOOR[0] * math.sin(b))])
+            u = ends @ [math.cos(turn), -math.sin(turn)]
+            v = ends @ [math.sin(turn), math.cos(turn)] + far  # metres in from the face of the wall
+            if v.min() < self.p.thick + 0.3:
+                yield float(u.min()) - 0.04, float(u.max()) + 0.04
 
     # ------------------------------------------------ rooms
 

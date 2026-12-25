@@ -70,7 +70,7 @@ fn xy(what: &str) -> Value {
 
 fn construction(what: &str) -> Value {
     json!({"type":["string","null"],"enum":["joinery","timber_frame","stone","industrial","adobe","hull","own",null],
-           "description":format!("{what}: joinery is East Asian timber, industrial brick and steel, adobe clay, hull metal plates. own keeps its own look in a world with a style; null follows the world.")})
+           "description":format!("{what}: joinery is East Asian timber, industrial brick and steel, adobe clay, hull metal plates (only hull has an interior of its own). own keeps its own look in a world with a style; null follows the world.")})
 }
 
 /// What both making tools take besides their own settings.
@@ -111,7 +111,7 @@ pub fn tools() -> Vec<Tool> {
                      "roof":pick(&["gable","hip","hipgable","shed","flat"], "Shape of the roof."),"ridge":pick(&["along","across"], "Gable to the side or to the front."),"pitch":num(3.0, 70.0, "Roof slope in degrees."),"eave":num(0.05, 5.0, "How far the roof reaches past the wall."),
                      "curve":num(0.0, 0.7, "Sag of the roof."),"lift":num(0.0, 3.0, "How far its corners turn up, in metres."),"cover":pick(&["barrel","plain","shingle","thatch","cloth","sheet","plate"], "Roof covering."),
                      "walls":pick(&["lattice","plaster","plank","brick","stone","open","adobe","panel"], "What fills the walls."),"door":pick(&["lattice","plank","panel","barn","steel","hatch"], "Kind of door."),"window":pick(&["lattice","casement","shutter","sash","shop","grid","deep","porthole"], "Kind of window."),
-                     "construction":construction("What it is made of and how, with its plan, rooms, doors and size as they are"),
+                     "construction":construction("What it is made of and how. Its outline, storeys, the layout of its rooms and its doors stay. Thicker walls take from the rooms and windows change their form; the reply says how much, and which window no longer fits"),
                      "glazed":num(0.0, 1.0, "Share of bays with a window."),"porch":pick(&["none","front","around"], "Covered walk."),"porch_depth":num(0.6, 6.0, "Metres."),"inset":num(-0.8, 3.0, "How far each upper floor steps in; negative juts out."),"chimney":yes("A chimney."),
                      "inside":pick(&["none","rooms","furnished"], "What is indoors: nothing (default), rooms with walls, doors, floors, ceilings and stairs, or those with furniture. The reply names every room."),
                      "rooms":{"type":"object","maxProperties":200,"additionalProperties":{"enum":uses()},"description":"What a room is used for, by the name the reply gives it, as floor.room: {\"1.1_0\":\"study\"}. null gives it back to the rules. Needs inside."},

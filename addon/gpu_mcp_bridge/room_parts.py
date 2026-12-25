@@ -1109,10 +1109,8 @@ def parts(p, put):
             if w["door"] is None:
                 continue
             put(f"inside.{n}.{w['name']}.door", lambda w=w: doorway(p, w), at(w["door"], 0.0), w["turn"])
-            a = math.radians(w["turn"])
-            u = -w["hand"] * (R.DOOR[0] / 2 - 0.052)
-            x, y, _z = at(w["door"], R.THICK / 2 - 0.022)
-            put(f"inside.{n}.{w['name']}.leaf1", lambda w=w: leaf(p, w), (x + u * math.cos(a), y + u * math.sin(a), z), w["turn"] + w["hand"] * max(p.b["ajar"], 84.0))
+            x, y, _a = R.leaf_foot(w)
+            put(f"inside.{n}.{w['name']}.leaf1", lambda w=w: leaf(p, w), (x, y, z), w["turn"] + w["hand"] * max(p.b["ajar"], 84.0))
         for r in rooms:
             for t in r.things:
                 put(f"inside.{n}.{t['id']}", lambda r=r, t=t: thing(p, r, t), (*t["at"], z + (t["z"] or R.FLOOR)), t["turn"])

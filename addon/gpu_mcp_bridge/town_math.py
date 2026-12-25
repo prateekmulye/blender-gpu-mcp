@@ -142,6 +142,8 @@ class Town:
             like = plain.s
             row = B.way(dress, like)
             c = B.colours(dress, B.style(b["style"]), row)
+            if row and row["walls"] in ("stone", "brick", "panel"):  # plaster is painted in many colours; stone, brick and metal hardly differ in hue
+                walls = tuple(1 + (w - 1) * 0.15 for w in walls)
             tone = 0.72 + 0.5 * _rand(*key, "roof")
             hue = 0.2 * _rand(*key, "hue") if row else 0.55 * _rand(*key, "hue")  # metal and glazed tile vary less than fired clay
             dress["colors"] = {"wall": [round(min(v * w * (0.86 + 0.26 * r[5]), 1), 4) for v, w in zip(c["wall"], walls)], "roof": [round(min(v * w * tone, 1), 4) for v, w in zip(c["roof"], (1.0, 1.0 + hue, 1.0 + hue))], **(own.get("colors") or {})}
@@ -153,7 +155,7 @@ class Town:
                     dress["eave"] = round(min(B.Plan(dress, self.seed).s["eave"], like["eave"]), 4)
                 if own.get("pitch") is None and "pitch" in row:
                     dress["pitch"] = round(row["pitch"] * (0.94 + 0.12 * r[3]), 2)
-            plan = B.Plan(dress, self.seed)
+            plan = B.Plan(dress, self.seed, plain if row else None)
         plan.empty = own.get("style") == "none"
         a, c = room(first), room(plain)
         plan.needs = (min(a[0], c[0]), min(a[1], c[1]), max(a[2], c[2]), max(a[3], c[3]))  # a changed house does not pull its neighbours in

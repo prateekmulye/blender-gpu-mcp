@@ -19,6 +19,8 @@ import mathutils.bvhtree
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from building_faults import Body
 from gpu_mcp_bridge import building_math as B
 from gpu_mcp_bridge import editable_math as M
 from gpu_mcp_bridge import ops
@@ -262,7 +264,12 @@ class Construction(Case):
 
     def lots(self):
         spec = E._book(bpy.data.collections["World"])["spec"]
-        return {q["id"]: (q["at"], q["turn"], q["level"], q["plan"].plot(), (q["plan"].nx, q["plan"].ny, q["plan"].bay, q["plan"].storeys, q["plan"].high)) for q in T.site(spec).lots}
+        return {q["id"]: (q["at"], q["turn"], q["level"], q["plan"].plot(), (q["plan"].nx, q["plan"].ny, q["plan"].bay, q["plan"].storeys, q["plan"].high, q["plan"].inset, q["plan"].floor), [q["plan"].half(i) for i in range(q["plan"].storeys)], self.doorways(q["plan"])) for q in T.site(spec).lots}
+
+    def doorways(self, plan):
+        """Every outer door: its bay, middle, width and height."""
+        rows = [(side, st, plan.opening(side, st, i)) for st in range(plan.storeys) for side in ("front", "back", "left", "right") for i in range(len(plan.side(side, st)[3]))]
+        return [(side, st, h["k"], *(round(float(h[k]), 6) for k in ("at", "w", "hi"))) for side, st, h in rows if h and h["kind"] == "door"]
 
     def holes(self):
         """Where every door and window stands, measured on the mesh: the middle of its box along the wall."""
@@ -392,6 +399,64 @@ class Construction(Case):
             r = call("building_check", id="a")
             self.assertTrue(r["ok"], (name, r))
 
+    def test_smaller_rooms_and_lost_windows_are_said(self):
+        """Thick walls take from the rooms. That is no secret: the reply gives the floor area before and after, and names each window there is no space for."""
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [-14, 8], "inside": "rooms"}, {"id": "b", "style": "house", "at": [14, 8], "bays": [3, 3], "bay": 2.0, "storeys": 3, "inset": 0.6}]})
+        plans = lambda: {q["id"]: q["plan"] for q in T.site(E._book(bpy.data.collections["World"])["spec"]).lots}
+        windows = lambda p: {(side, st, h["k"]) for st in range(p.storeys) for side in ("front", "back", "left", "right") for i in range(len(p.side(side, st)[3])) if (h := p.opening(side, st, i)) and h["kind"] == "window"}
+        area = lambda p: sum(r.area for r in p.inside.rooms())
+        was, less = plans(), 0
+        for name in B.CONSTRUCTIONS:
+            with self.subTest(name):
+                notes = change(style={"construction": name})["notes"]
+                now = plans()
+                said = [n for n in notes if "rooms get smaller" in n]
+                if area(now["a"]) < area(was["a"]) * 0.99:
+                    self.assertIn(f"a from {area(was['a']):.0f} to {area(now['a']):.0f} m2", said[0])
+                else:
+                    self.assertEqual(said, [])
+                gone = {(i, *w) for i in was for w in windows(was[i]) - windows(now[i])}
+                told = " ".join(n for n in notes if "no space for a window" in n)
+                self.assertEqual(gone, {g for g in gone if f"{g[0]} {g[1]}.{g[2] + 1}.{g[3]}" in told})
+                self.assertEqual(bool(gone), bool(told))
+                less += len(gone)
+                apply(undo=True)
+                self.assertEqual(windows(plans()["a"]), windows(was["a"]))
+        self.assertGreater(less, 0)
+
+    def test_a_construction_that_does_nothing_says_so(self):
+        r = call("building_make", id="s", style="stall", at=[0, 5], construction="stone")
+        self.assertIn("s: has open walls", " ".join(r["notes"]))
+        r = call("building_make", id="t", style="temple", at=[20, 5], construction="joinery")
+        self.assertIn("t: its style is built this way already", " ".join(r["notes"]))
+        r = call("building_make", id="u", style="house", at=[-20, 5], construction="stone")
+        self.assertNotIn("construction", " ".join(r["notes"]))
+
+    def test_a_town_of_hulls_has_no_wood_or_cobbles(self):
+        """Its square, stalls, benches and barrels are of metal as well, in the same places, and what was there comes back."""
+        make(**{**LAND, "size": 110, "towns": [{"id": "t", "at": [0, 8], "layout": "market", "houses": 4}]})
+        before, places = everything(), {i: tuple(o.location) for i, o in ours().items() if i.startswith("t.")}
+        worn = lambda: {r for i, o in ours().items() if i.startswith("t.") for r in roles(o)}
+        self.assertLessEqual({"paving", "board", "timber"}, worn())
+        change(style={"construction": "hull"})
+        self.assertFalse(worn() & {"timber", "timber_upright", "board", "board_upright", "straw", "masonry", "tile", "paving"}, worn())
+        things = {i for i in places if len(i.split(".")) == 2 and not i.split(".")[1][0].isdigit()}
+        self.assertGreater(len(things), 5)
+        self.assertEqual({i: tuple(ours()[i].location) for i in things}, {i: places[i] for i in things})
+        change(style={"construction": None})
+        self.assertEqual(everything(), before)
+
+    def test_stone_and_metal_houses_of_a_town_keep_the_hue_of_stone_and_metal(self):
+        for name in ("stone", "industrial", "hull"):
+            self.setUp()
+            make(**{**LAND, "size": 160, "style": {"construction": name}, "towns": [{"id": "t", "at": [0, 0], "layout": "street", "houses": 12}]})
+            site = T.site(E._book(bpy.data.collections["World"])["spec"])
+            own = np.array(B.CONSTRUCTIONS[name]["colors"]["wall"])
+            walls = [q["plan"].colors["wall"] / own for q in site.lots if q["plan"].way]
+            self.assertGreater(len(walls), 6)
+            for w in walls:
+                self.assertLess(np.ptp(w) / w.mean(), 0.06, (name, w))
+
     def test_a_hull_is_no_cottage_inside(self):
         """The rooms and their things stay where they are, but there are no beams, boards, fire or flower pots on a chimney."""
         make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5], "bays": [4, 3], "storeys": 1, "inside": "furnished", "lit": 1.0}]})
@@ -453,6 +518,30 @@ class Construction(Case):
         self.assertEqual(everything(), before)
         self.assertTrue(change(style={"construction": "adobe"}, buildings=[{"id": "a", "construction": "own"}])["changed"])
         self.assertEqual({i: v for i, v in everything().items() if i.startswith("a.")}, {i: v for i, v in before.items() if i.startswith("a.")})
+
+
+class Bodies(unittest.TestCase):
+    """Every style built every way, looked at from outside as one body: nothing through the roof, no two faces in one
+    plane, none that shows its back, and the outer doors as wide and high as they were."""
+
+    def look(self, styles):
+        for s in styles:
+            for way in (None, *B.CONSTRUCTIONS):
+                with self.subTest(style=s, construction=way):
+                    b = Body(style=s, construction=way)
+                    self.assertEqual({k: v for k, v in b.through_the_roof().items() if v > 0.03 and not k.endswith(".frame")}, {}, "through the roof")  # boards along the verge stand up beside the tiles
+                    self.assertEqual({k: v for k, v in b.doubled(same=True).items() if v > 0.07 and "bracket" not in k}, {}, "in one plane")
+                    back = {k: v for k, v in b.inside_out().items() if not k[0].endswith((".tiles", ".frame", ".ridge")) or v > 90}
+                    self.assertLess(sum(back.values()), 12, back)
+
+    def test_temples_and_houses(self):
+        self.look(("temple", "cottage", "barn", "shed"))
+
+    def test_towers_and_shops(self):
+        self.look(("pagoda", "teahouse", "townhouse"))
+
+    def test_large_ones(self):
+        self.look(("house", "workshop", "shop", "apartment"))
 
 
 class Palette(Case):
