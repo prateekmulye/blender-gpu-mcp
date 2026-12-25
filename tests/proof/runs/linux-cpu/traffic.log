@@ -1,5 +1,7 @@
 test_a_moved_road_takes_the_cars_along (__main__.Artist.test_a_moved_road_takes_the_cars_along) ... ok
 test_a_reshaped_body_is_driven_by_all_and_kept (__main__.Artist.test_a_reshaped_body_is_driven_by_all_and_kept) ... ok
+test_a_way_kept_by_hand_keeps_its_tables (__main__.Artist.test_a_way_kept_by_hand_keeps_its_tables)
+Tables of a road that was turned would point the cars across the way that stayed. ... ok
 test_removed_traffic_leaves_nothing (__main__.Artist.test_removed_traffic_leaves_nothing) ... ok
 test_slow_cars_stay_as_slow_as_asked (__main__.Artist.test_slow_cars_stay_as_slow_as_asked) ... ok
 test_what_does_not_concern_them_leaves_them_alone (__main__.Artist.test_what_does_not_concern_them_leaves_them_alone) ... ok
@@ -25,7 +27,7 @@ test_more_than_fit_says_how_many (__main__.Refuses.test_more_than_fit_says_how_m
 test_roads_that_run_on_top_of_each_other_are_named (__main__.Refuses.test_roads_that_run_on_top_of_each_other_are_named) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 43.506s
+Ran 26 tests in 46.714s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

@@ -1,15 +1,15 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.7 s: {"ok":true}
-ok  world_apply 4.4 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":25908284,"triangles_before":0},"create":["ground","oaks.0","oaks.1","oaks.2","oaks.leaves","o
-ok  save_blend 0.1 s: {"output":"1-made.blend"}
+ok  reset_scene 0.9 s: {"ok":true}
+ok  world_apply 5.9 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":25908284,"triangles_before":0},"create":["ground","oaks.0","oaks.1","oaks.2","oaks.leaves","o
+ok  save_blend 0.3 s: {"output":"1-made.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 2.3 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (6 s ago, 39 objects). Not repeated, because they only wrote files: 1-m
-ok  world_apply 1.3 s: {"because":{"birches":[],"oaks":[]},"changed":true,"conflicts":[],"cost":{"triangles_after":38894466,"triangles_before":25199144},"create":[],"notes":
-ok  save_blend 0.1 s: {"output":"3-later.blend"}
+ok  open_blend 3.1 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (9 s ago, 39 objects). Not repeated, because they only wrote files: 1-m
+ok  world_apply 1.6 s: {"because":{"birches":[],"oaks":[]},"changed":true,"conflicts":[],"cost":{"triangles_after":38894466,"triangles_before":25199144},"create":[],"notes":
+ok  save_blend 0.2 s: {"output":"3-later.blend"}
 ok  world_state 0.2 s: {"description":{"center":[0,0],"ecology":[{"clear":[],"id":"wood","layers":null,"most":20000,"past":[{"came":0,"died":{"age":0,"chance":0,"cleared":0,
-ok  world_apply 1.1 s: {"because":{"birches":[],"oaks":[]},"changed":true,"conflicts":[],"cost":{"triangles_after":37292614,"triangles_before":38894466},"create":[],"notes":
+ok  world_apply 1.2 s: {"because":{"birches":[],"oaks":[]},"changed":true,"conflicts":[],"cost":{"triangles_after":37292614,"triangles_before":38894466},"create":[],"notes":
 ok  save_blend 0.1 s: {"output":"4-cleared.blend"}
 err world_apply 0.0 s: ecology[wood].layers: there is no layer 'nowhere'. There are: oaks, birches
 ok  set_camera 0.1 s: {"camera":"Camera","projection":"perspective"}
-ok  render 4.4 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"ecology.png","samples":8
+ok  render 4.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"ecology.png","samples":8
 ecology e2e: OK {"moved_tree_off_by_m": 0.0, "moved_tree_grew": 6.336791865532268, "felled_came_back": false, "stand": {"oaks": [29, 29, 34], "birches": [187, 186, 247]}, "left_in_the_clearing": 0}

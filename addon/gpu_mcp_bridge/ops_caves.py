@@ -128,7 +128,7 @@ class _Caves(_Kit):
         shown = any(m.type == "NODES" and m.node_group is not None and m.node_group == _group_of(p) for m in o.modifiers)
         was = _read(o.data)
         if not len(p.mouths):
-            p.mouths = p.mouths if _ours(p, o) and (was is not None or shown) else None
+            p.mouths = p.mouths if _ours(p, o) and (was is not None or shown or OPENED in o.data) else None
         elif not {"ground", ("ground", "shape")} & set(p.force) and "new mesh" not in p.update.get("ground", []):
             whole = shown and was is not None and np.array_equal(np.flatnonzero(was), p.mouths)
             if o.data.get(OPENED) == _sum(p.mouths) if OPENED in o.data else whole:

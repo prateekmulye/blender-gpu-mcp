@@ -1179,7 +1179,10 @@ def _work(args, force=()):
         if "flow" in (part.made or {}) and "shape" not in part.write and _deeper(o, part.made):
             part.write.append("depth")  # the bed under it moved; the surface itself stays as it is
         if "shape" not in part.write and _other_times(o, part.made):
-            part.write.append("times")  # the way is the same, only when each of them is where on it is not
+            if part.current["shape"] == new["shape"]:
+                part.write.append("times")  # the way is the same, only when each of them is where on it is not
+            else:  # the tables belong to the way that would have been made: on another one they point the wrong way
+                p.notes.append(f"{part.id} was changed by hand and is kept, so what moves along it keeps its old times too. To take the new ones: world_own reset {part.id}")
         if "fresh" in (part.made or {}):
             pass  # new leaves on the mesh as it is: nothing on it is lost
         elif "shape" in part.write and part.kind == "mesh" and _in_place(o.data, part.made) and o.data.shape_keys:

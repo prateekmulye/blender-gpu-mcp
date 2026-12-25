@@ -40,7 +40,7 @@
   "line": "self.assertIn(f\"{n} of 60\", \" \".join(got[\"notes\"]))"
  },
  {
-  "claim": "Animals with no water are refused before anything is made",
+  "claim": "Fish with no water are refused before anything is made",
   "test": "tests/animals.py",
   "line": "self.assertEqual(n, len(bpy.data.objects))"
  },

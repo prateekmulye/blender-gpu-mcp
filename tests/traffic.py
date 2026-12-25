@@ -18,6 +18,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
 from gpu_mcp_bridge import ops
 from gpu_mcp_bridge import ops_editable as E
+from gpu_mcp_bridge import ops_traffic
 from gpu_mcp_bridge import route_math as R
 from gpu_mcp_bridge import shapes
 
@@ -299,6 +300,21 @@ class Artist(unittest.TestCase):
                 o.data.update()
         change(season="autumn")
         wheels_stand(self)
+
+    def test_a_way_kept_by_hand_keeps_its_tables(self):
+        """Tables of a road that was turned would point the cars across the way that stayed."""
+        fresh(traffic=[CARS])
+        me = ways().data
+        me.vertices[0].co.z += 0.01
+        me.update()
+        tables = lambda: [np.array([v.vector[:] for v in ways().data.attributes[k].data]) for k in ops_traffic.TABLE]
+        was = tables()
+        for c in ({"routes": [{"id": "main", "to": [60, 30]}]}, {"traffic": [{"id": "cars", "speed": 6}]}):
+            ask = {"world": "Vale", "change": c, "resolve": {"cars.ways:shape": "keep"}}
+            got = call("world_apply", **ask, plan=call("world_plan", **ask)["plan"])
+            for x, y in zip(was, tables()):
+                np.testing.assert_array_equal(x, y)
+            self.assertIn("keeps its old times", " ".join(got["notes"]))
 
     def test_slow_cars_stay_as_slow_as_asked(self):
         from gpu_mcp_bridge import traffic_math as T

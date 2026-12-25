@@ -113,7 +113,8 @@ class _Ecology(_Kit):
         """The sizes of the plants that were moved by hand, as much older as the wood is now, or None if nothing changes,
         and the year each came up: once the model lets the plant of that place die, nothing else remembers it."""
         now, was = self.of(p.spec, ident), self.of(p.book["spec"], ident) if p.book else None
-        births = {i: b for i, b in hand["births"].items() if i in set(hand["id"].tolist())}
+        there = set(hand["id"].tolist())
+        births = {i: b for i, b in hand["births"].items() if i in there}
         if now is None or was is None or now["year"] == was["year"] or not len(hand["id"]):
             return None, births
         kind = next(x["kind"] for x in p.spec["layers"] if x["id"] == ident)

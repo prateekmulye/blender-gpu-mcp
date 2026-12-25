@@ -8,19 +8,19 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-00:01.564  blend            | Read blend: "TMP/tmpxha50eae/before.blend"
-.....00:05.081  blend            | Read blend: "TMP/tmpxha50eae/between.blend"
-.................00:24.008  render           | Saved: 'TMP/tmpxha50eae/options/last/now.png'
-00:24.493  render           | Saved: 'TMP/tmpxha50eae/options/last/narrow.png'
-00:24.875  render           | Saved: 'TMP/tmpxha50eae/options/last/wide.png'
-....................00:31.518  blend            | Read blend: "TMP/tmpxha50eae/rests.blend"
-00:31.564  blend            | Read blend: "TMP/tmpxha50eae/rests.blend"
-.00:32.484  blend            | Read blend: "TMP/tmpxha50eae/deleted.blend"
-.00:32.743  blend            | Read blend: "TMP/tmpxha50eae/left-open.blend"
-.00:33.078  blend            | Read blend: "TMP/tmpxha50eae/moved/world.blend"
+00:01.541  blend            | Read blend: "TMP/tmpeoq_8bjq/before.blend"
+.....00:04.391  blend            | Read blend: "TMP/tmpeoq_8bjq/between.blend"
+.................00:22.717  render           | Saved: 'TMP/tmpeoq_8bjq/options/last/now.png'
+00:23.121  render           | Saved: 'TMP/tmpeoq_8bjq/options/last/narrow.png'
+00:23.477  render           | Saved: 'TMP/tmpeoq_8bjq/options/last/wide.png'
+....................00:29.743  blend            | Read blend: "TMP/tmpeoq_8bjq/rests.blend"
+00:29.788  blend            | Read blend: "TMP/tmpeoq_8bjq/rests.blend"
+.00:30.403  blend            | Read blend: "TMP/tmpeoq_8bjq/deleted.blend"
+.00:30.604  blend            | Read blend: "TMP/tmpeoq_8bjq/left-open.blend"
+.00:30.917  blend            | Read blend: "TMP/tmpeoq_8bjq/moved/world.blend"
 .......................
 ----------------------------------------------------------------------
-Ran 68 tests in 42.048s
+Ran 68 tests in 40.566s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

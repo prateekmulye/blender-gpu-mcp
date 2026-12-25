@@ -405,6 +405,19 @@ class Yours(unittest.TestCase):
         self.assertIn("Cave mouths", ground().modifiers)
         self.assertEqual(len(open_edges(ground(), rock())), 0)
 
+    def test_a_cave_made_again_after_its_mouth_was_shut_is_open(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.remove(o.modifiers["Cave mouths"])
+        o.data.attributes.remove(o.data.attributes["bgmcp_cave_open"])
+        for group in [g for g in bpy.data.node_groups if "openings" in g.name]:
+            bpy.data.node_groups.remove(group)
+        change(caves=[{"id": "den", "remove": True}])
+        self.assertNotIn("bgmcp_cave_opened", ground().data)
+        change(caves=[CAVE])
+        self.assertIn("Cave mouths", ground().modifiers)
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
     def test_keeping_a_carved_rock_says_that_its_mouth_no_longer_fits(self):
         fresh(caves=[CAVE])
         me = rock().data
