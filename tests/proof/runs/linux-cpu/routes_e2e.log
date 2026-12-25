@@ -1,22 +1,22 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 1.1 s: {"ok":true}
-ok  world_apply 1.5 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":543804,"triangles_before":0},"create":["ground","brook.water","house.base","house.steps","hou
-ok  world_plan 2.8 s: {"because":{"ground":["road","trail"],"road.bridge1.deck":["road"],"road.bridge1.frame":["road"],"road.bridge1.rail_left":["road"],"road.bridge1.rail_
+ok  reset_scene 0.7 s: {"ok":true}
+ok  world_apply 1.0 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":543804,"triangles_before":0},"create":["ground","brook.water","house.base","house.steps","hou
+ok  world_plan 2.0 s: {"because":{"ground":["road","trail"],"road.bridge1.deck":["road"],"road.bridge1.frame":["road"],"road.bridge1.rail_left":["road"],"road.bridge1.rail_
 ok  world_apply 0.3 s: {"because":{"ground":["road","trail"],"road.bridge1.deck":["road"],"road.bridge1.frame":["road"],"road.bridge1.rail_left":["road"],"road.bridge1.rail_
-ok  world_state 0.1 s: {"description":{"buildings":[{"ajar":0,"at":[48,30],"bay":null,"bays":null,"chimney":null,"collision":null,"colors":null,"cover":null,"curve":null,"de
+ok  world_state 0.0 s: {"description":{"buildings":[{"ajar":0,"at":[48,30],"bay":null,"bays":null,"chimney":null,"collision":null,"colors":null,"cover":null,"curve":null,"de
 ok  save_blend 0.1 s: {"output":"0-made.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.7 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (5 s ago, 31 objects). Not repeated, because they only wrote files: 0-m
-ok  world_plan 1.7 s: {"ask":"Boulder stands on ground that would rise 0.55 m. hold keeps the ground under it; leave lets the ground go and does not move your object. Choos
-ok  world_plan 0.4 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"conflicts":[],"cost":{"triangles_after":549564,"triangles_before":549600},"cre
-ok  world_apply 0.3 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"changed":true,"conflicts":[],"cost":{"triangles_after":549564,"triangles_befor
+ok  open_blend 1.1 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (8 s ago, 31 objects). Not repeated, because they only wrote files: 0-m
+ok  world_plan 2.6 s: {"ask":"Boulder stands on ground that would rise 0.55 m. hold keeps the ground under it; leave lets the ground go and does not move your object. Choos
+ok  world_plan 0.6 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"conflicts":[],"cost":{"triangles_after":549564,"triangles_before":549600},"cre
+ok  world_apply 0.4 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"changed":true,"conflicts":[],"cost":{"triangles_after":549564,"triangles_befor
 ok  save_blend 0.1 s: {"output":"2-round.blend"}
-ok  world_plan 4.4 s: {"ask":"no way was found for road from (-78, 20) to (78, -20) at most 2% steep, in bends of 5.2 m, digging at most 0.5 m deep. At 5% there is one. Cho
+ok  world_plan 4.9 s: {"ask":"no way was found for road from (-78, 20) to (78, -20) at most 2% steep, in bends of 5.2 m, digging at most 0.5 m deep. At 5% there is one. Cho
 ok  world_plan 0.6 s: {"ask":"road cannot reach (0.5, 20), which is in the water or on its bank; (7.5, 20) is the nearest dry place. Choose for route:road: allow","because"
 err world_plan 0.0 s: routes[road] does not take 'line'; it takes bend, clear, dig, from, grade, kind, longest_bridge, rails, survey, to, via, width
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 12.2 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"routes.png","samples":16
-ok  world_plan 1.0 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"conflicts":[],"cost":{"triangles_after":549600,"triangles_before":549564},"cre
-ok  world_apply 0.4 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"changed":true,"conflicts":[],"cost":{"triangles_after":549600,"triangles_befor
+ok  render 15.8 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"routes.png","samples":16
+ok  world_plan 1.6 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"conflicts":[],"cost":{"triangles_after":549600,"triangles_before":549564},"cre
+ok  world_apply 0.3 s: {"because":{"ground":["hold","road","season"],"road.surface":["road"]},"changed":true,"conflicts":[],"cost":{"triangles_after":549600,"triangles_befor
 ok  save_blend 0.1 s: {"output":"3-undone.blend"}
 routes e2e: OK {"made": {"length_m": 183.7, "steepest": 0.1141, "least_ground_below_m": 0.1063}, "round": {"length_m": 183.6, "steepest": 0.114, "from_boulder_m": 4.3}}

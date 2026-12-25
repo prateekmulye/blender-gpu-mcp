@@ -513,13 +513,13 @@ def surface(q, over, seed, gaps=(), fades=(False, False)):
     paved = r["kind"] == "paved"
     tint = np.array([0.2, 0.19, 0.175]) if paved else np.array([0.21, 0.175, 0.13])
     deep = -0.33 - 2 * q["sink"]
-    long = min(max(1.8 * r["width"], 2.5), 7.0, 0.4 * q["s"][-1])  # of an end that fades
+    long = min(max(3.6 * half, 2.5), 7.0, 0.4 * q["s"][-1])  # of an end that fades
     for a, b in R._stretches(q):
         line, z = q["line"][a:b + 1], q["z"][a:b + 1]
         s = q["s"][a:b + 1]
-        lost = [k for k in (0, 1) if fades[k] and (a == 0 and s[-1] > long + 0.5 if k == 0 else b == len(q["line"]) - 1 and s[0] < q["s"][-1] - long - 0.5)]
+        lost = [e for e, here in enumerate((a == 0, b == len(q["line"]) - 1)) if here and fades[e] and s[-1] - s[0] > long + 0.5]
         if lost:  # points close enough together for patches
-            t = np.unique(np.r_[s, *(np.linspace(*((0, long) if k == 0 else (q["s"][-1] - long, q["s"][-1])), int(long / 0.1) + 1) for k in lost)])
+            t = np.unique(np.r_[s, *(e * (q["s"][-1] - long) + np.linspace(0, long, int(long / 0.1) + 1) for e in lost)])
             t = t[np.r_[True, np.diff(t) > 1e-3]]
             line, z, s = R._at(line, s, t), np.interp(t, s, z), t
         here = [w for w in over if w["r"]["kind"] != "trail" and (w["line"].min(0) - w["half"] - half < line.max(0)).all() and (line.min(0) < w["line"].max(0) + w["half"] + half).all()]
