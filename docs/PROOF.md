@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**948 of 948 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**949 of 949 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -40,7 +40,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: 130 tests, 310 min in total. 122 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 7 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
+- **linux-cpu**: 130 tests, 306 min in total. 120 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 9 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
 - **mac-metal**: 3 tests, 0 min in total. macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0.
 
 <a id="core"></a>
@@ -1052,16 +1052,17 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="kits-when-a-kit-is-refused-the-scene-stays-as"></a>When a kit is refused, the scene stays as it was | linux-cpu: holds | [`kits`](../tests/kits.py#L131) |
 | <a id="kits-when-a-kit-is-refused-no-file-is-added"></a>When a kit is refused, no file is added to the project | linux-cpu: holds | [`kits`](../tests/kits.py#L132) |
 | <a id="kits-a-file-changed-after-the-maker-packed-it-is"></a>A file changed after the maker packed it is found | linux-cpu: holds | [`kits`](../tests/kits.py#L330) |
-| <a id="kits-damage-in-a-kit-cannot-be-waved-through"></a>Damage in a kit cannot be waved through | linux-cpu: holds | [`kits`](../tests/kits.py#L500) |
-| <a id="kits-a-kit-with-a-part-that-has-no-license"></a>A kit with a part that has no license stops and asks | linux-cpu: holds | [`kits`](../tests/kits.py#L477) |
-| <a id="kits-a-kit-cannot-be-saved-without-a-license"></a>A kit cannot be saved without a license | linux-cpu: holds | [`kits`](../tests/kits.py#L528) |
-| <a id="kits-a-model-in-the-wrong-unit-is-told-before"></a>A model in the wrong unit is told before it is used | linux-cpu: holds | [`kits`](../tests/kits.py#L485) |
+| <a id="kits-damage-in-a-kit-cannot-be-waved-through"></a>Damage in a kit cannot be waved through | linux-cpu: holds | [`kits`](../tests/kits.py#L547) |
+| <a id="kits-a-kit-with-a-part-that-has-no-license"></a>A kit with a part that has no license stops and asks | linux-cpu: holds | [`kits`](../tests/kits.py#L524) |
+| <a id="kits-a-kit-cannot-be-saved-without-a-license"></a>A kit cannot be saved without a license | linux-cpu: holds | [`kits`](../tests/kits.py#L575) |
+| <a id="kits-a-model-in-the-wrong-unit-is-told-before"></a>A model in the wrong unit is told before it is used | linux-cpu: holds | [`kits`](../tests/kits.py#L532) |
 | <a id="kits-a-kind-of-part-this-version-does-not-know"></a>A kind of part this version does not know is left out, told and never run | linux-cpu: holds | [`kits`](../tests/kits.py#L267) |
-| <a id="kits-a-version-of-a-kit-is-never-written-over"></a>A version of a kit is never written over | linux-cpu: holds | [`kits`](../tests/kits.py#L522) |
+| <a id="kits-a-version-of-a-kit-is-never-written-over"></a>A version of a kit is never written over | linux-cpu: holds | [`kits`](../tests/kits.py#L569) |
 | <a id="kits-changing-the-world-made-from-a-kit-does-not"></a>Changing the world made from a kit does not change the kit | linux-cpu: holds | [`kits`](../tests/kits.py#L198) |
-| <a id="kits-what-a-kit-cannot-hold-is-listed-when-it"></a>What a kit cannot hold is listed when it is saved | linux-cpu: holds | [`kits`](../tests/kits.py#L547) |
-| <a id="kits-a-hand-drawn-curved-path-keeps-its-shape-within"></a>A hand-drawn curved path keeps its shape within 15 cm with at most 64 points | linux-cpu: 0.0934 (limit: under 0.15) | [`kits`](../tests/kits.py#L601) |
-| <a id="kits-drawing-one-line-again-changes-only-that-thing-in"></a>Drawing one line again changes only that thing in the world | linux-cpu: holds | [`kits`](../tests/kits.py#L607) |
+| <a id="kits-what-a-kit-cannot-hold-is-listed-when-it"></a>What a kit cannot hold is listed when it is saved | linux-cpu: holds | [`kits`](../tests/kits.py#L594) |
+| <a id="kits-a-hand-drawn-curved-path-keeps-its-shape-within"></a>A hand-drawn curved path keeps its shape within 15 cm with at most 64 points | linux-cpu: 0.0934 (limit: under 0.15) | [`kits`](../tests/kits.py#L648) |
+| <a id="kits-drawing-one-line-again-changes-only-that-thing-in"></a>Drawing one line again changes only that thing in the world | linux-cpu: holds | [`kits`](../tests/kits.py#L654) |
+| <a id="kits-a-model-from-somebody-else-cannot-change-the-values"></a>A model from somebody else cannot change the values other tools and the artist keep on the scene | linux-cpu: holds | [`kits`](../tests/kits.py#L412) |
 
 <a id="live"></a>
 
@@ -1332,13 +1333,13 @@ What `run` does for each test, if you prefer to type it yourself.
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:00 UTC, 71 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-25 06:49 UTC, 20 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
 | `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-25 07:29 UTC, 69 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-25 08:09 UTC, 1 s, commit `c768ec02`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
+| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-25 08:24 UTC, 1 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
 | `caves` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/caves.py` | 2026-12-25 06:53 UTC, 276 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/caves.log) |
 | `caves_e2e` | `python3 tests/caves_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 06:50 UTC, 65 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/caves_e2e.log) |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 06:54 UTC, 262 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `copies_e2e` | `python3 tests/copies_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 06:51 UTC, 82 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/copies_e2e.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-25 07:32 UTC, 1 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-25 07:32 UTC, 0 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-25 08:22 UTC, 1 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-25 08:22 UTC, 0 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-25 07:03 UTC, 720 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-25 06:53 UTC, 24 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 06:54 UTC, 18 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
@@ -1348,7 +1349,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-25 06:56 UTC, 141 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `draft_quality` | `python3 tests/draft_quality.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 06:56 UTC, 28 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/draft_quality.log) |
 | `dragon` | `python3 tests/dragon.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 06:56 UTC, 46 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/dragon.log) |
-| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:02 UTC, 344 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
+| `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:20 UTC, 126 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
 | `ecology` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/ecology.py` | 2026-12-25 07:03 UTC, 363 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/ecology.log) |
 | `ecology_e2e` | `python3 tests/ecology_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:03 UTC, 50 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/ecology_e2e.log) |
 | `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-25 07:04 UTC, 69 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/editable.log) |
@@ -1375,8 +1376,8 @@ What `run` does for each test, if you prefer to type it yourself.
 | `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:16 UTC, 207 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
 | `keeps` | `python3 tests/keeps.py run target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:27 UTC, 821 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/keeps.log) |
 | `keys_pictures` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py` | 2026-12-25 07:14 UTC, 8 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/keys_pictures.log) |
-| `kits` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/kits.py` | 2026-12-25 07:28 UTC, 50 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/kits.log) |
-| `kits_e2e` | `python3 tests/kits_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:27 UTC, 8 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/kits_e2e.log) |
+| `kits` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/kits.py` | 2026-12-25 08:19 UTC, 58 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/kits.log) |
+| `kits_e2e` | `python3 tests/kits_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:18 UTC, 10 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/kits_e2e.log) |
 | `layout` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/layout.py` | 2026-12-25 07:15 UTC, 58 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/layout.log) |
 | `layout_e2e` | `python3 tests/layout_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:15 UTC, 18 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/layout_e2e.log) |
 | `level_e2e` | `python3 tests/level_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:59 UTC, 29 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/level_e2e.log) |
@@ -1389,7 +1390,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `look` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/look.py` | 2026-12-25 07:16 UTC, 5 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/look.log) |
 | `lost_files` | `python3 tests/lost_files.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:16 UTC, 2 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/lost_files.log) |
 | `maps` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/maps.py` | 2026-12-25 07:16 UTC, 34 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/maps.log) |
-| `maps_e2e` | `python3 tests/maps_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:16 UTC, 45 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/maps_e2e.log) |
+| `maps_e2e` | `python3 tests/maps_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:19 UTC, 32 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/maps_e2e.log) |
 | `matter` | `python3 tests/matter.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:17 UTC, 67 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/matter.log) |
 | `matter_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/matter_blender.py` | 2026-12-25 07:19 UTC, 201 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/matter_blender.log) |
 | `mcp_conformance` | `python3 tests/mcp_conformance.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:16 UTC, 7 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/mcp_conformance.log) |
@@ -1433,7 +1434,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:31 UTC, 171 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-25 07:29 UTC, 3 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:32 UTC, 167 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-25 07:32 UTC, 6 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-25 08:22 UTC, 9 s, commit `ee2583a6`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
 | `traffic` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/traffic.py` | 2026-12-25 07:32 UTC, 63 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/traffic.log) |
 | `traffic_e2e` | `python3 tests/traffic_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:32 UTC, 26 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/traffic_e2e.log) |
 | `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 07:35 UTC, 193 s, commit `897487b8`, [output](../tests/proof/runs/linux-cpu/undo.log) |

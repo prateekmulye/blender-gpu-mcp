@@ -208,13 +208,12 @@ def _all_or_nothing():
     world = scene.world
     had = {s: {x.as_pointer() for x in getattr(bpy.data, s)} for s in STORES if hasattr(bpy.data, s)}
     picked, active = _picked()
-    props = set(scene.keys())
+    values = ops.scene_values(scene)
     try:
         yield
     except BaseException:
         scene.world = world
-        for k in set(scene.keys()) - props:
-            del scene[k]
+        ops.put_scene_values(scene, values)
         new = [x for s, old in had.items() if s != "shape_keys" for x in getattr(bpy.data, s) if x.as_pointer() not in old]
         bpy.data.batch_remove(new)
         raise
@@ -241,8 +240,9 @@ def _bring_in(path, home, whole):
     """The objects of one model, in the kit's own collection. `whole` makes one object of them."""
     old = {o.as_pointer() for o in bpy.data.objects}
     colls = {c.as_pointer() for c in bpy.data.collections}
+    had = {s: {x.as_pointer() for x in getattr(bpy.data, s)} for s in STORES if hasattr(bpy.data, s)}
     try:
-        bpy.ops.import_scene.gltf(filepath=path)
+        ops.import_gltf(path)
     except RuntimeError as e:
         raise OpError(f"Blender cannot read the model: {str(e).strip()[:200]}") from None
     new = [o for o in bpy.data.objects if o.as_pointer() not in old]
@@ -250,9 +250,12 @@ def _bring_in(path, home, whole):
         for c in list(o.users_collection):
             c.objects.unlink(o)
         home.objects.link(o)
-        for x in (o, o.data):
-            for k in [k for k in x.keys() if k.startswith("bgmcp")] if x is not None else ():
-                del x[k]
+    # Marks that tools here put on their own work mean nothing on a stranger's, and would be believed.
+    fresh = [x for s, ids in had.items() for x in getattr(bpy.data, s) if x.as_pointer() not in ids]
+    bones = [b for x in fresh for b in (x.bones if isinstance(x, bpy.types.Armature) else x.pose.bones if isinstance(x, bpy.types.Object) and x.pose else ())]
+    for x in (*fresh, *bones):
+        for k in [k for k in x.keys() if k.startswith("bgmcp")]:
+            del x[k]
     for c in [c for c in bpy.data.collections if c.as_pointer() not in colls and not c.objects and not c.children]:
         bpy.data.collections.remove(c)
     meshes = [o for o in new if o.type == "MESH"]
