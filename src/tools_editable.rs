@@ -91,7 +91,8 @@ fn description(what: &str) -> Value {
         "ground":{"type":"object","additionalProperties":false,"properties":{
             "relief":num(0.0,2000.0,"Height of the bumps in metres."),"feature_size":num(1.0,20000.0,"Width of a typical bump."),
             "ridge":num(0.0,1.0,"0 round, 1 sharp ridges."),"base":num(-5000.0,5000.0,"Mean height."),
-            "erosion":num(0.0,1.0,"How far streams have cut valleys into the land (default 0, none). It also leaves no hollow without a way out.")}},
+            "erosion":num(0.0,1.0,"How far streams have cut valleys into the land (default 0, none). It also leaves no hollow without a way out."),
+            "map":ground_map()}},
         "buildings":{"type":"array","maxItems":64,"description":"Buildings, each with an id and what building_make takes.","items":{"type":"object","required":["id"]}},
         "towns":{"type":"array","maxItems":64,"description":"Small towns, each with an id and what town_make takes.","items":{"type":"object","required":["id"]}},
         "hills":list("Hills, or hollows with a negative height.", json!({"at":xy("Top."),"radius":num(0.5,10000.0,"Foot to top."),"height":num(-3000.0,3000.0,"Metres.")})),
@@ -99,7 +100,7 @@ fn description(what: &str) -> Value {
         "paths":list("Trodden paths.", json!({"points":line("Places it passes through."),"width":num(0.2,100.0,"Metres.")})),
         "water":{"type":"object","additionalProperties":false,"properties":{"look":{"type":"integer","enum":[0,1],"description":"1: water you see into, that bends light and mirrors more at a low angle (default for new worlds). 0: the first, plainer water, which older worlds keep until you ask."}}},
         "ponds":list("Ponds. One laid on a stream becomes a wide place in it.", json!({"at":xy("Middle."),"radius":num(0.5,5000.0,"Metres; half its width when length is given."),"length":opt(num(0.5,10000.0,"Metres along its long side (default round).")),"turn":num(-360.0,360.0,"Degrees from east to its long side, counter-clockwise."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of the bank."),"level":level,"ragged":num(0.0,0.6,"How uneven the edge is."),"coves":num(0.0,1.0,"Bays and points of land along the shore of a lake (default 0)."),"fine":opt(xy("Where a large lake needs the closest points.")),"on":opt(name("Stream that flows through it (found by itself when the pond lies on one). The pond takes its level."))})),
-        "streams":list("Streams and rivers, from source to mouth.", json!({"points":line("Places it flows through, source first."),"width":num(0.2,2000.0,"Metres."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of each bank."),
+        "streams":list("Streams and rivers, from source to mouth.", json!({"points":line("Places it flows through, source first."),"survey":survey("points"),"width":num(0.2,2000.0,"Metres."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of each bank."),
             "level":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"type":"number","minimum":-5000,"maximum":5000},"description":"[at the source, at the mouth] (default follows the land down)."},"ragged":num(0.0,0.6,"How uneven the edges are.")})),
         "springs":list("Rivers that start at a spring and find their own way downhill to a pond, another river or the edge.", json!({"at":xy("Where it rises (default the head of the largest valley without a river)."),"width":num(0.2,2000.0,"Metres at its mouth; it starts narrower."),"depth":num(0.05,200.0,"Metres."),"bank":num(0.1,1000.0,"Width of each bank."),"ragged":num(0.0,0.6,"How uneven the edges are."),"fan":num(0.0,1.0,"How much silt it drops where it enters a pond.")})),
         "dams":list("Stone dams across a river or stream, each with the lake it holds and a spillway.", json!({"at":xy("A place on the river (default the best place for this height)."),"height":num(0.3,300.0,"Metres above the river."),"thick":num(0.2,60.0,"Metres at the top.")})),
@@ -108,7 +109,7 @@ fn description(what: &str) -> Value {
             "drops":{"type":["array","null"],"minItems":1,"maxItems":256,"description":"Touches: [x, y, frame, how hard (0.5)].","items":{"type":"array","minItems":3,"maxItems":4,"items":{"type":"number"}}},"strength":num(0.05,20.0,"Times higher waves.")})),
         "bridges":list("Timber footbridges.", json!({"from":xy("One end, on dry ground."),"to":xy("Other end."),"width":num(0.4,60.0,"Metres."),"rise":opt(num(0.0,100.0,"Height of the arch (default from the length).")),"rails":{"type":"boolean"}})),
         "routes":list("Trails and roads that find their own way: never steeper or tighter than you say, round water and whatever stands there, over rivers on bridges they build. The land is dug level under them and plants keep clear. One that is there keeps its way until something is in it.", json!({"from":stop("Where it begins"),"to":stop("Where it ends"),
-            "via":{"type":"array","maxItems":16,"description":"Places it must pass, in order: [x, y] or the id of a bridge.","items":stop("A place")},"kind":{"type":"string","enum":["trail","gravel","paved"],"description":"trail is trodden earth, paved has kerbs."},"width":num(0.4,60.0,"Metres (default 1.6)."),
+            "via":{"type":"array","maxItems":16,"description":"Places it must pass, in order: [x, y] or the id of a bridge.","items":stop("A place")},"survey":survey("from, to and via"),"kind":{"type":"string","enum":["trail","gravel","paved"],"description":"trail is trodden earth, paved has kerbs."},"width":num(0.4,60.0,"Metres (default 1.6)."),
             "grade":opt(num(0.01,1.0,"Steepest rise per metre (default 0.2 for a trail, 0.12 gravel, 0.1 paved).")),"bend":opt(num(0.5,1000.0,"Radius of its tightest bend in metres.")),"dig":opt(num(0.05,100.0,"Most it may cut into or raise the land, in metres.")),
             "longest_bridge":num(0.0,400.0,"Metres; 0 for no new bridges (default 40)."),"clear":num(0.0,100.0,"Extra metres kept free of plants on both sides."),"rails":{"type":"boolean","description":"Rails on its bridges."}})),
         "caves":list("Caves and tunnels. They go in where a hillside is high enough; the way in is dug level, the ground opens, and its mesh keeps every point.", json!({"from":xy("Outside, at the foot of the hillside. The floor starts at this height."),"to":xy("Where it ends, or outside on the other side with through."),
@@ -132,9 +133,41 @@ fn description(what: &str) -> Value {
             "round":opt(num(30.0,600.0,"Seconds until all of it repeats (default 120, or what fits the cars).")),"together":num(0.0,1.0,"Share of them who walk in twos and threes (default 0.3)."),
             "queue":{"type":["object","null"],"additionalProperties":false,"required":["at","to"],"description":"People who wait in line, get their turn and go.","properties":{"at":xy("Where the first one stands, beside a trail."),"to":xy("A place the line reaches towards."),"count":{"type":"integer","minimum":2,"maximum":30,"description":"How many (default 5)."}}}})),
         "layers":layers(),
+        "scans":list("Scans of the real place (a mesh or a cloud of points you have loaded, Gaussian splats too), laid where they belong on ground.map. They stay apart from the ground you can edit: their shape is never written, nothing goes round them, and world_state tells how well the ground fits.", json!({
+            "object":name("The scan's object."),"map":on_map("Where the scan's own 0 lies on the map."),"height":num(-20000.0,20000.0,"Height of its 0, in the map's unit and from the map's zero (default 0)."),
+            "turn":num(-360.0,360.0,"Degrees counter-clockwise from the map's north."),"scale":num(0.0001,10000.0,"Metres for one unit of the scan (default 1).")})),
         "hold":{"type":"array","maxItems":64,"description":"Your own objects whose ground must not move, such as a bridge you modelled.","items":{"type":"object","additionalProperties":false,
             "properties":{"object":name("Object."),"margin":num(0.05,200.0,"Metres over which the ground eases back (default 1.5)."),"remove":{"type":"boolean"}},"required":["object"]}}
     }})
+}
+
+/// A place on a map, in the numbers of the map.
+fn on_map(what: &str) -> Value {
+    json!({"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-1e8,"maximum":1e8},
+        "description":format!("{what} [east, north], or [longitude, latitude] on a map in degrees.")})
+}
+
+/// The elevation map of a real place under a world.
+fn ground_map() -> Value {
+    let unit = |what: &str| json!({"type":["string","null"],"enum":["m","ft","us_ft",null],"description":what});
+    let text = |most: u32, what: &str| json!({"type":["string","null"],"minLength":1,"maxLength":most,"description":what});
+    json!({"type":["object","null"],"additionalProperties":false,"description":"Heights of a real place as the ground; hills, ponds and roads then lie on it. The heights are kept in the scene, so the file may go. What the file does not say is asked. null takes the map away.","properties":{
+        "file":rel("Elevation map: GeoTIFF, .asc (with its .prj) or .hgt, in degrees, UTM or web Mercator."),
+        "origin":opt(on_map("What lies at [0, 0] of the world (default: the middle of the map lies in the middle of the ground).")),
+        "turn":num(-360.0,360.0,"Turn the map by this many degrees counter-clockwise."),
+        "control":{"type":["array","null"],"minItems":3,"maxItems":64,"description":"Known points that say where the map lies, instead of origin and turn. Refused when one is off by more than tolerance.","items":{"type":"object","additionalProperties":false,"required":["here","map"],"properties":{"here":xy("Place in the world."),"map":on_map("The same place on the map.")}}},
+        "tolerance":num(0.0001,1000.0,"Metres a known point may be off (default 1)."),
+        "crs":text(200,"Coordinate system, such as EPSG:32632, if the file does not say it."),"map_unit":unit("Unit of its places, if the file does not say it."),
+        "heights_from":text(200,"What its heights are measured from, such as EGM96 or NAVD88, if the file does not say it."),"unit":unit("Unit of its heights."),
+        "zero":opt(num(-12000.0,9000.0,"Height on the map, in metres, that is 0 in the world (default just under the lowest place).")),
+        "credit":text(500,"Whom to name for the map. Kept with the world.")}})
+}
+
+/// A surveyed line for a road or a stream.
+fn survey(instead: &str) -> Value {
+    json!({"type":["object","null"],"additionalProperties":false,"required":["file"],"description":format!("Keep to a line of a real map instead of {instead}. Needs ground.map. null sets it free where it lies."),"properties":{
+        "file":rel("GeoJSON file."),"feature":{"type":["string","integer"],"description":"Name or id of the line in the file, or its number from 1, if it has several."},
+        "crs":{"type":"string","minLength":1,"maxLength":200,"description":"Coordinate system, if the file does not say it and it is not in degrees."}}})
 }
 
 /// A place on a route: a point, or the name of what is there.
@@ -186,7 +219,7 @@ pub fn tools() -> Vec<Tool> {
         t("world_plan", "Look at what a change to an editable world would do, without touching the scene: parts made, updated and removed, plants added, removed and left alone, and conflicts with anything changed by hand. A conflict says what is wrong, where, which answers there are and, where it can, a smaller change that fits (instead). Example of a change: {\"streams\":[{\"id\":\"brook\",\"shift\":[-2,0]}],\"layers\":[{\"id\":\"cherry\",\"times\":{\"bloom\":2}}],\"bridges\":[{\"id\":\"bridge\",\"times\":{\"width\":1.2}}]}. Then call world_apply with the same request and the plan value.",
           obj(request, &["world"]))
             .read_only().timeout(900),
-        t("world_apply", "Make a natural world you can keep editing (ground, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, caves, tunnels, bridges, trees, flowers, grass, rocks, whole plant communities, fish that swim, birds that fly and land, cars that drive on the roads, woods that age over the years), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {\"world\":\"Vale\",\"change\":{\"seed\":4,\"size\":80,\"streams\":[{\"id\":\"brook\",\"points\":[[5,40],[0,0],[-6,-40]]}],\"bridges\":[{\"id\":\"bridge\",\"from\":[-6,2],\"to\":[7,2]}],\"layers\":[{\"id\":\"cherry\",\"kind\":\"blossom\",\"density\":0.015,\"spacing\":5,\"shore\":[3,60]},{\"id\":\"grass\",\"kind\":\"grass\",\"density\":10,\"spacing\":0.2}]}}.",
+        t("world_apply", "Make a natural world you can keep editing (ground, the real ground of an elevation map with its surveyed roads and streams, hills, eroded valleys, streams, rivers that find their own way, dams with lakes, ponds, paths, roads and trails that find their own way, caves, tunnels, bridges, trees, flowers, grass, rocks, whole plant communities, fish that swim, birds that fly and land, cars that drive on the roads, woods that age over the years), or change it: move the stream, widen the bridge, double the blossoms, switch the season. Only what depends on the change is made again, in place. Trees can be pruned by hand: delete branches in edit mode and they stay off. Objects moved, reshaped, painted, animated or deleted by hand stay that way, and your own objects are never touched. All of it happens or none of it, and the same plan sent twice happens once. Example: {\"world\":\"Vale\",\"change\":{\"seed\":4,\"size\":80,\"streams\":[{\"id\":\"brook\",\"points\":[[5,40],[0,0],[-6,-40]]}],\"bridges\":[{\"id\":\"bridge\",\"from\":[-6,2],\"to\":[7,2]}],\"layers\":[{\"id\":\"cherry\",\"kind\":\"blossom\",\"density\":0.015,\"spacing\":5,\"shore\":[3,60]},{\"id\":\"grass\",\"kind\":\"grass\",\"density\":10,\"spacing\":0.2}]}}.",
           obj(apply, &["world"]))
             .timeout(900),
         t("world_options", "Show up to six versions of a change side by side before choosing: each is made, rendered from the same camera with the same settings as the scene as it is now, and taken back, so the scene does not change. Each comes with its plan value, conflicts and triangle count. To accept one, call world_apply with its change and plan; to accept part of it, add without and plan again. Example: {\"world\":\"Vale\",\"options\":[{\"name\":\"slim\",\"change\":{\"bridges\":[{\"id\":\"bridge\",\"width\":1.4}]}},{\"name\":\"wide\",\"change\":{\"bridges\":[{\"id\":\"bridge\",\"width\":2.4}]}}]}.",
@@ -198,8 +231,9 @@ pub fn tools() -> Vec<Tool> {
                      "camera":name("Camera (default the scene's)."),"folder":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,32}$","description":"Pictures go to options/<folder>/ (default last)."},
                      "engine":{"type":"string","enum":["eevee","cycles","workbench"]},"width":{"type":"integer","minimum":64,"maximum":2048},"samples":{"type":"integer","minimum":1,"maximum":1024}}), &["world","options"]))
             .timeout(3600),
-        t("world_state", "Read an editable world: its description, every part with the objects that carry it, what was changed by hand, what is protected, plants placed, shared and drawn, and the revisions to go back to.",
-          obj(json!({"world":name("Editable world.")}), &["world"]))
+        t("world_state", "Read an editable world: its description, its map with coordinate system, heights and credit, every part with the objects that carry it, what was changed by hand, what is protected, plants placed, shared and drawn, and the revisions to go back to.",
+          obj(json!({"world":name("Editable world."),"places":{"type":"array","minItems":1,"maxItems":64,"items":xy("Place in the world."),"description":"Tell where these lie on the world's map, and the height there."},
+                     "map_places":{"type":"array","minItems":1,"maxItems":64,"items":on_map("Place on the map."),"description":"Tell where these lie in the world."}}), &["world"]))
             .read_only(),
         t("water_check", "Follow the water over an editable world as it is in the scene, hand edits included: where each river rises, falls and ends, how much land drains into it, whether it ever runs uphill, drops suddenly or lies under its own bed, whether a waterfall joins the river above and below, whether a lake behind a dam is closed and how much it holds, and every hollow where water would stand, with the reason for it. With from it tells where rain on each place ends up, such as on two sides of a ridge. Example: {\"world\":\"Vale\",\"from\":[[-20,5],[20,5]]}.",
           obj(json!({"world":name("Editable world (default the only one)."),"from":{"type":"array","minItems":1,"maxItems":32,"items":xy("Place."),"description":"Places to follow a drop of rain from."}}), &[]))

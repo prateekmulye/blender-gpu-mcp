@@ -320,7 +320,7 @@ def _stands(p, there, land, top):
     half, c = spec["size"] / 2, spec["center"]
     ours = {o for got in E._your_copies(p.wid).values() for o in got} if p.book else set()
     for o in sorted(E._scene().objects, key=lambda o: o.name):
-        if E.TAG in o and o not in ours or "bgmcp_scatter" in o or "bgmcp_terrain" in o or not (o.type in S.SURFACES or S.shows(o)) or not o.visible_get() or n >= E.MAX_ARTIST:
+        if E.TAG in o and o not in ours or "bgmcp_scatter" in o or "bgmcp_terrain" in o or E.is_scan(o, spec) or not (o.type in S.SURFACES or S.shows(o)) or not o.visible_get() or n >= E.MAX_ARTIST:
             continue
         got = E._surface_points(o)
         if got is None:

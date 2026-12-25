@@ -1,9 +1,9 @@
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-m0oxxrzh
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-e4chzlhg
 poster corner: 0.385 px (0.385 before 0 of 99 tracks were dropped), 90 of 90 frames solved; path off by 9.7 mm on average, 24.5 mm at worst, over 0.61 m
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-m0oxxrzh
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-e4chzlhg
 office desk: 0.509 px (2.276 before 71 of 106 tracks were dropped), 90 of 90 frames solved; path off by 4.7 mm on average, 13.3 mm at worst, over 0.86 m
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-m0oxxrzh
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-e4chzlhg
 office chair: 0.951 px (4.133 before 56 of 129 tracks were dropped), 90 of 90 frames solved; path off by 22.9 mm on average, 45.7 mm at worst, over 0.94 m
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-m0oxxrzh
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-real-footage-e4chzlhg
 bare floor: 42.794 px (42.794 before 0 of 9 tracks were dropped), 90 of 90 frames solved; path off by 189.5 mm on average, 367.9 mm at worst, over 0.72 m
 REAL FOOTAGE PASS: 3 of 4 shots under 1 pixel, and the fourth is reported as a miss

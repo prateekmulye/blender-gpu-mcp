@@ -1,7 +1,7 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  open_blend 0.5 s: {"camera":"Hero Cam","missing_images":[],"missing_linked_files":[],"objects":7,"scene":"Scene","worlds_you_can_edit":[]}
 ok  look_plan 0.0 s: {"adjustments":{},"also_on":["Old Key"],"changes":[],"conflicts":[],"history":[],"inputs":{"Principled BSDF":{"Alpha":1,"Anisotropic":0,"Anisotropic R
-ok  look_options 7.1 s: {"camera":"Hero Cam","engine":"cycles","object":"Lantern","options":[{"image":"options/lantern/now.png","name":"now"},{"changes":[{"do":"add","fed_by"
+ok  look_options 6.6 s: {"camera":"Hero Cam","engine":"cycles","object":"Lantern","options":[{"image":"options/lantern/now.png","name":"now"},{"changes":[{"do":"add","fed_by"
 ok  save_blend 0.0 s: {"output":"1-shown.blend"}
 ok  look_plan 0.0 s: {"also_on":["Old Key"],"ask":"Old Brass is also on Old Key. all changes every one of them, own gives Lantern a copy of its own. Choose for shared: all
 err look_apply 0.0 s: nothing was written; first answer: shared (Old Brass is also on Old Key. all changes every one of them, own gives Lantern a copy of its own) choices: 
@@ -16,8 +16,8 @@ ok  look_plan 0.0 s: {"changes":[{"do":"add","fed_by":"warmer, Mix, Attribute, b
 ok  look_apply 0.0 s: {"added":["verdigris","crust"],"changed":true,"changed_ids":["warmer"],"changes":[{"do":"add","fed_by":"warmer, Mix, Attribute, brass tones, my patina
 ok  save_blend 0.0 s: {"output":"4-verdigris.blend"}
 ok  export_model 0.3 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
-ok  surface_bake 10.3 s: {"coverage":0.4385,"kept":["Smoked Glass","Flame"],"material":"lantern baked","new_uv":true,"object":"Lantern","seconds":10.25,"size":1024,"textures":
-ok  export_model 0.7 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
+ok  surface_bake 9.8 s: {"coverage":0.4385,"kept":["Smoked Glass","Flame"],"material":"lantern baked","new_uv":true,"object":"Lantern","seconds":9.74,"size":1024,"textures":{
+ok  export_model 0.6 s: {"asset":{"budget":{"pass":true,"problems":[],"profile":"desktop"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"create
 ok  save_blend 0.0 s: {"output":"8-baked.blend"}
 ok  open_blend 0.0 s: {"camera":"Hero Cam","missing_images":[],"missing_linked_files":[],"objects":7,"scene":"Scene","worlds_you_can_edit":[]}
 ok  look_plan 0.0 s: {"changes":[{"do":"remove","fed_by":"verdigris, warmer, Mix, Attribute, brass tones, my patina","id":"verdigris","input":"Principled BSDF: Base Color"

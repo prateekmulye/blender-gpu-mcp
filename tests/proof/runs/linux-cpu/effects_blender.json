@@ -1,9 +1,9 @@
 {
  "suite": "tests/effects_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py",
- "date": "2026-12-25 02:58 UTC",
- "seconds": 43,
- "commit": "70c3255e011a",
+ "date": "2026-12-25 05:04 UTC",
+ "seconds": 32,
+ "commit": "24ef7fb27e56",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "9686c0215a9745af",
- "product": "9c8ef875b25fed57",
+ "product": "2330b252569f4c90",
  "calls": 0,
  "refused": 0,
  "claims": [

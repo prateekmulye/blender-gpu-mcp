@@ -30,6 +30,7 @@ from . import editable_parts as P
 from . import editable_plants as F
 from . import editable_weather as Y
 from . import ops
+from . import ops_maps as A
 from . import ops_worlds as W
 from . import plant_build as B
 from . import plant_math as G
@@ -49,6 +50,7 @@ COMPOSED = 1000  # a layer of up to this many plants is one an artist frames a s
 SETTLE = 0.02  # ground may move this much under a thing before we ask
 AIR = 0.3  # clear height wanted between water and what crosses it
 MAX_ARTIST = 400
+SCAN = "bgmcp_scan"  # on an object: it is a scan that only shows what is there, so nothing goes round it
 MAX_HELD = 4000
 MAX_PLANTS = 2_000_000
 SHOT_FRAMES = 25  # how many frames of a moving camera are looked at
@@ -61,7 +63,7 @@ NUM = {
     "pads": {"at": "xy", "radius": (0.1, 5000), "blend": (0.05, 5000), "level": (-5000, 5000)},
     "paths": {"points": "line", "width": (0.2, 100)},
     "ponds": {"at": "xy", "radius": (0.5, 5000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": (-5000, 5000), "ragged": (0, 0.6), "on": "layer", "length": (0.5, 10000), "turn": (-360, 360), "coves": (0, 1), "fine": "xy"},
-    "streams": {"points": "line", "width": (0.2, 2000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": "levels", "ragged": (0, 0.6)},
+    "streams": {"points": "line", "width": (0.2, 2000), "depth": (0.05, 200), "bank": (0.1, 1000), "level": "levels", "ragged": (0, 0.6), "survey": "survey"},
     "bridges": {"from": "xy", "to": "xy", "width": (0.4, 60), "rise": (0, 100), "rails": "bool"},
     "layers": {"kind": "kind", "objects": "names", "weights": "weights", "surface": "name", "density": (1e-6, 1000), "count": (1, MAX_PLANTS), "spacing": (0.03, 1000),
                "shore": "range", "slope": "range", "height": "range", "avoid": "avoid", "clear": "clear", "clump": (0.05, 1), "scale": "scale", "align": (0, 1),
@@ -197,10 +199,15 @@ def _changed(old, ask, full=False):
         s["weather"] = Y.changed(s.get("weather"), ask["weather"])
         if s["weather"] is None:
             del s["weather"]  # a world without it reads as it did before there was any
-    for k, v in (ask.get("ground") or {}).items():
-        s["ground"][k] = _check("ground", k, v, "ground")
+    land = ask.get("ground") or {}
+    if not isinstance(land, dict):
+        raise OpError("ground must be an object")
+    for k, v in land.items():
+        if k != "map":
+            s["ground"][k] = _check("ground", k, v, "ground")
     if not s["ground"].get("erosion"):
         s["ground"].pop("erosion", None)  # a world without it reads as it did before there was any
+    A.settle(s, old, land)
     for key in M.LISTS:
         rows = ask.get(key, [])
         if not isinstance(rows, list) or len(rows) > 64:
@@ -226,8 +233,14 @@ def _changed(old, ask, full=False):
                     s[key][-1]["look"] = was.get("look", 0)
                 at = len(s[key]) - 1
             item = s[key][at]
+            if key in A.LINES:
+                A.mixed(key, row, item, label)
+                if row.get("survey") is not None:
+                    item["survey"] = A.survey(row["survey"], label)
+                elif "survey" in row:
+                    item.pop("survey", None)
             for k, v in row.items():
-                if k not in ("id", "shift", "times", "remove"):
+                if k not in ("id", "shift", "times", "remove") and not (k == "survey" and key in A.LINES) and not (item.get("survey") and k in A.LINES.get(key, ())):
                     item[k] = _check(key, k, v, label, item)
             if "count" in row and row["count"] is not None and "density" not in row:
                 item["density"] = None
@@ -252,6 +265,8 @@ def _changed(old, ask, full=False):
                 if not isinstance(item.get(k), (int, float)) or isinstance(item.get(k), bool):
                     raise OpError(f"{label}.{k} has no number to multiply; set it first")
                 item[k] = _check(key, k, round(item[k] * f) if k == "count" else item[k] * f, label, item)
+            if item.get("survey"):
+                A.trace(s, key, item, label)
             _whole(key, item, label, s)
     for row in ask.get("hold", []):
         if not isinstance(row, dict) or set(row) - {"object", "margin", "remove"}:
@@ -262,6 +277,10 @@ def _changed(old, ask, full=False):
             s["hold"].append({"object": n, "margin": W._num(row, "margin", 1.5, 0.05, 200), "seen": None, "frozen": None})
     if len(s["hold"]) > 64:
         raise OpError("at most 64 objects can be held")
+    for key in A.LINES:
+        for item in s[key]:
+            if item.get("survey"):
+                A.trace(s, key, item, f"{key}[{item['id']}]")  # the map may lie differently now
     before = {p["id"] for p in old["ponds"] if not full or not (old.get("water") or "on" in p)} if old else set()
     for p in s["ponds"]:
         if p["id"] not in before and "on" not in p:  # a new pond on a stream is a wide place in it
@@ -332,8 +351,16 @@ def _unknown(spec):
     return [k for k, v in spec.items() if k not in M.DEFAULTS and v and isinstance(v, list) and all(isinstance(x, dict) and "id" in x for x in v)]
 
 
+def _written(book):
+    """The book of a world as it is kept in the file. A version that knows no maps would make up other ground, and it only stops at lists it does not know."""
+    mark = lambda s: {**s, "maps": [{"id": "map"}]} if s["ground"].get("map") else s
+    return json.dumps({**book, "spec": mark(book["spec"]), **{k: [{**h, "spec": mark(h["spec"])} for h in book[k]] for k in ("history", "redo")}})
+
+
 def _book(root):
     book = json.loads(root[BOOK])
+    for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
+        s.pop("maps", None)
     new = _unknown(book["spec"])
     if new:  # going on without them would take them out of the scene
         raise OpError(f"{root.name} was made with a newer version of this add-on: it has {', '.join(new)}, which this one does not know. Nothing was changed. Update the add-on to work on it")
@@ -358,6 +385,20 @@ def _carriers(wid):
 def _first(got):
     """The object the others are copies of, when Blender's own numbering says so: X beside X.001 and X.002."""
     return next((o for o in got if all(q is o or q.name[:-4] == o.name and q.name[-4] == "." and q.name[-3:].isdigit() for q in got)), None)
+
+
+def is_scan(o, spec):
+    """Whether an object only shows a real place, or is about to: nothing of a world goes round it."""
+    return SCAN in o or any(r["object"] == o.name for r in spec["scans"])
+
+
+def _write_tag(o, k, v):
+    """Write or take away a property of an object."""
+    if v is None:
+        if k in o:
+            del o[k]
+    else:
+        o[k] = v
 
 
 def is_copy(o):
@@ -735,12 +776,12 @@ class Plan:
     pass
 
 
-def _artists(root, wid, held):
+def _artists(root, wid, held, spec):
     """Visible things with a surface that the world did not make, copies of its parts among them."""
     mine = {o for got in _your_copies(wid).values() for o in got}
     sets = {o for c in bpy.data.collections if str(c.get(TAG, "")).startswith(wid + "/set.") for o in c.objects}
     out = [o for o in _scene().objects if (o.type in S.SURFACES or S.shows(o)) and (TAG not in o or o in mine) and o not in held and o not in sets
-           and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o]
+           and o.visible_get() and "bgmcp_scatter" not in o and "bgmcp_terrain" not in o and not is_scan(o, spec)]
     return out
 
 
@@ -872,7 +913,7 @@ def _work(args, force=()):
         if v == "hold" and k.startswith("on:"):
             spec = _changed(spec, {"hold": [{"object": k[3:]}]})
     p.conflicts, p.notes, p.used, p.views = [], [], set(), []
-    p.refs = {}
+    p.refs, p.seen = {}, {}  # what the plan is for: objects of the artist's, and the look of others
 
     def clash(ident, kind, say, choices, about=(), **more):
         got = resolve.get(ident)
@@ -924,6 +965,8 @@ def _work(args, force=()):
             p.blobs[h["frozen"]] = blob
     spec["hold"] = [h for h in spec["hold"] if not h.pop("gone", False)]
     p.spec = spec
+
+    A.look(p, old, clash)
 
     # --- can the water go where it is asked to
     if spec["size"] and (old is None or any(spec[k] != old[k] for k in ("streams", "ponds", "bridges", "ground", "hills", "hold", "seed", "springs", "dams", "falls"))):
@@ -994,9 +1037,10 @@ def _work(args, force=()):
         parts.append(Part("light.sun", "lamp", M.digest(M.VERSION, spec["light"], spec["center"], spec["size"]), lambda: _sun(spec), "sun"))
         if spec["light"]["sky"]:
             parts.append(Part("light.sky", "sky", M.digest(M.VERSION, spec["light"]), lambda: {"at": [0, 0, 0]}, "sky"))
-    leave = _left_alone(args, there, known, parts, spec)
+    p.leave = leave = _left_alone(args, there, known, parts, spec)
     p.parts = parts
     p.actions = []
+    p.force = force
 
     # --- ground
     land = None
@@ -1225,7 +1269,6 @@ def _work(args, force=()):
     p.create = [x.id for x, o in p.actions if "new" in x.write]
     p.update = {x.id: list(x.write) for x, o in p.actions if x.write and "new" not in x.write}
     p.rekey = {x.id: x.key for x, _o in p.actions if not x.write}
-    p.force = force
     for k, kit in M.KITS.items():
         if hasattr(kit, "marks") and (spec[k] or old and old[k]):  # what its last step will write on a part it does not make
             for ident, what in kit.marks(p, there):
@@ -1236,11 +1279,21 @@ def _work(args, force=()):
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
-                        p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") else []))
+                        p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") else []))
     p.notes += Y.notes(p.wid, old, spec, there)
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
+
+
+def stays(p, part, o):
+    """Whether the shape of a part stays as it is in the scene, although this change would make another: the artist left it out, or keeps their own."""
+    rec = p.book["parts"].get(part.id) if p.book else None
+    if o is None or rec is None or {part.id, (part.id, "shape")} & set(p.force):
+        return False
+    if part.id in p.leave or rec["key"] == part.key:
+        return True
+    return p.resolve.get(f"{part.id}:shape") == "keep" and ("shape" in rec.get("protect", []) or o.hide_select or _now(o, part.kind)["shape"] != rec["base"]["shape"])
 
 
 def _with_cuts(p, part, o, rec, old):
@@ -1411,7 +1464,7 @@ def _worth_keeping(o, rec):
 
 
 def _artist_data(me):
-    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open",) if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
+    ours = {"position", *(a[0] for a in LAYER_ATTRS), "made", "made_z", "mine_z", "mine_lo", "made_c", "ground", "shore", "path", "slope", *(("bgmcp_cave_open", "no_height") if "made_z" in me.attributes else ()), "material_index", "sharp_face", "tint", "cover", *EXTRA, *Y.MARKS, *W.LOD_ATTRS, *((*G.POINT, "UVMap") if me.get("bgmcp_plant") else ()), ".edge_verts", ".corner_vert", ".corner_edge", "sharp_edge"}
     return [a.name for a in me.attributes if a.name not in ours and not a.name.startswith(".")] + (["shape keys"] if me.shape_keys else [])
 
 
@@ -1444,7 +1497,7 @@ def _curves(act):
 
 def _ask_about_what_stands(p, root, held, was, new, clash):
     moved = np.abs(new.z - was.z) > SETTLE / 2 if new.z.shape == was.z.shape else None
-    things = _artists(root, p.wid, set(held.values()))
+    things = _artists(root, p.wid, set(held.values()), p.spec)
     if len(things) > MAX_ARTIST:
         p.notes.append(f"checked the {MAX_ARTIST} largest of {len(things)} other objects for ground that moves under them")
         things = sorted(things, key=lambda o: (-(np.ptp(S.tris(o)[0], axis=0).max(initial=0) if S.shows(o) else max(o.dimensions)), o.name))[:MAX_ARTIST]
@@ -1975,7 +2028,7 @@ def _outline_local(o):
     return M.digest(o.instance_collection.name if S.shows(o) else o.data.name, m)
 
 
-def _places(p, layer, land, surface, gone, live, years=False):
+def _places(p, layer, land, surface, gone, live, years=False, share=None):
     """Every place a layer could use, which of them are allowed (ok), and what ruled out the others. With years, the places
     one plant after another may take, before anything that depends on what else stands there."""
     spec = p.spec
@@ -1984,7 +2037,7 @@ def _places(p, layer, land, surface, gone, live, years=False):
         tree, lo, hi = _surface(surface)
     else:
         lo, hi = (land.x0, land.y0), (land.x0 + land.size, land.y0 + land.size)
-    share = M.share_for(layer["density"], gap) if layer["count"] is None and not years else 1.0
+    share = share or (M.share_for(layer["density"], gap) if layer["count"] is None and not years else 1.0)
     may = None
     if surface is None and layer["shore"]:
         def may(x0, y0, x1, y1):
@@ -2093,7 +2146,21 @@ def _plant_out(p, layer, land, surface, weights, gone, live, first, clash):
 
 
 def _pick(p, layer, land, surface, gone, live, first, clash):
-    c, ok, grow, z, nor, dropped = _places(p, layer, land, surface, gone, live)
+    """The places a layer takes. Places are given away in the order of their ranks, so a few plants on wide land need only the
+    lowest ranks: what those give is what all of them would."""
+    if layer["count"] is not None and surface is None:
+        want = max(layer["count"] - len(gone), 0)
+        share = 12 * want * (layer["spacing"] / land.size) ** 2 / M.PER_CELL
+        while share < 0.3:
+            got = _picked(p, layer, land, surface, gone, live, first, None, share)
+            if len(got[1]) >= want and (first is None or np.isin(first, got[0]["id"]).all()):
+                return got
+            share = max(share * 4, 0.001)
+    return _picked(p, layer, land, surface, gone, live, first, clash, None)
+
+
+def _picked(p, layer, land, surface, gone, live, first, clash, share):
+    c, ok, grow, z, nor, dropped = _places(p, layer, land, surface, gone, live, share=share)
     x, y, r, gap = c["x"], c["y"], c["rank"], layer["spacing"]
     k = np.flatnonzero(ok)
     late = ~np.isin(c["id"][k], first) if first is not None else np.zeros(len(k), bool)
@@ -2103,7 +2170,7 @@ def _pick(p, layer, land, surface, gone, live, first, clash):
         keep = keep[F.room(p, layer, x[keep], y[keep], grow[keep], np.arange(len(keep)))]
     dropped["spacing"] = len(k) - len(keep)
     want = max(layer["count"] - len(gone), 0) if layer["count"] is not None else None
-    if want is not None and len(keep) < want:
+    if want is not None and len(keep) < want and clash:
         worst = max(dropped, key=dropped.get)
         clash(layer["id"] + ":fit", "does_not_fit", f"only {len(keep)} of {want} {layer['id']} fit; {worst} rules out the most places ({dropped[worst]}). Lower count or loosen {worst}",
               ["fewer"], [layer["id"]], fits=len(keep), ruled_out=dropped)
@@ -2699,6 +2766,8 @@ def _commit(p, summary, show=None):
             if hasattr(kit, "finish"):
                 kit.finish(p, _find(p.wid))
         Y.finish(p, _find(p.wid))
+        if p.spec["size"]:
+            A.finish(p, _find(p.wid).get("ground", [None])[0], _axes(p.spec))
         if p.book is not None:
             here = {"spec": p.book["spec"], "first": p.book["first"]}
             if p.way == "undo":
@@ -2715,6 +2784,7 @@ def _commit(p, summary, show=None):
         steps = book["history"] + book["redo"]
         used = {h["frozen"] for s in [p.spec, *(x["spec"] for x in steps)] for h in s["hold"]} | {v for f in [p.first, *(x["first"] for x in steps)] for v in f.values()}
         book["blobs"] = {k: v for k, v in p.blobs.items() if k in used}
+        A.store(p, [p.spec, *(x["spec"] for x in steps)])
         had, marked = {k: p.root[k] for k in p.root.keys() if k.startswith("ref ")}, []
 
         def undo_refs():
@@ -2735,7 +2805,7 @@ def _commit(p, summary, show=None):
                 marked += filter(None, [_remember(p.root, name, o)])
             else:
                 p.root["ref " + name] = ""  # deleted: the world knows that it was there
-        p.root[BOOK] = json.dumps(book)
+        p.root[BOOK] = _written(book)
         if show is not None:
             for store, x in p.drop:
                 if store == "objects":
@@ -3026,6 +3096,7 @@ def op_world_state(args):
     there, mine = _find(book["id"]), _your_copies(book["id"])
     ground = there.get("ground", [None])[0]
     ground = _land_now(ground, book["spec"]) if ground is not None and ground.type == "MESH" and book["spec"]["size"] else None
+    seen = A.places(book["spec"], ground, args.get("places"), args.get("map_places")) if args.get("places") or args.get("map_places") else {}
     canopy = F.canopy_now(book["spec"], there)
     rows = []
     for ident, rec in book["parts"].items():
@@ -3095,9 +3166,13 @@ def op_world_state(args):
     told = {k: v for k, v in book["spec"].items() if v not in (None, [])}
     if "routes" in told:  # what was asked for; where they run is measured below
         told["routes"] = [{k: v for k, v in r.items() if k not in ("line", "spans", "asked", "met")} for r in told["routes"]]
+    for key, own in ((k, v) for k, v in A.LINES.items() if k in told):
+        told[key] = [{**{k: v for k, v in r.items() if k not in own}, "survey": r["survey"]["asked"]} if r.get("survey") else r for r in told[key]]
+    if "map" in told["ground"]:  # likewise
+        told["ground"] = {**told["ground"], "map": {k: v for k, v in told["ground"]["map"]["asked"].items() if v is not None}}
     more = {k: kit.state(book["spec"]) for k, kit in M.KITS.items() if hasattr(kit, "state") and book["spec"][k]}
     more.update({k: kit.state_of(book["spec"], there) for k, kit in M.KITS.items() if hasattr(kit, "state_of") and book["spec"][k]})
-    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **more, "parts": rows,
+    return {"world": root.name, "id": book["id"], "revision": book["revision"], "description": told, **A.state(book["spec"]), **more, **seen, "parts": rows,
             "history": [{"revision": h["revision"], "then": h["why"]} for h in book["history"]]}
 
 
@@ -3127,7 +3202,7 @@ def op_world_own(args):
     if action in ("protect", "release"):
         sides = [side] if side else ["shape", "place"]
         rec["protect"] = sorted(set(rec["protect"]) | set(sides)) if action == "protect" else [s for s in rec["protect"] if side and s != side]
-        root[BOOK] = json.dumps(book)
+        root[BOOK] = _written(book)
         return {"id": ident, "protected": rec["protect"]}
     if action == "detach":
         o = entity(world, ident)
@@ -3168,7 +3243,7 @@ def op_world_own(args):
     root[f"own {ident}/{number}"] = c
     book["promoted"].setdefault(ident, []).append({"id": number})
     keep = root[BOOK]
-    root[BOOK] = json.dumps(book)
+    root[BOOK] = _written(book)
     bpy.context.view_layer.update()
     try:
         p = _work({"world": world, "change": {}})

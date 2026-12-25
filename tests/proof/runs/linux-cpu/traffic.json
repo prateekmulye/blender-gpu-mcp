@@ -1,9 +1,9 @@
 {
  "suite": "tests/traffic.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/traffic.py",
- "date": "2026-12-25 03:25 UTC",
- "seconds": 66,
- "commit": "70c3255e011a",
+ "date": "2026-12-25 05:27 UTC",
+ "seconds": 59,
+ "commit": "24ef7fb27e56",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "26ac2aee2352f7a2",
- "product": "9c8ef875b25fed57",
+ "tests": "2c258efed5fca5af",
+ "product": "2330b252569f4c90",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -121,7 +121,7 @@
   },
   {
    "claim": "A change of the light after a road was moved touches no car",
-   "line": "self.assertFalse([k for k in str(got[\"update\"]).split(\"'\") if k.startswith(\"cars\")], got[\"update\"])",
+   "line": "self.assertFalse([k for k in str([got[\"create\"], got[\"update\"], got[\"remove\"]]).split(\"'\") if k.startswith(\"cars\")], got)",
    "times": 2,
    "checks": []
   }

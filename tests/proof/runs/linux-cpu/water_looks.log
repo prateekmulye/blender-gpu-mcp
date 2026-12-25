@@ -8,20 +8,20 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.....00:28.909  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:29.950  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:30.204  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:31.320  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:31.474  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:32.436  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-.00:33.669  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:34.499  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:35.395  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:36.168  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
-00:36.695  render           | Saved: 'TMP/tmpprayzfr1/look.exr'
+.....00:24.155  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:25.014  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:25.174  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:25.993  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:26.142  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:27.105  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+.00:27.947  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:28.814  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:29.659  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:30.422  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
+00:31.001  render           | Saved: 'TMP/tmpt4ulvfn_/look.exr'
 .........
 ----------------------------------------------------------------------
-Ran 15 tests in 48.906s
+Ran 15 tests in 41.872s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

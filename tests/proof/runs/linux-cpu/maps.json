@@ -1,0 +1,164 @@
+{
+ "suite": "tests/maps.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/maps.py",
+ "date": "2026-12-25 05:14 UTC",
+ "seconds": 30,
+ "commit": "24ef7fb27e56",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "02640f5ef0bc8ae5",
+ "product": "2330b252569f4c90",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "The ground of a world lies within 3 cm of the heights of the elevation map it was made from",
+   "line": "self.assertLess(np.abs(co[:, 2] + m[\"zero\"] - real).max(), 0.03)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(co[:, 2] + m['zero'] - real).max()",
+     "measured": 0.000160704,
+     "is": "<",
+     "limit": 0.03
+    }
+   ]
+  },
+  {
+   "claim": "Places on UTM and web Mercator maps agree with PROJ within a millimeter",
+   "line": "self.assertLess(math.dist((got[0][0], got[1][0]), (e, n)), 0.001, code)",
+   "times": 7,
+   "checks": [
+    {
+     "what": "math.dist((got[0][0], got[1][0]), (e, n))",
+     "measured": 4.89757e-07,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "Three known points lay a map turned by 23 degrees within a millimeter of each",
+   "line": "self.assertLess(max(r[\"off_m\"] for r in m[\"control\"]), 0.001)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((r['off_m'] for r in m['control']))",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.001
+    }
+   ]
+  },
+  {
+   "claim": "A known point that is off by more than the stated tolerance stops the change",
+   "line": "self.assertRaisesRegex(ops.OpError, \"tolerance\", plan, ask)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "When a map does not say what its heights are measured from, that is asked and nothing is made",
+   "line": "self.assertEqual([c[\"id\"] for c in got[\"conflicts\"]], [\"ground.map:heights\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "[c['id'] for c in got['conflicts']]",
+     "measured": [
+      "ground.map:heights"
+     ],
+     "is": "==",
+     "limit": [
+      "ground.map:heights"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "Places go from the world to the map and back within a thousandth of a millimeter",
+   "line": "np.testing.assert_allclose([r[\"here\"] for r in b], [[12.25, -30.5], [0, 0]], rtol=0, atol=1e-6)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Where a map has gaps the artist is asked, and the ground is marked there",
+   "line": "self.assertAlmostEqual(mark.mean(), m[\"no_height\"], 2)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A world made from a map can be changed after the map's file is gone",
+   "line": "np.testing.assert_array_equal(now[far], was[far])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A surveyed road stays within 1 m of its line, with only the corners rounded",
+   "line": "self.assertLess(off, 1.0)  # only its corners are rounded",
+   "times": 1,
+   "checks": [
+    {
+     "what": "off",
+     "measured": 0.604153,
+     "is": "<",
+     "limit": 1.0
+    }
+   ]
+  },
+  {
+   "claim": "A surveyed stream stays within 60 cm of its line",
+   "line": "self.assertLess(max(away(line, BROOK).max(), away(BROOK, line).max()), 0.6)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "max(away(line, BROOK).max(), away(BROOK, line).max())",
+     "measured": 0.297738,
+     "is": "<",
+     "limit": 0.6
+    }
+   ]
+  },
+  {
+   "claim": "Where a surveyed road crosses a surveyed stream it gets a bridge",
+   "line": "self.assertLess(away((a + b) / 2, BROOK)[0], 3)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "away((a + b) / 2, BROOK)[0]",
+     "measured": 0.0038651,
+     "is": "<",
+     "limit": 3
+    }
+   ]
+  },
+  {
+   "claim": "A scan is laid where it belongs on the map within 2 cm, and none of its points is changed",
+   "line": "self.assertLess(np.abs(e.min(0) - UP - [30, 20]).max(), 0.02)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(e.min(0) - UP - [30, 20]).max()",
+     "measured": 2.12248e-06,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "No road, plant or ground gives way to a scan",
+   "line": "np.testing.assert_array_equal(way(\"routes\", \"mill\"), want)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A scan moved by hand stays where the artist put it until it is asked to go elsewhere",
+   "line": "np.testing.assert_allclose(points_of(o), put + [0, 0, 2], atol=1e-4)",
+   "times": 1,
+   "checks": []
+  }
+ ]
+}

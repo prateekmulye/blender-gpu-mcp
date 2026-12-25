@@ -1,0 +1,77 @@
+[
+ {
+  "claim": "The ground of a world lies within 3 cm of the heights of the elevation map it was made from",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(np.abs(co[:, 2] + m[\"zero\"] - real).max(), 0.03)"
+ },
+ {
+  "claim": "Places on UTM and web Mercator maps agree with PROJ within a millimeter",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(math.dist((got[0][0], got[1][0]), (e, n)), 0.001, code)"
+ },
+ {
+  "claim": "Three known points lay a map turned by 23 degrees within a millimeter of each",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(max(r[\"off_m\"] for r in m[\"control\"]), 0.001)"
+ },
+ {
+  "claim": "A known point that is off by more than the stated tolerance stops the change",
+  "test": "tests/maps.py",
+  "line": "self.assertRaisesRegex(ops.OpError, \"tolerance\", plan, ask)"
+ },
+ {
+  "claim": "When a map does not say what its heights are measured from, that is asked and nothing is made",
+  "test": "tests/maps.py",
+  "line": "self.assertEqual([c[\"id\"] for c in got[\"conflicts\"]], [\"ground.map:heights\"])"
+ },
+ {
+  "claim": "Places go from the world to the map and back within a thousandth of a millimeter",
+  "test": "tests/maps.py",
+  "line": "np.testing.assert_allclose([r[\"here\"] for r in b], [[12.25, -30.5], [0, 0]], rtol=0, atol=1e-6)"
+ },
+ {
+  "claim": "Where a map has gaps the artist is asked, and the ground is marked there",
+  "test": "tests/maps.py",
+  "line": "self.assertAlmostEqual(mark.mean(), m[\"no_height\"], 2)"
+ },
+ {
+  "claim": "A world made from a map can be changed after the map's file is gone",
+  "test": "tests/maps.py",
+  "line": "np.testing.assert_array_equal(now[far], was[far])"
+ },
+ {
+  "claim": "A surveyed road stays within 1 m of its line, with only the corners rounded",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(off, 1.0)  # only its corners are rounded"
+ },
+ {
+  "claim": "A surveyed stream stays within 60 cm of its line",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(max(away(line, BROOK).max(), away(BROOK, line).max()), 0.6)"
+ },
+ {
+  "claim": "Where a surveyed road crosses a surveyed stream it gets a bridge",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(away((a + b) / 2, BROOK)[0], 3)"
+ },
+ {
+  "claim": "A scan is laid where it belongs on the map within 2 cm, and none of its points is changed",
+  "test": "tests/maps.py",
+  "line": "self.assertLess(np.abs(e.min(0) - UP - [30, 20]).max(), 0.02)"
+ },
+ {
+  "claim": "No road, plant or ground gives way to a scan",
+  "test": "tests/maps.py",
+  "line": "np.testing.assert_array_equal(way(\"routes\", \"mill\"), want)"
+ },
+ {
+  "claim": "A scan moved by hand stays where the artist put it until it is asked to go elsewhere",
+  "test": "tests/maps.py",
+  "line": "np.testing.assert_allclose(points_of(o), put + [0, 0, 2], atol=1e-4)"
+ },
+ {
+  "claim": "Ground shaped by hand and a scan moved by hand stay through the assistant's next change of a surveyed road, also after the map's files are gone",
+  "test": "tests/maps_e2e.py",
+  "line": "assert fact[\"mound_m\"] > 5 and fact[\"mound_changed_m\"] < 0.001 and fact[\"scan_changed_m\"] < 0.001, fact"
+ }
+]

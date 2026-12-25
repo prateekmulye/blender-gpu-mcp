@@ -486,11 +486,18 @@ class Road(unittest.TestCase):
             folk, driven = drawn(f), {k: v for k, v in drawn(f, "cars.ways").items() if np.ptp(v[0], axis=0).max() > 0.5}
             self.assertEqual(touching(folk, driven), [], f)
 
+    def test_the_same_cars_are_not_planned_round_twice(self):
+        """Cars read back from the scene are the cars that were made, so the walks round them are known already."""
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60}], people=[{"id": "folk", "count": 6}])
+        known = set(E.MADE)
+        change(light={"elevation": 25})
+        self.assertEqual([k for k in set(E.MADE) - known if "asked" in E.MADE[k]], [])
+
     def test_a_change_of_light_later_leaves_who_waits_for_cars_alone(self):
         fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60.5}], people=[{"id": "folk", "count": 9}])
         E.MADE.clear()  # as after opening the file again
         got = call("world_plan", world="Vale", change={"light": {"elevation": 25}})
-        self.assertNotIn("folk", str(got["update"]))
+        self.assertNotIn("folk", str([got["create"], got["update"], got["remove"]]))
         self.assertNotIn("cars", str(got["update"]))
         self.assertEqual(got["conflicts"], [])
 
@@ -511,6 +518,27 @@ class Road(unittest.TestCase):
         keys = [cars["key"] for cars, _, _ in PLANNED]
         self.assertEqual(keys[0], keys[1])
         self.assertNotEqual(keys[1], keys[2])
+
+    def test_cars_that_stay_as_the_artist_made_them_are_the_ones_looked_out_for(self):
+        """Another number of cars was asked for, the artist kept their own, and people crossed as if the new ones drove there."""
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60}], people=[FOLK])
+        o = E.entity("Vale", "cars.ways")
+        for v in o.data.vertices:
+            v.co.y += 0.4
+        o.data.update()
+        mine, seen, real = ops_people._read_cars(o), [], ops_people._cars
+        ask = {"world": "Vale", "change": {"traffic": [{"id": "cars", "count": 3}]}}
+        try:
+            ops_people._cars = lambda *a: seen.append(real(*a)) or seen[-1]
+            call("world_plan", **ask, resolve={"cars.ways:shape": "keep"})
+            call("world_plan", **ask, leave=["cars.ways"])
+            call("world_plan", **ask, resolve={"cars.ways:shape": "take"})
+        finally:
+            ops_people._cars = real
+        kept, left, new = (cars["tables"][0][1]["co"] for cars, _, _ in seen)
+        np.testing.assert_array_equal(kept, mine["co"])
+        np.testing.assert_array_equal(left, mine["co"])
+        self.assertNotEqual(new.shape, mine["co"].shape)
 
 
 class Bridge(unittest.TestCase):
@@ -568,7 +596,7 @@ class Artist(unittest.TestCase):
                 call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
             E.MADE.clear()  # as after opening the file again
             got = call("world_plan", world="Vale", change={"light": {"elevation": 25}})
-            self.assertNotIn("folk", str(got["update"]))
+            self.assertNotIn("folk", str([got["create"], got["update"], got["remove"]]))
             self.assertEqual(got["conflicts"], [])
 
     def test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept(self):
@@ -601,6 +629,35 @@ class Artist(unittest.TestCase):
             self.assertEqual(touching(drawn(f), drawn(f, "kids.ways")), [], f)
         with self.assertRaisesRegex(ops.OpError, "same round"):
             change(people=[{"id": "kids", "round": 90}])
+
+    def test_the_second_list_keeps_clear_of_ways_the_artist_moved(self):
+        fresh(routes=[WALK], people=[{**FOLK, "count": 4}, {"id": "kids", "count": 4, "height": 1.2, "round": 60}])
+        o = E.entity("Vale", "folk.ways")
+        for v in o.data.vertices:
+            v.co.y += 0.5
+        o.data.update()
+        mine, seen, real = ops_people._read(o)["co"][..., :2], [], ops_people._walk
+        try:
+            ops_people._walk = lambda *a: seen.append(a[-1]) or real(*a)
+            call("world_plan", world="Vale", change={"people": [{"id": "kids", "count": 5}]})
+            call("world_plan", world="Vale", change={"people": [{"id": "folk", "count": 3}, {"id": "kids", "count": 6}]}, resolve={"folk.ways:shape": "keep"})
+        finally:
+            ops_people._walk = real
+        for taken in (t for t in seen if t is not None):
+            self.assertEqual(len(taken), 4)
+            step = np.linspace(0, taken.shape[1], mine.shape[1])[:-1:12].round().astype(int)
+            self.assertLess(np.abs(taken[:, step] - mine[:, :-1:12]).max(), 0.12)
+        self.assertEqual(len([t for t in seen if t is not None]), 2)
+
+    def test_a_list_kept_as_the_artist_moved_it_still_gives_the_round(self):
+        """Its new path had no room for anybody, so its round was forgotten, though its people walk on."""
+        fresh(routes=[WALK, {"id": "stub", "from": [-20, 20], "to": [-18.7, 20], "width": 0.6}], people=[{**FOLK, "count": 4, "on": [WALK["id"]]}])
+        o = E.entity("Vale", "folk.ways")
+        for v in o.data.vertices:
+            v.co.y += 0.5
+        o.data.update()
+        with self.assertRaisesRegex(ops.OpError, "same round"):
+            call("world_plan", world="Vale", change={"people": [{"id": "folk", "on": ["stub"]}, {"id": "kids", "count": 2, "height": 1.2, "round": 90, "on": [WALK["id"]]}]}, resolve={"folk.ways:shape": "keep"})
 
     def test_who_has_no_room_is_told(self):
         got = fresh(people=[{**FOLK, "count": 80}])

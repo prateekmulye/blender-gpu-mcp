@@ -2728,6 +2728,7 @@ from . import ops_routes  # noqa: E402,F401  last of the lists, because a route 
 from . import ops_traffic  # noqa: E402,F401  after the roads it runs on
 from . import ops_people  # noqa: E402,F401  after the cars they look out for
 from . import ops_ecology  # noqa: E402,F401
+from . import ops_scans  # noqa: E402,F401
 from . import ops_fauna  # noqa: E402,F401  after everything that stands still, because animals keep clear of all of it
 
 OPS.update(ops_building.OPS)

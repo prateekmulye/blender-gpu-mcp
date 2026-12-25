@@ -325,7 +325,7 @@ class Artist(unittest.TestCase):
                 call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
             E.MADE.clear()  # as after opening the file again
             got = plan(light={"elevation": 25})
-            self.assertFalse([k for k in str(got["update"]).split("'") if k.startswith("cars")], got["update"])
+            self.assertFalse([k for k in str([got["create"], got["update"], got["remove"]]).split("'") if k.startswith("cars")], got)
             self.assertEqual(got["conflicts"], [])
 
     def test_slow_cars_stay_as_slow_as_asked(self):

@@ -52,7 +52,7 @@
  {
   "claim": "A change of the light after a path was moved touches nobody",
   "test": "tests/people.py",
-  "line": "self.assertNotIn(\"folk\", str(got[\"update\"]))"
+  "line": "self.assertNotIn(\"folk\", str([got[\"create\"], got[\"update\"], got[\"remove\"]]))"
  },
  {
   "claim": "A figure reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves nobody",

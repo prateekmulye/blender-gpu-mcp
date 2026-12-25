@@ -1,24 +1,24 @@
 ./tests/look.py:26: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-.........00:01.064  blend            | Read blend: "TMP/tmpr0awg_ib/hero.blend"
-.............00:01.721  render           | Saved: 'TMP/tmpr0awg_ib/a.png'
-00:01.863  render           | Saved: 'TMP/tmpr0awg_ib/b.png'
-00:01.938  render           | Saved: 'TMP/tmpr0awg_ib/c.png'
-.00:02.038  render           | Saved: 'TMP/tmpr0awg_ib/a.png'
-00:02.188  render           | Saved: 'TMP/tmpr0awg_ib/b.png'
-00:02.344  render           | Saved: 'TMP/tmpr0awg_ib/crevices.png'
-00:02.491  render           | Saved: 'TMP/tmpr0awg_ib/edges.png'
-00:02.625  render           | Saved: 'TMP/tmpr0awg_ib/up.png'
-.00:02.738  render           | Saved: 'TMP/tmpr0awg_ib/a.png'
-00:02.875  render           | Saved: 'TMP/tmpr0awg_ib/b.png'
-00:03.027  render           | Saved: 'TMP/tmpr0awg_ib/c.png'
-00:03.160  render           | Saved: 'TMP/tmpr0awg_ib/d.png'
-.00:03.228  render           | Saved: 'TMP/tmpr0awg_ib/options/lamp/now.png'
-00:03.344  render           | Saved: 'TMP/tmpr0awg_ib/options/lamp/warm.png'
-00:03.502  render           | Saved: 'TMP/tmpr0awg_ib/options/lamp/dark.png'
+.........00:00.789  blend            | Read blend: "TMP/tmpwps2nw70/hero.blend"
+.............00:01.386  render           | Saved: 'TMP/tmpwps2nw70/a.png'
+00:01.505  render           | Saved: 'TMP/tmpwps2nw70/b.png'
+00:01.670  render           | Saved: 'TMP/tmpwps2nw70/c.png'
+.00:01.854  render           | Saved: 'TMP/tmpwps2nw70/a.png'
+00:01.979  render           | Saved: 'TMP/tmpwps2nw70/b.png'
+00:02.120  render           | Saved: 'TMP/tmpwps2nw70/crevices.png'
+00:02.420  render           | Saved: 'TMP/tmpwps2nw70/edges.png'
+00:02.592  render           | Saved: 'TMP/tmpwps2nw70/up.png'
+.00:02.737  render           | Saved: 'TMP/tmpwps2nw70/a.png'
+00:02.887  render           | Saved: 'TMP/tmpwps2nw70/b.png'
+00:03.034  render           | Saved: 'TMP/tmpwps2nw70/c.png'
+00:03.223  render           | Saved: 'TMP/tmpwps2nw70/d.png'
+.00:03.334  render           | Saved: 'TMP/tmpwps2nw70/options/lamp/now.png'
+00:03.433  render           | Saved: 'TMP/tmpwps2nw70/options/lamp/warm.png'
+00:03.525  render           | Saved: 'TMP/tmpwps2nw70/options/lamp/dark.png'
 .
 ----------------------------------------------------------------------
-Ran 26 tests in 2.827s
+Ran 26 tests in 3.004s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
