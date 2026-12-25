@@ -1,11 +1,11 @@
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-footage-locked-e63d4vmq
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-footage-locked-io3aho1z
 cutout effect, mean alpha error: [5e-05, 4e-05, 5e-05]
 outline against truth (overlap): {1: 0.9987, 3: 0.9955, 5: 0.9978, 11: 0.9716, 15: 0.9938, 21: 0.9983, 23: 0.9964}
 CG behind the subject: subject differs by 1 of 255 at most, CG by 1
 locked camera: 60 points, miss 0.12 px; worst place error 0.76% of the distance, worst turning error 0.62 deg
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-footage-moving-5cighhvu
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-footage-moving-j0ex4llo
 moving camera: camera miss 0.236 px, object miss 0.118 px; worst turning error 0.68 deg, worst path error 0.049 m of 2.15 m
-blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-footage-crossing-b88dy4y5
+blender-gpu-mcp 0.1.0: workspace TMP/bgmcp-footage-crossing-xktazsty
 outline behind a pole (overlap): {1: 0.998, 4: 0.997, 7: 0.998, 10: 0.998, 13: 0.998, 16: 0.998, 19: 0.999, 22: 0.997, 25: 0.998, 28: 0.997, 31: 0.998, 34: 0.998, 37: 0.998, 40: 0.996}
 head behind a pole, motion blur: frames 23 to 40, 42 points, miss 0.286 px, turned 33.05 deg (really 30.7)
 footage: all checks passed

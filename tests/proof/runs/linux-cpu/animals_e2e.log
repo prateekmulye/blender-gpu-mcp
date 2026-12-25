@@ -1,15 +1,15 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.9 s: {"ok":true}
-ok  world_apply 1.9 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":175126,"triangles_before":0},"create":["ground","pond.water","bridge.deck","bridge.frame","br
-ok  world_state 0.1 s: {"animals":[{"asked":8,"closest_m":0.38,"count":8,"id":"koi","kind":"fish","lengths_m":[15.3,11.3,9.9,5.8,10.6,8.4,11.6,9],"round_s":60},{"asked":3,"c
-ok  save_blend 0.1 s: {"output":"1-made.blend"}
+ok  reset_scene 0.5 s: {"ok":true}
+ok  world_apply 0.9 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":175126,"triangles_before":0},"create":["ground","pond.water","bridge.deck","bridge.frame","br
+ok  world_state 0.0 s: {"animals":[{"asked":8,"closest_m":0.38,"count":8,"id":"koi","kind":"fish","lengths_m":[15.3,11.3,9.9,5.8,10.6,8.4,11.6,9],"round_s":60},{"asked":3,"c
+ok  save_blend 0.0 s: {"output":"1-made.blend"}
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 33.4 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"animals.png","samples":1
+ok  render 14.1 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"animals.png","samples":1
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 1.8 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (8 s ago, 12 objects).
-ok  world_apply 1.5 s: {"because":{"ground":["season"]},"changed":true,"conflicts":[],"cost":{"triangles_after":175126,"triangles_before":175126},"create":[],"notes":[],"pla
-ok  world_plan 1.4 s: {"ask":"Vale koi: its shape was changed by hand, and this change would make it again. Choose for koi.ways:shape: keep, take","conflicts":[{"about":["k
+ok  open_blend 0.5 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (3 s ago, 12 objects).
+ok  world_apply 0.5 s: {"because":{"ground":["season"]},"changed":true,"conflicts":[],"cost":{"triangles_after":175126,"triangles_before":175126},"create":[],"notes":[],"pla
+ok  world_plan 0.4 s: {"ask":"Vale koi: its shape was changed by hand, and this change would make it again. Choose for koi.ways:shape: keep, take","conflicts":[{"about":["k
 ok  save_blend 0.1 s: {"output":"3-kept.blend"}
 err world_apply 0.0 s: arguments.change.animals[0].kind must be one of "fish", "bird"
-err world_plan 0.3 s: animals[birds].on: there is no 'Nothing' to perch on. Give [x, y], the name of an object of yours, or a bridge: bridge
+err world_plan 0.1 s: animals[birds].on: there is no 'Nothing' to perch on. Give [x, y], the name of an object of yours, or a bridge: bridge
 animals e2e: OK {"made": {"koi": {"asked": 8, "closest_m": 0.38, "count": 8, "id": "koi", "kind": "fish", "lengths_m": [15.3, 11.3, 9.9, 5.8, 10.6, 8.4, 11.6, 9], "round_s": 60}, "birds": {"asked": 3, "closest_m": 0.63, "count": 3, "highest_m": 8.7, "id": "birds", "in_the_air": [0.42, 0.64, 0.34], "kind": "bird", "lengths_m": [138.9, 219.8, 111.9], "perches": [[-0.63, 3.13, 3.7], [0.68, 3.13, 3.67

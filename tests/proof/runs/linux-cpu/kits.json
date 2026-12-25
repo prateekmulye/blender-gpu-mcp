@@ -1,13 +1,13 @@
 {
  "suite": "tests/kits.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/kits.py",
- "date": "2026-12-25 08:19 UTC",
- "seconds": 58,
- "commit": "ee2583a6d75c",
+ "date": "2026-12-25 09:11 UTC",
+ "seconds": 66,
+ "commit": "475e616ce19e",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },

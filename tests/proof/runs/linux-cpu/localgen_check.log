@@ -3,7 +3,7 @@ ok   16:9 at 768 long side -> 768x448
 ok   9:16 keeps its orientation
 {
  "output": "gen/S01_v1.mp4",
- "seconds": 1.7,
+ "seconds": 2.1,
  "sidecar": "gen/S01_v1.json",
  "next": [
   {
@@ -35,7 +35,7 @@ localgen: control mode needs --lora (an LTX IC-LoRA .safetensors, e.g. Union Con
 ok   control without --lora refused
 {
  "output": "gen/S01_c1.mp4",
- "seconds": 1.7,
+ "seconds": 2.1,
  "sidecar": "gen/S01_c1.json",
  "next": [
   {
