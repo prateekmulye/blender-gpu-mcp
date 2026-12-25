@@ -141,6 +141,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/caves_e2e.py target/debug/blender-gpu-mcp "$ws/caves"   # a tunnel after an artist heaped earth at its mouth
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/routes.py   # roads and trails walked over the meshes: steepness, bends, shore, headroom
   python3 tests/routes_e2e.py target/debug/blender-gpu-mcp "$ws/routes"   # a road sent round a boulder that an artist put on it
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/maps.py   # real elevation maps, surveyed roads and streams, scans, against PROJ and known points
+  python3 tests/maps_e2e.py target/debug/blender-gpu-mcp "$ws/maps"   # a real place changed after an artist worked on it and the map's files are gone
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/linked.py   # work linked from other files is never changed
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/look.py   # changes in front of a hand-made material
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/exact.py   # one point by a millimetre, and out again alone
