@@ -1,9 +1,9 @@
 {
  "suite": "tests/ecology.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/ecology.py",
- "date": "2026-12-25 03:18 UTC",
- "seconds": 137,
- "commit": "0fc1c846948f",
+ "date": "2026-12-25 03:37 UTC",
+ "seconds": 148,
+ "commit": "96ddaf9251ff",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "fa04f91453a9fb32",
- "product": "1ec655e88ede57b7",
+ "product": "09cd7e179e450afb",
  "calls": 0,
  "refused": 0,
  "claims": [

@@ -8,20 +8,20 @@
   return self._float_to_str(self.smallest_subnormal)
 ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.....00:23.080  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:23.762  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:23.991  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:24.615  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:24.834  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:25.522  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-.00:26.305  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:26.943  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:27.610  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:28.222  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
-00:28.749  render           | Saved: 'TMP/tmpagapl8ts/look.exr'
+.....00:21.265  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:22.062  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:22.283  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:22.937  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:23.230  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:23.977  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+.00:24.715  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:25.255  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:25.864  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:26.502  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
+00:27.070  render           | Saved: 'TMP/tmpnp20wr51/look.exr'
 .........
 ----------------------------------------------------------------------
-Ran 15 tests in 36.357s
+Ran 15 tests in 35.273s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

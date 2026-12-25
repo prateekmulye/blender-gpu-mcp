@@ -68,5 +68,10 @@
   "claim": "A scan moved by hand stays where the artist put it until it is asked to go elsewhere",
   "test": "tests/maps.py",
   "line": "np.testing.assert_allclose(points_of(o), put + [0, 0, 2], atol=1e-4)"
+ },
+ {
+  "claim": "Ground shaped by hand and a scan moved by hand stay through the assistant's next change of a surveyed road, also after the map's files are gone",
+  "test": "tests/maps_e2e.py",
+  "line": "assert fact[\"mound_m\"] > 5 and fact[\"mound_changed_m\"] < 0.001 and fact[\"scan_changed_m\"] < 0.001, fact"
  }
 ]

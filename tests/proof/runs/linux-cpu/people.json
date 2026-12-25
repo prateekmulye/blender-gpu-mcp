@@ -1,9 +1,9 @@
 {
  "suite": "tests/people.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/people.py",
- "date": "2026-12-25 01:56 UTC",
- "seconds": 319,
- "commit": "c06bca487704",
+ "date": "2026-12-25 03:34 UTC",
+ "seconds": 361,
+ "commit": "96ddaf9251ff",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "10a19172479ef845",
- "product": "1d2af9a588c5caf3",
+ "tests": "2d9ae25e09aa4be6",
+ "product": "09cd7e179e450afb",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -135,7 +135,7 @@
   },
   {
    "claim": "A change of the light after a path was moved touches nobody",
-   "line": "self.assertNotIn(\"folk\", str(got[\"update\"]))",
+   "line": "self.assertNotIn(\"folk\", str([got[\"create\"], got[\"update\"], got[\"remove\"]]))",
    "times": 3,
    "checks": []
   }

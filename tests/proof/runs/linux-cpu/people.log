@@ -5,6 +5,7 @@ test_a_figure_reshaped_by_hand_is_worn_by_all_and_kept (__main__.Artist.test_a_f
 test_a_moved_path_takes_the_people_along (__main__.Artist.test_a_moved_path_takes_the_people_along) ... ok
 test_a_way_bent_by_hand_is_kept (__main__.Artist.test_a_way_bent_by_hand_is_kept) ... ok
 test_removed_people_leave_nothing (__main__.Artist.test_removed_people_leave_nothing) ... ok
+test_the_second_list_keeps_clear_of_ways_the_artist_moved (__main__.Artist.test_the_second_list_keeps_clear_of_ways_the_artist_moved) ... ok
 test_two_lists_share_a_path_and_never_meet (__main__.Artist.test_two_lists_share_a_path_and_never_meet) ... ok
 test_what_does_not_concern_them_leaves_them_alone (__main__.Artist.test_what_does_not_concern_them_leaves_them_alone) ... ok
 test_who_has_no_room_is_told (__main__.Artist.test_who_has_no_room_is_told) ... ok
@@ -19,8 +20,12 @@ One who held it out stood behind a friend and had the hand in the friend's backp
 test_a_change_of_light_later_leaves_who_waits_for_cars_alone (__main__.Road.test_a_change_of_light_later_leaves_who_waits_for_cars_alone) ... ok
 test_a_round_of_the_cars_with_half_seconds_fits_too (__main__.Road.test_a_round_of_the_cars_with_half_seconds_fits_too) ... ok
 test_cars_changed_by_hand_are_looked_at_again (__main__.Road.test_cars_changed_by_hand_are_looked_at_again) ... ok
+test_cars_that_stay_as_the_artist_made_them_are_the_ones_looked_out_for (__main__.Road.test_cars_that_stay_as_the_artist_made_them_are_the_ones_looked_out_for)
+Another number of cars was asked for, the artist kept their own, and people crossed as if the new ones drove there. ... ok
 test_nobody_is_run_over (__main__.Road.test_nobody_is_run_over) ... ok
 test_the_foot_that_carries_stays_also_on_the_road (__main__.Road.test_the_foot_that_carries_stays_also_on_the_road) ... ok
+test_the_same_cars_are_not_planned_round_twice (__main__.Road.test_the_same_cars_are_not_planned_round_twice)
+Cars read back from the scene are the cars that were made, so the walks round them are known already. ... ok
 test_their_round_must_fit_that_of_the_cars (__main__.Road.test_their_round_must_fit_that_of_the_cars) ... ok
 test_they_do_not_walk_among_the_cars (__main__.Road.test_they_do_not_walk_among_the_cars) ... ok
 test_a_path_too_short_to_walk_on_takes_nobody (__main__.Solve.test_a_path_too_short_to_walk_on_takes_nobody) ... ok
@@ -56,7 +61,7 @@ test_the_numbers_are_told (__main__.World.test_the_numbers_are_told) ... ok
 test_they_do_not_all_look_alike (__main__.World.test_they_do_not_all_look_alike) ... ok
 
 ----------------------------------------------------------------------
-Ran 50 tests in 317.556s
+Ran 53 tests in 359.790s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
