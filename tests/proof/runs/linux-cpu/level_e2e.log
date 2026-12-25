@@ -1,26 +1,26 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.5 s: {"ok":true}
-ok  world_plan 1.3 s: {"conflicts":[],"cost":{"triangles_after":16652478,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","oaks.leaves","oa
-ok  world_apply 0.5 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":16652478,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","o
+ok  reset_scene 0.7 s: {"ok":true}
+ok  world_plan 1.6 s: {"conflicts":[],"cost":{"triangles_after":16652478,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","oaks.leaves","oa
+ok  world_apply 0.6 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":16652478,"triangles_before":0},"create":["ground","creek.water","oaks.0","oaks.1","oaks.2","o
 ok  save_blend 0.1 s: {"output":"0-world.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (2 s ago, 25 objects). Not repeated, because they only wrote files: 0-w
-ok  export_model 2.3 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
-ok  export_model 2.3 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  open_blend 1.1 s: Continuing the previous session. Resumed the scene from the autosave of step 2 (2 s ago, 25 objects). Not repeated, because they only wrote files: 0-w
+ok  export_model 2.5 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  export_model 2.5 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
 ok  list_objects 0.0 s: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\
-ok  world_plan 0.3 s: {"ask":"Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the ground go and does not move your object. Choo
+ok  world_plan 0.2 s: {"ask":"Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the ground go and does not move your object. Choo
 err world_apply 0.2 s: nothing was written; first answer: on:Crate_03 (Crate_03 stands on ground that would drop 0.56 m. hold keeps the ground under it; leave lets the groun
-ok  world_plan 0.1 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":14924542,"
-ok  world_apply 0.3 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
-ok  export_model 2.5 s: {"asset":{"budget":{"pass":false,"problems":["2396708 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  world_plan 0.3 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":14924542,"
+ok  world_apply 0.5 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
+ok  export_model 2.9 s: {"asset":{"budget":{"pass":false,"problems":["2396708 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
 ok  list_objects 0.0 s: {"animated_note":"anim_info with object lists every key. To make motion that exists slower, later or shorter, use edit_keys, after toolsets {\"enable\
 ok  world_plan 0.2 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"conflicts":[],"cost":{"triangles_after":13113118,"
-ok  world_apply 0.3 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
-ok  export_model 2.2 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
-ok  world_plan 0.2 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"conflicts":[],"cost":{"triangles_after":18877198,"triangle
-ok  world_apply 0.3 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"changed":true,"conflicts":[],"cost":{"triangles_after":188
-ok  export_model 2.2 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
-err export_model 2.0 s: over the phone budget, export rejected: 2123340 triangles, budget 15000 (phone); 7788100 bytes, budget 3145728 (phone)
+ok  world_apply 0.4 s: {"because":{"creek.water":["creek"],"ground":["creek","hold"],"oaks":["oaks"],"stones":["ground"]},"changed":true,"conflicts":[],"cost":{"triangles_af
+ok  export_model 3.2 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+ok  world_plan 0.3 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"conflicts":[],"cost":{"triangles_after":18877198,"triangle
+ok  world_apply 0.5 s: {"because":{"grass":["grass"],"grass.0":["grass"],"grass.1":["grass"],"grass.2":["grass"]},"changed":true,"conflicts":[],"cost":{"triangles_after":188
+ok  export_model 3.0 s: {"asset":{"budget":{"pass":false,"problems":["2123340 triangles, budget 300000 (desktop)"],"profile":"desktop"},"collider":"none","coordinates":{"forw
+err export_model 2.5 s: over the phone budget, export rejected: 2123340 triangles, budget 15000 (phone); 7788100 bytes, budget 3145728 (phone)
 LEVEL READ OK
 {
  "made_by": "a script standing in for a level designer",

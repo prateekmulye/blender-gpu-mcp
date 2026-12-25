@@ -1,18 +1,18 @@
 {
  "suite": "tests/handoff.py",
  "command": "python3 tests/handoff.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 05:10 UTC",
- "seconds": 126,
- "commit": "24ef7fb27e56",
+ "date": "2026-12-25 07:10 UTC",
+ "seconds": 149,
+ "commit": "897487b853bc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "ce983dbcaff5ca47",
- "product": "2330b252569f4c90",
+ "product": "b0ca94d5ca0e4d75",
  "calls": 164,
  "refused": 3,
  "claims": [

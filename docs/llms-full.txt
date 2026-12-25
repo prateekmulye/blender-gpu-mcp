@@ -18,7 +18,7 @@ Each row is measured in real Blender by a test you can run. The middle column is
 
 | We say | Measured | Repeat it |
 |---|---|---|
-| [No tool reads or writes outside the workspace folder](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 306 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
+| [No tool reads or writes outside the workspace folder](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#safety-no-tool-reads-or-writes-outside-the-workspace-folder) | 312 escape attempts refused (limit: at least 100) | `python3 scripts/proof.py run safety` |
 | [The server and Blender hold no connection to anything but this computer](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#safety-the-server-and-blender-hold-no-connection-to-anything) | holds | `python3 scripts/proof.py run safety` |
 | [After Blender crashes, the next call brings the scene back](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#core-after-blender-crashes-the-next-call-brings-the-scene) | holds | `python3 scripts/proof.py run session_check` |
 | [Five exports load in three.js, with their skins, clips and morph targets](https://github.com/prateekmulye/blender-gpu-mcp/blob/main/docs/PROOF.md#engines-five-exports-load-in-three-js-with-their-skins) | 5 of 5 | `python3 scripts/proof.py run engines` |

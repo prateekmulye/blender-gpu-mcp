@@ -1,21 +1,21 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/skill
 Hills: 17689 vertices, 9.50 m between the lowest and highest point
 Terrain: 17689 vertices, 8.96 m between the lowest and highest point
-PASS skill in 1.5 s
+PASS skill in 3.0 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/sizes
 a new session, one-digit request numbers: 1048576 bytes accepted, 1048577 refused
 a long session, four-digit request numbers: 1048576 bytes accepted, 1048577 refused
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/sizes
 a resumed session: 1048576 bytes accepted, 1048577 refused
-PASS sizes in 6.4 s
+PASS sizes in 9.4 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/many
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/many
 400 edits kept; at most 49 waited for a save
-PASS many in 18.9 s
+PASS many in 14.7 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/camera
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/camera
 turntable, storyboard and baked map kept (0 step(s) waited for a save)
-PASS both in 22.0 s
+PASS both in 16.0 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
@@ -30,8 +30,8 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/random
-killed 14 times at random: 216 edits, none lost, none doubled, 9 reported as unfinished
-PASS kills in 25.2 s
+killed 14 times at random: 182 edits, none lost, none doubled, 11 reported as unfinished
+PASS kills in 31.6 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/save
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/save
 stopped with the journal written, nothing saved: One and Two, once each
@@ -41,13 +41,13 @@ blender-gpu-mcp 0.1.0: workspace WORKSPACE/save
 stopped with the new save announced: One and Two, once each
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/save
 stopped with the new save in place, not yet noted: One and Two, once each
-PASS saves in 10.9 s
+PASS saves in 16.7 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/atomic
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/atomic
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/atomic
 a stopped all-or-nothing batch left nothing behind, and the earlier picture is intact
-PASS atomic in 8.0 s
+PASS atomic in 9.6 s
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/files
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/files
 blender-gpu-mcp 0.1.0: workspace WORKSPACE/files
-PASS files in 19.6 s
+PASS files in 27.6 s

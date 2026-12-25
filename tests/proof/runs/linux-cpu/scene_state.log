@@ -23,11 +23,11 @@ test_grades (__main__.SceneTests.test_grades) ... ./tests/scene_state.py:203: De
 ok
 test_lights (__main__.SceneTests.test_lights) ... ok
 test_mixed_stack (__main__.SceneTests.test_mixed_stack) ... ok
-test_movie_reply_reports_configured_frame_rate (__main__.SceneTests.test_movie_reply_reports_configured_frame_rate) ... 00:01.335  cycles           | WARNING CUEW initialization failed: Error opening the library
-00:01.522  render           | Video append frame 1
-00:01.590  render           | Video append frame 2
-00:01.679  render           | Video append frame 1
-00:01.737  render           | Video append frame 2
+test_movie_reply_reports_configured_frame_rate (__main__.SceneTests.test_movie_reply_reports_configured_frame_rate) ... 00:01.267  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:01.377  render           | Video append frame 1
+00:01.477  render           | Video append frame 2
+00:01.540  render           | Video append frame 1
+00:01.604  render           | Video append frame 2
 ok
 test_non_cycles_output_requires_preferences_for_compositor_scene_inputs (__main__.SceneTests.test_non_cycles_output_requires_preferences_for_compositor_scene_inputs) ... ./tests/scene_state.py:146: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   self.a.compositing_node_group = group
@@ -37,25 +37,25 @@ test_normal_bake_requires_cycles_preferences_before_changing_mesh (__main__.Scen
 test_ocean_limits (__main__.SceneTests.test_ocean_limits) ... ok
 test_ocean_playback (__main__.SceneTests.test_ocean_playback) ... INFO Draco is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_draco_bridge.so
 INFO MeshOptimizer is available, use library at TMP/bl/blender-5.3.0-linux-x64/lib/libbf_intern_meshopt_bridge.so
-05:23:49 | INFO: Starting glTF 2.0 export
-05:23:49 | INFO: Extracting primitive: Sea.001
-05:23:49 | INFO: Primitives created: 1
-05:23:49 | INFO: Finished glTF 2.0 export in 0.019313573837280273 s
+07:27:45 | INFO: Starting glTF 2.0 export
+07:27:45 | INFO: Extracting primitive: Sea.001
+07:27:45 | INFO: Primitives created: 1
+07:27:45 | INFO: Finished glTF 2.0 export in 0.040670156478881836 s
 
-05:23:49 | INFO: Data are loaded, start creating Blender stuff
-05:23:49 | INFO: Blender create Mesh node Sea.001
-05:23:50 | INFO: glTF import finished in 0.01s
+07:27:45 | INFO: Data are loaded, start creating Blender stuff
+07:27:45 | INFO: Blender create Mesh node Sea.001
+07:27:45 | INFO: glTF import finished in 0.02s
 ok
 test_renumber_checks_all_frames_before_moving (__main__.SceneTests.test_renumber_checks_all_frames_before_moving) ... ok
 test_renumber_leaves_other_frames_alone (__main__.SceneTests.test_renumber_leaves_other_frames_alone) ... ok
 test_scoped_curves (__main__.SceneTests.test_scoped_curves) ... ok
 test_stepped_movie_rejected_before_render_setup (__main__.SceneTests.test_stepped_movie_rejected_before_render_setup) ... ok
-test_world (__main__.SceneTests.test_world) ... 00:02.503  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmp49_jh8z5/broken.png)
-00:02.581  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmp49_jh8z5/broken.png)
+test_world (__main__.SceneTests.test_world) ... 00:02.360  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmp0e3rdm3b/broken.png)
+00:02.398  image.read       | ERROR IMB_load_image_from_memory: unknown file-format (TMP/tmp0e3rdm3b/broken.png)
 ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 1.746s
+Ran 16 tests in 1.508s
 
 OK
 

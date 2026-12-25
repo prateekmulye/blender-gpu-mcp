@@ -32,7 +32,7 @@ test_undo_gives_the_wood_back (__main__.Yours.test_undo_gives_the_wood_back) ...
 test_what_is_not_in_the_wood_is_left_alone (__main__.Yours.test_what_is_not_in_the_wood_is_left_alone) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 172.995s
+Ran 22 tests in 360.752s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
