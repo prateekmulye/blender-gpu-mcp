@@ -108,7 +108,7 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  add_light: {"energy":3,"name":"Sun"}
 ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.7,0.8,0.9]],"strength":[1,0.5]},"world":"World"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
-ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[7.158,12.743],"files":8,"frames":[1,2],"lens":"45 mm","manifest":"handoff/Ports/handoff.json","seconds":5
+ok  handoff_pack: {"camera_move":"locked-off (static) camera","depth_m":[7.158,12.743],"files":8,"frames":[1,2],"lens":"45 mm","manifest":"handoff/Ports/handoff.json","seconds":2
 ok  add_primitive: {"bottom":0.298,"location":[0.15,-0.75,0.3],"name":"Rim0","size":[0.42,0.18,0.004],"top":0.302}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#f3f3f3","material":"Rim0_mat"}
 ok  add_primitive: {"bottom":0.298,"location":[-0.2,-0.75,0.3],"name":"Print0","size":[0.05,0.1,0.004],"top":0.302}
@@ -153,29 +153,29 @@ ok  add_primitive: {"bottom":0.298,"location":[-0.1,0.69,0.3],"name":"Line6","si
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#f3f3f3","material":"Line6_mat"}
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":45,"type":"PERSP"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"gen/ports_still.png","samples":8,"
-ok  continuity_check: {"frames":{"start":{"color_shift":0.0778,"contrast_ratio":2.8819,"framing_shift":[0,0],"ssim":0.948,"structure_kept":1,"verdict":"pass"}},"recommendation":"use_
+ok  continuity_check: {"frames":{"start":{"color_shift":0.0779,"contrast_ratio":2.8819,"framing_shift":[0,0],"ssim":0.9478,"structure_kept":1,"verdict":"pass"}},"recommendation":"use
 ports_still: true shift [0, 0], measured [0, 0], pass
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":45,"type":"PERSP"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"gen/ports_moved0.png","samples":8,
-ok  continuity_check: {"frames":{"start":{"color_shift":0.0778,"contrast_ratio":2.8799,"framing_shift":[0.082,0],"ssim":0.9332,"structure_kept":0.9632,"verdict":"fail"}},"recommendat
+ok  continuity_check: {"frames":{"start":{"color_shift":0.0778,"contrast_ratio":2.8798,"framing_shift":[0.082,0],"ssim":0.9332,"structure_kept":0.9529,"verdict":"fail"}},"recommendat
 ports_moved0: true shift [0.08, 0], measured [0.082, 0], fail
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":45,"type":"PERSP"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"gen/ports_moved1.png","samples":8,
-ok  continuity_check: {"frames":{"start":{"color_shift":0.0774,"contrast_ratio":2.889,"framing_shift":[0,-0.0966],"ssim":0.937,"structure_kept":0.7317,"verdict":"fail"}},"recommendat
+ok  continuity_check: {"frames":{"start":{"color_shift":0.0774,"contrast_ratio":2.889,"framing_shift":[0,-0.0966],"ssim":0.9372,"structure_kept":0.7521,"verdict":"fail"}},"recommenda
 ports_moved1: true shift [0, -0.1], measured [0, -0.0966], fail
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":45,"type":"PERSP"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"gen/ports_moved2.png","samples":8,
-ok  continuity_check: {"frames":{"start":{"color_shift":0.0781,"contrast_ratio":2.8858,"framing_shift":[-0.1211,0.0828],"ssim":0.9117,"structure_kept":0.6117,"verdict":"fail"}},"reco
+ok  continuity_check: {"frames":{"start":{"color_shift":0.0781,"contrast_ratio":2.8859,"framing_shift":[-0.1211,0.0828],"ssim":0.9117,"structure_kept":0.5524,"verdict":"fail"}},"reco
 ports_moved2: true shift [-0.12, 0.08], measured [-0.1211, 0.0828], fail
 ok  node_graph: {"created":["Grain","Wood","Surface","Out"],"linked":3,"links":3,"nodes":4,"tree":"materials/Wood"}
 ok  set_props: {"changed":{"active_material":[{"ref":"materials/Desk_mat"},{"ref":"materials/Wood"}]},"set":["active_material"],"target":"objects/Desk"}
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":45,"type":"PERSP"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"gen/grain_still.png","samples":8,"
-ok  continuity_check: {"frames":{"start":{"color_shift":0.1184,"contrast_ratio":4.5499,"framing_shift":[0.0078,-0.0069],"ssim":0.111,"structure_kept":0.8631,"verdict":"pass"}},"recom
+ok  continuity_check: {"frames":{"start":{"color_shift":0.1184,"contrast_ratio":4.5499,"framing_shift":[0.0078,-0.0069],"ssim":0.111,"structure_kept":0.8635,"verdict":"pass"}},"recom
 grain_still: true shift [0, 0], measured [0.0078, -0.0069], pass
 ok  camera_lens: {"camera":"Camera","dof":false,"fstop":null,"lens_mm":45,"type":"PERSP"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"gen/grain_moved.png","samples":8,"
-ok  continuity_check: {"frames":{"start":{"color_shift":0.1173,"contrast_ratio":4.5239,"framing_shift":[0.0742,-0.0552],"ssim":0.1034,"structure_kept":0.6518,"verdict":"fail"}},"reco
+ok  continuity_check: {"frames":{"start":{"color_shift":0.1173,"contrast_ratio":4.5241,"framing_shift":[0.0742,-0.0552],"ssim":0.1034,"structure_kept":0.6518,"verdict":"fail"}},"reco
 grain_moved: true shift [0.08, -0.04], measured [0.0742, -0.0552], fail
 err handoff_pack: shot has characters that are not allowed
 err handoff_pack: arguments.controls[0] must be one of "beauty", "clay", "depth", "normal", "edges", "pose", "camera"

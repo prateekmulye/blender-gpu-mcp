@@ -3,7 +3,7 @@
 This page is written by `python3 scripts/proof.py page` from recorded runs. Nobody types the numbers in, and
 `scripts/check.sh` fails when this page says anything the records do not.
 
-**911 of 911 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
+**924 of 924 claims have a recorded run.** [What is not proven](#what-is-not-proven) comes first, then the claims.
 
 ## Repeat it yourself
 
@@ -1237,6 +1237,26 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="traffic-where-not-all-cars-find-room-there-are-fewer"></a>Where not all cars find room there are fewer, and the plan says how many | linux-cpu: holds | [`traffic`](../tests/traffic.py#L366) |
 | <a id="traffic-a-car-body-reshaped-by-hand-in-plain-blender"></a>A car body reshaped by hand in plain Blender is kept through the assistant's next changes, and a change elsewhere moves no car | linux-cpu: 0 (limit: under 0.001) | [`traffic_e2e`](../tests/traffic_e2e.py#L99) |
 | <a id="traffic-a-change-of-the-light-after-a-road-was"></a>A change of the light after a road was moved touches no car | linux-cpu: holds | [`traffic`](../tests/traffic.py#L328) |
+
+<a id="views"></a>
+
+## views
+
+| Claim | Measured | Test |
+|---|---|---|
+| <a id="views-a-length-of-7-3-m-read-off-a"></a>A length of 7.3 m read off a plan is true within 2 mm | linux-cpu: 0.00091 (limit: under 0.002) | [`views`](../tests/views.py#L123) |
+| <a id="views-five-meters-drawn-at-1-50-are-100-mm"></a>Five meters drawn at 1:50 are 100 mm on paper, within 0.05 mm | linux-cpu: 0.00431 (limit: under 0.05) | [`views`](../tests/views.py#L132) |
+| <a id="views-views-from-the-top-and-the-front-stand-in"></a>Views from the top and the front stand in line, as on a drawing | linux-cpu: 0.0557 (limit: under 0.2) | [`views`](../tests/views.py#L150) |
+| <a id="views-a-plan-cut-at-a-height-shows-the-lit"></a>A plan cut at a height shows the lit inside of a house whose roof still stands | linux-cpu: 0.996 (limit: over 0.4) | [`views`](../tests/views.py#L174) |
+| <a id="views-a-drawing-that-would-be-too-large-is-refused"></a>A drawing that would be too large is refused with a scale that fits | linux-cpu: holds | [`views`](../tests/views.py#L195) |
+| <a id="views-the-two-sides-of-a-picture-all-around-meet"></a>The two sides of a picture all around meet: the step is no larger than between the columns beside it | linux-cpu: 1.71 (limit: under 2.8) | [`views`](../tests/views.py#L222) |
+| <a id="views-known-places-in-fisheye-pictures-of-both-kinds-are"></a>Known places in fisheye pictures of both kinds are within 0.6 pixels of where the reply says | linux-cpu: 0.123 (limit: under 0.6) | [`views`](../tests/views.py#L262) |
+| <a id="views-the-shift-between-the-pictures-for-two-eyes-is"></a>The shift between the pictures for two eyes is the one that follows from the known distance, within 0.01 pixels | linux-cpu: holds | [`views`](../tests/views.py#L287) |
+| <a id="views-places-in-pictures-for-two-eyes-are-within-half"></a>Places in pictures for two eyes are within half a pixel of where the reply says | linux-cpu: 0.142 (limit: under 0.5) | [`views`](../tests/views.py#L283) |
+| <a id="views-a-picture-all-around-for-two-eyes-has-the"></a>A picture all around for two eyes has the right depth on every side, also behind | linux-cpu: -9.5 (limit: under -3) | [`views`](../tests/views.py#L338) |
+| <a id="views-a-round-picture-for-two-eyes-is-refused-where"></a>A round picture for two eyes is refused where the engine would get the depth wrong | linux-cpu: holds | [`views`](../tests/views.py#L345) |
+| <a id="views-plans-round-pictures-and-pairs-leave-the-scene-its"></a>Plans, round pictures and pairs leave the scene, its cameras and its render settings as they were | linux-cpu: holds | [`views`](../tests/views.py#L390) |
+| <a id="views-a-wall-moved-by-40-cm-is-40-cm"></a>A wall moved by 40 cm is 40 cm further off on the drawing, within 2 cm | linux-cpu: 0.00203 (limit: under 0.02) | [`views_e2e`](../tests/views_e2e.py#L126) |
 
 <a id="weather"></a>
 

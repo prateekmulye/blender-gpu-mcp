@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 538,761 bytes |
+| `serve --toolsets all` | Everything at once | 306 | 544,045 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -26,7 +26,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [crowds](#crowds) | 5 |
 | [dragon](#dragon) | 10 |
 | [precision](#precision) | 5 |
-| [render](#render) | 9 |
+| [render](#render) | 10 |
 | [rigging](#rigging) | 9 |
 | [vfx](#vfx) | 15 |
 | [surface](#surface) | 8 |
@@ -59,7 +59,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 305 | 49 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 306 | 50 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -1506,6 +1506,19 @@ Render one frame with extra passes (depth, mist, normal, position, vector, UV, A
 - **Example that ran:** `{"engine": "cycles", "height": 32, "output": "p.exr", "passes": ["z", "normal", "cryptomatte_object"], "samples": 1, "width": 48}`
 - **Replies with:** bytes, channels, engine, output, samples, size
 - **Proven for:** Render passes for a compositor (EXR, cryptomatte)
+
+### view_render
+
+Pictures an ordinary camera does not make, with a record of how they were projected. plan: straight-on views from top, front and so on, laid out in line as on a drawing, to a printed scale (1:50 at 300 dpi) or in px_per_m; cut opens a house at a height. panorama: all around, equirectangular. fisheye. stereo: a pair for two eyes. stereo_panorama: all around for two eyes (cycles only). points tells where objects or places are in the picture, and for two eyes how far apart. Lengths measured in a plan are true. Uses a camera of its own and leaves the scene as it was. Settings that mean nothing for a kind are refused.
+
+- **Nearby jobs:** `render` (an ordinary picture); `camera_lens` (change a camera of the scene)
+- **Needs first:** objects
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"at": [0, 0, 1.4], "engine": "eevee", "kind": "panorama", "look": "standard", "output": "round.png", "points": ["Table"], "samples": 8, "width": 400}`
+- **Replies with:** device, engine, kind, output, points, samples, seam, seconds, size, views
+- **Check with:** `scene_check`
+- **Limits:** A still picture, not a film. The scene's compositor is left out. A house stays closed in a plan unless cut is given. For a headset, make width 4096 or more.
 
 ### camera_lens
 

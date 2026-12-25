@@ -1,0 +1,33 @@
+{
+ "suite": "tests/views_e2e.py",
+ "command": "python3 tests/views_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 05:15 UTC",
+ "seconds": 35,
+ "commit": "94a6fa813eb4",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "ecd0cd6be16cc30f",
+ "product": "2552b51055d21445",
+ "calls": 24,
+ "refused": 3,
+ "claims": [
+  {
+   "claim": "A wall moved by 40 cm is 40 cm further off on the drawing, within 2 cm",
+   "line": "assert abs(fact[\"wall_moved_m\"] - 0.4) < 0.02, fact",
+   "times": 1,
+   "checks": [
+    {
+     "what": "abs(fact['wall_moved_m'] - 0.4)",
+     "measured": 0.00203218,
+     "is": "<",
+     "limit": 0.02
+    }
+   ]
+  }
+ ]
+}

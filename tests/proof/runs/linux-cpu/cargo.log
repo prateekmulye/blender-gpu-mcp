@@ -34,7 +34,7 @@ held_out: 82% of 104 in the first 5
   missed "Make the sun brighter and move it forward." wants ["gp_layer"], got ["add_light", "sun_glow", "clip_use", "world_sky", "transform"]
   missed "Turn my 3D character into a simple, smooth version for game use." wants ["sculpt_lowpoly"], got ["sim_to_keys", "gp_modifier", "render_sprites", "custom_props", "biped_new"]
   missed "Show me all the settings on this armature" wants ["describe"], got ["style_info", "run_op", "armature_new", "layers_render", "time_solid"]
-  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "turntable", "motion_import"]
+  missed "Set my camera's motion to shake a bit" wants ["set_props"], got ["camera_shots", "space_origin", "keyframe", "motion_import", "turntable"]
   missed "smooth the edge on my character's arm" wants ["modifier"], got ["shade", "biped_new", "control_keys", "control_rig", "clip_retarget"]
   missed "Make a new shader for my character's skin" wants ["node_graph"], got ["biped_new", "look_options", "garment_new", "surface_material", "set_material"]
   missed "bevel the edge of a cube" wants ["run_op"], got ["mesh_edit", "add_modifier", "uv_unwrap", "curve_new", "surface_views"]
