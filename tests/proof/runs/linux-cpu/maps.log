@@ -2,7 +2,7 @@
   if not mat.use_nodes:
 ........../addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
-.00:03.159  blend            | Read blend: "TMP/tmpx6lshbee/alp.blend"
+.00:04.055  blend            | Read blend: "TMP/tmpb1xn4qn6/alp.blend"
 ....../opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
@@ -11,15 +11,17 @@
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-...................00:08.979  blend            | Read blend: "TMP/tmpx6lshbee/swapped.blend"
-..........
+...................00:11.209  blend            | Read blend: "TMP/tmpb1xn4qn6/swapped.blend"
+.....00:11.868  blend            | Read blend: "TMP/tmpb1xn4qn6/thrown.blend"
+.........
 ----------------------------------------------------------------------
-Ran 56 tests in 12.011s
+Ran 60 tests in 15.384s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 Info: Saved as "alp.blend"
 Info: Saved as "swapped.blend"
+Info: Saved as "thrown.blend"
 OpenImageIO exited with a pending error message that was never
 retrieved via OIIO::geterror(). This was the error message:
 Could not open file: Incorrect count for "StripOffsets"

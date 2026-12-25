@@ -1,9 +1,9 @@
 {
  "suite": "tests/caves.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/caves.py",
- "date": "2026-12-25 06:07 UTC",
- "seconds": 85,
- "commit": "78ceb4169e1f",
+ "date": "2026-12-25 06:38 UTC",
+ "seconds": 98,
+ "commit": "ef031116d2b8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "f59eedd86dcc4d3c",
- "product": "41334a4a64a48d19",
+ "tests": "7d85f264d877d4d5",
+ "product": "b0ca94d5ca0e4d75",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -94,7 +94,7 @@
    "checks": [
     {
      "what": "time.perf_counter() - t",
-     "measured": 2.25745,
+     "measured": 2.4958,
      "is": "<",
      "limit": 20
     }

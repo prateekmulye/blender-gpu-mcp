@@ -1,9 +1,9 @@
 {
  "suite": "tests/views.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/views.py",
- "date": "2026-12-25 05:41 UTC",
- "seconds": 23,
- "commit": "ad02aa9c87b8",
+ "date": "2026-12-25 06:36 UTC",
+ "seconds": 27,
+ "commit": "ef031116d2b8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "1a269c0e91e62847",
- "product": "5ee52eecf84789fe",
+ "tests": "e5d470bd4d922bd4",
+ "product": "b0ca94d5ca0e4d75",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -69,8 +69,8 @@
    ]
   },
   {
-   "claim": "A drawing that would be too large is refused with a scale that fits",
-   "line": "self.assertRaisesRegex(ops.OpError, r\"scale 1:\\d+\", shot, \"plan\", scale=50)",
+   "claim": "A drawing that would be too large is refused with a scale that fits, and it does fit",
+   "line": "self.assertAlmostEqual((px[1][0] - px[0][0]) / 300 * 0.0254 * fits, 300, 1)",
    "times": 1,
    "checks": []
   },
@@ -156,6 +156,12 @@
      "limit": 0.5
     }
    ]
+  },
+  {
+   "claim": "When the disk is full, the earlier picture and the record of its places both stay as they were",
+   "line": "self.assertEqual([(WS / n).read_bytes() for n in (\"out.png\", \"out.json\")], was)",
+   "times": 1,
+   "checks": []
   }
  ]
 }

@@ -16,11 +16,11 @@ ok  add_light 0.0 s: {"energy":300,"name":"Lamp"}
 ok  list_objects 0.0 s: {"objects":[{"bottom":0,"color":"red","location":[-3,0,1.25],"materials":["West_mat"],"modifiers":[],"name":"West","rotation_deg":[0,0,0],"scale":[0.2
 ok  view_render 6.0 s: {"center":[0,0,1.3],"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"dpi":150,"engine":"eevee","kind":"plan","output":"plan.png","paper_mm":[140
 ok  transform 0.0 s: {"bottom":0,"changed":{"location":[[3,0,1.25],[3.4,0,1.25]]},"location":[3.4,0,1.25],"name":"East","size":[0.2,4.2,2.5],"top":2.5}
-ok  view_render 3.4 s: {"center":[0,0,1.3],"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"dpi":150,"engine":"eevee","kind":"plan","output":"plan-2.png","paper_mm":[1
+ok  view_render 4.0 s: {"center":[0,0,1.3],"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"dpi":150,"engine":"eevee","kind":"plan","output":"plan-2.png","paper_mm":[1
 ok  transform 0.0 s: {"bottom":0,"changed":{"location":[[3.4,0,1.25],[3,0,1.25]]},"location":[3,0,1.25],"name":"East","runs_into":"it goes into South, North. Unless that i
 ok  view_render 11.3 s: {"device":{"backend":"EEVEE","device":"GPU","gpus":[]},"engine":"eevee","eye_distance":0.1,"eyes":"offaxis","far_shift_percent":6.9444,"kind":"stereo"
 ok  job 0.0 s: {"job":"job-1","next":"job wait or status tells how far it is; until it ends, other tools that need the scene are turned away","seconds":0,"state":"ru
-ok  job 17.2 s: {"at":"rendered frame 1","job":"job-1","receipt":{"files":{"bytes":49788,"count":1,"list":[{"bytes":49788,"path":"round.png"}]},"outcome":"files","sce
+ok  job 22.6 s: {"at":"rendered frame 1","job":"job-1","receipt":{"files":{"bytes":49788,"count":1,"list":[{"bytes":49788,"path":"round.png"}]},"outcome":"files","sce
 err view_render 0.0 s: eevee makes a round view for both eyes from two fixed places, so depth is wrong to the sides and swapped behind. Use engine cycles
 err view_render 0.0 s: this drawing would be 90945 by 64961 pixels, which is too much for one picture. At 300 dpi scale 1:12 still fits; or show a smaller part with center a
 err view_render 0.0 s: cut means nothing for fisheye; it is for plan
