@@ -279,6 +279,26 @@ class Construction(Case):
             r = call("building_check", id="a")
             self.assertTrue(r["ok"], (name, r))
 
+    def test_a_hull_is_no_cottage_inside(self):
+        """The rooms and their things stay where they are, but there are no beams, boards, fire or flower pots on a chimney."""
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5], "bays": [4, 3], "storeys": 1, "inside": "furnished", "lit": 1.0}]})
+        name = "a.inside.1.ceiling"
+        built = lambda: {i for i in ours() if i.endswith((".wall", ".floor", ".door", ".leaf1", ".ceiling", ".stairs", ".hearth"))}
+        under = lambda: np.ptp(co(part(name))[:, 2])
+        beams, inside = under(), built()
+        change(style={"construction": "hull"})
+        self.assertEqual(built(), inside)
+        self.assertGreater(beams, 0.1)
+        self.assertLess(under(), 0.1)
+        self.assertIn("bulb", roles(part(name)), "light strips")
+        self.assertNotIn("shade", roles(part("a.inside.hearth")), "a flame")
+        self.assertEqual(roles(part("a.chimney")), {"panel"})
+        floors = [o for i, o in ours().items() if i.endswith(".floor") and ".inside." in i]
+        self.assertGreater(len(floors), 2)
+        for o in floors:
+            n = len(o.data.polygons)
+            self.assertLess(n, np.prod(o.dimensions[:2]) * 2 + 60, "plates are large, boards are many")
+
     def test_a_stall_stays_a_stall(self):
         make(**{**LAND, "buildings": [{"id": "s", "style": "stall", "at": [0, 5]}]})
         was = set(ours())
@@ -314,6 +334,8 @@ class Palette(Case):
         change(style={"palette": "sand"})
         dry = paint(part("turf.0")).mean(0)
         self.assertGreater(dry[0] / dry[1], 1.2 * grass[0] / grass[1])
+        dust = field(part("stones.0"), "cover")[:, :3].mean(0)
+        self.assertGreater(dust[0], dust[1] * 1.2, "sand lies on the stones, not moss")
         change(style=None)
         self.assertEqual(everything(), before)
 
@@ -389,9 +411,9 @@ class Mood(Case):
         self.assertNotIn("style", spec())  # light and weather are where they always are, to be changed further
 
     def test_what_is_said_beside_it_wins(self):
-        make(**self.PLACE, style={"mood": "rain_at_dusk"}, light={"elevation": 33}, weather={"wind": 12})
+        make(**self.PLACE, style={"mood": "dusk_after_rain"}, light={"elevation": 33}, weather={"wind": 12})
         spec = E._book(bpy.data.collections["World"])["spec"]
-        self.assertEqual((spec["light"]["elevation"], spec["weather"]["wind"], spec["weather"]["rain"]), (33.0, 12.0, float(E.MOODS["rain_at_dusk"]["weather"]["rain"])))
+        self.assertEqual((spec["light"]["elevation"], spec["weather"]["wind"], spec["weather"]["rain"]), (33.0, 12.0, float(E.MOODS["dusk_after_rain"]["weather"]["rain"])))
 
     def test_orbit_is_a_black_sky_with_stars(self):
         make(buildings=[{"id": "lab", "style": "workshop", "at": [0, 0], "inside": "furnished"}], style={"construction": "hull", "palette": "station", "mood": "orbit"})
@@ -416,7 +438,7 @@ class Mood(Case):
 class Whole(Case):
     def test_four_places_from_new_words_and_seeds(self):
         """No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next."""
-        looks = [{"construction": "joinery", "palette": "moss", "density": 1.3, "mood": "misty_morning"}, {"construction": "industrial", "palette": "asphalt", "density": 0.2, "mood": "rain_at_dusk"},
+        looks = [{"construction": "joinery", "palette": "moss", "density": 1.3, "mood": "hazy_morning"}, {"construction": "industrial", "palette": "asphalt", "density": 0.2, "mood": "dusk_after_rain"},
                  {"construction": "adobe", "palette": "sand", "density": 0.3, "mood": "desert_noon"}, {"construction": "hull", "palette": "station", "density": 0, "mood": "orbit"}]
         for seed in (77, 4021):
             for n, look in enumerate(looks):

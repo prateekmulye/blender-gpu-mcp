@@ -73,9 +73,9 @@ LIGHT = {"elevation": (28.0, -5, 90), "direction": (140.0, -360, 360), "strength
 PALETTES = M.PALETTES
 # Light and weather for an hour people have a word for. A mood only fills in light and weather, where all of it can be changed further.
 MOODS = {
-    "misty_morning": {"light": {"elevation": 11, "strength": 2.4, "warmth": 0.42, "haze": 6.5, "sky": True}, "weather": None},
+    "hazy_morning": {"light": {"elevation": 11, "strength": 2.4, "warmth": 0.42, "haze": 6.5, "sky": True}, "weather": None},
     "golden_evening": {"light": {"elevation": 8, "strength": 3.4, "warmth": 0.85, "haze": 2.2, "sky": True}, "weather": None},
-    "rain_at_dusk": {"light": {"elevation": 4, "strength": 1.4, "warmth": 0.3, "haze": 4, "sky": True}, "weather": {"rain": 0.7, "puddles": 0.6, "wind": 4}},
+    "dusk_after_rain": {"light": {"elevation": 5, "strength": 2.4, "warmth": 0.35, "haze": 4, "sky": True}, "weather": {"rain": 0.9, "puddles": 0.85, "wind": 4}},
     "desert_noon": {"light": {"elevation": 62, "strength": 5, "warmth": 0.22, "haze": 1.4, "sky": True}, "weather": {"wind": 5}},
     "orbit": {"light": {"elevation": 35, "strength": 6, "warmth": 0, "haze": 0, "sky": "space"}, "weather": None},
 }
@@ -1337,7 +1337,7 @@ def _work(args, force=()):
 
 def _painted(made):
     """The colours and materials of a part as its maker gave them. None for what has no colours of its own."""
-    return M.digest(made["tint"], made["slot"], made["mats"], *([made["shade"]] if "shade" in made else [])) if "tint" in made and "depth" not in made else None
+    return M.digest(made["tint"], made["slot"], made["mats"], *(made[k] for k in ("shade", "cover") if k in made)) if "tint" in made and "depth" not in made else None
 
 
 def _plan_paint(p, part, o, rec, new, clash, passed):
@@ -2539,10 +2539,10 @@ def _wear(p, part, me):
 
 def _repaint(p, part, me):
     """New colours on the mesh as it is, where nobody painted over the old ones, and new materials."""
-    was = {k: _values(me, k, "color", 4) for k in ("tint", "shade") if k in part.made and me.attributes.get(k)}
+    was = {k: _values(me, k, "color", 4) for k in ("tint", "shade", "cover") if k in part.made and me.attributes.get(k)}
     if _tint_is_ours(p, part, was):
         p.back.append(lambda: ([me.attributes[k].data.foreach_set("color", v) for k, v in was.items()], me.update()))
-        _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA})
+        _paint_mesh(me, {k: v for k, v in part.made.items() if k not in EXTRA or k == "cover"})
         if "shade" in was:
             me.attributes["shade"].data.foreach_set("color", part.made["shade"].ravel())
     _wear(p, part, me)

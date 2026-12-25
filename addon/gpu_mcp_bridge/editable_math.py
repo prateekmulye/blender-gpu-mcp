@@ -522,16 +522,16 @@ GROUND = {  # meadow, dry meadow, soil
 
 
 # Colours for a whole place. The first six are colours of the ground; the rest multiply what is there: green leaves, stones,
-# and what each part of a building is painted. Bark, petals and whatever somebody chose by name stay as they are.
+# what lies on top of stones where no moss grows, and what each part of a building is painted. Bark, petals and whatever somebody chose by name stay as they are.
 PALETTES = {
     "moss": {"meadow": (0.050, 0.096, 0.024), "dry": (0.090, 0.115, 0.034), "soil": (0.075, 0.055, 0.038), "bare": (0.095, 0.092, 0.075), "trodden": (0.165, 0.135, 0.098), "pebble": (0.125, 0.135, 0.115),
              "plants": (0.72, 0.90, 0.85), "stones": (0.84, 0.95, 0.84), "buildings": {"wall": (0.90, 0.97, 0.88), "roof": (0.84, 0.98, 0.88), "stone": (0.88, 1.0, 0.86)}},
     "asphalt": {"meadow": (0.058, 0.060, 0.063), "dry": (0.086, 0.086, 0.085), "soil": (0.046, 0.044, 0.042), "bare": (0.105, 0.100, 0.094), "trodden": (0.130, 0.129, 0.127), "pebble": (0.115, 0.117, 0.120),
-                "plants": (0.80, 0.80, 0.92), "stones": (0.80, 0.83, 0.88), "buildings": {"wall": (0.84, 0.87, 0.92), "roof": (0.80, 0.86, 0.94), "stone": (0.80, 0.84, 0.90)}},
+                "plants": (0.80, 0.80, 0.92), "stones": (0.80, 0.83, 0.88), "dust": (0.070, 0.072, 0.066), "buildings": {"wall": (0.84, 0.87, 0.92), "roof": (0.80, 0.86, 0.94), "stone": (0.80, 0.84, 0.90)}},
     "sand": {"meadow": (0.460, 0.310, 0.170), "dry": (0.550, 0.390, 0.225), "soil": (0.330, 0.200, 0.110), "bare": (0.380, 0.205, 0.110), "trodden": (0.500, 0.355, 0.215), "pebble": (0.350, 0.260, 0.175),
-             "plants": (2.20, 1.32, 1.50), "stones": (1.70, 1.12, 0.78), "buildings": {"wall": (1.08, 0.98, 0.84), "roof": (1.10, 0.97, 0.82), "stone": (1.15, 0.98, 0.78)}},
+             "plants": (2.70, 1.42, 2.00), "stones": (1.70, 1.12, 0.78), "dust": (0.500, 0.350, 0.200), "buildings": {"wall": (1.08, 0.98, 0.84), "roof": (1.10, 0.97, 0.82), "stone": (1.15, 0.98, 0.78)}},
     "station": {"meadow": (0.160, 0.163, 0.172), "dry": (0.215, 0.217, 0.224), "soil": (0.110, 0.111, 0.118), "bare": (0.130, 0.130, 0.137), "trodden": (0.265, 0.267, 0.275), "pebble": (0.180, 0.182, 0.190),
-                "plants": (0.80, 1.00, 1.10), "stones": (0.92, 0.95, 1.04), "buildings": {"wall": (0.94, 1.0, 1.07), "roof": (0.92, 1.0, 1.08), "stone": (0.94, 1.0, 1.06)}},
+                "plants": (0.80, 1.00, 1.10), "stones": (0.92, 0.95, 1.04), "dust": (0.200, 0.203, 0.212), "buildings": {"wall": (0.94, 1.0, 1.07), "roof": (0.92, 1.0, 1.08), "stone": (0.94, 1.0, 1.06)}},
 }
 THICKER = (0.0, 4.0)  # how much of what a layer plants for each square metre may stand
 
@@ -555,6 +555,10 @@ def toned(made, name):
             if k == "shade":
                 green = green * (made["leaf"] > 0)
             c = c.copy()
+            if k == "cover" and "dust" in q:  # moss does not grow there: what lies on the stones is sand, soot or dust
+                c[:, :3] += (np.array(q["dust"], np.float32) - c[:, :3]) * green[:, None]
+                made = {**made, k: c}
+                continue
             c[:, :3] = np.clip(c[:, :3] * (1 + (np.array(q["plants"]) - 1) * green[:, None]), 0, 1)
             made = {**made, k: c}
     return made

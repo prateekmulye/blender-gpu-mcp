@@ -1176,9 +1176,13 @@ def chimney(p, form, at=None):
     for g, lo, hi in ((0.05, top - 0.3, top - 0.2), (0.09, top - 0.1, top)):
         k.block(-a - g, a + g, -a * 0.85 - g, a * 0.85 + g, lo, hi, "masonry", c * 1.1)
     k.block(-a * 0.9, a * 0.9, -a * 0.75, a * 0.75, top, top + 0.05, "masonry", c * 0.8)
-    pot = (0.30, 0.12, 0.06) if p.way != "hull" else c * 0.9
+    if p.s["frame"] == "ribs":  # a vent: a lid on short legs
+        for x in (-0.28, 0.28):
+            k.block(x - 0.03, x + 0.03, -0.2, 0.2, top + 0.05, top + 0.2, "masonry", c * 0.8)
+        k.block(-a - 0.09, a + 0.09, -a * 0.85 - 0.09, a * 0.85 + 0.09, top + 0.2, top + 0.27, "masonry", c * 1.1)
+        return k
     for x in (-0.16, 0.16):
-        k.lathe((x, 0, top), [0.03, 0.05, 0.3, 0.33, 0.37], [0.12, 0.125, 0.095, 0.12, 0.115], 14, "tile", pot)
+        k.lathe((x, 0, top), [0.03, 0.05, 0.3, 0.33, 0.37], [0.12, 0.125, 0.095, 0.12, 0.115], 14, "tile", (0.30, 0.12, 0.06))
     return k
 
 
