@@ -1,6 +1,6 @@
 [
  {
-  "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, size and storeys of every house, and the artist's own prop",
+  "claim": "A world built in six other ways keeps its ground to the byte, its path, the place, outline and storeys of every house, the place, width and height of every outer door, and the artist's own prop",
   "test": "tests/world_styles.py",
   "line": "self.assertEqual(self.lots(), lots, name)"
  },
@@ -93,5 +93,30 @@
   "claim": "A wall painted by hand is not made again in another shape without asking first",
   "test": "tests/world_styles.py",
   "line": "self.assertEqual([c[\"about\"] for c in r[\"conflicts\"]], [[\"a.front.1.wall\"]])"
+ },
+ {
+  "claim": "In every style and way of building, 77 together, nothing but boards along the gables comes up through the roof",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual({k: v for k, v in b.through_the_roof().items() if v > 0.03 and not k.endswith(\".frame\")}, {}, \"through the roof\")"
+ },
+ {
+  "claim": "No outer faces of these 77 buildings lie on each other in one plane, except for less than 0.07 square metres and the brackets of temples",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual({k: v for k, v in b.doubled(same=True).items() if v > 0.07 and \"bracket\" not in k}, {}, \"in one plane\")"
+ },
+ {
+  "claim": "Where another way of building makes rooms smaller, the reply gives their floor area before and after",
+  "test": "tests/world_styles.py",
+  "line": "self.assertIn(f\"a from {area(was['a']):.0f} to {area(now['a']):.0f} m2\", said[0])"
+ },
+ {
+  "claim": "A window that thicker walls leave no space for is named in the reply",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(gone, {g for g in gone if f\"{g[0]} {g[1]}.{g[2] + 1}.{g[3]}\" in told})"
+ },
+ {
+  "claim": "Nine kinds of hand work on a part (paint, materials, own data, weights, modifiers, shape keys, a pulled point, a move, protection) come through another shape, another colour and a part that goes, kept or given up, and undo, redo and going back bring back exactly what stood there",
+  "test": "tests/world_styles.py",
+  "line": "self.assertEqual(now, want, way)"
  }
 ]
