@@ -215,16 +215,17 @@ class Paint(Case):
 
     def test_paint_very_close_to_the_made_colour_is_still_yours(self):
         """A light touch may come near what the next season would have brought. It is somebody's all the same."""
-        make(**LAND, season="spring", layers=[{"id": "stones", "kind": "rock", "count": 12}])
-        o = part("stones.0")
-        v = field(o, "cover")
-        v[:, :3] = E.MOSS["summer"]
-        v[:, 2] += 0.01
-        o.data.attributes["cover"].data.foreach_set("color", v.ravel())
-        v = field(o, "cover").copy()
-        for ask in ({"season": "summer", "style": {"palette": "asphalt"}}, {"season": "summer", "style": {"palette": None}}, {"season": "winter"}, {"season": "autumn", "style": {"palette": "sand"}}):
-            change(**ask)
-            np.testing.assert_array_equal(field(part("stones.0"), "cover"), v, str(ask))
+        for off in (0.01, 0):  # and also when it is just that colour
+            make(**LAND, season="spring", layers=[{"id": "stones", "kind": "rock", "count": 12}])
+            o = part("stones.0")
+            v = field(o, "cover")
+            v[:, :3] = E.MOSS["summer"]
+            v[:, 2] += off
+            o.data.attributes["cover"].data.foreach_set("color", v.ravel())
+            v = field(o, "cover").copy()
+            for ask in ({"season": "summer", "style": {"palette": "asphalt"}}, {"season": "summer", "style": {"palette": None}}, {"season": "winter"}, {"season": "autumn", "style": {"palette": "sand"}}):
+                change(**ask)
+                np.testing.assert_array_equal(field(part("stones.0"), "cover"), v, str((off, ask)))
 
     def test_a_wall_painted_nearly_as_it_was_is_still_yours(self):
         self.home(colors={"wall": "#808080"})
@@ -518,6 +519,16 @@ class Density(Case):
         change(style={"density": 1})
         self.assertEqual({k: self.standing(k) for k in full}, full)
         self.assertNotIn("style", E._book(bpy.data.collections["World"])["spec"])
+
+    def test_none_is_another_wish_than_almost_none(self):
+        """Both are too few to tell apart by the number, so the layer has to be looked at again."""
+        make(**self.PLACE)
+        key = lambda i: E._book(bpy.data.collections["World"])["parts"][i]["key"]
+        change(style={"density": 1e-9})
+        few, oaks = key("turf"), key("oaks")
+        change(style={"density": 0})
+        self.assertNotEqual(key("turf"), few)
+        self.assertEqual(key("oaks"), oaks)
 
     def test_none_and_more(self):
         make(**self.PLACE)

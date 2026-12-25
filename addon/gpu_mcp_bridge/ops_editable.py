@@ -2134,6 +2134,8 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     else:
         deps += [M.digest(land.z, land.shore, land.path)]
     years = M.KITS["ecology"].of(spec, ident)
+    if (spec.get("style") or {}).get("density") == 0 and layer["count"] is None:
+        deps += ["none"]  # not even the few that the thinnest planting has
     if years:
         deps += [M.KITS["ecology"].key(p, years)]
         p.first.pop(ident, None)  # who stands is up to the years, not to who stood before
@@ -2944,6 +2946,13 @@ def _commit(p, summary, show=None):
             p.root = bpy.data.collections.new(p.world)
             p.born.append(("collections", p.root))
             _scene().collection.children.link(p.root)
+        turning = {q.leaves for q, _o in p.actions if hasattr(q, "leaves") and q.write} | {i.partition(".leaves.")[0] for i, *_more in p.remove if ".leaves." in i}
+        for part, o in p.actions:
+            part.was = None
+            if part.kind == "mesh" and "leaf" in (part.made or {}) and o is not None and part.id in book["parts"] and not (set(part.write) - {"place", "carry", "give back place"} or part.made.get("still")) and book["parts"][part.id]["key"] != part.key:
+                part.was = _as_grown(p, part, book["parts"][part.id], p.book["spec"])  # kept as it is: it goes on being what it was
+                if part.was is not None and part.was.key != part.key and part.grown in turning:
+                    F.keep_shapes(p, o, f"{p.wid}/leaves.{part.id}")
         for part, o in p.actions:
             part.at = (p.spec["center"][0], p.spec["center"][1], 0.0) if part.kind == "ground" else None
             if part.kind in ("mesh", "layer", "lamp") and part.id in book["parts"] and o is not None:
@@ -2955,12 +2964,10 @@ def _commit(p, summary, show=None):
                 o = _put_sky(p, part) if part.kind == "sky" else _put(p, part, o)
             rec = book["parts"].setdefault(part.id, {"kind": part.kind, "protect": []})
             if part.kind == "mesh" and "leaf" in (part.made or {}):
-                if set(part.write) - {"place", "carry", "give back place"} or part.made.get("still"):
+                if part.was is not None and part.was.key != part.key:
+                    rec["grown"] = [*part.was.how, part.key]
+                elif part.write or part.made.get("still") or part.was is not None:
                     rec.pop("grown", None)
-                elif rec.get("key") != part.key:  # kept as it is: it goes on being what it was
-                    was = _as_grown(p, part, p.book["parts"].get(part.id, {}), p.book["spec"]) if p.book else None
-                    if was is not None:
-                        rec["grown"] = [*was.how, part.key]
             rec["key"] = part.key
             if part.kind != "copy":
                 rec["base"] = {"look": _sky_look(_scene().world)} if part.kind == "sky" else _base(part)
@@ -2971,12 +2978,12 @@ def _commit(p, summary, show=None):
                     if part.made.get("yaw") or "turn" in rec:
                         rec["turn"] = part.made.get("yaw", 0.0)
                     if part.write and "tint" in part.made and "depth" not in part.made and o.data.attributes.get("tint") and {"new", "shape", "paint"} & set(part.write):
-                        if {"new", "tint"} & {*part.write, *part.coated} or _same_tint(o.data, part.made, 0.02 if "tint" not in rec else 0.0045):
+                        if {"new", "tint"} & {*part.write, *part.coated} or "tint" not in rec and _same_tint(o.data, part.made):
                             rec["tint"] = M.digest(_values(o.data, "tint", "color", 4))
                     if part.write:
                         for k in (k for k in COATS if k in part.made and o.data.attributes.get(k)):
                             v = _values(o.data, k, "color", 4)
-                            if {"new", k} & {*part.write, *part.coated} or _same_coat(v, part.made[k], 0.02 if k not in rec.get("coats", {}) else 0.0045 if k == "shade" else 1e-6):
+                            if {"new", k} & {*part.write, *part.coated} or k not in rec.get("coats", {}) and _same_coat(v, part.made[k]):
                                 rec.setdefault("coats", {})[k] = M.digest(v)
                     if _painted(part.made) is not None:
                         rec["paint"] = _painted(part.made)

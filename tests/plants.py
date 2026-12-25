@@ -93,6 +93,15 @@ def tree(i=0):
     return E.entity("Vale", f"trees.{i}")
 
 
+def blot(o, colour):
+    """Paint on every seventh leaf by hand."""
+    a = o.data.attributes["shade"].data
+    v = np.empty(len(a) * 4, np.float32)
+    a.foreach_get("color", v)
+    v.reshape(-1, 4)[np.flatnonzero(attr(o, "leaf") > 0)[::7]] = colour
+    a.foreach_set("color", v)
+
+
 def prune(o, number_of_branches=1):
     """Cut the heaviest side branches in edit mode's own way, with every twig and blossom further out along them."""
     c, b, leaf = coords(o), attr(o, "branch"), attr(o, "leaf")
@@ -253,6 +262,74 @@ class Pruned(unittest.TestCase):
         was = tree_state(o)
         apply(change=layer(bloom=1.5), resolve={"trees.0:data": "keep"})
         self.assertEqual(tree_state(tree()), was)
+
+    def shapes(self, o):
+        """What its leaves look like, near and far."""
+        near = F.shapes_in(o)
+        look = lambda c: [coords(s).round(5).tolist() for s in sorted(c.objects, key=lambda s: s.name)] if c else None
+        far = [x for x in bpy.data.objects if x.get(F.FAR, "").split("/")[1:2] == [o[E.TAG].split("/")[-1]]]
+        self.assertEqual(len(far), F.LEVELS - 1)
+        self.assertEqual({F.shapes_in(x) for x in far}, {near})
+        own, k, _path = F.B.setting(F.leaves_of(o), "Shapes per Level")
+        return look(near), own.value if k == "value" else own[k[2:-2]]
+
+    def test_a_painted_tree_that_was_kept_keeps_the_shape_of_its_leaves(self):
+        """Blossoms stay blossoms in autumn, and a kept tree is not bare in winter."""
+        o = tree()
+        first, stores = self.shapes(o), (len(bpy.data.objects), len(bpy.data.meshes), len(bpy.data.collections))
+        blot(o, (0.1, 0.2, 0.9, 1))
+        for season in ("autumn", "winter", "summer"):
+            apply(change={"season": season}, resolve={"trees.0:data": "keep"})
+            self.assertEqual(self.shapes(tree()), first, season)
+            self.assertNotEqual(self.shapes(tree(1)), first, season)
+        apply(undo=True)
+        self.assertEqual(self.shapes(tree()), first)
+        apply(change={"season": "spring"})
+        self.assertEqual(self.shapes(tree()), first)
+        self.assertIs(F.shapes_in(tree()), F.shapes_in(tree(1)))
+        self.assertEqual((len(bpy.data.objects), len(bpy.data.meshes), len(bpy.data.collections)), stores)
+        apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
+        apply(change={"season": "summer"}, resolve={"trees.0:data": "take"})
+        self.assertIs(F.shapes_in(tree()), F.shapes_in(tree(1)))
+        self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])
+
+    def test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned(self):
+        gone = prune(tree())
+        o = tree()
+        o.data.attributes.remove(o.data.attributes["shade"])
+        for ask in ({"style": {"palette": "sand"}}, {"season": "summer"}, {"season": "autumn"}):
+            apply(change=ask)
+            o = tree()
+            self.assertFalse(gone["wood"] & set(attr(o, "number")[attr(o, "leaf") == 0].tolist()), ask)
+            self.assertGreater(int((attr(o, "leaf") > 0).sum()), 1000)
+            np.testing.assert_allclose(attr(o, "shade", "color", 4, np.float32).reshape(-1, 4)[attr(o, "leaf") > 0].mean(0), attr(tree(1), "shade", "color", 4, np.float32).reshape(-1, 4)[attr(tree(1), "leaf") > 0].mean(0), atol=0.05)
+
+    def test_leaf_colours_stored_another_way_are_asked_about(self):
+        prune(tree())
+        o = tree()
+        o.data.attributes.remove(o.data.attributes["shade"])
+        o.data.attributes.new("shade", "FLOAT_COLOR", "CORNER")
+        plan = E.op_world_plan({"world": "Vale", "change": {"season": "summer"}})
+        self.assertEqual([c["id"] for c in plan["conflicts"]], ["trees.0:data"])
+        apply(change={"season": "summer"}, resolve={"trees.0:data": "keep"})
+        self.assertEqual(tree().data.attributes["shade"].domain, "CORNER")
+
+    def test_faint_paint_on_a_pruned_tree_stays_too(self):
+        apply(change={"season": "summer"})
+        prune(tree())
+        o = tree()
+        apply(change={"style": {"palette": "moss"}})
+        a = o.data.attributes["shade"].data
+        v = np.empty(len(a) * 4, np.float32)
+        a.foreach_get("color", v)
+        v.reshape(-1, 4)[np.flatnonzero(attr(o, "leaf") > 0)[::7], 2] += 0.012
+        a.foreach_set("color", v)
+        a.foreach_get("color", v)
+        r = apply(change={"style": {"palette": "sand"}})
+        self.assertTrue(any("painted" in n and "trees 0" in n for n in r["notes"]), r["notes"])
+        now = np.empty_like(v)
+        tree().data.attributes["shade"].data.foreach_get("color", now)
+        np.testing.assert_array_equal(now, v)
 
     def test_a_painted_tree_that_was_kept_is_still_known_for_what_it_is(self):
         """Kept through autumn and winter it still has its spring leaves, so the next spring has nothing to add to it."""
