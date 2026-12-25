@@ -271,6 +271,31 @@ class Artist(unittest.TestCase):
         self.assertGreater((top - co[:, 2]).min(), 0)
         self.assertGreater((co[:, 2] - bed).min(), 0)
 
+    def test_fish_whose_pond_is_taken_away_do_not_move_elsewhere_without_a_word(self):
+        far = {"id": "far", "at": [20, 20], "radius": 7, "depth": 1.6}
+        for koi, asks in (({**KOI, "at": [0, 0]}, True), (KOI, False)):
+            fresh(animals=[koi], ponds=[*LAND["ponds"], far])
+            self.assertLess(np.abs(drawn("koi", 30).mean((0, 1))[:2]).max(), 9)
+            gone = {"ponds": [{"id": "pond", "remove": True}]}
+            got = plan(**gone)
+            told = str(got["conflicts"] if asks else got["notes"])
+            self.assertIn("koi", told)
+            self.assertIn("other water", told)
+            self.assertEqual([c["choices"] for c in got["conflicts"] if "koi" in c["id"]], [["allow"]] if asks else [])
+            answer = {"resolve": {c["id"]: "allow" for c in got["conflicts"]}} if asks else {}
+            planned(change=gone, **answer)
+            self.assertGreater(drawn("koi", 30).mean((0, 1))[:2].min(), 9)
+            later = plan(light={"elevation": 30})
+            self.assertEqual((later["conflicts"], "other water" in str(later["notes"])), ([], False))  # once is enough
+            planned(undo=True)
+            self.assertLess(np.abs(drawn("koi", 30).mean((0, 1))[:2]).max(), 9)
+
+    def test_fish_asked_for_where_there_is_no_water_say_where_they_went(self):
+        fresh()
+        got = plan(animals=[{**KOI, "at": [24, -24]}])
+        self.assertIn("no water for koi at [24, -24]", " ".join(got["notes"]))
+        self.assertNotIn("no water", " ".join(plan(animals=[{**KOI, "at": [9, 0]}])["notes"]))  # on the shore is near enough
+
     def test_a_way_bent_by_hand_is_followed_and_kept(self):
         fresh(animals=[KOI])
         o = ways("koi")

@@ -118,11 +118,30 @@ class _Animals(_Kit):
                 clash(f"animals:{a['id']}", "no_room", f"no place was found for {a['id']}: {got['why']}", [], [a["id"]])
                 part.make = lambda: _ways([], a)
                 continue
+            if a["kind"] == "fish":
+                self._elsewhere(p, a, before, there, land, got, clash)
             if got["n"] < a["count"]:
                 p.notes.append(f"{got['n']} of {a['count']} {a['id']} find room without touching; {got['why']}")
             placed.append({"key": key, "clock": _clock(a), "bodies": got["bodies"], "id": a["id"]})
             part.make = lambda got=got: got["made"]
             part.key = M.digest(got["made"]["co"], *(got["made"][k] for k in (*TABLE, "own")), _clock(a))
+
+    def _elsewhere(self, p, a, before, there, land, got, clash):
+        """Fish never change to another water without a word."""
+        size, x, y = a["size"] or A.SIZES["fish"], *got["made"]["co"][:, :2].mean(0)
+        o = there.get(f"{a['id']}.ways", [None])[0] if before else None
+        moved = False
+        if o is not None and o.type == "MESH" and len(o.data.vertices):
+            v = E._co(o.data).reshape(-1, 3)[::16] @ np.array(o.matrix_world, float)[:3, :3].T + np.array(o.matrix_world.translation)
+            moved = not (land.at(got["wet"].astype(float), v[:, 0], v[:, 1]) > 0).any()
+        lost = a["at"] is not None and got["off"] > 3 + 3 * size
+        where = f"around [{x:.0f}, {y:.0f}]"
+        if moved and lost and p.way not in ("undo", "redo", "back_to"):
+            clash(f"animals:{a['id']}:water", "other_water", f"the water of {a['id']} at [{a['at'][0]:g}, {a['at'][1]:g}] would be gone, and they would move to other water {where}, {got['off']:.0f} m away. Give them another at, or remove them, if that is not wanted", ["allow"], [a["id"]], at=[round(float(x), 2), round(float(y), 2)])
+        elif moved:
+            p.notes.append(f"{a['id']} swim in other water now, {where}")
+        elif lost and (before is None or before["at"] != a["at"]):
+            p.notes.append(f"there is no water for {a['id']} at [{a['at'][0]:g}, {a['at'][1]:g}]; they swim in the nearest that is deep enough, {got['off']:.0f} m away, {where}")
 
     def _perches(self, p, a, before, there, stands, land, top):
         size = a["size"] or A.SIZES["bird"]
@@ -394,11 +413,13 @@ def _settle(spec, a, land, top, stands, on, placed):
         s = A.swept(p, length, most, lift)
         met.append(1)
         return s if all(A.closest((None, None, s), b, False) > 0 for b in apart) else None
+    wet, off = None, 0.0
     if a["kind"] == "fish":
         w = A.Water(land, top, size, stands["full"], a["at"], a["reach"])
         if not len(w.cells):
             deep = float(w.deep.max())
             return {"n": 0, "bodies": [], "why": f"there is no water at least {w.need + 0.3 * size:.2f} m deep and wide enough for a fish {size:g} m long" + (f"; the deepest is {deep:.2f} m" if deep > 0 else "; this world has none")}
+        wet, off = w.ok, float(np.hypot(*(w.xy(w.cells) - a["at"]).T).min()) if a["at"] else 0.0
         good = w.cells[w.room.ravel()[w.cells] >= 0.5 * w.room.ravel()[w.cells].max()]
         stops = rng0.choice(good, min(10, len(good)), replace=False)
         why = "the water is too small for more"
@@ -478,7 +499,7 @@ def _settle(spec, a, land, top, stands, on, placed):
             bodies.append(found[2])
         if not rows:
             why = _taken(a, placed, clock) if met else "no flight was found that leaves its perch, clears what stands around it and comes back" if on["spots"] else "there is no level, dry, open place to stand near there"
-    return {"n": len(rows), "bodies": bodies, "why": why, "made": _ways(rows, a)}
+    return {"n": len(rows), "bodies": bodies, "why": why, "made": _ways(rows, a), "wet": wet, "off": off}
 
 
 def _taken(a, placed, clock):
