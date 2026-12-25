@@ -293,6 +293,24 @@ class Pruned(unittest.TestCase):
         self.assertIs(F.shapes_in(tree()), F.shapes_in(tree(1)))
         self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])
 
+    def test_a_kept_leaf_that_is_used_elsewhere_too_stays_there(self):
+        for every in (False, True):
+            world(bloom=0.5)
+            blot(tree(), (0.1, 0.2, 0.9, 1))
+            apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
+            mine = bpy.data.collections.new("My leaves")
+            bpy.context.scene.collection.children.link(mine)
+            leaves = list(F.shapes_in(tree()).objects)[:None if every else 1]
+            names = [x.name for x in leaves]
+            for x in leaves:
+                mine.objects.link(x)
+            leaves[0].data.vertices[0].co.x += 0.01
+            at = coords(leaves[0])
+            apply(change={"season": "summer"}, resolve={"trees.0:data": "take"})
+            self.assertEqual([x.name for x in mine.objects], names)
+            np.testing.assert_array_equal(coords(mine.objects[names[0]]), at)
+            self.assertEqual([c.name for c in bpy.data.collections if "kept" in c.name], [])
+
     def test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned(self):
         gone = prune(tree())
         o = tree()
@@ -393,6 +411,86 @@ class Pruned(unittest.TestCase):
         self.assertEqual([c["id"] for c in plan["conflicts"]], ["trees.0:data"])
         r = E.op_world_plan({"world": "Vale", "change": {"style": {"palette": "sand"}}})
         self.assertTrue(any("painted" in n and "trees 0" in n for n in r["notes"]), r["notes"])
+
+    def test_paint_that_cannot_be_told_from_ours_is_asked_about(self):
+        """A file from before, with a tree that this add-on cannot make again as it was."""
+        root = E._root("Vale")
+        book = json.loads(root[E.BOOK])
+        for rec in book["parts"].values():
+            rec.pop("coats", None)
+        book["parts"]["trees.0"]["key"] = "older"
+        root[E.BOOK] = json.dumps(book)
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        plan = E.op_world_plan({"world": "Vale", "change": {"season": "autumn"}})
+        self.assertEqual([c["id"] for c in plan["conflicts"]], ["trees.0:data"])
+
+    def test_a_kept_tree_that_is_moved_is_still_known_for_what_it_is(self):
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        was = tree_state(tree())
+        apply(change={"season": "autumn"}, resolve={"trees.0:data": "keep"})
+        tree().location.x += 1
+        self.assertEqual(E.op_world_own({"world": "Vale", "action": "reset", "id": "trees.0", "part": "place"})["reset"], ["place"])
+        self.assertEqual(tree_state(tree()), was)
+        plan = E.op_world_plan({"world": "Vale", "change": {"season": "spring"}})
+        self.assertEqual((plan["conflicts"], [n for n in plan["notes"] if "cut" in n]), ([], []))
+
+    def test_new_leaves_on_a_changed_tree_are_not_taken_for_paint(self):
+        apply(change={"season": "summer"})
+        o = tree()
+        o.data.vertices[int(np.flatnonzero(attr(o, "leaf") > 0)[3])].co.x += 0.05
+        o.data.update()
+        apply(change={"style": {"palette": "moss"}})
+        p = E._work({"world": "Vale", "change": {"season": "autumn"}})
+        part = next(q for q in p.parts if q.id == "trees.0")
+        self.assertEqual(E._painted_by_hand(p, part, tree()), [])
+        blot(tree(), (0.1, 0.2, 0.9, 1))
+        self.assertEqual(E._painted_by_hand(p, part, tree()), ["the colours you painted on it"])
+
+    def test_a_slightly_darker_palette_shows_on_a_changed_tree_too(self):
+        """Two palettes may lie close together in the dark. They are still two."""
+        o = tree()
+        o.data.vertices[int(np.flatnonzero(attr(o, "leaf") > 0)[3])].co.x += 0.05
+        spec = E._book(E._root("Vale"))["spec"]
+        was = F.grow(F.recipe(spec, spec["layers"][0], 0))
+        self.assertTrue(F.with_cuts(tree().data, was, was)["still"])
+        darker = {**was, "shade": was["shade"] * np.float32([0.97, 0.97, 0.97, 1])}
+        self.assertLess(np.abs(darker["shade"] - was["shade"]).max(), 0.031)
+        self.assertFalse(F.with_cuts(tree().data, was, darker)["still"])
+
+    def test_palettes_that_lie_close_together_are_still_two(self):
+        from gpu_mcp_bridge import editable_math as M
+        apply(change={"season": "summer", "style": {"palette": "moss"}})
+        now = lambda i: attr(tree(i), "shade", "color_srgb", 4, np.float32)
+        tree(1).data.color_attributes["tint"].data[11].color = (1, 0, 0, 1)  # bark that is the artist's, so only the leaves are left to us
+        was, before = now(1), M.PALETTES["sand"]
+        try:
+            M.PALETTES["sand"] = {**M.PALETTES["moss"], "plants": tuple(v * 0.99 for v in M.PALETTES["moss"]["plants"])}
+            apply(change={"style": {"palette": "sand"}})
+            got = now(1)
+            self.assertTrue((got != was).any())
+            world(bloom=0.5)
+            apply(change={"season": "summer", "style": {"palette": "sand"}})
+            np.testing.assert_array_equal(got, now(1))
+        finally:
+            M.PALETTES["sand"] = before
+
+    def test_colours_stored_another_way_come_through_a_change_of_size(self):
+        for kind, domain in (("FLOAT_COLOR", "POINT"), ("BYTE_COLOR", "CORNER"), ("FLOAT_COLOR", "CORNER")):
+            world(bloom=0.5)
+            o = tree()
+            o.data.attributes.remove(o.data.attributes["shade"])
+            a = o.data.attributes.new("shade", kind, domain)
+            v = np.tile(np.array((0.1, 0.2, 0.9, 1), np.float32), len(a.data))
+            a.data.foreach_set("color", v)
+            a.data.foreach_get("color", v)
+            apply(change=layer(size=5.5))
+            a = tree().data.attributes["shade"]
+            self.assertEqual((a.data_type, a.domain), (kind, domain))
+            now = np.empty_like(v)
+            a.data.foreach_get("color", now)
+            np.testing.assert_array_equal(now, v)
+            apply(undo=True)
+            self.assertEqual(tree().data.attributes["shade"].domain, domain)
 
     def test_a_pruned_tree_stays_pruned_in_a_world_with_a_palette(self):
         apply(change={"style": {"palette": "sand"}})

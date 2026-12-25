@@ -470,6 +470,7 @@ def finish(p, there):
             if any(x.type == "GROUP" and x.node_tree == group for x in m.node_tree.nodes):
                 _undress(m.node_tree, group)
                 p.back.append(lambda m=m: _dress(m, group))
+        _keep(p, by_hand(p.wid))
         p.drop.append(("node_groups", group))
     else:
         for m in mats:
@@ -494,6 +495,14 @@ def finish(p, there):
         p.drop.append(("node_groups", breeze))
 
 
+def _keep(p, hand):
+    """What somebody had set and a change takes over, for its undo."""
+    if hand and p.book is not None and p.way != "undo":
+        key = f"kept {p.book['revision']}/weather/hand"
+        p.root[key] = json.dumps(hand)
+        p.back.append(lambda: p.root.pop(key, None))
+
+
 def _slide(p, nt, w):
     """Write the sliders. One that somebody moved keeps its place unless this change is about it."""
     old = p.book["spec"].get("weather") if p.book else None
@@ -508,9 +517,13 @@ def _slide(p, nt, w):
         if note is not None:
             nt["wrote"] = note
     p.back.append(undo)
+    _keep(p, {k: v for k, v in hand.items() if before.get(k) != asked[k]})
+    kept = json.loads(p.root.get(f"kept {p.step['revision']}/weather/hand", "{}")) if p.way == "undo" else {}
     for k, v in asked.items():
         if k in hand and before.get(k) == v:
             continue
         nt.nodes[k].outputs[0].default_value = v
         wrote[k] = float(nt.nodes[k].outputs[0].default_value)
+        if k in kept and k not in hand:
+            nt.nodes[k].outputs[0].default_value = kept[k]
     nt["wrote"] = json.dumps(wrote)

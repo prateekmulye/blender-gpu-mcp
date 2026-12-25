@@ -1,9 +1,9 @@
 {
  "suite": "tests/plants.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/plants.py",
- "date": "2026-12-25 14:57 UTC",
- "seconds": 303,
- "commit": "dc3e2480afa0",
+ "date": "2026-12-25 16:05 UTC",
+ "seconds": 334,
+ "commit": "4be73c81611c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "95f7c63193b52649",
- "product": "956614cba35ebe8f",
+ "tests": "de87bc3251827c46",
+ "product": "f5ab9c1684e479c5",
  "calls": 0,
  "refused": 0,
  "claims": [

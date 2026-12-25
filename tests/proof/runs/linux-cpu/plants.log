@@ -13,21 +13,30 @@ test_seeds_give_different_trees_and_the_same_seed_the_same_one (__main__.Growth.
 test_the_same_plant_in_another_session_of_blender (__main__.Growth.test_the_same_plant_in_another_session_of_blender) ... ok
 test_a_branch_moved_by_hand_takes_its_blossoms_along (__main__.Pruned.test_a_branch_moved_by_hand_takes_its_blossoms_along) ... ok
 test_a_cut_made_after_the_change_survives_its_undo (__main__.Pruned.test_a_cut_made_after_the_change_survives_its_undo) ... ok
+test_a_kept_leaf_that_is_used_elsewhere_too_stays_there (__main__.Pruned.test_a_kept_leaf_that_is_used_elsewhere_too_stays_there) ... ok
+test_a_kept_tree_that_is_moved_is_still_known_for_what_it_is (__main__.Pruned.test_a_kept_tree_that_is_moved_is_still_known_for_what_it_is) ... ok
 test_a_painted_tree_that_was_kept_is_still_known_for_what_it_is (__main__.Pruned.test_a_painted_tree_that_was_kept_is_still_known_for_what_it_is)
 Kept through autumn and winter it still has its spring leaves, so the next spring has nothing to add to it. ... ok
 test_a_painted_tree_that_was_kept_keeps_the_shape_of_its_leaves (__main__.Pruned.test_a_painted_tree_that_was_kept_keeps_the_shape_of_its_leaves)
 Blossoms stay blossoms in autumn, and a kept tree is not bare in winter. ... ok
 test_a_pruned_tree_stays_pruned_in_a_world_with_a_palette (__main__.Pruned.test_a_pruned_tree_stays_pruned_in_a_world_with_a_palette) ... ok
 test_a_pruned_tree_stays_pruned_when_it_blossoms_more (__main__.Pruned.test_a_pruned_tree_stays_pruned_when_it_blossoms_more) ... ok
+test_a_slightly_darker_palette_shows_on_a_changed_tree_too (__main__.Pruned.test_a_slightly_darker_palette_shows_on_a_changed_tree_too)
+Two palettes may lie close together in the dark. They are still two. ... ok
 test_a_step_is_seen_where_the_colour_lies_between_two (__main__.Pruned.test_a_step_is_seen_where_the_colour_lies_between_two)
 A made colour almost halfway from one of the 256 steps to the next: only the one Blender rounds it to is ours. ... ok
 test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned (__main__.Pruned.test_a_tree_whose_leaf_colours_were_deleted_can_still_be_planned) ... ok
 test_another_shape_of_wood_asks_first (__main__.Pruned.test_another_shape_of_wood_asks_first) ... ok
+test_colours_stored_another_way_come_through_a_change_of_size (__main__.Pruned.test_colours_stored_another_way_come_through_a_change_of_size) ... ok
 test_faint_paint_on_a_pruned_tree_stays_too (__main__.Pruned.test_faint_paint_on_a_pruned_tree_stays_too) ... ok
 test_leaf_colours_stored_another_way_are_asked_about (__main__.Pruned.test_leaf_colours_stored_another_way_are_asked_about) ... ok
 test_leaves_painted_in_a_file_from_before_are_asked_about_too (__main__.Pruned.test_leaves_painted_in_a_file_from_before_are_asked_about_too) ... ok
 test_leaves_painted_on_a_pruned_tree_are_not_dropped_without_a_word (__main__.Pruned.test_leaves_painted_on_a_pruned_tree_are_not_dropped_without_a_word) ... ok
+test_new_leaves_on_a_changed_tree_are_not_taken_for_paint (__main__.Pruned.test_new_leaves_on_a_changed_tree_are_not_taken_for_paint) ... ok
+test_paint_that_cannot_be_told_from_ours_is_asked_about (__main__.Pruned.test_paint_that_cannot_be_told_from_ours_is_asked_about)
+A file from before, with a tree that this add-on cannot make again as it was. ... ok
 test_painted_leaves_of_a_pruned_tree_stay_when_only_colours_change (__main__.Pruned.test_painted_leaves_of_a_pruned_tree_stay_when_only_colours_change) ... ok
+test_palettes_that_lie_close_together_are_still_two (__main__.Pruned.test_palettes_that_lie_close_together_are_still_two) ... ok
 test_through_the_seasons_and_back (__main__.Pruned.test_through_the_seasons_and_back) ... ok
 test_undo_brings_back_exactly_the_tree_you_pruned (__main__.Pruned.test_undo_brings_back_exactly_the_tree_you_pruned) ... ok
 test_a_failed_change_leaves_nothing_behind (__main__.Together.test_a_failed_change_leaves_nothing_behind) ... ok
@@ -40,7 +49,7 @@ test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_
 test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 302.345s
+Ran 44 tests in 333.429s
 
 OK
   grass 10008 before, 9339 after

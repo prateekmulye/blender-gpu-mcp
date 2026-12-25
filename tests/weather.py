@@ -226,6 +226,23 @@ class Rain(unittest.TestCase):
         change(weather={"rain": 0.2})  # asked for by name
         self.assertAlmostEqual(tree.nodes["Rain"].outputs[0].default_value, 0.2, 5)
 
+    def test_undo_gives_back_the_slider_as_you_had_set_it(self):
+        """Also where the change took the weather away, and where only a mood asked for another one."""
+        rain = lambda: next(n for n in bpy.data.node_groups if n.name == "Vale weather").nodes["Rain"].outputs[0]
+        for ask in ({"weather": {"rain": 0.2}}, {"weather": None}, {"style": {"mood": "dusk_after_rain"}}):
+            start()
+            change(weather={"rain": 0.5})
+            rain().default_value = 0.83
+            change(**ask)
+            there = [n for n in bpy.data.node_groups if n.name == "Vale weather"]
+            self.assertFalse(there and abs(rain().default_value - 0.83) < 1e-3, ask)  # the change went over it
+            call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+            self.assertAlmostEqual(rain().default_value, 0.83, 5, ask)
+            change(weather={"wind": 4})  # and it is still known as yours
+            self.assertAlmostEqual(rain().default_value, 0.83, 5, ask)
+            call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+            self.assertAlmostEqual(rain().default_value, 0.83, 5, ask)
+
 
 class Snow(unittest.TestCase):
     def test_snow_lies_above_its_line_only(self):

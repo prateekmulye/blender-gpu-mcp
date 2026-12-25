@@ -381,7 +381,7 @@ def with_cuts(me, was, made):
     if same:
         a, b = np.argsort(hand["number"][now], kind="stable"), np.argsort(fresh["number"], kind="stable")
         same = (np.array_equal(hand["number"][now][a], fresh["number"][b]) and np.array_equal(hand["leaf"][now][a], fresh["leaf"][b]) and np.allclose(hand["co"][now][a], fresh["co"][b], atol=1e-6)
-                and np.allclose(shade.reshape(-1, 4)[now][a], fresh["shade"][b], atol=0.02))
+                and as_stored(shade.reshape(-1, 4)[now][a], fresh["shade"][b]))
     return {**made, "fresh": fresh, "drop": now, "cut": hand["gone"], "still": bool(same), "painted": bool(painted), "touched": bool(touched.any() or len(hand["gone"]) or len(hand["moved"]["at"]) or len(hand["added"])), "leaf_shapes": int(made["leaf"].max(initial=0))}
 
 
@@ -520,7 +520,9 @@ def finish(p, book, there):
     used = {shapes_in(x) for x in bpy.data.objects if x not in going and FAR not in x}
     for c in bpy.data.collections:
         if c.get(KEPT) and str(c.get(TAG, "")).startswith(p.wid + "/leaves.") and c not in used:
-            p.drop += [("objects", x) for x in c.objects] or [("collections", c)]
+            shared = [x for x in c.objects if len(x.users_collection) > 1]  # somebody uses these elsewhere too: only our hold on them goes
+            p.drop += [("objects", x) for x in c.objects if x not in shared] or [("collections", c)]
+            p.last += [lambda c=c, x=x: c.objects.unlink(x) for x in shared]
     for x in bpy.data.objects:
         if str(x.get(FAR, "")).startswith(p.wid + "/") and x[FAR] not in wanted:
             going = {y for store, y in p.drop if store == "objects"}

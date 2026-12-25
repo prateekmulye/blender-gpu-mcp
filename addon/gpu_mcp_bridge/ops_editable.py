@@ -1365,7 +1365,7 @@ def _plan_paint(p, part, o, rec, new, clash, passed):
     fresh = cut or "paint" in rec or now is not None and not _same_tint(o.data, made, 0.004)
     if not ours and fresh:
         p.notes.append(f"{o.name} keeps the colours you painted on it")
-    if not (ours and fresh or wears or any(_coat_is_ours(p, part, k, v) and not _same_coat(v, made[k], 0.006) for k, v in coats.items())):
+    if not (ours and fresh or wears or any(_coat_is_ours(p, part, k, v) and not _same_coat(k, v, made[k]) for k, v in coats.items())):
         return
     held = "protected" if {"shape", "paint"} & set(rec.get("protect", [])) else "locked" if o.hide_select else None
     if held and clash(f"{part.id}:paint", held, f"{o.name} is {held if held == 'protected' else 'locked in Blender'}, and this change would give it other colours", ["keep", "take"], [part.id]) != "take":
@@ -2710,6 +2710,7 @@ def _put(p, part, o):
             p.born.append(("meshes", new))
             back(lambda: setattr(o, "data", me))
             o.data = new
+            part.coated.add("shade")
             p.drop.append(("meshes", me))
         elif _in_place(me, part.made):  # same build, other sizes: paint, groups and UVs stay
             fields = {"tint": ("color", 4), "cover": ("color", 4), "depth": ("value", 1), "run": ("value", 1), "flow": ("vector", 3), **({k: a[1:] for k, a in G.POINT.items()} if "leaf" in part.made else {}), **{k: (f, FIELDS[t]) for k, (t, f) in EXTRA.items() if k in part.made}}
@@ -2730,9 +2731,7 @@ def _put(p, part, o):
                 _paint_mesh(me, {k: v for k, v in part.made.items() if k not in own})
                 part.coated |= {k for k in ("tint", *COATS) if k in tints} - own
                 if "leaf" in part.made:
-                    B.write(me, {k: v for k, v in part.made.items() if k != "uv"})
-                    if "shade" in own:
-                        me.attributes["shade"].data.foreach_set("color", tints["shade"])
+                    B.write(me, {k: v for k, v in part.made.items() if k != "uv" and k not in own})
             _wear(p, part, me)
             me.update()
         else:
@@ -2809,9 +2808,12 @@ def _tint_is_ours(p, part, now):
 COATS = ("cover", "shade")  # paint beside a part's own colour: what lies on a stone, and the colours of leaves
 
 
-def _same_coat(now, made, slack):
+def _same_coat(k, now, made):
+    """Whether a coat is as its maker gave it. Leaves keep theirs in 256 steps, stones as it is."""
+    if k == "shade":
+        return F.as_stored(now, made)
     want = np.clip(np.asarray(made, np.float32).ravel(), 0, 1)
-    return len(now) == len(want) and np.abs(now - want).max(initial=0) < slack
+    return len(now) == len(want) and np.abs(now - want).max(initial=0) < 1e-6
 
 
 def _coat_is_ours(p, part, k, now):
@@ -2821,7 +2823,8 @@ def _coat_is_ours(p, part, k, now):
         return rec["coats"][k] == M.digest(now)
     if k == "shade" and rec:  # what it was made with can be made again
         was = _as_grown(p, part, rec, p.book["spec"])
-        return was is None or F.as_stored(now, _once(was.key + part.id, was.make)["shade"])
+        made = _once(was.key + part.id, was.make) if was is not None else part.made or {}  # else what it would be made with now: rather ask than paint over it
+        return F.as_stored(now, made.get("shade", ()))
     return k != "cover" or not np.ptp(now.reshape(-1, 4), 0).any()
 
 
@@ -2966,7 +2969,7 @@ def _commit(p, summary, show=None):
             if part.kind == "mesh" and "leaf" in (part.made or {}):
                 if part.was is not None and part.was.key != part.key:
                     rec["grown"] = [*part.was.how, part.key]
-                elif part.write or part.made.get("still") or part.was is not None:
+                elif set(part.write) - {"place", "carry", "give back place"} or part.made.get("still") or part.was is not None:
                     rec.pop("grown", None)
             rec["key"] = part.key
             if part.kind != "copy":
@@ -2983,7 +2986,7 @@ def _commit(p, summary, show=None):
                     if part.write:
                         for k in (k for k in COATS if k in part.made and o.data.attributes.get(k)):
                             v = _values(o.data, k, "color", 4)
-                            if {"new", k} & {*part.write, *part.coated} or k not in rec.get("coats", {}) and (F.as_stored(v, part.made[k]) if k == "shade" else _same_coat(v, part.made[k], 1e-6)):
+                            if {"new", k} & {*part.write, *part.coated} or k not in rec.get("coats", {}) and _same_coat(k, v, part.made[k]):
                                 rec.setdefault("coats", {})[k] = M.digest(v)
                     if _painted(part.made) is not None:
                         rec["paint"] = _painted(part.made)
