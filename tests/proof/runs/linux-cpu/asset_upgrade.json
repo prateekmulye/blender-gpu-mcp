@@ -1,9 +1,9 @@
 {
  "suite": "tests/asset_upgrade.py",
  "command": "python3 tests/asset_upgrade.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-25 02:48 UTC",
+ "date": "2026-12-25 04:54 UTC",
  "seconds": 13,
- "commit": "70c3255e011a",
+ "commit": "24ef7fb27e56",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "a0ec3015123cf03a",
- "product": "9c8ef875b25fed57",
+ "product": "2330b252569f4c90",
  "calls": 71,
  "refused": 18,
  "claims": [

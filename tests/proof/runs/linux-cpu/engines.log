@@ -19,9 +19,9 @@ three: 2 meshes (2 with UVs, 0 skinned, 0 bones, 0 morph targets), 1 animation c
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/crate.glb sprites/crate.asset.json 
-[2m2026-12-25T03:02:37.570196Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-25T03:02:37.636047Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:37.636521Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:40.384622Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-25T05:07:40.456528Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:40.460625Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 1 animations, 0 skins, 2 meshes, 2 materials (0 normal maps, 0 color maps), 2 nodes; extras [Crate: {"collider":"convex"}; Gem: {"collider":"convex"}]; atlas 256x512 = 32 frames
 $ node check.mjs WORKSPACE models/head_low.glb sprites/doodle.asset.json 
 validator: 0 errors, 0 warnings, extensions used: , required: 
@@ -29,9 +29,9 @@ three: 1 meshes (1 with UVs, 0 skinned, 0 bones, 0 morph targets), 0 animation c
 phaser: 2 frames, animations blink_s:2
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/head_low.glb sprites/doodle.asset.json 
-[2m2026-12-25T03:02:39.745765Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-25T03:02:39.749401Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:39.753502Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:42.579407Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-25T05:07:42.586143Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:42.592407Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 0 animations, 0 skins, 1 meshes, 1 materials (1 normal maps, 0 color maps), 1 nodes; extras []; atlas 96x48 = 2 frames
 $ node check.mjs WORKSPACE models/limb.glb sprites/crate.asset.json 
 validator: 0 errors, 1 warnings, extensions used: , required: 
@@ -40,9 +40,9 @@ three: 1 meshes (1 with UVs, 1 skinned, 2 bones, 1 morph targets), 2 animation c
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/limb.glb sprites/crate.asset.json 
-[2m2026-12-25T03:02:42.181564Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-25T03:02:42.193589Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:42.193657Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:44.792279Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-25T05:07:44.795322Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:44.800530Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 2 animations, 1 skins, 1 meshes, 0 materials (0 normal maps, 0 color maps), 4 nodes; extras []; atlas 256x512 = 32 frames
 $ node check.mjs WORKSPACE models/crate2.glb sprites/crate.asset.json 
 validator: 0 errors, 0 warnings, extensions used: , required: 
@@ -50,9 +50,9 @@ three: 1 meshes (1 with UVs, 0 skinned, 0 bones, 0 morph targets), 0 animation c
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/crate2.glb sprites/crate.asset.json 
-[2m2026-12-25T03:02:44.639343Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-25T03:02:44.651408Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:44.657531Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:46.804278Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-25T05:07:46.806702Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:46.806875Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 0 animations, 0 skins, 1 meshes, 0 materials (0 normal maps, 0 color maps), 1 nodes; extras []; atlas 256x512 = 32 frames
 $ node check.mjs WORKSPACE models/vfx.glb sprites/crate.asset.json 
 validator: 0 errors, 0 warnings, extensions used: , required: 
@@ -60,14 +60,14 @@ three: 3 meshes (3 with UVs, 0 skinned, 0 bones, 10 morph targets), 3 animation 
 phaser: 32 frames, animations spin_e:4 spin_n:4 spin_ne:4 spin_nw:4 spin_s:4 spin_se:4 spin_sw:4 spin_w:4
 WEB CHECK PASS
 $ cargo run --locked --release --quiet -- WORKSPACE models/vfx.glb sprites/crate.asset.json 
-[2m2026-12-25T03:02:46.856248Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-25T03:02:46.861349Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:46.869555Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:48.127987Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-25T05:07:48.130380Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:48.130414Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
 BEVY OK: 1 scenes, 3 animations, 0 skins, 3 meshes, 0 materials (0 normal maps, 0 color maps), 3 nodes; extras []; atlas 256x512 = 32 frames
 $ cargo run --locked --release --quiet -- WORKSPACE models/missing.glb sprites/crate.asset.json 
-[2m2026-12-25T03:02:47.511177Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
-[2m2026-12-25T03:02:47.515219Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:47.515295Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
-[2m2026-12-25T03:02:47.617577Z[0m [31mERROR[0m [2mbevy_asset::server[0m[2m:[0m Path not found: WORKSPACE/models/missing.glb
+[2m2026-12-25T05:07:48.490131Z[0m [31mERROR[0m [2mbevy_extract::extract_resource[0m[2m:[0m Sub app did not exist when trying to add `extract_resource` for <bevy_camera::clear_color::ClearColor>.
+[2m2026-12-25T05:07:48.494923Z[0m [33m WARN[0m [2mbevy_render::texture[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:48.500611Z[0m [33m WARN[0m [2mbevy_gltf[0m[2m:[0m CompressedImageFormatSupport resource not found. It should either be initialized in finish() of RenderPlugin, or manually if not using the RenderPlugin or the WGPU backend.
+[2m2026-12-25T05:07:48.532387Z[0m [31mERROR[0m [2mbevy_asset::server[0m[2m:[0m Path not found: WORKSPACE/models/missing.glb
 BEVY FAIL: model did not load: Path not found: WORKSPACE/models/missing.glb
 ENGINES PASS

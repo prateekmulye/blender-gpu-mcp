@@ -1,17 +1,17 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.7 s: {"ok":true}
+ok  reset_scene 1.7 s: {"ok":true}
 ok  import_model 0.0 s: {"imported":["drone"]}
-ok  world_plan 1.0 s: {"ask":"place.asc does not say what its heights are measured from, nor in which unit (metres are assumed). Two maps with another zero can differ by te
-ok  world_apply 1.7 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":42993179,"triangles_before":0},"create":["ground","brook.water","mill.surface","mill.bridge1.
+ok  world_plan 1.4 s: {"ask":"place.asc does not say what its heights are measured from, nor in which unit (metres are assumed). Two maps with another zero can differ by te
+ok  world_apply 2.1 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":42993179,"triangles_before":0},"create":["ground","brook.water","mill.surface","mill.bridge1.
 ok  world_state 0.1 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"map":{"control":[{"here":[-150,-150],"map":[395850,5091850]},{"here":[150,-120],"
 ok  save_blend 0.1 s: {"output":"1-made.blend"}
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 11.2 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"place.png","samples":16,
+ok  render 16.7 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"place.png","samples":16,
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 2.3 s: Continuing the previous session. Resumed the scene from the autosave of step 6 (7 s ago, 26 objects).
-ok  world_apply 1.6 s: {"because":{"ground":["mill"],"mill.bridge1.deck":["mill"],"mill.bridge1.frame":["mill"],"mill.bridge1.rail_left":["mill"],"mill.bridge1.rail_right":[
+ok  open_blend 3.0 s: Continuing the previous session. Resumed the scene from the autosave of step 6 (12 s ago, 26 objects).
+ok  world_apply 2.2 s: {"because":{"ground":["mill"],"mill.bridge1.deck":["mill"],"mill.bridge1.frame":["mill"],"mill.bridge1.rail_left":["mill"],"mill.bridge1.rail_right":[
 ok  save_blend 0.1 s: {"output":"3-wider.blend"}
-ok  world_state 0.1 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"map":{"control":[{"here":[-150,-150],"map":[395850,5091850]},{"here":[150,-120],"
+ok  world_state 0.2 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":40,"map":{"control":[{"here":[-150,-150],"map":[395850,5091850]},{"here":[150,-120],"
 err world_plan 0.0 s: this needs more of the map than the world has kept, and place.asc cannot be read: ground.map.file does not exist. Put the file back, or stay within th
 err world_apply 0.0 s: routes[mill] has a survey, and that needs ground.map to know where it lies. Give the ground a map, or survey null
 maps e2e: OK {"place_to_map_m": 0.0, "map_to_place_m": 0.0, "ground_off_map_m": 0.0007882261343183927, "road_off_line_m": 0.5425456728376323, "mound_m": 5.924999999999997, "mound_changed_m": 0.0, "scan_changed_m": 0.0, "wider_road_off_line_m": 0.677339748441832}

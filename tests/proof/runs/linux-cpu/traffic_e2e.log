@@ -1,16 +1,16 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.7 s: {"ok":true}
-ok  world_apply 1.6 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":240702,"triangles_before":0},"create":["ground","brook.water","main.surface","main.bridge1.de
+ok  reset_scene 1.3 s: {"ok":true}
+ok  world_apply 1.7 s: {"changed":true,"conflicts":[],"cost":{"triangles_after":240702,"triangles_before":0},"create":["ground","brook.water","main.surface","main.bridge1.de
 ok  world_state 0.0 s: {"description":{"center":[0,0],"ground":{"base":0,"feature_size":60,"relief":1.5,"ridge":0},"light":{"direction":200,"elevation":40,"haze":1,"sky":tru
 ok  save_blend 0.0 s: {"output":"1-made.blend"}
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
-ok  render 14.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"traffic.png","samples":1
+ok  render 15.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"traffic.png","samples":1
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.7 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (3 s ago, 13 objects).
+ok  open_blend 1.0 s: Continuing the previous session. Resumed the scene from the autosave of step 5 (4 s ago, 13 objects).
 ok  world_apply 0.7 s: {"because":{"ground":["season"]},"changed":true,"conflicts":[],"cost":{"triangles_after":240702,"triangles_before":240702},"create":[],"notes":[],"pla
 ok  save_blend 0.0 s: {"output":"3-kept.blend"}
-ok  world_apply 0.6 s: {"because":{"cars.ways":["cars"]},"changed":true,"conflicts":[],"cost":{"triangles_after":240702,"triangles_before":240702},"create":[],"notes":[],"pl
+ok  world_apply 0.7 s: {"because":{"cars.ways":["cars"]},"changed":true,"conflicts":[],"cost":{"triangles_after":240702,"triangles_before":240702},"create":[],"notes":[],"pl
 ok  save_blend 0.0 s: {"output":"4-slower.blend"}
-err world_apply 0.3 s: traffic[cars].on: there is no route 'nowhere'. There are: main, side
-err world_plan 0.3 s: traffic[more] and traffic[cars] both drive on main. Cars of two lists do not see each other: put them in one list, or give each its own roads with on
+err world_apply 0.4 s: traffic[cars].on: there is no route 'nowhere'. There are: main, side
+err world_plan 0.2 s: traffic[more] and traffic[cars] both drive on main. Cars of two lists do not see each other: put them in one list, or give each its own roads with on
 traffic e2e: OK {"made": {"arrive": 12, "asked": 12, "closest_m": 0.78, "count": 12, "id": "cars", "longest_wait_s": 12.5, "most_at_once": 6, "ran_a_red_light": 0, "round_s": 60, "same_moment_and_way": 0, "trips_m": [134.3, 126.5, 134.3, 132.4, 138.8, 126.5, 132.6, 132.8, 138.8, 127.9, 134.3, 132.8]}, "moved_by_the_change_m": 0.0}

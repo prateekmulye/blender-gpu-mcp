@@ -23,22 +23,22 @@ test_refusals (__main__.Scatter.test_refusals) ... ok
 test_rules_hold_for_every_instance (__main__.Scatter.test_rules_hold_for_every_instance) ... ok
 test_slope_rule_exactly (__main__.Scatter.test_slope_rule_exactly) ... ok
 test_stands_on_the_ground_and_leans (__main__.Scatter.test_stands_on_the_ground_and_leans) ... ok
-test_survives_save_and_load (__main__.Scatter.test_survives_save_and_load) ... 04:42.237  blend            | Read blend: "TMP/tmp9tom97lq/world.blend"
+test_survives_save_and_load (__main__.Scatter.test_survives_save_and_load) ... 04:21.123  blend            | Read blend: "TMP/tmp9yc04vcj/world.blend"
 ok
 test_to_objects_matches_instances (__main__.Scatter.test_to_objects_matches_instances) ... ok
 test_errors_grow_and_are_not_understated (__main__.LevelOfDetail.test_errors_grow_and_are_not_understated) ... ok
 test_refusals (__main__.LevelOfDetail.test_refusals) ... ok
 test_switch_distance_hides_the_switch (__main__.LevelOfDetail.test_switch_distance_hides_the_switch)
-At the distance where a level takes over, its outline differs from the full model by at most a pixel. ... 04:49.467  render           | Saved: 'TMP/tmp9tom97lq/o.png'
-04:49.663  render           | Saved: 'TMP/tmp9tom97lq/o.png'
-04:49.896  render           | Saved: 'TMP/tmp9tom97lq/o.png'
-04:50.102  render           | Saved: 'TMP/tmp9tom97lq/o.png'
+At the distance where a level takes over, its outline differs from the full model by at most a pixel. ... 04:26.245  render           | Saved: 'TMP/tmp9yc04vcj/o.png'
+04:26.438  render           | Saved: 'TMP/tmp9yc04vcj/o.png'
+04:26.669  render           | Saved: 'TMP/tmp9yc04vcj/o.png'
+04:27.025  render           | Saved: 'TMP/tmp9yc04vcj/o.png'
 ok
 test_a_million_instances (__main__.MassiveScale.test_a_million_instances) ... ok
 test_the_largest_sizes (__main__.MassiveScale.test_the_largest_sizes) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 338.407s
+Ran 32 tests in 307.207s
 
 OK
   slope-area exponent: noise -0.24, eroded -0.62 (rivers: -0.4 to -0.6)

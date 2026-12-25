@@ -1,18 +1,18 @@
 {
  "suite": "tests/water_looks.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py",
- "date": "2026-12-25 03:40 UTC",
- "seconds": 36,
- "commit": "96ddaf9251ff",
+ "date": "2026-12-25 05:29 UTC",
+ "seconds": 43,
+ "commit": "24ef7fb27e56",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
  "tests": "54158b19bab4b1aa",
- "product": "09cd7e179e450afb",
+ "product": "2330b252569f4c90",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -23,7 +23,7 @@
    "checks": [
     {
      "what": "at, off from want",
-     "measured": 0.00174909,
+     "measured": 0.00174638,
      "is": "<=",
      "limit": 0.006
     }
@@ -36,7 +36,7 @@
    "checks": [
     {
      "what": "got[-1], off from real",
-     "measured": 0.00242809,
+     "measured": 0.00165555,
      "is": "<=",
      "limit": 0.012
     }
