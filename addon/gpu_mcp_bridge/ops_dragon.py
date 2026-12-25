@@ -843,7 +843,7 @@ def _flames(name, size, reach, wide):
     for at, k in ((.22, (.80, .06, .004, 1)), (.45, (1.0, .24, .02, 1)), (.70, (1.0, .46, .08, 1))):
         q = e.new(at); q.color = k
     power = f("ADD", .55, f("MULTIPLY", f("POWER", heat, 1.9), 11.0))
-    thick = f("MULTIPLY", body, 4.2 / (size * .8))
+    thick = f("MULTIPLY", f("MULTIPLY", body, 4.2 / (size * .8)), prop("thin"))
     glow = n("ShaderNodeEmission", {0: c.outputs[0], 1: f("MULTIPLY", thick, power)}).outputs[0]
     soot = n("ShaderNodeVolumeAbsorption", {0: (.10, .07, .05, 1), 1: thick}).outputs[0]
     n("ShaderNodeOutputMaterial", {1: n("ShaderNodeAddShader", {0: glow, 1: soot}).outputs[0]})
@@ -861,6 +861,7 @@ def op_dragon_fire(args):
     t0, t1 = _num(args, "from_t", 0, -1e5, 1e5), _num(args, "to_t", 2, -1e5, 1e5)
     if t1 <= t0:
         raise OpError("to_t must come after from_t")
+    fade = _num(args, "fade", 0, 0, 60)
     reach, wide = _num(args, "reach", 9, .5, 60), _num(args, "wide", 1.9, .2, 20)
     name = args.get("name") or f"{rig.name} Fire"
     if name in bpy.data.objects:
@@ -889,17 +890,18 @@ def op_dragon_fire(args):
         from mathutils import Matrix
         o.matrix_parent_inverse = tail.inverted()
         o.matrix_basis = Matrix.Translation(Vector(at.tolist()))
-    frames = np.arange(start + int(t0 * fps) - 2, start + int((t1 + 1.2) * fps) + 3)
+    frames = np.arange(start + int(t0 * fps) - 2, start + int((t1 + 1.2 + fade) * fps) + 3)
     t = (frames - start) / fps
-    ob["age"], ob["front"], ob["tail"] = 0.0, 0.0, 0.0
+    ob["age"], ob["front"], ob["tail"], ob["thin"] = 0.0, 0.0, 0.0, 1.0
     front = 1.25 * np.clip((t - t0) / .75, 0, 1) ** .8 - .001
-    tail = 1.3 * np.clip((t - t1) / .7, 0, 1) - .2
+    tail = 1.3 * np.clip((t - t1) / (.7 + fade), 0, 1) - .2
+    thin = (1 - np.clip((t - t1) / fade, 0, 1)) ** 2.5 if fade else np.ones(len(t))
     flick = 1 + .18 * np.sin(t * 41) * np.sin(t * 23) + .1 * np.sin(t * 67)
-    _key(ob, f"{name} Burn", {('["age"]', 0): t - t0, ('["front"]', 0): front, ('["tail"]', 0): tail}, frames)
+    _key(ob, f"{name} Burn", {('["age"]', 0): t - t0, ('["front"]', 0): front, ('["tail"]', 0): tail, ('["thin"]', 0): thin}, frames)
     power = _num(args, "light", 1.0, 0, 100) * 9000 * size * size
     lamp.energy = power
     _key(lo, f"{name} Light Burn", {("scale", i): np.ones(len(t)) for i in range(3)}, frames)
-    on = np.clip((t - t0) / .4, 0, 1) * (1 - np.clip((t - t1) / .5, 0, 1)) * flick * power
+    on = np.clip((t - t0) / .4, 0, 1) * (1 - np.clip((t - t1) / (.5 + fade), 0, 1)) * flick * power
     lamp.animation_data_create()
     for fr, v in zip(frames, on):
         lamp.energy = float(v)

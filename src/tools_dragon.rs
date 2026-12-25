@@ -96,7 +96,7 @@ pub fn tools() -> Vec<Tool> {
                                                           "swallowed":at_time("Second (default 1.5 later)."),"missed":yes("It gets away and falls back.")}), &["t","from","at","caught"])}), &["name"], 30,
                                  "Dinner. Give each eaten or leap; a leap follows gravity.")}), &["dragon","path"])).timeout(1200),
         t("dragon_fire", "Let a dragon breathe fire between two moments: rolling flames from the mouth with their own light. Hangs on the head, so it follows any change of the flight.",
-          obj(json!({"dragon":name("From dragon_new."),"from_t":at_time("Second it starts (default 0)."),"to_t":at_time("Second it stops (default 2)."),
+          obj(json!({"dragon":name("From dragon_new."),"from_t":at_time("Second it starts (default 0)."),"to_t":at_time("Second it stops (default 2)."),"fade":num(0.0, 60.0, "Seconds in which it thins out after that (default 0, it tears off at the mouth). For a camera inside the flames, which else clear in an instant."),
                      "reach":num(0.5, 60.0, "Length for a 26 m dragon, in meters (default 9); grows with it."),"wide":num(0.2, 20.0, "Radius at the far end, likewise (default 1.9)."),
                      "light":num(0.0, 100.0, "Strength of its light (default 1)."),"name":name("Object name."),"frame_start":frame_start()}), &["dragon"])).timeout(300),
         t("mountains_new", "Stand a scene in a far country of steep limestone mountains with trees on their ledges and mist between them, as in Chinese ink painting. The ground around the scene goes on without a seam, and the scene itself stays as it is and clear of mist. Can carry a lake on to the horizon.",

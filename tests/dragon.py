@@ -87,6 +87,8 @@ keys = s("anim_info", object="Leaper")["object"]["shape_keys"]        # new keys
 assert all(keys[k] == 0 for k in ("Bite 1", "Bite 2", "Bite 3")), keys
 assert again == act, "the same score must give the same flight"
 s("dragon_fire", dragon="Long", from_t=9.5, to_t=10.4)
+plain, thins = (s("dragon_fire", dragon="Long", from_t=1, to_t=2, name=k, **a)["frames"] for k, a in (("Torn", {}), ("Thinning", {"fade": 1})))
+assert plain[0] == thins[0] and thins[1] - plain[1] == 24, (plain, thins)          # a second longer
 s("dragon_fire", ok=False, dragon="Long", from_t=3, to_t=2, name="Backward")
 
 # ---- what an artist made is never taken for a fish, and an action of theirs is never thrown away

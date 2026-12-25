@@ -21,6 +21,8 @@ ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm"
 ok  dragon_act: {"dragon":"Long","fish":[{"name":"Supper"},{"mouth_misses_by_cm":2.6,"name":"Leaper"}],"frames":[1,337],"head_off_target_cm":66.7,"most_lean_deg":0.5,"most_pull_g":0.39,"
 ok  anim_info: {"actions":[{"frames":[1,337],"name":"Leaper Bend","users":1},{"frames":[1,337],"name":"Leaper Move","users":1},{"frames":[1,337],"name":"Long Flight","users":1},{"frames
 ok  dragon_fire: {"fire":"Long Fire","frames":[227,281],"light":"Long Fire Light","reach_m":9}
+ok  dragon_fire: {"fire":"Torn","frames":[23,79],"light":"Torn Light","reach_m":9}
+ok  dragon_fire: {"fire":"Thinning","frames":[23,103],"light":"Thinning Light","reach_m":9}
 err dragon_fire: to_t must come after from_t
 ok  add_primitive: {"bottom":-0.5,"location":[50,50,0],"name":"Face","size":[1,1,1],"top":0.5}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Face"}
@@ -94,5 +96,5 @@ ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_o
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
 ok  sun_glow: {"distance_m":9000,"note":"cameras need to see that far: camera_lens clip_end","sun":"Dawn","toward":[0,-0.866,0.5]}
 ok  describe: {"props":{"nodes":{"readonly":true,"type":"collection","value":{"items":["Principled BSDF","Material Output"],"n":2}}},"target":"materials/Dawn/node_tree","type":"ShaderN
-ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":13.23,"si
+ok  render_animation: {"device":"CPU","engine":"cycles","files":["reel/shot_0119.png","reel/shot_0120.png","reel/shot_0121.png","reel/shot_0122.png"],"frames":4,"samples":4,"seconds":13.29,"si
 DRAGON CHECK PASSED
