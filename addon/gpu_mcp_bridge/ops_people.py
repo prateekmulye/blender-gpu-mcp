@@ -108,10 +108,12 @@ class _People(_Kit):
                 p.notes.append(f"{got['n']} of {got['asked']} {a['id']} have room: {got['why']}. A wider or longer path, or a longer round, takes more")
             if got["n"]:
                 before = before or (a["id"], seconds)
-                taken = got["at"] if taken is None else np.concatenate([taken, got["at"]])
             if part is not None:
                 part.make = lambda got=got: got["made"]
                 part.key = M.digest(*(got["made"][k] for k in ("co", *TABLE, "own")), seconds, part.id, B.VERSION)
+            at = _as_moved(p, part, there.get(f"{a['id']}.ways", [None])[0], got["at"], seconds)
+            if at is not None:
+                taken = at if taken is None else np.concatenate([taken, at])
 
     @staticmethod
     def _paths(p, a, before):
@@ -158,6 +160,14 @@ class _People(_Kit):
         return rows
 
 
+def _as_moved(p, part, o, at, seconds):
+    """Where a list walks, for the next one to keep clear of: as the artist left it, if that is what stays."""
+    if part is None or o is None or o.type != "MESH" or not E.stays(p, part, o) or E._now(o, part.kind)["shape"] == p.book["parts"][part.id]["base"]["shape"]:
+        return at
+    got = _read(o)
+    return at if got is None else np.stack([G._resample(q[:-1, :2], round(seconds * P.RATE)) for q in got["co"]])
+
+
 def _round(a, laps, before):
     """Seconds until all of it repeats: a whole number of the rounds of the cars they look out for."""
     each = Fraction(1)
@@ -198,10 +208,11 @@ def _cars(p, spec, paths, there):
             continue
         part = next((q for q in p.parts if q.id == f"{c['id']}.ways"), None)
         o = there.get(f"{c['id']}.ways", [None])[0]
-        rec = p.book["parts"].get(part.id) if p.book and part is not None else None
-        got = _read_cars(o) if o is not None and rec and rec["key"] == part.key else None
-        if got is None and part is not None and part.make is not None:
-            m = part.make()
+        got = _read_cars(o) if part is not None and E.stays(p, part, o) else None
+        m = part.make() if part is not None and part.make is not None and (got is None or part.key != p.book["parts"][part.id]["key"]) else None
+        if got is not None and m is not None and got["co"].size == m["co"].size:
+            got["round"] = m["round"]  # they keep their ways and get the new time
+        if got is None and m is not None:
             if len(m["co"]):
                 got = {"round": m["round"], **{k: m[k].reshape(-1, m["each"], 3).astype(np.float32).astype(float) for k in ("co", "drives", "trails", "own")}}
         if got is None:

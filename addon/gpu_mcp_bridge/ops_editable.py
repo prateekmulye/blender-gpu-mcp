@@ -994,9 +994,10 @@ def _work(args, force=()):
         parts.append(Part("light.sun", "lamp", M.digest(M.VERSION, spec["light"], spec["center"], spec["size"]), lambda: _sun(spec), "sun"))
         if spec["light"]["sky"]:
             parts.append(Part("light.sky", "sky", M.digest(M.VERSION, spec["light"]), lambda: {"at": [0, 0, 0]}, "sky"))
-    leave = _left_alone(args, there, known, parts, spec)
+    p.leave = leave = _left_alone(args, there, known, parts, spec)
     p.parts = parts
     p.actions = []
+    p.force = force
 
     # --- ground
     land = None
@@ -1225,7 +1226,6 @@ def _work(args, force=()):
     p.create = [x.id for x, o in p.actions if "new" in x.write]
     p.update = {x.id: list(x.write) for x, o in p.actions if x.write and "new" not in x.write}
     p.rekey = {x.id: x.key for x, _o in p.actions if not x.write}
-    p.force = force
     for k, kit in M.KITS.items():
         if hasattr(kit, "marks") and (spec[k] or old and old[k]):  # what its last step will write on a part it does not make
             for ident, what in kit.marks(p, there):
@@ -1241,6 +1241,16 @@ def _work(args, force=()):
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
     return p
+
+
+def stays(p, part, o):
+    """Whether the shape of a part stays as it is in the scene, although this change would make another: the artist left it out, or keeps their own."""
+    rec = p.book["parts"].get(part.id) if p.book else None
+    if o is None or rec is None or {part.id, (part.id, "shape")} & set(p.force):
+        return False
+    if part.id in p.leave or rec["key"] == part.key:
+        return True
+    return p.resolve.get(f"{part.id}:shape") == "keep" and ("shape" in rec.get("protect", []) or o.hide_select or _now(o, part.kind)["shape"] != rec["base"]["shape"])
 
 
 def _with_cuts(p, part, o, rec, old):

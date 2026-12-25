@@ -512,6 +512,27 @@ class Road(unittest.TestCase):
         self.assertEqual(keys[0], keys[1])
         self.assertNotEqual(keys[1], keys[2])
 
+    def test_cars_that_stay_as_the_artist_made_them_are_the_ones_looked_out_for(self):
+        """Another number of cars was asked for, the artist kept their own, and people crossed as if the new ones drove there."""
+        fresh(routes=[{"id": "road", "from": [-33, 0], "to": [33, 2], "kind": "paved", "width": 6.5}, LANE], traffic=[{"id": "cars", "count": 5, "round": 60}], people=[FOLK])
+        o = E.entity("Vale", "cars.ways")
+        for v in o.data.vertices:
+            v.co.y += 0.4
+        o.data.update()
+        mine, seen, real = ops_people._read_cars(o), [], ops_people._cars
+        ask = {"world": "Vale", "change": {"traffic": [{"id": "cars", "count": 3}]}}
+        try:
+            ops_people._cars = lambda *a: seen.append(real(*a)) or seen[-1]
+            call("world_plan", **ask, resolve={"cars.ways:shape": "keep"})
+            call("world_plan", **ask, leave=["cars.ways"])
+            call("world_plan", **ask, resolve={"cars.ways:shape": "take"})
+        finally:
+            ops_people._cars = real
+        kept, left, new = (cars["tables"][0][1]["co"] for cars, _, _ in seen)
+        np.testing.assert_array_equal(kept, mine["co"])
+        np.testing.assert_array_equal(left, mine["co"])
+        self.assertNotEqual(new.shape, mine["co"].shape)
+
 
 class Bridge(unittest.TestCase):
     def test_feet_stand_on_the_bridge(self):
@@ -601,6 +622,25 @@ class Artist(unittest.TestCase):
             self.assertEqual(touching(drawn(f), drawn(f, "kids.ways")), [], f)
         with self.assertRaisesRegex(ops.OpError, "same round"):
             change(people=[{"id": "kids", "round": 90}])
+
+    def test_the_second_list_keeps_clear_of_ways_the_artist_moved(self):
+        fresh(routes=[WALK], people=[{**FOLK, "count": 4}, {"id": "kids", "count": 4, "height": 1.2, "round": 60}])
+        o = E.entity("Vale", "folk.ways")
+        for v in o.data.vertices:
+            v.co.y += 0.5
+        o.data.update()
+        mine, seen, real = ops_people._read(o)["co"][..., :2], [], ops_people._walk
+        try:
+            ops_people._walk = lambda *a: seen.append(a[-1]) or real(*a)
+            call("world_plan", world="Vale", change={"people": [{"id": "kids", "count": 5}]})
+            call("world_plan", world="Vale", change={"people": [{"id": "folk", "count": 3}, {"id": "kids", "count": 6}]}, resolve={"folk.ways:shape": "keep"})
+        finally:
+            ops_people._walk = real
+        for taken in (t for t in seen if t is not None):
+            self.assertEqual(len(taken), 4)
+            step = np.linspace(0, taken.shape[1], mine.shape[1])[:-1:12].round().astype(int)
+            self.assertLess(np.abs(taken[:, step] - mine[:, :-1:12]).max(), 0.12)
+        self.assertEqual(len([t for t in seen if t is not None]), 2)
 
     def test_who_has_no_room_is_told(self):
         got = fresh(people=[{**FOLK, "count": 80}])
