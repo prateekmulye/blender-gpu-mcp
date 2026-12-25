@@ -10,11 +10,11 @@ TMP/bl/blender-5.3.0-linux-x64/5.3/python/lib/python3.13/site-packages/numpy/_co
   return self._float_to_str(self.smallest_subnormal)
 ../addon/gpu_mcp_bridge/ops_crowd.py:495: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes or not any(n.type == "BSDF_PRINCIPLED" for n in mat.node_tree.nodes):
-00:45.942  render           | Saved: 'TMP/tmp0uwwh1z5/a.png'
-00:47.958  render           | Saved: 'TMP/tmpwh7vxouq/a.png'
+00:43.472  render           | Saved: 'TMP/tmp1bvmez2i/a.png'
+00:44.947  render           | Saved: 'TMP/tmp7bb8m8xl/a.png'
 ..........................
 ----------------------------------------------------------------------
-Ran 30 tests in 480.495s
+Ran 30 tests in 442.398s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

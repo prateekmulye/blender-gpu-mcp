@@ -24,8 +24,8 @@ ok  add_primitive: {"bottom":0,"location":[2,0.4,0.65],"name":"Ball","size":[1.3
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e7e7e1","material":"Ball_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.402,"size":[360,240]}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"plain.png","samples":8,"seconds":0.869,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.008,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"plain.png","samples":8,"seconds":0.789,"size":[360,240]}
 ok  style_recipe: {"changed":{"background.mode":"gradient","cel.level":0.9,"cel.shadow":0.42,"cel.softness":0.05,"cel.steps":3,"grade.view":"standard","grade.warmth":0.
 err style_recipe: 'line.wdth' is not a recipe setting. Did you mean line.amount, line.width, line.color, line.outline, line.crease, line.color_edge, line.wobble?
 err style_recipe: cel.steps must be between 0 and 8 (0 = smooth shading, 2-8 = that many flat steps of light)
@@ -34,24 +34,24 @@ err style_recipe: name has characters that are not allowed
 err style_recipe: references[0] is outside the workspace
 ok  style_info: {"changed_from_plain":{"background.mode":"gradient","cel.level":0.9,"cel.shadow":0.42,"cel.softness":0.05,"cel.steps":3,"grade.view":"standard","grade
 ok  style_apply: {"held_curves":0,"id":"481653cc312b6e69","lights":["Look Key","Look Fill"],"materials":4,"next":"render as usual (leave out look, it would override gr
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"one.png","samples":8,"seconds":3.045,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"one.png","samples":8,"seconds":2.504,"size":[360,240]}
 ok  style_apply: {"held_curves":0,"id":"481653cc312b6e69","lights":["Look Key","Look Fill"],"materials":4,"next":"render as usual (leave out look, it would override gr
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"twice.png","samples":8,"seconds":2.766,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"twice.png","samples":8,"seconds":2.865,"size":[360,240]}
 ok  style_recipe: {"changed":{"background.top":[0.9,0.5,0.4]},"file":"styles/ink-day/recipe.json","id":"fd7fa4e045d6d2ab","in_words":"cel-shaded animation frame, 3 flat
 ok  style_apply: {"held_curves":0,"id":"fd7fa4e045d6d2ab","lights":["Look Key","Look Fill"],"materials":4,"next":"render as usual (leave out look, it would override gr
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"two.png","samples":8,"seconds":3.218,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"two.png","samples":8,"seconds":2.613,"size":[360,240]}
 ok  style_recipe: {"changed":{"background.top":[0.55,0.65,0.78]},"file":"styles/ink-day/recipe.json","id":"481653cc312b6e69","in_words":"cel-shaded animation frame, 3 f
 ok  style_apply: {"held_curves":0,"id":"481653cc312b6e69","lights":["Look Key","Look Fill"],"materials":4,"next":"render as usual (leave out look, it would override gr
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"back.png","samples":8,"seconds":3.309,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"back.png","samples":8,"seconds":1.853,"size":[360,240]}
 err style_recipe: ink-day has no revision 77 (latest: 3)
 ok  style_recipe: {"changed":{"background.mode":"gradient","cel.level":0.9,"cel.shadow":0.42,"cel.softness":0.05,"cel.steps":3,"grade.view":"standard","grade.warmth":0.
 ok  style_info: {"changed_from_plain":{"background.mode":"gradient","cel.level":0.9,"cel.shadow":0.42,"cel.softness":0.05,"cel.steps":3,"grade.view":"standard","grade
 ok  style_apply: {"cleared":true}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"cleared.png","samples":8,"seconds":1.054,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"cleared.png","samples":8,"seconds":1.131,"size":[360,240]}
 err style_apply: no recipe named 'nobody'. Make one with style_recipe.
 ok  style_apply: {"held_curves":0,"id":"481653cc312b6e69","lights":["Look Key","Look Fill"],"materials":4,"next":"render as usual (leave out look, it would override gr
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"small.png","samples":8,"seconds":3.16,"size":[360,240]}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"large.png","samples":8,"seconds":14.965,"size":[1080,720]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"small.png","samples":8,"seconds":3.423,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"large.png","samples":8,"seconds":17.66,"size":[1080,720]}
 ok  style_measure: {"closeness":92.3,"differences":[],"parts":{"backdrop":99.9,"balance":91.8,"color":98.3,"detail":94.2,"line":84,"shading":91.2,"stroke":96.4,"tone":99
 small against large: 92.3
 ok  style_measure: {"closeness":100,"differences":[],"parts":{"backdrop":100,"balance":100,"color":100,"detail":100,"line":100,"shading":100,"stroke":100,"tone":100},"re
@@ -87,10 +87,10 @@ ok  add_primitive: {"bottom":1.35,"location":[3.4,1,2.2],"name":"Crown 4","size"
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#c8aa59","material":"Crown 4_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.395,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.271,"size":[360,240]}
 ok  style_recipe: {"changed":{"background.bottom":[0.98,0.8,0.55],"background.mode":"gradient","background.top":[0.9,0.5,0.4],"cel.level":0.9,"cel.shadow":0.42,"cel.sof
 ok  style_apply: {"held_curves":0,"id":"9f012926021d5daf","lights":["Look Key","Look Fill"],"materials":7,"next":"render as usual (leave out look, it would override gr
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"refs/ref.png","samples":8,"seconds":3.986,"size":[480,320]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"refs/ref.png","samples":8,"seconds":3.555,"size":[480,320]}
 ok  reset_scene: {"ok":true}
 ok  add_primitive: {"bottom":0,"location":[0,0,0],"name":"Floor","size":[20,20,0],"top":0}
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#a09589","material":"Floor_mat"}
@@ -102,13 +102,13 @@ ok  add_primitive: {"bottom":0,"location":[2,0.4,0.65],"name":"Ball","size":[1.3
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e7e7e1","material":"Ball_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.538,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.083,"size":[360,240]}
 err style_match: style_match needs references: 1 to 12 pictures of the look you want
 err style_match: references[0]: refs/none.png does not exist
 ok  style_match: {"before":36.1,"best_step":30,"closeness":58,"falls_short":["Shadows too blue: raise grade.shadow_warmth.","Shadows too pink: lower grade.shadow_tint.
 match: {"before": 36.1, "closeness": 58, "start": "cel", "renders": 30, "stopped": "render limit reached", "parts": {"backdrop": 98.2, "balance": 74.6, "color": 30.4, "detail": 77.6, "line": 68, "shading": 76.5, "stroke": 83.5, "tone": 75}, "falls_short": ["Shadows too blue: raise grade.shadow_warmth.", "Shadows too pink: lower grade.shadow_tint.", "Highlights too blue: raise grade.warmth.", "Too 
 ok  style_info: {"changed_from_plain":{"background.bottom":[1,0.5691,0.3724],"background.mode":"gradient","background.top":[0.9927,0.5145,0.3516],"cel.level":0.9,"cel
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"found.png","samples":8,"seconds":3.979,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"found.png","samples":8,"seconds":2.186,"size":[360,240]}
 ok  style_match: {"before":36.1,"best_step":30,"closeness":58,"falls_short":["Shadows too blue: raise grade.shadow_warmth.","Shadows too pink: lower grade.shadow_tint.
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  reset_scene: {"ok":true}
@@ -122,11 +122,11 @@ ok  add_primitive: {"bottom":0,"location":[2,0.4,0.65],"name":"Ball","size":[1.3
 ok  set_material: {"applied":["base_color","metallic","roughness"],"base_color_on_screen":"#e7e7e1","material":"Ball_mat"}
 ok  set_camera: {"camera":"Camera","projection":"perspective"}
 ok  add_light: {"energy":3,"name":"Sun"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.989,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"shape.png","samples":8,"seconds":1.396,"size":[360,240]}
 ok  style_match: {"before":36.1,"best_step":30,"closeness":58,"falls_short":["Shadows too blue: raise grade.shadow_warmth.","Shadows too pink: lower grade.shadow_tint.
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"found2.png","samples":8,"seconds":1.645,"size":[360,240]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[]},"engine":"cycles","output":"found2.png","samples":8,"seconds":1.478,"size":[360,240]}
 ok  style_apply: {"cleared":true}
-ok  style_replay: {"identical":3,"largest_difference":0,"left_on_scene":"the run's best recipe","notes":[],"recipe":"found","replayed":3,"run":"309020396e","same_scene"
+ok  style_replay: {"identical":3,"largest_difference":0,"left_on_scene":"the run's best recipe","notes":[],"recipe":"found","replayed":3,"run":"929557cb89","same_scene"
 ok  transform: {"bottom":0,"changed":{"location":[[-2.1,0.8,0.6],[-1.5,0.2,0.6]]},"location":[-1.5,0.2,0.6],"moved_in_picture":"0.376 m right, 0.183 m down, 0.738 m 
 ok  style_replay: {"identical":0,"largest_difference":136,"left_on_scene":"the run's best recipe","notes":["the scene without the style already renders differently: the
 err style_replay: hidden has no match run to replay. Run style_match first.

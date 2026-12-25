@@ -1,26 +1,26 @@
-  26 s ok   no side bar before there is a question
-  30 s ok   the Assistant tab opens with the proposal
-  36 s ok   two windows with different editors
-  38 s ok   the proposal waits where it was asked
-  38 s ok   the artist's own layout is left as it is
-  38 s ok   yes in the other Blender does nothing there
-  39 s ok   yes makes it
-  40 s ok   the hand work that was never saved, the selection, what is hidden, the frame and the mode are kept
-  40 s ok   and so are both windows
-  41 s ok   the other Blender is untouched
-  41 s ok   the assistant is told, once
-  41 s ok   and can't make the part that was left out with its old plan
-  42 s ok   the button takes it back and leaves the hand work
-  43 s ok   and makes it again
-  45 s ok   Ctrl Z in Blender takes the button's work back too
-  45 s ok   after that the button does not take back something else
-  47 s ok   a proposal the scene has moved away from is shown again, not made
-  47 s ok   with the question it brings now
-  53 s ok   a proposal does not outlive the file it was for
-  54 s ok   and its old plan is refused after connecting again
-  55 s ok   a fresh one waits again
-  56 s ok   yes makes that one
-  56 s ok   the other Blender never noticed
-  58 s ok   show me where turns the view and marks it, and selects nothing
-  65 s ok   the marks go away
+  17 s ok   no side bar before there is a question
+  21 s ok   the Assistant tab opens with the proposal
+  26 s ok   two windows with different editors
+  27 s ok   the proposal waits where it was asked
+  27 s ok   the artist's own layout is left as it is
+  28 s ok   yes in the other Blender does nothing there
+  29 s ok   yes makes it
+  29 s ok   the hand work that was never saved, the selection, what is hidden, the frame and the mode are kept
+  30 s ok   and so are both windows
+  31 s ok   the other Blender is untouched
+  31 s ok   the assistant is told, once
+  31 s ok   and can't make the part that was left out with its old plan
+  32 s ok   the button takes it back and leaves the hand work
+  33 s ok   and makes it again
+  35 s ok   Ctrl Z in Blender takes the button's work back too
+  35 s ok   after that the button does not take back something else
+  36 s ok   a proposal the scene has moved away from is shown again, not made
+  36 s ok   with the question it brings now
+  42 s ok   a proposal does not outlive the file it was for
+  42 s ok   and its old plan is refused after connecting again
+  43 s ok   a fresh one waits again
+  44 s ok   yes makes that one
+  44 s ok   the other Blender never noticed
+  46 s ok   show me where turns the view and marks it, and selects nothing
+  53 s ok   the marks go away
 all passed

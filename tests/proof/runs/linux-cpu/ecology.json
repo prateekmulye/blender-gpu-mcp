@@ -1,13 +1,13 @@
 {
  "suite": "tests/ecology.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/ecology.py",
- "date": "2026-12-25 00:01 UTC",
- "seconds": 144,
- "commit": "137b0fc1f56c",
+ "date": "2026-12-25 00:34 UTC",
+ "seconds": 183,
+ "commit": "9d1b9c4e61c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },

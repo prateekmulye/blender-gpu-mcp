@@ -167,7 +167,7 @@ ok  view_layers: {"in_every_layer":[],"layers":[{"light_groups":["cool","warm"],
 ok  layers_render: {"bytes":297904,"channels":["all.Combined.A","all.Combined.B","all.Combined.G","all.Combined.R","all.Combined_cool.B","all.Combined_cool.G","all.Combined_cool.R","all.Combined_warm.B","all.Combined_wa
 ok  describe: {"props":{"engine":{"desc":"Engine to use for rendering","enum":["BLENDER_EEVEE"],"type":"enum","value":"BLENDER_EEVEE"},"filepath":{"desc":"Directory/name to save animations, # characters define the 
 ok  set_camera: {"camera":"Camera","changed":{},"projection":"perspective"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"plain.png","samples":8,"seconds":0.889,"size":[64,36]}
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"plain.png","samples":8,"seconds":0.666,"size":[64,36]}
 ok  keyframe: {"frame":1,"keyed":["location"],"name":"Hero"}
 ok  keyframe: {"changed":{"location":[[0,0,1],[1,0,1]]},"frame":3,"keyed":["location"],"name":"Hero","note":"this key joins the ones at other_keys, which stay. To make motion that exists slower, later or shorter, u
 ok  layers_render: {"bytes":97585,"channels":["front.Combined.A","front.Combined.B","front.Combined.G","front.Combined.R","front.Combined_cool.B","front.Combined_cool.G","front.Combined_cool.R","front.Combined_warm.B","
