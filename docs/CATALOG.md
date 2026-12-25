@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 305 | 530,480 bytes |
+| `serve --toolsets all` | Everything at once | 305 | 532,769 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -1226,7 +1226,7 @@ Prepare who can appear in a crowd: bakes looping clips of 1 to 16 rigged charact
 
 Fill the scene with up to 5000 agents of a cast. walk: people follow routes and step around each other and obstacles. herd: animals move together over the ground. flock: birds or fish in 3D. They run from threats, change clip with speed, and never share a phase. The whole path is worked out now, so any frame renders alone. Reports the closest gap and foot slide.
 
-- **Nearby jobs:** `scatter` (things that stand still); `micro_swarm` (tiny copies); `traffic_new` (cars)
+- **Nearby jobs:** `scatter` (things that stand still); `micro_swarm` (tiny copies); `traffic_new` (cars); `world_apply` (people on the trails of an editable world)
 - **Needs first:** crowd_cast
 - **Changes:** the scene
 - **After a crash:** repeated

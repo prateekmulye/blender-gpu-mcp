@@ -2157,7 +2157,12 @@ def _base(part):
         return {"shape": "as made", "paint": "as made", "place": _place_at(part.at)}
     if part.kind == "lamp":
         return {"place": M.digest(part.made["set"], "", "XYZ"), "look": M.digest(part.made["look"])}
-    return {"shape": M.digest(part.made["co"].ravel(), part.made["loops"], part.made["sizes"]), "place": _place_at(part.made["at"], part.made.get("yaw", 0.0))}
+    return _made_as(part.made)
+
+
+def _made_as(m):
+    """What _now says about a mesh that nobody has touched since it was made."""
+    return {"shape": M.digest(m["co"].ravel(), m["loops"], m["sizes"]), "place": _place_at(m["at"], m.get("yaw", 0.0))}
 
 
 def _pose(at, turn):

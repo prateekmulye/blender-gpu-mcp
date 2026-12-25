@@ -134,6 +134,8 @@ if [[ "${1:-}" == "--e2e" ]]; then
   python3 tests/ecology_e2e.py target/debug/blender-gpu-mcp "$ws/ecology"   # a wood fifteen years after an artist moved one tree and felled another
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/traffic.py   # cars: apart, on their lane, all wheels down, queues at red that clear
   python3 tests/traffic_e2e.py target/debug/blender-gpu-mcp "$ws/traffic"   # cars after an artist reshaped the body and painted it
+  "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/people.py   # people on foot: apart, feet still, a queue that moves up, nobody before a car
+  python3 tests/people_e2e.py target/debug/blender-gpu-mcp "$ws/people"   # people after an artist reshaped the figure and bent a way
   "${BLENDER_PATH:-blender}" -b --factory-startup --python-exit-code 1 -P tests/animals.py   # fish and birds: under water, apart, still feet, any frame alone
   python3 tests/animals_e2e.py target/debug/blender-gpu-mcp "$ws/animals"   # fish and birds after an artist bent a way and reshaped a body
   python3 tests/caves_e2e.py target/debug/blender-gpu-mcp "$ws/caves"   # a tunnel after an artist heaped earth at its mouth

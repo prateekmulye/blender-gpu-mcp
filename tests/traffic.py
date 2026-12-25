@@ -316,6 +316,18 @@ class Artist(unittest.TestCase):
                 np.testing.assert_array_equal(x, y)
             self.assertIn("keeps its old times", " ".join(got["notes"]))
 
+    def test_a_change_of_light_later_asks_nothing_about_the_cars(self):
+        """What the cars drive on is read from the plan the first time and from the scene the next: both must say the same."""
+        fresh(traffic=[CARS])
+        change(routes=[{"id": "side", "from": [9, -66], "to": [1, 66]}])
+        for undone in (False, True):
+            if undone:
+                call("world_apply", world="Vale", undo=True, plan=call("world_plan", world="Vale", undo=True)["plan"])
+            E.MADE.clear()  # as after opening the file again
+            got = plan(light={"elevation": 25})
+            self.assertFalse([k for k in str(got["update"]).split("'") if k.startswith("cars")], got["update"])
+            self.assertEqual(got["conflicts"], [])
+
     def test_slow_cars_stay_as_slow_as_asked(self):
         from gpu_mcp_bridge import traffic_math as T
         line = np.column_stack([np.linspace(0, 100, 201), np.zeros(201), np.zeros(201)])

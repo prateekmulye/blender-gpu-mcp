@@ -271,6 +271,31 @@ class Artist(unittest.TestCase):
         self.assertGreater((top - co[:, 2]).min(), 0)
         self.assertGreater((co[:, 2] - bed).min(), 0)
 
+    def test_fish_whose_pond_is_taken_away_do_not_move_elsewhere_without_a_word(self):
+        far = {"id": "far", "at": [20, 20], "radius": 7, "depth": 1.6}
+        for koi, asks in (({**KOI, "at": [0, 0]}, True), (KOI, False)):
+            fresh(animals=[koi], ponds=[*LAND["ponds"], far])
+            self.assertLess(np.abs(drawn("koi", 30).mean((0, 1))[:2]).max(), 9)
+            gone = {"ponds": [{"id": "pond", "remove": True}]}
+            got = plan(**gone)
+            told = str(got["conflicts"] if asks else got["notes"])
+            self.assertIn("koi", told)
+            self.assertIn("other water", told)
+            self.assertEqual([c["choices"] for c in got["conflicts"] if "koi" in c["id"]], [["allow"]] if asks else [])
+            answer = {"resolve": {c["id"]: "allow" for c in got["conflicts"]}} if asks else {}
+            planned(change=gone, **answer)
+            self.assertGreater(drawn("koi", 30).mean((0, 1))[:2].min(), 9)
+            later = plan(light={"elevation": 30})
+            self.assertEqual((later["conflicts"], "other water" in str(later["notes"])), ([], False))  # once is enough
+            planned(undo=True)
+            self.assertLess(np.abs(drawn("koi", 30).mean((0, 1))[:2]).max(), 9)
+
+    def test_fish_asked_for_where_there_is_no_water_say_where_they_went(self):
+        fresh()
+        got = plan(animals=[{**KOI, "at": [24, -24]}])
+        self.assertIn("no water for koi at [24, -24]", " ".join(got["notes"]))
+        self.assertNotIn("no water", " ".join(plan(animals=[{**KOI, "at": [9, 0]}])["notes"]))  # on the shore is near enough
+
     def test_a_way_bent_by_hand_is_followed_and_kept(self):
         fresh(animals=[KOI])
         o = ways("koi")
@@ -341,6 +366,28 @@ class Artist(unittest.TestCase):
         self.assertFalse([c.name for c in bpy.data.collections if "koi" in c.name])
         planned(undo=True)
         np.testing.assert_allclose(a, drawn("koi", 30), atol=1e-6)
+
+    def test_fish_ask_also_when_the_other_water_is_near(self):
+        near = {"id": "near", "at": [3.5, 0], "radius": 2.6, "depth": 1.6}
+        fresh(animals=[{**KOI, "at": [-1, 0], "count": 3, "size": 0.5}], ponds=[{"id": "pond", "at": [-3, 0], "radius": 2.6, "depth": 1.6}, near])
+        self.assertLess(drawn("koi", 30)[..., 0].max(), 0)
+        got = plan(ponds=[{"id": "pond", "remove": True}])
+        self.assertEqual([c["choices"] for c in got["conflicts"] if "koi" in c["id"]], [["allow"]])
+        got = plan(ponds=[{"id": "pond", "remove": True}], animals=[{"id": "koi", "at": [3.5, 0]}])  # who names the other water has answered
+        self.assertEqual([c for c in got["conflicts"] if "koi" in c["id"]], [])
+
+    def test_a_rail_bent_with_a_shape_key_is_where_they_stand(self):
+        fresh(bridges=[BRIDGE], animals=[{**BIRDS, "on": ["bridge"]}])
+        rails = [E.entity("Vale", f"bridge.rail_{k}") for k in ("left", "right")]
+        high = max(q[2] for q in state("birds")["perches"])
+        for o in rails:
+            o.shape_key_add(name="Basis")
+            key = o.shape_key_add(name="Up")
+            for q in key.data:
+                q.co.z += 0.5
+            key.value = 1
+        change(animals=[{"id": "birds", "count": 2}])
+        self.assertGreater(min(q[2] for q in state("birds")["perches"]), high + 0.3)
 
     def test_a_perch_that_moves_takes_them_along(self):
         fresh()

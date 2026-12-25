@@ -90,7 +90,7 @@ face_keys | lip_sync: speech; look_at: eyes on a target | face_setup | render | 
 lip_sync | face_keys: moods; sound_keys: other things that follow sound | face_setup or jaw bone; sound file | render | Hears sounds, not words: give cues for exact timing.
 creature_new | biped_new: people; rigify_rig: rig your own animal | - | motion_info | A stand-in for groups, not for close-ups.
 crowd_cast | crowd_new: a cast exists already | characters with clips | crowd_info | -
-crowd_new | scatter: things that stand still; micro_swarm: tiny copies; traffic_new: cars | crowd_cast | crowd_info | -
+crowd_new | scatter: things that stand still; micro_swarm: tiny copies; traffic_new: cars; world_apply: people on the trails of an editable world | crowd_cast | crowd_info | -
 crowd_info | world_report: cost of the scene | crowd | - | -
 crowd_promote | biped_new: a new character | crowd | crowd_info | -
 precise_model | mesh_edit: change a mesh in the scene; add_primitive: rough shapes | - | precise_inspect | Its own language: precise_inspect explains topics.

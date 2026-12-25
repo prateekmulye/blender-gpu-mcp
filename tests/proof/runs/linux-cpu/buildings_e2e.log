@@ -1,34 +1,34 @@
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  reset_scene 0.5 s: {"ok":true}
+ok  reset_scene 0.7 s: {"ok":true}
 ok  building_make 0.3 s: {"at":[0,0],"bays":[3,3],"changed":true,"created":57,"id":"temple","level":0,"notes":[],"removed":[],"revision":1,"size_m":[9,9,8.74],"sockets":{"back
-ok  town_make 0.4 s: {"changed":true,"created":30,"id":"farm","lots":{"1":"house","2":"barn","3":"workshop"},"notes":[],"removed":[],"revision":2,"triangles":178912,"updat
+ok  town_make 0.5 s: {"changed":true,"created":30,"id":"farm","lots":{"1":"house","2":"barn","3":"workshop"},"notes":[],"removed":[],"revision":2,"triangles":178912,"updat
 ok  save_blend 0.0 s: {"output":"0-made.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
-ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (2 s ago, 87 objects). Not repeated, because they only wrote files: 0-m
-ok  building_make 0.8 s: {"changed":false,"conflicts":[],"id":"temple","next":"nothing was written. Send it again without preview to make it","notes":[],"world":"World","would
+ok  open_blend 0.9 s: Continuing the previous session. Resumed the scene from the autosave of step 3 (3 s ago, 87 objects). Not repeated, because they only wrote files: 0-m
+ok  building_make 1.1 s: {"changed":false,"conflicts":[],"id":"temple","next":"nothing was written. Send it again without preview to make it","notes":[],"world":"World","would
 ok  building_make 0.7 s: {"at":[0,0],"bays":[5,3],"changed":true,"created":20,"id":"temple","level":0,"notes":[],"removed":["temple.post.1.-1.0","temple.bracket.1.-1.0","templ
-ok  building_check 0.2 s: {"bays":[5,3],"buildings":1,"doors":"all 2 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.-2","back.1.0","back.1.1","back.1.2","front
+ok  building_check 0.3 s: {"bays":[5,3],"buildings":1,"doors":"all 2 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.-2","back.1.0","back.1.1","back.1.2","front
 ok  save_blend 0.0 s: {"output":"2-five-bays.blend"}
-ok  world_plan 0.3 s: {"because":{"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"],"temple.back.frieze":["temple"],"temple.base":["temple"],"temple.bracke
-ok  world_apply 0.2 s: {"because":{"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"],"temple.back.frieze":["temple"],"temple.base":["temple"],"temple.bracke
+ok  world_plan 0.4 s: {"because":{"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"],"temple.back.frieze":["temple"],"temple.base":["temple"],"temple.bracke
+ok  world_apply 0.3 s: {"because":{"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"],"temple.back.frieze":["temple"],"temple.base":["temple"],"temple.bracke
 ok  save_blend 0.0 s: {"output":"3-undone.blend"}
-ok  world_plan 0.6 s: {"because":{"temple.back.1.-2.window":["temple"],"temple.back.1.2.window":["temple"],"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"
-ok  world_apply 0.7 s: {"because":{"temple.back.1.-2.window":["temple"],"temple.back.1.2.window":["temple"],"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"
+ok  world_plan 0.7 s: {"because":{"temple.back.1.-2.window":["temple"],"temple.back.1.2.window":["temple"],"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"
+ok  world_apply 0.9 s: {"because":{"temple.back.1.-2.window":["temple"],"temple.back.1.2.window":["temple"],"temple.back.1.timbers":["temple"],"temple.back.1.wall":["temple"
 ok  save_blend 0.0 s: {"output":"4-redone.blend"}
-ok  building_make 0.2 s: {"at":[0,34],"bays":[4,2],"changed":true,"created":30,"id":"workshop","level":0,"notes":[],"removed":[],"revision":6,"size_m":[11.2,5.6,5.43],"sockets
-ok  building_check 0.1 s: {"bays":[4,2],"buildings":1,"doors":"all 2 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.-2","back.1.0","back.1.1","front.1.-1","fro
+ok  building_make 0.3 s: {"at":[0,34],"bays":[4,2],"changed":true,"created":30,"id":"workshop","level":0,"notes":[],"removed":[],"revision":6,"size_m":[11.2,5.6,5.43],"sockets
+ok  building_check 0.2 s: {"bays":[4,2],"buildings":1,"doors":"all 2 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.-2","back.1.0","back.1.1","front.1.-1","fro
 ok  add_primitive 0.0 s: {"bottom":0.3,"location":[2.4,30.3,0.7],"name":"Crate","size":[0.8,0.8,0.8],"top":1.1}
-ok  building_check 0.1 s: {"bays":[4,2],"buildings":1,"doors":{"workshop.front.1.0.leaf2":40},"free_openings":["back.1.-1","back.1.-2","back.1.0","back.1.1","front.1.-1","front
+ok  building_check 0.2 s: {"bays":[4,2],"buildings":1,"doors":{"workshop.front.1.0.leaf2":40},"free_openings":["back.1.-1","back.1.-2","back.1.0","back.1.1","front.1.-1","front
 ok  delete_object 0.0 s: {"deleted":true,"name":"Crate","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
-ok  town_make 0.5 s: {"changed":true,"created":25,"id":"flats","lots":{"1":"apartment","2":"apartment","3":"apartment"},"notes":[],"removed":[],"revision":7,"triangles":31
-ok  town_make 1.2 s: {"changed":true,"created":55,"id":"market","lots":{"1":"shop","2":"shop","3":"townhouse","4":"townhouse","5":"townhouse","6":"townhouse","7":"shop","8
+ok  town_make 0.6 s: {"changed":true,"created":25,"id":"flats","lots":{"1":"apartment","2":"apartment","3":"apartment"},"notes":[],"removed":[],"revision":7,"triangles":31
+ok  town_make 1.1 s: {"changed":true,"created":55,"id":"market","lots":{"1":"shop","2":"shop","3":"townhouse","4":"townhouse","5":"townhouse","6":"townhouse","7":"shop","8
 ok  building_check 0.4 s: {"buildings":3,"doors":"all 5 leaves open to 90 degrees","ok":true,"problems":[],"standing_checked":9,"walk":{"from":[60,-22.5],"not_reached":[],"reac
-ok  building_check 0.4 s: {"buildings":3,"doors":"all 3 leaves open to 90 degrees","ok":true,"problems":[],"standing_checked":12,"walk":{"from":[-90,-24],"not_reached":[],"reac
-ok  building_check 0.8 s: {"buildings":14,"doors":"all 8 leaves open to 90 degrees","ok":true,"problems":[],"standing_checked":10,"walk":{"from":[0,101],"not_reached":[],"reach
+ok  building_check 0.5 s: {"buildings":3,"doors":"all 3 leaves open to 90 degrees","ok":true,"problems":[],"standing_checked":12,"walk":{"from":[-90,-24],"not_reached":[],"reac
+ok  building_check 1.1 s: {"buildings":14,"doors":"all 8 leaves open to 90 degrees","ok":true,"problems":[],"standing_checked":10,"walk":{"from":[0,101],"not_reached":[],"reach
 ok  add_primitive 0.0 s: {"bottom":3.7,"location":[0,122,4],"name":"Lost barrel","size":[0.6,0.6,0.6],"top":4.3}
-ok  building_check 0.8 s: {"buildings":14,"doors":"all 8 leaves open to 90 degrees","ok":false,"problems":[{"about":"Lost barrel","gap_m":1.505,"kind":"unsupported","say":"hang
+ok  building_check 1.1 s: {"buildings":14,"doors":"all 8 leaves open to 90 degrees","ok":false,"problems":[{"about":"Lost barrel","gap_m":1.505,"kind":"unsupported","say":"hang
 ok  delete_object 0.0 s: {"deleted":true,"name":"Lost barrel","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
-ok  town_make 0.4 s: {"changed":true,"created":0,"id":"farm","lots":{"1":"house","2":"barn","3":"shop"},"notes":[],"removed":["farm.3.front.1.0.leaf2"],"revision":9,"trian
+ok  town_make 0.6 s: {"changed":true,"created":0,"id":"farm","lots":{"1":"house","2":"barn","3":"shop"},"notes":[],"removed":["farm.3.front.1.0.leaf2"],"revision":9,"trian
 ok  save_blend 0.1 s: {"output":"5-all.blend"}
 err building_check 0.0 s: 'castle' is not a building or town here; there is: temple, workshop, farm, flats, market
 err building_make 0.0 s: arguments.bays must be at most 40 or arguments.bays must be a list
@@ -37,7 +37,7 @@ err town_make 0.0 s: arguments.layout must be one of "street", "crossroads", "ma
 err building_make 0.0 s: buildings[annex].join: there is no building or bridge 'castle' to join
 err town_make 0.0 s: towns[farm].lots[1].style must be one of: temple, pagoda, teahouse, workshop, cottage, house, townhouse, shop, barn, shed, stall, apartment
 ok  building_make 0.3 s: {"changed":false,"conflicts":[{"about":["temple","hut"],"choices":["allow"],"deep_m":2.64,"id":"overlap:temple:hut","kind":"buildings_overlap","say":"
-ok  save_blend 0.0 s: {"output":"6-after-refusals.blend"}
+ok  save_blend 0.1 s: {"output":"6-after-refusals.blend"}
 ok  add_primitive 0.0 s: {"bottom":0,"location":[200,0,0.5],"name":"House 1","size":[1,1,1],"tip":"a building made of boxes is hard to change. building_make makes a whole hous
 ok  add_primitive 0.0 s: {"bottom":0,"location":[204,0,0.5],"name":"Plinth","size":[1,1,1],"top":1}
 ok  building_make 0.4 s: {"changed":true,"created":1,"house":"market.3","id":"market","lots":{"1":"shop","2":"shop","3":"shop","4":"townhouse","5":"townhouse","6":"townhouse",
@@ -45,34 +45,34 @@ err building_make 0.0 s: no town here has a house market.77. A house in a town i
 ok  add_primitive 0.0 s: {"bottom":3.7,"location":[0,122,4],"name":"Lost barrel","size":[0.6,0.6,0.6],"top":4.3}
 ok  delete_object 0.0 s: {"deleted":true,"name":"Lost barrel","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  reset_scene 0.1 s: {"ok":true}
-ok  building_make 0.5 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":89,"id":"home","left_out":{"1.-1_0":["armchair"],"1.0_0":["bench"],"1.1_0":["table","chair","counter
+ok  building_make 0.6 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":89,"id":"home","left_out":{"1.-1_0":["armchair"],"1.0_0":["bench"],"1.1_0":["table","chair","counter
 ok  save_blend 0.0 s: {"output":"7-home.blend"}
 blender-gpu-mcp 0.1.0: workspace WORKSPACE
 ok  open_blend 0.6 s: Continuing the previous session. Resumed the scene from the autosave of step 31 (2 s ago, 89 objects). Not repeated, because they only wrote files: 7-
-ok  building_make 0.3 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":0,"id":"home","left_out":{"1.-1_0":["armchair"],"1.0_0":["bench"],"1.1_0":["table","chair","counter"
-ok  building_make 0.3 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":3,"id":"home","left_out":{"1.0_0":["bench"],"1.1_0":["table","chair","counter"]},"level":0,"notes":[
-ok  building_make 0.3 s: {"changed":false,"conflicts":[{"about":["home.inside.2.-1_0.chair1"],"choices":["keep","take","carry"],"id":"home.inside.2.-1_0.chair1:place","kind":"
+ok  building_make 0.4 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":0,"id":"home","left_out":{"1.-1_0":["armchair"],"1.0_0":["bench"],"1.1_0":["table","chair","counter"
+ok  building_make 0.4 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":3,"id":"home","left_out":{"1.0_0":["bench"],"1.1_0":["table","chair","counter"]},"level":0,"notes":[
+ok  building_make 0.4 s: {"changed":false,"conflicts":[{"about":["home.inside.2.-1_0.chair1"],"choices":["keep","take","carry"],"id":"home.inside.2.-1_0.chair1:place","kind":"
 ok  building_make 0.1 s: {"at":[0,0],"bays":[3,2],"changed":true,"created":2,"id":"home","left_out":{"1.1_0":["chair","counter"]},"level":0,"notes":[],"removed":[],"revision":
 ok  save_blend 0.0 s: {"output":"9-changed.blend"}
 ok  building_check 0.6 s: {"bays":[3,2],"buildings":1,"doors":"all 5 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.0","back.1.1","back.2.-1","back.2.0","back.
 ok  add_primitive 0.0 s: {"bottom":0.4,"location":[0,-1.2,1],"name":"Big crate","size":[1.2,1.2,1.2],"top":1.6}
-ok  building_check 0.5 s: {"bays":[3,2],"buildings":1,"doors":"all 5 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.0","back.1.1","back.2.-1","back.2.0","back.
-ok  reset_scene 0.0 s: {"ok":true}
-ok  town_make 0.4 s: {"changed":true,"created":25,"id":"flats","lots":{"1":"apartment","2":"apartment","3":"apartment"},"notes":[],"removed":[],"revision":1,"triangles":69
-ok  town_make 6.1 s: {"changed":true,"created":738,"id":"flats","lots":{"1":"apartment","2":"apartment","3":"apartment"},"notes":[],"removed":[],"revision":2,"triangles":1
-ok  building_check 19.5 s: {"buildings":3,"doors":"all 120 leaves open to 90 degrees","indoors":{"flats.1":{"rooms":{"1.-1_0":4,"1.-1_2":5.7,"1.-2_0":8.2,"1.-2_2":12.7,"1.-3_0":
+ok  building_check 0.7 s: {"bays":[3,2],"buildings":1,"doors":"all 5 leaves open to 90 degrees","free_openings":["back.1.-1","back.1.0","back.1.1","back.2.-1","back.2.0","back.
 ok  reset_scene 0.1 s: {"ok":true}
-ok  town_make 1.0 s: {"changed":true,"created":66,"id":"market","lots":{"1":"shop","10":"cottage","2":"shop","3":"house","4":"house","5":"house","6":"house","7":"workshop"
-ok  town_make 3.8 s: {"changed":true,"created":267,"id":"market","lots":{"1":"shop","10":"cottage","2":"shop","3":"house","4":"house","5":"house","6":"house","7":"workshop
-ok  building_check 5.9 s: {"buildings":16,"doors":"all 40 leaves open to 90 degrees","indoors":"all 46 rooms of 10 buildings reached from their front doors","ok":true,"problems
+ok  town_make 0.7 s: {"changed":true,"created":25,"id":"flats","lots":{"1":"apartment","2":"apartment","3":"apartment"},"notes":[],"removed":[],"revision":1,"triangles":69
+ok  town_make 9.3 s: {"changed":true,"created":738,"id":"flats","lots":{"1":"apartment","2":"apartment","3":"apartment"},"notes":[],"removed":[],"revision":2,"triangles":1
+ok  building_check 22.8 s: {"buildings":3,"doors":"all 120 leaves open to 90 degrees","indoors":{"flats.1":{"rooms":{"1.-1_0":4,"1.-1_2":5.7,"1.-2_0":8.2,"1.-2_2":12.7,"1.-3_0":
 ok  reset_scene 0.1 s: {"ok":true}
-ok  town_make 0.4 s: {"changed":true,"created":30,"id":"farm","lots":{"1":"house","2":"barn","3":"workshop"},"notes":[],"removed":[],"revision":1,"triangles":63466,"update
-ok  town_make 0.9 s: {"changed":true,"created":62,"id":"farm","lots":{"1":"house","2":"barn","3":"workshop"},"notes":[],"removed":[],"revision":2,"triangles":209262,"updat
-ok  building_check 1.5 s: {"buildings":3,"doors":"all 11 leaves open to 90 degrees","indoors":{"farm.1":{"rooms":{"1.-1_0":2,"1.0_0":0,"1.1_0":2,"2.-1_0":9.8,"2.-1_1":10.8,"2.0
-ok  reset_scene 0.0 s: {"ok":true}
+ok  town_make 1.6 s: {"changed":true,"created":66,"id":"market","lots":{"1":"shop","10":"cottage","2":"shop","3":"house","4":"house","5":"house","6":"house","7":"workshop"
+ok  town_make 4.6 s: {"changed":true,"created":267,"id":"market","lots":{"1":"shop","10":"cottage","2":"shop","3":"house","4":"house","5":"house","6":"house","7":"workshop
+ok  building_check 7.0 s: {"buildings":16,"doors":"all 40 leaves open to 90 degrees","indoors":"all 46 rooms of 10 buildings reached from their front doors","ok":true,"problems
+ok  reset_scene 0.1 s: {"ok":true}
+ok  town_make 0.6 s: {"changed":true,"created":30,"id":"farm","lots":{"1":"house","2":"barn","3":"workshop"},"notes":[],"removed":[],"revision":1,"triangles":63466,"update
+ok  town_make 1.1 s: {"changed":true,"created":62,"id":"farm","lots":{"1":"house","2":"barn","3":"workshop"},"notes":[],"removed":[],"revision":2,"triangles":209262,"updat
+ok  building_check 1.6 s: {"buildings":3,"doors":"all 11 leaves open to 90 degrees","indoors":{"farm.1":{"rooms":{"1.-1_0":2,"1.0_0":0,"1.1_0":2,"2.-1_0":9.8,"2.-1_1":10.8,"2.0
+ok  reset_scene 0.1 s: {"ok":true}
 ok  building_make 0.5 s: {"at":[0,0],"bays":[5,3],"changed":true,"created":69,"id":"temple","level":0,"notes":[],"removed":[],"revision":1,"size_m":[15,9,8.74],"sockets":{"bac
 ok  set_camera 0.0 s: {"camera":"Camera","projection":"perspective"}
 ok  add_light 0.0 s: {"energy":3,"name":"Sun"}
-ok  render 1.5 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"temple.png","samples":8,
+ok  render 1.6 s: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"temple.png","samples":8,
 {"kept_objects": [52, 88], "bay_gaps_m": [3.0, 3.0, 3.0, 3.0, 3.0], "uneven_m": 0.0, "eave_rise_m": 0.411, "tiles_over_frame_m": [0.084, 0.159], "door_stopped_at_deg": 40, "metres_walked": {"farm": {"farm.1": 31.9, "farm.2": 26.9, "farm.3": 25}, "flats": {"flats.1": 30.4, "flats.2": 27.5, "flats.3": 37}, "market": {"market.1": 46.7, "market.2": 46.9, "market.3": 40, "market.4": 39.4, "market.5": 3
 buildings: ok

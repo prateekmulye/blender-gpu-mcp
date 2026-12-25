@@ -1,14 +1,18 @@
-test_a_frame_opened_alone_is_the_same_as_in_a_row (__main__.AnyFrame.test_a_frame_opened_alone_is_the_same_as_in_a_row) ... 00:06.206  blend            | Read blend: "TMP/tmpw8sc20f_/a.blend"
+test_a_frame_opened_alone_is_the_same_as_in_a_row (__main__.AnyFrame.test_a_frame_opened_alone_is_the_same_as_in_a_row) ... 00:05.764  blend            | Read blend: "TMP/tmpiosos93w/a.blend"
 ok
 test_another_frame_rate_only_changes_which_moments_are_seen (__main__.AnyFrame.test_another_frame_rate_only_changes_which_moments_are_seen) ... ok
 test_a_flock_stays_together (__main__.Artist.test_a_flock_stays_together) ... ok
 test_a_moved_pond_takes_them_along (__main__.Artist.test_a_moved_pond_takes_them_along) ... ok
 test_a_perch_that_moves_takes_them_along (__main__.Artist.test_a_perch_that_moves_takes_them_along) ... ok
+test_a_rail_bent_with_a_shape_key_is_where_they_stand (__main__.Artist.test_a_rail_bent_with_a_shape_key_is_where_they_stand) ... ok
 test_a_repainted_bird_grows_in_both_its_shapes (__main__.Artist.test_a_repainted_bird_grows_in_both_its_shapes) ... ok
 test_a_reshaped_body_is_worn_by_all (__main__.Artist.test_a_reshaped_body_is_worn_by_all) ... ok
 test_a_way_bent_by_hand_is_followed_and_kept (__main__.Artist.test_a_way_bent_by_hand_is_followed_and_kept) ... ok
 test_another_speed_alone_is_seen (__main__.Artist.test_another_speed_alone_is_seen) ... ok
 test_awake_only_between_two_moments (__main__.Artist.test_awake_only_between_two_moments) ... ok
+test_fish_ask_also_when_the_other_water_is_near (__main__.Artist.test_fish_ask_also_when_the_other_water_is_near) ... ok
+test_fish_asked_for_where_there_is_no_water_say_where_they_went (__main__.Artist.test_fish_asked_for_where_there_is_no_water_say_where_they_went) ... ok
+test_fish_whose_pond_is_taken_away_do_not_move_elsewhere_without_a_word (__main__.Artist.test_fish_whose_pond_is_taken_away_do_not_move_elsewhere_without_a_word) ... ok
 test_one_more_leaves_the_others_where_they_swim (__main__.Artist.test_one_more_leaves_the_others_where_they_swim) ... ok
 test_removed_animals_leave_nothing_and_undo_brings_them_back (__main__.Artist.test_removed_animals_leave_nothing_and_undo_brings_them_back) ... ok
 test_the_cost_counts_what_is_drawn (__main__.Artist.test_the_cost_counts_what_is_drawn) ... ok
@@ -34,7 +38,7 @@ test_no_water_is_a_question_before_anything_changes (__main__.Refuses.test_no_wa
 test_water_taken_by_others_is_named_as_the_reason (__main__.Refuses.test_water_taken_by_others_is_named_as_the_reason) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 37.307s
+Ran 37 tests in 48.267s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
