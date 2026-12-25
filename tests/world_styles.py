@@ -1,0 +1,458 @@
+"""Blender-side proof for styles that can be swapped: how a place is built, its colours, how thick the plants stand, and its
+light and weather are four separate choices, and none of them may move what the artist laid out or did by hand.
+
+Everything is measured from the scene with this file's own sums, not from a tool's reply.
+
+    "$BLENDER_PATH" -b --factory-startup --python-exit-code 1 --python tests/world_styles.py -- [TestClass ...]
+"""
+# proof: in-blender
+import hashlib
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
+from gpu_mcp_bridge import building_math as B
+from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops_building  # noqa: F401  (adds buildings and towns to a world)
+from gpu_mcp_bridge import ops_editable as E
+from gpu_mcp_bridge import town_math as T
+
+TMP = tempfile.TemporaryDirectory()
+ops.WORKSPACE = str(Path(TMP.name).resolve())
+call = lambda op, **a: ops.OPS[op](a)
+
+
+def apply(**a):
+    """Plan it, and do it unless there is something to answer first."""
+    p = call("world_plan", world="World", **a)
+    return {**p, "changed": False} if p["conflicts"] else call("world_apply", world="World", **a, plan=p["plan"])
+
+
+make = lambda **d: apply(spec=d)
+change = lambda **d: apply(change=d)
+LAND = {"size": 70, "resolution": 129, "seed": 5, "ground": {"relief": 3, "feature_size": 30}, "paths": [{"id": "way", "points": [[-30, -14], [0, -11], [30, -15]]}]}
+
+
+def part(name):
+    return E.entity("World", name)
+
+
+def ours():
+    """Every part of the world that has a mesh, by its id."""
+    return {o[E.TAG].split("/")[-1]: o for o in bpy.data.objects if E.TAG in o and o.type == "MESH" and "/set." not in o[E.TAG]}
+
+
+def co(o):
+    a = np.empty(len(o.data.vertices) * 3, np.float32)
+    o.data.vertices.foreach_get("co", a)
+    m = np.array(o.matrix_world)
+    return a.reshape(-1, 3).astype(float) @ m[:3, :3].T + m[:3, 3]
+
+
+def field(o, name, size=4, of="color"):
+    a = o.data.attributes[name]
+    v = np.empty(len(a.data) * size, np.float32)
+    a.data.foreach_get(of, v)
+    return v.reshape(-1, size) if size > 1 else v
+
+
+def paint(o):
+    return field(o, "tint")[:, :3]
+
+
+def roles(o):
+    return {m.get(E.TAG, m.name).split("/mat.")[-1] for m in o.data.materials if m}
+
+
+def look_of(o):
+    h = hashlib.sha256(np.array(o.matrix_world, np.float32).tobytes() + co(o).tobytes())
+    for a in sorted(o.data.attributes, key=lambda a: a.name):
+        if a.data_type in ("FLOAT_COLOR", "BYTE_COLOR"):
+            h.update(a.name.encode() + field(o, a.name).tobytes())
+    h.update(repr([m.name if m else None for m in o.data.materials]).encode())
+    return h.hexdigest()
+
+
+def everything():
+    return {i: look_of(o) for i, o in ours().items()}
+
+
+def prop(name="Hero", at=(4, -8, 1)):
+    bpy.ops.mesh.primitive_monkey_add(location=at)
+    o = bpy.context.object
+    o.name = name
+    return o
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        call("reset_scene")
+        for o in list(bpy.data.objects):
+            bpy.data.objects.remove(o)
+        bpy.ops.outliner.orphans_purge(do_recursive=True)
+
+
+class Paint(Case):
+    """A change that only touches colours or materials has to reach the scene, and stop at what somebody painted."""
+
+    def home(self, **more):
+        call("building_make", id="a", at=[0, 0], style="house", **more)
+
+    def test_a_new_colour_reaches_the_wall_and_goes_back(self):
+        self.home()
+        before, was = everything(), paint(part("a.front.1.wall")).mean(0)
+        r = call("building_make", id="a", colors={"wall": "#2050c0"})
+        now = paint(part("a.front.1.wall")).mean(0)
+        self.assertGreater(now[2], 3 * now[0])
+        self.assertLess(was[2], was[0])
+        self.assertIn("a.front.1.wall", " ".join(map(str, r["updated"])))
+        apply(undo=True)
+        self.assertEqual(everything(), before)
+
+    def test_a_wall_painted_by_hand_stays_painted(self):
+        self.home()
+        o = part("a.front.1.wall")
+        n = len(o.data.attributes["tint"].data)
+        o.data.attributes["tint"].data.foreach_set("color", np.tile(np.array([0.9, 0.1, 0.9, 1], np.float32), n))
+        mine = paint(o).copy()
+        r = call("building_make", id="a", colors={"wall": "#2050c0"})
+        np.testing.assert_array_equal(paint(part("a.front.1.wall")), mine)
+        self.assertGreater(paint(part("a.back.1.wall")).mean(0)[2], 0.3)
+        self.assertTrue(any("painted" in n and "wall" in n for n in r["notes"]), r["notes"])
+
+    def test_another_material_on_the_same_shape_arrives(self):
+        self.home(walls="stone")
+        call("building_make", id="a", walls="brick")
+        self.assertIn("brick", roles(part("a.left.1.wall")))
+        self.assertNotIn("masonry", roles(part("a.left.1.wall")))
+
+    def test_a_material_of_your_own_stays(self):
+        self.home()
+        mine = bpy.data.materials.new("Mine")
+        part("a.front.1.wall").data.materials[0] = mine
+        call("building_make", id="a", colors={"wall": "#2050c0"})
+        self.assertEqual(part("a.front.1.wall").data.materials[0], mine)
+
+    def test_leave_and_protect_hold_for_paint_too(self):
+        self.home()
+        was = look_of(part("a.front.1.wall"))
+        r = apply(change={"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]}, leave=["a.front.1.wall"])
+        self.assertTrue(r["changed"], r)
+        self.assertEqual(look_of(part("a.front.1.wall")), was)
+        back = look_of(part("a.back.1.wall"))
+        call("world_own", world="World", id="a.back.1.wall", action="protect")
+        ask = {"buildings": [{"id": "a", "colors": {"wall": "#c02020"}}]}
+        r = change(**ask)
+        self.assertFalse(r["changed"], r)
+        self.assertEqual([c["about"] for c in r["conflicts"]], [["a.back.1.wall"]])
+        r = apply(change=ask, resolve={r["conflicts"][0]["id"]: "keep"})
+        self.assertTrue(r["changed"], r)
+        self.assertEqual(look_of(part("a.back.1.wall")), back)
+
+    def test_a_season_reaches_every_plant(self):
+        make(**LAND, season="summer", layers=[{"id": "oaks", "kind": "oak", "count": 4}, {"id": "turf", "kind": "grass", "density": 0.2}])
+        green = field(part("oaks.0"), "shade")[field(part("oaks.0"), "leaf", 1, "value") > 0][:, :3].mean(0)
+        change(season="autumn")
+        o = part("oaks.0")
+        gold = field(o, "shade")[field(o, "leaf", 1, "value") > 0][:, :3].mean(0)
+        self.assertGreater(green[1], green[0])
+        self.assertGreater(gold[0], gold[1])
+
+
+class Construction(Case):
+    """Built another way: the same rooms, bays, doors and windows in the same places on the same ground."""
+    TOWN = {**LAND, "size": 110, "towns": [{"id": "town", "at": [0, 8], "layout": "street", "houses": 6}], "buildings": [{"id": "shrine", "style": "temple", "at": [-38, -30]}, {"id": "mill", "style": "workshop", "at": [36, -34], "turn": 20}]}
+
+    def lots(self):
+        spec = E._book(bpy.data.collections["World"])["spec"]
+        return {q["id"]: (q["at"], q["turn"], q["level"], q["plan"].plot(), (q["plan"].nx, q["plan"].ny, q["plan"].bay, q["plan"].storeys, q["plan"].high)) for q in T.site(spec).lots}
+
+    def holes(self):
+        """Where every door and window stands, measured on the mesh: the middle of its box along the wall."""
+        out = {}
+        for i, o in ours().items():
+            if i.endswith((".door", ".window", ".openings")):
+                p = co(o)
+                out[i] = ((p.min(0) + p.max(0)) / 2)[:2]
+        return out
+
+    def test_every_construction_keeps_the_plan(self):
+        hero = prop()
+        make(**self.TOWN)
+        ground, lots, holes, own = co(part("ground")).tobytes(), self.lots(), self.holes(), look_of(hero)
+        way = field(part("ground"), "path", 1, "value").copy()
+        self.assertGreater(len(holes), 15)
+        for name in B.CONSTRUCTIONS:
+            r = change(style={"construction": name})
+            self.assertTrue(r["changed"], (name, r))
+            self.assertEqual(co(part("ground")).tobytes(), ground, name)
+            np.testing.assert_array_equal(field(part("ground"), "path", 1, "value"), way)
+            self.assertEqual(self.lots(), lots, name)
+            now = self.holes()
+            self.assertEqual({k for k in now if not k.startswith("town")}, {k for k in holes if not k.startswith("town")}, name)
+            for k in now:
+                if not k.startswith("town"):  # a town's openings are one mesh to a house, and its hoods and shutters differ
+                    self.assertLess(np.abs(now[k] - holes[k]).max(), 0.45, (name, k))
+            self.assertEqual(look_of(hero), own)
+            self.assertEqual({o.name for o in bpy.data.objects if E.TAG not in o}, {"Hero"})
+
+    def test_two_constructions_are_really_different(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}]})
+        seen = {}
+        for name in B.CONSTRUCTIONS:
+            change(style={"construction": name})
+            seen[name] = {r for i, o in ours().items() if i.startswith("a.") for r in roles(o)}
+        self.assertEqual(len({frozenset(v) for v in seen.values()}), len(seen), seen)
+        self.assertIn("adobe", seen["adobe"])
+        self.assertIn("panel", seen["hull"])
+        self.assertIn("sheet", seen["industrial"])
+        self.assertFalse(seen["hull"] & {"timber", "timber_upright", "board", "board_upright", "straw", "masonry", "tile"}, seen["hull"])
+
+    def test_back_to_none_and_undo_give_the_same_bytes(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "cottage", "at": [0, 5], "inside": "furnished"}]})
+        before = everything()
+        change(style={"construction": "hull"})
+        self.assertNotEqual(everything(), before)
+        change(style={"construction": None})
+        self.assertEqual(everything(), before)
+        change(style={"construction": "adobe"})
+        swapped = everything()
+        apply(undo=True)
+        self.assertEqual(everything(), before)
+        apply(redo=True)
+        self.assertEqual(everything(), swapped)
+
+    def test_what_the_artist_said_wins(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [-12, 5], "cover": "thatch", "colors": {"wall": "#2050c0"}}, {"id": "hero", "style": "house", "at": [12, 5], "construction": "own"}]})
+        hero = {i: v for i, v in everything().items() if i.startswith("hero.")}
+        change(style={"construction": "joinery", "palette": "sand"})
+        self.assertIn("straw", roles(part("a.roof.tiles")))
+        wall = paint(part("a.front.1.wall")).mean(0)
+        self.assertGreater(wall[2], 2 * wall[0])
+        self.assertEqual({i: v for i, v in everything().items() if i.startswith("hero.")}, hero)
+
+    def test_one_building_or_town_can_be_built_its_own_way(self):
+        make(**{**LAND, "size": 110, "style": {"construction": "adobe"}, "buildings": [{"id": "a", "style": "house", "at": [-30, 25]}, {"id": "b", "style": "house", "at": [30, 25], "construction": "hull"}],
+                "towns": [{"id": "t", "at": [0, -8], "layout": "street", "houses": 3, "construction": "timber_frame", "lots": {"2": {"construction": "joinery"}}}]})
+        has = lambda pre: {r for i, o in ours().items() if i.startswith(pre) for r in roles(o)}
+        self.assertIn("adobe", has("a."))
+        self.assertIn("panel", has("b."))
+        self.assertNotIn("adobe", has("b.") | has("t."))
+        ways = {q["id"]: q["plan"].s["door"] for q in T.site(E._book(bpy.data.collections["World"])["spec"]).lots if q["town"]}
+        self.assertEqual(ways["t.2"], "lattice")
+        self.assertNotIn("lattice", [v for k, v in ways.items() if k != "t.2"])
+        self.assertIn("gilt", has("t.2."))  # the ends of its ridge, which no other house here has
+
+    def test_a_hand_changed_part_is_kept_or_asked_about(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5]}]})
+        leaf = part("a.front.1.0.leaf1")
+        leaf.rotation_euler.z += 0.7
+        bpy.context.view_layer.update()
+        was = np.array(leaf.matrix_world).round(6)
+        beam = part("a.front.1.timbers")
+        beam.location.z += 0.4
+        bpy.context.view_layer.update()
+        ask = {"style": {"construction": "adobe"}}
+        r = change(**ask)
+        self.assertFalse(r["changed"])
+        self.assertEqual([c["about"][0] for c in r["conflicts"]], ["a.front.1.timbers"])
+        name = beam.name
+        r = apply(change=ask, resolve={r["conflicts"][0]["id"]: "keep"})
+        self.assertTrue(r["changed"], r)
+        self.assertIn(name, bpy.data.objects)
+        self.assertTrue(np.allclose(np.array(part("a.front.1.0.leaf1").matrix_world).round(6)[:3, :3], was[:3, :3], atol=1e-5))
+
+    def test_rooms_stay_the_same_rooms(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 5], "inside": "furnished"}]})
+        spec = lambda: E._book(bpy.data.collections["World"])["spec"]
+        rooms = lambda: [(r.name, r.use, r.cells) for r in T.site(spec()).lots[0]["plan"].inside.rooms()]
+        was = rooms()
+        for name in B.CONSTRUCTIONS:
+            r = change(style={"construction": name})
+            self.assertTrue(r["changed"], (name, r))
+            self.assertEqual(rooms(), was, name)
+            r = call("building_check", id="a")
+            self.assertTrue(r["ok"], (name, r))
+
+    def test_a_stall_stays_a_stall(self):
+        make(**{**LAND, "buildings": [{"id": "s", "style": "stall", "at": [0, 5]}]})
+        was = set(ours())
+        change(style={"construction": "adobe"})
+        self.assertEqual(set(ours()), was)
+
+    def test_too_narrow_for_thick_walls_is_said_and_the_advice_works(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "shed", "at": [0, 5], "bays": [2, 1], "bay": 2.0, "inside": "rooms"}]})
+        before = everything()
+        with self.assertRaises(ops.OpError) as e:
+            change(style={"construction": "adobe"})
+        self.assertIn("a", str(e.exception))
+        self.assertIn('construction "own"', str(e.exception))
+        self.assertEqual(everything(), before)
+        self.assertTrue(change(style={"construction": "adobe"}, buildings=[{"id": "a", "construction": "own"}])["changed"])
+        self.assertEqual({i: v for i, v in everything().items() if i.startswith("a.")}, {i: v for i, v in before.items() if i.startswith("a.")})
+
+
+class Palette(Case):
+    PLACE = {**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 8]}], "layers": [{"id": "oaks", "kind": "oak", "count": 4}, {"id": "cherry", "kind": "blossom", "count": 2}, {"id": "turf", "kind": "grass", "density": 0.3}, {"id": "stones", "kind": "rock", "count": 9}]}
+
+    def test_only_colours_change(self):
+        make(**self.PLACE)
+        before, shape = everything(), {i: co(o).tobytes() for i, o in ours().items()}
+        ground, grass = field(part("ground"), "ground")[:, :3].mean(0), paint(part("turf.0")).mean(0)
+        petals = field(part("cherry.0"), "shade").copy()
+        for name in E.PALETTES:
+            change(style={"palette": name})
+            self.assertEqual({i: co(o).tobytes() for i, o in ours().items()}, shape, name)
+            self.assertGreater(np.abs(field(part("ground"), "ground")[:, :3].mean(0) - ground).max(), 0.01, name)
+            pink = petals[:, 0] > petals[:, 1] * 1.15
+            np.testing.assert_allclose(field(part("cherry.0"), "shade")[pink], petals[pink], atol=1e-6)
+        change(style={"palette": "sand"})
+        dry = paint(part("turf.0")).mean(0)
+        self.assertGreater(dry[0] / dry[1], 1.2 * grass[0] / grass[1])
+        change(style=None)
+        self.assertEqual(everything(), before)
+
+    def test_painted_ground_stays_painted(self):
+        make(**self.PLACE)
+        o = part("ground")
+        c = field(o, "ground")
+        c[1000:1100] = (1, 0, 1, 1)
+        o.data.attributes["ground"].data.foreach_set("color", c.ravel())
+        change(style={"palette": "asphalt"})
+        now = field(part("ground"), "ground")
+        np.testing.assert_allclose(now[1000:1100], c[1000:1100], atol=1e-6)
+        self.assertGreater(np.abs(now[2000:3000] - c[2000:3000]).max(), 0.02)
+
+
+class Density(Case):
+    PLACE = {**LAND, "layers": [{"id": "turf", "kind": "grass", "density": 0.3}, {"id": "ferns", "kind": "fern", "density": 0.05, "spacing": 1.5}, {"id": "oaks", "kind": "oak", "count": 5}]}
+
+    def standing(self, name):
+        o = part(name)
+        ids = np.empty(len(o.data.vertices), np.int32)  # too large for a float to tell apart
+        o.data.attributes["id"].data.foreach_get("value", ids)
+        return dict(zip(ids.tolist(), co(o).round(4).tolist())) if len(o.data.vertices) else {}
+
+    def test_fewer_are_some_of_the_same(self):
+        make(**self.PLACE)
+        full = {k: self.standing(k) for k in ("turf", "ferns", "oaks")}
+        change(style={"density": 0.4})
+        few = {k: self.standing(k) for k in full}
+        self.assertEqual(few["oaks"], full["oaks"])  # an exact number stays exact
+        for k in ("turf", "ferns"):
+            self.assertTrue(0.25 * len(full[k]) < len(few[k]) < 0.55 * len(full[k]), (k, len(few[k]), len(full[k])))
+            self.assertLessEqual(few[k].items(), full[k].items())
+        change(style={"density": 1})
+        self.assertEqual({k: self.standing(k) for k in full}, full)
+        self.assertNotIn("style", E._book(bpy.data.collections["World"])["spec"])
+
+    def test_none_and_more(self):
+        make(**self.PLACE)
+        n = len(self.standing("turf"))
+        change(style={"density": 1.5})
+        self.assertGreater(len(self.standing("turf")), 1.2 * n)
+        change(style={"density": 0})
+        self.assertEqual((len(self.standing("turf")), len(self.standing("oaks"))), (0, 5))
+
+    def test_a_plant_moved_by_hand_stays(self):
+        make(**self.PLACE)
+        change(style={"density": 0.5})
+        o = part("ferns")
+        i = o.data.attributes["id"].data[3].value
+        o.data.vertices[3].co.x += 0.9
+        mine = self.standing("ferns")[i]
+        change(style={"density": 1.0})
+        self.assertAlmostEqual(self.standing("ferns")[i][0], mine[0], 3)
+
+
+class Mood(Case):
+    PLACE = {**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 8]}]}
+
+    def test_a_mood_sets_light_and_weather_and_nothing_else(self):
+        make(**self.PLACE)
+        before = everything()
+        spec = lambda: E._book(bpy.data.collections["World"])["spec"]
+        for name, row in E.MOODS.items():
+            r = change(style={"mood": name})
+            self.assertTrue(r["changed"], (name, r))
+            self.assertEqual({k: spec()["light"][k] for k in row["light"]}, {k: v if isinstance(v, (bool, str)) else float(v) for k, v in row["light"].items()})
+            self.assertEqual("weather" in spec(), bool(row["weather"]), name)
+            strip = lambda d: {i for i in d if i != "light.sun"}
+            self.assertEqual(strip(everything()), strip(before))
+            self.assertEqual({i: co(o).tobytes() for i, o in ours().items()}.keys(), before.keys())
+            self.assertIsNotNone(part("light.sun"))
+        self.assertNotIn("style", spec())  # light and weather are where they always are, to be changed further
+
+    def test_what_is_said_beside_it_wins(self):
+        make(**self.PLACE, style={"mood": "rain_at_dusk"}, light={"elevation": 33}, weather={"wind": 12})
+        spec = E._book(bpy.data.collections["World"])["spec"]
+        self.assertEqual((spec["light"]["elevation"], spec["weather"]["wind"], spec["weather"]["rain"]), (33.0, 12.0, float(E.MOODS["rain_at_dusk"]["weather"]["rain"])))
+
+    def test_orbit_is_a_black_sky_with_stars(self):
+        make(buildings=[{"id": "lab", "style": "workshop", "at": [0, 0], "inside": "furnished"}], style={"construction": "hull", "palette": "station", "mood": "orbit"})
+        s = bpy.context.scene
+        for o in ours().values():
+            o.hide_render = True
+        bpy.data.objects.remove(prop())
+        cam = bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
+        s.collection.objects.link(cam)
+        s.camera, cam.rotation_euler = cam, (1.9, 0, 0.4)
+        s.render.engine, s.cycles.samples, s.render.resolution_x, s.render.resolution_y, s.view_settings.view_transform = "CYCLES", 4, 480, 270, "Raw"
+        s.render.image_settings.file_format, s.render.filepath = "PNG", str(Path(TMP.name) / "sky.png")
+        s.render.film_transparent = False
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(s.render.filepath)
+        v = np.array(img.pixels[:], np.float32).reshape(-1, 4)[:, :3].max(1)
+        self.assertLess(np.median(v), 0.01)
+        self.assertGreater((v > 0.1).sum(), 20)
+        self.assertLess((v > 0.1).mean(), 0.05)
+
+
+class Whole(Case):
+    def test_four_places_from_new_words_and_seeds(self):
+        """No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next."""
+        looks = [{"construction": "joinery", "palette": "moss", "density": 1.3, "mood": "misty_morning"}, {"construction": "industrial", "palette": "asphalt", "density": 0.2, "mood": "rain_at_dusk"},
+                 {"construction": "adobe", "palette": "sand", "density": 0.3, "mood": "desert_noon"}, {"construction": "hull", "palette": "station", "density": 0, "mood": "orbit"}]
+        for seed in (77, 4021):
+            for n, look in enumerate(looks):
+                self.setUp()
+                hero = prop(at=(3, -9, 5))
+                make(**{**LAND, "seed": seed, "buildings": [{"id": "main", "style": "teahouse", "at": [0, 6]}, {"id": "side", "style": "workshop", "at": [18, 6], "turn": -20}], "layers": [{"id": "turf", "kind": "grass", "density": 0.2}, {"id": "stones", "kind": "rock", "count": 8}]}, style=look)
+                ground, own = co(part("ground")).tobytes(), look_of(hero)
+                r = change(style=looks[(n + 1) % 4])
+                self.assertTrue(r["changed"], r)
+                self.assertEqual((co(part("ground")).tobytes(), look_of(hero)), (ground, own))
+
+    def test_each_choice_is_checked(self):
+        make(**LAND)
+        for bad in ({"construction": "lego"}, {"palette": "neon"}, {"mood": "party"}, {"density": -1}, {"density": 9}, {"density": True}, {"colour": "red"}, "adobe", [1], {"construction": ["adobe"]}):
+            with self.assertRaises(ops.OpError, msg=bad):
+                change(style=bad)
+        with self.assertRaises(ops.OpError):
+            call("building_make", world="World", id="x", at=[0, 0], construction="lego")
+
+    def test_a_choice_can_be_left_out_of_a_change(self):
+        make(**{**LAND, "buildings": [{"id": "a", "style": "house", "at": [0, 8]}]})
+        r = call("world_plan", world="World", change={"style": {"construction": "adobe"}, "season": "winter"})
+        self.assertTrue(any(k.startswith("a.") for k in [*r["create"], *r["update"]]))
+        apply(change={"style": {"construction": "adobe"}, "season": "winter"}, without=["style"])
+        spec = E._book(bpy.data.collections["World"])["spec"]
+        self.assertEqual((spec["season"], "style" in spec), ("winter", False))
+
+    def test_a_new_ground_carries_nothing_of_yours(self):
+        make(**LAND)
+        r = call("world_state", world="World")
+        self.assertNotIn("added_by_hand", str(r), r)
+        part("ground").data.uv_layers["UVMap"].uv[5].vector = (0.123, 0.9)
+        self.assertIn("UVMap", str(call("world_state", world="World")))
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    out = unittest.main(argv=["world_styles", *args], verbosity=2, exit=False)
+    sys.exit(not out.result.wasSuccessful())

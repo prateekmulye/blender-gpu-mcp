@@ -116,7 +116,7 @@ class _Caves(_Kit):
             if any(h[1] is None for h in holes):
                 raise OpError(f"caves[{c['id']}]: the ground could not be opened cleanly there; move its mouth a little or raise resolution")
             p.openings[c["id"]] = np.concatenate([h[0] for h in holes])
-            part.key = M.digest(part.key, *(np.round(h[2], 5) for h in holes), np.round(q["z"], 5), np.round(q["line"], 5), q["ends"], p.spec["season"], p.spec["seed"])
+            part.key = M.digest(part.key, *(np.round(h[2], 5) for h in holes), np.round(q["z"], 5), np.round(q["line"], 5), q["ends"], p.spec["season"], p.spec["seed"], *M.palette(p.spec))
             part.make = lambda q=q: _rock(p.spec, q, p.land, _colours(p.spec, p.land), slid)
 
     def marks(self, p, there):
@@ -183,7 +183,7 @@ def _at(p):
 def _colours(spec, land):
     """The colour of the ground at any place, so that the rock can start with it."""
     x, y = E._axes(spec)
-    c = E._once(M.digest("colour", M.VERSION, spec["seed"], spec["season"], spec["center"], land.z, land.shore, land.path),
+    c = E._once(M.digest("colour", M.VERSION, spec["seed"], spec["season"], spec["center"], land.z, land.shore, land.path, *M.palette(spec)),
                 lambda: {"c": M.ground_colour(spec, x, y, land.z, land.shore, land.path, land.slope)})["c"].reshape(land.n, land.n, 3)
     return lambda u, v: np.stack([land.at(c[..., k], u, v) for k in range(3)], -1)
 

@@ -162,7 +162,7 @@ def _refs(p, layers):
 
 
 def _grow(p, e, land, tell=True):
-    layers = [x for x in p.spec["layers"] if x["id"] in members(p.spec, e)]
+    layers = [M.as_thick(p.spec, x) for x in p.spec["layers"] if x["id"] in members(p.spec, e)]
     _refs(p, layers)
     rows, out = [], []
     for x in layers:

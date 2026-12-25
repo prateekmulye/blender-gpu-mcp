@@ -15,10 +15,11 @@ import numpy as np
 SIDES = ("front", "right", "back", "left")
 TURN = {"front": 0.0, "right": 90.0, "back": 180.0, "left": 270.0}
 ROOFS = ("gable", "hip", "hipgable", "shed", "flat")
-COVERS = ("barrel", "plain", "shingle", "thatch", "cloth")
-INFILLS = ("lattice", "plaster", "plank", "brick", "stone", "open")
-DOORS = ("lattice", "plank", "panel", "barn")
-WINDOWS = ("lattice", "casement", "shutter", "sash", "shop")
+COVERS = ("barrel", "plain", "shingle", "thatch", "cloth", "sheet", "plate")
+INFILLS = ("lattice", "plaster", "plank", "brick", "stone", "open", "adobe", "panel")
+DOORS = ("lattice", "plank", "panel", "barn", "steel", "hatch")
+WINDOWS = ("lattice", "casement", "shutter", "sash", "shop", "grid", "deep", "porthole")
+THICKNESS = {"plaster": 0.2, "brick": 0.34, "stone": 0.4, "plank": 0.09, "lattice": 0.12, "open": 0.0, "adobe": 0.32, "panel": 0.16}
 PORCHES = ("none", "front", "around")
 KINDS = ("door", "window", "blank", "open")
 
@@ -52,21 +53,81 @@ STYLES = {
     "apartment": {"like": "townhouse", "bays": [6, 4], "bay": 2.6, "storeys": 4, "roof": "flat", "walls": "stone", "chimney": False,
                   "colors": {"wood": (0.50, 0.45, 0.36), "wall": (0.50, 0.42, 0.31), "roof": (0.12, 0.12, 0.125), "door": (0.05, 0.03, 0.02), "stone": (0.36, 0.32, 0.26), "trim": (0.56, 0.50, 0.41)}},
 }
+# Ways of building. Each is laid over a style and changes what it is made of and what fills its bays, never its plan:
+# bays, storeys, heights, floors, porches, chimneys and which bay holds a door or a window stay those of the style.
+# door: the usual one and one for a wide opening. kin: styles that are built this way already. finish: what the
+# materials of a style become, as (name) or (name, colour), where a colour replaces the hue and keeps light and dark.
+WHITE = (0.60, 0.61, 0.62)
+CONSTRUCTIONS = {
+    "joinery": {"walls": "lattice", "frame": "timber", "post": 0.16, "roof": "hipgable", "pitch": 34.0, "eave": 1.0, "curve": 0.25, "lift": 0.2, "cover": "barrel", "door": ("lattice", "lattice"), "window": "lattice",
+                "jetty": True, "shutters": False, "shopfront": False, "kin": ("temple", "pagoda", "teahouse"),
+                "colors": {"wood": (0.10, 0.058, 0.032), "wall": (0.60, 0.53, 0.41), "roof": (0.075, 0.072, 0.072), "door": INK, "stone": (0.25, 0.24, 0.22), "trim": (0.10, 0.058, 0.032)}},
+    "timber_frame": {"walls": "plaster", "frame": "timber", "post": 0.16, "pitch": 46.0, "eave": 0.45, "curve": 0.0, "lift": 0.0, "cover": "plain", "door": ("plank", "barn"), "window": "casement", "jetty": True,
+                     "kin": ("house", "cottage", "shop"), "colors": BASE["colors"]},
+    "stone": {"walls": "stone", "frame": "masonry", "post": 0.16, "pitch": 44.0, "eave": 0.3, "curve": 0.0, "lift": 0.0, "cover": "shingle", "door": ("plank", "barn"), "window": "casement", "shutters": False, "finish": {"wall": "masonry"},
+              "colors": {"wood": (0.075, 0.045, 0.028), "wall": (0.33, 0.30, 0.25), "roof": (0.085, 0.09, 0.10), "door": (0.10, 0.035, 0.025), "stone": (0.27, 0.25, 0.215), "trim": (0.42, 0.385, 0.32)}},
+    "industrial": {"walls": "brick", "frame": "steel", "post": 0.18, "pitch": 24.0, "eave": 0.25, "curve": 0.0, "lift": 0.0, "cover": "sheet", "door": ("steel", "barn"), "window": "grid", "shutters": False, "shopfront": False,
+                   "finish": {"timber": "enamel", "timber_upright": "enamel", "board": "enamel", "board_upright": "enamel", "tile": "sheet", "straw": "sheet", "wall": "brick"},
+                   "colors": {"wood": (0.030, 0.040, 0.045), "wall": (0.20, 0.080, 0.052), "roof": (0.20, 0.21, 0.21), "door": (0.035, 0.085, 0.080), "stone": (0.27, 0.265, 0.25), "trim": (0.045, 0.055, 0.06)}},
+    "adobe": {"walls": "adobe", "frame": "plain", "post": 0.2, "roof": "flat", "eave": 0.2, "cover": "plain", "door": ("plank", "barn"), "window": "deep", "skirts": False, "shutters": False, "shopfront": False,
+              "finish": {"wall": "adobe", "brick": "adobe", "masonry": "adobe", "straw": "tile"},
+              "colors": {"wood": (0.13, 0.078, 0.045), "wall": (0.50, 0.285, 0.155), "roof": (0.36, 0.17, 0.09), "door": (0.045, 0.17, 0.19), "stone": (0.42, 0.27, 0.165), "trim": (0.47, 0.27, 0.15)}},
+    "hull": {"walls": "panel", "frame": "ribs", "post": 0.22, "roof": "gable", "pitch": 22.0, "eave": 0.18, "curve": -0.9, "lift": 0.0, "cover": "plate", "door": ("hatch", "hatch"), "window": "porthole", "shutters": False, "shopfront": False,
+             "finish": {"timber": "enamel", "timber_upright": "enamel", "board": "enamel", "board_upright": "enamel", "oak": ("enamel", WHITE), "oak_upright": ("enamel", WHITE), "masonry": "panel", "brick": "panel", "wall": "panel",
+                        "lime": ("panel", WHITE), "tile": "panel", "straw": "panel", "paving": ("panel", (0.20, 0.21, 0.225)), "paper": ("enamel", WHITE)},
+             "colors": {"wood": (0.24, 0.255, 0.275), "wall": (0.58, 0.60, 0.62), "roof": (0.44, 0.46, 0.48), "door": (0.60, 0.235, 0.035), "stone": (0.17, 0.18, 0.195), "trim": (0.66, 0.38, 0.05)}},
+}
 # What a description may set: a range, or the names it can be.
 RULES = {
     "style": tuple(STYLES), "bays": "bays", "bay": (1.2, 8), "storeys": (1, 12), "height": (2.0, 8), "plinth": (0, 4), "roof": ROOFS, "ridge": ("along", "across"), "pitch": (3, 70), "eave": (0.05, 5),
     "curve": (0, 0.7), "lift": (0, 3), "cover": COVERS, "walls": INFILLS, "door": DOORS, "window": WINDOWS, "glazed": (0, 1), "porch": PORCHES, "porch_depth": (0.6, 6), "inset": (-0.8, 3),
     "chimney": "bool", "lit": (0, 1), "ajar": (0, 110), "openings": "openings", "colors": "colors", "at": "xy", "turn": (-360, 360), "toward": "xy", "join": "join",
     "level": (-5000, 5000), "collision": "bool", "detail": ("full", "light"),
-    "inside": ("none", "rooms", "furnished"), "rooms": "rooms",
+    "inside": ("none", "rooms", "furnished"), "rooms": "rooms", "construction": (*CONSTRUCTIONS, "own"),
 }
-DEFAULTS = {k: None for k in RULES} | {"style": "house", "turn": 0.0, "lit": 0.0, "ajar": 0.0, "openings": [], "detail": "full"}
+DEFAULTS = {k: None for k in RULES if k != "construction"} | {"style": "house", "turn": 0.0, "lit": 0.0, "ajar": 0.0, "openings": [], "detail": "full"}
 
 
 def style(name):
     s = dict(STYLES[name])
     up = style(s.pop("like")) if "like" in s else BASE
     return {**up, **s, "colors": {**up["colors"], **s.get("colors", {})}}
+
+
+def way(b, like):
+    """The way of building that changes this one, or None where there is none, or it is built that way already."""
+    row = CONSTRUCTIONS.get(b.get("construction"))
+    return None if row is None or like["walls"] == "open" or b["style"] in row.get("kin", ()) else row
+
+
+def colours(b, like, row=None):
+    """The colours of a building before anybody chose one: those of its style or its way of building, in the palette of its world."""
+    out = {**like["colors"], **(row or {}).get("colors", {})}
+    if b.get("palette"):
+        from .editable_math import PALETTES
+        tone = PALETTES[b["palette"]]["buildings"]
+        out = {k: tuple(min(v * t, 1.0) for v, t in zip(c, tone.get(k, (1, 1, 1)))) for k, c in out.items()}
+    return out
+
+
+def _built(like, b, row):
+    """A style built another way. What was asked for this building by name wins."""
+    s = dict(like)
+    for k, v in row.items():
+        if k not in ("colors", "finish", "door", "jetty", "kin", "roof", "eave") and b.get(k) is None:
+            s[k] = v
+    if b.get("door") is None:
+        s["door"] = row["door"][like["door"] == "barn"]
+    if b.get("roof") is None and "roof" in row and (like["roof"] not in ("flat", "shed") or row["roof"] == "flat"):
+        s["roof"] = row["roof"]
+    if s["roof"] == "shed":  # one slope over the whole depth: steep or bent it would tower
+        for k in ("pitch", "curve", "lift"):
+            s[k] = like[k] if b.get(k) is None else s[k]
+    if b.get("inset") is None and s["inset"] < 0 and not row.get("jetty"):
+        s["inset"] = 0.0
+    if b.get("eave") is None:  # as wide as leaves room to walk out under it
+        s["eave"] = min(row["eave"], max((float(s["height"]) - 2.12) / math.tan(math.radians(float(s["pitch"]))), 0.15))
+    return s
 
 
 def lines(n, bay, half=None):
@@ -86,13 +147,24 @@ class Plan:
         for k, v in b.items():
             if v is not None and k in s and k != "colors":
                 s[k] = v
+        row = way(b, s)
+        self.way, self.twin = b["construction"] if row else None, None
+        if row:  # the same building without it says what every bay holds and how the rooms are cut
+            self.twin = Plan({**b, "construction": None, "inside": "rooms" if b.get("inside") == "furnished" else b.get("inside")}, seed)
+            tones, s = colours(b, s, row), _built(s, b, row)
+        else:
+            tones = colours(b, s)
         self.s, self.b, self.id, self.seed = s, b, b["id"], seed
-        self.colors = {k: np.array(v, float) for k, v in {**s["colors"], **(b["colors"] or {})}.items()}
+        self.finish = dict(row.get("finish", {})) if row else {}
+        for k, names in (("walls", {"plaster": ("wall",), "lattice": ("wall",), "brick": ("brick",), "stone": ("masonry",), "plank": ("board", "board_upright")}), ("cover", {"thatch": ("straw",), "barrel": ("tile",), "plain": ("tile",), "shingle": ("tile",)})):
+            for name in names.get(b.get(k), ()):
+                self.finish.pop(name, None)  # asked for by name, so it stays what it is
+        self.colors = {k: np.array(v, float) for k, v in {**tones, **(b["colors"] or {})}.items()}
         self.full = b["detail"] != "light"
         self.nx, self.ny = (int(v or own) for v, own in zip(s["bays"], style(b["style"])["bays"]))
         self.bay, self.storeys, self.high, self.floor = float(s["bay"]), int(s["storeys"]), float(s["height"]), float(s["plinth"])
         self.w, self.d = self.nx * self.bay, self.ny * self.bay
-        self.thick = {"plaster": 0.2, "brick": 0.34, "stone": 0.4, "plank": 0.09, "lattice": 0.12, "open": 0.0}[s["walls"]]
+        self.thick = THICKNESS[s["walls"]]
         # An upper storey may step in or out, but never to nothing.
         most = (min(self.w, self.d) / 2 - 0.9) / max(self.storeys - 1, 1)
         self.inset = min(float(s["inset"]), max(most, 0.0))
@@ -100,6 +172,7 @@ class Plan:
         self.stack = 1.05 if s["brackets"] else 0.0  # brackets lift the roof off the wall
         self.plate = self.floor + self.storeys * self.high + self.stack
         self.door_bay = self._door_bay()
+        self.ledges = bool(row) and self.inset > 0 and not s["skirts"]  # what an upper storey that steps in leaves open
         self.inside = None
         if b.get("inside") in ("rooms", "furnished"):
             from .room_math import Inside
@@ -127,6 +200,8 @@ class Plan:
 
     def kind(self, side, storey, k):
         """What fills a bay: a door, a window, nothing but wall, or nothing at all."""
+        if self.twin:
+            return self.twin.kind(side, storey, k)
         for o in self.b["openings"]:
             if o["bay"] == f"{side}.{storey + 1}.{k}":
                 return o["kind"]
@@ -162,7 +237,8 @@ class Plan:
             return {"k": k, "kind": kind, "at": (x[i] + x[i + 1]) / 2, "w": clear + 0.16, "lo": 0.0, "hi": self.high - 0.2, "kit": "open"}
         kit = self.s[kind]
         if kind == "door":
-            w, h = {"lattice": (clear - (0.6 * self.s["post"] if self.s["frame"] == "columns" else 0.06), self.high - 0.75), "barn": (min(clear, 3.2), min(self.high - 0.5, 3.0)), "plank": (min(clear, 1.02), 2.08), "panel": (min(clear, 1.15), min(2.55, self.high - 0.45))}[kit]
+            w, h = {"lattice": (clear - (0.6 * self.s["post"] if self.s["frame"] == "columns" else 0.06), self.high - 0.75), "barn": (min(clear, 3.2), min(self.high - 0.5, 3.0)), "plank": (min(clear, 1.02), 2.08), "panel": (min(clear, 1.15), min(2.55, self.high - 0.45)),
+                    "steel": (min(clear, 1.05), 2.12), "hatch": (min(clear, 1.08), 2.1)}[kit]
             lo, hi = 0.0, min(h, top)
             if kit == "barn" and storey == 0:  # its leaves swing out, so they have to clear the eave
                 hi = min([hi, *(form.low - self.floor - 0.24 for _n, form in self.roofs() if self.storeys == 1 or _n != "roof")])
@@ -170,7 +246,8 @@ class Plan:
             kit, w, lo, hi = "shop", clear * 0.96, 0.62, min(2.1, top)
         else:
             w, lo, hi = {"lattice": (clear, 0.55 if side == "front" else 0.9, self.high - 0.75), "casement": (min(clear, 1.15), 0.92, 2.12), "shutter": (min(clear, 1.05), 1.0, 2.05),
-                         "sash": (min(clear, 1.08), 0.72, min(2.5, top)), "shop": (clear * 0.96, 0.62, min(2.2, top))}[kit]
+                         "sash": (min(clear, 1.08), 0.72, min(2.5, top)), "shop": (clear * 0.96, 0.62, min(2.2, top)),
+                         "grid": (min(clear * 0.92, 1.9), 0.95, min(2.6, top)), "deep": (min(clear, 0.78), 1.1, 1.98), "porthole": (min(clear, 0.86), 1.05, 1.91)}[kit]
         hi = min(hi, top)
         lo = min(lo, hi - 0.4)
         return {"k": k, "kind": kind, "at": (x[i] + x[i + 1]) / 2, "w": max(w, 0.45), "lo": lo, "hi": hi, "kit": kit}

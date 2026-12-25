@@ -144,7 +144,8 @@ class _Kit:
     rules, name, default = {}, "", {}
 
     def settle(self, spec):
-        pass
+        if self.speaks(spec):
+            _settle(spec)
 
     def check(self, k, v, label, item):
         want = self.rules.get(k)
@@ -179,16 +180,64 @@ class _Kit:
 CROWN = {k: 1.1 * v["wide"] for k, v in SPECIES.items()}  # half width of a plant for each metre of its height, with the leaves that stick out
 
 
+def _bare(item):
+    """A building without a way of its own reads as it did before there were any."""
+    if item.get("construction") is None:
+        item.pop("construction", None)
+
+
+def _narrow(make, label, e, way, plain):
+    """What to say when rooms do not fit, and the way out if it is the way of building that makes the walls too thick."""
+    if way in (None, "own"):
+        raise OpError(f"{label}.inside: {e}") from None
+    try:
+        make(None)
+    except ValueError:
+        raise OpError(f"{label}.inside: {e}") from None
+    raise OpError(f"{label}.inside: {e}. Built as {way} its walls are thicker. {plain}, or make it wider") from None
+
+
+OWN = 'Give it construction "own" to leave it as it is'
+
+
+def _settle(spec):
+    """Whether everything can be built the way the world is built, said by name where it cannot."""
+    look = spec.get("style") or {}
+    if not look.get("construction"):
+        return
+    try:
+        T.site(spec)
+        return
+    except ValueError as e:
+        first = e
+    for x in spec["buildings"]:
+        make = lambda look: B.Plan(T.dressed(x, look), spec["seed"])
+        try:
+            make(look)
+        except ValueError as e:
+            _narrow(make, f"buildings[{x['id']}]", e, x.get("construction") or look["construction"], OWN)
+    for t in spec["towns"]:
+        make = lambda look: T.site({**spec, "style": look, "layers": [], "buildings": [], "towns": [t]})
+        try:
+            make(look)
+        except ValueError as e:
+            _narrow(make, f"towns[{t['id']}]", e, t.get("construction") or look["construction"], OWN)
+    raise OpError(str(first))
+
+
 class _Buildings(_Kit):
     rules, name, default = B.RULES, "buildings", {**B.DEFAULTS, "at": None}
+    constructions = B.CONSTRUCTIONS
 
     def whole(self, item, label, spec):
         if item["at"] is None and item["join"] is None:
             raise OpError(f"{label} needs at ([x, y], the middle of the building) or join (a socket)")
+        _bare(item)
+        make = lambda way: B.Plan({**item, "construction": way}, spec["seed"])
         try:
-            s = B.Plan(item, spec["seed"])
+            s = make(item.get("construction"))
         except ValueError as e:
-            raise OpError(f"{label}.inside: {e}") from None
+            _narrow(make, label, e, item.get("construction"), "Leave construction out to have its own walls")
         if s.nx * s.ny * s.storeys > MAX_BAYS:
             raise OpError(f"{label} has {s.nx} x {s.ny} bays on {s.storeys} storeys; at most {MAX_BAYS} together")
         if item["join"]:
@@ -204,9 +253,11 @@ class _Towns(_Kit):
     def whole(self, item, label, spec):
         if item["at"] is None:
             raise OpError(f"{label} needs at ([x, y], the middle of the town)")
+        for x in (item, *item["lots"]):
+            _bare(x)
         if item["inside"] or any(o.get("inside") for o in item["lots"]):
-            try:
-                T.site({**spec, "layers": [], "buildings": [], "towns": [item]})
+            try:  # as the town is itself; settle looks at it built the way of the world
+                T.site({**{k: v for k, v in spec.items() if k != "style"}, "layers": [], "buildings": [], "towns": [item]})
             except ValueError as e:
                 raise OpError(f"{label}.inside: {e}") from None
 

@@ -70,6 +70,16 @@ NUM = {
                "size": (0.02, 200), "bloom": (0, 4), "look": (0, G.VERSION), "age": (0, 1), "trunk": (0, 0.8), "wild": (0, 1), "under": "layer", "ground": "bool", "off_path": "bool"},
 }
 LIGHT = {"elevation": (28.0, -5, 90), "direction": (140.0, -360, 360), "strength": (3.5, 0, 100), "warmth": (0.35, 0, 1), "haze": (1.0, 0, 10), "sky": (True,)}  # default, low, high
+PALETTES = M.PALETTES
+# Light and weather for an hour people have a word for. A mood only fills in light and weather, where all of it can be changed further.
+MOODS = {
+    "misty_morning": {"light": {"elevation": 11, "strength": 2.4, "warmth": 0.42, "haze": 6.5, "sky": True}, "weather": None},
+    "golden_evening": {"light": {"elevation": 8, "strength": 3.4, "warmth": 0.85, "haze": 2.2, "sky": True}, "weather": None},
+    "rain_at_dusk": {"light": {"elevation": 4, "strength": 1.4, "warmth": 0.3, "haze": 4, "sky": True}, "weather": {"rain": 0.7, "puddles": 0.6, "wind": 4}},
+    "desert_noon": {"light": {"elevation": 62, "strength": 5, "warmth": 0.22, "haze": 1.4, "sky": True}, "weather": {"wind": 5}},
+    "orbit": {"light": {"elevation": 35, "strength": 6, "warmth": 0, "haze": 0, "sky": "space"}, "weather": None},
+}
+STYLE = ("construction", "palette", "density", "mood")
 NONE_OK = {"level", "rise", "kind", "objects", "weights", "surface", "density", "count", "shore", "slope", "height", "clump", "align", "size", "age", "trunk", "under", "on", "length"}
 
 
@@ -155,7 +165,7 @@ def _changed(old, ask, full=False):
     if not isinstance(ask, dict):
         raise OpError("the description must be an object")
     s = copy.deepcopy(old) if old and not full else M.clean({"hold": old["hold"]} if old else {})
-    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", "water", "weather", *M.LISTS}
+    allowed = {"seed", "season", "light", "size", "resolution", "center", "ground", "hold", "water", "weather", "style", *M.LISTS}
     if set(ask) - allowed:
         raise OpError(f"unknown: {', '.join(sorted(set(ask) - allowed))}. A world takes {', '.join(sorted(allowed))}")
     if "seed" in ask:
@@ -181,6 +191,14 @@ def _changed(old, ask, full=False):
         s["water"] = dict(old["water"])
     if "center" in ask:
         s["center"] = W._pair(ask["center"], "center", -20000, 20000)
+    if "style" in ask:
+        mood = _style(s, ask["style"])
+        if mood:  # what is asked for beside it by name wins
+            row = MOODS[mood]
+            s["light"] = {**{k: v[0] for k, v in LIGHT.items()}, **(s["light"] or {}), **row["light"]}
+            s.pop("weather", None)
+            if row["weather"]:
+                s["weather"] = Y.changed(None, row["weather"])
     if "light" in ask:
         if ask["light"] is None:
             s["light"] = None
@@ -190,8 +208,8 @@ def _changed(old, ask, full=False):
             s["light"] = {**{k: v[0] for k, v in LIGHT.items()}, **(s["light"] or {})}
             for k, v in ask["light"].items():
                 if k == "sky":
-                    if not isinstance(v, bool):
-                        raise OpError("light.sky must be true or false")
+                    if not isinstance(v, bool) and v != "space":
+                        raise OpError('light.sky must be true, false or "space"')
                     s["light"][k] = v
                 else:
                     s["light"][k] = W._num(ask["light"], k, 0, *LIGHT[k][1:])
@@ -304,6 +322,34 @@ def _changed(old, ask, full=False):
         if s[kit.name]:
             kit.settle(s)
     return s
+
+
+def _style(s, ask):
+    """Lay a change of style over a description, and say which mood was asked for."""
+    if ask is None:
+        s.pop("style", None)
+        return None
+    if not isinstance(ask, dict) or set(ask) - set(STYLE):
+        raise OpError(f"style takes {', '.join(STYLE)}")
+    now = dict(s.get("style") or {})
+    for k, v in ask.items():
+        now.pop(k, None)
+        if v is None:
+            continue
+        if k == "density":
+            v = W._num(ask, k, 1.0, *M.THICKER)
+            if v != 1:
+                now[k] = v
+            continue
+        names = {"palette": PALETTES, "mood": MOODS}.get(k) or M.KITS["buildings"].constructions
+        if not isinstance(v, str) or v not in names:
+            raise OpError(f"style.{k} must be one of: {', '.join(names)}")
+        now[k] = v
+    mood = now.pop("mood", None)
+    s.pop("style", None)
+    if now:  # a world without it reads as it did before there was any
+        s["style"] = now
+    return mood
 
 
 def _whole(key, item, label, s):
@@ -1012,7 +1058,7 @@ def _work(args, force=()):
     base = [M.VERSION, spec["seed"], spec["ground"], spec["hills"]]
     if spec["size"]:
         gkey = M.digest(base, [spec[k] for k in ("size", "resolution", "center", "season", "pads", "paths", "ponds", "streams")],
-                        [[b[k] for k in ("id", "from", "to", "width")] for b in spec["bridges"]], [[h["frozen"], h["margin"]] for h in spec["hold"]], *([k, spec[k]] for k in M.KITS if spec[k]))
+                        [[b[k] for k in ("id", "from", "to", "width")] for b in spec["bridges"]], [[h["frozen"], h["margin"]] for h in spec["hold"]], *([k, spec[k]] for k in M.KITS if spec[k]), *M.palette(spec))
         parts.append(Part("ground", "ground", gkey, None, "ground"))
         flow = {w["id"]: w for w in M.waters(spec)}
         for r in spec["ponds"] + spec["streams"]:
@@ -1099,7 +1145,7 @@ def _work(args, force=()):
             total = (made + mine).astype(np.float32).reshape(m["z"].shape)
             land = Land(spec, total.astype(np.float64), *(m[k].astype(np.float32).astype(np.float64) for k in ("shore", "path")))  # as precise as the mesh keeps it, so a later look finds the same
             col = np.ones((n, 4), np.float32)
-            look = _once(M.digest("colour", M.VERSION, spec["seed"], spec["season"], spec["center"], land.z, land.shore, land.path),
+            look = _once(M.digest("colour", M.VERSION, spec["seed"], spec["season"], spec["center"], land.z, land.shore, land.path, *M.palette(spec)),
                          lambda: {"c": M.ground_colour(spec, x, y, land.z, land.shore, land.path, land.slope)})
             col[:, :3] = look["c"].reshape(-1, 3)
             slope = land.slope.astype(np.float32).ravel()
@@ -1146,6 +1192,7 @@ def _work(args, force=()):
         if layer.get("under") and (host is None or host["kind"] not in G.TREES or host is layer):
             raise OpError(f"layers[{layer['id']}].under must be the id of a layer of trees in this world; it has: {', '.join(x['id'] for x in spec['layers'] if x['kind'] in G.TREES and x is not layer) or 'none'}")
     for layer in F.in_order(spec["layers"]):
+        layer = M.as_thick(spec, layer)
         _layer_parts(p, layer, land, there, known, clash, resolve, force)
         F.stand(p, layer, there)
 
@@ -1394,15 +1441,15 @@ def _reasons(p, old):
     p.because = {}
     changed = set()
     if old:
-        for k in ("seed", "season", "light", "ground", "hold"):
-            if p.spec[k] != old[k]:
+        for k in ("seed", "season", "light", "ground", "hold", "style"):
+            if p.spec.get(k) != old.get(k):
                 changed.add(k)
         for k in M.LISTS:
             a, b = ({x["id"]: x for x in s[k]} for s in (old, p.spec))
             changed |= {i for i in a.keys() | b.keys() if a.get(i) != b.get(i)}
     else:
         return
-    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges", *M.KITS) if k != "rings" for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold"}
+    land = {x["id"] for k in ("hills", "pads", "paths", "ponds", "streams", "bridges", *M.KITS) if k != "rings" for s in (old, p.spec) for x in s[k]} | {"seed", "season", "ground", "hold", "style"}
     for i in p.create + list(p.update):
         own = i.split(".")[0]
         if i == "ground":
@@ -1412,7 +1459,7 @@ def _reasons(p, old):
         else:
             why = {"ground"} if set(p.update.get("ground", [])) - {"openings"} and own != "light" else set()
             why |= changed & {x["id"] for x in p.spec["layers"] if x["kind"] in G.TREES} if any(x["id"] == own and F.wild(x) for x in p.spec["layers"]) else set()
-            why |= changed & {"seed", "season"} | {b["id"] for b in p.spec["bridges"] if b["id"] in changed}
+            why |= changed & {"seed", "season", "style"} | {b["id"] for b in p.spec["bridges"] if b["id"] in changed}
         p.because[i] = sorted(why - ({"ground"} if i == "ground" and "ground" not in changed else set()))
 
 
@@ -1453,6 +1500,9 @@ def _put_sky(p, part):
         w.use_nodes = True
         nt = w.node_tree
     nt.nodes.clear()
+    if q["sky"] == "space":
+        _stars(nt)
+        return _new_sky(p, sc, old, w)
     out, bg, sky = (nt.nodes.new(k) for k in ("ShaderNodeOutputWorld", "ShaderNodeBackground", "ShaderNodeTexSky"))
     kinds = [i.identifier for i in sky.bl_rna.properties["sky_type"].enum_items]
     sky.sky_type = "MULTIPLE_SCATTERING" if "MULTIPLE_SCATTERING" in kinds else kinds[0]
@@ -1466,6 +1516,25 @@ def _put_sky(p, part):
     bg.inputs["Strength"].default_value = 0.05 * q["strength"]
     nt.links.new(sky.outputs[0], bg.inputs[0])
     nt.links.new(bg.outputs[0], out.inputs[0])
+    return _new_sky(p, sc, old, w)
+
+
+def _stars(nt):
+    """Black, with stars of different brightness, and a very little light so that shadows are not cut out of the picture."""
+    out, bg = nt.nodes.new("ShaderNodeOutputWorld"), nt.nodes.new("ShaderNodeBackground")
+    at = W._node(nt, "ShaderNodeTexCoord").outputs["Generated"]
+    v = W._node(nt, "ShaderNodeTexVoronoi", {"Vector": at, "Scale": 90.0, "Randomness": 1.0})
+    each = W._node(nt, "ShaderNodeSeparateXYZ", {"Vector": v.outputs["Color"]})
+    size = W._math(nt, "ADD", 0.05, W._math(nt, "MULTIPLY", W._math(nt, "POWER", each.outputs["X"], 6.0), 0.07))
+    on = W._math(nt, "MULTIPLY", W._math(nt, "LESS_THAN", v.outputs["Distance"], size), W._math(nt, "GREATER_THAN", each.outputs["Y"], 0.45))
+    bright = W._math(nt, "ADD", W._math(nt, "MULTIPLY", on, W._math(nt, "ADD", 0.25, W._math(nt, "MULTIPLY", W._math(nt, "POWER", each.outputs["X"], 4.0), 3.0))), 0.0025)
+    tone = W._node(nt, "ShaderNodeCombineXYZ", {"X": W._math(nt, "ADD", 0.8, W._math(nt, "MULTIPLY", each.outputs["Z"], 0.25)), "Y": 0.92, "Z": W._math(nt, "SUBTRACT", 1.1, W._math(nt, "MULTIPLY", each.outputs["Z"], 0.3))})
+    nt.links.new(tone.outputs[0], bg.inputs[0])
+    nt.links.new(bright, bg.inputs["Strength"])
+    nt.links.new(bg.outputs[0], out.inputs[0])
+
+
+def _new_sky(p, sc, old, w):
     p.back.append(lambda: setattr(sc, "world", old))
     sc.world = w
     if old is not None and old.get(TAG) == w[TAG]:
@@ -1961,6 +2030,14 @@ def _still_clear(p, layer, ask, there, clash):
     clash(f"view:{ident}", "hides_your_shot", say + (". A higher trunk keeps the view" if more else ""), ["leave"], [ident, cam.name], covers=round(max(t[1] for t in over), 3), **more)
 
 
+def _in_palette(spec, part):
+    """The same plant in the colours of the world's palette."""
+    for name in M.palette(spec):
+        make, part.key = part.make, M.digest(part.key, "palette", name)
+        part.make = lambda: M.toned(make(), name)
+    return part
+
+
 def _layer_parts(p, layer, land, there, known, clash, resolve, force):
     spec, root = p.spec, p.root
     ident = layer["id"]
@@ -1989,7 +2066,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         grown = F.new(layer)
         for i in range(many) if grown else ():
             how = F.recipe(spec, layer, i)
-            p.parts.append(Part(f"{ident}.{i}", "mesh", F.key(layer, how), lambda h=how: F.grow(h), f"{ident} {i}"))
+            p.parts.append(_in_palette(spec, Part(f"{ident}.{i}", "mesh", F.key(layer, how), lambda h=how: F.grow(h), f"{ident} {i}")))
             p.parts[-1].grown = ident
         if F.is_tree(layer):
             season = spec["season"]
@@ -1999,7 +2076,7 @@ def _layer_parts(p, layer, land, there, known, clash, resolve, force):
         for i in () if grown else range(many):
             seed = M.stream_key(spec["seed"], ident, i) % 1_000_000 // 4 * 4 + i
             key = M.digest(M.VERSION, kind, size, seed, spec["season"] if kind in ("flower", "reed", "blossom", "grass", "broadleaf", "bush", "rock") else "", layer["bloom"] if kind == "blossom" else 1)
-            p.parts.append(Part(f"{ident}.{i}", "mesh", key, lambda k=kind, s=size, q=seed: _plant(k, s, q, spec["season"], layer["bloom"]), f"{ident} {i}"))
+            p.parts.append(_in_palette(spec, Part(f"{ident}.{i}", "mesh", key, lambda k=kind, s=size, q=seed: _plant(k, s, q, spec["season"], layer["bloom"]), f"{ident} {i}")))
     for a in layer["avoid"]:
         if _deleted(root, a["object"]):
             p.notes.append(f"{a['object']}, which {ident} keep away from, was deleted, so that rule rests")

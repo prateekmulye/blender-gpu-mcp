@@ -123,7 +123,29 @@ def _panel(k, xs, zs, thick, holes, mat, tint, inner, lining=None):
     k.add(co, np.vstack(faces), slot=slot, tint=np.vstack(colour))
 
 
-SKIN = {"plaster": "wall", "lattice": "wall", "brick": "brick", "stone": "masonry", "plank": "board"}
+SKIN = {"plaster": "wall", "lattice": "wall", "brick": "brick", "stone": "masonry", "plank": "board", "adobe": "adobe", "panel": "panel"}
+COAT = {"thatch": "straw", "sheet": "sheet", "plate": "panel"}  # what a covering is made of where it is not tiles
+BARE = ("masonry", "plain")  # walls that carry themselves and show no frame
+
+
+def _finished(k, finish):
+    """The same mesh in other materials, where a way of building has its own for wood, stone or tiles."""
+    if not any(m in finish for m in k.mats):
+        return k
+    slot, tint = np.concatenate(k.slot), np.vstack(k.tint).copy()
+    names, to = [], np.zeros(len(k.mats), int)
+    for i, m in enumerate(k.mats):
+        new = finish.get(m, m)
+        new, colour = new if isinstance(new, tuple) else (new, None)
+        here = slot == i
+        if colour is not None and here.any():  # another hue, as light or dark against the rest as it was
+            grey = tint[here] @ [0.2126, 0.7152, 0.0722]
+            tint[here] = np.asarray(colour) * np.clip(grey / max(float(np.median(grey)), 1e-4), 0.6, 1.4)[:, None]
+        if new not in names:
+            names.append(new)
+        to[i] = names.index(new)
+    k.mats, k.slot, k.tint = names, [to[slot]], [tint]
+    return k
 
 
 def wall(p, side, st):
@@ -152,6 +174,9 @@ def wall(p, side, st):
                 z = z1
         return k
     _panel(k, (-end, end), (0, p.high), p.thick, rects, SKIN[s["walls"]], c, inner, "lime" if p.inside else None)
+    if s["frame"] == "plain":  # wooden lintels let into the wall
+        for a, b, _z0, z1 in rects:
+            k.block(a - 0.22, b + 0.22, -0.035, 0.04, z1, z1 + 0.17, "timber", p.colors["wood"])
     if s["frame"] == "masonry":
         t = p.colors["trim"]
         for a, b, z0, z1 in rects:
@@ -196,6 +221,21 @@ def timbers(p, side, st):
     for z, tall in ((w * 0.55, w * 1.1), (p.high - w * 0.6, w * 1.2)):
         k.beam((-half - 0.02, y + deep / 2, z), (half + 0.02, y + deep / 2, z), deep, tall, "timber", _shade(c, *key, z), chamfer=0.07)
     lo, hi = w * 1.1, p.high - w * 1.2
+    if s["frame"] in ("steel", "ribs"):  # a post at every bay line and a rail over every opening, and nothing slanted
+        for i in range(len(x)):
+            px = np.clip(x[i], -half + w / 2, half - w / 2)
+            if s["frame"] == "steel":  # two flanges with a web between them
+                k.block(px - w / 2, px + w / 2, y - 0.045, y - 0.03, lo, hi, "timber", c)
+                k.block(px - 0.012, px + 0.012, y - 0.03, 0.0, lo, hi, "timber", c * 0.8)
+            else:  # a rib that tapers outwards
+                z0, z1 = lo, hi
+                pts = [(px + q * (w / 2 if yy == 0 else w * 0.28), yy, z) for z in (z0, z1) for q, yy in ((-1, 0.0), (-1, -0.17), (1, -0.17), (1, 0.0))]
+                k.add(pts, [(3, 2, 1, 0)[::-1], (4, 5, 6, 7)[::-1], (0, 4, 5, 1)[::-1], (1, 5, 6, 2)[::-1], (2, 6, 7, 3)[::-1]], slot=k.m("timber"), tint=c)
+        for i in range(len(ks)):
+            h = p.opening(side, st, i)
+            if h and h["hi"] + 0.1 < hi and s["frame"] == "steel":
+                k.block(h["at"] - h["w"] / 2 - 0.12, h["at"] + h["w"] / 2 + 0.12, y - 0.03, 0.02, h["hi"], h["hi"] + 0.11, "timber", c)
+        return k
     for i in range(len(x)):
         px = np.clip(x[i], -half + w / 2, half - w / 2)
         k.beam((px, y + deep / 2, lo), (px, y + deep / 2, hi), w, deep, "timber", _shade(c, *key, "post", i), up=np.array([0, 1.0, 0]), chamfer=0.07)
@@ -237,8 +277,10 @@ def frieze(p, side, tall):
     """The strip of wall behind the brackets."""
     k = Kit()
     half, _o, _x, _k = p.side(side, p.storeys - 1)
-    k.block(-half, half, 0.0, 0.1, 0, tall, "wall", p.colors["wall"])
-    k.beam((-half - 0.1, 0.02, tall - 0.24), (half + 0.1, 0.02, tall - 0.24), 0.2, 0.18, "timber", p.colors["wood"])
+    end = half - 0.1 if p.twin and side in ("left", "right") else half  # there are no brackets in front of the corner then
+    k.block(-end, end, 0.0, 0.1, 0, tall, "wall", p.colors["wall"])
+    if p.s["frame"] not in BARE:
+        k.beam((-half - 0.1, 0.02, tall - 0.24), (half + 0.1, 0.02, tall - 0.24), 0.2, 0.18, "timber", p.colors["wood"])
     return k
 
 
@@ -301,6 +343,45 @@ def _pane(k, x0, x1, z0, z1, y, lit, tag):
         k.block(x0, x1, y + 0.05, y + 0.054, z0, z1, "glow", np.array([1.0, 0.50 + 0.1 * r, 0.17 + 0.09 * r]) * (0.55 + 0.6 * r) * lit)
 
 
+def _round(k, z, rings, mat, tint, n=32):
+    """A round thing that faces out of the wall, about a middle z up: radii and depths, one ring after the other."""
+    a = np.arange(n) * math.tau / n
+    co = np.vstack([np.stack([r * np.cos(a), np.full(n, y), z + r * np.sin(a)], -1) for r, y in rings])
+    i, j = (v.ravel() for v in np.meshgrid(np.arange(len(rings) - 1), np.arange(n), indexing="ij"))
+    q = (j + 1) % n
+    k.add(co, np.stack([i * n + j, i * n + q, (i + 1) * n + q, (i + 1) * n + j], -1), slot=k.m(mat), tint=tint)
+
+
+def _disc(k, z, r, y, mat, tint, n=32):
+    a = np.arange(n) * math.tau / n
+    co = np.stack([r * np.cos(a), np.full(n, y), z + r * np.sin(a)], -1)
+    k.add(np.vstack([co, co + [0, 0.008, 0]]), [range(n), range(2 * n - 1, n - 1, -1)], slot=k.m(mat), tint=tint)
+
+
+def _porthole(p, k, w, t, y0, deep, lit, tag):
+    """A round pane in a plate that fills the square hole, held by a raised ring."""
+    c, trim = p.colors["wall"], p.colors["trim"]
+    r, n, z = min(w, t / 2) * 0.86, 32, t / 2
+    a = np.arange(n) * math.tau / n
+    ca, sa = np.cos(a), np.sin(a)
+    out = 1 / np.maximum(np.abs(ca) / w, np.abs(sa) / z)
+    j = np.arange(n)
+    for y, way in ((y0, 1), (deep, -1)):  # the plate, seen from both sides
+        co = np.vstack([np.stack([out * ca, np.full(n, y), z + out * sa], -1), np.stack([r * ca, np.full(n, y), z + r * sa], -1)])
+        f = np.stack([j, (j + 1) % n, (j + 1) % n + n, j + n], -1)
+        k.add(co, f[:, ::way], slot=k.m("panel"), tint=c)
+    _round(k, z, [(r, y0), (r, deep)], "panel", c * 0.8)
+    _round(k, z, [(r * 1.13, y0), (r * 1.11, y0 - 0.05), (r * 1.0, y0 - 0.06), (r * 0.94, y0 - 0.02), (r * 0.94, y0 + 0.07)], "enamel", trim)
+    for i in range(8):
+        u = (i + 0.5) * math.tau / 8
+        at = (r * 1.06 * math.cos(u), y0 - 0.058, z + r * 1.06 * math.sin(u))
+        k.block(at[0] - 0.013, at[0] + 0.013, at[1] - 0.012, at[1], at[2] - 0.013, at[2] + 0.013, "enamel", trim * 0.6)
+    _disc(k, z, r * 0.95, y0 + 0.05, "glass", (0.03, 0.036, 0.04))
+    if lit > 0:
+        q = float(rand(stream_key("lamp", *tag), 0))
+        _disc(k, z, r * 0.95, y0 + 0.1, "glow", np.array([1.0, 0.78 + 0.1 * q, 0.55 + 0.15 * q]) * (0.5 + 0.4 * q) * lit)
+
+
 def window(p, side, st, h):
     """A window in its hole. The origin is the middle of its sill, on the face of the wall."""
     s, k, w, t = p.s, Kit(), h["w"] / 2, h["hi"] - h["lo"]
@@ -329,8 +410,19 @@ def window(p, side, st, h):
                 x = -w + 0.045 + (2 * w - 0.09) * i / n
                 k.block(x - 0.045, x + 0.045, -0.05, 0.06, -h["lo"] + 0.2, 0, "timber", wood)
         return k
-    y = min(deep * 0.45, 0.13)
+    if kit == "porthole":
+        _porthole(p, k, w, t, -0.012, deep, lit, tag)
+        return k
+    y = min(deep * 0.45, 0.13) if kit != "deep" else deep * 0.6
     frame = trim if s["frame"] == "masonry" else wood
+    if kit == "grid":  # many small panes between thin bars
+        frame = p.colors["trim"]
+        _rim(k, -w, w, 0, t, 0.05, y - 0.04, y + 0.04, "enamel", frame)
+        nx, nz = max(2, round(2 * w / 0.42)), max(2, round(t / 0.42))
+        _grid(k, -w + 0.05, w - 0.05, 0.05, t - 0.05, nx, nz, y, 0.026, "enamel", frame, 0.04)
+        _pane(k, -w + 0.05, w - 0.05, 0.05, t - 0.05, y, lit, tag)
+        k.block(-w - 0.08, w + 0.08, -0.08, y, -0.07, 0.0, "masonry", p.colors["stone"])
+        return k
     _rim(k, -w, w, 0, t, 0.06, y - 0.05, y + 0.05, "board", frame)
     if kit == "sash":
         for z0, z1, off in ((0.06, t / 2 + 0.02, 0.0), (t / 2 - 0.02, t - 0.06, -0.03)):
@@ -372,7 +464,15 @@ def door(p, h):
     k, w, t, s = Kit(), h["w"] / 2, h["hi"], p.s
     c, trim = p.colors["wood"], p.colors["trim"]
     deep = max(p.thick, 0.12)
-    frame = trim if s["frame"] == "masonry" else c
+    frame = trim if s["frame"] == "masonry" or h["kit"] == "hatch" else c
+    if h["kit"] == "hatch":  # a raised ring round the opening, its corners cut off
+        g, e = 0.16, 0.3
+        for grow, y in ((g, -0.09), (g * 0.4, -0.14)):
+            o = np.array([(-w - grow, 0.0), (-w - grow, t + grow - e), (-w - grow + e, t + grow), (w + grow - e, t + grow), (w + grow, t + grow - e), (w + grow, 0.0)])
+            i = np.array([(-w, 0.0), (-w, t - 0.02), (-w + 0.02, t), (w - 0.02, t), (w, t - 0.02), (w, 0.0)])
+            pts = np.vstack([np.column_stack([q[:, 0], np.full(6, v), q[:, 1]]) for v in (y, 0.0) for q in (o, i)])
+            j = np.arange(5)
+            k.add(pts, np.vstack([np.stack([j, j + 1, j + 7, j + 6], -1)[:, ::-1], np.stack([j, j + 12, j + 13, j + 1], -1)[:, ::-1], np.stack([j + 6, j + 7, j + 19, j + 18], -1)[:, ::-1]]), slot=k.m("enamel"), tint=trim * (1.0 if y > -0.1 else 0.8))
     k.block(-w, -w + 0.07, -0.03, deep, 0, t, "timber", frame)
     k.block(w - 0.07, w, -0.03, deep, 0, t, "timber", frame)
     k.block(-w + 0.07, w - 0.07, -0.03, deep, t - 0.08, t, "timber", frame)
@@ -448,6 +548,29 @@ def leaf(p, h, n):
         if top < t:
             _rim(k, *sorted((0.0, q * w)), top + 0.02, t, 0.045, y0, y1, "board", p.colors["trim"])
             _pane(k, *sorted((q * 0.045, q * (w - 0.045))), top + 0.065, t - 0.045, 0, 0 if p.inside else p.b["lit"], tag)
+    elif h["kit"] == "steel":  # a flat leaf with two stiffening plates and a small wired pane
+        lo, hi = t * 0.62, t * 0.62 + 0.42
+        for a, b, z, e in ((0, w, z0, lo), (0, w, hi, t), (0, w * 0.3, lo, hi), (w * 0.7, w, lo, hi)):
+            blk(a, b, y0 + 0.006, y1 - 0.006, z, e, "enamel", c)
+        _pane(k, *sorted((q * w * 0.3, q * w * 0.7)), lo, hi, 0, 0 if p.inside else p.b["lit"], tag)
+        for y in ((y0, y0 + 0.006), (y1 - 0.006, y1)):
+            blk(0.06, w - 0.06, *y, z0 + 0.02, z0 + 0.3, "sheet", (0.42, 0.42, 0.41))
+            blk(0.1, w - 0.1, *y, z0 + 0.42, lo - 0.12, "enamel", c * 1.15)
+    elif h["kit"] == "hatch":  # a thick leaf with a raised field, bolts along its edge and a wheel
+        blk(0, w, y0 - 0.02, y1 + 0.02, z0, t, "enamel", c)
+        for y in ((y0 - 0.045, y0 - 0.02), (y1 + 0.02, y1 + 0.045)):
+            for a, b in ((z0 + 0.14, t * 0.45), (t * 0.62, t - 0.14)):
+                blk(0.13, w - 0.13, *y, a, b, "enamel", c * 1.12)
+        y0, y1 = y0 - 0.045, y1 + 0.045
+        a = np.linspace(0, math.tau, 25)
+        for y in (y0 - 0.05, y1 + 0.05):
+            mid = np.array([q * w / 2, y, t * 0.535])
+            k.tube(mid + np.stack([0.15 * np.cos(a), 0 * a, 0.15 * np.sin(a)], -1), np.full(25, 0.014), 8, cap=False, slot=k.m("gilt"), tint=(0.35, 0.36, 0.38))
+            for u in (0, math.pi / 3, 2 * math.pi / 3):
+                d = np.array([math.cos(u), 0, math.sin(u)]) * 0.15
+                k.beam(mid - d, mid + d, 0.018, 0.018, "gilt", (0.35, 0.36, 0.38))
+            k.beam(mid, mid * [1, 0, 1], 0.04, 0.04, "gilt", (0.35, 0.36, 0.38))
+        return k
     else:
         m = max(3, round(w / 0.17))
         for i in range(m):
@@ -574,6 +697,7 @@ def deck(p, form, small):
     """What carries the covering: boards, rafters that show under the eaves, and the boards along the edges."""
     k, c = Kit(), p.colors["wood"]
     under = c * 0.8 if not small else c
+    sweep, coat = form.curve > 0, COAT.get(p.s["cover"], "tile")  # a roof that bends the other way is a vault, without the gilt and close rafters
     cloth = p.s["cover"] == "cloth"
     t = 0.02 if cloth else THICK
     for f in form.faces:
@@ -590,11 +714,11 @@ def deck(p, form, small):
                 tone = np.where(np.tile(stripe, m)[:, None], p.colors["roof"], p.colors["trim"])
                 k.sheet(g, "cloth", tone, flip=True)
             else:
-                k.sheet(g - UP * (0.045 if form.curve else 0.004), "tile" if p.s["cover"] != "thatch" else "straw", p.colors["roof"] * 0.45, flip=True)  # seen only in the joints of the covering
+                k.sheet(g - UP * (0.045 if form.curve else 0.004), coat, p.colors["roof"] * 0.45, flip=True)  # seen only in the joints of the covering
         d0 = f.bands[0]
         n = max(4, min(60, round(d0[2] / 0.3)))
         q = np.linspace(-1, 1, 2 * n + 1) * d0[2]
-        top, z = form.point(f, q, np.zeros(len(q))), 0.02 if not cloth else 0.0
+        top, z = form.point(f, q, np.zeros(len(q))), 0.0 if cloth else 0.02 if not p.twin else -0.02
         if cloth:  # the hanging edge
             drop = 0.2 - 0.07 * np.abs(np.sin(np.arange(len(q)) * math.pi / 2))
             tone = np.where((np.arange(2 * n) // 1 % 2)[:, None], p.colors["roof"], p.colors["trim"])
@@ -602,16 +726,16 @@ def deck(p, form, small):
             back = (form.point(f, q, np.full(len(q), 0.012)) - top) * [1, 1, 0]
             k.sheet(np.stack([top + back, top + back - UP * drop[:, None]]), "cloth", tone, flip=True)
             continue
-        board = 0.2 if not form.curve else 0.17
-        k.sheet(np.stack([top + UP * z, top - UP * board]), "timber", p.colors["trim"] if not form.curve else c)
+        board = 0.2 if not sweep else 0.17
+        k.sheet(np.stack([top + UP * z, top - UP * board]), "timber", p.colors["trim"] if not sweep else c)
         inn = form.point(f, q * (1 - 0.05 / f.half), np.full(len(q), 0.05))
         k.sheet(np.stack([top - UP * board, inn - UP * board]), "timber", c)
         k.sheet(np.stack([inn - UP * board, inn]), "timber", c)
-        if form.curve:
+        if sweep:
             k.sheet(np.stack([top - UP * (board - 0.05) + (top - inn) * 0.35, top - UP * board + (top - inn) * 0.35]), "gilt", p.colors["trim"])
         # rafters, spaced from the middle so that a longer roof keeps the ones it had
-        gap = 0.32 if form.curve else 0.55
-        if p.full or form.curve:
+        gap = 0.32 if sweep else 0.55
+        if p.full or sweep:
             m = int((f.half - 0.1) / gap)
             for i in range(-m, m + 1):
                 x = i * gap
@@ -621,7 +745,7 @@ def deck(p, form, small):
                 ds = np.linspace(0.07, far, 4 if form.curve else 2)
                 pts = form.point(f, np.full(len(ds), x), ds) - UP * (t + 0.05)
                 for u, v in zip(pts[:-1], pts[1:]):
-                    k.beam(u, v, 0.085 if form.curve else 0.09, 0.11, "timber", c, chamfer=0.06)
+                    k.beam(u, v, 0.085 if sweep else 0.09, 0.11, "timber", c, chamfer=0.06)
     # verges: boards that follow the slope at the gable ends
     if form.kind in ("gable", "hipgable", "shed", "lean"):
         for f in form.faces:
@@ -635,7 +759,7 @@ def deck(p, form, small):
                 if form.across:
                     along = np.array([0, along[0], 0])
                 tall = 0.26 if not cloth else 0.05
-                tone = p.colors["trim"] if not form.curve else c
+                tone = p.colors["trim"] if not sweep else c
                 for u, v in zip(e[:-1], e[1:]):
                     k.beam(u - UP * (tall / 2 - 0.03) - along * 0.03, v - UP * (tall / 2 - 0.03) - along * 0.03, 0.06, tall, "timber", tone, chamfer=0.05)
     return k
@@ -651,6 +775,9 @@ def cover(p, form):
         slant = math.sqrt(1 + form.slope ** 2)
         if kind == "barrel":
             _barrel(k, p, form, f, slant, key + fi)
+            continue
+        if kind in ("sheet", "plate"):
+            _ribbed(k, p, form, f, key + fi)
             continue
         wide, show, thick = {"plain": (0.21, 0.19, 0.022), "shingle": (0.19, 0.24, 0.026)}[kind]
         if not p.full:
@@ -757,6 +884,36 @@ def _barrel(k, p, form, f, slant, key):
     k.add(g.reshape(-1, 3), np.vstack([at + [0, 2, 3, 1], at + [2, 4, 5, 3]]), slot=k.m("tile"), tint=np.vstack([tone, tone]))
 
 
+def _ribbed(k, p, form, f, key):
+    """Metal laid up the slope: narrow ribs close together, or wide plates with a raised seam between them."""
+    plate = p.s["cover"] == "plate"
+    gap, wide, tall = (0.92, 0.05, 0.055) if plate else (0.26 if p.full else 0.52, 0.045, 0.034)
+    c, mat, base = p.colors["roof"], COAT[p.s["cover"]], 0.02
+    n = int(f.half / gap) + 1
+    m = max(2, round(f.deep / 0.45)) if form.curve else 2
+    lines_ = np.arange(-n, n + 1) * gap
+    for a, b in zip(lines_[:-1], lines_[1:]):  # one length of metal between two ribs
+        q = np.clip([a, (a + b) / 2, b], -f.half, f.half)
+        if q[2] - q[0] < 1e-6:
+            continue
+        d = f.depth(q)[None] * np.linspace(0, 1, m + 1)[:, None]
+        at = np.broadcast_to(q, d.shape)
+        tone = c * (0.86 + 0.28 * float(rand(key, int(round(a / gap)) + 500)))
+        k.sheet(form.point(f, at, d, base), mat, tone, flip=True)
+        k.sheet(np.stack([form.point(f, at[0], d[0], base), form.point(f, at[0], d[0], -0.03)]), mat, tone * 0.8)
+    q = lines_[np.abs(lines_) < f.half - wide]
+    deep = f.depth(q)
+    q, deep = q[deep > 0.1], deep[deep > 0.1]
+    off, up = np.array([-wide, -wide * 0.55, wide * 0.55, wide]), np.array([0, tall, tall, 0]) + base
+    d = deep[:, None, None] * np.linspace(0, 1, m + 1)[None, :, None]
+    g = form.point(f, np.broadcast_to(q[:, None, None] + off, (len(q), m + 1, 4)), np.broadcast_to(d, (len(q), m + 1, 4)), np.broadcast_to(up, (len(q), m + 1, 4)))
+    i, j, e = (v.ravel() for v in np.meshgrid(np.arange(len(q)), np.arange(m), np.arange(3), indexing="ij"))
+    s = i * (m + 1) * 4 + j * 4 + e
+    k.add(g.reshape(-1, 3), np.stack([s, s + 1, s + 5, s + 4], -1), slot=k.m(mat), tint=c * 1.06)
+    s = np.arange(len(q))[:, None] * (m + 1) * 4
+    k.add(g.reshape(-1, 3), s + [0, 1, 2, 3][::-1], slot=k.m(mat), tint=c * 0.7)
+
+
 def _thatch(p, form):
     """A thick coat of straw with a round, cut edge, and a stitched ridge."""
     k, c = Kit(), p.colors["roof"]
@@ -814,7 +971,7 @@ def ridge(p, form):
     """Caps along the ridge and the hips, with their ornaments on a curved roof."""
     kind = p.s["cover"]
     k, c = Kit(), p.colors["roof"]
-    fancy = kind == "barrel"
+    fancy, coat = kind == "barrel", COAT.get(kind, "tile")
 
     def spin(v):
         v = np.asarray(v, float)
@@ -841,8 +998,8 @@ def ridge(p, form):
                     w = np.linspace(-0.15, math.pi + 0.15, 8)
                     ring = np.stack([0 * w, np.cos(w) * 0.13, np.sin(w) * 0.10], -1)
                     g = np.stack([ring * [1, 1, 1] + [a, 0, top], ring * [1, 0.9, 0.9] + [b, 0, top]])
-                    k.sheet(spin(g), "tile", _shade(c, p.seed, "ridge", i - n // 2, spread=0.4))
-                    k.add(spin(g[0]), [range(7, -1, -1)], slot=k.m("tile"), tint=c * 0.5)
+                    k.sheet(spin(g), coat, _shade(c, p.seed, "ridge", i - n // 2, spread=0.4 if coat == "tile" else 0.1))
+                    k.add(spin(g[0]), [range(7, -1, -1)], slot=k.m(coat), tint=c * 0.5)
     if form.kind in ("hip", "hipgable", "skirt"):
         g = {"hip": form.run, "hipgable": form.turn_in, "skirt": form.run}[form.kind]
         for sx in (-1, 1):
@@ -858,7 +1015,7 @@ def ridge(p, form):
                 else:
                     for i in range(len(pts) - 1):
                         a, b = pts[i] + UP * 0.02, pts[i + 1] + (pts[i + 1] - pts[i]) * 0.1 + UP * 0.02
-                        k.tube(spin([a, b]), [0.12, 0.1], 10, slot=k.m("tile"), tint=_shade(c, p.seed, "hip", sx, sy, i, spread=0.4))
+                        k.tube(spin([a, b]), [0.12, 0.1], 10, slot=k.m(coat), tint=_shade(c, p.seed, "hip", sx, sy, i, spread=0.4))
     if form.kind == "hipgable":  # the ridge that runs down beside the gable
         f0 = form.faces[0]
         x = f0.bands[-1][2] - 0.22
@@ -866,8 +1023,8 @@ def ridge(p, form):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 pts = np.stack([np.full(8, sx * x), sy * (form.C - d), form.z(d, np.full(8, 99.0))], -1)
-                k.tube(spin(pts + UP * 0.1), np.full(8, 0.11), 10, slot=k.m("tile"), tint=c * 0.85)
-                k.tube(spin(pts + UP * 0.22), np.full(8, 0.07), 10, slot=k.m("tile"), tint=c * 1.25)
+                k.tube(spin(pts + UP * 0.1), np.full(8, 0.11), 10, slot=k.m(coat), tint=c * 0.85)
+                k.tube(spin(pts + UP * 0.22), np.full(8, 0.07), 10, slot=k.m(coat), tint=c * 1.25)
     return k
 
 
@@ -916,7 +1073,7 @@ def gable(p, form, sgn):
             co = [(a, y0, 0), (b, y0, 0), (b, y1, 0), (a, y1, 0), (a, y0, za), (b, y0, zb), (b, y1, zb), (a, y1, za)]
             k.add(co, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], slot=k.m("board"), tint=_shade(c, p.seed, "gboard", sgn, i, spread=0.5))
     wood = p.colors["wood"]
-    if s["frame"] != "masonry":
+    if s["frame"] not in BARE:
         w, y = max(s["post"] * 0.9, 0.12) if not timber else 0.14, -0.02
         k.beam((-half, y, foot + w / 2), (half, y, foot + w / 2), 0.13, w, "timber", wood, chamfer=0.07)
         edge = np.array([0, 1.0, 0])
@@ -924,7 +1081,7 @@ def gable(p, form, sgn):
             pts = [(q * v, y, float(np.interp(q * v, t, hi)) - w * 0.62) for v in np.linspace(half * 0.94, 0.0, 9 if form.curve else 2)]
             for a, b in zip(pts[:-1], pts[1:]):
                 k.beam(a, b, w, 0.12, "timber", wood, up=edge, chamfer=0.07)
-        if s["walls"] != "plank" or timber:
+        if s["frame"] not in ("steel", "ribs") and (s["walls"] != "plank" or timber):
             m = max(1, round(half / 0.95))
             for i in range(-m + 1, m):
                 u = half * i / m
@@ -964,21 +1121,64 @@ def flat_roof(p):
     return k
 
 
+def _earth_roof(p):
+    """A flat roof of beams and earth: their round ends stick out under a low, soft-edged wall."""
+    k = Kit()
+    a, c = p.half(p.storeys - 1)
+    z, wood, t = p.plate, p.colors["wood"], max(p.thick, 0.26)
+    mat, tone = SKIN[p.s["walls"]], p.colors["wall"]
+    k.block(-a + t, a - t, -c + t, c - t, z - 0.12, z + 0.1, mat, p.colors["roof"] * 1.1)
+    _low_wall(k, (-a, -c, a, c), t, z, 0.52, mat, tone)
+    n = max(2, round(2 * a / 0.85))
+    for i in range(n):
+        x = -a + 2 * a * (i + 0.5) / n
+        r = 0.075 + 0.02 * B._chance(p.seed, p.id, "beam", i)
+        for y in (-1, 1):
+            k.tube([(x, y * (c - 0.1), z - 0.2), (x, y * (c + 0.34 + 0.08 * B._chance(p.seed, p.id, "end", i, y)), z - 0.2)], [r, r], 10, slot=k.m("timber"), tint=_shade(wood, p.seed, "viga", i, y))
+    return k
+
+
+def _low_wall(k, rect, t, z, tall, mat, tone):
+    """A wall round a flat roof, thinner and rounded towards its top."""
+    x0, y0, x1, y1 = rect
+    rings = []
+    for grow, up in ((0, 0), (0, tall * 0.6), (-0.025, tall * 0.88), (-0.09, tall), (-t + 0.09, tall), (-t + 0.025, tall * 0.88), (-t, tall * 0.6), (-t, 0)):
+        rings.append([(x0 - grow, y0 - grow, z + up), (x1 + grow, y0 - grow, z + up), (x1 + grow, y1 + grow, z + up), (x0 - grow, y1 + grow, z + up)])
+    n = len(rings)
+    i, j = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(4), indexing="ij"))
+    q, u = (j + 1) % 4, (i + 1) % n
+    k.add(np.array(rings).reshape(-1, 3), np.stack([i * 4 + j, i * 4 + q, u * 4 + q, u * 4 + j], -1), slot=k.m(mat), tint=tone)
+
+
+def ledge(p, st):
+    """The terrace that is left where the storey above steps in."""
+    k = Kit()
+    (a, c), (x, y) = p.half(st), p.half(st + 1)
+    z, mat = p.floor + (st + 1) * p.high, SKIN[p.s["walls"]]
+    a, c = a - 0.05, c - 0.05  # clear of the faces of the wall it lies on
+    for r in ((-a, -c, a, -y), (-a, y, a, c), (-a, -y, -x, y), (x, -y, a, y)):
+        k.block(r[0], r[2], r[1], r[3], z - 0.12, z + 0.02, mat, p.colors["roof"])
+    if p.inset > 0.45:
+        _low_wall(k, (-a - 0.05, -c - 0.05, a + 0.05, c + 0.05), 0.2, z, 0.36, mat, p.colors["wall"])
+    return k
+
+
 def chimney(p, form, at=None):
     """A stack through the roof near one end, down to the floor. Its origin is at its foot."""
     k, a = Kit(), 0.36
     c = p.colors["stone"] if p.s["walls"] != "brick" else p.colors["wall"]
     if p.s["cover"] == "plain" and p.s["walls"] == "plaster":
         c = np.array([0.24, 0.10, 0.065])
-    top = form.top() + 0.85 - p.floor
-    if at:  # a stack by an outer wall of a hipped roof need not reach as high as the ridge
+    top = (form.top() + 0.85 if form else p.plate + 1.35) - p.floor
+    if at and form:  # a stack by an outer wall of a hipped roof need not reach as high as the ridge
         top = min(top, float(form.under(*at)) + 2.3 - p.floor)
     k.block(-a, a, -a * 0.85, a * 0.85, 0, top, "masonry", c)
     for g, lo, hi in ((0.05, top - 0.3, top - 0.2), (0.09, top - 0.1, top)):
         k.block(-a - g, a + g, -a * 0.85 - g, a * 0.85 + g, lo, hi, "masonry", c * 1.1)
     k.block(-a * 0.9, a * 0.9, -a * 0.75, a * 0.75, top, top + 0.05, "masonry", c * 0.8)
+    pot = (0.30, 0.12, 0.06) if p.way != "hull" else c * 0.9
     for x in (-0.16, 0.16):
-        k.lathe((x, 0, top), [0.03, 0.05, 0.3, 0.33, 0.37], [0.12, 0.125, 0.095, 0.12, 0.115], 14, "tile", (0.30, 0.12, 0.06))
+        k.lathe((x, 0, top), [0.03, 0.05, 0.3, 0.33, 0.37], [0.12, 0.125, 0.095, 0.12, 0.115], 14, "tile", pot)
     return k
 
 
@@ -1034,6 +1234,8 @@ def parts(p):
     s, out = p.s, []
 
     def put(name, make, at=(0, 0, 0), turn=0.0):
+        if p.finish and name != "collision":
+            make = (lambda raw=make: _finished(raw(), p.finish))
         out.append((name, make, tuple(float(v) for v in at), float(turn)))
 
     def stand(side, x, y, z, out_):
@@ -1059,7 +1261,7 @@ def parts(p):
             here = f"{side}.{level + 1}"
             if s["walls"] != "open":
                 put(f"{here}.wall", lambda side=side, level=level: wall(p, side, level), stand(side, 0, 0, z, far), B.TURN[side])
-            if s["frame"] != "masonry":
+            if s["frame"] not in BARE:
                 put(f"{here}.timbers", lambda side=side, level=level: timbers(p, side, level), stand(side, 0, 0, z, far), B.TURN[side])
             for i, n in enumerate(ks):
                 h = p.opening(side, level, i)
@@ -1102,6 +1304,19 @@ def parts(p):
         for i, x in zip([*nx, nx[-1] + 1], xs):
             put(f"porch.{i}", lambda tall=tall: _porch_post(p, tall), (np.clip(x, -p.w / 2 + 0.1, p.w / 2 - 0.1), -p.d / 2 - p.porch + 0.15, p.floor))
         put("porch.beam", lambda tall=tall: _porch_beam(p, tall), (0, -p.d / 2 - p.porch + 0.15, p.floor + tall))
+    def stack(top):
+        """The chimney, through the roof on top. Built another way it stands where it stood."""
+        form = dict((p.twin or p).roofs()).get("roof")
+        if not s["chimney"] or not form:
+            return
+        x, y = p.w / 2 - 1.1, 0.35 if not form.across else 0.0
+        x, y = (x, y) if not form.across else (0.35, p.d / 2 - 1.1)
+        if form.kind == "hip":
+            x, y = (min(x, form.a - form.c * 0.55), y) if not form.across else (x, min(y, form.a - form.c * 0.55))
+        wall_ = None
+        if p.inside and p.inside.stack:
+            x, y = wall_ = (p.inside.stack["x"], p.inside.stack["y"])
+        put("chimney", lambda: chimney(p, top, wall_ and ((wall_[1], wall_[0]) if top and top.across else wall_)), (x, y, p.floor))
     for name, form in p.roofs():
         put(name + ".frame", lambda form=form, name=name: deck(p, form, name != "roof"))
         if s["cover"] != "cloth":
@@ -1115,17 +1330,14 @@ def parts(p):
                 put(f"gable.{side}", lambda form=form, sgn=sgn: gable(p, form, sgn), stand(side, 0, 0, p.plate, far), B.TURN[side])
         if name == "roof" and form.kind == "shed" and s["walls"] != "open":
             put("back.top", lambda form=form: _high_wall(p, form), stand("back", 0, 0, p.plate, form.c), 180)
-        if name == "roof" and s["chimney"]:
-            x, y = p.w / 2 - 1.1, 0.35 if not form.across else 0.0
-            x, y = (x, y) if not form.across else (0.35, p.d / 2 - 1.1)
-            if form.kind == "hip":
-                x, y = (min(x, form.a - form.c * 0.55), y) if not form.across else (x, min(y, form.a - form.c * 0.55))
-            wall_ = None
-            if p.inside and p.inside.stack:
-                x, y = wall_ = (p.inside.stack["x"], p.inside.stack["y"])
-            put("chimney", lambda form=form: chimney(p, form, wall_ and ((wall_[1], wall_[0]) if form.across else wall_)), (x, y, p.floor))
+        if name == "roof":
+            stack(form)
+    if s["roof"] == "flat" and p.twin:
+        stack(None)
     if s["roof"] == "flat":
-        put("roof.flat", lambda: flat_roof(p))
+        put("roof.flat", lambda: _earth_roof(p) if s["frame"] == "plain" else flat_roof(p))
+    for st_ in range(p.storeys - 1) if p.ledges else ():
+        put(f"ledge{st_ + 1}", lambda st_=st_: ledge(p, st_))
     if s["sign"]:
         _h, far, x, ks = p.side("front", 0)
         i = ks.index(p.door_bay) if p.door_bay in ks else 0

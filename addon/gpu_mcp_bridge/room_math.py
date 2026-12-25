@@ -88,6 +88,7 @@ class Inside:
         ks = p.side("front", 0)[3]
         self.core = ks.index(p.door_bay) if p.door_bay in ks else len(ks) // 2
         self.whole = WHOLE.get(self.style)
+        self.twin = p.twin.inside if p.twin else None  # built another way the rooms stay the same rooms, only their walls are thicker
         self.stair = self._stair(x0, y0, x1, y1) if p.storeys > 1 else None
         self.levels = [self._rooms(st) for st in range(p.storeys)]
         self.stack = self._stack()
@@ -120,6 +121,13 @@ class Inside:
     def _stack(self):
         """Where the chimney stands once there are rooms: against a wall, with its fireplace towards the room."""
         p = self.p
+        if self.twin:
+            c = self.twin.stack
+            if c is None:
+                return None
+            x0, _y0, x1, y1 = self.inner[0]
+            at = {(0, -1): {"y": y1 - 0.306}, (1, 0): {"x": x0 + 0.36}, (-1, 0): {"x": x1 - 0.36}}[c["face"]]
+            return {**c, **at}
         form = dict(p.roofs()).get("roof")
         if not p.s["chimney"] or form is None:
             return None
@@ -167,7 +175,9 @@ class Inside:
     def _rooms(self, st):
         p, core = self.p, self.core
         xs, ys = self.lines(st)
-        if self.whole or p.nx == 1:
+        if self.twin:
+            areas = [r.cells for r in self.twin.levels[st]]
+        elif self.whole or p.nx == 1:
             areas = [(0, p.nx, 0, p.ny)]
         else:
             left, right = (0, core, 0, p.ny), (core + 1, p.nx, 0, p.ny)
@@ -282,6 +292,10 @@ class Inside:
 
     def _name_uses(self):
         p = self.p
+        if self.twin:
+            for r, was in zip(self.rooms(), self.twin.rooms()):
+                r.use = was.use
+            return
         given = dict(p.b.get("rooms") or {})
         for st, rooms in enumerate(self.levels):
             first = self.first(st)[0]
