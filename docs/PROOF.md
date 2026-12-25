@@ -40,7 +40,7 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 ## Where the runs were made
 
-- **linux-cpu**: 132 tests, 256 min in total. 93 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 38 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
+- **linux-cpu**: 132 tests, 260 min in total. 93 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 38 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores, Cycles on CPU, Blender 5.3.0; 1 on Linux, Ubuntu 24.04.5 LTS, Intel(R) Xeon(R) Processor @ 2.80GHz, 4 cores, Cycles on CPU, Blender 5.3.0.
 - **mac-metal**: 3 tests, 0 min in total. macOS 27.2.1, Apple M5 Pro, 15 cores, Cycles on METAL, Blender 5.3.0.
 
 <a id="core"></a>
@@ -458,11 +458,11 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 | <a id="editable-more-blossom-changes-no-branch-and-moves-no-blossom"></a>More blossom changes no branch and moves no blossom that was there | linux-cpu: holds | [`plants`](../tests/plants.py#L154) |
 | <a id="editable-the-same-seed-gives-the-same-plant-to-the"></a>The same seed gives the same plant, to the last bit, in another session of Blender | linux-cpu: holds | [`plants`](../tests/plants.py#L180) |
 | <a id="editable-a-branch-cut-by-hand-stays-cut-when-the"></a>A branch cut by hand stays cut when the tree blossoms more | linux-cpu: holds | [`plants`](../tests/plants.py#L214) |
-| <a id="editable-a-tree-that-would-hide-the-shot-is-asked"></a>A tree that would hide the shot is asked about first, and the way out it offers works | linux-cpu: holds | [`plants`](../tests/plants.py#L322) |
-| <a id="editable-when-the-water-rises-the-reeds-move-out-with"></a>When the water rises, the reeds move out with its edge | linux-cpu: 22.4 (limit: over 19.3) | [`plants`](../tests/plants.py#L448) |
-| <a id="editable-when-the-water-rises-there-is-less-dry-grass"></a>When the water rises, there is less dry grass | linux-cpu: 9,339 (limit: under 9,708) | [`plants`](../tests/plants.py#L453) |
-| <a id="editable-when-the-water-rises-the-trees-far-from-it"></a>When the water rises, the trees far from it stay where they were | linux-cpu: 20 (limit: at least 19.4) | [`plants`](../tests/plants.py#L461) |
-| <a id="editable-grown-crowns-leave-each-other-room-across-kinds-of"></a>Grown crowns leave each other room, across kinds of tree | linux-cpu: 0.0214 (limit: at least -0.0001) | [`plants`](../tests/plants.py#L471) |
+| <a id="editable-a-tree-that-would-hide-the-shot-is-asked"></a>A tree that would hide the shot is asked about first, and the way out it offers works | linux-cpu: holds | [`plants`](../tests/plants.py#L395) |
+| <a id="editable-when-the-water-rises-the-reeds-move-out-with"></a>When the water rises, the reeds move out with its edge | linux-cpu: 22.4 (limit: over 19.3) | [`plants`](../tests/plants.py#L521) |
+| <a id="editable-when-the-water-rises-there-is-less-dry-grass"></a>When the water rises, there is less dry grass | linux-cpu: 9,339 (limit: under 9,708) | [`plants`](../tests/plants.py#L526) |
+| <a id="editable-when-the-water-rises-the-trees-far-from-it"></a>When the water rises, the trees far from it stay where they were | linux-cpu: 20 (limit: at least 19.4) | [`plants`](../tests/plants.py#L534) |
+| <a id="editable-grown-crowns-leave-each-other-room-across-kinds-of"></a>Grown crowns leave each other room, across kinds of tree | linux-cpu: 0.0214 (limit: at least -0.0001) | [`plants`](../tests/plants.py#L544) |
 | <a id="editable-in-a-film-shot-a-world-is-changed-around"></a>In a film shot, a world is changed around linked shrines, an animated crane with a library override and a moving camera: links, overrides, keys, places and frame range read the same afterwards | linux-cpu: holds | [`film_e2e`](../tests/film_e2e.py#L47) |
 | <a id="editable-changing-a-shot-never-writes-to-the-asset-files"></a>Changing a shot never writes to the asset files it links to | linux-cpu: holds | [`film_e2e`](../tests/film_e2e.py#L77) |
 | <a id="editable-the-ground-under-two-linked-shrines-stays-exactly-where"></a>The ground under two linked shrines stays exactly where it was when the stream beside them moves | linux-cpu: holds | [`film_e2e`](../tests/film_e2e.py#L78) |
@@ -1320,25 +1320,25 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 
 | Claim | Measured | Test |
 |---|---|---|
-| <a id="world_styles-a-world-built-in-six-other-ways-keeps-its"></a>A world built in six other ways keeps its ground to the byte, its path, the place, size and storeys of every house, and the artist's own prop | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L254) |
-| <a id="world_styles-doors-and-windows-stay-in-their-bays-when-a"></a>Doors and windows stay in their bays when a place is built another way: the middle of each moves by less than 45 cm | linux-cpu: 0.14 (limit: under 0.45) | [`world_styles`](../tests/world_styles.py#L259) |
-| <a id="world_styles-thick-walls-leave-every-door-and-window-open-also"></a>Thick walls leave every door and window open, also at the narrow top of a pagoda, in all six ways of building | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L268) |
+| <a id="world_styles-a-world-built-in-six-other-ways-keeps-its"></a>A world built in six other ways keeps its ground to the byte, its path, the place, size and storeys of every house, and the artist's own prop | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L286) |
+| <a id="world_styles-doors-and-windows-stay-in-their-bays-when-a"></a>Doors and windows stay in their bays when a place is built another way: the middle of each moves by less than 45 cm | linux-cpu: 0.14 (limit: under 0.45) | [`world_styles`](../tests/world_styles.py#L291) |
+| <a id="world_styles-thick-walls-leave-every-door-and-window-open-also"></a>Thick walls leave every door and window open, also at the narrow top of a pagoda, in all six ways of building | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L300) |
 | <a id="world_styles-taking-the-way-of-building-away-again-gives-back"></a>Taking the way of building away again gives back the first scene, byte for byte | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L119) |
-| <a id="world_styles-what-was-said-about-one-building-wins-over-the"></a>What was said about one building wins over the style of the place, and a building kept as it is does not change at all | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L303) |
-| <a id="world_styles-a-single-house-also-one-in-a-town-can"></a>A single house, also one in a town, can be built its own way and given back to the style of the place | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L325) |
-| <a id="world_styles-where-thick-walls-leave-too-little-room-nothing-changes"></a>Where thick walls leave too little room, nothing changes, and the way out that the refusal names works | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L419) |
-| <a id="world_styles-another-palette-changes-colours-only-every-point-of-every"></a>Another palette changes colours only: every point of every mesh stays where it is | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L435) |
-| <a id="world_styles-in-every-palette-a-path-is-at-least-1"></a>In every palette a path is at least 1.4 times as bright or as dark as the land beside it | linux-cpu: 1.49 (limit: over 1.4) | [`world_styles`](../tests/world_styles.py#L454) |
-| <a id="world_styles-ground-painted-by-hand-stays-painted-under-another-palette"></a>Ground painted by hand stays painted under another palette | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L464) |
-| <a id="world_styles-a-thinner-planting-is-some-of-the-same-plants"></a>A thinner planting is some of the same plants in the same places | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L485) |
-| <a id="world_styles-a-mood-sets-light-and-weather-and-touches-nothing"></a>A mood sets light and weather and touches nothing else | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L547) |
+| <a id="world_styles-what-was-said-about-one-building-wins-over-the"></a>What was said about one building wins over the style of the place, and a building kept as it is does not change at all | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L335) |
+| <a id="world_styles-a-single-house-also-one-in-a-town-can"></a>A single house, also one in a town, can be built its own way and given back to the style of the place | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L357) |
+| <a id="world_styles-where-thick-walls-leave-too-little-room-nothing-changes"></a>Where thick walls leave too little room, nothing changes, and the way out that the refusal names works | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L451) |
+| <a id="world_styles-another-palette-changes-colours-only-every-point-of-every"></a>Another palette changes colours only: every point of every mesh stays where it is | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L467) |
+| <a id="world_styles-in-every-palette-a-path-is-at-least-1"></a>In every palette a path is at least 1.4 times as bright or as dark as the land beside it | linux-cpu: 1.49 (limit: over 1.4) | [`world_styles`](../tests/world_styles.py#L486) |
+| <a id="world_styles-ground-painted-by-hand-stays-painted-under-another-palette"></a>Ground painted by hand stays painted under another palette | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L496) |
+| <a id="world_styles-a-thinner-planting-is-some-of-the-same-plants"></a>A thinner planting is some of the same plants in the same places | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L517) |
+| <a id="world_styles-a-mood-sets-light-and-weather-and-touches-nothing"></a>A mood sets light and weather and touches nothing else | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L586) |
 | <a id="world_styles-a-building-painted-by-colour-alone-really-changes-on"></a>A building painted by colour alone really changes on screen, and goes back | linux-cpu: 0.483 (limit: over 0.476) | [`world_styles`](../tests/world_styles.py#L115) |
 | <a id="world_styles-a-street-with-an-artist-s-own-keyed-prop"></a>A street with an artist's own keyed prop and a lamp pushed aside goes from brick to clay, in the saved file read in plain Blender: the prop is the same, houses move by under 5 mm and doors by under 3 cm | linux-cpu: 0.0014 (limit: under 0.005) | [`world_styles_e2e`](../tests/world_styles_e2e.py#L100) |
 | <a id="world_styles-back-in-its-first-style-every-part-of-that"></a>Back in its first style, every part of that street is what it was, to the last point | linux-cpu: holds | [`world_styles_e2e`](../tests/world_styles_e2e.py#L119) |
 | <a id="world_styles-buildings-outside-a-town-are-each-walked-to-and"></a>Buildings outside a town are each walked to, and a thing put before one of their doors is named | linux-cpu: holds | [`buildings`](../tests/buildings.py#L338) |
 | <a id="world_styles-a-colour-that-light-and-shade-push-past-white"></a>A colour that light and shade push past white is not taken for paint of the artist's: it changes with the style and comes back | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L127) |
 | <a id="world_styles-moss-that-somebody-painted-on-a-stone-stays-when"></a>Moss that somebody painted on a stone stays when the season and the style change, while the stone's own colour still follows | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L193) |
-| <a id="world_styles-a-wall-painted-by-hand-is-not-made-again"></a>A wall painted by hand is not made again in another shape without asking first | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L223) |
+| <a id="world_styles-a-wall-painted-by-hand-is-not-made-again"></a>A wall painted by hand is not made again in another shape without asking first | linux-cpu: holds | [`world_styles`](../tests/world_styles.py#L255) |
 
 ## The tests
 
@@ -1355,17 +1355,17 @@ What `run` does for each test, if you prefer to type it yourself.
 | `blender_parts` | `python3 tests/blender_parts.py target/release/blender-gpu-mcp` | 2026-12-25 08:52 UTC, 3 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/blender_parts.log) |
 | `blind_trials` | `python3 tests/blind_trials.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:52 UTC, 13 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/blind_trials.log) |
 | `brushes` | `python3 tests/brushes.py target/release/blender-gpu-mcp` | 2026-12-25 08:52 UTC, 14 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/brushes.log) |
-| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-25 11:51 UTC, 169 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
+| `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-25 13:00 UTC, 199 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:27 UTC, 103 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-25 08:52 UTC, 7 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
 | `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-25 09:43 UTC, 78 s, commit `f768ae7f`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-25 11:58 UTC, 1 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
+| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-25 13:13 UTC, 1 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
 | `caves` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/caves.py` | 2026-12-25 09:57 UTC, 113 s, commit `971c1c9f`, [output](../tests/proof/runs/linux-cpu/caves.log) |
 | `caves_e2e` | `python3 tests/caves_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:28 UTC, 28 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/caves_e2e.log) |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:55 UTC, 121 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `copies_e2e` | `python3 tests/copies_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:53 UTC, 31 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/copies_e2e.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-25 11:57 UTC, 1 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-25 11:57 UTC, 0 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-25 13:11 UTC, 0 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-25 13:11 UTC, 0 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-25 09:00 UTC, 418 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-25 08:55 UTC, 27 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:55 UTC, 16 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
@@ -1376,10 +1376,10 @@ What `run` does for each test, if you prefer to type it yourself.
 | `draft_quality` | `python3 tests/draft_quality.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:56 UTC, 25 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/draft_quality.log) |
 | `dragon` | `python3 tests/dragon.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:57 UTC, 41 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/dragon.log) |
 | `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:00 UTC, 174 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
-| `ecology` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/ecology.py` | 2026-12-25 11:55 UTC, 127 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/ecology.log) |
-| `ecology_e2e` | `python3 tests/ecology_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:26 UTC, 28 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/ecology_e2e.log) |
-| `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-25 11:52 UTC, 38 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/editable.log) |
-| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:22 UTC, 415 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
+| `ecology` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/ecology.py` | 2026-12-25 12:58 UTC, 147 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/ecology.log) |
+| `ecology_e2e` | `python3 tests/ecology_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 12:59 UTC, 28 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/ecology_e2e.log) |
+| `editable` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/editable.py` | 2026-12-25 12:55 UTC, 39 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/editable.log) |
+| `editable_e2e` | `python3 tests/editable_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 13:09 UTC, 529 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/editable_e2e.log) |
 | `editorial` | `python3 tests/editorial.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:01 UTC, 67 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/editorial.log) |
 | `effects_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/effects_blender.py` | 2026-12-25 09:01 UTC, 34 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/effects_blender.log) |
 | `engines` | `python3 tests/engines.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:04 UTC, 214 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/engines.log) |
@@ -1402,8 +1402,8 @@ What `run` does for each test, if you prefer to type it yourself.
 | `jobs` | `python3 tests/jobs.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:11 UTC, 178 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/jobs.log) |
 | `keeps` | `python3 tests/keeps.py run target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:22 UTC, 752 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/keeps.log) |
 | `keys_pictures` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/keys_pictures.py` | 2026-12-25 09:10 UTC, 5 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/keys_pictures.log) |
-| `kits` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/kits.py` | 2026-12-25 11:54 UTC, 52 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/kits.log) |
-| `kits_e2e` | `python3 tests/kits_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:26 UTC, 9 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/kits_e2e.log) |
+| `kits` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/kits.py` | 2026-12-25 12:57 UTC, 58 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/kits.log) |
+| `kits_e2e` | `python3 tests/kits_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 12:59 UTC, 9 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/kits_e2e.log) |
 | `layout` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/layout.py` | 2026-12-25 09:57 UTC, 42 s, commit `971c1c9f`, [output](../tests/proof/runs/linux-cpu/layout.log) |
 | `layout_e2e` | `python3 tests/layout_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:29 UTC, 12 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/layout_e2e.log) |
 | `level_e2e` | `python3 tests/level_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:34 UTC, 34 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/level_e2e.log) |
@@ -1432,7 +1432,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `people_e2e` | `python3 tests/people_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:29 UTC, 50 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/people_e2e.log) |
 | `picture_e2e` | `python3 tests/picture_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:16 UTC, 40 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/picture_e2e.log) |
 | `plain_edits` | `python3 tests/plain_edits.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:16 UTC, 4 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/plain_edits.log) |
-| `plants` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/plants.py` | 2026-12-25 11:51 UTC, 213 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/plants.log) |
+| `plants` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/plants.py` | 2026-12-25 12:56 UTC, 262 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/plants.log) |
 | `playback_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/playback_blender.py` | 2026-12-25 09:16 UTC, 5 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/playback_blender.log) |
 | `precise_check` | `python3 tests/precise_check.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:16 UTC, 1 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/precise_check.log) |
 | `real_footage` | `python3 tests/real_footage.py target/release/blender-gpu-mcp` | 2026-12-25 09:20 UTC, 267 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/real_footage.log) |
@@ -1460,7 +1460,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:25 UTC, 144 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-25 09:23 UTC, 2 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:25 UTC, 127 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-25 11:57 UTC, 7 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-25 13:11 UTC, 6 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
 | `traffic` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/traffic.py` | 2026-12-25 09:56 UTC, 53 s, commit `971c1c9f`, [output](../tests/proof/runs/linux-cpu/traffic.log) |
 | `traffic_e2e` | `python3 tests/traffic_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:29 UTC, 36 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/traffic_e2e.log) |
 | `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:31 UTC, 115 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/undo.log) |
@@ -1472,9 +1472,9 @@ What `run` does for each test, if you prefer to type it yourself.
 | `water` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water.py` | 2026-12-25 09:58 UTC, 45 s, commit `971c1c9f`, [output](../tests/proof/runs/linux-cpu/water.log) |
 | `water_e2e` | `python3 tests/water_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:27 UTC, 53 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/water_e2e.log) |
 | `water_looks` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/water_looks.py` | 2026-12-25 09:28 UTC, 44 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/water_looks.log) |
-| `weather` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/weather.py` | 2026-12-25 11:53 UTC, 64 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/weather.log) |
+| `weather` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/weather.py` | 2026-12-25 12:56 UTC, 68 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/weather.log) |
 | `workspaces` | `python3 tests/workspaces.py target/release/blender-gpu-mcp` | 2026-12-25 09:33 UTC, 243 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/workspaces.log) |
-| `world_styles` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py` | 2026-12-25 11:53 UTC, 141 s, commit `1dbd9737`, [output](../tests/proof/runs/linux-cpu/world_styles.log) |
-| `world_styles_e2e` | `python3 tests/world_styles_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 11:26 UTC, 23 s, commit `8950f2e7`, [output](../tests/proof/runs/linux-cpu/world_styles_e2e.log) |
+| `world_styles` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/world_styles.py` | 2026-12-25 12:54 UTC, 150 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/world_styles.log) |
+| `world_styles_e2e` | `python3 tests/world_styles_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 12:59 UTC, 23 s, commit `ef98d877`, [output](../tests/proof/runs/linux-cpu/world_styles_e2e.log) |
 | `worlds` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/worlds.py` | 2026-12-25 09:33 UTC, 262 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/worlds.log) |
 | `worlds_e2e` | `python3 tests/worlds_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:29 UTC, 11 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/worlds_e2e.log) |

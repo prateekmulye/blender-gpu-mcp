@@ -213,6 +213,38 @@ class Paint(Case):
         np.testing.assert_array_equal(field(part("oaks.0"), "shade"), v)
         self.assertGreater(field(part("oaks.1"), "shade")[field(part("oaks.1"), "leaf", 1, "value") > 0][:, 0].mean(), 0.9 * field(part("oaks.1"), "shade")[field(part("oaks.1"), "leaf", 1, "value") > 0][:, 1].mean())
 
+    def test_paint_very_close_to_the_made_colour_is_still_yours(self):
+        """A light touch may come near what the next season would have brought. It is somebody's all the same."""
+        make(**LAND, season="spring", layers=[{"id": "stones", "kind": "rock", "count": 12}])
+        o = part("stones.0")
+        v = field(o, "cover")
+        v[:, :3] = E.MOSS["summer"]
+        v[:, 2] += 0.01
+        o.data.attributes["cover"].data.foreach_set("color", v.ravel())
+        v = field(o, "cover").copy()
+        for ask in ({"season": "summer", "style": {"palette": "asphalt"}}, {"season": "summer", "style": {"palette": None}}, {"season": "winter"}, {"season": "autumn", "style": {"palette": "sand"}}):
+            change(**ask)
+            np.testing.assert_array_equal(field(part("stones.0"), "cover"), v, str(ask))
+
+    def test_a_wall_painted_nearly_as_it_was_is_still_yours(self):
+        self.home(colors={"wall": "#808080"})
+        o = part("a.front.1.wall")
+        v = field(o, "tint")
+        v[:, 0] += 0.012
+        o.data.attributes["tint"].data.foreach_set("color", v.ravel())
+        v = field(o, "tint").copy()
+        for c in ("#838383", "#828080", "#2050c0"):
+            call("building_make", id="a", colors={"wall": c}, walls="brick" if c == "#828080" else "plaster")
+            np.testing.assert_array_equal(field(part("a.front.1.wall"), "tint"), v, c)
+
+    def test_undo_of_a_style_leaves_no_paint_behind_that_counts_as_yours(self):
+        make(**LAND, season="spring", layers=[{"id": "stones", "kind": "rock", "count": 12}, {"id": "oaks", "kind": "oak", "count": 4}])
+        change(style={"palette": "sand"}, season="summer")
+        apply(undo=True)
+        r = change(style={"palette": "asphalt"}, season="winter")
+        self.assertTrue(r["changed"], r)
+        self.assertEqual([n for n in r["notes"] if "paint" in n], [])
+
     def test_a_wall_painted_by_hand_is_not_made_again_without_a_word(self):
         self.home()
         o = part("a.front.1.wall")
@@ -494,6 +526,13 @@ class Density(Case):
         self.assertGreater(len(self.standing("turf")), 1.2 * n)
         change(style={"density": 0})
         self.assertEqual((len(self.standing("turf")), len(self.standing("oaks"))), (0, 5))
+
+    def test_no_plants_means_none_also_where_few_were_asked_for(self):
+        """One candidate of this land has a rank so low that the smallest density still takes it."""
+        make(size=16000, resolution=129, seed=2, ground={"relief": 0}, layers=[{"id": "turf", "kind": "grass", "density": 1e-6, "spacing": 500}], style={"density": 0})
+        self.assertEqual(len(self.standing("turf")), 0)
+        change(style=None)
+        self.assertGreater(len(self.standing("turf")), 20)
 
     def test_no_plants_means_none_also_in_a_wood_with_years(self):
         wood = {"layers": [{"id": "pines", "kind": "pine", "density": 0.03, "spacing": 3}], "ecology": [{"id": "wood", "year": 60, "start": "bare", "seeds": 10}]}

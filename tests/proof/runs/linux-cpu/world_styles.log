@@ -29,13 +29,15 @@ What the wood looked like is remembered while Blender is open, and may not be ta
 test_a_plant_moved_by_hand_stays (__main__.Density.test_a_plant_moved_by_hand_stays) ... ok
 test_fewer_are_some_of_the_same (__main__.Density.test_fewer_are_some_of_the_same) ... ok
 test_no_plants_means_none_also_in_a_wood_with_years (__main__.Density.test_no_plants_means_none_also_in_a_wood_with_years) ... ok
+test_no_plants_means_none_also_where_few_were_asked_for (__main__.Density.test_no_plants_means_none_also_where_few_were_asked_for)
+One candidate of this land has a rank so low that the smallest density still takes it. ... ok
 test_none_and_more (__main__.Density.test_none_and_more) ... ok
 test_a_mood_sets_light_and_weather_and_nothing_else (__main__.Mood.test_a_mood_sets_light_and_weather_and_nothing_else) ... ok
 test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved (__main__.Mood.test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved)
 A dry mood takes the weather away, and with it what somebody set by hand, so the plan has to say it and be about that. ... ok
 test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an_add_on_from_before_styles_stops_at_a_styled_world)
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 01:04.469  render           | Saved: 'TMP/tmpimg5i8i_/sky.png'
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 01:01.902  render           | Saved: 'TMP/tmpxi3uzutb/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -46,10 +48,14 @@ test_a_new_colour_reaches_the_wall_and_goes_back (__main__.Paint.test_a_new_colo
 test_a_season_reaches_every_plant (__main__.Paint.test_a_season_reaches_every_plant) ... ok
 test_a_wall_painted_by_hand_is_not_made_again_without_a_word (__main__.Paint.test_a_wall_painted_by_hand_is_not_made_again_without_a_word) ... ok
 test_a_wall_painted_by_hand_stays_painted (__main__.Paint.test_a_wall_painted_by_hand_stays_painted) ... ok
+test_a_wall_painted_nearly_as_it_was_is_still_yours (__main__.Paint.test_a_wall_painted_nearly_as_it_was_is_still_yours) ... ok
 test_another_material_on_the_same_shape_arrives (__main__.Paint.test_another_material_on_the_same_shape_arrives) ... ok
 test_leave_and_protect_hold_for_paint_too (__main__.Paint.test_leave_and_protect_hold_for_paint_too) ... ok
 test_moss_painted_by_hand_stays_and_the_stone_under_it_still_follows (__main__.Paint.test_moss_painted_by_hand_stays_and_the_stone_under_it_still_follows)
 A stone has two paints: its own colour and what lies on it. Each is somebody's own or ours for itself. ... ok
+test_paint_very_close_to_the_made_colour_is_still_yours (__main__.Paint.test_paint_very_close_to_the_made_colour_is_still_yours)
+A light touch may come near what the next season would have brought. It is somebody's all the same. ... ok
+test_undo_of_a_style_leaves_no_paint_behind_that_counts_as_yours (__main__.Paint.test_undo_of_a_style_leaves_no_paint_behind_that_counts_as_yours) ... ok
 test_a_path_can_be_seen_in_every_palette (__main__.Palette.test_a_path_can_be_seen_in_every_palette) ... ok
 test_only_colours_change (__main__.Palette.test_only_colours_change) ... ok
 test_painted_ground_stays_painted (__main__.Palette.test_painted_ground_stays_painted) ... ok
@@ -60,10 +66,14 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 140.042s
+Ran 45 tests in 148.521s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
