@@ -8,48 +8,48 @@ test_objects_that_share_a_motion_stay_put (__main__.Keys.test_objects_that_share
 test_one_bone_one_setting_and_a_light (__main__.Keys.test_one_bone_one_setting_and_a_light) ... ok
 test_twice_as_long_passes_the_same_places (__main__.Keys.test_twice_as_long_passes_the_same_places) ... ok
 test_a_gap_is_named (__main__.Pictures.test_a_gap_is_named) ... ok
-test_a_picture_in_a_material_is_named_and_swapped (__main__.Pictures.test_a_picture_in_a_material_is_named_and_swapped) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_a_picture_in_a_material_is_named_and_swapped (__main__.Pictures.test_a_picture_in_a_material_is_named_and_swapped) ... ./addon/gpu_mcp_bridge/ops.py:1695: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
-test_loop_starts_again (__main__.Pictures.test_loop_starts_again) ... 00:03.123  render           | Saved: 'TMP/tmp1uir8y8y/look.png'
-00:03.269  render           | Saved: 'TMP/tmp1uir8y8y/look.png'
-00:03.415  render           | Saved: 'TMP/tmp1uir8y8y/look.png'
-00:03.556  render           | Saved: 'TMP/tmp1uir8y8y/look.png'
+test_loop_starts_again (__main__.Pictures.test_loop_starts_again) ... 00:03.260  render           | Saved: 'TMP/tmp5mqtbmt_/look.png'
+00:03.359  render           | Saved: 'TMP/tmp5mqtbmt_/look.png'
+00:03.475  render           | Saved: 'TMP/tmp5mqtbmt_/look.png'
+00:03.595  render           | Saved: 'TMP/tmp5mqtbmt_/look.png'
 ok
-test_movie_plays_and_tells_its_speed (__main__.Pictures.test_movie_plays_and_tells_its_speed) ... 00:03.693  cycles           | WARNING CUEW initialization failed: Error opening the library
-00:03.694  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
-./addon/gpu_mcp_bridge/ops.py:2135: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
+test_movie_plays_and_tells_its_speed (__main__.Pictures.test_movie_plays_and_tells_its_speed) ... 00:03.690  cycles           | WARNING CUEW initialization failed: Error opening the library
+00:03.691  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+./addon/gpu_mcp_bridge/ops.py:2191: DeprecationWarning: 'Scene.compositing_node_group' is expected to be removed in Blender 6.0
   comp = getattr(scene, "compositing_node_group", None) if r.use_compositing else None
-00:03.828  render           | Video append frame 1
-00:03.946  render           | Video append frame 2
-00:04.048  render           | Video append frame 3
-00:04.228  render           | Video append frame 4
-./addon/gpu_mcp_bridge/ops.py:2201: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7f8e1bcf41b0>
+00:03.962  render           | Video append frame 1
+00:04.170  render           | Video append frame 2
+00:04.386  render           | Video append frame 3
+00:04.559  render           | Video append frame 4
+./addon/gpu_mcp_bridge/ops.py:2258: ResourceWarning: unclosed scandir iterator <posix.ScandirIterator object at 0x7fd5521d4f30>
   if not os.path.isdir(folder) or not any(e.is_file() and e.stat().st_size for e in os.scandir(folder)):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./addon/gpu_mcp_bridge/render_scope.py:72: DeprecationWarning: 'Scene.use_nodes' is expected to be removed in Blender 6.0
   out[p.identifier] = _plain(getattr(owner, p.identifier))
-00:04.469  render           | Saved: 'TMP/tmpatovk6_y/look.png'
-00:04.593  render           | Saved: 'TMP/tmpatovk6_y/look.png'
-00:04.757  render           | Saved: 'TMP/tmpatovk6_y/look.png'
-00:04.891  render           | Saved: 'TMP/tmpatovk6_y/look.png'
-00:05.030  render           | Saved: 'TMP/tmpatovk6_y/look.png'
-00:05.182  render           | Saved: 'TMP/tmpatovk6_y/look.png'
+00:04.839  render           | Saved: 'TMP/tmp608eqcvm/look.png'
+00:05.041  render           | Saved: 'TMP/tmp608eqcvm/look.png'
+00:05.227  render           | Saved: 'TMP/tmp608eqcvm/look.png'
+00:05.383  render           | Saved: 'TMP/tmp608eqcvm/look.png'
+00:05.519  render           | Saved: 'TMP/tmp608eqcvm/look.png'
+00:05.669  render           | Saved: 'TMP/tmp608eqcvm/look.png'
 ok
-test_numbered_pictures_play_from_their_frame (__main__.Pictures.test_numbered_pictures_play_from_their_frame) ... 00:05.375  render           | Saved: 'TMP/tmpatcy4tyj/look.png'
-00:05.427  render           | Saved: 'TMP/tmpatcy4tyj/look.png'
-00:05.480  render           | Saved: 'TMP/tmpatcy4tyj/look.png'
-00:05.576  render           | Saved: 'TMP/tmpatcy4tyj/look.png'
-00:05.680  render           | Saved: 'TMP/tmpatcy4tyj/look.png'
-00:05.752  render           | Saved: 'TMP/tmpatcy4tyj/look.png'
+test_numbered_pictures_play_from_their_frame (__main__.Pictures.test_numbered_pictures_play_from_their_frame) ... 00:05.875  render           | Saved: 'TMP/tmpkl34tteo/look.png'
+00:05.979  render           | Saved: 'TMP/tmpkl34tteo/look.png'
+00:06.039  render           | Saved: 'TMP/tmpkl34tteo/look.png'
+00:06.128  render           | Saved: 'TMP/tmpkl34tteo/look.png'
+00:06.300  render           | Saved: 'TMP/tmpkl34tteo/look.png'
+00:06.502  render           | Saved: 'TMP/tmpkl34tteo/look.png'
 ok
-test_only_the_named_object_and_slot_change (__main__.Pictures.test_only_the_named_object_and_slot_change) ... ./addon/gpu_mcp_bridge/ops.py:1666: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+test_only_the_named_object_and_slot_change (__main__.Pictures.test_only_the_named_object_and_slot_change) ... ./addon/gpu_mcp_bridge/ops.py:1695: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
 test_what_is_not_named_stays (__main__.Timeline.test_what_is_not_named_stays) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 4.338s
+Ran 16 tests in 5.263s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

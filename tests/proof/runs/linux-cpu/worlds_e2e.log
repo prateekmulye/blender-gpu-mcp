@@ -34,8 +34,8 @@ ok  terrain_query: {"bounds":[[-600,-600],[600,600]],"cell_size":4.6875,"flat_sp
 ok  world_report: {"bounds":[[-622.6215,-621.9905,-502.9531],[622.6876,622.9149,162.7828]],"complete":true,"farthest_from_camera":1868.6488,"instances":15645,"instances_drawn":15
 ok  add_light: {"energy":4,"name":"Sun"}
 ok  set_world: {"changed":{"color":[[0.05,0.05,0.05],[0.5,0.65,0.9]],"strength":[1,0.8]},"world":"World"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"world.png","samples":4,"seconds":1
-ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179814
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"world.png","samples":4,"seconds":0
+ok  export_model: {"asset":{"budget":{"pass":true,"problems":[],"profile":"web"},"collider":"none","coordinates":{"forward":"+Z","units":"meters","up":"+Y"},"created_unix":179819
 ok  delete_object: {"deleted":true,"name":"Forest","type":"MESH","undo":"checkpoint {\"action\":\"undo\"} brings it back"}
 ok  delete_object: {"deleted":true,"name":"Town Buildings","similar_names_left":["Town Blocks","Town Parks","Town Streets","Town Kerbs"],"type":"MESH","undo":"checkpoint {\"action
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"bare.png","samples":4,"seconds":0.

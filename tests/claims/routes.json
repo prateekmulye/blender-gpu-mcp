@@ -88,5 +88,20 @@
   "claim": "A world from a newer version of the add-on is left alone instead of losing what this version does not know",
   "test": "tests/routes.py",
   "line": "self.assertEqual(root[E.BOOK], text)"
+ },
+ {
+  "claim": "Where two roads meet, the corners between them are paved and round",
+  "test": "tests/routes.py",
+  "line": "self.assertIsNotNone(top, f\"no road {far} m past the corner\")"
+ },
+ {
+  "claim": "No kerb and no step runs across the mouth of a road: less than 25 mm between points 5 cm apart",
+  "test": "tests/routes.py",
+  "line": "self.assertLess(np.abs(np.diff(z)).max(), 0.025)"
+ },
+ {
+  "claim": "Two roads that lie on each other are no error, and it is said that nothing of the second shows",
+  "test": "tests/routes.py",
+  "line": "self.assertTrue(any(\"thin\" in n and \"wide\" in n for n in got[\"notes\"]), got[\"notes\"])  # it is said that nothing of it shows"
  }
 ]

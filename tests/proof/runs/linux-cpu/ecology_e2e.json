@@ -1,0 +1,39 @@
+{
+ "suite": "tests/ecology_e2e.py",
+ "command": "python3 tests/ecology_e2e.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
+ "date": "2026-12-25 09:00 UTC",
+ "seconds": 26,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "8a809b890f39164f",
+ "product": "1a06223189fc6630",
+ "calls": 11,
+ "refused": 1,
+ "claims": [
+  {
+   "claim": "Through the server, in a file saved by plain Blender: a tree moved by hand stays and grows on, a felled one stays away",
+   "line": "assert fact[\"moved_tree_off_by_m\"] < 1e-4 and fact[\"moved_tree_grew\"] > 1.05 and not fact[\"felled_came_back\"], fact",
+   "times": 1,
+   "checks": [
+    {
+     "what": "fact['moved_tree_off_by_m']",
+     "measured": 0.0,
+     "is": "<",
+     "limit": 0.0001
+    },
+    {
+     "what": "fact['moved_tree_grew']",
+     "measured": 6.33679,
+     "is": ">",
+     "limit": 1.05
+    }
+   ]
+  }
+ ]
+}

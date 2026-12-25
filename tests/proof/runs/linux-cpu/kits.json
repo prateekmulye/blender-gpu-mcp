@@ -1,0 +1,170 @@
+{
+ "suite": "tests/kits.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/kits.py",
+ "date": "2026-12-25 09:11 UTC",
+ "seconds": 66,
+ "commit": "475e616ce19e",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b9125353bb7740b6",
+ "product": "1a06223189fc6630",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A world with hills, a road, a trail, a pond, a house, a cave, cars, people, fish, birds and an ageing wood comes out of a kit with every placed thing in the same spot, to a millimeter",
+   "line": "self.assertEqual(placed(), there)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Its ground is the same to the last digit",
+   "line": "np.testing.assert_array_equal(ground(), land)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A model from a kit keeps its size in meters within 0.1 mm",
+   "line": "np.testing.assert_allclose(o.dimensions, (0.4, 0.4, 2.0), atol=1e-4)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "When a kit is refused, the scene stays as it was",
+   "line": "self.assertEqual(scene_look(), before)",
+   "times": 49,
+   "checks": [
+    {
+     "what": "scene_look()",
+     "measured": [],
+     "is": "==",
+     "limit": []
+    }
+   ]
+  },
+  {
+   "claim": "When a kit is refused, no file is added to the project",
+   "line": "self.assertEqual(files(self.ws), had)",
+   "times": 49,
+   "checks": [
+    {
+     "what": "files(self.ws)",
+     "measured": [
+      "inbox",
+      "inbox/kit.json",
+      "inbox/parts",
+      "inbox/parts/Post.glb",
+      "inbox/parts/drawing.json",
+      "inbox/parts/tile.png",
+      "inbox/parts/world.json"
+     ],
+     "is": "==",
+     "limit": [
+      "inbox",
+      "inbox/kit.json",
+      "inbox/parts",
+      "inbox/parts/Post.glb",
+      "inbox/parts/drawing.json",
+      "inbox/parts/tile.png",
+      "inbox/parts/world.json"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A file changed after the maker packed it is found",
+   "line": "self.assertIn(\"not the file\", self.refused(\"tile\"))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Damage in a kit cannot be waved through",
+   "line": "self.assertFalse(stop[\"you_may_accept\"])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A kit with a part that has no license stops and asks",
+   "line": "self.assertIn(\"license\", self.refused(\"license:\"))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A kit cannot be saved without a license",
+   "line": "self.assertFalse((self.ws / \"kits\").exists())",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A model in the wrong unit is told before it is used",
+   "line": "self.assertIn(\"100 times\", self.stops()[\"size:Post\"][\"say\"])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A kind of part this version does not know is left out, told and never run",
+   "line": "self.assertIn(\"python/1\", used[\"skipped\"][0][\"say\"])",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A version of a kit is never written over",
+   "line": "self.assertEqual(tree(self.ws / \"kits\"), before)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Changing the world made from a kit does not change the kit",
+   "line": "self.assertEqual(tree(self.ws / \"kits/posts/v0001\"), installed)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "What a kit cannot hold is listed when it is saved",
+   "line": "self.assertTrue(any(\"Bench\" in n for n in got[\"left_out\"]), got)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A hand-drawn curved path keeps its shape within 15 cm with at most 64 points",
+   "line": "self.assertLess(np.abs(np.interp(40 * t - 20, p[:, 0], p[:, 1]) - 6 * np.sin(7 * t)).max(), 0.15)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(np.interp(40 * t - 20, p[:, 0], p[:, 1]) - 6 * np.sin(7 * t)).max()",
+     "measured": 0.0934148,
+     "is": "<",
+     "limit": 0.15
+    }
+   ]
+  },
+  {
+   "claim": "Drawing one line again changes only that thing in the world",
+   "line": "self.assertEqual(list(got[\"change\"]), [\"ponds\"])",
+   "times": 1,
+   "checks": [
+    {
+     "what": "list(got['change'])",
+     "measured": [
+      "ponds"
+     ],
+     "is": "==",
+     "limit": [
+      "ponds"
+     ]
+    }
+   ]
+  },
+  {
+   "claim": "A model from somebody else cannot change the values other tools and the artist keep on the scene",
+   "line": "self.assertEqual(dict(scene.items()), had)",
+   "times": 3,
+   "checks": []
+  }
+ ]
+}

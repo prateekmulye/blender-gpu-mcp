@@ -75,14 +75,17 @@ def pick(folder, known):
                 continue
             thin = len(c["args"]) < min(2, len(known[c["tool"]]["args"]))
             ran.setdefault(c["tool"], {})[thin, len(text), text] = {"example": c["args"], "gives": c["gives"]}
-    best = {t: calls[min(calls)] for t, calls in ran.items()}
-    out = dict(best)
-    for t, calls in ran.items():
-        # an example that opens "job0" is no use after one that made "subject"
-        before = best.get(known[t]["needs"], {}).get("example", {}).get("name")
-        same = [r for r, c in calls.items() if before is not None and c["example"].get("name") == before]
-        if same:
-            out[t] = calls[min(same)]
+    out = {}
+
+    def choose(t, waiting=()):
+        """An example that opens "job0" is no use after one that made "subject", so the tool before it chooses first."""
+        if t not in out and t in ran and t not in waiting:
+            choose(known[t]["needs"], (*waiting, t))
+            before = out.get(known[t]["needs"], {}).get("example", {}).get("name")
+            same = [r for r, c in ran[t].items() if before is not None and c["example"].get("name") == before]
+            out[t] = ran[t][min(same or ran[t])]
+    for t in ran:
+        choose(t)
     return out
 
 
@@ -105,13 +108,29 @@ def collect(exe, folder=None):
     return "{\n" + ",\n".join(f"{json.dumps(t)}: {json.dumps(r, ensure_ascii=False)}" for t, r in out.items()) + "\n}\n"
 
 
+OURS = lambda k: re.fullmatch(r"[a-z][a-z0-9_]*", k)  # a name that this add-on gives to a field
+
+
+def plain(schema):
+    """The same schema without fields that are names of things in the scene: one written before that was looked at."""
+    out = dict(schema)
+    if "items" in out:
+        out["items"] = plain(out["items"])
+    if "properties" in out:
+        if all(map(OURS, out["properties"])):
+            out["properties"] = {k: plain(v) for k, v in out["properties"].items()}
+        else:
+            del out["properties"]
+    return out
+
+
 def merge(shapes):
     """One schema that every one of these values fits. Null fits everywhere: many fields are null when there is nothing to say."""
     types = {t for s in shapes for t in ([s["type"]] if isinstance(s["type"], str) else s["type"])}
     out = {"type": sorted(types | {"null"})}
     keys = [set(s["properties"]) for s in shapes if "properties" in s]
-    # Only a record has fields to name. Where the keys differ they may be names of things in the scene.
-    if keys and keys[0] and all(k == keys[0] for k in keys):
+    # Only a record has fields to name. Where the keys differ, or do not look like ours, they may be names of things in the scene.
+    if keys and keys[0] and all(k == keys[0] for k in keys) and all(map(OURS, keys[0])):
         out["properties"] = {k: merge([s["properties"][k] for s in shapes if "properties" in s]) for k in sorted(keys[0])}
     items = [i for s in shapes for i in s.get("items", [])]
     if items:
@@ -134,7 +153,7 @@ def answers(folder):
 def reply(shapes):
     fields, always = {}, None
     for s in shapes:
-        named = {k: v for k, v in s.get("properties", {}).items() if re.fullmatch(r"[a-z][a-z0-9_]*", k)}
+        named = {k: v for k, v in s.get("properties", {}).items() if OURS(k)}
         for k, v in named.items():
             fields.setdefault(k, []).append(v)
         always = set(named) if always is None else always & set(named)
@@ -165,6 +184,7 @@ def replies(folder):
                         total += 1
                         told += fits(v, rest[k])
     kept = json.loads(REPLIES.read_text(encoding="utf-8"))
+    kept = {t: {**r, "fields": {k: plain(v) for k, v in r["fields"].items()}} for t, r in kept.items()}
     made = kept | {t: reply([s for shapes in by.values() for s in shapes]) for t, by in seen.items()}
     text = ",\n".join(f"{json.dumps(t)}: {json.dumps(made[t], ensure_ascii=False, separators=(',', ':'))}" for t in sorted(made))
     REPLIES.write_text("{\n" + text + "\n}\n", encoding="utf-8")

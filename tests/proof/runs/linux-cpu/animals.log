@@ -1,0 +1,45 @@
+test_a_frame_opened_alone_is_the_same_as_in_a_row (__main__.AnyFrame.test_a_frame_opened_alone_is_the_same_as_in_a_row) ... 00:02.268  blend            | Read blend: "TMP/tmpyf41nkmp/a.blend"
+ok
+test_another_frame_rate_only_changes_which_moments_are_seen (__main__.AnyFrame.test_another_frame_rate_only_changes_which_moments_are_seen) ... ok
+test_a_flock_stays_together (__main__.Artist.test_a_flock_stays_together) ... ok
+test_a_moved_pond_takes_them_along (__main__.Artist.test_a_moved_pond_takes_them_along) ... ok
+test_a_perch_that_moves_takes_them_along (__main__.Artist.test_a_perch_that_moves_takes_them_along) ... ok
+test_a_rail_bent_with_a_shape_key_is_where_they_stand (__main__.Artist.test_a_rail_bent_with_a_shape_key_is_where_they_stand) ... ok
+test_a_repainted_bird_grows_in_both_its_shapes (__main__.Artist.test_a_repainted_bird_grows_in_both_its_shapes) ... ok
+test_a_reshaped_body_is_worn_by_all (__main__.Artist.test_a_reshaped_body_is_worn_by_all) ... ok
+test_a_way_bent_by_hand_is_followed_and_kept (__main__.Artist.test_a_way_bent_by_hand_is_followed_and_kept) ... ok
+test_another_speed_alone_is_seen (__main__.Artist.test_another_speed_alone_is_seen) ... ok
+test_awake_only_between_two_moments (__main__.Artist.test_awake_only_between_two_moments) ... ok
+test_fish_ask_also_when_the_other_water_is_near (__main__.Artist.test_fish_ask_also_when_the_other_water_is_near) ... ok
+test_fish_asked_for_where_there_is_no_water_say_where_they_went (__main__.Artist.test_fish_asked_for_where_there_is_no_water_say_where_they_went) ... ok
+test_fish_whose_pond_is_taken_away_do_not_move_elsewhere_without_a_word (__main__.Artist.test_fish_whose_pond_is_taken_away_do_not_move_elsewhere_without_a_word) ... ok
+test_one_more_leaves_the_others_where_they_swim (__main__.Artist.test_one_more_leaves_the_others_where_they_swim) ... ok
+test_removed_animals_leave_nothing_and_undo_brings_them_back (__main__.Artist.test_removed_animals_leave_nothing_and_undo_brings_them_back) ... ok
+test_the_cost_counts_what_is_drawn (__main__.Artist.test_the_cost_counts_what_is_drawn) ... ok
+test_the_same_pond_elsewhere_has_its_fish_there (__main__.Artist.test_the_same_pond_elsewhere_has_its_fish_there) ... ok
+test_what_does_not_concern_them_leaves_them_alone (__main__.Artist.test_what_does_not_concern_them_leaves_them_alone) ... ok
+test_what_you_added_to_their_ways_is_asked_about (__main__.Artist.test_what_you_added_to_their_ways_is_asked_about) ... ok
+test_feet_hold_still_from_touching_down_to_leaving (__main__.Birds.test_feet_hold_still_from_touching_down_to_leaving) ... ok
+test_they_fly_clear_of_ground_and_water_and_come_back (__main__.Birds.test_they_fly_clear_of_ground_and_water_and_come_back) ... ok
+test_they_keep_apart (__main__.Birds.test_they_keep_apart) ... ok
+test_they_stand_on_the_rail (__main__.Birds.test_they_stand_on_the_rail) ... ok
+test_they_turn_no_faster_than_a_bird_can (__main__.Birds.test_they_turn_no_faster_than_a_bird_can) ... ok
+test_wings_beat_in_the_air_and_are_folded_on_the_rail (__main__.Birds.test_wings_beat_in_the_air_and_are_folded_on_the_rail) ... ok
+test_every_point_stays_in_the_water_for_96_frames (__main__.Fish.test_every_point_stays_in_the_water_for_96_frames) ... ok
+test_no_two_touch_fins_and_all (__main__.Fish.test_no_two_touch_fins_and_all) ... ok
+test_tails_beat_on_their_own (__main__.Fish.test_tails_beat_on_their_own) ... ok
+test_the_body_keeps_its_length (__main__.Fish.test_the_body_keeps_its_length) ... ok
+test_the_surface_faces_out (__main__.Fish.test_the_surface_faces_out) ... ok
+test_there_are_as_many_as_asked (__main__.Fish.test_there_are_as_many_as_asked) ... ok
+test_they_swim_head_first_and_do_not_jump (__main__.Fish.test_they_swim_head_first_and_do_not_jump) ... ok
+test_a_pond_too_small_says_how_many_fit (__main__.Refuses.test_a_pond_too_small_says_how_many_fit) ... ok
+test_a_wrong_perch_and_wrong_values_are_named (__main__.Refuses.test_a_wrong_perch_and_wrong_values_are_named) ... ok
+test_no_water_is_a_question_before_anything_changes (__main__.Refuses.test_no_water_is_a_question_before_anything_changes) ... ok
+test_water_taken_by_others_is_named_as_the_reason (__main__.Refuses.test_water_taken_by_others_is_named_as_the_reason) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 32.265s
+
+OK
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: Saved as "a.blend"

@@ -237,6 +237,21 @@ def behind(spec, ends, x, y):
     return out
 
 
+def before_mouth(spec, line):
+    """Whether the first and the last point of a road or path lie on the level ground before a mouth, or in it."""
+    out = [False, False]
+    if not spec.get("caves"):
+        return out
+    ends = np.asarray(line, float)[[0, -1]]
+    for q in found(spec).values():
+        for face, way in q["mouths"]:
+            near = flat(spec, q["c"]) + 3
+            d, at = M.to_line(*ends.T, q["line"], q["s"], near)
+            for k in np.flatnonzero((d < near) & ((at - face) * way < 1)):
+                out[k] = True
+    return out
+
+
 # ---------------------------------------------------------------- the hole in the ground
 
 def _window(land, q, at, reach):

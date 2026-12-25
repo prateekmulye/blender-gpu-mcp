@@ -1,0 +1,37 @@
+{
+ "suite": "tests/views_e2e.py",
+ "tools": {
+  "add_light": {
+   "ok": 1,
+   "refused": 0
+  },
+  "add_primitive": {
+   "ok": 6,
+   "refused": 0
+  },
+  "job": {
+   "ok": 2,
+   "refused": 0
+  },
+  "list_objects": {
+   "ok": 2,
+   "refused": 0
+  },
+  "reset_scene": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 6,
+   "refused": 0
+  },
+  "transform": {
+   "ok": 2,
+   "refused": 0
+  },
+  "view_render": {
+   "ok": 5,
+   "refused": 3
+  }
+ }
+}

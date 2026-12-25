@@ -164,8 +164,9 @@ def canopy_key(p, layer):
     return [[c["id"], M.digest(c["co"].astype(np.float32), c["wide"].astype(np.float32))] for c in p.canopy] if wild(layer) else []
 
 
-def close(x, y, tx, ty, reach):
-    """Every pair of a place and a tree that are within reach of each other, and how far apart they are."""
+def close(x, y, tx, ty, reach, each=None, most=None):
+    """Every pair of a place and a tree that are within reach of each other, and how far apart they are. each: how far each
+    tree reaches, where that differs. More pairs than most are refused before they fill the memory."""
     if not len(x) or not len(tx):
         return np.zeros(0, int), np.zeros(0, int), np.zeros(0)
     x0, y0 = min(x.min(), tx.min()), min(y.min(), ty.min())
@@ -175,19 +176,25 @@ def close(x, y, tx, ty, reach):
     home = (ux + 1) * wide + uy + 1
     by = np.argsort(home, kind="stable")
     home = home[by]
-    first, second, far = [], [], []
+    first, second, far, found = [], [], [], 0
     for a in (-1, 0, 1):
         for b in (-1, 0, 1):
             cell = (cx + 1 + a) * wide + cy + 1 + b
             lo, hi = np.searchsorted(home, cell, "left"), np.searchsorted(home, cell, "right")
             many = hi - lo
-            i = np.repeat(np.arange(len(x)), many)
-            j = by[np.arange(len(i)) - np.repeat(np.cumsum(many) - many, many) + np.repeat(lo, many)]
-            d = np.hypot(x[i] - tx[j], y[i] - ty[j])
-            ok = d < reach
-            first.append(i[ok])
-            second.append(j[ok])
-            far.append(d[ok])
+            part = np.cumsum(many) // 4_000_000  # so many at a time
+            for k in np.split(np.arange(len(x)), np.flatnonzero(np.diff(part)) + 1):
+                n = many[k]
+                i = np.repeat(k, n)
+                j = by[np.arange(len(i)) - np.repeat(np.cumsum(n) - n, n) + np.repeat(lo[k], n)]
+                d = np.hypot(x[i] - tx[j], y[i] - ty[j])
+                ok = d < (reach if each is None else each[j])
+                first.append(i[ok])
+                second.append(j[ok])
+                far.append(d[ok])
+                found += len(first[-1])
+                if most is not None and found > most:
+                    raise ValueError("the plants stand too close together for this much land")
     return np.concatenate(first), np.concatenate(second), np.concatenate(far)
 
 

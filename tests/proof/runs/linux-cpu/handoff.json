@@ -1,9 +1,9 @@
 {
  "suite": "tests/handoff.py",
  "command": "python3 tests/handoff.py target/release/blender-gpu-mcp \"$(mktemp -d)\"",
- "date": "2026-12-24 21:32 UTC",
- "seconds": 147,
- "commit": "71d92cb5f5bf",
+ "date": "2026-12-25 20:19 UTC",
+ "seconds": 137,
+ "commit": "e584360d764d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "ce983dbcaff5ca47",
- "product": "43cf9887634954bf",
+ "product": "dd894de4818211a4",
  "calls": 164,
  "refused": 3,
  "claims": [
@@ -23,7 +23,7 @@
    "checks": [
     {
      "what": "good['frames']['start']['structure_kept']",
-     "measured": 0.9445,
+     "measured": 0.9423,
      "is": ">",
      "limit": 0.8
     }
@@ -36,7 +36,7 @@
    "checks": [
     {
      "what": "bad['frames']['start']['structure_kept']",
-     "measured": 0.2693,
+     "measured": 0.2696,
      "is": "<",
      "limit": 0.5
     }

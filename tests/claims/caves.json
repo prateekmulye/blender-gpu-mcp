@@ -60,7 +60,7 @@
   "line": "self.assertEqual([c[\"kind\"] for c in got[\"conflicts\"]], [\"sharp_turn\"], got[\"conflicts\"])"
  },
  {
-  "claim": "A road or path runs up to a mouth without digging away the hill above it: the rock over the cave stays as thick as it was",
+  "claim": "A road or path runs up to a mouth without digging away the hill above it: where the rock over the cave is thinnest it stays as thick as it was",
   "test": "tests/caves.py",
   "line": "self.assertEqual(state(\"den\")[\"rock_above_m\"], above, kind)  # the hill over the mouth was not dug away for it"
  },
@@ -68,5 +68,15 @@
   "claim": "A tunnel whose two mouths lie too far apart in height to be walked is asked about",
   "test": "tests/caves.py",
   "line": "self.assertEqual([c[\"kind\"] for c in got], [\"too_steep\"], got)"
+ },
+ {
+  "claim": "A gravel road that ends before a cave gets lost in the earth: at its very end nothing of it stands out, and there is no straight edge",
+  "test": "tests/caves.py",
+  "line": "self.assertEqual(rows[:2].sum(), 0)  # nothing of it stands out at its very end"
+ },
+ {
+  "claim": "People and cars stand on the earth where the gravel fades, within 3.5 and 4.5 cm",
+  "test": "tests/caves.py",
+  "line": "self.assertGreater(min(low), -deep, kind)"
  }
 ]

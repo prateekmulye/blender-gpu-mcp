@@ -487,7 +487,12 @@ def _step(v):
     now = time.monotonic()
     dt, v.ticked = min(now - v.ticked, 0.1), now
     if v.film:
-        wait = v.film.step()
+        try:
+            wait = v.film.step()
+        except Exception as e:  # noqa: BLE001 - the picture is lost, not the view
+            print("the render goes on without being shown:", f"{type(e).__name__}: {e}", flush=True)
+            v.film.back()
+            wait = None
         if wait is not None:
             v.changed = v.changed and now  # the marks and the way back to the whole scene wait as well
             return wait
@@ -644,8 +649,12 @@ def _stage(window, plain=False):
 def _before_save(path, *_):
     """The file that is saved opens as an ordinary Blender, not as this bare view."""
     v = _v
-    spot = _spot() if v is not None and v.own else None
-    if spot is None or ".bgmcp" in str(path).replace("\\", "/").split("/"):
+    if v is None or ".bgmcp" in str(path).replace("\\", "/").split("/"):
+        return
+    if v.film:
+        v.film.back()  # or the file would open with the picture's editor
+    spot = _spot() if v.own else None
+    if spot is None:
         return
     w, a, r, _s = spot
     if w.screen.show_fullscreen:
@@ -688,6 +697,9 @@ def close():
     if spot is not None and not v.own:
         with bpy.context.temp_override(window=spot[0]):
             bpy.ops.wm.window_close()
+    for w in bpy.context.window_manager.windows:
+        if TAG in w.screen:
+            del w.screen[TAG]  # or the next view would take this window for its own
 
 
 # ---- drawing

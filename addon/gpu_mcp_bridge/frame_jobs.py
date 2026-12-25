@@ -186,15 +186,11 @@ def render(sc, args, paths, prefix):
         todo = [f for f in todo if f not in job.done]
         played = Playback(sc)
 
-        last = None
-
         def shoot(f):
-            nonlocal last
             played.to(f)
             sc.frame_start = sc.frame_end = f
             r.filepath = os.path.join(job.dir, os.path.basename(prefix))
-            yield {"animation": True}, {"at": min(len(job.done) + 1, len(frames)), "of": len(frames), "made": job.newest(last)}
-            last = f
+            yield {"animation": True}, {"at": min(len(job.done) + 1, len(frames)), "of": len(frames), "made": lambda: job.newest(f)}
 
         for i, f in enumerate(todo):
             stop_here(ready + i, len(frames))

@@ -12,6 +12,12 @@
  {"claim": "Stopping a sequence by hand keeps its finished pictures", "test": "tests/live_render.py", "line": "check(\"the finished pictures are kept\""},
  {"claim": "When Blender ends in the middle of a sequence in the open window, the same call makes only the missing pictures", "test": "tests/live_render.py", "line": "check(\"the same call makes only the missing pictures\""},
  {"claim": "After a crash in the open window, no older picture of a sequence is taken over once the artist has changed something", "test": "tests/live_render.py", "line": "check(\"no older picture is taken over after a change by hand\""},
- {"claim": "When the assistant leaves during a render, the window finishes the current picture and shows the scene again", "test": "tests/live_render.py", "line": "check(\"when the assistant leaves, the render ends after the current picture and the scene comes back\""},
- {"claim": "A picture rendered in the open window has the same pixels as one rendered without a window", "test": "tests/live_render.py", "line": "check(\"the file is the same as without a window\""}
+ {"claim": "When the assistant leaves during a sequence, the window finishes the current picture and shows the scene again", "test": "tests/live_render.py", "line": "check(\"when the assistant leaves, the render ends after the current picture and the scene comes back\""},
+ {"claim": "A picture rendered in the open window has the same pixels as one rendered without a window", "test": "tests/live_render.py", "line": "check(\"the file is the same as without a window\""},
+ {"claim": "A video that is being rendered ends at once when the assistant leaves, and no half of it stays", "test": "tests/live_render.py", "line": "check(\"a video ends at once when the assistant leaves, and no half of it stays\""},
+ {"claim": "One Esc stops a sequence also when its pictures follow each other fast", "test": "tests/live_render.py", "line": "check(\"one Esc is enough, also when pictures follow each other fast\""},
+ {"claim": "Closing or changing the live view during a sequence neither stops it nor leaves its settings on the scene", "test": "tests/live_render.py", "line": "check(f\"a sequence is finished and the scene keeps its settings when {what}\""},
+ {"claim": "A file saved while a finished render is shown opens with Blender's usual layout", "test": "tests/live_render.py", "line": "check(\"a file saved while the finished picture is shown opens with Blender's usual layout\""},
+ {"claim": "A picture that can't be written is told as that, and not as stopped by the artist", "test": "tests/live_render.py", "line": "check(\"a picture that can't be written is not taken for an Esc\""},
+ {"claim": "Showing renders in the open window can be turned off", "test": "tests/live_render.py", "line": "check(\"showing renders can be turned off\""}
 ]

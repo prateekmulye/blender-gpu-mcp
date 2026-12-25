@@ -287,6 +287,58 @@ class Yours(unittest.TestCase):
         torn = open_edges(ground(), rock())
         self.assertEqual(len(torn), 0, torn[:4])
 
+    def pull(self, by):
+        o = ground()
+        co = np.empty(len(o.data.vertices) * 3, np.float32)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        by(co)
+        o.data.vertices.foreach_set("co", co.ravel())
+        o.data.update()
+
+    def torn_at_the_mouth(self):
+        at = np.array(state("den")["mouths"][0]["at"])[:2]
+        return [e for e in open_edges(ground(), rock()) if math.dist(e[0][:2], at) < 12]
+
+    def test_a_rim_nobody_touched_stays_where_most_of_the_ground_was_pulled(self):
+        fresh(caves=[CAVE])
+
+        def most(co):
+            co[co[:, 0] > -22, 1] += 0.2
+        self.pull(most)
+        change(light={"elevation": 30})
+        torn = self.torn_at_the_mouth()
+        self.assertEqual(len(torn), 0, torn[:4])
+
+    def test_a_ground_moved_to_a_new_middle_forgets_the_pull(self):
+        for middle in ([0, 5], [5, 0]):
+            fresh(caves=[CAVE])
+            mouth = np.array(state("den")["mouths"][0]["at"])
+
+            def near(co):
+                co[:, 1] += 0.2 * np.exp(-((co[:, :2] - mouth[:2]) ** 2).sum(1) / 9)
+            self.pull(near)
+            got = plan(center=middle)
+            keep = {"choices": {c["id"]: "replace" for c in got["conflicts"]}} if got["conflicts"] else {}
+            call("world_apply", world="Vale", change={"center": middle}, **keep)
+            torn = self.torn_at_the_mouth()
+            self.assertEqual(len(torn), 0, (middle, torn[:4]))
+
+    def test_a_mark_of_the_artist_is_never_written_over(self):
+        fresh()
+        ground().data.attributes.new("bgmcp_cave_open", "BOOLEAN", "FACE").data[7].value = True
+        was = digest(ground())
+        with self.assertRaisesRegex(ops.OpError, "bgmcp_cave_open"):
+            change(caves=[CAVE])
+        self.assertEqual(digest(ground()), was)
+        self.assertTrue(ground().data.attributes["bgmcp_cave_open"].data[7].value)
+
+    def test_a_mark_of_the_artist_on_the_rock_is_asked_about(self):
+        fresh(caves=[CAVE])
+        rock().data.attributes.new("bgmcp_cave_open", "BOOLEAN", "FACE").data[7].value = True
+        got = plan(caves=[{**CAVE, "width": 7}])
+        self.assertIn("bgmcp_cave_open", str(got["conflicts"]))
+
     def test_a_mark_of_the_artist_is_left_alone(self):
         for name in ("cave_open", "bgmcp_cave_open"):
             fresh()
@@ -324,6 +376,70 @@ class Yours(unittest.TestCase):
         change(light={"elevation": 30})
         self.assertLess((rock().data.vertices[len(me.vertices) // 2].co - at).length, 1e-6)
         self.assertTrue(plan(caves=[{"id": "den", "width": 6}])["conflicts"])
+
+    def test_the_ground_is_not_opened_when_it_was_asked_to_be_left_alone(self):
+        fresh(caves=[CAVE])
+        was = digest(ground())
+        higher = {"world": "Vale", "change": {"caves": [{"id": "den", "height": 4.4}]}}
+        self.assertIn("openings", call("world_plan", **higher)["update"].get("ground", []))
+        with self.assertRaisesRegex(ops.OpError, "leave alone"):
+            call("world_apply", **higher, leave=["ground"])
+        self.assertEqual(digest(ground()), was)
+        ground().data["bgmcp_cave_opened"] = "other mouths"  # as if only the openings were to change
+        with self.assertRaisesRegex(ops.OpError, "openings.*leave alone"):
+            call("world_apply", world="Vale", change={"light": {"elevation": 30}}, leave=["ground"])
+        self.assertEqual(plan(light={"elevation": 30})["update"]["ground"], ["openings"])
+
+    def test_an_opening_shut_by_hand_stays_shut(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.remove(o.modifiers["Cave mouths"])
+        for group in [g for g in bpy.data.node_groups if "openings" in g.name]:
+            got = change(light={"elevation": 30})
+            self.assertNotIn("Cave mouths", o.modifiers)
+            self.assertIn("Cave mouths", " ".join(got["notes"]))
+            bpy.data.node_groups.remove(group)  # as after saving and opening the file
+        change(light={"elevation": 40})
+        self.assertNotIn("Cave mouths", o.modifiers)
+        call("world_own", world="Vale", action="reset", id="ground")
+        self.assertIn("Cave mouths", ground().modifiers)
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
+    def test_a_cave_made_again_after_its_mouth_was_shut_is_open(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.remove(o.modifiers["Cave mouths"])
+        o.data.attributes.remove(o.data.attributes["bgmcp_cave_open"])
+        for group in [g for g in bpy.data.node_groups if "openings" in g.name]:
+            bpy.data.node_groups.remove(group)
+        change(caves=[{"id": "den", "remove": True}])
+        self.assertNotIn("bgmcp_cave_opened", ground().data)
+        change(caves=[CAVE])
+        self.assertIn("Cave mouths", ground().modifiers)
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
+    def test_keeping_a_carved_rock_says_that_its_mouth_no_longer_fits(self):
+        fresh(caves=[CAVE])
+        me = rock().data
+        me.vertices[len(me.vertices) // 2].co.z += 0.4
+        me.update()
+        say, = [c["say"] for c in plan(caves=[{"id": "den", "height": 4.4}])["conflicts"] if c["id"] == "den.rock:shape"]
+        self.assertIn("will not meet the ground", say)
+        fresh(caves=[CAVE])
+        got = call("world_plan", world="Vale", change={"caves": [{"id": "den", "height": 4.4}]}, leave=["den.rock"])
+        self.assertIn("will not meet the ground", " ".join(got["notes"]))
+
+    def test_a_look_at_a_world_without_it_changes_nothing(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.new("Mine", "DISPLACE")
+        o.modifiers.move(0, 1)
+        o.modifiers["Cave mouths"].show_viewport = False
+        kept = lambda: [(m.name, m.type, m.show_viewport) for m in o.modifiers]
+        was = kept()
+        p = E._work({"world": "Vale", "change": {"caves": [{"id": "den", "remove": True}]}})
+        E._commit(p, "option", lambda: None)
+        self.assertEqual(kept(), was)
 
     def test_shift_moves_its_turns_too(self):
         fresh(caves=[{**CAVE, "via": [[-16, 5]]}])
@@ -425,6 +541,67 @@ class Around(unittest.TestCase):
             feet = [f[0][2] for _q, f, _r in seen if f[0]]
             self.assertEqual(len(feet), len(seen), kind)
             self.assertLess(float(np.abs(np.diff(feet)).max()), 0.2, kind)  # no step on the way in
+
+    def test_a_gravel_road_fades_into_the_earth_before_the_mouth(self):
+        fresh(caves=[CAVE])
+        x, y, _z = state("den")["way"][0]
+        lane = {"id": "lane", "kind": "gravel", "width": 2.6, "from": [x - 1, y], "to": [x - 18, y], "grade": 0.2}
+        change(routes=[lane])
+
+        def shown(back):
+            """How much of the road's width lies above the earth, so far back from its end."""
+            road, land = tree(E.entity("Vale", "lane.surface")), tree(ground())
+            out = []
+            for v in np.linspace(-1.2, 1.2, 49):
+                a, b = (t.ray_cast((x - 1 - back, y + v, 50), (0, 0, -1))[0] for t in (road, land))
+                out.append(a is not None and a.z > b.z)
+            return np.array(out)
+        rows = np.array([shown(q) for q in np.arange(0.05, 6, 0.1)])
+        self.assertEqual(rows[:2].sum(), 0)  # nothing of it stands out at its very end
+        self.assertGreater(rows[-10:].mean(), 0.97)  # and some metres back it is a whole road
+        first = rows.argmax(0) * 0.1
+        self.assertGreater(float(np.ptp(first)), 0.4)  # with no straight edge between the two
+        change(routes=[{"id": "lane", "kind": "paved"}])
+        self.assertGreater(shown(0.05).mean(), 0.9)  # paving ends where it ends
+
+    def test_a_road_with_a_bridge_near_the_mouth_fades_on_the_ground_it_has(self):
+        from gpu_mcp_bridge import ops_routes, route_math as R
+        x = np.arange(0, 40.5, 0.5)
+        q = {"r": {"id": "lane", "kind": "gravel"}, "line": np.column_stack([x, 0 * x]), "s": x, "z": 0 * x, "half": 2.25, "sink": 0.03, "spans": [], "bridges": []}
+        was = R._stretches
+        try:
+            for piece, end, land in (((74, 80), 1, 37.0), ((0, 6), 0, 3.0)):  # 3 m of ground between the bridge and the end of the road
+                R._stretches = lambda q: [piece]
+                got = ops_routes.surface(q, [], 1, (), (end == 0, end == 1))
+                co = (got["co"] + got["at"])[np.unique(got["loops"])]
+                top = co[np.abs(co[:, 1]) < 2.2]
+                self.assertLess(top[np.abs(top[:, 0] - 40 * end) < 0.05, 2].max(initial=-1), 0)  # under the earth at its end
+                self.assertGreaterEqual(top[np.abs(top[:, 0] - land) < 0.05, 2].min(), 0)  # and whole where the bridge begins
+        finally:
+            R._stretches = was
+
+    def test_people_and_cars_stand_on_the_earth_where_the_gravel_fades(self):
+        fresh(caves=[CAVE])
+        x, y, _z = state("den")["way"][0]
+        change(routes=[{"id": "lane", "kind": "gravel", "width": 4.5, "from": [x - 1, y], "to": [x - 32, y], "grade": 0.2}])
+        for kind, more, deep in (("people", {"count": 5}, 0.035), ("traffic", {"count": 2, "speed": 5}, 0.045)):
+            change(**{kind: [{"id": "them", "on": ["lane"], "round": 60, **more}]})
+            road, land = tree(E.entity("Vale", "lane.surface")), tree(ground())
+            low, near = [], 0
+            for f in range(1, 1440, 6):
+                bpy.context.scene.frame_set(f)
+                co, _p = drawn(E.entity("Vale", "them.ways"))
+                co, n = np.unique(co.round(4), axis=0, return_counts=True)
+                co = co[n < 50]  # one that is not there yet is drawn with no size
+                co = co[(np.abs(co[:, 0] - (x - 5)) < 4) & (np.abs(co[:, 1] - y) < 3)]
+                for q in co[co[:, 2] < co[:, 2].min(initial=9) + 0.02]:
+                    hit = [t.ray_cast((q[0], q[1], 50), (0, 0, -1))[0] for t in (road, land)]
+                    top = max(h.z for h in hit if h is not None)
+                    low.append(q[2] - top)
+                    near += hit[0] is not None and hit[0].z < hit[1].z
+            self.assertGreater(near, 5, kind)  # some did stand where the gravel is under the earth
+            self.assertGreater(min(low), -deep, kind)
+            change(**{kind: [{"id": "them", "remove": True}]})
 
     def test_a_road_that_would_cut_the_mouth_away_is_asked_about(self):
         fresh(caves=[CAVE])

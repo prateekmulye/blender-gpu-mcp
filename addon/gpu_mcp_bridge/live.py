@@ -8,6 +8,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 
 import bpy
 
@@ -42,7 +43,16 @@ def read_token():
     return t if len(t) >= 32 else None
 
 
-def _pump(jobs, stop, held, doing):
+def _pump(*session):
+    """A fault in one round must not end the timer, or nobody would ever get an answer again."""
+    try:
+        return _round(*session)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        return 0.1
+
+
+def _round(jobs, stop, held, doing):
     """Timer on the main thread: run queued requests (bpy is not thread-safe). `doing` is one that waits for a render."""
     more = False
     if doing:
@@ -88,12 +98,16 @@ def _turn(doing):
     if reply is None:
         return False
     doing.clear()
-    call = hands.end(req, reply)
-    answers.heard(req, reply)
-    watch.end(req, reply, call, time.monotonic() - began)
-    _state["last"] = time.monotonic()
-    box.append(reply)
-    done.set()
+    if reply.get("id") is None and isinstance(req, dict):
+        reply["id"] = req.get("id")
+    try:
+        call = hands.end(req, reply)
+        answers.heard(req, reply)
+        watch.end(req, reply, call, time.monotonic() - began)
+    finally:
+        _state["last"] = time.monotonic()
+        box.append(reply)
+        done.set()
     return True
 
 
@@ -181,6 +195,7 @@ def start(port, workspace, token=None):
         t.start()
         hands.start(own)
         answers.register()
+        darkroom.register()
         os.makedirs(os.path.dirname(_note()), exist_ok=True)
         with open(_note(), "w", encoding="utf-8") as f:
             json.dump({"port": server.getsockname()[1], "own": own, "code": os.path.dirname(os.path.realpath(__file__))}, f)
@@ -296,6 +311,7 @@ CLASSES = (BgmcpPrefs, BGMCP_OT_start, BGMCP_OT_stop, BGMCP_OT_live_view, BGMCP_
 
 def register():
     answers.register()
+    darkroom.register()
     for c in CLASSES:
         bpy.utils.register_class(c)
 
@@ -303,6 +319,7 @@ def register():
 def unregister():
     watch.close()
     stop()
+    darkroom.unregister()
     answers.unregister()
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)

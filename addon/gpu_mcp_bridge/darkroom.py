@@ -11,6 +11,7 @@ end up in some of the pictures. The picture can be moved and zoomed, and Esc sto
 
 import os
 import re
+import tempfile
 import time
 
 import bpy
@@ -18,15 +19,21 @@ import gpu
 import numpy as np
 from gpu_extras.batch import batch_for_shader
 
-from . import ops, watch
+from . import answers, ops, watch
 
 STAYS = 8.0   # seconds the finished picture stays, unless the work goes on before
 LOOKS = 0.5   # seconds between two drawings of the words: drawing takes from the render
 TELLS = 10.0  # seconds between two words to whoever waits for the render
+TRIES = 4 << 20  # bytes written to see whether the disk takes a picture
 STRIP = 12    # finished pictures shown at once
 SMALL = 240   # pixels across, for one of them
-HANDLERS = ("render_stats", "render_post", "render_cancel")
-STOPPED = "The render was stopped in Blender before it was finished: by the artist with Esc, or by an error that Blender shows there. Ask the artist before you render again"
+ASKS = 0.3    # seconds between two looks whether the render should end
+CLEARED = 5.0  # seconds Blender may take to clear a finished render away
+HANDLERS = ("render_stats", "render_post", "render_complete", "render_cancel")
+KEPT = "Finished pictures of a sequence are kept. Ask the artist before you render again"
+STOPPED = f"The render was stopped in Blender by the artist, with Esc. {KEPT}"
+UNSAID = f"The render was stopped in Blender, most likely by the artist with Esc: Blender gives no reason, and the place for the picture can be written to. {KEPT}"
+SHOWN = os.environ.get("BGMCP_SHOW_RENDERS") != "0"  # also a checkbox in the Assistant tab
 
 
 class Shot:
@@ -34,10 +41,10 @@ class Shot:
 
     def __init__(self, ask, note):
         self.note, self.began, self.cancelled = note, time.monotonic(), False
-        self.stats, self.made = "", 0
+        self.stats, self.made, self.over = "", 0, None
         self.scene = bpy.data.scenes[ask["scene"]] if "scene" in ask else bpy.context.window.scene if bpy.context.window else bpy.context.scene
         self.view = bpy.context.preferences.view
-        self.was = self.scene.render.use_lock_interface, self.view.render_display_type
+        self.was = [(self.scene.render, "use_lock_interface", self.scene.render.use_lock_interface), (self.view, "render_display_type", self.view.render_display_type)]
         self.hear = [(getattr(bpy.app.handlers, n), getattr(self, "_" + n)) for n in HANDLERS]
         for lot, f in self.hear:
             lot.append(f)
@@ -45,9 +52,7 @@ class Shot:
             self.scene.render.use_lock_interface = True
             if watch.is_open():
                 self.view.render_display_type = "NONE"  # the live view shows it; elsewhere it opens as the artist has set it
-            with bpy.context.temp_override(window=bpy.context.window or bpy.context.window_manager.windows[0]):
-                if "RUNNING_MODAL" not in bpy.ops.render.render("INVOKE_DEFAULT", **ask):
-                    raise RuntimeError("Blender did not start the render")
+            _start(ask)
         except Exception:
             self.end()
             raise
@@ -61,20 +66,42 @@ class Shot:
         self.made += 1
         self.stats = ""
 
+    def _render_complete(self, *_):
+        self.over = time.monotonic()
+
     def _render_cancel(self, *_):
-        self.cancelled = True
+        self.cancelled, self.over = True, time.monotonic()
 
     def running(self):
-        return bpy.app.is_job_running("RENDER")
+        """Blender only clears a render away while the window it began in is there: do not wait for that for ever."""
+        return bpy.app.is_job_running("RENDER") and not (self.over and time.monotonic() - self.over > CLEARED)
 
-    def end(self):
+    def deaf(self):
         for lot, f in self.hear:
             if f in lot:
                 lot.remove(f)
+
+    def end(self):
+        self.deaf()
+        for thing, name, value in self.was:
+            try:
+                setattr(thing, name, value)
+            except (ReferenceError, AttributeError):
+                pass  # another file was opened
+
+    def fault(self):
+        """Why the picture can't be written, or None. Blender ends a render for that or for Esc, and tells nobody which it was."""
         try:
-            self.scene.render.use_lock_interface, self.view.render_display_type = self.was
-        except ReferenceError:
-            pass  # another file was opened
+            path = bpy.path.abspath(self.scene.render.frame_path(frame=self.scene.frame_current))
+            if os.path.isdir(path):
+                return "there is a folder in the place of the picture"
+            with tempfile.TemporaryFile(dir=os.path.dirname(path)) as f:
+                f.write(bytes(TRIES))
+        except OSError as e:
+            return e.strerror or str(e)
+        except (ReferenceError, RuntimeError):
+            pass
+        return None
 
     def at(self):
         """(number of this picture, of how many), or None for a single one."""
@@ -90,41 +117,168 @@ class Shot:
         return min(a / max(b, 1), 1.0)
 
 
+def _window():
+    """A window for the render to belong to: not the live view, which can be closed at any time, if there is another."""
+    windows = bpy.context.window_manager.windows
+    return next((w for w in windows if not w.screen.get(watch.TAG)), windows[0])
+
+
+def _start(ask):
+    with bpy.context.temp_override(window=_window()):
+        if "RUNNING_MODAL" not in bpy.ops.render.render("INVOKE_DEFAULT", **ask):
+            raise RuntimeError("Blender did not start the render")
+
+
+class Halt:
+    """Ends the render that is under way. Blender offers no call for it, but it drops one render when that of another
+    scene begins: here one of an empty scene, 16 pixels wide, which is over at once."""
+
+    def __init__(self):
+        self.made = []
+        try:
+            scene = self._add(bpy.data.scenes)
+            camera = self._add(bpy.data.objects, self._add(bpy.data.cameras))
+            scene.collection.objects.link(camera)
+            scene.camera, r = camera, scene.render
+            r.engine, r.resolution_x, r.resolution_y, r.use_lock_interface = "BLENDER_WORKBENCH", 16, 16, True
+            _start({"scene": scene.name})
+        except Exception:
+            self.clear()
+            raise
+
+    def _add(self, store, *more):
+        x = store.new("bgmcp end of a render", *more)
+        self.made.append((store, x))
+        return x
+
+    def clear(self):
+        for store, x in self.made:
+            try:
+                store.remove(x)
+            except (ReferenceError, RuntimeError):
+                pass
+        self.made = []
+
+
+class BGMCP_OT_listen(bpy.types.Operator):
+    """Hears Esc during the whole work. Blender itself listens only while one picture is rendered, and forgets an Esc when the next one begins. While it renders, it keeps the key to itself."""
+    bl_idname = "bgmcp.listen"
+    bl_label = "Listen for Esc"
+    bl_options = {"INTERNAL"}
+
+    work = None   # who is listening now
+    turn = 0      # the newest listener goes first, so each picture gets one and the earlier ones end
+
+    def invoke(self, context, _event):
+        self.mine = type(self).turn
+        context.window_manager.modal_handler_add(self)
+        return {"RUNNING_MODAL"}
+
+    def modal(self, _context, event):
+        cls = BGMCP_OT_listen
+        if cls.work is not None and event.type == "ESC" and event.value == "PRESS" and not cls.work.heard:
+            cls.work.heard = time.monotonic()
+        return {"PASS_THROUGH"} if cls.work is not None and self.mine == cls.turn else {"FINISHED", "PASS_THROUGH"}
+
+
+def _listen(work):
+    BGMCP_OT_listen.work = work
+    BGMCP_OT_listen.turn += 1
+    for w in bpy.context.window_manager.windows:
+        with bpy.context.temp_override(window=w):
+            bpy.ops.bgmcp.listen("INVOKE_DEFAULT")
+
+
 class Work:
-    """A request that may stop for renders. `turn` runs it on until its answer is there or a render is under way."""
+    """A request that may stop for renders. `turn` runs it on until its answer is there or a render is under way.
+
+    Whatever goes wrong with a render or with showing it ends up in the operation, which cleans up and answers."""
 
     def __init__(self, steps):
-        self.steps, self.shot, self.film = steps, None, None
-        self.told = time.monotonic()
+        self.steps, self.shot, self.film, self.shown = steps, None, None, False
+        self.heard = None   # when Esc was pressed
+        self.why = self.halt = None  # the render is to end before it is done
+        self.told = self.asked = time.monotonic()
 
     def turn(self):
         """The answer, or None while a render is running."""
         go, given = self.steps.send, None
         if self.shot:
             if self.shot.running():
+                self._end_early()
                 self._tell()
                 return None
-            self.shot.end()
-            if self.shot.cancelled:
-                go, given = self.steps.throw, ops.OpError(STOPPED)
-            self.shot = None
+            shot, self.shot = self.shot, None
+            shot.end()
+            if self.halt:
+                self.halt.clear()
+                self.halt = None
+            if self.why or shot.cancelled:
+                fault = None if self.why or self.heard else shot.fault()
+                self.why = self.why or (f"The picture could not be written: {fault}" if fault else STOPPED if self.heard else UNSAID)
+                go, given = self.steps.throw, ops.OpError(self.why)
         while True:
             try:
                 ask, note = go(given)
+            except StopIteration as e:
+                return self._over(e.value)
+            except Exception as e:  # noqa: BLE001 - whoever asked gets an answer in any case
+                return self._over({"id": None, "ok": False, "error": f"{type(e).__name__}: {e}"})
+            go, given = self.steps.send, None
+            try:
+                if self.heard:
+                    raise ops.OpError(STOPPED)
                 if can():
                     self.shot = Shot(ask, note)
-                    self.film = self.film or show()
-                    if self.film:
-                        self.film.next(self.shot)
+                    self._screen(self._show)
+                    self._screen(_listen, self)
                     return None
                 bpy.ops.render.render(**ask)
-                go, given = self.steps.send, None
-            except StopIteration as e:
-                if self.film:
-                    self.film.done(e.value)
-                return e.value
-            except RuntimeError as e:
+            except Exception as e:  # noqa: BLE001 - the operation cleans up and says what happened
                 go, given = self.steps.throw, e
+
+    def _end_early(self):
+        now = time.monotonic()
+        if self.why or now - self.asked < ASKS:
+            return
+        self.asked = now
+        if self.heard:
+            # Blender ends the render at an Esc by itself, but not if it came just before this picture began.
+            why = STOPPED if now - self.heard > ASKS else None
+        elif "made" in self.shot.note:
+            why = None  # the picture is finished, and the sequence ends after it (frame_jobs.stop_here)
+        else:
+            why = ops.ASKER_GONE and ops.ASKER_GONE()
+            why = why and f"{why}, before the render was finished. Nothing was written"
+        if why:
+            self.why = why
+            self.shot.deaf()
+            try:
+                self.halt = Halt()
+            except Exception as e:  # noqa: BLE001 - then it ends when it is done
+                print("the render could not be ended early:", e, flush=True)
+
+    def _screen(self, do, *args):
+        """Showing a render must never stop it."""
+        try:
+            do(*args)
+        except Exception as e:  # noqa: BLE001
+            print("the render goes on without being shown:", f"{type(e).__name__}: {e}", flush=True)
+            if self.film:
+                self.film.back()
+
+    def _show(self):
+        if not self.shown:
+            self.shown, self.film = True, show()
+        if self.film and not self.film.gone:  # whoever closes it does not get it back with every picture
+            self.film.next(self.shot)
+
+    def _over(self, reply):
+        if BGMCP_OT_listen.work is self:
+            BGMCP_OT_listen.work = None
+        if self.film and not self.film.gone:
+            self._screen(*(self.film.back,) if self.why and not self.heard else (self.film.done, reply))  # nobody waits for an answer
+        return reply
 
     def _tell(self):
         """So that whoever waits knows it goes on, however long one picture takes."""
@@ -137,7 +291,44 @@ class Work:
 
 def can():
     """In the background, or while the artist renders something, Blender has nothing to show it in."""
-    return not bpy.app.background and bool(bpy.context.window_manager.windows) and not bpy.app.is_job_running("RENDER")
+    return SHOWN and not bpy.app.background and bool(bpy.context.window_manager.windows) and not bpy.app.is_job_running("RENDER")
+
+
+class BGMCP_PT_renders(bpy.types.Panel):
+    bl_label = "Renders"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = answers.TAB
+    bl_order = 8
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        self.layout.prop(context.window_manager, "bgmcp_show_renders")
+
+
+CLASSES = (BGMCP_OT_listen, BGMCP_PT_renders)
+
+
+def _set_shown(_wm, on):
+    global SHOWN
+    SHOWN = on
+
+
+def register():
+    if BGMCP_OT_listen.is_registered:
+        return
+    for c in CLASSES:
+        bpy.utils.register_class(c)
+    bpy.types.WindowManager.bgmcp_show_renders = bpy.props.BoolProperty(
+        name="Show them while they are made", get=lambda _wm: SHOWN, set=_set_shown, options={"SKIP_SAVE"},
+        description="Without this a render is done sooner, and the window stands still until then")
+
+
+def unregister():
+    if BGMCP_OT_listen.is_registered:
+        del bpy.types.WindowManager.bgmcp_show_renders
+        for c in reversed(CLASSES):
+            bpy.utils.unregister_class(c)
 
 
 # ---- on the screen
@@ -165,10 +356,13 @@ def _span(seconds):
 
 class Film:
     def __init__(self, view, spot):
-        self.view, self.window, self.area = view, spot[0], spot[1]
+        self.view, self.gone, self.handle = view, False, None
+        # Kept as numbers and looked up each time: a window that was closed leaves nothing behind that could be asked.
+        self.spot = spot[0].as_pointer(), spot[1].as_pointer()
         self.again()
-        self.area.type = "IMAGE_EDITOR"
-        space = self.area.spaces.active
+        area = spot[1]
+        area.type = "IMAGE_EDITOR"
+        space = area.spaces.active
         space.show_region_header = space.show_region_toolbar = space.show_region_ui = space.show_gizmo = False
         space.overlay.show_overlays = False
         self.handle = bpy.types.SpaceImageEditor.draw_handler_add(self._draw, (), "WINDOW", "POST_PIXEL")
@@ -179,20 +373,40 @@ class Film:
         self.strip, self.seen, self.ended, self.last = [], None, None, None
         self.fits, self.draws, self.drew = None, 0, 0.0
 
+    def _place(self):
+        """(window, area) while the picture is shown there, else None: the artist closed it or took it for something else."""
+        for w in bpy.context.window_manager.windows:
+            for a in w.screen.areas:
+                if (w.as_pointer(), a.as_pointer()) == self.spot:
+                    return (w, a) if a.type == "IMAGE_EDITOR" else None
+        return None
+
     def next(self, shot):
+        place = self._place()
+        if place is None:
+            return self.back()
         now = time.monotonic()
         if self.shot and self.shot.at():
             self.took.append(now - self.shot.began)
-        self.shot = shot
-        made = shot.note.get("made")
         # Pictures that come faster than they can be looked at are not all read again.
-        if made and (len(self.strip) < 2 or now - self.last > 0.5):
-            self.last = now
-            self.strip = (self.strip + [t for t in [_small(made)] if t])[-STRIP:]
-        self.area.spaces.active.image = bpy.data.images.get("Render Result")
+        if len(self.strip) < 2 or now - self.last > 0.5:
+            self._keep()
+        self.shot = shot
+        place[1].spaces.active.image = bpy.data.images.get("Render Result")
+
+    def _keep(self):
+        """The picture that was finished last joins the row."""
+        made = self.shot and self.shot.note.get("made")
+        path = made and made()
+        small = path and _small(path)
+        if small:
+            self.last = time.monotonic()
+            self.strip = (self.strip + [small])[-STRIP:]
 
     def done(self, reply):
         good = isinstance(reply, dict) and reply.get("ok")
+        if good:
+            self._keep()
         got = reply.get("result") if good else None
         file = next((got[k] for k in ("output", "video") if isinstance(got.get(k), str)), "") if isinstance(got, dict) else ""
         self.ended, self.drew = time.monotonic(), 0.0
@@ -205,22 +419,19 @@ class Film:
         if self.ended and now - self.ended > STAYS:
             self.back()
             return None
-        try:
-            here = self.area.type == "IMAGE_EDITOR"
-        except ReferenceError:
-            here = False
-        if not here:  # the artist took the window for something else
+        place = self._place()
+        if place is None:
             self.back()
             return None
-        self._fit()
+        self._fit(*place)
         if now - self.drew > LOOKS:
             self.drew = now
-            self.area.tag_redraw()
+            place[1].tag_redraw()
         return 0.1
 
-    def _fit(self):
+    def _fit(self, window, area):
         """The whole picture above the words, once it is known how large it is. After that it stays where the artist puts it."""
-        region = next(r for r in self.area.regions if r.type == "WINDOW")
+        region = next(r for r in area.regions if r.type == "WINDOW")
         r = self.shot.scene.render if self.shot and not self.ended else None
         if r is None or not self.draws:
             return
@@ -232,7 +443,7 @@ class Film:
         k = watch.scale(region)
         low = self._low(k)
         zoom = min(region.width / size[0], (region.height - low) / size[1]) * 0.96
-        with bpy.context.temp_override(window=self.window, area=self.area, region=region):
+        with bpy.context.temp_override(window=window, area=area, region=region):
             bpy.ops.image.view_all()
             bpy.ops.image.view_zoom_ratio(ratio=zoom)
             bpy.ops.image.view_pan(offset=(0, -low / 2 / zoom))
@@ -242,16 +453,13 @@ class Film:
 
     def back(self):
         """The scene again."""
+        self.gone, self.strip, self.view.film = True, [], None
         if self.handle:
             bpy.types.SpaceImageEditor.draw_handler_remove(self.handle, "WINDOW")
             self.handle = None
-        self.view.film = None
-        try:
-            if self.area.type == "IMAGE_EDITOR":
-                self.area.type = "VIEW_3D"
-        except ReferenceError:
-            pass
-        self.strip = []
+        place = self._place()
+        if place:
+            place[1].type = "VIEW_3D"
 
     def left(self):
         """Seconds until everything is done, or None as long as nobody can tell."""
@@ -269,7 +477,7 @@ class Film:
         return gone / part * ((at[1] - at[0] if at else 0) + 1 - part)
 
     def _draw(self):
-        if bpy.context.area != self.area or not self.shot:
+        if self.gone or not self.shot or bpy.context.area.as_pointer() != self.spot[1]:
             return
         self.draws += 1
         w, region = watch, bpy.context.region

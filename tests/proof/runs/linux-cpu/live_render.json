@@ -1,9 +1,9 @@
 {
  "suite": "tests/live_render.py",
  "command": "python3 tests/live_render.py target/release/blender-gpu-mcp",
- "date": "2026-12-24 23:44 UTC",
- "seconds": 157,
- "commit": "b2940c0e3f5f",
+ "date": "2026-12-25 20:14 UTC",
+ "seconds": 217,
+ "commit": "e584360d764d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,10 +11,10 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "d19dd3cfed208dfc",
- "product": "bdf2d4a01fd8baa8",
- "calls": 23,
- "refused": 2,
+ "tests": "22259da737f9e275",
+ "product": "dd894de4818211a4",
+ "calls": 40,
+ "refused": 8,
  "claims": [
   {
    "claim": "A render is seen in the open window while it is made, and the picture gets sharper on the screen",
@@ -47,7 +47,7 @@
    "checks": []
   },
   {
-   "claim": "When the assistant leaves during a render, the window finishes the current picture and shows the scene again",
+   "claim": "When the assistant leaves during a sequence, the window finishes the current picture and shows the scene again",
    "line": "check(\"when the assistant leaves, the render ends after the current picture and the scene comes back\"",
    "times": 1,
    "checks": []
@@ -55,6 +55,42 @@
   {
    "claim": "A picture rendered in the open window has the same pixels as one rendered without a window",
    "line": "check(\"the file is the same as without a window\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A video that is being rendered ends at once when the assistant leaves, and no half of it stays",
+   "line": "check(\"a video ends at once when the assistant leaves, and no half of it stays\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "One Esc stops a sequence also when its pictures follow each other fast",
+   "line": "check(\"one Esc is enough, also when pictures follow each other fast\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Closing or changing the live view during a sequence neither stops it nor leaves its settings on the scene",
+   "line": "check(f\"a sequence is finished and the scene keeps its settings when {what}\"",
+   "times": 3,
+   "checks": []
+  },
+  {
+   "claim": "A file saved while a finished render is shown opens with Blender's usual layout",
+   "line": "check(\"a file saved while the finished picture is shown opens with Blender's usual layout\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A picture that can't be written is told as that, and not as stopped by the artist",
+   "line": "check(\"a picture that can't be written is not taken for an Esc\"",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Showing renders in the open window can be turned off",
+   "line": "check(\"showing renders can be turned off\"",
    "times": 1,
    "checks": []
   }

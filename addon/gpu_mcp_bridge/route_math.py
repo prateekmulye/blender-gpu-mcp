@@ -15,6 +15,8 @@ import numpy as np
 
 from . import cave_math as C
 from . import editable_math as M
+from . import editable_parts as P
+from . import map_math
 from . import river_math as R
 
 VERSION = 1
@@ -28,14 +30,23 @@ DECK = 0.08  # a deck lies this much over the ground at its ends
 
 
 def grade_of(r):
+    if r["grade"] is None and r.get("survey") and r["survey"].get("steep"):
+        return r["survey"]["steep"]  # a surveyed road is as steep as its land
     return r["grade"] if r["grade"] is not None else {"trail": 0.2, "gravel": 0.12, "paved": 0.1}[r["kind"]]
 
 
 def bend_of(r):
+    if r["bend"] is None and r.get("survey"):
+        return max(0.8 * r["width"], 1.5)  # as tight as it can be made: its line is known
     return r["bend"] if r["bend"] is not None else max(1.5 * r["width"], 2.5)
 
 
 def dig_of(r):
+    most = _dig_of(r)
+    return max(most, r["survey"].get("dig") or 0) if r.get("survey") else most  # a surveyed road digs as deep as its line needs, once that is agreed
+
+
+def _dig_of(r):
     return r["dig"] if r["dig"] is not None else float(np.clip(0.6 * r["width"], 1.0, 6))
 
 
@@ -398,7 +409,12 @@ def _rounded(p, spans, r, stops=()):
     inner = free[(free > 0) & (free < len(q) - 1)]
     for _ in range(max(6, int(2.5 * (want / TURN / ds) ** 2) + 6)):
         q[inner] += 0.5 * ((q[inner - 1] + q[inner + 1]) / 2 - q[inner])
-    # Then it is bent open where it still turns too sharply: the point goes in and its neighbours go out, so that this also works beside a bridge, which stays.
+    _open(q, inner, want)
+    return {"line": np.round(q, 3).tolist(), "spans": marks}
+
+
+def _open(q, inner, want):
+    """Bend a line open where it still turns too sharply: the point goes in and its neighbours go out, so that this also works beside a bridge, which stays."""
     move = np.zeros((len(q), 1))
     move[inner] = 1
     for _ in range(4000):
@@ -411,7 +427,134 @@ def _rounded(p, spans, r, stops=()):
         np.add.at(push, k - 1, -0.2 * d)
         np.add.at(push, k + 1, -0.2 * d)
         q += push * move
-    return {"line": np.round(q, 3).tolist(), "spans": marks}
+
+
+# ---------------------------------------------------------------- a line that was surveyed
+
+def _arcs(p, want, soft, ds):
+    """A line of straight pieces with an arc at every corner: as wide as it can be while it stays within soft of the corner, but no tighter than want if there is room."""
+    out = [p[:1]]
+    a, b = p[1:-1] - p[:-2], p[2:] - p[1:-1]
+    la, lb = np.hypot(*a.T), np.hypot(*b.T)
+    turn = np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1))
+    for i in range(len(turn)):
+        half = min(abs(turn[i]) / 2, 1.5)
+        if half < 0.002:
+            out.append(p[i + 1:i + 2])
+            continue
+        r = max(want * 1.06, soft / (1 / math.cos(half) - 1))
+        r = min(r, 0.5 * min(la[i], lb[i]) / math.tan(half))
+        u, v = a[i] / la[i], b[i] / lb[i]
+        n = max(2, math.ceil(2 * half * r / ds) + 1)
+        w = np.linspace(0, 2 * half, n)[:, None]
+        side = np.array([-u[1], u[0]]) * np.sign(turn[i])
+        out.append(p[i + 1] - u * r * math.tan(half) + r * np.sin(w) * u + r * (1 - np.cos(w)) * side)
+    out.append(p[-1:])
+    q = np.vstack(out)
+    q = q[np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-6]]
+    return np.vstack([q[:1], *(q[i] + (q[i + 1] - q[i]) * (np.arange(1, n + 1) / n)[:, None] for i, n in enumerate(np.maximum(1, np.round(np.hypot(*np.diff(q, axis=0).T) / ds)).astype(int)))])
+
+
+def _runs(k):
+    """First and last of every row of trues."""
+    e = np.flatnonzero(np.diff(np.r_[False, k, False]))
+    return list(zip(e[::2].tolist(), (e[1::2] - 1).tolist()))
+
+
+def traced(spec, r):
+    """A route laid along its surveyed line: {"line", "spans", "off", "steep", "short"}, or {"why"}. Its line only leaves the survey to round
+    corners and to cross water straight."""
+    m, half = spec["ground"]["map"], spec["size"] / 2
+    p = max(map_math.inside(map_math.laid(m, r["survey"]), spec["center"], half), key=map_math.long)
+    p = map_math.thin(p, 0.02)
+    if map_math.long(p) < 2 * r["width"]:
+        return {"why": f"only {map_math.long(p):.1f} m of its line lie on the ground"}
+    want, need = bend_of(r), r["width"] / 2 + 0.1
+    ds = max(float(np.clip(want / 5, 0.4, 4.0)), map_math.long(p) / 5000)
+    q = base = _arcs(p, want, max(0.25, 0.15 * r["width"]), ds)
+    wet = dryness(spec, q[:, 0], q[:, 1])[0] < need
+    if wet.all():
+        return {"why": "its whole line lies in water or on a bank"}
+    dry = np.flatnonzero(~wet)
+    first, last = int(dry[0]), int(dry[-1])
+    short = round(float(along(base)[-1] - np.ptp(along(base)[[first, last]])), 1)
+    base, wet = base[first:last + 1], wet[first:last + 1]
+    if len(base) < 4:
+        return {"why": "its whole line lies in water or on a bank"}
+    for _ in range(6):
+        gaps = []
+        for a, b in _runs(wet):
+            a, b = max(a - 2, 0), min(b + 2, len(base) - 1)
+            if gaps and a - gaps[-1][1] < 6:
+                gaps[-1][1] = b
+            else:
+                gaps.append([a, b])
+        rows, held, marks, of, at = [], [], [], [], 0
+        for a, b in gaps:
+            long = float(np.hypot(*(base[b] - base[a])))
+            if long > r["longest_bridge"]:
+                return {"why": f"near {_place(base[(a + b) // 2])} its line is over water or its banks for {long:.0f} m, and longest_bridge is {r['longest_bridge']:g} m. A larger longest_bridge or a narrower bank would do"}
+            n = max(2, round(long / ds))
+            rows += [base[at:a], base[a] + (base[b] - base[a]) * (np.arange(n + 1) / n)[:, None]]
+            start = sum(map(len, rows[:-1]))
+            held += [np.zeros(a - at, bool), np.ones(n + 1, bool)]
+            of += [np.arange(at, a), np.round(np.linspace(a, b, n + 1)).astype(int)]
+            marks.append([start, start + n, "new"])
+            at = b + 1
+        q, stay, of = np.vstack([*rows, base[at:]]), np.concatenate([*held, np.zeros(len(base) - at, bool)]), np.concatenate([*of, np.arange(at, len(base))])
+        for a, b, _w in marks:  # straight on for a little on either side
+            for end, way in ((a, -1), (b, 1)):
+                d = (q[b] - q[a]) / np.hypot(*(q[b] - q[a])) * way
+                for k in (1, 2):
+                    if 0 < end + way * k < len(q) - 1 and not stay[end + way * k]:
+                        q[end + way * k], stay[end + way * k] = q[end] + d * ds * k, True
+        stay[[0, -1]] = True
+        _open(q, np.flatnonzero(~stay), want)
+        over = np.zeros(len(q), bool)
+        for a, b, _w in marks:
+            over[a:b + 1] = True
+        still = (dryness(spec, q[:, 0], q[:, 1])[0] < need) & ~over
+        still[[0, -1]] = False
+        if marks:  # no room to turn beside a bridge: it begins a little sooner
+            tight = np.flatnonzero(radius(q) < 0.9 * want) + 1
+            for a, b, _w in marks:
+                k = tight[((tight >= a - 8) & (tight <= a)) | ((tight >= b) & (tight <= b + 8))]
+                still[k[~over[k]]] = True
+        if not still.any():
+            break
+        wet = wet.copy()
+        wet[of[still]] = True
+    q = np.clip(np.round(q, 3), np.array(spec["center"]) - half, np.array(spec["center"]) + half)
+    keep = np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-3]
+    to = np.cumsum(keep) - 1
+    q, marks = q[keep], [[int(to[a]), int(to[b]), w] for a, b, w in marks]
+    got = {"line": q.tolist(), "spans": marks, "short": short if short > 1 else 0, "steep": None,
+           "off": round(float(max(map_math.off(q, p).max(), map_math.off(p, q).max() if short <= 1 else 0)), 3)}
+    s, usual = along(q), grade_of({**r, "survey": None})
+    deep, most, bank = {}, _dig_of(r), 0.0
+    if marks:  # a bridge that has to clear high water stands on banks as high as it needs
+        z, was, _on = profile(spec, {**r, **got}, q, s, marks, 0.95)
+        got["bank"] = bank = round(float((z - was)[[k for a, b, _w in marks for k in (a, b)]].max()), 2)
+        most = max(most, bank + 0.05)
+    for k in (1,) if r["grade"] is not None else (1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 100):
+        g = min(usual * k, 1.0)
+        deep[g] = _deepest(spec, {**r, **got}, q, s, marks, g * 0.95)
+        if deep[g] <= most:
+            break
+    else:
+        least = min(deep.values())
+        g = min(k for k, v in deep.items() if v <= least * 1.1 + 0.1)
+        if r["dig"] is not None or r["grade"] is not None or deep[g] > 3 * most:
+            limit = f"dig is {r['dig']:g} m" if r["dig"] is not None else f"more than {most if r['grade'] is not None else 3 * most:.1f} m is only done when dig says so"
+            return {"why": f"on its line it would have to dig or fill {deep[g]:.1f} m at most {g:.0%} steep, and {limit}. " + ("Give a larger grade or dig" if r["grade"] is not None and g < 1 else "Give a larger dig")}
+    if r["grade"] is None and g > usual:
+        got["steep"] = round(g, 4)
+    got["dig"] = round(deep[g], 3)
+    return got
+
+
+def _place(p):
+    return f"({p[0]:.0f}, {p[1]:.0f})"
 
 
 def radius(p):
@@ -424,6 +567,12 @@ def radius(p):
 
 
 # ---------------------------------------------------------------- heights
+
+def _least(h, s, grade):
+    """The lowest one gets to from anywhere on the line when going up at grade: the least of h + grade * distance."""
+    up = grade * s
+    return np.minimum(np.minimum.accumulate(h - up) + up, np.minimum.accumulate((h + up)[::-1])[::-1] - up)
+
 
 def profile(spec, r, line, s, spans, grade):
     """The height of a route all along it, never steeper than grade, and the ground there before it. Its ends lie on the ground."""
@@ -451,11 +600,11 @@ def profile(spec, r, line, s, spans, grade):
     smooth = np.convolve(np.pad(z, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid") if len(z) > 2 * k + 1 else z
     # where it runs over a street or an earlier route it takes that one's height
     want = np.maximum(np.where(got["path"] > 0.9, got["z"], smooth), low)
-    far = np.abs(s[:, None] - s)
-    z = ((want + grade * far).min(1) + (want - grade * far).max(1)) / 2
-    z = np.maximum(z, (low - grade * far).max(1))
+    z = (_least(want, s, grade) - _least(-want, s, grade)) / 2
+    z = np.maximum(z, -_least(-low, s, grade))
     for i, h in pins:
-        z = np.clip(z, h - grade * far[:, i], h + grade * far[:, i])
+        far = np.abs(s - s[i])
+        z = np.clip(z, h - grade * far, h + grade * far)
     return z, got["z"], on
 
 
@@ -513,18 +662,197 @@ def found(spec):
             z, was, on = profile(spec, r, line, s, r["spans"], grade_of(r) * 0.95)
             out[r["id"]] = {"r": r, "line": line, "s": s, "z": z, "was": was, "on": on, "half": r["width"] / 2,
                             # how far the ground lies below a road: more where its faces are wide and cut across what the road rounds
-                            "sink": 0.0 if r["kind"] == "trail" else 0.07 + min(0.02 * ground_cell(spec), 0.2), "spans": r["spans"],
-                            "bridges": [_bridge(r, line, s, z, a, b, n) for n, (a, b) in enumerate((a, b) for a, b, w in r["spans"] if w == "new")]}
+                            "sink": 0.0 if r["kind"] == "trail" else 0.07 + min(0.02 * ground_cell(spec), 0.2) + (_sag(s, z, on, 1.5 * ground_cell(spec)) if r.get("survey") else 0.0), "spans": r["spans"],
+                            "bridges": [_bridge(spec, r, line, z, a, b, n) for n, (a, b) in enumerate((a, b) for a, b, w in r["spans"] if w == "new")]}
         return out
     return R._once("routes", [VERSION, M.land_key(spec)], make)
 
 
-def _bridge(r, line, s, z, a, b, n):
+def _sag(s, z, on, wide):
+    """How far the flat faces of the ground, that wide, rise over a hollow in a road that follows steep land."""
+    if s[-1] <= 2 * wide:
+        return 0.0
+    over = (np.interp(s - wide / 2, s, z) + np.interp(s + wide / 2, s, z)) / 2 - z
+    return float(np.clip(over[~on].max(initial=0), 0, 1.0))
+
+
+def _bridge(spec, r, line, z, a, b, n):
     long = float(np.hypot(*(line[b] - line[a])))
     tilt = abs(z[b] - z[a]) / long
     rise = max(0.0, min(0.1 * long, 0.9 * (grade_of(r) - tilt) * long / 4))
+    ends = [float(z[a]) - DECK + 0.02, float(z[b]) - DECK + 0.02]
+    # a brook may run higher than the land beside it: then the deck arches over it, steeper than the road itself may be
+    t = np.linspace(0, 1, max(3, int(long / 0.5) + 1))[1:-1]
+    p = line[a] + (line[b] - line[a]) * t[:, None]
+    side = np.array([-(line[b] - line[a])[1], (line[b] - line[a])[0]]) / long * r["width"] / 2
+    p = np.vstack([p - side, p, p + side])
+    t = np.tile(t, 3)
+    far, top = dryness(spec, p[:, 0], p[:, 1])
+    wet = np.isfinite(top)
+    if wet.any():
+        # a hand's width under the beams is enough here: the wish for more air is met by the heights of the ends where they can
+        need = top[wet] + BEAM + 0.1 - DECK - ends[0] - (ends[1] - ends[0]) * t[wet]
+        rise = max(rise, float((need / (4 * t[wet] * (1 - t[wet]))).max()))
     return {"id": f"{r['id']}.bridge{n + 1}", "from": line[a].tolist(), "to": line[b].tolist(), "width": r["width"] + (0.4 if r["kind"] == "trail" else 0.8),
-            "rise": round(rise, 4), "rails": True, "zs": [float(z[a]) - DECK + 0.02, float(z[b]) - DECK + 0.02]}
+            "rise": round(rise, 4), "rails": True, "zs": ends, "steepest": tilt + 4 * rise / long}
+
+
+def decks(spec, q):
+    """How high one drives on a route: its own heights, and over its bridges those of their arched decks."""
+    z, made = q["z"].copy(), iter(q["bridges"])
+    for a, b, which in q["spans"]:
+        if which == "new":
+            bridge = next(made)
+            ends, zs = np.array([bridge["from"], bridge["to"]]), bridge["zs"]
+        else:
+            bridge = next(k for k in spec["bridges"] if k["id"] == which)
+            ends, zs = M.bridge_ends(spec, bridge)
+        way = ends[1] - ends[0]
+        t = np.clip((q["line"][a:b + 1] - ends[0]) @ way / (way @ way), 0, 1)
+        z[a:b + 1] = P.deck_height(bridge, ends, zs, t)
+    return z
+
+
+def hidden(spec, ident):
+    """The earlier roads that a road lies wholly on, so that nothing of it shows: their names, or an empty list."""
+    ways = found(spec)
+    q = ways[ident]
+    if q["r"]["kind"] == "trail" or q["bridges"]:
+        return []
+    side = _left(q["line"], q["s"]) * q["half"]
+    p = np.vstack([q["line"] - side, q["line"], q["line"] + side])
+    free, names = np.ones(len(p), bool), []
+    for k, w in ways.items():
+        if k == ident:
+            break
+        if w["r"]["kind"] == "trail":
+            continue
+        on = M.to_line(p[:, 0], p[:, 1], w["line"], w["s"], w["half"] + 1)[0] < w["half"] - 0.02
+        if on.any():
+            names.append(k)
+        free &= ~on
+    return [] if free.any() else names
+
+
+EVEN = 8.0  # metres over which a road leans to meet the one it joins or crosses
+
+
+def meet(q, earlier, x, y, h):
+    """The height of a road at some places, given its own there: level across, but near an earlier road it lies as that one does."""
+    if q["r"]["kind"] == "trail":
+        return h
+    for w in earlier:
+        if w["r"]["kind"] == "trail":
+            continue
+        d, t = M.to_line(x, y, w["line"], w["s"], w["half"] + EVEN)
+        z = np.interp(t, w["s"], w["z"])
+        k = np.isfinite(d) & (np.abs(z - h) < 1.0)
+        h = np.where(k, h + (z - h) * (1 - M.smooth(w["half"] + 0.4, w["half"] + EVEN, np.where(k, d, 0))), h)
+    return h
+
+
+def corners(spec):
+    """The round corners where roads meet: between their edges, a piece of road that a car can turn on."""
+    def make():
+        ways, out = [q for q in found(spec).values() if q["r"]["kind"] != "trail"], []
+        for n, b in enumerate(ways):
+            for a in ways[:n]:
+                near = a["half"] + b["half"] + 1
+                if (a["line"].min(0) - near > b["line"].max(0)).any() or (b["line"].min(0) - near > a["line"].max(0)).any():
+                    continue
+                for p in (1, -1):
+                    for q in (1, -1):
+                        for sa, sb in _cross(edge(a, p), edge(b, q)):
+                            c = _corner(spec, a, b, p, q, sa, sb, ways[:n])
+                            if c:
+                                out.append(c)
+        return out
+    return R._once("corners", [VERSION, M.land_key(spec)], make) if len(spec["routes"]) > 1 else []
+
+
+def edge(q, side, off=0.0):
+    """The left (1) or right (-1) edge of a road."""
+    return q["line"] + _left(q["line"], q["s"]) * side * (q["half"] + off)
+
+
+def _left(line, s):
+    way = np.gradient(line, s, axis=0)
+    way /= np.maximum(np.hypot(*way.T), 1e-9)[:, None]
+    return np.column_stack([-way[:, 1], way[:, 0]])
+
+
+def _cross(a, b):
+    """Where two lines of points cross, as places between their points: [(i + share, j + share)]."""
+    da, db = np.diff(a, axis=0), np.diff(b, axis=0)
+    d = b[None, :-1] - a[:-1, None]
+    turn = da[:, None, 0] * db[None, :, 1] - da[:, None, 1] * db[None, :, 0]
+    beside = np.abs(turn) < 1e-12  # side by side: they never cross
+    turn = np.where(beside, np.inf, turn)
+    t = (d[..., 0] * db[None, :, 1] - d[..., 1] * db[None, :, 0]) / turn
+    u = (d[..., 0] * da[:, None, 1] - d[..., 1] * da[:, None, 0]) / turn
+    i, j = np.nonzero((t >= 0) & (t < 1) & (u >= 0) & (u < 1) & ~beside)
+    return [(float(x + t[x, y]), float(y + u[x, y])) for x, y in zip(i, j)]
+
+
+def _corner(spec, a, b, p, q, ia, ib, earlier):
+    """One corner between edge p of road a and edge q of road b, or None where there is no room for it."""
+    legs = []
+    for w, i, side, other, k, far in ((a, ia, p, b, ib, q), (b, ib, q, a, ia, p)):
+        t = np.arange(len(w["s"]))
+        s = float(np.interp(i, t, w["s"]))
+        way = _at(w["line"], w["s"], s + 0.5) - _at(w["line"], w["s"], s - 0.5)
+        n = min(int(k), len(other["s"]) - 1)
+        go = 1 if way @ (_left(other["line"], other["s"])[n] * far) > 0 else -1
+        legs.append({"w": w, "s": s, "side": side, "go": go, "way": go * way / max(np.hypot(*way), 1e-9), "room": (w["s"][-1] - s if go > 0 else s) - 0.3})
+    if abs(np.interp(legs[0]["s"], a["s"], a["z"]) - np.interp(legs[1]["s"], b["s"], b["z"])) > 0.5:
+        return None
+    turn = math.acos(float(np.clip(legs[0]["way"] @ legs[1]["way"], -1, 1)))
+    if not math.radians(25) < turn < math.radians(165):
+        return None
+    wide = float(np.clip(0.6 * (a["half"] + b["half"]) + 2, 3, 9))
+    long = min(wide / math.tan(turn / 2), 12.0, legs[0]["room"], legs[1]["room"])
+    if long < 0.6:
+        return None
+    wide = long * math.tan(turn / 2)
+    n = max(4, math.ceil(long / 0.5))
+    inner, high = [], []
+    for g in legs:
+        w, s = g["w"], g["s"] + g["go"] * np.linspace(0, long, n + 1)
+        if any(s.min() < w["s"][y] and s.max() > w["s"][x] for x, y, _w in w["spans"]):
+            return None  # its road is on a bridge there
+        line = edge(w, g["side"])
+        inner.append(_at(line, w["s"], s))
+        h = np.interp(s, w["s"], w["z"])
+        high.append(h if w is a else meet(b, earlier, *inner[-1].T, h))
+        g["from"], g["to"] = sorted((float(s[0]), float(s[-1])))
+    e0, e1 = inner[0][-1], inner[1][-1]
+    d0, d1 = (inner[k][-2] - inner[k][-1] for k in (0, 1))
+    k = 4 / 3 * math.tan((math.pi - turn) / 4) * wide
+    t = np.linspace(0, 1, 2 * n + 1)[:, None]
+    c0, c1 = e0 + d0 / np.hypot(*d0) * k, e1 + d1 / np.hypot(*d1) * k
+    arc = e0 * (1 - t) ** 3 + 3 * c0 * t * (1 - t) ** 2 + 3 * c1 * t * t * (1 - t) + e1 * t ** 3
+    if (dryness(spec, arc[:, 0], arc[:, 1])[0] < 0.3).any() or (np.abs(arc - spec["center"]) > spec["size"] / 2).any():
+        return None
+    both = np.vstack([inner[0][::-1], inner[1][1:]])
+    z = np.concatenate([high[0][::-1], high[1][1:]])
+    return {"a": a["r"]["id"], "b": b["r"]["id"], "inner": both, "arc": arc, "z": z, "arc_z": z[0] + (z[-1] - z[0]) * t[:, 0], "radius": wide,
+            "legs": {g["w"]["r"]["id"]: (g["side"], g["from"], g["to"]) for g in legs}, "sink": max(a["sink"], b["sink"])}
+
+
+def _at(p, s, t):
+    return np.stack([np.interp(t, s, p[:, k]) for k in range(p.shape[1])], -1)
+
+
+def bed(spec):
+    """The round corners as short wide ways, for whatever has to be level under them or stay off them."""
+    out = []
+    for c in corners(spec):
+        line = (c["inner"] + c["arc"]) / 2
+        line, k = line[1:-1], np.r_[True, np.hypot(*np.diff(line[1:-1], axis=0).T) > 1e-4]
+        line, z = line[k], ((c["z"] + c["arc_z"]) / 2)[1:-1][k]
+        if len(line) > 1:
+            out.append({"line": line, "s": along(line), "z": z, "half": float(np.hypot(*(c["arc"] - c["inner"]).T).max()) / 2, "sink": c["sink"], "spans": [], "bridges": [], "of": (c["a"], c["b"])})
+    return out
 
 
 # ---------------------------------------------------------------- the ground
@@ -545,15 +873,19 @@ def lay(spec):
     """What shapes the ground: level across the route, and slopes beside it no steeper than earth lies."""
     if not any(r.get("line") for r in spec["routes"]):
         return None
-    ways = list(found(spec).values())
+    ways = found(spec)
+    ways = [*ways.values(), *({**q, "r": ways[q["of"][1]]["r"]} for q in bed(spec))]
     cell = ground_cell(spec)
 
     def shape(x, y, z, path):
         taken = np.zeros(len(x))  # the bed of an earlier route is left as it is by one that joins or crosses it
-        for q in ways:
+        for n, q in enumerate(ways):
             r, half = q["r"], q["half"]
             edge = half + shoulder(r) + 1.45 * cell
-            reach = edge + 1.3 * dig_of(r) / 0.6 + 0.5
+            span = 1.3 * dig_of(r) / 0.6 + 0.5
+            if r.get("survey"):
+                span = max(span, edge)
+            reach = edge + span
             pieces = [(q["line"][a:b + 1], q["s"][a:b + 1]) for a, b in _stretches(q)]
             d, at = np.full(len(x), np.inf), np.zeros(len(x))
             for line, s in pieces:
@@ -565,9 +897,13 @@ def lay(spec):
             if not len(near):
                 continue
             dn, h = d[near], np.interp(at[near], q["s"], q["z"])
+            if "of" not in q:
+                h = meet(q, ways[:n], x[near], y[near], h)
             out = np.maximum(dn - edge, 0)
             bed = h - q["sink"]
             new = np.clip(z[near], bed - 0.6 * out, bed + 0.7 * out)
+            most = (0.6 * span + edge) * np.maximum(1 - out / span, 0) + 0.6 * (span - out)  # on land steeper than its banks they must meet it all the same
+            new = z[near] + np.clip(new - z[near], -most, most)
             ease = 1 - M.smooth(reach - 0.5, reach, dn)
             z[near] += (new - z[near]) * ease * (1 - taken[near])
             taken[near] = np.maximum(taken[near], 1 - M.smooth(edge, edge + 0.6, dn))

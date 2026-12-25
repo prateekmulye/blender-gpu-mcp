@@ -29,6 +29,13 @@ SCENE = [{"tool": "add_primitive", "args": {"name": "Floor", "kind": "plane", "s
          {"tool": "keyframe", "args": {"name": "Head", "frame": 1, "rotation_deg": [0, 0, 0]}},
          {"tool": "keyframe", "args": {"name": "Head", "frame": 8, "rotation_deg": [0, 0, 90]}}]
 STILL = {"engine": "cycles", "width": 640, "height": 360, "samples": 160, "denoise": False}
+SETTINGS = """
+c = bpy.context.scene
+r = c.render
+said = [r.resolution_x, r.resolution_y, r.engine, r.filepath, r.use_lock_interface, c.cycles.samples, c.frame_start, c.frame_end, bpy.context.preferences.view.render_display_type, len(bpy.data.scenes)]
+"""
+TAGGED = "w = next(w for w in bpy.context.window_manager.windows if w.screen.get('bgmcp_live_view'))\n"
+WATCH = "import sys\nwatch = sys.modules['gpu_mcp_bridge.watch']\n"
 LOOK = """
 w = bpy.context.window_manager.windows[0]
 a = max(w.screen.areas, key=lambda a: a.width * a.height)
@@ -157,6 +164,58 @@ try:
     got = json.loads(s.do("render_animation", frames="lit/f_", **small).split("\n")[-1])
     check("no older picture is taken over after a change by hand", not got.get("kept") and len(pictures("lit")) == 5, got)
 
+    # Quick pictures: an Esc between two of them counts as well.
+    quick = {"start": 1, "end": 14, "engine": "workbench", "width": 320, "height": 180}
+    kept = []
+    for i in range(5):
+        begin("render_animation", frames=f"quick{i}/f_", **quick)
+        while len(pictures(f"quick{i}")) < 2:
+            time.sleep(0.01)
+        time.sleep(0.03 * i)
+        press_escape()
+        ok, t = answer()
+        kept.append((ok, len(pictures(f"quick{i}"))))
+    check("one Esc is enough, also when pictures follow each other fast", all(not ok and 2 <= n < 14 for ok, n in kept), kept)
+
+    # Whatever happens to the window, the render goes on, is answered and leaves the artist's settings.
+    mine = artist(SETTINGS)
+    tiny = {**small, "end": 6, "samples": 20}
+    for n, (what, code) in enumerate((
+            ("the live view is turned into another editor", TAGGED + "max(w.screen.areas, key=lambda a: a.width * a.height).type = 'VIEW_3D'"),
+            ("showing it fails", "import sys\nF = sys.modules['gpu_mcp_bridge.darkroom'].Film\nF.was, F.next = F.next, None"),
+            ("the window with the live view is closed", TAGGED + "with bpy.context.temp_override(window=w):\n    bpy.ops.wm.window_close()"))):
+        if "closed" in what:
+            artist("import sys\nF = sys.modules['gpu_mcp_bridge.darkroom'].Film\nF.next = F.was\n" + WATCH + "watch.close()\nwatch.open_view()  # in a window of its own, as from the add-on's button")
+            time.sleep(1)
+        begin("render_animation", frames=f"lost{n}/f_", **tiny)
+        until(lambda g: len(pictures(f"lost{n}")) >= 2 and g["runs"])
+        artist(code)
+        ok, t = answer()
+        now = artist(SETTINGS)
+        check(f"a sequence is finished and the scene keeps its settings when {what}", ok and len(pictures(f"lost{n}")) == 6 and now == mine and s.place("Head") == [0, 0, 1.2], (t, mine, now))
+
+    artist(WATCH + "watch.open_view(own=True)")  # as the server opens it
+    time.sleep(1)
+    s.do("render", output="shown.png", engine="cycles", width=64, height=64, samples=4)
+    seen = look()["kind"]
+    s.do("save_blend", output="shown.blend")
+    out = subprocess.run([os.environ["BLENDER_PATH"], "-b", str(ws / "shown.blend"), "--python-expr", "import bpy\nprint('AREAS', len(bpy.context.window_manager.windows[0].screen.areas), bpy.context.window_manager.windows[0].screen.name)"], capture_output=True, text=True).stdout
+    check("a file saved while the finished picture is shown opens with Blender's usual layout", seen == "IMAGE_EDITOR" and "AREAS 4 Layout\n" in out, (seen, out[-300:]))
+
+    s.do("render_animation", frames="row/f_", **{**seq, "end": 4})
+    row = artist(WATCH + "said = len(watch._v.film.strip)")
+    check("the row of finished pictures holds the last one too", row == 4, row)
+
+    # A picture that can't be written: Blender ends the render as it does at an Esc.
+    begin("render_animation", frames="full/f_", **seq)
+    until(lambda g: len(pictures("full")) >= 2 and g["runs"])
+    for g in ws.rglob("*"):
+        if g.is_dir() and g.parent.name == "frames":
+            for i in range(len(pictures("full")) + 1, 9):
+                (g / f"f_{i:04}.png").mkdir(exist_ok=True)
+    ok, t = answer()
+    check("a picture that can't be written is not taken for an Esc", not ok and "could not be written" in t and "Esc" not in t, t)
+
     # The assistant leaves in the middle: the window finishes the picture and is free again.
     begin("render_animation", frames="left/f_", **seq)
     until(lambda g: len(pictures("left")) >= 1 and g["runs"])
@@ -171,12 +230,26 @@ try:
     got = until(lambda g: g["runs"] and g.get("light", 0) > 0.2)
     ok, t = answer()
     check("a video is seen while it is made", got["runs"] and got["light"] > 0.2 and ok and (ws / "film.mp4").stat().st_size > 1000, (got, t))
-    s.quit()
+    begin("render_animation", video="long.mp4", **{**seq, "end": 200})
+    until(lambda g: g["runs"] and g.get("light", 0) > 0.2)
+    s.p.kill()
+    s.p.wait()
+    gone = time.time()
+    got = until(lambda g: not g["runs"] and g["kind"] == "VIEW_3D", 60)
+    check("a video ends at once when the assistant leaves, and no half of it stays", got["kind"] == "VIEW_3D" and time.time() - gone < 15 and not (ws / "long.mp4").exists() and artist(SETTINGS) == mine, (got, time.time() - gone))
 
-    # The same picture without a window.
+    # Not shown, and without a window.
     seen, first = (ws / "seen.png").read_bytes(), d
     d = Desk(sys.argv[1])
     first.close()
+    d.env["BGMCP_SHOW_RENDERS"] = "0"
+    s = d.server()
+    s.do("batch", steps=SCENE)
+    s.do("render", output="plain.png", **{**STILL, "samples": 8})
+    check("showing renders can be turned off", d.artist(LOOK)["kind"] == "VIEW_3D")
+    s.quit()
+    d.close()
+    d = Desk(sys.argv[1])
     s = d.server("--headless")
     s.do("batch", steps=SCENE)
     s.do("render", output="unseen.png", **STILL)

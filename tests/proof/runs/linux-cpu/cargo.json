@@ -1,9 +1,9 @@
 {
  "suite": "Cargo.toml",
  "command": "cargo test --locked -- --nocapture --test-threads=1",
- "date": "2026-12-24 23:46 UTC",
- "seconds": 54,
- "commit": "b2940c0e3f5f",
+ "date": "2026-12-25 20:15 UTC",
+ "seconds": 62,
+ "commit": "e584360d764d",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "767db5f6bc65cc8b",
- "product": "bdf2d4a01fd8baa8",
+ "tests": "0fed8eebcf0a9ace",
+ "product": "dd894de4818211a4",
  "calls": 30,
  "refused": 12,
  "claims": [
@@ -27,7 +27,7 @@
    "line": "\"held_out\"",
    "times": 1,
    "checks": [],
-   "note": "96% of the requests it was tuned on (floor 90%) 82% of the unseen requests (floor 75%)"
+   "note": "96% of the requests it was tuned on (floor 90%) 81% of the unseen requests (floor 75%)"
   },
   {
    "claim": "find_tools names a right tool for most sentences that only describe a problem (sentences used while building it)",

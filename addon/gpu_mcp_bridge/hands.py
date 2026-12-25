@@ -108,7 +108,7 @@ def busy():
         for m in w.modal_operators:
             if m.bl_idname == "RENDER_OT_render" and not bpy.app.is_job_running("RENDER"):
                 continue  # Blender drops it at the next event
-            if m.bl_idname not in ("SCREEN_OT_animation_play", "WM_OT_window_new"):
+            if m.bl_idname not in ("SCREEN_OT_animation_play", "WM_OT_window_new", "BGMCP_OT_listen"):
                 return m.bl_label or m.bl_idname
     return None
 

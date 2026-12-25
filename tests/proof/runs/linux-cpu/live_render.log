@@ -1,17 +1,26 @@
-  13 s ok   the picture is on the screen while it is made
-  13 s ok   and it gets sharper
-  13 s ok   the scene can't be changed by hand meanwhile
-  22 s ok   the answer comes when it is finished
-  22 s ok   the finished picture stays for a moment
-  22 s ok   the scene has its own settings again
-  30 s ok   and comes back by itself
-  47 s ok   Esc stops a render, and the assistant is told
-  47 s ok   the finished pictures are kept
-  48 s ok   the work goes on in the scene
-  57 s ok   a Blender that ends in the middle is noticed
-  84 s ok   the same call makes only the missing pictures
-  99 s ok   no older picture is taken over after a change by hand
- 116 s ok   when the assistant leaves, the render ends after the current picture and the scene comes back
- 118 s ok   the next session goes on in the same window
- 145 s ok   a video is seen while it is made
- 157 s ok   the file is the same as without a window
+  12 s ok   the picture is on the screen while it is made
+  12 s ok   and it gets sharper
+  12 s ok   the scene can't be changed by hand meanwhile
+  19 s ok   the answer comes when it is finished
+  19 s ok   the finished picture stays for a moment
+  19 s ok   the scene has its own settings again
+  28 s ok   and comes back by itself
+  43 s ok   Esc stops a render, and the assistant is told
+  43 s ok   the finished pictures are kept
+  44 s ok   the work goes on in the scene
+  52 s ok   a Blender that ends in the middle is noticed
+  78 s ok   the same call makes only the missing pictures
+  93 s ok   no older picture is taken over after a change by hand
+  95 s ok   one Esc is enough, also when pictures follow each other fast
+ 100 s ok   a sequence is finished and the scene keeps its settings when the live view is turned into another editor
+ 105 s ok   a sequence is finished and the scene keeps its settings when showing it fails
+ 117 s ok   a sequence is finished and the scene keeps its settings when the window with the live view is closed
+ 121 s ok   a file saved while the finished picture is shown opens with Blender's usual layout
+ 137 s ok   the row of finished pictures holds the last one too
+ 148 s ok   a picture that can't be written is not taken for an Esc
+ 166 s ok   when the assistant leaves, the render ends after the current picture and the scene comes back
+ 168 s ok   the next session goes on in the same window
+ 193 s ok   a video is seen while it is made
+ 196 s ok   a video ends at once when the assistant leaves, and no half of it stays
+ 206 s ok   showing renders can be turned off
+ 217 s ok   the file is the same as without a window
