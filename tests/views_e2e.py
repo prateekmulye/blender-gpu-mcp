@@ -6,6 +6,7 @@ A house with a roof is drawn to scale, a wall is moved and the drawing is made a
 bytes, not through Blender. Writes views.json with what it measured. Uses only the standard library.
 """
 # proof: {exe} {ws}
+import base64
 import json
 import math
 import os
@@ -153,6 +154,9 @@ assert not os.path.exists(os.path.join(ws, "x.png"))
 with open(os.path.join(ws, "plan.json")) as f_:
     rec = json.load(f_)
 assert rec["scale"] == "1:50" and rec["views"][0]["lens"]["projection"] == "orthographic", rec
+r = rpc("tools/call", {"name": "view_render", "arguments": {"output": "look.png", "return_image": True, "preview_size": 120, **plan}})["result"]
+seen = base64.b64decode(next(c["data"] for c in r["content"] if c["type"] == "image"))  # a model is shown a small copy
+assert max(struct.unpack(">II", seen[16:24])) == 120, struct.unpack(">II", seen[16:24])
 after = tool("list_objects")
 assert json.dumps(before["objects"], sort_keys=True) == json.dumps(after["objects"], sort_keys=True)
 server.stdin.close()

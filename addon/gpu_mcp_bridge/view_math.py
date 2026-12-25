@@ -93,9 +93,10 @@ def looking(at, to):
     return frame(at, right, np.cross(right, d))
 
 
-def sheet(names, box, ppm, gap):
-    """Views side by side as on a drawing: name -> (x, y, w, h) in pixels, and the size of it all. The same edge lies in one line in all of them."""
-    size = {n: [max(1, math.ceil(round(float(np.dot(np.abs(SIDES[n][k]), box)) * ppm, 6))) for k in (0, 1)] for n in names}
+def sheet(names, box, ppm, gap, least=1):
+    """Views side by side as on a drawing: name -> (x, y, w, h) in pixels, and the size of it all. The same edge lies in one line in all of them.
+    A view with fewer pixels than least gets paper around it."""
+    size = {n: [max(least, math.ceil(round(float(np.dot(np.abs(SIDES[n][k]), box)) * ppm, 6))) for k in (0, 1)] for n in names}
     rows, cols = sorted({CELLS[n][0] for n in names}), sorted({CELLS[n][1] for n in names})
     high = {r: max(size[n][1] for n in names if CELLS[n][0] == r) for r in rows}
     wide = {c: max(size[n][0] for n in names if CELLS[n][1] == c) for c in cols}

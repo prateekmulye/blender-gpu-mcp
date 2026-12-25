@@ -20,9 +20,9 @@
   "line": "self.assertGreater(a[y, x, 0], 0.4)  # lit, though the roof still stands"
  },
  {
-  "claim": "A drawing that would be too large is refused with a scale that fits",
+  "claim": "A drawing that would be too large is refused with a scale that fits, and it does fit",
   "test": "tests/views.py",
-  "line": "self.assertRaisesRegex(ops.OpError, r\"scale 1:\\d+\", shot, \"plan\", scale=50)"
+  "line": "self.assertAlmostEqual((px[1][0] - px[0][0]) / 300 * 0.0254 * fits, 300, 1)"
  },
  {
   "claim": "The two sides of a picture all around meet: the step is no larger than between the columns beside it",
@@ -68,5 +68,10 @@
   "claim": "The screen for two eyes lies at the distance asked for with every way of fitting the lens, which Blender's own setting misses for lenses fitted to the height",
   "test": "tests/views.py",
   "line": "self.assertLess(np.abs(found(a[:, x:x + w], 0) + (x, 0) - got[\"points\"][0][eye][\"px\"]).max(), 0.5, (fit, w, h, eye))"
+ },
+ {
+  "claim": "When the disk is full, the earlier picture and the record of its places both stay as they were",
+  "test": "tests/views.py",
+  "line": "self.assertEqual([(WS / n).read_bytes() for n in (\"out.png\", \"out.json\")], was)"
  }
 ]

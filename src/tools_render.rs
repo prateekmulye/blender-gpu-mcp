@@ -95,7 +95,8 @@ pub fn tools() -> Vec<Tool> {
                      "layout":{"type":"string","enum":["side_by_side","cross_eyed","top_bottom","anaglyph"]},
                      "merge_poles":{"type":"boolean","description":"stereo_panorama: bring the eyes together straight up and down (default true)."},
                      "points":{"type":"array","minItems":1,"maxItems":64,"items":spot("Object or place."),"description":"Where are these in the picture?"},
-                     "denoise":{"type":"boolean"},"look":{"type":"string","enum":["standard","agx","filmic"]},"transparent":{"type":"boolean"}})), &["output","kind"]))
+                     "denoise":{"type":"boolean"},"look":{"type":"string","enum":["standard","agx","filmic"]},"transparent":{"type":"boolean"},
+                     "return_image":{"type":"boolean","description":"Show the picture to you."},"preview_size":{"type":"integer","minimum":32,"maximum":1024,"description":"With return_image: longest side of what you are shown (default 768)."}})), &["output","kind"]))
             .paths(&[PathArg { key: "output", exts: &[".png"], output: true }, PathArg { key: "record", exts: &[".json"], output: true }]).timeout(1800),
         r("camera_lens", "Set the camera lens: perspective/orthographic/panoramic, focal length, sensor, ortho scale, clipping, lens shift and depth of field (focus on an object or a distance, f-stop). All values are checked before any is applied.",
           obj(json!({"camera":name("Camera object (default: the scene camera)."),"type":{"type":"string","enum":["perspective","orthographic","panoramic"]},

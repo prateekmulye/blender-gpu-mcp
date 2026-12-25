@@ -238,6 +238,11 @@ def plan(change, **k):
     return call("world_plan", world="Alp", change=change, **k)
 
 
+def step(**k):
+    """Undo and the like, which need a plan first."""
+    return call("world_apply", world="Alp", plan=call("world_plan", world="Alp", **k)["plan"], **k)
+
+
 def ground():
     o = E.entity("Alp", "ground")
     co = np.empty(len(o.data.vertices) * 3)
@@ -835,6 +840,69 @@ class Scans(unittest.TestCase):
         q.name = "Alpha"
         world({"scans": [{"id": "drone", "object": "Alpha"}]})  # the artist wants the copy to be the scan now
         self.assertEqual(row("scans", "drone")["object"], "Alpha")
+
+    def test_undo_brings_the_first_scan_back_whatever_it_is_called_now(self):
+        o = scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [AT]})
+        q = o.copy()
+        bpy.context.scene.collection.objects.link(q)
+        q.name, o.name = "Alpha", "Zulu"
+        o.location.x += 3  # by hand
+        bpy.context.view_layer.update()
+        here, there = points_of(o), points_of(q)
+        for back in ({"undo": True}, {"back_to": None}):
+            seen = told()["revision"]
+            world({"scans": [{"id": "drone", "object": "Alpha", "height": 1510}]})
+            self.assertEqual(row("scans", "drone")["object"], "Alpha")
+            world({"hills": [{"id": "h", "at": [-100, 0], "radius": 20, "height": 1}]})
+            if "undo" in back:
+                step(undo=True)
+                step(undo=True)
+            else:
+                step(back_to=seen)
+            self.assertEqual(row("scans", "drone")["object"], "Zulu")
+            self.assertTrue(row("scans", "drone")["moved_by_hand"])
+            np.testing.assert_allclose(points_of(o), here, atol=1e-4)
+            np.testing.assert_allclose(points_of(q), there, atol=1e-4)
+        world({"scans": [{"id": "drone", "remove": True}]})
+        q.name = "Drone"
+        step(undo=True)
+        self.assertEqual(row("scans", "drone")["object"], "Zulu")
+        np.testing.assert_allclose(points_of(o), here, atol=1e-4)
+
+    def test_undo_of_a_new_name_for_the_same_scan(self):
+        o = scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [AT]})
+        o.name = "Zulu"
+        was = points_of(o)
+        world({"scans": [{"id": "drone", "object": "Zulu"}]})
+        step(undo=True)
+        self.assertEqual(row("scans", "drone")["object"], "Zulu")
+        np.testing.assert_array_equal(points_of(o), was)
+
+    def test_a_scan_the_artist_threw_away_does_not_stay_in_the_file(self):
+        o = scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [AT]})
+        q = scan("Second")
+        world({"scans": [{"id": "drone", "object": "Second"}]})  # undo knows the first one now
+        for x in (o, q):
+            for c in list(x.users_collection):
+                c.objects.unlink(x)
+        path = str(Path(ops.WORKSPACE) / "thrown.blend")
+        bpy.ops.wm.save_as_mainfile(filepath=path)
+        bpy.ops.wm.open_mainfile(filepath=path)
+        self.assertEqual([x.name for x in bpy.data.objects if x.name in ("Drone", "Second")], [])
+        self.assertTrue(row("scans", "drone")["gone"])
+
+    def test_a_world_from_a_newer_version_does_not_stop_another_one(self):
+        scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [AT]})
+        c = bpy.data.collections.new("Aaa")
+        bpy.context.scene.collection.children.link(c)
+        book = json.loads(next(k for k in bpy.data.collections if k.get(E.BOOK))[E.BOOK])
+        book["id"], book["spec"]["moons"] = "new", [{"id": "m"}]
+        c[E.BOOK] = json.dumps(book)
+        self.assertEqual(row("scans", "drone")["object"], "Drone")
 
     def test_two_worlds_do_not_share_a_scan(self):
         scan()

@@ -14,13 +14,13 @@ import mathutils
 import numpy as np
 
 from . import view_math as V
-from .ops import BOUNDED_TYPES, OpError, _choice, _configure_render, _mesh_stats, _num, _obj, _path, _render_used, _scene, _vec
+from .ops import BOUNDED_TYPES, OpError, _choice, _configure_render, _int, _mesh_stats, _num, _obj, _path, _render_used, _scene, _vec, _write_preview
 from .ops_handoff import _Saved
 from .ops_interchange import _bundled
-from .outputs import staged
+from .outputs import STAGE, commit
 from .render_scope import Scope
 
-MOST = 8192  # pixels on one side of one picture
+LEAST, MOST = 16, 8192  # pixels on one side of one picture
 SHEET = 100_000_000  # pixels of all of it
 NAME = ".bgmcp-view"
 KINDS = ("plan", "panorama", "fisheye", "stereo", "stereo_panorama")
@@ -47,8 +47,8 @@ def _place(v, what):
 
 def _side(args, key, default):
     v = args.get(key, default)
-    if isinstance(v, bool) or not isinstance(v, int) or not 16 <= v <= MOST:
-        raise OpError(f"{key} must be a whole number from 16 to {MOST}")
+    if isinstance(v, bool) or not isinstance(v, int) or not LEAST <= v <= MOST:
+        raise OpError(f"{key} must be a whole number from {LEAST} to {MOST}")
     return v
 
 
@@ -86,7 +86,7 @@ def _plan(args, scene):
     else:
         ppm = _side(args, "width", 1600) / across
     gap = round(0.04 * max(max(q[2:]) for q in one.values()) / 1e4 * ppm)
-    rects, whole = V.sheet(names, box, ppm, gap)
+    rects, whole = V.sheet(names, box, ppm, gap, LEAST)
     worst = max(max(max(q[2:]) for q in rects.values()) / MOST, math.sqrt(whole[0] * whole[1] / SHEET))
     if worst > 1:
         least = dpi / 0.0254 / (ppm / worst)
@@ -322,9 +322,9 @@ def _take(args, scene, views, folder, two, drawing):
                         scene.world = None
                     store.remove(x)
                 _even(sv, scene, made, v["matrix"])
+            r.use_border = r.use_sequencer = r.use_compositing = r.use_motion_blur = False  # first, because a compositor changes what is set up next
             engine, device = _configure_render({**args, "width": min(w, 4096), "height": min(h, 4096), "transparent": True if drawing or args.get("transparent") else args.get("transparent", r.film_transparent)}, use_sequencer=False)
             r.resolution_x, r.resolution_y, r.pixel_aspect_x, r.pixel_aspect_y = w, h, 1.0, 1.0
-            r.use_border = r.use_sequencer = r.use_compositing = r.use_motion_blur = False
             r.use_file_extension = True
             r.image_settings.color_depth = "8"
             r.use_multiview = two
@@ -442,16 +442,23 @@ def op_view_render(args):
         result["seam"] = V.seam(a)
     if rows:
         result["points"] = rows
-    with staged(out) as part:
-        _write(part, a, dpi)
+    said = None
     if record:
         said = {k: v for k, v in result.items() if k not in ("output", "device")}
         said.update(file=os.path.basename(out), blender=bpy.app.version_string, frame=scene.frame_current,
                     pixels="from the upper left corner", camera_space="x right, y up, the camera looks along -z",
                     views=[{**row, "camera_to_world": v["matrix"].tolist(), "clip_m": list(v["clip"])} for row, v in zip(result["views"], views)])
-        with staged(record) as part, open(part, "w", encoding="utf-8") as f:
-            json.dump(said, f, indent=1)
         result["record"] = record
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(out), prefix=STAGE) as folder:
+        moves = [(os.path.join(folder, "picture.png"), out)]
+        _write(moves[0][0], a, dpi)
+        if said:
+            moves.append((os.path.join(folder, "record.json"), record))
+            with open(moves[1][0], "w", encoding="utf-8") as f:
+                json.dump(said, f, indent=1)
+        commit(moves, folder)  # both or neither: an old record beside a new picture would tell wrong places
+    if args.get("preview"):
+        result["preview"] = _write_preview(out, _path(args, "preview", (".png",)), _int(args, "preview_size", 768, 32, 1024))
     result["seconds"] = round(time.monotonic() - t0, 3)
     if notes:
         result["note"] = ". ".join(notes)

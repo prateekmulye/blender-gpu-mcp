@@ -40,12 +40,17 @@ def _same(o, v):
     return bool(turn and (np.abs(a[:3, 3] - b[:3, 3]) < 1e-5 + 2 * np.spacing(np.abs(b[:3, 3]).astype(np.float32))).all())
 
 
+def _root(wid):
+    """The collection of a world. Others in the file may come from a newer version, so their books are not judged here."""
+    return next((c for c in bpy.data.collections if c.get(E.BOOK) and json.loads(c[E.BOOK])["id"] == wid), None)
+
+
 def _marked(wid, spec):
     """The scans of one world: id -> object and what is known of it, and id -> names where it cannot be told.
 
     A copy the artist made of a scan carries its mark, but is not it. The world holds on to the scan itself, whatever names the two get. In a file from before it did, or when only copies are left, the one with the name it had is the scan, or the only one there is, or the one the description names."""
     rows, out, open_ = {}, {}, {}
-    root = next((c for c in bpy.data.collections if c.get(E.BOOK) and E._book(c)["id"] == wid), None)
+    root = _root(wid)
     asked = {r["id"]: r["object"] for r in spec["scans"]}
     for o in sorted(E._scene().objects, key=lambda o: o.name):
         if SCAN in o:
@@ -67,7 +72,7 @@ def _holder(o, wid):
     if SCAN not in o:
         return None
     v = json.loads(o[SCAN])
-    root = next((c for c in bpy.data.collections if v["world"] != wid and c.get(E.BOOK) and E._book(c)["id"] == v["world"]), None)
+    root = _root(v["world"]) if v["world"] != wid else None
     if root is None:
         return None
     have, open_ = _marked(v["world"], E._book(root)["spec"])
@@ -98,6 +103,40 @@ def _points(o):
     a = a.reshape(-1, 3)[:: max(1, math.ceil(n / COUNT))].astype(float)
     m = np.array(_world(o))
     return a @ m[:3, :3].T + m[:3, 3], float(np.abs(a).max(initial=0))
+
+
+def _before(p, ident):
+    """On the way back to an earlier step: the scan that was taken off or replaced since, as (object or None, what was known of it). None when it still is the one there is."""
+    if p.way not in ("undo", "back_to"):
+        return None
+    for n in sorted(h["revision"] for h in p.book["history"] if h["revision"] >= p.step["revision"]):
+        note = p.root.get(f"kept {n}/known/{ident}")
+        if note:
+            o = p.root.get(f"kept {n}/scan/{ident}")
+            return o if o is not None and o.users_scene else None, json.loads(note)
+    return None
+
+
+def _means(p, r, have):
+    """The object that a line of the description means. A name is only good for the moment it was given."""
+    o, v = have.get(r["id"], (None, None))
+    if p.way in ("undo", "back_to"):
+        old = _before(p, r["id"])
+        if old or o:
+            return old[0] if old else o
+    return o if o and r["object"] in (o.name, v["asked"]) else bpy.data.objects.get(r["object"])
+
+
+@bpy.app.handlers.persistent
+def let_go_of_scans(*_):
+    """Before a file is saved: a scan that the artist threw away must not go along unseen, only because a world held on to it."""
+    for root in [c for c in bpy.data.collections if c.get(E.BOOK) and c.library is None]:
+        for k in [k for k in root.keys() if k.startswith("scan ") or (k.startswith("kept ") and k.split("/")[1:2] == ["scan"])]:
+            if root[k] is None or not root[k].users_scene:
+                del root[k]
+
+
+bpy.app.handlers.save_pre[:] = [f for f in bpy.app.handlers.save_pre if f.__name__ != "let_go_of_scans"] + [let_go_of_scans]
 
 
 class _Scans(_Kit):
@@ -168,20 +207,22 @@ class _Scans(_Kit):
                 first = was.get(ident, want.get(ident, {})).get("object", ident)
                 raise OpError(f"{' and '.join(names)} are copies of each other, and neither has the name that the scan {ident} had, so it cannot be told which one it is. Nothing was changed. Give the right one its old name {first} back, or name it as the object of scans {ident}")
         for r in p.spec["scans"]:
-            o = have[r["id"]][0] if r["id"] in have else bpy.data.objects.get(r["object"])
-            if o is not None and o.type in ("MESH", "POINTCLOUD"):
-                p.seen[f"scan {r['id']}"] = _shape(o)
-                other = _holder(o, p.wid)
+            o, new = have[r["id"]][0] if r["id"] in have else None, _means(p, r, have)
+            for key, q in ((f"scan {r['id']}", o or new), (f"scan {r['id']} next", new if o and new is not o else None)):
+                if q is None or q.type not in ("MESH", "POINTCLOUD"):
+                    continue
+                p.seen[key] = _shape(q)
+                other = _holder(q, p.wid)
                 if other:
-                    raise OpError(f"{o.name} is a scan of the world {other}, which has laid it where it belongs there. Take it off there first, or give this world a copy of it")
-                also = E._scene().objects.get(r["object"])
-                if r["id"] in have and also not in (None, o) and SCAN in also and [json.loads(also[SCAN])[k] for k in ("world", "id")] == [p.wid, r["id"]]:
-                    p.notes.append(f"the scan {r['id']} is {o.name} now, and {r['object']} is a copy of it. To take the copy instead, give it a name of its own and name that")
+                    raise OpError(f"{q.name} is a scan of the world {other}, which has laid it where it belongs there. Take it off there first, or give this world a copy of it")
+            also = E._scene().objects.get(r["object"])
+            if o and new is o and also not in (None, o) and SCAN in also and [json.loads(also[SCAN])[k] for k in ("world", "id")] == [p.wid, r["id"]]:
+                p.notes.append(f"the scan {r['id']} is {o.name} now, and {r['object']} is a copy of it. To take the copy instead, give it a name of its own and name that")
             if r == was.get(r["id"]) and not moved:
                 continue
             at = self._place(p.spec, r).translation
-            p.notes.append(f"{r['object']} is laid at ({at.x:.2f}, {at.y:.2f}, {at.z:.2f}) as the scan {r['id']}: nothing goes round it, and its own shape is not changed")
-            o = bpy.data.objects.get(r["object"])
+            o = _means(p, r, have)
+            p.notes.append(f"{o.name if o else r['object']} is laid at ({at.x:.2f}, {at.y:.2f}, {at.z:.2f}) as the scan {r['id']}: nothing goes round it, and its own shape is not changed")
             if o is not None and o.type in ("MESH", "POINTCLOUD"):
                 far = _points(o)[1]
                 if far > 50_000:
@@ -210,19 +251,26 @@ class _Scans(_Kit):
                 E._write_tag(p.root, key, o)
         for ident in {*have, *open_} - {*want}:
             hold(ident, None)
+        means = {ident: _means(p, r, have) for ident, r in want.items()}
         for ident, (o, v) in have.items():
-            r = want.get(ident)
-            if r is None or r["object"] not in (o.name, v["asked"]):
+            if means.get(ident) is not o:
+                at = _flat(_world(o))
                 write(o, _matrix(v["first"]) if _same(o, v["set"]) else None, None)
+                if p.book:  # so that undo knows it again, whatever its name is then
+                    E._pin(p, f"kept {p.book['revision']}/scan/{ident}", o)
+                    E._pin(p, f"kept {p.book['revision']}/known/{ident}", M.canon({"mark": v, "at": at, "left": _flat(_world(o))}))
         for ident, r in want.items():
             if ident in open_:
                 continue
             o, v = have.get(ident, (None, None))
-            if o is None or r["object"] not in (o.name, v["asked"]):
-                o, v = bpy.data.objects.get(r["object"]), None
+            if o is None or means[ident] is not o:
+                o, v, old = means[ident], None, _before(p, ident)
                 if o is None or o.type not in ("MESH", "POINTCLOUD") or o.parent or E.TAG in o:
                     hold(ident, None)  # so that one the artist deleted does not stay in the file
                     continue
+                if old:  # it comes back as it was, and where the artist had it
+                    v = old[1]["mark"]
+                    write(o, _matrix(old[1]["at"]) if _same(o, old[1]["left"]) else None, M.canon(v))
             first = v["first"] if v else _flat(_world(o))
             m = self._place(p.spec, r) @ _own(first)
             goal = _flat(m)

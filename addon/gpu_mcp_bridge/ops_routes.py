@@ -513,11 +513,12 @@ def surface(q, over, seed, gaps=(), fades=(False, False)):
     paved = r["kind"] == "paved"
     tint = np.array([0.2, 0.19, 0.175]) if paved else np.array([0.21, 0.175, 0.13])
     deep = -0.33 - 2 * q["sink"]
-    long = min(max(3.6 * half, 2.5), 7.0, 0.4 * q["s"][-1])  # of an end that fades
+    most = min(max(3.6 * half, 2.5), 7.0, 0.4 * q["s"][-1])  # length of an end that fades
     for a, b in R._stretches(q):
         line, z = q["line"][a:b + 1], q["z"][a:b + 1]
         s = q["s"][a:b + 1]
-        lost = [e for e, here in enumerate((a == 0, b == len(q["line"]) - 1)) if here and fades[e] and s[-1] - s[0] > long + 0.5]
+        long = min(most, s[-1] - s[0] - 0.5)  # with a bridge near the end, only on the ground before it
+        lost = [e for e, here in enumerate((a == 0, b == len(q["line"]) - 1)) if here and fades[e] and long > 0.5]
         if lost:  # points close enough together for patches
             t = np.unique(np.r_[s, *(e * (q["s"][-1] - long) + np.linspace(0, long, int(long / 0.1) + 1) for e in lost)])
             t = t[np.r_[True, np.diff(t) > 1e-3]]

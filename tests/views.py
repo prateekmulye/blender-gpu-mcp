@@ -8,6 +8,8 @@ be where the reply says and where plain geometry puts it.
 # proof: in-blender
 import json
 import math
+import os
+import re
 import struct
 import sys
 import tempfile
@@ -192,7 +194,59 @@ class Plan(Case):
 
     def test_too_large_a_sheet_is_refused_with_a_scale_that_fits(self):
         balls([(0, 0, 0), (300, 0, 0)], 0.1)
-        self.assertRaisesRegex(ops.OpError, r"scale 1:\d+", shot, "plan", scale=50)
+        with self.assertRaisesRegex(ops.OpError, r"scale 1:\d+") as no:
+            shot("plan", scale=50)
+        fits = int(re.search(r"scale 1:(\d+)", str(no.exception))[1])
+        got = shot("plan", scale=fits, points=["Ball 0", "Ball 1"], samples=1)
+        px = [p["views"][0]["px"] for p in got["points"]]
+        self.assertAlmostEqual((px[1][0] - px[0][0]) / 300 * 0.0254 * fits, 300, 1)
+
+    def test_a_very_small_drawing_gets_paper_around_it(self):
+        balls([(0, 0, 0)], 0.6)
+        got = shot("plan", **{"from": ["top", "front"]}, center=[0, 0, 0], size=[2, 2, 2], px_per_m=4, points=["Ball 0"], samples=64)
+        self.assertEqual(got["px_per_m"], 4)
+        a = picture()
+        for v, p in zip(got["views"], got["points"][0]["views"]):
+            x, y, w, h = v["rect"]
+            self.assertEqual((w, h), (16, 16))
+            self.assertLess(np.abs(found(a[y:y + h, x:x + w], 0) + (x, y) - p["px"]).max(), 0.5)
+
+    def test_a_compositor_that_cuts_out_does_not_empty_the_other_views(self):
+        balls([(0, 0, 0)], 0.5)
+        s = bpy.context.scene
+        g = bpy.data.node_groups.new("Cut", "CompositorNodeTree")
+        g["bgmcp_alpha_out"] = True
+        s.compositing_node_group, s.render.use_compositing = g, True
+        got = shot("plan", **{"from": ["top", "front", "left"]}, center=[0, 0, 0], size=[2, 2, 2], width=300, light="scene")
+        a = picture()
+        for v in got["views"]:
+            x, y, w, h = v["rect"]
+            self.assertIsNotNone(found(a[y:y + h, x:x + w], 0), v["name"])
+            self.assertLess(a[y + 2, x + 2, :3].max(), 0.1, v["name"])  # the dark of the scene, not paper
+
+    def test_a_picture_and_its_record_come_together_or_not_at_all(self):
+        balls([(0, 0, 0)], 0.5)
+        ask = {"from": ["top"], "record": "out.json"}
+        shot("plan", **ask, width=100)
+        was = [(WS / n).read_bytes() for n in ("out.png", "out.json")]
+        real = os.replace
+
+        def full(a, b):
+            if str(b).endswith("out.json"):
+                raise OSError(28, "No space left on device")
+            real(a, b)
+        os.replace = full
+        try:
+            self.assertRaises(OSError, shot, "plan", **ask, width=200)
+        finally:
+            os.replace = real
+        self.assertEqual([(WS / n).read_bytes() for n in ("out.png", "out.json")], was)
+        self.assertEqual([p.name for p in WS.iterdir() if p.name.startswith(".bgmcp-")], [])
+
+    def test_a_small_copy_to_look_at(self):
+        balls([(0, 0, 0)], 0.5)
+        got = shot("plan", width=800, preview=str(WS / "small.png"), preview_size=200)
+        self.assertEqual(max(picture(Path(got["preview"]).name).shape), 200)
 
 
 ROUND = [(0, 10, 0), (6, 8, 2), (9, -4, 3), (-1, -10, -2), (-7, 1, 6), (1, 2, -9)]

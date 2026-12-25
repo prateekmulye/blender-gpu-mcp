@@ -134,6 +134,33 @@ mod tests {
         assert!(!fits(&json!([]), &s));
     }
 
+    /// "Base Color" or "Stone" come from one scene. A schema for them would refuse the same field of the next scene.
+    #[test]
+    fn no_schema_names_things_of_a_scene() {
+        fn look(s: &Value, at: &str, odd: &mut Vec<String>) {
+            for (k, v) in s["properties"].as_object().into_iter().flatten() {
+                if !k.starts_with(|c: char| c.is_ascii_lowercase())
+                    || !k
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+                {
+                    odd.push(format!("{at}.{k}"));
+                }
+                look(v, &format!("{at}.{k}"), odd);
+            }
+            if s["items"].is_object() {
+                look(&s["items"], at, odd);
+            }
+        }
+        let mut odd = Vec::new();
+        for (tool, r) in all().as_object().unwrap() {
+            for (k, s) in r["fields"].as_object().unwrap() {
+                look(s, &format!("{tool}.{k}"), &mut odd);
+            }
+        }
+        assert!(odd.is_empty(), "{odd:?}");
+    }
+
     #[test]
     fn every_tool_has_a_schema_and_only_real_tools_do() {
         let names: Vec<&str> = crate::tools::tool_defs().iter().map(|t| t.name).collect();
