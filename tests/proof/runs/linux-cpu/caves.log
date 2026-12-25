@@ -36,16 +36,25 @@ test_it_goes_right_through (__main__.Tunnel.test_it_goes_right_through) ... ok
 test_a_sharp_turn_is_rounded_and_never_folds_the_rock (__main__.Turns.test_a_sharp_turn_is_rounded_and_never_folds_the_rock) ... ok
 test_a_turn_with_no_room_is_asked_about (__main__.Turns.test_a_turn_with_no_room_is_asked_about) ... ok
 test_a_carved_cave_keeps_its_carving (__main__.Yours.test_a_carved_cave_keeps_its_carving) ... ok
+test_a_cave_made_again_after_its_mouth_was_shut_is_open (__main__.Yours.test_a_cave_made_again_after_its_mouth_was_shut_is_open) ... ok
+test_a_ground_moved_to_a_new_middle_forgets_the_pull (__main__.Yours.test_a_ground_moved_to_a_new_middle_forgets_the_pull) ... ok
+test_a_look_at_a_world_without_it_changes_nothing (__main__.Yours.test_a_look_at_a_world_without_it_changes_nothing) ... ok
 test_a_mark_of_the_artist_is_left_alone (__main__.Yours.test_a_mark_of_the_artist_is_left_alone) ... ok
+test_a_mark_of_the_artist_is_never_written_over (__main__.Yours.test_a_mark_of_the_artist_is_never_written_over) ... ok
+test_a_mark_of_the_artist_on_the_rock_is_asked_about (__main__.Yours.test_a_mark_of_the_artist_on_the_rock_is_asked_about) ... ok
+test_a_rim_nobody_touched_stays_where_most_of_the_ground_was_pulled (__main__.Yours.test_a_rim_nobody_touched_stays_where_most_of_the_ground_was_pulled) ... ok
+test_an_opening_shut_by_hand_stays_shut (__main__.Yours.test_an_opening_shut_by_hand_stays_shut) ... ok
+test_keeping_a_carved_rock_says_that_its_mouth_no_longer_fits (__main__.Yours.test_keeping_a_carved_rock_says_that_its_mouth_no_longer_fits) ... ok
 test_sculpting_stays_and_the_rim_follows_it (__main__.Yours.test_sculpting_stays_and_the_rim_follows_it) ... ok
 test_shift_moves_its_turns_too (__main__.Yours.test_shift_moves_its_turns_too) ... ok
 test_taking_it_out_leaves_the_ground_as_it_was (__main__.Yours.test_taking_it_out_leaves_the_ground_as_it_was) ... ok
+test_the_ground_is_not_opened_when_it_was_asked_to_be_left_alone (__main__.Yours.test_the_ground_is_not_opened_when_it_was_asked_to_be_left_alone) ... ok
 test_the_hill_moves_and_the_cave_goes_with_it (__main__.Yours.test_the_hill_moves_and_the_cave_goes_with_it) ... ok
 test_the_rock_follows_a_rim_pulled_sideways (__main__.Yours.test_the_rock_follows_a_rim_pulled_sideways) ... ok
 test_undo_and_redo (__main__.Yours.test_undo_and_redo) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 73.295s
+Ran 44 tests in 80.291s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

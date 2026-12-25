@@ -1,0 +1,90 @@
+{
+ "suite": "tests/ecology.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/ecology.py",
+ "date": "2026-12-25 00:34 UTC",
+ "seconds": 183,
+ "commit": "9d1b9c4e61c8",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "fa04f91453a9fb32",
+ "product": "8b0eb1599a1deadf",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "A later year holds the same trees in the same places, grown older",
+   "line": "self.assertGreater(sum(now[k][2] > was[k][2] for k in same), 0.95 * len(same))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "sum((now[k][2] > was[k][2] for k in same))",
+     "measured": 59,
+     "is": ">",
+     "limit": 56.05
+    }
+   ]
+  },
+  {
+   "claim": "Going back to an earlier year gives exactly the wood that stood then",
+   "line": "self.assertEqual({k: stands(k) for k in first}, first)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "A cleared patch is bare in that year and has grown back forty years later",
+   "line": "self.assertGreater(len(near(stands(\"birches\"), self.AT, self.R)), 0.6 * before)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "len(near(stands('birches'), self.AT, self.R))",
+     "measured": 36,
+     "is": ">",
+     "limit": 21.6
+    }
+   ]
+  },
+  {
+   "claim": "Three years after a clearing, a control patch far from it is the same to the last plant",
+   "line": "self.assertEqual(far(), was)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "From bare land, never more plants stand than the most that was set",
+   "line": "self.assertLessEqual(max(sum(r[\"stand\"].values()) for r in told()[\"years\"]), 300)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "max((sum(r['stand'].values()) for r in told()['years']))",
+     "measured": 300,
+     "is": "<=",
+     "limit": 300
+    }
+   ]
+  },
+  {
+   "claim": "A tree moved by hand stays where it was put and grows on with the years",
+   "line": "self.assertGreater(now[2], spot[2] * 1.05)",
+   "times": 2,
+   "checks": [
+    {
+     "what": "now[2]",
+     "measured": 0.715752,
+     "is": ">",
+     "limit": 0.627769
+    }
+   ]
+  },
+  {
+   "claim": "A tree taken out by hand does not come back in a later year",
+   "line": "self.assertFalse(set(k) & set(stands(\"birches\")))",
+   "times": 2,
+   "checks": []
+  }
+ ]
+}

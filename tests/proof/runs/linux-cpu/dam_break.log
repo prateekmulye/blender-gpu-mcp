@@ -1,5 +1,5 @@
 in the file, over 2 cm of water first at {'H1': 0.22, 'H2': 0.37, 'H3': 0.92} s; the front of the box is hit at 0.39 s
-resolution 96: 497 s {"liquid": "Water", "kind": "water", "frames": [1, 301], "cell_m": 0.03354, "particles": 144540, "measured": [{"frame": 1, "liters_put_in": 675.4, "liters_in_box": 681.792, "liters_left_box": 0.0, "liters_shown": 687.398, "highest": 0.552}, {"frame": 51, "liters_put_in": 675.4, "liters_in_box": 680.806, "liters_left_box": 0.986, "liters_shown": 695.913, "highest": 1.006}, {"fr
+resolution 96: 418 s {"liquid": "Water", "kind": "water", "frames": [1, 301], "cell_m": 0.03354, "particles": 144540, "measured": [{"frame": 1, "liters_put_in": 675.4, "liters_in_box": 681.792, "liters_left_box": 0.0, "liters_shown": 687.398, "highest": 0.552}, {"frame": 51, "liters_put_in": 675.4, "liters_in_box": 680.806, "liters_left_box": 0.986, "liters_shown": 695.913, "highest": 1.006}, {"fr
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
 
 Blender quit

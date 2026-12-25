@@ -1,0 +1,57 @@
+[
+ {
+  "claim": "Every point of every fish, fins and all, stays under the water and off the bed in all 96 frames",
+  "test": "tests/animals.py",
+  "line": "self.assertGreater((top - co[:, 2]).min(), 0.0)"
+ },
+ {
+  "claim": "No two fish come closer than 2 cm, measured between their drawn meshes",
+  "test": "tests/animals.py",
+  "line": "self.assertGreater(gap(f[i], f[j]), 0.02)"
+ },
+ {
+  "claim": "Tails beat on their own and not in step",
+  "test": "tests/animals.py",
+  "line": "self.assertLess(np.abs(r[np.triu_indices(8, 1)]).mean(), 0.7)"
+ },
+ {
+  "claim": "A bird lands without sliding: wherever its feet are at the height of the rail they are within 12 mm of their place",
+  "test": "tests/animals.py",
+  "line": "self.assertLess(near[touch].max(), 0.012)  # wherever the feet are at the height of the rail they are at their place"
+ },
+ {
+  "claim": "Birds stand on the rail within 12 mm",
+  "test": "tests/animals.py",
+  "line": "self.assertLess(best, 0.012)"
+ },
+ {
+  "claim": "A frame opened alone is exactly the frame seen when playing in a row, also after saving and opening the file",
+  "test": "tests/animals.py",
+  "line": "np.testing.assert_array_equal(rows[57][0], drawn(\"koi\", 57))"
+ },
+ {
+  "claim": "One more fish leaves the others where they swim",
+  "test": "tests/animals.py",
+  "line": "np.testing.assert_allclose(a, b[:8], atol=1e-5)"
+ },
+ {
+  "claim": "Where not all find room there are fewer, and the plan says how many",
+  "test": "tests/animals.py",
+  "line": "self.assertIn(f\"{n} of 60\", \" \".join(got[\"notes\"]))"
+ },
+ {
+  "claim": "Fish with no water are refused before anything is made",
+  "test": "tests/animals.py",
+  "line": "self.assertEqual(n, len(bpy.data.objects))"
+ },
+ {
+  "claim": "A fish's way bent by hand in plain Blender and a beak made longer are still there after the assistant's next change, and no animal moves",
+  "test": "tests/animals_e2e.py",
+  "line": "assert fact[\"moved_by_the_change_m\"] < 1e-3 and kept[\"beak\"] == before[\"beak\"], fact"
+ },
+ {
+  "claim": "A change that would undo a way bent by hand asks first",
+  "test": "tests/animals_e2e.py",
+  "line": "assert [c[\"id\"] for c in plan[\"conflicts\"]] == [\"koi.ways:shape\"], plan[\"conflicts\"]"
+ }
+]

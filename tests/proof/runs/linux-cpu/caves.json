@@ -1,9 +1,9 @@
 {
  "suite": "tests/caves.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/caves.py",
- "date": "2026-12-24 21:18 UTC",
- "seconds": 74,
- "commit": "71d92cb5f5bf",
+ "date": "2026-12-25 00:28 UTC",
+ "seconds": 81,
+ "commit": "9d1b9c4e61c8",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "e2026be1c986a2f6",
- "product": "43cf9887634954bf",
+ "tests": "722c3142f23c0379",
+ "product": "8b0eb1599a1deadf",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -84,7 +84,7 @@
   {
    "claim": "Taking a cave out gives the ground back byte for byte",
    "line": "self.assertEqual(digest(ground()), was)",
-   "times": 3,
+   "times": 5,
    "checks": []
   },
   {
@@ -94,7 +94,7 @@
    "checks": [
     {
      "what": "time.perf_counter() - t",
-     "measured": 5.9014,
+     "measured": 4.70439,
      "is": "<",
      "limit": 20
     }
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "claim": "A road or path runs up to a mouth without digging away the hill above it: the rock over the cave stays as thick as it was",
+   "claim": "A road or path runs up to a mouth without digging away the hill above it: where the rock over the cave is thinnest it stays as thick as it was",
    "line": "self.assertEqual(state(\"den\")[\"rock_above_m\"], above, kind)  # the hill over the mouth was not dug away for it",
    "times": 2,
    "checks": [

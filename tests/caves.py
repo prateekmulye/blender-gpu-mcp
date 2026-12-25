@@ -287,6 +287,58 @@ class Yours(unittest.TestCase):
         torn = open_edges(ground(), rock())
         self.assertEqual(len(torn), 0, torn[:4])
 
+    def pull(self, by):
+        o = ground()
+        co = np.empty(len(o.data.vertices) * 3, np.float32)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        by(co)
+        o.data.vertices.foreach_set("co", co.ravel())
+        o.data.update()
+
+    def torn_at_the_mouth(self):
+        at = np.array(state("den")["mouths"][0]["at"])[:2]
+        return [e for e in open_edges(ground(), rock()) if math.dist(e[0][:2], at) < 12]
+
+    def test_a_rim_nobody_touched_stays_where_most_of_the_ground_was_pulled(self):
+        fresh(caves=[CAVE])
+
+        def most(co):
+            co[co[:, 0] > -22, 1] += 0.2
+        self.pull(most)
+        change(light={"elevation": 30})
+        torn = self.torn_at_the_mouth()
+        self.assertEqual(len(torn), 0, torn[:4])
+
+    def test_a_ground_moved_to_a_new_middle_forgets_the_pull(self):
+        for middle in ([0, 5], [5, 0]):
+            fresh(caves=[CAVE])
+            mouth = np.array(state("den")["mouths"][0]["at"])
+
+            def near(co):
+                co[:, 1] += 0.2 * np.exp(-((co[:, :2] - mouth[:2]) ** 2).sum(1) / 9)
+            self.pull(near)
+            got = plan(center=middle)
+            keep = {"choices": {c["id"]: "replace" for c in got["conflicts"]}} if got["conflicts"] else {}
+            call("world_apply", world="Vale", change={"center": middle}, **keep)
+            torn = self.torn_at_the_mouth()
+            self.assertEqual(len(torn), 0, (middle, torn[:4]))
+
+    def test_a_mark_of_the_artist_is_never_written_over(self):
+        fresh()
+        ground().data.attributes.new("bgmcp_cave_open", "BOOLEAN", "FACE").data[7].value = True
+        was = digest(ground())
+        with self.assertRaisesRegex(ops.OpError, "bgmcp_cave_open"):
+            change(caves=[CAVE])
+        self.assertEqual(digest(ground()), was)
+        self.assertTrue(ground().data.attributes["bgmcp_cave_open"].data[7].value)
+
+    def test_a_mark_of_the_artist_on_the_rock_is_asked_about(self):
+        fresh(caves=[CAVE])
+        rock().data.attributes.new("bgmcp_cave_open", "BOOLEAN", "FACE").data[7].value = True
+        got = plan(caves=[{**CAVE, "width": 7}])
+        self.assertIn("bgmcp_cave_open", str(got["conflicts"]))
+
     def test_a_mark_of_the_artist_is_left_alone(self):
         for name in ("cave_open", "bgmcp_cave_open"):
             fresh()
@@ -324,6 +376,70 @@ class Yours(unittest.TestCase):
         change(light={"elevation": 30})
         self.assertLess((rock().data.vertices[len(me.vertices) // 2].co - at).length, 1e-6)
         self.assertTrue(plan(caves=[{"id": "den", "width": 6}])["conflicts"])
+
+    def test_the_ground_is_not_opened_when_it_was_asked_to_be_left_alone(self):
+        fresh(caves=[CAVE])
+        was = digest(ground())
+        higher = {"world": "Vale", "change": {"caves": [{"id": "den", "height": 4.4}]}}
+        self.assertIn("openings", call("world_plan", **higher)["update"].get("ground", []))
+        with self.assertRaisesRegex(ops.OpError, "leave alone"):
+            call("world_apply", **higher, leave=["ground"])
+        self.assertEqual(digest(ground()), was)
+        ground().data["bgmcp_cave_opened"] = "other mouths"  # as if only the openings were to change
+        with self.assertRaisesRegex(ops.OpError, "openings.*leave alone"):
+            call("world_apply", world="Vale", change={"light": {"elevation": 30}}, leave=["ground"])
+        self.assertEqual(plan(light={"elevation": 30})["update"]["ground"], ["openings"])
+
+    def test_an_opening_shut_by_hand_stays_shut(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.remove(o.modifiers["Cave mouths"])
+        for group in [g for g in bpy.data.node_groups if "openings" in g.name]:
+            got = change(light={"elevation": 30})
+            self.assertNotIn("Cave mouths", o.modifiers)
+            self.assertIn("Cave mouths", " ".join(got["notes"]))
+            bpy.data.node_groups.remove(group)  # as after saving and opening the file
+        change(light={"elevation": 40})
+        self.assertNotIn("Cave mouths", o.modifiers)
+        call("world_own", world="Vale", action="reset", id="ground")
+        self.assertIn("Cave mouths", ground().modifiers)
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
+    def test_a_cave_made_again_after_its_mouth_was_shut_is_open(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.remove(o.modifiers["Cave mouths"])
+        o.data.attributes.remove(o.data.attributes["bgmcp_cave_open"])
+        for group in [g for g in bpy.data.node_groups if "openings" in g.name]:
+            bpy.data.node_groups.remove(group)
+        change(caves=[{"id": "den", "remove": True}])
+        self.assertNotIn("bgmcp_cave_opened", ground().data)
+        change(caves=[CAVE])
+        self.assertIn("Cave mouths", ground().modifiers)
+        self.assertEqual(len(open_edges(ground(), rock())), 0)
+
+    def test_keeping_a_carved_rock_says_that_its_mouth_no_longer_fits(self):
+        fresh(caves=[CAVE])
+        me = rock().data
+        me.vertices[len(me.vertices) // 2].co.z += 0.4
+        me.update()
+        say, = [c["say"] for c in plan(caves=[{"id": "den", "height": 4.4}])["conflicts"] if c["id"] == "den.rock:shape"]
+        self.assertIn("will not meet the ground", say)
+        fresh(caves=[CAVE])
+        got = call("world_plan", world="Vale", change={"caves": [{"id": "den", "height": 4.4}]}, leave=["den.rock"])
+        self.assertIn("will not meet the ground", " ".join(got["notes"]))
+
+    def test_a_look_at_a_world_without_it_changes_nothing(self):
+        fresh(caves=[CAVE])
+        o = ground()
+        o.modifiers.new("Mine", "DISPLACE")
+        o.modifiers.move(0, 1)
+        o.modifiers["Cave mouths"].show_viewport = False
+        kept = lambda: [(m.name, m.type, m.show_viewport) for m in o.modifiers]
+        was = kept()
+        p = E._work({"world": "Vale", "change": {"caves": [{"id": "den", "remove": True}]}})
+        E._commit(p, "option", lambda: None)
+        self.assertEqual(kept(), was)
 
     def test_shift_moves_its_turns_too(self):
         fresh(caves=[{**CAVE, "via": [[-16, 5]]}])

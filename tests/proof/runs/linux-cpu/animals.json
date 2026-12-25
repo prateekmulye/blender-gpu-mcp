@@ -1,0 +1,116 @@
+{
+ "suite": "tests/animals.py",
+ "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/animals.py",
+ "date": "2026-12-25 00:26 UTC",
+ "seconds": 40,
+ "commit": "9d1b9c4e61c8",
+ "machine": {
+  "system": "Linux, Ubuntu 24.04.5 LTS",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
+  "cycles": "CPU",
+  "blender": "Blender 5.3.0"
+ },
+ "tests": "b00f73ad0861211d",
+ "product": "8b0eb1599a1deadf",
+ "calls": 0,
+ "refused": 0,
+ "claims": [
+  {
+   "claim": "Every point of every fish, fins and all, stays under the water and off the bed in all 96 frames",
+   "line": "self.assertGreater((top - co[:, 2]).min(), 0.0)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "(top - co[:, 2]).min()",
+     "measured": 0.147821,
+     "is": ">",
+     "limit": 0.0
+    }
+   ]
+  },
+  {
+   "claim": "No two fish come closer than 2 cm, measured between their drawn meshes",
+   "line": "self.assertGreater(gap(f[i], f[j]), 0.02)",
+   "times": 168,
+   "checks": [
+    {
+     "what": "gap(f[i], f[j])",
+     "measured": 0.377585,
+     "is": ">",
+     "limit": 0.02
+    }
+   ]
+  },
+  {
+   "claim": "Tails beat on their own and not in step",
+   "line": "self.assertLess(np.abs(r[np.triu_indices(8, 1)]).mean(), 0.7)",
+   "times": 1,
+   "checks": [
+    {
+     "what": "np.abs(r[np.triu_indices(8, 1)]).mean()",
+     "measured": 0.183644,
+     "is": "<",
+     "limit": 0.7
+    }
+   ]
+  },
+  {
+   "claim": "A bird lands without sliding: wherever its feet are at the height of the rail they are within 12 mm of their place",
+   "line": "self.assertLess(near[touch].max(), 0.012)  # wherever the feet are at the height of the rail they are at their place",
+   "times": 3,
+   "checks": [
+    {
+     "what": "near[touch].max()",
+     "measured": 0.00378732,
+     "is": "<",
+     "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "Birds stand on the rail within 12 mm",
+   "line": "self.assertLess(best, 0.012)",
+   "times": 3,
+   "checks": [
+    {
+     "what": "best",
+     "measured": 0.00180221,
+     "is": "<",
+     "limit": 0.012
+    }
+   ]
+  },
+  {
+   "claim": "A frame opened alone is exactly the frame seen when playing in a row, also after saving and opening the file",
+   "line": "np.testing.assert_array_equal(rows[57][0], drawn(\"koi\", 57))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "One more fish leaves the others where they swim",
+   "line": "np.testing.assert_allclose(a, b[:8], atol=1e-5)",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Where not all find room there are fewer, and the plan says how many",
+   "line": "self.assertIn(f\"{n} of 60\", \" \".join(got[\"notes\"]))",
+   "times": 1,
+   "checks": []
+  },
+  {
+   "claim": "Fish with no water are refused before anything is made",
+   "line": "self.assertEqual(n, len(bpy.data.objects))",
+   "times": 1,
+   "checks": [
+    {
+     "what": "n",
+     "measured": 1,
+     "is": "==",
+     "limit": 1
+    }
+   ]
+  }
+ ]
+}

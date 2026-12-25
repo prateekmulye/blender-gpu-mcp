@@ -319,6 +319,38 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_caves.py"),
     ),
     (
+        "fauna_math.py",
+        include_str!("../addon/gpu_mcp_bridge/fauna_math.py"),
+    ),
+    (
+        "fauna_build.py",
+        include_str!("../addon/gpu_mcp_bridge/fauna_build.py"),
+    ),
+    (
+        "ops_fauna.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_fauna.py"),
+    ),
+    (
+        "ecology_math.py",
+        include_str!("../addon/gpu_mcp_bridge/ecology_math.py"),
+    ),
+    (
+        "ops_ecology.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_ecology.py"),
+    ),
+    (
+        "traffic_math.py",
+        include_str!("../addon/gpu_mcp_bridge/traffic_math.py"),
+    ),
+    (
+        "traffic_build.py",
+        include_str!("../addon/gpu_mcp_bridge/traffic_build.py"),
+    ),
+    (
+        "ops_traffic.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_traffic.py"),
+    ),
+    (
         "route_math.py",
         include_str!("../addon/gpu_mcp_bridge/route_math.py"),
     ),
