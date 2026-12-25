@@ -982,11 +982,11 @@ yes-or-no check. The link goes to the line of code that decides. Your numbers wi
 |---|---|---|
 | <a id="dragon-a-flying-dragon-catches-a-leaping-fish-with-its"></a>A flying dragon catches a leaping fish with its mouth less than 25 cm from it | linux-cpu: 2.6 (limit: under 25) | [`dragon`](../tests/dragon.py#L80) |
 | <a id="dragon-the-same-dragon-score-gives-the-same-flight-twice"></a>The same dragon score gives the same flight twice | linux-cpu: holds | [`dragon`](../tests/dragon.py#L88) |
-| <a id="dragon-all-cuts-of-a-film-come-from-one-call"></a>All cuts of a film come from one call, and the same call gives the same cuts again | linux-cpu: holds | [`dragon`](../tests/dragon.py#L178) |
-| <a id="dragon-plants-under-a-lake-are-counted-first-then-exactly"></a>Plants under a lake are counted first, then exactly that many are taken away | linux-cpu: 16 | [`dragon`](../tests/dragon.py#L150) |
-| <a id="dragon-plants-above-the-water-stay-when-the-ones-under"></a>Plants above the water stay when the ones under it are cleared | linux-cpu: holds | [`dragon`](../tests/dragon.py#L154) |
-| <a id="dragon-a-dragon-never-takes-an-artist-s-object-for"></a>A dragon never takes an artist's object for its fish: the call is refused and nothing changes | linux-cpu: holds | [`dragon`](../tests/dragon.py#L98) |
-| <a id="dragon-an-artist-s-action-stays-as-it-is-even"></a>An artist's action stays as it is, even when it has the name the dragon would use | linux-cpu: holds | [`dragon`](../tests/dragon.py#L107) |
+| <a id="dragon-all-cuts-of-a-film-come-from-one-call"></a>All cuts of a film come from one call, and the same call gives the same cuts again | linux-cpu: holds | [`dragon`](../tests/dragon.py#L180) |
+| <a id="dragon-plants-under-a-lake-are-counted-first-then-exactly"></a>Plants under a lake are counted first, then exactly that many are taken away | linux-cpu: 16 | [`dragon`](../tests/dragon.py#L152) |
+| <a id="dragon-plants-above-the-water-stay-when-the-ones-under"></a>Plants above the water stay when the ones under it are cleared | linux-cpu: holds | [`dragon`](../tests/dragon.py#L156) |
+| <a id="dragon-a-dragon-never-takes-an-artist-s-object-for"></a>A dragon never takes an artist's object for its fish: the call is refused and nothing changes | linux-cpu: holds | [`dragon`](../tests/dragon.py#L100) |
+| <a id="dragon-an-artist-s-action-stays-as-it-is-even"></a>An artist's action stays as it is, even when it has the name the dragon would use | linux-cpu: holds | [`dragon`](../tests/dragon.py#L109) |
 
 <a id="ecology"></a>
 
@@ -1332,14 +1332,14 @@ What `run` does for each test, if you prefer to type it yourself.
 | `buildings` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/buildings.py` | 2026-12-25 08:56 UTC, 218 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/buildings.log) |
 | `buildings_e2e` | `python3 tests/buildings_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:49 UTC, 68 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/buildings_e2e.log) |
 | `camera_solve` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/camera_solve.py` | 2026-12-25 08:52 UTC, 7 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/camera_solve.log) |
-| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-25 20:02 UTC, 68 s, commit `90045651`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
-| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-25 20:01 UTC, 1 s, commit `90045651`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
+| `cargo` | `cargo test --locked -- --nocapture --test-threads=1` | 2026-12-25 20:27 UTC, 65 s, commit `f0e20a98`, [output](../tests/proof/runs/linux-cpu/cargo.log) |
+| `catalog` | `python3 scripts/catalog.py check --exe target/release/blender-gpu-mcp` | 2026-12-25 20:25 UTC, 2 s, commit `f0e20a98`, [output](../tests/proof/runs/linux-cpu/catalog.log) |
 | `caves` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/caves.py` | 2026-12-25 08:54 UTC, 112 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/caves.log) |
 | `caves_e2e` | `python3 tests/caves_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:53 UTC, 23 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/caves_e2e.log) |
 | `continues` | `python3 tests/continues.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:55 UTC, 121 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/continues.log) |
 | `copies_e2e` | `python3 tests/copies_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:53 UTC, 31 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/copies_e2e.log) |
-| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-25 20:02 UTC, 1 s, commit `90045651`, [output](../tests/proof/runs/linux-cpu/counts.log) |
-| `coverage` | `python3 scripts/coverage.py check` | 2026-12-25 20:01 UTC, 0 s, commit `90045651`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
+| `counts` | `python3 scripts/counts.py --exe target/release/blender-gpu-mcp --check` | 2026-12-25 20:26 UTC, 0 s, commit `f0e20a98`, [output](../tests/proof/runs/linux-cpu/counts.log) |
+| `coverage` | `python3 scripts/coverage.py check` | 2026-12-25 20:26 UTC, 0 s, commit `f0e20a98`, [output](../tests/proof/runs/linux-cpu/coverage.log) |
 | `crowd_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_blender.py` | 2026-12-25 09:00 UTC, 418 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/crowd_blender.log) |
 | `crowd_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/crowd_math.py` | 2026-12-25 08:55 UTC, 27 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/crowd_math.log) |
 | `crowds` | `python3 tests/crowds.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:55 UTC, 16 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/crowds.log) |
@@ -1348,7 +1348,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `destruct` | `python3 tests/destruct.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:55 UTC, 10 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/destruct.log) |
 | `destruct_blender` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py` | 2026-12-25 08:57 UTC, 123 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/destruct_blender.log) |
 | `draft_quality` | `python3 tests/draft_quality.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 08:56 UTC, 25 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/draft_quality.log) |
-| `dragon` | `python3 tests/dragon.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 19:59 UTC, 24 s, commit `90045651`, [output](../tests/proof/runs/linux-cpu/dragon.log) |
+| `dragon` | `python3 tests/dragon.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 20:24 UTC, 27 s, commit `f0e20a98`, [output](../tests/proof/runs/linux-cpu/dragon.log) |
 | `e2e` | `python3 tests/e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:00 UTC, 174 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/e2e.log) |
 | `ecology` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/ecology.py` | 2026-12-25 09:00 UTC, 174 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/ecology.log) |
 | `ecology_e2e` | `python3 tests/ecology_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:00 UTC, 26 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/ecology_e2e.log) |
@@ -1434,7 +1434,7 @@ What `run` does for each test, if you prefer to type it yourself.
 | `surface` | `python3 tests/surface.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:25 UTC, 144 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/surface.log) |
 | `surface_math` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/surface_math.py` | 2026-12-25 09:23 UTC, 2 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/surface_math.log) |
 | `together` | `python3 tests/together.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:25 UTC, 127 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/together.log) |
-| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-25 20:01 UTC, 7 s, commit `90045651`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
+| `tool_cards` | `python3 tests/tool_cards.py target/release/blender-gpu-mcp` | 2026-12-25 20:26 UTC, 6 s, commit `f0e20a98`, [output](../tests/proof/runs/linux-cpu/tool_cards.log) |
 | `traffic` | `"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tests/traffic.py` | 2026-12-25 09:26 UTC, 53 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/traffic.log) |
 | `traffic_e2e` | `python3 tests/traffic_e2e.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:26 UTC, 23 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/traffic_e2e.log) |
 | `undo` | `python3 tests/undo.py target/release/blender-gpu-mcp "$(mktemp -d)"` | 2026-12-25 09:28 UTC, 156 s, commit `475e616c`, [output](../tests/proof/runs/linux-cpu/undo.log) |
