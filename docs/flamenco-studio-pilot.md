@@ -25,7 +25,74 @@ Use a disposable Manager, Worker, shared directory, published shot, and output p
 
 Use the same published tree and render output on every host. If mount paths differ, configure a Flamenco **two-way** variable for the share root, with the actual path on each platform. Apply it to both the source and output paths. Before sending a job, verify both hosts can open the shot and resolve its pinned library. Test cross-host reads and writes outside the publish tree. Confirm retained outputs by opening their expected filenames from the replacement host. A cached directory listing can lag behind reads of specific files. Keep the publish directory read-only for workers. Keep Manager's database and local storage on persistent storage local to Manager. Keep the database directory intact across restarts. [Flamenco variables](https://flamenco.blender.org/usage/variables/multi-platform/) · [Shared storage](https://flamenco.blender.org/usage/shared-storage/)
 
-- **Worker and its Blender process are gone.** Keep the job active and leave a healthy replacement Worker online. Let Manager detect the loss and requeue the missing Worker’s active tasks. In Flamenco 3.9.3 the timeout checker starts after a five-minute startup grace and checks at one-minute intervals. For automatic Worker-loss requeue, give the worker timeout enough margin to be detected on an earlier scan than the task timeout. Manager checks task timeouts first and handles them differently. Before manually retrying, confirm the previous renderer has stopped and decode retained EXRs. A worker that only lost network access may still be writing to shared storage. [Timeout configuration](https://flamenco.blender.org/usage/manager-configuration/)
+- **Worker and its Blender process are gone.** Keep the job active and leave a healthy replacement Worker online. Let Manager detect the loss and requeue the missing Worker’s active tasks. In Flamenco 3.9.3 the timeout checker starts after a five-minute startup grace and checks at one-minute intervals. For automatic Worker-loss requeue, give the worker timeout enough margin to be detected on an earlier scan than the task timeout. Manager checks task timeouts first and handles them differently. Before manually retrying, confirm the previous renderer has stopped and decode retained EXRs. A Worker that only lost its connection to Manager may still be writing to shared storage. If you can't confirm that it stopped, don't wait for the automatic requeue and [fence it](#fence-a-worker-that-is-cut-off-from-manager) first. [Timeout configuration](https://flamenco.blender.org/usage/manager-configuration/)
 - **Manager is gone and the Worker still has an active task.** Leave that Worker running and keep its local state. Restore Manager at the same endpoint with its existing database and local storage. Give the Worker time to flush its queued task updates. Check whether the original task completes after reconnection before requeueing. Manager can offer the same task again before the buffered completion reaches it. Keep the same output path and no-overwrite settings so a repeated launch skips retained frames. Wait for the job to settle and confirm what actually ran in the Worker logs. Task reassignment can cause stale updates to be discarded. [Worker state](https://flamenco.blender.org/usage/worker-configuration/)
 
 For either incident, compare the hashes of the completed EXRs and the published shot and asset files before and after recovery. Check task IDs and actual Worker launches to tell a retried task from a status refresh. Decode the full expected numbered frame range before delivery. On macOS SMB shares, AppleDouble sidecars such as `._000005.exr` can appear alongside the frames. Exclude them from the image sequence.
+
+## Fence a Worker that is cut off from Manager
+
+A Worker that loses its connection to Manager keeps rendering. If it can still reach shared storage, it can also still write there, because Blender checks for an existing frame before it renders that frame and not again when it saves. When the Worker times out, Manager gives its task to another Worker by itself. Then two computers write to the same frames. Do these steps in order when a Worker shows `error` in Manager and you can't confirm that its Blender has stopped. [Worker keep-running check](https://projects.blender.org/studio/flamenco/src/tag/v3.9.3/internal/worker/statemonitor.go) · [Worker timeout](https://projects.blender.org/studio/flamenco/src/tag/v3.9.3/internal/manager/timeout_checker/workers.go) · [Blender 5.3.0 frame check](https://github.com/blender/blender/blob/v5.3.0/source/blender/render/intern/pipeline.cc#L2580-L2583)
+
+1. **Pause the job.** Select it in Manager and use **Pause**. Tasks that are running on other Workers finish first. The task of the lost Worker is held once that Worker times out, and nobody else gets it. Wait until the job itself shows `paused`. If it returns to `active`, pause it again. The lost Worker's task may already have gone to another Worker, so treat every frame of that task as suspect. [What Manager does with the task](https://projects.blender.org/studio/flamenco/src/tag/v3.9.3/internal/manager/task_state_machine/worker_requeue.go)
+2. **Stop the old writer.** Go to the computer, quit the Worker, and check that no Blender process is left. If it does not respond, switch it off. This is the simplest and safest fence. If nobody can reach the computer, revoke its access to storage as described below.
+3. **Check the frames.** Blender writes an EXR directly under its final name, so a stopped or fenced render can leave a cut-off file there. A retry sees that the file exists and skips it. Decode every frame in the output directory and move the ones that fail to a separate folder.
+4. **Resume.** Use **Requeue** on the paused job. Completed tasks stay completed. If you moved away a frame that belongs to a completed task, requeue that task too. Afterward, check that every expected frame exists and decodes, whatever status Manager shows.
+
+This command decodes every EXR in a folder with Blender's own Python and lists the files that fail. It does not notice missing frames.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python-expr '
+import glob, sys, OpenImageIO as oiio
+files = sorted(glob.glob(sys.argv[-1] + "/*.exr"))
+bad = []
+for f in files:
+    part, count = 0, 1
+    while part < count:
+        image = oiio.ImageBuf(f, part, 0)
+        good = image.read(part, 0, True)
+        if image.geterror() or not good:
+            bad.append(f)
+            break
+        part, count = part + 1, image.nsubimages
+print(f"{len(files)} files, {len(bad)} bad", *bad, sep="\n")
+' -- /path/to/output
+```
+
+### Revoke access on a Samba server
+
+Prepare this before you need it. Give each Worker its own storage login. With a shared login, revoking one Worker cuts off all of them. Write down every share that reaches the output directory, including shares of a parent folder, and keep guest access off on them.
+
+With the job paused, for a share named `render` and a Worker that logs in as `worker-a`:
+
+1. Add the login to `invalid users` in that share's section of `smb.conf`. Keep any names that are already listed there.
+
+   ```ini
+   [render]
+   invalid users = worker-a
+   ```
+
+2. Load the change and close the share for everyone. Every Worker is disconnected for a moment, including Workers on other jobs that use this share, so pause those jobs too.
+
+   ```sh
+   smbcontrol smbd reload-config
+   smbcontrol smbd close-share render
+   ```
+
+3. Run `smbstatus`. Its first table gives the process number (PID) of each login. The old login's PID must not appear in the tables of connected shares and open files for this share. Then try to write a test file with the old login, which must fail, and with the login of another Worker, which must work.
+
+Do not use `close-denied-share` for this. On a share with `force user`, or when the login was only removed from `write list`, it left the old Worker's open file writable and printed nothing. `reload-config` alone never closes an open file, and `close-share` alone lets the Worker connect again. [smbcontrol](https://www.samba.org/samba/docs/current/man-html/smbcontrol.1.html) · [smbstatus](https://www.samba.org/samba/docs/current/man-html/smbstatus.1.html)
+
+On Windows or a NAS the order is the same: deny the login on the share, close its sessions and open files, check that none are left, and test a write. We have not tested those systems. NFS usually trusts the computer rather than a login, so stop the computer or cut it off from the storage server.
+
+### If you can't stop it
+
+Leave the output directory alone and treat it as unusable. The output path is fixed when a job is submitted, so **Cancel** the old job and submit a new one with a new output directory that the old login can't write to. Check the new frames and the publish hashes, and deliver from a place where Workers have no write access.
+
+### Bring the Worker back
+
+Keep its storage access revoked until its Worker program is stopped and no Blender process is left on it. Then remove the login from `invalid users`, run `smbcontrol smbd reload-config`, write a test file with that login, and start the Worker. Don't start it earlier: tasks that fail because it can't write count against it, and Manager can block it from the job.
+
+### What was tested
+
+The Samba steps were run on one computer with Samba 4.19.5, two logins and a half-written EXR. Skipping a cut-off frame was seen in Blender 5.3.0. The Flamenco behavior was read in the 3.9.3 source and not run. Nothing here was tested with two computers or a real network failure, so rehearse it on a disposable job and share first: cut a Worker off from Manager only, follow the steps, reconnect it, and confirm that the hashes of the finished frames did not change.
