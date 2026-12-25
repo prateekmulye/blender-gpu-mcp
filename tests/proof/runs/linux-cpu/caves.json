@@ -1,13 +1,13 @@
 {
  "suite": "tests/caves.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/caves.py",
- "date": "2026-12-25 06:38 UTC",
- "seconds": 98,
- "commit": "ef031116d2b8",
+ "date": "2026-12-25 06:53 UTC",
+ "seconds": 276,
+ "commit": "897487b853bc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores",
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
@@ -94,7 +94,7 @@
    "checks": [
     {
      "what": "time.perf_counter() - t",
-     "measured": 2.4958,
+     "measured": 6.43798,
      "is": "<",
      "limit": 20
     }

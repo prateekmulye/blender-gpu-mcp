@@ -83,5 +83,10 @@
   "claim": "Drawing one line again changes only that thing in the world",
   "test": "tests/kits.py",
   "line": "self.assertEqual(list(got[\"change\"]), [\"ponds\"])"
+ },
+ {
+  "test": "tests/kits.py",
+  "claim": "A model from somebody else cannot change the values other tools and the artist keep on the scene",
+  "line": "self.assertEqual(dict(scene.items()), had)"
  }
 ]

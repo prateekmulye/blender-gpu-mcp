@@ -1,9 +1,9 @@
 {
  "suite": "tests/kits.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/kits.py",
- "date": "2026-12-25 07:28 UTC",
- "seconds": 50,
- "commit": "897487b853bc",
+ "date": "2026-12-25 08:19 UTC",
+ "seconds": 58,
+ "commit": "ee2583a6d75c",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -11,8 +11,8 @@
   "cycles": "CPU",
   "blender": "Blender 5.3.0"
  },
- "tests": "a684127d43023116",
- "product": "dacf7cdb90f73123",
+ "tests": "b9125353bb7740b6",
+ "product": "1a06223189fc6630",
  "calls": 0,
  "refused": 0,
  "claims": [
@@ -159,6 +159,12 @@
      ]
     }
    ]
+  },
+  {
+   "claim": "A model from somebody else cannot change the values other tools and the artist keep on the scene",
+   "line": "self.assertEqual(dict(scene.items()), had)",
+   "times": 3,
+   "checks": []
   }
  ]
 }

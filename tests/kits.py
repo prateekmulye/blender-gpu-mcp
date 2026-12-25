@@ -23,7 +23,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addon"))
-from gpu_mcp_bridge import ops
+from gpu_mcp_bridge import ops, ops_kits
 
 TMP = tempfile.TemporaryDirectory()
 ROOT = Path(TMP.name).resolve()
@@ -394,6 +394,53 @@ class Broken(Case):
             write_glb(at, doc, rest)
         self.edit(f)
         self.refused("outside")
+
+    def test_a_model_writes_nothing_on_the_scene_and_brings_none_of_our_marks(self):
+        """A model file can carry values for the scene it is opened in, and marks that other tools here would believe."""
+        def f(m):
+            at = self.kit / self.part(m, "model")["file"]
+            doc, rest = glb(at)
+            doc["scenes"][0]["extras"] = {"bgmcp_forces": "a storm", "client": "a stranger", "more": 1}
+            for x in (*doc["nodes"], *doc["meshes"], *doc["materials"]):
+                x["extras"] = {"bgmcp_looks": "[1]", "bgmcp_part": "World/ground", "shelf": 3}
+            write_glb(at, doc, rest)
+        self.edit(f)
+        scene = bpy.context.scene
+        scene["bgmcp_forces"], scene["client"] = "a breeze", "the artist"
+        had = dict(scene.items())
+        self.assertTrue(call("kit_check", kit="inbox")["ready"])
+        self.assertEqual(dict(scene.items()), had)
+        before = {x.as_pointer() for s in (bpy.data.objects, bpy.data.meshes, bpy.data.materials) for x in s}
+        r = call("kit_use", kit="inbox", world="Mine")
+        self.assertEqual(dict(scene.items()), had)
+        o = bpy.data.objects[r["objects"]["Post"]]
+        self.assertEqual(o["shelf"], 3)
+        self.assertFalse({"bgmcp_looks", "bgmcp_part"} & {k for x in (o, o.data, *o.data.materials) for k in x.keys()})
+        self.assertNotIn(o.data.materials[0].as_pointer(), before)
+
+    def test_what_fails_half_way_puts_changed_scene_values_back(self):
+        scene = bpy.context.scene
+        scene["note"], scene["list"], scene["deep"], scene["gone"] = "mine", [1.5, 2.5], {"a": {"b": [1, 2]}, "c": "x"}, 4
+        plain = lambda: {k: v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v for k, v in scene.items()}
+        had = plain()
+        with self.assertRaises(ZeroDivisionError), ops_kits._all_or_nothing():
+            scene["note"], scene["list"], scene["new"] = 7, [0.0], 1
+            scene["deep"]["a"]["b"] = [9, 9]
+            del scene["gone"]
+            1 / 0
+        self.assertEqual(plain(), had)
+
+    def test_import_model_leaves_the_values_of_the_scene_alone(self):
+        at = self.ws / "stranger.glb"
+        shutil.copy(self.kit / self.part(json.loads((self.kit / "kit.json").read_text()), "model")["file"], at)
+        doc, rest = glb(at)
+        doc["scenes"][0]["extras"] = {"bgmcp_forces": "a storm", "client": "a stranger"}
+        write_glb(at, doc, rest)
+        scene = bpy.context.scene
+        scene["bgmcp_forces"] = "a breeze"
+        had = dict(scene.items())
+        self.assertTrue(call("import_model", path=str(at.resolve()))["imported"])
+        self.assertEqual(dict(scene.items()), had)
 
     def test_a_model_whose_parts_go_round_in_a_circle(self):
         def f(m):

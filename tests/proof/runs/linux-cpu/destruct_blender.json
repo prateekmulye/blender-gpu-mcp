@@ -1,9 +1,9 @@
 {
  "suite": "tests/destruct_blender.py",
  "command": "\"$BLENDER_PATH\" -b --factory-startup --python-exit-code 1 -P tests/destruct_blender.py",
- "date": "2026-12-25 05:00 UTC",
- "seconds": 97,
- "commit": "24ef7fb27e56",
+ "date": "2026-12-25 06:56 UTC",
+ "seconds": 141,
+ "commit": "897487b853bc",
  "machine": {
   "system": "Linux, Ubuntu 24.04.5 LTS",
   "arch": "x86_64",
@@ -12,7 +12,7 @@
   "blender": "Blender 5.3.0"
  },
  "tests": "f114e037817fcd5d",
- "product": "2330b252569f4c90",
+ "product": "b0ca94d5ca0e4d75",
  "calls": 0,
  "refused": 0,
  "claims": [
