@@ -1,0 +1,67 @@
+[
+ {
+  "claim": "A length of 7.3 m read off a plan is true within 2 mm",
+  "test": "tests/views.py",
+  "line": "self.assertLess(abs((p[1] - p[0])[0] / 80 - 7.3), 0.002)"
+ },
+ {
+  "claim": "Five meters drawn at 1:50 are 100 mm on paper, within 0.05 mm",
+  "test": "tests/views.py",
+  "line": "self.assertLess(abs(px / 300 * 25.4 - 100.0), 0.05)  # 5 m at 1:50 are 100 mm on paper"
+ },
+ {
+  "claim": "Views from the top and the front stand in line, as on a drawing",
+  "test": "tests/views.py",
+  "line": "self.assertLess(abs(at[\"top\"][k][0] - at[\"front\"][k][0]), 0.2)"
+ },
+ {
+  "claim": "A plan cut at a height shows the lit inside of a house whose roof still stands",
+  "test": "tests/views.py",
+  "line": "self.assertGreater(a[y, x, 0], 0.4)  # lit, though the roof still stands"
+ },
+ {
+  "claim": "A drawing that would be too large is refused with a scale that fits",
+  "test": "tests/views.py",
+  "line": "self.assertRaisesRegex(ops.OpError, r\"scale 1:\\d+\", shot, \"plan\", scale=50)"
+ },
+ {
+  "claim": "The two sides of a picture all around meet: the step is no larger than between the columns beside it",
+  "test": "tests/views.py",
+  "line": "self.assertLess(got[\"seam\"][\"step\"], 1.5 * got[\"seam\"][\"usual\"] + 0.2)"
+ },
+ {
+  "claim": "Known places in fisheye pictures of both kinds are within 0.6 pixels of where the reply says",
+  "test": "tests/views.py",
+  "line": "self.assertLess(np.abs(found(a, k) - p[\"px\"]).max(), 0.6, (lens, fov, k))"
+ },
+ {
+  "claim": "The shift between the pictures for two eyes is the one that follows from the known distance, within 0.01 pixels",
+  "test": "tests/views.py",
+  "line": "self.assertAlmostEqual(got[\"points\"][k][\"shift_px\"], shift, 2)"
+ },
+ {
+  "claim": "Places in pictures for two eyes are within half a pixel of where the reply says",
+  "test": "tests/views.py",
+  "line": "self.assertLess(np.abs(found(part, k) + (x, 0) - p[\"px\"]).max(), 0.5, (how, eye, k))"
+ },
+ {
+  "claim": "A picture all around for two eyes has the right depth on every side, also behind",
+  "test": "tests/views.py",
+  "line": "self.assertLess(got[\"points\"][k][\"shift_px\"], -3)  # nearer than the horizon on every side, also behind"
+ },
+ {
+  "claim": "A round picture for two eyes is refused where the engine would get the depth wrong",
+  "test": "tests/views.py",
+  "line": "self.assertRaisesRegex(ops.OpError, \"both eyes.*cycles\", shot, \"stereo_panorama\", engine=\"eevee\")"
+ },
+ {
+  "claim": "Plans, round pictures and pairs leave the scene, its cameras and its render settings as they were",
+  "test": "tests/views.py",
+  "line": "self.assertEqual(self.state(), was, kind)"
+ },
+ {
+  "claim": "A wall moved by 40 cm is 40 cm further off on the drawing, within 2 cm",
+  "test": "tests/views_e2e.py",
+  "line": "assert abs(fact[\"wall_moved_m\"] - 0.4) < 0.02, fact"
+ }
+]

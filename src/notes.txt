@@ -102,6 +102,7 @@ job | batch: several quick calls in one; render_animation: a short sequence you 
 render_animation | job: a render longer than a minute; render: one frame; edit_export: hand the edit to another program; layers_render: layers for compositing | camera, light, motion | picture_scopes | Try a few frames first. Size and samples not given come from the scene; the engine is cycles unless given. What is given is for this picture only; render_settings changes the scene.
 draft_check | render_animation: the shot itself; style_measure: how close a look is | camera and lights | - | Times are one measurement each on this computer. An EEVEE draft differs in look too, not only in noise.
 render_passes | layers_render: many layers and frames; handoff_pack: for AI video | camera | - | -
+view_render | render: an ordinary picture; camera_lens: change a camera of the scene | objects | scene_check | A still picture, not a film. The scene's compositor is left out. A house stays closed in a plan unless cut is given. For a headset, make width 4096 or more.
 camera_lens | set_camera: place and aim | camera | scene_check, render | -
 light_rig | add_light: one light; world_sky: outdoors | subject | render, picture_scopes | A new rig replaces the last.
 world_sky | set_world: flat color; light_rig: lamps | - | render, picture_scopes | -

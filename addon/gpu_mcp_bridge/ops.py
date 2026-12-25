@@ -2729,10 +2729,12 @@ from . import ops_traffic  # noqa: E402,F401  after the roads it runs on
 from . import ops_people  # noqa: E402,F401  after the cars they look out for
 from . import ops_ecology  # noqa: E402,F401
 from . import ops_scans  # noqa: E402,F401
+from . import ops_views  # noqa: E402
 from . import ops_fauna  # noqa: E402,F401  after everything that stands still, because animals keep clear of all of it
 
 OPS.update(ops_building.OPS)
 OPS.update(ops_water.OPS)
+OPS.update(ops_views.OPS)
 
 from . import ops_space  # noqa: E402
 

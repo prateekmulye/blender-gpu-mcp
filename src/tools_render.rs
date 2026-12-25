@@ -19,6 +19,26 @@ fn with_engine(mut props: Value) -> Value {
     props
 }
 
+/// One picture of view_render may be larger than those of an ordinary camera.
+fn with_view_engine(props: Value) -> Value {
+    let mut p = with_engine(props);
+    for side in ["width", "height"] {
+        p[side]["maximum"] = json!(8192);
+    }
+    if let Some(p) = p.as_object_mut() {
+        p.remove("isolated"); // it never leaves anything on the scene
+    }
+    p
+}
+
+fn place(desc: &str) -> Value {
+    json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-1000000,"maximum":1000000},"description":desc})
+}
+
+fn spot(desc: &str) -> Value {
+    json!({"description":desc,"anyOf":[name("Name."), place("Place.")]})
+}
+
 fn col(desc: &str) -> Value {
     json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":0,"maximum":100},"description":desc})
 }
@@ -54,6 +74,29 @@ pub fn tools() -> Vec<Tool> {
                      "passes":{"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","enum":["z","mist","normal","position","vector","uv","ao","emit","environment","shadow","object_index","material_index","diffuse_direct","diffuse_indirect","diffuse_color","glossy_direct","glossy_indirect","glossy_color","cryptomatte_object","cryptomatte_material"]}},
                      "mist_depth":{"type":"number","minimum":0.01,"maximum":100000},"full_float":{"type":"boolean","description":"32-bit float instead of half."}})), &["output","passes"]))
             .paths(&[PathArg { key: "output", exts: &[".exr"], output: true }]).timeout(1800),
+        r("view_render", "Pictures an ordinary camera does not make, with a record of how they were projected. plan: straight-on views from top, front and so on, laid out in line as on a drawing, to a printed scale (1:50 at 300 dpi) or in px_per_m; cut opens a house at a height. panorama: all around, equirectangular. fisheye. stereo: a pair for two eyes. stereo_panorama: all around for two eyes (cycles only). points tells where objects or places are in the picture, and for two eyes how far apart. Lengths measured in a plan are true. Uses a camera of its own and leaves the scene as it was. Settings that mean nothing for a kind are refused.",
+          obj(with_view_engine(json!({"output":rel("PNG path."),"record":rel("JSON path: lens, projection, size, place of each camera and eye."),
+                     "kind":{"type":"string","enum":["plan","panorama","fisheye","stereo","stereo_panorama"]},
+                     "camera":name("Camera to look from (default: the scene camera). Not for plan."),"at":place("Look from this place instead of a camera."),"look_at":spot("Turn towards this object or place."),
+                     "level":{"type":"boolean","description":"Keep the horizon level whatever the camera's tilt (default true for panoramas, false for fisheye)."},
+                     "from":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"type":"string","enum":["top","bottom","front","back","left","right"]},"description":"plan: sides to show (default top)."},
+                     "objects":{"type":"array","minItems":1,"maxItems":64,"items":name("Object."),"description":"plan: fit these (default everything)."},
+                     "center":place("plan: middle of the box to show, with size. What stands before the box is left out."),"size":place("plan: [x, y, z] meters to show, with center."),
+                     "cut":{"type":"number","minimum":-1000000,"maximum":1000000,"description":"plan, one view: leave out what is nearer than this place on the axis looked along, e.g. 1.2 for a floor plan from the top."},
+                     "scale":{"type":"number","minimum":0.001,"maximum":10000000,"description":"plan: 50 means 1:50 when printed at dpi."},"dpi":{"type":"number","minimum":30,"maximum":2400,"description":"With scale (default 300)."},
+                     "px_per_m":{"type":"number","minimum":0.00001,"maximum":1000000},
+                     "light":{"type":"string","enum":["even","scene"],"description":"plan: even light without shadows (default), or the scene's own."},
+                     "fov_deg":{"type":"number","minimum":10,"maximum":360,"description":"fisheye (default 180)."},"lens":{"type":"string","enum":["equidistant","equisolid"],"description":"fisheye (default equidistant)."},
+                     "longitude":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-180,"maximum":180},"description":"Panoramas: part of the way round, degrees; 0 is ahead, right is positive."},
+                     "latitude":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-90,"maximum":90}},
+                     "eyes":{"type":"string","enum":["offaxis","parallel","toe"],"description":"Two eyes: offaxis (default for stereo), parallel (default for stereo_panorama), toe (stereo only)."},
+                     "eye_distance":{"type":"number","minimum":0.000001,"maximum":1000,"description":"Meters (default 0.065). Smaller for miniatures."},
+                     "screen_distance":{"type":"number","minimum":0.001,"maximum":1000000,"description":"Things this far away lie in the screen (default: what the camera looks at, else 10 m)."},
+                     "layout":{"type":"string","enum":["side_by_side","cross_eyed","top_bottom","anaglyph"]},
+                     "merge_poles":{"type":"boolean","description":"stereo_panorama: bring the eyes together straight up and down (default true)."},
+                     "points":{"type":"array","minItems":1,"maxItems":64,"items":spot("Object or place."),"description":"Where are these in the picture?"},
+                     "denoise":{"type":"boolean"},"look":{"type":"string","enum":["standard","agx","filmic"]},"transparent":{"type":"boolean"}})), &["output","kind"]))
+            .paths(&[PathArg { key: "output", exts: &[".png"], output: true }, PathArg { key: "record", exts: &[".json"], output: true }]).timeout(1800),
         r("camera_lens", "Set the camera lens: perspective/orthographic/panoramic, focal length, sensor, ortho scale, clipping, lens shift and depth of field (focus on an object or a distance, f-stop). All values are checked before any is applied.",
           obj(json!({"camera":name("Camera object (default: the scene camera)."),"type":{"type":"string","enum":["perspective","orthographic","panoramic"]},
                      "lens_mm":{"type":"number","minimum":1,"maximum":5000},"sensor_mm":{"type":"number","minimum":1,"maximum":100},
