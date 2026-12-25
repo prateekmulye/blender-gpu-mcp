@@ -15,6 +15,7 @@ test_a_branch_moved_by_hand_takes_its_blossoms_along (__main__.Pruned.test_a_bra
 test_a_cut_made_after_the_change_survives_its_undo (__main__.Pruned.test_a_cut_made_after_the_change_survives_its_undo) ... ok
 test_a_kept_leaf_that_is_used_elsewhere_too_stays_there (__main__.Pruned.test_a_kept_leaf_that_is_used_elsewhere_too_stays_there) ... ok
 test_a_kept_tree_that_is_moved_is_still_known_for_what_it_is (__main__.Pruned.test_a_kept_tree_that_is_moved_is_still_known_for_what_it_is) ... ok
+test_a_leaf_reshaped_after_going_back_does_not_change_what_was_kept (__main__.Pruned.test_a_leaf_reshaped_after_going_back_does_not_change_what_was_kept) ... ok
 test_a_painted_tree_that_was_kept_is_still_known_for_what_it_is (__main__.Pruned.test_a_painted_tree_that_was_kept_is_still_known_for_what_it_is)
 Kept through autumn and winter it still has its spring leaves, so the next spring has nothing to add to it. ... ok
 test_a_painted_tree_that_was_kept_keeps_the_shape_of_its_leaves (__main__.Pruned.test_a_painted_tree_that_was_kept_keeps_the_shape_of_its_leaves)
@@ -55,7 +56,7 @@ test_the_stand_ins_follow_the_tree_and_its_settings (__main__.Together.test_the_
 test_trees_far_away_are_drawn_lighter (__main__.Together.test_trees_far_away_are_drawn_lighter) ... ok
 
 ----------------------------------------------------------------------
-Ran 49 tests in 466.391s
+Ran 50 tests in 526.851s
 
 OK
   grass 10008 before, 9339 after

@@ -1329,7 +1329,7 @@ def _work(args, force=()):
         for o in got[:1]:
             why = _worth_keeping(o, rec)
             if o.type == "MESH" and rec["kind"] == "mesh":
-                more = [x for x in _added(p, o, rec) if x != "shape keys"] + [f"the modifier {m.name}" for m in o.modifiers if m != F.leaves_of(o)]
+                more = [x for x in _added(p, o, rec) if x != "shape keys"] + [f"the modifier {m.name}" for m in o.modifiers if not _our_modifier(p, m)]
                 more += [f"the material {n}" for n in _foreign(p, [q.material for q in o.material_slots if q.link == "OBJECT"])] + [f"the constraint {c.name}" for c in o.constraints]
                 why = " and ".join(filter(None, [why, more and f"you added to it: {', '.join(more)}"]))
             choice = "take"
@@ -1806,6 +1806,12 @@ def _weights(me):
     if not me.attributes.get(".deform_verts") and not any(v.groups for v in me.vertices[:1]) and not any(len(v.groups) for v in me.vertices):
         return []
     return [(v.index, g.group, g.weight) for v in me.vertices for g in v.groups]
+
+
+def _our_modifier(p, m):
+    """Whether the world gave a part this modifier: the leaves of a tree, or a group of its own as for ripples, cars, people and animals."""
+    group = m.node_group if m.type == "NODES" else None
+    return group is not None and (bool(group.get("bgmcp_leaves")) or str(group.get(TAG, "")).startswith(f"{p.wid}/"))
 
 
 def _added(p, o, rec):

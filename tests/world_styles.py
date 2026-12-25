@@ -922,6 +922,20 @@ class Hands(unittest.TestCase):
         p = call("world_plan", world="World", change={"buildings": [{"id": "a", "colors": {"wall": "#2050c0"}}]})
         self.assertTrue([x for x in p["notes"] if "My wall" in x], p["notes"])
 
+    def test_what_nobody_touched_goes_without_a_question(self):
+        """Ripples, leaves, wind, cars, people and fish hang on modifiers of the world itself. Those are not the artist's."""
+        ops.OPS["reset_scene"]({})
+        make(**{**LAND, "size": 120, "ground": {"relief": 1}, "paths": [], "buildings": [{"id": "a", "style": "house", "at": [0, 0]}]})
+        change(ponds=[{"id": "tarn", "at": [30, 0], "radius": 9, "depth": 1.6}], streams=[{"id": "brook", "points": [[-50, -24], [50, -24]], "width": 3}], rings=[{"id": "stone", "drops": [[0, -24, 10, 1]]}], weather={"wind": 6, "rain": 0.5}, routes=[{"id": "lane", "kind": "paved", "width": 7, "from": [-50, 24], "to": [50, 24]}, {"id": "walk", "kind": "trail", "width": 2, "from": [-50, 40], "to": [50, 40]}],
+               layers=[{"id": "oaks", "kind": "oak", "count": 2}, {"id": "turf", "kind": "grass", "density": 0.2}])
+        r = change(traffic=[{"id": "cars", "count": 1, "on": ["lane"]}], people=[{"id": "folk", "count": 2, "on": ["walk"]}], animals=[{"id": "koi", "kind": "fish", "count": 2, "size": 0.4}])
+        self.assertEqual(r["conflicts"], [])
+        self.assertLessEqual({"brook", "lane", "oaks", "turf", "cars", "folk", "koi"}, {i.split(".")[0] for i in ours()})
+        for ident, kind in (("cars", "traffic"), ("folk", "people"), ("koi", "animals"), ("tarn", "ponds"), ("oaks", "layers"), ("turf", "layers"), ("stone", "rings"), ("brook", "streams"), ("lane", "routes"), ("walk", "routes"), ("a", "buildings")):
+            with self.subTest(ident):
+                self.assertEqual(change(**{kind: [{"id": ident, "remove": True}]})["conflicts"], [])
+                self.assertNotIn(ident, {i.split(".")[0] for i in ours()})
+
     def test_colours_that_were_deleted_come_back_with_the_next(self):
         self.start()
         o = part("a.front.1.wall")

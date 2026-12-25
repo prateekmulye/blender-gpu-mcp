@@ -1,4 +1,4 @@
-test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+test_large_ones (__main__.Bodies.test_large_ones) ... /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:559: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
@@ -6,12 +6,18 @@ test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_ha
   setattr(self, word, getattr(machar, word).flat[0])
 /opt/bl/app/5.3/python/lib/python3.13/site-packages/numpy/_core/getlimits.py:91: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
   return self._float_to_str(self.smallest_subnormal)
-./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+ok
+test_temples_and_houses (__main__.Bodies.test_temples_and_houses) ... ok
+test_towers_and_shops (__main__.Bodies.test_towers_and_shops) ... ok
+test_a_construction_that_does_nothing_says_so (__main__.Construction.test_a_construction_that_does_nothing_says_so) ... ./addon/gpu_mcp_bridge/ops_worlds.py:526: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   if not mat.use_nodes:
 ok
+test_a_hand_changed_part_is_kept_or_asked_about (__main__.Construction.test_a_hand_changed_part_is_kept_or_asked_about) ... ok
 test_a_hull_is_no_cottage_inside (__main__.Construction.test_a_hull_is_no_cottage_inside)
 The rooms and their things stay where they are, but there are no beams, boards, fire or flower pots on a chimney. ... ok
 test_a_stall_stays_a_stall (__main__.Construction.test_a_stall_stays_a_stall) ... ok
+test_a_town_of_hulls_has_no_wood_or_cobbles (__main__.Construction.test_a_town_of_hulls_has_no_wood_or_cobbles)
+Its square, stalls, benches and barrels are of metal as well, in the same places, and what was there comes back. ... ok
 test_a_way_of_its_own_is_given_back_with_null (__main__.Construction.test_a_way_of_its_own_is_given_back_with_null) ... ok
 test_back_to_none_and_undo_give_the_same_bytes (__main__.Construction.test_back_to_none_and_undo_give_the_same_bytes) ... ok
 test_every_construction_keeps_the_plan (__main__.Construction.test_every_construction_keeps_the_plan) ... ok
@@ -20,6 +26,9 @@ A half-hipped roof is wider above than at the top of its lower slope. Look strai
 test_one_building_or_town_can_be_built_its_own_way (__main__.Construction.test_one_building_or_town_can_be_built_its_own_way) ... ok
 test_ribs_end_at_the_walls_of_a_narrower_storey (__main__.Construction.test_ribs_end_at_the_walls_of_a_narrower_storey) ... ok
 test_rooms_stay_the_same_rooms (__main__.Construction.test_rooms_stay_the_same_rooms) ... ok
+test_smaller_rooms_and_lost_windows_are_said (__main__.Construction.test_smaller_rooms_and_lost_windows_are_said)
+Thick walls take from the rooms. That is no secret: the reply gives the floor area before and after, and names each window there is no space for. ... ok
+test_stone_and_metal_houses_of_a_town_keep_the_hue_of_stone_and_metal (__main__.Construction.test_stone_and_metal_houses_of_a_town_keep_the_hue_of_stone_and_metal) ... ok
 test_thick_walls_leave_every_window_and_door_open (__main__.Construction.test_thick_walls_leave_every_window_and_door_open) ... ok
 test_too_narrow_for_thick_walls_is_said_and_the_advice_works (__main__.Construction.test_too_narrow_for_thick_walls_is_said_and_the_advice_works) ... ok
 test_two_constructions_are_really_different (__main__.Construction.test_two_constructions_are_really_different) ... ok
@@ -34,12 +43,20 @@ One candidate of this land has a rank so low that the smallest density still tak
 test_none_and_more (__main__.Density.test_none_and_more) ... ok
 test_none_is_another_wish_than_almost_none (__main__.Density.test_none_is_another_wish_than_almost_none)
 Both are too few to tell apart by the number, so the layer has to be looked at again. ... ok
+test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them (__main__.Hands.test_a_mood_gives_the_sun_and_sky_back_as_you_had_set_them) ... ok
+test_a_wall_you_kept_does_not_turn_to_brick_later (__main__.Hands.test_a_wall_you_kept_does_not_turn_to_brick_later)
+It was asked about once and stays what it is, also when a colour changes after that. ... ok
+test_colours_that_were_deleted_come_back_with_the_next (__main__.Hands.test_colours_that_were_deleted_come_back_with_the_next) ... ok
+test_paint_materials_and_data_through_every_kind_of_change (__main__.Hands.test_paint_materials_and_data_through_every_kind_of_change) ... ok
+test_shape_place_and_protection_through_every_kind_of_change (__main__.Hands.test_shape_place_and_protection_through_every_kind_of_change) ... ok
+test_weights_modifiers_and_shape_keys_through_every_kind_of_change (__main__.Hands.test_weights_modifiers_and_shape_keys_through_every_kind_of_change) ... ok
+test_your_own_object_with_the_same_mesh_is_named (__main__.Hands.test_your_own_object_with_the_same_mesh_is_named) ... ok
 test_a_mood_sets_light_and_weather_and_nothing_else (__main__.Mood.test_a_mood_sets_light_and_weather_and_nothing_else) ... ok
 test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved (__main__.Mood.test_a_plan_for_a_mood_does_not_hold_after_a_slider_of_the_weather_was_moved)
 A dry mood takes the weather away, and with it what somebody set by hand, so the plan has to say it and be about that. ... ok
 test_an_add_on_from_before_styles_stops_at_a_styled_world (__main__.Mood.test_an_add_on_from_before_styles_stops_at_a_styled_world)
 It only knows a newer world by a list it has never heard of; otherwise it would colour the ground its own way. ... ok
-test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 02:04.362  render           | Saved: 'TMP/tmpi6h4jj4m/sky.png'
+test_orbit_is_a_black_sky_with_stars (__main__.Mood.test_orbit_is_a_black_sky_with_stars) ... 04:48.282  render           | Saved: 'TMP/tmp6aqncmwv/sky.png'
 ok
 test_what_is_said_beside_it_wins (__main__.Mood.test_what_is_said_beside_it_wins) ... ok
 test_a_colour_brighter_than_paint_can_be_is_still_ours (__main__.Paint.test_a_colour_brighter_than_paint_can_be_is_still_ours)
@@ -68,10 +85,17 @@ test_four_places_from_new_words_and_seeds (__main__.Whole.test_four_places_from_
 No name of a place is known to the tool: four descriptions, each with two seeds, and each swapped to the style of the next. ... ok
 
 ----------------------------------------------------------------------
-Ran 46 tests in 254.904s
+Ran 60 tests in 370.424s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
+Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
 Info: No orphaned data-blocks to purge
