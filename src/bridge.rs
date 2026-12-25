@@ -383,6 +383,18 @@ pub const BRIDGE_FILES: &[(&str, &str)] = &[
         include_str!("../addon/gpu_mcp_bridge/ops_scans.py"),
     ),
     (
+        "kit_files.py",
+        include_str!("../addon/gpu_mcp_bridge/kit_files.py"),
+    ),
+    (
+        "ops_kits.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_kits.py"),
+    ),
+    (
+        "ops_sketch.py",
+        include_str!("../addon/gpu_mcp_bridge/ops_sketch.py"),
+    ),
+    (
         "ops_views.py",
         include_str!("../addon/gpu_mcp_bridge/ops_views.py"),
     ),

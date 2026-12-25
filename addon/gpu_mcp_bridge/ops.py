@@ -2009,6 +2009,33 @@ def _import_splat(path, ext):
         raise
 
 
+def import_gltf(path):
+    """Bring in a glTF model. A file can hold values for the scene itself, and Blender would write them over the open scene's own."""
+    scene = _scene()
+    had = scene_values(scene)
+    off = {"import_scene_extras": False} if "import_scene_extras" in bpy.ops.import_scene.gltf.get_rna_type().properties else {}
+    try:
+        return bpy.ops.import_scene.gltf(filepath=path, **off)
+    finally:
+        if not off:  # an older importer has no such choice
+            put_scene_values(scene, had)
+
+
+def scene_values(scene):
+    """The custom values of a scene as plain data, to compare and to put back."""
+    return {k: v.to_dict() if hasattr(v, "to_dict") else v.to_list() if hasattr(v, "to_list") else v for k, v in scene.items()}
+
+
+def put_scene_values(scene, had):
+    """Make the custom values of a scene what they were. One that did not change is not written."""
+    now = scene_values(scene)
+    for k in set(now) - set(had):
+        del scene[k]
+    for k, v in had.items():
+        if k not in now or type(now[k]) is not type(v) or now[k] != v:
+            scene[k] = v
+
+
 def op_import_model(args):
     path = _path(args, "path", IMPORT_EXT, must_exist=True)
     ext = os.path.splitext(path)[1].lower()
@@ -2016,7 +2043,7 @@ def op_import_model(args):
         return _import_splat(path, ext)
     before = set(bpy.data.objects.keys())
     if ext in (".glb", ".gltf"):
-        bpy.ops.import_scene.gltf(filepath=path)
+        import_gltf(path)
     elif ext == ".obj":
         bpy.ops.wm.obj_import(filepath=path)
     elif ext == ".fbx":
@@ -2735,6 +2762,10 @@ from . import ops_fauna  # noqa: E402,F401  after everything that stands still, 
 OPS.update(ops_building.OPS)
 OPS.update(ops_water.OPS)
 OPS.update(ops_views.OPS)
+
+from . import ops_kits, ops_sketch  # noqa: E402  after every list a world plan can hold
+
+OPS.update({**ops_kits.OPS, **ops_sketch.OPS})
 
 from . import ops_space  # noqa: E402
 

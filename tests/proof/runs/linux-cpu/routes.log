@@ -52,7 +52,7 @@ test_passes_the_places_it_is_told_to (__main__.Way.test_passes_the_places_it_is_
 test_says_where_it_cannot_go_and_what_would_do (__main__.Way.test_says_where_it_cannot_go_and_what_would_do) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 141.025s
+Ran 42 tests in 112.148s
 
 OK
 Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)

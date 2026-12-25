@@ -4,12 +4,12 @@ test_bond_area_is_the_real_contact_area (__main__.Bonds.test_bond_area_is_the_re
 test_clusters_break_into_clumps (__main__.Bonds.test_clusters_break_into_clumps) ... ok
 test_torn_pieces_still_collide (__main__.Bonds.test_torn_pieces_still_collide) ... ok
 test_chips_and_dust_follow_the_impacts (__main__.Debris.test_chips_and_dust_follow_the_impacts) ... ok
-test_dust_shows_in_a_render_and_clears (__main__.Debris.test_dust_shows_in_a_render_and_clears) ... 00:36.697  render           | Saved: 'TMP/tmp1fnaphhx/d.png'
-00:36.823  render           | Saved: 'TMP/tmp1fnaphhx/d.png'
-00:53.999  render           | Saved: 'TMP/tmp1fnaphhx/d.png'
-00:54.217  render           | Saved: 'TMP/tmp1fnaphhx/d.png'
-00:54.436  render           | Saved: 'TMP/tmp1fnaphhx/d.png'
-00:54.621  render           | Saved: 'TMP/tmp1fnaphhx/d.png'
+test_dust_shows_in_a_render_and_clears (__main__.Debris.test_dust_shows_in_a_render_and_clears) ... 00:33.923  render           | Saved: 'TMP/tmp2jd020g1/d.png'
+00:34.055  render           | Saved: 'TMP/tmp2jd020g1/d.png'
+00:50.494  render           | Saved: 'TMP/tmp2jd020g1/d.png'
+00:50.749  render           | Saved: 'TMP/tmp2jd020g1/d.png'
+00:50.936  render           | Saved: 'TMP/tmp2jd020g1/d.png'
+00:51.064  render           | Saved: 'TMP/tmp2jd020g1/d.png'
 ok
 test_bad_input_is_refused_and_changes_nothing (__main__.Fracture.test_bad_input_is_refused_and_changes_nothing) ... ok
 test_curved_hollow_turned_and_scaled_solids (__main__.Fracture.test_curved_hollow_turned_and_scaled_solids) ... ok
@@ -25,7 +25,7 @@ test_a_blast_throws_at_the_speed_asked (__main__.Motion.test_a_blast_throws_at_t
 test_a_crumble_front_moves_at_its_speed (__main__.Motion.test_a_crumble_front_moves_at_its_speed) ... ok
 test_a_projectile_arrives_on_time_at_its_speed (__main__.Motion.test_a_projectile_arrives_on_time_at_its_speed) ... ok
 test_free_fall_hits_the_floor_when_it_should (__main__.Motion.test_free_fall_hits_the_floor_when_it_should) ... ok
-test_keys_replay_the_simulation_and_the_physics_is_gone (__main__.Motion.test_keys_replay_the_simulation_and_the_physics_is_gone) ... 01:44.053  blend            | Read blend: "TMP/tmpgcyfybb0/again.blend"
+test_keys_replay_the_simulation_and_the_physics_is_gone (__main__.Motion.test_keys_replay_the_simulation_and_the_physics_is_gone) ... 01:33.389  blend            | Read blend: "TMP/tmpbwahndv4/again.blend"
 ok
 test_links_and_bodies_cut_from_a_played_chain (__main__.Motion.test_links_and_bodies_cut_from_a_played_chain)
 The hardest case for the crash above: removing them directly killed Blender in 7 runs of 8. ... ok
@@ -34,7 +34,7 @@ Blender dies (not an exception) when a body or joint is deleted behind the physi
 test_share_leaves_the_rest_standing (__main__.Motion.test_share_leaves_the_rest_standing) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 139.032s
+Ran 25 tests in 121.441s
 
 OK
 Info: Saved copy as "again.blend"

@@ -23,7 +23,7 @@ ok  cell_new: {"body_volume_um3":3952.37,"faces":77350,"kind":"animal","name":"C
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"cinematic","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"cinematic.png","samples":8,"second
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"sem","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
-ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"sem.png","samples":8,"seconds":1.3
+ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"sem.png","samples":8,"seconds":0.8
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"fluorescence","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}
 ok  render: {"device":{"backend":"CPU","device":"CPU","gpus":[],"note":"no GPU backend available, using CPU"},"engine":"cycles","output":"fluorescence.png","samples":8,"sec
 ok  micro_stage: {"camera":"Micro Camera","distance":19.4444,"field":"30 µm","look":"brightfield","materials_switched":2,"scale":"1 scene unit = 3 µm","scale_bar":"5 µm"}

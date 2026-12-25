@@ -53,6 +53,7 @@ const FILES_ONLY: &[&str] = &[
     "asset_publish",
     "shot_publish",
     "shots_upgrade",
+    "kit_save",
     "world_options",
     "look_options",
     "exact_options",

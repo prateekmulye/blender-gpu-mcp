@@ -256,6 +256,9 @@ micro_zoom | camera_lens: a small zoom | micro_stage | micro_info | -
 micro_info | world_report: big worlds | - | - | -
 asset_publish | save_blend: an ordinary copy; shot_publish: a whole shot | a scene with only the asset | asset_link | A version can never be overwritten.
 asset_link | import_model: other file types | asset_publish | list_objects | Read-only until asset_override.
+kit_check | import_model: a single model file; asset_link: a published studio asset | a folder or .zip in the project | kit_use | Changes nothing. What it stops at is for the artist to decide, not for you.
+kit_use | import_model: a single model file; asset_link: keeps following the original | kit_check | world_state, render | The world and models are the artist's own copies. Look at license stops together with the artist before you accept them.
+kit_save | asset_publish: inside one studio, with rigs and all of Blender's data; delivery_pack: finished files for a client | world_state | kit_check | No rigs, animation, modifiers, real maps or scans. Bake looks made by rules first.
 asset_override | asset_link: only show it | asset_link | list_objects | -
 asset_compare | shot_list: which shots are behind at all; asset_link: the asset is not in the shot yet | asset_link | - | Compares objects and values changed by hand. A new mesh shape under a hand-moved part shows as nothing to ask.
 asset_upgrade | asset_link: the first time | plan from asset_compare | asset_compare, render | undo goes back one upgrade and keeps later hand changes. Works on one shot at a time.
@@ -270,6 +273,7 @@ toolsets | find_tools: search all, on or off | - | - | A fixed tool list can't b
 project | checkpoint: the scene itself | - | - | Notes only; it changes nothing in the scene.
 checkpoint | save_blend: a file to keep; precise_tx: only CAD parts | - | list_objects | undo with object puts back only that object's last change (part narrows it to place, look, shape, settings or motion); what was changed again since stays and is named. undo is off while Blender is open in a window; saves take longer for big scenes.
 world_plan | world_state: what is there now, without a change; scatter: one layer on any ground | - | - | Looks only. Pass its plan value to world_apply; a plan is refused once the scene has changed. In an open window the artist sees it too and may say yes or no there; the next reply tells which.
+world_sketch | world_plan: a layout in numbers | a drawing made from above | world_plan, world_apply | Looks only. A stream flows the way it was drawn. Widths, depths and heights stay as they are.
 world_apply | terrain_new: ground that is made once; scatter: one layer on any ground; checkpoint: undo everything, not only the world | plan from world_plan | world_state, layout_check, render | undo takes back only its own last change and keeps work done by hand. Bridges are straight. Roads have no ditches, rails or pipes.
 world_options | world_plan: words and numbers without pictures; storyboard: several shots | world, camera | - | Pictures only; choose one and pass its plan to world_apply.
 world_state | world_plan: what a change would do; list_objects: everything in the scene | world | - | Looks only.
