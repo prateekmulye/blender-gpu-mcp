@@ -27,7 +27,7 @@
  {
   "claim": "Places go from the world to the map and back within a thousandth of a millimeter",
   "test": "tests/maps.py",
-  "line": "np.testing.assert_allclose([r[\"here\"] for r in b], [[12.25, -30.5], [0, 0]], atol=1e-6)"
+  "line": "np.testing.assert_allclose([r[\"here\"] for r in b], [[12.25, -30.5], [0, 0]], rtol=0, atol=1e-6)"
  },
  {
   "claim": "Where a map has gaps the artist is asked, and the ground is marked there",

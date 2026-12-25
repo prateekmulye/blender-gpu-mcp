@@ -34,18 +34,53 @@ def _world(o):
 
 
 def _same(o, v):
-    return np.abs(np.array(_flat(_world(o))) - v).max() < 1e-5 * max(1.0, float(np.abs(v).max()))
+    """Whether an object lies where it was put, as far as the numbers of Blender can tell."""
+    a, b = (np.reshape(q, (4, 4)) for q in (_flat(_world(o)), v))
+    turn = np.abs(a[:3, :3] - b[:3, :3]).max() < 1e-5 * max(1.0, float(np.abs(b[:3, :3]).max()))
+    return bool(turn and (np.abs(a[:3, 3] - b[:3, 3]) < 1e-5 + 2 * np.spacing(np.abs(b[:3, 3]).astype(np.float32))).all())
 
 
-def _marked(wid):
-    """The scans of one world: id -> object and what is known of it. A copy the artist made of a scan carries its mark, but is not it."""
-    out = {}
+def _marked(wid, spec):
+    """The scans of one world: id -> object and what is known of it, and id -> names where it cannot be told.
+
+    A copy the artist made of a scan carries its mark, but is not it. The one with the name it had is the scan, or the only one there is; when both have other names, the one the description names."""
+    rows, out, open_ = {}, {}, {}
+    asked = {r["id"]: r["object"] for r in spec["scans"]}
     for o in sorted(E._scene().objects, key=lambda o: o.name):
         if SCAN in o:
             v = json.loads(o[SCAN])
-            if v["world"] == wid and (v["id"] not in out or v["name"] == o.name):
-                out[v["id"]] = (o, v)
-    return out
+            if v["world"] == wid:
+                rows.setdefault(v["id"], []).append((o, v))
+    for ident, got in rows.items():
+        one = next((q for q in got if q[1]["name"] == q[0].name), None) or (got[0] if len(got) == 1 else next((q for q in got if q[0].name == asked.get(ident)), None))
+        if one:
+            out[ident] = one
+        else:
+            open_[ident] = [o.name for o, _v in got]
+    return out, open_
+
+
+def _holder(o, wid):
+    """The other world of this scene that has laid this object as its scan, if there is one."""
+    if SCAN not in o:
+        return None
+    v = json.loads(o[SCAN])
+    root = next((c for c in bpy.data.collections if v["world"] != wid and c.get(E.BOOK) and E._book(c)["id"] == v["world"]), None)
+    if root is None:
+        return None
+    have, open_ = _marked(v["world"], E._book(root)["spec"])
+    return root.name if v["id"] in open_ or have.get(v["id"], (None,))[0] is o else None
+
+
+def _shape(o):
+    """A fingerprint of a scan as it is and where it lies."""
+    d = o.data
+    a = np.empty((len(d.vertices) if o.type == "MESH" else len(d.points)) * 3, np.float32)
+    if len(a) and o.type == "MESH":
+        d.vertices.foreach_get("co", a)
+    elif len(a):
+        d.attributes["position"].data.foreach_get("vector", a)
+    return M.digest(o.name, _flat(_world(o)), a)
 
 
 def _points(o):
@@ -124,7 +159,19 @@ class _Scans(_Kit):
     def look(self, p, old, held, clash):
         was = {r["id"]: r for r in (old or {}).get("scans", [])}
         moved = old is None or p.spec["ground"].get("map") != old["ground"].get("map")
+        have, open_ = _marked(p.wid, p.spec)
+        want = {r["id"]: r for r in p.spec["scans"]}
+        for ident, names in open_.items():
+            if want.get(ident) != was.get(ident) or moved:
+                first = was.get(ident, want.get(ident, {})).get("object", ident)
+                raise OpError(f"{' and '.join(names)} are copies of each other, and neither has the name that the scan {ident} had, so it cannot be told which one it is. Nothing was changed. Give the right one its old name {first} back, or name it as the object of scans {ident}")
         for r in p.spec["scans"]:
+            o = have[r["id"]][0] if r["id"] in have else bpy.data.objects.get(r["object"])
+            if o is not None and o.type in ("MESH", "POINTCLOUD"):
+                p.seen[f"scan {r['id']}"] = _shape(o)
+                other = _holder(o, p.wid)
+                if other:
+                    raise OpError(f"{o.name} is a scan of the world {other}, which has laid it where it belongs there. Take it off there first, or give this world a copy of it")
             if r == was.get(r["id"]) and not moved:
                 continue
             at = self._place(p.spec, r).translation
@@ -137,7 +184,7 @@ class _Scans(_Kit):
 
     def finish(self, p, there):
         """Put every scan where it belongs, and give back those that are not asked for any more. One that was moved by hand since stays."""
-        have, want = _marked(p.wid), {r["id"]: r for r in p.spec["scans"]}
+        (have, open_), want = _marked(p.wid, p.spec), {r["id"]: r for r in p.spec["scans"]}
 
         def write(o, m, mark):
             was, note = _world(o), o.get(SCAN)
@@ -154,6 +201,8 @@ class _Scans(_Kit):
             if r is None or r["object"] not in (o.name, v["asked"]):
                 write(o, _matrix(v["first"]) if _same(o, v["set"]) else None, None)
         for ident, r in want.items():
+            if ident in open_:
+                continue
             o, v = have.get(ident, (None, None))
             if o is None or r["object"] not in (o.name, v["asked"]):
                 o, v = bpy.data.objects.get(r["object"]), None
@@ -163,6 +212,8 @@ class _Scans(_Kit):
             m = self._place(p.spec, r) @ _own(first)
             goal = _flat(m)
             if v and np.abs(np.array(goal) - v["goal"]).max() < 1e-7:
+                if (v["name"], v["asked"]) != (o.name, r["object"]):  # to know it from a copy that is made later
+                    write(o, None, M.canon({**v, "name": o.name, "asked": r["object"]}))
                 continue  # it is not asked to go elsewhere, so it stays where the artist has it
             write(o, m, None)
             o[SCAN] = M.canon({"world": p.wid, "id": ident, "name": o.name, "asked": r["object"], "first": first, "goal": goal, "set": _flat(_world(o))})
@@ -171,10 +222,13 @@ class _Scans(_Kit):
         ground = there.get("ground", [None])[0]
         land = E._land_now(ground, spec) if ground is not None and ground.type == "MESH" and spec["size"] else None
         wid = str(ground.get(E.TAG, "")).split("/")[0] if ground is not None else None
-        have = _marked(wid)
+        have, open_ = _marked(wid, spec)
         rows = []
         for r in spec["scans"]:
             row = {"id": r["id"], "object": r["object"], "map": r["map"]}
+            if r["id"] in open_:
+                rows.append({**row, "which": open_[r["id"]]})
+                continue
             if r["id"] not in have:
                 rows.append({**row, "gone": True})
                 continue

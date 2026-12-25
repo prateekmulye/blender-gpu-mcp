@@ -112,6 +112,12 @@ class Places(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "2056"):
             G.to_lonlat(s, np.array([1.0]), np.array([1.0]))
 
+    def test_a_state_plane_is_not_taken_for_a_utm_zone(self):
+        for code in ("EPSG:26929", "EPSG:26960", "EPSG:25801", "EPSG:25860"):
+            self.assertEqual(G.system(code)["kind"], "flat", code)
+        self.assertEqual([G.system(c)["kind"] for c in ("EPSG:26901", "EPSG:26923", "EPSG:25828", "EPSG:25838")], ["utm"] * 4)
+        self.assertEqual(G.zone_at(G.system("EPSG:4269"), 173.0, 52.9)["code"], 32659)  # the last of the Aleutians
+
     def test_three_points_give_the_turn_and_say_how_well_they_fit(self):
         here = np.array([[0, 0], [100, 0], [30, 80.0]])
         c, s = math.cos(0.3), math.sin(0.3)
@@ -165,6 +171,41 @@ class Files(unittest.TestCase):
         z = hill(*posts(150, 150, 5.0, 395500, 5092500))
         (WS / "big.asc").write_text("ncols 150\nnrows 150\nxllcorner 395500\nyllcorner 5091750\ncellsize 5\n" + "\n".join(" ".join(f"{v:.3f}" for v in r) for r in z))
         np.testing.assert_allclose(F.read(F.look(str(WS / "big.asc")), 0, 150, 0, 150), z, atol=0.001)
+
+    def test_damaged_files_are_refused_in_words(self):
+        survey("whole.tif")
+        whole = (WS / "whole.tif").read_bytes()
+        at = struct.unpack("<I", whole[4:8])[0]
+        n = struct.unpack("<H", whole[at:at + 2])[0]
+        rows = {struct.unpack("<H", whole[at + 2 + 12 * k:at + 4 + 12 * k])[0]: at + 2 + 12 * k for k in range(n)}
+
+        def tif(name, *puts):
+            b = bytearray(whole)
+            for i, v in puts:
+                b[i:i + len(v)] = v
+            (WS / name).write_bytes(b)
+        tif("empty.tif", (rows[256] + 4, struct.pack("<I", 0)))  # a width that says it has no value
+        tif("end.tif", (4, struct.pack("<I", len(whole) - 1)))  # its tags begin at its last byte
+        tif("wide.tif", (rows[256] + 8, struct.pack("<I", 2_000_000_000)), (rows[257] + 8, struct.pack("<I", 2_000_000_000)))
+        head = "ncols {}\nnrows 3\nxllcorner {}\nyllcorner 0\ncellsize {}\n1 2 3\n"
+        for name, v in (("a.asc", ("1e999", 0, 5)), ("b.asc", ("3", "nan", 5)), ("c.asc", ("3", 0, 0)), ("d.asc", ("3", 0, "inf"))):
+            (WS / name).write_text(head.format(*v))
+        for name in ("empty.tif", "end.tif", "wide.tif", "a.asc", "b.asc", "c.asc", "d.asc"):
+            with self.assertRaises(ValueError, msg=name) as e:
+                i = F.look(str(WS / name))
+                F.read(i, 0, 3, 0, 3)
+            self.assertIs(type(e.exception), ValueError, name)
+
+    def test_a_map_that_needs_too_much_memory_is_not_opened(self):
+        z = np.zeros((64, 64), np.float32)
+        tiff("tile.tif", z, 5.0, (395500, 5092500), tile=64)
+        i = F.look(str(WS / "tile.tif"))
+        most, F.AT_ONCE = F.AT_ONCE, 1000
+        try:
+            with self.assertRaisesRegex(ValueError, "at once"):
+                F.read(i, 0, 2, 0, 2)
+        finally:
+            F.AT_ONCE = most
 
     def test_a_shuttle_tile_is_known_by_its_name(self):
         z = np.full((1201, 1201), 700, ">i2")
@@ -285,7 +326,7 @@ class Ground(unittest.TestCase):
         self.assertEqual(a[1]["map"], [396010.5, 5091990.25])
         self.assertAlmostEqual(a[0]["map_height"], float(hill(*a[0]["map"])), 1)
         b = told(map_places=[r["map"] for r in a])["places"]
-        np.testing.assert_allclose([r["here"] for r in b], [[12.25, -30.5], [0, 0]], atol=1e-6)
+        np.testing.assert_allclose([r["here"] for r in b], [[12.25, -30.5], [0, 0]], rtol=0, atol=1e-6)
         lon, lat = G.to_lonlat(G.system("EPSG:32632"), *a[0]["map"])
         np.testing.assert_allclose(a[0]["lon_lat"], [lon, lat], atol=1e-8)
 
@@ -321,6 +362,51 @@ class Ground(unittest.TestCase):
             plan({"size": 800})
         call("world_apply", world="Alp", undo=True, plan=call("world_plan", world="Alp", undo=True)["plan"])
         np.testing.assert_array_equal(ground(), was)
+
+    def test_a_fine_map_is_not_needed_again_for_other_changes(self):
+        tiff("fine.tif", hill(*posts(500, 500, 1.0, 395750, 5092250)).astype(np.float32), 1.0, (395750, 5092250))
+        world({"seed": 1, "size": 400, "resolution": 129, "ground": {"map": {**MAP, "file": "fine.tif"}}})
+        was = ground()
+        os.remove(WS / "fine.tif")
+        world({"hills": [{"id": "h", "at": [100, 100], "radius": 30, "height": 5}]})
+        far = np.hypot(was[:, 0] - 100, was[:, 1] - 100) > 31
+        np.testing.assert_array_equal(ground()[far], was[far])
+        world({"ground": {"relief": 1.0, "feature_size": 20}})
+        self.assertGreater(np.abs(ground()[far] - was[far])[:, 2].max(), 0.2)
+        world({"size": 300})
+
+    def test_a_gap_that_comes_in_when_the_ground_moves_is_asked_about(self):
+        z = hill(*posts(500, 500, 1.0, 395750, 5092250)).astype(np.float32)
+        z[:, 452:456] = -32767  # 2 m beside the ground
+        tiff("beside.tif", z, 1.0, (395750, 5092250), nodata=-32767)
+        world({"seed": 1, "size": 400, "resolution": 513, "ground": {"map": {**MAP, "file": "beside.tif"}}})
+        self.assertEqual(told()["map"]["no_height"], 0)
+        self.assertEqual([c["id"] for c in plan({"center": [5, 0]})["conflicts"]], ["ground.map:gaps"])
+
+    def test_the_prj_beside_a_grid_counts_as_a_part_of_it(self):
+        e, n = posts(120, 120, 5.0, 395700, 5092300)
+        (WS / "g2.asc").write_text("ncols 120\nnrows 120\nxllcorner 395700\nyllcorner 5091700\ncellsize 5\n" + "\n".join(" ".join(f"{v:.2f}" for v in r) for r in hill(e, n)))
+        put = lambda zone: (WS / "g2.prj").write_text(f'PROJCS["ETRS_1989_UTM_Zone_{zone}N",GEOGCS["x"]]')
+        put(32)
+        world({**HERE, "size": 200, "ground": {"map": {**MAP, "file": "g2.asc", "heights_from": "EGM96", "unit": "m"}}})
+        put(33)
+        with self.assertRaisesRegex(ops.OpError, "has changed"):
+            world({"size": 500})
+        with tempfile.TemporaryDirectory() as far:
+            (Path(far) / "x.prj").write_text('PROJCS["ETRS_1989_UTM_Zone_32N",GEOGCS["x"]]')
+            os.remove(WS / "g2.prj")
+            os.symlink(Path(far) / "x.prj", WS / "g2.prj")
+            with self.assertRaisesRegex(ops.OpError, "outside the workspace"):
+                world({"ground": {"map": {"file": "g2.asc"}}})
+            os.remove(WS / "g2.prj")
+
+    def test_an_older_version_sees_that_it_cannot_make_this_world(self):
+        world({**HERE, "ground": {"map": MAP}})
+        book = json.loads(bpy.data.collections["Alp"][E.BOOK])
+        self.assertEqual(E._unknown(book["spec"]), ["maps"])  # what an older version refuses to go on with
+        self.assertNotIn("maps", told()["description"])
+        world({"ground": {"map": None}})
+        self.assertEqual(E._unknown(json.loads(bpy.data.collections["Alp"][E.BOOK])["spec"]), [])
 
     def test_what_was_sculpted_by_hand_stays(self):
         world({**HERE, "ground": {"map": MAP}})
@@ -515,6 +601,16 @@ class Lines(unittest.TestCase):
         step = np.abs(np.diff(z, axis=1)) / np.diff(x, axis=1)
         self.assertLess(step[np.abs(x[:, 1:]) > 6].max(), 0.9 + 2.2)
 
+    def test_something_put_on_a_surveyed_road_later_is_told(self):
+        lines("one.geojson", [({"name": "Mill Road"}, ROAD + UP)])
+        world({**HERE, "ground": {"map": MAP}, "routes": [{"id": "mill", "survey": {"file": "one.geojson"}, "width": 3}]})
+        got = way("routes", "mill")
+        i = len(got) // 2
+        co = ground()
+        bpy.ops.mesh.primitive_cube_add(size=4, location=(*got[i], co[np.hypot(*(co[:, :2] - got[i]).T).argmin(), 2] + 1))
+        bpy.context.object.name = "Barn"
+        self.assertIn("Barn stands on the line of mill", " ".join(plan({"hills": [{"id": "h", "at": [-150, 150], "radius": 20, "height": 2}]})["notes"]))
+
     def test_wide_water_is_not_bridged_beyond_the_longest_bridge(self):
         lines("both.geojson", [({"name": "Mill Road"}, ROAD + UP), ({"name": "Brook"}, BROOK + UP)])
         ask = {**HERE, "ground": {"map": MAP}, "streams": [{"id": "brook", "survey": {"file": "both.geojson", "feature": "Brook"}, "width": 14, "bank": 6}],
@@ -679,6 +775,48 @@ class Scans(unittest.TestCase):
         self.assertEqual(o.type, "POINTCLOUD")
         world({**HERE, "ground": {"map": MAP}, "scans": [{**AT, "object": o.name}]})
         self.assertAlmostEqual(row("scans", "drone")["ground_above_scan_m"]["middle"], -0.5, 1)
+
+    def test_a_small_move_far_from_the_middle_is_seen(self):
+        o = scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [{**AT, "map": [396030 + 12000, 5092020]}]})
+        o.location.x += 0.05
+        bpy.context.view_layer.update()
+        self.assertTrue(row("scans", "drone")["moved_by_hand"])
+        x = o.location.x
+        world({"scans": [{"id": "drone", "remove": True}]})
+        self.assertEqual(o.location.x, x)
+
+    def test_a_scan_and_its_copy_are_not_mixed_up(self):
+        o = scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [AT]})
+        q = o.copy()
+        bpy.context.scene.collection.objects.link(q)
+        q.location.x += 80
+        o.name, q.name = "Zulu", "Alpha"
+        bpy.context.view_layer.update()
+        self.assertEqual(sorted(row("scans", "drone")["which"]), ["Alpha", "Zulu"])
+        with self.assertRaisesRegex(ops.OpError, "Alpha and Zulu"):
+            plan({"scans": [{"id": "drone", "height": 1501}]})
+        was = points_of(q)
+        world({"scans": [{"id": "drone", "object": "Zulu", "height": 1501}]})
+        np.testing.assert_array_equal(points_of(q), was)
+        self.assertEqual(row("scans", "drone")["object"], "Zulu")
+
+    def test_two_worlds_do_not_share_a_scan(self):
+        scan()
+        world({**HERE, "ground": {"map": MAP}, "scans": [AT]})
+        with self.assertRaisesRegex(ops.OpError, "Alp"):
+            call("world_plan", world="Other", change={**HERE, "ground": {"map": MAP}, "scans": [AT]})
+
+    def test_a_plan_is_for_the_scan_that_was_seen(self):
+        scan()
+        world({**HERE, "ground": {"map": MAP}})
+        ask = {"scans": [AT]}
+        seen = plan(ask)["plan"]
+        bpy.data.objects.remove(bpy.data.objects["Drone"])
+        scan(lift=5)
+        with self.assertRaisesRegex(ops.OpError, "plan"):
+            world(ask, plan=seen)
 
     def test_wrong_scans_are_refused_in_words(self):
         o = scan()

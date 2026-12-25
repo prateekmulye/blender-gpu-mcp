@@ -8,10 +8,12 @@ import math
 import os
 import re
 import struct
+import warnings
 
 import numpy as np
 
-MOST = 512 * 1024 * 1024  # bytes of a text grid
+MOST = 256 * 1024 * 1024  # bytes of a text grid
+AT_ONCE = 1024 * 1024 * 1024  # bytes of heights unpacked at one time
 FOOT, US_FOOT = 0.3048, 1200 / 3937
 UNITS = {9001: 1.0, 9002: FOOT, 9003: US_FOOT}
 WORDS = {"m": 1.0, "metre": 1.0, "metres": 1.0, "meter": 1.0, "meters": 1.0, "ft": FOOT, "us_ft": US_FOOT}
@@ -23,7 +25,10 @@ IN_FEET = {6360: US_FOOT, 5702: US_FOOT, 8228: FOOT}
 def look(path):
     """What a map says of itself: size, place of its first post, step, system, unit, zero of its heights, gaps, credit."""
     ext = os.path.splitext(path)[1].lower()
-    i = {".tif": _tiff, ".tiff": _tiff, ".asc": _ascii, ".hgt": _shuttle}[ext](path)
+    try:
+        i = {".tif": _tiff, ".tiff": _tiff, ".asc": _ascii, ".hgt": _shuttle}[ext](path)
+    except (struct.error, LookupError, TypeError, ArithmeticError):
+        raise ValueError("it is broken: what it says of itself cannot be read") from None
     if not (i["w"] >= 2 and i["h"] >= 2):
         raise ValueError("it has fewer than 2 by 2 heights")
     return {"path": path, "kind": ext, **i}
@@ -122,6 +127,12 @@ def _tiff_heights(i, j0, j1, i0, i1):
         raise ValueError("its heights cannot be read")
     try:
         s = f.spec()
+        if (s.height, s.width) != (i["h"], i["w"]):
+            raise ValueError("it is broken: it gives two sizes")
+        rows = s.getattribute("tiff:RowsPerStrip") or 1  # a strip is unpacked whole
+        wide, high = (i1 - i0 + 2 * s.tile_width, j1 - j0 + 2 * s.tile_height) if s.tile_width else (s.width, max(j1 - j0, min(rows, s.height)))
+        if wide * high * s.format.size() > AT_ONCE:
+            raise ValueError(f"it is so large that more than {AT_ONCE / 2**30:.0f} GB would be needed at once. Cut out the part that is needed, or save it as a GeoTIFF in tiles")
         if s.tile_width:
             a, b = j0 // s.tile_height * s.tile_height, min(-(-j1 // s.tile_height) * s.tile_height, s.height)
             c, d = i0 // s.tile_width * s.tile_width, min(-(-i1 // s.tile_width) * s.tile_width, s.width)
@@ -148,12 +159,15 @@ def _ascii(path):
             q = f.readline(4096).split()
             if len(q) != 2 or not q[0][:1].isalpha():
                 break
-            head[q[0].decode("ascii", "replace").lower()] = float(q[1])
+            head[q[0].decode("ascii", "replace").lower()] = q[1]
     try:
+        head = {k: float(v) for k, v in head.items()}
         w, h, step = int(head["ncols"]), int(head["nrows"]), head["cellsize"]
         x0 = head["xllcenter"] if "xllcenter" in head else head["xllcorner"] + step / 2
         y0 = head["yllcenter"] if "yllcenter" in head else head["yllcorner"] + step / 2
-    except (KeyError, ValueError):
+        if not (all(map(math.isfinite, (x0, y0, step))) and step > 0):
+            raise ValueError
+    except (KeyError, ValueError, OverflowError):
         raise ValueError("its first lines must give ncols, nrows, xllcorner, yllcorner and cellsize") from None
     crs, long = _prj(os.path.splitext(path)[0] + ".prj")
     return {"w": w, "h": h, "x0": x0, "y0": y0 + (h - 1) * step, "dx": step, "dy": -step, "crs": crs, "long": long, "datum": None, "unit": None, "nodata": head.get("nodata_value", -9999.0), "credit": None, "skip": at}
@@ -172,9 +186,9 @@ def _prj(path):
     name = name.group(1).lower().replace(" ", "_") if name else ""
     zone = re.search(r"utm_zone_(\d+)([ns])", name)
     if zone:
-        for word, north, south in (("wgs", 32600, 32700), ("etrs", 25800, None), ("nad_1983", 26900, None), ("nad83", 26900, None)):
+        for word, north, south, a, b in (("wgs", 32600, 32700, 1, 60), ("etrs", 25800, None, 28, 38), ("nad_1983", 26900, None, 1, 23), ("nad83", 26900, None, 1, 23)):
             base = north if zone.group(2) == "n" else south
-            if word in name and base:
+            if word in name and base and a <= int(zone.group(1)) <= b:
                 return f"EPSG:{base + int(zone.group(1))}", None
     for word, n in (("web_mercator", 3857), ("pseudo-mercator", 3857), ("gcs_wgs_1984", 4326), ("wgs_84", 4326), ("gcs_etrs_1989", 4258), ("gcs_north_american_1983", 4269)):
         if name.startswith(word) or word in name and n == 3857:
@@ -183,15 +197,16 @@ def _prj(path):
 
 
 def _ascii_heights(i, j0, j1, i0, i1):
-    with open(i["path"], "rb") as f:
-        f.seek(i["skip"])
-        try:
-            z = np.array(f.read().split(), dtype=np.float64)
-        except ValueError:
-            raise ValueError("it has something that is not a number among its heights") from None
-    if len(z) != i["w"] * i["h"]:
-        raise ValueError(f"it has {len(z)} heights instead of {i['w']} by {i['h']}")
-    return z.reshape(i["h"], i["w"])[j0:j1, i0:i1]
+    if "all" not in i:  # read once, also when it is taken in pieces
+        with open(i["path"], "rb") as f, warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            f.seek(i["skip"])
+            z = np.fromfile(f, np.float64, sep=" ")
+            whole = not f.read(4096).strip()
+        if len(z) != i["w"] * i["h"]:
+            raise ValueError(f"it has {len(z)} heights instead of {i['w']} by {i['h']}" + ("" if whole else ", because something after them is not a number"))
+        i["all"] = z.reshape(i["h"], i["w"])
+    return i["all"][j0:j1, i0:i1]
 
 
 def _shuttle(path):

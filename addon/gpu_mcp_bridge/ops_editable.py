@@ -351,8 +351,16 @@ def _unknown(spec):
     return [k for k, v in spec.items() if k not in M.DEFAULTS and v and isinstance(v, list) and all(isinstance(x, dict) and "id" in x for x in v)]
 
 
+def _written(book):
+    """The book of a world as it is kept in the file. A version that knows no maps would make up other ground, and it only stops at lists it does not know."""
+    mark = lambda s: {**s, "maps": [{"id": "map"}]} if s["ground"].get("map") else s
+    return json.dumps({**book, "spec": mark(book["spec"]), **{k: [{**h, "spec": mark(h["spec"])} for h in book[k]] for k in ("history", "redo")}})
+
+
 def _book(root):
     book = json.loads(root[BOOK])
+    for s in [book["spec"], *(h["spec"] for h in book["history"] + book["redo"])]:
+        s.pop("maps", None)
     new = _unknown(book["spec"])
     if new:  # going on without them would take them out of the scene
         raise OpError(f"{root.name} was made with a newer version of this add-on: it has {', '.join(new)}, which this one does not know. Nothing was changed. Update the add-on to work on it")
@@ -905,7 +913,7 @@ def _work(args, force=()):
         if v == "hold" and k.startswith("on:"):
             spec = _changed(spec, {"hold": [{"object": k[3:]}]})
     p.conflicts, p.notes, p.used, p.views = [], [], set(), []
-    p.refs = {}
+    p.refs, p.seen = {}, {}  # what the plan is for: objects of the artist's, and the look of others
 
     def clash(ident, kind, say, choices, about=(), **more):
         got = resolve.get(ident)
@@ -1271,7 +1279,7 @@ def _work(args, force=()):
     state = {i: [[o.name, _now(o, known[i]["kind"]) if i in known and known[i]["kind"] != "copy" else "", _keys_now(o.data) if o.type == "MESH" else ""] for o in got] for i, got in there.items() if "#" not in i}
     shot = [[c.name, f, np.array(m, np.float32).tolist(), round(longer, 5)] for c, f, m, longer in p.views] if any(k.startswith("view:") for k in p.used) else ""
     p.digest = M.digest(M.VERSION, shot, p.wid, book["revision"] if book else 0, spec, p.first, p.promoted, resolve, state, p.create, p.update, sorted(i for i, _o, _c in p.remove),
-                        p.conflicts, {k: _outline(o) for k, o in sorted(p.refs.items())}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") else []))
+                        p.conflicts, {**{k: _outline(o) for k, o in sorted(p.refs.items())}, **p.seen}, sorted(leave), p.way, _sky_look(_scene().world) if spec["light"] or "light.sky" in known else "", *([Y.by_hand(p.wid)] if spec.get("weather") else []))
     p.notes += Y.notes(p.wid, old, spec, there)
     _reasons(p, old)
     p.empty = not (p.create or p.update or p.remove) and book is not None and spec == old and p.first == book["first"] and p.promoted == book["promoted"]
@@ -2797,7 +2805,7 @@ def _commit(p, summary, show=None):
                 marked += filter(None, [_remember(p.root, name, o)])
             else:
                 p.root["ref " + name] = ""  # deleted: the world knows that it was there
-        p.root[BOOK] = json.dumps(book)
+        p.root[BOOK] = _written(book)
         if show is not None:
             for store, x in p.drop:
                 if store == "objects":
@@ -3194,7 +3202,7 @@ def op_world_own(args):
     if action in ("protect", "release"):
         sides = [side] if side else ["shape", "place"]
         rec["protect"] = sorted(set(rec["protect"]) | set(sides)) if action == "protect" else [s for s in rec["protect"] if side and s != side]
-        root[BOOK] = json.dumps(book)
+        root[BOOK] = _written(book)
         return {"id": ident, "protected": rec["protect"]}
     if action == "detach":
         o = entity(world, ident)
@@ -3235,7 +3243,7 @@ def op_world_own(args):
     root[f"own {ident}/{number}"] = c
     book["promoted"].setdefault(ident, []).append({"id": number})
     keep = root[BOOK]
-    root[BOOK] = json.dumps(book)
+    root[BOOK] = _written(book)
     bpy.context.view_layer.update()
     try:
         p = _work({"world": world, "change": {}})

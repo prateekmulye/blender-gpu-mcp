@@ -109,14 +109,14 @@ class _People(_Kit):
                 clash(f"people:{a['id']}", "no_room", f"nobody can walk on {', '.join(q['id'] for q in paths) or 'any path'}: {got['why'] or 'there is no trail; make one with routes'}", [], [a["id"]])
             elif got["n"] < got["asked"]:
                 p.notes.append(f"{got['n']} of {got['asked']} {a['id']} have room: {got['why']}. A wider or longer path, or a longer round, takes more")
-            if got["n"]:
-                before = before or (a["id"], seconds)
             if part is not None:
                 part.make = lambda got=got: got["made"]
                 part.key = M.digest(*(got["made"][k] for k in ("co", *TABLE, "own")), seconds, part.id, B.VERSION)
             at = _as_moved(p, part, there.get(f"{a['id']}.ways", [None])[0], got["at"], seconds)
             if at is not None:
                 taken = at if taken is None else np.concatenate([taken, at])
+            if got["n"] or at is not None:
+                before = before or (a["id"], seconds)
 
     @staticmethod
     def _paths(p, a, before):

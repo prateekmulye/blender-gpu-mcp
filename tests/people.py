@@ -649,6 +649,16 @@ class Artist(unittest.TestCase):
             self.assertLess(np.abs(taken[:, step] - mine[:, :-1:12]).max(), 0.12)
         self.assertEqual(len([t for t in seen if t is not None]), 2)
 
+    def test_a_list_kept_as_the_artist_moved_it_still_gives_the_round(self):
+        """Its new path had no room for anybody, so its round was forgotten, though its people walk on."""
+        fresh(routes=[WALK, {"id": "stub", "from": [-20, 20], "to": [-18.7, 20], "width": 0.6}], people=[{**FOLK, "count": 4, "on": [WALK["id"]]}])
+        o = E.entity("Vale", "folk.ways")
+        for v in o.data.vertices:
+            v.co.y += 0.5
+        o.data.update()
+        with self.assertRaisesRegex(ops.OpError, "same round"):
+            call("world_plan", world="Vale", change={"people": [{"id": "folk", "on": ["stub"]}, {"id": "kids", "count": 2, "height": 1.2, "round": 90, "on": [WALK["id"]]}]}, resolve={"folk.ways:shape": "keep"})
+
     def test_who_has_no_room_is_told(self):
         got = fresh(people=[{**FOLK, "count": 80}])
         n = state()["count"]

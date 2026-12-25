@@ -9,6 +9,7 @@ import numpy as np
 
 GRS80, WGS84 = (6378137.0, 1 / 298.257222101), (6378137.0, 1 / 298.257223563)
 K0 = 0.9996
+ZONES = {"WGS 84": (1, 60), "ETRS89": (28, 38), "NAD83": (1, 23)}  # the numbers after them are other systems, such as the state planes
 FAMILIES = {"WGS 84": (4326, 32600, 32700, WGS84), "ETRS89": (4258, 25800, None, GRS80), "NAD83": (4269, 26900, None, GRS80)}
 
 
@@ -23,7 +24,7 @@ def system(code):
         if n == geo:
             return {"code": n, "kind": "degrees", "shape": shape, "family": name}
         for base, off in ((north, 0.0), (south, 1e7)):
-            if base and 1 <= n - base <= 60:
+            if base and ZONES[name][0] <= n - base <= ZONES[name][1]:
                 return {"code": n, "kind": "utm", "zone": n - base, "off": off, "shape": shape, "family": name}
     return {"code": n, "kind": "flat", "shape": None, "family": None}
 
@@ -36,6 +37,8 @@ def zone_at(s, lon, lat):
         raise ValueError("so near a pole no zone of metres is defined; give a map in metres")
     if lat < 0 and not south:
         raise ValueError(f"{s['family']} has no zones south of the equator")
+    if not ZONES[s["family"]][0] <= z <= ZONES[s["family"]][1]:
+        north, south = FAMILIES["WGS 84"][1:3]  # only to have metres to work in: the degrees are used as they are
     return system(f"EPSG:{(north if lat >= 0 else south) + z}")
 
 

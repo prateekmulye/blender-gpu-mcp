@@ -94,7 +94,9 @@ def settle(s, old, ask):
         raise OpError("erosion is for land that is made up; the map has its own valleys. Leave one of them out")
     given = ask.get("map") or {}
     asked = _asked(was and was["asked"], given)
-    if was and "relief" not in ask and "file" not in given and asked == was["asked"] and _covers(was, s):
+    if was and "file" not in given and asked == was["asked"] and _covers(was, s):
+        if _measure(was, s)[2].all():
+            raise OpError(f"{asked['file']} has no heights there: nothing of it lies under the ground. Give another center")
         return
     if not was and "relief" not in ask:
         s["ground"]["relief"] = 0.0
@@ -117,7 +119,30 @@ def _covers(m, s):
     u, v = G.cells(m, *_edge(s))
     w, h = m["shape"][1], m["shape"][0]
     a, b, c, d = m["whole"]  # which sides of what is kept are sides of the file
-    return bool((a or u.min() >= 1) and (b or u.max() <= w - 2) and (c or v.min() >= 1) and (d or v.max() <= h - 2)) and m["side"] >= 0.5 * s["size"] / s["resolution"]
+    if not ((a or u.min() >= 1) and (b or u.max() <= w - 2) and (c or v.min() >= 1) and (d or v.max() <= h - 2)):
+        return False
+    if m["averaged"] == 1 or _shrink(np.ptp(u) * m["averaged"], np.ptp(v) * m["averaged"]) >= m["averaged"]:
+        return True
+    try:  # a smaller ground could show more of the file, if it is still there
+        _file(m["asked"]["file"])
+    except OpError:
+        return True
+    return False
+
+
+def _shrink(wide, high):
+    """How many heights of a file, in a row, become one for a ground that covers so many."""
+    more = 2 * max(4, 0.06 * max(wide, high)) + 1
+    return max(1, math.ceil(math.sqrt((wide + more) * (high + more) / POSTS)))
+
+
+def _measure(m, s):
+    """Places all over the ground, and which of them the map has no height for; the map keeps how much of it that is."""
+    t = np.linspace(-0.5, 0.5, 257) * s["size"]
+    x, y = (q.ravel() for q in np.meshgrid(t + s["center"][0], t + s["center"][1]))
+    none = G.unmeasured(m, x, y)
+    m["no_height"] = round(float(none.mean()), 6)
+    return x, y, none
 
 
 def _file(rel, label="ground.map.file", exts=EXTS):
@@ -135,6 +160,14 @@ def _sum(path):
     return _SEEN[key]
 
 
+def _sum_map(path):
+    """The sum of a map and of the .prj beside it, which says where it lies."""
+    prj = os.path.splitext(path)[0] + ".prj"
+    if not path.lower().endswith(".asc") or not os.path.isfile(prj):
+        return _sum(path)
+    return M.digest(_sum(path), _sum(_file(prj, "the .prj beside ground.map.file", (".prj",))))[:24]
+
+
 def _laid(s, asked, was, named):
     try:
         path = _file(asked["file"])
@@ -142,7 +175,7 @@ def _laid(s, asked, was, named):
         if was is None or named:
             raise
         raise OpError(f"this needs more of the map than the world has kept, and {asked['file']} cannot be read: {e}. Put the file back, or stay within the land that is there") from None
-    total = _sum(path)
+    total = _sum_map(path)
     if was and not named and was["sum"] != total:
         raise OpError(f"{asked['file']} has changed since the world was made from it. Name ground.map.file again to take the new one, or put the old one back")
     key = M.digest("laid", total, asked, s["size"], s["resolution"], s["center"], was and [was["zero"], was["asked"]["zero"]])
@@ -196,10 +229,7 @@ def _laid(s, asked, was, named):
     raw = _window(i, m, s)
     m["shape"], m["grid"] = list(raw.shape), M.digest(raw)
     G.keep(m["grid"], raw)
-    t = np.linspace(-0.5, 0.5, 257) * s["size"]
-    x, y = (q.ravel() for q in np.meshgrid(t + s["center"][0], t + s["center"][1]))
-    none = G.unmeasured(m, x, y)
-    m["no_height"] = round(float(none.mean()), 6)
+    x, y, none = _measure(m, s)
     if none.all():
         raise OpError(_beyond(i, m, s))
     if asked["zero"] is not None:
@@ -378,7 +408,7 @@ def look(p, old, clash):
             p.notes.append(f"{name} does not say the unit of its heights; metres are assumed. Give ground.map.unit if they are feet")
         if "map_unit" in m["open"]:
             clash("ground.map:unit", "not_said", f"{name} does not say in which unit its places are; metres are assumed. Some systems of the United States count in feet. Give ground.map.map_unit: m, ft or us_ft", ["allow"], ["ground"])
-    if m["no_height"] > 0 and not (was and was["no_height"] >= m["no_height"] - 0.01 and was["sum"] == m["sum"]):
+    if m["no_height"] > 0 and not (was and was["no_height"] >= m["no_height"] - (0.01 if was["no_height"] else 0) and was["sum"] == m["sum"]):
         clash("ground.map:gaps", "no_heights", f"{name} has no heights for {max(m['no_height'], 0.0001):.2%} of the ground, because it has gaps or ends there. allow closes them softly from their edges and marks them on the ground (no_height)", ["allow"], ["ground"])
     if not same:
         n, cell = m["posts"], p.spec["size"] / (p.spec["resolution"] - 1)

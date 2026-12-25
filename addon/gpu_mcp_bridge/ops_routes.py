@@ -449,6 +449,13 @@ class _Routes(_Kit):
             if not (before and before["asked"] == r["asked"] and was.get("why") == v["why"]):
                 clash(f"route:{r['id']}", "no_way", f"{r['id']} cannot be laid along its survey: {v['why']}. allow leaves it out for now", ["allow"], [r["id"]])
             return
+        line = np.array(r["line"])
+        why = _blocked(spec, r)(line[:, 0], line[:, 1], r["width"] / 2 + 0.15, True)
+        if why:
+            p.notes.append(f"{why} stands on the line of {r['id']}, which goes through it: a surveyed road does not go round things")
+        under = R.hidden(spec, r["id"])
+        if under:
+            p.notes.append(f"nothing of {r['id']} can be seen: it lies wholly on {' and '.join(under)}")
         if before and before["line"] == r["line"] and before["width"] == r["width"] and was.get("steep") == v["steep"]:
             return
         usual = R.grade_of({**r, "survey": None})
@@ -462,13 +469,6 @@ class _Routes(_Kit):
             p.notes.append(f"{r['id']} begins or ends in water: the {v['short']:g} m there are left out")
         if v["off"] > max(1.0, 0.5 * r["width"]):
             p.notes.append(f"{r['id']} is up to {v['off']:.1f} m beside its line, where its corners are too sharp for a road of {r['width']:g} m or a bridge goes straight across")
-        line = np.array(r["line"])
-        why = _blocked(spec, r)(line[:, 0], line[:, 1], r["width"] / 2 + 0.15, True)
-        if why:
-            p.notes.append(f"{why} stands on the line of {r['id']}, which goes through it: a surveyed road does not go round things")
-        under = R.hidden(spec, r["id"])
-        if under:
-            p.notes.append(f"nothing of {r['id']} can be seen: it lies wholly on {' and '.join(under)}")
 
     def state(self, spec):
         """What is measured of each route, for world_state."""
