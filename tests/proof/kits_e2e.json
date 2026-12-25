@@ -1,0 +1,57 @@
+{
+ "suite": "tests/kits_e2e.py",
+ "tools": {
+  "add_primitive": {
+   "ok": 1,
+   "refused": 0
+  },
+  "gp_draw": {
+   "ok": 3,
+   "refused": 0
+  },
+  "gp_new": {
+   "ok": 1,
+   "refused": 0
+  },
+  "kit_check": {
+   "ok": 2,
+   "refused": 1
+  },
+  "kit_save": {
+   "ok": 1,
+   "refused": 1
+  },
+  "kit_use": {
+   "ok": 1,
+   "refused": 1
+  },
+  "open_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "save_blend": {
+   "ok": 1,
+   "refused": 0
+  },
+  "set_material": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_apply": {
+   "ok": 3,
+   "refused": 0
+  },
+  "world_plan": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_sketch": {
+   "ok": 1,
+   "refused": 0
+  },
+  "world_state": {
+   "ok": 3,
+   "refused": 0
+  }
+ }
+}

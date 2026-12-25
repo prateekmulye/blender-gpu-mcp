@@ -9,7 +9,7 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | `serve` | The default: everyday work, and `find_tools` for the rest | 29 | 24,996 bytes |
 | `serve --compact` | For small models: find a tool, then `run_tool` | 6 | 4,564 bytes |
 | `serve --tools a,b,c` | A fixed list that can never grow (4 tools in this example) | 4 | 2,687 bytes |
-| `serve --toolsets all` | Everything at once | 306 | 544,267 bytes |
+| `serve --toolsets all` | Everything at once | 310 | 550,260 bytes |
 | default, then `toolsets` turns on `animation` | What a client sees after it asks for more | 40 | 39,452 bytes |
 
 | Toolset | Tools of its own |
@@ -41,13 +41,13 @@ Written by `scripts/catalog.py` from the server itself. Do not edit by hand. Any
 | [handoff](#handoff) | 3 |
 | [impossible](#impossible) | 10 |
 | [worlds](#worlds) | 13 |
-| [editable](#editable) | 15 |
+| [editable](#editable) | 16 |
 | [buildings](#buildings) | 3 |
 | [layout](#layout) | 6 |
 | [space](#space) | 5 |
 | [interchange](#interchange) | 17 |
 | [micro](#micro) | 16 |
-| [studio](#studio) | 8 |
+| [studio](#studio) | 11 |
 | [compact](#compact) | 1 |
 
 The same lists come over stdio and live mode. Over HTTP the default also lists `run_tool` and lets a client call every tool by name, because such a client may never hear that the list changed. `tests/tool_cards.py` checks all of this.
@@ -59,7 +59,7 @@ The same lists come over stdio and live mode. Over HTTP the default also lists `
 | 80999d7 | 2026-12-13 | 104 | main when the handoff was written. The handoff's 104 names are exactly these. |
 | fe7e8f7 | 2026-12-23 | 248 | PR 93, all toolsets combined: 144 new tools. |
 | c341b40 | 2026-12-23 | 256 | PR 103, both video features: vehicle_rig, vehicle_drive, traffic_new, garment_new, contact_marks, sound_keys, picture_scopes, vdb_import. |
-| this one | | 306 | 50 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
+| this one | | 310 | 54 more, for jobs that fresh agents looked for and could not find: `edit_keys` and `show_picture`. No tool was ever removed or renamed. |
 
 ## core
 
@@ -3072,6 +3072,19 @@ Read an editable world: its description, its map with coordinate system, heights
 - **Replies with:** description, history, id, map, parts, places, revision, routes, scans, world
 - **Limits:** Looks only.
 
+### world_sketch
+
+Read a drawing made from above as the layout of a world: each Grease Pencil layer is one thing, named path:way, stream:brook, road:main, bridge:plank, pond:pool, hill:top or pad:yard. Gives the change for world_plan and world_apply, with only what was drawn anew; an emptied layer takes its thing away. Draw with gp_new (plane top) and gp_draw, or by hand. Example: {"sketch":"Board","world":"Vale"}.
+
+- **Nearby jobs:** `world_plan` (a layout in numbers)
+- **Needs first:** a drawing made from above
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{"sketch": "Yard with markers drawing", "world": "Ben yard"}`
+- **Replies with:** change, next, notes, sketch
+- **Check with:** `world_plan`, `world_apply`
+- **Limits:** Looks only. A stream flows the way it was drawn. Widths, depths and heights stay as they are.
+
 ### water_check
 
 Follow the water over an editable world as it is in the scene, hand edits included: where each river rises, falls and ends, how much land drains into it, whether it ever runs uphill, drops suddenly or lies under its own bed, whether a waterfall joins the river above and below, whether a lake behind a dam is closed and how much it holds, and every hollow where water would stand, with the reason for it. With from it tells where rain on each place ends up, such as on two sides of a ridge. Example: {"world":"Vale","from":[[-20,5],[20,5]]}.
@@ -3887,6 +3900,45 @@ Every published shot at its newest version: frames, frame rate, units, camera, c
 - **Example that ran:** `{}`
 - **Replies with:** shots
 - **Limits:** Reads published shots only, not open work.
+
+### kit_check
+
+Look into a kit somebody sent, a folder or one .zip, before anything of it is used: what is in it, who made it and under which license, damaged or missing files, broken pictures, models in the wrong unit, costs, and parts this version does not know. Works offline and changes nothing; nothing in a kit is ever run. Without kit it lists the installed ones.
+
+- **Nearby jobs:** `import_model` (a single model file); `asset_link` (a published studio asset)
+- **Needs first:** a folder or .zip in the project
+- **Changes:** nothing in the scene
+- **After a crash:** nothing to bring back
+- **Example that ran:** `{}`
+- **Replies with:** installed
+- **Check with:** `kit_use`
+- **Limits:** Changes nothing. What it stops at is for the artist to decide, not for you.
+
+### kit_use
+
+Use a kit in this scene: its models, pictures, look, drawing and its world, which becomes an editable world of your own. All of it or, when something is wrong, nothing. The kit stays as it came, under kits/. A part that cannot be read gets the stand-in its maker chose, and the reply says so. Example: {"kit":"inbox/yard.zip","world":"My yard"}.
+
+- **Nearby jobs:** `import_model` (a single model file); `asset_link` (keeps following the original)
+- **Needs first:** kit_check
+- **Changes:** the scene
+- **After a crash:** repeated
+- **Example that ran:** `{"kit": "from-ann.zip", "world": "Ben yard"}`
+- **Replies with:** accepted, already_installed, credits, folder, id, images, kit, next, notes, objects, sketch, skipped, version, world
+- **Check with:** `world_state`, `render`
+- **Limits:** The world and models are the artist's own copies. Look at license stops together with the artist before you accept them.
+
+### kit_save
+
+Pack models, pictures, a look, a drawing from above and an editable world into a kit another person can use offline: a folder under kits/ and the same as one .zip. Models go in as they look now, without rigs or modifiers. The reply lists what a kit cannot hold. Needs a license, and packs nothing that may not be passed on. A version is never written over.
+
+- **Nearby jobs:** `asset_publish` (inside one studio, with rigs and all of Blender's data); `delivery_pack` (finished files for a client)
+- **Needs first:** world_state
+- **Changes:** files only, not the scene
+- **After a crash:** not repeated, file named
+- **Example that ran:** `{"author": "Ann", "brief": "A small yard.", "license": "CC BY 4.0", "name": "yard", "prompt": "Lead the way around the pond.", "sketch": "Board", "source": "made for this test", "title": "Yard with markers", "version": 1, "world": "Yard"}`
+- **Replies with:** bytes, folder, id, kit, left_out, next, parts, version, zip
+- **Check with:** `kit_check`
+- **Limits:** No rigs, animation, modifiers, real maps or scans. Bake looks made by rules first.
 
 ## core
 

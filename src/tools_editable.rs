@@ -235,6 +235,10 @@ pub fn tools() -> Vec<Tool> {
           obj(json!({"world":name("Editable world."),"places":{"type":"array","minItems":1,"maxItems":64,"items":xy("Place in the world."),"description":"Tell where these lie on the world's map, and the height there."},
                      "map_places":{"type":"array","minItems":1,"maxItems":64,"items":on_map("Place on the map."),"description":"Tell where these lie in the world."}}), &["world"]))
             .read_only(),
+        t("world_sketch", "Read a drawing made from above as the layout of a world: each Grease Pencil layer is one thing, named path:way, stream:brook, road:main, bridge:plank, pond:pool, hill:top or pad:yard. Gives the change for world_plan and world_apply, with only what was drawn anew; an emptied layer takes its thing away. Draw with gp_new (plane top) and gp_draw, or by hand. Example: {\"sketch\":\"Board\",\"world\":\"Vale\"}.",
+          obj(json!({"sketch":name("Grease Pencil object."),"world":name("Editable world to compare with (default none: a new one)."),
+                     "frame":{"type":"integer","minimum":-100000,"maximum":1000000,"description":"Which panel, by its frame (default the current one)."}}), &["sketch"]))
+            .read_only(),
         t("water_check", "Follow the water over an editable world as it is in the scene, hand edits included: where each river rises, falls and ends, how much land drains into it, whether it ever runs uphill, drops suddenly or lies under its own bed, whether a waterfall joins the river above and below, whether a lake behind a dam is closed and how much it holds, and every hollow where water would stand, with the reason for it. With from it tells where rain on each place ends up, such as on two sides of a ridge. Example: {\"world\":\"Vale\",\"from\":[[-20,5],[20,5]]}.",
           obj(json!({"world":name("Editable world (default the only one)."),"from":{"type":"array","minItems":1,"maxItems":32,"items":xy("Place."),"description":"Places to follow a drop of rain from."}}), &[]))
             .read_only().timeout(600),
